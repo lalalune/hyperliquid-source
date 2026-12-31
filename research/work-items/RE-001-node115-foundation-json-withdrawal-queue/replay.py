@@ -137,9 +137,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         # Substitute the inner element reader and a collector for a 32-byte row.
         for idx, other in [(1, 0x38a5ba0), (6, 0x3cc3dd0)]:
@@ -151,7 +151,7 @@ def compare(t, target, frames, directory):
             try:
                 resolve(t, a, wrong, rel)
             except AssertionError:
-                print('rejected wrong destination', hex(other), 'at', hex(a+pos))
+                print('rejected wrong destination', hex(other), 'at', hex(a+pos), flush=True)
             else:
                 raise AssertionError('accepted incorrect reader or collector')
         for r in rel:
@@ -188,7 +188,7 @@ def edges(t, target):
         (0x38a5ba0, 0x38a5c56, 0x3fe6960),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for a, off, op, arg in [
         (START, 0xa7, 'je', '0x37646c4'),
         (START, 0xb2, 'test', 'r12d, r12d'),
@@ -203,7 +203,7 @@ def edges(t, target):
         (0x38a5ba0, 0xa3, 'mov', 'r9d, 2'),
     ]:
         assert any(p == a+off and i == op and operand == arg for p, _, i, operand in ins(a)), hex(a+off)
-        print(hex(a+off), op, arg)
+        print(hex(a+off), op, arg, flush=True)
     md.detail = True
     for parent, site, dest, label in [
         (0x404eaa0, 0x404f16d, 0x7c47a1, b'queue'),
@@ -215,11 +215,11 @@ def edges(t, target):
         assert inst.mnemonic == 'lea' and 'rip' in inst.op_str
         assert site + inst.size + inst.disp == dest
         assert t.read(t.rel.get(dest, dest), len(label)) == label
-        print(hex(site), hex(dest), label)
+        print(hex(site), hex(dest), label, flush=True)
     for entry, name in [(0x6468cc8, b'user'), (0x6468cd8, b'wei')]:
         assert struct.unpack('<Q', t.read(entry + 8, 8))[0] == len(name)
         assert t.read(t.rel[entry], len(name)) == name
-        print(hex(entry), name)
+        print(hex(entry), name, flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -230,7 +230,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -242,7 +242,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
