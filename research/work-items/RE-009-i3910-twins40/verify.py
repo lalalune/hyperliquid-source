@@ -304,7 +304,7 @@ def propose(previous, report):
     for f in ('previous.json', 'display.json'):
         pins[STUB+f] = sha((HERE/f).read_bytes())
     args.propose.write_text(json.dumps(dict(windows=windows, data_windows=[], evidence_sha256=pins),
-                                       indent=2)+'\n')
+                                       indent=2, sort_keys=True)+'\n')
     print('PASS unchanged owners with nested priors', sha(args.propose.read_bytes()))
 
 
