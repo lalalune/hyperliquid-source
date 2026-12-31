@@ -107,7 +107,7 @@ def main():
     if a.generate or a.rebuild:
         rebuilt=generate(n);check(*rebuilt,n)
         if a.generate:
-            (HERE/'records.json').write_text(json.dumps(rebuilt[0],indent=2)+'\n');(HERE/'bodies.bin').write_bytes(rebuilt[1])
+            (HERE/'records.json').write_text(json.dumps(rebuilt[0],indent=2, sort_keys=True)+'\n');(HERE/'bodies.bin').write_bytes(rebuilt[1])
     d=json.loads((HERE/'records.json').read_text());body=(HERE/'bodies.bin').read_bytes();check(d,body,n)
     if a.rebuild:require(rebuilt==(d,body),'rebuild');print('rebuild identical')
     if a.self_test:controls(d,body,n)
