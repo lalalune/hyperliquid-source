@@ -221,7 +221,7 @@ def sisters(node, record):
 
 
 def frame_json(f):
-    return json.loads(json.dumps({k: f[k] for k in FIELDS}, default=lambda b: b.hex()))
+    return json.loads(json.dumps({k: f[k] for k in FIELDS}, default=lambda b: b.hex(), sort_keys=True))
 
 
 def verify(node, record, body):
@@ -263,7 +263,7 @@ def controls(node, record, body):
             count += 1
             return
         raise SystemExit('a control was accepted')
-    copy = lambda: json.loads(json.dumps(record))  # noqa: E731
+    copy = lambda: json.loads(json.dumps(record, sort_keys=True))  # noqa: E731
     masked = {r['offset'] + k for r in record['relocations'] for k in range(4)}
     target = node.read(START, END - START)
     for i in range(len(body)):
@@ -415,10 +415,10 @@ def extract(folder, node):
 def encode(record):
     """One line per relocation and referent."""
     rest = {k: v for k, v in record.items() if k not in ('relocations', 'referents')}
-    rows = ',\n '.join(json.dumps(r) for r in record['relocations'])
-    refs = ',\n '.join(f'{json.dumps(k)}: {json.dumps(v)}' for k, v in record['referents'].items())
+    rows = ',\n '.join(json.dumps(r, sort_keys=True) for r in record['relocations'])
+    refs = ',\n '.join(f'{json.dumps(k, sort_keys=True)}: {json.dumps(v, sort_keys=True)}' for k, v in record['referents'].items())
     return ('{"target_sha256": "%s", "records": [{%s,\n"relocations": [\n %s],\n"referents": {\n %s}}]}\n'
-            % (SHA, json.dumps(rest)[1:-1], rows, refs))
+            % (SHA, json.dumps(rest, sort_keys=True)[1:-1], rows, refs))
 
 
 def basis(ref):
