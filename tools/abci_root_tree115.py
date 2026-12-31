@@ -16,6 +16,23 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _is_dir_strict(value):
+    """value.is_dir() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").is_dir() is True for the current
+    directory, so an empty packet/output directory passes the
+    existence check and the caller reads or writes the current
+    directory itself instead of failing where the empty path was
+    supplied. Reject a path with no parts; every other call
+    delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.is_dir()
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
@@ -1624,7 +1641,7 @@ def emit(out, evidence):
     # Render and validate the whole packet before touching the directory,
     # so malformed evidence never leaves a partial packet behind.
     rendered = _render_packet(evidence)
-    if out.exists() and not out.is_dir():
+    if out.exists() and not _is_dir_strict(out):
         raise ValueError('packet output is not a directory')
     out.mkdir(parents=True, exist_ok=True)
     for name in _PACKET_FILES:
@@ -1689,7 +1706,7 @@ def read_packet(directory):
     """Strictly read a written or committed packet as validated evidence."""
     _require_fields('TARGET_SHA', '_LIMITATIONS', '_PACKET_FILES', '_decimal', '_digest', '_exact_record', '_name', '_path', '_read_json_packet', '_read_tsv_packet', '_render_packet', '_va_text', '_validate_evidence', 'hashlib')
     _path(directory, 'packet directory')
-    if not directory.is_dir():
+    if not _is_dir_strict(directory):
         raise ValueError('packet directory does not exist')
     names = sorted(p.name for p in directory.iterdir())
     if any(not (directory / name).is_file() for name in names) \
