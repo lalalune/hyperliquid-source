@@ -43,7 +43,7 @@ def build(source, inputs, expected, level, mutation=None):
         sp.run(flags + [source, "--extern", "weights=libweights.rlib", "-o", "probe"], cwd=root, check=True)
         out = sp.check_output([root/"probe"], input="".join(inputs), text=True)
         diff = sum(a != b for a, b in zip(out.splitlines(), expected, strict=True))
-        print(level, mutation, len(expected), "differences", diff, hashlib.sha256(out.encode()).hexdigest())
+        print(level, mutation, len(expected), "differences", diff, hashlib.sha256(out.encode()).hexdigest(), flush=True)
         assert bool(diff) == bool(mutation)
 
 
@@ -111,8 +111,8 @@ if __name__ == "__main__":
                 inputs.append(" ".join(map(str, [hashed, *key, *keys, *buckets, *tags, *tags[:16]]))+"\n")
                 expected.append(answer)
                 if seed == 0:
-                    print(hex(which), mode, hex(hashed), hex(start), hex(hit), answer)
-        print(hex(which), counts)
+                    print(hex(which), mode, hex(hashed), hex(start), hex(hit), answer, flush=True)
+        print(hex(which), counts, flush=True)
     for level in (0, 3):
         build(here/"probe.rs", inputs, expected, level)
     for mutant in [("start + step", "start + 16"), ("contains(&0xff)", "contains(&0x80)"),
