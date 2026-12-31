@@ -52,7 +52,9 @@ def _is_derived(slot0):
     # Slot 0 is a qword function pointer compared against the qword at
     # 0x64ed3f0, so only its low 64 bits participate.
     if type(slot0) is not int:
-        raise ValueError("slot0 is not a qword: %r" % (slot0,))
+        # Static refusal: rendering the refused value would
+        # invoke its __repr__, which may itself raise.
+        raise ValueError("slot0 is not a qword")
     return slot0 & MASK64 == DERIVED_DESTRUCTOR
 
 
@@ -62,7 +64,7 @@ def _non_null(field):
     # like the None token, and must skip the release helper.
     if isinstance(field, bool) or isinstance(field, float) or (
             isinstance(field, int) and type(field) is not int):
-        raise ValueError("field is not a pointer value: %r" % (field,))
+        raise ValueError("field is not a pointer value")
     if field is None:
         return False
     return not (type(field) is int and field & MASK64 == 0)
@@ -115,8 +117,7 @@ def destroy(wrapper, dispatch_fn):
         # like every other deleted modelled field.
         _field(wrapper, "dispatched_with")
         if not callable(dispatch_fn):
-            raise ValueError("dispatch_fn is not callable: %r"
-                             % (dispatch_fn,))
+            raise ValueError("dispatch_fn is not callable")
         dispatch_fn(wrapper)
         wrapper.dispatched_with = wrapper
         return "dispatched"
