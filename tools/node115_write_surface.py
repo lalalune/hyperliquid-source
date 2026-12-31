@@ -91,6 +91,8 @@ def fail(msg):
     # so the failure record itself was malformed.
     if type(msg) is not str:
         raise ValueError('fail requires exact str message')
+    if '\n' in msg or '\r' in msg:
+        raise ValueError('fail message must be a single line')
     print("FAIL " + msg)
     return False
 
