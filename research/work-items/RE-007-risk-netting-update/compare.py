@@ -185,7 +185,7 @@ def main(write):
                   source_length=len(code), source_body_sha256=elf.sha(code), symbol=name, compiler=BUILD,
                   target_operands=refs, object_fields=rel, cases=stats)
     path = P / "comparison.json"
-    record = json.dumps(result, indent=2) + "\n"
+    record = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if write:
         path.write_text(record)
     need(path.read_text() == record, "comparison drift")
