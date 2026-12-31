@@ -111,7 +111,7 @@ def main():
         "corrupted_dispatch_control_detected": True,
         "fde_extents_checked": len(expected_fdes),
         "captured_code_executed": False,
-    }, indent=2))
+    }, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
