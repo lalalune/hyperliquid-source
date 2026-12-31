@@ -140,9 +140,9 @@ def main():
         # Tool patch versions and later registry additions are descriptive, not content masks.
         for k in ['target_sha256','target_body_hex','fde_hex','sources','builds','controls']:
             require(report[k]==saved[k],f'replay {k}')
-    print('PASS: full 49-byte FDE; 37/37 nonrelocation bytes; 3 branch destinations; 4 parent candidates, 2 immediate-child-compatible candidates')
-    print('PASS: 2 clean CGU16 builds; CGU1 negative control; 40 byte corruptions, truncation and shift rejected')
-    print('PASS: licensed source probe, 14 strings and 128 ASCII classifications in each build')
-    print(report['version_result'])
+    print('PASS: full 49-byte FDE; 37/37 nonrelocation bytes; 3 branch destinations; 4 parent candidates, 2 immediate-child-compatible candidates', flush=True)
+    print('PASS: 2 clean CGU16 builds; CGU1 negative control; 40 byte corruptions, truncation and shift rejected', flush=True)
+    print('PASS: licensed source probe, 14 strings and 128 ASCII classifications in each build', flush=True)
+    print(report['version_result'], flush=True)
 
 if __name__=='__main__': main()
