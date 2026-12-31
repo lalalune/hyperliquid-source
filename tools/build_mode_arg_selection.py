@@ -674,7 +674,7 @@ def main():
         print(f'packet written to {PACKET}')
         return 0
     payload = analyze(TARGET.read_bytes())
-    retained = json.loads((PACKET / 'records.json').read_text())
+    retained = json.loads((PACKET / 'records.json').read_text(encoding="utf-8"))
     if payload != retained:
         print('records drift', file=sys.stderr)
         return 1
