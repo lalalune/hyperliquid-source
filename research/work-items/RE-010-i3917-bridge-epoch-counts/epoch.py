@@ -175,7 +175,7 @@ def main():
         tests(Path(d)/'first')
         require(result == examine(node, build(Path(d)/'second')), 'build drift')
     doc = HERE/'comparison.json'
-    raw = json.dumps(result, indent=1)+'\n'
+    raw = json.dumps(result, indent=1, sort_keys=True)+'\n'
     if write:
         doc.write_text(raw)
     require(doc.read_text() == raw, 'comparison drift')
