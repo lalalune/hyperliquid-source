@@ -161,7 +161,7 @@ if __name__ == '__main__':
         unit, symbol, code, relocs = extract(sys.argv[2])
         rec = analyze(code, relocs, unit, symbol, callee_sizes(sys.argv[2]))
         (HERE / 'rebuilt.bin').write_bytes(code)
-        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(rec, indent=1, sort_keys=True) + '\n')
     else:
         rec = analyze()
     c = rec['comparison']
