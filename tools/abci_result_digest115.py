@@ -683,6 +683,8 @@ def main(argv=None):
     parser.add_argument('--historical-node', type=Path,
                         help='optional separately authenticated retired node #94 clue')
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     data = TARGET.read_bytes()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('node 115 SHA-256 mismatch')
