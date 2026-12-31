@@ -72,8 +72,15 @@ def decode(code, start):
             return value
 
         prefixes = []
-        while pos < len(code) and code[pos] in (0x66, 0x2e):
+        while pos < len(code) and code[pos] in (0x66, 0x2e, 0xf2, 0xf3):
             prefixes.append(integer(1))
+        # Mandatory SSE prefix: the last F2/F3 wins over 66.
+        mandatory = 0
+        for pre in prefixes:
+            if pre in (0xf2, 0xf3):
+                mandatory = pre
+        if not mandatory and 0x66 in prefixes:
+            mandatory = 0x66
         rex = integer(1) if pos < len(code) and 0x40 <= code[pos] <= 0x4f else 0
         width = 64 if rex & 8 else 32
         opcode = integer(1)
@@ -129,9 +136,20 @@ def decode(code, start):
                 operand, _, ext = modrm(16 if 0x66 in prefixes else width)
                 demand(ext == 0 and not rex & 4, 'unsupported NOP extension')
                 op, args = 'nop', [operand]
-            elif second in (0x10, 0x11, 0x29, 0x57):
+            elif second in (0x10, 0x11, 0x28, 0x29, 0x57):
+                # 0F 10/11: movups / 66 movupd / F3 movss / F2 movsd.
+                # 0F 28/29: movaps / 66 movapd; 0F 57: xorps / 66
+                # xorpd.  F2/F3 on 28/29/57 is #UD on hardware.
+                if second in (0x28, 0x29, 0x57) and mandatory in (0xf2, 0xf3):
+                    raise ValueError('F2/F3 prefix on movaps/xorps form')
                 operand, register, _ = modrm(128)
-                op = {0x10: 'movups', 0x11: 'movups', 0x29: 'movaps', 0x57: 'xorps'}[second]
+                op = {(0x10, 0): 'movups', (0x11, 0): 'movups',
+                      (0x10, 0x66): 'movupd', (0x11, 0x66): 'movupd',
+                      (0x10, 0xf3): 'movss', (0x11, 0xf3): 'movss',
+                      (0x10, 0xf2): 'movsd', (0x11, 0xf2): 'movsd',
+                      (0x28, 0): 'movaps', (0x29, 0): 'movaps',
+                      (0x28, 0x66): 'movapd', (0x29, 0x66): 'movapd',
+                      (0x57, 0): 'xorps', (0x57, 0x66): 'xorpd'}[(second, mandatory)]
                 args = [operand, register] if second in (0x11, 0x29) else [register, operand]
             else:
                 raise ValueError(f'unsupported 0f opcode {second:#x}')
@@ -185,7 +203,9 @@ def decode(code, start):
             op, args = ('nop' if opcode == 0x90 else 'ret'), []
         else:
             raise ValueError(f'unsupported opcode {opcode:#x} at {start + begin:#x}')
-        demand(not prefixes or op == 'nop', 'unsupported instruction prefixes')
+        demand(not prefixes or op in ('nop', 'movups', 'movupd', 'movss', 'movsd',
+                                       'movaps', 'movapd', 'xorps', 'xorpd'),
+               'unsupported instruction prefixes')
         demand(pos - begin <= 15, 'instruction exceeds x86 length limit')
         row = {'va': start + begin, 'size': pos - begin, 'bytes': code[begin:pos].hex(), 'op': op, 'args': args}
         if target is not None:
