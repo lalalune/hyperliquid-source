@@ -135,7 +135,7 @@ def verify(objects, emit):
             for off, (kind, add, sym) in rels])
     archive = HERE/'objects.json'
     if emit:
-        archive.write_text(json.dumps(excerpts, indent=2)+'\n')
+        archive.write_text(json.dumps(excerpts, indent=2, sort_keys=True)+'\n')
     check(json.loads(archive.read_text()) == excerpts, 'compiler excerpts')
     bindings = {}
     for name, addr in PEERS.items():
