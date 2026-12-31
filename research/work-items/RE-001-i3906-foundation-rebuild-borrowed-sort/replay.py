@@ -98,5 +98,5 @@ def run():
         subprocess.run([str(exe)],check=True)
     result=json.loads(json.dumps(results[0]))
     assert result==json.loads((P/'observations.json').read_text())
-    print(json.dumps({'status':'pass','target':SHA,'functions':2,'bytes':446,'mutations':446,'fresh_builds':2}))
+    print(json.dumps({'status':'pass','target':SHA,'functions':2,'bytes':446,'mutations':446,'fresh_builds':2}), flush=True)
 if __name__=='__main__':run()
