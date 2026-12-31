@@ -137,6 +137,14 @@ def bisect_leaf(records, target, byte_span=None):
         raise BisectLeafError("records is not a list: %r" % (records,))
     target = _u64(target)
     remaining = diff >> 4
+    # The loop is a lower-bound search: it only means
+    # anything over keys in non-decreasing order. Unsorted
+    # records returned an index that is not a lower bound
+    # for the target instead of refusing the malformed
+    # leaf the native code would read unchecked.
+    _keys = [_u64(records[i]) for i in range(min(remaining, len(records)))]
+    if any(_keys[i] > _keys[i + 1] for i in range(len(_keys) - 1)):
+        raise BisectLeafError('records are not in non-decreasing key order')
     lo = 0
     while True:
         half = remaining >> 1
