@@ -137,7 +137,7 @@ if __name__ == "__main__":
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     blob, doc = verify(args.build.resolve() if args.build else None)
-    for name, data in (("placed.bin", blob), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, data in (("placed.bin", blob), ("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if args.write:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, name)
