@@ -260,7 +260,7 @@ def stage_validate(delta: dict) -> dict:
     merged["windows"] = list(base["windows"]) + list(delta["windows"])
     tmp = REPO / "work/i3923/staged-bw-b4-check.json"
     tmp.parent.mkdir(parents=True, exist_ok=True)
-    tmp.write_text(json.dumps(merged), encoding="utf-8")
+    tmp.write_text(json.dumps(merged, sort_keys=True), encoding="utf-8")
     try:
         cov = byte_progress.load_coverage(REPO, tmp, comps)
         return cov["components"]["abci"]
@@ -362,7 +362,7 @@ def main() -> int:
         "records": [rec],
     }
 
-    comp_text = json.dumps(doc, indent=2) + "\n"
+    comp_text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
     if args.write:
         (HERE / "bodies.bin").write_bytes(body)
         (HERE / "compiled.json").write_text(comp_text, encoding="utf-8")
@@ -412,7 +412,7 @@ def main() -> int:
     }
     if args.delta_out:
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     print(
         f"VERIFIED: {TARGET_ID} 0x{TARGET_VA:x}..0x{TARGET_END:x} "
