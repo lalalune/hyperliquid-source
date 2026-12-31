@@ -170,7 +170,7 @@ if __name__ == '__main__':
     ev, src = str(P/'comparison.json'), str(P/'bodies.bin')
     if args.copied:
         ev, src = str(P/'copied.json'), str(P/'copied.bin')
-    files = {ev: (json.dumps(doc, indent=2)+'\n').encode(), src: blob}
+    files = {ev: (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode(), src: blob}
     rec, = doc['records']
     if args.register:
         key = f'node115-residual-clearinghouse-visitor-{va:x}'
