@@ -33,6 +33,6 @@ for r in best:
     print(r['start'], ' '.join(f"{f['offset']:#x}={f['class']}" for f in r['fields']
            if f['class'] not in refs.SAME+('cell',) or f['offset'] in (220,597,616,927,1038)))
 assert len(best) == 6
-raw = ('[\n'+',\n'.join(json.dumps(r, separators=(',',':')) for r in best)+'\n]\n').encode()
+raw = ('[\n'+',\n'.join(json.dumps(r, separators=(',',':'), sort_keys=True) for r in best)+'\n]\n').encode()
 print(hashlib.sha256(raw).hexdigest(), 'review.json')
 Path(sys.argv[2]).write_bytes(raw)
