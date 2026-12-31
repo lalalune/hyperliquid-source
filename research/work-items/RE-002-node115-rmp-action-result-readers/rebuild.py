@@ -302,7 +302,7 @@ def generate(base,objects):
     out = dict(target_sha256=TARGET,source_sha256=digest(code),totals=totals,witnesses=witnesses,
                edges=edges,callees=audits,records=records)
     print("node #115",TARGET,len(records),"qualified",totals)
-    return {"bodies.bin":bytes(code),"comparison.json":(json.dumps(out,separators=(",",":"))+"\n").encode()}
+    return {"bodies.bin":bytes(code),"comparison.json":(json.dumps(out,separators=(",",":"), sort_keys=True)+"\n").encode()}
 
 
 def main():
