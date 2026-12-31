@@ -118,7 +118,7 @@ def main():
     else:
         require(actual == json.loads(packet.read_text()), "packet replay mismatch")
     print(json.dumps({"result": "static packet generated" if args.write else "static replay passed",
-                      "diagnostic_text": actual["diagnostic_text"], **actual["denominator"]}))
+                      "diagnostic_text": actual["diagnostic_text"], **actual["denominator"]}), flush=True)
 
 if __name__ == "__main__":
     main()
