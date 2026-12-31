@@ -567,10 +567,10 @@ def main():
                 shared_route_target=shared_r, shared_callee_target=shared_c,
             )
             RECORDS_PATH.write_text(
-                "[\n" + ",\n".join(json.dumps(r, separators=(",", ":")) for r in recs) + "\n]\n"
+                "[\n" + ",\n".join(json.dumps(r, separators=(",", ":"), sort_keys=True) for r in recs) + "\n]\n"
             )
             BODIES_PATH.write_bytes(blob)
-            COMPARISON_PATH.write_text(json.dumps(comp, indent=2) + "\n")
+            COMPARISON_PATH.write_text(json.dumps(comp, indent=2, sort_keys=True) + "\n")
             run_rust_unit_tests(tmp_root)
             run_compiled_negative_controls(tmp_root, target, lib, shared_r, shared_c)
         check_committed(target)
