@@ -173,4 +173,4 @@ if __name__=='__main__':
         for name,data in (('inputs.tsv.gz',a),('expected.tsv.gz',b)):
             if gzip.decompress((HERE/name).read_bytes())!=data: raise SystemExit('frozen oracle mismatch')
     print(json.dumps({'cases':len(a.splitlines()),'inputs_sha256':hashlib.sha256(a).hexdigest(),
-                      'expected_sha256':hashlib.sha256(b).hexdigest()},indent=2))
+                      'expected_sha256':hashlib.sha256(b).hexdigest()},indent=2, sort_keys=True))
