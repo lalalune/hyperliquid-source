@@ -379,6 +379,39 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x03 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x70 == 0x20 and window[pos + 2] & 7 and window[pos + 3] == 0x54 and window[pos + 4] >> 6 == 3:
+        # AVX512F/VL vfixupimmpd (66 0F3A 54 W1 ib),
+        # pp01, m-mmmm=03, masked register-table form,
+        # dest ymm16-31 via EVEX.R'=1 (P0 bit4 inverted
+        # = 0), writemask aaa=k1-k7, z merging or
+        # zeroing, EVEX.256 (L'L=01), b=0. P0 inverted
+        # R extends dest reg, inverted X/B extend the
+        # table-source rm, reserved bits 0, m-mmmm
+        # 0F3A; P1 W=1, vvvv inverted src1 low bits,
+        # U=1, pp=01; P2 z, L'L=01, b=0, V' inverted
+        # src1 bit4, aaa=k1-k7. Table source is r/m ymm
+        # reg only (mod == 3, EVEX.X/B extend rm
+        # ymm0-31), followed by imm8 (fault reporting
+        # only). Unmasked, dest 0-15 (R' inverted = 1),
+        # memory table, b=1, L'L!=01, W/U/pp/mm or
+        # opcode mismatch, legacy/REX before EVEX fall
+        # through. cc packs src1 | aaa << 5 | z << 8 |
+        # imm8 << 9; width 32.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        imm8 = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("x", rm | evex_x | evex_b)
+        cc = src1 | aaa << 5 | z << 8 | imm8 << 9
+        return finish("vfixupimmpd", ("x", reg | evex_r | 16), operand, 32, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -825,7 +858,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.branch_edges = {}
@@ -1463,6 +1497,107 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vfixupimmpd":
+            # AVX512F/VL fix up special packed doubles
+            # (66 0F3A 54 W1 ib), masked register-table
+            # form dest above 15 (row.cc packs src1 reg |
+            # aaa << 5 | z << 8 | imm8 << 9, width 32,
+            # b=0, EVEX.256). Each 64-bit lane of src1 is
+            # classified into one of 8 tokens (0 QNaN,
+            # 1 SNaN, 2 zero of either sign, 3 +1.0,
+            # 4 -inf, 5 +inf, 6 negative finite incl.
+            # -1.0 and denormals, 7 positive finite other
+            # than +1.0 incl. denormals; MXCSR.DAZ is not
+            # modelled, so denormals classify as finite
+            # values), and the 4-bit response for that
+            # token is read from the low 32 bits of the
+            # corresponding table-source qword
+            # (tbl[4*j+3:4*j], upper 32 bits ignored):
+            # 0 preserve old dest, 1 pass src1 through
+            # (SNaN not quieted), 2 QNaN(src1) (sign and
+            # payload kept, exponent all-ones, quiet bit
+            # set), 3 indefinite QNaN, 4 -inf, 5 +inf,
+            # 6 inf with src1 sign, 7 -0, 8 +0, 9 -1.0,
+            # 10 +1.0, 11 0.5, 12 90.0, 13 pi/2, 14
+            # largest finite, 15 negative largest finite.
+            # imm8 selects MXCSR fault reporting only
+            # (not modelled) and does not affect the
+            # result. The 4-bit qword writemask gates
+            # each lane: clear bit merges old dest qword,
+            # or zero ({z}); bits above 256 zeroed.
+            # Writemask, src1, table and old dest read
+            # before dest write (alias allowed). Vector
+            # file widened to 32, low 128 synced zmm/xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src1 = (self.zmm[row.cc & 31] & ~((1 << 128) - 1)) | (self.xmm[row.cc & 31] & ((1 << 128) - 1))
+            tbl = (self.zmm[row.b[1]] & ~((1 << 128) - 1)) | (self.xmm[row.b[1]] & ((1 << 128) - 1))
+            old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | (self.xmm[row.a[1]] & ((1 << 128) - 1))
+            mask = self.k[row.cc >> 5 & 7]
+            def fixup_lane(a_bits, tbl_bits, old_bits):
+                exp = (a_bits >> 52) & 0x7FF
+                frac = a_bits & ((1 << 52) - 1)
+                if exp == 0x7FF and frac:
+                    j = 0 if a_bits >> 51 & 1 else 1
+                elif exp == 0 and frac == 0:
+                    j = 2
+                elif a_bits == 0x3FF0000000000000:
+                    j = 3
+                elif exp == 0x7FF:
+                    j = 4 if a_bits >> 63 else 5
+                elif a_bits >> 63:
+                    j = 6
+                else:
+                    j = 7
+                resp = (tbl_bits >> (4 * j)) & 15
+                if resp == 0:
+                    return old_bits
+                if resp == 1:
+                    return a_bits
+                if resp == 2:
+                    return (a_bits & (1 << 63)) | 0x7FF8000000000000 | (a_bits & ((1 << 51) - 1))
+                if resp == 3:
+                    return 0xFFF8000000000000
+                if resp == 4:
+                    return 0xFFF0000000000000
+                if resp == 5:
+                    return 0x7FF0000000000000
+                if resp == 6:
+                    return (a_bits & (1 << 63)) | 0x7FF0000000000000
+                if resp == 7:
+                    return 0x8000000000000000
+                if resp == 8:
+                    return 0
+                if resp == 9:
+                    return 0xBFF0000000000000
+                if resp == 10:
+                    return 0x3FF0000000000000
+                if resp == 11:
+                    return 0x3FE0000000000000
+                if resp == 12:
+                    return 0x4056800000000000
+                if resp == 13:
+                    return 0x3FF921FB54442D18
+                if resp == 14:
+                    return 0x7FEFFFFFFFFFFFFF
+                return 0xFFEFFFFFFFFFFFFF
+            result = 0
+            for i in range(4):
+                if mask >> i & 1:
+                    lane = fixup_lane((src1 >> (64 * i)) & ((1 << 64) - 1), (tbl >> (64 * i)) & ((1 << 64) - 1), (old >> (64 * i)) & ((1 << 64) - 1))
+                elif row.cc >> 8 & 1:
+                    lane = 0
+                else:
+                    lane = (old >> (64 * i)) & ((1 << 64) - 1)
+                result |= lane << (64 * i)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
