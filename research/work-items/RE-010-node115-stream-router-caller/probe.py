@@ -141,7 +141,7 @@ def main(argv=None):
                   compiler="rustc 1.95.0 LLVM 22.1.2", capstone=d.capstone.__version__,
                   sources={n: d.digest((HERE / n).read_bytes()) for n in SOURCES + ["variants.json"]},
                   probe=base, relocations=relocs, variants=rows)
-    data = json.dumps(packet, indent=2) + "\n"
+    data = json.dumps(packet, indent=2, sort_keys=True) + "\n"
     hexed = "\n".join(body[i:i + 64].hex() for i in range(0, len(body), 64)) + "\n"
     if args.rebuild:
         out.write_text(data)
