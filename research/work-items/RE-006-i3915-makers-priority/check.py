@@ -334,7 +334,7 @@ def test_shard(work):
                           artifact: x.BINARY}.items():
             (base/dest).parent.mkdir(exist_ok=True, parents=True)
             shutil.copyfile(src, base/dest)
-        (base/"sample.json").write_text(json.dumps(fixture))
+        (base/"sample.json").write_text(json.dumps(fixture, sort_keys=True))
         summary = load_coverage(base, "sample.json", [{"id": "orderbook", "artifact": "node115"}])
         counts = summary["components"]["orderbook"]
         require(counts["bytes"] == 1914 and counts["relocation_qualified_windows"] == 2, "shard counts")
