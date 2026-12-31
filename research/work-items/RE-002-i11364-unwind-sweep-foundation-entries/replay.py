@@ -198,12 +198,12 @@ def main():
         if args.write:
             path.write_bytes(data.encode())
         require(path.read_bytes() == data.encode(), path.name)
-    print("Linux x86-64 node #115", uc.SHA256)
-    print("Fresh compiler objects" if args.objects else "Saved compiler records")
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print("Fresh compiler objects" if args.objects else "Saved compiler records", flush=True)
     for r in doc["rows"]:
-        print(hex(r["start"]), r["model"], SIZES[r["start"]], "bytes, unwind equal")
+        print(hex(r["start"]), r["model"], SIZES[r["start"]], "bytes, unwind equal", flush=True)
     print(sum(SIZES.values()), "placed bytes,", sum(len(r["relocations"]) for r in doc["rows"]),
-          "operands,", len(calls), "entry pairs,", len(CONTROLS), "excluded CFA mismatches")
+          "operands,", len(calls), "entry pairs,", len(CONTROLS), "excluded CFA mismatches", flush=True)
 
 
 if __name__ == "__main__":
