@@ -55,11 +55,34 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
         self.assertIs(m.of, True)
         self.assertEqual(m.regs[0], 5)
 
+    def check_shr(self, mod):
+        # The shr/logic sub-branch: count > 1 poisons OF (not the
+        # definite False set_logic wrote) and OF conditions halt;
+        # count 1 defines OF as the original MSB (False here, even
+        # from a poisoned preset); count 0 / masked 64 leave flags
+        # and register untouched; masked 65 == 1 defines OF.
+        m = self.machine(mod); m.regs[0] = 1 << 62
+        m.step(mod.Insn(0x1000, 4, "shr", ("r", 0), ("i", 2), 8))
+        self.assertIsNone(m.of)
+        for code in (0, 1, 12, 13, 14, 15):
+            with self.assertRaises(mod.Halt):
+                m.condition(code)
+        for count in (1, 65):
+            m = self.machine(mod); m.regs[0] = 1 << 62; m.of = None
+            m.step(mod.Insn(0x1000, 4, "shr", ("r", 0), ("i", count), 8))
+            self.assertIs(m.of, False)
+            self.assertIs(m.condition(0), False)
+        for count in (0, 64):
+            m = self.machine(mod); m.regs[0] = 5
+            m.step(mod.Insn(0x1000, 4, "shr", ("r", 0), ("i", count), 8))
+            self.assertIs(m.of, True)
+            self.assertEqual(m.regs[0], 5)
+
     def test_first_tool(self):
-        self.check(a, "rol"); self.check(a, "shl")
+        self.check(a, "rol"); self.check(a, "shl"); self.check_shr(a)
 
     def test_second_tool(self):
-        self.check(b, "rol"); self.check(b, "shl")
+        self.check(b, "rol"); self.check(b, "shl"); self.check_shr(b)
 
 
 if __name__ == "__main__":
