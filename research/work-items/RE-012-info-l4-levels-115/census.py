@@ -85,7 +85,7 @@ def census(build):
     report = dict(target_sha256=q["SHA"], records=records, slots=slots, bindings=prior["base"]["bindings"](node),
                   candidates=spans, matches=matches, controls=control,
                   inputs={str(f.relative_to(ROOT)): sha(f.read_bytes()) for f in sources})
-    return (json.dumps(report, indent=2)+"\n").encode(), raw
+    return (json.dumps(report, indent=2, sort_keys=True)+"\n").encode(), raw
 
 
 def build_delta(records, bodies_sha, census_sha):
