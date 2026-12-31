@@ -168,7 +168,7 @@ def verify(rebuild=False, write=False):
                   object=meta, comparison=metrics, destinations=[dest for _, _, dest in FIELDS],
                   native=metadata(node, meta), source_sha256={k: d.digest(v) for k, v in inputs().items()},
                   harness_sha256={k: d.digest((evm.BASE / k).read_bytes()) for k in evm.INPUTS})
-    for dest, data in ((path, json.dumps(packet, indent=2) + "\n"),
+    for dest, data in ((path, json.dumps(packet, indent=2, sort_keys=True) + "\n"),
                        (code, "\n".join(body[i:i+64].hex() for i in range(0, len(body), 64)) + "\n")):
         if write:
             dest.write_text(data)
