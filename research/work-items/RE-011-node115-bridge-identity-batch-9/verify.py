@@ -157,7 +157,7 @@ def main():
     require(len(output) == 1654 and {r["start"] for r in report["functions"]} == SITES.keys(),
             "coverage")
     for path, data in [(HERE / "placed.bin", output),
-                       (HERE / "records.json", (json.dumps(report, indent=2) + "\n").encode())]:
+                       (HERE / "records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode())]:
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name + " drift")
