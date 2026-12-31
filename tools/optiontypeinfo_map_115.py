@@ -27,6 +27,26 @@ avoid_unnecessary_blocking_io +0x219, write_dbid_to_manifest +0x21a.
 DBOptions+0x21b..+0x21f is alignment padding before the 8-byte-aligned
 log_readahead_size at +0x220.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -194,8 +214,8 @@ def _pinned(name, expected):
     # DBOPTIONS_TAIL is the corrected tail table: dropped,
     # dboptions_tail_field spelled every tail byte as no
     # field; deleted, it crashed raw.
-    if type(globals().get(name)) is not type(expected) or \
-            globals().get(name) != expected:
+    if type(_get_strict(globals(), name)) is not type(expected) or \
+            _get_strict(globals(), name) != expected:
         raise ValueError("%s constant is not the pinned value" % name)
 
 
@@ -204,7 +224,7 @@ def _pinned_keys(name, keys):
     # initializer/ctor/BuildDBOptions facts: dropping the
     # table spelled a real option as unknown, a packed
     # tail byte as padding, or a mutable read as absent.
-    value = globals().get(name)
+    value = _get_strict(globals(), name)
     if type(value) is not dict or set(value) != keys:
         raise ValueError("%s constant is not the pinned value" % name)
 
@@ -299,13 +319,13 @@ def _offset(value, name="offset"):
 def lookup(name):
     """(offset, flags, group) for a map entry name, or None."""
     _pinned_map()
-    return MAP.get(_name(name))
+    return _get_strict(MAP, _name(name))
 
 
 def offset_of(name):
     """The map offset for a name, or None."""
     _pinned_map()
-    entry = MAP.get(_name(name))
+    entry = _get_strict(MAP, _name(name))
     return entry[0] if entry else None
 
 
@@ -335,14 +355,14 @@ def ctor_pack_source(dst_offset):
     the destination slot `dst_offset`, or None if the ctor does not
     pack that slot from a different offset."""
     _pinned_ctor_pack()
-    return CTOR_PACK.get(_offset(dst_offset, "destination offset"))
+    return _get_strict(CTOR_PACK, _offset(dst_offset, "destination offset"))
 
 
 def mutable_offset(name):
     """The MutableDBOptions offset BuildDBOptions reads for a group-A
     option name, or None."""
     _pinned_reads()
-    return BUILDDBOPTIONS_READS.get(_name(name))
+    return _get_strict(BUILDDBOPTIONS_READS, _name(name))
 
 
 def dboptions_tail_field(dboptions_offset):
@@ -351,7 +371,7 @@ def dboptions_tail_field(dboptions_offset):
                                0x218: "atomic_flush",
                                0x219: "avoid_unnecessary_blocking_io",
                                0x21A: "write_dbid_to_manifest"})
-    return DBOPTIONS_TAIL.get(_offset(dboptions_offset))
+    return _get_strict(DBOPTIONS_TAIL, _offset(dboptions_offset))
 
 
 def is_padding(dboptions_offset):
