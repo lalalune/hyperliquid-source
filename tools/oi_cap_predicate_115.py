@@ -19,6 +19,23 @@ import re
 import struct
 import sys
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -678,7 +695,7 @@ def _require_fields(obj, *names):
             if not any(type(key) is str and key == name
                        for key in state):
                 raise ValueError("state is missing field %r" % name)
-        elif getattr(obj, name, _MISSING) is _MISSING:
+        elif _getattr_strict(obj, name, _MISSING) is _MISSING:
             raise ValueError("state is missing field %r" % name)
 
 
@@ -2129,7 +2146,7 @@ def pick_value(rng, special, small=None):
 
 
 def make_world(rng, kind):
-    if kind not in ("pred", "fold") or not all(callable(getattr(rng, name, None)) for name in ("below", "pick", "next")):
+    if kind not in ("pred", "fold") or not all(callable(_getattr_strict(rng, name, None)) for name in ("below", "pick", "next")):
         raise ValueError("make_world requires an exact world kind and rng")
     dex = rng.pick(DEXES_SPECIAL) if rng.below(4) == 0 else rng.below(5)
     count = rng.below(7) if rng.below(8) else rng.pick((0, 1, 9, 10001))
@@ -2213,7 +2230,7 @@ CASE_FAR = 600
 
 def make_edge(rng):
     """One asset whose notional sits within two units of the 90% line of its cap, and a dex total near its own line."""
-    if not all(callable(getattr(rng, name, None)) for name in ("below", "pick", "next")):
+    if not all(callable(_getattr_strict(rng, name, None)) for name in ("below", "pick", "next")):
         raise ValueError("make_edge requires an exact rng")
     w = make_world(rng, "pred")
     dex = rng.below(3)
@@ -2236,7 +2253,7 @@ def make_edge(rng):
 
 def make_far(rng, kind):
     """Assets whose index inside the dex is 1000 or more, so that `asset % 10000` differs from smaller moduli."""
-    if kind not in ("pred", "fold") or not all(callable(getattr(rng, name, None)) for name in ("below", "pick", "next")):
+    if kind not in ("pred", "fold") or not all(callable(_getattr_strict(rng, name, None)) for name in ("below", "pick", "next")):
         raise ValueError("make_far requires an exact world kind and rng")
     w = make_world(rng, kind)
     dex = rng.below(2)
@@ -2334,7 +2351,7 @@ def detects_bug(bug, worlds_outcomes):
 
 def input_controls(image):
     """Each entry must raise the named error; returns (name, detected) rows."""
-    if not all(callable(getattr(image, name, None)) for name in ("offset", "exact_fde", "fde")):
+    if not all(callable(_getattr_strict(image, name, None)) for name in ("offset", "exact_fde", "fde")):
         raise ValueError("input_controls requires an exact image")
     rows = []
 
@@ -2366,7 +2383,7 @@ def mutation_targets_for(image, rows):
 
 
 def analyse(image, full=True):
-    if type(full) is not bool or not all(callable(getattr(image, name, None)) for name in ("relocations", "offset")) or type(getattr(image, "blob", None)) is not bytes:
+    if type(full) is not bool or not all(callable(_getattr_strict(image, name, None)) for name in ("relocations", "offset")) or type(getattr(image, "blob", None)) is not bytes:
         raise ValueError("analyse requires an exact image and bool full")
     harness = Harness(image)
     machine = harness.machine
@@ -2529,7 +2546,7 @@ def _exact_state(state, name):
 
 def evidence_for(image, state):
     _exact_state(state, "evidence_for")
-    if not all(callable(getattr(image, name, None)) for name in ("relocations", "location", "fde", "text_bytes", "offset")) or type(getattr(image, "blob", None)) is not bytes or type(getattr(image, "mapped", None)) not in (list, tuple):
+    if not all(callable(_getattr_strict(image, name, None)) for name in ("relocations", "location", "fde", "text_bytes", "offset")) or type(getattr(image, "blob", None)) is not bytes or type(getattr(image, "mapped", None)) not in (list, tuple):
         raise ValueError("evidence_for requires an exact image")
     relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
     if relative.get(PREDICATE_SLOT) != PREDICATE:
