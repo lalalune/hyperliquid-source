@@ -13,6 +13,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-ip-permit-state'
@@ -65,7 +85,7 @@ def _exact(p,fields):
     if type(p) is not dict:
         raise ValueError('permit parameters must be an exact dict')
     for name,lo,hi in fields:
-        value=p.get(name)
+        value=_get_strict(p, name)
         if type(value) is not int or not lo<=value<=hi:
             raise ValueError(f'permit parameter {name} must be an exact integer in range')
 
@@ -114,7 +134,7 @@ def analyze(data):
         if a in rels:
             raise ValueError('permit duplicate relocation record')
         rels[a]=(i,v)
-    if any(rels.get(a)!=(8,v) for a,v in BINDINGS.items()):
+    if any(_get_strict(rels, a)!=(8,v) for a,v in BINDINGS.items()):
         raise ValueError('permit source/code relocation changed')
     path=b'net_utils/src/ip_semaphore.rs'
     if read(data,0x432e0f,len(path))[1]!=path:
