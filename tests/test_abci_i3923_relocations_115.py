@@ -74,7 +74,7 @@ class TestAbciI3923Relocations115(unittest.TestCase):
         stage_dir = REPO / "work/i3923"
         stage_dir.mkdir(parents=True, exist_ok=True)
         staged = stage_dir / "staged-bw-b3-unittest.json"
-        staged.write_text(json.dumps(merged), encoding="utf-8")
+        staged.write_text(json.dumps(merged, sort_keys=True), encoding="utf-8")
         try:
             # 1. Full staged coverage validation
             cov = byte_progress.load_coverage(REPO, staged, comps)
