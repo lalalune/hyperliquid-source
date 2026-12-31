@@ -74,11 +74,15 @@ def _bound(v):
 
 def parse_range(s):
     if isinstance(s, (list, tuple)) and len(s) == 2:
-        return _bound(s[0]), _bound(s[1])
-    if isinstance(s, str) and ".." in s:
+        start, end = _bound(s[0]), _bound(s[1])
+    elif isinstance(s, str) and s.count("..") == 1:
         a, b = s.split("..")
-        return int(a, 16), int(b, 16)
-    raise ValueError("unparseable range: %r" % (s,))
+        start, end = int(a, 16), int(b, 16)
+    else:
+        raise ValueError("unparseable range: %r" % (s,))
+    if not 0 <= start <= end:
+        raise ValueError("range bounds out of order: %r" % (s,))
+    return start, end
 
 
 # Mnemonic must start with a lowercase letter: objdump byte-continuation
