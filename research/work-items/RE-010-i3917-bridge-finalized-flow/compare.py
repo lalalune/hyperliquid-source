@@ -255,7 +255,7 @@ def main():
         body, record = first
         record['probe_copy_ir'] = trace_copy(Path(tmp)/'a', body)
         print('GlobalDCE digest copies verified with unchanged compiler bytes')
-    for name, out in [('body.bin', body), ('records.json', (json.dumps(record, indent=1)+'\n').encode())]:
+    for name, out in [('body.bin', body), ('records.json', (json.dumps(record, indent=1, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(out)
         require((HERE/name).read_bytes() == out, name)
