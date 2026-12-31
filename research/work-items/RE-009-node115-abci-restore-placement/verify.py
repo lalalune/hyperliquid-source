@@ -15,6 +15,15 @@ END = 0x564A6E5
 MESSAGE = b"called `Result::unwrap()` on an `Err` value"
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def bindings(data):
     rows = elf.sections(data)
 
@@ -101,7 +110,7 @@ def reproduce(source, relocs):
 
 
 def verify():
-    records = json.loads((HERE / "records.json").read_bytes())
+    records = json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_221_0104)
     actual, linked = reproduce((HERE / "source.bin").read_bytes(), records["relocations"])
     require(actual == records and linked == (HERE / "linked.bin").read_bytes(), "packet drift")
     print("RE-009-node115-abci-restore-placement", elf.TARGET_SHA256)
