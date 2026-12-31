@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-008-node115-rmp-data-h256"
+EXPECTED_MANIFEST_ENTRIES = ('README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/Cargo.toml', 'harness/app/build.rs', 'harness/app/src/main.rs', 'harness/ctx/Cargo.toml', 'harness/ctx/src/lib.rs', 'offline.log', 'records.json', 'targets.json', 'verify.py')
 NODE = ROOT / "artifacts/node/115/hl-node"
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare  # noqa: E402
@@ -22,6 +23,9 @@ class RmpDataH256115(unittest.TestCase):
         return self.blob[r["source_offset"]:r["source_offset"] + r["end"] - r["start"]]
 
     def test_manifest(self):
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         listed = set()
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
