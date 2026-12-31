@@ -196,7 +196,7 @@ def main():
             N['frame'].unwind(im, path, row['symbol'], va)
     print('Repeat equal. Three payloads and SideMap reject +/-1 lengths and every single-byte mutation.')
     controls(args.root, im)
-    for file, data in [('bodies.bin', code), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for file, data in [('bodies.bin', code), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/file).write_bytes(data)
         assert (HERE/file).read_bytes() == data
@@ -236,7 +236,7 @@ def register(rows):
         for name in ('census.py', 'census.json', 'bodies.bin'):
             (folder/name).symlink_to(HERE/name)
         index = scratch/'research/byte-windows.json'
-        index.write_text(json.dumps(dict(windows=[], evidence_sha256={})))
+        index.write_text(json.dumps(dict(windows=[], evidence_sha256={}), sort_keys=True))
         previous = register_census_delta.ROOT
         try:
             register_census_delta.ROOT = scratch
@@ -249,7 +249,7 @@ def register(rows):
         doc = json.loads(path.read_bytes())
         doc['windows'] = [w for w in doc['windows'] if not w['id'].startswith(WINDOW_PREFIX)]
         doc['windows'].extend(w for w in result['windows'] if w['component'] == component)
-        path.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False)+'\n')
+        path.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False, sort_keys=True)+'\n')
     pins = json.loads((ROOT/'research/byte-windows.json').read_bytes())['evidence_sha256']
     replace_windows(ROOT, {}, {**pins, **result['evidence_sha256']})
 
