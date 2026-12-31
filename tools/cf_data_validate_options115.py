@@ -62,6 +62,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 def _require_fields(*names):
@@ -303,7 +323,7 @@ class Status:
     def as_dict(self):
         _require_fields('CODE_NAME')
         return {"code": self.code,
-                "code_name": CODE_NAME.get(self.code, "?"),
+                "code_name": _get_strict(CODE_NAME, self.code, "?"),
                 "subcode": self.subcode, "severity": self.severity,
                 "state": self.state,
                 "state_bytes_hex": None if self.state is None else
@@ -320,7 +340,7 @@ class Status:
     def __repr__(self):
         _require_fields('CODE_NAME')
         return "Status(%s, sub=%d, sev=%d, state=%r)" % (
-            CODE_NAME.get(self.code, self.code), self.subcode,
+            _get_strict(CODE_NAME, self.code, self.code), self.subcode,
             self.severity, self.state)
 
 
@@ -472,12 +492,12 @@ def check_compression_supported(cf):
                 return Status.error(
                     "kInvalidArgument",
                     "Compression type %s is not linked with the "
-                    "binary." % COMPRESSION_NAMES.get(level, ""))
+                    "binary." % _get_strict(COMPRESSION_NAMES, level, ""))
     elif cf["compression"] not in supported:
         return Status.error(
             "kInvalidArgument",
             "Compression type %s is not linked with the binary."
-            % COMPRESSION_NAMES.get(cf["compression"], ""))
+            % _get_strict(COMPRESSION_NAMES, cf["compression"], ""))
     opts = cf["compression_opts"]
     if opts["zstd_max_train_bytes"] > 0:
         if opts["use_zstd_dict_trainer"]:
@@ -502,7 +522,7 @@ def check_compression_supported(cf):
             "kInvalidArgument",
             "The specified blob compression type %s is not "
             "available."
-            % COMPRESSION_NAMES.get(cf["blob_compression_type"], ""))
+            % _get_strict(COMPRESSION_NAMES, cf["blob_compression_type"], ""))
     return Status.ok()
 
 
@@ -964,8 +984,8 @@ def _gen_group(rng, group, n):
                 _n, ov1 = _CHECK_FAIL_OVERRIDES[first]
                 _n, ov2 = _CHECK_FAIL_OVERRIDES[second]
                 for key in ("db_overrides", "cf_overrides"):
-                    merged = dict(ov1.get(key, {}))
-                    merged.update(ov2.get(key, {}))
+                    merged = dict(_get_strict(ov1, key, {}))
+                    merged.update(_get_strict(ov2, key, {}))
                     if merged:
                         inputs[key] = merged
                 # The pair must not cancel: the fifo override
@@ -1109,13 +1129,13 @@ def _gen_group(rng, group, n):
                 # the vector alloc).
                 site = sites[i % len(sites)]
                 inputs["fail_at"] = site
-                ctor_check = {"status-ctor:unordered": 3,
+                ctor_check = _get_strict({"status-ctor:unordered": 3,
                               "status-ctor:ttl": 5,
                               "status-ctor:periodic": 6,
                               "status-ctor:age": 7,
                               "status-ctor:force": 8,
                               "status-ctor:fifo": 9,
-                              "status-ctor:memtable": 10}.get(site)
+                              "status-ctor:memtable": 10}, site)
                 if ctor_check is not None:
                     _m, overrides = _CHECK_FAIL_OVERRIDES[ctor_check - 1]
                     inputs.update(overrides)
