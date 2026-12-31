@@ -61,7 +61,7 @@ def collect():
             rows.append(dict(va=o['va'], size=o['size'], kind=o['kind'], verdict=row[0], build=tag,
                              equal_in_re002=o['equal'], cells=row[2], pointer_words=row[3], callee_words=row[5],
                              compiled_normal_sha256=row[7].hex()))
-    OUT.write_text(json.dumps(dict(harnesses=ran, objects=rows), indent=1) + '\n')
+    OUT.write_text(json.dumps(dict(harnesses=ran, objects=rows), indent=1, sort_keys=True) + '\n')
 
 
 def check():
@@ -102,7 +102,7 @@ def check():
             s['pointer_slots_at_registered_window_start'] += sum(rel[a][2] in starts for a in slots)
     out = dict(harnesses=data['harnesses'], mismatches=bad,
                groups=[dict(kind=k[0], verdict=k[1], status=k[2], **v) for k, v in sorted(summary.items())])
-    print(json.dumps(out, indent=1))
+    print(json.dumps(out, indent=1, sort_keys=True))
     return 1 if bad else 0
 
 
