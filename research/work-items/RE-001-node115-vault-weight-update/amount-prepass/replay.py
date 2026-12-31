@@ -50,9 +50,9 @@ cases = list(product([-sign, 1, sign-1], [-1, 0, 1], [2, 258], *([bounds]*4)))
 expected = [trace(*case) for case in cases]
 changed = sum(trace(*c, wrap=True) != e for c, e in zip(cases, expected))
 assert changed and "T0" in expected and "T01C2C3C" in expected
-print("events", len(expected), "wrap differences", changed)
+print("events", len(expected), "wrap differences", changed, flush=True)
 for e in ("T01C2C3C", "01C23", "T0", "T"):
-    print(cases[expected.index(e)], e)
+    print(cases[expected.index(e)], e, flush=True)
 inputs = "".join(" ".join(map(str, case))+"\n" for case in cases)
 with tempfile.TemporaryDirectory() as tmp:
     lib = tmp + "/libweights.rlib"
@@ -63,4 +63,4 @@ with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(flags + [here/"trace.rs", "--extern", "weights="+lib, "-o", exe], check=True)
         result = subprocess.check_output([exe], input=inputs, text=True)
         assert result.splitlines() == expected
-        print(level, "equal", hashlib.sha256(result.encode()).hexdigest())
+        print(level, "equal", hashlib.sha256(result.encode()).hexdigest(), flush=True)
