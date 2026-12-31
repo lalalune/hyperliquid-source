@@ -24,6 +24,23 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _rglob_strict(path, pattern):
+    """path.rglob() refusing an empty/collapsed directory path.
+
+    A computed directory that silently collapsed to "" becomes
+    Path("") == Path("."), so rglob() quietly lists the current
+    working directory instead of the intended output/packet
+    directory: entries from the wrong directory are then judged,
+    compared, or even unlinked as if they were the output's own.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("rglob path is empty/collapsed to '.'; refusing to walk the current directory")
+    return path.rglob(pattern)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 PACKET = ROOT / 'research' / 'work-items' / 'RE-001-node115-fde-band3a-census'
@@ -586,12 +603,12 @@ def check_manifest(packet):
                             if name != 'MANIFEST.sha256')
     present = sorted(
         path.relative_to(packet).as_posix()
-        for path in packet.rglob('*')
+        for path in _rglob_strict(packet, '*')
         if path.is_file() and path.name != 'MANIFEST.sha256')
     if present != expected_names:
         raise AssertionError('manifest names %r != present files %r'
                              % (expected_names, present))
-    if any(path.is_symlink() for path in packet.rglob('*')):
+    if any(path.is_symlink() for path in _rglob_strict(packet, '*')):
         raise AssertionError('manifest packet contains a symlink')
     if not manifest.endswith('\n') or '\r' in manifest:
         raise AssertionError('malformed manifest line: %r' % manifest[-40:])
