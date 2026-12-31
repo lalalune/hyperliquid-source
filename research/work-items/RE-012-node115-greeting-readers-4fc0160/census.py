@@ -168,7 +168,7 @@ def main():
                 check(image, cies, frames, va, alt)
             else:
                 require(not counter.qualified(image.read(va, len(body)), va, alt['model']), 'control')
-    payload = json.dumps(dict(target_sha256=rep.readers.SHA, records=rows), indent=2)+'\n'
+    payload = json.dumps(dict(target_sha256=rep.readers.SHA, records=rows), indent=2, sort_keys=True)+'\n'
     if args.write:
         report.write_text(payload)
         binary.write_bytes(bodies)
