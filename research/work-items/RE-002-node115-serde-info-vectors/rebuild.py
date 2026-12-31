@@ -415,7 +415,7 @@ def generate(base, objects):
                   descriptor_control=detail(0x2ee20a0,other),wrong_keys=negatives,
                   split=mixed,split_writers=[detail(0x2f15790,x) for x in split[0x2f15790]],
                   itoa19=[detail(v,newer[v][0]) for v in ENTRIES])
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),"bodies.bin":archive}
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),"bodies.bin":archive}
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
