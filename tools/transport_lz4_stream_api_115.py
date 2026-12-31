@@ -1407,10 +1407,10 @@ def generate(out):
         'constants': {'stream_size': CTX_SIZE, 'hc_size': HC_SIZE, 'dict_window': DICT_MAX,
                       'hash_multiplier': hex(HASH_MUL), 'hash_shift': 52, 'bound_cap': hex(0x7e000000)},
     }
-    (out / 'summary.json').write_bytes((json.dumps(summary, indent=2, sort_keys=True) + '\n').encode())
+    (out / 'summary.json').write_bytes((json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n').encode())
     measure = {'cases': len(cases), 'negative_controls': len(controls), 'negative_detected': detected,
                'cases_agree': agree}
-    (out / 'measure.json').write_bytes((json.dumps(measure, indent=2, sort_keys=True) + '\n').encode())
+    (out / 'measure.json').write_bytes((json.dumps(measure, indent=2, sort_keys=True, allow_nan=False) + '\n').encode())
     return summary, measure
 
 
@@ -1427,7 +1427,7 @@ def main(argv=None):
     ap.add_argument('--out', required=True, type=Path)
     args = ap.parse_args(argv)
     summary, measure = generate(args.out)
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True, allow_nan=False))
     if measure['cases_agree'] != measure['cases'] or measure['negative_detected'] != measure['negative_controls']:
         return 1
     return 0
