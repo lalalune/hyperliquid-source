@@ -20,6 +20,22 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
@@ -954,7 +970,7 @@ def scan_call_sites(data, secs, extents):
         for pattern, plen in ((b'\xff\x15', 6),):
             pos = 0
             while True:
-                idx = blob.find(pattern, pos)
+                idx = _find_strict(blob, pattern, pos)
                 if idx < 0:
                     break
                 pos = idx + 1
@@ -966,7 +982,7 @@ def scan_call_sites(data, secs, extents):
             pattern = bytes((rex, 0xFF, 0x15))
             pos = 0
             while True:
-                idx = blob.find(pattern, pos)
+                idx = _find_strict(blob, pattern, pos)
                 if idx < 0:
                     break
                 pos = idx + 1
