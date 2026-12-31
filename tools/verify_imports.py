@@ -98,6 +98,7 @@ def validate_imports(manifest):
     _optional_strings(manifest, ('source_root', 'imported_on'), 'import manifest')
     if not manifest['files']:
         raise ValueError('Invalid import manifest: no imported files recorded')
+    _seen_paths = set()
     for item in manifest['files']:
         if (type(item) is not dict
                 or type(item.get('path')) is not str or not item['path']
@@ -106,6 +107,15 @@ def validate_imports(manifest):
                 or type(item.get('size')) is not int or item['size'] < 0):
             raise ValueError('Invalid import manifest record')
         _optional_strings(item, ('origin', 'license'), 'import manifest')
+        # One file, one record: a second row for the same
+        # path (under a './' spelling or not) passed
+        # validation whole and only surfaced later, after
+        # both registries had been read, as a verify-time
+        # duplicate instead of a malformed manifest.
+        _key = os.path.normpath(item['path'])
+        if _key in _seen_paths:
+            raise ValueError('Duplicate path in imports manifest')
+        _seen_paths.add(_key)
     return manifest
 
 
@@ -116,6 +126,7 @@ def validate_sources(sources):
     _optional_strings(sources, ('captured_on',), 'sources manifest')
     if not sources['repositories']:
         raise ValueError('Invalid sources manifest: no pinned repositories recorded')
+    _seen_repos = set()
     for repo in sources['repositories']:
         if (type(repo) is not dict
                 or type(repo.get('path')) is not str or not repo['path']
@@ -124,6 +135,10 @@ def validate_sources(sources):
                 or not _COMMIT.match(repo['commit'])):
             raise ValueError('Invalid source repository record')
         _optional_strings(repo, ('url',), 'source repository')
+        _key = os.path.normpath(repo['path'])
+        if _key in _seen_repos:
+            raise ValueError('Duplicate path in sources manifest')
+        _seen_repos.add(_key)
     return sources
 
 
