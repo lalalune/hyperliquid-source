@@ -171,7 +171,7 @@ def generate(binary, out):
         raise ValueError("generate requires an exact out path")
     summary, rows = parse(binary)
     out.mkdir(parents=True, exist_ok=True)
-    (out/'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+    (out/'summary.json').write_text(json.dumps(summary, indent=2, allow_nan=False) + '\n')
     with (out/'descriptor-relocations.tsv').open('w', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(['slot_index','slot_va','relative_addend_va','paired_length_qword','raw_name_ascii','inside_count_5_slice'])
@@ -192,7 +192,7 @@ def main(argv=None):
     p.add_argument('--binary', type=Path, default=TARGET)
     p.add_argument('--out', type=Path, default=ROOT/'research/work-items/link-staking-action-decode-115')
     a = p.parse_args(argv)
-    print(json.dumps(generate(a.binary, a.out), indent=2))
+    print(json.dumps(generate(a.binary, a.out), indent=2, allow_nan=False))
 
 if __name__ == '__main__':
     main()
