@@ -80,13 +80,13 @@ def compare(t, target, frames, directory):
             field.pop('symbol')
         metrics = census.byte_progress.compare(body, code, fields)
         diffs = metrics['non_relocation_difference_offsets']
-        print('control', hex(a), len(body), metrics['raw_equal_bytes'], diffs[:32])
+        print('control', hex(a), len(body), metrics['raw_equal_bytes'], diffs[:32], flush=True)
         diagnostics[hex(a)] = dict(symbol=census.demangle([fn[0]])[0], compiled=digest(body),
                                    captured=digest(code), fields=fields, **metrics)
         if a == VOTES:
             assert not metrics['relocation_qualified'] and diffs[0] == 0x358
             assert body[0x358:0x35c] == bytes.fromhex('4883c720')
-            print('cleanup +0x358', body[0x358:0x360].hex(), code[0x358:0x360].hex())
+            print('cleanup +0x358', body[0x358:0x360].hex(), code[0x358:0x360].hex(), flush=True)
         else:
             assert metrics['relocation_qualified']
     a, caller, site, model = VALIDATOR, 0x30e1030, 0x30e1165, 'ValidatorState'
@@ -132,8 +132,8 @@ def compare(t, target, frames, directory):
                         **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
     pool.extend(body)
     print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-          len(rel), constants)
-    print('direct helper checks', helpers)
+          len(rel), constants, flush=True)
+    print('direct helper checks', helpers, flush=True)
     for r in rel:
         changed = bytearray(code)
         changed[r['offset']] ^= 1
@@ -169,7 +169,7 @@ def edges(t, target):
         (0x33194c0, 0x135, 0x372bc00), (0x318d340, 0x135, 0x373eb20),
     ]:
         assert (parent + off, 5, 'call', hex(child)) in ins(parent)
-        print(hex(parent+off), 'calls', hex(child))
+        print(hex(parent+off), 'calls', hex(child), flush=True)
     for parent, off, text in [
         (0x3202bc0, 0xaec, 'total_delegated'), (0x3202bc0, 0xe3e, 'delegator_to_epoch_delegation'),
         (0x372bc00, 0xb5, 'BridgeValidator'), (0x373eb20, 0xbd, 'CValidator'),
@@ -180,13 +180,13 @@ def edges(t, target):
         assert any(p == site and m == 'lea' and 'rip' in op for p, _, m, op in ins(parent))
         addr = site + 7 + struct.unpack('<i', t.read(site+3, 4))[0]
         assert t.read(addr, len(text)) == text.encode()
-        print(hex(site), hex(addr), text)
+        print(hex(site), hex(addr), text, flush=True)
     for a, stride, grow, skip in [(VALIDATOR, 64, 0x43bbb80, 0x55), (VOTES, 96, 0x43bbdb0, 0x26a)]:
         assert any(m == 'cmp' and op == 'ebx, ' + hex((1 << 20) // stride)
                    for _, _, m, op in ins(a))
         assert any(p == a+0x30 and m == 'je' and op == hex(a+skip) for p, _, m, op in ins(a))
         assert (grow + 0x2c, 6, 'mov', 'r9d, ' + hex(stride)) in ins(grow)
-        print(hex(a), stride, (1 << 20) // stride)
+        print(hex(a), stride, (1 << 20) // stride, flush=True)
     assert (0x372bcaa, 5, 'mov', 'ecx, 0xf') in ins(0x372bc00)
     assert (0x373ebd2, 5, 'mov', 'ecx, 0xa') in ins(0x373eb20)
     assert (0x36d263c, 3, 'mov', 'rsi, qword ptr [rdi]') in ins(0x36d2630)
@@ -202,12 +202,12 @@ def voter_control(target, directory):
     result = census.byte_progress.compare(outer[1], target.body(VOTES), census.rows_for(outer))
     assert result['non_relocation_difference_offsets'] == [856, 857, 859, 860, 861, 862, 863]
     print('named voters', digest(outer[1]), result['raw_equal_bytes'],
-          result['non_relocation_difference_offsets'])
+          result['non_relocation_difference_offsets'], flush=True)
     for name, a in [('BridgeValidator', 0x372bc00), ('CValidator', 0x373eb20)]:
         fn, = [f for f in visitors if name in f[0] and 'ValidatorState' not in f[0]
                and 'UserUsd' not in f[0]]
         body, code = fn[1], target.body(a)
-        print(name, hex(a), digest(body), len(body), len(code))
+        print(name, hex(a), digest(body), len(body), len(code), flush=True)
         if name == 'BridgeValidator':
             assert (len(body), len(code)) == (677, 678)
         else:
@@ -215,7 +215,7 @@ def voter_control(target, directory):
             result = census.byte_progress.compare(body, code, census.rows_for(fn))
             assert result['relocation_qualified']
             print('nested CValidator', result['raw_equal_bytes'],
-                  result['non_relocation_difference_offsets'][:12])
+                  result['non_relocation_difference_offsets'][:12], flush=True)
 
 
 if __name__ == '__main__':
@@ -226,7 +226,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     voter_control(target, args.voters)
     cies, frames = eh_frame_records(t.raw)
@@ -239,7 +239,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
