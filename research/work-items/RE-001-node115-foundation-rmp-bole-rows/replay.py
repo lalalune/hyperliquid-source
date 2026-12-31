@@ -77,7 +77,7 @@ def compare(t, target, frames, directory):
     metrics = census.byte_progress.compare(body, code, fields)
     assert metrics['relocation_qualified']
     print('nested', hex(TOKEN), len(body), metrics['raw_equal_bytes'],
-          metrics['non_relocation_difference_offsets'][:16])
+          metrics['non_relocation_difference_offsets'][:16], flush=True)
     diagnostics = {hex(TOKEN): dict(symbol=census.demangle([nested[0]])[0],
                                     compiled=digest(body), captured=digest(code),
                                     fields=fields, **metrics)}
@@ -124,8 +124,8 @@ def compare(t, target, frames, directory):
                         **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
     pool.extend(body)
     print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-          len(rel), constants)
-    print('direct helper checks', helpers)
+          len(rel), constants, flush=True)
+    print('direct helper checks', helpers, flush=True)
     assert code[0x2eb:0x2ed] == body[0x2eb:0x2ed] == bytes.fromhex('ff15')
     assert bindings[5] == ['0x64e6858', '0x43bc0c0']
     assert rel[5]['offset'] == 0x2ed and rel[5]['type'] == 9
@@ -163,18 +163,18 @@ def edges(t, target):
         (BOLE, 0x40c, 0x3da33b0), (0x3da33b0, 0x106, 0x39077c0),
     ]:
         assert (parent + off, 5, 'call', hex(child)) in ins(parent)
-        print(hex(parent+off), 'calls', hex(child))
+        print(hex(parent+off), 'calls', hex(child), flush=True)
     for off, text in [(0xce, 'BoleToken'), (0xfc, 'LegMap')]:
         site = TOKEN + off
         assert any(p == site and m == 'lea' and 'rip' in op for p, _, m, op in ins(TOKEN))
         addr = site + 7 + struct.unpack('<i', t.read(site+3, 4))[0]
         assert t.read(addr, len(text)) == text.encode()
-        print(hex(site), hex(addr), text)
+        print(hex(site), hex(addr), text, flush=True)
     for a, stride, grow, skip in [(BOLE, 80, 0x43bc0c0, 0x58), (TOKEN, 40, 0x43bbc60, 0x144)]:
         assert (a + 0x19, 6, 'cmp', 'ebx, ' + hex((1 << 20) // stride)) in ins(a)
         assert any(p == a+0x30 and m == 'je' and op == hex(a+skip) for p, _, m, op in ins(a))
         assert (grow + 0x2c, 6, 'mov', 'r9d, ' + hex(stride)) in ins(grow)
-        print(hex(a), stride, (1 << 20) // stride)
+        print(hex(a), stride, (1 << 20) // stride, flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -191,7 +191,7 @@ def unlinked(target, directory):
     grow, = [r for r in census.rows_for(fn) if r['offset'] == site + 1]
     assert grow['type'] == 4
     print('unlinked', len(body), digest(body), hex(site), body[site:site+5].hex(),
-          'target', len(code), code[site:site+6].hex())
+          'target', len(code), code[site:site+6].hex(), flush=True)
 
 
 if __name__ == '__main__':
@@ -202,7 +202,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     unlinked(target, args.control)
     cies, frames = eh_frame_records(t.raw)
@@ -215,7 +215,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
