@@ -86,4 +86,4 @@ if (P/'measurements.json').exists():
     assert comparable(builds)==comparable(expected['candidates']), 'candidate rebuild mismatch'
 (OUT/'measurements.json').write_text(json.dumps(result,indent=2)+'\n')
 (OUT/'raw.txt').write_text('\n'.join(raw)+'\n')
-print('PASS: digest, FDE extents, instruction checks, corruption/shift controls, six serial builds')
+print('PASS: digest, FDE extents, instruction checks, corruption/shift controls, six serial builds', flush=True)
