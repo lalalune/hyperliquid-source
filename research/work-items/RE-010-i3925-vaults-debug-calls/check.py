@@ -181,7 +181,7 @@ def main():
         print(hex(r['start']),r['end']-r['start'],len(r['slots']),len(r['fde'])//2,r['placed_sha256'])
     doc = dict(target_sha256=v.TARGET_SHA256,parent_packet=str(DEBUG),edges=edges,records=rows)
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(doc,indent=1)+'\n')
+        (HERE/'records.json').write_text(json.dumps(doc,indent=1, sort_keys=True)+'\n')
     assert json.loads((HERE/'records.json').read_text())==doc
     promote(data,parents,args.register)
 
