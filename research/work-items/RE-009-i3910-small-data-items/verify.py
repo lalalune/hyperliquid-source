@@ -398,10 +398,10 @@ def main():
     if args.rebuild or args.write:
         built = rebuild(image, args.write or args.rebuild)
         if args.write:
-            (HERE / 'records.json').write_text(json.dumps(built, indent=1) + '\n')
+            (HERE / 'records.json').write_text(json.dumps(built, indent=1, sort_keys=True) + '\n')
             (HERE / 'compiled.bin').write_bytes(b''.join(bytes.fromhex(r['body'])
                                                          for r in built['strings'] + built['tables']))
-            (HERE / 'entries.json').write_text(json.dumps(entries(built), indent=1) + '\n')
+            (HERE / 'entries.json').write_text(json.dumps(entries(built), indent=1, sort_keys=True) + '\n')
         require(built == json.loads((HERE / 'records.json').read_text()), 'the rebuild does not give records.json')
         print('rebuilt records equal records.json')
     records, blob = json.loads((HERE / 'records.json').read_text()), (HERE / 'compiled.bin').read_bytes()
