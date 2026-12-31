@@ -175,14 +175,14 @@ def main():
         "tools": {"python": sys.version.split()[0], "capstone": capstone.__version__},
     }
     records.update(collect(image))
-    (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
     bad = [a for a in records["anchors"] if not a.get("boundary")]
     bad += [s for s in records["slots"] if s["observed"] != s["expected"]]
     bad += [s for s in records["strings"] if s["observed"] != s["text"]]
     bad += [d for d in records["display"] if d["observed_case"] != d["expected_case"]
             or d["observed_string"] != d["expected_string"] or d["observed_length"] != d["expected_length"]]
     bad += [f for f in records["fdes"] if f["unwind_end"] != f["end"] or not f["linear_decode_complete"]]
-    print(json.dumps({"anchors": len(records["anchors"]), "problems": bad}, indent=1))
+    print(json.dumps({"anchors": len(records["anchors"]), "problems": bad}, indent=1, sort_keys=True))
     return 1 if bad else 0
 
 
