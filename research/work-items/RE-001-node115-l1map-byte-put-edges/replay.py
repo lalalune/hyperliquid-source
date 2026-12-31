@@ -80,7 +80,7 @@ def ring(defs, name, read, frames):
         else:
             assert a.bytes == b.bytes
     assert len(branches) == 2
-    print(hex(va), 'extent mismatch 268/269, grow E8 vs FF15, crossing branches', branches)
+    print(hex(va), 'extent mismatch 268/269, grow E8 vs FF15, crossing branches', branches, flush=True)
     return dict(frame=frames[va], symbol=name, source=source.hex(), target_sha256=parent.sha(target),
                 fields=fields, symbols=names, target_operands=[r[2] for r in roles],
                 branch_offsets=branches, comparison='extent mismatch, diagnostic only')
@@ -134,7 +134,7 @@ def compare(build, caller, read, frames):
         raw = sum(x == y for x, y in zip(code, target, strict=True))
         site = start + field['offset'] - 1
         print(hex(site), '->', hex(va), 'raw', raw, '/', len(code), 'outside fields',
-              len(code) - 4 * len(reloc), 'rejected shift, unequal lengths, bit flips', len(code))
+              len(code) - 4 * len(reloc), 'rejected shift, unequal lengths, bit flips', len(code), flush=True)
         result.append(dict(site=site, frame=frame, symbol=name, source=code.hex(),
                            source_sha256=parent.sha(code), target_sha256=parent.sha(target),
                            raw_equal=raw, fields=reloc, destinations=destinations, symbols=symbols,
@@ -148,7 +148,7 @@ def main():
         raise SystemExit('Assertions required')
     image = Path('artifacts/node/115/hl-node').read_bytes()
     assert parent.sha(image) == SHA == parent.SHA
-    print('RE-001 #3906 node #115', SHA)
+    print('RE-001 #3906 node #115', SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     frames = {f['start']: f for f in eh_frame_records(image)[1]}
     text = elf.get_section_by_name('.text')
@@ -164,7 +164,7 @@ def main():
     for slot, dest in slots.items():
         r = dyn[slot]
         assert (r['r_info_type'], r['r_info_sym'], r['r_addend']) == (8, 0, dest)
-        print('RELATIVE', hex(slot), hex(dest))
+        print('RELATIVE', hex(slot), hex(dest), flush=True)
     for dest in (NEXT[2], 0x43bd910):
         assert dest in frames
     stub = read(0x63f0a50, 6)
@@ -187,7 +187,7 @@ def main():
     if '--write' in sys.argv:
         saved.write_bytes(raw)
     assert raw == saved.read_bytes()
-    print('Two builds equal. Swapped allocation bindings rejected.', parent.sha(raw))
+    print('Two builds equal. Swapped allocation bindings rejected.', parent.sha(raw), flush=True)
 
 
 def unwind(obj, sym, frame, read):
@@ -220,7 +220,7 @@ def unwind(obj, sym, frame, read):
     # Only trailing DW_CFA_nop alignment can vary between object and link.
     n = min(len(src), len(dest))
     assert src[pos:n] == dest[pos:n] and not any(src[n:] + dest[n:])
-    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent')
+    print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent', flush=True)
     return dict(source_fde=src.hex(), target_fde=dest.hex(), source_cie=cie.hex(),
                 target_cie=tc.hex(), lsda=lsda.hex())
 
