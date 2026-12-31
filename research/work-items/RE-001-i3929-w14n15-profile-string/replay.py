@@ -138,7 +138,7 @@ def main():
         'instructions':len(evidence['facts']['instructions']),'callers':len(evidence['callers']),
         'controls_rejected':controls,'registry_overlap':False,'census_overlap':False,
         'historical_census_collision':'confirmed; focused regression remains failing',
-        'captured_target_executed':False},indent=2))
+        'captured_target_executed':False},indent=2), flush=True)
 
 if __name__ == '__main__':
     main()
