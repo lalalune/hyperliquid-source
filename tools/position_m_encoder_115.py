@@ -82,6 +82,20 @@ JUMPS = {0x448b010: ('e8', 5, ENCODER), 0x4648d41: ('e8', 5, ENTRY_START),
 KEY_LEA = (0x448afff, 0x7d13c1, b'M')
 
 
+
+def _sections_by_name_219_0004(rows):
+    # One name, one section: building this map by dict comprehension
+    # silently kept the last section when the ELF carried two with
+    # the same name, so which bytes a lookup read was decided by
+    # table order. Refuse duplicates (unique_sections siblings on
+    # the same pinned binary already require this).
+    out = {}
+    for row in rows:
+        if row['name'] in out:
+            raise ValueError('duplicate section name: ' + row['name'])
+        out[row['name']] = row
+    return out
+
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('read_va requires exact bytes data and exact positive int va/size')
@@ -168,7 +182,7 @@ def memcpy_slot(data):
     call = read_va(data, 0x4648da8, 6)
     if call[:2] != b'\xff\x15' or 0x4648da8 + 6 + struct.unpack('<i', call[2:])[0] != MEMCPY_SLOT:
         raise ValueError('encoder copy does not call slot 0x64df508')
-    secs = {s['name']: s for s in sections(data)}
+    secs = _sections_by_name_219_0004(sections(data))
     dynsym, dynstr = secs['.dynsym'], secs['.dynstr']
     for sec in sections(data):
         if sec['type'] != 4:
