@@ -25,6 +25,15 @@ RELA_DYN_OFF = 0x6BE8
 RELA_DYN_SIZE = 0x163CC8
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def compile_lib() -> tuple[bytes, str]:
     rustc = shutil.which("rustc")
     if not rustc:
@@ -54,7 +63,7 @@ def compile_lib() -> tuple[bytes, str]:
 
 
 def verify_all(run_self_test: bool = False) -> dict:
-    records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    records = json.loads((HERE / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_224_0234)
     bin_path = ROOT / records["target"]["path"]
     data = bin_path.read_bytes()
     actual_sha = hashlib.sha256(data).hexdigest()
