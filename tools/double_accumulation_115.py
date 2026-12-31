@@ -55,6 +55,21 @@ modulo 2**64 commutes, so the plain wrapping sum equals it.
 
 import math
 
+
+def _exact_int_value(value):
+    # int(1.9) truncates to 1 and int(True) is 1, so an
+    # inexact or bool field reads as the integer it does
+    # not spell instead of refusing like any other
+    # malformed numeric field.
+    if type(value) in (bool, float):
+        raise TypeError('numeric field is not an exact integer')
+    if type(value) is str:
+        text = value[1:] if value[:1] in ('+', '-') else value
+        if not text or any(c not in '0123456789' for c in text):
+            raise ValueError('numeric text is not an exact decimal spelling')
+    return int(value)
+
+
 MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 TWO63 = 1 << 63
@@ -191,7 +206,7 @@ def double_to_unsigned_bits(x):
         return _u64(t ^ TWO63)
     if not math.isfinite(x):
         return TWO63  # only -inf could reach here; not produced by the pass
-    t = int(x)
+    t = _exact_int_value(x)
     if t > TWO63 - 1 or t < -TWO63:
         return TWO63
     return _u64(t)
