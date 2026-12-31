@@ -138,7 +138,7 @@ def register(doc, body, report):
 if __name__ == "__main__":
     assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
     body, doc = inspect()
-    report = (json.dumps(doc, indent=1)+"\n").encode()
+    report = (json.dumps(doc, indent=1, sort_keys=True)+"\n").encode()
     for name, content in [("bodies.bin", body), ("comparison.json", report)]:
         if "--write" in sys.argv:
             (P/name).write_bytes(content)
