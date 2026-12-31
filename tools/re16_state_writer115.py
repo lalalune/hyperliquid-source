@@ -28,6 +28,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -648,7 +668,7 @@ def got_const(image, fn):
     if fn not in (E670, E740):
         return None
     slot = GOT_670 if fn == E670 else GOT_740
-    return image.relative.get(slot, int.from_bytes(image.read(slot, 8), "little"))
+    return _get_strict(image.relative, slot, int.from_bytes(image.read(slot, 8), "little"))
 
 
 def evaluate(image, fn, count, override=None, mut=frozenset(), stop_on_first=False, keep=None):
@@ -671,7 +691,7 @@ def evaluate(image, fn, count, override=None, mut=frozenset(), stop_on_first=Fal
         n += 1
         bad += not ok
         key = "error" if "error" in got else ">".join(r[0] for r in got["calls"] if r[0] not in ("dealloc", "eq_nocase")) or "early"
-        classes[key] = classes.get(key, 0) + 1
+        classes[key] = _get_strict(classes, key, 0) + 1
         if keep is not None:
             keep(i, c, got, ok)
         if stop_on_first and not ok:
@@ -817,10 +837,10 @@ def static_evidence(image):
                                          "direct_callers": [f"{v:#x}" for v in callers[0]],
                                          "relative_addends": [f"{v:#x}" for v in callers[1]]}
         for va, kind, target in mat.call_sites(decoded, lo, hi):
-            tgt = image.relative.get(target) if kind == "got" else target
+            tgt = _get_strict(image.relative, target) if kind == "got" else target
             calls.append({"fn": NAMEOF[fn], "site": f"{va:#x}", "kind": kind, "slot": f"{target:#x}" if kind == "got" else "-",
                           "target": f"{tgt:#x}" if tgt is not None else "reg",
-                          "role": HELPERS.get(tgt, "register call" if kind == "register" else "other"),
+                          "role": _get_strict(HELPERS, tgt, "register call" if kind == "register" else "other"),
                           "slot_users": len(slot_users(image, target)) if kind == "got" else 0})
     for va, hx, what in CHECKED:
         want = bytes.fromhex(hx)
