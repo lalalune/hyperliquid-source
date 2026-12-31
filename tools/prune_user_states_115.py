@@ -2527,7 +2527,7 @@ def render(evidence):
     results = evidence.pop("_results")
     case_lines = evidence.pop("_lines")
     controls = evidence.pop("_controls")
-    files = {"evidence.json": (json.dumps(evidence, indent=2, sort_keys=True) + "\n").replace("\x40", "[at]")}
+    files = {"evidence.json": (json.dumps(evidence, indent=2, sort_keys=True, allow_nan=False) + "\n").replace("\x40", "[at]")}
     files["cases.tsv"] = "\n".join(["closure\tlabel\toutcome"] + case_lines) + "\n"
     lines = ["function\tva\tkind\tresult\tkilled_by\treason"]
     for row_ in results:
@@ -2538,7 +2538,7 @@ def render(evidence):
     files["controls.tsv"] = "\n".join(["control\tdetected"] + ["%s\t%d" % (name, int(ok)) for name, ok in controls]) + "\n"
     summary = {"cases": evidence["cases"]["total"], "negative_controls": evidence["negative_controls"]["total"], "negative_detected": evidence["negative_controls"]["detected"],
                "mutants": sum(evidence["mutations"].values()), "mutants_killed": evidence["mutations"]["killed"], "mutants_survived": evidence["mutations"]["survived"], "mutants_unreached": evidence["mutations"]["unreached"]}
-    files["measure.json"] = json.dumps(summary, indent=2, sort_keys=True) + "\n"
+    files["measure.json"] = json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
