@@ -1,0 +1,1332 @@
+{
+  "schema_version": 1,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "components": [
+    "dex-registry",
+    "assets",
+    "l1-shared",
+    "evm-rpc"
+  ],
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "rustc_flags": [
+    "--target=x86_64-unknown-linux-gnu",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=on",
+    "-Csymbol-mangling-version=v0",
+    "-Cdebuginfo=0",
+    "--crate-type=lib",
+    "--emit=obj"
+  ],
+  "dual_clean_build_obj_sha256": "b260a367d13b689b142ca9e8d23db451e6f41e595d963a33d21db0cbba191133",
+  "total_objects": 25,
+  "total_bytes": 635,
+  "total_covered_refs": 26,
+  "per_component": {
+    "evm-rpc": {
+      "objects": 17,
+      "bytes": 435,
+      "covered_refs": 18
+    },
+    "assets": {
+      "objects": 1,
+      "bytes": 8,
+      "covered_refs": 1
+    },
+    "dex-registry": {
+      "objects": 5,
+      "bytes": 160,
+      "covered_refs": 5
+    },
+    "l1-shared": {
+      "objects": 2,
+      "bytes": 32,
+      "covered_refs": 2
+    }
+  },
+  "pointer_only_objects": 16,
+  "pointer_only_bytes": 504,
+  "pointer_only_reloc_slots": 63,
+  "records": [
+    {
+      "id": "node115-w5-data-evm-rpc-4307cd",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4392909,
+      "end": 4392927,
+      "size": 18,
+      "label": "format_args! template 'http_read_body:{}' (0x4307cd)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata.str1.1",
+      "data_offset": 0,
+      "target_body_sha256": "c71b81cf81c6f731ff558b3ec9abe92fb347ab659781fc188e5471f4e9854373",
+      "source_body_sha256": "c71b81cf81c6f731ff558b3ec9abe92fb347ab659781fc188e5471f4e9854373",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-43ddfc",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4447740,
+      "end": 4447785,
+      "size": 45,
+      "label": "format_args! template 'unable to parse raw transaction response: {}' (0x43ddfc)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata.str1.1",
+      "data_offset": 18,
+      "target_body_sha256": "dba3313db53489440b83a0c5e363b9bb3eb97ddd03e77de4d159bcfed2fc1d34",
+      "source_body_sha256": "dba3313db53489440b83a0c5e363b9bb3eb97ddd03e77de4d159bcfed2fc1d34",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-4411be",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4460990,
+      "end": 4461015,
+      "size": 25,
+      "label": "format_args! template 'http_send_request_raw:{}' (0x4411be)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata.str1.1",
+      "data_offset": 63,
+      "target_body_sha256": "78af4211b85d00e16d0038af4682ac21341cbdacb09397b8bbd3cefee84e96ec",
+      "source_body_sha256": "78af4211b85d00e16d0038af4682ac21341cbdacb09397b8bbd3cefee84e96ec",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-443e71",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4472433,
+      "end": 4472486,
+      "size": 53,
+      "label": "format_args! template 'unsupported chain for evm rpc tx forwarding chain={}' (0x443e71)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata.str1.1",
+      "data_offset": 88,
+      "target_body_sha256": "008abdb5763820a45fd4852fa27b41c7ac0a90a6253cea055d755dfed1daa7b6",
+      "source_body_sha256": "008abdb5763820a45fd4852fa27b41c7ac0a90a6253cea055d755dfed1daa7b6",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-443ea6",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4472486,
+      "end": 4472524,
+      "size": 38,
+      "label": "format_args! template 'unable to forward raw transaction: {}' (0x443ea6)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata.str1.1",
+      "data_offset": 141,
+      "target_body_sha256": "27a1c5c60852a17d0ceef3c01dad713d2cfe6fc518969a48b14739cc7267f19d",
+      "source_body_sha256": "27a1c5c60852a17d0ceef3c01dad713d2cfe6fc518969a48b14739cc7267f19d",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-assets-4597b8",
+      "component": "assets",
+      "section": ".rodata",
+      "address": 4560824,
+      "end": 4560832,
+      "size": 8,
+      "label": "f64 constant 1209600.0 (14 days in seconds) (0x4597b8)",
+      "referencing_function": "0x38d9ee0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata._RNvCsiDDfK8o91sf_15data_closure_w522F64_FOURTEEN_DAYS_SECS",
+      "data_offset": 179,
+      "target_body_sha256": "3acc18f0db7456366e17ac2c2d1fda1016cfe12398a5943afdba41c210b34740",
+      "source_body_sha256": "3acc18f0db7456366e17ac2c2d1fda1016cfe12398a5943afdba41c210b34740",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-4804ac",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4719788,
+      "end": 4719804,
+      "size": 16,
+      "label": "LLVM 4-entry relative switch jump table for 0x17480e0 (0x4804ac)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata._RNvCsiDDfK8o91sf_15data_closure_w513jt_4_distinct",
+      "data_offset": 187,
+      "target_body_sha256": "b05874db046dac229a2b492cfdb3f6dcee872bc088fc9ca1b31e6d3a01f265ee",
+      "source_body_sha256": "b05874db046dac229a2b492cfdb3f6dcee872bc088fc9ca1b31e6d3a01f265ee",
+      "relocations": null,
+      "jump_table_classes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "jump_table_block_offsets": [
+        69,
+        12778,
+        12765,
+        585
+      ]
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-4804bc",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4719804,
+      "end": 4719824,
+      "size": 20,
+      "label": "LLVM 5-entry relative switch jump table for 0x17480e0 (0x4804bc)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata._RNvCsiDDfK8o91sf_15data_closure_w513jt_5_distinct",
+      "data_offset": 203,
+      "target_body_sha256": "b05ccae2b15772a293c12e28332243f907c24598b821e778d93872b95b43e5e1",
+      "source_body_sha256": "b05ccae2b15772a293c12e28332243f907c24598b821e778d93872b95b43e5e1",
+      "relocations": null,
+      "jump_table_classes": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "jump_table_block_offsets": [
+        633,
+        12914,
+        12896,
+        691,
+        767
+      ]
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-4804d0",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4719824,
+      "end": 4719840,
+      "size": 16,
+      "label": "LLVM 4-entry relative switch jump table for 0x17480e0 (0x4804d0)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata._RNvCsiDDfK8o91sf_15data_closure_w513jt_4_distinct",
+      "data_offset": 223,
+      "target_body_sha256": "81b3f39963335b73013d54ef2f8a30998a4adb378741acc480550dacfb36a194",
+      "source_body_sha256": "81b3f39963335b73013d54ef2f8a30998a4adb378741acc480550dacfb36a194",
+      "relocations": null,
+      "jump_table_classes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "jump_table_block_offsets": [
+        810,
+        12992,
+        12977,
+        9828
+      ]
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-4804e0",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4719840,
+      "end": 4719856,
+      "size": 16,
+      "label": "LLVM 4-entry relative switch jump table for 0x17480e0 (0x4804e0)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata._RNvCsiDDfK8o91sf_15data_closure_w513jt_4_distinct",
+      "data_offset": 239,
+      "target_body_sha256": "a1268d747fc1605005b28b4a241a678d73a9ec737fe4773c70fb6ad14b9d2a26",
+      "source_body_sha256": "a1268d747fc1605005b28b4a241a678d73a9ec737fe4773c70fb6ad14b9d2a26",
+      "relocations": null,
+      "jump_table_classes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "jump_table_block_offsets": [
+        734,
+        12962,
+        12947,
+        1896
+      ]
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-4804f0",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4719856,
+      "end": 4719872,
+      "size": 16,
+      "label": "LLVM 4-entry relative switch jump table for 0x17480e0 (0x4804f0)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata._RNvCsiDDfK8o91sf_15data_closure_w513jt_4_distinct",
+      "data_offset": 255,
+      "target_body_sha256": "a5300864838fcbadc401b7ef1dd43d9bed641af5986c96db551047e501cb40aa",
+      "source_body_sha256": "a5300864838fcbadc401b7ef1dd43d9bed641af5986c96db551047e501cb40aa",
+      "relocations": null,
+      "jump_table_classes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "jump_table_block_offsets": [
+        1939,
+        13032,
+        13017,
+        5291
+      ]
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-4806a1",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4720289,
+      "end": 4720328,
+      "size": 39,
+      "label": "testnet EVM RPC URL 'https://rpc.hyperliquid-testnet.xyz/evm' (0x4806a1)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata..Lanon.bcb5c1c4767ec90466daf2455933825c.3",
+      "data_offset": 271,
+      "target_body_sha256": "acad657666ecc765dffd1cd12b22ea7c91b8fa3e2502fc146f37e5c30af95a03",
+      "source_body_sha256": "acad657666ecc765dffd1cd12b22ea7c91b8fa3e2502fc146f37e5c30af95a03",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-4806c8",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4720328,
+      "end": 4720359,
+      "size": 31,
+      "label": "mainnet EVM RPC URL 'https://rpc.hyperliquid.xyz/evm' (0x4806c8)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata..Lanon.bcb5c1c4767ec90466daf2455933825c.4",
+      "data_offset": 310,
+      "target_body_sha256": "d1fa881c41694e07e7dc7f9648b61a246920307d7b7ba7a349e7f6b82326d39f",
+      "source_body_sha256": "d1fa881c41694e07e7dc7f9648b61a246920307d7b7ba7a349e7f6b82326d39f",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-4806fd",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4720381,
+      "end": 4720393,
+      "size": 12,
+      "label": "HTTP header name 'Content-Type' (0x4806fd)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata..Lanon.bcb5c1c4767ec90466daf2455933825c.5",
+      "data_offset": 341,
+      "target_body_sha256": "85eb00994d09e4d052a0480491f909eaf1674566972877d1a5932d0f014444b7",
+      "source_body_sha256": "85eb00994d09e4d052a0480491f909eaf1674566972877d1a5932d0f014444b7",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-480709",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4720393,
+      "end": 4720415,
+      "size": 22,
+      "label": "UTC timestamp format '%Y-%m-%dT%H:%M:%S%.3fZ' (0x480709)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata..Lanon.bcb5c1c4767ec90466daf2455933825c.6",
+      "data_offset": 353,
+      "target_body_sha256": "c7bad0182676ce8b2accc1f3f0083214a0e99cbf4c2731a22a64170055789d8f",
+      "source_body_sha256": "c7bad0182676ce8b2accc1f3f0083214a0e99cbf4c2731a22a64170055789d8f",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-4807f9",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 4720633,
+      "end": 4720645,
+      "size": 12,
+      "label": "HTTP header name 'content-type' (0x4807f9)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata..Lanon.bcb5c1c4767ec90466daf2455933825c.7",
+      "data_offset": 375,
+      "target_body_sha256": "846b3a9229ce9875e7c7ade3e7361fab0c4e38d5bb471de2773ee121692b2b3d",
+      "source_body_sha256": "846b3a9229ce9875e7c7ade3e7361fab0c4e38d5bb471de2773ee121692b2b3d",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-602e58",
+      "component": "evm-rpc",
+      "section": ".rodata",
+      "address": 6303320,
+      "end": 6303344,
+      "size": 24,
+      "label": "EIP-7702 error string length table [28, 36, 28] paired with 0x6445a70 (0x602e58)",
+      "referencing_function": "0x2a07040",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata._RNvCsiDDfK8o91sf_15data_closure_w516EIP7702_ERR_LENS",
+      "data_offset": 387,
+      "target_body_sha256": "05cbb5def0bd7def8ec01a4c9c6b4f984fda7651463d80705bc0058bb5121927",
+      "source_body_sha256": "05cbb5def0bd7def8ec01a4c9c6b4f984fda7651463d80705bc0058bb5121927",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-dex-registry-608b08",
+      "component": "dex-registry",
+      "section": ".rodata",
+      "address": 6327048,
+      "end": 6327112,
+      "size": 64,
+      "label": "LLVM 16-entry relative switch jump table for deploy-action 0x2ba4330 (0x608b08)",
+      "referencing_function": "0x2ba4330",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata._RNvCsiDDfK8o91sf_15data_closure_w519jt_16_deploy_action",
+      "data_offset": 411,
+      "target_body_sha256": "232f6e6cc01870475bbfcf5e2393a7cce561553a1e2ebe4da5c4bf5520539b09",
+      "source_body_sha256": "232f6e6cc01870475bbfcf5e2393a7cce561553a1e2ebe4da5c4bf5520539b09",
+      "relocations": null,
+      "jump_table_classes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        4,
+        10,
+        11,
+        12,
+        4,
+        13
+      ],
+      "jump_table_block_offsets": [
+        2100,
+        40,
+        1988,
+        1196,
+        2680,
+        842,
+        314,
+        466,
+        142,
+        1572,
+        2680,
+        640,
+        984,
+        1766,
+        2680,
+        1330
+      ]
+    },
+    {
+      "id": "node115-w5-data-dex-registry-7cd098",
+      "component": "dex-registry",
+      "section": ".rodata",
+      "address": 8179864,
+      "end": 8179928,
+      "size": 64,
+      "label": "LLVM 16-entry relative switch jump table for deploy-action 0x444e060 (0x7cd098)",
+      "referencing_function": "0x444e060",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata._RNvCsiDDfK8o91sf_15data_closure_w519jt_16_deploy_action",
+      "data_offset": 475,
+      "target_body_sha256": "08b27bc32c5b7a59b1cd56cbf6c4f97cfd25f3a5126d859fa548757a11627ecf",
+      "source_body_sha256": "08b27bc32c5b7a59b1cd56cbf6c4f97cfd25f3a5126d859fa548757a11627ecf",
+      "relocations": null,
+      "jump_table_classes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        4,
+        10,
+        11,
+        12,
+        4,
+        13
+      ],
+      "jump_table_block_offsets": [
+        2100,
+        40,
+        1988,
+        1196,
+        2680,
+        842,
+        314,
+        466,
+        142,
+        1572,
+        2680,
+        640,
+        984,
+        1766,
+        2680,
+        1330
+      ]
+    },
+    {
+      "id": "node115-w5-data-l1-shared-60920c",
+      "component": "l1-shared",
+      "section": ".rodata",
+      "address": 6328844,
+      "end": 6328860,
+      "size": 16,
+      "label": "LLVM 4-entry relative switch jump table for 0x2bb7270 (0x60920c)",
+      "referencing_function": "0x2bb7270",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata._RNvCsiDDfK8o91sf_15data_closure_w513jt_4_distinct",
+      "data_offset": 539,
+      "target_body_sha256": "2f29dd8d4c549c4051eba6d46371ab9edb11b6bcc78ed522a9e6e3c297cc10a6",
+      "source_body_sha256": "2f29dd8d4c549c4051eba6d46371ab9edb11b6bcc78ed522a9e6e3c297cc10a6",
+      "relocations": null,
+      "jump_table_classes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "jump_table_block_offsets": [
+        7213,
+        2396,
+        7229,
+        7295
+      ]
+    },
+    {
+      "id": "node115-w5-data-l1-shared-927af8",
+      "component": "l1-shared",
+      "section": ".rodata",
+      "address": 9599736,
+      "end": 9599752,
+      "size": 16,
+      "label": "LLVM 4-entry symmetric (0,1,1,0) relative switch jump table for 0x55defd0 (0x927af8)",
+      "referencing_function": "0x55defd0",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata._RNvCsiDDfK8o91sf_15data_closure_w513jt_4_sym_0110",
+      "data_offset": 555,
+      "target_body_sha256": "6da5d4452df8381ecd4fb2209bb86f73dc7b68136c3c42bd04208397f5af18a8",
+      "source_body_sha256": "6da5d4452df8381ecd4fb2209bb86f73dc7b68136c3c42bd04208397f5af18a8",
+      "relocations": null,
+      "jump_table_classes": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "jump_table_block_offsets": [
+        155,
+        145,
+        145,
+        155
+      ]
+    },
+    {
+      "id": "node115-w5-data-dex-registry-924dbf",
+      "component": "dex-registry",
+      "section": ".rodata",
+      "address": 9588159,
+      "end": 9588164,
+      "size": 5,
+      "label": "serde field literal 'books' (0x924dbf)",
+      "referencing_function": "0x535ec80",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata..Lanon.bcb5c1c4767ec90466daf2455933825c.0",
+      "data_offset": 571,
+      "target_body_sha256": "6e317bcd6839e8877395411b47b2b89d2bae7ccb05f78cee32bcdf76b5294265",
+      "source_body_sha256": "6e317bcd6839e8877395411b47b2b89d2bae7ccb05f78cee32bcdf76b5294265",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-dex-registry-924dc4",
+      "component": "dex-registry",
+      "section": ".rodata",
+      "address": 9588164,
+      "end": 9588179,
+      "size": 15,
+      "label": "serde field literal 'funding_tracker' (0x924dc4)",
+      "referencing_function": "0x535ec80",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata..Lanon.bcb5c1c4767ec90466daf2455933825c.1",
+      "data_offset": 576,
+      "target_body_sha256": "da4796fee46609c7e4c6eb214bcd53ab2fe193d459ab69dd38c6d22b04f8625d",
+      "source_body_sha256": "da4796fee46609c7e4c6eb214bcd53ab2fe193d459ab69dd38c6d22b04f8625d",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-dex-registry-924dd3",
+      "component": "dex-registry",
+      "section": ".rodata",
+      "address": 9588179,
+      "end": 9588191,
+      "size": 12,
+      "label": "serde field literal 'twap_tracker' (0x924dd3)",
+      "referencing_function": "0x535ec80",
+      "source_file": "src.rs",
+      "compiled_section": ".rodata..Lanon.bcb5c1c4767ec90466daf2455933825c.2",
+      "data_offset": 591,
+      "target_body_sha256": "1e89f15f6571ba5eb92d51f123c9629185fd8b8852d4e404b73f054c5b685741",
+      "source_body_sha256": "1e89f15f6571ba5eb92d51f123c9629185fd8b8852d4e404b73f054c5b685741",
+      "relocations": null
+    },
+    {
+      "id": "node115-w5-data-evm-rpc-640f180",
+      "component": "evm-rpc",
+      "section": ".data.rel.ro",
+      "address": 104919424,
+      "end": 104919456,
+      "size": 32,
+      "label": "hashbrown empty RawTable (ctrl -> 0x450150 EMPTY_GROUP + 24 zero bytes; covers 0x640f180 & 0x640f190)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w515EMPTY_RAW_TABLE",
+      "data_offset": 603,
+      "target_body_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "source_body_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 4522320
+        }
+      ],
+      "covered_addresses": [
+        "0x640f180",
+        "0x640f190"
+      ]
+    }
+  ],
+  "pointer_only_records": [
+    {
+      "id": "node115-w5-ptronly-641ce88",
+      "components": [
+        "dex-registry",
+        "assets",
+        "l1-shared"
+      ],
+      "section": ".data.rel.ro",
+      "address": 104976008,
+      "end": 104976016,
+      "size": 8,
+      "shape_kind": "local_key",
+      "target_kind": "text",
+      "label": "std::thread::local::LocalKey<Cell<(u64,u64)>> (RandomState TLS accessor -> 0x1879450) (0x641ce88)",
+      "referencing_function": "0x18e0d90",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w515LOCAL_KEY_INNER",
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 25662544
+        }
+      ],
+      "exclusion_reason": "All 8 bytes (1 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-6420040",
+      "components": [
+        "dex-registry",
+        "assets",
+        "l1-shared"
+      ],
+      "section": ".data.rel.ro",
+      "address": 104988736,
+      "end": 104988744,
+      "size": 8,
+      "shape_kind": "local_key",
+      "target_kind": "text",
+      "label": "std::thread::local::LocalKey<Cell<(u64,u64)>> (RandomState TLS accessor -> 0x1d92440) (0x6420040)",
+      "referencing_function": "0x1e14ba0",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w515LOCAL_KEY_INNER",
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 31007808
+        }
+      ],
+      "exclusion_reason": "All 8 bytes (1 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-64624c8",
+      "components": [
+        "dex-registry",
+        "assets",
+        "l1-shared"
+      ],
+      "section": ".data.rel.ro",
+      "address": 105260232,
+      "end": 105260240,
+      "size": 8,
+      "shape_kind": "local_key",
+      "target_kind": "text",
+      "label": "std::thread::local::LocalKey<Cell<(u64,u64)>> (RandomState TLS accessor -> 0x3000c80) (0x64624c8)",
+      "referencing_function": "0x2fec920",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w515LOCAL_KEY_INNER",
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 50334848
+        }
+      ],
+      "exclusion_reason": "All 8 bytes (1 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-647b330",
+      "components": [
+        "dex-registry",
+        "assets",
+        "l1-shared"
+      ],
+      "section": ".data.rel.ro",
+      "address": 105362224,
+      "end": 105362232,
+      "size": 8,
+      "shape_kind": "local_key",
+      "target_kind": "text",
+      "label": "std::thread::local::LocalKey<Cell<(u64,u64)>> (RandomState TLS accessor -> 0x3f1a8a0) (0x647b330)",
+      "referencing_function": "0x3fac2d0",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w515LOCAL_KEY_INNER",
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 66168992
+        }
+      ],
+      "exclusion_reason": "All 8 bytes (1 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-64978f0",
+      "components": [
+        "dex-registry",
+        "assets",
+        "l1-shared"
+      ],
+      "section": ".data.rel.ro",
+      "address": 105478384,
+      "end": 105478392,
+      "size": 8,
+      "shape_kind": "local_key",
+      "target_kind": "text",
+      "label": "std::thread::local::LocalKey<Cell<(u64,u64)>> (RandomState TLS accessor -> 0x484e0a0) (0x64978f0)",
+      "referencing_function": "0x48398b0",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w515LOCAL_KEY_INNER",
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 75817120
+        }
+      ],
+      "exclusion_reason": "All 8 bytes (1 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-644f608",
+      "components": [
+        "dex-registry"
+      ],
+      "section": ".data.rel.ro",
+      "address": 105182728,
+      "end": 105182792,
+      "size": 64,
+      "shape_kind": "str_ptr_8",
+      "target_kind": "rodata",
+      "label": "SubDeployerVariant 8-entry &str pointer table for 0x2bc71a0 (0x644f608)",
+      "referencing_function": "0x2bc71a0",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w525SUB_DEPLOYER_VARIANT_PTRS",
+      "target_body_sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 6343085
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 4556320
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 6343099
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 6341792
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 6343112
+        },
+        {
+          "offset": 40,
+          "width": 8,
+          "kind": 8,
+          "addend": 6341916
+        },
+        {
+          "offset": 48,
+          "width": 8,
+          "kind": 8,
+          "addend": 6342611
+        },
+        {
+          "offset": 56,
+          "width": 8,
+          "kind": 8,
+          "addend": 6343121
+        }
+      ],
+      "exclusion_reason": "All 64 bytes (8 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-648e110",
+      "components": [
+        "dex-registry"
+      ],
+      "section": ".data.rel.ro",
+      "address": 105439504,
+      "end": 105439568,
+      "size": 64,
+      "shape_kind": "str_ptr_8",
+      "target_kind": "rodata",
+      "label": "SubDeployerVariant 8-entry &str pointer table for 0x44a48f0 (0x648e110)",
+      "referencing_function": "0x44a48f0",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w525SUB_DEPLOYER_VARIANT_PTRS",
+      "target_body_sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 8195756
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 4556320
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 8195770
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 8195783
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 8195789
+        },
+        {
+          "offset": 40,
+          "width": 8,
+          "kind": 8,
+          "addend": 8195798
+        },
+        {
+          "offset": 48,
+          "width": 8,
+          "kind": 8,
+          "addend": 8195803
+        },
+        {
+          "offset": 56,
+          "width": 8,
+          "kind": 8,
+          "addend": 8195812
+        }
+      ],
+      "exclusion_reason": "All 64 bytes (8 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-64ab8e8",
+      "components": [
+        "dex-registry"
+      ],
+      "section": ".data.rel.ro",
+      "address": 105560296,
+      "end": 105560360,
+      "size": 64,
+      "shape_kind": "str_ptr_8",
+      "target_kind": "rodata",
+      "label": "SubDeployerVariant 8-entry &str pointer table for 0x54a1340 (0x64ab8e8)",
+      "referencing_function": "0x54a1340",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w525SUB_DEPLOYER_VARIANT_PTRS",
+      "target_body_sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 9605248
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 4556320
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 9605262
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 9605275
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 9605281
+        },
+        {
+          "offset": 40,
+          "width": 8,
+          "kind": 8,
+          "addend": 9605290
+        },
+        {
+          "offset": 48,
+          "width": 8,
+          "kind": 8,
+          "addend": 9605295
+        },
+        {
+          "offset": 56,
+          "width": 8,
+          "kind": 8,
+          "addend": 9605304
+        }
+      ],
+      "exclusion_reason": "All 64 bytes (8 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-6433cd0",
+      "components": [
+        "assets"
+      ],
+      "section": ".data.rel.ro",
+      "address": 105069776,
+      "end": 105069800,
+      "size": 24,
+      "shape_kind": "str_ptr_3",
+      "target_kind": "rodata",
+      "label": "MarginMode 3-entry &str pointer table ['normal','noCross','strictIsolated'] for 0x25132f0 (0x6433cd0)",
+      "referencing_function": "0x25132f0",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w519THREE_STR_PTR_TABLE",
+      "target_body_sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 6285549
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 6286100
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 6286107
+        }
+      ],
+      "exclusion_reason": "All 24 bytes (3 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-64a1fc8",
+      "components": [
+        "assets"
+      ],
+      "section": ".data.rel.ro",
+      "address": 105521096,
+      "end": 105521120,
+      "size": 24,
+      "shape_kind": "str_ptr_3",
+      "target_kind": "rodata",
+      "label": "MarginMode 3-entry &str pointer table ['normal','noCross','strictIsolated'] for 0x4fecdb0 (0x64a1fc8)",
+      "referencing_function": "0x4fecdb0",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w519THREE_STR_PTR_TABLE",
+      "target_body_sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 9675641
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 9675647
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 9675654
+        }
+      ],
+      "exclusion_reason": "All 24 bytes (3 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-6445a70",
+      "components": [
+        "evm-rpc"
+      ],
+      "section": ".data.rel.ro",
+      "address": 105142896,
+      "end": 105142920,
+      "size": 24,
+      "shape_kind": "str_ptr_3",
+      "target_kind": "rodata",
+      "label": "EIP-7702 error 3-entry &str pointer table paired with 0x602e58 for 0x2a07040 (0x6445a70)",
+      "referencing_function": "0x2a07040",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w519THREE_STR_PTR_TABLE",
+      "target_body_sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 9706755
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 9706783
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 9706819
+        }
+      ],
+      "exclusion_reason": "All 24 bytes (3 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-6403fc0",
+      "components": [
+        "evm-rpc"
+      ],
+      "section": ".data.rel.ro",
+      "address": 104873920,
+      "end": 104873960,
+      "size": 40,
+      "shape_kind": "bytes_vtable_5",
+      "target_kind": "text",
+      "label": "bytes::Bytes 5-fn-pointer custom vtable for 0x17480e0 (0x6403fc0)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w518BYTES_VTABLE_SHAPE",
+      "target_body_sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 23182624
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 23182880
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 23182720
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 23183024
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 23182560
+        }
+      ],
+      "exclusion_reason": "All 40 bytes (5 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-6404008",
+      "components": [
+        "evm-rpc"
+      ],
+      "section": ".data.rel.ro",
+      "address": 104873992,
+      "end": 104874032,
+      "size": 40,
+      "shape_kind": "bytes_vtable_5",
+      "target_kind": "text",
+      "label": "bytes::Bytes 5-fn-pointer custom vtable for 0x17480e0 (0x6404008)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w518BYTES_VTABLE_SHAPE",
+      "target_body_sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 23182576
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 23182688
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 23182656
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 23183008
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 23182416
+        }
+      ],
+      "exclusion_reason": "All 40 bytes (5 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-64040c0",
+      "components": [
+        "evm-rpc"
+      ],
+      "section": ".data.rel.ro",
+      "address": 104874176,
+      "end": 104874216,
+      "size": 40,
+      "shape_kind": "bytes_vtable_5",
+      "target_kind": "text",
+      "label": "bytes::Bytes 5-fn-pointer custom vtable for 0x17480e0 (0x64040c0)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w518BYTES_VTABLE_SHAPE",
+      "target_body_sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 23184848
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 23185328
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 23185008
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 23184816
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 23184368
+        }
+      ],
+      "exclusion_reason": "All 40 bytes (5 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-64040e8",
+      "components": [
+        "evm-rpc"
+      ],
+      "section": ".data.rel.ro",
+      "address": 104874216,
+      "end": 104874256,
+      "size": 40,
+      "shape_kind": "bytes_vtable_5",
+      "target_kind": "text",
+      "label": "bytes::Bytes 5-fn-pointer custom vtable for 0x17480e0 (0x64040e8)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w518BYTES_VTABLE_SHAPE",
+      "target_body_sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 23184928
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 23185760
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 23185440
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 23184816
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 23184576
+        }
+      ],
+      "exclusion_reason": "All 40 bytes (5 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    },
+    {
+      "id": "node115-w5-ptronly-6453c10",
+      "components": [
+        "evm-rpc"
+      ],
+      "section": ".data.rel.ro",
+      "address": 105200656,
+      "end": 105200696,
+      "size": 40,
+      "shape_kind": "bytes_vtable_5",
+      "target_kind": "text",
+      "label": "bytes::Bytes 5-fn-pointer custom vtable for 0x17480e0 (0x6453c10)",
+      "referencing_function": "0x17480e0",
+      "source_file": "src.rs",
+      "compiled_section": ".data.rel.ro._RNvCsiDDfK8o91sf_15data_closure_w518BYTES_VTABLE_SHAPE",
+      "target_body_sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+      "relocations": [
+        {
+          "offset": 0,
+          "width": 8,
+          "kind": 8,
+          "addend": 48580992
+        },
+        {
+          "offset": 8,
+          "width": 8,
+          "kind": 8,
+          "addend": 23182880
+        },
+        {
+          "offset": 16,
+          "width": 8,
+          "kind": 8,
+          "addend": 23182720
+        },
+        {
+          "offset": 24,
+          "width": 8,
+          "kind": 8,
+          "addend": 48581024
+        },
+        {
+          "offset": 32,
+          "width": 8,
+          "kind": 8,
+          "addend": 48580976
+        }
+      ],
+      "exclusion_reason": "All 40 bytes (5 x 8 B slots) are covered by R_X86_64_RELATIVE relocations (0 non-relocation bytes); tools/byte_progress.py (`len(masks) < len(target)`) excludes pointer-only tables from research/data-windows/*.json."
+    }
+  ]
+}
