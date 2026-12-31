@@ -209,7 +209,7 @@ def main():
         with tempfile.TemporaryDirectory() as t:
             doc, blob = records(cfg, Node(), Build(cfg, Path(t)))
         if a.write:
-            (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
+            (HERE / 'records.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
             (HERE / 'bodies.bin').write_bytes(blob)
             full, node = bytearray(blob), Node()
             for r in doc['records']:
