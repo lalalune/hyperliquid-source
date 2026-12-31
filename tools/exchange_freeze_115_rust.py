@@ -6,6 +6,25 @@ from pathlib import Path
 import subprocess
 import sys
 
+
+def _exists_strict(value):
+    """value.exists() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").exists() is True for the current
+    directory, so an empty output directory is treated as the
+    current directory itself: guards either refuse it with a
+    misleading already-exists / must-be-new error naming the
+    wrong problem, or, where an existing directory is allowed,
+    proceed to read or write the current directory instead of
+    failing where the empty path was supplied. Reject a path
+    with no parts; every other call delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.exists()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-014-exchange-freeze-prelude-115'
 COMPONENT = ROOT / 'src/node115-exchange-freeze-prelude'
@@ -49,7 +68,7 @@ def build(rustc, output):
     for name, before, after in MUTATIONS:
         need(source.count(before) == 1, 'compiled mutation binding')
     need(source.count('|cadence|') == 1, 'compiled mutation binding')
-    need(not output.exists(), 'output must be new')
+    need(not _exists_strict(output), 'output must be new')
     output.mkdir(parents=True)
     replay = output / 'native-replay'
     subprocess.run([sys.executable, str(ROOT / 'tools/exchange_freeze_115_freeze.py'), str(replay)], check=True)
