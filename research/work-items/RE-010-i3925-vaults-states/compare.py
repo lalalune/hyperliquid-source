@@ -130,7 +130,7 @@ def main():
                             destinations=dests, witnesses=row, negative_controls=neg))
     doc = dict(packet=PACKET, target_sha256=v.TARGET_SHA256, records=records, rejected=rejected)
     files = {'object.bin': body, 'bodies.bin': b''.join(placed),
-             'records.json': (json.dumps(doc, indent=1)+'\n').encode()}
+             'records.json': (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()}
     for file, content in files.items():
         if args.write:
             (HERE/file).write_bytes(content)
