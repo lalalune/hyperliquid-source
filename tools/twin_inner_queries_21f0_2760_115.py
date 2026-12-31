@@ -311,7 +311,7 @@ def twin_query(obj, tag, u32, pair_a, pair_b=None, pair_c=None,
         message = build_message(u32, pair_a, pair_b, pair_c)
         value = handler(index)
         framed = frame(value, tag, message)
-    except (ValueError, LengthError):
+    except BaseException:
         if counter_before is not missing:
             obj.counter30 = counter_before
         raise
