@@ -48,7 +48,7 @@ class GuardedLimbAddTests(unittest.TestCase):
     def test_render_exact_evidence(self):
         valid = {'a': [1, True, None, 'x'], 'b': {'c': 2}}
         self.assertEqual(bind.render(valid),
-                         (json.dumps(valid, indent=2) + '\n').encode())
+                         (json.dumps(valid, indent=2, sort_keys=True) + '\n').encode())
         class SubStr(str):
             pass
         class SubInt(int):
