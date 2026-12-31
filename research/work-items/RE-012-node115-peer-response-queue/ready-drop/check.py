@@ -104,7 +104,7 @@ for name,(start,end),(raw,block) in zip(["ReadyHeader","ReadyBody"], ranges,firs
                         source_sha256=sha(program),object_section_sha256=sha(raw),raw_equal=equal,
                         relocations=records,placed_equal=len(raw),placed_sha256=sha(placed),
                         target_body_sha256=sha(target),masks=[]))
-(out/"results.json").write_text(json.dumps(dict(target_sha256=digest,bodies=results),indent=2)+"\n")
+(out/"results.json").write_text(json.dumps(dict(target_sha256=digest,bodies=results),indent=2, sort_keys=True)+"\n")
 baseline = here.parent.parent/"RE-012-node115-frame-read/rebuilt.hex"
 for record,offset in zip(results,[1866,2139],strict=True):
     old = bytes.fromhex(baseline.read_text())[offset:offset+141]
