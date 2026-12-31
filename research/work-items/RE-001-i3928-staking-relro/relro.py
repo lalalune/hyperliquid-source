@@ -162,7 +162,7 @@ def register(results, write):
         for s in r['slots']:
             print('   slot', s['offset'], hex(s['addend']), s['kind'], s['name'][:90])
     report = (json.dumps(dict(target_sha256=scan.SHA256, builds=BUILDS, metrics=stats,
-                              sections=records), indent=1) + chr(10)).encode()
+                              sections=records), indent=1, sort_keys=True) + chr(10)).encode()
     shards = {}
     for row in rows:
         shard = shards.setdefault(shard_path(row['component'], row.get('dependency')),
@@ -175,10 +175,10 @@ def register(results, write):
         (ROOT / REPORT).write_bytes(report)
         index['evidence_sha256'].update({SOURCE: digest(data), REPORT: digest(report)})
         for path, shard in sorted(shards.items()):
-            (ROOT / path).write_text(json.dumps(shard, separators=(',', ':')) + chr(10))
+            (ROOT / path).write_text(json.dumps(shard, separators=(',', ':'), sort_keys=True) + chr(10))
             if path not in index.setdefault('shards', []):
                 index['shards'].append(path)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + chr(10))
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2, sort_keys=True) + chr(10))
     require((ROOT / SOURCE).read_bytes() == data and (ROOT / REPORT).read_bytes() == report
             and all(bp.load_registry(ROOT, p) == s and p in index['shards'] for p, s in shards.items()), 'replay')
     print('All', len(rows), 'sections equal outside their RELATIVE slots; every slot target checked.')
