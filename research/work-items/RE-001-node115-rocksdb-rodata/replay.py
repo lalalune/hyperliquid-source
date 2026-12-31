@@ -106,8 +106,8 @@ def pack(probe, objects, mapped, merged, placed, ro, rb, starts, seen):
         block.extend(data)
         records.append([hex(va), len(data), gap, u, name, cells, bases])
     require(len(records) == 816 and len(targets) == 1022 and len(block) == 83842, "layout")
-    print(len(records), "inputs,", padding, "alignment bytes,", len(targets), "PC32 cells")
-    print(moved, "cells using secondary bases,", wrong, "invalid starts using section base")
+    print(len(records), "inputs,", padding, "alignment bytes,", len(targets), "PC32 cells", flush=True)
+    print(moved, "cells using secondary bases,", wrong, "invalid starts using section base", flush=True)
     return bytes(block), records
 
 
@@ -157,7 +157,7 @@ def references(q, objects, reverse, pools, rb, stop, seen, windows, text):
             base = pools[key]
             require(a == base+value-start and base <= dest < base+finish-start, "source fragment")
             refs[key].append(ref)
-    print(len(direct), "block references,", sum(map(len,refs.values())), "pool references")
+    print(len(direct), "block references,", sum(map(len,refs.values())), "pool references", flush=True)
     return direct, refs
 
 
@@ -165,15 +165,15 @@ def main(directory, write):
     q = json.loads((LINK/"linked-comparison.json").read_bytes())
     db.check_lock()
     image = db.checked(NODE, db.prior.TARGET)
-    print(db.prior.TARGET, "node #115")
+    print(db.prior.TARGET, "node #115", flush=True)
     require(q["target_sha256"] == db.prior.TARGET, "target")
     elf = db.ELFFile(BytesIO(image))
     section = elf.get_section_by_name(".rodata")
     rb, ro = section["sh_addr"], section.data()
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         probe, objects, mapped, merged = db.probe(directory.resolve(), Path(tmp))
-    print(db.RDB, "librocksdb.a")
-    print(db.SNAPPY, "libsnappy.a")
+    print(db.RDB, "librocksdb.a", flush=True)
+    print(db.SNAPPY, "libsnappy.a", flush=True)
     frames = {r["start"]:r for r in db.prior.fde_extents(image)[1] if r["section"] == ".text"}
     placed, reverse, _ = db.linked_text(objects, mapped, db.read_censuses()[0], frames)
     starts, seen = disassemble(q["text_layout"], rb, rb+len(ro))
@@ -236,10 +236,10 @@ def main(directory, write):
         else:
             admit(a, data, f"RocksDB/Snappy merge unit at {a:#x}", "Complete SHF_MERGE unit with PC32 xref")
             records.append([hex(a), n, strings, width, refs[key]])
-    print("excluded", dict(rejected))
-    print(len(records), "merge fragments,", len(compiled)-len(block)+2, "bytes")
-    print(len(rows), "windows,", len(compiled), "bytes")
-    print(digest(compiled), "compiled.bin")
+    print("excluded", dict(rejected), flush=True)
+    print(len(records), "merge fragments,", len(compiled)-len(block)+2, "bytes", flush=True)
+    print(len(rows), "windows,", len(compiled), "bytes", flush=True)
+    print(digest(compiled), "compiled.bin", flush=True)
     report = (json.dumps(dict(target_sha256=db.prior.TARGET, rocksdb_sha256=db.RDB,
                               snappy_sha256=db.SNAPPY, sections=sections, block_refs=direct,
                               fragments=records), separators=(",", ":"))+"\n").encode()
@@ -261,7 +261,7 @@ def main(directory, write):
     checked = [r for r in coverage["data_windows"] if r["evidence"] == REPORT]
     require(len(checked) == len(rows) and all(r["raw_equal"] and not r["relocation_bytes"]
             for r in checked), "coverage")
-    print("Raw equal without masks. Both shifts and selected bit flips rejected for every section.")
+    print("Raw equal without masks. Both shifts and selected bit flips rejected for every section.", flush=True)
 
 
 if __name__ == "__main__":
