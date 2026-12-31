@@ -188,7 +188,7 @@ def main():
                        env=dict(os.environ, CARGO_TARGET_DIR=build, RUSTFLAGS="-Csave-temps"))
         report, source, linked = generate(Path(build)/"release/deps", image, frames, sec, links)
     refs = scan(frames)
-    for name, data in [("records.json", (json.dumps(report, indent=2)+"\n").encode()),
+    for name, data in [("records.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()),
                        ("xrefs.json", (json.dumps(refs, sort_keys=True)+"\n").encode()),
                        ("source.bin", source), ("linked.bin", linked)]:
         path = HERE / name
