@@ -2643,9 +2643,9 @@ def render(result, image):
         "controls": len(controls), "controls_detected": detected,
         "vacant_twin_same_shape": same, "vacant_twin_rows_that_differ": diffs, "vacant_twin_rows": total,
     }
-    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True) + "\n"
+    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n"
     files["measure.json"] = json.dumps({"cases": result["case_count"], "negative_controls": len(controls), "negative_detected": detected,
-                                        "byte_edits_survived": len(survivors)}, indent=1, sort_keys=True) + "\n"
+                                        "byte_edits_survived": len(survivors)}, indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
@@ -2673,7 +2673,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (args.out / name).write_text(text, encoding="ascii", newline="\n")
-    print(json.dumps({"files": sorted(files)}))
+    print(json.dumps({"files": sorted(files)}, allow_nan=False))
     return 0
 
 
