@@ -41,4 +41,4 @@ def render():
 if __name__=='__main__':
  data=render();(P/'cases.tsv').write_bytes(data)
  j={'cases':len(data.splitlines()),'sha256':hashlib.sha256(data).hexdigest(),'new_rust_exists_at_freeze':(R/'src/node115-lz4-match-extension').exists(),'oracle_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'target_sha256':'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301','basis':'Complete helper instructions and independent byte-prefix oracle; no captured execution/emulation'}
- (P/'freeze.json').write_text(json.dumps(j,indent=2)+'\n');print(json.dumps(j))
+ (P/'freeze.json').write_text(json.dumps(j,indent=2, sort_keys=True)+'\n');print(json.dumps(j, sort_keys=True))
