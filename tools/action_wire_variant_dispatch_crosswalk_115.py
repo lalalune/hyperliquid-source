@@ -228,7 +228,7 @@ def write_packet(out=OUT):
         "special_below_base_variant": "VoteGlobal",
         "runtime_object_identity_claimed": False,
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
     files = [out / "crosswalk.tsv", out / "summary.json"]
     manifest_rows = []
     for path in sorted(files, key=lambda path: path.name):
@@ -238,7 +238,7 @@ def write_packet(out=OUT):
             name = path.name
         manifest_rows.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {name}\n")
     manifest = "".join(manifest_rows)
-    (out / "MANIFEST.sha256").write_text(manifest, encoding="ascii")
+    (out / "MANIFEST.sha256").write_text(manifest, encoding="ascii", newline="\n")
     return table_base, rows
 
 
