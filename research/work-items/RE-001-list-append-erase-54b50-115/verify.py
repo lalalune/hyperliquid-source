@@ -130,7 +130,7 @@ if (HERE / "relocations.txt").read_text() != "":
 
 # 8. Semantic records only.
 records = json.loads((HERE / "records.json").read_text())
-blob = json.dumps(records)
+blob = json.dumps(records, sort_keys=True)
 if "mnemonic" in blob or "instructions" in blob:
     fail("records.json carries line-level detail")
 for key in ("target", "routines", "census", "consumers", "algorithm"):
