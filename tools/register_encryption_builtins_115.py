@@ -274,12 +274,12 @@ def manager_op(manager_addr, op):
     op 0 returns the typeinfo address, op 1 clones the functor,
     op 2 and op 3 are no-ops here (op 2 returns false, op 3
     destroys nothing for these stateless lambdas)."""
-    if op == 0:
+    if (type(op) is int and op == 0):
         for info in CREATORS.values():
             if info["manager"] == manager_addr:
                 return info["typeinfo"]
         raise KeyError(manager_addr)
-    if op == 1:
+    if (type(op) is int and op == 1):
         return "clone"
     if op in (2, 3):
         return False
