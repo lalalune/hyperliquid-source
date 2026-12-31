@@ -61,6 +61,15 @@ WAVE3_PACKETS = {
 }
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def _rustc_cmd():
     env_rustc = os.environ.get("RUSTC_195")
     if env_rustc and Path(env_rustc).is_file():
@@ -287,7 +296,7 @@ def main():
         print("WROTE records.json:", json.dumps(stats))
         return
 
-    committed = json.loads((HERE / "records.json").read_text())
+    committed = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     stats = verify_records(committed, tgt)
     if args.rebuild:
         rebuilt = compile_records()
