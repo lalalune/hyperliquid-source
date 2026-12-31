@@ -226,7 +226,7 @@ def main():
             negatives[name] = dict(source_length=len(body), target_length=len(code))
             print(name, 'rejected', len(body), 'vs', len(code))
     payload = json.dumps(dict(target_sha256=rep.readers.SHA, records=records,
-                              controls=controls, negatives=negatives), indent=2)+'\n'
+                              controls=controls, negatives=negatives), indent=2, sort_keys=True)+'\n'
     bodies = b''.join(bytes.fromhex(s['body']) for s in selected)
     if args.write:
         report.write_text(payload)
