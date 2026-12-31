@@ -229,7 +229,7 @@ if __name__ == "__main__":
     assert gaps == {"0x1d020b0", "0x2470ac0", "0x2303500"} and len(report["helpers"]) == 31
     for address, row in report["helpers"].items():
         print(address, row["native_bytes"], row["source_bytes"], row["equal"], row.get("raw_equal", "-"))
-    for file, data in [("census.json", (json.dumps(report, separators=(",", ":"))+"\n").encode()),
+    for file, data in [("census.json", (json.dumps(report, separators=(",", ":"), sort_keys=True)+"\n").encode()),
                        ("bodies.bin", bodies), ("helpers.bin", helpers)]:
         path = HERE / file
         if args.write:
