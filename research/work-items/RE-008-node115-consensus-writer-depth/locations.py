@@ -136,7 +136,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as temp:
         doc = collect(Path(temp), Target())
     path = THIS / "locations.json"
-    data = (json.dumps(doc, indent=2)+"\n").encode()
+    data = (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
     if args.write and not path.exists():
         path.write_bytes(data)
     check(path.read_bytes() == data, "Location replay")
