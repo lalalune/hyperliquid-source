@@ -99,7 +99,7 @@ def _is_ascii_digits(s):
 
 
 def _to_utf8(s):
-    return s.encode("utf-8") if isinstance(s, str) else bytes(s)
+    return s.encode("utf-8") if type(s) is str else bytes(s)
 
 
 def _is_ascii_digits_bytes(b):
