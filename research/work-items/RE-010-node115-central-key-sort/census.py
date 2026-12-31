@@ -218,7 +218,7 @@ def main():
     doc = dict(target_sha256=x86_115.SHA256, rust=rust, flags=FLAGS, types=TYPES, probe=PROBE,
                source_sha256=sha(SOURCE.read_bytes()), lock_sha256=sha((HARNESS/"Cargo.lock").read_bytes()),
                records=[record], unmatched=paths)
-    for file, data in [("census.json", (json.dumps(doc, indent=2, default=bytes.hex)+"\n").encode()),
+    for file, data in [("census.json", (json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True)+"\n").encode()),
                        ("bodies.bin", raw)]:
         if args.write:
             (HERE/file).write_bytes(data)
