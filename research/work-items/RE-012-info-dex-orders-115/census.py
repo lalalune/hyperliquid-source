@@ -214,7 +214,7 @@ def census(build):
     doc = dict(target_sha256=q["SHA"], records=[row, outer, first, cleanup], route=route, controls=controls,
                gaps=gaps, uncredited_helpers=helpers,
                sources={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in files})
-    return (json.dumps(doc, indent=2) + "\n").encode(), bodies
+    return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode(), bodies
 
 
 def build_delta(records, bodies_sha, census_sha):
