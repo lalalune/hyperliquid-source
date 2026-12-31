@@ -2397,6 +2397,8 @@ def main():
     parser = argparse.ArgumentParser(description="Regenerate the BLAKE2 F precompile evidence for node #115.")
     parser.add_argument("--out", required=True, help="evidence folder to regenerate")
     args = parser.parse_args()
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     print(json.dumps(build(args.out), sort_keys=True))
 
 
