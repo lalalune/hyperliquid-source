@@ -95,7 +95,7 @@ def main():
               'qualified', r['relocation_qualified'])
     three['controls'](t, row, b)
     print('rejected 304 bit flips, truncation, changed CFA, extent and LSDA')
-    for name, content in [('release.json', (json.dumps(report, indent=2)+'\n').encode()), ('release.bin', b+bad)]:
+    for name, content in [('release.json', (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()), ('release.bin', b+bad)]:
         if args.write:
             (HERE/name).write_bytes(content)
         check((HERE/name).read_bytes() == content, 'drift '+name)
