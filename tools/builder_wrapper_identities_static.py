@@ -82,6 +82,24 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+import struct as _exact_struct
+
+def _exact_unpack_from(fmt, data, *args, **kwargs):
+    # struct.unpack_from(fmt, bytearray/memoryview) reads a
+    # mutable respelling of the evidence bytes, so a buffer
+    # that can change under the reader reads as the exact
+    # bytes it does not spell. Evidence bytes are exact.
+    if type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
+    return _exact_struct.unpack_from(fmt, data, *args, **kwargs)
+
+def _exact_unpack(fmt, data, *args, **kwargs):
+    if type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
+    return _exact_struct.unpack(fmt, data, *args, **kwargs)
+
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = (ROOT / 'research/work-items/'
           'RE-005-node115-builder-wrapper-identities')
@@ -394,7 +412,7 @@ def pin(body, rel, expected, message):
 
 
 def call_target(body, rel, base):
-    return base + rel + 5 + struct.unpack_from('<i', body, rel + 1)[0]
+    return base + rel + 5 + _exact_unpack_from('<i', body, rel + 1)[0]
 
 
 def branch_target(body, rel, base, size):
