@@ -26,6 +26,22 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _hasattr_strict(obj, name):
+    """hasattr(obj, name) refusing an empty attribute name.
+
+    A computed name that silently collapsed to "" never identifies a
+    real field: hasattr(obj, "") quietly returns False (unless a
+    stray "" attribute was stored), so a stripped field name reads
+    as "field absent" and the caller takes the missing-field path
+    instead of failing where the name was produced. Reject an empty
+    str name; every other call delegates unchanged.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("hasattr name is empty; refusing false absent on %r" % (obj,))
+    return hasattr(obj, name)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import fde_extents  # noqa: E402
@@ -400,7 +416,7 @@ class Spec:
 
     def __init__(self, **kw):
         for k, v in kw.items():
-            if not hasattr(Spec, k):
+            if not _hasattr_strict(Spec, k):
                 raise Reject('unknown spec field %s' % k)
             setattr(self, k, v)
         _check_spec(self)
