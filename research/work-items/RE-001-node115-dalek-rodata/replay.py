@@ -115,7 +115,7 @@ def main(out, archive, write):
                     and data == node.read(a, n) and units.setdefault(a, data) == data, "literal")
             refs.setdefault(a, []).append(dict(consumer=hex(f), lea=hex(i.address),
                 instruction=i.bytes.hex(), offset=off, addend=-4, code_sha256=row["unlinked_sha256"]))
-            print(hex(f), hex(i.address), i.bytes.hex(), hex(a), names[data])
+            print(hex(f), hex(i.address), i.bytes.hex(), hex(a), names[data], flush=True)
     require(set(units.values()) == names.keys() and len(units) == 6
             and sum(map(len, refs.values())) == 15, "all inputs")
     rows, records, compiled = [], [], bytearray()
@@ -128,7 +128,7 @@ def main(out, archive, write):
             bad[off] ^= 1
             require(bp.compare_data(bad, data, [], {}, a)["raw_difference_offsets"] == [off],
                     "bit control")
-        print(hex(a), n, names[data], h)
+        print(hex(a), n, names[data], h, flush=True)
         records.append(dict(address=hex(a), size=n, source=names[data], sha256=h, refs=refs[a]))
         rows.append(dict(id=f"node115-dalek-{a:x}", target="node115", component="foundation",
                          dependency="vendored-crates", section=".rodata", address=a, size=n,
@@ -139,9 +139,9 @@ def main(out, archive, write):
                          source=dict(path=SOURCE, encoding="binary", offset=len(compiled),
                                      length=n, body_sha256=h)))
         compiled.extend(data)
-    print(scan.SHA256, "node #115")
-    print(len(rows), "sections,", len(compiled), "bytes")
-    print(digest(compiled), "compiled.bin")
+    print(scan.SHA256, "node #115", flush=True)
+    print(len(rows), "sections,", len(compiled), "bytes", flush=True)
+    print(digest(compiled), "compiled.bin", flush=True)
     report = (json.dumps(dict(target_sha256=scan.SHA256, crate_sha256=crate_hash,
                               sections=records), indent=2)+"\n").encode()
     index = json.loads((ROOT / INDEX).read_bytes(), object_pairs_hook=bp.unique_object)
@@ -162,7 +162,7 @@ def main(out, archive, write):
     checked = [r for r in coverage["data_windows"] if r["evidence"] == REPORT]
     require(len(checked) == len(rows) and all(r["raw_equal"] and not r["relocation_bytes"]
             for r in checked), "coverage")
-    print("Raw equal without masks. Both shifts and three bit flips rejected for every section.")
+    print("Raw equal without masks. Both shifts and three bit flips rejected for every section.", flush=True)
 
 
 if __name__ == "__main__":
