@@ -849,7 +849,7 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
-        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+        if code in (0, 6, 7) and self.of is None:
             # OF is undefined after a shift/rotate with masked count
             # greater than 1 (Intel SDM); a condition reading it must
             # halt instead of consuming an invented/stale value.
