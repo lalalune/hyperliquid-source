@@ -338,6 +338,8 @@ if __name__ == '__main__':
     ap.add_argument('--binary', type=Path, default=TARGET)
     ap.add_argument('--output', type=Path, default=ROOT / 'work/entry-start115')
     args = ap.parse_args()
+    if not args.output.parts:
+        ap.error('--output must not be empty')
     r = generate(args.binary, args.output)
     print(json.dumps({'functions': len(r['owners']),
                       'bytes': sum(x['bytes'] for x in r['owners']), 'executed': False}))
