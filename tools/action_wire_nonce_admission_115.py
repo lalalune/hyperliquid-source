@@ -2220,7 +2220,7 @@ def build_tree(mem, keys):
 
 def two_slices(cap, head, length):
     """Front and back slice (start, end) element indexes of the ring, as the body hands them to the fold."""
-    if length == 0:
+    if (type(length) is int and length == 0):
         return (head, 0, 0, 0)
     if head + length <= cap:
         return (head, head + length, 0, 0)
