@@ -44,7 +44,7 @@ def replay():
         expected = list(csv.DictReader(f, delimiter='\t'))
     require(len(expected) == len({r['va'] for r in expected}) == 83, 'incomplete replay inventory')
     total = equal = raw = fields = mutations = truncated = 0
-    print('Linux x86-64 node #115 SHA-256', SHA)
+    print('Linux x86-64 node #115 SHA-256', SHA, flush=True)
     for row in expected:
         start = int(row['va'], 16)
         end = start + int(row['size'])
@@ -95,9 +95,9 @@ def replay():
         equal += actual['equal_non_relocation_bytes']
         fields += len(rels)
         print(row['va'], row['size'], prior['id'], actual['raw_equal_bytes'],
-              actual['equal_non_relocation_bytes'], len(rels), digest(captured))
-    print('FDEs', len(expected), 'bytes', total, 'equal raw', raw, 'equal outside fields', equal)
-    print('relocations', fields, 'rejected byte changes', mutations, 'rejected truncations', truncated)
+              actual['equal_non_relocation_bytes'], len(rels), digest(captured), flush=True)
+    print('FDEs', len(expected), 'bytes', total, 'equal raw', raw, 'equal outside fields', equal, flush=True)
+    print('relocations', fields, 'rejected byte changes', mutations, 'rejected truncations', truncated, flush=True)
 
 
 if __name__ == '__main__':
