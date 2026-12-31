@@ -74,13 +74,13 @@ def register(document):
         'source_kind': 'first-party clean-room rebuild',
         'boundary_basis': 'Complete FDE equal to the compiler function outside its relocation fields',
         'evidence': evidence, 'relocations': {'path': evidence, 'pointer': ['records', 0, 'relocations']}}]
-    SHARD.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''))
+    SHARD.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + ('\n' if raw.endswith('\n') else ''))
     path = ROOT / 'research/byte-windows.json'
     raw = path.read_text()
     value = json.loads(raw)
     for name in ('rebuilt.bin', 'records.json'):
         value['evidence_sha256'][f'{LINK.REL}/{name}'] = LINK.sha((PACKET / name).read_bytes())
-    path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''))
+    path.write_text(json.dumps(value, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + ('\n' if raw.endswith('\n') else ''))
 
 
 def main():
@@ -90,7 +90,7 @@ def main():
     for name in ('check', 'write', 'register'):
         action.add_argument('--' + name, action='store_true')
     args = parser.parse_args()
-    encode = lambda value: (json.dumps(value, indent=1) + '\n').encode()  # noqa: E731
+    encode = lambda value: (json.dumps(value, indent=1, sort_keys=True) + '\n').encode()  # noqa: E731
     if args.objects:
         fresh = encode(extract(args.objects))
         if args.write:
@@ -104,7 +104,7 @@ def main():
             and (PACKET / 'records.json').read_bytes() == encode(document), 'Committed evidence differs')
     if args.register:
         register(document)
-    print(json.dumps(document['summary']))
+    print(json.dumps(document['summary'], sort_keys=True))
 
 
 if __name__ == '__main__':
