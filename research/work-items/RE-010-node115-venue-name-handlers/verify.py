@@ -236,10 +236,10 @@ def main(argv=None):
     if args.negative:
         out = negative()
         require(not out["relocation_qualified"], "negative control must fail")
-        print(json.dumps(out))
+        print(json.dumps(out, sort_keys=True))
         return
     record, bodies = run()
-    text = json.dumps(record, indent=1) + "\n"
+    text = json.dumps(record, indent=1, sort_keys=True) + "\n"
     if args.write:
         (HERE / "records.json").write_text(text)
         for k, body in bodies.items():
@@ -251,7 +251,7 @@ def main(argv=None):
     for c in record["copies"]:
         print(json.dumps(dict(start=hex(c["start"]), router=c["router"], layout=c["layout"], raw_equal=c["raw_equal_bytes"], size=SIZE,
                               relocation_bytes=c["relocation_bytes"],
-                              fields=[(f["label"], f["destination"], f.get("got_entry", "data" if ("arms" in f or "literal" in f) else "direct")) for f in c["relocations"]])))
+                              fields=[(f["label"], f["destination"], f.get("got_entry", "data" if ("arms" in f or "literal" in f) else "direct")) for f in c["relocations"]]), sort_keys=True))
 
 
 if __name__ == "__main__":
