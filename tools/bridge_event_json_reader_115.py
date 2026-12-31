@@ -36,6 +36,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -75,7 +95,7 @@ _decode_merged = jr.decode
 def decode_with_nop(image, va):
     """merged decoder plus the multi-byte nop (66/2e prefixes, 0f 1f /0 with a register-base modrm); the nop is
     modelled as a jump to the next instruction, which has the same effect on registers, memory and flags"""
-    hit = image.icache.get(va)
+    hit = _get_strict(image.icache, va)
     if hit is not None:
         return hit
     raw = image.read(va, 16)
@@ -548,8 +568,8 @@ def build(data, step=8):
                 names = [e[0] for e in evs]
                 label = 'err:' + '+'.join(names[-2:] if names and names[-1] == 'finish' else names[-1:])
             key = (va, steps, label)
-            path_counts[key] = path_counts.get(key, 0) + 1
-            outcome_counts[(va, label)] = outcome_counts.get((va, label), 0) + 1
+            path_counts[key] = _get_strict(path_counts, key, 0) + 1
+            outcome_counts[(va, label)] = _get_strict(outcome_counts, (va, label), 0) + 1
             for scope, name, kw in mutations:
                 if scope in (kind, 'both'):
                     mut_total[name] += 1
