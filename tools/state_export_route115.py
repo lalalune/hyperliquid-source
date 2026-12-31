@@ -18,6 +18,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -329,7 +349,7 @@ class StubMachine(base.Machine):
         return v
 
     def arg(self, reg):
-        v = self.get(reg, 64)
+        v = _get_strict(self, reg, 64)
         if v is None:
             fail(f"unknown argument register at {self.pc:#x}")
         return v
@@ -344,10 +364,10 @@ class StubMachine(base.Machine):
         self.store(at, 8, value)
 
     def call(self, target, where):
-        role = self.sites.get(where - self.start)
+        role = _get_strict(self.sites, where - self.start)
         if role is None:
             fail(f"call at {where:#x} is outside the call-site table")
-        a = [self.get(r, 64) for r in (base.RDI, base.RSI, base.RDX, base.RCX, base.R8)]
+        a = [_get_strict(self, r, 64) for r in (base.RDI, base.RSI, base.RDX, base.RCX, base.R8)]
         fb, rep = self.fb, self.rep
         rax = 0
         if role == "components":
@@ -445,7 +465,7 @@ def run_copy(binary, start, path, rep, extra=EXTRA):
     except base.Done as done:
         if done.how == "noreturn":
             return m.trace, "noreturn"
-        return m.trace, m.get(base.RAX, 64)
+        return m.trace, _get_strict(m, base.RAX, 64)
     raise ToolError("evaluator stopped without returning")
 
 
@@ -501,7 +521,7 @@ def check_role_table(binary):
         elif offsets != reference:
             fail(f"copy {start:#x} call-site offsets differ")
         for i, (_, _, target) in enumerate(sites):
-            want = SHARED_TARGETS.get(ROLES[i])
+            want = _get_strict(SHARED_TARGETS, ROLES[i])
             if want is not None and target != want:
                 fail(f"copy {start:#x} role {ROLES[i]} targets {target:#x}")
 
@@ -561,11 +581,11 @@ def run_stream(binary, emit_rows=None):
             text = trace_text(trace, rv)
             copy_digest.update(text.encode() + b"\n")
             for label in labels:
-                stats["labels"][label] = stats["labels"].get(label, 0) + 1
+                stats["labels"][label] = _get_strict(stats["labels"], label, 0) + 1
                 by_copy = stats["copy_labels"].setdefault(start, {})
-                by_copy[label] = by_copy.get(label, 0) + 1
+                by_copy[label] = _get_strict(by_copy, label, 0) + 1
             for item in trace:
-                stats["roles"][item[0]] = stats["roles"].get(item[0], 0) + 1
+                stats["roles"][item[0]] = _get_strict(stats["roles"], item[0], 0) + 1
             if ci == 3 and i < PROBE_CASES:
                 probes.append((path, rep, trace, rv))
             if emit_rows is not None and i < SAMPLE_ROWS:
