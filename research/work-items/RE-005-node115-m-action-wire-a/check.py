@@ -88,8 +88,8 @@ def comparison_key(obj):
 report = dict(target_sha256=c.SHA, symbol=symbol, target_frame=node.frames[c.VA],
               raw_difference_offsets=diff, shifted_operands=moved, local_edges=graph(target),
               object_relocations=rows)
-for name, data in (("body.bin", raw), ("comparison.json", (json.dumps(report)+"\n").encode()),
-                   ("candidate.json", (json.dumps(candidate,indent=2)+"\n").encode())):
+for name, data in (("body.bin", raw), ("comparison.json", (json.dumps(report, sort_keys=True)+"\n").encode()),
+                   ("candidate.json", (json.dumps(candidate,indent=2, sort_keys=True)+"\n").encode())):
     if sys.argv[2:] == ["--record"]:
         (here/name).write_bytes(data)
     if name == "comparison.json":
