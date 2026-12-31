@@ -73,6 +73,15 @@ BUMP = X.HEAP_BASE + 0x20000
 NICHE = 0x8000000000000000
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Machine(X.Machine):
     """x86_115 Machine plus the fs segment override used by Tokio's thread-local context."""
 
@@ -664,7 +673,7 @@ def main():
     else:
         if (HERE / "vectors.tsv").read_text() != tsv:
             raise SystemExit("vectors.tsv differs from the replay")
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
         if retained["cases"] != json.loads(json.dumps(records)):
             raise SystemExit("records.json cases differ from the replay")
         if controls and retained["controls"] != controls:
