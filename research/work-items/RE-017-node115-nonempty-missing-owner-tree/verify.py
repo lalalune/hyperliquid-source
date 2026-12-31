@@ -98,7 +98,7 @@ def tests(scratch, probe):
         node((("A", 11),)), node((("C", 33),)), node((("E", 55),)),
     ))}
     source = scratch / "independent-tree.json"
-    source.write_text(json.dumps(tree))
+    source.write_text(json.dumps(tree, sort_keys=True))
 
     def observed(order):
         wire = (bytes(10) + bytes([0x31] * 20) + bytes([len(order)])
@@ -107,7 +107,7 @@ def tests(scratch, probe):
         origin = scratch / "wire.bin"
         origin.write_bytes(wire)
         result = resolve(origin, sha(wire), source, sha(source.read_bytes()), probe)
-        print(json.dumps(result))
+        print(json.dumps(result, sort_keys=True))
         return result
 
     available = observed("ECBAE")
@@ -139,6 +139,6 @@ if __name__ == "__main__":
         probe = build(args.repo.resolve(), scratch)
         if args.wire:
             result = resolve(*supplied, probe)
-            print(json.dumps(result))
+            print(json.dumps(result, sort_keys=True))
             raise SystemExit(0 if result["status"] == "materialized" else 1)
         tests(scratch, probe)
