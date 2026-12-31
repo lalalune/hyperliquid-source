@@ -33,7 +33,7 @@ def words(packet, suffixes):
     names = subprocess.run(["git", "ls-files", "research/work-items/" + packet], cwd=ROOT, capture_output=True, text=True, check=True)
     for name in names.stdout.split():
         if name.endswith(suffixes):
-            text += "\n" + (ROOT / name).read_text(errors="replace")
+            text += "\n" + (ROOT / name).read_text(errors="replace", encoding="utf-8")
     ids = set(re.findall(r"\w+", text))
     return text, ids | {re.sub("_(.)", lambda m: m[1].upper(), i) for i in ids}
 
@@ -95,10 +95,10 @@ def pointed(image, va):
 
 def content(write):
     image = engine.Image()
-    origins = json.loads((HERE / "origins.json").read_text())
-    known = json.loads((HERE / "texts.json").read_text())
+    origins = json.loads((HERE / "origins.json").read_text(encoding="utf-8"))
+    known = json.loads((HERE / "texts.json").read_text(encoding="utf-8"))
     rows = []
-    for r in json.loads((HERE / "comparison.json").read_text())["records"]:
+    for r in json.loads((HERE / "comparison.json").read_text(encoding="utf-8"))["records"]:
         origin = origins.get(hex(r["start"]))
         for off, _, _, va, _, section, basis, note in r["fields"]:
             if basis != "read" or section not in (".rodata", ".data.rel.ro"):
@@ -116,9 +116,9 @@ def content(write):
     text = json.dumps({"fields": rows}, indent=0, ensure_ascii=False).replace(",\n\"", ", \"").replace(",\n", ", ").replace("], [", "],\n[") + "\n"
     path = HERE / "content.json"
     if write:
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8")
     else:
-        engine.need(path.read_text() == text, "content.json is not what #115 and the sources give")
+        engine.need(path.read_text(encoding="utf-8") == text, "content.json is not what #115 and the sources give")
     count = Counter((kind, how) for _, _, kind, _, how, _ in rows)
     print(json.dumps({"%s: %s" % k: v for k, v in sorted(count.items())}, indent=1))
     places = Counter(re.sub(r"^/rustc/\w+/library/|^/home/ubuntu/hl/code_Mainnet/z_vendor/", "", t) for _, _, k, t, _, _ in rows if k == "Location")
@@ -128,7 +128,7 @@ def content(write):
 
 def select():
     """The engine's selection over the rows of windows.json, whatever owner or tag they have. The rows keep both."""
-    starts, shards = {int(a, 16) for a in json.loads((HERE / "windows.json").read_text())}, engine.shards
+    starts, shards = {int(a, 16) for a in json.loads((HERE / "windows.json").read_text(encoding="utf-8"))}, engine.shards
 
     def chosen():
         for path, doc in shards():
