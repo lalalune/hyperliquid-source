@@ -39,9 +39,9 @@ def build(rustc, output):
     subprocess.run([sys.executable, str(ROOT / 'tools/varint_size_state_115_freeze.py'), str(replay)], check=True)
     for file in ('owners.json', 'native-controls.json'):
         need((replay / file).read_bytes() == (PACKET / file).read_bytes(), 'native evidence differs: ' + file)
-    freeze = json.loads((PACKET / 'FREEZE.json').read_text())
+    freeze = json.loads((PACKET / 'FREEZE.json').read_text(encoding="utf-8"))
     need(not freeze['new115_source_exists'], 'expected pre115source freeze')
-    current = json.loads((replay / 'FREEZE.json').read_text())
+    current = json.loads((replay / 'FREEZE.json').read_text(encoding="utf-8"))
     for field in freeze:
         if field != 'new115_source_exists':
             need(current[field] == freeze[field], 'freeze differs: ' + field)
@@ -81,7 +81,7 @@ def build(rustc, output):
         need(answer == expected, 'compiled Rust differs')
         need(smoke(COMPONENT / 'lib.rs', folder) == 0, 'native smoke failed')
         profiles[str(opt)] = {'rows': freeze['rows'], 'match': True, 'stdout_sha256': sha(answer)}
-    source = (COMPONENT / 'lib.rs').read_text(); controls = []
+    source = (COMPONENT / 'lib.rs').read_text(encoding="utf-8"); controls = []
     for name, before, after in [
         ('marker-precommit', '    *counter = marked;', '    // omit marker precommit'),
         ('payload-charge', 'marked.checked_add(length - 1)', 'marked.checked_add(length)'),
