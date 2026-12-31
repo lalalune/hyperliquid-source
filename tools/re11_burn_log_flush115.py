@@ -977,6 +977,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        ap.error('--out must not be empty')
     s = generate(args.out)
     print(json.dumps({k: s[k] for k in ("cases", "mismatches")}), json.dumps(s["controls"]["counted"]),
           json.dumps(s["controls"]["detected"]))
