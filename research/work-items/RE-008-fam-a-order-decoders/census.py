@@ -103,7 +103,7 @@ def write(dirs):
     doc = {'target_sha256': base.SHA, 'windows_total': len(windows), 'bytes_total': sum(w['end'] - w['start'] for w in windows),
            'raw_equal_bytes': sum(w['raw_equal_bytes'] for w in windows), 'unique_bodies': len(where),
            'claimed_functions': len(want), 'claimed_bytes': sum(t.fde[a] - a for a in want), 'not_matched': dict(sorted(missed.items())), 'windows': windows}
-    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
     report(doc)
 
 
@@ -128,14 +128,14 @@ def register():
                      'source_kind': 'first-party clean-room rebuild',
                      'boundary_basis': 'Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length', 'evidence': rel + '/census.json',
                      'relocations': {'path': rel + '/census.json', 'pointer': ['windows', i, 'relocations']}})
-    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': rows}, separators=(',', ':')) + '\n')
+    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': rows}, separators=(',', ':'), sort_keys=True) + '\n')
     path = ROOT / 'research/byte-windows.json'
     index = json.loads(path.read_text())
     if SHARD not in index['shards']:
         index['shards'] = sorted(index['shards'] + [SHARD]) if index['shards'] == sorted(index['shards']) else index['shards'] + [SHARD]
     for name in ('bodies.bin', 'census.json'):
         index['evidence_sha256'][f'{rel}/{name}'] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    path.write_text(json.dumps(index, separators=(',', ':')) + '\n')
+    path.write_text(json.dumps(index, separators=(',', ':'), sort_keys=True) + '\n')
     print('registered', len(rows))
 
 
