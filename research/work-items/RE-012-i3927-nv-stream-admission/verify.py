@@ -171,7 +171,7 @@ def main():
     builds = rebuild() if args.rebuild else json.loads(path.read_bytes())
     record, body = measure(image, builds)
     for file, value in [(path, builds), (HERE/"records.json", record), (HERE/"placed.bin", body)]:
-        raw = value if isinstance(value, bytes) else (json.dumps(value, indent=2)+"\n").encode()
+        raw = value if isinstance(value, bytes) else (json.dumps(value, indent=2, sort_keys=True)+"\n").encode()
         if args.write:
             file.write_bytes(raw)
         require(file.read_bytes() == raw, file.name)
