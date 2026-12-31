@@ -168,7 +168,7 @@ def main():
      'controls':controls,'shim_sha256':sha(SHIM.read_bytes()),'options_error_sha256':sha(OPTIONS_ERROR),
      'versions':{'rustc':run(['rustc','+1.95.0','-Vv']).strip(),'cc':run(['cc','--version']).splitlines()[0],
        'capstone':capstone.__version__,'pyelftools':elftools.__version__}}
-    (WORK/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+    (WORK/'observations.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     (WORK/'target.asm').write_text(asm(body,START));(WORK/'source.asm').write_text(asm(source,0));(WORK/'source-body.bin').write_bytes(source)
     for f in ['observations.json','target.asm','source.asm','source-body.bin']:
         if (HERE/f).exists():assert (HERE/f).read_bytes()==(WORK/f).read_bytes(),f
