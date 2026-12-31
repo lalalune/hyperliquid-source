@@ -41,6 +41,28 @@ performs before each append.
 
 import math
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 MAX_LEN = 0x3FFFFFFFFFFFFFFF
 RESERVE = 0x4E20  # 20000, the reserve(0x4e20) in ToString
 SNPRINTF_BUF = 0xC8  # 200-byte stack buffer at rsp+0x70 (max 199 chars + NUL)
@@ -321,7 +343,7 @@ def stats_copy_site(dst, src):
     dst[0x538] = qword538
     dst[0x540] = byte540
     raw = {"ptr": ptr, "control": ctrl}
-    dst_slot = {"ptr": dst.get(0x548), "control": dst.get(0x550)}
+    dst_slot = {"ptr": _get_strict(dst, 0x548), "control": _get_strict(dst, 0x550)}
     use = shared_ptr_copy(dst_slot, raw)
     dst[0x548] = dst_slot["ptr"]
     dst[0x550] = dst_slot["control"]
