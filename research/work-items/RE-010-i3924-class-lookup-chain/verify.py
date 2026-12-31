@@ -252,7 +252,7 @@ def main():
             results.append(general)
     require(results[0] == results[1], "second build")
     result = results[0]
-    data = json.dumps(result,indent=2)+"\n"
+    data = json.dumps(result,indent=2, sort_keys=True)+"\n"
     path = HERE/"records-both-writers.json"
     if sys.argv[1:] == ["--write"]:
         path.write_text(data)
