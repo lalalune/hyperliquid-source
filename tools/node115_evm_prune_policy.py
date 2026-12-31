@@ -644,7 +644,7 @@ def collect(im, out):
              'name_input_domain_size':256,'name_diagnostic_bound':params['name_diagnostic_bound'],'parameters':params,
              'suppressed_name_bytes':[i for i in range(256) if name_suppressed(i,params)],
              'limitations':'Selected static instructions, conditional models and FDE extents; no target execution, complete CFG, Rust reconstruction or component gate.'}
-    (out/'summary.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n',encoding='utf-8')
+    (out/'summary.json').write_text(json.dumps(summary,indent=2,sort_keys=True, allow_nan=False)+'\n',encoding='utf-8')
     return summary
 
 
@@ -727,9 +727,9 @@ def main(argv=None):
     args=parser.parse_args(argv)
     image=Image(TARGET.read_bytes())
     summary=collect(image,args.out)
-    print(json.dumps(summary,sort_keys=True))
+    print(json.dumps(summary,sort_keys=True, allow_nan=False))
     if args.compare_94:
-        print(json.dumps(compare_old(image,args.compare_94.read_bytes()),sort_keys=True))
+        print(json.dumps(compare_old(image,args.compare_94.read_bytes()),sort_keys=True, allow_nan=False))
     return 0
 
 
