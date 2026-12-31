@@ -242,8 +242,8 @@ def main():
         out = args.export
         out.mkdir(parents=True, exist_ok=False)
         (out / "bodies.bin").write_bytes(blob)
-        (out / "records.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
-        (out / SHARD).write_text(json.dumps(windows(doc), indent=2) + "\n")
+        (out / "records.json").write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
+        (out / SHARD).write_text(json.dumps(windows(doc), indent=2, sort_keys=True) + "\n")
     else:
         if args.objects or args.rebuild:
             check(comparable(doc) == comparable(old), "compiler records differ")
