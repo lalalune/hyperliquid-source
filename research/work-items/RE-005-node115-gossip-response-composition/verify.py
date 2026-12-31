@@ -20,6 +20,15 @@ READER_PIN = "fd6afd281a93e28074d355f28306c340bb88c2f492ebc3501a879874d65c4cb2"
 VECTOR_PIN = "e39147d9569cb241c5d912a4d720f9152035e1132a95a060ea362cb4d6d04ec6"
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(condition, label):
     if not condition:
         raise ValueError(label)
@@ -75,7 +84,7 @@ def main():
         ("src/node115-gossip-address-vector/src/lib.rs", VECTOR_PIN),
     ]:
         require(hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest, "reused source identity: " + path)
-    packet = json.loads((HERE / "records.json").read_text())
+    packet = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_221_0104)
     data = args.target.read_bytes()
     require(hashlib.sha256(data).hexdigest() == PIN == packet["target_sha256"], "target SHA-256")
     require(capstone.__version__ == "5.0.7", "use recorded Capstone 5.0.7")
