@@ -1,3 +1,18 @@
+
+
+def _exact_int_value(value):
+    # int(1.9) truncates to 1 and int(True) is 1, so an
+    # inexact or bool field reads as the integer it does
+    # not spell instead of refusing like any other
+    # malformed numeric field.
+    if type(value) in (bool, float):
+        raise TypeError('numeric field is not an exact integer')
+    if type(value) is str:
+        text = value[1:] if value[:1] in ('+', '-') else value
+        if not text or any(c not in '0123456789' for c in text):
+            raise ValueError('numeric text is not an exact decimal spelling')
+    return int(value)
+
 """Node #115 proportional share at 0x5f6ad70 (RE-001).
 
 A whole 350-byte leaf function, modelled end to end from the verbatim
@@ -70,7 +85,7 @@ def _trunc_double_to_u64(x):
         if y >= two63:
             return 0
         return int(y) + TWO63
-    return int(x)
+    return _exact_int_value(x)
 
 
 class ShareObject:
