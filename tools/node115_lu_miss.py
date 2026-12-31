@@ -29,6 +29,22 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 REPO = Path(os.path.abspath(__file__)).parents[1]
 BIN = REPO / "artifacts" / "node" / "115" / "hl-node"
 PACKET = REPO / "research" / "work-items" / "RE-001-node115-lu-miss"
@@ -973,13 +989,13 @@ def scan_targets(data, op):
                          % (op,))
     t_off = TARGET - 0x1000
     hits = []
-    i = data.find(bytes([op]))
+    i = _find_strict(data, bytes([op]))
     while i != -1:
         if i + 5 <= len(data):
             rel = struct.unpack("<i", data[i + 1:i + 5])[0]
             if i + 5 + rel == t_off:
                 hits.append(i + 0x1000)
-        i = data.find(bytes([op]), i + 1)
+        i = _find_strict(data, bytes([op]), i + 1)
     return hits
 
 
@@ -992,13 +1008,13 @@ def _scan_lea(data):
     for rex in (0x48, 0x4C):
         for modrm in (0x05, 0x0D, 0x15, 0x1D, 0x25, 0x2D, 0x35, 0x3D):
             pat = bytes([rex, 0x8D, modrm])
-            i = data.find(pat)
+            i = _find_strict(data, pat)
             while i != -1:
                 if i + 7 <= len(data):
                     disp = struct.unpack("<i", data[i + 3:i + 7])[0]
                     if i + 7 + disp == t_off:
                         lea.append(i + 0x1000)
-                i = data.find(pat, i + 1)
+                i = _find_strict(data, pat, i + 1)
     return sorted(lea)
 
 
