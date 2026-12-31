@@ -973,15 +973,15 @@ def generate(out):
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
     (out / "equivalent-mutants.tsv").write_text(
         "mutant\taddress\treason\n" + "".join("\t".join(r) + "\n" for r in equivalents))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True, allow_nan=False) + "\n")
     detected = sum(r[2] for r in ctl)
     summary = {"binary_sha256": SHA256, "cases": total, "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": classes, "case_digest": digest.hexdigest(),
                "negative_controls": {"total": len(ctl), "detected": detected, "equivalent": len(equivalents)}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     (out / "measure.json").write_text(json.dumps(
         {"cases": total, "negative_controls": len(ctl), "negative_detected": detected,
-         "equivalent": len(equivalents)}, indent=2, sort_keys=True) + "\n")
+         "equivalent": len(equivalents)}, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -994,7 +994,7 @@ def main(argv=None):
     except ToolError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(json.dumps(summary["negative_controls"], sort_keys=True), summary["cases"], summary["mismatches"])
+    print(json.dumps(summary["negative_controls"], sort_keys=True, allow_nan=False), summary["cases"], summary["mismatches"])
     nc = summary["negative_controls"]
     bad = summary["mismatches"] or nc["detected"] + nc["equivalent"] != nc["total"]
     return 1 if bad else 0
