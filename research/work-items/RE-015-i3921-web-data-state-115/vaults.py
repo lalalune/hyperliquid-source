@@ -180,7 +180,7 @@ def main():
     drafts = cases()
     replies = [(web_data2(img, c), web_data3(img, c)) for _, c in drafts]
     require(all(status == 200 for pair in replies for status, _ in pair), "status")
-    rows = [json.dumps({"name": name, **c, "web_data2": two[1], "web_data3": three[1]}, separators=(",", ":"))
+    rows = [json.dumps({"name": name, **c, "web_data2": two[1], "web_data3": three[1]}, separators=(",", ":"), sort_keys=True)
             for (name, c), (two, three) in zip(drafts, replies)]
     lines = [f"Linux x86-64 node #115 {X.SHA256}"]
     for label, patches in CONTROLS:
