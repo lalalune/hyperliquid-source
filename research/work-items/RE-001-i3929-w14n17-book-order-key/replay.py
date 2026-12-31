@@ -166,7 +166,7 @@ def main():
         'callers_verified': len(evidence['callers']), 'registry_windows_checked': len(owners),
         'sibling_intervals_checked': len(siblings), 'negative_controls_rejected': controls,
         'original_regression': 'still fails: sibling-record overlap',
-        'full_scope_gates_changed': False}, indent=2))
+        'full_scope_gates_changed': False}, indent=2), flush=True)
 
 if __name__ == '__main__':
     main()
