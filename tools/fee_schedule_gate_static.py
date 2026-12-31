@@ -576,7 +576,7 @@ def generate(binary, output):
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     p.add_argument('--binary', type=Path, default=TARGET)
     p.add_argument('--output', type=Path, default=ROOT/'work/fee-schedule-gate115')
     args = p.parse_args()
