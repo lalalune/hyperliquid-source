@@ -141,7 +141,7 @@ def expected(observed):
 
         def save(kind, fields, body):
             lines.append("\t".join([step, kind, *fields]) + "\n")
-            records.append(json.dumps([TIME, body], separators=(",", ":")) + "\n")
+            records.append(json.dumps([TIME, body], separators=(",", ":"), sort_keys=True) + "\n")
 
         gauges = {int(slot): int(value) for marker, slot, value in
                   (s.split(":") for s in effects if s.startswith("gauge:"))}
