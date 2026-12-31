@@ -132,3 +132,9 @@ class Evex512dpbf16maskTests(unittest.TestCase):
                 xmm1=singles(1.0, 1.0, 1.0, 1.0), xmm2=lanes(2, *([0x4000, 0x4040] * 4)), xmm3=lanes(2, *([0x3F80, 0x4000] * 4)))
         got = m.zmm[1] if 2 == 2 else m.ymm[1] if 2 == 1 else m.xmm[1]
         self.assertEqual(got, singles(*[9.0] + [0.0] * (n - 1)))
+
+    def test_evex_fixed_bit_cleared_rejected(self):
+        raw = evex(2, 2, 0, 2, 0x52, 1, 3, mask=1, ll=2)
+        raw[2] &= ~4
+        with self.assertRaises(x86_115.EvidenceError):
+            run(raw)
