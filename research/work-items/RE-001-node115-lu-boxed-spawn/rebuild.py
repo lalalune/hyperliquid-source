@@ -98,7 +98,7 @@ def main():
     doc = dict(target_sha256=TARGET_SHA256, toolchain=tool, records=records)
     if write:
         (HERE / "bodies.bin").write_bytes(blob)
-        (HERE / "comparison.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (HERE / "comparison.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     else:
         assert (HERE / "bodies.bin").read_bytes() == blob
         assert json.loads((HERE / "comparison.json").read_text())["records"] == records
