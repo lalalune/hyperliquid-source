@@ -379,6 +379,55 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x02 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x70 == 0x20 and window[pos + 2] & 7 and window[pos + 3] == 0x98 and window[pos + 4] >> 6 == 3:
+        # AVX512F/VL vfmadd132ps
+        # (66 0F38 98 W0), pp01,
+        # m-mmmm=10, masked
+        # register-source form,
+        # dest ymm16-31 via
+        # EVEX.R'=1 (P0 bit4
+        # inverted = 0), writemask
+        # aaa=k1-k7, z merging
+        # or zeroing, EVEX.256
+        # (L'L=01), b=0. 132 form:
+        # dest = dest * rm + vvvv
+        # (old dest and r/m are
+        # the multiplicands, vvvv
+        # is the addend; not the
+        # 213 form A8 nor 231 B8).
+        # P0 inverted R extends
+        # dest reg, inverted X/B
+        # extend rm, reserved
+        # bits 0, m-mmmm 0F38; P1
+        # W=0, vvvv inverted
+        # addend low bits, U=1,
+        # pp=01; P2 z, L'L=01,
+        # b=0, V' inverted addend
+        # bit4, aaa=k1-k7. r/m is
+        # ymm reg only (mod == 3,
+        # EVEX.X/B extend rm
+        # ymm0-31). Unmasked,
+        # dest 0-15 (R' inverted
+        # = 1), memory source,
+        # b=1, L'L!=01, W/U/pp/mm
+        # or opcode mismatch,
+        # legacy/REX before EVEX
+        # fall through. cc packs
+        # addend | aaa << 5 |
+        # z << 8; width 32.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("x", rm | evex_x | evex_b)
+        cc = src1 | aaa << 5 | z << 8
+        return finish("vfmadd132ps", ("x", reg | evex_r | 16), operand, 32, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -825,7 +874,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.branch_edges = {}
@@ -1463,6 +1513,112 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vfmadd132ps":
+            # AVX512F/VL packed single FMA, 132 form, masked
+            # register-source dest above 15 (row.cc packs addend
+            # reg | aaa << 5 | z << 8, width 32, b=0, EVEX.256).
+            # Per float32 lane i with writemask bit i set (8-bit
+            # mask): dest = old_dest * rm + addend, fused with a
+            # single rounding (exact product plus addend, then
+            # round to float32 nearest-even; 213/231 operand
+            # roles differ). Clear mask bit merges old dest lane,
+            # or zero ({z}); bits above 256 zeroed. Writemask,
+            # addend, rm and old dest read before dest write
+            # (alias allowed). NaN inputs and invalid operations
+            # (inf*0, inf + -inf) give the canonical quiet NaN;
+            # overflow rounds to signed inf; subnormal results
+            # round nearest-even. Vector file widened to 32,
+            # low 128 synced zmm/xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            from fractions import Fraction as _Frac
+            def _round32(_sign, _val):
+                # _val: positive Fraction, round to float32 bits
+                if _val == 0:
+                    return _sign << 31
+                _num, _den = _val.numerator, _val.denominator
+                _e = _num.bit_length() - _den.bit_length()
+                if _e >= 0:
+                    if _num < (_den << _e):
+                        _e -= 1
+                elif (_num << (-_e)) < _den:
+                    _e -= 1
+                def _rint(_scaled):
+                    _q, _r = divmod(_scaled.numerator, _scaled.denominator)
+                    _twice = 2 * _r
+                    if _twice > _scaled.denominator or (_twice == _scaled.denominator and _q & 1):
+                        _q += 1
+                    return _q
+                if _e >= -126:
+                    _shift = _e - 23
+                    _scaled = _val / (1 << _shift) if _shift >= 0 else _val * (1 << (-_shift))
+                    _mant = _rint(_scaled)
+                    if _mant == (1 << 24):
+                        _mant >>= 1
+                        _e += 1
+                    if _e > 127:
+                        return (_sign << 31) | 0x7F800000
+                    return (_sign << 31) | ((_e + 127) << 23) | (_mant - (1 << 23))
+                _mant = _rint(_val * (1 << 149))
+                if _mant == 0:
+                    return _sign << 31
+                if _mant >= (1 << 23):
+                    return (_sign << 31) | (1 << 23) | (_mant - (1 << 23))
+                return (_sign << 31) | _mant
+            def _fma_lane(_d, _r, _v):
+                # raw float32 bit patterns: dest * rm + addend
+                _ds, _rs, _vs = _d >> 31, _r >> 31, _v >> 31
+                _de, _re, _ve = (_d >> 23) & 0xFF, (_r >> 23) & 0xFF, (_v >> 23) & 0xFF
+                _dm, _rm, _vm = _d & 0x7FFFFF, _r & 0x7FFFFF, _v & 0x7FFFFF
+                if (_de == 0xFF and _dm) or (_re == 0xFF and _rm) or (_ve == 0xFF and _vm):
+                    return 0x7FC00000
+                _psign = _ds ^ _rs
+                _dinf, _rinf, _vinf = _de == 0xFF, _re == 0xFF, _ve == 0xFF
+                _dzero = _de == 0 and _dm == 0
+                _rzero = _re == 0 and _rm == 0
+                if (_dinf and _rzero) or (_rinf and _dzero):
+                    return 0x7FC00000
+                if _dinf or _rinf:
+                    if _vinf and _vs != _psign:
+                        return 0x7FC00000
+                    return (_psign << 31) | 0x7F800000
+                if _vinf:
+                    return (_vs << 31) | 0x7F800000
+                def _frac(_s, _e, _m):
+                    if _e == 0:
+                        _f = _Frac(_m, 1 << 149)
+                    else:
+                        _f = _Frac((1 << 23) + _m, 1) * _Frac(2) ** (_e - 150)
+                    return -_f if _s else _f
+                _exact = _frac(_ds, _de, _dm) * _frac(_rs, _re, _rm) + _frac(_vs, _ve, _vm)
+                if _exact == 0:
+                    # -0 + -0 is -0; every other exact zero is +0
+                    if (_dzero or _rzero) and _psign and _ve == 0 and _vm == 0 and _vs:
+                        return 0x80000000
+                    return 0
+                return _round32(1 if _exact < 0 else 0, -_exact if _exact < 0 else _exact)
+            _add = (self.zmm[row.cc & 31] & ~((1 << 128) - 1)) | (self.xmm[row.cc & 31] & ((1 << 128) - 1))
+            _rmv = (self.zmm[row.b[1]] & ~((1 << 128) - 1)) | (self.xmm[row.b[1]] & ((1 << 128) - 1))
+            _old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | (self.xmm[row.a[1]] & ((1 << 128) - 1))
+            _mask = self.k[row.cc >> 5 & 7]
+            _result = 0
+            for _i in range(8):
+                _obits = (_old >> (32 * _i)) & 0xFFFFFFFF
+                if _mask >> _i & 1:
+                    _lane = _fma_lane(_obits, (_rmv >> (32 * _i)) & 0xFFFFFFFF, (_add >> (32 * _i)) & 0xFFFFFFFF)
+                elif row.cc >> 8 & 1:
+                    _lane = 0
+                else:
+                    _lane = _obits
+                _result |= _lane << (32 * _i)
+            self.zmm[row.a[1]] = _result
+            self.xmm[row.a[1]] = _result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
