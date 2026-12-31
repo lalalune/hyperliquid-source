@@ -336,7 +336,9 @@ def derive(data):
         f.exact('crate.z_vendor_dir', value, off, n)
     for (name, ver), (off, n) in grouped(data, rb'/rust/deps/' + CRATE + b'-' + VERSION + b'/').items():
         f.exact('crate.std_dep', {'name': name, 'version': ver}, off, n)
-    for (ver,), (off, n) in grouped(data, rb'\0(\d+\.\d+\.\d+-\d+-g[0-9a-f]{40})\0').items():
+    # Lookahead, not a consumed trailing NUL: adjacent version strings
+    # share one NUL, and consuming it would hide the second string.
+    for (ver,), (off, n) in grouped(data, rb'\0(\d+\.\d+\.\d+-\d+-g[0-9a-f]{40})(?=\0)').items():
         f.exact('jemalloc.version_string', ver, off, n)
     for (msg,), (off, n) in grouped(data, rb'(attempt to (?:add|subtract|multiply) with overflow)').items():
         f.exact('string.overflow_panic', msg, off, n)
