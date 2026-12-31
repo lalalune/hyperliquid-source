@@ -63,6 +63,12 @@ class SsoList:
     `address_kind(i)` reports where the binary stores slot i."""
 
     def __init__(self, elements):
+        # The container holds element handles in a sequence:
+        # list() over bytes/str/dict spells the elements as byte
+        # values, characters, or keys -- none of which is a
+        # handle the sort can order -- instead of refusing.
+        if type(elements) is not list and type(elements) is not tuple:
+            raise ValueError("elements must be an exact list/tuple")
         self.data = list(elements)
 
     def __len__(self):
