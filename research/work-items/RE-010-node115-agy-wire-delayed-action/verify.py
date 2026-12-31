@@ -270,9 +270,9 @@ def extract(build_dir: Path):
         "sources": sources_meta,
         "records": records,
     }
-    (HERE / "records.json").write_text(json.dumps(out_doc, indent=2) + "\n", encoding="utf-8")
+    (HERE / "records.json").write_text(json.dumps(out_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     SHARD_PATH.write_text(
-        json.dumps({"schema_version": 1, "windows": shard_windows}, separators=(",", ":")) + "\n",
+        json.dumps({"schema_version": 1, "windows": shard_windows}, separators=(",", ":"), sort_keys=True) + "\n",
         encoding="utf-8",
     )
     print(f"Extracted {len(records)} records ({sum(r['size'] for r in records)} bytes) to {HERE} and {SHARD_PATH}")
