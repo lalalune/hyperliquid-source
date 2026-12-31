@@ -372,7 +372,7 @@ class PacketTests(unittest.TestCase):
         self.assertEqual(record["task"], "RE-001")
         starts = [w["start"] for w in record["windows"]]
         self.assertEqual(starts, [0x5ebd1c0, 0x5ebd130, 0x61cf670])
-        blob = json.dumps(record)
+        blob = json.dumps(record, sort_keys=True)
         self.assertNotIn("endbr64", blob)
         self.assertNotIn("movq", blob)
 
