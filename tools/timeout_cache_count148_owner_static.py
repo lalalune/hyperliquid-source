@@ -550,7 +550,7 @@ def main():
     root = Path(__file__).resolve().parents[1]
     target = root / 'artifacts/node/115/hl-node'
     data = target.read_bytes()
-    print(json.dumps(analyze(data), indent=1, sort_keys=True))
+    print(json.dumps(analyze(data), indent=1, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
