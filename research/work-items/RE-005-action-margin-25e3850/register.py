@@ -25,8 +25,8 @@ with TemporaryDirectory(dir=root / "work") as tmp:
     stage = Path(tmp)
     rows = json.loads((root / shard).read_text())
     (stage / "research").mkdir()
-    (stage / "research/byte-windows.json").write_text(json.dumps(dict(schema_version=1, windows=new)))
+    (stage / "research/byte-windows.json").write_text(json.dumps(dict(schema_version=1, windows=new), sort_keys=True))
     assert shard_registry(stage)["shards"] == [shard]
     rows["windows"].extend(json.loads((stage / shard).read_text())["windows"])
-    (root / shard).write_text(json.dumps(rows, separators=(",", ":")) + "\n")
-index.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (root / shard).write_text(json.dumps(rows, separators=(",", ":"), sort_keys=True) + "\n")
+index.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
