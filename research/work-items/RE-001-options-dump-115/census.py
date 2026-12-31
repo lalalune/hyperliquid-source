@@ -238,7 +238,7 @@ def main():
         f.write("line\tsite\tlevel\tfmt_reg\tformat\ttokens\n")
         for n, site, level, reg, fmt, toks in fields:
             f.write(f"{n}\t{site:#x}\t{level}\t{reg}\t{fmt}\t{toks}\n")
-    print(f"fields.tsv: {len(fields)} helper calls")
+    print(f"fields.tsv: {len(fields)} helper calls", flush=True)
 
     enum_rows = parse_enum_table(data)
     names = {}
@@ -254,7 +254,7 @@ def main():
         for i, target in enum_rows:
             f.write(f"{i}\t{target:#x}\t{arm_lit.get(target, '')}\n")
     print(f"enum-table.tsv: {len(enum_rows)} entries, "
-          f"{len(set(t for _, t in enum_rows))} distinct targets")
+          f"{len(set(t for _, t in enum_rows))} distinct targets", flush=True)
 
     callers = byte_scan_callers(text)
     with open(HERE / "callers.tsv", "w") as f:
@@ -263,7 +263,7 @@ def main():
             for s in sorted(sites):
                 f.write(f"{t:#x}\t{s:#x}\n")
     for t, sites in sorted(callers.items()):
-        print(f"callers of {t:#x}: {len(sites)}")
+        print(f"callers of {t:#x}: {len(sites)}", flush=True)
 
     levels = Counter()
     with open(HERE / "levels.tsv", "w") as f:
@@ -273,7 +273,7 @@ def main():
             assert lv is not None, f"no level for site {s:#x}"
             levels[lv] += 1
             f.write(f"{s:#x}\t{lv}\n")
-    print("helper levels:", dict(sorted(levels.items())))
+    print("helper levels:", dict(sorted(levels.items())), flush=True)
 
     frames = parse_frames()
     with open(HERE / "frames.txt", "w") as f:
@@ -282,7 +282,7 @@ def main():
                 "work/hl-node-115.bin\n")
         for a, b in frames:
             f.write(f"FDE pc={a:#x}..{b:#x}\n")
-    print("frames.txt:", [f"{a:#x}..{b:#x}" for a, b in frames])
+    print("frames.txt:", [f"{a:#x}..{b:#x}" for a, b in frames], flush=True)
     return 0
 
 
