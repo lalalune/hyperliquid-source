@@ -367,7 +367,7 @@ def main() -> int:
         src_neg = run_source_negative_controls(text_va, text)
 
         (HERE / "bodies.bin").write_bytes(bodies1)
-        (HERE / "records.json").write_text(json.dumps(doc1, indent=2) + "\n", encoding="utf-8")
+        (HERE / "records.json").write_text(json.dumps(doc1, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         log_lines.append(f"bodies_sha256: {doc1['bodies_sha256']} ({doc1['bodies_bytes']} B)")
         for rec in doc1["records"]:
             log_lines.append(
