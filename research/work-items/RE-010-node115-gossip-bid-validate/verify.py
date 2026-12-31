@@ -159,7 +159,7 @@ def main(argv=None):
                source="main.rs", source_sha256=hashlib.sha256((HERE / "main.rs").read_bytes()).hexdigest(),
                read_ipv4_addr=hex(READ_IPV4), copies=copies)
     if args.write:
-        (HERE / "records.json").write_text(json.dumps(rec, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n")
     else:
         require(json.loads((HERE / "records.json").read_text()) == rec, "committed records.json")
     print("OK: 3 instances, %d/%d bytes outside relocation fields equal" % (3 * (SIZE - 8), 3 * (SIZE - 8)))
