@@ -80,7 +80,10 @@ pub struct Dex {
 impl Dex {
     #[inline]
     pub fn asset_key(&self, i: usize) -> u64 {
-        self.id * 10000 + i as u64
+        self.id
+            .checked_mul(10000)
+            .and_then(|base| base.checked_add(i as u64))
+            .expect("asset key overflow")
     }
     pub fn prices(&self) -> Vec<u64> {
         (0..self.assets.len()).map(|i| self.asset_key(i)).map(|k| self.px_of(k)).collect()
