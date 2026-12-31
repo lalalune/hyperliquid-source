@@ -27,7 +27,7 @@ def decode(data, start):
 
 
 def show(i):
-    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+    print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
 
 
 def edge(at, dest):
@@ -43,7 +43,7 @@ def body(start, end, rec):
     assert size == 80 and read(cie+8, 6) == b"\x01zPLR\0" and read(cie+24, 1) == b"\x1b"
     assert (rec+8+delta, length) == (start, end-start)
     data = read(start-4096, length)
-    print(f"FDE {rec:x} VA {start:x}..{end:x}", length, hashlib.sha256(data).hexdigest())
+    print(f"FDE {rec:x} VA {start:x}..{end:x}", length, hashlib.sha256(data).hexdigest(), flush=True)
     return decode(data, start)
 
 
@@ -83,8 +83,8 @@ def profile(ins):
             and i.operands[1].imm in (0x38e3,0x4924)]
     show(cap)
     signature = (cap.operands[1].imm, op.mem.disp-base, flag, order)
-    print("hint, error offset, sentinel, scalar indices", signature)
-    print("first ten fallthrough instructions", hex(run[0].address), data.hex())
+    print("hint, error offset, sentinel, scalar indices", signature, flush=True)
+    print("first ten fallthrough instructions", hex(run[0].address), data.hex(), flush=True)
     return signature, data, [bytes(i.bytes) for i in loads]
 
 
@@ -93,7 +93,7 @@ def compile_case(tmp, evm):
            "-Copt-level=3","-Coverflow-checks=yes","-Ccodegen-units=1","reader.rs","-o","reader.o"]
     if evm:
         cmd += ["--cfg","evm"]
-    print(" ".join(cmd))
+    print(" ".join(cmd), flush=True)
     subprocess.run(cmd, cwd=tmp, check=True)
     with (tmp/"reader.o").open("rb") as f:
         elf = ELFFile(f)
@@ -102,7 +102,7 @@ def compile_case(tmp, evm):
         assert sym["st_size"] == len(data) and sym["st_value"] == 0
         layout = struct.unpack("<6Q",elf.get_section_by_name(".rodata.LAYOUT").data())
         assert layout == ((56,24,32,40,32,32) if evm else (72,24,48,48,32,32))
-        print("layout", layout, "extent", len(data), "sha256", hashlib.sha256(data).hexdigest())
+        print("layout", layout, "extent", len(data), "sha256", hashlib.sha256(data).hexdigest(), flush=True)
         result = profile(decode(data,0))
         if not evm:
             assert data[0x21e:0x24b] == result[1]
@@ -111,7 +111,7 @@ def compile_case(tmp, evm):
             for r in rel.iter_relocations():
                 assert r["r_info_type"] in (2,4,9)
                 assert r["r_offset"]+4 <= 0x21e or r["r_offset"] >= 0x24b
-            print("reader relocations",rel.num_relocations(),"in run 0")
+            print("reader relocations",rel.num_relocations(),"in run 0", flush=True)
         assert result[0][0] == 1048576 // layout[0]
         return result
 
@@ -120,14 +120,14 @@ def compare(label, built, target):
     a,b,c = built
     x,y,z = target
     print(label, "signature", a == x, "exact scalar instructions", sum(i==j for i,j in zip(c,z)),
-          "/12", "ten instructions identical", b == y)
+          "/12", "ten instructions identical", b == y, flush=True)
     return a == x, b == y
 
 
-print("RE-001 #3906 node115",sha,"capstone",cs.__version__,"pyelftools",elftools.__version__)
+print("RE-001 #3906 node115",sha,"capstone",cs.__version__,"pyelftools",elftools.__version__, flush=True)
 version = subprocess.check_output(["rustc","-V"],text=True).strip()
 assert version == "rustc 1.95.0 (59807616e 2026-04-14)"
-print(version)
+print(version, flush=True)
 with (root/"artifacts/node/115/hl-node").open("rb") as f:
     assert hashlib.file_digest(f,"sha256").hexdigest() == sha
     text = ELFFile(f).get_section_by_name(".text")
@@ -151,7 +151,7 @@ with (root/"artifacts/node/115/hl-node").open("rb") as f:
         assert i.mnemonic == "lea" and i.op_str.startswith("rdx, [rip")
         assert read(at+7+i.disp,len(name)) == name
         show(i)
-        print(name)
+        print(name, flush=True)
     vault = profile(body(0x596c600,0x596caf5,0x1391e2c))
     sibling = profile(body(0x5973d20,0x5974265,0x1392954))
     assert read(0x596c7c1-4096,45) == vault[1]
@@ -169,14 +169,14 @@ with tempfile.TemporaryDirectory() as directory:
         ("err","src/node-runtime/vendor/rmp-serde-1.3.0/src/decode.rs","pub enum Error {")]:
         src = (root/path).read_text()
         part = src[src.index(begin):].split("\n}",1)[0]+"\n}\n"
-        print(path,hashlib.sha256(part.encode()).hexdigest())
+        print(path,hashlib.sha256(part.encode()).hexdigest(), flush=True)
         (tmp/name).write_text(part)
-    print("BASELINE")
+    print("BASELINE", flush=True)
     old = compile_case(tmp,True)
     assert compare("EVM vs focus", old,vault) == (False,False)
     assert compare("EVM vs sibling", old,sibling)[0]
     assert not any(a == b for a,b in zip(old[2],vault[2]))
-    print("CANDIDATE")
+    print("CANDIDATE", flush=True)
     new = compile_case(tmp,False)
     assert compare("vault vs focus",new,vault) == (True,True)
     assert [idx for idx,a,b in zip(new[0][3],new[2],vault[2]) if a != b] == [1,0,7]
@@ -191,4 +191,4 @@ with tempfile.TemporaryDirectory() as directory:
         bad = bytearray(new[1])
         bad[i] ^= 1
         assert bad != vault[1]
-    print("45 single-byte mutations rejected by raw equality")
+    print("45 single-byte mutations rejected by raw equality", flush=True)
