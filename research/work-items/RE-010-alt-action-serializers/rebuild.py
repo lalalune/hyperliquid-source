@@ -357,7 +357,7 @@ def reuse_withdrawn(stored):
     spec.loader.exec_module(audit)
     image, first, kept = audit.Image(NODE.read_bytes()), {}, set()
     for r in sorted(stored, key=lambda r: r['start']):
-        key = r['source_offset'], r['symbol'], None if own(r['symbol']) else json.dumps(r['refers'])
+        key = r['source_offset'], r['symbol'], None if own(r['symbol']) else json.dumps(r['refers'], sort_keys=True)
         canonical = first.setdefault(key, r)
         if canonical is r or r['start'] in judged:
             continue
@@ -398,7 +398,7 @@ def register(image, stored):
         if not any(end > record['start'] for _, end in taken[max(0, at - 4):at]):
             added.append(window(index, record, image, called, again, other, differs))
     shard['windows'] += added
-    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     return len(added), sum(w['end'] - w['start'] for w in added)
 
 
@@ -418,7 +418,7 @@ def restore_separate_unit(text, archive):
     require(not {r['start'] for r in document['records']} & set(RESTORED), 'restored copies already present')
     document['records'] = sorted(document['records'] + [r for r in json.loads(archive)['records'] if r['start'] in RESTORED],
                                  key=lambda r: r['start'])
-    text = json.dumps(document, separators=(',', ':')) + '\n'
+    text = json.dumps(document, separators=(',', ':'), sort_keys=True) + '\n'
     require(digest(text.encode()) == 'b2a7787cfc99f6b7aade9019a3ce808f6f3c7b48c47350447a2310eb929f005c',
             'restored evidence differs')
     return text
@@ -460,7 +460,7 @@ def build_projection(archive, bodies, delta):
         else:
             by_start.setdefault(start, {}).update(fields)
     document['records'] = [by_start[a] for a in sorted(by_start)]
-    text = json.dumps(document, separators=(',', ':')) + '\n'
+    text = json.dumps(document, separators=(',', ':'), sort_keys=True) + '\n'
     data = bodies + bytes.fromhex(edits['append'])
     require_corrected(text, data)
     return text, data
@@ -476,7 +476,7 @@ def main():
     if args.build:
         functions = build_all(args.build)
         found, data = records(image, search(image, functions), bodies.read_bytes())
-        text = json.dumps(dict(target_sha256=SHA, records=found), separators=(',', ':')) + '\n'
+        text = json.dumps(dict(target_sha256=SHA, records=found), separators=(',', ':'), sort_keys=True) + '\n'
         if args.write:
             document.write_text(text)
             bodies.write_bytes(data)
@@ -485,9 +485,9 @@ def main():
             projected, appended = build_projection(document.read_bytes(), bodies.read_bytes(), delta)
             restored = restore_separate_unit(projected, document.read_bytes())
             require_current(text, data, restored)
-            print('current source', json.dumps(measure(image, found, data)))
+            print('current source', json.dumps(measure(image, found, data), sort_keys=True))
     stored = json.loads(document.read_text())['records']
-    print(json.dumps(measure(image, stored, bodies.read_bytes())))
+    print(json.dumps(measure(image, stored, bodies.read_bytes()), sort_keys=True))
     if args.write:
         print('registered functions, bytes:', *register(image, stored))
 
