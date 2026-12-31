@@ -217,7 +217,7 @@ def main():
                source_sha256=sha((HERE/"price.rs").read_bytes()), mul_sha256=sha(SOURCE.read_bytes()),
                lock_sha256=sha((CRATE/"Cargo.lock").read_bytes()), records=records,
                source_data=first["data"], target_data=target_data(image, first["data"]))
-    for name, data in [("census.json", (json.dumps(doc, indent=2, default=bytes.hex)+"\n").encode()),
+    for name, data in [("census.json", (json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True)+"\n").encode()),
                        ("bodies.bin", payload)]:
         if args.write:
             (HERE/name).write_bytes(data)
