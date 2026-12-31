@@ -62,7 +62,7 @@ def rejected(name, fn):
     try:
         fn()
     except ValueError:
-        print("rejected", name)
+        print("rejected", name, flush=True)
     else:
         raise ValueError(name)
 
@@ -71,12 +71,12 @@ old = Path("research/work-items/RE-001-node115-foundation-critical-counts/record
 check(digest(old) == "a48cfab44001692c574c924c3fac617027517a7bf12ae7f2972505ccdd23d2e9")
 rec = json.loads(old)["negative"][hex(A)]
 prior = bytes.fromhex(rec["source_hex"])
-print("RE-001 #3906 node115", SHA, "VA", hex(A))
-print("prior records", digest(old), "source", len(prior), digest(prior))
-print("prior relocations", rec["relocations"])
+print("RE-001 #3906 node115", SHA, "VA", hex(A), flush=True)
+print("prior records", digest(old), "source", len(prior), digest(prior), flush=True)
+print("prior relocations", rec["relocations"], flush=True)
 for i in instructions(prior, 0):
     if i.mnemonic in ("call", "lock cmpxchg"):
-        print("prior +%#x" % i.address, i.mnemonic, i.op_str)
+        print("prior +%#x" % i.address, i.mnemonic, i.op_str, flush=True)
 
 with Path("artifacts/node/115/hl-node").open("rb") as f:
     h = sha256()
@@ -102,18 +102,18 @@ with Path("artifacts/node/115/hl-node").open("rb") as f:
     lsda = frame + 17 + rel
     check(lsda == 0x179544)
     data = read(lsda, 36)
-    print("CIE", hex(cie), "FDE", hex(frame), "LSDA", hex(lsda), data.hex())
+    print("CIE", hex(cie), "FDE", hex(frame), "LSDA", hex(lsda), data.hex(), flush=True)
     sites = rows(data)
     body = read(A - 4096, length)
     check(digest(body) == rec["target_body_sha256"] and len(prior) == 1352)
-    print("target", length, digest(body), "extent mismatch", length - len(prior))
+    print("target", length, digest(body), "extent mismatch", length - len(prior), flush=True)
     ins = instructions(body, A)
     by_va = {i.address: i for i in ins}
     calls = [i for i in ins if i.mnemonic == "call"]
     for lo, hi, pad, action in sites:
         check(all(v in by_va for v in (lo, hi) if v) and (not pad or pad in by_va))
         print("%#x..%#x pad=%#x action=%d" % (lo, hi, pad, action),
-              [hex(i.address) for i in calls if lo <= i.address < hi])
+              [hex(i.address) for i in calls if lo <= i.address < hi], flush=True)
     check(calls[-1].address == sites[-1][2])
     check(all(sum(lo <= i.address < hi for lo, hi, _, _ in sites) == 1
               for i in calls[:-1]))
@@ -135,7 +135,7 @@ with Path("artifacts/node/115/hl-node").open("rb") as f:
     for i in ins:
         if i.address >= 0x15458c7 or i in calls or i.mnemonic == "lock cmpxchg" or i.address in (
                 0x15453b1, 0x15455b6, 0x15456c3, 0x15456f5, 0x15457d5, 0x1545852, 0x1545855):
-            print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str)
+            print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
     for i in calls:
         if i.address == 0x15453dc:
             check(i.op_str == "qword ptr [r12]")
@@ -150,7 +150,7 @@ with Path("artifacts/node/115/hl-node").open("rb") as f:
             check(resolve(addr) == "_Unwind_Resume")
         else:
             addr = slot(i)
-        print(hex(i.address), hex(addr), resolve(addr))
+        print(hex(i.address), hex(addr), resolve(addr), flush=True)
 
     def lock_edges(slots):
         check(slots == [0x64e0f38, 0x64e0f38, 0x64df4c0])
@@ -162,7 +162,7 @@ with Path("artifacts/node/115/hl-node").open("rb") as f:
         (0x5bb5650, 885, "4eda0eff3310a0ba59b0a0fa1f208cf48e2ec5499b3ad5e48c99b8b93df628de"),
         (0x1680cab, 20, "7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7")]:
         check(digest(read(va - 4096, n)) == expected)
-        print("catalogue helper", hex(va), n, expected)
+        print("catalogue helper", hex(va), n, expected, flush=True)
     for index, label in [(6, "extended hour range"), (18, "changed growth pad"),
                          (31, "removed nested action")]:
         bad = bytearray(data)
