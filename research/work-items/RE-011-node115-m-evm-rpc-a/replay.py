@@ -167,7 +167,7 @@ for record, window in zip(records, rows, strict=True):
                   source_body_sha256=source["body_sha256"])
 for file, content in [('bodies.bin', blob), ('records.json', dict(sha256=SHA, records=records)),
                       ('candidates.json', dict(schema_version=1, windows=rows))]:
-    data = content if isinstance(content, bytes) else (json.dumps(content, indent=2)+'\n').encode()
+    data = content if isinstance(content, bytes) else (json.dumps(content, indent=2, sort_keys=True)+'\n').encode()
     if sys.argv[1:] == ['--record']:
         (P/file).write_bytes(data)
     else:
