@@ -117,4 +117,4 @@ if __name__=='__main__':
     result,blob = run(a)
     assert (result,blob)==run(b)
     (here/'placed.hex').write_text(blob.hex()+'\n')
-    (here/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+    (here/'results.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
