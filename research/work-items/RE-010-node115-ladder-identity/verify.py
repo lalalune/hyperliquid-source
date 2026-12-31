@@ -128,7 +128,7 @@ def compare_body(body, captured, fde, tconsts):
                   builds=2, rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
                   relocations=rows, constants=[c.hex() for c in tconsts], target_body_sha256=digest(captured),
                   source_body_sha256=digest(body), comparison=result, rejected_mutations=rejected)
-    return (json.dumps(report, indent=2) + "\n").encode()
+    return (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
 
 
 def check_layout(body, saved):
@@ -173,7 +173,7 @@ def main():
             path.write_bytes(value)
         require(path.read_bytes() == value, "drift in " + name)
     result = json.loads(report)["comparison"]
-    print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]]))
+    print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]], sort_keys=True))
 
 
 if __name__ == "__main__":
