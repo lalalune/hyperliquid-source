@@ -102,9 +102,9 @@ def main():
         else:
             raise AssertionError(f'mutation accepted {va:#x}')
     require(controls == 5,'controls')
-    print(f'PASS #115 exact FDE {START:#x}..{END:#x}: 255 bytes, {len(decoded)} instructions; registry overlaps=0')
-    print('PASS 256/256 byte cases: tab and 0x20..0x7e accepted; 160 rejected; controls=5/5 rejected')
-    print('Ownership unresolved: Info API bracketed candidate versus assets residual classification. No gate or identity credit.')
+    print(f'PASS #115 exact FDE {START:#x}..{END:#x}: 255 bytes, {len(decoded)} instructions; registry overlaps=0', flush=True)
+    print('PASS 256/256 byte cases: tab and 0x20..0x7e accepted; 160 rejected; controls=5/5 rejected', flush=True)
+    print('Ownership unresolved: Info API bracketed candidate versus assets residual classification. No gate or identity credit.', flush=True)
 
 if __name__ == '__main__':
     main()
