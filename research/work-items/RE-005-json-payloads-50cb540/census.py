@@ -251,7 +251,7 @@ def main():
     print('bytes', len(data), 'raw', sum(r['comparison']['raw_equal_bytes'] for r in rows),
           'fixed', sum(r['comparison']['non_relocation_bytes'] for r in rows))
     print('Equal CIE/CFI, no LSDA. Rejected all single-byte XOR-1 mutations, omitted fields and +/-1 lengths.')
-    for file, blob in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', data)]:
+    for file, blob in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', data)]:
         if args.write:
             (HERE/file).write_bytes(blob)
         require((HERE/file).read_bytes() == blob, file)
@@ -303,7 +303,7 @@ def register():
         for name in ('census.py', 'census.json', 'bodies.bin'):
             (folder/name).symlink_to(HERE/name)
         path = scratch/'research/byte-windows.json'
-        path.write_text(json.dumps(dict(windows=[], evidence_sha256={})))
+        path.write_text(json.dumps(dict(windows=[], evidence_sha256={}), sort_keys=True))
         previous = register_census_delta.ROOT
         try:
             register_census_delta.ROOT = scratch
@@ -314,7 +314,7 @@ def register():
     for component, shard in shards.items():
         shard['windows'] = [w for w in shard['windows'] if not w['id'].startswith(WINDOW_PREFIX)]
         shard['windows'].extend(w for w in result['windows'] if w['component'] == component)
-        paths[component].write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False)+'\n')
+        paths[component].write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False, sort_keys=True)+'\n')
     pins = json.loads(index.read_bytes())['evidence_sha256']
     replace_windows(ROOT, {}, {**pins, **result['evidence_sha256']})
 
