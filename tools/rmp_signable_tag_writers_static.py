@@ -686,11 +686,11 @@ def generate(binary, output):
     for owner in result['owners']:
         start, end = OWNERS[owner['role']]
         frames += [l for l in readelf if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l]
-    (output / 'frames.txt').write_text('\n'.join(frames) + '\n')
+    (output / 'frames.txt').write_text('\n'.join(frames) + '\n', newline="\n")
     for role in OWNERS:
         (output / f'{role}.objdump.txt').write_text(
-            exports[role].replace(str(binary), '<authenticated-node115>'))
-    (output / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+            exports[role].replace(str(binary), '<authenticated-node115>'), newline="\n")
+    (output / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n', newline="\n")
     return result
 
 
