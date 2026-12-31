@@ -228,8 +228,8 @@ def collect(out):
               'exported_instructions': sum(r['instructions'] for r in records),
               'anchor_spans': len(anchors)}
     for name, obj in [('records.json', result), ('versions.json', versions), ('commands.json', commands)]:
-        (out / name).write_text(json.dumps(obj, indent=2)+'\n', encoding='utf-8', newline='\n')
-    print(json.dumps({'bytes': result['exported_bytes'], 'instructions': result['exported_instructions'], 'anchors': len(anchors)}))
+        (out / name).write_text(json.dumps(obj, indent=2, sort_keys=True)+'\n', encoding='utf-8', newline='\n')
+    print(json.dumps({'bytes': result['exported_bytes'], 'instructions': result['exported_instructions'], 'anchors': len(anchors)}, sort_keys=True))
 
 
 if __name__ == '__main__':
