@@ -76,6 +76,24 @@ External effects are injected as hooks (mmap, munmap, operator
 new, operator delete, wake); nothing else is reimplemented.
 """
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 U64 = 0xFFFFFFFFFFFFFFFF
 DESCRIPTOR_BYTES = 16
 NODE_BYTES = 0x200
@@ -800,7 +818,7 @@ class ArenaGrow:
         chunks = _slot(self, "chunks")
         if type(chunks) is not dict:
             raise ValueError("chunks is not a dict: %r" % (chunks,))
-        chunks.setdefault(chunk, {})
+        _setdefault_strict(chunks, chunk, {})
         offset = _field(self, "finish_cur") - _field(self, "finish_first")
         slot = self._install(_field(self, "finish_first"), offset, slot)
         self.finish_node = _field(self, "finish_node") + 8
