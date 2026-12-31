@@ -75,7 +75,15 @@ class StringField:
             raise ValueError("bad string kind")
         if self.kind != "heap":
             return None
-        return (_qword("capacity", self.capacity) + 1) & MASK64
+        # The sized delete is capacity + 1 (the NUL): at
+        # capacity 2^64-1 that wrapped to a zero-size delete
+        # for the largest possible heap buffer, and a wider
+        # spelling masked down to a small delete. No real
+        # string capacity reaches the top of the qword.
+        capacity = _qword("capacity", self.capacity)
+        if capacity >= MASK64:
+            raise ValueError("heap string capacity leaves no room for the NUL")
+        return capacity + 1
 
 
 class Node:
