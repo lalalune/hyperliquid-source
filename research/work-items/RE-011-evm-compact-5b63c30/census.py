@@ -280,7 +280,7 @@ if __name__ == "__main__":
         body, row = entry(t, md, vec, address, len(bodies))
         rows.append(row)
         bodies.extend(body)
-    report = (json.dumps(dict(target_sha256=elf.SHA, callers=edges, records=rows), indent=2)+"\n").encode()
+    report = (json.dumps(dict(target_sha256=elf.SHA, callers=edges, records=rows), indent=2, sort_keys=True)+"\n").encode()
     for file, content in [("bodies.bin", bodies), ("census.json", report)]:
         if args.write:
             (HERE / file).write_bytes(content)
