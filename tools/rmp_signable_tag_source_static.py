@@ -284,8 +284,12 @@ def read(data, va, n):
 
 
 def section_of(data, va):
+    # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+    # debug) is not mapped at its sh_addr, so resolving a VA
+    # through it fabricates bytes for unmapped memory (cf.
+    # the flags & 2 gate in sibling VA-mapping helpers).
     for sec in sections(data):
-        if sec['type'] != 8 and sec['address'] <= va < sec['address'] + sec['size']:
+        if sec['type'] != 8 and sec.get('flags', 2) & 2 and sec['address'] <= va < sec['address'] + sec['size']:
             return sec['name']
     return None
 
