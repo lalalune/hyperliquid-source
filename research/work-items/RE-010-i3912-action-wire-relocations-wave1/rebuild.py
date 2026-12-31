@@ -497,7 +497,7 @@ def stage_check(comp_doc: dict, comp_bytes: bytes, placed_bytes: bytes) -> dict:
     }
     with tempfile.TemporaryDirectory(dir=work_dir, prefix=f"stage_{COMPONENT}_reloc_w1_") as td:
         staged_path = Path(td) / "byte-windows-staged.json"
-        staged_path.write_text(json.dumps(staged), encoding="utf-8")
+        staged_path.write_text(json.dumps(staged, sort_keys=True), encoding="utf-8")
         return byte_progress.load_coverage(REPO_ROOT, staged_path, comps)
 
 
@@ -526,7 +526,7 @@ def main() -> int:
     tables = ElfTables(elf)
     specs = json.loads(SPECS_PATH.read_text(encoding="utf-8"))
     comp_doc, placed = run_once(elf, tables, specs)
-    comp_bytes = (json.dumps(comp_doc, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comp_doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     if args.double_build:
         comp_doc2, placed2 = run_once(elf, tables, specs)
