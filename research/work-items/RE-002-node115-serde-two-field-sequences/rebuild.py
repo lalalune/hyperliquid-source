@@ -341,7 +341,7 @@ def generate(base,objects,alloy_objects):
     print("6 callers, 6 tables, 36 diagnostics. Three unequal children retained.")
     print("Wrong primitive-types alias rejected. Alloy StrRead reader agrees at 2221/2422 raw.")
     print("Rejected 2158 corruptions, 48 missing operands, 48 reference changes and 12 shifts")
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),
             "bodies.bin":produced}
 
 
