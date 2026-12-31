@@ -68,6 +68,9 @@ Behaviour, pinned from the node #115 binary
 Evidence packet: research/work-items/RE-001-registry-create-115/
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 # --- Pinned addresses (node #115) -------------------------------------
 
 TRANSLATOR = 0x6076B20
@@ -415,6 +418,15 @@ class StatisticsImpl:
 
 
 def _is_null_qword(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # 0x60778f4 / 0x60779e0 / 0x6077a38 / 0x6077adb: test %reg,%reg; je.
     return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
 
@@ -678,6 +690,15 @@ class Registry:
 def _is_null_manager(manager):
     """The manager qword the find and the translator test for zero
     (0x607676f, 0x607679e, 0x6076b69)."""
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(manager, (int, float, complex, Decimal, Fraction)) \
+            and type(manager) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (manager,))
     return manager is None or (type(manager) is int
                                and manager & MASK64 == 0)
 
