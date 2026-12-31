@@ -11,7 +11,7 @@ builds["builds"].__globals__["here"] = here
 DIV = 0x63efec0
 SLOT = 0x64dfaf8
 assert base["rel"][SLOT][:2] == (8, DIV)
-print(hex(SLOT), base["rel"][SLOT])
+print(hex(SLOT), base["rel"][SLOT], flush=True)
 for start, end in [(v.EXTRA, 0x3694ba9), (0x4556410, 0x4556544),
                    (0x455b7b0, 0x455b8cc), (DIV, 0x63eff7e)]:
     base["window"](start, end, start, end)
@@ -66,12 +66,12 @@ if __name__ == "__main__":
     m = v.Machine(image)
     expected = list(compare(m, cases))
     assert {v.EXTRA, DIV, 0x4556410, 0x455b7b0, 0x3694b75, 0x3694a0f, 0x3694aff} <= m.seen
-    print("seen", len(m.seen), "missing", expected.count("1 9"), "overflow", expected.count("1 3"))
+    print("seen", len(m.seen), "missing", expected.count("1 9"), "overflow", expected.count("1 3"), flush=True)
     for i in [0, 7, 63, 112, 126, 128, 512, 1407]:
-        print(cases[i], expected[i])
+        print(cases[i], expected[i], flush=True)
     for at, val in [(0x3694a3f, 0x50), (0x3694b4c, 0x75), (0x3694a13, 3)]:
         bad = v.Machine(image, {at: val})
         changes = sum(a != b for a, b in zip(expected, compare(bad, cases)))
-        print(hex(at), val, changes)
+        print(hex(at), val, changes, flush=True)
         assert changes
     builds["builds"](base["src"], [" ".join(map(str, c))+"\n" for c in cases], expected)
