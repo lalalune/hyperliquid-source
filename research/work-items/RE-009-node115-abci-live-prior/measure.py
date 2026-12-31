@@ -168,7 +168,7 @@ if __name__ == "__main__":
     models = build()
     require(models == build(), "object builds differ")
     raw, doc = measure(t, models)
-    output = (json.dumps(doc, indent=2, default=bytes.hex)+"\n").encode()
+    output = (json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True)+"\n").encode()
     for filename, data in [("bodies.bin",raw),("census.json",output)]:
         path = HERE / filename
         if args.write:
