@@ -47,7 +47,7 @@ def build(rustc, output):
     source = (COMPONENT / 'lib.rs').read_text()
     for name, before, after in MUTATIONS:
         need(source.count(before) == 1, 'compiled mutation binding')
-    need(not output.exists(), 'output must be new')
+    need(not output.exists() and not output.is_symlink(), 'output must be new')
     output.mkdir(parents=True)
     replay = output / 'native-replay'
     subprocess.run([sys.executable, str(ROOT / 'tools/bootstrap_range_115_freeze.py'), str(replay)], check=True)
