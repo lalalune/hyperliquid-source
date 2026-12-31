@@ -966,10 +966,10 @@ def generate(out):
                                    "masked_bytes": "entry +0x4c..+0x50 (stale stack word)"},
                "controls": {"counted": len(ctl), "detected": detected, "byte_mutants_not_detected": len(uncounted),
                             "byte_mutants_not_detected_sites": uncounted}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     (out / "measure.json").write_text(json.dumps({"cases": total + pad_checked, "negative_controls": len(ctl),
                                                   "negative_detected": detected, "mismatches": bad},
-                                                 indent=1, sort_keys=True) + "\n")
+                                                 indent=1, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -978,8 +978,8 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
     s = generate(args.out)
-    print(json.dumps({k: s[k] for k in ("cases", "mismatches")}), json.dumps(s["controls"]["counted"]),
-          json.dumps(s["controls"]["detected"]))
+    print(json.dumps({k: s[k] for k in ("cases", "mismatches")}, allow_nan=False), json.dumps(s["controls"]["counted"], allow_nan=False),
+          json.dumps(s["controls"]["detected"], allow_nan=False))
     return 0 if s["mismatches"] == 0 and s["controls"]["counted"] == s["controls"]["detected"] else 1
 
 
