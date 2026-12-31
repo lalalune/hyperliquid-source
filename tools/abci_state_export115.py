@@ -1016,6 +1016,8 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--old-elf', type=Path, help='optional authenticated historical node 94')
     args = parser.parse_args()
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     historical = check_historical(args.old_elf.read_bytes()) if args.old_elf is not None else None
     result = generate(TARGET.read_bytes(), args.out)
     print(json.dumps({'current': result, 'historical': historical}, sort_keys=True))
