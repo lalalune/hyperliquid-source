@@ -310,6 +310,8 @@ def submatch(mode, pattern, query, pos):
         if found == -1:
             return -1
     else:
+        if pos >= len(query):
+            return -1
         found = pos + 1
     if mode == 3 or mode == 4:
         # Validate the token before the record text
