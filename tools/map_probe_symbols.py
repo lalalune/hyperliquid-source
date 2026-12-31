@@ -63,6 +63,8 @@ class _Reader:
 
     def copy(self, end):
         """Copy text[self.pos:end] verbatim and advance to end."""
+        if type(end) is not int or not self.pos <= end <= len(self.text):
+            raise ValueError("copy end must lie between the cursor and the text end")
         self.emit(self.text[self.pos:end])
         self.pos = end
 
