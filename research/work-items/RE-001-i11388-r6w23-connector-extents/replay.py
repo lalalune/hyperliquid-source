@@ -104,4 +104,4 @@ if '--record' in sys.argv:
     for name,text in outputs.items(): (P/name).write_text(text)
 else:
     for name,text in outputs.items(): assert (P/name).read_text()==text, name+' differs'
-print(json.dumps({'extents':[(r['start'],r['length']) for r in rows],'twin_raw_equal':raw_equal,'twin_normalized_equal':normalized_equal,'denominator':len(x),'different_referents':len(mismatched_targets),'controls':'pass'}))
+print(json.dumps({'extents':[(r['start'],r['length']) for r in rows],'twin_raw_equal':raw_equal,'twin_normalized_equal':normalized_equal,'denominator':len(x),'different_referents':len(mismatched_targets),'controls':'pass'}), flush=True)
