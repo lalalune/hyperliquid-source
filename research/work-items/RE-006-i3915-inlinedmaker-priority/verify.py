@@ -365,7 +365,7 @@ def save(path, data, write):
 
 
 def encoded(document):
-    return (json.dumps(document, indent=1) + '\n').encode()
+    return (json.dumps(document, indent=1, sort_keys=True) + '\n').encode()
 
 
 def verify(write=False):
