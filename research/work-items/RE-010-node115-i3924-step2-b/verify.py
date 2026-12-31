@@ -306,7 +306,7 @@ def generate(out):
                source=dict(path=path+'/guard.hex', encoding='hex', offset=0,
                            length=a['length'], body_sha256=a['source_sha256']),
                evidence=path+'/records.json')
-    fmt = lambda r: json.dumps(r, indent=2)+'\n'
+    fmt = lambda r: json.dumps(r, indent=2, sort_keys=True)+'\n'
     return {'records.json':fmt(records), 'guard.hex':a['raw']+'\n',
             'candidate.json':fmt(dict(schema_version=1, windows=[row])),
             'paths.tsv':lines, 'instructions.tsv':disassembly(ti, si, seen)}
