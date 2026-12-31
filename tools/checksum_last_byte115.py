@@ -310,6 +310,9 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 
 def run_cases(cases, table):
     """Run the model against the table-driven reference; return rows."""
+    if type(cases) not in (list, tuple) or any(
+            type(case) not in (list, tuple) or len(case) != 2 for case in cases):
+        raise ValueError('cases must be a list/tuple of (data, last_byte) pairs')
     rows = []
     for data, last_byte in cases:
         out = checksum_crc32c_arm(data, last_byte)
