@@ -103,6 +103,26 @@ import subprocess
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
@@ -345,7 +365,7 @@ def slot_records(data, rel):
     out = []
     for slot in sorted(SLOTS):
         kind, want = SLOTS[slot]
-        entry = rel['map'].get(slot)
+        entry = _get_strict(rel['map'], slot)
         require(entry is not None,
                 f'no relocation for slot {slot:#x}')
         require(kind == 'relative' and entry['type'] == 8
@@ -365,7 +385,7 @@ def bodies(data, fdes):
     out = []
     for role in sorted(BODIES):
         start = BODIES[role]
-        fde = fdes.get(start)
+        fde = _get_strict(fdes, start)
         require(fde is not None, f'{role} is not an FDE start')
         end = fde['end']
         blob = read(data, start, end - start)
@@ -377,7 +397,7 @@ def bodies(data, fdes):
 
 def run_pins(data, role):
     start = BODIES[role]
-    for rel, want, _ in PINS.get(role, []):
+    for rel, want, _ in _get_strict(PINS, role, []):
         got = read(data, start + rel, len(bytes.fromhex(want)))
         require(got.hex() == want,
                 f'{role} pin at {start + rel:#x} changed')
@@ -407,18 +427,18 @@ def string_records(data):
 
 
 def vtable_record(data, rel, fdes):
-    drop_e = rel['map'].get(VTABLE)
+    drop_e = _get_strict(rel['map'], VTABLE)
     require(drop_e is not None and drop_e['type'] == 8,
             'vtable drop cell has no RELATIVE relocation')
     require(drop_e['addend'] == BODIES['error_drop'],
             'vtable drop is not the error_drop body')
     size, align = struct.unpack('<QQ', read(data, VTABLE + 8, 16))
     require(size == 8 and align == 8, 'vtable size/align changed')
-    meth_e = rel['map'].get(VTABLE + 0x18)
+    meth_e = _get_strict(rel['map'], VTABLE + 0x18)
     require(meth_e is not None and meth_e['type'] == 8
             and meth_e['addend'] == METHOD_STUB,
             'vtable method cell does not name the method stub')
-    require(fdes.get(METHOD_STUB) is not None
+    require(_get_strict(fdes, METHOD_STUB) is not None
             and fdes[METHOD_STUB]['end'] == METHOD_STUB + 6,
             'method stub is not a 6-byte FDE body')
     stub = read(data, METHOD_STUB, 6)
@@ -426,11 +446,11 @@ def vtable_record(data, rel, fdes):
     require(stub[:2] == b'\xff\x25'
             and METHOD_STUB + 6 + disp == METHOD_SLOT,
             'method stub does not jump through its GOT slot')
-    slot_e = rel['map'].get(METHOD_SLOT)
+    slot_e = _get_strict(rel['map'], METHOD_SLOT)
     require(slot_e is not None and slot_e['type'] == 8
             and slot_e['addend'] == METHOD_BODY,
             'method GOT slot does not resolve to the method body')
-    require(fdes.get(METHOD_BODY) is not None,
+    require(_get_strict(fdes, METHOD_BODY) is not None,
             'method body is not an FDE start')
     landing = sorted(hex(o) for o in rel['map']
                      if VTABLE <= o < VTABLE_HI)
@@ -460,7 +480,7 @@ def shared_method_census(data, rel, fdes):
             'shared-method vtable census changed')
     out = []
     for base in bases:
-        drop_e = rel['map'].get(base)
+        drop_e = _get_strict(rel['map'], base)
         require(drop_e is not None and drop_e['type'] == 8,
                 f'shared vtable {base:#x} has no drop relocation')
         require(drop_e['addend'] in fdes,
@@ -763,8 +783,7 @@ def decode_export(asm, start, end, blob):
             starts.add(int(m.group(1), 16))
             total += len(m.group(2).split())
     require(total == len(blob), 'objdump byte total mismatch')
-    for va in PIN_STARTS.get(
-            {v: k for k, v in BODIES.items()}[start], []):
+    for va in _get_strict(PIN_STARTS, {v: k for k, v in BODIES.items()}[start], []):
         require(va in starts,
                 f'objdump export misses pin site {va:#x}')
 
