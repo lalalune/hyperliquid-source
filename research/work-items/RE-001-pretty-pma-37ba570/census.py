@@ -111,8 +111,8 @@ def inspect(obj, addr, suffix, roles, read, frames, dyn):
         assert any(i.address == 0x37ba5b6 and i.operands[-1].imm == 0x203a for i in ins)
         assert ends[91].address == 0x37ba5ca
     raw = sum(x == y for x, y in zip(code, target))
-    print(hex(addr), len(code), "raw", raw, "outside", len(code)-4*len(fields), "fields", len(fields))
-    print("related lengths", [(hex(k), v["lengths"]) for k, v in helpers.items()])
+    print(hex(addr), len(code), "raw", raw, "outside", len(code)-4*len(fields), "fields", len(fields), flush=True)
+    print("related lengths", [(hex(k), v["lengths"]) for k, v in helpers.items()], flush=True)
     return dict(start=addr, end=frame["end"], frame=frame, symbol=sym.name, raw_target=target.hex(),
                 source_body_sha256=sha(code), target_body_sha256=sha(target), raw_equal=raw,
                 outside=len(code)-4*len(fields), relocations=fields, symbols=names, destinations=dests,
@@ -141,7 +141,7 @@ def main():
     assert a.resolve() != b.resolve() and sys.argv[3:] in ([], ["--write"])
     image = Path("artifacts/node/115/hl-node").read_bytes()
     assert sha(image) == base.SHA
-    print(base.SHA, sys.version.split()[0], capstone.__version__, elftools.__version__)
+    print(base.SHA, sys.version.split()[0], capstone.__version__, elftools.__version__, flush=True)
     elf = ELFFile(io.BytesIO(image))
     frames = {r["start"]: r for r in eh_frame_records(image)[1]}
 
@@ -160,8 +160,8 @@ def main():
     assert sha(old) == "4a9ea39dd0dab8fc126b632c43d67c3c51e2bd970604cbde4cf798ec5216dec5"
     assert old[461:468] == bytes.fromhex("488db328010000")
     assert read(PARENT+461, 7) == bytes.fromhex("488bb328010000")
-    print("partial caller +461", old[461:468].hex(), "target", read(PARENT+461, 7).hex())
-    print(hex(SITE), pc[SITE].bytes.hex(), "calls", hex(ROOT))
+    print("partial caller +461", old[461:468].hex(), "target", read(PARENT+461, 7).hex(), flush=True)
+    print(hex(SITE), pc[SITE].bytes.hex(), "calls", hex(ROOT), flush=True)
     dyn = {d: (i, v) for d, i, v in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())}
     for slot, dest in SLOTS.items():
         assert dyn[slot] == (8, dest) and dest in frames
@@ -172,7 +172,7 @@ def main():
     def build(name):
         left, right = a/name, b/name
         assert not left.samefile(right) and left.read_bytes() == right.read_bytes()
-        print(name, sha(left.read_bytes()), "two builds identical")
+        print(name, sha(left.read_bytes()), "two builds identical", flush=True)
         obj = ELFFile(io.BytesIO(left.read_bytes()))
         assert obj["e_type"] == "ET_REL" and obj["e_machine"] == "EM_X86_64"
         return obj, function(obj, "3pma3pma")[1].data()
@@ -180,14 +180,14 @@ def main():
     _, control = build("control.o")
     obj, code = build("inline.o")
     assert len(control) == 170 and len(code) == 193
-    print("default invalid_raw_value control", len(control), sha(control), "extent mismatch")
+    print("default invalid_raw_value control", len(control), sha(control), "extent mismatch", flush=True)
     row = inspect(obj, ROOT, "3pma3pma", WRITER, read, frames, dyn)
     number = inspect(obj, INTEGER, "write_i64", NUMBER, read, frames, dyn)
     number["raw_source"] = function(obj, "write_i64")[1].data().hex()
     assert row["helpers"][INTEGER]["hashes"][0] == number["source_body_sha256"]
     assert sha(read(INTEGER, 474)) == "382162eb7b773292dee6f039a35626e0bfa1ce2a0bb9d944176fc1634f3d143a"
     assert row["symbols"][-1] == number["symbols"][4]
-    print("verified shifts +/-1, short/long, 193+474 single-byte changes")
+    print("verified shifts +/-1, short/long, 193+474 single-byte changes", flush=True)
     row.update(source_offset=0, caller=frames[PARENT], site=SITE, call=read(SITE, 5).hex(),
                prior_load=old[461:468].hex(), control=control.hex(), load=pc[0x36997ed].bytes.hex())
     doc = dict(target_sha256=base.SHA, records=[row], integer_helper=number, got=SLOTS)
@@ -195,7 +195,7 @@ def main():
         if sys.argv[3:]:
             (HERE/filename).write_bytes(data)
         assert (HERE/filename).read_bytes() == data
-        print(filename, sha(data))
+        print(filename, sha(data), flush=True)
 
 
 if __name__ == "__main__":
