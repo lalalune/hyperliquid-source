@@ -65,7 +65,7 @@ def main():
                   source_sha256={p.name: sha(p.read_bytes()) for p in sorted((HERE / 'source').iterdir())},
                   got=got, direct_calls={hex(k): [hex(a) for a in v] for k, v in USERS.items()},
                   role_witness=dict(start=hex(witness['start']), symbol=witness['symbol']), records=records)
-    for name, data in (('records.json', (json.dumps(result, indent=1)+'\n').encode()), ('bodies.bin', body)):
+    for name, data in (('records.json', (json.dumps(result, indent=1, sort_keys=True)+'\n').encode()), ('bodies.bin', body)):
         if sys.argv[1:] == ['--write']:
             (HERE / name).write_bytes(data)
         check((HERE / name).read_bytes() == data, name)
