@@ -219,11 +219,11 @@ def main():
     relocs = relocations()
     from collections import Counter
     print("mutex PLT call sites: %d %s" % (
-        len(lock_sites), dict(Counter(s[2] for s in lock_sites))))
-    print("destroy-helper call sites: %d" % len(destroy_sites))
-    print("registry-marked FDEs: %d" % len(marked_fdes))
-    print("disp 0x70..0x97 hits in marked FDEs: %d" % len(disp_hits))
-    print("getter calls: %s" % [hex(a) for a, _ in getter_calls])
+        len(lock_sites), dict(Counter(s[2] for s in lock_sites))), flush=True)
+    print("destroy-helper call sites: %d" % len(destroy_sites), flush=True)
+    print("registry-marked FDEs: %d" % len(marked_fdes), flush=True)
+    print("disp 0x70..0x97 hits in marked FDEs: %d" % len(disp_hits), flush=True)
+    print("getter calls: %s" % [hex(a) for a, _ in getter_calls], flush=True)
 
     def w(name, header, rows):
         with open(os.path.join(HERE, name), "w") as fh:
@@ -268,7 +268,7 @@ def main():
     print("wrote lock-sites.tsv (%d), destroy-sites.tsv (%d), "
           "disp-hits.tsv (%d), callers.tsv (%d), relocations.txt (%d)"
           % (len(lock_sites), len(destroy_sites), len(disp_hits),
-             len(rows), len(relocs)))
+             len(rows), len(relocs)), flush=True)
     return 0
 
 
