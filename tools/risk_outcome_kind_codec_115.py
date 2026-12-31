@@ -1340,6 +1340,24 @@ READER_NEGATIVES = {
 
 
 def tsv(header, rows):
+    # A duplicated header name makes two evidence columns answer to
+    # one name, and a tab/newline inside a cell (name/text/key cells
+    # are decoded from the binary) forges extra columns or rows in
+    # the rendered TSV; a row narrower/wider than its header shifts
+    # every later column. Refuse all three instead of rendering
+    # ambiguous evidence (cf. re009_indexed_artifact_content_115.tsv).
+    if len(set(header)) != len(header):
+        raise ValueError('tsv header is duplicated: %r' % (header,))
+    for _cell in header:
+        if type(_cell) is not str or '\t' in _cell or '\n' in _cell or '\r' in _cell:
+            raise ValueError('tsv header cell is not a clean name: %r' % (_cell,))
+    for _row in rows:
+        if len(_row) != len(header):
+            raise ValueError('tsv row does not match its header: %r' % (_row,))
+        for _cell in _row:
+            _text = str(_cell)
+            if '\t' in _text or '\n' in _text or '\r' in _text:
+                raise ValueError('tsv cell contains a tab or newline: %r' % (_cell,))
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
