@@ -52,7 +52,7 @@ def main():
                 raise SystemExit(f"{row['id']} overlaps registered window {other['id']}")
         registry["windows"].append(item)
         added += 1
-    REGISTRY.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    REGISTRY.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
 
     sys.path.insert(0, str(ROOT / "tools"))
     import byte_progress
