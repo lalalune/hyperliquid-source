@@ -186,7 +186,7 @@ def main():
                call_block=caller.hex(), helpers=helpers, gaps=gaps, same_size=len(peers), hits=hits,
                slots={hex(k):hex(v) for k,v in SLOTS.items()}, copy_slot=hex(COPY),
                fallible=dict(raw=other.hex(), relocations=fields(alt), non_field_diff=diff))
-    for path, data in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, data in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[2:] == ["--write"]:
             (HERE/path).write_bytes(data)
         check((HERE/path).read_bytes() == data, path)
