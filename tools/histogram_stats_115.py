@@ -114,6 +114,8 @@ def _truncate_boundary(value):
     pre-division value exceeds 1099, then multiplied back by the
     accumulated factor -- i.e. truncated to the top 2-3 digits.
     """
+    if type(value) is not int or value < 0:
+        raise ValueError("boundary must be an exact non-negative integer")
     if value <= ROUND_KEEP_BELOW:
         return value
     factor = 1
