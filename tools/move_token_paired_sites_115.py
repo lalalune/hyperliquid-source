@@ -63,6 +63,8 @@ def _last(win, pat, before=None):
     if type(win) is not bytes or type(pat) is not bytes or (before is not None and type(before) is not int):
         raise ValueError('_last requires exact bytes win/pat and int before')
     end = len(win) if before is None else before
+    if not pat or not 0 <= end <= len(win):
+        raise ValueError('_last requires a non-empty pattern and a before offset inside the window')
     return win.rfind(pat, 0, end)
 
 
