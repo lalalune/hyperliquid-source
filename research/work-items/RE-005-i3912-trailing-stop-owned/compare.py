@@ -152,7 +152,7 @@ if __name__ == '__main__':
         sys.exit(0)
     record, original, linked = run(image, funcs, names)
     doc = dict(target_sha256=R.SHA, records=[record])
-    for f, data in [('comparison.json', (json.dumps(doc, indent=1)+'\n').encode()),
+    for f, data in [('comparison.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()),
                     ('unlinked.bin', original), ('bodies.bin', linked)]:
         if args.write:
             (HERE / f).write_bytes(data)
