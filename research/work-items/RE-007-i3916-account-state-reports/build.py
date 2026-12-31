@@ -227,7 +227,7 @@ def build(out, controls, repeat):
         check.late_tag(control)
     doc = dict(sha256=r.SHA, records=[entry], unequal=outer,
                verified={hex(k): value for k, value in sorted(exact.items())})
-    return {"field.bin": raw, "writer.bin": code, "records.json": (json.dumps(doc, indent=2)+"\n").encode()}
+    return {"field.bin": raw, "writer.bin": code, "records.json": (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()}
 
 
 def main():
