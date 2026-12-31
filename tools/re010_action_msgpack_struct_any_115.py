@@ -1279,6 +1279,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True)
     args = ap.parse_args()
+    if not Path(args.out).parts:
+        ap.error('--out must not be empty')
     s, bad = generate(args.out)
     for b in bad[:5]:
         print('mismatch', b[0], b[1], b[2], file=sys.stderr)
