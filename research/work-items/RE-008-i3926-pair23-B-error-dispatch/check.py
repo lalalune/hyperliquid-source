@@ -206,7 +206,7 @@ def target_graph(t, a, base, names):
     require(counts[reserve] == (133 if a == MEM else 129), "reserve count")
     print("target", hex(a), len(b), digest(b), "instructions", len(ins), "table", table.hex())
     print("calls", " ".join(f"{hex(d)}={count}" for d, count in sorted(counts.items())))
-    print("tag edges", json.dumps([(p, d, tags) for p, d, tags in edges if int(d, 16) != reserve]))
+    print("tag edges", json.dumps([(p, d, tags) for p, d, tags in edges if int(d, 16) != reserve], sort_keys=True))
     return ins, hits, totals
 
 
