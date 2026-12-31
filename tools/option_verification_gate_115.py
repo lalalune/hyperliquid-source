@@ -196,4 +196,9 @@ def verification_counts(part):
     # crashed raw (KeyError/TypeError) instead of refusing.
     if part not in ("dboptions", "cfoptions"):
         raise ValueError("part must be 'dboptions' or 'cfoptions'")
+    # The table contents are pinned proxies, but rebinding
+    # DISTRIBUTION itself reported counts this packet
+    # never mapped; check the pinned totals before reading.
+    if DISTRIBUTION["total_entries"] != 214 or dict(DISTRIBUTION["dboptions"]["counts"]) != {0: 83, 1: 1, 2: 1, 3: 1, 4: 14} or dict(DISTRIBUTION["cfoptions"]["counts"]) != {0: 83, 1: 6, 2: 2, 3: 1, 4: 19, 5: 3}:
+        raise ValueError("pinned distribution changed")
     return dict(DISTRIBUTION[part]["counts"])
