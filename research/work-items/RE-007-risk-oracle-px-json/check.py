@@ -123,7 +123,7 @@ def main():
     report["price_helper"] = dict(start=PX, target_length=1638, source_length=len(price),
                                   target_sha256=elf.sha(t.read(PX, 1638, ".text")), source_sha256=elf.sha(price))
     report["cfi"] = rows
-    for name, content in (("records.json", (json.dumps(report, indent=2) + "\n").encode()),
+    for name, content in (("records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()),
                           ("bodies.bin", body), ("price.bin", price)):
         if args.write:
             (HERE / name).write_bytes(content)
