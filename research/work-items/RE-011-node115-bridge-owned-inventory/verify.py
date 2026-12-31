@@ -97,7 +97,7 @@ def main():
         lines.append('\t'.join(map(str, [hex(a), hex(b), b-a, scope, *flags])))
     record = dict(target_sha256=SHA, component='bridge', replaces_scope_of=[MAPPED],
                   external_caller=hex(END), calls=edges, locations=locations)
-    for name, text in [('inventory.tsv', '\n'.join(lines)), ('records.json', json.dumps(record, indent=2))]:
+    for name, text in [('inventory.tsv', '\n'.join(lines)), ('records.json', json.dumps(record, indent=2, sort_keys=True))]:
         path = HERE / name
         if args.write:
             path.write_text(text + '\n')
