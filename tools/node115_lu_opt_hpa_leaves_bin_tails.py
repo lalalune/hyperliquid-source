@@ -150,6 +150,10 @@ def collect_ranges(node, out, in_exhibits=False):
 
 
 def overlaps(a, b):
+    for r in (a, b):
+        if type(r) not in (list, tuple) or len(r) != 2 or any(
+                type(v) is not int or v < 0 for v in r) or r[1] < r[0]:
+            raise ValueError('overlaps requires exact non-negative ordered ranges')
     return a[0] < b[1] and b[0] < a[1]
 
 
