@@ -928,6 +928,8 @@ def main(argv=None):
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--old-elf', type=Path, help='optional authenticated retired capture')
     args = parser.parse_args(argv)
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     data = TARGET.read_bytes()
     payloads = collect(data)
     old = compare_historical(args.old_elf.read_bytes(), data) if args.old_elf else None
