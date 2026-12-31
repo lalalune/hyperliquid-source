@@ -146,6 +146,6 @@ def main():
     listing=run(['objdump','-dr','-Mintel',str(WORK/'a.o')]).replace(str(WORK),'work/worker18/core-ownership')
     (HERE/'compiler.txt').write_text('\n'.join(x.rstrip() for x in listing.splitlines())+'\n')
     result={'target_sha256':PIN,'source_sha256':sha((HERE/'probe.rs').read_bytes()),'target_fde':[hex(START),hex(END)],'original_sha256':sha(raw),'target_length':len(raw),'candidate_length':len(candidate),'candidate_sha256':sha(candidate),'comparison':'extent-mismatch' if len(raw)!=len(candidate) else 'unmatched','raw_equal':raw==candidate,'normalization_masks':[],'repeat_objects_equal':True,'test_profile_body_equal':True,'static_facts':len(FACTS),'semantic_corruptions_rejected':len(rejected),'xref':hex(xref.address),'target_calls':calls,'target_bindings':bindings,'helper_extents':helpers,'source_relocations':source_relocs,'rust_tests':3,'synthetic_vectors':23*4*3+4+4+sum(2*c*sum(n+1 for n in range(c+1)) for c in range(1,9)),'tools':{'rustc':run(['rustc','--version']).strip(),'binutils':run(['objdump','--version']).splitlines()[0],'capstone':p.capstone.__version__},'limits':'Normal-return boundary probe. Native helpers not linked; unwind cleanup omitted; no target execution, emulation or whole-handler identity.'}
-    (HERE/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
-    print(json.dumps(result,indent=2));print(testlog)
+    (HERE/'comparison.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
+    print(json.dumps(result,indent=2, sort_keys=True));print(testlog)
 if __name__=='__main__':main()
