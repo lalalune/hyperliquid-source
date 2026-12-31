@@ -268,8 +268,8 @@ def main():
     require({r["destination"] for row in records for r in row["relocations"]
              if "offsets" in r.get("data", {})} == TABLES, "jump tables")
     output = {"rebuilt.hex": source.hex()+"\n",
-              "records.json": json.dumps(dict(target_sha256=SHA, records=records), indent=2)+"\n",
-              "negative.json": json.dumps(dict(target_sha256=SHA, **rejected), indent=2)+"\n"}
+              "records.json": json.dumps(dict(target_sha256=SHA, records=records), indent=2, sort_keys=True)+"\n",
+              "negative.json": json.dumps(dict(target_sha256=SHA, **rejected), indent=2, sort_keys=True)+"\n"}
     anonymous = lambda s: portable(re.sub(r"\banon\.[a-f0-9]{32}\.", "anon.", s))
     for name, raw in output.items():
         path = HERE/name
