@@ -94,7 +94,7 @@ def bar():
     named = X.table(X.HERE / 'callees.tsv')
     need(want.pop('fields_that_reach_code') == {k: sum(int(r[k]) for r in named) for k in B.CALLEES[2:]} | {'functions_with_an_unnamed_one': sum(r['no_symbol_recorded'] != '0' for r in named)},
          'callees.tsv adds up to the totals')
-    count = lambda u=unwind, d=data, c=calls, f=fields: json.loads(json.dumps(B.numbers(rows, f, u, d, c, found)))  # noqa: E731
+    count = lambda u=unwind, d=data, c=calls, f=fields: json.loads(json.dumps(B.numbers(rows, f, u, d, c, found), sort_keys=True))  # noqa: E731
     need(count() == want, 'bar.json follows from the tables and the binary')
 
     fewer = M.references(b, starts[1:])
