@@ -164,7 +164,7 @@ def main():
     source = ROOT / 'research/work-items/RE-001-node115-byte-prefix-step'
     static = {name: (source / name).read_bytes() for name in ('README.md', 'verify.py')}
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / 'records.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+    (args.out / 'records.json').write_text(json.dumps(record, indent=2, allow_nan=False) + '\n', encoding='utf-8')
     for name, contents in static.items():
         (args.out / name).write_bytes(contents)
     names = ('README.md', 'records.json', 'verify.py')
