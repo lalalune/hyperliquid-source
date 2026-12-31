@@ -122,7 +122,7 @@ def controls(folder, rustc, tmp):
         tree = kit["tree"]
         digest = hashed(700) if wrong_root else tree.digest(helper, tree.decode_tree(rows))
         return save(name, json.dumps({"height": height, "abci_digest": digest,
-                                      "exchange_abci_hash": rows}).encode())
+                                      "exchange_abci_hash": rows}, sort_keys=True).encode())
 
     source = checkpoint("native.rmp", guards)
     exact = reference("exact.json")
