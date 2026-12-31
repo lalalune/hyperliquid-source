@@ -448,7 +448,7 @@ def main():
     doc, excerpts = first
     if args.collections_deps:
         verify_grow_object(args.collections_deps, target, doc["allocation"])
-    for f, content in [("rebuilt.hex", excerpts.hex()+"\n"), ("records.json", json.dumps(doc, indent=2)+"\n")]:
+    for f, content in [("rebuilt.hex", excerpts.hex()+"\n"), ("records.json", json.dumps(doc, indent=2, sort_keys=True)+"\n")]:
         if args.write:
             (HERE / f).write_text(content)
         check((HERE / f).read_bytes() == content.encode(), f)
