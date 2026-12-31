@@ -2118,7 +2118,7 @@ def build(out):
     measure = {"cases": summary["cases"], "negative_controls": len(controls), "negative_detected": len(detected), "equivalent": len(equivalent),
                "unexplained_survivors": [("%s %s %#x" % (row[0], row[1], row[2])) for row in unexplained],
                "steps": summary["steps"], "expected_digest": summary["digest"]}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return measure
 
 
@@ -2135,7 +2135,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True, help="work-item folder that receives every generated evidence file")
     args = parser.parse_args(argv)
     measure = build(args.out)
-    print(json.dumps({key: measure[key] for key in ("cases", "negative_controls", "negative_detected", "equivalent")}))
+    print(json.dumps({key: measure[key] for key in ("cases", "negative_controls", "negative_detected", "equivalent")}, allow_nan=False))
     return 0
 
 
