@@ -882,5 +882,5 @@ if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, struct.error) as error:
-        print('re21_blake2b_lookup115: ' + str(error), file=sys.stderr)
+        print('re21_blake2b_lookup115: ' + str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
