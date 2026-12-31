@@ -127,7 +127,12 @@ def lea_refs(data, start, end, targets):
     n = 0
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', seg):
         i = m.start()
-        if i + 7 <= len(seg) and start + i + 7 + struct.unpack_from('<i', seg, i + 3)[0] in targets:
+        # A lea opcode at the segment edge is a truncated
+        # instruction, not a non-match: silently skipping it
+        # undercounts the census field_table() refuses instead.
+        if i + 7 > len(seg):
+            raise ValueError('lea census segment truncates a lea instruction')
+        if start + i + 7 + struct.unpack_from('<i', seg, i + 3)[0] in targets:
             n += 1
     return n
 
