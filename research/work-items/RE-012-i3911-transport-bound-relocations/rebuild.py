@@ -340,7 +340,7 @@ def run_placement(
         },
         "records": records,
     }
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
     delta = {
         "evidence_sha256": {
             f"{PACKET_REL}/comparison.json": bp.digest(comp_bytes),
@@ -396,9 +396,9 @@ def stage_check(repo_root: Path, delta: dict) -> dict:
         tempfile.NamedTemporaryFile(mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8") as tf_b,
         tempfile.NamedTemporaryFile(mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8") as tf_a,
     ):
-        json.dump(before_reg, tf_b)
+        json.dump(before_reg, tf_b, sort_keys=True)
         tf_b.flush()
-        json.dump(after_reg, tf_a)
+        json.dump(after_reg, tf_a, sort_keys=True)
         tf_a.flush()
         before = bp.load_coverage(repo_root, str(Path(tf_b.name).relative_to(repo_root)), comps)
         after = bp.load_coverage(repo_root, str(Path(tf_a.name).relative_to(repo_root)), comps)
@@ -438,7 +438,7 @@ def main() -> int:
     out = {"summary": comp["summary"]}
     if args.stage_check:
         out["stage_check"] = stage_check(REPO_ROOT, delta)
-    print(json.dumps(out, indent=2))
+    print(json.dumps(out, indent=2, sort_keys=True))
     return 0
 
 
