@@ -82,10 +82,10 @@ def fields(code, base):
 
 image, tva = reader(NODE)
 assert sha256(image).hexdigest() == SHA
-print('RE-001 3906 Linux x86-64 node 115', SHA)
+print('RE-001 3906 Linux x86-64 node 115', SHA, flush=True)
 frames = run('readelf', '-wf', NODE)
 row, = [r for r in frames.splitlines() if 'pc=%016x..%016x' % (START, END) in r]
-print('FDE', row.strip())
+print('FDE', row.strip(), flush=True)
 fde_starts = set(int(m.group(1), 16) for m in re.finditer(r'pc=([0-9a-f]{16})\.\.', frames))
 trel = relative(NODE)
 timp = imports(NODE)
@@ -93,19 +93,19 @@ NAME = 0x93b6f3
 EXPECTED = [0x64df508, 0x64df480, 0x64df508, 0x64f03d8, 0x93b6f3, 0x64b8eb0, 0x15d6730, 0x64df490, 0x64f03d8, 0x6401200,
             0x6401480, 0x64df9f0, 0x64b8eb0, 0x15dacd0, 0x64df4c0, 0x5a5cd10, 0x63f0a50, 0x64df4c0]
 target = tva(START, END - START)
-print('target', hex(START), hex(END), len(target), 'B sha256', sha256(target).hexdigest())
+print('target', hex(START), hex(END), len(target), 'B sha256', sha256(target).hexdigest(), flush=True)
 
 crate = REL / 'crate'
 for name in ('src/main.rs', 'Cargo.toml', 'Cargo.lock'):
-    print(crate / name, sha256((crate / name).read_bytes()).hexdigest())
+    print(crate / name, sha256((crate / name).read_bytes()).hexdigest(), flush=True)
 scheduled = Path('src/node115-base/src/scheduled.rs')
-print(scheduled, sha256(scheduled.read_bytes()).hexdigest())
-print(run('rustc', '+1.95.0', '-V').strip())
+print(scheduled, sha256(scheduled.read_bytes()).hexdigest(), flush=True)
+print(run('rustc', '+1.95.0', '-V').strip(), flush=True)
 tdir = Path('work/re001-spawn-wrapper-w2-target')
 cmd = ['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked',
        '--manifest-path', str(crate / 'Cargo.toml'), '--target-dir', str(tdir)]
 env = dict(os.environ, RUSTFLAGS='-C relocation-model=pie')
-print('RUSTFLAGS="-C relocation-model=pie" ' + ' '.join(cmd))
+print('RUSTFLAGS="-C relocation-model=pie" ' + ' '.join(cmd), flush=True)
 subprocess.check_call(cmd, env=env, stderr=subprocess.DEVNULL)
 exe = tdir / 'release/foundation_spawn_wrapper_w2'
 _, ova = reader(exe)
@@ -129,14 +129,14 @@ def name_at(addr):
 
 (oaddr, osize, oname), = [s for s in syms if SYM in s[2]]
 ours = ova(oaddr, osize)
-print('ours', oname, hex(oaddr), osize, 'B')
+print('ours', oname, hex(oaddr), osize, 'B', flush=True)
 tf, of = fields(target, START), fields(ours, oaddr)
 assert len(ours) == len(target) and [f[0] for f in tf] == [f[0] for f in of]
 assert [f[2:] for f in tf] == [f[2:] for f in of]
 mask = set(f[0] + k for f in tf for k in range(4))
 equal = sum(ours[i] == target[i] for i in range(len(ours)) if i not in mask)
 print('size', len(ours), '/', len(target), 'relocation fields', len(tf),
-      'non-relocation bytes equal', equal, '/', len(ours) - len(mask))
+      'non-relocation bytes equal', equal, '/', len(ours) - len(mask), flush=True)
 assert equal == len(ours) - len(mask)
 rows = []
 relocs = []
@@ -161,11 +161,11 @@ for (off, td, kind, addend), (_, od, _, _) in zip(tf, of):
         onote = 'slot -> ' + name_at(orel[od])
     elif od in oimp:
         onote = 'slot -> ' + oimp[od]
-    print('  +%#05x kind %d target %#x %-22s ours %s' % (off, kind, td, tnote, onote))
+    print('  +%#05x kind %d target %#x %-22s ours %s' % (off, kind, td, tnote, onote), flush=True)
     rows.append(dict(offset=off, target=hex(td), target_note=tnote, ours=onote))
     relocs.append(dict(offset=off, kind=kind, width=4, addend=addend))
 assert [int(r['target'], 16) for r in rows] == EXPECTED
-print('destinations', [r['target'] for r in rows])
+print('destinations', [r['target'] for r in rows], flush=True)
 rejected = 0
 for i in range(len(ours)):
     if i in mask:
@@ -173,7 +173,7 @@ for i in range(len(ours)):
     for bit in range(8):
         assert ours[i] ^ (1 << bit) != target[i]
         rejected += 1
-print('all', rejected, 'single-bit mutations of non-relocation bytes rejected')
+print('all', rejected, 'single-bit mutations of non-relocation bytes rejected', flush=True)
 doc = dict(target_sha256=SHA, rustc=run('rustc', '+1.95.0', '-V').strip(),
            build='RUSTFLAGS="-C relocation-model=pie" cargo +1.95.0 build --release --offline --locked',
            records=[dict(label='base/src/lu.rs named launch of "consensus out_recver" (boxed 552-byte future)',
@@ -186,5 +186,5 @@ if '--write' in sys.argv:
     (HERE / 'windows.json').write_text(text)
     (HERE / 'bodies.bin').write_bytes(ours)
 assert (HERE / 'windows.json').read_text() == text and (HERE / 'bodies.bin').read_bytes() == ours
-print('windows.json', sha256(text.encode()).hexdigest())
-print('1 FDE, %d target bytes; all non-relocation bytes equal; %d relocation fields' % (END - START, len(tf)))
+print('windows.json', sha256(text.encode()).hexdigest(), flush=True)
+print('1 FDE, %d target bytes; all non-relocation bytes equal; %d relocation fields' % (END - START, len(tf)), flush=True)
