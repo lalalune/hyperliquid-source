@@ -30,6 +30,17 @@ Status codes follow RocksDB's Status::Code: 0 kOk, 3 kNotSupported,
 
 from types import MappingProxyType
 
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
+
 # Verification distribution over the 214 mapped entries (DBOptions
 # 100 from #4237 + CFOptions 114 from #4263).
 DISTRIBUTION = {
@@ -117,7 +128,7 @@ STATUS_INVALID_ARGUMENT = 4
 def _dword(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
-    return value & 0xFFFFFFFF
+    return _exact_mask(value, 0xFFFFFFFF)
 
 
 def _exact_name(name):
