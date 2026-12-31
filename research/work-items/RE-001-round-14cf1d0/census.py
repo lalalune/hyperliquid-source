@@ -132,15 +132,15 @@ def main():
         if args.write:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes()==blob,'replay')
-    print('node115',trees.SHA,'two links',doc['text_sha256'])
-    print('borrowed',SIZE,'bytes',len(doc['borrowed']['outside_target_fields']),'differences outside target fields')
+    print('node115',trees.SHA,'two links',doc['text_sha256'], flush=True)
+    print('borrowed',SIZE,'bytes',len(doc['borrowed']['outside_target_fields']),'differences outside target fields', flush=True)
     for r in doc['records']+doc['dependencies']:
         q = r['comparison']
         print(hex(r['start']),hex(r['linked']),q['raw_equal_bytes'],'raw of',q['bytes'],
               q['non_relocation_bytes'],'outside',len(r['relocations']),'fields',
-              r['rejected'],'mutations rejected')
+              r['rejected'],'mutations rejected', flush=True)
         for f in r['relocations']:
-            print(hex(f['offset']),f['type'],hex(f['target']),hex(f['linked']),f.get('data',f['symbol']))
+            print(hex(f['offset']),f['type'],hex(f['target']),hex(f['linked']),f.get('data',f['symbol']), flush=True)
 
 
 if __name__=='__main__':
