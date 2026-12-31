@@ -857,5 +857,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (OSError, ValueError, struct.error) as exc:
-        print('abci_context_result115: ' + str(exc), file=sys.stderr)
+        print('abci_context_result115: ' + str(exc), file=sys.stderr, flush=True)
         raise SystemExit(1)
