@@ -128,7 +128,7 @@ def load_json(path):
 
 
 def write_json(path, value):
-    Path(path).write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    Path(path).write_text(json.dumps(value, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def checked_slice(data, offset, size, label):
@@ -742,7 +742,7 @@ def cross_check_original(original, replay):
             relocation.pop("target_section", None)
     difference = first_difference(projection, original)
     require(difference is None, f"original comparison does not match independent replay: {difference!r}")
-    serialized = json.dumps(original)
+    serialized = json.dumps(original, sort_keys=True)
     require("/Users/" not in serialized and "drop-glue-attribution." not in serialized,
             "original comparison contains non-portable paths")
     require(original["method"] == ORIGINAL_METHOD, "original compiler provenance differs")
@@ -932,7 +932,7 @@ def main():
             for case in result["cases"]
         ],
     }
-    print(json.dumps(summary, indent=2))
+    print(json.dumps(summary, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
