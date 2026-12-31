@@ -122,6 +122,6 @@ with tempfile.TemporaryDirectory(dir="work") as tmp, target.open("rb") as stream
     candidate = dict(schema_version=1,windows=[],data_windows=[window])
     for name, data in [("fields.bin",built),("records.json",records),("candidate.json",candidate)]:
         output = packet/name
-        value = data if isinstance(data,bytes) else (json.dumps(data,indent=2)+"\n").encode()
+        value = data if isinstance(data,bytes) else (json.dumps(data,indent=2, sort_keys=True)+"\n").encode()
         assert output.read_bytes() == value, name
     print(hex(address),size,h,strings,controls)
