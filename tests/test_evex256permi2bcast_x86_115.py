@@ -137,3 +137,18 @@ class Evex256permi2bcastTests(unittest.TestCase):
                 xmm2=(lanes(8, *([0] * (n // 2) + [n] * (n // 2)))) & ((1 << 128) - 1))
         got = m.zmm[1] if 1 == 2 else m.ymm[1] if 1 == 1 else m.xmm[1]
         self.assertEqual(got, lanes(8, *([50] * (n // 2) + [77] * (n // 2))))
+
+    def test_broadcast_qword_at_heap_end(self):
+        n = 32 // 8
+        machine = x86_115.Machine(None)
+        end = HEAP + x86_115.HEAP_SIZE
+        machine.regs[0] = end - 8
+        machine.memory.write(end - 8, 8, 77)
+        machine.kregs = [0, 0]
+        machine.ymm = {1: lanes(8, *[50 + i for i in range(n)]),
+                       2: lanes(8, *([0] * (n // 2) + [n] * (n // 2)))}
+        machine.zmm = dict(machine.ymm)
+        machine.xmm[1] = machine.ymm[1] & ((1 << 128) - 1)
+        machine.xmm[2] = machine.ymm[2] & ((1 << 128) - 1)
+        machine.step(x86_115.decode(window(evexb(2, 1, 1, 2, 0x7E, 1, ll=1)), 0))
+        self.assertEqual(machine.ymm[1], lanes(8, *([50] * (n // 2) + [77] * (n // 2))))

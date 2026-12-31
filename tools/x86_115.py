@@ -2040,8 +2040,8 @@ class Machine:
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
         elif op == "vevex256permi2bcast":
             src1 = vec_read(self, row.cc, 32)
-            src2 = src_read(self, row.b, 32)
             size = 8 if row.target >> 10 & 1 else 4
+            src2 = src_read(self, row.b, size)
             lane = src2 & ((1 << (8 * size)) - 1)
             src2 = pack_lanes([lane] * (32 // size), size)
             opcode = row.target & 0xFF
