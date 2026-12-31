@@ -270,14 +270,14 @@ _CHECKSUM_LENS = [0, 1, 2, 3, 4, 8, 16, 32, 64, 128]
 
 
 def _pattern(kind, n):
-    if kind == 0:
+    if (type(kind) is int and kind == 0):
         return "a" * n
-    if kind == 1:
+    if (type(kind) is int and kind == 1):
         return ("0123456789abcdef" * ((n + 15) // 16))[:n]
-    if kind == 2:
+    if (type(kind) is int and kind == 2):
         return "".join(chr(b) for b in
                        bytes((i * 37 + 11) % 256 for i in range(n)))
-    if kind == 3:
+    if (type(kind) is int and kind == 3):
         return ("crc32c:" * ((n + 6) // 7))[:n]
     return "\x00\xff" * (n // 2) + ("\x00" if n % 2 else "")
 
