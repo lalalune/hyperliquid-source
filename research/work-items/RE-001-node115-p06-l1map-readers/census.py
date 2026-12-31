@@ -49,7 +49,7 @@ def keep(old_path):
         w["offset"] = where[body]
     doc["unique_bodies"] = len(where)
     (HERE / "bodies.bin").write_bytes(bytes(new))
-    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
     print("kept", len(old), "bytes; bodies.bin now", len(new), "bytes")
 
 if __name__ == "__main__":
