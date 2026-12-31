@@ -77,7 +77,7 @@ class GossipTransfers(unittest.TestCase):
     def test_actual_producers(self):
         got = producers.producers()
         self.assertEqual(len(got), 13)
-        self.assertEqual(json.loads(json.dumps(got)), self.origins)
+        self.assertEqual(json.loads(json.dumps(got, sort_keys=True)), self.origins)
         self.assertEqual({r["row"] for r in got}, set(m.ROWS))
         for a, sites in producers.PATHS.items():
             for name, (lea, pc, sp) in sites.items():
@@ -127,7 +127,7 @@ class GossipTransfers(unittest.TestCase):
                 place(raw, a, case["fields"])
             fields = [{k: v for k, v in f.items() if k != "native_offset"} for f in case["fields"]]
             rebuilt = m.intermediate(a, raw, fields, case["compiler_sites"])
-            self.assertEqual(json.loads(json.dumps(rebuilt)), case)
+            self.assertEqual(json.loads(json.dumps(rebuilt, sort_keys=True)), case)
             for pos in range(len(fields)):
                 altered = copy.deepcopy(fields)
                 altered[pos]["destination"] ^= 1
