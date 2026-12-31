@@ -80,7 +80,7 @@ def states(windows, index):
     small.update(windows=windows, evidence_sha256={p: index['evidence_sha256'][p] for p in sorted(wanted)})
     (ROOT / 'work').mkdir(exist_ok=True)
     path = ROOT / ('work/exchange-binary-inventory-%d.json' % os.getpid())
-    path.write_text(json.dumps(small))
+    path.write_text(json.dumps(small, sort_keys=True))
     components = json.loads((ROOT / 'research/components.json').read_text())
     components = components if isinstance(components, list) else components['components']
     full, empty = byte_progress.load_registry, {'schema_version': 1, 'windows': [], 'data_windows': [], 'evidence_sha256': {}, 'targets': {}}
@@ -346,8 +346,8 @@ def write():
     (HERE / 'registered-near.tsv').write_text(text('start bytes owner_on_main'.split(), [['%#x' % a, b.size[a], near[a]] for a in sorted(near)]))
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     s = {'target_sha256': features.scan.SHA, 'issue': 3919, 'component': ME, 'registry_commit': head, 'functions_in_text': len(b.starts), **summarize(rows)}
-    (HERE / 'summary.json').write_text(json.dumps(s, indent=1) + '\n')
-    print(json.dumps(s, indent=1))
+    (HERE / 'summary.json').write_text(json.dumps(s, indent=1, sort_keys=True) + '\n')
+    print(json.dumps(s, indent=1, sort_keys=True))
 
 
 def live():
