@@ -33,7 +33,7 @@ class NodeRuntimeI3927RelocationsWave3115Tests(unittest.TestCase):
 
     def test_deterministic_zero_peeking_rebuild_and_negative_controls(self):
         placed_blob, comparison, _delta = mod.build_packet(ROOT)
-        comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+        comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
         self.assertEqual(comparison["target_sha256"], mod.TARGET_SHA256)
         self.assertEqual(comparison["target_size"], mod.TARGET_SIZE)
@@ -68,7 +68,7 @@ class NodeRuntimeI3927RelocationsWave3115Tests(unittest.TestCase):
 
     def test_staged_byte_progress_load_coverage_post_promotion_safe(self):
         placed_blob, comparison, delta = mod.build_packet(ROOT)
-        comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+        comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
         cov = mod.stage_check(ROOT, placed_blob, comp_bytes, delta)
         nr = cov["components"]["node-runtime"]
         self.assertGreaterEqual(nr["raw_equal_windows"], 9)
