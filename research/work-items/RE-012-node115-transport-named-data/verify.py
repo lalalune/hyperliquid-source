@@ -30,6 +30,15 @@ KEEP = ('address', 'size', 'section', 'kind', 'window', 'field', 'operand', 'rel
         'parts', 'harness')
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def build(name, image, scratch, donor):
     import harnesses
     make, starts, _ = harnesses.HARNESSES[name]
@@ -190,7 +199,7 @@ def check(image, self_test):
 
 
 def register():
-    rows = json.loads((HERE / 'records.json').read_text())
+    rows = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_225_0304)
     taken = data.registered(ROOT, ID)
     for row in rows:
         a, b = row['address'], row['address'] + row['size']
