@@ -79,6 +79,61 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _strip_strict(text, side="both"):
+    """strip()/lstrip()/rstrip() refusing exotic whitespace padding.
+
+    Built-in str.strip() with no argument also strips exotic Unicode
+    whitespace -- \\v, \\f, \\x1c-\\x1f, \\x85, \\xa0, \\u1680,
+    \\u2000-\\u200a, \\u2028, \\u2029, \\u202f, \\u205f and \\u3000
+    (bytes.strip() also strips \\v and \\f) -- not only canonical
+    space/tab/CR/LF. The evidence/manifest text trimmed in this tool
+    is canonical ASCII text, so exotic padding around a record is
+    silently eaten and the record is accepted as canonical instead
+    of failing. Reject exotic whitespace in the padding being
+    stripped; canonical text (and exotic characters in the interior,
+    which strip() never touched) behaves exactly as strip() did.
+    """
+    if isinstance(text, str):
+        exotic = ("\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+                  "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                  "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+        lead = text[:len(text) - len(text.lstrip())]
+        tail = text[len(text.rstrip()):]
+        padding = (lead if side in ("both", "left") else "") + \
+            (tail if side in ("both", "right") else "")
+        bad = [ch for ch in padding if ch in exotic]
+        if bad:
+            raise ValueError(
+                "text is padded with exotic whitespace %r; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return text.lstrip(" \t\r\n")
+        if side == "right":
+            return text.rstrip(" \t\r\n")
+        return text.strip(" \t\r\n")
+    if isinstance(text, (bytes, bytearray)):
+        raw = bytes(text)
+        lead = raw[:len(raw) - len(raw.lstrip())]
+        tail = raw[len(raw.rstrip()):]
+        padding = (lead if side in ("both", "left") else b"") + \
+            (tail if side in ("both", "right") else b"")
+        bad = [b for b in padding if b in (0x0B, 0x0C)]
+        if bad:
+            raise ValueError(
+                "bytes are padded with exotic whitespace 0x%02x; only "
+                "canonical space/tab/CR/LF padding is accepted" % bad[0])
+        if side == "left":
+            return raw.lstrip(b" \t\r\n")
+        if side == "right":
+            return raw.rstrip(b" \t\r\n")
+        return raw.strip(b" \t\r\n")
+    if side == "left":
+        return text.lstrip()
+    if side == "right":
+        return text.rstrip()
+    return text.strip()
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -236,10 +291,10 @@ class Insn:
         rest = parts[1] if len(parts) > 1 else ""
         if "#" in rest:
             ops, _, comment = rest.partition("#")
-            self.operands = ops.strip()
-            self.comment = comment.strip()
+            self.operands = _strip_strict(ops)
+            self.comment = _strip_strict(comment)
         else:
-            self.operands = rest.strip()
+            self.operands = _strip_strict(rest)
             self.comment = ""
 
     @property
@@ -266,7 +321,7 @@ def disassemble(snapshot, lo, hi):
             continue
         va = int(m.group(1), 16)
         raw = bytes.fromhex(m.group(2).replace(" ", "")) \
-            if m.group(2).strip() else b""
+            if _strip_strict(m.group(2)) else b""
         body = m.group(3)
         if body == "":
             if current is not None:
@@ -292,12 +347,12 @@ def split_operands(text):
         elif ch == "]":
             depth -= 1
         if ch == "," and depth == 0:
-            parts.append(current.strip())
+            parts.append(_strip_strict(current))
             current = ""
         else:
             current += ch
-    if current.strip():
-        parts.append(current.strip())
+    if _strip_strict(current):
+        parts.append(_strip_strict(current))
     return parts
 
 
@@ -337,7 +392,7 @@ def parse_memory(operand):
 
 
 def parse_operand(operand):
-    operand = operand.strip()
+    operand = _strip_strict(operand)
     if operand in REG64:
         return ("reg", REG64[operand], WIDTH[operand], operand)
     mem = parse_memory(operand)
@@ -428,7 +483,7 @@ def normalised_stream(insns, fde):
                     if fde[0] <= target < fde[1] \
                     else f"[rip->{target:#x}]"
                 ops = re.sub(r"\[rip[^\]]*\]", rep, ops)
-        seq.append(f"{insn.mnemonic} {ops}".strip())
+        seq.append(_strip_strict(f"{insn.mnemonic} {ops}"))
     return seq
 
 
