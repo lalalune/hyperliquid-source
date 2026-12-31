@@ -105,7 +105,7 @@ def replay(write=False, deps=None):
         fresh = compile_probe(deps)
         if write:
             check(fresh == compile_probe(deps), "two-build drift")
-            compiler.write_text(json.dumps(fresh, separators=(",", ":"))+"\n")
+            compiler.write_text(json.dumps(fresh, separators=(",", ":"), sort_keys=True)+"\n")
     functions = {int(k):v for k,v in json.loads(compiler.read_bytes()).items()}
     if deps:
         check(functions == fresh, "rebuild drift")
@@ -161,14 +161,14 @@ def replay(write=False, deps=None):
                             before_differences=before["raw_difference_offsets"]))
         linked.extend(body)
     report = dict(target_sha256=DIGEST, bindings=values, records=results)
-    for path, data in [(REPORT, (json.dumps(report, indent=2)+"\n").encode()), (CODE, linked)]:
+    for path, data in [(REPORT, (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()), (CODE, linked)]:
         if write:
             (ROOT / path).write_bytes(data)
             registry["evidence_sha256"][path] = sha(data)
         else:
             check((ROOT / path).read_bytes() == data and registry["evidence_sha256"][path] == sha(data), path)
     if write:
-        M["REGISTRY"].write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+        M["REGISTRY"].write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
     print(HERE.name, DIGEST)
     for r in results:
         print(hex(r["start"]), r["end"]-r["start"], "exact bytes,", r["fields"], "fields, gain",
