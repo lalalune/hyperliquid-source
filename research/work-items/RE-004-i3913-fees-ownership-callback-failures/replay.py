@@ -155,8 +155,8 @@ def build(target):
 if __name__=='__main__':
  record,selected,target=collect();comparison=build(target)
  if sys.argv[1:]==['--record']:
-  (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n');(HERE/'selected.tsv').write_text(selected)
-  (HERE/'comparison.json').write_text(json.dumps(comparison,indent=2)+'\n')
+  (HERE/'observations.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n');(HERE/'selected.tsv').write_text(selected)
+  (HERE/'comparison.json').write_text(json.dumps(comparison,indent=2, sort_keys=True)+'\n')
  else:
   require(not sys.argv[1:],'no arguments required')
   require(record==json.loads((HERE/'observations.json').read_text()),'observations drift')
@@ -164,4 +164,4 @@ if __name__=='__main__':
   require(comparison==json.loads((HERE/'comparison.json').read_text()),'comparison drift')
   for mutate in [lambda x:x['bodies'][0].update(end='0x371fdad'),lambda x:x['associations'].update({'0x371fce3':'0x371fd65'}),lambda x:x['edges'].pop()]:
    bad=copy.deepcopy(record);mutate(bad);require(bad!=record,'record corruption escaped')
- print(json.dumps({'facts':record['facts'],'byte_mutations_rejected':len(record['byte_controls']),'LSDA_associations':len(record['associations']),'comparison':comparison},indent=2))
+ print(json.dumps({'facts':record['facts'],'byte_mutations_rejected':len(record['byte_controls']),'LSDA_associations':len(record['associations']),'comparison':comparison},indent=2, sort_keys=True))
