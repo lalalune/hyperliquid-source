@@ -252,8 +252,8 @@ def write():
     for name, columns, t in (('fields.tsv', FIELDS, fields), ('unwind.tsv', UNWIND, unwind), ('data.tsv', DATA, data), ('calls.tsv', CALLS, calls)):
         (HERE / name).write_text(I.text(columns, t))
     out = numbers(rows, unwind, data, calls, fields, extras(found, data))
-    (HERE / 'measure.json').write_text(json.dumps(out, indent=1) + '\n')
-    print(json.dumps(out, indent=1))
+    (HERE / 'measure.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
+    print(json.dumps(out, indent=1, sort_keys=True))
 
 
 if __name__ == '__main__':
