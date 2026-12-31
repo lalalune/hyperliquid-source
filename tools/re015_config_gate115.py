@@ -13,6 +13,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -248,14 +268,14 @@ class Image:
         return self.relocations
 
     def rel(self, slot, expected=None):
-        entry = self.rela().get(slot)
+        entry = _get_strict(self.rela(), slot)
         require(entry is not None and entry[1:3] == (8, 0), 'missing relative relocation')
         if expected is not None:
             require(entry[3] == expected, 'unexpected relative addend')
         return entry
 
     def dyn_symbol(self, slot):
-        entry = self.rela().get(slot)
+        entry = _get_strict(self.rela(), slot)
         require(entry is not None and entry[1] == 6 and entry[2] != 0, 'missing dynamic symbol')
         sym = self.byname.get('.dynsym')
         require(sym is not None and sym['type'] != 8 and sym['size'] % 24 == 0, 'invalid dynamic tables')
