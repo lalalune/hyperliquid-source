@@ -263,7 +263,7 @@ def main():
               "gaps", sorted(k for k in calls if not calls[k]))
         rows.append(row)
         data.extend(body)
-    doc = json.dumps(dict(target_sha256=state.SHA, records=rows), indent=2) + "\n"
+    doc = json.dumps(dict(target_sha256=state.SHA, records=rows), indent=2, sort_keys=True) + "\n"
     for name, content in [("bodies.bin", data), ("census.json", doc.encode())]:
         if args.write:
             (HERE/name).write_bytes(content)
