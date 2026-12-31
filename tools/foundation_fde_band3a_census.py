@@ -100,7 +100,7 @@ def run(command):
 
 def digest(path):
     result = hashlib.sha256()
-    with path.open('rb') as handle:
+    with path.open('rb', newline="\n") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b''):
             result.update(chunk)
     return result.hexdigest()
@@ -428,7 +428,7 @@ def build_records(target, address, offset, size, rows):
     if not _is_int(offset) or offset < 0:
         raise AssertionError('malformed .text coordinates')
     result = []
-    with target.open('rb') as handle:
+    with target.open('rb', newline="\n") as handle:
         for start, end, _line in rows:
             handle.seek(offset + start - address)
             body = handle.read(end - start)
@@ -555,7 +555,7 @@ def prologue_bytes(target, offset, address, start, count):
         raise AssertionError('malformed prologue range')
     if start < address:
         raise AssertionError('start before .text: %x' % start)
-    with target.open('rb') as handle:
+    with target.open('rb', newline="\n") as handle:
         handle.seek(offset + start - address)
         body = handle.read(count)
     if len(body) != count:
