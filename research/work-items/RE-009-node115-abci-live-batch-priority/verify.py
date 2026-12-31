@@ -187,7 +187,7 @@ def run(write):
         subprocess.run(["./test","--quiet"],cwd=tmp,check=True,stdout=subprocess.PIPE)
         print("priority and stable order passed")
     doc["inputs"] = {p.name:sha(p.read_bytes()) for p in INPUTS}
-    output = (json.dumps(doc,indent=2,default=bytes.hex)+"\n").encode()
+    output = (json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True)+"\n").encode()
     for filename,data in [("bodies.bin",bytes(raw)),("census.json",output)]:
         path = HERE / filename
         if write:
