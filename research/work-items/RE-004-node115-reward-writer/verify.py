@@ -162,7 +162,7 @@ def main():
                   frame=frame, exception_table_hex=lsda.hex(), caller="0x54e3076",
                   relative_slots={hex(k): hex(v) for k, v in bindings.items()},
                   rejected_bit_flips=len(target))
-    files = {"rebuilt.hex": body.hex() + "\n", "records.json": json.dumps(record, indent=2) + "\n"}
+    files = {"rebuilt.hex": body.hex() + "\n", "records.json": json.dumps(record, indent=2, sort_keys=True) + "\n"}
     for filename, contents in files.items():
         path = HERE / filename
         if sys.argv[1:] == ["--write"]:
