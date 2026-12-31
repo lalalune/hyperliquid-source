@@ -182,5 +182,5 @@ def main():
             assert (P/name).read_bytes()==(out/name).read_bytes(), name+' drift'
     print(json.dumps({'fde_bytes':SIZE,'direct_callers':callers,'same_size_fdes':twins,
                       'candidates':[(x['symbol'],x['symbol_bytes'],x['all_target_layout_markers_present']) for x in candidates],
-                      'two_build_text_equal':True,'controls':'pass'},indent=2))
+                      'two_build_text_equal':True,'controls':'pass'},indent=2), flush=True)
 if __name__=='__main__': main()
