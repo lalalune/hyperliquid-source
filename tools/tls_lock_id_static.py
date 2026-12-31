@@ -14,6 +14,28 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 TARGET = ROOT/'artifacts/node/115/hl-node'
 PACKET = ROOT/'research/work-items/RE-001-node115-tls-lock-id'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -84,10 +106,10 @@ def analyze(data):
               'stride_multiply':56,'stride_increment':56,'enabled_offset':32,'enabled_value':1,'tls_offset':-4480,'borrow_limit':(1<<63)-1}
     if layout!=expected:
         raise ValueError('TLS identity layout changed')
-    if any(rels.get(a)!=(8,v) for a,v in BINDINGS.items()):
+    if any(_get_strict(rels, a)!=(8,v) for a,v in BINDINGS.items()):
         raise ValueError('TLS/caller relocation changed')
     # Resolve the imported comparison through actual ELF symbol metadata.
-    if rels.get(0x64df9f8)!=((11<<32)|6,0):
+    if _get_strict(rels, 0x64df9f8)!=((11<<32)|6,0):
         raise ValueError('bcmp dynamic relocation changed')
     syms=next(s for s in secs if s['name']=='.dynsym');strings=next(s for s in secs if s['name']=='.dynstr')
     sym=read(data,syms['address']+11*24,24)[1]
@@ -97,7 +119,7 @@ def analyze(data):
         raise ValueError('lazy-mutex descriptor changed')
     locations=[]
     for slot,(path,line,column) in LOCATIONS.items():
-        info,target=rels.get(slot,(None,None))
+        info,target=_get_strict(rels, slot, (None,None))
         if info!=8 or read(data,slot+8,16)[1]!=struct.pack('<QII',len(path),line,column) or read(data,target,len(path))[1]!=path.encode():
             raise ValueError('source Location changed')
         locations.append({'slot':hex(slot),'path_va':hex(target),'path':path,'line':line,'column':column})
