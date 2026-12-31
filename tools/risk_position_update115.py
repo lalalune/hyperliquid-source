@@ -18,6 +18,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_range(value):
+    # range(negative) is silently empty, so a negative count
+    # reads as zero iterations instead of refusing like any
+    # other out-of-range count. Counts are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('count is not an exact non-negative integer')
+    return range(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2118,7 +2129,7 @@ def wild_case(stream, name):
 
 def vector_cases(count, seed=0x5EED115):
     stream = Stream(seed)
-    for index in range(count):
+    for index in _exact_range(count):
         name = "v%d" % index
         yield tame_case(stream, name) if stream.below(100) < 60 else wild_case(stream, name)
 
