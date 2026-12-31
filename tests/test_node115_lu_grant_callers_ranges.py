@@ -26,7 +26,7 @@ class CallerRangeTests(unittest.TestCase):
             path = packet / "records.json"
             record = json.loads(path.read_text())
             edit(record)
-            path.write_text(json.dumps(record))
+            path.write_text(json.dumps(record, sort_keys=True))
             with patch.object(subject, "PACKET", packet):
                 with self.assertRaisesRegex(ValueError, message):
                     subject.verify(self.data)
