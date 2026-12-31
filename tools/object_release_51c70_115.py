@@ -106,6 +106,11 @@ class ReleaseObject:
                     "member/element token must be an exact string or None")
         if buffer is not None and type(buffer) is not str:
             raise TypeError("buffer token must be an exact string or None")
+        # capacity_slots is a slot count, not a raw qword:
+        # masking -1 spelled a near-2**64 capacity that no
+        # buffer holds and waved any element count through.
+        if type(capacity_slots) is not int or not 0 <= capacity_slots <= MASK64 // ELEMENT_SIZE:
+            raise ValueError("capacity_slots must be a non-negative slot count")
         capacity_slots = _qword("capacity_slots", capacity_slots)
         if len(elements) > capacity_slots:
             raise ValueError("vector length exceeds capacity_slots")
@@ -144,8 +149,10 @@ def release_object(obj):
     single = _field(obj, "single")
     elements = _field(obj, "elements")
     buffer = _field(obj, "buffer")
-    capacity_slots = _qword("capacity_slots",
-                            _field(obj, "capacity_slots"))
+    _raw_capacity = _field(obj, "capacity_slots")
+    if type(_raw_capacity) is not int or not 0 <= _raw_capacity <= MASK64 // ELEMENT_SIZE:
+        raise ValueError("capacity_slots must be a non-negative slot count")
+    capacity_slots = _qword("capacity_slots", _raw_capacity)
     if type(elements) not in (list, tuple):
         raise TypeError("elements must be a list or tuple of slots")
     head = _null_to_none(head)
