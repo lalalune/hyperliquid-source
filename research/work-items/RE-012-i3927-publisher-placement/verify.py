@@ -250,7 +250,7 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     body, report = calculate(u.load_target(), inputs(args.rebuild or args.write))
-    for name, raw in (("linked.bin", body), ("comparison.json", (json.dumps(report, indent=2)+"\n").encode())):
+    for name, raw in (("linked.bin", body), ("comparison.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())):
         if args.write:
             (HERE / name).write_bytes(raw)
         require((HERE / name).read_bytes() == raw, name)
