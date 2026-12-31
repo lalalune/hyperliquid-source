@@ -45,6 +45,15 @@ UNITS = [
 ERROR_TEXT = b"expected i8 and bytes"
 
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(blob):
     return sha256(blob).hexdigest()
 
@@ -213,7 +222,7 @@ def main():
         negative = dict(change="base harness without the patch (FeeRateMap derived as a struct)", sizes=neg_sizes)
     else:
         blob = (HERE / "rebuilt.bin").read_bytes()
-        old = json.loads((HERE / "records.json").read_text())
+        old = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_219_0004)
         require(old["base_exch_rs_sha256"] == base_sha, "base harness exch.rs changed since the record")
         bodies, at = [], 0
         for unit in UNITS:
