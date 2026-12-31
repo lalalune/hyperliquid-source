@@ -292,6 +292,8 @@ class EveryWord(Fixture):
 
 class Regeneration(Fixture):
     def test_files_match_the_tool_output(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/staking-admission-gate-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'class-sweep.tsv', 'class-table.tsv', 'constants.tsv', 'controls.tsv', 'evidence.json', 'function-rows.tsv', 'listed.tsv', 'measure.json', 'mutations.tsv', 'path.tsv', 'scenarios.tsv'])
         files = tool.render(tool.analyse(self.image), self.image)
         for name, text in files.items():
             self.assertEqual((EVIDENCE / name).read_bytes(), text.encode("ascii"), name)
