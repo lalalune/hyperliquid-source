@@ -1196,7 +1196,7 @@ def generate(out):
         "mutants.tsv": tsv(("body", "va", "kind", "from", "to", "result"), entries["mutants"]),
         "spec-flaws.tsv": tsv(("body", "flaw", "result"), entries["flaws"]),
         "damage.tsv": tsv(("control", "result"), entries["damage"]),
-        "measure.json": json.dumps(measure, indent=1, sort_keys=True) + "\n",
+        "measure.json": json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n",
     }
     out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
@@ -1217,7 +1217,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)
     measure = generate(args.out)
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True, allow_nan=False))
     return 0 if measure["mismatches"] == 0 and measure["negative_controls"] == measure["negative_detected"] else 1
 
 
