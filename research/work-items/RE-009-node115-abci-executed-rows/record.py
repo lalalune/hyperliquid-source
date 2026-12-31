@@ -162,7 +162,7 @@ def audit(out, write):
         print("   ", " ".join(hex(r["start"]) + ("*" if r["called_by_abci_only"] else "") for r in mine))
     print(len(records), "bodies", sum(r["end"] - r["start"] for r in records), "bytes; * = every direct caller is an abci body")
     result = dict(target_sha256=sha(target.data), tree_node_offsets=layouts, records=records, controls=controls(out, target))
-    for name, data in (("bodies.bin", bytes(blob)), ("compiled.json", (json.dumps(result, indent=1) + "\n").encode())):
+    for name, data in (("bodies.bin", bytes(blob)), ("compiled.json", (json.dumps(result, indent=1, sort_keys=True) + "\n").encode())):
         path = HERE / name
         if write:
             path.write_bytes(data)
