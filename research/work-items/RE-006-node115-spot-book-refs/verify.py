@@ -43,6 +43,15 @@ FIELDS = {
 }
 
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 
@@ -184,7 +193,7 @@ def main():
                'toolchain': TOOLCHAIN, 'body_sha256': sha(body), 'relocations': rels, 'result': inspect(data, body, rels)}
         (HERE / 'body.bin').write_bytes(body)
         (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
-    body, doc = (HERE / 'body.bin').read_bytes(), json.loads((HERE / 'records.json').read_text())
+    body, doc = (HERE / 'body.bin').read_bytes(), json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_222_0134)
     if doc['body_sha256'] != sha(body) or doc['result'] != inspect(data, body, doc['relocations']):
         raise SystemExit('FAIL: records differ')
     print(f'PASS {START:#x}..{END:#x}: {doc["result"]}; {len(FIELDS)} destinations')
