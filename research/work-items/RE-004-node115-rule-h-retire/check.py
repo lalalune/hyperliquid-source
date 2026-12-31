@@ -211,7 +211,7 @@ def main():
     totd = sum(r["bytes"] for r in n)
     print(f"depth {DEPTH} windows {len(res)} bytes {tot} different {len(n)} bytes_different {totd}")
     if "--json" in sys.argv:
-        Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps({"depth": DEPTH, "windows": res}, indent=1) + "\n")
+        Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps({"depth": DEPTH, "windows": res}, indent=1, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
