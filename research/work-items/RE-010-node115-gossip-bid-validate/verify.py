@@ -37,6 +37,15 @@ LEN_CHECK = "a.ip.len().min(16) == 16"
 NEGATIVES = ["a.ip.len() > 15", "a.ip.len() >= 16", "!(a.ip.len() < 16)"]
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise SystemExit("FAIL: " + message)
@@ -161,7 +170,7 @@ def main(argv=None):
     if args.write:
         (HERE / "records.json").write_text(json.dumps(rec, indent=1) + "\n")
     else:
-        require(json.loads((HERE / "records.json").read_text()) == rec, "committed records.json")
+        require(json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_225_0304) == rec, "committed records.json")
     print("OK: 3 instances, %d/%d bytes outside relocation fields equal" % (3 * (SIZE - 8), 3 * (SIZE - 8)))
 
 
