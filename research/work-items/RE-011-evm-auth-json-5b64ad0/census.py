@@ -128,7 +128,7 @@ if __name__ == "__main__":
         row["callers"] = path
         bodies.extend(body)
         rows.append(row)
-    report = (json.dumps(dict(target_sha256=elf.SHA, decimal=decimal_controls(t, md), records=rows), indent=2)+"\n").encode()
+    report = (json.dumps(dict(target_sha256=elf.SHA, decimal=decimal_controls(t, md), records=rows), indent=2, sort_keys=True)+"\n").encode()
     for file, content in [("bodies.bin", bodies), ("census.json", report)]:
         if args.write:
             (HERE / file).write_bytes(content)
