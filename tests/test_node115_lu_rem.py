@@ -112,6 +112,8 @@ class TestRem(unittest.TestCase):
         self.assertEqual(len(REM_E8), 2)
 
     def test_manifest_coverage(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-rem/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_rem.py', '../../../tests/test_node115_lu_rem_identity.py', '../../../tools/node115_lu_rem.py', 'EVIDENCE.md', 'README.md', 'records.json', 'rm_acct.hex', 'rm_acct.objdump.txt', 'rm_call.hex', 'rm_call.objdump.txt', 'rm_entry.hex', 'rm_entry.objdump.txt', 'rm_large.hex', 'rm_large.objdump.txt', 'rm_small.hex', 'rm_small.objdump.txt'])
         man = os.path.join(PACKET, "MANIFEST.sha256")
         with open(man) as f:
             lines = [l.strip() for l in f if l.strip()]
