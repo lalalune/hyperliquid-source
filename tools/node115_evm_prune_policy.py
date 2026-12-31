@@ -644,7 +644,7 @@ def collect(im, out):
              'name_input_domain_size':256,'name_diagnostic_bound':params['name_diagnostic_bound'],'parameters':params,
              'suppressed_name_bytes':[i for i in range(256) if name_suppressed(i,params)],
              'limitations':'Selected static instructions, conditional models and FDE extents; no target execution, complete CFG, Rust reconstruction or component gate.'}
-    (out/'summary.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n',encoding='utf-8')
+    (out/'summary.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n',encoding='utf-8', newline="\n")
     return summary
 
 
