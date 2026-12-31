@@ -15,6 +15,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -314,7 +334,7 @@ def collect_functions(image):
     records = []
     for start, role, expected in FUNCTIONS:
         row = next(x for x in chosen if x["start"] == start)
-        if by_index.get(start) != row["fde"] or row["cie"] not in cies or row["end"] <= start:
+        if _get_strict(by_index, start) != row["fde"] or row["cie"] not in cies or row["end"] <= start:
             raise ValueError("selected FDE/index mismatch")
         size = row["end"] - start
         section, off = image.locate(start, size)
@@ -409,7 +429,7 @@ def compare_legacy(legacy_data, target_data):
     want = {0x4E9D2A0: 0x4E9D47B, 0x4E9A8A0: 0x4E9B02C}
     found = [f for f in fdes if f["start"] in want]
     if (len(found) != len(want) or len({f["start"] for f in found}) != len(want)
-            or any(f["end"] != want[f["start"]] or indexed.get(f["start"]) != f["fde"] for f in found)):
+            or any(f["end"] != want[f["start"]] or _get_strict(indexed, f["start"]) != f["fde"] for f in found)):
         raise ValueError("node 94 selected FDE mismatch")
     return {"legacy_sha256": LEGACY_SHA256, "legacy_record_va": "0x574f0a8",
             "legacy_record_size": len(old_record), "legacy_key": old_key.hex(),
@@ -679,7 +699,7 @@ def generate(data, out):
     for name, site, opcode in EDGES:
         if not any(f["start"] <= site < f["end"] for f in fdes.values()):
             raise ValueError("selected edge outside selected FDEs")
-        raw, dest = branch(image, site, opcode, CRITICAL_TARGETS.get(site))
+        raw, dest = branch(image, site, opcode, _get_strict(CRITICAL_TARGETS, site))
         _, off = image.locate(site, len(raw))
         edges.append((name, hex(site), hex(off), raw.hex(), hex(dest)))
     references = []
