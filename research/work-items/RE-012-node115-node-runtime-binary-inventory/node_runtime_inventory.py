@@ -193,7 +193,7 @@ def states(windows, index):
     small.update(windows=windows, evidence_sha256={p: index['evidence_sha256'][p] for p in sorted(wanted)})
     path = ROOT / 'work/node-runtime-binary-inventory/windows.json'
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(small))
+    path.write_text(json.dumps(small, sort_keys=True))
     components = json.loads((ROOT / 'research/components.json').read_text())['components']
     full, empty = byte_progress.load_registry, {'schema_version': 1, 'windows': [], 'data_windows': [], 'evidence_sha256': {}, 'targets': {}}
     byte_progress.load_registry = lambda root, p='': full(root, p) if 'data-windows' not in str(p) else empty
@@ -248,7 +248,7 @@ def tables(rows):
             'undecided.tsv': pick(sorted((r for r in rows if r['decision'] == 'undecided' and not r['owner_on_main']), key=big), ['start', 'end', 'bytes', 'users_owned_by', 'evidence']),
             'weak.tsv': pick([r for r in rows if counted(r) and r['strength'] == 'weak'], ['start', 'bytes', 'compare_state', 'window']),
             'moves.tsv': text('start bytes owner_on_main proposed rule strength evidence'.split(), move),
-            'summary.json': json.dumps(summarize(rows), indent=2) + '\n'}
+            'summary.json': json.dumps(summarize(rows), indent=2, sort_keys=True) + '\n'}
 
 
 def write():
