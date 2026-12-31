@@ -153,8 +153,12 @@ class Record:
             offset = _offset(offset, "write offset")
             if type(width) is not int or width <= 0:
                 raise ValueError("write width must be an exact positive integer")
+            if offset + width > 0x171:
+                raise ValueError("scalar write past the record end")
             writes.append((offset, width, self._resolve(value, width)))
         zero_blocks = [_offset(base, "zero block") for base in ZERO_BLOCKS]
+        if any(base + 16 > 0x171 for base in zero_blocks):
+            raise ValueError("zero block past the record end")
         for offset, width, resolved in writes:
             for i in range(width):
                 self.mem[offset + i] = (resolved >> (8 * i)) & 0xFF
