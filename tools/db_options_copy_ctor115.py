@@ -1545,10 +1545,12 @@ def _sections(data):
     out = _tool_on_image(["readelf", "-SW"], data)
     secs = {}
     for line in out.splitlines():
-        m = re.match(r"\s*\[\s*\d+\]\s+(\S+)\s+(\S+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)",
+        m = re.match(r"\s*\[\s*\d+\]\s+(\S+)\s+(\S+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)(?=\s|$)",
                      line)
         if m:
             name = m.group(1)
+            if m.group(2) == 'NOBITS':
+                continue  # zero-fill: no file bytes to map a VA through
             if name in secs:
                 raise ValueError('duplicate section ' + name)
             secs[name] = (int(m.group(3), 16), int(m.group(4), 16),
