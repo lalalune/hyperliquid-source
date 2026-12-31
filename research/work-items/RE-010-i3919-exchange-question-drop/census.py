@@ -119,7 +119,7 @@ def main():
     require(len(bad) == 105, "negative control")
     doc = dict(target_sha256=c.TARGET, records=[record], slots=slots, xrefs=refs,
                helpers=residuals(im, edges, helpers), negative=dict(source_hex=bad.hex(), operands=bad_ops))
-    for name, raw in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
+    for name, raw in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)]:
         if args.save:
             (HERE/name).write_bytes(raw)
         require((HERE/name).read_bytes() == raw, "archive " + name)
