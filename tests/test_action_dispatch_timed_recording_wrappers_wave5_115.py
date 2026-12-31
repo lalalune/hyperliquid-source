@@ -35,6 +35,8 @@ class TimedRecordingWrappersWave5Test(unittest.TestCase):
         return self.blob[rec['source_offset']:rec['source_offset'] + rec['source_length']]
 
     def test_manifest_and_fresh_rebuild(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-timed-recording-wrappers-wave5/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'offline.log', 'rebuilt.hex', 'records.json', 'sources.rs', 'verify.py'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
