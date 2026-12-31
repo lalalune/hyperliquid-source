@@ -46,10 +46,10 @@ def main():
  print('$ rustc-version',flush=True)
  probe=subprocess.run([str(a.rustc),'--version','--verbose'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,cwd=ROOT,timeout=120)
  if probe.returncode: raise RuntimeError('rustc-version: '+probe.stderr.decode(errors='replace'))
+ version=probe.stdout.decode()
  a.output.mkdir(parents=True,exist_ok=False)
  (a.output/'rustc-version.stdout').write_bytes(probe.stdout);(a.output/'rustc-version.stderr').write_bytes(probe.stderr)
  calls.append({'command':[str(a.rustc),'--version','--verbose'],'label':'rustc-version','exitCode':probe.returncode,'stdoutSHA256':digest(probe.stdout),'stderrSHA256':digest(probe.stderr)})
- version=probe.stdout.decode()
  common=['--edition=2024','-Dwarnings']
  link=[] if a.linker is None else ['-Clinker='+str(a.linker),'-Clinker-flavor=ld.lld','-Clink-self-contained=yes']
  results=[]
