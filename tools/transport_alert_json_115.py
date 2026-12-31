@@ -21,6 +21,22 @@ import pathlib
 import struct
 import sys
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -666,7 +682,7 @@ def edits_of(image, reached):
             for operand in (row.a, row.b):
                 if operand and operand[0] == "m" and operand[1] is not None and 0x8 <= abs(operand[4]) < 0x200 and operand[4] % 8 == 0:
                     packed = struct.pack("<i", operand[4]) if abs(operand[4]) >= 128 else struct.pack("<b", operand[4])
-                    spot = data.find(packed)
+                    spot = _find_strict(data, packed)
                     if spot >= 0 and data.count(packed) == 1:
                         out.append((row.va, "displacement", row.va + spot, data[spot], data[spot] ^ 8))
     return out
