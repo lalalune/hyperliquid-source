@@ -301,6 +301,19 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op == 0x62:  # EVEX prefix: vdpbf16ps-xmm-evex-52-s-54g5
+        v, w_, x = code[p], code[p + 1], code[p + 2]; p += 3
+        rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+               | (1 if not v & 0x20 else 0))
+        form["rex"] = rex
+        form["em"] = v & 3
+        form["ew"] = (w_ >> 7) & 1
+        form["vvvv"] = (~(w_ >> 3)) & 15
+        form["evl"] = (x >> 5) & 3
+        form["eop"] = code[p]; p += 1
+        if (form["eop"] != 82 or form["em"] != 2 or (w_ & 3) != 2 or form["ew"] != 0 or form["evl"] != 0 or x & 0x1f != 8):
+            fail(f"unsupported EVEX form {form['eop']:#x} at {va:#x}")
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1046,6 +1059,25 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op == 0x62:  # vdpbf16ps-xmm-evex-52-s-54g5
+            rm = f["rm"]
+            b = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            a = self.xmm[f["vvvv"]]
+            acc = self.xmm[f["reg"]]
+            _bf = lambda _bits: struct.unpack("<f", struct.pack("<I", _bits << 16))[0]
+            r = 0
+            for _i in range(4):
+                _av = (a >> (32 * _i)) & 0xffffffff; _bv = (b >> (32 * _i)) & 0xffffffff
+                _acc = struct.unpack("<f", struct.pack("<I", (acc >> (32 * _i)) & 0xffffffff))[0]
+                _val = _acc + _bf(_av & 0xffff) * _bf(_bv & 0xffff) + _bf(_av >> 16) * _bf(_bv >> 16)
+                try: _bits = struct.unpack("<I", struct.pack("<f", _val))[0]
+                except OverflowError: _bits = 0xff800000 if _val < 0 else 0x7f800000
+                r |= _bits << (32 * _i)
+            self.xmm[f["reg"]] = r
+            if hasattr(self, "ymm"):
+                self.ymm[f["reg"]] = r
+            if hasattr(self, "zmm"):
+                self.zmm[f["reg"]] = r
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
