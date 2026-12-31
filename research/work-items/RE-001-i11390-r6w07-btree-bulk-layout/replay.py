@@ -106,5 +106,5 @@ def main():
     result=measure();dest=P/'measurements.json'
     if args.record:dest.write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
     else:assert json.loads(json.dumps(result))==json.loads(dest.read_text()), 'replay differs from recorded measurements'
-    print(json.dumps({'cluster_members':len(result['cluster']),'fde_length':2677,'object_helpers':[(x['symbol'],x['length']) for x in result['object_helpers']],'controls':result['controls'],'replay':'PASS'},indent=2))
+    print(json.dumps({'cluster_members':len(result['cluster']),'fde_length':2677,'object_helpers':[(x['symbol'],x['length']) for x in result['object_helpers']],'controls':result['controls'],'replay':'PASS'},indent=2), flush=True)
 if __name__=='__main__':main()
