@@ -66,11 +66,11 @@ def run(out):
         off, = elf.address_offsets(va, size)
         return image[off:off+size]
 
-    print("Linux x86-64 #115", prior.SHA)
+    print("Linux x86-64 #115", prior.SHA, flush=True)
     assert fdes[0x5bd84e0]["end"] == 0x5bd866a
     ins = prior.insns(read(0x5bd84e0, 394), 0x5bd84e0)
     assert [i.address for i in ins if i.mnemonic == "call" and i.op_str == hex(A)] == [0x5bd856e]
-    print("caller", read(0x5bd8564, 25).hex())
+    print("caller", read(0x5bd8564, 25).hex(), flush=True)
     assert read(0x145334c, 3).hex() == "488d35"
     assert 0x1453353 + struct.unpack("<i", read(0x145334f, 4))[0] == 0x45ab4e
     assert read(0x45ab4e, 7) == b"panic: "
@@ -142,8 +142,8 @@ def run(out):
                     entry["literal"] = literal.decode()
             fields.append(entry)
         metrics = check(a, raw, fields, table, body, native)
-        print(hex(a), hex(a+size), sym.name, sha(raw))
-        print(metrics)
+        print(hex(a), hex(a+size), sym.name, sha(raw), flush=True)
+        print(metrics, flush=True)
         for off, reason in [(0, "instruction"), (None, "extent")] + [
                 (r["offset"], "destination") for r in fields]:
             bad = bytearray(body)
@@ -157,7 +157,7 @@ def run(out):
                 assert str(e) == reason
             else:
                 raise AssertionError(("mutation accepted", off))
-        print("rejected opcode, short extent and", len(fields), "destination mutations")
+        print("rejected opcode, short extent and", len(fields), "destination mutations", flush=True)
         rows.append(dict(start=a, end=a+size, symbol=sym.name, source_offset=len(blob),
                          source_body_sha256=sha(raw), target_body_sha256=sha(body),
                          lsda=ptr, exception_table=table.hex() if table else None,
