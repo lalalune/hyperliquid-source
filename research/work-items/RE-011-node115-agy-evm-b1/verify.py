@@ -71,6 +71,15 @@ CONTROLS = (
 )
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -337,7 +346,7 @@ def main() -> None:
     if args.write or args.rebuild:
         bodies = rebuild()
     else:
-        recorded = json.loads((PACKET / "records.json").read_text())
+        recorded = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_223_0204)
         bodies = load_recorded(recorded)
 
     built = build_records(image, bodies)
