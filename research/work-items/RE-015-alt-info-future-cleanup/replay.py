@@ -151,7 +151,7 @@ def replay(write=False, obj=None):
                  calls=sum(len(r["witnesses"]) for r in result), drops=len({r["destination"] for r in result}))
     report = dict(target_sha256=DIGEST, dispatcher=DISPATCH, dispatcher_sha256=dispatcher_hash,
                   stats=stats, records=result)
-    files = {REPORT: (json.dumps(report, indent=2)+"\n").encode(), CODE: linked}
+    files = {REPORT: (json.dumps(report, indent=2, sort_keys=True)+"\n").encode(), CODE: linked}
     if write:
         register(result, files)
     else:
@@ -181,7 +181,7 @@ def register(result, files):
     for filename, data in files.items():
         (ROOT / filename).write_bytes(data)
         registry["evidence_sha256"][filename] = sha(data)
-    path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+    path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
