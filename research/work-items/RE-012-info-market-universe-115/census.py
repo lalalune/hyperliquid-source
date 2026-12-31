@@ -170,7 +170,7 @@ def census(build):
                bindings=bindings(node, *objects[links[FOLD]]), calls=calls, symbols=links, twins=twins,
                allocation_rejected=sizes, boundaries=boundaries(node),
                sources={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in files})
-    return (json.dumps(doc, indent=2) + "\n").encode(), blob
+    return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode(), blob
 
 
 def build_delta(records, bodies_sha, census_sha):
