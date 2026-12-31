@@ -225,10 +225,10 @@ def main():
         switches = switch_rows(facts, dict((r[0], r[3]) for r in rows), owners)
         (PACKET / "action-switches.tsv").write_text(render(switches, SWITCH_COLUMNS))
         (PACKET / "scope.tsv").write_text(render(rows))
-        (PACKET / "records.json").write_text(json.dumps(summarize(facts, rows, switches), indent=1) + "\n")
+        (PACKET / "records.json").write_text(json.dumps(summarize(facts, rows, switches), indent=1, sort_keys=True) + "\n")
     records = json.loads((PACKET / "records.json").read_text())
     check(facts, records, (PACKET / "scope.tsv").read_text(), (PACKET / "action-switches.tsv").read_text())
-    print(json.dumps(records, indent=1))
+    print(json.dumps(records, indent=1, sort_keys=True))
     print("Verified against node 115.")
 
 
