@@ -91,13 +91,13 @@ def measure(original):
         body = place(start, raw, fields)
         require(body == target, f"placed mismatch {start:#x}")
         equal = sum(x == y for x, y in zip(raw, target))
-        print(hex(start), w.get("dependency", "first-party"), equal, "/", size, "fields", len(fields), digest(body))
+        print(hex(start), w.get("dependency", "first-party"), equal, "/", size, "fields", len(fields), digest(body), flush=True)
         records.append(dict(id=w["id"], start=start, end=w["end"], offset=len(blob),
                             raw_equal_bytes=equal, fields=fields, prior_candidate=w))
         blob.extend(body)
-    print("types", sorted(counts.items()))
+    print("types", sorted(counts.items()), flush=True)
     print("bodies", len(records), "raw before", sum(r["raw_equal_bytes"] for r in records),
-          "after", len(blob), "fields", sum(counts.values()))
+          "after", len(blob), "fields", sum(counts.values()), flush=True)
     return bytes(blob), dict(target_sha256=audit["TARGET_SHA256"], records=records)
 
 
@@ -105,7 +105,7 @@ def main():
     doc = HERE / "records.json"
     placed = HERE / "placed.bin"
     original = [r["prior_candidate"] for r in json.loads(doc.read_bytes())["records"]]
-    print("node #115", audit["TARGET_SHA256"])
+    print("node #115", audit["TARGET_SHA256"], flush=True)
     blob, result = measure(original)
     encoded = (json.dumps(result, indent=1)+"\n").encode()
     require(placed.read_bytes() == blob and doc.read_bytes() == encoded, "replay drift")
