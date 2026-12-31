@@ -39,6 +39,8 @@ class HyperliquiditySeed(unittest.TestCase):
         self.assertNotIn("comparison_mode", row)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-hyperliquidity-seed-38bc000/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['../../../src/l1-shared/src/hyperliquidity/registry.rs', '../../../src/l1-shared/tests/seed_registry_115.rs', 'README.md', 'bodies.bin', 'census.json', 'harness/error.rs', 'harness/main.rs', 'harness/seed.rs', 'offline.log', 'operand-bodies.json', 'operands.py', 'operands.tsv', 'registry-paths.tsv', 'registry.log', 'registry.py', 'registry.tsv', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
