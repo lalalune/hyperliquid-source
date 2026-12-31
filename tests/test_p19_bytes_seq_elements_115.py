@@ -78,6 +78,8 @@ class P19BytesSeqElements(unittest.TestCase):
             self.assertEqual(sum("location" in o for o in row["operands"]), 1)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-p19-bytes-seq-elements/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'census.py', 'objects.py', 'offline.log', 'records.json', 'target.py'])
         listed = dict(reversed(x.split("  ", 1)) for x in (PACKET / "MANIFEST.sha256").read_text().splitlines())
         files = [p for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"]
         self.assertEqual(sorted(listed), sorted(p.relative_to(PACKET).as_posix() for p in files))
