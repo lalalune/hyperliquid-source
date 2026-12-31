@@ -161,7 +161,7 @@ def main():
                      cie_raw_equal=0, cie_normalized_equal=1, lsda_raw_equal=3,
                      unique_fde_bytes=252, unique_cie_bytes=32, lsda_payload_bytes=183, lsda_padding_bytes=9),
         measurements=measurements)
-    text=json.dumps(report,indent=2)+'\n'
+    text=json.dumps(report,indent=2, sort_keys=True)+'\n'
     if '--write' in sys.argv:
         (HERE/'measurements.json').write_text(text)
     else:
