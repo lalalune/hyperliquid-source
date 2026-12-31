@@ -286,5 +286,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (OSError, ValueError, struct.error, KeyError) as error:
-        print('node115-cli-common-settings: ' + str(error), file=sys.stderr)
+        print('node115-cli-common-settings: ' + str(error), file=sys.stderr, flush=True)
         raise SystemExit(1)
