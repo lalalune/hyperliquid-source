@@ -61,7 +61,7 @@ class MapDropVisitSeqTests(unittest.TestCase):
         """The same code with the name of another struct is not accepted."""
         changed = 0
         for r in self.cases:
-            m = json.loads(json.dumps(self.proof["models"][r["model"]]))
+            m = json.loads(json.dumps(self.proof["models"][r["model"]], sort_keys=True))
             for f in m["fields"]:
                 for w in f.get("words", ()):
                     if bytes.fromhex(w.get("bytes", "")).startswith(b"struct "):
