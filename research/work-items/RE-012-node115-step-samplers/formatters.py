@@ -148,7 +148,7 @@ def main():
     result,raw = probe(im,args.roots[0])
     require((result,raw)==probe(im,args.roots[1]),'two builds')
     result.update(callers(im),target_sha256=cli.SHA256)
-    for name,data in [('windows.json',json.dumps(result,indent=2)+'\n'),('rebuilt.hex',raw.hex()+'\n')]:
+    for name,data in [('windows.json',json.dumps(result,indent=2, sort_keys=True)+'\n'),('rebuilt.hex',raw.hex()+'\n')]:
         if args.write:
             (HERE/name).write_text(data)
         require((HERE/name).read_text()==data,name)
