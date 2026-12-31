@@ -3155,7 +3155,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     image = load_image()
     measure = evidence(image, out)
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return 0
 
 
@@ -3259,7 +3259,7 @@ def evidence(image, out):
             table.write("%#x\t%d\t%#x\t%s\t%s\n" % (patch[0], patch[1], patch[2], patch[3], equivalent_reason(patch, seen_all, tried.get((patch[0], patch[1])))))
     summary = dict(binary_sha256=SHA256, functions={name: hex(start) for start, name in FUNCTIONS}, cases=CASES, detect_cases=DETECT,
                    ring_ranges=[[hex(a), hex(b)] for a, b in REMOVE_RING], routes={"%s/%s" % key: value for key, value in sorted(routes.items())})
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return dict(cases=total, negative_controls=len(mutants), negative_detected=detected, equivalent=len(missed))
 
 
