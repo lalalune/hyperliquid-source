@@ -546,7 +546,7 @@ def run_rebuild(write: bool = False) -> dict:
         },
         "records": records,
     }
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     if write:
         (PACKET_DIR / "placed.bin").write_bytes(placed_blob)
@@ -592,7 +592,7 @@ def run_rebuild(write: bool = False) -> dict:
             "windows": staged_wins,
         }
         reg_path = Path(td) / "staged-byte-windows.json"
-        reg_path.write_text(json.dumps(staged), encoding="utf-8")
+        reg_path.write_text(json.dumps(staged, sort_keys=True), encoding="utf-8")
         cov = byte_progress.load_coverage(
             ROOT,
             str(reg_path.relative_to(ROOT)),
