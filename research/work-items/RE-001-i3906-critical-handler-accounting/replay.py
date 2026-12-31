@@ -222,10 +222,10 @@ def main():
         require(doc == json.loads(records.read_bytes()), "object records")
         require(observed == json.loads(log.read_bytes()), "static and probe observations")
         require(trace == lzma.decompress(saved.read_bytes()), "raw trace")
-    print("node #115", uc.SHA256)
-    print("typed entry matches", len(observed["placed"]), "bytes", sum(SIZES.values()))
-    print("handler remains unmatched", {k: len(v["body"])//2 for k, v in doc["negative"].items()})
-    print("probe", observed["probe"])
+    print("node #115", uc.SHA256, flush=True)
+    print("typed entry matches", len(observed["placed"]), "bytes", sum(SIZES.values()), flush=True)
+    print("handler remains unmatched", {k: len(v["body"])//2 for k, v in doc["negative"].items()}, flush=True)
+    print("probe", observed["probe"], flush=True)
 
 
 if __name__ == "__main__":
