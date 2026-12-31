@@ -40,6 +40,15 @@ ANCHORS = {
 }
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -179,7 +188,7 @@ def main():
     image = Image(data)
     check_observations(image)
     exports = json.loads(gzip.decompress((HERE/'capstone.json.gz').read_bytes()))
-    records = json.loads((HERE/'records.json').read_text())
+    records = json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_224_0234)
     result = check_exports(image, exports, records)
     print(json.dumps(dict(targetSHA256=DIGEST, **result), sort_keys=True))
 
