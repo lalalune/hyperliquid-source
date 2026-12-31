@@ -66,6 +66,8 @@ def evaluate(machine,values,head,count,offset=0):
     return bool(value)
 
 def bind_native(data):
+    if type(data) is not bytes:
+        raise ValueError('Expected captured node115 identity')
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=native.SHA:
         raise ValueError('Expected captured node115 identity')
     record=native.analyze(data)
@@ -117,6 +119,8 @@ def measured_inputs():
 def check_live_section(data, body):
     # The additional module has its own text and relocations. Never pass the
     # multi-function object to own_machine or relax that entry point.
+    if type(data) is not bytes or type(body) is not bytes:
+        raise ValueError('Live ring check requires exact bytes image and body')
     image = engine.Image(data)
     name = '.text.node115_nonce_ring_is_ordered'
     if any(prefix+name in image.sec for prefix in ('.rel','.rela')):
