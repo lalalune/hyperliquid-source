@@ -37,7 +37,7 @@ def main(args):
         with tempfile.TemporaryDirectory() as folder:
             rows = build(target, library, Path(folder))
             if '--write' in args:
-                RECORDS.write_text(json.dumps(rows, indent=1) + '\n')
+                RECORDS.write_text(json.dumps(rows, indent=1, sort_keys=True) + '\n')
             refs.require(rows == json.loads(RECORDS.read_text()), 'rebuilt records differ')
             control, = build(target, library, Path(folder), 'neg_reference')
             refs.require(differing(control) == [('0x63', 'other')], f'control: {differing(control)}')
@@ -45,7 +45,7 @@ def main(args):
     row, = json.loads(RECORDS.read_text())
     group.references.check(target, row)
     refs.require(int(row['start'], 16) == START and not differing(row), 'a reference differs')
-    bad = json.loads(json.dumps(row))
+    bad = json.loads(json.dumps(row, sort_keys=True))
     call = next(f for f in bad['fields'] if f['class'] == 'code')
     call['to'] = hex(int(call['to'], 16) + 16)
     try:
