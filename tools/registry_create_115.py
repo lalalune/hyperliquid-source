@@ -68,6 +68,22 @@ Behaviour, pinned from the node #115 binary
 Evidence packet: research/work-items/RE-001-registry-create-115/
 """
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 # --- Pinned addresses (node #115) -------------------------------------
 
 TRANSLATOR = 0x6076B20
@@ -213,7 +229,7 @@ def submatch(mode, pattern, query, pos):
     if not pattern:
         found = pos + 1
     else:
-        found = query.find(pattern, pos + 1)
+        found = _find_strict(query, pattern, pos + 1)
         if found == -1:
             return -1
     if mode == 3:
@@ -713,7 +729,7 @@ def find_factory(registry, name, type_key=TYPE_KEY):
         for entry in reversed(_field(registry, "entries")):
             entry.mutex_locked = True
             try:
-                factories = _field(entry, "map").find(type_key)
+                factories = _find_strict(_field(entry, "map"), type_key)
                 if factories is None:
                     continue
                 for factory in factories:
