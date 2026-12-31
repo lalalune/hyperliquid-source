@@ -67,7 +67,10 @@ def decode(body):
 
 
 def direct_refs(data, text):
-    lo, hi = text['offset'], text['offset'] + text['size']
+    lo, size = text['offset'], text['size']
+    if type(lo) is not int or type(size) is not int or lo < 0 or size < 0 or lo + size > len(data):
+        raise ValueError('text section extends beyond data')
+    hi = lo + size
     result = []
     for op in (b'\xe8', b'\xe9'):
         pos = lo
