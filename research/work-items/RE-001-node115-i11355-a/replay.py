@@ -16,7 +16,7 @@ WORK.mkdir(exist_ok=True, parents=True)
 exe = WORK / "place"
 subprocess.run(["rustc", "+1.95.0", "--edition=2021", HERE / "place.rs", "-o", exe], check=True)
 im = s.Image()
-print("RE-001 #11355", s.SHA)
+print("RE-001 #11355", s.SHA, flush=True)
 reg = [w for w in s.load_registry(s.ROOT)["windows"] if w["target"] == "node115"]
 twin, = [w for w in reg if w["start"] == TWIN]
 src = s.Sources()
@@ -27,7 +27,7 @@ assert len(rows) == len(refs) == 21
 assert all((r["offset"], r["width"], r["addend"], r["kind"]) ==
            (o, 4, -4, 4 if k == "c" else 9) for r, (o, k, _, _) in zip(rows, refs))
 assert s.qualifies(body, im, TWIN, rows)[0]
-print("source", s.sha(body), "twin", hex(TWIN), "fields", len(rows))
+print("source", s.sha(body), "twin", hex(TWIN), "fields", len(rows), flush=True)
 args = [str(v) for o, _, x, _ in refs for v in (o, x)]
 
 
@@ -38,12 +38,12 @@ def closure(a, b, seen):
     seen.add((a, b))
     left, right = im.refs(a), im.refs(b)
     assert left[2] and right[2] and left[0] == right[0]
-    print("fde", hex(a), hex(b), len(left[0]), "fields", len(left[1]))
+    print("fde", hex(a), hex(b), len(left[0]), "fields", len(left[1]), flush=True)
     for (o, k, x, n), (p, j, y, m) in zip(left[1], right[1], strict=True):
         assert (o, k, n) == (p, j, m)
         if x == y:
             continue
-        print(" edge", o, k, hex(x), hex(y))
+        print(" edge", o, k, hex(x), hex(y), flush=True)
         if k == "c":
             closure(x, y, seen)
             continue
@@ -54,7 +54,7 @@ def closure(a, b, seen):
         u, v = im.rel[x], im.rel[y]
         assert im.extent(u) == im.extent(v) == 33
         assert im.read(u, 33) == im.read(v, 33)
-        print(" string", hex(u), hex(v), im.read(v, 33))
+        print(" string", hex(u), hex(v), im.read(v, 33), flush=True)
 
 
 def corrupt(site, addr):
@@ -67,7 +67,7 @@ def corrupt(site, addr):
     im.raw[i] ^= 1
     im.refs.cache_clear()
     assert result is not None
-    print("reject", hex(addr), result[0], result[1])
+    print("reject", hex(addr), result[0], result[1], flush=True)
 
 
 im.raw = bytearray(im.raw)
@@ -85,7 +85,7 @@ for site in SITES:
     assert c["relocation_qualified"] and c["equal_non_relocation_bytes"] == 285
     linked = subprocess.check_output([exe, str(site), twin["source"]["path"], *args])
     assert linked == target
-    print(hex(site), s.sha(target), "raw", c["raw_equal_bytes"], "fixed 285/285 placed 369/369")
+    print(hex(site), s.sha(target), "raw", c["raw_equal_bytes"], "fixed 285/285 placed 369/369", flush=True)
     for addr in (site, site+89, im.rel[0x640b878 if site == SITES[0] else 0x6496c78]+32):
         corrupt(site, addr)
     out.append(dict(twin, id=ident, start=site, end=end, target_body_sha256=s.sha(target),
