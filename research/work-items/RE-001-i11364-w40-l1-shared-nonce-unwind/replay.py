@@ -118,7 +118,7 @@ def main():
         inputs.extend(p for p in (R/base).rglob('*') if p.is_file())
     result['inputs_sha256']={str(p.relative_to(R)):sha(p.read_bytes()) for p in sorted(inputs)}
     out=P/'measurements.json'
-    if a.write:out.write_text(json.dumps(result,indent=2)+'\n')
+    if a.write:out.write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else:
         prior=json.loads(out.read_text())
         # Link layout and Rust symbol suffixes can vary with checkout location.
@@ -128,5 +128,5 @@ def main():
             need(prior[key]==result[key],'replayed unwind result: '+key)
         masks=prior['body']['normalization']['fields']
         need(masked(bytes.fromhex(prior['body']['compiled_hex']),masks)==masked(bytes.fromhex(result['body']['compiled_hex']),masks),'rebuilt body outside call fields')
-    print(json.dumps({k:result[k] for k in ['target_start','raw_fde','normalized_fde','raw_cie','raw_cfi_with_padding','controls']},indent=2))
+    print(json.dumps({k:result[k] for k in ['target_start','raw_fde','normalized_fde','raw_cie','raw_cfi_with_padding','controls']},indent=2, sort_keys=True))
 if __name__=='__main__': main()
