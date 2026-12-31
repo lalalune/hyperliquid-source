@@ -10,11 +10,15 @@ sys.path.insert(0, str(ROOT / "tests"))
 from vaults_deposit_replay import check_deposit_replay  # noqa: E402
 
 PACKET = ROOT / "research/work-items/RE-001-i3925-vaults-deposit-shares-narrow"
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "harness/Cargo.lock", "harness/Cargo.toml", "harness/base/Cargo.toml", "harness/base/src/lib.rs", "harness/bin/Cargo.toml", "harness/bin/src/main.rs", "harness/bin/src/vault.rs", "harness/bin/src/vault/l1_map.rs", "narrow.py", "offline.log")
 NODE = ROOT / "artifacts/node/115/hl-node"
 
 
 class VaultsDepositSharesNarrowTests(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         entries = [l.split(None, 1) for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
         self.assertEqual(len(entries), 11)
         for digest, rel in entries:
