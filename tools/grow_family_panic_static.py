@@ -1102,11 +1102,11 @@ def generate(out_dir=None):
         ROOT / 'research/work-items/RE-015-node115-grow-family-panic-closure'
     out.mkdir(parents=True, exist_ok=True)
     (out / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + '\n')
     (out / 'classification.json').write_text(
-        json.dumps(classification, indent=1, sort_keys=True) + '\n')
+        json.dumps(classification, indent=1, sort_keys=True, allow_nan=False) + '\n')
     (out / 'behavior.json').write_text(
-        json.dumps(behavior, indent=1, sort_keys=True) + '\n')
+        json.dumps(behavior, indent=1, sort_keys=True, allow_nan=False) + '\n')
     frames_raw = subprocess.run(
         ['readelf', '--debug-dump=frames-interp', str(TARGET)],
         check=True, capture_output=True, text=True).stdout
