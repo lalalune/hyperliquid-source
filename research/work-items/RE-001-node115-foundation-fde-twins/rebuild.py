@@ -191,7 +191,7 @@ summary = {'twins': len(records), 'bytes': sum(r['end'] - r['start'] for r in re
 out = {'schema_version': 1, 'work_item': 'RE-001', 'target': ELF, 'target_sha256': SHA,
        'fde_index': 'make fde-index (tools/fde_extents.py --release 115)', 'summary': summary, 'records': records,
        'captured_binary_executed': False}
-RECORDS.write_text(json.dumps(out, indent=1) + '\n')
+RECORDS.write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
 if '--register' in sys.argv or '--reregister' in sys.argv:
     ev = str(RECORDS)
     reg['windows'] = [x for x in reg['windows'] if not x['id'].startswith(PREFIX)]
@@ -236,8 +236,8 @@ if '--register' in sys.argv or '--reregister' in sys.argv:
         keep.sort(key=lambda w: w['start'])
         if hold_ids:
             reg['evidence_sha256'][str(HOLD)] = hashlib.sha256(HOLD.read_bytes()).hexdigest()
-    Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': keep}, separators=(',', ':'), ensure_ascii=False) + '\n')
+    Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': keep}, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     if SHARD not in reg['shards']: reg['shards'].append(SHARD)
     reg['evidence_sha256'][ev] = hashlib.sha256(RECORDS.read_bytes()).hexdigest()
-    Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + '\n')
-print(json.dumps(summary, indent=1))
+    Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + '\n')
+print(json.dumps(summary, indent=1, sort_keys=True))
