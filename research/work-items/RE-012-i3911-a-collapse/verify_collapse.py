@@ -90,7 +90,7 @@ if __name__ == "__main__":
     if args.deps:
         build(args.work, args.deps, args.units)
     data, src = verify(args.work)
-    for name, result in [("records.json", json.dumps(data, indent=2) + "\n"), ("rebuilt.hex", src.hex() + "\n")]:
+    for name, result in [("records.json", json.dumps(data, indent=2, sort_keys=True) + "\n"), ("rebuilt.hex", src.hex() + "\n")]:
         if args.write:
             (HERE / name).write_text(result)
         else:
