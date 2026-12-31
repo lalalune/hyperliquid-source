@@ -681,9 +681,9 @@ def stage_check(repo_root: Path, delta: dict) -> dict:
         tempfile.NamedTemporaryFile(mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8") as tf_b,
         tempfile.NamedTemporaryFile(mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8") as tf_a,
     ):
-        json.dump(before_reg, tf_b)
+        json.dump(before_reg, tf_b, sort_keys=True)
         tf_b.flush()
-        json.dump(after_reg, tf_a)
+        json.dump(after_reg, tf_a, sort_keys=True)
         tf_a.flush()
         before = bp.load_coverage(repo_root, str(Path(tf_b.name).relative_to(repo_root)), comps)
         after = bp.load_coverage(repo_root, str(Path(tf_a.name).relative_to(repo_root)), comps)
@@ -714,8 +714,8 @@ def main() -> int:
         _require((PACKET_DIR / "placed.bin").read_bytes() == placed, "placed.bin mismatch")
         _require((PACKET_DIR / "comparison.json").read_bytes() == comp_bytes, "comparison.json mismatch")
     if args.stage_check:
-        print(json.dumps(stage_check(REPO_ROOT, delta), indent=2))
-    print(json.dumps(comp["summary"], indent=2))
+        print(json.dumps(stage_check(REPO_ROOT, delta), indent=2, sort_keys=True))
+    print(json.dumps(comp["summary"], indent=2, sort_keys=True))
     return 0
 
 
