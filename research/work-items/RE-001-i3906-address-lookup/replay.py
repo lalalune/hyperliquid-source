@@ -321,11 +321,11 @@ def main():
     if args.write:
         packed.write_bytes(lzma.compress(trace))
     require(lzma.decompress(packed.read_bytes()) == trace, "matrix trace")
-    print("node #115", uc.SHA256)
-    print("caller instructions", 928, "cleanups", len(result["cleanup"]), "matrix", result["matrix"])
+    print("node #115", uc.SHA256, flush=True)
+    print("caller instructions", 928, "cleanups", len(result["cleanup"]), "matrix", result["matrix"], flush=True)
     for address, row in result["compiler"].items():
         print(address, row["source_size"], "vs", row["target_size"], "placed", row["placed"],
-              "unwind differences", row["unwind_differences"])
+              "unwind differences", row["unwind_differences"], flush=True)
 
 
 if __name__ == "__main__":
