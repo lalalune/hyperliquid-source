@@ -143,7 +143,7 @@ def main():
     exact, control = records[0]
     check(exact["raw"] == 249 and control["raw"] == 242 and
           exact["traces"] == control["traces"], "declaration order control")
-    data = json.dumps({"records": [exact, control]}, indent=2) + "\n"
+    data = json.dumps({"records": [exact, control]}, indent=2, sort_keys=True) + "\n"
     path = HERE / "census.json"
     body = HERE / "bodies.bin"
     if sys.argv[1:] == ["--write"]:
