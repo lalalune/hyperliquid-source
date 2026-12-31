@@ -320,7 +320,7 @@ def main():
     if args.generate:
         doc, body = generate(node, args.target_dir)
         (HERE / "bodies.bin").write_bytes(body)
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     doc = json.loads((HERE / "records.json").read_text())
     body = (HERE / "bodies.bin").read_bytes()
     check(doc, body, node)
