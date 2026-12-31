@@ -81,7 +81,7 @@ def flows(n):
         result = n.send(3, b"{}", steps, reply, status)
         rows.append("\t".join((name, ",".join(steps), str(status), reply.hex(), ",".join(n.events),
                                ",".join("%g" % s for s in n.seconds), ",".join(n.formats[2:]),
-                               json.dumps(n.printed), result)))
+                               json.dumps(n.printed, sort_keys=True), result)))
     return rows
 
 
@@ -201,7 +201,7 @@ def main():
         raise X.EvidenceError("absent: %s" % missing)
     write = "--write" in sys.argv
     if write or "--self-test" in sys.argv:
-        files["controls.json"] = [json.dumps(controls(image), indent=1)]
+        files["controls.json"] = [json.dumps(controls(image), indent=1, sort_keys=True)]
     for name, lines in files.items():
         text = "\n".join(lines) + "\n"
         if write:
