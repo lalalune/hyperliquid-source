@@ -133,6 +133,8 @@ def widen(inp, out):
         raise ValueError("output slot must be a writable byte buffer")
     if out.readonly:
         raise ValueError("output slot must be a writable byte buffer")
+    if CASE_ADDRS != (0x57AE5D0, 0x57AE5DC, 0x57AE59D, 0x57AE5B7, 0x57AE570, 0x57AE5E9, 0x57AE604, 0x57AE5C3, 0x57AE621, 0x57AE58A, 0x57AE612, 0x57AE565, 0x57AE57D, 0x57AE5F7, 0x57AE558, 0x57AE5AA, 0x57AE553, 0x57AE553, 0x57AE638, 0x57AE63D, 0x57AE62E, 0x57AE633) or OUT_TAGS != (0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 5, 5, 6, 6, 8, 8, 7, 9, 10, 11):
+        raise ValueError("dispatch tables are not the pinned values")
     if len(inp) < 32:
         raise ValueError("input slot must expose 32 bytes")
     if len(out) < 24:
