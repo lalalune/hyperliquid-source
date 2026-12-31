@@ -9,6 +9,26 @@ tools/operand_audit_115.py, which compares the compiled operands but does not re
 repository root.
 """
 import sys, struct, importlib.util, re, json, os
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 sys.path.insert(0, 'tools'); import byte_progress
 spec = importlib.util.spec_from_file_location('fclamp', 'research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py')
 B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
@@ -22,7 +42,7 @@ def locs(s, n):
         m = re.search(r'\[rip ([+-]) (0x[0-9a-f]+)\]', i.op_str)
         if not m: continue
         dst = i.address + i.size + (int(m.group(2), 16) * (1 if m.group(1) == '+' else -1))
-        p = T.rel.get(dst)
+        p = _get_strict(T.rel, dst)
         if isinstance(p, int) and PATH.match(T.at(p, 200)):
             ln, l, c = struct.unpack('<QII', T.at(dst + 8, 16))
             out.append((T.at(p, ln).decode(errors='replace'), l, c))
