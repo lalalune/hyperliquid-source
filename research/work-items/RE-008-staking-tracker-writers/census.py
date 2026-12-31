@@ -189,7 +189,7 @@ def main():
         data.extend(body)
     assert {int(r["destination"], 16) for row in rows for r in row["references"]} == (
         CALLS.keys() | KEYS.keys() | GOT.keys() | {0x6433bb0, 0x643b6d0, 0x5f2167})
-    doc = json.dumps(dict(target_sha256=state.SHA, records=rows), indent=2) + "\n"
+    doc = json.dumps(dict(target_sha256=state.SHA, records=rows), indent=2, sort_keys=True) + "\n"
     for name, content in [("bodies.bin", data), ("census.json", doc.encode())]:
         if args.write:
             (HERE/name).write_bytes(content)
