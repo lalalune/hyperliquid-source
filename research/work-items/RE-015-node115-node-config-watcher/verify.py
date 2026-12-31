@@ -197,7 +197,7 @@ def as_recorded(rec: dict, saved: dict) -> dict:
 
     Labels come from the live registry, and a later packet may register a referent. A recorded name must stay.
     """
-    rec = json.loads(json.dumps(rec))
+    rec = json.loads(json.dumps(rec, sort_keys=True))
     for key in ('function', 'sibling'):
         if saved[key].get('registered') is False and rec[key].get('registered') is True:
             rec[key]['registered'] = False
@@ -220,7 +220,7 @@ def build() -> None:
     sym = next(s for s in elf.get_section_by_name('.symtab').iter_symbols() if SYM in s.name)
     code = Elf(data).read(sym['st_value'], sym['st_size'])
     (HERE / 'ours.bin').write_bytes(code)
-    (HERE / 'ours.json').write_text(json.dumps(dict(symbol=sym.name, size=len(code), sha256=sha(code)), indent=1) + chr(10))
+    (HERE / 'ours.json').write_text(json.dumps(dict(symbol=sym.name, size=len(code), sha256=sha(code)), indent=1, sort_keys=True) + chr(10))
     print('build:', sym.name, len(code), 'B sha256', sha(code))
 
 
