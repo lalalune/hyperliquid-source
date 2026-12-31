@@ -136,8 +136,8 @@ def run_fixture(image, fixture, patches=None):
         reqs.append(req)
         o = observe(w, R, EV)
         obs.append("step %d reply %s" % (i, o["reply"]))
-        obs.append("step %d fills %s" % (i, json.dumps(o["fills"])))
-        obs.append("step %d tags %s" % (i, json.dumps(o["tags"])))
+        obs.append("step %d fills %s" % (i, json.dumps(o["fills"], sort_keys=True)))
+        obs.append("step %d tags %s" % (i, json.dumps(o["tags"], sort_keys=True)))
         obs.extend("step %d %s" % (i, line) for line in o["events"])
         last = o
     state = w.state()
