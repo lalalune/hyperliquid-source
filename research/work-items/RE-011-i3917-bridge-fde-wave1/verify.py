@@ -329,7 +329,7 @@ def build_and_verify(write: bool = False, double_build: bool = False, test_rust:
         },
         "windows": records,
     }
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     if write:
         (PACKET_DIR / "unlinked.bin").write_bytes(unlinked_blob)
@@ -382,7 +382,7 @@ def build_and_verify(write: bool = False, double_build: bool = False, test_rust:
             ],
         }
         reg_path = Path(td) / "staged-byte-windows.json"
-        reg_path.write_text(json.dumps(staged), encoding="utf-8")
+        reg_path.write_text(json.dumps(staged, sort_keys=True), encoding="utf-8")
         cov = byte_progress.load_coverage(
             ROOT,
             str(reg_path.relative_to(ROOT)),
