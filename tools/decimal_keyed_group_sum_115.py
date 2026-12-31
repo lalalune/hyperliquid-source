@@ -70,12 +70,20 @@ def parse_decimal_u64(text):
     # only: a bytes/bytearray subclass can substitute different
     # digits through __bytes__, so the parsed key would not be
     # the key its stored bytes spell.
-    if type(text) not in (bytes, bytearray, memoryview) or (
-            type(text) is memoryview and (text.ndim != 1
-                                          or not text.c_contiguous)):
-        # bytes() flattens a multi-dimensional view into digit
-        # text the caller never supplied as one byte view.
+    if type(text) not in (bytes, bytearray, memoryview):
         raise TypeError("text must be bytes-like")
+    if type(text) is memoryview:
+        try:
+            # bytes() flattens a multi-dimensional view into digit
+            # text the caller never supplied as one byte view.
+            bad = text.ndim != 1 or not text.c_contiguous
+        except ValueError:
+            # A released view raises ValueError from ndim; refuse
+            # it with the same static TypeError as any other
+            # malformed key instead of leaking that raw error.
+            raise TypeError("text must be bytes-like") from None
+        if bad:
+            raise TypeError("text must be bytes-like")
     text = bytes(text)
     if not text:
         return False, 0, text
