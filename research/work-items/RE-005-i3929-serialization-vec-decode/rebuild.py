@@ -365,7 +365,7 @@ def build_packet(
                     "non_relocation_diffs": 0},
         "records": records,
     }
-    rec_text = json.dumps(doc, indent=2) + "\n"
+    rec_text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
     delta = {
         "evidence_sha256": {REL_BODIES: sha256_bytes(bodies_bytes),
                             REL_RECORDS: sha256_bytes(rec_text.encode("utf-8"))},
@@ -376,7 +376,7 @@ def build_packet(
         RECORDS_PATH.write_text(rec_text, encoding="utf-8")
     if delta_out is not None:
         delta_out.parent.mkdir(parents=True, exist_ok=True)
-        delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return doc, bodies_bytes, delta
 
 
