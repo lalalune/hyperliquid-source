@@ -6,6 +6,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research" / "work-items" / "RE-006-node115-user-side-flatmap"
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "build.sh", "crate/Cargo.lock", "crate/Cargo.toml", "crate/src/lib.rs", "match.json", "match.py", "offline.log", "rebuilt.bin")
 BIN = REPO / "artifacts" / "node" / "115" / "hl-node"
 REGISTERED = {0x5B838C0: (0x5B83B4E, "rust-alloc"), 0x5B293D0: (0x5B298CD, "rust-core"),
               0x5B1B100: (0x5B1B1E6, "rust-core")}
@@ -14,6 +15,10 @@ ALREADY = (0x5B0E280, 0x5B0E308)  # registered by RE-001-node115-p08-small-drops
 
 class TestUserSideFlatMap115(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        manifest_lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in manifest_lines if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         res = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET,
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
