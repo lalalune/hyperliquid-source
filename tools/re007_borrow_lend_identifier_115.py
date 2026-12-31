@@ -43,6 +43,22 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _hasattr_strict(obj, name):
+    """hasattr(obj, name) refusing an empty attribute name.
+
+    A computed name that silently collapsed to "" never identifies a
+    real field: hasattr(obj, "") quietly returns False (unless a
+    stray "" attribute was stored), so a stripped field name reads
+    as "field absent" and the caller takes the missing-field path
+    instead of failing where the name was produced. Reject an empty
+    str name; every other call delegates unchanged.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("hasattr name is empty; refusing false absent on %r" % (obj,))
+    return hasattr(obj, name)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import re007_margin_identifier_115 as base  # noqa: E402
@@ -108,7 +124,7 @@ def _check_case(case):
     """
     fields = {}
     for name in ('arm', 'tag', 'value', 'data', 'cap', 'c2'):
-        if not hasattr(case, name):
+        if not _hasattr_strict(case, name):
             raise ValueError('case has no %s' % name)
         fields[name] = getattr(case, name)
     tag = _check_int(fields['tag'], 'tag', 0, 0xff)
