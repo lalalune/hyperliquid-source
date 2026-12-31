@@ -15,6 +15,26 @@ import os
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_REL = 'artifacts/node/115/hl-node'
@@ -228,7 +248,7 @@ def _rela_counts(handle, sections):
             continue
         require(info >> 32 == 0 and addend >= 0,
                 'RELATIVE relocation carries a symbol or negative target')
-        addend_counts[addend] = addend_counts.get(addend, 0) + 1
+        addend_counts[addend] = _get_strict(addend_counts, addend, 0) + 1
     return entries, addend_counts
 
 
@@ -266,7 +286,7 @@ def derive():
     printed = []
     for hit in hits[:PRINTED_HITS]:
         record = dict(hit)
-        record['relative_slots'] = addend_counts.get(int(hit['va'], 16), 0)
+        record['relative_slots'] = _get_strict(addend_counts, int(hit['va'], 16), 0)
         printed.append(record)
     return {
         'target': {'path': TARGET_REL, 'sha256': before, 'size_bytes': size_bytes},
