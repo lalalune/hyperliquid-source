@@ -166,7 +166,7 @@ def main():
         result = build(node, Path(a))
         check(result == build(node, Path(b)), "independent rebuild")
     result.update(target=SHA, slots=slots)
-    report = json.dumps(result, indent=2)+"\n"
+    report = json.dumps(result, indent=2, sort_keys=True)+"\n"
     if sys.argv[1:] == ["--write"]:
         (HERE/"joint.json").write_text(report)
     check(report == (HERE/"joint.json").read_text(), "joint evidence")
