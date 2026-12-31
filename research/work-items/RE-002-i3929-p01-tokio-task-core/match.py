@@ -425,19 +425,19 @@ def write(here, conf, t, best, refused):
         refused=[dict(start=hex(a), symbol=n, examples=listing(r)) for a, (_, n, r) in sorted(refused.items())
                  if a not in best],
         records=records)
-    (here / "census.json").write_text(json.dumps(doc, indent=None, separators=(",", ":")) + "\n")
+    (here / "census.json").write_text(json.dumps(doc, indent=None, separators=(",", ":"), sort_keys=True) + "\n")
     report(doc)
 
 
 def report(doc):
     for r in doc["records"]:
         print(hex(r["start"]), r["bytes"], r["raw_equal_bytes"], r["crate"], r["source_symbol"][:110],
-              json.dumps(r["reference_status"]))
+              json.dumps(r["reference_status"], sort_keys=True))
     for r in doc["refused"]:
         print("refused", r["start"], r["symbol"][:90], r["examples"][0])
     print("%d windows, %d bytes, %d raw-equal bytes, %d raw-equal windows, %d distinct bodies, references %s" % (
         doc["window_count"], doc["total_bytes"], doc["raw_equal_bytes"], doc["raw_equal_windows"],
-        doc["unique_bodies"], json.dumps(doc["reference_status"])))
+        doc["unique_bodies"], json.dumps(doc["reference_status"], sort_keys=True)))
 
 
 def verify(here, target=None):
