@@ -63,8 +63,8 @@ def main():
         d = json.loads(SHARD.read_text())
         before = len(d["windows"])
         d["windows"] = [w for w in d["windows"] if w["id"] not in dead]
-        SHARD.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n")
-        (HERE / "rule-h-dups.json").write_text(json.dumps(dict(summary=summ, retired=sorted(dead), copies=rows), indent=1) + "\n")
+        SHARD.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
+        (HERE / "rule-h-dups.json").write_text(json.dumps(dict(summary=summ, retired=sorted(dead), copies=rows), indent=1, sort_keys=True) + "\n")
         print("removed", before - len(d["windows"]))
     else:
         ids = set(w["id"] for w in byte_progress.load_registry(str(ROOT))["windows"])
