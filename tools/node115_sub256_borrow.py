@@ -50,6 +50,8 @@ def sha(data):
 
 
 def file_offset(secs, va, size):
+    require(type(va) is int and type(size) is int,
+            'va/size must be exact ints')
     require(size >= 0, 'negative read size')
     matches = [s['offset'] + va - s['address'] for s in secs
                if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
@@ -325,6 +327,9 @@ def instruction_equations(rows, left, right):
     This exposes the consequences of real SUB/SBB and SETB/SETAE counterfacts.
     There is no PC, native state, stack, pointer or instruction execution.
     """
+    require(type(left) is int and type(right) is int
+            and 0 <= left < 1 << 256 and 0 <= right < 1 << 256,
+            'equation inputs outside unsigned domain')
     result, borrow = 0, 0
     for row in rows:
         if row['mnemonic'] in ('sub', 'sbb'):
