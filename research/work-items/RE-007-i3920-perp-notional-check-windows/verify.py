@@ -81,12 +81,12 @@ def register(doc):
                      "boundary_basis": "Complete #115 .eh_frame FDE and linked probe STT_FUNC of equal length",
                      "evidence": rel + "/census.json",
                      "relocations": {"path": rel + "/census.json", "pointer": ["windows", i, "relocations"]}})
-    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n")
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":"), sort_keys=True) + "\n")
     if SHARD not in index["shards"]:
         index["shards"] = sorted(index["shards"] + [SHARD])
     index["evidence_sha256"][rel + "/census.json"] = sha((HERE / "census.json").read_bytes())
     index["evidence_sha256"][doc["source"]] = sha((ROOT / doc["source"]).read_bytes())
-    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    index_path.write_text(json.dumps(index, separators=(",", ":"), sort_keys=True) + "\n")
     print("registered", len(rows), "in", SHARD)
 
 
@@ -96,7 +96,7 @@ if __name__ == "__main__":
     a = p.parse_args()
     doc, log = check()
     stored = HERE / "census.json"
-    text = json.dumps(doc, separators=(",", ":")) + "\n"
+    text = json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n"
     if a.register:
         stored.write_text(text)
         register(doc)
