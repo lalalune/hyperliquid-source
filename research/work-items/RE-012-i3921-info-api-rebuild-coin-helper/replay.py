@@ -122,7 +122,7 @@ def main():
         struct.pack_into('<i',bad,r['offset'],0x2eac1f0-(start+r['offset']+4))
         require(not accept(bad), 'integer writer substitution rejected')
     result = dict(target_sha256=SHA,start=hex(start),end=hex(end),source_sha256=digest(source),linked_sha256=digest(linked),raw_equal_before=sum(a==b for a,b in zip(source,target)),raw_equal_after=len(linked),normalization_masks=[],bindings=bindings,prior_helpers_raw_equal_bytes=sum(h['end']-h['start'] for h in helpers),controls=dict(byte_flips=len(linked),relocation_shifts=11,boundary_changes=4,wrong_payload_calls=2),fresh_compiler_matches=fresh)
-    (out/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+    (out/'comparison.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     (out/'observations.txt').write_text('\n'.join(observations)+'\n')
     (out/'linked.bin').write_bytes(linked)
     print(f"PASS {result['raw_equal_before']} -> {len(linked)}/{len(linked)} raw bytes; 11 relocations; 694 prior helper bytes; 549 corruption controls; {len(fresh)} fresh object matches")
