@@ -31,4 +31,4 @@ for dep, name in shards.items():
     ws = json.loads((ROOT / name).read_bytes())["windows"]
     found = [w for w in ws if w["id"].startswith(WINDOW_PREFIX)]
     require(found == [w for w in rows if w["dependency"] == dep], "windows")
-    print(dep, len(found), "windows", sum(w["end"]-w["start"] for w in found), "bytes")
+    print(dep, len(found), "windows", sum(w["end"]-w["start"] for w in found), "bytes", flush=True)
