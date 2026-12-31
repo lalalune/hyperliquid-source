@@ -117,7 +117,7 @@ def main():
                   source_offset=0,relocations=rels,helpers=helpers,control=dict(symbol=alt,
                   source_sha256=digest(negative),relocations=fields,**control),**result)
     doc = dict(target_sha256=SHA,records=[record])
-    for path, buf in [(HERE/'records.json',(json.dumps(doc,indent=1)+'\n').encode()),(HERE/'bodies.bin',data)]:
+    for path, buf in [(HERE/'records.json',(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode()),(HERE/'bodies.bin',data)]:
         if sys.argv[1:] == ['--write']:
             path.write_bytes(buf)
         else:
