@@ -55,6 +55,15 @@ EDGES = {
 }
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, msg):
     if not ok:
         raise ValueError(msg)
@@ -223,7 +232,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rebuild", action="store_true")
     args = parser.parse_args()
-    saved = json.loads((HERE / "records.json").read_text())
+    saved = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_221_0104)
     print(HERE.name, NODE, SHA)
     if args.rebuild:
         print(" ".join(BUILD))
