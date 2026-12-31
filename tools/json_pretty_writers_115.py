@@ -622,7 +622,7 @@ def case_text(case):
 
 
 def obs_text(obs):
-    return json.dumps(obs, default=lambda v: v.hex() if isinstance(v, bytes) else str(v), sort_keys=True)
+    return json.dumps(obs, default=lambda v: v.hex() if isinstance(v, bytes) else str(v), sort_keys=True, allow_nan=False)
 
 
 # ---------------------------------------------------------------- derived tables
@@ -901,7 +901,7 @@ def write_outputs(out, img, tab, stats, samples, control_rows, cases, controls, 
     tsv(out / "controls.tsv", ("control", "group", "kind", "detected"), control_rows)
     (out / "measure.json").write_text(json.dumps(
         {"cases": cases, "negative_controls": controls, "negative_detected": detected,
-         "binary_sha256": DIGEST}, indent=1, sort_keys=True) + "\n")
+         "binary_sha256": DIGEST}, indent=1, sort_keys=True, allow_nan=False) + "\n")
 
 
 def main(argv=None):
