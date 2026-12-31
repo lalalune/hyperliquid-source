@@ -100,7 +100,7 @@ def release(ref, events):
     name = _field(ref, "name")
     low = _dword("low", _field(ref, "low"))
     high = _dword("high", _field(ref, "high"))
-    if low == 0 and high == 0:
+    if low == 0:
         # Refuse before writing the masked halves back: a
         # refused release must leave the target untouched.
         raise ValueError(f"{name}: release of a zero-count target")
@@ -162,7 +162,7 @@ def teardown(holder):
             else:
                 low = _dword("low", _field(ref, "low"))
                 high = _dword("high", _field(ref, "high"))
-            if low == 0 and high == 0:
+            if low == 0:
                 raise ValueError(
                     f"{_field(ref, 'name')}: "
                     "release of a zero-count target")
