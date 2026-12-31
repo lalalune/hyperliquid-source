@@ -217,7 +217,7 @@ def verify(root):
             pinned.add(target)
             total += 1
     known = root / UNLISTED
-    known = set(known.read_text().split('\n')) if known.is_file() else set()
+    known = set(known.read_text(encoding="utf-8").split('\n')) if known.is_file() else set()
     for path in unlisted_files(root, manifested, pinned) or ():
         if packet_name(root, path) not in known:
             raise ValueError(f'No manifest lists the committed file {path.relative_to(root)}')
