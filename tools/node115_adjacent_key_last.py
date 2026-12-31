@@ -657,7 +657,7 @@ if __name__ == '__main__':
 
 
 def outputs(record):
-    return {'records.json': (json.dumps(record, indent=2, sort_keys=True) + '\n').encode(),
+    return {'records.json': (json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + '\n').encode(),
             'instructions.txt': instruction_text(record).encode(),
             'README.md': readme_text(record).encode(), 'verify.py': VERIFY_SOURCE.encode()}
 
@@ -717,7 +717,7 @@ def main():
     except (ValueError, OSError, StopIteration, struct.error) as error:
         print(f'{NAME}: {error}', file=sys.stderr)
         return 1
-    print(json.dumps({'target_sha256': SHA, 'start': hex(START), **r['metrics']}, sort_keys=True))
+    print(json.dumps({'target_sha256': SHA, 'start': hex(START), **r['metrics']}, sort_keys=True, allow_nan=False))
     return 0
 
 
