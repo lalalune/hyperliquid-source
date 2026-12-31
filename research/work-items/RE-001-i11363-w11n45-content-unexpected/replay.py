@@ -42,7 +42,7 @@ def main():
             compiled.append((c,t))
         assert compiled[0]==compiled[1]
         run('rustc','+1.95.0','--test','-C','opt-level=3',P/'dispatch.rs','-o',tmp/'tests')
-        tests=run(tmp/'tests');print(tests)
+        tests=run(tmp/'tests');print(tests, flush=True)
         controls=0
         for expected in (text,table):
             for i in range(len(expected)):
@@ -57,11 +57,11 @@ def main():
         run('rustc','+1.95.0','--test','-C','opt-level=3',bad,'-o',tmp/'badtests')
         result=subprocess.run([str(tmp/'badtests')],capture_output=True,text=True)
         assert result.returncode != 0 and 'all_tags_and_layouts ... FAILED' in result.stdout
-        print('wrong-sign-extension control rejected')
+        print('wrong-sign-extension control rejected', flush=True)
         entries=[]
         for i,(off,) in enumerate(struct.iter_unpack('<i',table)):
             dest=TABLE+off; assert CODE<=dest<CODE+SIZE
             entries.append({'tag':i,'variant':NAMES[i],'entry_va':hex(TABLE+4*i),'signed_offset':off,'destination':hex(dest),'body_offset':dest-CODE})
         report={'target_sha256':DIGEST,'function_va':hex(CODE),'function_size':SIZE,'table_va':hex(TABLE),'table_size':len(table),'fde':fdes,'code_sha256':hashlib.sha256(text).hexdigest(),'table_sha256':hashlib.sha256(table).hexdigest(),'comparison':'exact linked bytes, no masks','two_builds_equal':True,'byte_mutations_rejected':controls,'extent_controls_rejected':4,'swapped_entries_rejected':True,'wrong_sign_extension_rejected':True,'entries':entries,'rustc':run('rustc','+1.95.0','--version').strip(),'ld':run('ld','--version').splitlines()[0]}
-        print(json.dumps(report,indent=2))
+        print(json.dumps(report,indent=2), flush=True)
 if __name__=='__main__': main()
