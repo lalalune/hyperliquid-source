@@ -93,6 +93,12 @@ def run_wrapper(op, mutex, result, error_text):
     # must not alias the accepted 0 / fatal 1 codes.
     if type(result) is not int:
         raise ValueError("result must be an exact integer")
+    # The accepted codes are pinned by the binary rule
+    # (result & ~0x10) == 0 or result == 110: a rebound
+    # ACCEPTED_RESULTS turned a fatal code into 'ok' (or a
+    # genuine 0/16/110 into the abort path).
+    if globals().get("ACCEPTED_RESULTS") != frozenset((0, 16, 110)):
+        raise ValueError("accepted results constant is not the pinned set")
     result &= MASK32
     if result >= 1 << 31:
         result -= 1 << 32
