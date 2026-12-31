@@ -60,4 +60,4 @@ else:
     pretty = [p for p in (index, shard) if p.read_text().startswith('{\n')]
     print('replaced, added', upsert_windows(list(windows.values()), shard=str(shard), evidence=pins))
     for path in pretty:
-        path.write_text(json.dumps(json.loads(path.read_bytes()), indent=2) + '\n')
+        path.write_text(json.dumps(json.loads(path.read_bytes()), indent=2, sort_keys=True) + '\n')
