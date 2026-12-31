@@ -329,10 +329,10 @@ def main():
     records = {"work_item": HERE.name, "target": "artifacts/node/115/hl-node", "target_sha256": SHA, "compiler": ver,
                "records": recs}
     if "--write" in sys.argv:
-        (HERE / "records.json").write_text(json.dumps(records, indent=1) + chr(10))
+        (HERE / "records.json").write_text(json.dumps(records, indent=1, sort_keys=True) + chr(10))
     assert json.loads((HERE / "records.json").read_text()) == records, "records.json is stale"
     print(json.dumps({"rustc": ver, "build": build_cmd, "imports": import_rows, "functions": reports,
-                      "total_bytes": sum(r["length"] for r in reports)}, indent=1))
+                      "total_bytes": sum(r["length"] for r in reports)}, indent=1, sort_keys=True))
     return 0
 
 
