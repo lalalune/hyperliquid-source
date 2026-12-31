@@ -19,6 +19,10 @@ TAG_BASE, COUNT, DEFAULT = 0x86, 92, 0x14
 
 
 def load(path):
+    # The binary path is the exact Path main()/generate() pass:
+    # a str crashed raw on read_bytes instead of being refused.
+    if not isinstance(path, Path):
+        raise ValueError('binary path must be a Path')
     data = path.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
     if digest != DIGEST:
