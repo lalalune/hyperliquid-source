@@ -133,7 +133,7 @@ def main():
         rows, pool = measure(t, cfg['functions'], load(a.objects))
         doc = {'target_sha256': base.SHA, 'records': rows}
         if a.write:
-            (a.packet / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+            (a.packet / 'census.json').write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
             (a.packet / 'bodies.bin').write_bytes(pool)
     saved, bodies = json.loads((a.packet / 'census.json').read_text()), (a.packet / 'bodies.bin').read_bytes()
     if a.objects:
