@@ -76,8 +76,9 @@ pub struct TokenGenesis {
 
 pub fn exercise(b: &[u8]) {
     let n = b.len();
+    let first = b.first().copied().unwrap_or(0);
     let mut r = VecDeque::new();
-    r.push_back((User(Address(H160([b[0]; 20]))), Wei(n as u64)));
+    r.push_back((User(Address(H160([first; 20]))), Wei(n as u64)));
     let mut t = BTreeMap::new();
     t.insert(Token(n), Wei(1));
     let g = TokenGenesis {
