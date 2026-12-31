@@ -2524,6 +2524,8 @@ def main(argv=None):
     parser.add_argument("--sample", type=int, default=3, help="keep every Nth case in cases.tsv")
     parser.add_argument("--mutants", type=int, default=60, help="jcc flips per representative copy")
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     image = load_image()
     write_outputs(args.out, render(image, args.cases, args.sample, args.mutants))
     return 0
