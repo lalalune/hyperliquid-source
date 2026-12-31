@@ -79,6 +79,11 @@ def destroy_holder(nodes, begin, count):
         raise ValueError("null begin with nonzero count is not modelled")
     if type(nodes) is not list:
         raise ValueError("nodes is not a list: %r" % (nodes,))
+    # count*8 is the memset/free byte size: at count >= 2**61
+    # it wraps in qword arithmetic (2**61 -> 0), so a huge
+    # buffer was cleared and freed as zero bytes.
+    if count > ((1 << 64) - 1) // 8:
+        raise ValueError("buffer count overflows the byte size")
     ops = []
     for _node in nodes:
         ops.extend(destroy_node())
