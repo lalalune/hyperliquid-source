@@ -26,6 +26,24 @@ import pathlib
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2571,7 +2589,7 @@ def run_all(image, per_copy=PER_COPY, byte_controls=True):
             if not ok:
                 bad += 1
             for pc in rig.m.seen:
-                reach.setdefault(pc, []).append(n)
+                _setdefault_strict(reach, pc, []).append(n)
             cls = outcome_class(kind, c, exp[0], exp[4], exp[3])
             classes[cls] = classes.get(cls, 0) + 1
             snap_hash = hashlib.sha256(repr((exp[0], exp[1], exp[2], exp[3])).encode()).hexdigest()[:10]
