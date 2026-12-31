@@ -1489,6 +1489,9 @@ def body_sha256(data, secs, lo, hi):
                           data_len=len(data))
     if "type" in text and text["type"] == 8:
         raise ValueError(".text is not file-backed")
+    # SHF_ALLOC only: a non-allocated .text is not mapped at sh_addr.
+    if not text.get("flags", 2) & 2:
+        raise ValueError(".text is not allocated")
     if not text["address"] <= lo < hi <= text["address"] + text["size"]:
         raise ValueError("body range lies outside .text")
     off = text["offset"] + (lo - text["address"])
