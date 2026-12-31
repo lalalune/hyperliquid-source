@@ -100,6 +100,10 @@ def pair_total(first, second, arg1, arg2):
     # leaks into the (scaled, clamped) pair. Subobject.call
     # already reads its contribution exactly; refuse inputs
     # that are not the modelled subobjects.
+    # The +0xa50/+0xa58 slots are distinct subobjects: the
+    # same object in both double-counts one contribution.
+    if first is second:
+        raise ValueError("subobjects must be distinct")
     for sub in (first, second):
         if type(sub) is not Subobject:
             raise ValueError("subobject is not an exact modelled subobject")
