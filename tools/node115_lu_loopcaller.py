@@ -89,6 +89,22 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
 BIN = REPO / "artifacts" / "node" / "115" / "hl-node"
@@ -1338,13 +1354,13 @@ def scan_targets(text, text_addr, op, target):
         raise ValueError("census opcode must be exact 0xe8/0xe9: %r"
                          % (op,))
     hits = []
-    pos = text.find(bytes([op]))
+    pos = _find_strict(text, bytes([op]))
     while pos >= 0:
         if pos + 7 < len(text):
             rel = struct.unpack("<i", text[pos + 1:pos + 5])[0]
             if text_addr + pos + 5 + rel == target:
                 hits.append(text_addr + pos)
-        pos = text.find(bytes([op]), pos + 1)
+        pos = _find_strict(text, bytes([op]), pos + 1)
     return hits
 
 
