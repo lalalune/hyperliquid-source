@@ -193,8 +193,8 @@ def register(document):
             row, = (w for w in shard['windows'] if w['id'] == f"node115-fp-transport-exchange-{f['start']:x}")
             row.update(dependency=f['dependency'], dependency_identity='vendored-crates:tokio',
                        source_kind='published-crate rebuild')
-    reg.SHARD.write_text(json.dumps(shard, indent=2) + '\n' if pretty else
-                         json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+    reg.SHARD.write_text(json.dumps(shard, indent=2, sort_keys=True) + '\n' if pretty else
+                         json.dumps(shard, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
 
 
 def main():
@@ -206,7 +206,7 @@ def main():
     image = tcp.target_image()
     blob, document = measure(image, args.builds[0])
     assert (blob, document) == measure(image, args.builds[1]), 'two builds'
-    for name, data in (('rebuilt.bin', blob), ('records.json', (json.dumps(document, indent=1) + '\n').encode())):
+    for name, data in (('rebuilt.bin', blob), ('records.json', (json.dumps(document, indent=1, sort_keys=True) + '\n').encode())):
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data, name
