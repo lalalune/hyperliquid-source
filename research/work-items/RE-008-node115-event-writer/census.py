@@ -172,7 +172,7 @@ def run(folder, write):
                   source_body_sha256=cert.sha(body), target_body_sha256=cert.sha(target),
                   comparison=stats, relocations=rows)
     report = dict(target_sha256=SHA, records=[record])
-    for filename, raw in [("bodies.bin", body), ("census.json", (json.dumps(report, indent=2)+"\n").encode())]:
+    for filename, raw in [("bodies.bin", body), ("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/filename).write_bytes(raw)
         check((HERE/filename).read_bytes() == raw, filename)
