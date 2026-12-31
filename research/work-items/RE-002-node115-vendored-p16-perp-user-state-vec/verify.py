@@ -139,7 +139,7 @@ def main(argv):
         rec = records(target, body, rows)
         if "--write" in argv:
             (HERE / "rebuilt.bin").write_bytes(body)
-            (HERE / "records.json").write_text(json.dumps(rec, indent=1)+"\n")
+            (HERE / "records.json").write_text(json.dumps(rec, indent=1, sort_keys=True)+"\n")
             doc = rec
         check((HERE / "rebuilt.bin").read_bytes() == body and doc == rec, "committed body and records")
         print(f"rebuild: {UNITS} codegen units, instances with one body, {sha(body)}")
