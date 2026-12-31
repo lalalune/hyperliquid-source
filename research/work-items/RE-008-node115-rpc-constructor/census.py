@@ -296,7 +296,7 @@ def run(a, b, write):
     for va, row in record["other_extents"].items():
         print("unmatched child", va, *row)
     doc = dict(target="node115", sha256=SHA, records=[record])
-    for name, raw in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, raw in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/name).write_bytes(raw)
         check((HERE/name).read_bytes() == raw, name)
