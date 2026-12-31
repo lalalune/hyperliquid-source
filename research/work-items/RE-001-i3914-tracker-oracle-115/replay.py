@@ -121,14 +121,14 @@ def encode(c, i, decided, entry, named, wrap):
 
 def replay(path):
     image = x.load_image(expected=SHA)
-    print("node #115", SHA)
+    print("node #115", SHA, flush=True)
     c = machine(image)
     raw = gzip.decompress((HERE / "oracle.txt.gz").read_bytes())
     if path:
         require(raw == Path(path).read_bytes(), "Rust encoder")
     expected = [bytes.fromhex(line) for line in raw.decode().splitlines()]
     require(len(expected) == 864, "Rust rows")
-    print("Rust", len(expected), "encodings", sha256(raw).hexdigest())
+    print("Rust", len(expected), "encodings", sha256(raw).hexdigest(), flush=True)
     hits = set()
     for entry, modes in [(JSON, [0]), (VEC, [1, 2]), (BUF, [1, 2])]:
         runs = total = 0
@@ -139,9 +139,9 @@ def replay(path):
             hits.update(c.seen)
             total += len(data)
             runs += 1
-        print(hex(entry), runs, "writes", total, "bytes")
+        print(hex(entry), runs, "writes", total, "bytes", flush=True)
     require(hits & image.fde_ends.keys() == c.real, "helper coverage")
-    print(len(c.real), "FDE entries")
+    print(len(c.real), "FDE entries", flush=True)
     # Patch only decoded instructions, never the image. Change m to n, corrupt
     # the inline null literal, then reverse the scalar discriminator.
     for site, old, new, index, a, b in [
@@ -155,7 +155,7 @@ def replay(path):
             original = expected[6*index+3*decided]
             changed = encode(altered, index, decided, JSON, 0, 1)
             require(changed != original and changed == original.replace(a, b), "control")
-        print(hex(site), "detected via both routes")
+        print(hex(site), "detected via both routes", flush=True)
 
 
 if __name__ == "__main__":
