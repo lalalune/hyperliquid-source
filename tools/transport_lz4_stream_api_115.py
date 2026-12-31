@@ -16,6 +16,28 @@ import random
 import struct
 import sys
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -248,7 +270,7 @@ def modrm(img, p, rex):
 
 def decode(img, va):
     key = (va, tuple(sorted(img.patches.items())))
-    hit = img.cache.get(key)
+    hit = _get_strict(img.cache, key)
     if hit is None:
         hit = img.cache[key] = decode_uncached(img, va)
     return hit
@@ -402,7 +424,7 @@ def decode_uncached(img, va):
             imm = 1
         else:
             imm = -1  # count in CL, resolved by the evaluator
-        op = {4: 'shl', 5: 'shr', 7: 'sar'}.get(sub & 7)
+        op = _get_strict({4: 'shl', 5: 'shr', 7: 'sar'}, sub & 7)
         if op is None:
             raise Fault('unsupported shift form')
         return done(op, bits=bits, dst=rm, imm=imm)
@@ -417,7 +439,7 @@ def decode_uncached(img, va):
             imm = int.from_bytes(img.window(p, n), 'little', signed=True)
             p += n
             return done('test', bits=bits, dst=rm, imm=imm, src=('i',))
-        op = {2: 'not', 3: 'neg', 4: 'mul', 5: 'imul1', 6: 'div', 7: 'idiv'}.get(kind)
+        op = _get_strict({2: 'not', 3: 'neg', 4: 'mul', 5: 'imul1', 6: 'div', 7: 'idiv'}, kind)
         if op is None:
             raise Fault('unsupported group 3 form')
         return done(op, bits=bits, dst=rm)
