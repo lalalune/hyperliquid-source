@@ -310,7 +310,7 @@ def verify_fixture_doc(doc: dict) -> dict:
 
 def run_negative_controls(doc: dict) -> int:
     def clone():
-        return json.loads(json.dumps(doc))
+        return json.loads(json.dumps(doc, sort_keys=True))
 
     rejected = 0
 
@@ -374,7 +374,7 @@ def main() -> int:
     doc = build_fixture() if args.write or not FIXTURE_PATH.is_file() else json.loads(FIXTURE_PATH.read_text())
     obs = verify_fixture_doc(doc)
     if args.write:
-        FIXTURE_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        FIXTURE_PATH.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     rejected = run_negative_controls(doc)
     print(
         f"RE-009-node115-checkpoint-replay-root-fixture verified: "
