@@ -221,7 +221,7 @@ def main():
     raw = "".join(json.dumps(v, sort_keys=True, separators=(",", ":")) + "\n" for v in vectors.values())
     summary = dict(target=DIGEST, scenarios=len(cases), operations=dict(calls), steps=steps,
                    modify_traces=traces, vectors_sha256=hashlib.sha256(raw.encode()).hexdigest())
-    for filename, data in (("vectors.jsonl", raw), ("trace.json", json.dumps(summary, indent=2) + "\n")):
+    for filename, data in (("vectors.jsonl", raw), ("trace.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")):
         path = HERE / filename
         if args.write:
             path.write_bytes(data.encode())
