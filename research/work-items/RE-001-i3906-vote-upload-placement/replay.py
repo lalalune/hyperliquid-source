@@ -78,16 +78,16 @@ def compare(original):
                 tables.extend(raw)
                 count += len(f["table"])
         print(hex(start), sum(x == y for x, y in zip(body, target)), "->", size,
-              "fields", len(fields), "jump slots", count, sha256(placed).hexdigest())
+              "fields", len(fields), "jump slots", count, sha256(placed).hexdigest(), flush=True)
         blob.extend(placed)
     return bytes(blob), bytes(tables)
 
 
 if __name__ == "__main__":
-    print("node #115", AUDIT["TARGET_SHA256"])
+    print("node #115", AUDIT["TARGET_SHA256"], flush=True)
     inputs = json.loads((HERE / "inputs.json").read_bytes())
     check(inputs["target_sha256"] == AUDIT["TARGET_SHA256"], "input digest")
     code, data = compare(inputs["windows"])
     check(code == (HERE / "placed.bin").read_bytes(), "placed output")
     check(data == (HERE / "jumps.bin").read_bytes(), "table output")
-    print("PASS", len(code), "code bytes and", len(data), "jump table bytes")
+    print("PASS", len(code), "code bytes and", len(data), "jump table bytes", flush=True)
