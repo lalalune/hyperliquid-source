@@ -206,7 +206,7 @@ if __name__ == "__main__":
     print("control", {k: len(b) for k, b in negative.items()})
     assert len(negative["serde_json"]) == 6619 and negative["rmp_serde"] == pool[6327:]
     doc = dict(target_sha256=state.SHA, records=records, control_json=negative["serde_json"].hex())
-    for filename, content in [("census.json", (json.dumps(doc, indent=1)+"\n").encode()), ("bodies.bin", pool)]:
+    for filename, content in [("census.json", (json.dumps(doc, indent=1, sort_keys=True)+"\n").encode()), ("bodies.bin", pool)]:
         if args.write:
             (HERE/filename).write_bytes(content)
         assert (HERE/filename).read_bytes() == content
