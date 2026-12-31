@@ -118,5 +118,5 @@ def collect():
 if __name__=='__main__':
  actual=collect();expected=json.loads((P/'observations.json').read_text())
  assert actual==expected,'target, raw bodies, relocation records or controls drifted'
- print('PASS: target digest, complete FDE, caller/recursive edges, repeat builds, exact saved raw bytes/relocations, boundary/ownership tests, corruption controls')
- print('SLP on/off calibration: 20/25 bytes; holdout: 985/985 bytes, identical; target: 1037 bytes; neither matches; no normalization')
+ print('PASS: target digest, complete FDE, caller/recursive edges, repeat builds, exact saved raw bytes/relocations, boundary/ownership tests, corruption controls', flush=True)
+ print('SLP on/off calibration: 20/25 bytes; holdout: 985/985 bytes, identical; target: 1037 bytes; neither matches; no normalization', flush=True)
