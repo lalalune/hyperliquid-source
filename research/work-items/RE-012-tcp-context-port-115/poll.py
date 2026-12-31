@@ -231,9 +231,9 @@ def collect(out):
             'No source implementation, captured execution or whole-node equivalence']}
     result['native_prior_transcript_comparisons'] = list(base._NATIVE_PRIOR_COMPARISONS)
     for name,value in [('records.json',result),('commands.json',commands),('versions.json',versions)]:
-        (out/name).write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8',newline='\n')
+        (out/name).write_text(json.dumps(value,indent=2, sort_keys=True)+'\n',encoding='utf-8',newline='\n')
     print(json.dumps({'full_fdes':len(ranges),'bytes':sum(r['bytes'] for r in ranges),'instructions':sum(r['instructions'] for r in ranges),
-        'selected_prefix_paths':len(paths),'lexical_prefix_stores':len(spec['prefix_stores']),'controls_rejected':len(rejected)}))
+        'selected_prefix_paths':len(paths),'lexical_prefix_stores':len(spec['prefix_stores']),'controls_rejected':len(rejected)}, sort_keys=True))
 
 
 if __name__=='__main__':
