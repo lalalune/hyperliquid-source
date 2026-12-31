@@ -163,4 +163,4 @@ if __name__=='__main__':
  result=collect();result['comparison']=rebuild(result);out=json.dumps(result,indent=2,sort_keys=True)+'\n'
  if '--record' in sys.argv:(PACK/'observations.json').write_text(out)
  else:assert out==(PACK/'observations.json').read_text(),'evidence drift'
- print('PASS: two complete Rust forwarding thunks; two newly bound formatter FDEs; 200 forwarding cases; '+str(result['comparison']['negative_controls'])+' corruption/extent controls; 44 interior-boundary controls')
+ print('PASS: two complete Rust forwarding thunks; two newly bound formatter FDEs; 200 forwarding cases; '+str(result['comparison']['negative_controls'])+' corruption/extent controls; 44 interior-boundary controls', flush=True)
