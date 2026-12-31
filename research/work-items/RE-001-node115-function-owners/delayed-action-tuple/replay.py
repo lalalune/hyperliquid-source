@@ -26,12 +26,12 @@ for va,size in [(outer,1133),(seq,3888),(left,842),(right,1228),(0x282f570,92),(
     ix.update({i.address:i for i in ins})
     if va in (left,right):
         fields = [i.disp for i in ins if '[r14' in i.op_str]
-        print('record',hex(va),fields)
+        print('record',hex(va),fields, flush=True)
         assert fields==[272,16,256,264,292,0,8]
     if va==seq:
         strides = [i.address for i in ins if i.op_str=='r13, 0x148' and i.mnemonic=='add']
         assert strides==[0x21fca35,0x21fcad6,0x21fcb20,0x21fcc85,0x21fcd26,0x21fcd70]
-        print('stride 328',list(map(hex,strides)))
+        print('stride 328',list(map(hex,strides)), flush=True)
 for dest,sites in hits.items():
     for site in sites:
         a.call(ix.values(),site,dest)
@@ -45,12 +45,12 @@ for site,key in [(0x275523d,'delayed_actions'),(0x275597d,'user'),(0x27559a2,'Ad
                  (0x27559d1,'action'),(0x2755a25,'id'),(0x282f581,'broadcaster')]:
     p = a.ref(ix[site])
     assert a.image[p:p+len(key)]==key.encode()
-    print(hex(site),hex(p),key)
+    print(hex(site),hex(p),key, flush=True)
 for sites,key in [((0x2755a86,0x2755e03),'height'),((0x2755aca,0x2755e44),'tx_index'),
                   ((0x2755b18,0x2755e8d),'is_frontend'),((0x2755b51,0x2755ec7),'expires_after')]:
     x,y = [a.ref(ix[i]) for i in sites]
     assert x==y and a.image[x:x+len(key)]==key.encode()
-    print(hex(x),key)
+    print(hex(x),key, flush=True)
 assert ix[0x2755cc9].bytes[-4:]==b'user'
 assert ix[0x2755d41].bytes[-4:]+ix[0x2755d3a].bytes[-2:]==b'action'
 assert ix[0x2755da6].bytes[-2:]==b'id'
@@ -69,7 +69,7 @@ mask = {i for rel in r['relocations'] for i in range(rel['offset'],rel['offset']
 diff = [i for i in range(842) if raw[i]!=target[i] and i not in mask]
 assert diff
 print('RE-022',a.sha(raw),'raw equal',sum(x==y for x,y in zip(raw,target)),
-      'excluded',len(mask),'remaining differences',len(diff),diff)
+      'excluded',len(mask),'remaining differences',len(diff),diff, flush=True)
 
 for va,plan,limit,loop in [
     (0x22997f0,[0x25e7d40,0x25e7940,f.grow,f.reserve,f.free,f.copy,f.free,f.free,f.resume],
@@ -92,7 +92,7 @@ for va,plan,limit,loop in [
     assert (ops[loop+14].mnemonic,ops[loop+14].op_str)==('jns',hex(loop))
     a.call(ops.values(),loop+28,plan[0])
     a.call(ops.values(),loop+47,plan[1])
-    print('tuple',hex(va),'raw',old['before'],'partial',old['after'],'placed',len(raw))
+    print('tuple',hex(va),'raw',old['before'],'partial',old['after'],'placed',len(raw), flush=True)
     # Resolve the header choice only, beginning with a present byte buffer.
     assert ops[loop].op_str=='r12, rax' and ops[loop].mnemonic=='cmp'
     assert ops[loop+10].op_str=='rax, [rax + 1]' and ops[loop+10].mnemonic=='lea'
@@ -119,7 +119,7 @@ for va,plan,limit,loop in [
                 index += 1
             elif op.mnemonic=='call':
                 assert op.operands[0].imm==plan[want]
-                print('header',hex(va),data.hex(),hex(plan[want]))
+                print('header',hex(va),data.hex(),hex(plan[want]), flush=True)
                 break
             else:
                 assert op.mnemonic in ('nop','mov','lea')
