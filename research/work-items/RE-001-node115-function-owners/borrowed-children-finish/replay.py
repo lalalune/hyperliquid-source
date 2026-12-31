@@ -19,7 +19,7 @@ for section, slots in [('.rela.dyn', {free:(8,0x635de30,''), copy:(6,0,'memcpy')
     actual = {r['r_offset']:(r['r_info_type'],r['r_addend'],syms.get_symbol(r['r_info_sym']).name)
               for r in table.iter_relocations() if r['r_offset'] in slots}
     assert actual == slots
-    print(section,actual)
+    print(section,actual, flush=True)
 plt = next(a.md.disasm(a.image[resume-4096:resume-4080],resume))
 assert plt.mnemonic == 'jmp' and resume+plt.size+plt.disp == 0x64ee178
 a.trace([plt])
@@ -29,7 +29,7 @@ def compare(va, raw, rels, bindings):
     a.trace(ins)
     target = a.image[va-4096:va-4096+len(raw)]
     placed = bytearray(raw)
-    print('source',a.sha(raw),raw.hex())
+    print('source',a.sha(raw),raw.hex(), flush=True)
     for r,dest in zip(rels, bindings, strict=True):
         off = r['offset']
         kind = 9 if dest in (copy,free) else 2 if dest==0x459108 else 4
@@ -39,7 +39,7 @@ def compare(va, raw, rels, bindings):
         assert op.address+(op.imm_offset if kind==4 else op.disp_offset)==va+off
         assert raw[off:off+4]==bytes(4)
         struct.pack_into('<i',placed,off,dest-va-off-4)
-        print('place',off,kind,hex(dest))
+        print('place',off,kind,hex(dest), flush=True)
     assert placed == target
     wrong = placed.copy()
     struct.pack_into('<i',wrong,rels[0]['offset'],bindings[0]+16-va-rels[0]['offset']-4)
@@ -48,7 +48,7 @@ def compare(va, raw, rels, bindings):
         bad = placed.copy()
         bad[j] ^= 1
         assert bad != target
-    print('raw',sum(x==y for x,y in zip(raw,target)),'placed',len(raw),'rejected',len(raw)+1)
+    print('raw',sum(x==y for x,y in zip(raw,target)),'placed',len(raw),'rejected',len(raw)+1, flush=True)
     return {i.address:i for i in ins}
 
 
@@ -60,7 +60,7 @@ def specimen(folder, filename, va):
     raw = buf[offset:offset+r['end']-va]
     assert a.sha(raw)==r['source_body_sha256']
     assert a.sha(a.image[va-4096:r['end']-4096])==r['target_body_sha256']
-    print(folder,offset,a.sha(buf))
+    print(folder,offset,a.sha(buf), flush=True)
     return raw,r
 
 
@@ -79,7 +79,7 @@ def finish(va, header, borrowed):
         struct.pack_into('<i',restored,pos,plan[r['relocations'].index(rel)]-va-pos-4)
     assert restored==a.image[va-4096:va-4096+len(raw)]
     assert sum(x==y for x,y in zip(partial,restored))==old['after']
-    print('existing',old['after'],a.sha(partial),'additional',old['relocations'])
+    print('existing',old['after'],a.sha(partial),'additional',old['relocations'], flush=True)
     return ops
 
 
@@ -118,4 +118,4 @@ if __name__=='__main__':
     for site in (0x227e320,0x227e1da):
         assert ops[site].op_str=='edx, dword ptr [rsi + 0x20]'
     assert ops[0x227e372].op_str=='rax, 0x2600000003'
-    print('three complete FDEs, 840 bytes, zero masks')
+    print('three complete FDEs, 840 bytes, zero masks', flush=True)
