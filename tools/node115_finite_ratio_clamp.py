@@ -437,7 +437,7 @@ def vectors():
 
 
 def json_bytes(record):
-    return (json.dumps(record, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    return (json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
 
 
 def render_readme(r):
