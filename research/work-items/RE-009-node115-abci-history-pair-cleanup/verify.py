@@ -88,7 +88,7 @@ def audit(out, write):
     print("opcode and displacement controls passed, two builds per CGU count, pair CFI and LSDA verified")
     data = dict(target_sha256=sha(t.data), xrefs=calls, records=records, helpers=helpers)
     for name, payload in (("bodies.bin", bytes(blob)),
-                          ("compiled.json", (json.dumps(data, indent=2) + "\n").encode())):
+                          ("compiled.json", (json.dumps(data, indent=2, sort_keys=True) + "\n").encode())):
         path = HERE / name
         if write:
             path.write_bytes(payload)
