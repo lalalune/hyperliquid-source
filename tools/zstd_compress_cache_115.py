@@ -150,6 +150,8 @@ def free_cdict(cdict):
         return 0
     if type(cdict) is not CDict:
         raise ValueError('free_cdict requires an exact CDict or None')
+    if type(cdict.freed) is not bool or type(cdict.in_workspace) is not bool:
+        raise ValueError('CDict freed/in_workspace must be exact bools')
     if cdict.freed:
         raise ValueError('CDict already freed')
     # 0x62187ed/0x621883a/0x6218858 test the custom free and 0x6218830
