@@ -126,7 +126,7 @@ def main(a,b):
     require(bad['non_relocation_difference_offsets']==[18],'length immediate control')
     print('four-byte key fails at +18, 185 single bit and four extent controls')
     doc = dict(node115=SHA,records=records,four=dict(code=four.hex(),main_sha256=digest,slots=rel,comparison=bad))
-    for name,raw in [('census.json',(json.dumps(doc,indent=2)+'\n').encode()),('bodies.bin',blob)]:
+    for name,raw in [('census.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode()),('bodies.bin',blob)]:
         if sys.argv[3:]==['--save']:
             (HERE/name).write_bytes(raw)
         require((HERE/name).read_bytes()==raw,name)
