@@ -15,7 +15,7 @@ PACKET = Path("research/work-items/RE-009-i3910-evm34")
 
 
 def blob(v):
-    return (json.dumps(v, indent=2) + "\n").encode()
+    return (json.dumps(v, indent=2, sort_keys=True) + "\n").encode()
 
 
 def rows_at(meta, key="pointer"):
