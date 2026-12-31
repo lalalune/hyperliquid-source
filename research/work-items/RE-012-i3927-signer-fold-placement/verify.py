@@ -145,7 +145,7 @@ def main():
                  evidence=str((HERE/"records.json").relative_to(ROOT)))
     shard = dict(schema_version=1, windows=[entry])
     for path, data in [(HERE/"records.json", record), (HERE/"placed.bin", placed), (SHARD, shard)]:
-        buf = data if isinstance(data, bytes) else (json.dumps(data, indent=2)+"\n").encode()
+        buf = data if isinstance(data, bytes) else (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()
         if args.write:
             path.write_bytes(buf)
         check(path.read_bytes() == buf, path.name)
