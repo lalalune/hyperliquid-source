@@ -265,7 +265,7 @@ if __name__ == "__main__":
     first = compare(Path(sys.argv[1]))
     require(first == compare(Path(sys.argv[2])), "two links")
     out = HERE/"records.json"
-    data = json.dumps(first, indent=2)+"\n"
+    data = json.dumps(first, indent=2, sort_keys=True)+"\n"
     if "--save" in sys.argv[3:]:
         out.write_text(data)
     require(out.read_text() == data, "replay")
