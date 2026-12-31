@@ -69,7 +69,7 @@ def rebuild(output):
                   raw_equal=len(body), linked_sha256=digest(body), shifted_slot_sha256=digest(shifted))
     output.mkdir(parents=True, exist_ok=True)
     (output / "linked.bin").write_bytes(body)
-    (output / "comparison.json").write_text(json.dumps(result, indent=2) + "\n")
+    (output / "comparison.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
