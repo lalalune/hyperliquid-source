@@ -174,6 +174,6 @@ def main(record=False):
             return text
         assert stable(info)==stable(old),'recorded comparison changed'
         assert (P/'target.tsv').read_text()==disasm
-    print(json.dumps(dict(variants=[dict(name=v['name'],length=v['length'],comparison=v['comparison'],helpers=[dict(target=h['target'],status=h['comparison']['status'],residual=len(h['comparison'].get('residual_offsets',[]))) for h in v['helpers']]) for v in info['variants']],tests=info['test_output'],source_controls={k:v['exit'] for k,v in info['source_controls'].items()},controls=info['comparator_controls'],whole_root_identity=False),indent=2))
+    print(json.dumps(dict(variants=[dict(name=v['name'],length=v['length'],comparison=v['comparison'],helpers=[dict(target=h['target'],status=h['comparison']['status'],residual=len(h['comparison'].get('residual_offsets',[]))) for h in v['helpers']]) for v in info['variants']],tests=info['test_output'],source_controls={k:v['exit'] for k,v in info['source_controls'].items()},controls=info['comparator_controls'],whole_root_identity=False),indent=2), flush=True)
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('--record',action='store_true');args=ap.parse_args();main(args.record)
