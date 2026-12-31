@@ -127,7 +127,7 @@ def main():
     compiler = subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip()
     doc = dict(target_sha256=lib["NODE"], compiler=compiler, flags=lib["FLAGS"]+lib["RLIB"],
                source=str(SOURCE), source_sha256=sha(src.encode()), records=[row], keep_first=other.hex())
-    for name, data in (("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, data in (("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if sys.argv[1:] == ["--write"]:
             (HERE/name).write_bytes(data)
         check((HERE/name).read_bytes() == data, name)
