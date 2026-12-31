@@ -132,7 +132,7 @@ def main():
                   records=rows)
     path = HERE/'measurements.json'
     if '--write' in sys.argv:
-        path.write_text(json.dumps(result,indent=2)+'\n')
+        path.write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else:
         assert json.loads(path.read_text()) == result, 'measurement drift'
     print(json.dumps(result['summary'],sort_keys=True))
