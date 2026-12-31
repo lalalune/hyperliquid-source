@@ -26,6 +26,23 @@ import struct
 import sys
 import types
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
@@ -1016,7 +1033,7 @@ def damage_rows(image, entries):
 # ---------------------------------------------------------------- evidence
 
 def function_rows(image):
-    if not all(callable(getattr(image, name, None)) for name in ('fde_of', 'file_offset', 'fetch')) or type(getattr(image, 'data', None)) is not bytearray:
+    if not all(callable(_getattr_strict(image, name, None)) for name in ('fde_of', 'file_offset', 'fetch')) or type(getattr(image, 'data', None)) is not bytearray:
         raise ValueError('function_rows requires an exact image')
     rows = []
     for body, start in BODIES:
@@ -1027,7 +1044,7 @@ def function_rows(image):
 
 
 def site_rows(image):
-    if not all(callable(getattr(image, name, None)) for name in ('fde_of', 'fetch')) or type(getattr(image, 'data', None)) is not bytearray:
+    if not all(callable(_getattr_strict(image, name, None)) for name in ('fde_of', 'fetch')) or type(getattr(image, 'data', None)) is not bytearray:
         raise ValueError('site_rows requires an exact image')
     rows = []
     for body, start in BODIES:
