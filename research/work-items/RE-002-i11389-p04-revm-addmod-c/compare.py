@@ -61,7 +61,7 @@ def write(out):
                length=len(body), relocations=fields, **measure(node, body, fields))
     (HERE / "bodies.bin").write_bytes(body)
     doc = dict(schema=1, target="node115", bodies_sha256=digest(body), records=[row])
-    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     return doc
 
 
