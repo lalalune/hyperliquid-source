@@ -349,12 +349,12 @@ def register_windows(meta: dict) -> tuple[int, int]:
             added.append(window_for(r, again))
     shard["windows"].extend(added)
     shard["windows"].sort(key=lambda w: (w["start"], w["id"]))
-    SHARD.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=False) + "\n")
+    SHARD.write_text(json.dumps(shard, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 
     idx = json.loads(INDEX.read_text())
     for fname in ("bodies.bin", "comparison.json"):
         idx["evidence_sha256"][f"{REL}/{fname}"] = sha((HERE / fname).read_bytes())
-    INDEX.write_text(json.dumps(idx, separators=(",", ":")) + "\n")
+    INDEX.write_text(json.dumps(idx, separators=(",", ":"), sort_keys=True) + "\n")
     return len(added), sum(w["end"] - w["start"] for w in added)
 
 
@@ -373,7 +373,7 @@ def main() -> int:
         bodies, meta = collect_matches(img, deps, None if args.write else set(stored) - SUPERSEDED)
         if args.write:
             (HERE / "bodies.bin").write_bytes(bodies)
-            (HERE / "comparison.json").write_text(json.dumps(meta, separators=(",", ":")) + "\n")
+            (HERE / "comparison.json").write_text(json.dumps(meta, separators=(",", ":"), sort_keys=True) + "\n")
         else:
             fresh = by_start(bodies, meta)
             differ = [hex(s) for s in stored.keys() | fresh.keys() if s not in SUPERSEDED and stored.get(s) != fresh.get(s)]
