@@ -185,7 +185,7 @@ if __name__ == "__main__":
     if args.build:
         document, data = collect(args.build)
         check(document, data)
-        text = json.dumps(document, separators=(",", ":")) + "\n"
+        text = json.dumps(document, separators=(",", ":"), sort_keys=True) + "\n"
         if args.write:
             js.write_text(text)
             binary.write_bytes(data)
