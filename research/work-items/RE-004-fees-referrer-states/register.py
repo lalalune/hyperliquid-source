@@ -21,4 +21,4 @@ assert all(w['component'] == 'fees' and w['dependency'] == 'vendored-crates' for
 fp['windows'].extend(added)
 doc['windows'] = [w for w in doc['windows'] if not w['id'].startswith(WINDOW_PREFIX)]
 for path, data in [(ROOT/shard, fp), (index, doc)]:
-    path.write_text(json.dumps(data, separators=(',', ':'))+'\n')
+    path.write_text(json.dumps(data, separators=(',', ':'), sort_keys=True)+'\n')
