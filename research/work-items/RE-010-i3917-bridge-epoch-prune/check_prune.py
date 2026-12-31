@@ -139,7 +139,7 @@ def main():
         first = inspect(node, compile_probe(Path(tmp)/'a'))
         require(first == inspect(node, compile_probe(Path(tmp)/'b')), 'unstable comparison')
     body, record = first
-    for name, blob in [('body.bin', body), ('records.json', (json.dumps(record, indent=1)+'\n').encode())]:
+    for name, blob in [('body.bin', body), ('records.json', (json.dumps(record, indent=1, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes() == blob, 'record drift '+name)
