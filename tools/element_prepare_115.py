@@ -114,10 +114,17 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
         # The zeroed store key is checked here too: a respelled
         # key on a later element otherwise refuses only after
         # every earlier element was zeroed, prepared and counted.
+        seen_elements = set()
         for index in range(total):
             element = (_field(collection, "first")[index] if index < 8
                        else _field(collection, "second")[index - 8])
             _exact_dict(element, "element")
+            # Each visited slot is a distinct native element:
+            # the same dict in two slots was zeroed, prepared
+            # and counted twice as if two elements existed.
+            if id(element) in seen_elements:
+                raise ValueError("element aliased into two walk slots")
+            seen_elements.add(id(element))
             _check_store_key(element, "zeroed_0xa88")
 
     # The ready store always runs, so its store key is checked
