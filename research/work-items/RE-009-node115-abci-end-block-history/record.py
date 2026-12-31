@@ -125,7 +125,7 @@ def main():
         doc = {'target_sha256': TARGET_SHA, 'compiler': rustc, 'flags': BASE[2:] + DEVICE + ['--emit=obj'],
                'source': 'research/work-items/RE-009-node115-abci-end-block-history/probe/hist.rs',
                'records': records, 'controls': controls}
-        (HERE / 'compiled.json').write_text(json.dumps(doc, indent=1) + NL)
+        (HERE / 'compiled.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + NL)
         print('wrote bodies.bin and compiled.json')
     return 0 if ok else 1
 
