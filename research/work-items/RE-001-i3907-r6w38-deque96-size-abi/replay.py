@@ -119,5 +119,5 @@ def main():
  for name,data in [('measurements.json',json.dumps(dict(static=observations,rust=compilation),indent=2)+'\n'),('target.asm',assembly),('probe.asm',(W/'probe.asm').read_text())]:
   if a.write:(P/name).write_text(data)
   else:assert (P/name).read_text()==data,name
- print(log,end='');print('PASS static FDE/CFG/xrefs, 14 byte controls, two ABI builds, 6 compiled counterexamples')
+ print(log,end='', flush=True);print('PASS static FDE/CFG/xrefs, 14 byte controls, two ABI builds, 6 compiled counterexamples', flush=True)
 if __name__=='__main__':main()
