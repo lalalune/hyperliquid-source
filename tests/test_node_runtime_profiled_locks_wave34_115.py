@@ -121,6 +121,8 @@ class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
             COMPARE.check_rebuild(changed, self.models)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'callers.py', 'cases.json', 'compare.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/sampler/Cargo.toml', 'harness/sampler/src/lib.rs', 'harness/src/chainreads.rs', 'harness/src/counted.rs', 'harness/src/freezes.rs', 'harness/src/installs.rs', 'harness/src/l1map.rs', 'harness/src/l1reads.rs', 'harness/src/lock.rs', 'harness/src/main.rs', 'harness/src/model.rs', 'harness/src/reads.rs', 'harness/src/tests.rs', 'harness/src/tracker.rs', 'harness/src/writes.rs', 'model.json', 'offline.log', 'records.json', 'result.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
