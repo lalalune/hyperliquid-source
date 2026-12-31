@@ -491,11 +491,11 @@ def generate():
     data = TARGET.read_bytes()
     records = analyze(data)
     (OUT / 'records.json').write_text(
-        json.dumps(records, indent=2) + '\n')
+        json.dumps(records, indent=2) + '\n', encoding="utf-8")
     spans = {s for s, _e in list(OWNERS.values())
              + list(PINNED_BODIES.values())}
     (OUT / 'frames.txt').write_text(
-        '\n'.join(frame_lines(spans)) + '\n')
+        '\n'.join(frame_lines(spans)) + '\n', encoding="utf-8")
     return records
 
 
