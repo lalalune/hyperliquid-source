@@ -248,7 +248,7 @@ def main(write):
                   non_relocation_differences=0, relocations=fields, rejected=controls,
                   edges=[list(map(hex,e)) for e in EDGES], variants=NAMES,
                   string_arms=list(map(hex,arms[:7])), object_arms=list(map(hex,arms[7:])))
-    files = {'event.o.bin':body, 'records.json':(json.dumps(record,indent=2)+'\n').encode()}
+    files = {'event.o.bin':body, 'records.json':(json.dumps(record,indent=2, sort_keys=True)+'\n').encode()}
     overlaps = [w for w in wins if w['start'] < END and START < w['end']]
     path = str(HERE.relative_to(ROOT))
     evidence = path+'/records.json'
@@ -262,7 +262,7 @@ def main(write):
                evidence=evidence, relocations=dict(path=evidence, pointer=['relocations']))
     require(overlaps == [row] or (write and not overlaps), 'overlap or registry mismatch')
     if write and not overlaps:
-        (ROOT / 'work/EventType.row').write_text(json.dumps(row))
+        (ROOT / 'work/EventType.row').write_text(json.dumps(row, sort_keys=True))
     for name,data in files.items():
         if write:
             (HERE / name).write_bytes(data)
