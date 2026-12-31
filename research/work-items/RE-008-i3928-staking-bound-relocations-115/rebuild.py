@@ -273,14 +273,14 @@ def main():
     ap.add_argument('--root', type=Path, default=HERE.parents[2] if len(HERE.parents) > 2 else None)
     a = ap.parse_args()
     report, blob = build(a.root)
-    text = json.dumps(report, indent=1) + '\n'
+    text = json.dumps(report, indent=1, sort_keys=True) + '\n'
     if a.write:
         (HERE / 'placed.bin').write_bytes(blob)
         (HERE / 'comparison.json').write_text(text)
     else:
         assert (HERE / 'placed.bin').read_bytes() == blob, 'placed.bin differs'
         assert (HERE / 'comparison.json').read_text() == text, 'comparison.json differs'
-    print(json.dumps({k: v for k, v in report.items() if k != 'records'}, indent=1))
+    print(json.dumps({k: v for k, v in report.items() if k != 'records'}, indent=1, sort_keys=True))
 
 
 if __name__ == '__main__':
