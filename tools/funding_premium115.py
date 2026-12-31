@@ -25,6 +25,24 @@ import re
 import struct
 import sys
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -853,7 +871,7 @@ class Machine:
         elif op == "push":
             self.push(self.regs[row.a[1]], width)
         elif op == "pop":
-            self.put(row.a, width, self.pop(width))
+            self.put(row.a, width, _pop_strict(self, width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
@@ -1834,7 +1852,7 @@ def split_tree(sorted_items, height, chunks):
     """Shape of a B-tree set of the given height: (separators, child shapes), or (items, None) for a leaf."""
     if height == 0:
         return sorted_items, None
-    parts = max(2, min(len(sorted_items) + 1, chunks.pop(0) if chunks else 3))
+    parts = max(2, min(len(sorted_items) + 1, _pop_strict(chunks, 0) if chunks else 3))
     size = max(1, (len(sorted_items) - (parts - 1)) // parts)
     children, seps, at = [], [], 0
     for index in range(parts):
