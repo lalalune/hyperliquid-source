@@ -268,7 +268,7 @@ def main():
             require((dex == "x") == (answer == 0x156), "only an unknown name is an error")
         vectors.append(dict(case=name, rows=plain(rows), perpDexs=body, perpDexLimits={
             dex: answer[1] for dex, answer in answers.items() if not isinstance(answer, int)}))
-    text = json.dumps(vectors, indent=1) + "\n"
+    text = json.dumps(vectors, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
         (HERE / "vectors.json").write_text(text)
     require((HERE / "vectors.json").read_text() == text, "vectors.json")
