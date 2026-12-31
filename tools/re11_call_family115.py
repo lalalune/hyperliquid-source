@@ -20,6 +20,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1070,7 +1081,7 @@ def addr20(w):
 def words_of(end):
     if type(end) is not int:
         raise ValueError('words_of requires exact int end')
-    return (end >> 5) + (1 if end & 31 else 0)
+    return (end >> 5) + (1 if _exact_mask(end, 31) else 0)
 
 
 def range_model(w, memwords, shift, expand, mut=frozenset()):
