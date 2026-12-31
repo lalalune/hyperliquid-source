@@ -34,7 +34,7 @@ SCOPE = (LOW, HIGH)
 
 
 def encode(doc):
-    return json.dumps(doc, indent=2, default=bytes.hex).encode() + b"\n"
+    return json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True).encode() + b"\n"
 
 
 def inputs():
