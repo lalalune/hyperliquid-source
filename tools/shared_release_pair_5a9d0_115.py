@@ -147,6 +147,8 @@ def release_holder(count, array_controls, vector_controls, flag_nonzero):
         if len(array_controls) < remaining:
             raise ValueError("fewer controls than holder count")
     _exact_controls(vector_controls, "vector controls")
+    if array_controls is vector_controls and (remaining > 0 or vector_controls):
+        raise ValueError("counted-array and vector controls are aliased")
     ops, final_count = release_counted_array(count, array_controls,
                                              flag_nonzero)
     ops.extend(release_vector(vector_controls, flag_nonzero))
