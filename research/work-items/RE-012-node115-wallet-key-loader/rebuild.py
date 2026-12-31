@@ -188,7 +188,7 @@ def register(document):
     registry['windows'] = sorted(kept, key=lambda w: w['id'].startswith('node115-w20-'))
     for name in ('rebuilt.bin', 'records.json'):
         registry['evidence_sha256'][f'{REL}/{name}'] = sha((PACKET / name).read_bytes())
-    path.write_text(json.dumps(registry, separators=(',', ':'), ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(registry, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
 
 
 def trial(directory):
@@ -214,9 +214,9 @@ def main():
     action.add_argument('--trial-only', dest='trial_only', action='store_true', help='use with --trial')
     args = parser.parse_args()
     if args.trial:
-        print(json.dumps(trial(args.trial)))
+        print(json.dumps(trial(args.trial), sort_keys=True))
         return
-    encode = lambda value: (json.dumps(value, indent=1) + '\n').encode()  # noqa: E731
+    encode = lambda value: (json.dumps(value, indent=1, sort_keys=True) + '\n').encode()  # noqa: E731
     if args.objects:
         fresh = encode(extract(args.objects))
         if args.write:
@@ -230,7 +230,7 @@ def main():
             and (PACKET / 'records.json').read_bytes() == encode(document), 'Committed evidence differs')
     if args.register:
         register(document)
-    print(json.dumps(document['summary']))
+    print(json.dumps(document['summary'], sort_keys=True))
 
 
 if __name__ == '__main__':
