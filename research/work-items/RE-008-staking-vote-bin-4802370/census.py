@@ -196,7 +196,7 @@ def main():
                compiler=subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(),
                lock=sha(edges.MANIFEST.with_name("Cargo.lock").read_bytes()), failure=sha(failure),
                probe=sha(src), control=dict(raw=neg.hex(), fields=nr))
-    for filename, body in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for filename, body in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE/filename
         if sys.argv[1:] == ["--write"]:
             path.write_bytes(body)
