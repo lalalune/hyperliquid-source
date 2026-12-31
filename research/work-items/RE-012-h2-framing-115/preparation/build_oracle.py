@@ -75,7 +75,7 @@ for state in [0,1]:
 for _ in range(2500):
  w=r.randrange(9);offset=r.randrange(5);size=r.randrange(65);data=bytes(r.randrange(256)for _ in range(size));cases.append(['D',r.choice([0,1,8,255,65535,U]),w,offset,r.choice([-9,-1,0,1,9]),r.randrange(2),r.randrange(20),r.randrange(2),r.randrange(2),r.randrange(80),data.hex()])
 packet=pathlib.Path('research/work-items/RE-012-h2-framing-115');directory=packet/'oracle';directory.mkdir(parents=True,exist_ok=True)
-raw=''.join(json.dumps(dict(input=c,expected=expect(c)),separators=(',',':'))+'\n'for c in cases).encode();(directory/'cases.jsonl.gz').write_bytes(gzip.compress(raw,mtime=0))
+raw=''.join(json.dumps(dict(input=c,expected=expect(c)),separators=(',',':'), sort_keys=True)+'\n'for c in cases).encode();(directory/'cases.jsonl.gz').write_bytes(gzip.compress(raw,mtime=0))
 freeze=dict(cases=len(cases),raw_sha256=hashlib.sha256(raw).hexdigest(),archive_sha256=hashlib.sha256((directory/'cases.jsonl.gz').read_bytes()).hexdigest(),created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),new_rust_present=pathlib.Path('src/node115-h2-framing').exists(),oracle_source_sha256=hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),ancestry='Fresh native CFG and pinned public licensed comparator read; no earlier own framing Rust used. This is local independent-formula qualification, not target execution or a blind discovery.')
 if freeze['new_rust_present']:raise RuntimeError('freeze after Rust creation')
-(directory/'FREEZE.json').write_text(json.dumps(freeze,indent=2)+'\n');print(json.dumps(freeze,indent=2))
+(directory/'FREEZE.json').write_text(json.dumps(freeze,indent=2, sort_keys=True)+'\n');print(json.dumps(freeze,indent=2, sort_keys=True))
