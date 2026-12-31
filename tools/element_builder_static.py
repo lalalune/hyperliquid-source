@@ -1567,6 +1567,10 @@ def analyze(data):
     secs = sections(data)
     summary, ordered, _gaps = fde_extents(data)
     by_start = {o['start']: o for o in ordered}
+    # A duplicate FDE start would silently keep only the last
+    # extent; refuse the ambiguity (cf. check_fdes/abci_local_restore).
+    if len(by_start) != len(ordered):
+        raise ValueError('duplicate FDE start')
     for name, body in BODIES.items():
         start, end = body['range']
         if start not in by_start or by_start[start]['end'] != end:
