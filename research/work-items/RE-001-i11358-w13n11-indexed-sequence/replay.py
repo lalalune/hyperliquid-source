@@ -122,7 +122,7 @@ def main():
     version=run(['rustc','+1.95.0','--version']).strip()
     run(rust+['--test',str(P/'sequence.rs'),'-o',str(S/'tests')])
     tests=run([str(S/'tests')]);(S/'tests.log').write_text(tests)
-    print(tests,end='')
+    print(tests,end='', flush=True)
     run(rust+[str(P/'compare.rs'),'-o',str(S/'compare')])
     cases=list(itertools.product([0,1,2,3,8],[0,0x8000000000000005],
                 [0,0x8000000000000005],[0,1,(1<<64)-1],
@@ -157,5 +157,5 @@ def main():
     (S/'mutations.log').write_text('\n'.join(mutation_logs))
     print(json.dumps({'rust':version,'target_body_bytes':len(body),'boundary_cases':len(cases),
         'byte_corruptions_rejected':rejects,'source_mutants_rejected':len(mutations),
-        'target_executed':False,'target_emulated':False,'compiled_byte_identity':False},sort_keys=True))
+        'target_executed':False,'target_emulated':False,'compiled_byte_identity':False},sort_keys=True), flush=True)
 if __name__=='__main__':main()
