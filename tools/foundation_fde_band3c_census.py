@@ -10,6 +10,25 @@ import struct
 import subprocess
 import sys
 
+
+def _exists_strict(value):
+    """value.exists() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").exists() is True for the current
+    directory, so an empty output directory is treated as the
+    current directory itself: guards either refuse it with a
+    misleading already-exists / must-be-new error naming the
+    wrong problem, or, where an existing directory is allowed,
+    proceed to read or write the current directory instead of
+    failing where the empty path was supplied. Reject a path
+    with no parts; every other call delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.exists()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -362,7 +381,7 @@ def manifest_entries(packet):
 
 def write_packet(packet, evidence, frames, window, tools):
     packet = Path(packet)
-    if packet.exists():
+    if _exists_strict(packet):
         _packet_names(packet, complete=False)
     packet.mkdir(parents=True, exist_ok=True)
     (packet / 'evidence.json').write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
