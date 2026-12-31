@@ -160,6 +160,12 @@ def record_reset(obj, record, build, emit, events):
     if type(temp) is not TempString or type(temp.inline) is not bool:
         raise ValueError("build must return an exact TempString")
     events.append("build called")
+    if not temp.inline:
+        # The disposal size reads capacity on both the normal
+        # and landing-pad paths; refuse a malformed spelling
+        # before emit so it cannot mask emit's exception or
+        # leave the temp undisposed.
+        _qword(temp.capacity, "temp capacity")
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
              temp.pointer)
