@@ -36,5 +36,24 @@ class TestRexB0x90Xchg(unittest.TestCase):
             self.assertEqual(r8, 0x5555666677778888)
 
 
+
+    def test_opcode_low3_selects_exchange_register(self):
+        for raw, reg, width in (("41 91", 9, 32), ("49 97", 15, 64), ("66 41 92", 10, 16)):
+            va = 0x1000
+            code = bytes.fromhex(raw) + bytes([0xc3])
+            img = type("_Img", (), {"code": staticmethod(lambda a, n, c=code: c.ljust(n, bytes([0x90]))[:n])})()
+            mach = m.Machine(img)
+            mach.regs[0] = 0x1111222233334444
+            mach.regs[reg] = 0x5555666677778888
+            mach.step(va)
+            mask = (1 << width) - 1
+            if width == 16:
+                self.assertEqual(mach.regs[0], 0x1111222233338888)
+                self.assertEqual(mach.regs[reg], 0x5555666677774444)
+            else:
+                self.assertEqual(mach.regs[0], 0x5555666677778888 & mask)
+                self.assertEqual(mach.regs[reg], 0x1111222233334444 & mask)
+
+
 if __name__ == "__main__":
     unittest.main()
