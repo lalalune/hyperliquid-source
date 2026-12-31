@@ -98,7 +98,7 @@ def main():
     image=support.Image(data);_,fs=eh_frame_records(data,image.sections)
     dec=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);dec.detail=True
     actual=inspect(image,dec,fs)
-    if '--capture' in sys.argv:(HERE/'records.json').write_text(json.dumps(actual,indent=2)+'\n')
+    if '--capture' in sys.argv:(HERE/'records.json').write_text(json.dumps(actual,indent=2, sort_keys=True)+'\n')
     expected=json.loads((HERE/'records.json').read_text());need(actual==expected,'evidence replay')
     count=semantic_controls(image,dec,expected)
     # Full-u64 certificate for the observed mul-high/shift selector, no sampling.
@@ -118,5 +118,5 @@ def main():
         try:inspect(RelocOverlay(slot),dec,fs)
         except ValueError:pass
         else:raise ValueError('accepted changed release target')
-    print(json.dumps({'target_sha256':PIN,'python':sys.version.split()[0],'capstone':capstone.__version__,'owners':4,'selected_bytes':sum(int(w['range'][1],16)-int(w['range'][0],16) for o in actual['owners'] for w in o['windows']),'normal_CFG_paths':18,'unwind_CFG_paths':4,'instruction_mutations_rejected':count,'relocation_mutations_rejected':2,'division_certificate':{'divisor':d,'multiplier':hex(m),'shift':75,'error':error,'domain':'all u64'},'captured_code_executed':False},indent=2))
+    print(json.dumps({'target_sha256':PIN,'python':sys.version.split()[0],'capstone':capstone.__version__,'owners':4,'selected_bytes':sum(int(w['range'][1],16)-int(w['range'][0],16) for o in actual['owners'] for w in o['windows']),'normal_CFG_paths':18,'unwind_CFG_paths':4,'instruction_mutations_rejected':count,'relocation_mutations_rejected':2,'division_certificate':{'divisor':d,'multiplier':hex(m),'shift':75,'error':error,'domain':'all u64'},'captured_code_executed':False},indent=2, sort_keys=True))
 if __name__=='__main__':main()
