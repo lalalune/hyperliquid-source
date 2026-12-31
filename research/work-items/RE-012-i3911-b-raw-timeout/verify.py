@@ -107,4 +107,4 @@ if __name__ == '__main__':
     args = parser.parse_args()
     print(json.dumps(dict(target_sha256=support['SHA'], target=measure(NODE),
                           rebuilt=measure(args.binary, args.prior),
-                          allocation=dictionary['rebuilt'](args.binary), credited_bytes=0), indent=2))
+                          allocation=dictionary['rebuilt'](args.binary), credited_bytes=0), indent=2, sort_keys=True))
