@@ -325,7 +325,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(SHA256, "Capstone", cs.__version__)
     report, raw = rebuild(load_image(), args.directory)
-    for path, data in [(HERE/"records.json", json.dumps(report, indent=2)+"\n"), (HERE/"rebuilt.hex",raw)]:
+    for path, data in [(HERE/"records.json", json.dumps(report, indent=2, sort_keys=True)+"\n"), (HERE/"rebuilt.hex",raw)]:
         if args.write:
             path.write_text(data)
         require(path.read_text() == data, path.name)
