@@ -95,4 +95,4 @@ actual = subprocess.check_output([tmp/'join'],input=blob)
 assert [list(map(int,line.split())) for line in actual.splitlines()]==expected
 print(json.dumps(dict(cases=len(cases),retained=kept,immediate=early,fixture_drop=late,
     image_sha256=sha(blob),result_sha256=sha(actual),native_sha256=sha((tmp/'a.txt').read_bytes()),
-    target_sha256=sha(prior['caller']['data']))))
+    target_sha256=sha(prior['caller']['data'])), sort_keys=True))
