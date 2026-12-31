@@ -22,6 +22,23 @@ import struct
 import sys
 import types
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1600,7 +1617,7 @@ class Case:
 
     def patched(self, **kw):
         _require_fields(self, *Case.__slots__)
-        out = Case(**{name: getattr(self, name) for name in Case.__slots__})
+        out = Case(**{name: _getattr_strict(self, name) for name in Case.__slots__})
         for name, value in kw.items():
             setattr(out, name, value)
         return out
