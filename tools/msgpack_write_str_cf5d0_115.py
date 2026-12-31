@@ -223,6 +223,12 @@ def write_str(buf, payload, grow):
         raise ValueError("buffer data is not an exact bytearray")
     if type(buf.grow_requests) is not list:
         raise ValueError("grow_requests is not an exact list")
+    # The routine's single exit stores the constant pair
+    # rax=2, rdx=0: a rebound or deleted RETURN_PAIR made
+    # write_str report a foreign result after appending.
+    if globals().get("RETURN_PAIR") != (2, 0) or \
+            type(globals().get("RETURN_PAIR")) is not tuple:
+        raise ValueError("return pair constant is not the pinned (2, 0)")
     payload = _bytes_like(payload, "payload")
     # Capacity/length are descriptor qwords: re-read them exact
     # and masked to 64 bits before any store, in case they were
