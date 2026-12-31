@@ -47,6 +47,33 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _exact_splitlines(value):
+    # str.splitlines() also breaks on CR, CRLF, VT, FF and
+    # Unicode line separators, so a respelled line ending
+    # reads as lines it does not spell. Evidence lines end
+    # with LF only; anything else refuses.
+    if type(value) is str:
+        if any(c in value for c in '\r\v\f\x1c\x1d\x1e\x85\u2028\u2029'):
+            raise ValueError('line ending is not exact LF')
+        if not value:
+            return []
+        parts = value.split('\n')
+        if value.endswith('\n'):
+            parts.pop()
+        return parts
+    if type(value) is bytes:
+        if any(c in value for c in (b'\r', b'\v', b'\f')):
+            raise ValueError('line ending is not exact LF')
+        if not value:
+            return []
+        parts = value.split(b'\n')
+        if value.endswith(b'\n'):
+            parts.pop()
+        return parts
+    raise TypeError('splitlines needs exact str/bytes')
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT  # noqa: E402
@@ -673,7 +700,7 @@ def classify_accesses(text, regs):
     def put(table, reg, off, va):
         table.setdefault(reg, {}).setdefault(off, []).append(va)
 
-    for ln in text.splitlines():
+    for ln in _exact_splitlines(text):
         m = _LINE.match(ln)
         if not m:
             continue
