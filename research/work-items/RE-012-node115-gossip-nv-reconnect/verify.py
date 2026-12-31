@@ -100,7 +100,7 @@ if __name__ == '__main__':
     sources = [BASE / 'bodies.tsv', BASE / 'decisions.tsv', HERE / 'decisions.tsv']
     result.update(counts=counts, controls=controls(run, ops), checksums={
         '/'.join(p.parts[-2:]):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources})
-    data = (json.dumps(result, indent=2) + '\n').encode()
+    data = (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
     path = HERE / 'records.json'
     if write:
         path.write_bytes(data)
