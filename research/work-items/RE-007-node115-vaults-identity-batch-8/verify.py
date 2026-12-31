@@ -397,7 +397,7 @@ def do_generate():
         "total_controls_rejected": tot_controls,
         "windows": windows_rec,
     }
-    (HERE / "records.json").write_text(json.dumps(rec, indent=2) + "\n")
+    (HERE / "records.json").write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
     log_lines = [
         f"RE-007-node115-vaults-identity-batch-8 generation & verification log",
         f"target={TARGET_SHA256}",
@@ -490,13 +490,13 @@ def do_register():
         )
     fp_data["windows"].extend(new_ws)
     fp_data["windows"].sort(key=lambda x: (x["start"], x["end"], x["id"]))
-    fp_path.write_text(json.dumps(fp_data, separators=(",", ":")) + "\n")
+    fp_path.write_text(json.dumps(fp_data, separators=(",", ":"), sort_keys=True) + "\n")
 
     bw_path = ROOT / "research/byte-windows.json"
     bw = json.loads(bw_path.read_text())
     bw.setdefault("evidence_sha256", {})[rec_rel] = rec_sha
     bw["evidence_sha256"][f"{REL}/bodies.bin"] = sha((HERE / "bodies.bin").read_bytes())
-    bw_path.write_text(json.dumps(bw, indent=2) + "\n")
+    bw_path.write_text(json.dumps(bw, indent=2, sort_keys=True) + "\n")
     print(f"Registered {len(new_ws)} new windows into fp-vaults.json and updated evidence_sha256")
 
 
