@@ -321,7 +321,7 @@ def run(image, copy, sc, patches=None, seen=None, reached=None):
         seen |= m.seen
     if reached is not None:
         reached |= m.real.reached
-    return json.dumps(dict(sc, reply=reply), separators=(",", ":"))
+    return json.dumps(dict(sc, reply=reply), separators=(",", ":"), sort_keys=True)
 
 
 def table(image, copy, patches=None, reached=None):
