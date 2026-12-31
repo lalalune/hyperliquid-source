@@ -76,6 +76,11 @@ def run_sentinel(receiver, slot_offset):
     """
     if type(slot_offset) is not int:
         raise ValueError("slot_offset must be an exact integer")
+    # Only the three mapped vtable slots have a sentinel; any
+    # other offset crashed raw with KeyError instead of the
+    # ValueError every other malformed spelling refuses with.
+    if slot_offset not in SENTINELS:
+        raise ValueError("slot_offset is not a sentinel slot")
     sentinel = SENTINELS[slot_offset]
     # Nodes are the documented plain dicts: a dict subclass can
     # answer "next"/"slot_id"/"handler" differently from what it
