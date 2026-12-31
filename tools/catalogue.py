@@ -717,7 +717,7 @@ def generate(root=ROOT):
               'research/catalogue/byte-coverage.json': json.dumps(published, separators=(',', ':'))+'\n',
               **published_data_shards(data_rows),
               'research/catalogue/seed-candidates.json': json.dumps({'binary_sha256': hashlib.sha256(data).hexdigest(), 'status': 'No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.', 'items': []}, indent=2)+'\n',
-              'README.md': update_readme_progress((root/'README.md').read_text(), render_readme_progress(components, progress, coverage, module_code(root, components, coverage), _load_json(root / SCORECARD)['release_requirements'])),
+              'README.md': update_readme_progress((root/'README.md').read_text(encoding="utf-8"), render_readme_progress(components, progress, coverage, module_code(root, components, coverage), _load_json(root / SCORECARD)['release_requirements'])),
               'docs/assets/research-progress.svg': render_progress_banner(inventory, coverage),
               'research/catalogue/questions.json': questions_json,
               'docs/QUESTIONS.md': questions_md}
