@@ -880,7 +880,7 @@ def write_output(output, artifacts):
     output.mkdir(parents=True, exist_ok=True)
     for filename, value in artifacts.items():
         if filename.endswith('.json'):
-            (output / filename).write_text(json.dumps(value, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+            (output / filename).write_text(json.dumps(value, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
         else:
             header, rows = value
             emit_tsv(output / filename, header, rows)
