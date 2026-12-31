@@ -259,7 +259,7 @@ def main():
     records.append(row)
     bodies.extend(fn[1])
     print("CSigner and User set visitors agree, counted once")
-    data = json.dumps(dict(target_sha256=state.SHA, records=records), indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=state.SHA, records=records), indent=2, sort_keys=True) + "\n"
     for path, content in [(HERE/"census.json", data.encode()), (HERE/"bodies.bin", bodies)]:
         if args.write:
             path.write_bytes(content)
