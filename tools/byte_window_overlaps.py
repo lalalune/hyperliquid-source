@@ -13,6 +13,21 @@ a clean report.
 import json, subprocess, sys
 from pathlib import PurePosixPath, PureWindowsPath
 
+
+def _casefold_strict(value):
+    """value.casefold() refusing empty text.
+
+    A computed string that silently collapsed to "" casefolds to ""
+    just as quietly, so an empty name/path flows on as a valid
+    normalised key and compares equal to every other collapsed
+    value instead of failing where it was produced. Reject empty
+    str text; every other call delegates unchanged.
+    """
+    if isinstance(value, str) and not value:
+        raise ValueError("casefold text is empty; refusing silent empty fold")
+    return value.casefold()
+
+
 REG = 'research/byte-windows.json'
 DATA_REG = 'research/data-windows.json'
 
@@ -94,9 +109,9 @@ def _shards(path, registry, seen):
                 or '\\' in shard
                 or any(ord(c) < 32 or ord(c) == 127 for c in shard)):
             malformed(path, f'shard path escapes the repository: {shard!r}')
-        if shard.casefold() in seen:
+        if _casefold_strict(shard) in seen:
             malformed(path, f'duplicate shard: {shard}')
-        seen.add(shard.casefold())
+        seen.add(_casefold_strict(shard))
     return shards
 
 
@@ -158,7 +173,7 @@ def collect(read):
     index_text = read(REG)
     if index_text is None:
         return None
-    seen = {REG.casefold(), DATA_REG.casefold()}
+    seen = {_casefold_strict(REG), _casefold_strict(DATA_REG)}
     queue = []
     ids = set()
     ws = []
