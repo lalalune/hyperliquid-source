@@ -82,8 +82,8 @@ def _exact_dict(value, name, allowed):
     # Exact dict only: a dict subclass can spell the modelled
     # entry's fields through __getitem__.
     if type(value) is not dict or any(
-            type(key) is not str for key in value) or not (
-            set(value) <= allowed):
+            type(key) is not str for key in value) or (
+            set(value) != allowed):
         raise ValueError("%s must be a dict" % name)
     return value
 
