@@ -134,7 +134,11 @@ def lea_target(data, lea_va):
 
 
 def read_cstr(data, va):
+    if type(data) is not bytes or type(va) is not int or not 0 <= va < len(data):
+        raise ValueError('read_cstr requires exact bytes data and an in-file offset')
     end = data.find(b"\x00", va)
+    if end < 0:
+        raise ValueError('string at %#x is not NUL-terminated' % va)
     return data[va:end].decode()
 
 
