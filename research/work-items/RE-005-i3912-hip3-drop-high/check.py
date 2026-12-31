@@ -201,7 +201,7 @@ def main():
     for a, sites in incoming.items():
         print('from', a, *sites)
     row = compare(dict(prior, start=A, end=B, callers=incoming, refers=build['refers'],
-                       helpers=json.loads(json.dumps(build['helpers']))), body)
+                       helpers=json.loads(json.dumps(build['helpers'], sort_keys=True))), body)
     placed = bytearray(body)
     for pos, value in row['destinations'].items():
         i = int(pos)
@@ -224,7 +224,7 @@ def main():
             del helper[key]
     doc = dict(target_sha256=R.SHA,build=build,record=row)
     if args.record:
-        proof.write_text(json.dumps(doc,indent=2)+'\n')
+        proof.write_text(json.dumps(doc,indent=2, sort_keys=True)+'\n')
     require(json.loads(proof.read_bytes()) == doc, 'replay')
     print('comparison.json',R.digest(proof.read_bytes()))
     if args.record:
