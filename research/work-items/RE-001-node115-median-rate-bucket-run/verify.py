@@ -207,7 +207,7 @@ def main():
             records_path.write_text(json.dumps(dict(
                 schema_version=1, target_sha256=base.TARGET, rustc="1.95.0",
                 build="build.sh: driver.rs binary crate with probe.rs as a module, guardenv.rs rlib",
-                records=rows), indent=1) + "\n")
+                records=rows), indent=1, sort_keys=True) + "\n")
         saved = json.loads(records_path.read_text())["records"]
         require([r["source_body_sha256"] for r in saved] == [r["source_body_sha256"] for r in rows],
                 "fresh build equals the committed bodies")
