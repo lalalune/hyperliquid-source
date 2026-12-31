@@ -188,7 +188,7 @@ def replay(write):
     stats = dict(windows=len(records), bytes=len(linked), gain=gain, placed=kinds)
     report = dict(target_sha256=DIGEST, rustc=version, source_sha256=sha((ROOT / V["SOURCE_REL"]).read_bytes()),
                   stats=stats, records=records)
-    for path, data in [(REPORT, (json.dumps(report, separators=(",", ":"))+"\n").encode()), (CODE, linked)]:
+    for path, data in [(REPORT, (json.dumps(report, separators=(",", ":"), sort_keys=True)+"\n").encode()), (CODE, linked)]:
         if write:
             (ROOT / path).write_bytes(data)
         else:
@@ -196,7 +196,7 @@ def replay(write):
     if write:
         vreg.replace_windows(updated, {p: sha((ROOT / p).read_bytes()) for p in (REPORT, CODE)})
     print(HERE.name, DIGEST, version)
-    print(json.dumps(stats))
+    print(json.dumps(stats, sort_keys=True))
     print("All field shifts and opcode mutations rejected")
     return stats
 
