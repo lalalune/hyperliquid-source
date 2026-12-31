@@ -312,12 +312,12 @@ def main():
         if args.write:
             file.write_text(data)
         require(file.read_text() == data, file.name)
-    print('Linux x86-64 node #115', uc.SHA256)
+    print('Linux x86-64 node #115', uc.SHA256, flush=True)
     print('Rebuilt objects' if args.objects else 'Saved objects', len(models), 'models,',
-          len({a for a, _, _, _ in sites}), 'readers,', len(sites), 'fields')
-    print('Equal by content', sorted(Counter(s.split('\t')[5] for s in text.splitlines()[1:]).items()))
-    print('Control read.rs:597:9 differs at', differences)
-    print('Ledger SHA-256', digest(text.encode()))
+          len({a for a, _, _, _ in sites}), 'readers,', len(sites), 'fields', flush=True)
+    print('Equal by content', sorted(Counter(s.split('\t')[5] for s in text.splitlines()[1:]).items()), flush=True)
+    print('Control read.rs:597:9 differs at', differences, flush=True)
+    print('Ledger SHA-256', digest(text.encode()), flush=True)
 
 
 if __name__ == '__main__':
