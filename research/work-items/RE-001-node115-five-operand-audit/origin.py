@@ -25,7 +25,7 @@ def rows():
         if w.get('comparison_mode')=='extent-mismatch': continue      # no match, so nothing to audit
         if w.get('component') in COMP and not w.get('dependency'): W.append({**w,'scope':'registered'})
         elif w['start'] in own: W.append({**w,'component':own[w['start']],'scope':'inventory'})
-    if 'REG_CACHE' in os.environ: CACHE.write_bytes(gzip.compress(json.dumps([W,slim]).encode(),5))
+    if 'REG_CACHE' in os.environ: CACHE.write_bytes(gzip.compress(json.dumps([W,slim], sort_keys=True).encode(),5))
     return W, slim
 _ec={}
 def exact():
