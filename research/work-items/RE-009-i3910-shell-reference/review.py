@@ -122,7 +122,7 @@ def main(folder, out):
         print(row['start'], row['bytes'], [(hex(f['offset']), f['class'], f['compiled'].get('size'))
                                           for f in row['fields'] if f['class'] not in refs.SAME])
     print(summary(rows))
-    text = '[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in rows) + '\n]\n'
+    text = '[\n' + ',\n'.join(json.dumps(r, separators=(',', ':'), sort_keys=True) for r in rows) + '\n]\n'
     (out / 'records.json').write_text(text)
     for name in ('compiler.json', 'helpers.json', 'records.json'):
         print(digest((out / name).read_bytes()), name)
