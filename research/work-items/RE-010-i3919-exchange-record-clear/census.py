@@ -100,7 +100,7 @@ def main():
     doc = dict(target_sha256=c.TARGET, records=[rec], slots=slots, caller=parent, site=site,
                context=im.blob[pos-43:pos+10].hex(), control=dict(body=wrong.hex(), diff=diff, ops=bad[START][2]),
                drop=dict(address=DROP, symbol=symbol, source=c.digest(drop), fields=links))
-    for path,data in [(HERE/"bodies.bin",body),(HERE/"census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
+    for path,data in [(HERE/"bodies.bin",body),(HERE/"census.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())]:
         if args.save:
             path.write_bytes(data)
         require(path.read_bytes() == data, "archive "+path.name)
