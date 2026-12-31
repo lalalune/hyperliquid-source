@@ -826,10 +826,10 @@ def generate(out):
                "covered_instructions": {k: f"{v[0]}/{v[1]}" for k, v in cov.items()},
                "outcome_classes": len(classes), "handlers": len(set(handlers.values())),
                "negative_controls": {"total": len(ctl), "detected": detected, "equivalent": equiv_n}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     (out / "measure.json").write_text(json.dumps({"cases": total, "negative_controls": len(ctl),
                                                   "negative_detected": detected, "equivalent": equiv_n},
-                                                 indent=2, sort_keys=True) + "\n")
+                                                 indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -850,7 +850,7 @@ def main(argv=None):
     except ToolError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     nc = summary["negative_controls"]
     return 1 if summary["mismatches"] or nc["detected"] + nc["equivalent"] != nc["total"] else 0
 
