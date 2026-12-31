@@ -109,7 +109,7 @@ def main():
     else:
         raise ValueError('accepted changed opcode')
     raw = json.dumps(dict(node115=g.digest(data), source_sha256=sha, flags=FLAGS,
-                          memcmp_got=hex(MEMCMP), records=report),indent=2)+'\n'
+                          memcmp_got=hex(MEMCMP), records=report),indent=2, sort_keys=True)+'\n'
     path = HERE/'comparison.json'
     if sys.argv[1:] == ['--write']:
         path.write_text(raw)
