@@ -296,13 +296,13 @@ def main():
         if args.write:
             path.write_bytes(data.encode())
         require(path.read_bytes() == data.encode(), path.name)
-    print("Linux x86-64 node #115", uc.SHA256)
-    print("Recompiled objects" if args.objects else "Saved records", "match this packet.")
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print("Recompiled objects" if args.objects else "Saved records", "match this packet.", flush=True)
     for row in doc["rows"]:
         print(hex(row["start"]), row["model"], row["frame"]["range"], "bytes, unwind equal,",
-              len(row["relocations"]), "fields")
-    print("13 complete symbols, 4085 placed bytes, 150 fields including six TLS relaxations.")
-    print("11 Foundation verdicts. Two library drops. Two separate builds have four extra CFA bytes.")
+              len(row["relocations"]), "fields", flush=True)
+    print("13 complete symbols, 4085 placed bytes, 150 fields including six TLS relaxations.", flush=True)
+    print("11 Foundation verdicts. Two library drops. Two separate builds have four extra CFA bytes.", flush=True)
 
 
 if __name__ == "__main__":
