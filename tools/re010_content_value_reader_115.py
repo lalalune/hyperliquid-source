@@ -37,6 +37,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -512,7 +532,7 @@ class Fn:
             raise Fault(f'{start:#x}: frame size is not {k["frame"]:#x}')
         self.role, self.targets, self.tables = {}, {}, {}
         self.eof = None
-        for off in EOF_LEAS.get(kind, ()):
+        for off in _get_strict(EOF_LEAS, kind, ()):
             ins = self.cache[start + off]
             if ins.op != 'lea':
                 raise Fault(f'{start:#x}+{off:#x} is not the EOF lea')
@@ -527,7 +547,7 @@ class Fn:
                 slot = i.va + i.size + i.a[4]
                 if i.a[0] != 'm' or not i.a[5] or slot not in GOT_ROLES:
                     raise Fault(f'{i.va:#x}: indirect call is not through a known GOT slot')
-                role, t = GOT_ROLES[slot], img.relative.get(slot, slot)
+                role, t = GOT_ROLES[slot], _get_strict(img.relative, slot, slot)
             else:
                 t = i.va + i.size + i.b
                 if img.read(t, 2) == b'\xff\x25' and img.plt_symbol(t) == RESUME_SYMBOL:
@@ -537,7 +557,7 @@ class Fn:
                         raise Fault(f'{i.va:#x}: direct call target {t:#x} has no role')
                     role = k['direct'][t]
                 else:
-                    role = anchor.role.get(anchor.start + o)
+                    role = _get_strict(anchor.role, anchor.start + o)
                     if role is None:
                         raise Fault(f'{i.va:#x}: call offset +{o:#x} is not a call in the anchor copy')
             self.role[i.va] = role
@@ -635,7 +655,7 @@ class Machine:
         pc = self.f.start
         try:
             for _ in range(3_000_000 if self.kind == 'bytes' else 60000):
-                ins = self.cache.get(pc)
+                ins = _get_strict(self.cache, pc)
                 if ins is None:
                     raise Fault(f'left the function or jumped into an instruction at {pc:#x}')
                 self.trace.append(pc)
@@ -1760,7 +1780,7 @@ def generate(out_dir, data=None):
                 total += 1
                 if got != want:
                     mismatches += 1
-                outcomes[(kind, got[0])] = outcomes.get((kind, got[0]), 0) + 1
+                outcomes[(kind, got[0])] = _get_strict(outcomes, (kind, got[0]), 0) + 1
                 if ci == 0:
                     covered[kind][0].update(m.trace)
                     covered[kind][1].update(m.edges)
