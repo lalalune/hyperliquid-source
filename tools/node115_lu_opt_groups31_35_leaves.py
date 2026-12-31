@@ -17,6 +17,32 @@ import struct
 import subprocess
 import sys
 
+
+def _exact_int(value=0, base=None):
+    # int() accepts underscore, surrounding-whitespace and non-ASCII
+    # digit spellings ('1_0', ' 10 ', Arabic-Indic digits), so a
+    # respelled numeric field reads as a value it does not spell.
+    # Evidence numbers are exact ASCII digit strings (optional sign,
+    # optional 0x for base 16); anything else refuses.
+    if base is not None:
+        if type(value) is not str:
+            raise TypeError('int() base argument needs a string')
+        text = value[1:] if value[:1] in ('+', '-') else value
+        if base == 16 and text[:2] in ('0x', '0X'):
+            text = text[2:]
+        alphabet = '0123456789abcdefghijklmnopqrstuvwxyz'[:base] if 2 <= base <= 36 else ''
+        if base == 16:
+            alphabet += 'ABCDEF'
+        if not text or not alphabet or any(c not in alphabet for c in text):
+            raise ValueError('numeric text is not an exact base-%d spelling' % base)
+        return int(value, base)
+    if type(value) is str:
+        text = value[1:] if value[:1] in ('+', '-') else value
+        if not text or any(c not in '0123456789' for c in text):
+            raise ValueError('numeric text is not an exact decimal spelling')
+    return int(value)
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.environ.get(
     "HL269_PACKET_DIR",
@@ -180,7 +206,7 @@ def _range_num(x):
     # bounds (True, 4096.9, None) entered the range list and could
     # compare as plausible ranges in the disjointness check.
     if type(x) is str:
-        return int(x, 16)
+        return _exact_int(x, 16)
     if type(x) is int:
         return x
     raise ValueError("range bound requires exact int or hex str")
@@ -203,7 +229,7 @@ def collect_ranges(obj, out):
                             out.append((_range_num(r[0]), _range_num(r[1])))
                         else:
                             a, b = r.split("..")
-                            out.append((int(a, 16), int(b, 16)))
+                            out.append((_exact_int(a, 16), _exact_int(b, 16)))
                     elif "start" in e and "end" in e:
                         out.append((_range_num(e["start"]),
                                     _range_num(e["end"])))
@@ -264,7 +290,7 @@ def main():
     for e in exhibits:
         name = e["name"]
         s, en = e["range"].split("..")
-        s, en = int(s, 16), int(en, 16)
+        s, en = _exact_int(s, 16), _exact_int(en, 16)
         ok(e["start"] == s and e["end"] == en,
            "%s decimal start/end mismatch" % name)
         ok(e["size"] == en - s, "%s size mismatch" % name)
@@ -292,7 +318,7 @@ def main():
             ok(len(calls) == 1 and calls[0] == "63f0d70",
                "%s calls %s != [stack_chk_fail]" % (name, calls))
             for m in re.finditer(r"\tj[a-z]+\s+([0-9a-f]+)", text):
-                tgt = int(m.group(1), 16)
+                tgt = _exact_int(m.group(1), 16)
                 ok(s <= tgt < en, "%s jump target %#x outside FDE" % (name, tgt))
             if leaf:
                 m = re.search(r"lea\s+[0-9a-fx]+\(%rip\),%r\w+\s+#\s*([0-9a-f]+)", text)
@@ -318,9 +344,9 @@ def main():
 
     # leaf slots + names via .rela.dyn
     for leaf in rec["leaves"]:
-        node = int(leaf["node"], 16)
+        node = _exact_int(leaf["node"], 16)
         handler = leaf["handler"].split("..")[0]
-        ok(rel.get(node + 0x20) == int(handler, 16),
+        ok(rel.get(node + 0x20) == _exact_int(handler, 16),
            "%s handler slot mismatch" % leaf["leaf"])
         nameva = rel.get(node + 0x08)
         ok(nameva is not None, "%s name slot missing" % leaf["leaf"])
@@ -332,7 +358,7 @@ def main():
 
     # whole-.text raw E8 census: 0 direct entries per handler
     text_off, text_size, text_va = 0x1418300, 0x4FD7700, 0x1419300
-    handlers = {int(e["range"].split("..")[0], 16) for e in exhibits}
+    handlers = {_exact_int(e["range"].split("..")[0], 16) for e in exhibits}
     hits = {h: 0 for h in handlers}
     for i in range(text_size - 5):
         if data[text_off + i] == 0xE8:
@@ -352,7 +378,7 @@ def main():
     mine = []
     for e in exhibits:
         a, b = e["range"].split("..")
-        mine.append((int(a, 16), int(b, 16)))
+        mine.append((_exact_int(a, 16), _exact_int(b, 16)))
     for a, b in mine:
         for p, q in priors:
             ok(not (a < q and p < b),
