@@ -171,7 +171,7 @@ def main():
         output.extend(placed)
     report = dict(sha256=fields.SHA, withheld_bytes=1104, functions=predictions)
     for path, data in [(HERE / "placed.bin", output),
-                       (HERE / "records.json", (json.dumps(report, indent=2) + "\n").encode())]:
+                       (HERE / "records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode())]:
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name + " drift")
