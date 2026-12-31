@@ -1567,8 +1567,8 @@ def render(result):
     measure = dict(cases=s['cases'], negative_controls=s['negative_controls'],
                    negative_detected=s['negative_detected'], mismatches=s['mismatches'])
     return {
-        'summary.json': json.dumps(s, indent=2, sort_keys=True) + '\n',
-        'measure.json': json.dumps(measure, indent=2, sort_keys=True) + '\n',
+        'summary.json': json.dumps(s, indent=2, sort_keys=True, allow_nan=False) + '\n',
+        'measure.json': json.dumps(measure, indent=2, sort_keys=True, allow_nan=False) + '\n',
         'functions.tsv': tsv(('body', 'style', 'entry', 'fde_end', 'fde_bytes', 'decoded_instructions', 'sha256',
                               'call_sites'), result['functions']),
         'instructions.tsv': tsv(('body', 'entry', 'va', 'length', 'bytes', 'op', 'target'), result['instructions']),
