@@ -20,6 +20,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -271,7 +291,7 @@ def decode(img, va):
         ins.op = 'ret'
     elif op == 0xff:
         reg, rm = modrm()
-        ins.op = {4: 'jmpr', 2: 'callr'}.get(reg & 7)
+        ins.op = _get_strict({4: 'jmpr', 2: 'callr'}, reg & 7)
         if ins.op is None:
             raise Fault(f'unsupported ff form at {va:#x}')
         ins.a, ins.w = rm, 64
@@ -336,7 +356,7 @@ class Machine:
         for _ in range(limit):
             if not start <= pc < end:
                 raise Fault(f'left function at {pc:#x}')
-            ins = self.cache.get(pc)
+            ins = _get_strict(self.cache, pc)
             if ins is None:
                 ins = self.cache[pc] = decode(self.img, pc)
             self.trace.append(pc)
@@ -516,7 +536,7 @@ class Machine:
     def call(self, ins, nxt):
         if ins.op == 'callr':
             slot = self.addr(ins.a, nxt)
-            sym = self.img.symbolic.get(slot)
+            sym = _get_strict(self.img.symbolic, slot)
             name = self.img.symbol_name(sym[0]) if sym else None
             if name not in ('bcmp', 'memcmp'):
                 raise Fault(f'indirect call through {slot:#x} ({name})')
@@ -649,7 +669,7 @@ def generate(out_dir):
             want = reconstructed_match(s, names)
             mismatch += got != want
             for pc in set(m.trace):
-                executed[pc] = executed.get(pc, 0) + 1
+                executed[pc] = _get_strict(executed, pc, 0) + 1
             uv = sum(1 for c in m.calls if c[0] == 'unknown_variant')
             bc = sum(1 for c in m.calls if c[0] != 'unknown_variant')
             fmt = lambda r: f'ok:{r[1]}' if r[0] == 'ok' else 'unknown'
@@ -667,13 +687,13 @@ def generate(out_dir):
             by_len.setdefault(len(n), []).append(n.decode())
         fail_targets = {}
         for length, target in rows:
-            fail_targets[target] = fail_targets.get(target, 0) + 1
+            fail_targets[target] = _get_strict(fail_targets, target, 0) + 1
         default_target = max(fail_targets, key=lambda t: (fail_targets[t], -t))
         for length, target in rows:
             kind = 'unknown_variant' if target == default_target else 'compare_arm'
-            table_rows.append(f'{label}\t{length}\t{target:#x}\t{kind}\t{",".join(by_len.get(length, [])) or "-"}')
+            table_rows.append(f'{label}\t{length}\t{target:#x}\t{kind}\t{",".join(_get_strict(by_len, length, [])) or "-"}')
         for ins in insns:
-            insn_rows.append(f'{label}\t{ins.va:#x}\t{ins.raw.hex()}\t{ins.op}\t{executed.get(ins.va, 0)}')
+            insn_rows.append(f'{label}\t{ins.va:#x}\t{ins.raw.hex()}\t{ins.op}\t{_get_strict(executed, ins.va, 0)}')
         unexecuted = [i.va for i in insns if i.va not in executed]
         arm_lengths = sorted(l for l, t in rows if t != default_target)
         summary['copies'].append({
