@@ -84,8 +84,8 @@ def main():
             d = M.match(CAP, packet, packet, OUT)
             rec['found'] = d['found']
         rec['seconds'] = round(time.time() - t0)
-        with open(logp, 'a') as f: f.write(json.dumps(rec) + '\n')
-        print(json.dumps(rec), flush=True)
+        with open(logp, 'a') as f: f.write(json.dumps(rec, sort_keys=True) + '\n')
+        print(json.dumps(rec, sort_keys=True), flush=True)
         shutil.rmtree(CAP, ignore_errors=True)
 if __name__ == '__main__':
     main()
