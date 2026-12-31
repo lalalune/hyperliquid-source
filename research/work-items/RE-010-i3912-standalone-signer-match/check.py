@@ -99,7 +99,7 @@ def run():
                 reversed_operands=dict(object_sha256=sha(control), source_body_sha256=sha(other),
                                        generated_rust_sha256=sha(reversed_rust.encode()),
                                        source_hex=other.hex(), comparison=mismatch))
-    return {"records.json": json.dumps(meta, indent=2)+"\n", "rebuilt.hex": body.hex()+"\n"}
+    return {"records.json": json.dumps(meta, indent=2, sort_keys=True)+"\n", "rebuilt.hex": body.hex()+"\n"}
 
 
 if __name__ == "__main__":
