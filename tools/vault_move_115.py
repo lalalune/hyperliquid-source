@@ -2738,10 +2738,10 @@ def generate(out, scale=1.0):
         "owner_instructions": len(sweep(image, OWNER, EXT_END)),
         "owner_instructions_executed": sum(1 for v, _ in sweep(image, OWNER, EXT_END) if v in reached),
     }
-    w("summary.json", json.dumps(summary, indent=1, sort_keys=True).split("\n"))
+    w("summary.json", json.dumps(summary, indent=1, sort_keys=True, allow_nan=False).split("\n"))
     meas = {"cases": total, "negative_controls": len(ctl), "negative_detected": detected, "equivalent": len(equiv),
             "owner_cases": n_owner, "helper_cases": len(HELPER_CASES)}
-    w("measure.json", json.dumps(meas, indent=1, sort_keys=True).split("\n"))
+    w("measure.json", json.dumps(meas, indent=1, sort_keys=True, allow_nan=False).split("\n"))
     return summary
 
 
