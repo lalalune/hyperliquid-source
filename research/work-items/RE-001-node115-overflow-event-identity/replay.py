@@ -15,7 +15,7 @@ NODE = Path("artifacts/node/115/hl-node")
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 image = NODE.read_bytes()
 assert sha256(image).hexdigest() == SHA
-print("RE-001 3906 Linux x86-64 node 115", SHA)
+print("RE-001 3906 Linux x86-64 node 115", SHA, flush=True)
 
 
 def run(*args, **kw):
@@ -33,7 +33,7 @@ def va(addr, n):
     raise KeyError(hex(addr))
 
 
-print(run("rustc", "-V").strip(), "|", run("cargo", "-V").strip())
+print(run("rustc", "-V").strip(), "|", run("cargo", "-V").strip(), flush=True)
 frames = run("readelf", "-wf", NODE)
 rela = run("readelf", "-rW", NODE)
 rel = {int(m.group(1), 16): int(m.group(2), 16)
@@ -77,9 +77,9 @@ rel_here = HERE.relative_to(Path.cwd())
 for src in ("src/node115-overflow-event/src/overflow_event.rs", "src/node115-overflow-event/src/adaptive_map.rs",
             "src/node115-overflow-event/src/lib.rs", "src/node115-overflow-event/Cargo.toml",
             rel_here / "probe/Cargo.toml", rel_here / "probe/Cargo.lock", rel_here / "probe/src/main.rs"):
-    print(src, sha256(Path(src).read_bytes()).hexdigest())
+    print(src, sha256(Path(src).read_bytes()).hexdigest(), flush=True)
 print("cargo build --release --offline of probe/ (lto=thin, overflow-checks=true, codegen-units=16, "
-      "tikv-jemallocator global allocator, -C save-temps)")
+      "tikv-jemallocator global allocator, -C save-temps)", flush=True)
 subprocess.check_call(["cargo", "build", "--release", "--offline", "--quiet"], cwd=HERE / "probe", env=env,
                       stderr=subprocess.DEVNULL)
 objs = sorted((work / "release/deps").glob("overflow_event_probe-*.node115_overflow_event-*.rcgu.o.rcgu.o"))
@@ -104,7 +104,7 @@ for line in run("readelf", "-rW", ins).splitlines():
         ins_calls.add(line.split()[4] if len(line.split()) > 4 else "")
 ins_size = [int(l.split()[1], 16) for l in syms[ins].splitlines() if "6insert" in l and "AdaptiveMap" in l][0]
 print("AdaptiveMap::insert defined in post-ThinLTO unit", cgu(ins), "size", ins_size,
-      "bytes; target 0x3cded00 FDE is 1177 bytes (not compared, not matched)")
+      "bytes; target 0x3cded00 FDE is 1177 bytes (not compared, not matched)", flush=True)
 
 
 
@@ -126,37 +126,37 @@ direct = lambda i: i[0].startswith("j") or i[0] == "call"
 same_ops = sum(1 for tag, a0, a1, b0, b1 in sm.get_opcodes() if tag == "equal"
                for x, y in zip(tgt_i[a0:a1], src_i[b0:b1]) if x == y or (direct(x) and direct(y)))
 print("insert 0x3cded00 lead: target", len(tgt_i), "instructions, source", len(src_i), "instructions;",
-      same_mn, "aligned with equal mnemonic,", same_ops, "of those with equal operands (direct branch and call targets ignored)")
+      same_mn, "aligned with equal mnemonic,", same_ops, "of those with equal operands (direct branch and call targets ignored)", flush=True)
 for tag, a0, a1, b0, b1 in sm.get_opcodes():
     if tag != "equal":
-        print("  ", tag, [" ".join(i) for i in tgt_i[a0:a1]], "->", [" ".join(i) for i in src_i[b0:b1]])
+        print("  ", tag, [" ".join(i) for i in tgt_i[a0:a1]], "->", [" ".join(i) for i in src_i[b0:b1]], flush=True)
 
 bodies = b""
 records = []
 for t in TARGETS:
     start, end = t["start"], t["end"]
-    print("==", t["label"], hex(start))
+    print("==", t["label"], hex(start), flush=True)
     row, = [r for r in frames.splitlines() if "pc=%016x..%016x" % (start, end) in r]
-    print("FDE", row.strip())
+    print("FDE", row.strip(), flush=True)
     slots = [a for a, v in rel.items() if v == start]
     assert slots == ([t["slot"]] if t["slot"] else []), [hex(s) for s in slots]
     if t["slot"]:
         sites = [m.start() for m in re.finditer(rb"\xff\x15", text)
                  if 0x1419300 + m.start() + 6 + int.from_bytes(text[m.start() + 2:m.start() + 6], "little", signed=True) == t["slot"]]
-        print("  GOT", hex(t["slot"]), "call [GOT] sites", len(sites))
+        print("  GOT", hex(t["slot"]), "call [GOT] sites", len(sites), flush=True)
     else:
         calls = [m.start() for m in re.finditer(rb"\xe8", text)
                  if 0x1419300 + m.start() + 5 + int.from_bytes(text[m.start() + 1:m.start() + 5], "little", signed=True) == start]
-        print("  no GOT slot; direct call sites", [hex(0x1419300 + c) for c in calls])
+        print("  no GOT slot; direct call sites", [hex(0x1419300 + c) for c in calls], flush=True)
     target = image[start - 0x1000:end - 0x1000]
-    print("  target sha256", sha256(target).hexdigest())
+    print("  target sha256", sha256(target).hexdigest(), flush=True)
     if "callee" in t:
         sym, = set(n for n in ins_calls if t["callee"] in n)
         obj, = [p for p in objs if re.search(r" [Tt] " + re.escape(sym) + "$", syms[p], re.M)]
     else:
         obj, = defining(t["pat"])
         sym, = set(l.split()[-1] for l in syms[obj].splitlines() if t["pat"] in l and " T " in l)
-    print("  object unit", cgu(obj), "(insert unit", cgu(ins) + ")")
+    print("  object unit", cgu(obj), "(insert unit", cgu(ins) + ")", flush=True)
     if "AdaptiveMap" in t["named"]:
         assert cgu(obj) != cgu(ins)
     section = ".text." + sym
@@ -177,7 +177,7 @@ for t in TARGETS:
     mask = set(o + i for o, *_ in relocs for i in range(4))
     equal = sum(raw[i] == target[i] for i in range(len(raw)) if i not in mask)
     print("  source", len(raw), "target", len(target), "relocation fields", len(relocs),
-          "non-relocation bytes equal", equal, "/", len(raw) - len(mask))
+          "non-relocation bytes equal", equal, "/", len(raw) - len(mask), flush=True)
     assert len(raw) == len(target) and equal == len(raw) - len(mask)
     dests, bases = [], dict()
     for off, kind, addend, name, tname in relocs:
@@ -185,7 +185,7 @@ for t in TARGETS:
         dests.append(d)
         slot = rel.get(d) if kind == 9 else None
         print("    +%#05x %-17s %-58s -> %#x" % (off, tname, name[:58] or "(local)", d)
-              + (" GOT slot holds %#x" % slot if slot is not None else ""))
+              + (" GOT slot holds %#x" % slot if slot is not None else ""), flush=True)
         bases.setdefault(name, set()).add(slot if kind == 9 else d - addend - 4)
     named = dict(SHARED, **t["named"])
     for name, b in sorted(bases.items()):
@@ -193,9 +193,9 @@ for t in TARGETS:
         key = [k for k in named if k in name]
         if key:
             assert b == set([named[max(key, key=len)]]), (name, [hex(x) for x in b])
-        print("  symbol %s -> %#x" % (name[:70] or "(local)", min(b)))
+        print("  symbol %s -> %#x" % (name[:70] or "(local)", min(b)), flush=True)
     if t["expected"] is None:
-        print("  UNPINNED", [hex(d) for d in dests])
+        print("  UNPINNED", [hex(d) for d in dests], flush=True)
     assert dests == t["expected"], [hex(d) for d in dests]
     rejected = 0
     for i in range(len(raw)):
@@ -204,7 +204,7 @@ for t in TARGETS:
         for bit in range(8):
             bad = bytearray(raw); bad[i] ^= 1 << bit
             assert bytes(bad)[i] != target[i]; rejected += 1
-    print("  all", rejected, "single-bit mutations of non-relocation source bytes rejected")
+    print("  all", rejected, "single-bit mutations of non-relocation source bytes rejected", flush=True)
     records.append(dict(label=t["label"], symbol=re.sub(r"17h[0-9a-f]{16}E$", "", sym),
                         start=start, end=end, source_offset=len(bodies),
                         source_body_sha256=sha256(raw).hexdigest(), target_body_sha256=sha256(target).hexdigest(),
@@ -215,10 +215,10 @@ for t in TARGETS:
 for loc in (0x648f4e0, 0x648f2b8):
     ptr = rel[loc]; ln = struct.unpack("<Q", va(loc + 8, 8))[0]
     line_no, col = struct.unpack("<II", va(loc + 16, 8))
-    print("Location %#x %s:%d:%d" % (loc, va(ptr, ln).decode(), line_no, col))
+    print("Location %#x %s:%d:%d" % (loc, va(ptr, ln).decode(), line_no, col), flush=True)
 size, align = struct.unpack("<QQ", va(0x648f290 + 8, 16))
-print("closure vtable 0x648f290 size", size, "align", align)
-print("GOT 0x64df4a0 (sdallocx-shaped free with flags 0) holds", hex(rel[0x64df4a0]))
+print("closure vtable 0x648f290 size", size, "align", align, flush=True)
+print("GOT 0x64df4a0 (sdallocx-shaped free with flags 0) holds", hex(rel[0x64df4a0]), flush=True)
 doc = dict(target_sha256=SHA, rustc=run("rustc", "-V").strip(),
            build="cargo build --release --offline of probe/ (lto=thin, overflow-checks=true, codegen-units=16, "
                  "tikv-jemallocator), RUSTFLAGS=-C save-temps; post-ThinLTO node115_overflow_event objects",
@@ -228,6 +228,6 @@ if "--write" in sys.argv:
     (HERE / "bodies.bin").write_bytes(bodies)
     (HERE / "windows.json").write_text(text_doc)
 assert (HERE / "bodies.bin").read_bytes() == bodies and (HERE / "windows.json").read_text() == text_doc
-print("bodies.bin", sha256(bodies).hexdigest(), "windows.json", sha256(text_doc.encode()).hexdigest())
+print("bodies.bin", sha256(bodies).hexdigest(), "windows.json", sha256(text_doc.encode()).hexdigest(), flush=True)
 print("4 FDEs, 2004 target bytes; 0x4524e40 265/265, 0x4524c20 383/383, 0x3dd6300 649/649 and "
-      "0x3888780 363/363 non-relocation bytes equal; 86 relocation fields resolved")
+      "0x3888780 363/363 non-relocation bytes equal; 86 relocation fields resolved", flush=True)
