@@ -233,7 +233,7 @@ def main():
             len(jumps), " ".join("%#x" % j for j in jumps),
             len(leas), " ".join("%#x" % l for l in leas),
             len(qw), " ".join("%#x" % q for q in qw),
-            len(rel), " ".join("%#x" % r for r in rel)))
+            len(rel), " ".join("%#x" % r for r in rel)), flush=True)
         for site in calls:
             rows.append((site, target, "call"))
         for site in jumps:
@@ -267,7 +267,7 @@ def main():
         handle.write("  against product-2 (owner+0x10) vtable slot 0x98 at 0x5f0fa81; when\n")
         handle.write("  equal, the routine calls slot 0x10 on the product+0x20 subobject\n")
         handle.write("  instead.\n")
-    print("relocations kept: %d" % len(kept))
+    print("relocations kept: %d" % len(kept), flush=True)
 
 
 if __name__ == "__main__":
