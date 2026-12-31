@@ -49,7 +49,7 @@ class UnitEnumTypeTies115(unittest.TestCase):
 
     def test_control_exchanged_lists(self):
         """Give one Proposal decoder the list of BoleAction: a list then has two types."""
-        bad = json.loads(json.dumps(self.copies))
+        bad = json.loads(json.dumps(self.copies, sort_keys=True))
         names = {x["start"]: x["variants"] for x in bad}
         next(x for x in bad if x["start"] == "0x241c5b0")["variants"] = names["0x269baf0"]
         with self.assertRaises(AssertionError):
