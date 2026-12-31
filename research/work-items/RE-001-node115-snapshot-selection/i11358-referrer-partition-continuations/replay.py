@@ -157,7 +157,7 @@ def check(code, verbose=False):
                     expected = 'small' if n <= 32 else 'fallback'
                     assert transfer(n,depth,0,0,0,0) == [(expected,10000,n)]
                     if verbose:
-                        print('entry', hex(base+0x3cd0), n, depth, expected)
+                        print('entry', hex(base+0x3cd0), n, depth, expected, flush=True)
         counts = {}
         for n in (33,64,97):
             for depth in (1,2,12):
@@ -180,9 +180,9 @@ def check(code, verbose=False):
                             label = ('left-' if strict else 'right-')+kind
                             counts[label] = counts.get(label,0)+1
                             if verbose and n == 97 and depth in (1,2) and ancestor and sign < 0 and k in (33,64,97):
-                                print(hex(base+0x3cd0),n,depth,strict,k,got)
+                                print(hex(base+0x3cd0),n,depth,strict,k,got, flush=True)
         if verbose:
-            print(hex(base+0x3cd0),sum(counts.values()),counts)
+            print(hex(base+0x3cd0),sum(counts.values()),counts, flush=True)
 
 
 check(ins,True)
