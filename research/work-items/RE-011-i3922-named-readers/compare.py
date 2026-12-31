@@ -151,7 +151,7 @@ def main():
     require(one == two, 'two-build drift')
     print(u.SHA256, 'VA size LSDA sites nonzero-pads')
     items = [examine(target,a,rows[a],one[a]) for a in sorted(one)]
-    blob = json.dumps(dict(target_sha256=u.SHA256, records=items), indent=2) + '\n'
+    blob = json.dumps(dict(target_sha256=u.SHA256, records=items), indent=2, sort_keys=True) + '\n'
     result = HERE / 'frames.json'
     if args.write:
         result.write_text(blob)
