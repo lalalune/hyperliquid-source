@@ -225,7 +225,7 @@ def main():
         updates.append((base['id'], window))
         output.extend(linked)
     doc = dict(target_sha256=R.WITNESS.SHA, witness=proof, records=records)
-    for name, data in [('comparison.json', (json.dumps(doc, indent=2) + '\n').encode()), ('placed.bin', output)]:
+    for name, data in [('comparison.json', (json.dumps(doc, indent=2, sort_keys=True) + '\n').encode()), ('placed.bin', output)]:
         path = HERE / name
         if args.write:
             path.write_bytes(data)
