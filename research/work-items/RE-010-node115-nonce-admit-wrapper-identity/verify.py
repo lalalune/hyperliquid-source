@@ -123,7 +123,7 @@ def measure(body, captured, fde, rows):
                   builds=2, rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
                   relocations=rows, target_body_sha256=digest(captured), source_body_sha256=digest(body),
                   comparison=result, rejected_mutations=rejected)
-    return (json.dumps(report, indent=2) + "\n").encode(), result
+    return (json.dumps(report, indent=2, sort_keys=True) + "\n").encode(), result
 
 
 def verify_layout(linked, archived, report):
@@ -166,7 +166,7 @@ def main():
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, "drift in " + name)
-    print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]]))
+    print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]], sort_keys=True))
 
 
 if __name__ == "__main__":
