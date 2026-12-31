@@ -119,7 +119,7 @@ def main(a,b):
     print('narrow',len(narrow[0]),'wrong literals x/ow rejected, 545 fixed flips, 6 operands and 4 lengths')
     doc = dict(node115=SHA,path=path,records=rows,parent_sha256=sha(owner),narrow=dict(code=narrow[0].hex(),
                relocations=narrow[1],main_sha256=narrow[4]))
-    for name,data in [('census.json',(json.dumps(doc,indent=2)+'\n').encode()),('bodies.bin',blob)]:
+    for name,data in [('census.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode()),('bodies.bin',blob)]:
         if sys.argv[3:]==['--save']:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes()==data,name)
