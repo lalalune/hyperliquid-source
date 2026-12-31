@@ -121,7 +121,7 @@ def check(target, rows, records, known):
 
 def controls(target, rows, records, known):
     def copy():
-        return json.loads(json.dumps(rows)), json.loads(json.dumps(records))
+        return json.loads(json.dumps(rows, sort_keys=True)), json.loads(json.dumps(records, sort_keys=True))
 
     def flip(field, at):
         r, k = copy()
