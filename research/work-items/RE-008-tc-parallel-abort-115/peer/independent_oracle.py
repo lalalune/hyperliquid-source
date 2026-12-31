@@ -106,6 +106,6 @@ def main(root,out):
         actual.append(got);counts[line[0]]+=1
     encoded=('\n'.join(actual)+'\n').encode();sha=lambda b:hashlib.sha256(b).hexdigest()
     result={'cases':len(inputs),'categories':dict(counts),'actual_sha256':sha(encoded),'expected_sha256':sha(expected),'inputs_sha256':sha(raw),'author_modules_imported':False,'captured_execution':False,'method':'Direct conditional events and staged byte writes, compared with author frozen predicate/least-terminal-index oracle. Reviewer read author source; not a blind discovery.'}
-    out.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))
+    out.write_text(json.dumps(result,indent=2, sort_keys=True)+'\n');print(json.dumps(result, sort_keys=True))
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('root',type=Path);p.add_argument('out',type=Path);a=p.parse_args();main(a.root,a.out)
