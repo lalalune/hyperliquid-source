@@ -83,14 +83,14 @@ def build(out):
 def run(out):
     node = Image(prior.NODE.read_bytes())
     assert sha(node.data) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     fdes = {f["start"]: f for f in fde_extents(node.data)[1]}
     fde = fdes[TARGET]
     assert fde["end"] == TARGET+SIZE and fde["section"] == ".text" and not fde["lsda"]
     for site in SITES:
         insn = node.read(site, 5)
         assert insn[0] == 0xe8 and site + 5 + struct.unpack_from("<i", insn, 1)[0] == TARGET
-    print("direct call sites", " ".join(hex(s) for s in SITES))
+    print("direct call sites", " ".join(hex(s) for s in SITES), flush=True)
     reg = load()
     exe = build(out)
     mine = Image(exe.read_bytes())
@@ -121,9 +121,9 @@ def run(out):
             kind, desc = 9, name
         fields.append(dict(offset=off, width=4, kind=kind, addend=-4, symbol=desc, destination=field))
         raw = raw[:off] + bytes(4) + raw[off+4:]
-    print("probe", sym.name, SIZE, "bytes")
+    print("probe", sym.name, SIZE, "bytes", flush=True)
     for f in fields:
-        print("  field", f["offset"], f["kind"], f["symbol"])
+        print("  field", f["offset"], f["kind"], f["symbol"], flush=True)
     native = node.read(TARGET, SIZE)
     metrics = check(TARGET, raw, fields, b"", native, b"")
     for pos in range(SIZE+1):
@@ -138,7 +138,7 @@ def run(out):
             assert str(e) in ("extent", "instruction", "destination")
         else:
             raise AssertionError("accepted mutation")
-    print(hex(TARGET), hex(TARGET+SIZE), sha(raw), metrics, "rejected", SIZE+1)
+    print(hex(TARGET), hex(TARGET+SIZE), sha(raw), metrics, "rejected", SIZE+1, flush=True)
     row = dict(start=TARGET, end=TARGET+SIZE, fde=fde["fde"], source_offset=0, symbol=sym.name,
                target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics, relocations=fields)
     srcs = ["harness/Cargo.toml", "harness/Cargo.lock", "harness/l/Cargo.toml", "harness/l/src/lib.rs",
