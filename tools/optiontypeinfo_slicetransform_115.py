@@ -12,6 +12,9 @@ translator -> registry find -> entry factory -> shared_ptr install,
 with the three code-4 error arms.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 MANAGER = 0x607D190
 INVOKER = 0x60809E0
 TYPEINFO = 0x64D3018
@@ -40,6 +43,15 @@ MASK64 = (1 << 64) - 1
 
 
 def _is_null_qword(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
