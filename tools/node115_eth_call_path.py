@@ -11,6 +11,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -414,7 +434,7 @@ def relocation_index(data, sec):
 
 def relative_relocation(data, sec, relocs, slot, expected=None):
     file_offset(sec, slot, 8)
-    row = relocs.get(slot)
+    row = _get_strict(relocs, slot)
     if row is None or row[0] != 8 or row[1] < 0:
         raise ValueError('Expected x86-64 RELATIVE relocation')
     target = row[1]
@@ -448,8 +468,8 @@ def get_functions(data, sec, index):
     table = {entry['start']: entry for entry in index}
     result = []
     for name, start in FUNCTIONS:
-        matches = by_start.get(start, [])
-        hdr = table.get(start)
+        matches = _get_strict(by_start, start, [])
+        hdr = _get_strict(table, start)
         if len(matches) != 1 or hdr is None or hdr['fde'] != matches[0]['fde']:
             raise ValueError('Selected FDE is not uniquely cross-indexed')
         f = matches[0]
@@ -513,7 +533,7 @@ def get_relocations(data, sec, relocs):
                        'addend_file_offset': hex(file_offset(sec, target, 1))})
     for role, slot, expected_name in (('copy_symbol_got', 0x64df508, 'memcpy'),
                                       ('move_symbol_got', 0x64df568, 'memmove')):
-        row = relocs.get(slot)
+        row = _get_strict(relocs, slot)
         if row is None or row[0] & 0xffffffff != 6:
             raise ValueError('Expected dynamic symbol relocation at memory operation slot')
         index = row[0] >> 32
