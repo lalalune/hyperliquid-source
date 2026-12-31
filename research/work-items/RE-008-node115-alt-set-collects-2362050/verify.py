@@ -52,6 +52,15 @@ CALLERS = {0x451f2b6: 0x3db2850, 0x534721a: 0x5b885c0, 0x5348fea: 0x5b885c0, 0x4
 CONTROLS = [(("side: Side,", "side: u64,"), HERE, 16, 721), (("tag: NonZeroU32,", "tag: u32,"), ROWS, 4, 1233)]
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def build(edit=None, source=HERE, units=16):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         tmp = Path(tmp)
@@ -138,7 +147,7 @@ def main():
                 (HERE / name).write_text(text + "\n")
             check((HERE / name).read_text() == text + "\n", name)
         print("two fresh offline builds agree; both source controls differ")
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     flips = self_test(target, doc, bytes.fromhex((HERE / "rebuilt.hex").read_text()))
     for r in doc["records"]:
         c = r["comparison"]
