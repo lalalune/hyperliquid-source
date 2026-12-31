@@ -990,7 +990,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         },
         "records": records,
     }
-    comp_bytes = (json.dumps(comp, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comp, indent=2, sort_keys=True) + "\n").encode("utf-8")
     delta = {
         "schema_version": 1,
         "work_item": "RE-004-i3908-assets-relocations",
@@ -1022,17 +1022,17 @@ def main() -> None:
         f"rejected={s['rejected_relocations']} gain=+{s['raw_equal_byte_gain']} B "
         f"({s['orig_raw_equal_bytes']}->{s['placed_raw_equal_bytes']}/{s['upgraded_bytes']} B)"
     )
-    print("Rules:", json.dumps(s["rule_counts"], indent=2))
+    print("Rules:", json.dumps(s["rule_counts"], indent=2, sort_keys=True))
     if s["rejected_by_rule"]:
-        print("Rejected by rule:", json.dumps(s["rejected_by_rule"], indent=2))
+        print("Rejected by rule:", json.dumps(s["rejected_by_rule"], indent=2, sort_keys=True))
 
     if args.write:
         (PACKET_DIR / "placed.bin").write_bytes(placed)
         (PACKET_DIR / "rejected.bin").write_bytes(rejected)
-        (PACKET_DIR / "comparison.json").write_text(json.dumps(comp, indent=2) + "\n", encoding="utf-8")
+        (PACKET_DIR / "comparison.json").write_text(json.dumps(comp, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if args.delta_out:
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if args.check:
         if (PACKET_DIR / "placed.bin").read_bytes() != placed:
             raise SystemExit("placed.bin mismatch")
