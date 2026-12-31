@@ -770,7 +770,7 @@ def main() -> int:
     args = ap.parse_args()
 
     placed_raw, rejected_raw, comparison, delta = run_placement(REPO_ROOT, REPO_ROOT / "research/byte-windows.json")
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
     delta["evidence_sha256"][f"{PACKET_REL}/comparison.json"] = sha256_bytes(comp_bytes)
 
     t = comparison["totals"]
@@ -787,7 +787,7 @@ def main() -> int:
 
     if args.write_delta is not None:
         args.write_delta.parent.mkdir(parents=True, exist_ok=True)
-        args.write_delta.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.write_delta.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     if args.check:
         for fn, expected in [("placed.bin", placed_raw), ("rejected.bin", rejected_raw), ("comparison.json", comp_bytes)]:
