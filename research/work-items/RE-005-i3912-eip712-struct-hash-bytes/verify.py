@@ -79,7 +79,7 @@ def generate(build: Path, delta: Path) -> None:
                flags="network, fields and typed rlibs: -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=8 -Cembed-bitcode=yes; driver: -Clto=thin",
                rebuilt_sha256=B.sha(bytes(rebuilt)), rebuilt_bytes=len(rebuilt), records=records, summary=summary)
     rec = PACKET / "records.json"
-    rec.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    rec.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     rr, br = str(rec.relative_to(ROOT)), str((PACKET / "rebuilt.bin").relative_to(ROOT))
     basis = ("Exact node #115 .text FDE extent (LSDA not compared) matched by an independent rustc 1.95.0 ThinLTO "
              "clean-room rebuild; type-hash GOT call bound to the paired builder, chain tables bound")
@@ -93,7 +93,7 @@ def generate(build: Path, delta: Path) -> None:
     delta.parent.mkdir(parents=True, exist_ok=True)
     ev = {rr: B.sha(rec.read_bytes()), br: B.sha(bytes(rebuilt))}
     body = dict(schema_version=1, work_item=WORK_ITEM, issue=3912, evidence_sha256=ev, windows=windows)
-    delta.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8")
+    delta.write_text(json.dumps(body, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print("generated %d records" % len(records))
 
 
