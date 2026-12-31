@@ -17,7 +17,7 @@ for start,_,_,drefs,_ in rows:
   if start in mine:
     for a in drefs:
       if a in o:
-        e=ev.get(start,"?"); e=e if isinstance(e,str) else json.dumps(e)[:80]
+        e=ev.get(start,"?"); e=e if isinstance(e,str) else json.dumps(e, sort_keys=True)[:80]
         k="/".join(e.split("/")[:3]) if "/" in e else e[:60]
         by[k]+=1; byb[k].append(a)
 print("open .rodata constants of the data inventory:",len(o))
