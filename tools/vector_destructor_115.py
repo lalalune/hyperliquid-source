@@ -250,7 +250,7 @@ def destroy_vector(vector):
             raise ValueError("null begin with a nonzero range")
         return []
     capacity_bytes = _qword("capacity_bytes", vector["capacity_bytes"])
-    if capacity_bytes < len(elements) * ELEMENT_STRIDE:
+    if capacity_bytes == 0 or capacity_bytes % ELEMENT_STRIDE or capacity_bytes < len(elements) * ELEMENT_STRIDE:
         raise ValueError("bad capacity_bytes %r"
                          % (vector["capacity_bytes"],))
     seen = set()
