@@ -253,12 +253,12 @@ VERIFY_SCRIPT = '#!/usr/bin/env python3\n"""Fail closed on packet file additions
 
 def emit(out, record):
     out.mkdir(parents=True, exist_ok=True)
-    (out/'records.json').write_text(json.dumps(record,indent=2)+'\n')
-    (out/'README.md').write_text(readme(record))
-    (out/'verify.py').write_text(VERIFY_SCRIPT)
+    (out/'records.json').write_text(json.dumps(record,indent=2)+'\n', newline="\n")
+    (out/'README.md').write_text(readme(record), newline="\n")
+    (out/'verify.py').write_text(VERIFY_SCRIPT, newline="\n")
     names = ('README.md','records.json','verify.py')
     manifest = ''.join(f"{hashlib.sha256((out/n).read_bytes()).hexdigest()}  {n}\n" for n in names)
-    (out/'MANIFEST.sha256').write_text(manifest)
+    (out/'MANIFEST.sha256').write_text(manifest, newline="\n")
 
 
 def main():
@@ -266,7 +266,7 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--target', type=Path, default=TARGET)
     args=p.parse_args()
-    with args.target.open('rb') as f, mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as data:
+    with args.target.open('rb', newline="\n") as f, mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as data:
         record=analyze(data)
     emit(args.out,record)
 
