@@ -23,6 +23,23 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -1610,7 +1627,7 @@ class FeeRecord:
         return FeeRecord(flag, amount, recipient, rows, total, destination, word(0x60), word(0x68), word(0x70))
 
     def same_as(self, other):
-        return all(getattr(self, k) == getattr(other, k) for k in
+        return all(_getattr_strict(self, k) == _getattr_strict(other, k) for k in
                    ('flag', 'amount', 'recipient', 'rows', 'total', 'destination', 'gross', 'rebate', 'protocol'))
 
     def words(self):
