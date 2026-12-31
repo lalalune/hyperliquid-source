@@ -173,8 +173,8 @@ def main():
             expected = [(i.address, bytes(i.bytes)) for i in decoded[name]]
             require(native_bytes((PACKET / filename).read_text(encoding='utf-8'), start, end) == expected,
                     'retained GNU instruction drift: ' + name)
-    (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8', newline='\n')
-    (args.out / 'controls.json').write_text(json.dumps(controls, indent=2) + '\n', encoding='utf-8', newline='\n')
+    (args.out / 'records.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
+    (args.out / 'controls.json').write_text(json.dumps(controls, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
     versions = {}
     for tool in ('objdump', 'readelf'):
         versions[tool] = subprocess.run([tool, '--version'], check=True, capture_output=True, text=True).stdout.splitlines()[0]
@@ -188,8 +188,8 @@ def main():
     source_paths = ['tools/cpu_quota_115_static.py', 'tools/elf_index.py', 'tools/fde_extents.py',
                     'research/work-items/RE-002-node115-cgroup-v1-integer/collect.py']
     summary['source_sha256'] = {path: sha((ROOT / path).read_bytes()) for path in source_paths}
-    (args.out / 'qualification.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8', newline='\n')
-    print(json.dumps(summary, indent=2))
+    (args.out / 'qualification.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
+    print(json.dumps(summary, indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
