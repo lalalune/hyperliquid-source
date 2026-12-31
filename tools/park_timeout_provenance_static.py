@@ -780,7 +780,7 @@ def main():
         return
     data = TARGET.read_bytes()
     records = analyze(data)
-    on_disk = json.loads((OUT / 'records.json').read_text())
+    on_disk = json.loads((OUT / 'records.json').read_text(encoding="utf-8"))
     print(json.dumps({'matches': records == on_disk},
                      indent=2))
 
