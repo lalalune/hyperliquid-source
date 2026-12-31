@@ -119,6 +119,6 @@ def main():
     else: raise AssertionError('wrong digest accepted')
     for mode in [[],['--release']]:
         run('cargo','+1.95.0','test',*mode,'--offline','--locked','--manifest-path',R/'src/node115-token-id/Cargo.toml','--target-dir',W/'cargo')
-    print('PASS: two reproducible builds, 706-byte ring search, 6 corruption controls; wrapper mismatch retained.')
+    print('PASS: two reproducible builds, 706-byte ring search, 6 corruption controls; wrapper mismatch retained.', flush=True)
 
 if __name__=='__main__': main()
