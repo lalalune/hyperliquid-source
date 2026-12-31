@@ -304,6 +304,12 @@ class OutSlot:
 
     def install(self, new):
         old = self.ptr
+        # Re-installing the object already in the slot destroyed
+        # the live object through D1 and recorded it as disposed
+        # while the slot still pointed at it. It is already
+        # installed: a no-op, not a replacement.
+        if new is old:
+            return new
         self.ptr = new
         if not _is_null_ptr(old):
             old.destroy_via_d1()
