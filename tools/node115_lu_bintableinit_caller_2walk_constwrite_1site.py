@@ -1028,7 +1028,7 @@ def main(argv=()):
                     os.path.dirname(d))))
         if cache_path:
             try:
-                with open(cache_path, "w") as f:
+                with open(cache_path, "w", newline="\n") as f:
                     json.dump({"fingerprint": fp, "priors": priors,
                                "pskipped": pskipped}, f)
             except Exception:
