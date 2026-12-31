@@ -28,6 +28,26 @@ The pinned behaviour, end to end:
     vtable slot 1. With no ":" the skip_list setter builds the
     default holder (a=0); the hash setter builds with 50000.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 # --- Constants pinned from the binary -------------------------------------
 
@@ -416,7 +436,7 @@ def parse_decimal(text):
     if negative:
         value = (-value) & MASK64
     if i < len(text):
-        shift = SUFFIX_SHIFTS.get(text[i])
+        shift = _get_strict(SUFFIX_SHIFTS, text[i])
         if shift is not None:
             value = (value << shift) & MASK64
     return value
