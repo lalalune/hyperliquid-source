@@ -203,6 +203,17 @@ import sys
 from pathlib import Path
 
 
+def _exact_fromhex(value):
+    # bytes.fromhex() silently ignores ASCII whitespace, so a spaced
+    # spelling reads as bytes it does not spell. Evidence hex is the
+    # exact even-length hex string; anything else refuses.
+    if type(value) is not str or len(value) % 2 or \
+            any(c not in '0123456789abcdefABCDEF' for c in value):
+        raise ValueError('hex text is not exact even-length hex')
+    return bytes.fromhex(value)
+
+
+
 def _require_fields(*names):
     for name in names:
         if name not in globals():
@@ -481,13 +492,13 @@ def make_try_read_fragment(script):
         entry = script[pos[0]]
         pos[0] += 1
         if entry.get("buffer_after") is not None:
-            reader.buffer = bytes.fromhex(entry["buffer_after"])
+            reader.buffer = _exact_fromhex(entry["buffer_after"])
         if entry.get("end_offset_after") is not None:
             reader.end_of_buffer_offset = entry["end_offset_after"]
         if "recycled" in entry:
             reader.recycled = entry["recycled"]
         if entry.get("ok"):
-            fragment[0] = bytes.fromhex(entry.get("fragment", ""))
+            fragment[0] = _exact_fromhex(entry.get("fragment", ""))
             frag_type[0] = entry["type"] & 0xFFFFFFFF
             drop_size[0] = entry.get("drop_size", 0)
             return True
@@ -732,7 +743,7 @@ def _fail(type=None, drop_size=None, type_untouched=False, **kw):
 
 
 def _as_bytes(v):
-    return v if isinstance(v, bytes) else bytes.fromhex(v)
+    return v if isinstance(v, bytes) else _exact_fromhex(v)
 
 
 def _run_scenario(p):
