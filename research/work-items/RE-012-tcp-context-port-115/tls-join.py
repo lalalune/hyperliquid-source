@@ -184,11 +184,11 @@ def collect(out):
             'No new source comparison or full-scope acceptance gate']}
     result['native_prior_transcript_comparisons'] = list(base._NATIVE_PRIOR_COMPARISONS)
     for name,value in [('records.json',result),('commands.json',commands),('versions.json',versions)]:
-        (out/name).write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8',newline='\n')
+        (out/name).write_text(json.dumps(value,indent=2, sort_keys=True)+'\n',encoding='utf-8',newline='\n')
     print(json.dumps({'context_fdes':len(ranges),'context_bytes':sum(r['bytes'] for r in ranges),
         'instructions':sum(r['instructions'] for r in ranges),'stores':len(spec['stores']),
         'controls_rejected':len(rejected),'path_metadata_adaptations':len(references['capture_path_metadata_adaptations']),
-        'new_function_body_credit':0}))
+        'new_function_body_credit':0}, sort_keys=True))
 
 
 if __name__=='__main__':
