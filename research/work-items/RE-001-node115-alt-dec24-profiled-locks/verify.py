@@ -317,11 +317,11 @@ def main():
             f = next(iter(hits.values()))
             models.append(dict(compare(node, c, f), source_offset=len(blob)))
             blob += f['body']
-        doc = json.dumps(dict(target_sha256=SHA, models=models), indent=1) + '\n'
+        doc = json.dumps(dict(target_sha256=SHA, models=models), indent=1, sort_keys=True) + '\n'
         if '--write' in sys.argv:
             (HERE / 'records.json').write_text(doc)
             (HERE / 'bodies.bin').write_bytes(blob)
-            SHARD.write_text(json.dumps(shard(json.loads(doc)), indent=1) + '\n')
+            SHARD.write_text(json.dumps(shard(json.loads(doc)), indent=1, sort_keys=True) + '\n')
         need(blob == (HERE / 'bodies.bin').read_bytes(), 'rebuilt bodies differ from bodies.bin')
         print('two clean offline builds agree;', len(models), 'bodies equal to bodies.bin')
     rec, fs = load()
