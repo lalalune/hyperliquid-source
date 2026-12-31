@@ -8,7 +8,7 @@ here = Path(__file__).resolve().parent
 prior = runpy.run_path(str(here.parent/'split-stops/replay.py'))
 s, weight, image, builds, Base = (prior[k] for k in ('s','weight','image','builds','JoinedSplit'))
 builds.__globals__['here'] = here
-print('credit FDE', *map(hex,image.exact_fde(s.CREDIT)))
+print('credit FDE', *map(hex,image.exact_fde(s.CREDIT)), flush=True)
 table = {}
 Base.on_amount.__globals__['table'] = table
 inner = weight['shared']['Shared'](weight['image'])
@@ -18,7 +18,7 @@ for start,fault in product([-8000000,4000000,0],range(2)):
 
 helpers = runpy.run_path(str(here.parent/'base-movements/replay.py'))
 for name in ('debit','credit','entry'):
-    print(name,*map(hex,image.exact_fde(helpers[name])))
+    print(name,*map(hex,image.exact_fde(helpers[name])), flush=True)
 
 
 class Rows(Base):
@@ -69,14 +69,14 @@ rows = [(start,0,key,left,right,2,balance,mode,s.to_bits(rate))
                 [0,1000000],range(3),[0.,0.1,2.,float('inf')])]
 good = Rows()
 expected = [good.sample(row) for row in rows]
-print(Counter(x.split()[0] for x in expected))
+print(Counter(x.split()[0] for x in expected), flush=True)
 for token in ['second ', 'error ', 'C7,', 'C3,', '0:1', 'C3]']:
     found = [i for i,line in enumerate(expected) if token in line]
     if found:
         i = found[0]
-        print(token,len(found),rows[i],expected[i])
+        print(token,len(found),rows[i],expected[i], flush=True)
 builds([' '.join(map(str,row))+'\n' for row in rows], expected)
 for i in (0,7,3):
     changed = sum(good.sample(row,i)!=out for row,out in zip(rows,expected,strict=True))
     assert changed
-    print('omit membership',i,changed)
+    print('omit membership',i,changed, flush=True)
