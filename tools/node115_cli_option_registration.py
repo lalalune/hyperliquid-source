@@ -51,8 +51,12 @@ class Image:
         # Exact ints must also stay within qword width, no wrap.
         require(0 <= va < 1 << 64 and 0 <= size < 1 << 64
                 and va + size <= 1 << 64, 'unique file-backed VA')
+        # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+        # debug) is not mapped at its sh_addr, so resolving a VA
+        # through it fabricates bytes for unmapped memory (cf.
+        # the flags & 2 gate in sibling VA-mapping helpers).
         matches = [s['offset'] + va - s['address'] for s in self.sections
-                   if s['type'] != 8 and s['address'] <= va
+                   if s['type'] != 8 and s.get('flags', 2) & 2 and s['address'] <= va
                    and va + size <= s['address'] + s['size']]
         require(size >= 0 and len(matches) == 1, 'unique file-backed VA')
         return matches[0]
