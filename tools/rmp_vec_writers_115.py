@@ -24,6 +24,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -100,7 +120,7 @@ class Env:
     def _move(self, mem, old, size):
         new = self._new(size)
         if new:
-            for i in range(min(self.blocks.get(old, 0), size)):
+            for i in range(min(_get_strict(self.blocks, old, 0), size)):
                 if old + i in mem:
                     mem[new + i] = mem[old + i]
         return new
@@ -390,18 +410,18 @@ class RMachine(core.Machine):
         self.env = env
         self.roles = {}
         for slot, role in SLOTS.items():
-            target = image.slots.get(slot)
+            target = _get_strict(image.slots, slot)
             if target is None:
                 target = SENTINEL_MEMCPY
                 image.slots[slot] = target
             self.roles[target] = role
 
     def call(self, target, where):
-        role = self.roles.get(target)
+        role = _get_strict(self.roles, target)
         if role is None:
             super().call(target, where)
             return
-        args = [self.get(r, 64) for r in (core.RDI, core.RSI, core.RDX)]
+        args = [_get_strict(self, r, 64) for r in (core.RDI, core.RSI, core.RDX)]
         env, mem = self.env, self.mem
         if role == "malloc":
             result = env.malloc(mem, args[0])
@@ -444,8 +464,8 @@ class RMachine(core.Machine):
             two, data = key[1], self.image.data
             operand = self.operand(insn)
             reg = ((data[insn.modrm] >> 3) & 7) | rexr
-            count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else self.get(core.RCX, 8)
-            value, fill = self.read(operand, bits), self.get(reg, bits)
+            count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else _get_strict(self, core.RCX, 8)
+            value, fill = self.read(operand, bits), _get_strict(self, reg, bits)
             if value is None or fill is None or count is None:
                 core.fail(f"double shift of an unknown value at {here:#x}")
             count &= 63 if bits == 64 else 31
@@ -466,7 +486,7 @@ class RMachine(core.Machine):
             return
         if len(key) == 2 and 0xc8 <= key[1] <= 0xcf:
             reg = (key[1] & 7) | ((insn.rex & 1) << 3)
-            value = self.get(reg, bits)
+            value = _get_strict(self, reg, bits)
             size = bits // 8
             self.put(reg, bits, int.from_bytes(value.to_bytes(size, "little"), "big"))
             return
@@ -570,12 +590,12 @@ def run_machine(spec, image, keep=None):
     ret = ()
     if how == "ret":
         for reg, value in CALLEE_SAVED.items():
-            if m.get(reg, 64) != value:
+            if _get_strict(m, reg, 64) != value:
                 how = "clobbered"
         if fn == "marker":
-            ret = (m.get(core.RAX, 64),)
+            ret = (_get_strict(m, core.RAX, 64),)
         elif fn == "str":
-            ret = (m.get(core.RAX, 64), m.get(core.RDX, 64))
+            ret = (_get_strict(m, core.RAX, 64), _get_strict(m, core.RDX, 64))
     if keep is not None:
         keep["mem"] = mem
     return snapshot(env, mem, how, ret), m.seen
@@ -592,8 +612,8 @@ def machine_bytes(spec, image):
 
 def snapshot(env, mem, how, ret):
     cap, ptr, length = (rd(mem, VEC + o, 8) for o in (0, 8, 0x10))
-    body = bytes(mem.get(ptr + i, 0x100) & 0xff if (ptr + i) in mem else 0xee for i in range(min(length, 1 << 17)))
-    out = bytes(mem.get(OUT + i, 0x100) & 0xff for i in range(32))
+    body = bytes(_get_strict(mem, ptr + i, 0x100) & 0xff if (ptr + i) in mem else 0xee for i in range(min(length, 1 << 17)))
+    out = bytes(_get_strict(mem, OUT + i, 0x100) & 0xff for i in range(32))
     return (how, ret, cap, ptr, length, hashlib.sha256(body).hexdigest()[:16], out.hex(), tuple(env.log))
 
 
@@ -872,8 +892,8 @@ def main(argv=None):
         n += 1
         executed.update(seen)
         key = (spec["fn"], got[0], got[1][0] if got[1] else -1)
-        outcomes[key] = outcomes.get(key, 0) + 1
-        counts[spec["fn"]] = counts.get(spec["fn"], 0) + 1
+        outcomes[key] = _get_strict(outcomes, key, 0) + 1
+        counts[spec["fn"]] = _get_strict(counts, spec["fn"], 0) + 1
         if expected != got:
             mismatches += 1
         if n % 2 == 0:
@@ -894,7 +914,7 @@ def main(argv=None):
     (out / "controls.tsv").write_text("kind\tmutation\tdetected\n" + "".join(
         "%s\t%s\t%d\n" % (kind, label, 1 if hit else 0) for kind, label, hit in controls if hit))
     (out / "equivalent-mutants.tsv").write_text("mutation\treason\n" + "".join(
-        "%s\t%s\n" % (label, EQUIVALENT_REASON.get(label, "no executed path depends on it"))
+        "%s\t%s\n" % (label, _get_strict(EQUIVALENT_REASON, label, "no executed path depends on it"))
         for kind, label, hit in equivalent))
     summary = {"cases": n, "mismatches": mismatches, "negative_controls": len(controls),
                "negative_detected": detected, "equivalent": len(equivalent), "per_function": counts}
