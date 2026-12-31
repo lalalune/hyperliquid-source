@@ -585,7 +585,7 @@ def check_registry_and_stage(
     with tempfile.NamedTemporaryFile(
         mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
     ) as tf:
-        json.dump(mini_reg, tf)
+        json.dump(mini_reg, tf, sort_keys=True)
         tf.flush()
         cov = bp.load_coverage(ROOT, str(Path(tf.name).relative_to(ROOT)), comps)
 
@@ -753,7 +753,7 @@ def generate_and_verify(generate: bool, double_build: bool) -> dict:
         "negative_controls": neg,
         "records": records,
     }
-    comp_text = json.dumps(doc, indent=2) + "\n"
+    comp_text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
 
     if generate:
         unlinked_path.write_bytes(unlinked_blob)
@@ -805,7 +805,7 @@ def main() -> None:
     )
     args = ap.parse_args()
     out = generate_and_verify(generate=args.generate, double_build=args.double_build)
-    print(json.dumps(out, indent=2))
+    print(json.dumps(out, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
