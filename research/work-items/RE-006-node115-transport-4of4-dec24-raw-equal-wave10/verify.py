@@ -339,11 +339,11 @@ def main():
     args, target = ap.parse_args(), uc.load_target()
     if args.rebuild:
         rebuild(target)
-    derived = json.loads(json.dumps(derive(Node(target))))
+    derived = json.loads(json.dumps(derive(Node(target)), sort_keys=True))
     if args.write:
         rule = {k: v for k, v in derived.items() if k != 'windows'}
-        (HERE / 'records.json').write_text(json.dumps(derived['windows'], indent=1) + '\n')
-        (HERE / 'rule.json').write_text(json.dumps(rule, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(derived['windows'], indent=1, sort_keys=True) + '\n')
+        (HERE / 'rule.json').write_text(json.dumps(rule, indent=1, sort_keys=True) + '\n')
         (HERE / 'placed.bin').write_bytes(b''.join(fill(r) for r in derived['windows']))
     data = dict(json.loads((HERE / 'rule.json').read_text()), windows=json.loads((HERE / 'records.json').read_text()))
     check(target, data, derived)
