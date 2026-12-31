@@ -161,7 +161,7 @@ def main():
     result=dict(target_sha256=p.SHA,dependency_sha256=p.digest(DEP.read_bytes()),capstone=capstone.__version__,fdes=fdes,
                 slot=hex(SLOT),slot_callers=xrefs,normal_owner_call_sequences=[[hex(a) for a in row] for row in expected],fields=tables,
                 controls=controls,round_algebra_boundaries=boundary,selected_instructions=len(selected))
-    for name,data in [('observations.json',json.dumps(result,indent=2)+'\n'),('raw.tsv',raw)]:
+    for name,data in [('observations.json',json.dumps(result,indent=2, sort_keys=True)+'\n'),('raw.tsv',raw)]:
         path=HERE/name
         if '--record' in sys.argv and not path.exists():path.write_text(data)
         require(path.read_text()==data,'snapshot '+name)
