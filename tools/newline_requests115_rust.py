@@ -3,6 +3,26 @@ from pathlib import Path
 import copy,gzip,hashlib,importlib.util,itertools,json,struct,subprocess,sys
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -151,7 +171,7 @@ def corpus():
   data=bytearray(b'a'*case['length'])
   for i in case['lf']:data[i]=10
   for i in case.get('high',[]):data[i]=0x80 if i%2 else 0xff
-  index=max([case['fail_at'] if case['fail_at'] is not None else -1,*map(int,case.get('mutations',{}))]);actions=[(int(i==case['fail_at']),int(str(i) in case.get('mutations',{})),case.get('mutations',{}).get(str(i),0)) for i in range(index+1)]
+  index=max([case['fail_at'] if case['fail_at'] is not None else -1,*map(int,case.get('mutations',{}))]);actions=[(int(i==case['fail_at']),int(str(i) in case.get('mutations',{})),_get_strict(case.get('mutations',{}), str(i), 0)) for i in range(index+1)]
   for alignment in vectors['alignments']:
    trace=oracle.abstract_trace(bytes(data),case['initial'],case['fail_at'],alignment,case.get('mutations',{}));require(trace[:3]==(case['calls'],case['final'],case['return']),'Existing frozen trace changed')
    if 'entry_flags' in case:require(trace[3]==case['entry_flags'],'Existing frozen entry flags changed')
