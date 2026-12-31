@@ -11,6 +11,26 @@ counted-release shape are shared with the SystemClock sibling
 translator -> registry find -> entry factory -> shared_ptr install,
 with the three code-4 error arms.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 MANAGER = 0x607D190
 INVOKER = 0x60809E0
@@ -155,7 +175,7 @@ def copy_record(out, src):
     # writing any destination field.
     plan = {"+0x00": _exact(src["+0x00"], "record offset", 0xFFFFFFFF)}
     for member in ("+0x08", "+0x28", "+0x48", "+0x68", "+0x88"):
-        src_member = src.get(member, 0)
+        src_member = _get_strict(src, member, 0)
         if isinstance(src_member, dict) \
                 and not _is_null_qword(src_member.get("manager")):
             plan[member] = {
@@ -171,7 +191,7 @@ def copy_record(out, src):
     for field in ("+0x10", "+0x30", "+0x38", "+0x40", "+0x50", "+0x58",
                   "+0x60", "+0x70", "+0x78", "+0x80", "+0x90", "+0x98",
                   "+0xa0"):
-        plan[field] = _exact(src.get(field, 0), "record field")
+        plan[field] = _exact(_get_strict(src, field, 0), "record field")
     plan["+0xa8"] = _exact(src["+0xa8"], "record type", 0xFFFFFFFF)
     plan["+0xac"] = _exact(src["+0xac"], "verification", 0xFFFFFFFF)
     plan["+0xb0"] = _exact(src["+0xb0"], "flags", 0xFFFFFFFF)
