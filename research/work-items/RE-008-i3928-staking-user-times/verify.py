@@ -175,7 +175,7 @@ def main():
             require(compiled == build(out / "b"), "different clean builds")
             print("Two clean builds agree including relocation symbols and literals")
         records, blob = verify(compiled, build(out / "a", True))
-    for name, payload in [("records.json", (json.dumps(records, indent=2)+"\n").encode()),
+    for name, payload in [("records.json", (json.dumps(records, indent=2, sort_keys=True)+"\n").encode()),
                           ("bodies.bin", blob)]:
         path = HERE / name
         if args.write:
