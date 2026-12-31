@@ -313,8 +313,12 @@ def va_offset(secs, va, size):
     # (size=True reads one byte) the caller never named as ints.
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid byte range')
+    # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+    # debug) is not mapped at its sh_addr, so resolving a VA
+    # through it fabricates bytes for unmapped memory (cf.
+    # the flags & 2 gate in sibling VA-mapping helpers).
     matches = [s for s in secs if s['type'] != 8 and s['size'] and
-               s['address'] <= va and va + size <= s['address'] + s['size']]
+               s.get('flags', 2) & 2 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('range is not uniquely file backed')
     return matches[0]['offset'] + va - matches[0]['address']
