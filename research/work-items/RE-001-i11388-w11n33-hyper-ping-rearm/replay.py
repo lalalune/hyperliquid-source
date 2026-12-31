@@ -137,5 +137,5 @@ def main():
     print(json.dumps({'target_sha256':SHA,'static_fde':[hex(START),hex(END)],'rust_cases':len(cases),
         'outcomes':{str(k):sum(y[1]==k for y in got) for k in range(4)},'rejected_byte_or_extent_controls':negative,'rejected_rust_semantic_mutants':semantic_controls,
         'two_objects_equal':True,'raw_equal':comparison['raw_equal'],'relocation_normalized_equal':comparison['relocation_normalized_equal'],
-        'unmasked_mismatch_offsets':comparison['unmasked_mismatch_offsets'],'captured_code_executed':False},indent=2))
+        'unmasked_mismatch_offsets':comparison['unmasked_mismatch_offsets'],'captured_code_executed':False},indent=2), flush=True)
 if __name__=='__main__':main()
