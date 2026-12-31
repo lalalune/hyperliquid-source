@@ -209,7 +209,7 @@ def main() -> int:
     args = ap.parse_args()
 
     doc = verify_bindings(ROOT)
-    out_bytes = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+    out_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
     target_json = HERE / "records.json"
     if args.write:
         target_json.write_bytes(out_bytes)
