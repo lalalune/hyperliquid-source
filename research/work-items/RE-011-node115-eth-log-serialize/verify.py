@@ -34,6 +34,15 @@ TRIPLE = "x86_64-unknown-linux-gnu"
 FLAGS = "-Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax -Awarnings -C save-temps"
 
 
+def _strict_object_pairs_226_0334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Target:
     def __init__(self):
         self.data = (ROOT / TARGET).read_bytes()
@@ -289,7 +298,7 @@ def main():
     if args.generate:
         generate()
     target = Target()
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_226_0334)
     blob = (PACKET / "bodies.bin").read_bytes()
     verify(target, doc, blob)
     recs = doc["records"]
