@@ -144,7 +144,7 @@ def objects(directory):
                          relocations=[dict(offset=0, width=8, kind=8, addend=int(r["name_address"], 16))]))
     (HERE / "probe.bin").write_bytes(blob)
     (HERE / "records.json").write_text(json.dumps(dict(target_sha256=SHA, probe_sha256=digest(blob),
-                                                       probe_records=len(found), records=rows), indent=1) + NL)
+                                                       probe_records=len(found), records=rows), indent=1, sort_keys=True) + NL)
     print("probe Location sections", len(found), "for", len(rows), "#115 records")
 
 
@@ -184,7 +184,7 @@ def register():
             boundary_basis="24-byte Location object (RELATIVE word to a dependency file name, length, line, column); the probe emits it as a complete input section",
             evidence=REL + "/records.json",
             relocations=dict(path=REL + "/records.json", pointer=["records", i, "relocations"])))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(",", ":")) + NL)
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(",", ":"), sort_keys=True) + NL)
     print("registered", len(windows), "data windows", 24 * len(windows), "B")
 
 
