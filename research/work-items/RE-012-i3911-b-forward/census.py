@@ -182,7 +182,7 @@ if __name__ == '__main__':
     rows = registry(REV) if args.write else json.loads(base.read_text())['selection']
     if args.owners:
         owners = crosscheck(rows, args.owners)
-        data = json.dumps(owners, indent=2)+'\n'
+        data = json.dumps(owners, indent=2, sort_keys=True)+'\n'
         out = HERE / 'ownership.json'
         if args.write:
             out.write_text(data)
@@ -190,7 +190,7 @@ if __name__ == '__main__':
             require(out.read_text() == data, 'ownership comparison changed')
         print('different', len(owners['different']), 'additional', len(owners['additional']))
     result = census(rows)
-    text = json.dumps(dict(selection=rows, evidence=result), indent=2)+'\n'
+    text = json.dumps(dict(selection=rows, evidence=result), indent=2, sort_keys=True)+'\n'
     if args.write:
         base.write_text(text)
     else:
