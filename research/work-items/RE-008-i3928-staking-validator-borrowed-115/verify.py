@@ -182,7 +182,7 @@ def run(spec):
             print("Rejected", old, "->", new, len(changed), digest(changed))
     if args.write:
         binary.write_bytes(body)
-        records.write_text(json.dumps(report, indent=2) + "\n")
+        records.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     require(binary.read_bytes() == body and json.loads(records.read_text()) == report, "saved evidence")
 
 
