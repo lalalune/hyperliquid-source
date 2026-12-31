@@ -314,7 +314,7 @@ def main() -> int:
                 },
                 "records": records,
             }
-            (PACKET / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+            (PACKET / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
 
     bodies = (PACKET / "bodies.bin").read_bytes()
     rec_doc = json.loads((PACKET / "records.json").read_text())
