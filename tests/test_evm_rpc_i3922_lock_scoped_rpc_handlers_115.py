@@ -136,7 +136,7 @@ class TestEvmRpcI3922LockScopedRpcHandlers115(unittest.TestCase):
         work_dir.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=work_dir) as td:
             staged = Path(td) / "staged-byte-windows.json"
-            staged.write_text(json.dumps(bw), encoding="utf-8")
+            staged.write_text(json.dumps(bw, sort_keys=True), encoding="utf-8")
             cov = load_coverage(REPO_ROOT, staged.relative_to(REPO_ROOT), components)
             evm_rpc = cov["components"]["evm-rpc"]
             self.assertGreaterEqual(evm_rpc["windows"], 21)
