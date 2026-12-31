@@ -10,7 +10,7 @@ the CStaking map visitor (which loads the pending_withdrawals field name) and on
 direct caller loads the CStaking struct text; the registry shows the reader under staking. Negative controls
 must be rejected. The binary is read as data and never run.
 """
-import csv, gzip, hashlib, sys
+import csv, gzip, hashlib, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -58,10 +58,21 @@ def graph_ok(img, users, E, R, owners, start):
 def load_graph():
     E, R = dict(), dict()
     for r in csv.DictReader((HERE / 'graph.tsv').open(), delimiter=chr(9)):
+        if r['kind'] not in ('E', 'R') or None in r or None in r.values():
+            raise ValueError('malformed graph row: %r' % (r,))
+        if not re.fullmatch(r'0x[0-9a-f]+', r['function']):
+            raise ValueError('malformed graph function: %r' % (r['function'],))
+        function = int(r['function'], 16)
+        if function in E or function in R:
+            raise ValueError('duplicate graph row: %s' % r['function'])
         if r['kind'] == 'E':
-            E[int(r['function'], 16)] = set(int(x, 16) for x in r['callers'].split(',') if x)
+            callers = r['callers'].split(',')
+            if not callers or len(set(callers)) != len(callers) or not all(
+                    re.fullmatch(r'0x[0-9a-f]+', x) for x in callers):
+                raise ValueError('malformed graph callers: %r' % (r['callers'],))
+            E[function] = set(int(x, 16) for x in callers)
         else:
-            R[int(r['function'], 16)] = r['size_or_token']
+            R[function] = r['size_or_token']
     return E, R
 
 
