@@ -38,8 +38,8 @@ def main(directory, write):
         probe, objects, _, merged, fp = j.probe(directory.resolve(), Path(tmp))
     pools, fragments, _ = j.merge_addresses(probe, merged, ro.data(), rb)
     require(fragments == q["merge_classes"], "linked fragments")
-    print(j.db.prior.TARGET, "node #115")
-    print(fp, "live input hash, matches entire earlier build:", fp == q["live_inputs_sha256"])
+    print(j.db.prior.TARGET, "node #115", flush=True)
+    print(fp, "live input hash, matches entire earlier build:", fp == q["live_inputs_sha256"], flush=True)
     by_va = {a:key for key, a in pools.items()}
     require(len(by_va) == len(pools), "distinct pool starts")
     windows = {r["start"]:r for r in bp.load_registry(ROOT,"research/byte-windows.json")["windows"]
@@ -86,8 +86,8 @@ def main(directory, write):
             interior += bool(delta)
             refs[a].append([hex(f), hex(i.address), i.bytes.hex(), off, add, delta,
                             b["unit"], obj.names[owner], value])
-    print(len(wrong), "source mismatches,", omitted, "omitted operands,", interior, "interior references")
-    print(len({r[0] for v in refs.values() for r in v}), "consumers,", sum(map(len, refs.values())), "xrefs")
+    print(len(wrong), "source mismatches,", omitted, "omitted operands,", interior, "interior references", flush=True)
+    print(len({r[0] for v in refs.values() for r in v}), "consumers,", sum(map(len, refs.values())), "xrefs", flush=True)
     rows, records, compiled = [], [], bytearray()
     for a, xrefs in sorted(refs.items()):
         strings, width, data = by_va[a]
@@ -112,9 +112,9 @@ def main(directory, write):
                          source=dict(path=SOURCE, encoding="binary", offset=len(compiled),
                                      length=n, body_sha256=h)))
         compiled.extend(data)
-    print(hex(min(refs)), hex(max(refs)), "first and last starts")
-    print(len(rows), "units,", len(compiled), "bytes")
-    print(digest(compiled), "compiled.bin")
+    print(hex(min(refs)), hex(max(refs)), "first and last starts", flush=True)
+    print(len(rows), "units,", len(compiled), "bytes", flush=True)
+    print(digest(compiled), "compiled.bin", flush=True)
     report = (json.dumps(dict(target_sha256=q["target_sha256"], input_sha256=fp,
                               mismatched_bodies=wrong, fragments=records),
                          separators=(",", ":"))+"\n").encode()
@@ -136,7 +136,7 @@ def main(directory, write):
     checked = [r for r in coverage["data_windows"] if r["evidence"] == REPORT]
     require(len(checked) == len(rows) and all(r["raw_equal"] and not r["relocation_bytes"]
             for r in checked), "coverage")
-    print("Raw equal without masks. Both shifts and selected bit flips rejected for every section.")
+    print("Raw equal without masks. Both shifts and selected bit flips rejected for every section.", flush=True)
 
 
 if __name__ == "__main__":
