@@ -11,6 +11,26 @@ levels and then calls itself for deeper levels; that unrolling is an
 implementation detail and is not modelled, because the observable
 disposal order is the same recursive post-order at every depth.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 NODE_SIZE = 0x50
 MASK64 = (1 << 64) - 1
@@ -166,7 +186,7 @@ def _validate_tree(node):
         _check_node(node)
         ref = _null_to_none(node.ref)
         if ref is not None:
-            ref_releases[id(ref)] = ref_releases.get(id(ref), 0) + 1
+            ref_releases[id(ref)] = _get_strict(ref_releases, id(ref), 0) + 1
             if ref_releases[id(ref)] > ref.owners:
                 raise ValueError(
                     f"ref {ref.name!r} released more times than it has owners")
