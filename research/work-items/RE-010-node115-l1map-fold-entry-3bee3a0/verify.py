@@ -330,7 +330,7 @@ def generate() -> None:
             "the window is registered in research/byte-windows/pr-triage-a-action-dispatch-l1map-fold-3bee3a0.json."
         ),
     }
-    (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    (HERE / "evidence.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Generated body.bin ({len(sb)} B) and evidence.json; relocation_qualified={res['relocation_qualified']}")
 
 
