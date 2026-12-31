@@ -23,6 +23,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -375,7 +395,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1060,7 +1080,7 @@ def model(c, mut=frozenset()):
     def lookup(a):
         if c["items"] == 0 and "ignore_items" not in mut:
             return None
-        return accts.get(a)
+        return _get_strict(accts, a)
 
     def push(runs):
         if st["len"] == st["cap"]:
@@ -1868,13 +1888,13 @@ def outcome(c, got):
         return "error"
     kind, code = got["ret"]
     if kind == "panic":
-        return {MSG_FROM: "panic/from-missing", MSG_TO: "panic/to-missing", MSG_TO_ZERO: "panic/to-missing-zero",
-                MSG_SELF: "panic/self-missing"}.get(code, "panic/other")
+        return _get_strict({MSG_FROM: "panic/from-missing", MSG_TO: "panic/to-missing", MSG_TO_ZERO: "panic/to-missing-zero",
+                MSG_SELF: "panic/self-missing"}, code, "panic/other")
     if c["from"] == c["to"]:
         return "self/" + ("sufficient" if code == R_OK else "insufficient")
     if c["value"] == 0:
         return "zero-value/ok"
-    name = {R_INSUFFICIENT: "insufficient", R_OVERFLOW: "overflow", R_OK: "transferred"}.get(code, f"r{code}")
+    name = _get_strict({R_INSUFFICIENT: "insufficient", R_OVERFLOW: "overflow", R_OK: "transferred"}, code, f"r{code}")
     return "transfer/" + name
 
 
@@ -1885,7 +1905,7 @@ def run_stream(fh, runner, digest, classes, sample_header):
     for i, c, line, ok, oc in runner():
         bad += not ok
         n += 1
-        classes[oc] = classes.get(oc, 0) + 1
+        classes[oc] = _get_strict(classes, oc, 0) + 1
         digest.update(f"{i}\t{line}\t{ok}\n".encode())
         if i % SAMPLE_EVERY == 0 or not ok:
             fh.write(f"{i}\t{c['mode']}\t{oc}\t{line}\t{'yes' if ok else 'NO'}\n")
@@ -1908,8 +1928,8 @@ def generate(out):
             except ToolError as exc:
                 got, ok = {"error": str(exc)}, False
             inp = (f"from={c['from'].hex()[:8]},to={c['to'].hex()[:8]},value={wtag(c['value'])},"
-                   f"fbal={wtag(c['accts'].get(c['from'], {}).get('bal'))},"
-                   f"tbal={wtag(c['accts'].get(c['to'], {}).get('bal'))},j={c['jlen']}/{c['jcap']},"
+                   f"fbal={wtag(_get_strict(c['accts'], c['from'], {}).get('bal'))},"
+                   f"tbal={wtag(_get_strict(c['accts'], c['to'], {}).get('bal'))},j={c['jlen']}/{c['jcap']},"
                    f"items={c['items']}/{c['buckets']}")
             if "error" in got:
                 res = got["error"]
