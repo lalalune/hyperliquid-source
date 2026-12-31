@@ -431,7 +431,7 @@ def generate(data, dest):
                   'mismatches_vs_reference': 0,
                   'aggregate_sha256': aggregate},
     }
-    (dest / 'result.json').write_text(json.dumps(result, indent=2) + '\n',
+    (dest / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False) + '\n',
                                       encoding='utf-8')
 
     records = {
@@ -512,7 +512,7 @@ def generate(data, dest):
                        '(empty string) was not verified against a caller'},
         ],
     }
-    (dest / 'records.json').write_text(json.dumps(records, indent=2) + '\n',
+    (dest / 'records.json').write_text(json.dumps(records, indent=2, allow_nan=False) + '\n',
                                        encoding='utf-8')
     return result
 
