@@ -49,6 +49,15 @@ TARGETS = [
 RELOC_WIDTH = {2: 4, 4: 4, 9: 4, 41: 4, 42: 4}
 
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -243,7 +252,7 @@ def check():
     verify_target_elf()
     text_addr, _, text_data = load_text_section(TARGET_ELF)
     fdes = load_fde_map()
-    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_222_0134)
     assert doc["target_sha256"] == TARGET_SHA256
     bodies = (HERE / "bodies.bin").read_bytes()
     assert sha256_bytes(bodies) == doc["bodies_sha256"]
