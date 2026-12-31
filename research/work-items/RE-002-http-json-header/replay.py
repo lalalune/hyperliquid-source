@@ -119,7 +119,7 @@ def emit(name, data):
 
 def main():
     site = caller()
-    print('Linux x86-64 #115', SHA, site['literals'])
+    print('Linux x86-64 #115', SHA, site['literals'], flush=True)
     builds = {}
     for mode in ('import', 'base', 'high', 'units', 'newer'):
         x, y = [measure(Path('work/http-header-115')/d, mode) for d in ('c', 'd')]
@@ -129,11 +129,11 @@ def main():
         if mode == 'import':
             code = body
         print(mode, 'two builds, two symbols', len(body), digest(body),
-              row.get('raw_equal_bytes'), row.get('equal_non_relocation_bytes'))
+              row.get('raw_equal_bytes'), row.get('equal_non_relocation_bytes'), flush=True)
         for a, h in row.get('helpers', {}).items():
-            print(a, h['source_length'], h['end']-h['start'], h.get('relocation_qualified'))
+            print(a, h['source_length'], h['end']-h['start'], h.get('relocation_qualified'), flush=True)
         for a, r in row.get('methods', {}).items():
-            print(a, r['raw_equal_bytes'], r['bytes'], r['equal_non_relocation_bytes'])
+            print(a, r['raw_equal_bytes'], r['bytes'], r['equal_non_relocation_bytes'], flush=True)
     assert len({r['lock'] for r in builds.values()}) == 2
     assert builds['high']['source_body_sha256'] == digest(code)
     doc = dict(target_sha256=SHA, bodies_sha256=digest(code), caller=site,
