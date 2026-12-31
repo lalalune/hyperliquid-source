@@ -549,7 +549,7 @@ def main():
             for e in models[-1]['fields']:
                 if e['kind'] in (2, 4, 9, 41, 42) and not {'data', 'table', 'object'} & set(e) and e['target'] != 'relaxed':
                     referents[e['symbol'], e['target']] = basis(node, b, e['symbol'], e['target'])
-        doc = json.dumps(dict(target_sha256=SHA, models=models, referents=[dict(symbol=a, target=t, basis=v) for (a, t), v in sorted(referents.items())]), indent=1) + '\n'
+        doc = json.dumps(dict(target_sha256=SHA, models=models, referents=[dict(symbol=a, target=t, basis=v) for (a, t), v in sorted(referents.items())]), indent=1, sort_keys=True) + '\n'
         if '--write' in sys.argv:
             (HERE / 'records.json').write_text(doc)
             (HERE / 'bodies.bin').write_bytes(blob)
