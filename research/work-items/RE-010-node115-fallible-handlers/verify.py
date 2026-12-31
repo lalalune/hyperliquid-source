@@ -183,7 +183,7 @@ def verify(write=False, rebuild=False, deps=None):
                   harness_sha256={p: d.digest((BASE/p).read_bytes()) for p in INPUTS},
                   source_sha256={p: d.digest(b) for p, b in inputs().items()},
                   capstone=d.capstone.__version__, dynamic=dynamic, totals=totals, records=records)
-    for path, text in [(record_path, json.dumps(packet, indent=2) + "\n"),
+    for path, text in [(record_path, json.dumps(packet, indent=2, sort_keys=True) + "\n"),
                        (raw_path, "\n".join(raw[i:i+64].hex() for i in range(0, len(raw), 64)) + "\n")]:
         if write:
             path.write_text(text)
