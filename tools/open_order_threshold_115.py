@@ -24,6 +24,26 @@ import math
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -134,7 +154,7 @@ class Fdes:
             self.by_start[f['start']] = f
 
     def range_of(self, start):
-        fde = self.by_start.get(start)
+        fde = _get_strict(self.by_start, start)
         if fde is None:
             raise EvidenceError(f'no FDE starts at {start:#x}')
         return {'start': fde['start'], 'end': fde['end'], 'fde': fde['fde']}
@@ -159,7 +179,7 @@ def decode_one(code, i, va):
     p66 = rep = False
     while code[i] in (0x66, 0xf2, 0xf3, 0x2e):
         p66 |= code[i] == 0x66
-        rep = {0xf2: 'f2', 0xf3: 'f3'}.get(code[i], rep)
+        rep = _get_strict({0xf2: 'f2', 0xf3: 'f3'}, code[i], rep)
         i += 1
     rex = code[i] if code[i] & 0xf0 == 0x40 else 0
     i += 1 if rex else 0
@@ -801,7 +821,7 @@ class Machine:
             self.store(self.regs[4], 8, ins.va + ins.size)
             self.run(self.real[target])
             return
-        stub = self.stubs.get(target)
+        stub = _get_strict(self.stubs, target)
         if stub is None:
             raise Unmodelled(f'{ins.va:#x}: call {target:#x}')
         stub()
@@ -809,7 +829,7 @@ class Machine:
     def run(self, entry, limit=60000):
         rip = entry
         for _ in range(limit):
-            ins = self.code.get(rip)
+            ins = _get_strict(self.code, rip)
             if ins is None:
                 raise Unmodelled(f'no instruction at {rip:#x}')
             if rip in self.stops:
@@ -1478,7 +1498,7 @@ def map_shape(entries, key):
 def head_name(head):
     if type(head) not in (int, str):
         raise ValueError('head_name requires exact int/str head')
-    return head if head == 'panic' else {HEAD_PASS: 'pass', HEAD_REJECT: 'reject'}.get(head, hex(head))
+    return head if head == 'panic' else _get_strict({HEAD_PASS: 'pass', HEAD_REJECT: 'reject'}, head, hex(head))
 
 
 def sweep(ctx, vector_rows):
@@ -1504,9 +1524,9 @@ def sweep(ctx, vector_rows):
             for k, s in got['taken'].items():
                 taken.setdefault(k, set()).update(s)
             name = head_name(want['head'])
-            stats['heads'][(copy['name'], name)] = stats['heads'].get((copy['name'], name), 0) + 1
+            stats['heads'][(copy['name'], name)] = _get_strict(stats['heads'], (copy['name'], name), 0) + 1
             for e in want['events']:
-                stats['events'][e[0]] = stats['events'].get(e[0], 0) + 1
+                stats['events'][e[0]] = _get_strict(stats['events'], e[0], 0) + 1
             if i % SAMPLE_EVERY == 0:
                 vector_rows.append((copy['name'], i, v['kind'], key_class(v, ctx), map_shape(v['count_entries'], v['key']),
                                     len(v['books']), map_shape(v['second_entries'], v['key']),
