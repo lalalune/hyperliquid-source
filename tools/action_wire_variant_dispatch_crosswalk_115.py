@@ -7,6 +7,22 @@ import json
 import struct
 import sys
 
+
+def _isascii_strict(value):
+    """value.isascii() refusing empty text.
+
+    A computed string that silently collapsed to "" reports
+    "".isascii() == True (vacuously), so an empty field passes
+    the ascii check and only a downstream check, if any, catches
+    it with a generic error instead of failing where the text
+    was produced. Reject empty str/bytes text; every other call
+    delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) and not value:
+        raise ValueError("isascii text is empty; refusing vacuous ascii pass")
+    return value.isascii()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections  # noqa: E402
@@ -148,7 +164,7 @@ def check_image(image, variants=None):
         if type(variant) is not str or type(wire_name) is not str \
                 or type(tag_rule) is not str \
                 or type(raw_index) is not str \
-                or not raw_index.isascii() or not raw_index.isdigit():
+                or not _isascii_strict(raw_index) or not raw_index.isdigit():
             raise EvidenceError("malformed serializer variant row")
         index = int(raw_index, 10)
         if str(index) != raw_index:
