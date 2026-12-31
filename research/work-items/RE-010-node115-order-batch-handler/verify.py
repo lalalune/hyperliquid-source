@@ -230,7 +230,7 @@ def verify(write=False):
                       "tools/order_gate_checks_115.py", "tools/decimal_scaled_u64.py",
                       "src/action-wire/src/delay/seconds.rs", "src/action-dispatch/src/order_batch.rs",
                       "src/action-dispatch/tests/order_batch.rs"]})
-    for path, text in [(HERE / "records.json", json.dumps(packet, indent=2) + "\n"),
+    for path, text in [(HERE / "records.json", json.dumps(packet, indent=2, sort_keys=True) + "\n"),
                        (HERE / "paths.tsv", vectors)]:
         if write:
             path.write_text(text)
