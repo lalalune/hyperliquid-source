@@ -29,11 +29,23 @@ binary claim. The selector flag and global byte are single bytes and the
 count is a dword, so integer inputs are read at that native width.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 
 
 def _is_null_qword(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # Pointer qwords (the selector at holder +0x10 and the copied
     # pair's control pointer) read an exact-int spelling wrapping
     # to 0 as the same null as None; opaque tokens stay live.
