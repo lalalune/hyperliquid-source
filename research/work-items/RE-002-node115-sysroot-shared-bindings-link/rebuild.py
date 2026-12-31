@@ -250,7 +250,7 @@ def generate(root, libdir):
             report["initial_failures"] = failures
             report["witness_report_sha256"] = digest(answers["linked-comparison.json"])
         answers[mode+"-code.bin"] = bytes(code)
-        answers[mode+"-comparison.json"] = (json.dumps(report, indent=2) + "\n").encode()
+        answers[mode+"-comparison.json"] = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
     return answers
 
 
