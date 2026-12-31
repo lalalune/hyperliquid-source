@@ -50,7 +50,7 @@ class InventoryDuplicateKeyTests(unittest.TestCase):
             'vendored_crates': {}, 'forked_crates': {}, 'std_deps': {},
             'registry_crates': {},
         }
-        doc = _load_text(json.dumps(inventory))
+        doc = _load_text(json.dumps(inventory, sort_keys=True))
         self.assertEqual(doc['fde_count_eh_frame_hdr'], 1)
 
 
