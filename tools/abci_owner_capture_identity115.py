@@ -76,6 +76,8 @@ def _exact_section_rows(rows):
 
 
 def _exact_table(data, sec, label):
+    if type(data) is not bytes or type(sec) is not dict or type(sec.get('offset')) is not int or type(sec.get('size')) is not int or sec['offset'] < 0 or sec['size'] < 0:
+        raise ValueError(f'{label} table is truncated')
     if sec['offset'] + sec['size'] > len(data):
         raise ValueError(f'{label} table is truncated')
     return data[sec['offset']:sec['offset'] + sec['size']]
