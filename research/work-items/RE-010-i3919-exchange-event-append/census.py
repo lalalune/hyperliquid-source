@@ -250,7 +250,7 @@ def main():
                automatic_drop=dict(start=start, end=end, symbol=name, source_hex=drop.hex(), operands=fields,
                               target_hex=target.hex()),
                negative=dict(source_hex=bad.hex(), operands=bad_ops, differences=changes))
-    for name, raw in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", bodies)]:
+    for name, raw in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", bodies)]:
         if args.save:
             (HERE/name).write_bytes(raw)
         require((HERE/name).read_bytes() == raw, "archive " + name)
