@@ -68,7 +68,7 @@ class CompilerWindows(unittest.TestCase):
         row = next(w['prior_candidate'] for w in windows
                    if w['prior_candidate']['evidence'] == proof.SERIALIZERS)
         pointer = row['relocations']['pointer']
-        with patch.object(Path, 'read_bytes', lambda p: json.dumps(windows).encode()
+        with patch.object(Path, 'read_bytes', lambda p: json.dumps(windows, sort_keys=True).encode()
                           if p == archive else read(p)):
             pointer[1] += 1
             with self.assertRaisesRegex(ValueError, 'repaired serializer pointer'):
