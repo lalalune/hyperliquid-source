@@ -2397,6 +2397,8 @@ def main(argv=None):
     parser.add_argument("--cases", type=int, default=14000)
     parser.add_argument("--no-mutants", action="store_true")
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     result = analyse(args.cases, not args.no_mutants)
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
