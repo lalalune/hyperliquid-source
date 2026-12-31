@@ -381,6 +381,61 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x11 and window[pos + 1] == 0xFE and window[pos + 2] in (0x08, 0x28, 0x48) and window[pos + 3] == 0x79:
+        # AVX512F VCVTSS2USI, EVEX.LIG.F3.0F.W1
+        # 79 /r register-source form: pp=F3,
+        # m-mmmm=0F, EVEX.W=1 (r64 dest; W=0 is
+        # the r32 form), EVEX.vvvv=1111 reserved.
+        # Dest GPR is ModRM reg (EVEX.R inverted
+        # for r8-r15; EVEX.R' must be 1, checked
+        # by the 0x11 mask, which also forces the
+        # reserved P0 bits to zero), source is
+        # ModRM r/m xmm (EVEX.B inverted for
+        # xmm8-15; EVEX.X=0 with mod=3 would make
+        # the source xmm16-31).  No cc packing:
+        # no EVEX.vvvv source and no imm8.
+        # EVEX.L'L is ignored (LIG): L'L=01/10
+        # execute natively as the same scalar
+        # conversion and are accepted, L'L=11 is
+        # native #UD.  Only the plain form is
+        # accepted (EVEX.b=0, aaa=0, z=0,
+        # EVEX.V'=1, i.e. P2 in 08/28/48): a
+        # memory source (disp8 scaled by 4),
+        # EVEX.b=1 embedded rounding/SAE (L'L then
+        # selects rn/rd/ru/rz, native-valid),
+        # EVEX.b=1 with a memory source (native
+        # #UD), aaa != 0 or z=1 (native #UD; no
+        # mask applies to a GPR dest), L'L=11,
+        # EVEX.V'=0, EVEX.vvvv != 1111, EVEX.R'=0,
+        # source xmm16-31, EVEX.W=0 (r32 form),
+        # pp other than F3 (66 = vcvtpd2uqq, none
+        # = vcvtpd2udq, F2 = vcvtsd2usi, all
+        # native-valid separate instructions),
+        # m-mmmm other than 0F, opcode 78
+        # (vcvttss2usi truncating) or 7B
+        # (vcvtusi2ss), reserved EVEX bits incl.
+        # EVEX.U=0, and a legacy prefix or REX
+        # before EVEX are rejected (native #UD
+        # for L'L=11, aaa/z, EVEX.V'=0,
+        # EVEX.vvvv != 1111, EVEX.R'=0, m-mmmm
+        # other than 0F, reserved bits incl.
+        # EVEX.U=0, EVEX.b with memory, and a
+        # legacy prefix or REX; memory source,
+        # embedded rounding, W=0, pp variants,
+        # opcode 78/7B and xmm16-31 execute
+        # natively as separate variants).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vcvtss2usi memory source at %#x" % va)
+        if vex_x:
+            raise EvidenceError("vcvtss2usi source xmm16-31 at %#x" % va)
+        return finish("vcvtss2usi", ("r", reg | vex_r), ("x", rm | vex_b), 8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1496,6 +1551,50 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtss2usi":
+            # AVX512F VCVTSS2USI, EVEX.LIG.F3.0F.W1
+            # 79 /r, register source: the low
+            # float32 of the source xmm (row.b,
+            # ModRM r/m; upper source bits ignored)
+            # is converted to an unsigned 64-bit
+            # integer in the dest GPR (row.a, ModRM
+            # reg), fully overwriting it.  Rounding
+            # is round-to-nearest-even, the MXCSR
+            # default (no MXCSR is modelled, and
+            # the EVEX.b embedded-rounding forms
+            # are rejected at decode): 2.5 -> 2,
+            # 3.5 -> 4, 0.5 -> 0, 1.5 -> 2 and
+            # -0.5 -> 0 natively.  A NaN, an
+            # infinity, or a rounded result outside
+            # [0, 2^64) (e.g. -0.6, -1, 1.9e19)
+            # gives the all-ones result
+            # 0xFFFFFFFFFFFFFFFF natively.  No flags
+            # are affected.  Native-verified incl.
+            # high registers r11/xmm12, upper source
+            # bits ignored, flags preserved, memory
+            # source form (disp8 scaled by 4),
+            # embedded rn/rd/ru/rz-sae rounding, and
+            # #UD for L'L=11, aaa/z, EVEX.V'=0,
+            # EVEX.vvvv != 1111, EVEX.R'=0, m-mmmm
+            # other than 0F, reserved bits incl.
+            # EVEX.U=0, EVEX.b with memory, and a
+            # legacy prefix or REX before EVEX;
+            # L'L=01/10 are ignored (LIG) and decode
+            # as this same form, while memory
+            # source, embedded rounding, W=0 (r32),
+            # pp=66/none/F2, opcode 78/7B and
+            # xmm16-31 forms execute natively and
+            # are rejected at decode as separate
+            # variants.
+            value = struct.unpack("<f", struct.pack(
+                "<I", self.xmm[row.b[1]] & MASK[4]))[0]
+            try:
+                result = round(value)
+            except (OverflowError, ValueError):
+                result = -1
+            if result < 0 or result >= 1 << 64:
+                result = (1 << 64) - 1
+            self.put(row.a, 8, result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
