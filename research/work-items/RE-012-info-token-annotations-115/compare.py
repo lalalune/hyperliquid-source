@@ -83,7 +83,7 @@ def section(elf, sec, va, node):
         require(changed[0x178] == 0x75, "second key branch")
         changed[0x178] ^= 1
         require(graph(bytes(changed), va) != actual, "reversed equality accepted")
-        data.update(graph_sha256=sha(json.dumps(actual).encode()), reached=len(actual),
+        data.update(graph_sha256=sha(json.dumps(actual, sort_keys=True).encode()), reached=len(actual),
                     source_frame=timing["frame"](elf, sec), target_cfi=node.cfi(va).hex(),
                     target_sites=node.sites(va)[0])
     else:
