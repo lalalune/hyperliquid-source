@@ -867,10 +867,10 @@ def render(result):
     evidence = {"binary_sha256": SHA256, "functions": ["%#x" % e for e in (FOLD,) + BRIDGES], "cases": stats["cases"],
                 "mismatches": stats["mismatches"], "first_mismatch": stats["first"], "mutants": len(result["mutants"]),
                 "mutants_killed": killed}
-    files["evidence.json"] = json.dumps(evidence, indent=1, sort_keys=True, default=str) + "\n"
+    files["evidence.json"] = json.dumps(evidence, indent=1, sort_keys=True, default=str, allow_nan=False) + "\n"
     files["measure.json"] = json.dumps({"cases": stats["cases"], "negative_controls": total_controls + killed,
                                         "negative_detected": detected + killed, "mismatches": stats["mismatches"],
-                                        "mutants": len(result["mutants"]), "mutants_killed": killed, "mutants_survived": len(result["mutants"]) - killed}, indent=1, sort_keys=True) + "\n"
+                                        "mutants": len(result["mutants"]), "mutants_killed": killed, "mutants_survived": len(result["mutants"]) - killed}, indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
