@@ -103,10 +103,10 @@ def run(out):
     native = read(A, END-A)
     lsda = read(LSDA, len(table))
     metrics = check(A, raw, fields, table, native, lsda)
-    print(prior.SHA, hex(A), hex(END), sha(raw))
-    print(metrics)
-    print("dispatch", len(entries), "LSDA", len(table), table.hex())
-    print("uncredited helpers", helpers)
+    print(prior.SHA, hex(A), hex(END), sha(raw), flush=True)
+    print(metrics, flush=True)
+    print("dispatch", len(entries), "LSDA", len(table), table.hex(), flush=True)
+    print("uncredited helpers", helpers, flush=True)
     for off, why in [(0, "instruction"), (None, "extent"), (-1, "exception table")]+[
             (r["offset"], "destination") for r in fields]:
         bad, bad_table = bytearray(native), bytearray(lsda)
@@ -131,7 +131,7 @@ def run(out):
             assert str(e) == "dispatch"
         else:
             raise AssertionError("accepted table mutation")
-    print("rejected opcode, truncation, LSDA,", len(fields), "destinations, jump entries 0/6/31/32")
+    print("rejected opcode, truncation, LSDA,", len(fields), "destinations, jump entries 0/6/31/32", flush=True)
     return raw, dict(target_sha256=prior.SHA, start=A, end=END, target_body_sha256=sha(native),
                      source_body_sha256=sha(raw), symbol=sym.name, comparison=metrics, relocations=fields,
                      jump_targets=entries, lsda=table.hex(), raw_data=data, uncredited_helpers=helpers)
