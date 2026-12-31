@@ -184,9 +184,9 @@ if __name__ == "__main__":
     if "--rebuild" in sys.argv:
         rebuild(units)
     report, linked = replay(Target(), units)
-    for name, data in (("records.json", (json.dumps(report, indent=1) + "\n").encode()),
+    for name, data in (("records.json", (json.dumps(report, indent=1, sort_keys=True) + "\n").encode()),
                        ("linked.bin", linked)):
         if "--write" in sys.argv:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, name)
-    print(json.dumps(report["summary"]))
+    print(json.dumps(report["summary"], sort_keys=True))
