@@ -17,6 +17,23 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -309,7 +326,7 @@ def select_fdes(table, fdes, selected):
         raise ValueError('duplicate unwind index start')
     by_start = {}
     for row in fdes:
-        by_start.setdefault(row['start'], []).append(row)
+        _setdefault_strict(by_start, row['start'], []).append(row)
     out = []
     for name, start in selected:
         if start not in index or len(by_start.get(start, ())) != 1:
