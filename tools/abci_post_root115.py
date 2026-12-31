@@ -498,9 +498,16 @@ def transfer_length(kind, opcode):
         raise ValueError('unexpected transfer opcode')
     if kind in ('call', 'jump') and opcode in (0xe8, 0xe9):
         return 5
-    if kind in ('branch', 'jump') and (opcode == 0xeb or 0x70 <= opcode <= 0x7f):
+    # Pair each kind with only the opcodes decode_transfer
+    # assigns it: jump+0x75, jump+0x0f and branch+0xff were
+    # sized as valid transfers no decoder arm produces.
+    if kind == 'jump' and opcode == 0xeb:
         return 2
-    if kind in ('branch', 'slot_call', 'slot_jump') and opcode in (0x0f, 0xff):
+    if kind == 'branch' and 0x70 <= opcode <= 0x7f:
+        return 2
+    if kind == 'branch' and opcode == 0x0f:
+        return 6
+    if kind in ('slot_call', 'slot_jump') and opcode == 0xff:
         return 6
     raise ValueError('unexpected transfer opcode')
 
