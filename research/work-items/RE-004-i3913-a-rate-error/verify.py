@@ -21,6 +21,15 @@ NATIVE = [START, 0x64676a0, 0x5c4f380, 0x452a050, 0x44f07a, 0x3046740, 0x36cd3f0
 SIZES = [150, 32, 705, 16, 30, 154, 25, 28]
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, message):
     if not ok:
         raise ValueError(message)
@@ -171,7 +180,7 @@ def analyze(items):
 
 
 def saved():
-    rec = json.loads((HERE / 'records.json').read_text())
+    rec = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_224_0234)
     deps = (HERE / 'dependencies.bin').read_bytes()
     check(len(deps) == sum(SIZES[1:]), 'dependency bytes')
     # The existing exchange window owns this address. Reuse its unmodified
