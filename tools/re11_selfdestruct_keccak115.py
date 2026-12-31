@@ -22,6 +22,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -63,7 +83,7 @@ def decode(code, va):
 
 class Machine(TraceMachine):
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -421,7 +441,7 @@ def sd_regions(c):
     regs["host"] = (HOST_AT, host)
     p = bytearray([base.TABLE_FILL]) * 0x200
     for off, key in ((0x80, "p80"), (0x90, "p90"), (0xd8, "pd8"), (0xb8, "pb8"), (0x158, "p158"), (0x48, "p48")):
-        put(p, off, 8, c.get(key, 0))
+        put(p, off, 8, _get_strict(c, key, 0))
     regs["params"] = (P_AT, p)
     acct = bytearray([0x77]) * 0x100
     a = c["acct"]
@@ -861,7 +881,7 @@ def make_stubs(c, k, events):
     table = {"load": load, "journal_grow": grow("journal_grow"), "list_grow": grow("list_grow"), "transfer": transfer,
              "burn": burn, "absorb": absorb, "memcpy": memcpy, "memset": memset, "squeeze": squeeze, "resize": resize}
     for role, fn in table.items():
-        for t in k["roles"].get(role, ()):
+        for t in _get_strict(k["roles"], role, ()):
             st[t] = fn
     return st
 
@@ -1162,7 +1182,7 @@ def describe(c):
         a = c["acct"]
         return (f"spec={c['spec']},hf={c['hf']},static={c['static']},n={c['n']},same={int(c['tgt'] == c['self'])},"
                 f"load={c['load_status']},acct={a['hash']}/{int(a['bal'] != 0)}/{int(a['nonce'] != 0)}/{a['flags']:#04x},"
-                f"nb={c['nb']},items={c['items']}/{len(c['ents'])},selffl={c['ents'].get(c['self'], {}).get('flags', 0) & 0xff:#04x},"
+                f"nb={c['nb']},items={c['items']}/{len(c['ents'])},selffl={_get_strict(c['ents'], c['self'], {}).get('flags', 0) & 0xff:#04x},"
                 f"gas={tag(c['gas'])},h265={c['h265'] & 1},h395={c['h395']},j={c['jlen']}/{c['jcap']},l={c['llen']}/{c['lcap']}")
     return (f"n={c['n']},off={tag(c['off'])},len={tag(c['len'])},i18={c['i18']},gas={tag(c['gas'])},p48={tag(c['p48'])},"
             f"i170={tag(c['i170'])},resize={c['resize_ret']:#x}")
@@ -1215,7 +1235,7 @@ def generate(out):
                 res += f",ev={len(got['events'])},state={final_digest(sim)}"
             except ToolError as exc:
                 oc, res, ok = "error", str(exc), False
-            classes[oc] = classes.get(oc, 0) + 1
+            classes[oc] = _get_strict(classes, oc, 0) + 1
             bad += not ok
             if count % ROW_EVERY == 0 or not ok:  # every case is compared; the table lists every ROW_EVERY-th one
                 fh.write(f"{count}\t{label}\t{describe(c)}\t{oc}\t{res}\t{'yes' if ok else 'NO'}\n")
