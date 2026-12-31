@@ -200,7 +200,7 @@ def main():
     shared = {int(r["start"], 16) for name in ("books_rs_caller_fdes", "core_book_slab_fdes",
               "extra_business_fdes") for r in closure[name]} & CALLS.keys()
     require(shared == {0x2c300a0}, "closure intersection")
-    report = json.dumps(dict(node_sha256=SHA, lower_cutoff=hex(LIMIT), records=records), indent=2) + "\n"
+    report = json.dumps(dict(node_sha256=SHA, lower_cutoff=hex(LIMIT), records=records), indent=2, sort_keys=True) + "\n"
     out = HERE / "records.json"
     require(out.read_text() == report, "edge or registration drift")
     print("records.json", sha(report.encode()), flush=True)
