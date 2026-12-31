@@ -199,7 +199,7 @@ def main():
     doc = dict(node=NODE, compiler=subprocess.check_output(FLAGS[:2]+['-V'], text=True).strip(),
                flags=FLAGS, source=sha(src), rows=rows)
     out = HERE/'comparison.json'
-    encoded = (json.dumps(doc, indent=2)+'\n').encode()
+    encoded = (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()
     if sys.argv[1:] == ['--write']:
         out.write_bytes(encoded)
     check(out.read_bytes() == encoded, 'replay')
