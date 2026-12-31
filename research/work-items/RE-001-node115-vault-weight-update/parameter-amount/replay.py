@@ -10,12 +10,12 @@ import vault_base_conversion115 as b
 here = Path(__file__).resolve().parent
 with redirect_stdout(io.StringIO()) as buf:
     old = runpy.run_path(str(here.parent/"indexed-amount/replay.py"))
-print(*buf.getvalue().splitlines()[-5:], sep="\n")
+print(*buf.getvalue().splitlines()[-5:], sep="\n", flush=True)
 a = old["probes"]
 base, image = a["base"], a["image"]
 for slot, target in [(b.SLOT_LOOP,b.LOOP),(b.SLOT_CALLEE,b.CALLEE)]:
     assert base["rel"][slot][:2] == (8,target)
-    print(hex(slot),base["rel"][slot])
+    print(hex(slot),base["rel"][slot], flush=True)
 for start in [v.FEE,b.LOOP,b.CALLEE]:
     base["window"](*image.exact_fde(start),*image.exact_fde(start))
 
@@ -104,11 +104,11 @@ for i in range(512):
     expected.append(f"{result} {events} "+("111" if success else "100"))
     group = ("ok" if success else result,events)
     if not counts[group]:
-        print(i,fields,expected[-1],log)
+        print(i,fields,expected[-1],log, flush=True)
     counts[group] += 1
-print(sorted(counts.items()))
+print(sorted(counts.items()), flush=True)
 assert v.LOC_TOTAL == b.LOC_CALLEE
-print("shared location", hex(v.LOC_TOTAL), "rows with row diagnostic", sum("R" in x for x in expected))
+print("shared location", hex(v.LOC_TOTAL), "rows with row diagnostic", sum("R" in x for x in expected), flush=True)
 for level in (0,3):
     a["build"](here/"probe.rs",inputs,expected,level)
 for mutation in [("totals.total,", "totals.adjusted_start,"),("totals.total,", "cell.start,"),
