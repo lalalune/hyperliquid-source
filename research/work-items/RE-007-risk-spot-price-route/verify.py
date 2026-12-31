@@ -155,7 +155,7 @@ def main():
                   source_body_sha256=sha(body), target_body_sha256=sha(target),
                   cfi=rows, relocations=fields, destinations=list(map(hex, DEST)), comparison=result)
     record = verify_report(record, helpers, HELPERS, REPORT_SHA)
-    for filename, payload in [("route.bin",body), ("records.json",(json.dumps(record,indent=2)+"\n").encode())]:
+    for filename, payload in [("route.bin",body), ("records.json",(json.dumps(record,indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (PACKET / filename).write_bytes(payload)
         assert (PACKET / filename).read_bytes() == payload
