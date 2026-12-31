@@ -2358,10 +2358,10 @@ def render(result):
         "mutants_killed": sum(1 for row in result["mutants"] if row[5]), "unexplained_survivors": ["%#x %s" % (r[0], r[1]) for r in unexplained],
         "stale_equivalents": ["%#x %s" % key for key in stale],
     }
-    files["evidence.json"] = json.dumps(evidence, indent=1, sort_keys=True, default=str) + "\n"
+    files["evidence.json"] = json.dumps(evidence, indent=1, sort_keys=True, default=str, allow_nan=False) + "\n"
     files["measure.json"] = json.dumps({"cases": stats["cases"], "negative_controls": controls, "negative_detected": detected,
                                         "equivalent": equivalent, "mismatches": stats["mismatches"], "mutants": len(result["mutants"])},
-                                       indent=1, sort_keys=True) + "\n"
+                                       indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files, bool(unexplained or stale)
 
 
