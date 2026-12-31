@@ -58,7 +58,7 @@ def write(objdir):
     t = shared.Target()
     for w in doc["windows"]:
         w["vtable_check"] = vtable_check(t, w["start"])
-    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 def verify(objdir=None):
