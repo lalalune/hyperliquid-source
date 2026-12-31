@@ -461,7 +461,7 @@ def generate(deps_dir: Path) -> None:
         r["source_offset"] = len(blob)
         blob += body
     (HERE / "bodies.bin").write_bytes(blob)
-    (HERE / "licenses.json").write_text(json.dumps(dict(sorted(licenses.items())), indent=2) + "\n")
+    (HERE / "licenses.json").write_text(json.dumps(dict(sorted(licenses.items())), indent=2, sort_keys=True) + "\n")
 
     by_dep: dict[str, dict] = {}
     by_crate: dict[str, dict] = {}
@@ -506,9 +506,9 @@ def generate(deps_dir: Path) -> None:
         },
         "records": records,
     }
-    (HERE / "records.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(json.dumps(out["summary"]["by_dependency"], indent=1))
-    print(json.dumps(out["summary"]["by_crate"], indent=1))
+    (HERE / "records.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+    print(json.dumps(out["summary"]["by_dependency"], indent=1, sort_keys=True))
+    print(json.dumps(out["summary"]["by_crate"], indent=1, sort_keys=True))
     print(
         f"GENERATED: {out['summary']['total_windows']} windows, "
         f"{out['summary']['total_bytes']:,} B, {out['summary']['crates_matched']} crates"
