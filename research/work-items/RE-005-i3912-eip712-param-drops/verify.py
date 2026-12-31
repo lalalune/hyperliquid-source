@@ -90,7 +90,7 @@ def generate(build: Path, delta: Path) -> None:
                build="research/work-items/RE-005-i3912-eip712-struct-hash-bytes/build.sh",
                rebuilt_sha256=B.sha(bytes(rebuilt)), rebuilt_bytes=len(rebuilt), records=records, summary=summary)
     rec = PACKET / "records.json"
-    rec.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    rec.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     rr, br = str(rec.relative_to(ROOT)), str((PACKET / "rebuilt.bin").relative_to(ROOT))
     windows = [dict(
         id=r["id"], label=r["label"], component="foundation", dependency="rust-core", target="node115",
@@ -103,7 +103,7 @@ def generate(build: Path, delta: Path) -> None:
     delta.parent.mkdir(parents=True, exist_ok=True)
     ev = {rr: B.sha(rec.read_bytes()), br: B.sha(bytes(rebuilt))}
     delta.write_text(json.dumps(dict(schema_version=1, work_item=WORK_ITEM, issue=3912, evidence_sha256=ev,
-                                     windows=windows), indent=1) + "\n", encoding="utf-8")
+                                     windows=windows), indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print("generated %d records; %d already registered elsewhere, %d new windows (%d B)"
           % (len(records), len(records) - len(new), len(new), summary["new_bytes"]))
 
