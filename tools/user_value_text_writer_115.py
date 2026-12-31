@@ -46,6 +46,23 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-user-value-text-writer-115'
@@ -220,7 +237,7 @@ def call_census(data):
         target = base + p + 5 + struct.unpack_from('<i', body, p + 1)[0]
         if target in wanted:
             site = base + p
-            callers.setdefault(target, set()).add(starts[bisect.bisect_right(starts, site) - 1])
+            _setdefault_strict(callers, target, set()).add(starts[bisect.bisect_right(starts, site) - 1])
     return callers
 
 
