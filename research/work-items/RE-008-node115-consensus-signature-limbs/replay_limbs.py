@@ -238,7 +238,7 @@ def main():
     archive = args.archive or next((Path.home()/".cargo/registry/cache").glob(f"*/{CRATE}.crate"))
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as temp:
         doc, binary = verify(Path(temp), archive)
-    for name, data in [("records.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", binary)]:
+    for name, data in [("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", binary)]:
         path = HERE/name
         if args.write:
             path.write_bytes(data)
