@@ -1183,7 +1183,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         },
         "records": records,
     }
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
     delta = {
         "evidence_sha256": {
             f"{PACKET_REL}/placed.bin": sha256_bytes(placed_all),
@@ -1206,14 +1206,14 @@ def main() -> None:
     if s["prediction_mismatches"] != 0:
         print(f"WARNING: {s['prediction_mismatches']} prediction mismatches!", file=sys.stderr)
 
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
     if args.write:
         (PACKET_DIR / "placed.bin").write_bytes(placed)
         (PACKET_DIR / "rejected.bin").write_bytes(rejected)
         (PACKET_DIR / "comparison.json").write_bytes(comp_bytes)
     if args.write_delta:
         args.write_delta.parent.mkdir(parents=True, exist_ok=True)
-        args.write_delta.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.write_delta.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if args.check:
         if s["prediction_mismatches"] != 0:
             raise ValueError(f"Non-zero prediction mismatches: {s["prediction_mismatches"]}")
