@@ -238,11 +238,11 @@ def main():
         if args.write:
             (HERE/name).write_text(data)
         require((HERE/name).read_text() == data, name)
-    print(uc.SHA256, "compiled objects" if args.objects else "saved records")
-    print(ledger.rstrip())
-    print(len(doc["rows"]), "exact records,", sum(v[0] for v in PLAN.values()), "placed bytes, 150 fields")
-    print(len(report["calls"]), "call sites, mode 2 writes", *report["mode_writes"])
-    print("Controls with four extra CFI zeros", *[hex(a) for a in CONTROLS])
+    print(uc.SHA256, "compiled objects" if args.objects else "saved records", flush=True)
+    print(ledger.rstrip(), flush=True)
+    print(len(doc["rows"]), "exact records,", sum(v[0] for v in PLAN.values()), "placed bytes, 150 fields", flush=True)
+    print(len(report["calls"]), "call sites, mode 2 writes", *report["mode_writes"], flush=True)
+    print("Controls with four extra CFI zeros", *[hex(a) for a in CONTROLS], flush=True)
 
 
 if __name__ == "__main__":
