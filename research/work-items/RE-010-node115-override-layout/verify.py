@@ -140,7 +140,7 @@ def verify(rebuild=False, write=False):
                   flags=evm.FLAGS, capstone=d.capstone.__version__, source_sha256=d.digest(SOURCE.read_bytes()),
                   prior_length=len(old), prior_sha256=d.digest(old), records=records,
                   callers=callers(node), memcmp=evm.slots(node)[hex(MEMCMP)])
-    for dest, content in ((path, json.dumps(packet, indent=2) + "\n"),
+    for dest, content in ((path, json.dumps(packet, indent=2, sort_keys=True) + "\n"),
                           (code, "\n".join(data[i:i+64].hex() for i in range(0, len(data), 64)) + "\n")):
         if write:
             dest.write_text(content)
