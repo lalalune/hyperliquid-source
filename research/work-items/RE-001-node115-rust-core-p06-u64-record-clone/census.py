@@ -64,7 +64,7 @@ def register():
         w["label"] = ("<UntriggeredOrder as Clone>::clone, derived Clone of the book trigger / trailing-stop order"
                       " (BookUserState.u value; names from the state-JSON harness, some scalar types inferred from layout,"
                       " see README) (0x%x)" % w["start"])
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 base.occupied = occupied
