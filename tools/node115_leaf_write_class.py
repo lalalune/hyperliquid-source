@@ -16,6 +16,22 @@ import struct
 import subprocess
 import sys
 
+
+def _discard_strict(container, element):
+    """container.discard(element) refusing an empty str element.
+
+    A computed element name that silently collapsed to "" never
+    identifies a real member: set.discard("") quietly does nothing
+    (when "" is not a member), so the caller believes the element
+    was removed while the real member stays in the set. Reject an
+    empty str element; every other call delegates unchanged,
+    including discard's tolerance of absent non-empty elements.
+    """
+    if isinstance(element, str) and not element:
+        raise ValueError("discard element is empty; refusing silent no-op removal from %r" % (container,))
+    return container.discard(element)
+
+
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = DEFAULT_ROOT
 PACKET = os.path.join(ROOT, "research", "work-items", "RE-001-node115-lu-leaf-write-class")
@@ -224,7 +240,7 @@ def main():
         paths.add(os.path.realpath(p))
     for p in glob.glob("/home/hatch/workspace/hl-wt-calls*/research/work-items/*/records.json"):
         paths.add(os.path.realpath(p))
-    paths.discard(os.path.realpath(RECORDS))
+    _discard_strict(paths, os.path.realpath(RECORDS))
     claimed = []
     for p in sorted(paths):
         try:
