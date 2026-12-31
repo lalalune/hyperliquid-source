@@ -371,7 +371,7 @@ if __name__ == '__main__':
     matrix = trial(machine)
     record, decoded = audit(machine)
     record['corruptions'] = controls(machine.image, decoded)
-    for name, data in [('cases.tsv', matrix), ('records.json', json.dumps(record, indent=2)+'\n')]:
+    for name, data in [('cases.tsv', matrix), ('records.json', json.dumps(record, indent=2, sort_keys=True)+'\n')]:
         path = HERE / name
         if args.write:
             path.write_text(data)
