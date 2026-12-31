@@ -19,6 +19,23 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as base  # noqa: E402  (shared ELF image and x86 evaluator)
@@ -562,7 +579,7 @@ def run_stream(binary, emit_rows=None):
             copy_digest.update(text.encode() + b"\n")
             for label in labels:
                 stats["labels"][label] = stats["labels"].get(label, 0) + 1
-                by_copy = stats["copy_labels"].setdefault(start, {})
+                by_copy = _setdefault_strict(stats["copy_labels"], start, {})
                 by_copy[label] = by_copy.get(label, 0) + 1
             for item in trace:
                 stats["roles"][item[0]] = stats["roles"].get(item[0], 0) + 1
