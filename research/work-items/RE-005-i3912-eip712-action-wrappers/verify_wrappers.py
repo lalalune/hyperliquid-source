@@ -201,7 +201,7 @@ def run():
     doc = dict(target_sha256=model.SHA256, compiler=compiler, lock_sha256=sha((LOCKED/"Cargo.lock").read_bytes()),
                types_sha256=sha(types.encode()), driver_sha256=sha(source.encode()), object_sha256=sha(obj), chain_ids=list(IDS),
                replay_sha256=sha(data), helpers=helpers, records=records)
-    return {"records.json": json.dumps(doc, indent=2)+"\n",
+    return {"records.json": json.dumps(doc, indent=2, sort_keys=True)+"\n",
             "digests.txt": data.decode()}
 
 
