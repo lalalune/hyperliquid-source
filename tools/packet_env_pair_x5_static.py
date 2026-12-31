@@ -474,7 +474,7 @@ def canonical(records):
 
 
 def load_records():
-    return json.loads(RECORDS.read_text())
+    return json.loads(RECORDS.read_text(encoding="utf-8"))
 
 
 def generate():
