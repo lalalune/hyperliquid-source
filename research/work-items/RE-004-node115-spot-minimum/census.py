@@ -168,7 +168,7 @@ def main(out, generate):
             rejected.append(hex(dest))
     check(rejected == ["0x4557b0", "0x450f10"], "negative control")
     doc = dict(target=DIGEST, records=[rec], changed_exemption_rejected=rejected)
-    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if generate:
             (HERE/name).write_bytes(data)
         check((HERE/name).read_bytes() == data, "stale " + name)
