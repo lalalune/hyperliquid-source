@@ -166,10 +166,10 @@ def main():
                                for o, (k, s) in sorted(fields.items())])
     path = PACKET / "candidate.json"
     if sys.argv[1:] == ["--record"]:
-        path.write_text(json.dumps(record, indent=2) + "\n")
+        path.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
     expected = stable_record(json.loads(path.read_text()))
     assert expected == stable_record(record)
-    damaged = json.loads(json.dumps(record))
+    damaged = json.loads(json.dumps(record, sort_keys=True))
     damaged["relocations"][0]["symbol"] += "_foreign"
     assert expected != stable_record(damaged)
 
