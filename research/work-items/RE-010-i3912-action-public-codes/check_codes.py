@@ -186,7 +186,7 @@ def check():
                   target_hex=target.hex(), source_body_sha256=sha(code), target_body_sha256=sha(target),
                   table_hex=data.hex(), alternate_table_sha256=sha(swapped), relocations=[field],
                   comparison=result)
-    return {"rebuilt.hex": code.hex()+"\n", "record.json": json.dumps(report, indent=2)+"\n"}
+    return {"rebuilt.hex": code.hex()+"\n", "record.json": json.dumps(report, indent=2, sort_keys=True)+"\n"}
 
 
 if __name__ == "__main__":
