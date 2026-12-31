@@ -61,7 +61,7 @@ def check(q):
                            relocations=rels, destinations=[hex(d) for d in dests],
                            target_sha256=sha(target), comparison=result, unwind=reason)
     require(len(rows) == 2, 'missing tree')
-    print(json.dumps([rows[a] for a in sorted(rows)], indent=2))
+    print(json.dumps([rows[a] for a in sorted(rows)], indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
