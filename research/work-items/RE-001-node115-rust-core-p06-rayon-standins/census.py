@@ -49,7 +49,7 @@ def register():
                       + " [layout stand-in types; node types not identified]")
         if "rayon_core::job::StackJob" in w["label"]:
             w["dependency"] = "vendored-crates"   # rayon_core type, as in RE-002-node115-rayon-stackjob-standin
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 base.occupied = occupied
