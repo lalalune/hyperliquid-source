@@ -13,6 +13,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-latency-projection'
@@ -77,7 +97,7 @@ def numeric_projection(p,s,n):
     # divides by 1, a zero divisor crashes raw, and a bool/NaN cap
     # can be returned as the observer value instead of refusing.
     if type(p) is not dict or any(
-            type(p.get(name)) not in (int, float)
+            type(_get_strict(p, name)) not in (int, float)
             or not math.isfinite(p[name])
             for name in ('divisor', 'cap')) or p['divisor'] == 0:
         raise ValueError('outside finite projection')
@@ -105,7 +125,7 @@ def analyze(data):
         if code[:2]!=b'\x0f\x84' or site+6+struct.unpack_from('<i',code,2)[0]!=target:raise ValueError('latency guard transfer changed')
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
-    if any(rels.get(a)!=(8,v) for a,v in BINDINGS.items()):raise ValueError('latency relocation changed')
+    if any(_get_strict(rels, a)!=(8,v) for a,v in BINDINGS.items()):raise ValueError('latency relocation changed')
     path=b'node/src/abci_latency_sampler.rs'
     if read(data,0x44bf3e,len(path))[1]!=path:raise ValueError('latency source path changed')
     for slot,line,col in [(0x64a3618,70,38),(0x64a3630,73,48)]:
