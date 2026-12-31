@@ -335,7 +335,7 @@ def main():
         files["typed.json"] = (json.dumps(extra, sort_keys=True, indent=2) + "\n").encode()
     if args.stdout:
         require(args.rebuild, "rebuild required")
-        print(json.dumps({k: v.hex() for k, v in files.items()}))
+        print(json.dumps({k: v.hex() for k, v in files.items()}, sort_keys=True))
         return
     for k, data in files.items():
         require((HERE / k).read_bytes() == data, "changed " + k)
