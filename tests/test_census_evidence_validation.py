@@ -36,7 +36,7 @@ class CensusReaderTests(unittest.TestCase):
     def shard(self, name, payload):
         path = self.root / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(payload if isinstance(payload, str) else json.dumps(payload))
+        path.write_text(payload if isinstance(payload, str) else json.dumps(payload, sort_keys=True))
         return name
 
     def registry(self, windows=(), shards=(), **extra):
@@ -60,7 +60,7 @@ class CensusReaderTests(unittest.TestCase):
         cases = {
             'duplicate windows key': (
                 '{"schema_version": 1, "windows": [], "windows": [%s]}'
-                % json.dumps(window('mine-10', 0x10, 0x20))),
+                % json.dumps(window('mine-10', 0x10, 0x20), sort_keys=True)),
             'malformed json': '{"schema_version": 1, "windows": [',
             'not an object': '[]',
             'windows not a list': {'schema_version': 1, 'windows': {}},
