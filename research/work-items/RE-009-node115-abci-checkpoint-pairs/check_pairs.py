@@ -286,7 +286,7 @@ def main(out, save):
               'raw', c and c['raw_equal_bytes'], 'fixed', c and c['equal_non_relocation_bytes'], row['matched'])
     path = HERE/'pairs.json'
     if save:
-        path.write_text(json.dumps(report, indent=2)+'\n')
+        path.write_text(json.dumps(report, indent=2, sort_keys=True)+'\n')
     require(json.loads(path.read_bytes()) == report, 'saved capture')
     print(sha(path.read_bytes()), path.name)
 
