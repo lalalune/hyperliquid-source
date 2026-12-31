@@ -204,7 +204,7 @@ if __name__ == "__main__":
     code, row = compare(t, args.builds[0])
     assert (code, row) == compare(t, args.builds[1])
     doc = dict(target_sha256=state.SHA, records=[row])
-    for file, body in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", code)]:
+    for file, body in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", code)]:
         if args.write:
             (HERE/file).write_bytes(body)
         assert (HERE/file).read_bytes() == body
