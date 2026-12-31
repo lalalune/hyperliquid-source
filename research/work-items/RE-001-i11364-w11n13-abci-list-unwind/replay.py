@@ -134,7 +134,7 @@ def main():
             object=path.name, object_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
             code_sha256=hashlib.sha256(code).hexdigest(), fields=fields, edges=row['edges'],
             result=result, compiled=serial(have), target=serial(want)))
-        print(hex(start), symbol, 'code and exact edges pass;', result, 'LSDA', raw.hex())
+        print(hex(start), symbol, 'code and exact edges pass;', result, 'LSDA', raw.hex(), flush=True)
     # Fixed-size, ULEB, SLEB and block truncations, unsupported opcode; zero operands are not padding.
     for tail in (b'\x00\x02', b'\x00\x03\x00', b'\x00\x04\x00\x00\x00',
                  b'\x00\x05\x80', b'\x00\x13\x80', b'\x00\x0f\x04\x00', b'\x00\x17'):
@@ -144,7 +144,7 @@ def main():
     check(u.trimmed(b'\x00\x04\x00\x00\x00\x00') == b'\x00\x04\x00\x00\x00\x00', 'trimmed operand')
     rejected(lambda: u.action_chain(b'\x00\x7f', 0, 2, 1))
     rejected(lambda: u.action_chain(b'\x00\x01', 0, 2, 1))
-    print('controls', json.dumps(controls, sort_keys=True), 'CFA malformed=7 action malformed=2')
+    print('controls', json.dumps(controls, sort_keys=True), 'CFA malformed=7 action malformed=2', flush=True)
     output = json.loads(json.dumps(dict(target_sha256=u.SHA256, records=results, controls=controls)))
     report = HERE / 'results.json'
     if report.exists():
