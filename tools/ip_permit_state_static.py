@@ -87,7 +87,12 @@ def attempt_projection(p,word):
         return 'flag-gate',word
     if word<p['threshold']:
         return 'empty-gate',word
-    return 'eligible',(word+p['delta'])&U64
+    # The proposed update is a state word, not a wrapping counter: a
+    # delta that carries it below zero (or past U64) used to wrap to a
+    # huge word that reads as a fresh, eligible permit state.
+    if not 0<=word+p['delta']<=U64:
+        raise ValueError('permit update wraps the state word')
+    return 'eligible',word+p['delta']
 
 
 def analyze(data):
