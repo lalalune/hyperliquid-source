@@ -157,5 +157,5 @@ def main():
         (args.out/name).write_bytes(data)
         if args.record:(HERE/name).write_bytes(data)
         else:assert (HERE/name).read_bytes()==data, f'replay differs: {name}'
-    print(json.dumps({'targets':len(target),'bytes':10250,'candidates':len(candidates),'lengths':sorted(set(r['length'] for r in candidates)),'twins':{k:v for k,v in twin.items() if k!='fields'},'direct_callers':len(callers),'controls':'passed','replay':'recorded' if args.record else 'identical'},indent=2))
+    print(json.dumps({'targets':len(target),'bytes':10250,'candidates':len(candidates),'lengths':sorted(set(r['length'] for r in candidates)),'twins':{k:v for k,v in twin.items() if k!='fields'},'direct_callers':len(callers),'controls':'passed','replay':'recorded' if args.record else 'identical'},indent=2), flush=True)
 if __name__=='__main__':main()
