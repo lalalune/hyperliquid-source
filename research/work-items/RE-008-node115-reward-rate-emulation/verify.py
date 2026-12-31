@@ -578,7 +578,7 @@ def main():
         "zero_total_cases_all_nonzero": zero_total,
         "overflow_cases": overflow,
         "results_sha256": hashlib.sha256(json.dumps(
-            [[row["name"], row["expected"]] for row in rows]).encode()).hexdigest(),
+            [[row["name"], row["expected"]] for row in rows], sort_keys=True).encode()).hexdigest(),
         "controls": controls,
         "rows": [{"name": row["name"], "present": row["present"], "enabled": row["enabled"],
                   "supply": "%#x" % row["supply"], "period_ms": "%#x" % row["period"],
@@ -589,7 +589,7 @@ def main():
     if args.write:
         RUST_TEST.write_text(render_rust(table, results))
         rustfmt(RUST_TEST)
-        RECORDS.write_text(json.dumps(records, indent=1) + "\n")
+        RECORDS.write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
     parsed = parse_rust(RUST_TEST.read_text())
     expected_rows = [{"name": row["name"], "present": row["present"], "enabled": row["enabled"],
                       "supply": row["supply"], "period": row["period"], "stakes": row["stakes"],
@@ -598,7 +598,7 @@ def main():
     require(json.loads(RECORDS.read_text()) == records, "records.json differs from the re-derived records")
 
     print(json.dumps({key: records[key] for key in ("cases", "layouts", "result_classes", "coverage",
-                                                    "zero_total_cases_all_nonzero", "results_sha256")}, indent=1))
+                                                    "zero_total_cases_all_nonzero", "results_sha256")}, indent=1, sort_keys=True))
     for name, value in controls.items():
         print("control %-38s %s" % (name, value if isinstance(value, str) else
                                     "first change at %(first_changed_case)s: %(expected)s -> %(mutated)s" % value))
