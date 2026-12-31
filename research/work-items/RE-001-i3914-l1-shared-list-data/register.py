@@ -89,7 +89,7 @@ def main():
                'pointer_slots': sum(len(r['relocations']) for r in records),
                'kinds': dict(sorted(kinds.items())), 'owners': dict(sorted(owners.items())), 'builds': dict(sorted(builds.items()))}
     (HERE / 'results.json').write_text(json.dumps(results, indent=1) + '\n')
-    print(json.dumps(results, indent=1))
+    print(json.dumps(results, indent=1), flush=True)
     if '--shards' in argv:
         shards(records)
 
