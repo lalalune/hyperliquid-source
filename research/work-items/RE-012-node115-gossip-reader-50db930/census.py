@@ -231,7 +231,7 @@ def run():
     print('Rejected', sum(SIZE.values()), 'low-bit flips and', 2 * len(SIZE), 'length changes')
     output = json.dumps(dict(target_sha256=TARGET_SHA256,
                              relative={hex(a): hex(d) for a, d in RELATIVE.items()},
-                             records=records), indent=2) + '\n'
+                             records=records), indent=2, sort_keys=True) + '\n'
     bodies = bytes.fromhex(models[GOSSIP]['body'] + models[REPLAY]['body'])
     if args.write:
         path.write_text(output)
