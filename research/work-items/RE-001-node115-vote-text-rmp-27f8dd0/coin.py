@@ -138,7 +138,7 @@ def main():
     assert (code, w) == compare(b, t, frames, decoder)
     doc = dict(target_sha256=m.SHA, windows_total=1, bytes_total=len(code),
                raw_equal_bytes=w['raw_equal_bytes'], windows=[w])
-    for name, data in [('bodies.bin', code), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
+    for name, data in [('bodies.bin', code), ('census.json', json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
