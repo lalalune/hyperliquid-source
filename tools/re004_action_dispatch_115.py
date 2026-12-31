@@ -2644,7 +2644,7 @@ def generate(out):
                                     "instructions_total": instruction_total,
                                     "instructions_uncovered": len(uncovered),
                                     "uncovered_outside_landing_pads": sum(1 for u in uncovered if u[4] == "body")},
-                                   indent=1, sort_keys=True) + "\n",
+                                   indent=1, sort_keys=True, allow_nan=False) + "\n",
     }
     for name, text in files.items():
         (root / name).write_text(text)
@@ -2658,7 +2658,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
-    print(json.dumps(generate(args.out), sort_keys=True))
+    print(json.dumps(generate(args.out), sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
