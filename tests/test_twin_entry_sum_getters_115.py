@@ -184,6 +184,8 @@ def test_documented_key_sets_exact():
 
 
 def test_packet_records_exist():
+    import pathlib
+    assert sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-twin-entry-sum-getters-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()) == ['README.md', 'census.py', 'export_excerpts.py', 'frames.txt', 'getter_a_0x5eec290.objdump', 'getter_b_0x5eec300.objdump', 'leaf_0x5dd3570.objdump', 'records.json', 'relocations.txt', 'tests/test_twin_entry_sum_getters_115.py', 'tools/twin_entry_sum_getters_115.py', 'verify.py']
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-twin-entry-sum-getters-115"
     for name in ("records.json", "MANIFEST.sha256", "verify.py", "export_excerpts.py", "census.py"):
         assert (packet / name).is_file(), f"missing packet file {name}"
