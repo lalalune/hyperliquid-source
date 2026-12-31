@@ -79,7 +79,7 @@ class Graph(rpc.Graph):
             jobs = ((a, data[a + off:self.end[a] + off]) for a in self.starts)
             with multiprocessing.Pool(4) as pool, path.open('w') as out:
                 for row in pool.imap(scan, jobs, chunksize=128):
-                    print(json.dumps(row, separators=(',', ':')), file=out)
+                    print(json.dumps(row, separators=(',', ':'), sort_keys=True), file=out)
         with path.open() as stream:
             for f, sites, indirect in map(json.loads, stream):
                 self.sites[f] = sites
