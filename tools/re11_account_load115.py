@@ -1154,10 +1154,29 @@ def code_candidates(image, decoded):
             nxt = rows[pos + 1][1] if pos + 1 < len(rows) else None
             if op in (0x83, 0x81, 0x3d) and nxt is not None and nxt["op"] == 0x85 and "imm" in f:
                 continue  # compare whose flags are overwritten by the next test: an equivalent mutant
+            # Legacy prefixes may repeat and appear in any order,
+            # and a REX byte not immediately before the opcode is
+            # ignored; the condition byte sits after that sequence
+            # (f["bytes"] excludes a stripped lock byte).
+            legacy = (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64,
+                      0x65, 0xf2, 0xf3)
+            raw = f["bytes"]
+            i = 0
+            while i < len(raw):
+                if raw[i] in legacy:
+                    i += 1
+                elif 0x40 <= raw[i] <= 0x4f and i + 1 < len(raw) \
+                        and raw[i + 1] in legacy:
+                    i += 1  # ignored REX
+                else:
+                    break
+            if i < len(raw) and 0x40 <= raw[i] <= 0x4f:
+                i += 1  # inert REX before a branch opcode
+            at = va + i + (1 if f.get("lock") else 0)
             if 0x70 <= op <= 0x7f:
-                cands.append((start, va, "jcc-invert", va, f["bytes"][0] ^ 1))
+                cands.append((start, va, "jcc-invert", at, raw[i] ^ 1))
             elif 0x0f80 <= op <= 0x0f8f:
-                cands.append((start, va, "jcc-invert", va + (2 if f.get("lock") else 1), f["bytes"][1] ^ 1))
+                cands.append((start, va, "jcc-invert", at + 1, raw[i + 1] ^ 1))
             elif "imm" in f and op not in (0xe8, 0xe9, 0xeb) and not (0x70 <= op <= 0x7f):
                 if 0xb8 <= op <= 0xbf:
                     size = 8 if f["rex"] & 8 else 4
