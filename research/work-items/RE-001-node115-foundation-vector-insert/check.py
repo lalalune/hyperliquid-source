@@ -134,7 +134,7 @@ def check(t, root, registry, start, end, dests, expected, first_dir, second_dir,
                source_kind="rustc 1.95.0 ThinLTO L1Map vector layout with borrowed vacant index",
                boundary_basis="Complete .text FDE, two decoded calls, CFI and LSDA",
                evidence=str(ev), relocations=dict(path=str(ev), pointer=["relocations"]))
-    files = {ev: (json.dumps(record, indent=2)+"\n").encode(), binary: code}
+    files = {ev: (json.dumps(record, indent=2, sort_keys=True)+"\n").encode(), binary: code}
     pins = {str(k): c.sha(v) for k, v in files.items()}
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
                 and w["start"] < end and w["end"] > start]
