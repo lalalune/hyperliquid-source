@@ -44,6 +44,8 @@ def read(data,va,n):
 
 
 def parameters(data,a):
+    if type(a) is not int or a not in BRANCHES:
+        raise ValueError('unknown nonce branch owner')
     first,second=BRANCHES[a]
     for site,raw in [(first-11,'4c8b4af84c3b0a488d5208'),(second-13,'488b12483b164889f2488d7608')]:
         b=bytes.fromhex(raw)
