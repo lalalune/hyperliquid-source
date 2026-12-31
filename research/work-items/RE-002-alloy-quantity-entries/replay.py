@@ -144,7 +144,7 @@ def main():
             data.extend(body)
             print(mode, hex(row['start']), len(body), row['end']-row['start'],
                   row.get('raw_equal_bytes'), row.get('equal_non_relocation_bytes'),
-                  row.get('relocation_qualified'))
+                  row.get('relocation_qualified'), flush=True)
     doc = dict(target_sha256=SHA, bodies_sha256=digest(data), callers=callers(), records=rows)
     for name, raw in [('bodies.bin', data), ('records.json', (json.dumps(doc, indent=1)+'\n').encode())]:
         if sys.argv[3:] == ['--write']:
