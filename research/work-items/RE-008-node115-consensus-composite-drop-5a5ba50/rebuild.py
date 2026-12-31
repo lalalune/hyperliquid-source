@@ -249,8 +249,8 @@ def build():
                      "repository path dependencies; tokio sync only; lto=thin; opt-level=3; "
                      "overflow-checks; candidate codegen-units=2; -Wl,--emit-relocs (link-time only)",
                record=record)
-    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-    print(json.dumps(cmp, indent=2))
+    (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+    print(json.dumps(cmp, indent=2, sort_keys=True))
 
 
 def check():
@@ -289,7 +289,7 @@ def check():
     bad_cmp = metrics(bytes(bad), target)
     assert bad_cmp["common_prefix_equal_bytes"] == 0
     assert bad_cmp["raw_equal_bytes_in_shorter_prefix"] == cmp["raw_equal_bytes_in_shorter_prefix"] - 1
-    print(json.dumps(dict(status=doc["status"], **cmp), indent=2))
+    print(json.dumps(dict(status=doc["status"], **cmp), indent=2, sort_keys=True))
     return cmp
 
 
