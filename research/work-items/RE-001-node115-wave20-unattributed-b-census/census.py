@@ -371,9 +371,9 @@ def generate(deps: dict, bucket: Path):
     }
     (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
     print(f'GENERATED: {len(windows):,} windows / {total:,} B ({raw:,} raw-equal), '
-          f'{len(body_index)} unique bodies ({len(bodies):,} B), rejected_fp_loc={rejected_loc}')
-    print('by_family:', doc['by_family'])
-    print('by_profile:', doc['by_profile'])
+          f'{len(body_index)} unique bodies ({len(bodies):,} B), rejected_fp_loc={rejected_loc}', flush=True)
+    print('by_family:', doc['by_family'], flush=True)
+    print('by_profile:', doc['by_profile'], flush=True)
 
 
 def rebuild_harness(target_dir: Path) -> dict:
@@ -452,7 +452,7 @@ def verify(rebuild: bool = False, bodies_override: bytes = None):
         raise SystemExit('Aggregate byte totals mismatch')
     print(f'PASS: {len(windows):,}/{len(windows):,} complete-FDE windows relocation-qualified, '
           f'{tot:,} B ({raw:,}/{tot:,} = {100 * raw / max(tot, 1):.2f}% raw-equal), '
-          f'0 non-relocation diffs, 0 overlaps, rebuild={rebuild}')
+          f'0 non-relocation diffs, 0 overlaps, rebuild={rebuild}', flush=True)
     return len(windows), tot, raw
 
 
