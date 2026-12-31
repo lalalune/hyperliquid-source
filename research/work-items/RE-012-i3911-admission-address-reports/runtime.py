@@ -16,7 +16,7 @@ def plan():
 
     def record(kind, label, addr):
         expected.append(f"{kind}\t{label}\t{addr}\n")
-        oracle.append(json.dumps([FIXED, [label, addr]], separators=(",", ":")) + "\n")
+        oracle.append(json.dumps([FIXED, [label, addr]], separators=(",", ":"), sort_keys=True) + "\n")
 
     def hold(addr):
         inputs.append(f"hold {addr}\n")
