@@ -17,6 +17,26 @@ import subprocess
 from elf_index import sections
 from fde_extents import fde_extents
 from gnu_binutils import validated_banner
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SHT_RELA, SHT_NOBITS = 4, 8
@@ -282,7 +302,7 @@ def _reference_target(text):
         raise ValueError(f'Objdump instruction is only prefixes: {text!r}')
     mnemonic, operand = words[0], ' '.join(words[1:])
     for prefix in prefixes:
-        allowed = _PREFIX_BRANCHES.get(prefix)
+        allowed = _get_strict(_PREFIX_BRANCHES, prefix)
         if allowed is not None and mnemonic not in allowed:
             raise ValueError(f'Objdump prefix {prefix} cannot qualify {mnemonic}: {text!r}')
     rip = _RIP_COMMENT.search(text)
@@ -355,7 +375,7 @@ def relocation_references(data, secs, islands):
             raise ValueError(f'{section["name"]} size is not a multiple of 24')
         for pos in range(section['offset'], section['offset'] + section['size'], 24):
             slot, info, addend = struct.unpack_from('<QQq', data, pos)
-            kind = RELOCATION_KINDS.get(info & 0xffffffff)
+            kind = _get_strict(RELOCATION_KINDS, info & 0xffffffff)
             if kind is None:
                 continue
             # analyze() resolves slot reads through {source: pointer},
@@ -392,7 +412,7 @@ def role(ref, island):
     if ref['container'].startswith('island:'):
         if ref['container'] != f'island:{island["start"]:#x}' or ref['kind'] == 'slot_read':
             return 'from_other_island'
-        return {'call': 'internal_call', 'jump': 'internal_jump'}.get(ref['kind'], 'internal_pointer')
+        return _get_strict({'call': 'internal_call', 'jump': 'internal_jump'}, ref['kind'], 'internal_pointer')
     if ref['kind'] == 'slot_read':
         return 'slot_reader'
     if ref['kind'] in ('call', 'jump') or ref['target_is_endbr64']:
@@ -409,7 +429,7 @@ def validate(binary, refs, ordered, islands, secs, objdump='objdump'):
     for ref in refs:
         island = by_start[ref['island']]
         ref['target_is_instruction_start'] = ref['target'] in island['starts']
-        ref['target_is_endbr64'] = island['starts'].get(ref['target']) == 'endbr64'
+        ref['target_is_endbr64'] = _get_strict(island['starts'], ref['target']) == 'endbr64'
         if ref['kind'] in RELOCATION_KINDS.values():
             slot = container(secs, ref['source'])
             if slot is None or not slot['flags'] & SHF_WRITE:
@@ -432,14 +452,14 @@ def validate(binary, refs, ordered, islands, secs, objdump='objdump'):
                 index -= 1
             if owner is not None:
                 ref['container'] = f'island:{islands[owner]["start"]:#x}'
-                ref['validated'] = islands[owner]['starts'].get(ref['source']) == ref['text']
+                ref['validated'] = _get_strict(islands[owner]['starts'], ref['source']) == ref['text']
             elif fde is not None:
                 key = (fde['start'], fde['end'])
                 if key not in decoded:
                     rows = decode(binary, fde['start'], fde['end'], objdump)
                     decoded[key] = {r['va']: r['text'] for r in rows}
                 ref['container'] = f'fde:{fde["start"]:#x}'
-                ref['validated'] = decoded[key].get(ref['source']) == ref['text']
+                ref['validated'] = _get_strict(decoded[key], ref['source']) == ref['text']
             else:
                 ref['container'], ref['validated'] = 'outside_fde_and_islands', False
         ref['role'] = role(ref, island)
