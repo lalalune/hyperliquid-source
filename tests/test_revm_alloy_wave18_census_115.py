@@ -62,10 +62,10 @@ class RevmAlloyWave18Census115Tests(unittest.TestCase):
                        target_body_sha256=digest, prior_candidate={'source': {}})
 
             def scan(extra, *, pinned=True):
-                report.write_text(json.dumps({'records': [{**record, **extra}]}))
+                report.write_text(json.dumps({'records': [{**record, **extra}]}, sort_keys=True))
                 sha = hashlib.sha256(report.read_bytes()).hexdigest()
                 db = {'schema_version': 1, 'windows': [row], 'evidence_sha256': {path: sha if pinned else '0' * 64}}
-                (root / 'research/byte-windows.json').write_text(json.dumps(db))
+                (root / 'research/byte-windows.json').write_text(json.dumps(db, sort_keys=True))
                 return self.mod.load_occupied_intervals()
 
             self.assertEqual(scan({}), [])
@@ -121,7 +121,7 @@ class RevmAlloyWave18Census115Tests(unittest.TestCase):
         changed = json.loads(snapshot)
         row = next(r for r in changed['records'] if r['start'] == 0x295fe20)
         row['source'] += 1
-        self.assertFalse(repeats(json.dumps(changed).encode(), mine, live, pins))
+        self.assertFalse(repeats(json.dumps(changed, sort_keys=True).encode(), mine, live, pins))
         first = (0x295fe20, 0x295fe75)
         current = live[first]
         for path in (current['source']['path'], current['evidence'],
@@ -159,7 +159,7 @@ class RevmAlloyWave18Census115Tests(unittest.TestCase):
             doc = json.loads(raw)
             rows = doc if path in (mod.OWNERS, mod.ANCHOR_SUBSET) else doc['windows']
             rows[0]['source_body_sha256'] = '0' * 64
-            self.assertFalse(mod.metadata_extents(path, json.dumps(doc).encode(), mine, live))
+            self.assertFalse(mod.metadata_extents(path, json.dumps(doc, sort_keys=True).encode(), mine, live))
             for key in kept:
                 if path == mod.ANCHOR_SUBSET:
                     source = {**live[key]['source'], 'offset': live[key]['source']['offset'] + 1}
