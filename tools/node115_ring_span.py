@@ -697,7 +697,7 @@ DEPENDENCIES = ('tools/node115_ring_span.py', 'tests/test_node115_ring_span.py',
 
 def payloads(record):
     return {'README.md': readme_text(record).encode(),
-            'records.json': (json.dumps(record, indent=2, sort_keys=True) + '\n').encode(),
+            'records.json': (json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + '\n').encode(),
             'instructions.txt': walk_text(record).encode()}
 
 
@@ -727,7 +727,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     record = generate(args.binary, args.out)
-    print(json.dumps({'target_sha256': SHA, 'start': hex(START), 'counts': record['counts']}, sort_keys=True))
+    print(json.dumps({'target_sha256': SHA, 'start': hex(START), 'counts': record['counts']}, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
