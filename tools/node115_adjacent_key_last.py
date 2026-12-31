@@ -177,7 +177,12 @@ def decode(code, start):
 
 def compact_model(records):
     """Independent grouping specification: last complete record of each key run."""
-    require(all(isinstance(r, bytes) and len(r) == 32 for r in records), 'Expected 32-byte records')
+    # all() consumed a generator before the grouping loop
+    # saw it, so a record stream silently compacted to []
+    # instead of its last-of-run records. Materialize the
+    # exact list/tuple spelling first.
+    require(type(records) in (list, tuple), 'Expected 32-byte records')
+    require(all(type(r) is bytes and len(r) == 32 for r in records), 'Expected 32-byte records')
     result = []
     for record in records:
         if result and result[-1][:20] == record[:20]:
