@@ -125,7 +125,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     report, raw = run(args.probe)
     linked(args.cargo)
-    for name, content in [('records.json', json.dumps(report, indent=2)+'\n'),
+    for name, content in [('records.json', json.dumps(report, indent=2, sort_keys=True)+'\n'),
                           ('rebuilt.hex', raw.hex()+'\n')]:
         if args.write:
             (HERE/name).write_text(content)
