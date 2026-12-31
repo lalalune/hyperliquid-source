@@ -13,7 +13,7 @@ sys.path.insert(0, str(p))
 exec(compile(src.replace("if __name__ == '__main__':", "if False:"), str(p/'proof.py'), 'exec'), mod.__dict__)
 d = Path(sys.argv[1]).resolve(); pas = sys.argv[2]
 result, raw = mod.run(d/f'exact-{pas}', d/f'layout-{pas}', d/f'read-{pas}', d/f'negative-{pas}')
-result = json.loads(json.dumps(result))
+result = json.loads(json.dumps(result, sort_keys=True))
 want = json.loads((p/'records.json').read_text())
 for k in sorted(set(result) | set(want)):
     if k == 'variants': continue
