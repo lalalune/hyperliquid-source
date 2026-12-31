@@ -116,6 +116,10 @@ def unwind_index(data):
     if not frame['address'] <= eh_frame_ptr < frame['address'] + frame['size']:
         raise ValueError('.eh_frame_hdr does not name the .eh_frame section')
     count = struct.unpack_from('<I', data, off + 8)[0]
+    # An index naming no FDE at all is not an unwind index the gates
+    # can compare against; it read as a clean, empty census.
+    if not count:
+        raise ValueError('Unwind table names no entries')
     if 12 + count * 8 > header['size']:
         raise ValueError('Unwind table is truncated')
     executable = [s for s in secs if s['type'] != _SHT_NOBITS and s['flags'] & _SHF_ALLOC and s['flags'] & _SHF_EXECINSTR and s['size']]
