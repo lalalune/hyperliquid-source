@@ -95,7 +95,7 @@ def save(folder, sources, records, bodies, write, extra=()):
     doc = dict(packet=folder.name, component="evm-rpc", issue=3922, target_sha256=rpc.SHA,
                compiler=version, inputs={str(p.relative_to(ROOT)): digest(p.read_bytes())
                                          for p in inputs}, totals=totals, records=records)
-    for file, value in [("records.json", (json.dumps(doc, indent=2) + "\n").encode()),
+    for file, value in [("records.json", (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()),
                         ("bodies.bin", bodies)]:
         if write:
             (folder / file).write_bytes(value)
