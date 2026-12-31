@@ -26,6 +26,18 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_int_arg(value):
+    # argparse type=int accepts underscore, surrounding-whitespace
+    # and non-ASCII digit spellings ('1_0', ' 10 '), so a respelled
+    # CLI count reads as a value it does not spell. CLI counts are
+    # exact ASCII decimal strings; anything else refuses.
+    text = value[1:] if type(value) is str and value[:1] in ('+', '-') else value
+    if type(value) is not str or not text or any(c not in '0123456789' for c in text):
+        raise ValueError('integer argument is not an exact decimal spelling: %r' % (value,))
+    return int(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2706,7 +2718,7 @@ def equivalence_reason(image, va, label, mva):
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
-    parser.add_argument("--quick", type=int, default=0)
+    parser.add_argument("--quick", type=_exact_int_arg, default=0)
     args = parser.parse_args(argv)
     image = load_image_checked()
     results = run_all(image, args.quick or PER_COPY)
