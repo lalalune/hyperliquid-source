@@ -20,6 +20,18 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _exact_int_arg(value):
+    # argparse type=int accepts underscore, surrounding-whitespace
+    # and non-ASCII digit spellings ('1_0', ' 10 '), so a respelled
+    # CLI count reads as a value it does not spell. CLI counts are
+    # exact ASCII decimal strings; anything else refuses.
+    text = value[1:] if type(value) is str and value[:1] in ('+', '-') else value
+    if type(value) is not str or not text or any(c not in '0123456789' for c in text):
+        raise ValueError('integer argument is not an exact decimal spelling: %r' % (value,))
+    return int(value)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
@@ -1140,7 +1152,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--sweep-count', type=int, default=3000)
+    parser.add_argument('--sweep-count', type=_exact_int_arg, default=3000)
     args = parser.parse_args()
 
     data = TARGET.read_bytes()
