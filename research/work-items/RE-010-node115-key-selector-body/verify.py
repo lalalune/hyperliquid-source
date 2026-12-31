@@ -109,7 +109,7 @@ def audit():
                   previous=HASHES, baseline=baseline, capstone=d.capstone.__version__,
                   controls=SIZE+len(raw_table),
                   rustc=subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).splitlines())
-    return {'records.json': json.dumps(report, indent=2)+'\n', 'rebuilt.hex': body.hex()+'\n'}
+    return {'records.json': json.dumps(report, indent=2, sort_keys=True)+'\n', 'rebuilt.hex': body.hex()+'\n'}
 
 
 if __name__ == '__main__':
