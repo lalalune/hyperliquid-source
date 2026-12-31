@@ -160,6 +160,10 @@ def verify_vectors(text: str) -> int:
             limb.to_bytes(8, "big") for limb in reversed(limbs)
         )
         expected_suffix = _hex_bytes("suffix", row["suffix_hex"], 52)
+        marker = ("suffix", suffix)
+        if marker in names:
+            raise ValueError(f"duplicate key vector material: {case}")
+        names.add(marker)
         if suffix != expected_suffix:
             raise ValueError(f"key suffix mismatch: {case}")
 
