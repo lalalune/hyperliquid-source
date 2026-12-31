@@ -18,21 +18,50 @@ def _load_audit():
 audit = _load_audit()
 
 
+def _manifest_rows(manifest):
+    return [
+        tuple(line.strip().split('  ', 1))
+        for line in manifest.read_text(encoding='utf-8').splitlines()
+        if line.strip()
+    ]
+
+
+def check_packet_manifest(packet_dir):
+    """Return the ways packet_dir's MANIFEST.sha256 fails to pin the packet.
+
+    The manifest must pin every other packet file exactly once: the sorted
+    entry-name list, duplicates preserved, must equal the sorted list of
+    packet files, and each entry's digest must match the file it names.
+    Comparing only the digests of entries iterated from the manifest itself
+    would let a duplicated (or dropped) entry pass.
+    """
+    manifest = packet_dir / 'MANIFEST.sha256'
+    if not manifest.is_file():
+        return [f'missing {manifest}']
+    rows = _manifest_rows(manifest)
+    names = [name for _want, name in rows]
+    expected = sorted(
+        path.name
+        for path in packet_dir.iterdir()
+        if path.is_file() and path.name != manifest.name
+    )
+    problems = []
+    if sorted(names) != expected:
+        problems.append(
+            f'manifest entries {sorted(names)} do not pin packet files '
+            f'{expected} exactly once each')
+    for want, name in rows:
+        target = packet_dir / name
+        if not target.is_file():
+            problems.append(f'missing {name}')
+        elif hashlib.sha256(target.read_bytes()).hexdigest() != want:
+            problems.append(f'digest mismatch for {name}')
+    return problems
+
+
 class TestAuditI8595SourceLicenseBom115(unittest.TestCase):
     def test_packet_manifest_matches_committed_files(self):
-        manifest = PACKET_DIR / 'MANIFEST.sha256'
-        self.assertTrue(manifest.is_file())
-        rows = [
-            line.strip().split('  ', 1)
-            for line in manifest.read_text(encoding='utf-8').splitlines()
-            if line.strip()
-        ]
-        self.assertGreaterEqual(len(rows), 4)
-        for want, name in rows:
-            target = PACKET_DIR / name
-            self.assertTrue(target.is_file(), f'missing {name}')
-            got = hashlib.sha256(target.read_bytes()).hexdigest()
-            self.assertEqual(got, want, f'digest mismatch for {name}')
+        self.assertEqual(check_packet_manifest(PACKET_DIR), [])
 
     def test_live_sbom_invariants_and_monotonic_baseline(self):
         snapshot = audit.load_json(PACKET_DIR / 'bom.json')
