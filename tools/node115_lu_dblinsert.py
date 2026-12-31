@@ -36,6 +36,22 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 REPO = Path(os.path.abspath(__file__)).parents[1]
 BIN = REPO / "artifacts" / "node" / "115" / "hl-node"
 PACKET = REPO / "research" / "work-items" / "RE-001-node115-lu-dblinsert"
@@ -1208,13 +1224,13 @@ def scan_targets(text, text_addr, op, target):
         raise ValueError("census opcode must be exact 0xe8/0xe9: %r"
                          % (op,))
     hits = []
-    i = text.find(bytes([op]))
+    i = _find_strict(text, bytes([op]))
     while i != -1:
         if i + 5 <= len(text):
             rel = struct.unpack("<i", text[i + 1:i + 5])[0]
             if text_addr + i + 5 + rel == target:
                 hits.append(text_addr + i)
-        i = text.find(bytes([op]), i + 1)
+        i = _find_strict(text, bytes([op]), i + 1)
     return hits
 
 
@@ -1229,13 +1245,13 @@ def _scan_lea(text, text_addr, target):
     for rex in (0x48, 0x49, 0x4C, 0x4D):
         for modrm in (0x05, 0x0D, 0x15, 0x1D, 0x25, 0x2D, 0x35, 0x3D):
             pat = bytes([rex, 0x8D, modrm])
-            i = text.find(pat)
+            i = _find_strict(text, pat)
             while i != -1:
                 if i + 7 <= len(text):
                     disp = struct.unpack("<i", text[i + 3:i + 7])[0]
                     if text_addr + i + 7 + disp == target:
                         lea.append(text_addr + i)
-                i = text.find(pat, i + 1)
+                i = _find_strict(text, pat, i + 1)
     return sorted(lea)
 
 
