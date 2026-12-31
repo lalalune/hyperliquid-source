@@ -256,7 +256,7 @@ if __name__ == "__main__":
         else:
             raise AssertionError("bad filename pointer")
     for name, content in {"merge.bin": code, "placed.bin": placed, "fde.bin": fde,
-                          "records.json": (json.dumps(record, indent=2, default=bytes.hex)+"\n").encode()}.items():
+                          "records.json": (json.dumps(record, indent=2, default=bytes.hex, sort_keys=True)+"\n").encode()}.items():
         if "--write" in sys.argv:
             (HERE/name).write_bytes(content)
         assert (HERE/name).read_bytes() == content, name
