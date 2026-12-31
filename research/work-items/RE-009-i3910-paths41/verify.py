@@ -301,7 +301,7 @@ def propose(previous, result):
               "owners.json", "refinement.json"):
         pins[STUB+p] = sha((HERE/p).read_bytes())
     proposal = dict(windows=windows, data_windows=[], evidence_sha256=pins)
-    args.propose.write_text(json.dumps(proposal, indent=2)+"\n")
+    args.propose.write_text(json.dumps(proposal, indent=2, sort_keys=True)+"\n")
     print("PASS unchanged identifiers and owners", len(windows), sha(args.propose.read_bytes()))
 
 
