@@ -249,7 +249,7 @@ def main(args):
     result = dict(target_sha256=d.SHA, records=rows, census=census, controls=controls, row=row,
                   anchors=sites, step_miss=records["step"], secondary_drain=extra["drain"], resume_slot=plt, memmove_slot="0x64df568",
                   sources={str(f.relative_to(Path.cwd())): d.digest(f.read_bytes()) for f in files})
-    for path, raw in [("compiled.json", (json.dumps(result, indent=2)+"\n").encode()),
+    for path, raw in [("compiled.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()),
                       ("body.bin", bytes.fromhex(rows[0]["body"]))]:
         if args.write:
             (HERE/path).write_bytes(raw)
