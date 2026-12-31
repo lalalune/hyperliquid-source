@@ -254,7 +254,7 @@ if __name__ == '__main__':
         if not args.deps:
             dependencies(root)
         body, report = replay(root, (args.deps or root).resolve(), t)
-    for filename, content in [('bodies.bin', body), ('census.json', (json.dumps(report, indent=2, default=bytes.hex)+'\n').encode())]:
+    for filename, content in [('bodies.bin', body), ('census.json', (json.dumps(report, indent=2, default=bytes.hex, sort_keys=True)+'\n').encode())]:
         path = HERE / filename
         if args.write:
             path.write_bytes(content)
