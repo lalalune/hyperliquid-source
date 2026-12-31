@@ -18,6 +18,24 @@ import random
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import re21_tx_admission115 as base  # noqa: E402
@@ -472,7 +490,7 @@ def static_rows(image, rows):
             f = decode_ext(image.code(va, 16), va) or base.decode(image.code(va, 16), va)
             out.append(f"{name}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}")
             if "target" in f and f["op"] == 0xe8:
-                targets.setdefault(name, set()).add(f["target"])
+                _setdefault_strict(targets, name, set()).add(f["target"])
             va += f["len"]
         if va != end:
             fail(f"linear decode overruns {end:#x}")
