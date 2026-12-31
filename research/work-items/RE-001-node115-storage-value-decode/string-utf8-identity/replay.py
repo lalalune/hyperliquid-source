@@ -20,12 +20,12 @@ sha, read, frames, crate = (v[k] for k in ("sha", "read", "frames", "crate"))
 va = 0x5c3ed40
 target = read(va, frames[va]["end"] - va)
 assert len(target) == 137
-print("node115", sha(v["old"]["raw"]), "prior replay PASS")
-print("FDE", hex(frames[va]["fde"]), hex(va), hex(va+len(target)), sha(target))
-print("target", target.hex())
-print("old", len(v["code"]), v["code"].hex())
+print("node115", sha(v["old"]["raw"]), "prior replay PASS", flush=True)
+print("FDE", hex(frames[va]["fde"]), hex(va), hex(va+len(target)), sha(target), flush=True)
+print("target", target.hex(), flush=True)
+print("old", len(v["code"]), v["code"].hex(), flush=True)
 assert v["rel"](0x5c3ef1f) == va
-print("native caller", hex(0x5c3ef1f), v["ops"][0x5c3ef1f].bytes.hex())
+print("native caller", hex(0x5c3ef1f), v["ops"][0x5c3ef1f].bytes.hex(), flush=True)
 root = Path("work/i3918/utf8")
 root.mkdir(exist_ok=True)
 for name in ("storage_frame.rs", "storage_result.rs", "string_cursor.rs"):
@@ -38,9 +38,9 @@ def widen(text):
         "index: error.valid_up_to(),", "index: error.valid_up_to() as u64,")
 
 after = widen(inline)
-print("source", sha(before.encode()), sha(after.encode()))
+print("source", sha(before.encode()), sha(after.encode()), flush=True)
 print("".join(difflib.unified_diff(before.splitlines(True), after.splitlines(True),
-                                  "examples/string_result.rs", "variant/string_result.rs", n=0)))
+                                  "examples/string_result.rs", "variant/string_result.rs", n=0)), flush=True)
 args = ["--extern", "node115_storage_value_decode=work/i3918/libstorage.rlib",
         "-C", "relocation-model=pie"]
 obj = root/"visitor.o"
@@ -67,19 +67,19 @@ def inspect_object(raw):
            and s["st_info"]["type"] == "STT_FUNC"]
     assert fn["st_value"] == 0 and fn["st_size"] == len(section.data())
     print("string_payload PC32", hex(pos), caller.data()[pos-3:pos+4].hex(),
-          fn.name, fn["st_size"])
+          fn.name, fn["st_size"], flush=True)
     return section.data(), list(refs(section)), elf
 
 short, _, _ = inspect_object(build(widen(before)))
 assert len(short) == 130
 other, links, _ = inspect_object(build(inline))
 assert len(other) == 137 and any("impj" in s.name for _, s in links)
-print("inline only rejected", [s.name for _, s in links if "impj" in s.name])
+print("inline only rejected", [s.name for _, s in links if "impj" in s.name], flush=True)
 raw = build(after)
 assert build(after) == raw
-print("two builds", sha(raw))
+print("two builds", sha(raw), flush=True)
 body, links, elf = inspect_object(raw)
-print("object body", body.hex())
+print("object body", body.hex(), flush=True)
 assert len(body) == len(target)
 # Fixed placements from earlier core slot and format descriptor replays.
 placements = [(0x5c3ed5f, 0x64e0ac0), (0x5c3ed70, 0x64df6c8),
@@ -96,15 +96,15 @@ for (r, sym), (pc, address) in zip(links, placements, strict=True):
         start = sym["st_value"]
         literal = elf.get_section(sym["st_shndx"]).data()[start:start+sym["st_size"]]
         assert literal == v["literals"][pc] == read(address, len(literal))
-        print("literal", literal.hex())
+        print("literal", literal.hex(), flush=True)
     else:
         assert r["r_info_type"] == 9 and sym["st_shndx"] == "SHN_UNDEF"
         assert sym.name == v["names"][pc]
         assert v["core"](pc) == sym.name
     assert v["rel"](pc) == address
-    print(hex(off), r["r_info_type"], sym.name, hex(address))
+    print(hex(off), r["r_info_type"], sym.name, hex(address), flush=True)
     struct.pack_into("<i", linked, off, address + r["r_addend"] - (va + off))
-print("resolved", linked.hex())
+print("resolved", linked.hex(), flush=True)
 assert linked == target
 for j in range(len(target)):
     bad = bytearray(target)
@@ -117,7 +117,7 @@ for badslot in sorted({slot for _, slot in placements}):
         struct.pack_into("<i", bad, off, slot + (slot == badslot) - 4 - (va + off))
     assert bad != target
 print("raw", sum(a == b for a, b in zip(body, target)), "resolved", len(target),
-      "byte controls", len(target), "distinct shifted destinations", len(set(x[1] for x in placements)))
+      "byte controls", len(target), "distinct shifted destinations", len(set(x[1] for x in placements)), flush=True)
 
 for level in ("0", "3"):
     exe = root/"storage_frame"
@@ -125,4 +125,4 @@ for level in ("0", "3"):
                     root/"storage_frame.rs", "-o", exe], check=True)
     output = subprocess.check_output([exe], input=frame["fixture"])
     assert output == frame["result"]
-    print("frame opt-level", level, len(frame["cases"]), sha(output))
+    print("frame opt-level", level, len(frame["cases"]), sha(output), flush=True)
