@@ -24,6 +24,23 @@ import subprocess
 import sys
 import tempfile
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
 from fde_extents import fde_extents
@@ -669,7 +686,7 @@ def analyze(data):
     # inside the large consumer.
     ins_ends = {}
     for site, (raw, text) in textmap.items():
-        ins_ends.setdefault(site + len(raw), site)
+        _setdefault_strict(ins_ends, site + len(raw), site)
     for tag, row in rip.items():
         if row['imm64_sites']:
             raise ValueError(f'imm64 reference to {tag}')
