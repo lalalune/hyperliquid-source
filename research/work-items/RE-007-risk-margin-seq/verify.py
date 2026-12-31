@@ -306,7 +306,7 @@ def main():
                   target_body_sha256=sha(node), source_body_sha256=sha(body), comparison=result,
                   relocations=rels, bindings=bound, joint_pair=joint, cfi=cfi, lsda=lsda.hex())
     for name, data in [('sequence.bin', body),
-                       ('helpers.json', (json.dumps(report, indent=2)+'\n').encode()), ('records.json', (json.dumps(record, indent=2)+'\n').encode())]:
+                       ('helpers.json', (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()), ('records.json', (json.dumps(record, indent=2, sort_keys=True)+'\n').encode())]:
         path = HERE / name
         if '--write' in sys.argv:
             path.write_bytes(data)
