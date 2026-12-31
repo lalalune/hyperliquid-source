@@ -165,7 +165,7 @@ def main(args):
                   object_hex=obj.hex(), field=field, control_hex=control.hex(), control_field=cf,
                   predicates=pairs)
     path = v.HERE/"handoff.json"
-    raw = json.dumps(report, indent=2)+"\n"
+    raw = json.dumps(report, indent=2, sort_keys=True)+"\n"
     if args.write:
         path.write_text(raw)
     assert path.read_text() == raw
