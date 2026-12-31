@@ -28,6 +28,28 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -124,7 +146,7 @@ def _census(data, secs, fdes, starts, targets, rows_of):
             if caller is None:
                 continue
             rows = rows_of(caller)
-            row = rows.get(va)
+            row = _get_strict(rows, va)
             if row is None or not row[0].startswith("e8"):
                 continue
             disp = struct.unpack("<i", bytes.fromhex(row[0][2:10]))[0]
@@ -187,7 +209,7 @@ def _store450_census(data, secs, fdes, starts, rows_of):
         fde = _owner(starts, fdes, va)
         if fde is None:
             continue
-        row = rows_of(fde).get(va)
+        row = _get_strict(rows_of(fde), va)
         if row is None:
             continue
         m = re.match(r"mov\w*\s+%?(\w+),0x450\(%(\w+)\)$", row[1].strip())
