@@ -140,7 +140,7 @@ def register_visitors():
     doc["windows"].extend(rows)
     del reg["windows"][-len(SITES):]
     for path, payload in ((root, reg), (shard, doc)):
-        path.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+        path.write_text(json.dumps(payload, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
@@ -158,7 +158,7 @@ if __name__ == "__main__":
     files = [HERE/"probe.rs", SUPPORT, lib["HELPERS"]]
     doc.update(target_sha256=DIGEST, compiler=version, rustc=BUILD, builds=2, object_sha256=sha(obj),
                inputs={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in files})
-    for name, payload in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, payload in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if args.generate:
             (HERE/name).write_bytes(payload)
         check((HERE/name).read_bytes() == payload, "stale "+name)
