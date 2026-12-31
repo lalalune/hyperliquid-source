@@ -13,6 +13,7 @@ if not (ROOT / 'artifacts/node/115/hl-node').is_file():
             break
 
 PACKET = ROOT / 'research/work-items/RE-002-node115-rmp-serde-any-num-census'
+EXPECTED_MANIFEST_ENTRIES = ('README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin_rmp/Cargo.toml', 'harness/bin_rmp/src/main.rs', 'harness/lib_rmp/Cargo.toml', 'harness/lib_rmp/src/lib.rs', 'licenses.json')
 if not PACKET.is_dir():
     PACKET = ROOT / 'work/scratch/wave11-serde-sret/RE-002-node115-rmp-serde-any-num-census'
 
@@ -101,6 +102,9 @@ class TestRmpSerdeAnyNumCensus115(unittest.TestCase):
     def test_manifest_and_licenses(self):
         manifest = PACKET / 'MANIFEST.sha256'
         self.assertTrue(manifest.is_file())
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in manifest.read_text().splitlines() if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         entries = verify_packets.parse_manifest(manifest)
         self.assertGreaterEqual(len(entries), 9)
         for digest, rel in entries:
