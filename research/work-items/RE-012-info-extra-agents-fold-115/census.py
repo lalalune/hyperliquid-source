@@ -134,7 +134,7 @@ def census(build):
                uncredited_cleanup=helper, split=split, direct=dict(symbol=alt, raw=sec.data().hex(), fields=refs,
                                                      placed=placed.hex(), differences=diff),
                sources={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in files})
-    return (json.dumps(doc, indent=2) + "\n").encode(), body
+    return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode(), body
 
 
 ROOTS = {FOLD: LABEL}
