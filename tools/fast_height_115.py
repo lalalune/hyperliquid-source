@@ -124,6 +124,12 @@ def location(data, va):
     if ptr is None:
         raise ValueError(f'Location {va:#x} has no relocation')
     length, line, col = struct.unpack('<QII', read_va(data, va + 8, 16))
+    # A Rust Location's line and column are 1-based and its
+    # file path non-empty: a zeroed record decoded to
+    # ('', 0, 0) and was carried as checked evidence
+    # instead of refusing the malformed record.
+    if length == 0 or line == 0 or col == 0:
+        raise ValueError(f'Location {va:#x} has an empty path or zero line/column')
     return read_va(data, ptr, length).decode(), line, col
 
 
