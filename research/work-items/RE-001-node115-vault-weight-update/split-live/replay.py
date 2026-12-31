@@ -17,9 +17,9 @@ shared = weight['shared']
 helpers = runpy.run_path(str(here.parent/'base-movements/replay.py'))
 for r in instructions(s.ENTRY):
     if r.mnemonic=='call':
-        print(hex(r.address),r.bytes.hex(),r.op_str)
+        print(hex(r.address),r.bytes.hex(),r.op_str, flush=True)
 for addr in (s.AMT,s.APPLY,helpers['debit'],s.CREDIT):
-    print('FDE',*map(hex,image.exact_fde(addr)))
+    print('FDE',*map(hex,image.exact_fde(addr)), flush=True)
 assert s.KEYS[0] not in special
 assert base['rel'][s.SLOT_DEBIT][:2]==(8,helpers['debit'])
 
@@ -142,13 +142,13 @@ for row in cases:
     expected.append(out)
     group = out.split()[0],h.calls_seen,out.split()[-1]
     if not counts[group]:
-        print(row,out)
+        print(row,out, flush=True)
     counts[group]+=1
-print(counts)
+print(counts, flush=True)
 compare(here,[' '.join(map(str,row))+'\n' for row in cases],expected)
 
 for control in ('fixed','cache','ignore reserve'):
     h.control = control
     changed = sum(h.sample(row)!=out for row,out in zip(cases,expected,strict=True))
-    print(control,changed)
+    print(control,changed, flush=True)
     assert changed
