@@ -28,6 +28,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -380,7 +400,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1188,10 +1208,10 @@ def expected_raw(c, want):
 def opcode_slots(image, handlers):
     rows = {}
     for table in OP_TABLES:
-        if image.relative.get(table + 8 * SLOAD_OP) not in (SLOAD_BODY, 0x2993bd0):
+        if _get_strict(image.relative, table + 8 * SLOAD_OP) not in (SLOAD_BODY, 0x2993bd0):
             fail(f"opcode table {table:#x} is not anchored by the SLOAD slot")
         for op in sorted(handlers):
-            got = image.relative.get(table + 8 * op)
+            got = _get_strict(image.relative, table + 8 * op)
             if got != handlers[op][0]:
                 fail(f"opcode table {table:#x} slot {op:#x} is {got}")
             rows[f"{table:#x}+{8 * op:#x}"] = {"opcode": f"{op:#x}", "target": f"{got:#x}"}
@@ -1747,7 +1767,7 @@ def dv_static_evidence(image):
     for slot, name in LIBC.items():
         if slot not in image.imports or image.import_name(slot) != name:
             fail(f"GOT slot {slot:#x} is not the {name} import")
-    if image.relative.get(DIVREM_SLOT) != DIVREM or image.relative.get(DV_RECIP_SLOT) != DV_RECIP_TABLE:
+    if _get_strict(image.relative, DIVREM_SLOT) != DIVREM or _get_strict(image.relative, DV_RECIP_SLOT) != DV_RECIP_TABLE:
         fail("divider or reciprocal-table GOT slot changed")
     if image.read(DV_MIN_CONST, 16) != (1 << 127).to_bytes(16, "little"):
         fail("MIN test constant changed")
@@ -2127,7 +2147,7 @@ def md_panic_rows(image):
     """Each panic helper is `push rbp; mov rbp,rsp; mov rdx,rdi; lea rdi,[rip+d]; mov esi,imm32; call *GOT`."""
     rows = {}
     for slot, (body, msg) in sorted(PANICS.items()):
-        if image.relative.get(slot) != body:
+        if _get_strict(image.relative, slot) != body:
             fail(f"panic GOT slot {slot:#x} changed")
         code = image.code(body, 0x19)
         if code[:7] != bytes.fromhex("554889e54889fa") or code[7:10] != bytes.fromhex("488d3d") or code[14] != 0xbe:
@@ -2145,7 +2165,7 @@ def md_static_evidence(image):
         if slot not in image.imports or image.import_name(slot) != name:
             fail(f"GOT slot {slot:#x} is not the {name} import")
     for slot, body in ((MD_MULMOD_SLOT, MD_MULMOD_CORE), (MD_REDUCE5_SLOT, MD_REDUCE5), (DIVREM_SLOT, DIVREM)):
-        if image.relative.get(slot) != body:
+        if _get_strict(image.relative, slot) != body:
             fail(f"GOT slot {slot:#x} no longer points at {body:#x}")
     small = [MD_HANDLERS[op][0] for op in MD_OPS] + [MD_ADDMOD_CORE, MD_LIMB_CMP]
     big = [MD_MULMOD_CORE, MD_REDUCE5, DIVREM]
@@ -2673,7 +2693,7 @@ def ex_static_evidence(image):
         lo, hi = rows[f]
         decoded[f] = sweep_padded(image, lo, hi)
         calls = ex_call_sites(decoded[f], lo, hi)
-        if calls != EX_EXPECTED_CALLS.get(f, []):
+        if calls != _get_strict(EX_EXPECTED_CALLS, f, []):
             fail(f"body {f:#x} has unexpected calls {[(hex(a), k) for a, k, _ in calls]}")
         op, what = ex_role(f)
         gate = next((EX_HANDLERS[o][3] for o in EX_OPS if EX_HANDLERS[o][0] == f), None)
@@ -3000,7 +3020,7 @@ def generate(out, full=False):
         counts, fam_lines = {}, []
         for i, c, want, got, ok in rows:
             oc = fam.outcome(c, want, got)
-            counts[oc] = counts.get(oc, 0) + 1
+            counts[oc] = _get_strict(counts, oc, 0) + 1
             line = case_row(fam, i, c, want, got, ok, oc)
             fam_lines.append(line)
             if i % SAMPLE_EVERY == 0 or not ok:
