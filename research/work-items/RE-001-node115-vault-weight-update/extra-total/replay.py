@@ -13,7 +13,7 @@ for start, end in [(addr.USERS, addr.USERS_END), (addr.USER_SEARCH, 0x455544d)]:
     base["window"](start, end, start, end)
 assert base["rel"][v.SLOT_MAP3][:2] == (8, addr.USERS)
 assert base["rel"][addr.SLOT_ONCE][:2] == (8, 0x5c87d50)
-print(hex(v.SLOT_MAP3), hex(addr.USERS), hex(addr.SLOT_ONCE), hex(0x5c87d50))
+print(hex(v.SLOT_MAP3), hex(addr.USERS), hex(addr.SLOT_ONCE), hex(0x5c87d50), flush=True)
 
 
 class Joined(v.Harness):
@@ -103,10 +103,10 @@ for mode in range(8):
                 inputs.append(" ".join(map(str, (*h.params, cell, held)))+"\n")
                 expected.append(f"{v.signed(outcome[1])} {events}")
                 if not counts[reason, events]:
-                    print(inputs[-1].strip(), reason, expected[-1], log)
+                    print(inputs[-1].strip(), reason, expected[-1], log, flush=True)
                 counts[reason, events] += 1
-print(sorted(counts.items()))
-print("changed totals of 256", sorted(changed.items()))
+print(sorted(counts.items()), flush=True)
+print("changed totals of 256", sorted(changed.items()), flush=True)
 assert len(changed) == 2 and min(changed.values()) > 0
 build = conv["builds"]["builds"]
 build.__globals__["here"] = here
