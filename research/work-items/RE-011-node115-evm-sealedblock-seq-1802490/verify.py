@@ -37,6 +37,15 @@ ROLES = {
 }
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, msg):
     if not ok:
         raise ValueError(msg)
@@ -281,7 +290,7 @@ def main():
         (HERE/'body.bin').write_bytes(body)
         (HERE/'records.json').write_text(json.dumps(result,indent=2)+'\n')
     check((HERE/'body.bin').read_bytes() == body, 'stale compiled body')
-    check(json.loads((HERE/'records.json').read_text()) == json.loads(json.dumps(result)), 'stale records')
+    check(json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_223_0204) == json.loads(json.dumps(result)), 'stale records')
 
 
 if __name__ == '__main__':
