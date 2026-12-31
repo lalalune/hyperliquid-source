@@ -76,8 +76,8 @@ def unwind(t, f, obj, fn):
         target_size = 4 + struct.unpack('<I', t.read(va, 4))[0]
         if offset == start:
             # Last FDE in a relocatable section may carry alignment DW_CFA_nop.
-            print('FDE sizes', size, target_size)
-            print(hex(va), "object", raw[offset:offset+size].hex(), "target", t.read(va,target_size).hex())
+            print('FDE sizes', size, target_size, flush=True)
+            print(hex(va), "object", raw[offset:offset+size].hex(), "target", t.read(va,target_size).hex(), flush=True)
             assert (size, target_size) == {START: (84, 84), COLLECT: (60, 56)}[f["start"]]
             assert raw[offset+target_size:offset+size] == bytes(size - target_size)
             fields = [*range(4), *fields]
@@ -201,9 +201,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         # Swap pair reader and collector, then confuse normal and panic cleanup.
         alternatives = {
@@ -219,7 +219,7 @@ def compare(t, target, frames, directory):
             try:
                 resolve(t, a, wrong, rel)
             except AssertionError:
-                print('rejected wrong destination', hex(other), 'at', hex(a+pos))
+                print('rejected wrong destination', hex(other), 'at', hex(a+pos), flush=True)
             else:
                 raise AssertionError('accepted incorrect reader or collector')
         for r in rel:
@@ -265,7 +265,7 @@ def edges(t, target):
         (0x3c7b1d0, 0x3c7b402, 0x3739a70),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for a, off, op, arg in [
         (COLLECT, 0x21, 'cmp', 'rsi, 2'),
         (COLLECT, 0x25, 'jae', '0x3cc5717'),
@@ -286,7 +286,7 @@ def edges(t, target):
         (0x43bbd40, 0x2c, 'mov', 'r9d, 0x110'),
     ]:
         assert any(p == a+off and i == op and operand == arg for p, _, i, operand in ins(a)), hex(a+off)
-        print(hex(a+off), op, arg)
+        print(hex(a+off), op, arg, flush=True)
     md.detail = True
     for a, site, text in [
         (0x3f82010, 0x3f82925, b'struct RawSignatureTracker with 3 elements'),
@@ -296,7 +296,7 @@ def edges(t, target):
         assert inst.mnemonic == 'lea' and 'rip' in inst.op_str
         dest = t.rel[inst.address + inst.size + inst.disp]
         assert t.read(dest, len(text)) == text
-        print(hex(site), hex(dest), text.decode())
+        print(hex(site), hex(dest), text.decode(), flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -307,7 +307,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -319,7 +319,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
