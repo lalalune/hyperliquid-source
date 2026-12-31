@@ -120,7 +120,7 @@ def controls(folder, rustc, tmp):
         entries = [[0, [[4, hash_raw(b"unrelated")]]], [21, branch]]
         digest = hash_raw(b"wrong") if stale else tree.digest(helper, tree.decode_tree(entries))
         return save(name, json.dumps({"height": height, "abci_digest": digest,
-                                      "exchange_abci_hash": entries}).encode())
+                                      "exchange_abci_hash": entries}, sort_keys=True).encode())
 
     addresses = bytes.fromhex(addr_a[2:] + addr_b[2:] + addr_c[2:])
     clocks = struct.pack("<qIqI", -1, 999_999_999, 1, 3_000_000)
