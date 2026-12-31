@@ -82,7 +82,7 @@ class TestExchangeRelocationsWave2115(unittest.TestCase):
         (ROOT / "work").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / "work", prefix="ex_reloc_w2_stage_") as tmp:
             p = Path(tmp) / "staged.json"
-            p.write_text(json.dumps(staged_reg), encoding="utf-8")
+            p.write_text(json.dumps(staged_reg, sort_keys=True), encoding="utf-8")
             cov = bp.load_coverage(ROOT, p.relative_to(ROOT).as_posix(), comps)
         tot = cov["totals"]["node115"]
         self.assertEqual(tot["windows"], 29)
