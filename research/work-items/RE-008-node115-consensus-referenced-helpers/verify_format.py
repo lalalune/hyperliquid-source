@@ -198,7 +198,7 @@ def main():
     rows = doc["records"]
     print(SHA, len(rows), "matches", sum(r["end"]-r["start"] for r in rows), "bytes",
           sum(len(r["sites"]) for r in rows), "relocations")
-    for name, data in [("format.json", (json.dumps(doc, indent=2)+"\n").encode()),
+    for name, data in [("format.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()),
                        ("format.bin", source), ("inventory.tsv", inventory(target, doc))]:
         if args.write:
             (THIS / name).write_bytes(data)
