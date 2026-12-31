@@ -348,6 +348,26 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _exact_rshift(value, shift):
+    # -16 >> 2 is -4 (sign-extended) and True >> 0 is 1, so
+    # a negative or bool field reads as a shifted unsigned
+    # value it does not spell. Evidence values are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0 or type(shift) is not int or shift < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value >> shift
+
+def _exact_lshift(value, shift):
+    # -1 << 4 is -16 and True << 4 is 16, so a negative or
+    # bool field reads as a shifted unsigned value it does
+    # not spell. Evidence values are exact non-negative
+    # integers.
+    if type(value) is not int or value < 0 or type(shift) is not int or shift < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value << shift
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
           / "re-002-node115-rocksdb-writable-file-writer-flush-115")
@@ -492,7 +512,7 @@ def crc32c_value(data):
 
 def _step(state):
     """One reflected CRC-32C bit step."""
-    return (state >> 1) ^ (POLY if state & 1 else 0)
+    return (_exact_rshift(state, 1)) ^ (POLY if state & 1 else 0)
 
 
 def _apply_operator(op, value):
