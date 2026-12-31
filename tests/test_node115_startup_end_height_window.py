@@ -229,16 +229,16 @@ class StartupWindowEvidenceTests(unittest.TestCase):
                 shutil.copyfile(PACKET / name, out / name)
             record = json.loads((out / 'records.json').read_text())
             record['tool_sha256'] = '0' * 64
-            (out / 'records.json').write_text(json.dumps(record))
+            (out / 'records.json').write_text(json.dumps(record, sort_keys=True))
             self.assertTrue(collector.compare_packet(out)['semantic_records_equal'])
             record['transfers'][0]['raw'] = '90'
-            (out / 'records.json').write_text(json.dumps(record))
+            (out / 'records.json').write_text(json.dumps(record, sort_keys=True))
             with self.assertRaisesRegex(ValueError, 'record mismatch'):
                 collector.compare_packet(out)
             shutil.copyfile(PACKET / 'records.json', out / 'records.json')
             commands = json.loads((out / 'commands.json').read_text())
             commands[0]['stdout_file'] = '../must-not-read'
-            (out / 'commands.json').write_text(json.dumps(commands))
+            (out / 'commands.json').write_text(json.dumps(commands, sort_keys=True))
             with self.assertRaisesRegex(ValueError, 'command identity'):
                 collector.compare_packet(out)
         with self.assertRaisesRegex(ValueError, 'duplicate JSON key'):
