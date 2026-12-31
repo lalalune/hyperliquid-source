@@ -61,7 +61,7 @@ def main():
                   source_sha256={p.name: sha(p.read_bytes()) for p in sorted((SOURCE / "source").iterdir())},
                   got={hex(s): hex(d) for s, d in sorted(SLOTS.items())}, block_bytes=sizes,
                   direct_callers=users(target), records=records)
-    for name, text in (("records.json", json.dumps(result, indent=1)), ("rebuilt.hex", code.hex())):
+    for name, text in (("records.json", json.dumps(result, indent=1, sort_keys=True)), ("rebuilt.hex", code.hex())):
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_text(text+"\n")
         check(unhashed((HERE / name).read_text()) == unhashed(text+"\n"), name)
