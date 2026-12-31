@@ -125,4 +125,4 @@ outputs={'measurements.json':json.dumps(result,indent=2)+'\n','raw.txt':'\n'.joi
 for name,content in outputs.items():
     if '--write' in sys.argv: (P/name).write_text(content)
     else: assert (P/name).read_text()==content, name+' drift'
-print('PASS: target digest, 2 actual FDEs, 2 entry ABIs, shared override facts, cleanup divergence, 8 mutation rejections; 0 source-qualified bytes')
+print('PASS: target digest, 2 actual FDEs, 2 entry ABIs, shared override facts, cleanup divergence, 8 mutation rejections; 0 source-qualified bytes', flush=True)
