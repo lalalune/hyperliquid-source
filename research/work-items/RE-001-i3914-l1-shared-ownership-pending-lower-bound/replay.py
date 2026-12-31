@@ -164,7 +164,7 @@ def main():
     for lo,hi in [(0x3d96f15,0x3d96f37),(0x3d970d6,0x3d97100)]:
         asm+=f'\n# caller slice {lo:#x}..{hi:#x}\n'
         asm+='\n'.join(f'{i.address:08x}  {i.bytes.hex():30s}  {i.mnemonic} {i.op_str}'.rstrip() for i in md.disasm(target.read(lo,hi-lo),lo))+'\n'
-    encoded=json.dumps(record,indent=2)+'\n'
+    encoded=json.dumps(record,indent=2, sort_keys=True)+'\n'
     # First observation capture is opt-in; ordinary replay never writes tracked files.
     if os.environ.get('CAPTURE_PENDING_LOWER_BOUND')=='1':
         (HERE/'records.json').write_text(encoded);(HERE/'observations.asm').write_text(asm)
@@ -180,5 +180,5 @@ def main():
         need(saved['result']['unmatched_extract_next'][key]==record['result']['unmatched_extract_next'][key],'unmatched candidate drift')
     need((HERE/'observations.asm').read_text()==asm,'disassembly drift')
     print(json.dumps(dict(target=SHA,helper=hex(START),bytes=548,non_relocation_equal=532,table_edges=4,
-       builds=2,rust_tests=3,rejected_controls=results[0]['rejected_controls'],timestamp_next='unmatched',status='PASS')))
+       builds=2,rust_tests=3,rejected_controls=results[0]['rejected_controls'],timestamp_next='unmatched',status='PASS'), sort_keys=True))
 if __name__=='__main__':main()
