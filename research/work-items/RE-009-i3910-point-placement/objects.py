@@ -135,7 +135,7 @@ if __name__ == "__main__":
         ("decode", "decoded/16/*.rcgu.o", "13decode_stored17", 398),
     ]:
         out[key] = selected(a.root.glob(pattern), token, length)
-    contents = json.dumps(out, indent=2) + "\n"
+    contents = json.dumps(out, indent=2, sort_keys=True) + "\n"
     path = HERE/"objects.json"
     if a.record:
         path.write_text(contents)
