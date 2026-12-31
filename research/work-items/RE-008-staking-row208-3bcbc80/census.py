@@ -280,7 +280,7 @@ def main():
     doc = dict(target_sha256=NODE, source_sha256=sha(src.encode()), flags=FLAGS, rlib=RLIB, thin=THIN,
                records=[row], peer=twin, masked_hits=peers, helpers=helpers, gaps=misses,
                controls=variants, thin_collector=alt, slots={hex(k):hex(v) for k,v in SLOTS.items()})
-    for path, buf in [("bodies.bin", data), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, buf in [("bodies.bin", data), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE/path).write_bytes(buf)
         check((HERE/path).read_bytes() == buf, path)
