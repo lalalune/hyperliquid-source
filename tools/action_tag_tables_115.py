@@ -913,10 +913,10 @@ def generate(out, cases_per_function=6000, sample_every=12):
         'classifier_distinct_arm_targets': len(set(image.table(CLASSIFIER))),
         'per_function': per,
     }
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n')
     (out / 'measure.json').write_text(json.dumps(
         {'cases': total, 'negative_controls': len(rows), 'negative_detected': detected, 'mismatches': bad_total},
-        indent=2, sort_keys=True) + '\n')
+        indent=2, sort_keys=True, allow_nan=False) + '\n')
     return total, bad_total, len(rows), detected
 
 
