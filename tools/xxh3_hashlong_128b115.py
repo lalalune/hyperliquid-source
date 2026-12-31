@@ -227,6 +227,8 @@ def hashlong_128b_default(data):
 
 def hashlong_128b_with_seed(data, seed=0):
     """XXH3_hashLong_128b_withSeed(data, len, seed)."""
+    if type(seed) is not int:
+        raise ValueError("seed must be an exact u64 int")
     seed &= M64
     if seed == 0:
         return _hashlong_128b(data, KSECRET)
