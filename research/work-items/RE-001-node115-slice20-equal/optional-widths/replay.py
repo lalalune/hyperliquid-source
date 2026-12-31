@@ -25,5 +25,5 @@ for tag, sites in [(46, [0x53792e8, 0x537930f, 0x537931d, 0x537932f]),
                 trial[off] ^= 128
             for x, y in [(left, trial), (trial, left)]:
                 rows.extend(x + y + bytes([tag, p['expected'](terms, x, y)]))
-    print(tag, 'rows', (len(rows)-before)//98)
+    print(tag, 'rows', (len(rows)-before)//98, flush=True)
 p['check'](folder, 'optional_widths', rows)
