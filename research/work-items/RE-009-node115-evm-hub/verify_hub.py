@@ -246,8 +246,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     control = control_record(args.binary.with_name("direct"), load_image())
     report, text = verify(args.binary)
-    for filename, value in [("records.json", json.dumps(report, indent=2)+"\n"),
-                            ("control.json", json.dumps(control, indent=2)+"\n"),
+    for filename, value in [("records.json", json.dumps(report, indent=2, sort_keys=True)+"\n"),
+                            ("control.json", json.dumps(control, indent=2, sort_keys=True)+"\n"),
                             ("rebuilt.hex", text)]:
         path = HERE/filename
         if args.write:
