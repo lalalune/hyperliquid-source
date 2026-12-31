@@ -51,7 +51,7 @@ def main():
     result = dict(target_sha256=SHA, source=str(SOURCE.relative_to(ROOT)), build=ends.CHANNELS['receivers'],
                   source_sha256={p.name: sha(p.read_bytes()) for p in sorted((SOURCE / 'source').iterdir())},
                   got=got, panic_location=dict(va=hex(LOCATION), file_bytes=length, line=line, column=column, source='tokio-1.53.1/src/sync/mpsc/block.rs'), direct_calls=[hex(u) for u in USERS], records=[record])
-    for name, data in (('records.json', (json.dumps(result, indent=1)+'\n').encode()), ('bodies.bin', body)):
+    for name, data in (('records.json', (json.dumps(result, indent=1, sort_keys=True)+'\n').encode()), ('bodies.bin', body)):
         if sys.argv[1:] == ['--write']:
             (HERE / name).write_bytes(data)
         check((HERE / name).read_bytes() == data, name)
