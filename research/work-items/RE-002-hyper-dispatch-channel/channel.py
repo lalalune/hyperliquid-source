@@ -99,7 +99,7 @@ def main():
     record = dict(target_sha256=SHA, records=[dict(row, control=builds[5][1])],
                   prior=dict(source_body_sha256=digest(previous), **prior),
                   call=dict(pc=pc, raw=direct.hex(), caller=frames[0x2b43290]))
-    for name, data in [('bodies.bin', body), ('records.json', (json.dumps(record, indent=1)+'\n').encode())]:
+    for name, data in [('bodies.bin', body), ('records.json', (json.dumps(record, indent=1, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(data)
         else:
