@@ -79,7 +79,7 @@ def unwind(elf,sec,a):
         assert src[12:]==dst[12:]+bytes(4)==struct.pack("<I",ends[a]-a)+bytes(8)
     else:
         assert same,(hex(a),src.hex(),dst.hex())
-    print(hex(a),'CFI',same,len(src),len(dst))
+    print(hex(a),'CFI',same,len(src),len(dst), flush=True)
     return dict(fde=hex(info['fde']),cie=hex(info['cie']),source=src.hex(),target=dst.hex(),fixed=same)
 
 
@@ -197,7 +197,7 @@ def compare(elf,sec,a,targets,core=None):
         wrong[index]^=1
         assert not accepted(wrong)
     raw=sum(x==y for x,y in zip(t,source))
-    print(hex(a),len(t),'raw',raw,'fixed',len(t)-len(masked),'fields',len(bindings))
+    print(hex(a),len(t),'raw',raw,'fixed',len(t)-len(masked),'fields',len(bindings), flush=True)
     return dict(unwind=unwind(elf,sec,a),start=hex(a),end=hex(ends[a]),source=source.hex(),target=t.hex(),bindings=bindings,raw=raw)
 
 
@@ -241,7 +241,7 @@ def trait_tables(elf):
     sym=syms.get_symbol(r['r_info_sym'])
     ident=section(r).data()[sym['st_value']:][:16]
     assert len(ident)==16 and ident!=read(0x4526c0,16)
-    print('Error -> Display: +40, two folded slots, TypeId unequal')
+    print('Error -> Display: +40, two folded slots, TypeId unequal', flush=True)
     return slots,dict(slots={str(i):[hex(primary[i]),s.name,s.data().hex()] for i,s in slots.items()},
                       source_id=ident.hex(),target_id=read(0x4526c0,16).hex())
 
