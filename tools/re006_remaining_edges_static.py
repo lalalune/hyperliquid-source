@@ -910,7 +910,7 @@ def _verify():
                  and p.name != 'MANIFEST.sha256'}
     ok = generated == committed
     print(json.dumps({'matches': ok,
-                      'packet': 'RE-006-node115-remaining-edges'}))
+                      'packet': 'RE-006-node115-remaining-edges'}, sort_keys=True))
     return 0 if ok else 1
 
 
