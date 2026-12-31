@@ -188,7 +188,7 @@ def main():
         bodies += placed
     print('Rejected 772 byte mutations, four lengths and 20 wrong bindings')
     payload = json.dumps(dict(target_sha256=rep.readers.SHA, records=records,
-                              controls=[low, high], got=list(GOT.items())), indent=2)+'\n'
+                              controls=[low, high], got=list(GOT.items())), indent=2, sort_keys=True)+'\n'
     if args.write:
         report.write_text(payload)
         binary.write_bytes(bodies)
