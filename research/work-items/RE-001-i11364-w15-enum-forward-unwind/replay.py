@@ -166,7 +166,7 @@ def main():
         (HERE / 'versions.json').write_text(json.dumps(versions, indent=2) + '\n')
     else:
         require(json.loads(output.read_text()) == result, 'replay equals committed measurements')
-    print('PASS', len(rows), 'windows;', result['code_bytes'], 'code bytes;', controls)
+    print('PASS', len(rows), 'windows;', result['code_bytes'], 'code bytes;', controls, flush=True)
 
 if __name__ == '__main__':
     main()
