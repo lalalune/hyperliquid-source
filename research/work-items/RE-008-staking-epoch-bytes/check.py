@@ -166,7 +166,7 @@ def main():
     control = load(args.builds[2])[0][1][1]
     assert len(control) == 524
     report = dict(target_sha256=state.SHA, records=records, masked_twins=twins, default_import_control=control.hex())
-    for file, data in [("census.json", (json.dumps(report, indent=2)+"\n").encode()), ("bodies.bin", body)]:
+    for file, data in [("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)]:
         if args.write:
             (HERE/file).write_bytes(data)
         assert (HERE/file).read_bytes() == data
