@@ -15,6 +15,8 @@ TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 
 class ActionSerializeDispatch115Tests(unittest.TestCase):
     def test_manifest_covers_every_packet_file(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-action-serialize-dispatch/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'action_serialize.rs', 'arms.tsv', 'build.sh', 'cgu_sweep.sh', 'cgu_sweep.tsv', 'crosscheck.log', 'crosscheck.py', 'crosscheck.tsv', 'entry_context.rs', 'gen_source.py', 'offline.log', 'rebuilt.bin', 'records.json', 'vectors.tsv', 'verify.py', 'windows.json'])
         rows = [line.split('  ', 1) for line in
                 (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines() if line.strip()]
         self.assertEqual({rel for _, rel in rows},
