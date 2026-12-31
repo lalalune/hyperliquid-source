@@ -277,7 +277,17 @@ def _refuse_surrogate_text(value, active=()):
             value.encode('utf-8')
         except UnicodeEncodeError:
             raise ValueError('JSON requires UTF-8 text') from None
+    elif type(value) is float:
+        # json.dumps spells NaN/Infinity as bare tokens that
+        # are not JSON, so a non-finite float rendered an
+        # evidence packet no strict parser accepts.
+        if value != value or value in (float('inf'), float('-inf')):
+            raise ValueError('JSON requires finite numbers')
     elif type(value) in (dict, list, tuple):
+        if type(value) is dict and any(type(k) is not str for k in value):
+            # An int key 1 and a str key '1' both render as
+            # "1": duplicate keys in the emitted packet.
+            raise ValueError('JSON requires exact text keys')
         if id(value) in active:
             raise ValueError('JSON requires acyclic values')
         active = active + (id(value),)
