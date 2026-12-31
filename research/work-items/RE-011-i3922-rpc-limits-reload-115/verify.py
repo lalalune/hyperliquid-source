@@ -56,7 +56,7 @@ def digest(data):
 
 
 def jsonable(obj):
-    return json.loads(json.dumps(obj, default=lambda b: b.hex()))
+    return json.loads(json.dumps(obj, default=lambda b: b.hex(), sort_keys=True))
 
 
 def frame(record):
@@ -226,7 +226,7 @@ def report(img, inputs, write=False):
     body, source, negative = inputs
     placed, record = compare(img, body, source, negative)
     files = {'reload.bin': body, 'placed.bin': placed, 'non-strict.bin': negative,
-             'records.json': (json.dumps(record, indent=2) + '\n').encode()}
+             'records.json': (json.dumps(record, indent=2, sort_keys=True) + '\n').encode()}
     for name, data in files.items():
         path = HERE / name
         if write:
