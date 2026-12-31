@@ -148,7 +148,7 @@ def build(directory, key, iterator):
 
 def controls(image, relative, document, data):
     def rejected(change):
-        doc, blob = json.loads(json.dumps(document)), bytearray(data)
+        doc, blob = json.loads(json.dumps(document, sort_keys=True)), bytearray(data)
         change(doc, blob)
         try:
             replay(image, relative, doc, bytes(blob))
@@ -214,7 +214,7 @@ def main():
         found, data = rb.records(image, {t: accepted[t] for t in TARGETS}, b'')
         listed = {f'{t:#x}': bound(image, relative, t, accepted[t][0][2], accepted) for t in TARGETS}
         text = json.dumps(dict(target_sha256=rb.SHA, build=dict(edits=['scalar.rs', 'map_iter.rs'], codegen_units=UNITS), records=found,
-                               callees=listed), indent=1) + '\n'
+                               callees=listed), indent=1, sort_keys=True) + '\n'
         plain = rb.search(image, build(args.build / 'key-only', True, False))
         rb.require(not any(t in plain for t in TARGETS), 'the model\'s own iterator form gives a target too')
         print(f'both edits: {len(TARGETS)} of {len(TARGETS)} targets accepted by literals; key edit alone: 0 of {len(TARGETS)}')
@@ -225,7 +225,7 @@ def main():
         print('build equals records.json and bodies.bin')
     stored = json.loads(document.read_text())
     total = replay(image, relative, stored, bodies.read_bytes())
-    print(json.dumps(total))
+    print(json.dumps(total, sort_keys=True))
     for record in stored['records']:
         print(f"{record['start']:#x} {record['end'] - record['start']} bytes, {len(record['relocations'])} fields, "
               f"{len(stored['callees'][format(record['start'], '#x')])} called symbols, "
