@@ -147,7 +147,12 @@ def anchors_ok(data, anchors):
 
 def relocations(data):
     s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
-    return {o: (i, v) for o, i, v in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']])}
+    rows = {}
+    for o, i, v in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']]):
+        if o in rows:
+            raise ValueError(f'duplicate relocation offset {o:#x}')
+        rows[o] = (i, v)
+    return rows
 
 
 def dynsym_name(data, index):
