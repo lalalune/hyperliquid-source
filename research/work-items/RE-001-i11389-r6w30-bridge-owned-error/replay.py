@@ -95,4 +95,4 @@ with tempfile.TemporaryDirectory(dir=P) as tmp:
     subprocess.run(['rustc','--edition=2021','--test',str(P/'constructor.rs'),'-o',str(test)],check=True)
     subprocess.run([str(test)],check=True)
 result={'target_sha256':DIGEST,'rustc':versions,'source_hex':source.hex(),'source_calls':source_slots,'bridge_callers':callers,'comparisons':rows,'corruption_controls':controls,'two_builds_equal':True}
-print(json.dumps(result,indent=2))
+print(json.dumps(result,indent=2), flush=True)
