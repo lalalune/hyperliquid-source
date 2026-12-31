@@ -23,6 +23,26 @@ import pathlib
 import struct
 import sys
 import types
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -169,7 +189,7 @@ class Machine(cpu.Machine):
         return super().reload(reg, at, size)
 
     def call(self, target, where):
-        hook = self.hooks.get(target)
+        hook = _get_strict(self.hooks, target)
         if hook is None:
             return super().call(target, where)
         result = hook(self)
@@ -252,8 +272,8 @@ class Machine(cpu.Machine):
         two, data = key[1], self.image.data
         operand = self.operand(insn)
         reg = ((data[insn.modrm] >> 3) & 7) | rexr
-        count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else self.get(RCX, 8)
-        value, fill = self.read(operand, bits), self.get(reg, bits)
+        count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else _get_strict(self, RCX, 8)
+        value, fill = self.read(operand, bits), _get_strict(self, reg, bits)
         if value is None or fill is None or count is None:
             fail(f"double shift of an unknown value at {here:#x}")
         count &= 63 if bits == 64 else 31
@@ -280,17 +300,17 @@ class Machine(cpu.Machine):
             self.seen.add(here)
             self.pc = here + insn.size
             if insn.rex & 8:
-                low = self.get(RAX, 32)
+                low = _get_strict(self, RAX, 32)
                 if low is None:
                     fail(f"cltq of an unknown value at {here:#x}")
                 self.set_reg(RAX, low | (U64 ^ 0xffffffff) if low >> 31 else low)
             elif insn.wide16:
-                low = self.get(RAX, 8)
+                low = _get_strict(self, RAX, 8)
                 if low is None:
                     fail(f"cbw of an unknown value at {here:#x}")
                 self.put(RAX, 16, (low | 0xff00) if low >> 7 else low)
             else:
-                low = self.get(RAX, 16)
+                low = _get_strict(self, RAX, 16)
                 if low is None:
                     fail(f"cwde of an unknown value at {here:#x}")
                 self.put(RAX, 32, (low | 0xffff0000) if low >> 15 else low)
@@ -298,7 +318,7 @@ class Machine(cpu.Machine):
         if key == 0xff and data[insn.modrm] >> 6 == 3 and (data[insn.modrm] >> 3) & 7 == 2:
             self.seen.add(here)
             self.pc = here + insn.size
-            target = self.get((data[insn.modrm] & 7) | ((insn.rex & 1) << 3), 64)
+            target = _get_strict(self, (data[insn.modrm] & 7) | ((insn.rex & 1) << 3), 64)
             if target is None:
                 fail(f"call through an unknown register at {here:#x}")
             self.call(target, here)
@@ -335,7 +355,7 @@ def put_word(m, at, value, size=8):
 
 
 def memcmp_hook(m):
-    a, b, n = (m.get(r, 64) for r in (RDI, RSI, RDX))
+    a, b, n = (_get_strict(m, r, 64) for r in (RDI, RSI, RDX))
     m.log.append(("cmp", n))
     for i in range(n):
         x, y = m.mem[a + i], m.mem[b + i]
@@ -346,7 +366,7 @@ def memcmp_hook(m):
 
 def panic_hook(tag):
     def hook(m):
-        m.log.append(("panic", tag) + tuple(m.get(r, 64) for r in (RDI, RSI)))
+        m.log.append(("panic", tag) + tuple(_get_strict(m, r, 64) for r in (RDI, RSI)))
         raise cpu.Done("panic", m.pc)
     return hook
 
@@ -461,7 +481,7 @@ def resolve_eval(image, c, flaw=None):
         ok = how == "panic" and a == exp[1] and b[:len(exp[2])] == exp[2]
     else:
         ok = (how, a, b) == exp
-    kind = "panic-" + a if how == "panic" else STATUS.get(a, hex(a))
+    kind = "panic-" + a if how == "panic" else _get_strict(STATUS, a, hex(a))
     return ok, f"{kind} kind={'big' if (c.kinds[c.index[c.idx]] if c.idx < len(c.index) and c.index[c.idx] < len(c.kinds) else 0) > 8 else 'ok'}", "-", m
 
 
@@ -621,7 +641,7 @@ def ring_actual(image, c):
     m.set_reg(RDI, OUT)
     m.set_reg(RSI, KEYP)
     run(m, START["ring_search_d0"])
-    return (m.get(RAX, 8), m.get(RDX, 64)), m
+    return (_get_strict(m, RAX, 8), _get_strict(m, RDX, 64)), m
 
 
 def ring_eval(image, c, flaw=None):
@@ -704,7 +724,7 @@ def market_actual(image, c):
 
     def host(name, result):
         def hook(m):
-            args = tuple(m.get(r, 64) for r in (RDI, RSI, RDX))
+            args = tuple(_get_strict(m, r, 64) for r in (RDI, RSI, RDX))
             log.append((name,) + args[:{"check_a": 2, "check_b": 2, "check_c": 2, "map": 2, "check_d": 3}[name]])
             if name == "map":
                 log[-1] = ("map", args[0], m.load(args[1], 8))
@@ -743,7 +763,7 @@ def market_eval(image, c, flaw=None):
         ok = how == "panic" and b[:4] == exp[2][:4] and log == exp[3]
     else:
         ok = (how, a, b, log) == exp
-    name = "panic-bounds" if how == "panic" else STATUS.get(a, hex(a))
+    name = "panic-bounds" if how == "panic" else _get_strict(STATUS, a, hex(a))
     sig = "+".join(entry[0] for entry in log) or "-"
     return ok, f"{c.box.kind}-set -> {name}", sig, m
 
@@ -852,7 +872,7 @@ def margin_actual(image, c):
             answers.append(bound)
 
     def parse_hook(m):
-        rdi, ptr, ln = (m.get(r, 64) for r in (RDI, RSI, RDX))
+        rdi, ptr, ln = (_get_strict(m, r, 64) for r in (RDI, RSI, RDX))
         which = next(bd for bd in (c.a, c.b) if bd is not None and bd.ptr == ptr and bd.len == ln)
         log.append(("parse", ptr, ln))
         put(m, rdi, bytes(0x70))                       # the whole result block is copied around by the body
@@ -863,7 +883,7 @@ def margin_actual(image, c):
         return rdi
 
     def scale_hook(m):
-        rdi, rsi, edx, ecx = (m.get(r, 64) for r in (RDI, RSI, RDX, RCX))
+        rdi, rsi, edx, ecx = (_get_strict(m, r, 64) for r in (RDI, RSI, RDX, RCX))
         blob = bytes(m.mem[rsi + i] for i in range(16))
         which = next(bd for bd in (c.a, c.b) if bd is not None and bd.payload == blob)
         log.append(("scale", blob, edx & U64, ecx & 0xff))
@@ -873,7 +893,7 @@ def margin_actual(image, c):
         return rdi
 
     def drop_hook(m):
-        log.append(("drop", m.load(m.get(RDI, 64), 2)))
+        log.append(("drop", m.load(_get_strict(m, RDI, 64), 2)))
         return None
     hooks = {image.slots[SLOT_PANIC]: panic_hook(1), image.slots[SLOT_PANIC2]: panic_hook(2), image.slots[SLOT_PANIC3]: panic_hook(3),
              image.slots[SLOT_PARSE]: parse_hook, image.slots[SLOT_SCALE]: scale_hook, TARGET_DROP: drop_hook}
@@ -921,7 +941,7 @@ def margin_eval(image, c, flaw=None):
         if isinstance(want, tuple) and want[1] is None and b is not None:     # lower bound absent: the field is stack garbage
             b = (b[0], None, b[2])
         ok = (how, a, b, log) == exp
-        name = STATUS.get(a, hex(a))
+        name = _get_strict(STATUS, a, hex(a))
     sig = "+".join(entry[0] for entry in log) or "-"
     return ok, f"a={'-' if c.a is None else 'set'} b={'-' if c.b is None else 'set'} -> {name}", sig, m
 
@@ -1125,7 +1145,7 @@ def status_rows(image):
     rows = []
     for body in ("resolve", "market_check", "margin_check"):
         for va, value in movw_status_constants(image, body):
-            rows.append(f"{body}\t{va:#x}\t{value:#x}\t{STATUS.get(value, '-')}")
+            rows.append(f"{body}\t{va:#x}\t{value:#x}\t{_get_strict(STATUS, value, '-')}")
     return rows
 
 
