@@ -536,7 +536,7 @@ def main(argv):
         generate(records)
         print(json.dumps({'generated': True}))
         return 0
-    expected = json.loads((OUT / 'records.json').read_text())
+    expected = json.loads((OUT / 'records.json').read_text(encoding="utf-8"))
     print(json.dumps({'matches': records == expected}))
     return 0 if records == expected else 1
 
