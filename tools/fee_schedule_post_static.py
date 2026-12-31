@@ -217,6 +217,8 @@ def add_ok(cert, x):
 
 def post_passes(cert, slices, map_values, last_discount, floors_ok=(True, True)):
     """Decoded post-gate path over prepared slices (floor helper supplied as an oracle)."""
+    if type(floors_ok) not in (tuple, list) or len(floors_ok) != 2 or any(type(f) is not bool for f in floors_ok):
+        raise ValueError('post_passes requires exactly two exact bool floor results')
     s = cert['map_sum']
     total = s['start']
     for v in map_values:
