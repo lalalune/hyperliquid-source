@@ -45,7 +45,7 @@ def reject(site):
     target = im.read(twin['start'], len(body))
     mismatch = [i for i, v in enumerate(body) if i not in taken and v != target[i]]
     assert mismatch
-    print(f"reject {site['start']:#x} {name} fixed differences {len(mismatch)} first +{mismatch[0]:#x}")
+    print(f"reject {site['start']:#x} {name} fixed differences {len(mismatch)} first +{mismatch[0]:#x}", flush=True)
     return dict(**site, fixed_differences=mismatch)
 
 
@@ -99,12 +99,12 @@ def rebuild(site, linker, offset, idx):
                evidence=path, relocations=dict(path=path, pointer=['records', idx, 'relocations']),
                **{k: twin[k] for k in ('component', 'dependency', 'dependency_identity') if k in twin})
     print(f"copy {b:#x} twin {a:#x} raw {metrics['raw_equal_bytes']}/{n} placed {len(placed)} "
-          f"of {len(fields)} differing {len(diff)} opcode mutation rejected")
+          f"of {len(fields)} differing {len(diff)} opcode mutation rejected", flush=True)
     return linked, record, row
 
 
 def main():
-    print('RE-001 #11355', s.SHA, 'depth', s.DEPTH)
+    print('RE-001 #11355', s.SHA, 'depth', s.DEPTH, flush=True)
     records, windows, out = [], [], bytearray()
     with tempfile.TemporaryDirectory(dir=s.ROOT / 'work') as tmp:
         linker = Path(tmp) / 'link'
@@ -120,7 +120,7 @@ def main():
     rejected = [reject(site) for site in SITE['rejected']]
     assert len(windows) == 5 and len(out) == 2522 and len(rejected) == 10
     print('totals', len(out), 'raw', sum(r['raw_equal_bytes'] for r in records),
-          'qualified', sum(r['relocation_qualified'] for r in records))
+          'qualified', sum(r['relocation_qualified'] for r in records), flush=True)
     payloads = {'linked.bin': bytes(out), 'records.json': dict(target_sha256=s.SHA, records=records,
                                                               rejected=rejected),
                 'candidates.json': dict(schema_version=1, windows=windows)}
