@@ -156,6 +156,7 @@ def record_reset(obj, record, build, emit, events):
         raise ValueError("record is missing field ptr_0x08")
     if not callable(build) or not callable(emit):
         raise ValueError("build and emit must be callable")
+    saved_pointer = record["ptr_0x08"]
     temp = build("temp-slot", record)
     if type(temp) is not TempString or type(temp.inline) is not bool:
         raise ValueError("build must return an exact TempString")
@@ -173,7 +174,9 @@ def record_reset(obj, record, build, emit, events):
         raise
     events.append("emit called")
     _dispose_temp(temp, events)
-    old_pointer = record["ptr_0x08"]
+    if record["ptr_0x08"] != saved_pointer:
+        raise ValueError("build/emit respelled the saved +0x08 pointer")
+    old_pointer = saved_pointer
     record["byte_0x00"] = 0
     record["word_0x04"] = 0
     record["ptr_0x08"] = 0
