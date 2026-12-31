@@ -1222,7 +1222,7 @@ def main():
     if args.remaining:
         print(render(FIELDS, [r for r in records if r["result"] != "equal"]), end="")
     else:
-        print(json.dumps(summary(records), indent=2))
+        print(json.dumps(summary(records), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
