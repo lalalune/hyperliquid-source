@@ -138,7 +138,7 @@ def main():
     windows = dict(target=dict(sha256=census.SHA), windows=[w])
     for path, data in [('bodies.bin', body), ('records.json', record), ('windows.json', windows)]:
         if isinstance(data, dict):
-            data = (json.dumps(data, indent=1)+'\n').encode()
+            data = (json.dumps(data, indent=1, sort_keys=True)+'\n').encode()
         if '--write' in sys.argv:
             (HERE/path).write_bytes(data)
         assert (HERE/path).read_bytes() == data
