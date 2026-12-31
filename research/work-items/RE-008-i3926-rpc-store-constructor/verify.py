@@ -151,7 +151,7 @@ def main():
     bodies, doc = rebuild(node, args.twice)
     verify(node, bodies, doc)
     for name, payload in (("bodies.bin", bodies),
-                          ("records.json", (json.dumps(doc, indent=2) + "\n").encode())):
+                          ("records.json", (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode())):
         path = HERE / name
         if args.write:
             path.write_bytes(payload)
