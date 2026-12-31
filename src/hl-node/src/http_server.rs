@@ -704,6 +704,20 @@ pub(crate) fn handle_info_request(
     if refused_writers::refused(request, eng.chain(), eng.perps(), eng.deployment()) {
         return (HTTP_STATUS_INTERNAL_ERROR, "Internal Server Error", "null".to_string());
     }
+    // Refusing the action that updates a store does not make an imported store empty.
+    if eng.is_from_state_file() {
+        let stored = match request {
+            InfoRequest::Aqav2InterestHistory { token } => Some(crate::state_start::interest_history(&eng, *token)),
+            InfoRequest::GossipPriorityAuctionStatus => Some(crate::state_start::gossip_auction::json(&eng)),
+            _ => None,
+        };
+        if let Some(result) = stored {
+            return match result {
+                Ok(json) => (200, "OK", json),
+                Err(reason) => unanswered(kind.as_wire_name(), &reason),
+            };
+        }
+    }
     if let Some(json) = refused_writers::json(request, eng.deployment()) {
         return (200, "OK", json);
     }
@@ -755,10 +769,15 @@ pub(crate) fn handle_info_request(
         // `0x2b7c760` -> writer `0x2f06da0`. A special status needs a post-only deadline,
         // which this engine does not have.
         InfoRequest::ExchangeStatus => exchange_status_json(None, eng.exchange_time_ms()),
-        // A token has a full name, a contract, a fee share and a canonical flag, which the
-        // engine does not store. Debug details are another, unknown layout. With no
-        // tokens there is no per-token debug detail to load either, so
-        // `includeDebugDetails` does not change the empty reply.
+        // The compact spot ledger alone lacks the IDs, labels and deployment
+        // details. A named file also has these fields, even after a restart.
+        InfoRequest::SpotMeta { include_debug_details } if eng.is_from_state_file() => {
+            match crate::state_start::spot_metadata(&eng, *include_debug_details) {
+                Ok(json) => json,
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
+        }
+        // An empty local engine has no token details to include.
         InfoRequest::SpotMeta { .. } if eng.spot_tokens().is_empty() => {
             let mut out = Vec::new();
             SpotMetadata::default().write_json(&mut out).expect("writing to memory");

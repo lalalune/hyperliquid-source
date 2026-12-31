@@ -614,3 +614,313 @@ fn the_program_starts_from_a_state_file_follows_a_peer_stops_and_goes_on() {
     assert_eq!(output.status.code(), Some(4), "{output:?}");
     assert!(Path::new(&follower.data()).join(START_FILE).exists());
 }
+
+#[test]
+fn named_spot_metadata_and_pair_visibility_survive_a_restart() {
+    use hl_node::http_server::{HttpServerConfig, LocalHttpServer};
+    use node115_abci::state::named_checkpoint_typed::spot_clearing::metadata::TokenId;
+    use node115_abci::state::state_trackers::Spot;
+    use std::sync::{Arc, RwLock};
+
+    const REPLIES: &str = include_str!(
+        "../../../research/work-items/RE-012-i11361-named-spot-meta/replies.tsv"
+    );
+    let cases = [
+        "two", "optional", "noncanonical", "listed", "unlisted", "absent", "other", "tree",
+        "twice", "duo", "quote", "utd", "tto", "outcome", "second", "max",
+        "duplicate", "missing", "changed", "bad-market", "bad-token",
+    ];
+    for case in cases {
+        let dir = Dir::new(&format!("spot-meta-{case}"));
+        let mut state = decode_named_checkpoint(ORDERS).unwrap();
+        let meta = &mut state.locus.scl.meta;
+        if matches!(case, "two" | "optional" | "noncanonical" | "duplicate" | "missing" | "changed") {
+            state.spot_books.0.clear();
+            meta.spot_infos.clear();
+            for info in &mut meta.token_infos {
+                info.spots.clear();
+            }
+        }
+        let ranges = &mut state.trackers.hyperliquidity.as_mut().unwrap().spot_to_range;
+        if matches!(case, "listed" | "unlisted" | "absent" | "other" | "tree") {
+            meta.token_infos[0].spots.clear();
+        }
+        if matches!(case, "duo" | "quote") {
+            let mut pair = meta.spot_infos[0].clone();
+            pair.tokens = (0, 1);
+            meta.spot_infos.push(pair);
+            meta.token_infos[0].spots = vec![Spot(1)];
+            meta.token_infos[1].spots = vec![Spot(1), Spot(0)];
+        }
+        match case {
+            "unlisted" => meta.token_infos[1].spots.clear(),
+            "absent" | "quote" => ranges.clear(),
+            "other" => *ranges = [(Spot(1), None)].into(),
+            "tree" => *ranges = (0..65).map(|i| (Spot(i), None)).collect(),
+            "utd" => { meta.outr.utd.insert(1); }
+            "tto" | "outcome" | "second" | "max" => {
+                let linked = if case == "max" { u64::MAX } else { 1 };
+                meta.outr.tto.0 = vec![(1, linked)];
+                if case != "tto" {
+                    let alternate = decode_named_checkpoint(include_bytes!(
+                        "../../../research/work-items/RE-009-node115-abci-named-checkpoint/alternate.rmp"
+                    )).unwrap();
+                    let mut sides = alternate.locus.scl.meta.outr.ots;
+                    sides.0[0].0 = linked;
+                    if case == "outcome" {
+                        sides.0[0].1.sides.0.token = 1;
+                    } else {
+                        sides.0[0].1.sides.1.token = 1;
+                    }
+                    meta.outr.ots = sides;
+                }
+            }
+            "bad-market" => meta.token_infos[0].spots = vec![Spot(5)],
+            "bad-token" => meta.spot_infos[0].tokens.1 = 9,
+            _ => {}
+        }
+        meta.canonical_tokens2 = vec![1];
+        // Deliberately give the smaller ID to the second token.
+        let first = TokenId(std::array::from_fn(|i| 17 + i as u8));
+        let second = TokenId(std::array::from_fn(|i| i as u8));
+        meta.token_id_to_token = [(second, 1), (first, 0)].into();
+        meta.token_infos[0].spec.name = "USDZ".into();
+        if matches!(case, "optional" | "noncanonical") {
+            let other = &mut meta.token_infos[1];
+            other.deployer = None;
+            other.full_name = None;
+            other.evm_contract = None;
+            other.deployer_trading_fee_share = 0;
+        }
+        match case {
+            "noncanonical" => {
+                meta.canonical_tokens2.clear();
+                meta.token_infos[0].deployer_trading_fee_share = 12345;
+                meta.token_infos[1].spec.name = "Test\"Coin".into();
+            }
+            "duplicate" => { meta.token_id_to_token.insert(second, 0); }
+            "missing" => { meta.token_id_to_token.remove(&second); }
+            _ => {}
+        }
+        let bytes = state.encode().unwrap();
+        dir.file(&bytes);
+        drop(dir.open().unwrap());
+        let engine = dir.open().unwrap();
+        if case == "changed" {
+            fs::write(dir.data().join(START_FILE), ORDERS).unwrap();
+        }
+        let config = HttpServerConfig {
+            bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+            serve_info: true,
+            serve_evm_rpc: false,
+        };
+        let server = LocalHttpServer::start(Arc::new(RwLock::new(engine)), config).unwrap();
+        for debug in [false, true] {
+            let request = format!(r#"{{"type":"spotMeta","includeDebugDetails":{debug}}}"#);
+            let reply = http_post(server.local_addr(), "/info", &request).unwrap();
+            if matches!(case, "duplicate" | "missing" | "changed" | "bad-market" | "bad-token") {
+                assert_eq!(reply.status_code, 500, "{case}");
+            } else {
+                let key = format!("{case}\t{}\t", u8::from(debug));
+                let expected = REPLIES.lines().find_map(|row| row.strip_prefix(&key)).unwrap();
+                assert_eq!(reply.status_code, 200, "{case}");
+                assert_eq!(reply.body, expected, "{case}, debug {debug}");
+            }
+        }
+        server.stop();
+    }
+}
+
+#[test]
+fn named_interest_history_survives_restart_and_preserves_absence() {
+    use hl_node::http_server::{HttpServerConfig, LocalHttpServer};
+    use node115_abci::state::named_checkpoint_typed::spot_clearing::{Day, metadata::Aqav2DayHistory};
+    use node115_abci::state::state_maps::Wei;
+    use node115_abci::state::state_trackers::Float;
+    use std::sync::{Arc, RwLock};
+
+    const BODIES: &str = include_str!(
+        "../../../research/work-items/RE-012-i11361-interest-reply/bodies.tsv"
+    );
+    const NAMED: &str = include_str!(
+        "../../../research/work-items/RE-012-i11361-named-spot-meta/interest.tsv"
+    );
+    let day = |date: &str, supply, rate: f64, interest, active| {
+        (Day::parse(date).unwrap(), Aqav2DayHistory {
+            s: Wei(supply), r: Float(rate.to_bits()), i: Wei(interest), a: active,
+        })
+    };
+    for case in ["example", "empty", "rounding", "pair", "ring-20", "ring-21",
+                 "ring-64", "tree-65", "changed", "named", "disabled", "utd", "tto", "outcome", "bad-token"] {
+        let dir = Dir::new(&format!("interest-{case}"));
+        let mut state = decode_named_checkpoint(ORDERS).unwrap();
+        let meta = &mut state.locus.scl.meta;
+        let mut info = meta.ta2.remove(&1).unwrap();
+        let precision = &mut meta.token_infos[1].spec.wei_decimals.0;
+        let original = *precision;
+        *precision = 6;
+        info.history = match case {
+            "empty" => Default::default(),
+            "rounding" => {
+                *precision = 25;
+                [day("2024-02-29", 1_500_000_000_000_000, 0.04, 500_000_000_000_000, true)].into()
+            }
+            "pair" => [
+                day("2024-03-01", 19, 0.25, 42, true),
+                day("2024-02-29", 2_000_000, 0.125, 300, false),
+            ].into(),
+            name @ ("ring-20" | "ring-21" | "ring-64" | "tree-65") => {
+                *precision = 8;
+                let n: u32 = name.split_once('-').unwrap().1.parse().unwrap();
+                (0..n).rev().map(|i| {
+                    let date = chrono::NaiveDate::from_yo_opt(2024, i + 1).unwrap();
+                    day(&date.to_string(), i.into(), 0.125, 2 * u64::from(i), i % 2 == 1)
+                }).collect()
+            }
+            "named" | "disabled" | "utd" | "tto" | "outcome" | "bad-token" => {
+                *precision = original;
+                info.history
+            }
+            _ => [day("2024-03-09", 5_000_000_000_000, 0.045, 616_430_000, true)].into(),
+        };
+        let token = if case == "bad-token" { 9 } else { 1 };
+        match case {
+            "disabled" => info.ie = false,
+            "utd" => { meta.outr.utd.insert(1); }
+            "tto" | "outcome" => {
+                meta.outr.tto.0 = vec![(1, 1)];
+                if case == "outcome" {
+                    let alt = decode_named_checkpoint(include_bytes!(
+                        "../../../research/work-items/RE-009-node115-abci-named-checkpoint/alternate.rmp"
+                    )).unwrap();
+                    meta.outr.ots = alt.locus.scl.meta.outr.ots;
+                    meta.outr.ots.0[0].0 = 1;
+                    meta.outr.ots.0[0].1.sides.0.token = 1;
+                }
+            }
+            _ => {}
+        }
+        meta.ta2.insert(token, info);
+        let bytes = state.encode().unwrap();
+        dir.file(&bytes);
+        drop(dir.open().unwrap());
+        let engine = dir.open().unwrap();
+        let config = HttpServerConfig {
+            bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+            serve_info: true,
+            serve_evm_rpc: false,
+        };
+        let server = LocalHttpServer::start(Arc::new(RwLock::new(engine)), config).unwrap();
+        let request = |n: u64| {
+            let body = format!(r#"{{"type":"aqav2InterestHistory","token":{n}}}"#);
+            http_post(server.local_addr(), "/info", &body).unwrap()
+        };
+        if case == "changed" {
+            fs::write(dir.data().join(START_FILE), ORDERS).unwrap();
+            assert_eq!(request(1).status_code, 500);
+            fs::write(dir.data().join(START_FILE), &bytes).unwrap();
+        }
+        let reply = request(token);
+        let key = if case == "changed" { "example" } else { case };
+        let expected = NAMED.lines().chain(BODIES.lines()).filter_map(|line| line.split_once('\t'))
+            .find_map(|(k, body)| (k == key).then_some(body)).unwrap();
+        assert_eq!(reply.status_code, 200, "{case}");
+        assert_eq!(reply.body, expected, "{case}");
+        let absent = request(0);
+        assert_eq!(absent.status_code, 200);
+        assert_eq!(absent.body, "null");
+        server.stop();
+    }
+}
+
+#[test]
+fn named_gossip_auctions_follow_the_block_clock_after_restart() {
+    use hl_node::http_server::{HttpServerConfig, LocalHttpServer};
+    use std::sync::{Arc, RwLock};
+
+    const REPLIES: &str = include_str!(
+        "../../../research/work-items/RE-012-i11361-named-spot-meta/auctions.tsv"
+    );
+    let expected = |case: &str| REPLIES.lines().filter_map(|s| s.split_once('\t'))
+        .find_map(|(key, body)| (key == case).then_some(body)).unwrap();
+    for case in ["empty", "nil", "rows", "active", "swap", "future", "five", "before-half",
+                 "at-half", "precision", "missing-token", "overflow", "advance"] {
+        let dir = Dir::new(&format!("gossip-auction-{case}"));
+        let mut state = decode_named_checkpoint(ORDERS).unwrap();
+        let auctions = &mut state.priority_tracker.gpa;
+        let rows = auctions.as_mut().unwrap();
+        for (i, row) in rows.iter_mut().enumerate() {
+            let a = &mut row.auction.0;
+            a.token = i as u64;
+            if case != "rows" {
+                a.bucket_guard.bucket_millis = 1000.try_into().unwrap();
+                a.bucket_guard.last_bucket = 1_704_164_645 + u64::from(case == "future");
+                a.start_gas_wei = 5_000_000_000 * (1 + i as u64);
+                a.min_gas = 1_000_000;
+            }
+            if case == "swap" {
+                std::mem::swap(&mut row.pw, &mut row.cw);
+            }
+        }
+        match case {
+            "nil" => *auctions = None,
+            "empty" => rows.clear(),
+            "five" => {
+                rows.extend_from_within(..);
+                rows.push(rows[0].clone());
+            }
+            "before-half" => state.locus.ctx.time.nanos = 678_499_999,
+            "at-half" => state.locus.ctx.time.nanos = 678_500_000,
+            "precision" => state.locus.scl.meta.token_infos[1].spec.wei_decimals.0 = 6,
+            "missing-token" => rows[1].auction.0.token = 2,
+            "overflow" => rows[0].auction.0.bucket_guard.last_bucket = u64::MAX,
+            "advance" => {
+                // Admit an empty block with no unrelated deadlines in this fixture.
+                set(&mut state, 13, Scalar::None);
+                state.locus.ctx.hardfork.version = 1;
+                state.maps.user_to_scheduled_cancel.as_mut().unwrap().clear();
+                let guard = state.guards.bucket.iter_mut().flatten()
+                    .find(|g| g.bucket_millis.get() == 10_000_000_000_000).unwrap();
+                guard.bucket_millis = 1.try_into().unwrap();
+            }
+            _ => {}
+        }
+        dir.file(&state.encode().unwrap());
+        drop(dir.open().unwrap());
+        let engine = Arc::new(RwLock::new(dir.open().unwrap()));
+        let config = HttpServerConfig {
+            bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+            serve_info: true,
+            serve_evm_rpc: false,
+        };
+        let server = LocalHttpServer::start(engine.clone(), config).unwrap();
+        let request = || http_post(server.local_addr(), "/info", r#"{"type":"gossipPriorityAuctionStatus"}"#).unwrap();
+        let reply = request();
+        if matches!(case, "missing-token" | "overflow") {
+            assert_eq!(reply.status_code, 500, "{case}");
+        } else {
+            assert_eq!(reply.status_code, 200, "{case}");
+            let key = if case == "advance" { "active" } else { case };
+            assert_eq!(reply.body, expected(key), "{case}");
+        }
+        if case == "advance" {
+            let mut live = engine.write().unwrap();
+            run(&mut live, 1_704_164_645_800, &[]).unwrap();
+            live.persist_checkpoint().unwrap();
+            drop(live);
+            let later = request();
+            assert_eq!(later.status_code, 200);
+            assert_ne!(reply.body, later.body);
+            assert_eq!(later.body, expected("later"));
+        }
+        server.stop();
+        if case == "advance" {
+            drop(engine);
+            let server = LocalHttpServer::start(Arc::new(RwLock::new(dir.open().unwrap())), config).unwrap();
+            let later = http_post(server.local_addr(), "/info", r#"{"type":"gossipPriorityAuctionStatus"}"#).unwrap();
+            assert_eq!(later.status_code, 200);
+            assert_eq!(later.body, expected("later"));
+            server.stop();
+        }
+    }
+}

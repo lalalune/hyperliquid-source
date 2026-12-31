@@ -711,8 +711,86 @@ pub fn open_from_state_file(chain: ChainName, data_dir: &Path, file: &Path) -> R
     NodeEngine::open_or_restore(chain, data_dir).map_err(|e| e.to_string())
 }
 
-/// The state of `engine` as a #115 state file. See [`uses`] for what it advances.
-pub fn write_state(engine: &NodeEngine, data_dir: &Path) -> Result<Vec<u8>, String> {
+mod spot_meta;
+pub(crate) mod gossip_auction;
+
+struct InterestHistory {
+    wei_decimals: u8,
+    days: BTreeMap<
+        node115_abci::state::named_checkpoint_typed::spot_clearing::Day,
+        node115_abci::state::named_checkpoint_typed::spot_clearing::metadata::Aqav2DayHistory,
+    >,
+}
+
+pub(crate) struct NamedSpot {
+    metadata: Result<[String; 2], String>,
+    histories: BTreeMap<u64, InterestHistory>,
+    auctions: gossip_auction::Auctions,
+}
+
+fn named_spot(engine: &NodeEngine) -> Result<&NamedSpot, String> {
+    let cache = &engine.named_spot_meta;
+    if let Some(replies) = cache.get() {
+        return Ok(replies);
+    }
+    // The file-start engine does not admit changes to these stores. Keep
+    // failed reads retryable, and let ta2 stand independently of spot listings.
+    let state = original_state(engine, engine.data_dir()).map_err(|_| "spot metadata source unavailable")?;
+    Ok(cache.get_or_init(|| {
+        let metadata = spot_meta::snapshot(&state, false).and_then(|public| {
+            let detailed = spot_meta::snapshot(&state, true)?;
+            Ok([public.to_json(false), detailed.to_json(true)])
+        });
+        let auctions = gossip_auction::from_state(&state);
+        let meta = state.locus.scl.meta;
+        // 0x2a37390 checks the token count, then 0x3c07600 rejects
+        // excluded and outcome-linked tokens before the history lookup.
+        let mut hidden = meta.outr.utd;
+        hidden.extend(meta.outr.tto.0.into_iter().map(|(token, _)| token));
+        let histories = meta.ta2.into_iter().filter_map(|(token, info)| {
+            let row = meta.token_infos.get(usize::try_from(token).ok()?)?;
+            if hidden.contains(&token) {
+                return None;
+            }
+            Some((token, InterestHistory {
+                wei_decimals: row.spec.wei_decimals.0,
+                days: info.history,
+            }))
+        }).collect();
+        NamedSpot { metadata, histories, auctions }
+    }))
+}
+
+pub(crate) fn spot_metadata(engine: &NodeEngine, debug: bool) -> Result<String, String> {
+    named_spot(engine)?.metadata.as_ref().map(|v| v[usize::from(debug)].clone()).map_err(Clone::clone)
+}
+
+// RE-012-i11361-interest-reply. 0x2a37270 selects the token before
+// 0x2343d20 applies its wei precision to supply and interest, not rate.
+pub(crate) fn interest_history(engine: &NodeEngine, token: u64) -> Result<String, String> {
+    use info_api::response::extended::{Aqav2InterestDay, aqav2_interest_history_json, aqav2_interest_rows};
+    use node115_base::date_time_display::Date;
+
+    let meta = named_spot(engine)?;
+    let Some(info) = meta.histories.get(&token) else {
+        return Ok(aqav2_interest_history_json(None));
+    };
+    let mut days = Vec::with_capacity(info.days.len());
+    for (day, row) in &info.days {
+        let at = unpack((day.packed(), 0, 0)).ok_or("invalid interest date")?;
+        let date = Date::new(at.year(), at.ordinal() as u16).ok_or("invalid interest day")?;
+        days.push(Aqav2InterestDay {
+            date,
+            usdc_supply_wei: row.s.0,
+            effective_rate: f64::from_bits(row.r.0),
+            interest_wei: row.i.0,
+            active: row.a,
+        });
+    }
+    Ok(aqav2_interest_history_json(Some(&aqav2_interest_rows(info.wei_decimals, &days))))
+}
+
+fn original_state(engine: &NodeEngine, data_dir: &Path) -> Result<NamedCheckpoint, String> {
     let started = engine.started().ok_or("this state does not come from a state file")?;
     let path = start_file(data_dir);
     let failed = |e: String| format!("{}: {e}", path.display());
@@ -722,7 +800,14 @@ pub fn write_state(engine: &NodeEngine, data_dir: &Path) -> Result<Vec<u8>, Stri
         let digests = (format_hex_32(&digest), format_hex_32(&started.digest));
         return Err(failed(format!("its digest is {}, and the state needs {}", digests.0, digests.1)));
     }
-    let mut state = decode_named_checkpoint(&bytes).map_err(|e| failed(e.to_string()))?;
+    decode_named_checkpoint(&bytes).map_err(|e| failed(e.to_string()))
+}
+
+/// The state of `engine` as a #115 state file. See [`uses`] for what it advances.
+pub fn write_state(engine: &NodeEngine, data_dir: &Path) -> Result<Vec<u8>, String> {
+    let mut state = original_state(engine, data_dir)?;
+    let path = start_file(data_dir);
+    let failed = |e: String| format!("{}: {e}", path.display());
     update(&mut state, engine.ledgers(), engine.latest_height(), engine.latest_round()).map_err(failed)?;
     state.encode().map_err(|e| failed(e.to_string()))
 }

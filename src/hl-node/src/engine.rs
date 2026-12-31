@@ -604,6 +604,9 @@ pub const BINARY_HARDFORK_VERSION: u64 = 1;
 pub struct NodeEngine {
     chain: ChainName,
     db_home: DbHome,
+    /// Derived lazily from the digest-checked start file. The engine cannot
+    /// change token metadata after a file start. A restore gets a fresh cache.
+    pub(crate) named_spot_meta: std::sync::OnceLock<crate::state_start::NamedSpot>,
     /// Absent while blocks are replayed on a detached engine.
     evm_kv_store: Option<Box<dyn ShardKvStore>>,
     /// Live native RocksDB `Exchange` shard mirror (absent on detached/inspect engines).
@@ -795,6 +798,7 @@ impl NodeEngine {
                 let mut engine = Self {
                     chain,
                     db_home,
+                    named_spot_meta: Default::default(),
                     evm_kv_store: None,
                     exchange_kv_store: None,
                     rpc_kv_store: None,
@@ -1054,6 +1058,7 @@ impl NodeEngine {
         let mut engine = Self {
             chain,
             db_home,
+            named_spot_meta: Default::default(),
             evm_kv_store: None,
             exchange_kv_store: None,
             rpc_kv_store: None,
