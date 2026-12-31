@@ -286,13 +286,13 @@ if __name__ == "__main__":
         if args.generate:
             (HERE/name).write_bytes(payload)
         check((HERE/name).read_bytes() == payload, "stale "+name)
-    print("RE-001 #3929 #115", DIGEST)
+    print("RE-001 #3929 #115", DIGEST, flush=True)
 
-    print("two identical sets of probe objects")
+    print("two identical sets of probe objects", flush=True)
     for r in doc["records"] + doc["helpers"]:
         print(hex(r["start"]), r["raw_equal_bytes"], "/", r["bytes"], "raw equal,",
-              len(r["relocations"]), "fields, no other differences")
-    print("Unit output negative", lengths)
-    print("passed one-bit changes, redirects, truncation, CFI and LSDA controls")
+              len(r["relocations"]), "fields, no other differences", flush=True)
+    print("Unit output negative", lengths, flush=True)
+    print("passed one-bit changes, redirects, truncation, CFI and LSDA controls", flush=True)
     if args.register:
         register_drops()
