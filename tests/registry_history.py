@@ -22,6 +22,12 @@ def _prior(row):
     return {**kept, **prior}
 
 
+def _prefix(packet):
+    if type(packet) is not str or not packet or packet in (".", "..") or "/" in packet or "\\" in packet:
+        raise AssertionError(f"packet must be one path segment: {packet!r}")
+    return f"research/work-items/{packet}/"
+
+
 def packet_row(case, window, packet, *, history=False):
     """The row whose evidence lies in `packet`, without its own history unless asked for.
 
@@ -29,7 +35,7 @@ def packet_row(case, window, packet, *, history=False):
     and equals every #115 byte. A row that still excludes relocation fields is
     compared again, and must do no worse than the row it replaced.
     """
-    prefix = f"research/work-items/{packet}/"
+    prefix = _prefix(packet)
     row = window
     while not row["evidence"].startswith(prefix):
         case.assertNotIn("comparison_mode", row)
@@ -53,7 +59,8 @@ def renamed_row(case, window, packet):
     Every row passed over must match #115 completely outside its relocation fields.
     """
     row = window
-    while not row["evidence"].startswith(f"research/work-items/{packet}/"):
+    prefix = _prefix(packet)
+    while not row["evidence"].startswith(prefix):
         case.assertTrue(packet_files.measure(row)["relocation_qualified"], row["id"])
         case.assertIn("prior_candidate", row, f"{row['id']}: no row from {packet}")
         prior = _prior(row)
