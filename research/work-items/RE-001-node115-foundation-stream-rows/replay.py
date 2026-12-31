@@ -99,7 +99,7 @@ def nested(t, target, functions, name):
         fields = census.rows_for(child)
         match = census.byte_progress.compare(compiled, actual, fields)
         assert match['relocation_qualified']
-        print('nested', hex(va), method, len(actual), match['raw_equal_bytes'], len(fields))
+        print('nested', hex(va), method, len(actual), match['raw_equal_bytes'], len(fields), flush=True)
         results[hex(va)] = dict(symbol=label, target_sha256=digest(actual),
                                 compiled_sha256=digest(compiled), raw=match['raw_equal_bytes'],
                                 fields=len(fields), length=len(actual))
@@ -113,7 +113,7 @@ def nested(t, target, functions, name):
         sym, = [sym.name for off, _, sym, _ in alt[2] if off == pos]
         child, = functions[sym]
         assert len(child[1]) != len(target.body(va))
-        print('Px decoder qualifies but child differs', hex(va), len(child[1]), len(target.body(va)))
+        print('Px decoder qualifies but child differs', hex(va), len(child[1]), len(target.body(va)), flush=True)
     return results
 
 
@@ -174,7 +174,7 @@ def compare(t, target, frames, directory):
         assert '::<(' in row[1] and 'Vec<' in vector[1]
         assert all(key in n and model in n for _, n in (row, vector))
         assert EXPECTED[a][row[0]] != EXPECTED[a][vector[0]]
-        print('row/vector', *(hex(EXPECTED[a][i]) for i, _ in (row, vector)))
+        print('row/vector', *(hex(EXPECTED[a][i]) for i, _ in (row, vector)), flush=True)
         symbol, = census.demangle([fn[0]])
         f, = [f for f in frames if f['start'] == a]
         assert f['end'] == a + len(body)
@@ -187,9 +187,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         wrong = bytearray(code)
         pos = rel[row[0]]['offset']
@@ -198,7 +198,7 @@ def compare(t, target, frames, directory):
         try:
             resolve(t, a, wrong, rel)
         except AssertionError:
-            print('rejected vector destructor for pending row', hex(a+pos))
+            print('rejected vector destructor for pending row', hex(a+pos), flush=True)
         else:
             raise AssertionError('accepted incorrect cleanup')
         for r in rel:
@@ -225,13 +225,13 @@ def edges(t, target):
     for a, (_, _, wire, _, caller, site, stride, grow) in CASES.items():
         assert (site, 5, 'call', hex(a)) in ins(caller)
         assert any(m == 'mov' and op == 'r9d, ' + hex(stride) for _, _, m, op in ins(grow))
-        print(hex(site), 'calls', hex(a), 'stride', stride)
+        print(hex(site), 'calls', hex(a), 'stride', stride, flush=True)
         if wire == 'rmp_serde':
             assert any(m == 'cmp' and op.endswith(', ' + hex((1 << 20) // stride))
                        for _, _, m, op in ins(a))
             branch, skip = (0x29, 0x218) if stride == 56 else (0x32, 0x5b)
             assert (a+branch, 2 if stride == 72 else 6, 'je', hex(a+skip)) in ins(a)
-            print('row cap', (1 << 20) // stride, 'zero hint jumps to', hex(a+skip))
+            print('row cap', (1 << 20) // stride, 'zero hint jumps to', hex(a+skip), flush=True)
         else:
             assert any(m == 'mov' and op.endswith(', dl') and '[rsp' in op
                        for _, _, m, op in ins(a)[:16])
@@ -240,12 +240,12 @@ def edges(t, target):
         (0x33bf120, 0x33bf303, 0x3767d40), (0x37727e0, 0x3772902, 0x3257a80),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent)
-        print(hex(site), 'calls', hex(child))
+        print(hex(site), 'calls', hex(child), flush=True)
     site = 0x3753290 + 0x126
     assert any(p == site and m == 'lea' and 'rip' in op for p, _, m, op in ins(0x3753290))
     addr = site + 7 + struct.unpack('<i', t.read(site+3, 4))[0]
     assert t.read(addr, 10) == b'CValidator'
-    print(hex(site), hex(addr), 'CValidator')
+    print(hex(site), hex(addr), 'CValidator', flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -256,13 +256,13 @@ def control(target, directory):
     for a in CASES:
         fn, = [f for f in visitors if select(f[0]) == a]
         body, code = fn[1], target.body(a)
-        print('half cap, single JSON caller', hex(a), digest(body), len(body), len(code))
+        print('half cap, single JSON caller', hex(a), digest(body), len(body), len(code), flush=True)
         if len(body) == len(code):
             r = census.byte_progress.compare(body, code, census.rows_for(fn))
             assert not r['relocation_qualified']
             expected = [27, 28, 32, 33] if a == 0x3753620 else [29, 30, 34, 35]
             assert r['non_relocation_difference_offsets'] == expected
-            print('raw', r['raw_equal_bytes'], 'first offsets', r['non_relocation_difference_offsets'][:8])
+            print('raw', r['raw_equal_bytes'], 'first offsets', r['non_relocation_difference_offsets'][:8], flush=True)
         else:
             assert len(body) == {0x373c250: 662, 0x3767ac0: 624}[a]
 
@@ -276,7 +276,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     control(target, args.control)
     cies, frames = eh_frame_records(t.raw)
@@ -289,7 +289,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
