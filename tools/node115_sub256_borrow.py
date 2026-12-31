@@ -607,7 +607,7 @@ def encoded_records(record):
 
 
 def collect(binary=TARGET):
-    with Path(binary).open('rb') as stream:
+    with Path(binary).open('rb', newline="\n") as stream:
         require(stream.seek(0, 2) > 0, 'node #115 digest mismatch')
         with mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as data:
             return build_records(data)
