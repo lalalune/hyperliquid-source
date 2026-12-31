@@ -113,16 +113,16 @@ def content(write):
             else:
                 how = verdict(origin, got[1])
             rows.append([r["start"], off, *got, how, note])
-    text = json.dumps({"fields": rows}, indent=0, ensure_ascii=False).replace(",\n\"", ", \"").replace(",\n", ", ").replace("], [", "],\n[") + "\n"
+    text = json.dumps({"fields": rows}, indent=0, ensure_ascii=False, sort_keys=True).replace(",\n\"", ", \"").replace(",\n", ", ").replace("], [", "],\n[") + "\n"
     path = HERE / "content.json"
     if write:
         path.write_text(text)
     else:
         engine.need(path.read_text() == text, "content.json is not what #115 and the sources give")
     count = Counter((kind, how) for _, _, kind, _, how, _ in rows)
-    print(json.dumps({"%s: %s" % k: v for k, v in sorted(count.items())}, indent=1))
+    print(json.dumps({"%s: %s" % k: v for k, v in sorted(count.items())}, indent=1, sort_keys=True))
     places = Counter(re.sub(r"^/rustc/\w+/library/|^/home/ubuntu/hl/code_Mainnet/z_vendor/", "", t) for _, _, k, t, _, _ in rows if k == "Location")
-    print(json.dumps(dict(sorted(places.items())), indent=1))
+    print(json.dumps(dict(sorted(places.items())), indent=1, sort_keys=True))
     return rows
 
 
