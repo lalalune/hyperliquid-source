@@ -105,6 +105,26 @@ callees are supplied as one `env` object with
 delegate/merge callables, so the tests and the
 differential answer them with recording stubs.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 def _require_fields(*names):
@@ -119,8 +139,8 @@ def _pinned(name, expected):
     # constants, but a rebound value still computed the secret,
     # scramble and merge start at the wrong width/multiplier.
     # Checked only where each is read.
-    if type(globals().get(name)) is not int or \
-            globals().get(name) != expected:
+    if type(_get_strict(globals(), name)) is not int or \
+            _get_strict(globals(), name) != expected:
         raise ValueError("%s constant is not the pinned value" % name)
 
 MASK64 = 0xFFFFFFFFFFFFFFFF
