@@ -116,9 +116,9 @@ def main():
             (HERE / name).write_text(content)
         else:
             require((HERE / name).read_text() == content, name)
-    print(uc.SHA256, prior["capstone"].__version__, len(instructions.splitlines()) - 1, "instructions")
+    print(uc.SHA256, prior["capstone"].__version__, len(instructions.splitlines()) - 1, "instructions", flush=True)
     for mode in MODES:
-        print(mode, report[mode])
+        print(mode, report[mode], flush=True)
 
 
 if __name__ == "__main__":
