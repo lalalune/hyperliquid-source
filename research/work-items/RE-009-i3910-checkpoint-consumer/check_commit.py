@@ -334,7 +334,7 @@ def verify(t, obj):
                   comparison=dict(raw_equal_positions=same, differing_positions=different,
                                   signed_size_delta=len(source)-len(target.blob), shared_mask=None,
                                   relocation_qualified=False, unwind_differences=changes))
-    return {"body.bin": source, "records.json": (json.dumps(result, indent=2) + "\n").encode(),
+    return {"body.bin": source, "records.json": (json.dumps(result, indent=2, sort_keys=True) + "\n").encode(),
             "target.asm": listing(native_insns), "compiler.asm": listing(t.disassemble(0, source))}
 
 
