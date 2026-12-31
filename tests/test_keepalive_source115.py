@@ -170,7 +170,7 @@ class PacketAdmission(unittest.TestCase):
         self.assertTrue(modified)
         changed['official-archives/'+name]=buf.getvalue()
         result=json.loads(changed['source-build/result.json']);result['archives'][name]={'bytes':len(buf.getvalue()),'sha256':hashlib.sha256(buf.getvalue()).hexdigest()}
-        changed['source-build/result.json']=json.dumps(result).encode()
+        changed['source-build/result.json']=json.dumps(result, sort_keys=True).encode()
         with self.assertRaisesRegex(ValueError,'complete official sources'):self.v.license_sources(changed)
 
     def test_closed_inventory_controls(self):
