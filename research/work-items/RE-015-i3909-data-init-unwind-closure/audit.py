@@ -584,7 +584,7 @@ def main() -> None:
 
     img = (ROOT / TARGET_REL).read_bytes()
     doc = run_audit(img, check_target_hash=True)
-    out_bytes = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+    out_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     if args.write:
         (HERE / "records.json").write_bytes(out_bytes)
@@ -593,10 +593,10 @@ def main() -> None:
         committed = (HERE / "records.json").read_bytes()
         require(committed == out_bytes, "committed records.json differs from live derivation")
         neg = run_negative_controls(img)
-        print(json.dumps({"summary": doc["summary"], "negative_controls": neg}, indent=2))
+        print(json.dumps({"summary": doc["summary"], "negative_controls": neg}, indent=2, sort_keys=True))
         return
 
-    print(json.dumps(doc["summary"], indent=2))
+    print(json.dumps(doc["summary"], indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
