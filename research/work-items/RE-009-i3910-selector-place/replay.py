@@ -434,7 +434,7 @@ def main():
         objs = compile_pair(Path(tmp))
         selectors = {pc: Selector(pc, objs, old, linked) for pc in SELECTORS}
     records, packed = analyze(selectors, old)
-    for name, body in (("placed.bin", packed), ("records.json", (json.dumps(records, indent=2) + "\n").encode())):
+    for name, body in (("placed.bin", packed), ("records.json", (json.dumps(records, indent=2, sort_keys=True) + "\n").encode())):
         path = HERE / name
         if opts.record:
             path.write_bytes(body)
