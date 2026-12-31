@@ -399,13 +399,13 @@ def generate(deps_dir: Path, delta_path):
         "stats": dict(stats), "unique_bodies": len(index), "bodies_sha256": sha(bb),
         "records": records,
     }
-    cb = (json.dumps(doc, indent=2) + "\n").encode()
+    cb = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()
     (HERE / "census.json").write_bytes(cb)
     print("Generated", len(records), "FDEs", doc["total_bytes"], "B,", doc["raw_equal_bytes"], "raw-equal B,",
           doc["variants"], "variants, by_method", doc["by_method"], "stats", dict(stats))
     if delta_path:
         delta = build_delta(records, sha(bb), sha(cb))
-        Path(delta_path).write_text(json.dumps(delta, indent=2) + "\n")
+        Path(delta_path).write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n")
         print("Wrote delta:", delta_path, len(delta["windows"]))
 
 
