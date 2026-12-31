@@ -66,7 +66,7 @@ def rebuild(names, image):
             found = build(name, image, scratch, donors.get(donor))
             if os.environ.get('ITEMS'):
                 (Path(os.environ['ITEMS']) / f'{name}.json').write_text(json.dumps(sorted(
-                    found.values(), key=lambda i: i['address'])))
+                    found.values(), key=lambda i: i['address']), sort_keys=True))
             for row in rows:
                 at, slot = row['address'], 0
                 for size, source in zip(row['parts'], row['harness']):
@@ -110,7 +110,7 @@ def collect(folder):
         rows.append({**{k: item[k] for k in KEEP}, 'offset': len(blob), 'sha256': sha(body),
                      'text': ascii(text[:60].decode('latin-1')) if text else f"{item['size']} bytes"})
         blob += body
-    (HERE / 'records.json').write_text(json.dumps(rows, indent=1) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(rows, indent=1, sort_keys=True) + '\n')
     (HERE / 'compiled.bin').write_bytes(blob)
     for r in rows:
         if r['address'] not in OWNERS:
@@ -135,7 +135,7 @@ def shard_text(rows):
         if dependency:
             row['dependency'] = dependency
         out.append(row)
-    return json.dumps({'schema_version': 1, 'windows': [], 'data_windows': out}, indent=1) + '\n'
+    return json.dumps({'schema_version': 1, 'windows': [], 'data_windows': out}, indent=1, sort_keys=True) + '\n'
 
 
 def verdict(image, row, body, code):
@@ -201,7 +201,7 @@ def register():
         index['evidence_sha256'][f'{PACKET}/{name}'] = sha((ROOT / PACKET / name).read_bytes())
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
-    (ROOT / INDEX).write_text(json.dumps(index, indent=2) + '\n')
+    (ROOT / INDEX).write_text(json.dumps(index, indent=2, sort_keys=True) + '\n')
 
 
 def main():
