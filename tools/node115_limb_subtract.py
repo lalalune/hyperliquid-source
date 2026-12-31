@@ -270,7 +270,7 @@ rg -n '90490928' research/ ../open_prs.txt ../merged_prs.txt ../closed_unmerged_
 def generate(out, target=TARGET):
     with Path(target).open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = extract(data)
-    payload = {'README.md': readme(record), 'records.json': json.dumps(record, indent=2) + '\n', 'verify.py': VERIFY}
+    payload = {'README.md': readme(record), 'records.json': json.dumps(record, indent=2, allow_nan=False) + '\n', 'verify.py': VERIFY}
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     for name, value in payload.items():
         (out / name).write_text(value, encoding='utf-8')
