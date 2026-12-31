@@ -162,7 +162,7 @@ def main():
     require(first == second, "two-build comparison")
     raw, report = first
     result = dict(target_sha256=SHA256, **proof, **report)
-    for name, content in [("rebuilt.hex", raw.hex()+"\n"), ("records.json", json.dumps(result, indent=2)+"\n")]:
+    for name, content in [("rebuilt.hex", raw.hex()+"\n"), ("records.json", json.dumps(result, indent=2, sort_keys=True)+"\n")]:
         path = HERE / name
         if args.write:
             path.write_text(content)
