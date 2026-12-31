@@ -2505,6 +2505,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     summary, unexplained = build(args.out, FOLD_CASES, OWNER_CASES, RING_CASES, SCALE_CASES, COLLECT_CASES, SAMPLE)
     print(json.dumps(summary, sort_keys=True))
     for row in unexplained:
