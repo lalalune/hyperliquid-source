@@ -83,6 +83,11 @@ def destroy_plain_vector(vector):
     if begin == 0:
         return None  # capacity end unread on the null arm
     cap = _qword("cap", _require(vector, "cap"))
+    # The capacity end brackets the allocation from above:
+    # a cap before begin wrapped (cap - begin) to a huge
+    # delete size for an allocation that cannot exist.
+    if cap < begin:
+        raise ValueError("plain vector capacity end before begin")
     return (begin, (cap - begin) & MASK64)
 
 
@@ -120,6 +125,11 @@ def destroy_loop_vector(vector, step, element_strings):
         raise ValueError("loop vector with a zero begin and nonzero end")
     if len(elements) != (end - begin) // step:
         raise ValueError("loop vector element count does not match its span")
+    if begin != 0 and cap < end:
+        # Same bracket as the plain vector: a capacity end
+        # inside/before the walked range cannot hold the
+        # elements just destroyed.
+        raise ValueError("loop vector capacity end before end")
     deletes = []
     for element in elements:
         _exact_keys("loop element", element, set(element_strings))
