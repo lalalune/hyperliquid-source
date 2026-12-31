@@ -259,7 +259,7 @@ def main():
     result.update(node115_sha256=SHA, dynamic=slots, consumer_objects=consumers, inputs={
         p.name: digest(p.read_bytes()) for p in (HERE/"probe.rs", HERE/"allocator.rs",
         ROOT/"src/node115-base/src/l1_map.rs", HERE.parent/"RE-012-node115-home-node-gate/model/l1/src/lib.rs")})
-    data = json.dumps(result, indent=2) + "\n"
+    data = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.write:
         raw.write_bytes(body)
         record.write_text(data)
