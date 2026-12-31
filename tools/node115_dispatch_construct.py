@@ -114,7 +114,7 @@ def parse_rela(data):
 def strict_count(objdump_path):
     pat = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t\S")
     n = 0
-    with open(objdump_path) as f:
+    with open(objdump_path, newline="\n") as f:
         for line in f:
             if pat.match(line):
                 n += 1
@@ -171,7 +171,7 @@ def collect_claimed(root):
     claimed = set()
     for f in files:
         try:
-            with open(f) as fh:
+            with open(f, newline="\n") as fh:
                 doc = json.load(fh)
         except Exception:
             continue
@@ -202,12 +202,12 @@ def main():
     check("resolver entry pushes", ent[:4] == bytes([0x41, 0x57, 0x41, 0x56]))
     check("resolver strchr target",
           rel32_target(data, 0x636E36F) == 0x63F1AA0)
-    with open(os.path.join(PACKET, "resolver_append.objdump.txt")) as f:
+    with open(os.path.join(PACKET, "resolver_append.objdump.txt"), newline="\n") as f:
         app = f.read()
     check("resolver append store",
           "mov    %rbx,0x0(%rbp,%r15,8)" in app)
     with open(os.path.join(
-            PACKET, "resolver_numeric_return.objdump.txt")) as f:
+            PACKET, "resolver_numeric_return.objdump.txt"), newline="\n") as f:
         num = f.read()
     check("resolver strtol target",
           rel32_target(data, 0x636E63F) == 0x63BE700)
@@ -216,7 +216,7 @@ def main():
     check("resolver indirect call", "call   *0x8(%rbp)" in num)
 
     # Sibling gate.
-    with open(os.path.join(PACKET, "sibling_gate.objdump.txt")) as f:
+    with open(os.path.join(PACKET, "sibling_gate.objdump.txt"), newline="\n") as f:
         gate = f.read()
     check("sibling leaf gate", "cmpq   $0x0,0x20(%rsi)" in gate)
     check("sibling resolver target",
@@ -360,7 +360,7 @@ def main():
     rel = struct.unpack("<i", data[off + 1: off + 5])[0]
     check("helper-resolve tail jmp to wrapper",
           0x635DFD3 + 5 + rel == 0x63A8990)
-    with open(os.path.join(PACKET, "wrapper_resolve_root.objdump.txt")) as f:
+    with open(os.path.join(PACKET, "wrapper_resolve_root.objdump.txt"), newline="\n") as f:
         wro = f.read()
     check("wrapper name from rsi",
           "mov    %rbp,%rdx" in wro)
@@ -371,7 +371,7 @@ def main():
     rel = struct.unpack("<i", data[off + 1: off + 5])[0]
     check("helper-gate tail jmp to invoke",
           0x635DF37 + 5 + rel == 0x63A88A0)
-    with open(os.path.join(PACKET, "walk_invoke_gate.objdump.txt")) as f:
+    with open(os.path.join(PACKET, "walk_invoke_gate.objdump.txt"), newline="\n") as f:
         wig = f.read()
     check("walk-invoke handler gate",
           "mov    0x20(%rax),%rax" in wig)
@@ -396,7 +396,7 @@ def main():
     man = os.path.join(PACKET, "MANIFEST.sha256")
     if os.path.exists(man):
         ok = True
-        with open(man) as f:
+        with open(man, newline="\n") as f:
             for line in f:
                 line = line.strip()
                 if not line:
