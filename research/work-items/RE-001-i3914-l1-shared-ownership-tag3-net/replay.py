@@ -143,5 +143,5 @@ def main():
   (P/'records.json').write_text(json.dumps(records,indent=2)+'\n');(P/'observations.asm').write_text(excerpt)
  else:
   assert json.loads((P/'records.json').read_text())==records;assert (P/'observations.asm').read_text()==excerpt
- print(json.dumps(records|{'result':'PASS','rustc':rustc,'capstone':capstone.__version__},sort_keys=True))
+ print(json.dumps(records|{'result':'PASS','rustc':rustc,'capstone':capstone.__version__},sort_keys=True), flush=True)
 if __name__=='__main__':main()
