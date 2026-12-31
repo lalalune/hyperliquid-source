@@ -48,7 +48,7 @@ def compile_probe():
     cargo = ["cargo", "+1.95.0", "build", "-j4", "--offline", "--locked", "--release",
              "--manifest-path", str(manifest), "-p", "tikv-jemallocator", "--target", TRIPLE,
              "--target-dir", str(target)]
-    print("RUSTFLAGS='-C relocation-model=pie'", *cargo)
+    print("RUSTFLAGS='-C relocation-model=pie'", *cargo, flush=True)
     subprocess.run(cargo, check=True, env=dict(os.environ, RUSTFLAGS="-C relocation-model=pie"))
     deps = target / TRIPLE / "release/deps"
     lib, = deps.glob("libtikv_jemallocator-*.rlib")
@@ -57,18 +57,18 @@ def compile_probe():
              "--emit", "obj", "-L", f"dependency={deps}", "--extern", f"tikv_jemallocator={lib}",
              str(HERE / "ip_drop.rs"), "-C", "codegen-units=16"]
     print(subprocess.check_output(flags[:2] + ["-V"], text=True).strip(),
-          "pyelftools", elftools.__version__, "capstone", capstone.__version__)
+          "pyelftools", elftools.__version__, "capstone", capstone.__version__, flush=True)
     for path in [manifest, manifest.with_name("Cargo.lock"), HERE / "ip_drop.rs",
                  Path("src/node115-base/src/l1_map.rs")]:
-        print(path, digest(path.read_bytes()))
-    print(*flags, "--out-dir work/<temporary> (twice)")
+        print(path, digest(path.read_bytes()), flush=True)
+    print(*flags, "--out-dir work/<temporary> (twice)", flush=True)
     builds = []
     for _ in range(2):
         with tempfile.TemporaryDirectory(dir="work") as out:
             subprocess.run(flags + ["--out-dir", out], check=True)
             objects = {o.name: o.read_bytes() for o in sorted(Path(out).glob("*.o"))}
             builds.append(objects)
-            print(len(objects), "objects, concatenated SHA256", digest(b"".join(objects.values())))
+            print(len(objects), "objects, concatenated SHA256", digest(b"".join(objects.values())), flush=True)
     assert builds[0] == builds[1]
     return [ELFFile(BytesIO(b)) for b in builds[0].values()]
 
@@ -93,8 +93,8 @@ def unwind(obj, section, image, row):
     cfi = eh[pc+13:pc-4+length]
     linked = image[base+21:base+4+target_length]
     assert cfi == linked + bytes(4)  # four extra DW_CFA_nop in the relocatable object
-    print("linked CFI", linked.hex())
-    print("FDE", hex(base), "CFI", cfi.hex(), "LSDA", hex(row["lsda"]), lsda.hex())
+    print("linked CFI", linked.hex(), flush=True)
+    print("FDE", hex(base), "CFI", cfi.hex(), "LSDA", hex(row["lsda"]), lsda.hex(), flush=True)
 
 
 def compare(obj, section, start, target, helper=False):
@@ -120,14 +120,14 @@ def compare(obj, section, start, target, helper=False):
         rows.append(dict(offset=off, kind=kind, width=4, addend=-4))
         bindings.append(dict(symbol=symbol, destination=dest, relative_addend=slot))
         mask.update(range(off, off+4))
-        print(f"+{off:#x} kind={kind} {symbol} -> {dest:#x}", hex(slot) if slot else "direct")
+        print(f"+{off:#x} kind={kind} {symbol} -> {dest:#x}", hex(slot) if slot else "direct", flush=True)
     assert len(mask) == 4*rela.num_relocations()
 
     if helper:
         diff = [i for i, (x, y) in enumerate(zip(source, target)) if i not in mask and x != y]
         print("helper", hex(start), len(source), "source", digest(source), "target", digest(target),
               "raw equal", sum(a == b for a, b in zip(source, target)),
-              "unmasked differences", len(diff), "first", [hex(i) for i in diff[:5]])
+              "unmasked differences", len(diff), "first", [hex(i) for i in diff[:5]], flush=True)
         if "dying_next" in section.name:
             assert diff
             return
@@ -146,7 +146,7 @@ def compare(obj, section, start, target, helper=False):
         assert not same(mutated)
     raw = sum(a == b for a, b in zip(source, target))
     print("raw", raw, "/", len(source), "unmasked equal", len(source)-len(mask),
-          "mutations rejected", len(target), "plus short and long")
+          "mutations rejected", len(target), "plus short and long", flush=True)
     return dict(raw_equal_bytes=raw, unmasked_equal_bytes=len(source)-len(mask),
                 relocations=rows, bindings=bindings)
 
@@ -154,7 +154,7 @@ def compare(obj, section, start, target, helper=False):
 def replay():
     image = Path("artifacts/node/115/hl-node").read_bytes()
     assert digest(image) == SHA
-    print("RE-001 #3906 node115", SHA)
+    print("RE-001 #3906 node115", SHA, flush=True)
     objects = compile_probe()
     elf = ELFFile(BytesIO(image))
     segments = [s for s in elf.iter_segments() if s["p_type"] == "PT_LOAD"]
@@ -193,7 +193,7 @@ def replay():
             decoded = {i.address-base: i for i in md.disasm(read(base, frames[base]["end"]-base), base)}
             for off in offsets:
                 ins = decoded[off]
-                print(hex(ins.address), ins.bytes.hex(), ins.mnemonic, ins.op_str)
+                print(hex(ins.address), ins.bytes.hex(), ins.mnemonic, ins.op_str, flush=True)
         refs = {}
         for ins in md.disasm(read(wrapper, frames[wrapper]["end"]-wrapper), wrapper):
             if ins.mnemonic == "lea" and ins.operands[1].mem.base == capstone.x86.X86_REG_RIP:
@@ -204,7 +204,7 @@ def replay():
         assert refs[start] == ["0x5a7e526"] and refs[vt] == ["0x5a7e45d", "0x5a7e4da"]
         literal, = [v for v in refs if read(v, len(name)) == name]
         print(name.decode(), "vtable", hex(vt), refs[vt], "name", hex(literal), refs[literal],
-              "direct drop", refs[start], "poll", hex(poll), "layout", size, 8)
+              "direct drop", refs[start], "poll", hex(poll), "layout", size, 8, flush=True)
         row = frames[start]
         assert row["end"] == end and read(end, 1) == b"\xcc"
         target = read(start, end-start)
@@ -212,7 +212,7 @@ def replay():
                        if "drop_in_place" in s.name and f"ip_drop..{stem}.." in s.name and s["st_size"]]
         section = obj.get_section(sym["st_shndx"])
         assert sym["st_value"] == 0 and sym["st_size"] == section.data_size
-        print(hex(start), hex(end), "target", digest(target), "object body", digest(section.data()))
+        print(hex(start), hex(end), "target", digest(target), "object body", digest(section.data()), flush=True)
         unwind(obj, section, image, row)
         result = compare(obj, section, start, target)
         helpers = {b["destination"]: b["symbol"] for b in result["bindings"]
@@ -261,7 +261,7 @@ def main():
         assert all(path.read_bytes() == data for path, data in outputs.items())
         assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
         assert all(row in registry["windows"] for row in rows)
-    print("verified", len(rows), "rust-core windows", len(blob), "bytes")
+    print("verified", len(rows), "rust-core windows", len(blob), "bytes", flush=True)
 
 
 if __name__ == "__main__":
