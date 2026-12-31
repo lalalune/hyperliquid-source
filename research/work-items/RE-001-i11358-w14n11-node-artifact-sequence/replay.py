@@ -171,11 +171,11 @@ def save(name,b):
 def main():
     # Check local source/evidence integrity even in a stand-alone relocated copy.
     if '--record' not in sys.argv:
-        for line in (P/'MANIFEST.sha256').read_text().splitlines():
+        for line in (P/'MANIFEST.sha256').read_text(encoding="utf-8").splitlines():
             digest,name=line.split('  ',1);require(sha((P/name).read_bytes())==digest,'manifest '+name)
     evidence,body=inspect((R/'artifacts/node/115/hl-node').read_bytes())
-    if '--record' in sys.argv:(P/'evidence.json').write_text(json.dumps(evidence,indent=2)+'\n')
-    require(evidence==json.loads((P/'evidence.json').read_text()),'frozen evidence')
+    if '--record' in sys.argv:(P/'evidence.json').write_text(json.dumps(evidence,indent=2)+'\n', encoding="utf-8")
+    require(evidence==json.loads((P/'evidence.json').read_text(encoding="utf-8")),'frozen evidence')
     for i in range(len(body)):
         b=bytearray(body);b[i]^=1;require(sha(b)!=evidence['windows'][0]['sha256'],'fingerprint corruption')
     rust=['rustc','+1.95.0','--edition=2024','-C','opt-level=2']
@@ -190,7 +190,7 @@ def main():
     require(not diffs,f'boundary mismatch {diffs[:3]}')
     table='input\texpected\tactual\n'+''.join(' '.join(map(str,x))+'\t'+e+'\t'+a+'\n' for x,e,a in zip(rows,oracle,actual))
     save('comparison.tsv.gz',table)
-    source=(P/'sequence.rs').read_text()
+    source=(P/'sequence.rs').read_text(encoding="utf-8")
     mutants={
         'sentinel':('v[0]==0x8000_0000_0000_0005','v[0]==0x8000_0000_0000_0004'),
         'map-error':('map[0]==0x8000_0000_0000_0001','map[0]==0x8000_0000_0000_0000'),
@@ -207,7 +207,7 @@ def main():
     mutation_logs=[]
     for name,(before,after) in mutants.items():
         require(before in source,'mutation anchor')
-        path=S/(name.replace('-','_')+'.rs');path.write_text(source.replace(before,after,1))
+        path=S/(name.replace('-','_')+'.rs');path.write_text(source.replace(before,after,1), encoding="utf-8")
         exe=S/name;run(rust+[str(path),'-o',str(exe)])
         got=run([str(exe)],input=stdin).splitlines()
         bad=[i for i,(a,b) in enumerate(zip(got,oracle)) if a!=b]
