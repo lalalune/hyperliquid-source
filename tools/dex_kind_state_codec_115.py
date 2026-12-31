@@ -1167,7 +1167,7 @@ def render(result):
         'visitor-cases.tsv': tsv(('input_hex', 'length') + tuple('0x%x' % v for v in VISITORS) + ('reconstruction', 'verdict'), result['visitor']),
         'paths.tsv': tsv(('function', 'steps', 'outcome', 'cases'), result['paths']),
         'negative-controls.tsv': tsv(('family', 'wrong_reconstruction', 'mismatching_cases', 'cases'), result['negatives']),
-        'summary.json': json.dumps(result['summary'], indent=2, sort_keys=True) + '\n',
+        'summary.json': json.dumps(result['summary'], indent=2, sort_keys=True, allow_nan=False) + '\n',
     }
 
 
@@ -1185,7 +1185,7 @@ def main(argv=None):
     s = result['summary']
     if not s['reconstruction_matches_all'] or not s['all_negative_controls_caught']:
         print('reconstruction or negative controls failed', file=sys.stderr)
-        print(json.dumps(s, indent=1, sort_keys=True), file=sys.stderr)
+        print(json.dumps(s, indent=1, sort_keys=True, allow_nan=False), file=sys.stderr)
         return 1
     out = Path(args.out)
     if not out.is_absolute():
