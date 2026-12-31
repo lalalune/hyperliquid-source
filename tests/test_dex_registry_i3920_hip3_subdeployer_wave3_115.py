@@ -152,7 +152,7 @@ class DexRegistryHip3SubDeployerWave3Tests(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
         ) as tf_base:
-            json.dump(base_scoped, tf_base)
+            json.dump(base_scoped, tf_base, sort_keys=True)
             tf_base.flush()
             base_cov = bp.load_coverage(ROOT, str(Path(tf_base.name).relative_to(ROOT)), comps)
         base_dex = base_cov["components"]["dex-registry"]
@@ -162,7 +162,7 @@ class DexRegistryHip3SubDeployerWave3Tests(unittest.TestCase):
             self.assertGreaterEqual(base_dex["bytes"], 1578)
             return
 
-        staged = json.loads(json.dumps(base_scoped))
+        staged = json.loads(json.dumps(base_scoped, sort_keys=True))
         staged["evidence_sha256"][
             "research/work-items/RE-007-i3920-dex-registry-hip3-subdeployer-wave3/records.json"
         ] = _sha256_file(RECORDS_JSON)
@@ -175,7 +175,7 @@ class DexRegistryHip3SubDeployerWave3Tests(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
         ) as tf:
-            json.dump(staged, tf)
+            json.dump(staged, tf, sort_keys=True)
             tf.flush()
             cov = bp.load_coverage(ROOT, str(Path(tf.name).relative_to(ROOT)), comps)
             dex_cov = cov["components"]["dex-registry"]
