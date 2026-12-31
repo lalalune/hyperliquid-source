@@ -63,7 +63,10 @@ def _flag_byte(value):
     """
     if type(value) is bool:
         return int(value)
-    if type(value) is not int:
+    if type(value) is not int or value < 0:
+        # A flag byte has no negative spelling: masking
+        # -256 read as the clear byte and skipped a drain
+        # the holder still owed.
         raise ValueError("flag must be an exact byte")
     return value & 0xFF
 
