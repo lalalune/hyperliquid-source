@@ -50,14 +50,25 @@ def hash_entry(data, seed):
     if type(seed) is not int:
         raise ValueError("seed must be an exact integer")
     if isinstance(data, memoryview):
-        if data.itemsize != 1:
+        try:
+            _itemsize = data.itemsize
+            _ndim = data.ndim
+            _contig = data.c_contiguous
+        except ValueError:
+            # A released view raises ValueError from every
+            # attribute read; refuse it with the same static
+            # message as any other malformed payload instead
+            # of leaking that raw error.
+            raise ValueError(
+                "data must be a bytes-like payload") from None
+        if _itemsize != 1:
             raise ValueError("data must be a bytes-like payload")
         # A strided view is not the contiguous [data, data+length)
         # span: tobytes() would compact every other byte, hashing
         # a payload the caller never supplied. A multi-dimensional
         # (or 0-d) view is C-contiguous yet flattens through
         # tobytes() the same way.
-        if data.ndim != 1 or not data.c_contiguous:
+        if _ndim != 1 or not _contig:
             raise ValueError("data must be a contiguous buffer")
         data = data.tobytes()
     # Identity, not membership: a bytes/bytearray subclass whose
