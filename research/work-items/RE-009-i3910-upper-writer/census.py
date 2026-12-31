@@ -115,8 +115,8 @@ def register_storage():
     doc["windows"].remove(row)
     storage = json.loads(shard.read_bytes())
     storage["windows"].append(row)
-    shard.write_text(json.dumps(storage, separators=(",", ":"))+"\n")
-    index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False)+"\n")
+    shard.write_text(json.dumps(storage, separators=(",", ":"), sort_keys=True)+"\n")
+    index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
@@ -129,7 +129,7 @@ if __name__ == "__main__":
     row, code = rebuild(v.Image(ROOT/f"work/upper-writer-{args.suffix}"),
                         v.Image(ROOT/"artifacts/node/115/hl-node", target=True))
     doc = dict(target_sha256=v.SHA, records=[row])
-    for name, content in [("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, content in [("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(content)
         check((HERE/name).read_bytes() == content, name)
