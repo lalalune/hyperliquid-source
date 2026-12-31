@@ -28,6 +28,15 @@ KINDS = {2: "PC32", 4: "PLT32", 9: "GOTPCREL", 41: "GOTPCRELX", 42: "REX_GOTPCRE
 CASES = json.loads((HERE / "cases.json").read_text())
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(ok, *what):
     if not ok:
         raise SystemExit("REJECT " + " ".join(map(str, what)))
@@ -264,7 +273,7 @@ def rebuild():
 
 
 def load():
-    rec = json.loads((HERE / "records.json").read_text())
+    rec = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     blob = (HERE / "bodies.bin").read_bytes()
     out = []
     for m in rec["models"]:
