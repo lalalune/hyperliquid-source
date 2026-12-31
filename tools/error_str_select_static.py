@@ -22,6 +22,24 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+def _iter_unpack_strict(fmt, data, section):
+    """struct.iter_unpack over a section slice, refusing truncation.
+
+    data[offset:offset + size] silently returns fewer bytes when the
+    file is truncated; when the shortfall is a multiple of the entry
+    size, iter_unpack then silently yields fewer relocation entries
+    instead of failing where the truncation happened. Reject a slice
+    whose length differs from the declared section size; an intact
+    section delegates to struct.iter_unpack unchanged.
+    """
+    blob = data[section["offset"]:section["offset"] + section["size"]]
+    if len(blob) != section["size"]:
+        raise ValueError(
+            "relocation section is truncated: slice has %d of %d declared bytes"
+            % (len(blob), section["size"]))
+    return struct.iter_unpack(fmt, blob)
+
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-error-str-select'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -110,7 +128,7 @@ def analyze(data):
     s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     slot = spec['vtable_slot']
     found = None
-    for rva, info, add in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']]):
+    for rva, info, add in _iter_unpack_strict('<QQq', data, s):
         if add == a and (info & 0xffffffff) == slot['reloc_info']:
             found = rva
     if found != slot['address']:
