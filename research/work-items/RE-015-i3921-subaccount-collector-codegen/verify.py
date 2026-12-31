@@ -77,7 +77,7 @@ def main():
    run(['rustc','+1.95.0','--edition=2024','--test','-C','opt-level=3',str(src),'-o',str(exe)])
    run([str(exe),'--test-threads=1'],success=False);print('REJECT Rust mutant',old,'->',new)
  if args.record:
-  (HERE/'records.json').write_text(json.dumps(records,indent=2)+'\n');(HERE/'original.txt').write_text(dis)
+  (HERE/'records.json').write_text(json.dumps(records,indent=2, sort_keys=True)+'\n');(HERE/'original.txt').write_text(dis)
  else:
   assert records==json.loads((HERE/'records.json').read_text());assert dis==(HERE/'original.txt').read_text()
  print('PASS: 18 positive test executions, 3 rejected Rust mutants, 4 rejected native mutations; 0 byte credit')
