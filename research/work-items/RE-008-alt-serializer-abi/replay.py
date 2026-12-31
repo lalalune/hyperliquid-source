@@ -227,14 +227,14 @@ def replay(write=False):
         linked.extend(body)
     stats["bytes"] = len(linked)
     report = dict(target_sha256=DIGEST, stats=stats, roles=roles, records=results)
-    for path, data in [(REPORT, (json.dumps(report, separators=(",", ":"))+"\n").encode()), (CODE, linked)]:
+    for path, data in [(REPORT, (json.dumps(report, separators=(",", ":"), sort_keys=True)+"\n").encode()), (CODE, linked)]:
         if write:
             (ROOT / path).write_bytes(data)
             reg["evidence_sha256"][path] = sha(data)
         else:
             check((ROOT / path).read_bytes() == data and reg["evidence_sha256"][path] == sha(data), path)
     if write:
-        registry.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False)+"\n")
+        registry.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
     print(HERE.name, DIGEST, dict(stats), dict(roles), "mutation and reversal controls passed")
     return report
 
