@@ -205,7 +205,7 @@ def controls(image, records, data):
 def register(image, records, packet):
     rel = HERE.relative_to(E.ROOT).as_posix()
     rows = E.windows(image, records, packet, rel)
-    (E.ROOT / packet['shard']).write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(',', ':')) + '\n')
+    (E.ROOT / packet['shard']).write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(',', ':'), sort_keys=True) + '\n')
     registry = E.ROOT / 'research/byte-windows.json'
     digests = {f'{rel}/{name}': E.digest((HERE / name).read_bytes()) for name in ('bodies.bin', 'records.json')}
     registry.write_text(E.edit_registry(registry.read_text(), digests, packet['shard']))
@@ -224,7 +224,7 @@ def main():
     if args.build:
         args.build.mkdir(parents=True)
         records, data = build(args.build.resolve(), packet, image)
-        text = json.dumps(dict(target_sha256=E.S.SHA, records=records), separators=(',', ':')) + '\n'
+        text = json.dumps(dict(target_sha256=E.S.SHA, records=records), separators=(',', ':'), sort_keys=True) + '\n'
         if args.write:
             records_path.write_text(text)
             bodies_path.write_bytes(data)
