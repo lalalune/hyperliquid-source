@@ -152,8 +152,16 @@ def rip_target(data, va, prefix, length):
 def text(data):
     if type(data) is not bytes:
         raise ValueError('text requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
-    return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
+    secs = [s for s in sections(data) if s['name'] == '.text']
+    if len(secs) != 1:
+        raise ValueError('expected exactly one .text section')
+    sec = secs[0]
+    if sec['type'] == 8:
+        raise ValueError('.text section is NOBITS')
+    raw = data[sec['offset']:sec['offset'] + sec['size']]
+    if len(raw) != sec['size']:
+        raise ValueError('.text section is truncated')
+    return sec['address'], raw
 
 
 def direct_calls(data, target):
