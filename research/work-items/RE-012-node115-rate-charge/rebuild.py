@@ -112,7 +112,7 @@ def register(doc):
     reg.LINK.FUNCTIONS = {"charge": (START, LABEL)}
     reg.register(doc)
     if pretty:
-        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2) + chr(10))
+        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2, sort_keys=True) + chr(10))
 
 
 def report(doc):
@@ -145,7 +145,7 @@ def main():
     doc = run(native, args.first)
     require(doc == run(native, args.second), "build drift")
     body = controls(doc["records"][0])
-    for name, raw in [("records.json", (json.dumps(doc, indent=2) + chr(10)).encode()), ("rebuilt.bin", body)]:
+    for name, raw in [("records.json", (json.dumps(doc, indent=2, sort_keys=True) + chr(10)).encode()), ("rebuilt.bin", body)]:
         if args.write:
             (HERE / name).write_bytes(raw)
         require((HERE / name).read_bytes() == raw, name)
