@@ -96,7 +96,7 @@ def write(objdir):
     for w in doc['windows']:
         if w['start'] in by:
             w['called_from'] = by[w['start']]
-    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
 
 
 if __name__ == '__main__':
