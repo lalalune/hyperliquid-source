@@ -211,7 +211,7 @@ def main():
                target_fde=native.hex(), target_sha256=bp.digest(code), placed_sha256=bp.digest(placed),
                source=src, comparison=comp, destinations=dest, got=list(GOT.items()), memcpy=0x64df508)
     payload = json.dumps(dict(target_sha256=rep.readers.SHA, records=[row],
-                              control=control, control_length=len(early)), indent=2)+'\n'
+                              control=control, control_length=len(early)), indent=2, sort_keys=True)+'\n'
     if args.write:
         report.write_text(payload)
         binary.write_bytes(placed)
