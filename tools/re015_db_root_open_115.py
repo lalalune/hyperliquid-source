@@ -385,6 +385,9 @@ class Image:
             indexed = {r['start']: r for r in table if r['start'] in {x[1] for x in FUNCTIONS}}
             _, fdes = eh_frame_records(data, self.sections)
             selected = {f['start']: f for f in fdes if f['start'] in indexed}
+            # A duplicate selected FDE start would silently keep only
+            # the last record; refuse the ambiguity.
+            need(len(selected) == sum(1 for f in fdes if f['start'] in indexed), 'duplicate FDE start')
             need(len(indexed) == len(FUNCTIONS) == len(selected), 'missing selected FDE')
             for label, start, end, body_hash in FUNCTIONS:
                 frame = selected[start]
