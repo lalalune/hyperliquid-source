@@ -370,7 +370,7 @@ def target(image, tasks):
                 require(visited and visited == expected[:len(visited)], "visit prefix")
                 require(reply.split()[1] == NICK[ASSETS.index(visited[-1])].hex(), "rejected asset")
         observed.update(r.cpu.cache)
-        trace = json.dumps(traces).encode()
+        trace = json.dumps(traces, sort_keys=True).encode()
         (OUT/f"{entry:x}.trace").write_bytes(trace)
         data = "".join(reply+"\n" for reply in replies).encode()
         (OUT/f"{entry:x}.target").write_bytes(data)
