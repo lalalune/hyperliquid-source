@@ -214,7 +214,7 @@ def replay(im, source):
             raise ValueError(f"blind branch {a:x}")
     check(len(mutations)==9, "branch count")
     return dict(cases=len(cases), freed=sum(len(v) for _,v in cases),
-                digest=sha(json.dumps(cases,separators=(",",":")).encode()),
+                digest=sha(json.dumps(cases,separators=(",",":"), sort_keys=True).encode()),
                 sample=cases[::137], inverted=mutations, instructions=len(original.seen))
 
 
@@ -233,7 +233,7 @@ def shard(records):
         if "dependency" in r:
             w["dependency"]=r["dependency"]
         windows.append(w)
-    return (json.dumps(dict(schema_version=1,windows=windows),indent=2)+"\n").encode()
+    return (json.dumps(dict(schema_version=1,windows=windows),indent=2, sort_keys=True)+"\n").encode()
 
 
 def main():
@@ -283,7 +283,7 @@ def main():
              stats=stats,placed=placed.hex(),frame=frame,callers=hits,trace=traces,
              other_build=dict(units=16,size=len(bad),sha256=sha(bad),object_bytes=bad.hex()))
     doc=dict(records=[rec],target=TARGET,allocator_slot=SLOT,allocator=FREE)
-    files={PACK:(json.dumps(doc,indent=2)+"\n").encode(),HERE/"release.bin":raw,SHARD:shard([rec])}
+    files={PACK:(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode(),HERE/"release.bin":raw,SHARD:shard([rec])}
     for path,data in files.items():
         if args.write:
             path.write_bytes(data)
