@@ -188,7 +188,9 @@ def _byte(value, field):
 
 
 def _tag(value):
-    tag = _byte(value, "tag")
+    if type(value) is not int or not 0 <= value <= 3:
+        raise ValueError("tag outside the modelled 0..3 range")
+    tag = value
     if tag > 3:
         raise ValueError("tag outside the modelled 0..3 range")
     return tag
