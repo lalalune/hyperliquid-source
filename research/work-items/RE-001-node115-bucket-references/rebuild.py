@@ -40,7 +40,7 @@ def replay(im, build, original, registry):
     assert live["context"] == original["context"] and live["target_sha256"] == TARGET
     current = json.loads((ROOT / "research/byte-windows.json").read_bytes())
     by_start = {w["start"]: w for w in current["windows"] if w["target"] == "node115"}
-    fresh, old = rows(json.loads(json.dumps(live))), rows(original)
+    fresh, old = rows(json.loads(json.dumps(live, sort_keys=True))), rows(original)
     assert fresh.keys() == old.keys()
     changes = []
     for a in sorted(old):
