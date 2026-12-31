@@ -11,6 +11,26 @@ from types import MappingProxyType
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-012-node115-retry-state'
@@ -84,7 +104,7 @@ def check_body(body):
         0x2a64ac9: ('mov', 'byte ptr [rbx + 0x195], al'),
     }
     for pc, expected in anchors.items():
-        if decoded.get(pc) != expected:
+        if _get_strict(decoded, pc) != expected:
             raise ValueError(f'Retry instruction changed at {pc:#x}')
     return instructions
 
@@ -136,7 +156,7 @@ def produce(data=None):
         0x2aebe02: ('cmp', 'dword ptr [rsp + 0x350], 2'),
         0x2aebe0a: ('je', '0x2aeca04'),
     }
-    if any(caller_ins.get(pc) != wanted for pc, wanted in caller_anchors.items()):
+    if any(_get_strict(caller_ins, pc) != wanted for pc, wanted in caller_anchors.items()):
         raise ValueError('Caller state/result binding changed')
     caller_body, caller_offset = read(CALLER_START, CALLER_END - CALLER_START)
     caller = dict(start=CALLER_START, end=CALLER_END, file_offset=caller_offset,
