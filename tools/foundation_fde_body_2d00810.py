@@ -90,6 +90,9 @@ def sha256_file(path):
 
 
 def read_body(path, offset, size):
+    if type(offset) is not int or type(size) is not int \
+            or offset < 0 or size < 0:
+        raise ValueError("read_body requires non-negative int offset/size")
     with open(path, "rb") as handle:
         handle.seek(offset)
         return handle.read(size)
