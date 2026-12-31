@@ -229,13 +229,13 @@ def main():
                   displaced_target_fields=len(rows), displaced_probe_fields_per_build=len(rows),
                   unmasked_mutations=SIZE - len(masked)))
     for path, content in [(HERE / "body.bin", raw),
-                          (HERE / "records.json", (json.dumps(report, indent=2) + "\n").encode())]:
+                          (HERE / "records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode())]:
         if args.write:
             path.write_bytes(content)
         require(path.read_bytes() == content, "drift in " + path.name)
     print(json.dumps(dict(source=digest(raw), live_link=digest(linked), target=digest(target),
                           size=SIZE, unmasked=SIZE-len(masked), raw_equal=result["raw_equal_bytes"],
-                          controls=report["controls"])))
+                          controls=report["controls"]), sort_keys=True))
 
 
 if __name__ == "__main__":
