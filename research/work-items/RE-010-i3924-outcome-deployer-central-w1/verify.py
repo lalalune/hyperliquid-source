@@ -350,7 +350,7 @@ def verify_all(write_outputs: bool) -> dict:
 
     if write_outputs:
         (HERE / "bodies.bin").write_bytes(placed_body)
-        (HERE / "records.json").write_text(json.dumps(rec_obj, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(rec_obj, indent=2, sort_keys=True) + "\n")
         log_txt = (
             f"target_sha256={TARGET_SHA256}\n"
             f"compiler={ver1}\n"
@@ -394,7 +394,7 @@ def main() -> int:
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
     res = verify_all(write_outputs=args.write)
-    print(json.dumps(res, indent=2))
+    print(json.dumps(res, indent=2, sort_keys=True))
     return 0
 
 
