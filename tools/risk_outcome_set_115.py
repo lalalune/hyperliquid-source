@@ -24,6 +24,26 @@ import pathlib
 import struct
 import sys
 import time
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -379,7 +399,7 @@ class Machine:
 
     def fetch(self, va):
         _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1336,7 +1356,7 @@ class Wild(Exception):
 
 
 def first_edge(tree, a):
-    n = tree.by.get(a)
+    n = _get_strict(tree.by, a)
     if n is None or n["edges"] is None:
         raise Wild
     return addr(n["edges"][0])
@@ -1370,7 +1390,7 @@ def next_model(w, tree, mut=frozenset(), locs=(0, 0)):
         node, height, idx = a, 0, 0
     else:
         node, height, idx = w[1], w[2], w[3]
-    view = tree.by.get(node)
+    view = _get_strict(tree.by, node)
     if view is None:
         raise Wild
     while idx >= len(view["keys"]) + (1 if "len-off1" in mut else 0):
@@ -1635,7 +1655,7 @@ class CaseMachine(Machine):
             self.boundary = (kind, self.regs[7], self.regs[6]) if kind == "alloc-error" else (kind, self.regs[7])
             raise Boundary("noreturn", self.regs)
         if call:
-            role = self.hooks.get(target)
+            role = _get_strict(self.hooks, target)
             if role is not None:
                 self.events.append(self.event_of(role))
                 if self.next_fault():
@@ -2274,7 +2294,7 @@ def byte_sites(image, ext, seen, per_body=5, per_rec=8, per_next=5, per_callee=2
     kinds = all_functions()
     targets = []
     for va in sorted(kinds):
-        quota = {"body": per_body, "record": per_rec, "iter-next": per_next}.get(kinds[va], per_callee)
+        quota = _get_strict({"body": per_body, "record": per_rec, "iter-next": per_next}, kinds[va], per_callee)
         targets.append((va, quota))
     sites = []
     for va, quota in targets:
@@ -2496,7 +2516,7 @@ def generate(out, per_body=PER_BODY, per_rec=PER_REC, per_next=PER_NEXT):
     kinds = {}
     for c, got, _ in results:
         kind = case_kind(c, rows)
-        kinds[kind] = kinds.get(kind, 0) + 1
+        kinds[kind] = _get_strict(kinds, kind, 0) + 1
         if c["kind"] in ("body", "rec"):
             digest.update(got["out"] or b"")
             digest.update(got["result"])
