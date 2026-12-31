@@ -24,6 +24,23 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _is_dir_strict(value):
+    """value.is_dir() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").is_dir() is True for the current
+    directory, so an empty packet/output directory passes the
+    existence check and the caller reads or writes the current
+    directory itself instead of failing where the empty path was
+    supplied. Reject a path with no parts; every other call
+    delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.is_dir()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 PACKET = ROOT / 'research' / 'work-items' / 'RE-001-node115-fde-band3a-census'
@@ -622,7 +639,7 @@ def verify(packet=None, target=None):
     assert target.is_file(), 'missing pinned target'
     assert target.stat().st_size == TARGET_SIZE, 'target size mismatch'
     assert digest(target) == TARGET_SHA256, 'target digest mismatch'
-    assert packet.is_dir(), 'missing packet'
+    assert _is_dir_strict(packet), 'missing packet'
     for name in REQUIRED:
         assert (packet / name).is_file(), 'missing packet file: %s' % name
     address, offset, size = text_section(target)
