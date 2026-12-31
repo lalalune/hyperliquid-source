@@ -22,6 +22,22 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key.
+    Reject an empty str/bytes key; every other call delegates
+    unchanged, including the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("get key is empty; refusing silent default lookup on %r" % (value,))
+    return value.get(key, *args)
+
+
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-002-node115-xcr0-composition'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -654,7 +670,7 @@ def _src_taint(state,mem,operand):
         key=key.group(1) if key else operand
         if 'rip' in key:
             return False
-        return mem.get(key,False)
+        return _get_strict(mem, key, False)
     if len(toks)==1 and operand==toks[0]:
         return state[REG64[toks[0]]]
     return False
@@ -690,7 +706,7 @@ def _transfer(state,mem,mn,ops):
             if len(parts)==2 and '[' in parts[0]:
                 key=re.search(r'\[(.*?)\]',parts[0])
                 if key and 'rip' not in key.group(1):
-                    mem[key.group(1)]=mem.get(key.group(1),False) or _src_taint(state,mem,parts[1])
+                    mem[key.group(1)]=_get_strict(mem, key.group(1), False) or _src_taint(state,mem,parts[1])
         return state,mem
     src=ops.split(',',1)[1] if ',' in ops else ''
     if mn=='mov' or mn=='movabs':
@@ -759,7 +775,7 @@ def value_taint(ins):
                             ns={r:es[r] or state[r] for r in REGS}
                             nm=dict(em)
                             for k,v in mem.items():
-                                nm[k]=nm.get(k,False) or v
+                                nm[k]=_get_strict(nm, k, False) or v
                             if ns!=es or nm!=em:
                                 entry[t]=(ns,nm);changed=True
                     break
@@ -769,7 +785,7 @@ def value_taint(ins):
                         ns={r:es[r] or state[r] for r in REGS}
                         nm=dict(em)
                         for k,v in mem.items():
-                            nm[k]=nm.get(k,False) or v
+                            nm[k]=_get_strict(nm, k, False) or v
                         if ns!=es or nm!=em:
                             entry[nxt]=(ns,nm);changed=True
                     break
