@@ -10,6 +10,26 @@ fragmented result as an input, exactly as the host takes it from the
 cache ctor. Nothing here claims the repo gates; run the packet's
 verify.py and the tests in tests/test_fragmented_range_tombstones_115.py.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 def _require_fields(*names):
@@ -101,7 +121,7 @@ def readopts_slot_48_callable(opts):
     so the slot is always null here and the call never fires.
     """
     _require_fields('_qword')
-    return _qword(opts.get(0x48, 0), "readopts +0x48 slot") != 0
+    return _qword(_get_strict(opts, 0x48, 0), "readopts +0x48 slot") != 0
 
 
 # --- 16-byte index entries and the (first, second) order ----------------
