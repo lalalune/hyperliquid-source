@@ -214,7 +214,7 @@ def write(directory):
                         "raw_equal_bytes": sum(a == b for a, b in zip(body, image.body(start))), "references": rows})
     (HERE / "bodies.bin").write_bytes(bodies)
     payload = {"schema_version": 1, "target": "node115", "target_sha256": B.SHA, "sources": sources, "records": records}
-    (HERE / "records.json").write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+    (HERE / "records.json").write_text(json.dumps(payload, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 def need(value, text):
@@ -260,7 +260,7 @@ def controls(image, bodies, payload):
     hidden = mask(source["length"], [f["offset"] for f in source["relocations"]])
     changed = bytearray(bodies)
     changed[source["offset"] + hidden.index(0)] ^= 1
-    copies = [json.loads(json.dumps(payload)) for _ in range(4)]
+    copies = [json.loads(json.dumps(payload, sort_keys=True)) for _ in range(4)]
     copies[0]["sources"][first["source"]]["sha256"] = sha(bytes(changed[source["offset"]:source["offset"] + source["length"]]))
     copies[1]["records"][0]["end"] -= 1
     rows = [[r for record in c["records"] for r in record["references"]] for c in copies]
@@ -302,13 +302,13 @@ def register():
             "evidence": f"{REL}/records.json",
             "relocations": {"path": f"{REL}/records.json", "pointer": ["sources", record["source"], "relocations"]}})
         used.add(record["source"])
-    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":")) + "\n")
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":"), sort_keys=True) + "\n")
     registry = json.loads(REGISTRY.read_text())
     if SHARD not in registry["shards"]:
         registry["shards"].append(SHARD)
     for name in ("bodies.bin", "records.json"):
         registry["evidence_sha256"][f"{REL}/{name}"] = sha((HERE / name).read_bytes())
-    REGISTRY.write_text(json.dumps(registry, ensure_ascii=False, separators=(",", ":")) + "\n")
+    REGISTRY.write_text(json.dumps(registry, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n")
     total = sum(w["end"] - w["start"] for w in windows)
     print(f"registered {len(windows)} windows, {total} bytes")
 
