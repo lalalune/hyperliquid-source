@@ -28,6 +28,15 @@ EXPECTED_BYTES = 865
 EXPECTED_RELA_SLOTS = 15
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok: bool, msg: str) -> None:
     if not ok:
         raise ValueError(f"FAIL: {msg}")
@@ -67,7 +76,7 @@ def verify_all(
     bad_jt_idx=None,
 ):
     raw, secs, rela_dyn = parse_node(root)
-    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_221_0104)
     data_bin = (HERE / "data.bin").read_bytes()
     shard_path = root / SHARD_REL
     shard_raw = shard_path.read_bytes()
