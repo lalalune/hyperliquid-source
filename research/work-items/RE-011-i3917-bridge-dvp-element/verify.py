@@ -235,12 +235,12 @@ def main():
                   rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
                   profile=toml[toml.index("[profile.release]"):toml.index("[patch.crates-io]")].strip(),
                   functions=dict([(hex(START), entry)]))
-    for name, value in [("records.json", (json.dumps(report, indent=2) + chr(10)).encode()), ("body.bin", stored)]:
+    for name, value in [("records.json", (json.dumps(report, indent=2, sort_keys=True) + chr(10)).encode()), ("body.bin", stored)]:
         path = HERE / name
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, "drift in " + name)
-    print(json.dumps([1, result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]]))
+    print(json.dumps([1, result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]], sort_keys=True))
 
 
 if __name__ == "__main__":
