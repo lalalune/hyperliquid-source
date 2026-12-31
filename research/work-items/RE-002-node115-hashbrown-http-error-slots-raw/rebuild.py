@@ -220,7 +220,7 @@ def analyze(args):
     print("FDEs", len(records), "raw bytes", len(blob), "prior controls", sum("previous_rejection" in r for r in records))
     report = dict(target_sha256=TARGET, bodies_sha256=digest(blob), records=records, tables=results,
                   prior_rejections_sha256=REJECTED)
-    return {"bodies.bin": bytes(blob), "records.json": (json.dumps(report, indent=2)+"\n").encode()}
+    return {"bodies.bin": bytes(blob), "records.json": (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
