@@ -38,6 +38,15 @@ R_X86_64_RELATIVE = 8
 R_X86_64_GOTPCREL_TYPES = {9, 41, 42}  # GOTPCREL, GOTPCRELX, REX_GOTPCRELX
 
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -381,7 +390,7 @@ def main() -> None:
             )
             require(tres.returncode == 0, f"cargo test failed:\n{tres.stdout}\n{tres.stderr}")
     else:
-        records_doc = json.loads((HERE / "records.json").read_text())
+        records_doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_222_0134)
         unplaced = (HERE / "bodies.bin").read_bytes()
         placed_disk = (HERE / "placed.bin").read_bytes()
         raw_rels = [
