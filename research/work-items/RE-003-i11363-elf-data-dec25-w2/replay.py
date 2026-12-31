@@ -86,7 +86,7 @@ exec timeout -k 5 {limit} bash {out}/commands.sh
     shutil.copy(out / 'log', out.with_suffix('.log')); shutil.copy(out / 'commands.sh', out.with_suffix('.sh'))
     wipe(out)
     doc = dict(name=name, exit=code, objects=n, seconds=round(t1 - t0), scan=round(time.time() - t1), refused=refused, records=[found[s] for s in sorted(found)])
-    out.with_suffix('.json').write_text(json.dumps(doc) + '\n')
+    out.with_suffix('.json').write_text(json.dumps(doc, sort_keys=True) + '\n')
     return name, doc
 
 if __name__ == '__main__':
@@ -94,7 +94,7 @@ if __name__ == '__main__':
     ap.add_argument('--limit', type=int, default=150); a = ap.parse_args()
     H.setup(); need = H.G['need']; Path(a.out).mkdir(parents=True, exist_ok=True); base = str(Path(a.out).resolve())
     sys.path.insert(0, str(ROOT / 'research/work-items/RE-003-node115-elf-data-core-dec24-w1')); import rebuild
-    (Path(base) / 'vendored.json').write_text(json.dumps([[list(k), str(v)] for k, v in rebuild.vendored().items()]))
+    (Path(base) / 'vendored.json').write_text(json.dumps([[list(k), str(v)] for k, v in rebuild.vendored().items()], sort_keys=True))
     have, eb, lb = set(), 0, 0
     names = list(dict.fromkeys(Path(a.list).read_text().split()))
     with ProcessPoolExecutor(a.lanes) as ex:
