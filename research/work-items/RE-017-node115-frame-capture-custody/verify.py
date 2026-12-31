@@ -127,7 +127,7 @@ def tests(scratch, inputs, fixture):
     print(json.dumps({"capture_sha256": result["capture_sha256"], "frame_receipts": receipts,
                       "retained_links_checked": len(result["verified_retained_links"]),
                       "selected_wire_header": result["selected_wire_header"],
-                      "selected_root_comparison": result["selected_root_comparison"]}))
+                      "selected_root_comparison": result["selected_root_comparison"]}, sort_keys=True))
     bad_pin = [*declared]
     bad_pin[1] = bad_pin[1] | {"payload_sha256": bad_pin[0]["payload_sha256"]}
     altered_pin = [*declared]
@@ -163,6 +163,6 @@ if __name__ == "__main__":
                 result = run(args.case.resolve(), args.case_sha, scratch, *inputs)
             except (ValueError, KeyError, TypeError, OverflowError, OSError, subprocess.SubprocessError) as error:
                 parser.error(str(error))
-            print(json.dumps(result))
+            print(json.dumps(result, sort_keys=True))
             raise SystemExit(0 if result["selected_root_comparison"]["selected_checks_pass"] else 1)
         tests(scratch, inputs, fixture)
