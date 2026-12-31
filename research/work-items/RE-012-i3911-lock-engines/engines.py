@@ -103,7 +103,7 @@ def main():
         ck.require(code[0] == 0xe8 and pc+5+struct.unpack_from('<i', code, 1)[0] == dest, 'fast edge')
     doc['fast_sequence'] = native.read(0x5a6c21c, 0x5a6c262-0x5a6c21c).hex()
     path = HERE/'records.json'
-    text = json.dumps(doc, indent=2)+'\n'
+    text = json.dumps(doc, indent=2, sort_keys=True)+'\n'
     if args.write:
         path.write_text(text)
     ck.require(path.read_text() == text, 'records')
