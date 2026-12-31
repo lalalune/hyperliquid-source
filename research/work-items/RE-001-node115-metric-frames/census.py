@@ -310,7 +310,7 @@ def main():
     print('CFI and 28 LSDA bytes per writer agree. Four CGUs give 378 each.')
     print('Direct Sample differs at', doc['direct_sample_differences'])
     print('One flip per byte, truncation, extension and wrong serializer controls rejected.')
-    for name, data in [('bodies.bin', blob), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, data in [('bodies.bin', blob), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(data)
         else:
