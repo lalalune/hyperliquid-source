@@ -145,7 +145,13 @@ def produce(data=None):
 def canonical_export(raw):
     _exact_bytes(raw, 'export input')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
-    return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
+    # Only LF is a line boundary in the objdump text: splitlines()
+    # also breaks on VT/FF/FS/GS/RS and CR, silently rewriting
+    # those bytes into newlines in the canonical export.
+    lines = raw.split(b'\n')
+    if lines and lines[-1] == b'':
+        lines.pop()
+    return b'\n'.join(line.rstrip(b' \t\r') for line in lines) + b'\n'
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
