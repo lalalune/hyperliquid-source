@@ -143,5 +143,5 @@ def main():
     dest=HERE/'measurements.json'
     if '--record' in sys.argv: dest.write_text(json.dumps(result,indent=2)+'\n')
     else: require(json.loads(dest.read_text())==result,'record drift')
-    print(f'PASS {len(rows)} Rust/target sizing and exact-wire pairs; {len(controls)} capacity stops; {len(corrupt)} corruptions')
+    print(f'PASS {len(rows)} Rust/target sizing and exact-wire pairs; {len(controls)} capacity stops; {len(corrupt)} corruptions', flush=True)
 if __name__=='__main__': main()
