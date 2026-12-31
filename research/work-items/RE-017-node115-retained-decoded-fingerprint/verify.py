@@ -137,7 +137,7 @@ def test(probe):
         require((result["observed_predecessor"] == expected.hex()) == (name != "changed-digest.bin"),
                 "wrong selected predecessor hash")
         require(result["link_matches"] == (name == "next.bin"), "wrong continuity comparison result")
-        print(f"{name}: {json.dumps(result)}")
+        print(f"{name}: {json.dumps(result, sort_keys=True)}")
     print("verified exact variant-zero bytes and independent Keccak, linked pair and isolated identity/digest controls")
 
 
