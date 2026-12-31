@@ -21,6 +21,15 @@ CALLS = dict(small=0x29feb10, big=0x2967e20, key=0x25e8bf0, recipient=0x233b510,
              reserve=0x231e050)
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def qualify(node, start, end, body, relocs, bindings, calls=CALLS):
     target = node[start-4096:end-4096]
     check(len(body) == len(target), 'extent')
@@ -98,7 +107,7 @@ def main():
             print('rejected', new, reason)
         else:
             raise ValueError('control passed')
-    check(report == json.loads((HERE / 'records.json').read_text()), 'records changed')
+    check(report == json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_220_0034), 'records changed')
     check(bodies == (HERE / 'bodies.bin').read_bytes(), 'object bytes changed')
     print('rebuild matches records and unmodified object bodies')
 
