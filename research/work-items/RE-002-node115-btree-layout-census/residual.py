@@ -166,9 +166,9 @@ def main():
             raise SystemExit('residual.json differs from a fresh classification')
         print('residual reproduced')
         return
-    (HERE / 'residual.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'residual.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
     print(json.dumps({k: out[k] for k in ('uncovered_library_location_fdes', 'uncovered_library_location_bytes',
-                                          'classes')}, indent=1))
+                                          'classes')}, indent=1, sort_keys=True))
     for g in out['sysroot_generic_groups'][:12]:
         print(g)
 
