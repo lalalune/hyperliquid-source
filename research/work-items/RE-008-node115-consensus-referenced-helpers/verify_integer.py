@@ -108,7 +108,7 @@ def main():
             runs.append(verify(build(archive, Path(temp)), target))
     check(runs[0] == runs[1], "integer builds")
     doc, code = runs[0]
-    for filename, data in [("integer.json", (json.dumps(doc, indent=2)+"\n").encode()),
+    for filename, data in [("integer.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()),
                            ("integer.bin", code)]:
         if args.write:
             (THIS/filename).write_bytes(data)
