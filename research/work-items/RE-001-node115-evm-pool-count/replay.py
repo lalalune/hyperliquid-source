@@ -152,7 +152,7 @@ def reconcile(t,g):
     assert len(rows)==len(owners)
     closure.HERE = HERE
     closure.emit('members.tsv','start end proposal comparison evidence raw_group locations anchors referrers sample',rows,'--write' in sys.argv)
-    print(stats,len(rows),Counter(r[3] for r in rows))
+    print(stats,len(rows),Counter(r[3] for r in rows), flush=True)
     return dict(commit=REV,sha256=sha(raw),components=stats,prior_sha256=sha(prior),
                 removed={hex(a):known[a] for a in sorted(old.keys()-owners.keys())},
                 added={hex(a):keys[a] for a in sorted(owners.keys()-old.keys())})
