@@ -462,7 +462,7 @@ def run_negative_controls(
     }
     tmp_bw = REPO / "work/i3926/_tmp_b2_overlap_ctrl.json"
     tmp_bw.parent.mkdir(parents=True, exist_ok=True)
-    tmp_bw.write_text(json.dumps(synthetic))
+    tmp_bw.write_text(json.dumps(synthetic, sort_keys=True))
     try:
         overlap_rejected = False
         try:
@@ -560,7 +560,7 @@ def validate_staged_delta(delta: dict, bw: dict) -> dict:
     bw["evidence_sha256"].update(delta["evidence_sha256"])
     staged = REPO / "work/i3926/_tmp_b2_staged_bw.json"
     staged.parent.mkdir(parents=True, exist_ok=True)
-    staged.write_text(json.dumps(bw))
+    staged.write_text(json.dumps(bw, sort_keys=True))
     try:
         cov = byte_progress.load_coverage(REPO, staged.relative_to(REPO).as_posix(), comps)
     finally:
@@ -742,7 +742,7 @@ def main() -> int:
     }
 
     bodies_bytes = bytes(bodies_buf)
-    records_bytes = (json.dumps(records_doc, indent=2) + "\n").encode("utf-8")
+    records_bytes = (json.dumps(records_doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     if args.write:
         (HERE / "bodies.bin").write_bytes(bodies_bytes)
@@ -770,7 +770,7 @@ def main() -> int:
         staged_summary = validate_staged_delta(delta, bw)
     if args.delta_out is not None:
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n")
 
     if args.write:
         manifest_files = [
