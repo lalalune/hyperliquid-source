@@ -27,4 +27,4 @@ for dep, suffix in (("rust-std", ""), ("rust-core", "-02")):
         shard.write_text(json.dumps(owner, separators=(",", ":")) + "\n")
     rows = [w for w in owner["windows"] if w["id"].startswith(WINDOW_PREFIX)]
     require(sorted(rows, key=lambda w: w["start"]) == want, "rows")
-    print(dep, len(rows), "windows", sum(w["end"]-w["start"] for w in rows), "bytes")
+    print(dep, len(rows), "windows", sum(w["end"]-w["start"] for w in rows), "bytes", flush=True)
