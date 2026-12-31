@@ -54,7 +54,7 @@ def target():
         require(0 <= offset <= text['sh_size'] - size, 'text')
         f.seek(text['sh_offset'] + offset)
         body = f.read(size)
-        print('node115', digest, 'FDE', record.hex(), hex(base), size, sha(body))
+        print('node115', digest, 'FDE', record.hex(), hex(base), size, sha(body), flush=True)
     fields = set()
     for pos, i in decode(body).items():
         if i.mnemonic == 'call' and i.imm_size:
@@ -68,7 +68,7 @@ def target():
         else:
             continue
         fields.update(range(at, at + 4))
-        print('target', hex(pos), i.mnemonic, hex(at), '->', hex(dest))
+        print('target', hex(pos), i.mnemonic, hex(at), '->', hex(dest), flush=True)
     require(len(fields) == 36, 'target fields')
     return body, fields
 
@@ -101,10 +101,10 @@ def build(root, src, level, baseline):
 
 def compare(label, obj, target_bytes, fields):
     data, records = obj
-    print(label, len(data), sha(data))
+    print(label, len(data), sha(data), flush=True)
     mask = fields.copy()
     for at, kind, name in records:
-        print('rela', hex(at), kind, name)
+        print('rela', hex(at), kind, name, flush=True)
         mask.update(range(at, at + 4))
     common = min(len(data), len(target_bytes))
     equal = {p for p in range(common) if data[p] == target_bytes[p]}
@@ -114,15 +114,15 @@ def compare(label, obj, target_bytes, fields):
              and mask.isdisjoint(range(p, p + i.size))]
     print('raw', len(equal), '/', common, 'outside', len(equal - mask), '/',
           len(eligible), 'missing', len(target_bytes)-common, 'extra', len(data)-common,
-          'exact instructions', len(exact), '/', len(ti))
-    print('raw differing offsets', ' '.join(format(i, 'x') for i in sorted(set(range(common))-equal)))
+          'exact instructions', len(exact), '/', len(ti), flush=True)
+    print('raw differing offsets', ' '.join(format(i, 'x') for i in sorted(set(range(common))-equal)), flush=True)
     return len(equal - mask)
 
 
 def subtraction(data, offsets):
     ins = decode(data)
     rows = [(ins[p].mnemonic, ins[p].op_str) for p in offsets]
-    print('subtraction', rows)
+    print('subtraction', rows, flush=True)
     return rows
 
 
@@ -164,7 +164,7 @@ def main():
                 require(subtraction(ctrl[0], positions) != order, label)
             if label == 'short':
                 require(result < score, label)
-        print('repeat and controls passed')
+        print('repeat and controls passed', flush=True)
 
 
 if __name__ == '__main__':
