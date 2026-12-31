@@ -187,7 +187,7 @@ def main():
         check(expected.read_text()==rendered,'stored observations differ')
     else:
         expected.write_text(rendered)
-    print(json.dumps(report['results'],indent=2))
-    print(testlog.rstrip())
+    print(json.dumps(report['results'],indent=2), flush=True)
+    print(testlog.rstrip(), flush=True)
 
 if __name__=='__main__': main()
