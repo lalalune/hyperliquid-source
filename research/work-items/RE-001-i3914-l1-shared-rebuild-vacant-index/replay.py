@@ -124,4 +124,4 @@ for release in [False,True]:
     if release:cmd.append('--release')
     subprocess.run(cmd,check=True)
 print(json.dumps({'target_size':141,'source_size':source['size'],'status':source['status'],
-                  'matching_fresh_builds':2,'static_controls':controls,'rust_tests':'debug and release passed'},indent=2))
+                  'matching_fresh_builds':2,'static_controls':controls,'rust_tests':'debug and release passed'},indent=2), flush=True)
