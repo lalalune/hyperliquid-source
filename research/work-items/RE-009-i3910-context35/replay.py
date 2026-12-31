@@ -16,7 +16,7 @@ def load(name):
 
 def stored(name, value, write):
     if not isinstance(value, bytes):
-        value = (json.dumps(value, indent=2)+"\n").encode()
+        value = (json.dumps(value, indent=2, sort_keys=True)+"\n").encode()
     if write:
         (HERE/name).write_bytes(value)
     else:
