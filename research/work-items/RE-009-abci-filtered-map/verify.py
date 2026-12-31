@@ -143,7 +143,7 @@ if __name__ == '__main__':
             fold.runner.dependencies(tmp/'deps')
         bodies, report = replay(target, tmp, (args.deps or tmp/'deps/release/deps').resolve())
     for name, raw in [('bodies.bin', bodies),
-                      ('census.json', (json.dumps(report, indent=2, default=bytes.hex)+'\n').encode())]:
+                      ('census.json', (json.dumps(report, indent=2, default=bytes.hex, sort_keys=True)+'\n').encode())]:
         print(name, sha(raw))
         if args.write:
             (HERE/name).write_bytes(raw)
