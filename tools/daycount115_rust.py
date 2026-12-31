@@ -110,6 +110,7 @@ PACKET=ROOT/"research/work-items/RE-014-daycount-date-115"
 CRATE=ROOT/"src/node115-daycount-date"
 
 def beginning(year):
+    if type(year) is not int:raise ValueError('year must be an exact int')
     cycle,y=divmod(year,400)
     return cycle*146097+365*y+(y+3)//4-(y+99)//100+(y+399)//400-365
 
