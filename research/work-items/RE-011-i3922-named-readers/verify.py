@@ -122,7 +122,7 @@ if __name__ == "__main__":
     binary = readers.image_of(models)
     if args.write:
         require(len({d.resolve() for d in args.builds}) == 2, "two builds")
-        RECORDS.write_text(json.dumps(proof, separators=(",", ":"))+"\n")
+        RECORDS.write_text(json.dumps(proof, separators=(",", ":"), sort_keys=True)+"\n")
         BODIES.write_bytes(binary)
     require(proof == json.loads(RECORDS.read_bytes()) and binary == BODIES.read_bytes(), "packet drift")
     print(readers.SHA, "builds", len(args.builds), "excluded", len(misses))
