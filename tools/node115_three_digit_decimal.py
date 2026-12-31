@@ -224,7 +224,7 @@ def generate(target, out):
             if hashlib.sha256(data).hexdigest() != SHA:
                 raise ValueError('node #115 digest mismatch')
             records = analyze(data)
-    raw = (json.dumps(records, indent=2) + '\n').encode()
+    raw = (json.dumps(records, indent=2, allow_nan=False) + '\n').encode()
     out.mkdir(parents=True, exist_ok=True)
     (out/'records.json').write_bytes(raw)
     (out/'MANIFEST.sha256').write_text(manifest(raw))
@@ -237,7 +237,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     result = generate(args.target, args.out)
-    print(json.dumps(result['counts'], sort_keys=True))
+    print(json.dumps(result['counts'], sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
