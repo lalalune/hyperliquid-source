@@ -77,6 +77,26 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(os.path.abspath(__file__)).parent.parent
 REPO = ROOT
@@ -1833,7 +1853,7 @@ def parse_relocations(binary):
             except UnicodeDecodeError as exc:
                 raise ValueError("symbol name is not ASCII") from exc
             _text(name, "symbol name")
-        relocs[offset] = (RELOC_TYPES.get(rtype, "R_X86_64_%d" % rtype),
+        relocs[offset] = (_get_strict(RELOC_TYPES, rtype, "R_X86_64_%d" % rtype),
                           format(addend % (1 << 64), "x"), name)
     return relocs
 
@@ -1986,10 +2006,10 @@ def verify(binary_path=BINARY, packet_dir=PACKET):
                  ".rela.dyn entry count is not exact")
         checks["rela_entries"] = len(relocs)
         for slot, want in RELOC_ADDENDS:
-            expect(relocs.get(slot, (None, None, None))[1] == want,
+            expect(_get_strict(relocs, slot, (None, None, None))[1] == want,
                    f"relocation slot 0x{slot:x} addend != 0x{want}",
                    failures)
-        typ, _, sym = relocs.get(MEMMOVE_SLOT, (None, None, ""))
+        typ, _, sym = _get_strict(relocs, MEMMOVE_SLOT, (None, None, ""))
         expect(typ == "R_X86_64_GLOB_DAT" and "memmove" in sym,
                "memmove GOT slot 0x64df568 mismatch", failures)
         checks["relocations_checked"] = 5
