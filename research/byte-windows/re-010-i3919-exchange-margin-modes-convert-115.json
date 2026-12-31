@@ -1,0 +1,110 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3919-exchange-convert-margin-modes-sim-2c4e550",
+   "label": "Exchange<SimAux>::convert_margin_modes: validate coin, reject HIP-3 cross margin when hip3_no_cross and Normal->isolated transitions, insert into L1Map (0x2c4e550, perp_dexs +0x7c0, hip3_no_cross +0x42ae) [stand-in callees: L1Map::insert, PerpDexs::by_name, coin_to_perp]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 46458192,
+   "end": 46460612,
+   "target_body_sha256": "0c7f3fd20f47a6e5bdbc9fe19f8a362f612e65d26e27854b7f87280d4a90e43d",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2420,
+    "body_sha256": "ece75eee7368876b3d4f9571c52523fbd48438f20ba89f83fb6f5685a305cf5b"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness, release profile, overflow checks, ThinLTO, codegen-units=5, unplaced object",
+   "boundary_basis": "Complete #115 FDE (2,420 B), equal CFA program and 14-site LSDA (a630781eec0de62f), all 34 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "a630781eec0de62f",
+    "fde_bytes": 84,
+    "lsda_bytes": 93,
+    "evidence": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/harness/Cargo.toml"
+   }
+  },
+  {
+   "id": "node115-i3919-exchange-convert-margin-modes-sim-55ba650",
+   "label": "Exchange<SimAux>::convert_margin_modes: validate coin, reject HIP-3 cross margin when hip3_no_cross and Normal->isolated transitions, insert into L1Map (0x55ba650, perp_dexs +0x7c0, hip3_no_cross +0x42ae) [stand-in callees: L1Map::insert, PerpDexs::by_name, coin_to_perp]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89892432,
+   "end": 89894852,
+   "target_body_sha256": "881f7db800c8d1e7acbe65131fb5970073fceb13aa3bbba5ffbd34e21784fcce",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2420,
+    "body_sha256": "ece75eee7368876b3d4f9571c52523fbd48438f20ba89f83fb6f5685a305cf5b"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness, release profile, overflow checks, ThinLTO, codegen-units=5, unplaced object",
+   "boundary_basis": "Complete #115 FDE (2,420 B), equal CFA program and 14-site LSDA (a630781eec0de62f), all 34 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "a630781eec0de62f",
+    "fde_bytes": 84,
+    "lsda_bytes": 93,
+    "evidence": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/harness/Cargo.toml"
+   }
+  },
+  {
+   "id": "node115-i3919-exchange-convert-margin-modes-live-55bafd0",
+   "label": "Exchange<LiveAux>::convert_margin_modes: validate coin, reject HIP-3 cross margin when hip3_no_cross and Normal->isolated transitions, insert into L1Map (0x55bafd0, perp_dexs +0x1330, hip3_no_cross +0x4e1e) [stand-in callees: L1Map::insert, PerpDexs::by_name, coin_to_perp]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89894864,
+   "end": 89897284,
+   "target_body_sha256": "16c090cc45903cf019a0d3ef214840e67776877ba99164ce08bd614695fe1f6a",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 2420,
+    "length": 2420,
+    "body_sha256": "e795c86638220d45d3ffd823220334a0aa1d1d01a629a6957bfcb4fca5fc1dc8"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness, release profile, overflow checks, ThinLTO, codegen-units=5, unplaced object",
+   "boundary_basis": "Complete #115 FDE (2,420 B), matching CFA program and 14-site LSDA (last-FDE 4-byte DW_CFA_nop padding, 7cd6b453a71d6e33), all 34 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "padding",
+    "record": "7cd6b453a71d6e33",
+    "fde_bytes": 84,
+    "lsda_bytes": 93,
+    "evidence": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-margin-modes-convert-115/harness/Cargo.toml"
+   }
+  }
+ ]
+}
