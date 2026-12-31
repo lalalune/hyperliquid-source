@@ -1,0 +1,2113 @@
+{
+ "schema_version": 1,
+ "component": "exchange",
+ "issue": "#3919",
+ "node_path": "artifacts/node/115/hl-node",
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (x86_64-unknown-linux-gnu)",
+ "build_flags": [
+  "cargo +1.95.0 rustc --release --offline --locked --target x86_64-unknown-linux-gnu -p exch",
+  "-- -C save-temps -C symbol-mangling-version=v0 -C linker=true -C codegen-units=16"
+ ],
+ "bodies_sha256": "1045713b4cba7d6467bce808c7b7d1d5978c06f26de0a38dc962e310b2c12a3b",
+ "bodies_bytes": 7116,
+ "records": [
+  {
+   "id": "node115-i3919-exchange-spot-deploy-user-genesis-sim-2c55a20",
+   "component": "exchange",
+   "variant": "SimAux",
+   "aux_offset": "0x7c0",
+   "start": 46488096,
+   "end": 46491654,
+   "start_hex": "0x2c55a20",
+   "end_hex": "0x2c56806",
+   "source_offset": 0,
+   "source_body_sha256": "554666892ff0ddc436d2f4727cc8e94bd205bbc7be8e400fe2dcffa6791e816d",
+   "target_body_sha256": "82c11974aa512f0ac39ac90782af363dbbcfff117486ac26c7258200c9f9ac66",
+   "callers": [
+    {
+     "call_site": "0x29490f7",
+     "function": "0x2948700"
+    },
+    {
+     "call_site": "0x2c5cf88",
+     "function": "0x2c5cce0"
+    }
+   ],
+   "comparison": {
+    "bytes": 3558,
+    "raw_equal_bytes": 3406,
+    "relocation_bytes": 152,
+    "non_relocation_bytes": 3406,
+    "equal_non_relocation_bytes": 3406,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "e90ecd545eaac563",
+    "fde_bytes": 84,
+    "lsda_bytes": 45,
+    "evidence": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/harness/Cargo.toml"
+   },
+   "unwind_details": {
+    "node_digest": "e90ecd545eaac563",
+    "compiled_digest": "e90ecd545eaac563",
+    "compiled_cfa_bytes": 68,
+    "node_cfa_bytes": 68,
+    "lsda_call_sites": 7
+   },
+   "relocations": [
+    {
+     "offset": 41,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 166,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 274,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 695,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 722,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 743,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 936,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1036,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1172,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1199,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1320,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1545,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1839,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1913,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1965,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2091,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2111,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2144,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2150,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 2194,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2232,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2337,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2974,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3001,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3200,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3225,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 3232,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3239,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3267,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3376,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3407,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 3414,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3421,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3440,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3480,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3523,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3546,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x29",
+     "kind": 2,
+     "addend": 20,
+     "build_symbol": "exch::GUARD+0x18",
+     "node_va": "0x64f01d8",
+     "pc32_kind": "guard",
+     "guard_offset": 24,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 24,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (Once state at +0x18, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xa6",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::check_genesis_limits [stand-in]",
+     "got_slot": "0x64e7d20",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bf9590",
+     "basis": "stand-in interface only (node 0x3bf9590, 1,918 B; undecided in RE-010-node115-exchange-binary-inventory)"
+    },
+    {
+     "offset": "0x112",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::check_genesis_update [stand-in]",
+     "got_slot": "0x64e7d28",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bfa400",
+     "basis": "stand-in interface only (node 0x3bfa400, 1,039 B, separately matched in re-007-node115-genesis-checks.json)"
+    },
+    {
+     "offset": "0x2b7",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "rodata::str('at most 10000 genesis users and 2 anchor tokens are allowed')",
+     "node_va": "0x60e6fa",
+     "pc32_kind": "rodata_str",
+     "rodata_text": "at most 10000 genesis users and 2 anchor tokens are allowed",
+     "rodata_bytes": 59,
+     "basis": "exact .rodata UTF-8 string literal (59 B identical in build and node #115)"
+    },
+    {
+     "offset": "0x2d2",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, User>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x2e7",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::core::IndexMapCore<User, User>::get_index_of",
+     "node_va": "0x3ed25b0",
+     "basis": "compiled callee matches node outside its 8 relocations (290 B)"
+    },
+    {
+     "offset": "0x3a8",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "memcmp",
+     "got_slot": "0x64dfb50",
+     "got_reloc_type": "GLOB_DAT",
+     "dynamic_symbol": "memcmp",
+     "basis": "external libc symbol via R_X86_64_GLOB_DAT GOT slot"
+    },
+    {
+     "offset": "0x40c",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::vec_deque::VecDeque<(User, Vault)>::binary_search_by",
+     "node_va": "0x24cd450",
+     "basis": "compiled callee matches node outside its 5 relocations (477 B)"
+    },
+    {
+     "offset": "0x494",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "rodata::str('vaults and subaccounts are not allowed in genesis')",
+     "node_va": "0x60e735",
+     "pc32_kind": "rodata_str",
+     "rodata_text": "vaults and subaccounts are not allowed in genesis",
+     "rodata_bytes": 49,
+     "basis": "exact .rodata UTF-8 string literal (49 B identical in build and node #115)"
+    },
+    {
+     "offset": "0x4af",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "rodata::str('vaults and subaccounts are not allowed in genesis')",
+     "node_va": "0x60e735",
+     "pc32_kind": "rodata_str",
+     "rodata_text": "vaults and subaccounts are not allowed in genesis",
+     "rodata_bytes": 49,
+     "basis": "exact .rodata UTF-8 string literal (49 B identical in build and node #115)"
+    },
+    {
+     "offset": "0x528",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "rodata::str('missing token max_supply')",
+     "node_va": "0x60e766",
+     "pc32_kind": "rodata_str",
+     "rodata_text": "missing token max_supply",
+     "rodata_bytes": 24,
+     "basis": "exact .rodata UTF-8 string literal (24 B identical in build and node #115)"
+    },
+    {
+     "offset": "0x609",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::vec_deque::VecDeque<(usize, u64)>::binary_search_by",
+     "node_va": "0x24c5280",
+     "basis": "compiled callee matches node outside its 0 relocations (289 B)"
+    },
+    {
+     "offset": "0x72f",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "alloc::raw_vec::RawVec<(usize, u64)>::grow_one",
+     "got_slot": "0x64e64d8",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x43bbbf0",
+     "basis": "Rust alloc RawVec<(usize, u64)>::grow_one via R_X86_64_RELATIVE GOT slot (node 0x43bbbf0, 100 B, registered in RE-002-node115-vecdeque-growth-link)"
+    },
+    {
+     "offset": "0x779",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::compute_existing_distribution [stand-in]",
+     "got_slot": "0x64e7d30",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bfb650",
+     "basis": "stand-in interface only (node 0x3bfb650, 2,206 B; undecided in RE-010-node115-exchange-binary-inventory)"
+    },
+    {
+     "offset": "0x7ad",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0x82b",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::write_user_genesis [stand-in]",
+     "got_slot": "0x64e7d38",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bf9360",
+     "basis": "stand-in interface only (node 0x3bf9360, 555 B, separately matched in fp-risk.json)"
+    },
+    {
+     "offset": "0x83f",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::write_existing_genesis [stand-in]",
+     "got_slot": "0x64e7d40",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bfbef0",
+     "basis": "stand-in interface only (node 0x3bfbef0, 517 B, separately matched in fp-assets.json)"
+    },
+    {
+     "offset": "0x860",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::update_genesis_blacklist [stand-in]",
+     "got_slot": "0x64e7d48",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bfc380",
+     "basis": "stand-in interface only (node 0x3bfc380, 1,120 B; undecided in RE-010-node115-exchange-binary-inventory)"
+    },
+    {
+     "offset": "0x866",
+     "kind": 2,
+     "addend": 20,
+     "build_symbol": "exch::GUARD+0x18",
+     "node_va": "0x64f01d8",
+     "pc32_kind": "guard",
+     "guard_offset": 24,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 24,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (Once state at +0x18, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0x892",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0x8b8",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0x921",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "alloc::raw_vec::RawVec<(User, u64)>::grow_one",
+     "got_slot": "0x64e6690",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x43bbe20",
+     "basis": "Rust alloc RawVec<(User, u64)>::grow_one via R_X86_64_RELATIVE GOT slot (node 0x43bbe20, 100 B, registered in RE-002-node115-wave20-clone-growth-link)"
+    },
+    {
+     "offset": "0xb9e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xbb9",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xc80",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "exch::GUARD",
+     "node_va": "0x64f01c0",
+     "pc32_kind": "guard",
+     "guard_offset": 0,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 0,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (base, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xc99",
+     "kind": 2,
+     "addend": 20,
+     "build_symbol": "exch::GUARD+0x18",
+     "node_va": "0x64f01d8",
+     "pc32_kind": "guard",
+     "guard_offset": 24,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 24,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (Once state at +0x18, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xca0",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::ops::function::FnOnce::vtable(Once::call_once_force)",
+     "node_va": "0x63fe250",
+     "pc32_kind": "vtable",
+     "vtable": {
+      "size": 8,
+      "align": 8,
+      "bytes": 40
+     },
+     "basis": "exact 40-byte FnOnce vtable in .data.rel.ro (size=8, align=8, two RELATIVE .text entries)"
+    },
+    {
+     "offset": "0xca7",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20)",
+     "node_va": "0x63fe278",
+     "pc32_kind": "location",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+      "line": 219,
+      "col": 20
+     },
+     "basis": "exact core::panic::Location struct (identical file path, line, and column in build and node #115)"
+    },
+    {
+     "offset": "0xcc3",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "std::sys::sync::once::futex::Once::call",
+     "got_slot": "0x64df9f0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x5c87d50",
+     "basis": "Rust std Once::call via R_X86_64_RELATIVE GOT slot (node 0x5c87d50, 540 B, registered in RE-002-node115-std-table-link)"
+    },
+    {
+     "offset": "0xd30",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "exch::GUARD",
+     "node_va": "0x64f01c0",
+     "pc32_kind": "guard",
+     "guard_offset": 0,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 0,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (base, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xd4f",
+     "kind": 2,
+     "addend": 20,
+     "build_symbol": "exch::GUARD+0x18",
+     "node_va": "0x64f01d8",
+     "pc32_kind": "guard",
+     "guard_offset": 24,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 24,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (Once state at +0x18, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xd56",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::ops::function::FnOnce::vtable(Once::call_once_force)",
+     "node_va": "0x63fe250",
+     "pc32_kind": "vtable",
+     "vtable": {
+      "size": 8,
+      "align": 8,
+      "bytes": 40
+     },
+     "basis": "exact 40-byte FnOnce vtable in .data.rel.ro (size=8, align=8, two RELATIVE .text entries)"
+    },
+    {
+     "offset": "0xd5d",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20)",
+     "node_va": "0x63fe278",
+     "pc32_kind": "location",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+      "line": 219,
+      "col": 20
+     },
+     "basis": "exact core::panic::Location struct (identical file path, line, and column in build and node #115)"
+    },
+    {
+     "offset": "0xd70",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "std::sys::sync::once::futex::Once::call",
+     "got_slot": "0x64df9f0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x5c87d50",
+     "basis": "Rust std Once::call via R_X86_64_RELATIVE GOT slot (node 0x5c87d50, 540 B, registered in RE-002-node115-std-table-link)"
+    },
+    {
+     "offset": "0xd98",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xdc3",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xdda",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xde2",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "_Unwind_Resume",
+     "node_va": "0x63f0a50",
+     "basis": "external libunwind PLT thunk"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3919-exchange-spot-deploy-user-genesis-sim-55c8fe0",
+   "component": "exchange",
+   "variant": "SimAux",
+   "aux_offset": "0x7c0",
+   "start": 89952224,
+   "end": 89955782,
+   "start_hex": "0x55c8fe0",
+   "end_hex": "0x55c9dc6",
+   "source_offset": 0,
+   "source_body_sha256": "554666892ff0ddc436d2f4727cc8e94bd205bbc7be8e400fe2dcffa6791e816d",
+   "target_body_sha256": "2655c40f53c020a0626255482dae2e951a6b1a7db5b8b1a03a2d5dec92076ce4",
+   "callers": [
+    {
+     "call_site": "0x543a7d0",
+     "function": "0x5439d70"
+    },
+    {
+     "call_site": "0x55d68c8",
+     "function": "0x55d6720"
+    }
+   ],
+   "comparison": {
+    "bytes": 3558,
+    "raw_equal_bytes": 3439,
+    "relocation_bytes": 152,
+    "non_relocation_bytes": 3406,
+    "equal_non_relocation_bytes": 3406,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "e90ecd545eaac563",
+    "fde_bytes": 84,
+    "lsda_bytes": 45,
+    "evidence": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/harness/Cargo.toml"
+   },
+   "unwind_details": {
+    "node_digest": "e90ecd545eaac563",
+    "compiled_digest": "e90ecd545eaac563",
+    "compiled_cfa_bytes": 68,
+    "node_cfa_bytes": 68,
+    "lsda_call_sites": 7
+   },
+   "relocations": [
+    {
+     "offset": 41,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 166,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 274,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 695,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 722,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 743,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 936,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1036,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1172,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1199,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1320,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1545,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1839,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1913,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1965,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2091,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2111,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2144,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2150,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 2194,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2232,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2337,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2974,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3001,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3200,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3225,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 3232,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3239,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3267,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3376,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3407,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 3414,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3421,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3440,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3480,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3523,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3546,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x29",
+     "kind": 2,
+     "addend": 20,
+     "build_symbol": "exch::GUARD+0x18",
+     "node_va": "0x64f01d8",
+     "pc32_kind": "guard",
+     "guard_offset": 24,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 24,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (Once state at +0x18, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xa6",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::check_genesis_limits [stand-in]",
+     "got_slot": "0x64e7d20",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bf9590",
+     "basis": "stand-in interface only (node 0x3bf9590, 1,918 B; undecided in RE-010-node115-exchange-binary-inventory)"
+    },
+    {
+     "offset": "0x112",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::check_genesis_update [stand-in]",
+     "got_slot": "0x64e7d28",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bfa400",
+     "basis": "stand-in interface only (node 0x3bfa400, 1,039 B, separately matched in re-007-node115-genesis-checks.json)"
+    },
+    {
+     "offset": "0x2b7",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "rodata::str('at most 10000 genesis users and 2 anchor tokens are allowed')",
+     "node_va": "0x92a314",
+     "pc32_kind": "rodata_str",
+     "rodata_text": "at most 10000 genesis users and 2 anchor tokens are allowed",
+     "rodata_bytes": 59,
+     "basis": "exact .rodata UTF-8 string literal (59 B identical in build and node #115)"
+    },
+    {
+     "offset": "0x2d2",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, User>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x2e7",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::core::IndexMapCore<User, User>::get_index_of",
+     "node_va": "0x3ed25b0",
+     "basis": "compiled callee matches node outside its 8 relocations (290 B)"
+    },
+    {
+     "offset": "0x3a8",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "memcmp",
+     "got_slot": "0x64dfb50",
+     "got_reloc_type": "GLOB_DAT",
+     "dynamic_symbol": "memcmp",
+     "basis": "external libc symbol via R_X86_64_GLOB_DAT GOT slot"
+    },
+    {
+     "offset": "0x40c",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::vec_deque::VecDeque<(User, Vault)>::binary_search_by",
+     "node_va": "0x57f8ff0",
+     "basis": "compiled callee matches node outside its 5 relocations (477 B)"
+    },
+    {
+     "offset": "0x494",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "rodata::str('vaults and subaccounts are not allowed in genesis')",
+     "node_va": "0x92a34f",
+     "pc32_kind": "rodata_str",
+     "rodata_text": "vaults and subaccounts are not allowed in genesis",
+     "rodata_bytes": 49,
+     "basis": "exact .rodata UTF-8 string literal (49 B identical in build and node #115)"
+    },
+    {
+     "offset": "0x4af",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "rodata::str('vaults and subaccounts are not allowed in genesis')",
+     "node_va": "0x92a34f",
+     "pc32_kind": "rodata_str",
+     "rodata_text": "vaults and subaccounts are not allowed in genesis",
+     "rodata_bytes": 49,
+     "basis": "exact .rodata UTF-8 string literal (49 B identical in build and node #115)"
+    },
+    {
+     "offset": "0x528",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "rodata::str('missing token max_supply')",
+     "node_va": "0x92a380",
+     "pc32_kind": "rodata_str",
+     "rodata_text": "missing token max_supply",
+     "rodata_bytes": 24,
+     "basis": "exact .rodata UTF-8 string literal (24 B identical in build and node #115)"
+    },
+    {
+     "offset": "0x609",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::vec_deque::VecDeque<(usize, u64)>::binary_search_by",
+     "node_va": "0x57f47c0",
+     "basis": "compiled callee matches node outside its 0 relocations (289 B)"
+    },
+    {
+     "offset": "0x72f",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "alloc::raw_vec::RawVec<(usize, u64)>::grow_one",
+     "got_slot": "0x64e64d8",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x43bbbf0",
+     "basis": "Rust alloc RawVec<(usize, u64)>::grow_one via R_X86_64_RELATIVE GOT slot (node 0x43bbbf0, 100 B, registered in RE-002-node115-vecdeque-growth-link)"
+    },
+    {
+     "offset": "0x779",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::compute_existing_distribution [stand-in]",
+     "got_slot": "0x64e7d30",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bfb650",
+     "basis": "stand-in interface only (node 0x3bfb650, 2,206 B; undecided in RE-010-node115-exchange-binary-inventory)"
+    },
+    {
+     "offset": "0x7ad",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0x82b",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::write_user_genesis [stand-in]",
+     "got_slot": "0x64e7d38",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bf9360",
+     "basis": "stand-in interface only (node 0x3bf9360, 555 B, separately matched in fp-risk.json)"
+    },
+    {
+     "offset": "0x83f",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::write_existing_genesis [stand-in]",
+     "got_slot": "0x64e7d40",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bfbef0",
+     "basis": "stand-in interface only (node 0x3bfbef0, 517 B, separately matched in fp-assets.json)"
+    },
+    {
+     "offset": "0x860",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::update_genesis_blacklist [stand-in]",
+     "got_slot": "0x64e7d48",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bfc380",
+     "basis": "stand-in interface only (node 0x3bfc380, 1,120 B; undecided in RE-010-node115-exchange-binary-inventory)"
+    },
+    {
+     "offset": "0x866",
+     "kind": 2,
+     "addend": 20,
+     "build_symbol": "exch::GUARD+0x18",
+     "node_va": "0x64f01d8",
+     "pc32_kind": "guard",
+     "guard_offset": 24,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 24,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (Once state at +0x18, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0x892",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0x8b8",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0x921",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "alloc::raw_vec::RawVec<(User, u64)>::grow_one",
+     "got_slot": "0x64e6690",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x43bbe20",
+     "basis": "Rust alloc RawVec<(User, u64)>::grow_one via R_X86_64_RELATIVE GOT slot (node 0x43bbe20, 100 B, registered in RE-002-node115-wave20-clone-growth-link)"
+    },
+    {
+     "offset": "0xb9e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xbb9",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xc80",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "exch::GUARD",
+     "node_va": "0x64f01c0",
+     "pc32_kind": "guard",
+     "guard_offset": 0,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 0,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (base, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xc99",
+     "kind": 2,
+     "addend": 20,
+     "build_symbol": "exch::GUARD+0x18",
+     "node_va": "0x64f01d8",
+     "pc32_kind": "guard",
+     "guard_offset": 24,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 24,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (Once state at +0x18, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xca0",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::ops::function::FnOnce::vtable(Once::call_once_force)",
+     "node_va": "0x63fe250",
+     "pc32_kind": "vtable",
+     "vtable": {
+      "size": 8,
+      "align": 8,
+      "bytes": 40
+     },
+     "basis": "exact 40-byte FnOnce vtable in .data.rel.ro (size=8, align=8, two RELATIVE .text entries)"
+    },
+    {
+     "offset": "0xca7",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20)",
+     "node_va": "0x63fe278",
+     "pc32_kind": "location",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+      "line": 219,
+      "col": 20
+     },
+     "basis": "exact core::panic::Location struct (identical file path, line, and column in build and node #115)"
+    },
+    {
+     "offset": "0xcc3",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "std::sys::sync::once::futex::Once::call",
+     "got_slot": "0x64df9f0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x5c87d50",
+     "basis": "Rust std Once::call via R_X86_64_RELATIVE GOT slot (node 0x5c87d50, 540 B, registered in RE-002-node115-std-table-link)"
+    },
+    {
+     "offset": "0xd30",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "exch::GUARD",
+     "node_va": "0x64f01c0",
+     "pc32_kind": "guard",
+     "guard_offset": 0,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 0,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (base, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xd4f",
+     "kind": 2,
+     "addend": 20,
+     "build_symbol": "exch::GUARD+0x18",
+     "node_va": "0x64f01d8",
+     "pc32_kind": "guard",
+     "guard_offset": 24,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 24,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (Once state at +0x18, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xd56",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::ops::function::FnOnce::vtable(Once::call_once_force)",
+     "node_va": "0x63fe250",
+     "pc32_kind": "vtable",
+     "vtable": {
+      "size": 8,
+      "align": 8,
+      "bytes": 40
+     },
+     "basis": "exact 40-byte FnOnce vtable in .data.rel.ro (size=8, align=8, two RELATIVE .text entries)"
+    },
+    {
+     "offset": "0xd5d",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20)",
+     "node_va": "0x63fe278",
+     "pc32_kind": "location",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+      "line": 219,
+      "col": 20
+     },
+     "basis": "exact core::panic::Location struct (identical file path, line, and column in build and node #115)"
+    },
+    {
+     "offset": "0xd70",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "std::sys::sync::once::futex::Once::call",
+     "got_slot": "0x64df9f0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x5c87d50",
+     "basis": "Rust std Once::call via R_X86_64_RELATIVE GOT slot (node 0x5c87d50, 540 B, registered in RE-002-node115-std-table-link)"
+    },
+    {
+     "offset": "0xd98",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xdc3",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xdda",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xde2",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "_Unwind_Resume",
+     "node_va": "0x63f0a50",
+     "basis": "external libunwind PLT thunk"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3919-exchange-spot-deploy-user-genesis-live-55c9dd0",
+   "component": "exchange",
+   "variant": "LiveAux",
+   "aux_offset": "0x1330",
+   "start": 89955792,
+   "end": 89959350,
+   "start_hex": "0x55c9dd0",
+   "end_hex": "0x55cabb6",
+   "source_offset": 3558,
+   "source_body_sha256": "dee9f47b60cd8f7c4374d95a706cf4631158b6ce94106d1d59562a09ca5e42ab",
+   "target_body_sha256": "343cca29a518171aa6c252fa6aed5c456fd7b57ccd0ffd585bde4c559b10d465",
+   "callers": [
+    {
+     "call_site": "0x5439ca0",
+     "function": "0x5439240"
+    },
+    {
+     "call_site": "0x55d6538",
+     "function": "0x55d6390"
+    }
+   ],
+   "comparison": {
+    "bytes": 3558,
+    "raw_equal_bytes": 3441,
+    "relocation_bytes": 152,
+    "non_relocation_bytes": 3406,
+    "equal_non_relocation_bytes": 3406,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "e90ecd545eaac563",
+    "fde_bytes": 84,
+    "lsda_bytes": 45,
+    "evidence": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-spot-deploy-user-genesis-115/harness/Cargo.toml"
+   },
+   "unwind_details": {
+    "node_digest": "e90ecd545eaac563",
+    "compiled_digest": "e90ecd545eaac563",
+    "compiled_cfa_bytes": 68,
+    "node_cfa_bytes": 68,
+    "lsda_call_sites": 7
+   },
+   "relocations": [
+    {
+     "offset": 41,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 166,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 274,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 695,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 722,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 743,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 936,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1036,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1172,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1199,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1320,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1545,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1839,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1913,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1965,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2091,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2111,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2144,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2150,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 2194,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2232,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2337,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2974,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3001,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3200,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3225,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 3232,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3239,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3267,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3376,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3407,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 3414,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3421,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3440,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3480,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3523,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3546,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x29",
+     "kind": 2,
+     "addend": 20,
+     "build_symbol": "exch::GUARD+0x18",
+     "node_va": "0x64f01d8",
+     "pc32_kind": "guard",
+     "guard_offset": 24,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 24,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (Once state at +0x18, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xa6",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::check_genesis_limits [stand-in]",
+     "got_slot": "0x64e7d20",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bf9590",
+     "basis": "stand-in interface only (node 0x3bf9590, 1,918 B; undecided in RE-010-node115-exchange-binary-inventory)"
+    },
+    {
+     "offset": "0x112",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::check_genesis_update [stand-in]",
+     "got_slot": "0x64e7d28",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bfa400",
+     "basis": "stand-in interface only (node 0x3bfa400, 1,039 B, separately matched in re-007-node115-genesis-checks.json)"
+    },
+    {
+     "offset": "0x2b7",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "rodata::str('at most 10000 genesis users and 2 anchor tokens are allowed')",
+     "node_va": "0x92a314",
+     "pc32_kind": "rodata_str",
+     "rodata_text": "at most 10000 genesis users and 2 anchor tokens are allowed",
+     "rodata_bytes": 59,
+     "basis": "exact .rodata UTF-8 string literal (59 B identical in build and node #115)"
+    },
+    {
+     "offset": "0x2d2",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, User>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x2e7",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::core::IndexMapCore<User, User>::get_index_of",
+     "node_va": "0x3ed25b0",
+     "basis": "compiled callee matches node outside its 8 relocations (290 B)"
+    },
+    {
+     "offset": "0x3a8",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "memcmp",
+     "got_slot": "0x64dfb50",
+     "got_reloc_type": "GLOB_DAT",
+     "dynamic_symbol": "memcmp",
+     "basis": "external libc symbol via R_X86_64_GLOB_DAT GOT slot"
+    },
+    {
+     "offset": "0x40c",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::vec_deque::VecDeque<(User, Vault)>::binary_search_by",
+     "node_va": "0x57f8ff0",
+     "basis": "compiled callee matches node outside its 5 relocations (477 B)"
+    },
+    {
+     "offset": "0x494",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "rodata::str('vaults and subaccounts are not allowed in genesis')",
+     "node_va": "0x92a34f",
+     "pc32_kind": "rodata_str",
+     "rodata_text": "vaults and subaccounts are not allowed in genesis",
+     "rodata_bytes": 49,
+     "basis": "exact .rodata UTF-8 string literal (49 B identical in build and node #115)"
+    },
+    {
+     "offset": "0x4af",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "rodata::str('vaults and subaccounts are not allowed in genesis')",
+     "node_va": "0x92a34f",
+     "pc32_kind": "rodata_str",
+     "rodata_text": "vaults and subaccounts are not allowed in genesis",
+     "rodata_bytes": 49,
+     "basis": "exact .rodata UTF-8 string literal (49 B identical in build and node #115)"
+    },
+    {
+     "offset": "0x528",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "rodata::str('missing token max_supply')",
+     "node_va": "0x92a380",
+     "pc32_kind": "rodata_str",
+     "rodata_text": "missing token max_supply",
+     "rodata_bytes": 24,
+     "basis": "exact .rodata UTF-8 string literal (24 B identical in build and node #115)"
+    },
+    {
+     "offset": "0x609",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::vec_deque::VecDeque<(usize, u64)>::binary_search_by",
+     "node_va": "0x57f47c0",
+     "basis": "compiled callee matches node outside its 0 relocations (289 B)"
+    },
+    {
+     "offset": "0x72f",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "alloc::raw_vec::RawVec<(usize, u64)>::grow_one",
+     "got_slot": "0x64e64d8",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x43bbbf0",
+     "basis": "Rust alloc RawVec<(usize, u64)>::grow_one via R_X86_64_RELATIVE GOT slot (node 0x43bbbf0, 100 B, registered in RE-002-node115-vecdeque-growth-link)"
+    },
+    {
+     "offset": "0x779",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::compute_existing_distribution [stand-in]",
+     "got_slot": "0x64e7d30",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bfb650",
+     "basis": "stand-in interface only (node 0x3bfb650, 2,206 B; undecided in RE-010-node115-exchange-binary-inventory)"
+    },
+    {
+     "offset": "0x7ad",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0x82b",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::write_user_genesis [stand-in]",
+     "got_slot": "0x64e7d38",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bf9360",
+     "basis": "stand-in interface only (node 0x3bf9360, 555 B, separately matched in fp-risk.json)"
+    },
+    {
+     "offset": "0x83f",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::write_existing_genesis [stand-in]",
+     "got_slot": "0x64e7d40",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bfbef0",
+     "basis": "stand-in interface only (node 0x3bfbef0, 517 B, separately matched in fp-assets.json)"
+    },
+    {
+     "offset": "0x860",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::SpotClearinghouse::update_genesis_blacklist [stand-in]",
+     "got_slot": "0x64e7d48",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bfc380",
+     "basis": "stand-in interface only (node 0x3bfc380, 1,120 B; undecided in RE-010-node115-exchange-binary-inventory)"
+    },
+    {
+     "offset": "0x866",
+     "kind": 2,
+     "addend": 20,
+     "build_symbol": "exch::GUARD+0x18",
+     "node_va": "0x64f01d8",
+     "pc32_kind": "guard",
+     "guard_offset": 24,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 24,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (Once state at +0x18, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0x892",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0x8b8",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0x921",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "alloc::raw_vec::RawVec<(User, u64)>::grow_one",
+     "got_slot": "0x64e6690",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x43bbe20",
+     "basis": "Rust alloc RawVec<(User, u64)>::grow_one via R_X86_64_RELATIVE GOT slot (node 0x43bbe20, 100 B, registered in RE-002-node115-wave20-clone-growth-link)"
+    },
+    {
+     "offset": "0xb9e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xbb9",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xc80",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "exch::GUARD",
+     "node_va": "0x64f01c0",
+     "pc32_kind": "guard",
+     "guard_offset": 0,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 0,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (base, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xc99",
+     "kind": 2,
+     "addend": 20,
+     "build_symbol": "exch::GUARD+0x18",
+     "node_va": "0x64f01d8",
+     "pc32_kind": "guard",
+     "guard_offset": 24,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 24,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (Once state at +0x18, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xca0",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::ops::function::FnOnce::vtable(Once::call_once_force)",
+     "node_va": "0x63fe250",
+     "pc32_kind": "vtable",
+     "vtable": {
+      "size": 8,
+      "align": 8,
+      "bytes": 40
+     },
+     "basis": "exact 40-byte FnOnce vtable in .data.rel.ro (size=8, align=8, two RELATIVE .text entries)"
+    },
+    {
+     "offset": "0xca7",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20)",
+     "node_va": "0x63fe278",
+     "pc32_kind": "location",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+      "line": 219,
+      "col": 20
+     },
+     "basis": "exact core::panic::Location struct (identical file path, line, and column in build and node #115)"
+    },
+    {
+     "offset": "0xcc3",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "std::sys::sync::once::futex::Once::call",
+     "got_slot": "0x64df9f0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x5c87d50",
+     "basis": "Rust std Once::call via R_X86_64_RELATIVE GOT slot (node 0x5c87d50, 540 B, registered in RE-002-node115-std-table-link)"
+    },
+    {
+     "offset": "0xd30",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "exch::GUARD",
+     "node_va": "0x64f01c0",
+     "pc32_kind": "guard",
+     "guard_offset": 0,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 0,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (base, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xd4f",
+     "kind": 2,
+     "addend": 20,
+     "build_symbol": "exch::GUARD+0x18",
+     "node_va": "0x64f01d8",
+     "pc32_kind": "guard",
+     "guard_offset": 24,
+     "guard_info": {
+      "section": ".data",
+      "field_offset": 24,
+      "once_initial_state": 3
+     },
+     "basis": "writable .data LazyLock static (Once state at +0x18, initial state=3 INCOMPLETE)"
+    },
+    {
+     "offset": "0xd56",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::ops::function::FnOnce::vtable(Once::call_once_force)",
+     "node_va": "0x63fe250",
+     "pc32_kind": "vtable",
+     "vtable": {
+      "size": 8,
+      "align": 8,
+      "bytes": 40
+     },
+     "basis": "exact 40-byte FnOnce vtable in .data.rel.ro (size=8, align=8, two RELATIVE .text entries)"
+    },
+    {
+     "offset": "0xd5d",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20)",
+     "node_va": "0x63fe278",
+     "pc32_kind": "location",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+      "line": 219,
+      "col": 20
+     },
+     "basis": "exact core::panic::Location struct (identical file path, line, and column in build and node #115)"
+    },
+    {
+     "offset": "0xd70",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "std::sys::sync::once::futex::Once::call",
+     "got_slot": "0x64df9f0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x5c87d50",
+     "basis": "Rust std Once::call via R_X86_64_RELATIVE GOT slot (node 0x5c87d50, 540 B, registered in RE-002-node115-std-table-link)"
+    },
+    {
+     "offset": "0xd98",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xdc3",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xdda",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x635de30",
+     "basis": "jemalloc allocator symbol via R_X86_64_RELATIVE GOT slot (node 0x635de30 registered in RE-002-node115-jemalloc-source-link)"
+    },
+    {
+     "offset": "0xde2",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "_Unwind_Resume",
+     "node_va": "0x63f0a50",
+     "basis": "external libunwind PLT thunk"
+    }
+   ]
+  }
+ ]
+}
