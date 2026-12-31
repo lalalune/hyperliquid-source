@@ -234,9 +234,13 @@ def _rela_map(data):
     secs = _sections(data)
     relas = {}
     s = secs['.rela.dyn']
+    if type(s[9]) is not int or s[9] < 24 or s[5] % s[9]:
+        raise ValueError('.rela.dyn size is not a whole number of entries')
     for i in range(s[5] // s[9]):
         r_off, r_info, r_add = struct.unpack_from(
             '<QQq', data, s[4] + i * s[9])
+        if r_off in relas:
+            raise ValueError('duplicate .rela.dyn slot %#x' % r_off)
         relas[r_off] = (r_info >> 32, r_info & 0xffffffff, r_add)
     return relas, secs
 
