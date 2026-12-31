@@ -577,7 +577,7 @@ def main(argv=None):
     image = load_image(ROOT / "artifacts" / "node" / "115" / "hl-node", SHA256)
     facts, failures = run(image)
     if failures:
-        raise SystemExit("checks failed: %s" % json.dumps(failures, indent=1))
+        raise SystemExit("checks failed: %s" % json.dumps(failures, indent=1, sort_keys=True))
     records = {"target": {"path": "artifacts/node/115/hl-node", "sha256": SHA256}, "facts": facts,
                "controls": controls(image)}
     text = json.dumps(records, indent=2, sort_keys=True) + "\n"
