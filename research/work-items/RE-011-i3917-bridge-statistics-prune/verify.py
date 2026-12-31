@@ -276,7 +276,7 @@ def main():
     report["compiler"] = subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip()
     registry_check(report, args.before)
     for path, content in [(HERE / "bodies.bin", bodies),
-                          (HERE / "records.json", stable(json.dumps(report, indent=2) + "\n"))]:
+                          (HERE / "records.json", stable(json.dumps(report, indent=2, sort_keys=True) + "\n"))]:
         if args.write:
             path.write_bytes(content)
         require(path.read_bytes() == content, path.name + " drift")
