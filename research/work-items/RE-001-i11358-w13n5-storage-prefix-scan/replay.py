@@ -116,7 +116,7 @@ def main():
         run(args+[str(P/'candidate.rs'),'-o',str(t/'candidate')]);run(args+[str(P/'candidate.rs'),'-o',str(t/'candidate2')])
         assert (t/'candidate').read_bytes()==(t/'candidate2').read_bytes()
         actual=run([str(t/'candidate')],input=feed).splitlines();assert actual==expected_lines
-        run(args+['--test',str(P/'candidate.rs'),'-o',str(t/'tests')]);print(run([str(t/'tests')]).strip())
+        run(args+['--test',str(P/'candidate.rs'),'-o',str(t/'tests')]);print(run([str(t/'tests')]).strip(), flush=True)
         # Real Rust mutant builds demonstrate discriminating byte fixtures.
         source=(P/'candidate.rs').read_text();controls={
             'tail-size':('wrapping_add(52)','wrapping_add(51)'),
@@ -141,5 +141,5 @@ def main():
             obj=ELFFile(f);symbols=obj.get_section_by_name('.symtab');s=next(s for s in symbols.iter_symbols() if '5admit' in s.name)
             sec=obj.get_section(s['st_shndx']);compiled=sec.data()[s['st_value']:s['st_value']+s['st_size']]
             comparison={'target_bytes':len(body),'candidate_admission_bytes':len(compiled),'raw_equal':compiled==body,'candidate_body_sha256':sha(compiled),'normalization':'none; different scope/ABI; no match claimed'}
-    print(json.dumps({'target_sha256':R['target_sha256'],'static_fact_mutations_rejected':mutations,'ffi_calls_bound':len(R['calls']),'offline_cases':len(cases),'outcomes':{x:sum(v.startswith(x) for v in actual) for x in ['row','stop','skip']},'rust_mutant_disagreements':counts,'comparison':comparison},indent=2,sort_keys=True))
+    print(json.dumps({'target_sha256':R['target_sha256'],'static_fact_mutations_rejected':mutations,'ffi_calls_bound':len(R['calls']),'offline_cases':len(cases),'outcomes':{x:sum(v.startswith(x) for v in actual) for x in ['row','stop','skip']},'rust_mutant_disagreements':counts,'comparison':comparison},indent=2,sort_keys=True), flush=True)
 if __name__=='__main__':main()
