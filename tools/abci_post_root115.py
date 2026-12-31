@@ -1007,6 +1007,8 @@ def main(argv=None):
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--historical', type=Path, help='optional separately authenticated node-94 comparison')
     args = parser.parse_args(argv)
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     data = TARGET.read_bytes()
     evidence = generate(data)
     if args.historical is not None:
