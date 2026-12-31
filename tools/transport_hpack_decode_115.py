@@ -378,6 +378,52 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x4F == 0x03 and window[pos + 1] == 0x7D and window[pos + 2] & 0x78 == 0x28 and window[pos + 2] & 7 and window[pos + 3] == 0x1D and window[pos + 4] >> 6 == 3:
+        # AVX512F/VL+F16C vcvtps2ph
+        # (66 0F3A 1D W0), pp01,
+        # m-mmmm=03, masked imm8
+        # form, dest xmm16-31 is
+        # the ModRM r/m register
+        # (reversed operands: reg
+        # is the ymm source), so
+        # dest above 15 via EVEX.X
+        # (P0 bit6 inverted = 0),
+        # inverted B extends dest
+        # rm bit3, inverted R/R'
+        # extend source reg to
+        # ymm0-31, reserved P0
+        # bits 3-2 clear. Unary:
+        # vvvv reserved 1111, U=1,
+        # V' reserved 1, so P1 is
+        # exactly 0x7D. Writemask
+        # aaa=k1-k7 (8-bit word
+        # mask), z merging or
+        # zeroing, EVEX.256 source
+        # (L'L=01), b=0. Register
+        # dest only (mod == 3),
+        # then imm8 rounding
+        # control. Unmasked, dest
+        # 0-15 (X inverted = 1),
+        # memory dest, b=1,
+        # L'L!=01, W/vvvv/U/pp/mm,
+        # V' or opcode mismatch,
+        # legacy/REX before EVEX
+        # fall through. cc packs
+        # aaa | z << 3 | imm << 4;
+        # width 32.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rp = 0 if window[pos] & 0x10 else 16
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        imm8 = window[pos + 5]
+        pos += 4
+        mod_rm = window[pos]
+        pos += 2
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("x", reg | evex_r | evex_rp)
+        cc = aaa | z << 3 | imm8 << 4
+        return finish("vcvtps2ph", ("x", rm | evex_b | 16), operand, 32, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -790,7 +836,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1460,6 +1507,107 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtps2ph":
+            # AVX512F/VL+F16C convert packed single-precision
+            # floats (ymm source, ModRM.reg) to packed halves
+            # (xmm dest, ModRM.r/m), masked imm8 form dest
+            # above 15 (row.cc packs aaa | z << 3 | imm << 4,
+            # width 32, b=0, EVEX.256). Each of 8 lanes with
+            # writemask bit set (8-bit word-granular mask)
+            # converts float32 to float16 with imm8[2:0]
+            # rounding: 0 nearest even, 1 floor, 2 ceil,
+            # 3 trunc, 1xx MXCSR (modelled as nearest even,
+            # the default); overflow yields inf or the
+            # largest finite half per rounding mode and
+            # sign, NaN is quieted with payload preserved
+            # in the top bits, inf and signed zero pass
+            # through. Clear mask bit merges old dest word,
+            # or zero ({z}); bits above 128 zeroed.
+            # Writemask, source and old dest read before
+            # dest write (alias allowed). Vector file
+            # widened to 32, low 128 synced zmm/xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src = (self.zmm[row.b[1]] & ~((1 << 128) - 1)) | (self.xmm[row.b[1]] & ((1 << 128) - 1))
+            old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | (self.xmm[row.a[1]] & ((1 << 128) - 1))
+            mask = self.k[row.cc & 7]
+            imm8 = row.cc >> 4 & 0xFF
+            def ps2ph_lane(bits):
+                sign = bits >> 31 & 1
+                exp = bits >> 23 & 0xFF
+                frac = bits & 0x7FFFFF
+                if exp == 0xFF:
+                    if frac:
+                        return sign << 15 | 0x7C00 | (frac >> 13) | 0x200
+                    return sign << 15 | 0x7C00
+                if exp == 0 and frac == 0:
+                    return sign << 15
+                mode = imm8 & 7
+                if mode & 4:
+                    mode = 0
+                if exp == 0:
+                    mant, e2 = frac, -149
+                else:
+                    mant, e2 = frac | 0x800000, exp - 150
+                # magnitude = mant * 2**e2; overflow first
+                def overflow():
+                    if mode == 0:
+                        return sign << 15 | 0x7C00
+                    if mode == 3:
+                        return sign << 15 | 0x7BFF
+                    if mode == 1:
+                        return sign << 15 | (0x7C00 if sign else 0x7BFF)
+                    return sign << 15 | (0x7BFF if sign else 0x7C00)
+                top = mant.bit_length() - 1 + e2
+                if top > 15:
+                    return overflow()
+                if top >= -14:
+                    shift = e2 - (top - 10)
+                    step_exp = top - 10
+                else:
+                    shift = e2 + 24
+                    step_exp = -24
+                if shift >= 0:
+                    q, rem, den = mant << shift, 0, 1
+                else:
+                    q, rem, den = mant >> -shift, mant & ((1 << -shift) - 1), 1 << -shift
+                if rem:
+                    if mode == 0:
+                        if rem * 2 > den or (rem * 2 == den and q & 1):
+                            q += 1
+                    elif mode == 1:
+                        if sign:
+                            q += 1
+                    elif mode == 2:
+                        if not sign:
+                            q += 1
+                if step_exp == -24:
+                    if q >= 0x400:
+                        return sign << 15 | 0x0400
+                    return sign << 15 | q
+                if q >= 0x800:
+                    q >>= 1
+                    top += 1
+                    if top > 15:
+                        return overflow()
+                return sign << 15 | (top + 15) << 10 | (q & 0x3FF)
+            result = 0
+            for i in range(8):
+                if mask >> i & 1:
+                    lane = ps2ph_lane((src >> (32 * i)) & 0xFFFFFFFF)
+                elif row.cc >> 3 & 1:
+                    lane = 0
+                else:
+                    lane = (old >> (16 * i)) & 0xFFFF
+                result |= lane << (16 * i)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
