@@ -225,19 +225,19 @@ def run_static_controls(records_doc: dict, rebuilt_blob: bytes, placed_blob: byt
     p1[10] ^= 0x01
     must_fail(lambda: check_static(records_doc, rebuilt_blob, bytes(p1), target_bytes))
 
-    d4 = json.loads(json.dumps(records_doc))
+    d4 = json.loads(json.dumps(records_doc, sort_keys=True))
     d4["records"][0]["relocations"][0]["target_va"] = hex(int(rec["relocations"][0]["target_va"], 16) + 1)
     must_fail(lambda: check_static(d4, rebuilt_blob, placed_blob, target_bytes))
 
-    d5 = json.loads(json.dumps(records_doc))
+    d5 = json.loads(json.dumps(records_doc, sort_keys=True))
     d5["records"][0]["relocations"][0]["offset"] += 1
     must_fail(lambda: check_static(d5, rebuilt_blob, placed_blob, target_bytes))
 
-    d6 = json.loads(json.dumps(records_doc))
+    d6 = json.loads(json.dumps(records_doc, sort_keys=True))
     d6["records"][0]["relocations"][0]["r_type"] = 1
     must_fail(lambda: check_static(d6, rebuilt_blob, placed_blob, target_bytes))
 
-    d7 = json.loads(json.dumps(records_doc))
+    d7 = json.loads(json.dumps(records_doc, sort_keys=True))
     d7["records"][0]["relocations"] = d7["records"][0]["relocations"][1:]
     must_fail(lambda: check_static(d7, rebuilt_blob, placed_blob, target_bytes))
 
@@ -371,7 +371,7 @@ def do_write(target_bytes: bytes) -> None:
             "placed_bin_sha256": sha256_bytes(placed),
             "records": [rec],
         }
-        (PKT / "records.json").write_text(json.dumps(records_doc, indent=2) + "\n")
+        (PKT / "records.json").write_text(json.dumps(records_doc, indent=2, sort_keys=True) + "\n")
 
         rel_pkt = PKT.relative_to(ROOT).as_posix()
         shard_doc = {
@@ -425,7 +425,7 @@ def do_write(target_bytes: bytes) -> None:
                 }
             ],
         }
-        SHARD.write_text(json.dumps(shard_doc, indent=2) + "\n")
+        SHARD.write_text(json.dumps(shard_doc, indent=2, sort_keys=True) + "\n")
         print(f"WROTE {PKT.name} + {SHARD.relative_to(ROOT)} ({SIZE}/{SIZE} B, {len(rel_entries)} relocs, unwind={unwind_res})")
 
 
