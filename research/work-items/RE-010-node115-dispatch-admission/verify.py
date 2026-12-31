@@ -327,7 +327,7 @@ def audit(image, roots, jump_offsets):
                    tables={hex(a): list(map(hex, rows)) for a, rows in tables.items()},
                    classifier_rust_offsets=jump_offsets,
                    got_slots={hex(a): dyn[a] for a in EDGES}, builds=result)
-    return {"records.json": json.dumps(summary, indent=2) + "\n",
+    return {"records.json": json.dumps(summary, indent=2, sort_keys=True) + "\n",
             "rebuilt.hex": "\n".join(rebuilt) + "\n",
             "sites.tsv": "\n".join(sites) + "\n",
             "calls.tsv": "\n".join(trace) + "\n",
