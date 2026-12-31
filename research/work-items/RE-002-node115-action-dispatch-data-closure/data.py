@@ -138,7 +138,7 @@ def build(found):
     wr.writeheader()
     for r in rows:
         wr.writerow(r)
-    return buf.getvalue(), json.dumps(summary, indent=1) + "\n", summary
+    return buf.getvalue(), json.dumps(summary, indent=1, sort_keys=True) + "\n", summary
 
 
 load_extents_cache = []
