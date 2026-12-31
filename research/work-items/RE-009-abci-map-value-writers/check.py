@@ -179,7 +179,7 @@ if __name__ == "__main__":
     target = Target()
     with build().open("rb") as stream:
         blob, doc = measure(target, ELFFile(stream))
-    for name, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE / name
         if args.write:
             path.write_bytes(data)
