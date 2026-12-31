@@ -176,7 +176,7 @@ if __name__ == "__main__":
     assert first.resolve() != second.resolve()
     result, raw = compare(t, first)
     assert (result, raw) == compare(t, second)
-    encoded = (json.dumps(result, indent=2)+"\n").encode()
+    encoded = (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()
     for name, data in [("comparison.json", encoded), ("bodies.bin", raw)]:
         assert (HERE/name).read_bytes() == data
         print(name, sha(data))
