@@ -163,7 +163,7 @@ def main():
             bodies_path.write_bytes(code)
             records_path.write_text(json.dumps(dict(
                 schema_version=1, target_sha256=base.TARGET, flags=FLAGS, probe_flags=PROBE_FLAGS, rustc="1.95.0",
-                records=records), indent=1) + "\n")
+                records=records), indent=1, sort_keys=True) + "\n")
     saved = json.loads(records_path.read_text())
     require(saved["target_sha256"] == base.TARGET, "record target")
     if not args.static:
