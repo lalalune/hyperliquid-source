@@ -88,15 +88,15 @@ for change in ['digest','fde','callee','opcode','length','fee','tag']:
         assert x==r
     except AssertionError: static+=1
     else: raise AssertionError('survived static control: '+change)
-print('Static controls rejected:',static)
-print(run(['rustc','--version']).strip())
+print('Static controls rejected:',static, flush=True)
+print(run(['rustc','--version']).strip(), flush=True)
 work=ROOT/'work'; work.mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory(prefix='preflight-',dir=work) as td:
     out=pathlib.Path(td)
     for opt in ['0','3']:
         exe=out/('test'+opt)
         run(['rustc','--edition=2021','--test',TEST,'-C','opt-level='+opt,'-o',str(exe)])
-        print(run([str(exe)]).strip())
+        print(run([str(exe)]).strip(), flush=True)
     original=(ROOT/SRC).read_text()
     mutations=[('lower','1..=50','0..=50'),('upper','1..=50','1..=51'),('fee','> 100_000','>= 100_000'),('tag','== 0x1a2','== 0xa2'),('optional','if let Some(len) = full_name_len','if let Some(len) = Some(full_name_len.unwrap_or(0))')]
     for name,a,b in mutations:
@@ -109,5 +109,5 @@ with tempfile.TemporaryDirectory(prefix='preflight-',dir=work) as td:
         run(['rustc','--edition=2021','--test',str(base/'tests/preflight.rs'),'-o',str(exe)])
         p=subprocess.run([str(exe)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         assert p.returncode!=0 and 'test result: FAILED' in p.stdout, name
-    print('Compiled Rust mutants rejected:',len(mutations))
-print('PASS: static #115 preflight evidence and authored Rust controls')
+    print('Compiled Rust mutants rejected:',len(mutations), flush=True)
+print('PASS: static #115 preflight evidence and authored Rust controls', flush=True)
