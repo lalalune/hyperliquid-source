@@ -167,23 +167,23 @@ def main():
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         m = build()
         if '--write' in sys.argv:
-            (HERE / 'model.json').write_text(json.dumps(dict(models=m), indent=1) + '\n')
+            (HERE / 'model.json').write_text(json.dumps(dict(models=m), indent=1, sort_keys=True) + '\n')
         else:
             pl02.need(m == json.loads((HERE / 'model.json').read_text())['models'], 'rebuilt model differs from model.json')
     m = json.loads((HERE / 'model.json').read_text())['models']
     res = [compare(x, c) for x, c in zip(m, CASES['cases'])]
     body, rec = records(m, res)
     if '--write' in sys.argv:
-        (HERE / 'result.json').write_text(json.dumps(dict(results=res), indent=1) + '\n')
+        (HERE / 'result.json').write_text(json.dumps(dict(results=res), indent=1, sort_keys=True) + '\n')
         (HERE / 'bodies.bin').write_bytes(body)
-        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(rec, indent=1, sort_keys=True) + '\n')
     else:
         want = json.loads((HERE / 'result.json').read_text())['results']
         pl02.need(res == want, 'result differs from result.json')
         pl02.need((HERE / 'bodies.bin').read_bytes() == body, 'bodies.bin differs')
         pl02.need(json.loads((HERE / 'records.json').read_text()) == rec, 'records.json differs')
     for r in res:
-        print(json.dumps({k: v for k, v in r.items() if k != 'insn_blocks'}, indent=1))
+        print(json.dumps({k: v for k, v in r.items() if k != 'insn_blocks'}, indent=1, sort_keys=True))
         for b in r['insn_blocks']:
             print('DIFF', r['address'], b[0], 'model', b[1], b[2], 'target', b[3], b[4], '| M:', b[5][:120], '| T:', b[6][:120])
     print('OK partial comparison reproduced')
