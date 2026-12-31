@@ -880,7 +880,7 @@ def generate(binary, output):
             }
         exports[name] = owner_exports
     report['source_exports'] = exports
-    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(report, indent=2, allow_nan=False) + '\n')
     return report
 
 
