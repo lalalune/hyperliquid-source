@@ -49,7 +49,7 @@ def write(rows):
     pinned = {r['start'] for r in json.loads(RECORDS.read_text())}
     for path, part in ((RECORDS, [r for r in rows if r['start'] in pinned]),
                        (ADDED, [r for r in rows if r['start'] not in pinned])):
-        path.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in part) + '\n]\n')
+        path.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':'), sort_keys=True) for r in part) + '\n]\n')
 
 
 def current():
@@ -95,7 +95,7 @@ def table(target, records):
             elif 'data' in ref:
                 ours = repr(bytes.fromhex(ref['data'])[:80])
             else:
-                ours = json.dumps(ref)
+                ours = json.dumps(ref, sort_keys=True)
             place = target.location(va) if va else None
             if va in target.elf.fdes:
                 node = f"{names.get(va, 'unregistered')} ({target.elf.fdes[va]['end'] - va} B)"
