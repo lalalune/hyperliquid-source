@@ -101,7 +101,7 @@ def run_one(u):
     result['link_exit_code']=proc.returncode
     expected=P/'measurements.json'
     if expected.exists(): require(json.loads(expected.read_text())==stable(result),'committed measurements differ')
-    (ROOT/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+    (ROOT/'result.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     print(len(result['records']),'bindings; corruption controls passed',flush=True)
 
 def main():
@@ -122,7 +122,7 @@ def main():
         results.append(json.loads((base/'result.json').read_text()))
         print(label,'isolated replay passed',flush=True)
     require(stable(results[0])==stable(results[1]), 'absolute-path replay differs outside crate disambiguators')
-    (work/'result.json').write_text(json.dumps(stable(results[0]),indent=2)+'\n')
-    (work/'symbols.json').write_text(json.dumps([[{'start':r['start'],'symbol':r['symbol']} for r in result['records']] for result in results],indent=2)+'\n')
+    (work/'result.json').write_text(json.dumps(stable(results[0]),indent=2, sort_keys=True)+'\n')
+    (work/'symbols.json').write_text(json.dumps([[{'start':r['start'],'symbol':r['symbol']} for r in result['records']] for result in results],indent=2, sort_keys=True)+'\n')
     print('PASS: two isolated source builds, byte/FDE/LSDA comparisons and corruption controls; diagnostic crate hashes normalized')
 if __name__=='__main__': main()
