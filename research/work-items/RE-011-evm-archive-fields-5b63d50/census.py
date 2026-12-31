@@ -159,7 +159,7 @@ if __name__ == "__main__":
     for dst, h in sorted(seen.items()):
         print(hex(dst), h["candidate_length"], h["target_length"],
               "equal outside fields" if "raw_unequal" in h else "extent mismatch")
-    report = (json.dumps(dict(target_sha256=elf.SHA, records=rows), indent=2)+"\n").encode()
+    report = (json.dumps(dict(target_sha256=elf.SHA, records=rows), indent=2, sort_keys=True)+"\n").encode()
     for file, content in [("bodies.bin", bodies), ("census.json", report)]:
         if args.write:
             (HERE / file).write_bytes(content)
