@@ -17,6 +17,26 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -228,7 +248,7 @@ class Recorder(Machine):
     def rd(self, at, n):
         out = bytearray()
         for i in range(n):
-            b = self.mem.get(at + i)
+            b = _get_strict(self.mem, at + i)
             if b is None:
                 b = self.image.read_only(at + i)
             if b is None:
@@ -252,11 +272,11 @@ class Recorder(Machine):
             self.set_reg(cpu.RAX, rax)
 
     def call(self, target, where):
-        site = SITE_MAP[self.body].get(where - self.start)
+        site = _get_strict(SITE_MAP[self.body], where - self.start)
         if site is None:
             raise cpu.ToolError("unknown call site %#x" % where)
         self.targets[site] = target
-        g = lambda r: self.get(r, 64)  # noqa: E731
+        g = lambda r: _get_strict(self, r, 64)  # noqa: E731
         c, L = self.case, self.layout
         rel = lambda r: g(r) - self.body_rsp  # noqa: E731
         t = self.trace
@@ -274,7 +294,7 @@ class Recorder(Machine):
             self.result(c["lookup"], g(cpu.RDI))
             self.clobber()
         elif site == "scale":
-            t.append((site, self.rd(g(cpu.RSI), 16), g(cpu.RDX), self.get(cpu.RCX, 32), rel(cpu.RDI)))
+            t.append((site, self.rd(g(cpu.RSI), 16), g(cpu.RDX), _get_strict(self, cpu.RCX, 32), rel(cpu.RDI)))
             self.result(c["scale"], g(cpu.RDI))
             self.clobber()
         elif site == "drop_slot":
@@ -309,7 +329,7 @@ class Recorder(Machine):
             t.append((site, g(cpu.RDI), g(cpu.RSI)))
             self.clobber(ALLOC)
         elif site == "context":
-            t.append((site, rel(cpu.RDI), self.get(cpu.RSI, 32), g(cpu.RDX), g(cpu.RCX), self.get(cpu.R8, 32)))
+            t.append((site, rel(cpu.RDI), _get_strict(self, cpu.RSI, 32), g(cpu.RDX), g(cpu.RCX), _get_strict(self, cpu.R8, 32)))
             self.wr(g(cpu.RDI), c["context"])
             self.clobber()
         elif site == "drop_addr":
@@ -410,7 +430,7 @@ def execute(image, body, case):
 
 def decode_location(image, va):
     """Rust panic Location: file pointer (relative reloc), file length, line, column."""
-    file_ptr = image.slots.get(va)
+    file_ptr = _get_strict(image.slots, va)
     if file_ptr is None:
         raise cpu.ToolError("%#x is not a relocated Location" % va)
     length = struct.unpack_from("<Q", image.data, image.file_offset(va + 8))[0]
@@ -698,16 +718,16 @@ PAYLOAD = 0x7280_0000
 
 class LookupRecorder(Recorder):
     def call(self, target, where):
-        site = LOOKUP_SITES.get(where - self.start)
+        site = _get_strict(LOOKUP_SITES, where - self.start)
         if site is None:
             raise cpu.ToolError("unknown lookup call site %#x" % where)
         self.targets[site] = target
-        g = lambda r: self.get(r, 64)  # noqa: E731
+        g = lambda r: _get_strict(self, r, 64)  # noqa: E731
         rel = lambda r: g(r) - LOOKUP_RSP  # noqa: E731
         if site in LOOKUP_LOC:
             raise cpu.Done(site, (site, g(LOOKUP_LOC[site])))
         if site == "scale":
-            self.trace.append((site, rel(cpu.RDI), self.rd(g(cpu.RSI), 16), self.get(cpu.RDX, 32), self.get(cpu.RCX, 32)))
+            self.trace.append((site, rel(cpu.RDI), self.rd(g(cpu.RSI), 16), _get_strict(self, cpu.RDX, 32), _get_strict(self, cpu.RCX, 32)))
             self.result(self.case["scale"], g(cpu.RDI))
         else:
             self.trace.append((site, rel(cpu.RDI), self.rd(g(cpu.RDI), 0x70 if site == "drop_err" else 2)))
@@ -950,7 +970,7 @@ class FloatMachine(Machine):
             return
         if two == 0x4b:
             taken = not self.pf
-            src, old = self.read(self.operand(insn), bits), self.get(reg, bits)
+            src, old = self.read(self.operand(insn), bits), _get_strict(self, reg, bits)
             self.put(reg, bits, src if taken else old)
             return
         super().two_byte(insn, key, bits, rexr, here)
@@ -958,16 +978,16 @@ class FloatMachine(Machine):
 
 class LeafRecorder(FloatMachine, Recorder):
     def call(self, target, where):
-        site = LEAF_SITES[self.entry].get(where - self.entry)
+        site = _get_strict(LEAF_SITES[self.entry], where - self.entry)
         if site is None:
             raise cpu.ToolError("unknown leaf call site %#x" % where)
         if site in LEAF_LOC or site == "alloc_error":
-            raise cpu.Done(site, (site, self.get(LEAF_LOC.get(site, cpu.RDI), 64)))
+            raise cpu.Done(site, (site, _get_strict(self, _get_strict(LEAF_LOC, site, cpu.RDI), 64)))
         if site == "alloc":
-            self.trace.append((site, self.get(cpu.RDI, 64)))
+            self.trace.append((site, _get_strict(self, cpu.RDI, 64)))
             self.clobber(self.case["block"])
         else:
-            self.trace.append((site, self.get(cpu.RDI, 64) - self.body_rsp, self.load(self.get(cpu.RDI, 64), 2)))
+            self.trace.append((site, _get_strict(self, cpu.RDI, 64) - self.body_rsp, self.load(_get_strict(self, cpu.RDI, 64), 2)))
             self.clobber()
 
 
@@ -1042,7 +1062,7 @@ def rate_run(image, x, mult):
     m.pc = RATE_ENTRY
     done = finish(m)
     if done.how == "ret":
-        return m.get(cpu.RAX, 64)
+        return _get_strict(m, cpu.RAX, 64)
     return done.how
 
 
@@ -1072,7 +1092,7 @@ def rowget_run(image, length, base, idx):
         return done.how
     if m.trace != [("drop_tag", 0, 0x156)]:
         raise cpu.ToolError("row getter drop trace changed")
-    return m.get(cpu.RAX, 64)
+    return _get_strict(m, cpu.RAX, 64)
 
 
 def usdc_run(image, block):
@@ -1290,7 +1310,7 @@ def main():
             total += 1
             mismatches += not ok
             key = (body, classify(got))
-            counts[key] = counts.get(key, 0) + 1
+            counts[key] = _get_strict(counts, key, 0) + 1
             targets.setdefault(body, {}).update(tg)
             if got[0] == "panic":
                 prev = locations.setdefault((body, got[1]), got[2])
@@ -1303,7 +1323,7 @@ def main():
             total += 1
             mismatches += not ok
             key = (name, classify(got))
-            counts[key] = counts.get(key, 0) + 1
+            counts[key] = _get_strict(counts, key, 0) + 1
             lookup_targets.setdefault(name, {}).update(tg)
             if got[0] == "panic":
                 prev = locations.setdefault((name, got[1]), got[2])
@@ -1313,15 +1333,15 @@ def main():
         x, mult = make_rate_case(i)
         got = rate_run(image, x, mult)
         kind = got if isinstance(got, str) else "early" if x > RATE_SPLIT else "zero" if got == 0 else "scaled"
-        counts[("rate", kind)] = counts.get(("rate", kind), 0) + 1
+        counts[("rate", kind)] = _get_strict(counts, ("rate", kind), 0) + 1
         mismatches += got != rate_spec(x, mult)
         length, base, idx = make_rowget_case(i)
         got = rowget_run(image, length, base, idx)
-        counts[("rowget", got if isinstance(got, str) else "row")] = counts.get(("rowget", got if isinstance(got, str) else "row"), 0) + 1
+        counts[("rowget", got if isinstance(got, str) else "row")] = _get_strict(counts, ("rowget", got if isinstance(got, str) else "row"), 0) + 1
         mismatches += got != rowget_spec(length, base, idx)
         block = random.Random("usdc-%d" % i).choice((0, 0x7300_0000 + 16 * (i % 50)))
         got = usdc_run(image, block)
-        counts[("usdc", got if isinstance(got, str) else "name")] = counts.get(("usdc", got if isinstance(got, str) else "name"), 0) + 1
+        counts[("usdc", got if isinstance(got, str) else "name")] = _get_strict(counts, ("usdc", got if isinstance(got, str) else "name"), 0) + 1
         mismatches += got != usdc_spec(block)
         total += 3
     for site, va in sorted(LEAF_LOCS.items()):
