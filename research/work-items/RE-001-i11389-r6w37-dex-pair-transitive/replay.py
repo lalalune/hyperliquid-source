@@ -223,8 +223,8 @@ def main():
         fresh = dict(target=TARGET, previous_report=ARCHIVE, input_sha256=inputs,
                      changed_registry_files=changes, registry_controls=reg_controls, **live)
         (out / 'observations.json').write_text(json.dumps(fresh, indent=2)+'\n')
-    print(json.dumps(summary))
+    print(json.dumps(summary), flush=True)
     print(f'Historical and current rows agree. Rejected {reg_controls} registry changes. '
-          f'Observed {len(changes)} registry container changes.')
+          f'Observed {len(changes)} registry container changes.', flush=True)
 if __name__ == '__main__':
     main()
