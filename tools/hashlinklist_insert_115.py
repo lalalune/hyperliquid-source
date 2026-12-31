@@ -1,3 +1,18 @@
+
+
+def _exact_int_value(value):
+    # int(1.9) truncates to 1 and int(True) is 1, so an
+    # inexact or bool field reads as the integer it does
+    # not spell instead of refusing like any other
+    # malformed numeric field.
+    if type(value) in (bool, float):
+        raise TypeError('numeric field is not an exact integer')
+    if type(value) is str:
+        text = value[1:] if value[:1] in ('+', '-') else value
+        if not text or any(c not in '0123456789' for c in text):
+            raise ValueError('numeric text is not an exact decimal spelling')
+    return int(value)
+
 """Python model of node #115 HashLinkListRep slot-0x08 insert.
 
 Pinned from the digest-verified work binary (SHA-256
@@ -248,7 +263,7 @@ def hex_encode(data, uppercase=True):
     data = _bytes_like(data, "hex input")
     # The flag is one byte: 0x100 reads as the raw-copy arm.
     if type(uppercase) is bool:
-        uppercase = int(uppercase)
+        uppercase = _exact_int_value(uppercase)
     if _exact(uppercase, "uppercase flag", 0xFF):
         return data.hex().upper().encode("ascii")
     return data
