@@ -194,7 +194,7 @@ def build_packet(write_files: bool = True) -> tuple[bytes, dict]:
     }
     if write_files:
         BODIES_PATH.write_bytes(bodies_bytes)
-        RECORDS_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return bodies_bytes, doc
 
 
