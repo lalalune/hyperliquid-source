@@ -125,7 +125,7 @@ def main():
     need(len(changes)==40 and all(any(b<=i<b+4 for b in OFF) for i in changes),"target twins")
     print("target twin differences",changes)
     doc=dict(target="node115",sha256=elf.TARGET_SHA256,records=records)
-    for name,data in [("bodies.bin",shared),("records.json",(json.dumps(doc,indent=2)+"\n").encode())]:
+    for name,data in [("bodies.bin",shared),("records.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:]==["--write"]:
             (HERE/name).write_bytes(data)
         else:
