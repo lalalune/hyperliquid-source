@@ -104,7 +104,7 @@ def main(name, paths):
                     for t in hit: fails.setdefault(t, set()).add((va, str(P.fail[:2])[:300]))
                     if sec[0].startswith(".data"): site(start)
     got = sorted(t for t in want if any(a <= t < a + r["size"] for a, r in out.items()))
-    json.dump(dict(name=name, owners=own, objects=out, sites=sites, frames=frames), open(CAPS/f"{name}.json", "w"))
+    json.dump(dict(name=name, owners=own, objects=out, sites=sites, frames=frames), open(CAPS/f"{name}.json", "w"), sort_keys=True)
     prev = set()
     for f in CAPS.glob("*.json"):
         if f.stem != name:
@@ -167,13 +167,13 @@ def merge():
         rb=r.pop('reader_builds',{})
         for u in us: own[str(u[0])]=owners[(rb.get(str(u[0]),r['build']),str(u[0]))]
         builds.add(r['build']); out.append(r)
-    (H/'compiled.json').write_text(json.dumps(dict(owners=dict(sorted(own.items(),key=lambda x:int(x[0]))),objects=out),indent=0)+'\n')
+    (H/'compiled.json').write_text(json.dumps(dict(owners=dict(sorted(own.items(),key=lambda x:int(x[0]))),objects=out),indent=0, sort_keys=True)+'\n')
     frames={}
     for f in sorted(CAPS.glob('*.json')):
         d=json.load(open(f))
         for v,x in d.get('frames',{}).items():
             if frames.get(int(v),{}).get('result')!='equal' and (int(v) not in frames or x['result']=='equal'): frames[int(v)]=dict(start=int(v),build=d['name'],**x)
-    (H/'unwind.json').write_text(json.dumps([frames[v] for v in sorted(frames)],indent=1)+'\n')
+    (H/'unwind.json').write_text(json.dumps([frames[v] for v in sorted(frames)],indent=1, sort_keys=True)+'\n')
     print(len(out),'objects',len(own),'owners',sorted(builds),'covers',sum(any(r['start']<=t<r['start']+r['size'] for r in out) for t in want),'/',len(want))
 
 
