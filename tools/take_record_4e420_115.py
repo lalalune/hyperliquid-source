@@ -157,8 +157,8 @@ def move_assign(dest, src, delete_array):
         delete_array(old_pointer)
 
 
-def run(out, source, acquire, release, fill, destroy, delete_object,
-        report, delete_array):
+def _run_impl(out, source, acquire, release, fill, destroy,
+        delete_object, report, delete_array, _guard_state):
     """Run the take, returning the out record."""
     # None-only model guard: the target has no out/source null test.
     if out is None or source is None:
@@ -182,7 +182,9 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
     # is dropped unread by the init and stays unchecked.
     _is_null_pointer(_field(source, "slot"))
     guard = _field(source, "guard")
+    _guard_state["guard"] = guard
     acquire(guard)
+    _guard_state["acquired"] = True
     out.value = 0
     out.flags = 0
     slot = _field(source, "slot")
@@ -212,6 +214,7 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
             live = False
         if live:
             delete_array(pointer)
+        _guard_state["released"] = True
         release(guard)
         raise
     # The temp +0x08 pointer is moved into out on both paths.
@@ -246,5 +249,25 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
         move_assign(out, temp, delete_array)
         if not _is_null_pointer(_field(temp, "pointer")):
             delete_array(_field(temp, "pointer"))
+    _guard_state["released"] = True
     release(guard)
     return out
+
+
+def run(out, source, acquire, release, fill, destroy, delete_object,
+        report, delete_array):
+    # The guard acquired at the start is released on every
+    # exit: a throwing destroy/delete_object/delete_array
+    # after the fill used to unwind past the release,
+    # leaking the guard the acquire took. The landing-pad
+    # path already released, so release exactly once.
+    state = {"acquired": False, "released": False, "guard": None}
+    try:
+        return _run_impl(out, source, acquire, release, fill,
+                         destroy, delete_object, report,
+                         delete_array, state)
+    except BaseException:
+        if state["acquired"] and not state["released"]:
+            state["released"] = True
+            release(state["guard"])
+        raise
