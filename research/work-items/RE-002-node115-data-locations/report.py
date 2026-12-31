@@ -87,7 +87,7 @@ def main():
            'by_build': {t: {'windows': per_build[t, True] + per_build[t, False], 'data_equal': per_build[t, True]} for t in tags},
            'registered_not_equal_before_to_after': {f'{a} -> {b}': n for (a, b), n in sorted(moved.items())},
            'equal_before_not_equal_after': regressions}
-    (HERE / 'results.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'results.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
     print({k: v for k, v in out.items() if k not in ('equal_before_not_equal_after',)}, 'regressions', len(regressions))
 
 
