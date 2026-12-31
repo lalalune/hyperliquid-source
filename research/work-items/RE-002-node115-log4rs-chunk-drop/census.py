@@ -196,7 +196,7 @@ def generate(deps):
     (HERE / "bodies.bin").write_bytes(bodies)
     doc = dict(schema_version=1, work_item=HERE.name, target_sha256=TARGET_SHA256, bodies_sha256=sha(bytes(bodies)),
                windows=windows, relocations=relocations)
-    (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / "windows.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
 
 
 def load():
