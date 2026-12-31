@@ -259,7 +259,7 @@ def main():
             print("%#x %6d %-10s %s" % (r["start"], r["end"] - r["start"], r["decision"], r["why"][:90]))
     path = HERE / "inventory.json"
     if "--write" in sys.argv:
-        path.write_text(json.dumps(doc, indent=1) + "\n")
+        path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
         print("wrote inventory.json")
         return 0
     old = json.loads(path.read_text())
