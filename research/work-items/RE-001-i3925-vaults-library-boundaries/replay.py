@@ -38,7 +38,7 @@ def main():
     require(all(r.decoded for r in rows.values()), "truncated decode")
     with (RULES / "effects.tsv").open() as f:
         rules = {int(r["address"], 16): r for r in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE)}
-    print(SHA, len(rows), "fresh FDE decodes")
+    print(SHA, len(rows), "fresh FDE decodes", flush=True)
     size = 0
     for va in sorted(outer):
         r, ruling = rows[va], rules[va]
@@ -50,31 +50,31 @@ def main():
         refs = {d for _, _, d, _ in r.refs}
         calls = [(va+at, d) for at, kind, d in r.calls if kind == "call"]
         lines = {im.location(p) for p in refs} - {None}
-        print(hex(va), n, sorted((file.split("z_vendor/")[-1], line, col) for file, line, col in lines))
+        print(hex(va), n, sorted((file.split("z_vendor/")[-1], line, col) for file, line, col in lines), flush=True)
         if va in REL:
             table, visitor = REL[va]
             require(table in refs and im.relative[table+24] == visitor, "visitor slot")
             require("adjacently tagged enum VaultRelationship" in rows[visitor].texts, "visitor text")
             print("  table", hex(table), "+24 ->", hex(visitor), "at",
-                  [hex(va+a) for a, _, d, _ in r.refs if d == table])
+                  [hex(va+a) for a, _, d, _ in r.refs if d == table], flush=True)
         if va in ENUM:
             table, first, second = ENUM[va]
             require(table not in refs and [im.slice_at(table+i) for i in (0, 16)] == ["D", "U"], "variant pair")
             for dest in (first, second):
                 site, = [at for at, d in calls if d == dest]
                 require(any(d == table for _, _, d, _ in rows[dest].refs), "variant reader")
-                print("  call", hex(site), "->", hex(dest), "->", hex(table), "D U")
+                print("  call", hex(site), "->", hex(dest), "->", hex(table), "D U", flush=True)
         if va in SEQ:
             for dest, count in zip(SEQ[va], (5, 3)):
                 sites = [hex(at) for at, d in calls if d == dest]
                 child = rows[dest]
                 require(len(sites) == count and set("nsm") <= set(child.texts + child.inline), "row keys")
-                print("  calls", " ".join(sites), "->", hex(dest), "n s m")
+                print("  calls", " ".join(sites), "->", hex(dest), "n s m", flush=True)
         if va != RESOLVED:
             require(all(im.location(p) or (va in REL and p == REL[va][0]) for p in refs), "other direct data")
             require(lines and all("z_vendor/" in file for file, _, _ in lines), "non-vendor file")
     require(len(outer)-1 == 7 and size == 14496, "extent sum")
-    print("7 reviewed extents", size, "bytes, plus", hex(RESOLVED), "already library")
+    print("7 reviewed extents", size, "bytes, plus", hex(RESOLVED), "already library", flush=True)
 
 
 if __name__ == "__main__":
