@@ -1060,6 +1060,10 @@ def invalid_controls(data, image):
 def function_extents(data):
     _, extents, _ = fde_extents.fde_extents(data)
     found = {e['start']: e['end'] for e in extents if e['start'] in (ARGV_FN, ENV_FN)}
+    # A duplicate FDE start would silently keep only the last
+    # extent; refuse the ambiguity (cf. check_fdes/abci_local_restore).
+    if len(found) != sum(1 for e in extents if e['start'] in (ARGV_FN, ENV_FN)):
+        raise ValueError('duplicate FDE start')
     if set(found) != {ARGV_FN, ENV_FN}:
         raise ValueError('collector FDEs not found')
     return found
