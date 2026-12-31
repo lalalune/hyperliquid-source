@@ -363,10 +363,13 @@ def unique_sections(data):
     if type(data) not in (bytes, bytearray):
         raise ValueError('section lookup requires exact bytes data')
     secs = _exact_section_rows(sections(data))
-    for name in ('.text', '.rodata', '.rela.dyn', '.eh_frame', '.eh_frame_hdr', '.dynsym', '.dynstr'):
+    # Name -> ELF type identity (cf. elf_index section identity table).
+    expected = {'.text': 1, '.rodata': 1, '.rela.dyn': 4, '.eh_frame': 1,
+                '.eh_frame_hdr': 1, '.dynsym': 11, '.dynstr': 3}
+    for name, typ in expected.items():
         matches = [s for s in secs if s['name'] == name]
-        if len(matches) != 1 or matches[0]['type'] == 8:
-            raise ValueError('missing, duplicate, or NOBITS required section')
+        if len(matches) != 1 or matches[0]['type'] != typ:
+            raise ValueError('missing, duplicate, or wrong-type required section')
     return secs
 
 
