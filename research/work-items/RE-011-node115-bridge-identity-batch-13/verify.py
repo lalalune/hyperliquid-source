@@ -137,7 +137,7 @@ def main():
         ["rustc", "+1.95.0", "--version"], text=True).strip(), source_sha256=digest(body),
         relocations=rows, functions=records)
     for path, data in [(HERE / "object.bin", body), (HERE / "placed.bin", linked),
-                       (HERE / "records.json", (json.dumps(report, indent=2) + "\n").encode())]:
+                       (HERE / "records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode())]:
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name + " drift")
