@@ -168,7 +168,7 @@ def verify(rustc,output):
   d=output/name;d.mkdir();s=d/'lib.rs';s.write_text(text,encoding='utf8',newline='\n');obj=d/'own.o';subprocess.run([str(rustc),*flags,str(s),'-o',str(obj)],check=True,capture_output=True);return obj
  first=build('first',source);repeat=build('repeat',source);require(first.read_bytes()==repeat.read_bytes(),'Repeated own objects differ');m,body,ins=own_machine(first)
  fixtures,frozen_cases=corpus();evaluations=0;stream=[];raw=output/'comparisons.jsonl.gz'
- with raw.open('wb') as file:
+ with raw.open('wb', newline="\n") as file:
   with gzip.GzipFile(filename='',mode='wb',fileobj=file,mtime=0) as tracefile:
    for index,case in enumerate(fixtures):
     blob=case['data'];initial=case['initial'];actions=case['actions'];stream.append(dict(input_hex=blob.hex(),initial=initial,actions=actions,origins=case['origins']))
