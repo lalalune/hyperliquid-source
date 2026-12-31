@@ -1,0 +1,28 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2b7e706 webData2 calls the slot 0x64e5090 -> 0x2f18a60, as meta and allPerpMetas do
+no halted market: halted [], isDelisted at []
+the first market: halted [0], isDelisted at [0]
+the second market: halted [1], isDelisted at [1]
+the last market: halted [2], isDelisted at [2]
+every market: halted [0, 1, 2], isDelisted at [0, 1, 2]
+an ID past the last market: halted [3], isDelisted at []
+IDs of another DEX: halted [10000, 10001], isDelisted at []
+the last market and other IDs: halted [2, 10000, 18446744073709551615], isDelisted at [2]
+a set of two levels: halted [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15, 10000, 10001, 20000, 18446744073709551615], isDelisted at [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15]
+a created DEX whose set has the ID 0: halted [1], isDelisted at [1]
+webData2, no account, no halt: halted [], isDelisted at [], nothing else differs
+webData2, no account, the first market: halted [0], isDelisted at [0], nothing else differs
+webData2, no account, every market and another ID: halted [0, 1, 2, 3, 10000], isDelisted at [0, 1, 2, 3], nothing else differs
+webData2, cross long and short, its first market: halted [2], isDelisted at [2], nothing else differs
+webData2, built-in margin table, its first market: halted [2], isDelisted at [2], nothing else differs
+webData2, drawn 1, its first market: halted [0], isDelisted at [0], nothing else differs
+webData2, drawn 3, its first market: halted [0], isDelisted at [0], nothing else differs
+webData2, drawn 5, its first market: halted [2], isDelisted at [2], nothing else differs
+webData2, drawn 7, its first market: halted [1], isDelisted at [1], nothing else differs
+stand-ins of meta and allPerpMetas: 0x6355830 malloc 204, 0x635a7a0 realloc 34, 0x635de30 sdallocx 124, memcpy 1015, memset 4
+stand-ins of webData2: 0x2c6f300 collect 18, 0x4716be0 find 62, 0x6355830 malloc 806, 0x635a7a0 realloc 612, 0x635de30 sdallocx 752, memcpy 4539, memset 278
+control 0x2f1855c=0xc0, the halted set from another place: meta: of 10 7 differ, 0 fail; webData2: of 9 8 differ, 0 fail
+control 0x2f18589=0x18, the key after the one compared: meta: of 10 7 differ, 0 fail; webData2: of 9 8 differ, 0 fail
+control 0x2f185c2=0x0, a hit is no hit: meta: of 10 7 differ, 0 fail; webData2: of 9 8 differ, 0 fail
+control 0x2f1864a=0x38, the hit is stored as onlyIsolated: meta: of 10 10 differ, 0 fail; webData2: of 9 8 differ, 0 fail
+control 0x2f187f1=0x75, the writer shows the flag of the markets that are not halted: meta: of 10 10 differ, 0 fail; webData2: of 9 9 differ, 0 fail

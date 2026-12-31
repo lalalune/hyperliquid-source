@@ -1,0 +1,93 @@
+Runs on macOS arm64 with rustc/cargo 1.95.0 and Python 3.14.6 with capstone 5.0.7 and numpy 2.3.5. hl-node does not build
+there unmodified: cpufeatures 0.3.1 does not find libc. A rustc wrapper outside the repository gave it the one function it
+needs. No file of the repository was changed for that.
+
+$ python3 -B research/work-items/RE-012-i11361-live-vote-and-halt-replies/halts.py | cmp - halts.txt
+same
+
+$ python3 -B research/work-items/RE-012-i11361-live-vote-and-halt-replies/votes.py | cmp - votes.txt
+same
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- \
+      halted_market vote_replies the_replies_list a_voter_without_stake a_checkpoint_shows
+test http_server::vote_replies::tests::a_value_that_no_block_writes_is_an_error ... ok
+test http_server::vote_replies::tests::templates_are_listed_as_node115_lists_them ... ok
+test http_server::web_data::tests::halted_markets_are_marked_as_by_0x2b7d0a0 ... ok
+test http_server::vote_replies::tests::votes_are_listed_as_node115_lists_them ... ok
+test block_actions::tests::halt_market::a_halted_market_takes_no_orders_after_a_restart ... ok
+test engine::deployment_tests::info::halted_markets_of_main_are_delisted_as_by_node115 ... ok
+test engine::deployment_tests::l1_votes::a_voter_without_stake_is_not_listed ... ok
+test engine::deployment_tests::l1_votes::a_checkpoint_shows_votes_that_no_block_makes ... ok
+test engine::deployment_tests::l1_votes::the_replies_list_the_votes_and_templates_of_signed_blocks ... ok
+test engine::deployment_tests::l1_votes::a_halted_market_of_the_main_dex_is_delisted_in_the_replies ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 583 filtered out; finished in 0.34s
+
+$ bash research/work-items/RE-012-i11361-live-vote-and-halt-replies/controls.sh
+no market of Main is delisted: rejected by 3 tests
+the market after the halted one is delisted: rejected by 3 tests
+the markets that are not halted are delisted: rejected by 3 tests
+the tracker is not read: rejected by 3 tests
+the templates are not read: rejected by 1 tests
+the signers are listed: rejected by 4 tests
+no round is an empty list: rejected by 3 tests
+quorumReached is that of the round: rejected by 2 tests
+the votes are not sorted: rejected by 3 tests
+the votes are sorted by the whole time: rejected by 2 tests
+equal times are in the opposite order of the keys: rejected by 4 tests
+a time before 1970 has no sign: rejected by 3 tests
+the nanoseconds are rounded: rejected by 2 tests
+the name and the description change places: rejected by 2 tests
+two keyword hints change places: rejected by 3 tests
+two permissions change places: rejected by 1 tests
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- --test-threads=2
+(the result)
+test result: ok. 593 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 58.93s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test meta --test refused_writer_replies \
+      --test outcome_and_star_replies --test info_request --test info_state --test votes_auctions_and_outcome_meta \
+      --test oi_cap_and_auction_replies -- --test-threads=2
+(the results)
+Running tests/info_request.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+Running tests/info_state.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+Running tests/meta.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+Running tests/oi_cap_and_auction_replies.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+Running tests/outcome_and_star_replies.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+Running tests/refused_writer_replies.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+Running tests/votes_auctions_and_outcome_meta.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+An earlier run of the tests failed: a table of templates in votes.py was laid out with the ID "ab" before the ID that
+starts with a and a quotation mark, which is not the order of a map in #115. votes.py now lays every table out by key and
+checks that.
+
+After an independent review:
+- halts.py and votes.py now list what Python answers in the place of #115 (stand_ins.py). Against the output from before,
+  they failed with "halts.txt differs" and "votes.txt differs"; only the five "stand-ins of" lines are new. All JSON files
+  have the same bytes. A separate count of the hooks gave the same numbers for the requests: 1 collector call and 2 to 6
+  account lookups in each webData2 run, 3 clock calls in each run of a closure.
+- The limit of outcomeMeta was shown with three requests added to votes_make_outcomes_with_their_tokens_and_pairs and
+  removed again. After its signed blocks the ledger has the open outcomes 7 to 11 and the question 3. hl-node answers
+  outcomeMeta      {"outcomes":[],"questions":[],"deployers":[]}      which is not the state
+  settledOutcome 7 and settledQuestion 3      null      as #115 does for one that is open
+  (RE-012-i11361-outcome-and-star-replies/observations.txt).
+- The runs above are of the tree with the changed comments of refused_writers.rs. No other Rust source was changed.
+
+After the merges with origin/main 890fa24b30 and d6aa309b71, tree 2ae08801ba. 2026-12-28, 08:24 to 08:34 UTC.
+
+$ halts.py and votes.py against halts.txt and votes.txt (on the merge with 890fa24b30; neither reads the Rust sources)
+same, both
+
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml -- --test-threads=4
+166 suites: 1325 passed, 8 failed, 2 ignored
+- block_actions::tests::state_clocks::only_the_canonical_classes_decode: fails on main too, whose ledgers.rs and test are those of this tree.
+- 2 tests of tests/observe_gossip.rs and 5 of tests/verify_gossip.rs: outside of Linux the tests of these files share 127.0.0.1 and its ports,
+  and four of them ran at once. One at a time (--test-threads=1) all pass: 4 and 13.
+The step for doc tests did not build in that run: the libc that the rustc wrapper adds on macOS was not on the path of rustdoc. With
+RUSTDOCFLAGS="-L dependency=<its folder>" the step passes. hl-node has no doc tests.

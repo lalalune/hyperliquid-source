@@ -139,6 +139,11 @@ impl L1Votes {
         self.tracker.tracked.iter().map(|(key, vote)| (key, vote.finished))
     }
 
+    /// The votes in the order of the tracker, which is that of their keys (`0x452b0a0`).
+    pub(crate) fn rows(&self) -> impl Iterator<Item = (&VoteKey, &TrackedVote)> {
+        self.tracker.tracked.iter()
+    }
+
     /// `0x2be5b68`, in the begin-block work.
     pub(crate) fn begin_block(&mut self, time_ms: u64, now: JailingTime) {
         if self.prune.guard(time_ms) {

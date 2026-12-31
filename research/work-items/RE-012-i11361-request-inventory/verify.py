@@ -37,14 +37,16 @@ EVIDENCE = {
     **{name: I + "oi-cap-and-auction-replies" for name in (
         "gossipPriorityAuctionStatus", "aqav2InterestHistory")},
     **{name: I + "outcome-and-star-replies" for name in (
-        "outcomeDeployerLimits", "settledOutcome", "settledQuestion", "outcomeTemplates", "userStarState")},
+        "outcomeDeployerLimits", "settledOutcome", "settledQuestion", "userStarState")},
+    **{name: I + "live-vote-and-halt-replies" for name in ("validatorL1Votes", "outcomeTemplates")},
+    "outcomeMeta": I + "outcome-meta-live",
     **{name: I + "votes-auctions-and-outcome-meta" for name in (
-        "votes", "outcomeMeta", "perpDeployAuctionStatus", "spotPairDeployAuctionStatus", "spotDeployState")},
+        "votes", "perpDeployAuctionStatus", "spotPairDeployAuctionStatus", "spotDeployState")},
     **{name: I + "core-info-replies" for name in (
         "maxMarketOrderNtls", "spotMeta", "spotClearinghouseState", "delegatorSummary", "maxBuilderFee",
         "approvedBuilders")},
     **{name: I + "refused-writer-replies" for name in (
-        "validatorL1Votes", "userDexAbstraction", "userAbstraction", "perpAnnotation", "perpCategories",
+        "userDexAbstraction", "userAbstraction", "perpAnnotation", "perpCategories",
         "perpConciseAnnotations", "tokenAnnotation", "tokenConciseAnnotations")},
     **{name: I + "empty-reserve-replies" for name in (
         "borrowLendUserState", "borrowLendReserveState", "allBorrowLendReserveStates")},

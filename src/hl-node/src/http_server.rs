@@ -38,6 +38,7 @@ mod simulation_run_tests;
 mod simulation_params_tests;
 mod state_overrides;
 mod state_params;
+mod vote_replies;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Read, Write};
@@ -67,7 +68,7 @@ use info_api::response::extended::{
     ExtraAgentEntry, FIRST_CUSTOM_MARGIN_TABLE_ID, MultiSigSignersSnapshot, PerpDexStatusSnapshot,
     SpotDeployStateSnapshot, UserRoleReply, builtin_margin_table, delegations_json,
     deploy_auction_status_json, exchange_status_json, extra_agents_json, multisig_signers_json,
-    perp_dex_limits_json, perp_dexs_json, perps_at_open_interest_cap_json,
+    outcome_meta_json, perp_dex_limits_json, perp_dexs_json, perps_at_open_interest_cap_json,
 };
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::response::vault_summaries::{
@@ -83,6 +84,8 @@ use serde::de::IgnoredAny;
 use crate::engine::{NodeEngine, UserRole, format_hex_20, format_hex_32};
 use crate::info_request::{self, FileSnapshot, InfoRequest, Rejection, User};
 use rpc_params::RpcError;
+#[cfg(test)]
+pub(crate) use vote_replies::outcome_meta;
 
 /// Of both `/info` and `/evm` (`0x2a5f03b`).
 pub const MAX_HTTP_BODY_BYTES: usize = EVM_RPC_MAX_BODY_BYTES;
@@ -632,16 +635,17 @@ fn main_capped_perps(perps: &crate::perp_ledger::PerpLedger) -> Option<BTreeSet<
 }
 
 fn main_perp_meta_snapshot(perps: &crate::perp_ledger::PerpLedger) -> PerpMetaSnapshot {
-    let universe = perps
-        .markets
-        .iter()
-        .map(|market| PerpMetaEntry {
+    // The row builder looks the global ID up in the halted set at +0x4c8 (0x2f18559), for Main as
+    // for the other DEXes. See RE-012-i11361-live-vote-and-halt-replies.
+    let universe = (0..)
+        .zip(&perps.markets)
+        .map(|(asset, market)| PerpMetaEntry {
             name: market.name.clone(),
             sz_decimals: market.sz_decimals,
             max_leverage: market.margin_table as u8,
             margin_table_id: market.margin_table,
             only_isolated: false,
-            is_delisted: false,
+            is_delisted: perps.halted.contains(&asset),
             ..PerpMetaEntry::default()
         })
         .collect();
@@ -752,6 +756,26 @@ pub(crate) fn handle_info_request(
                 Err(reason) => return unanswered(wire_name, &reason),
             }
         }
+        // `0x2a59830` -> `0x2ef9dd0`.
+        InfoRequest::ValidatorL1Votes => match vote_replies::votes_json(eng.l1_votes()) {
+            Ok(json) => json,
+            Err(reason) => return unanswered(wire_name, reason),
+        },
+        // `0x2a588d0` -> `0x2ef49f0`.
+        InfoRequest::OutcomeTemplates => match vote_replies::templates_json(eng.outcomes()) {
+            Ok(json) => json,
+            Err(reason) => return unanswered(wire_name, reason),
+        },
+        // `0x2a389f0` -> `0x2efecb0`.
+        InfoRequest::OutcomeMeta => {
+            let deployment = eng.deployment();
+            let market = deployment.and_then(|deployment| deployment.spot_market.as_ref());
+            let deployers = deployment.map(|deployment| &deployment.inputs.active_outcome_deployers);
+            match vote_replies::outcome_meta(eng.outcomes(), market, eng.spot_tokens(), deployers) {
+                Ok(meta) => outcome_meta_json(&meta),
+                Err(reason) => return unanswered(wire_name, reason),
+            }
+        }
         // `0x2b7c760` -> writer `0x2f06da0`. A special status needs a post-only deadline,
         // which this engine does not have.
         InfoRequest::ExchangeStatus => exchange_status_json(None, eng.exchange_time_ms()),
@@ -810,7 +834,7 @@ pub(crate) fn handle_info_request(
             }
         }
         // The local ledger has only Main/USDC markets and cannot represent a
-        // custom table description or the optional asset flags. The row builder
+        // custom table description or a margin mode. The row builder
         // at 0x2f18430 takes maxLeverage from the zero-bound tier, without the
         // separate default-leverage clamp at 0x420adb0.
         InfoRequest::Meta { dex } if dex.is_empty() && has_builtin_main_meta(eng.perps()) => {

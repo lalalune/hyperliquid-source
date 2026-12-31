@@ -123,7 +123,9 @@ pub(super) fn key(operation: OutcomeOperation<'_>) -> Option<OutcomeKey> {
 
 /// The outcome markets, their questions and the templates for both. It does
 /// not have the venues of their deployers, so [`Self::new`] takes no
-/// [`State`].
+/// [`State`]. The addresses of the active ones are in the deployment inputs.
+/// Nothing tells of a deactivated one or of the fee scale of the tracker
+/// (`+0x248`). Blocks make none of them.
 #[derive(Debug)]
 pub struct Outcomes {
     state: State,
@@ -164,6 +166,23 @@ impl Outcomes {
 
     pub fn description(&self, outcome: u64) -> Option<&[u8]> {
         self.state.outcomes.get(&outcome).map(|outcome| &outcome.description[..])
+    }
+
+    /// #115 lists both in the order in which they were made, but the last row
+    /// takes the place of one that is settled (`0x3ed3fd0`), and a question
+    /// lists what was settled of it (`+0x50`). Neither is kept here. Each
+    /// outcome gets the next number, so if none is missing, none was settled.
+    pub(crate) fn listed(&self) -> Result<(&BTreeMap<u64, Outcome>, &BTreeMap<u64, Question>), &'static str> {
+        let State { outcomes, questions, .. } = &self.state;
+        let count = outcomes.len() as u64;
+        let is_whole = outcomes.keys().copied().eq(0..count);
+        // The next number tells whether one after the last row is missing.
+        let is_all = is_whole && self.counters.is_some_and(|counters| counters.next_outcome == count);
+        if is_all || questions.is_empty() && (is_whole || count < 2) {
+            Ok((outcomes, questions))
+        } else {
+            Err("which outcomes were settled is not known")
+        }
     }
 
     pub fn templates(&self) -> impl Iterator<Item = &TemplateKey> {
@@ -339,6 +358,32 @@ mod tests {
         assert_eq!(read.as_ref().unwrap().counters(), None);
         assert_eq!(Outcomes::encode(read.as_ref()), old);
         assert!(Outcomes::decode(&mut &bytes[..bytes.len() - 1]).is_err());
+    }
+
+    /// Each case has the numbers of the outcomes, whether there is a question, and the next number.
+    #[test]
+    fn a_settled_outcome_is_noticed_where_the_reply_depends_on_it() {
+        let cases = [
+            (&[][..], false, None, true),
+            (&[], false, Some(7), true),
+            (&[5], false, Some(9), true),
+            (&[0, 1, 2], false, None, true),
+            (&[0, 1, 2], false, Some(9), true),
+            (&[1, 2], false, Some(3), false),
+            (&[0, 2], false, Some(3), false),
+            (&[0, 1], true, Some(2), true),
+            (&[0, 1], true, Some(3), false),
+            (&[0, 1], true, None, false),
+            (&[0], true, Some(1), true),
+            (&[5], true, Some(6), false),
+        ];
+        for (ids, has_question, next, known) in cases {
+            let rows = ids.iter().map(|&id| (id, Outcome::default())).collect();
+            let questions = has_question.then(|| (0, Question { fallback: ids[0], ..Default::default() }));
+            let mut outcomes = Outcomes::new(false, rows, questions.into_iter().collect(), vec![]);
+            outcomes.counters = next.map(|next_outcome| Counters { next_outcome, ..Default::default() });
+            assert_eq!(outcomes.listed().is_ok(), known, "{ids:?} {has_question} {next:?}");
+        }
     }
 
     #[test]

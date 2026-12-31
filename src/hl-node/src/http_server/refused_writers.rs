@@ -7,7 +7,6 @@
 //! | --- | --- |
 //! | account class (usage row +0x3c) | `0x2c767d0`, from the five abstraction actions |
 //! | exchange +0x7b8, +0x7b9 | `0x28cd7a0`, from a global vote |
-//! | `validator_l1_vote_tracker` (+0x4bc8) | `0x3691520`, from `validatorL1Vote` |
 //! | borrow-lend reserves (+0x6c8) | `0x36a1330`, from a global vote |
 //!
 //! A block with one of these actions is refused, so each store stays as it was created. The
@@ -23,11 +22,9 @@ use info_api::handler::{InfoStateSnapshot, dex_name_refused, perp_coin_refused};
 use info_api::save_l4_snapshots::name_is_accepted;
 use info_api::response::extended::{
     AssetAnnotationSnapshot, BorrowLendHealth, BorrowLendUserStateSnapshot, FIRST_CUSTOM_MARGIN_TABLE_ID,
-    OutcomeMetaSnapshot, all_borrow_lend_reserve_states_json, annotation_opt_json,
-    aqav2_interest_history_json, gossip_priority_auction_status_json, outcome_meta_json,
-    outcome_templates_json, perp_categories_json, perp_concise_annotations_json,
-    settled_outcome_json, settled_question_json, token_concise_annotations_json,
-    user_star_state_json, validator_l1_votes_json, votes_json,
+    all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
+    gossip_priority_auction_status_json, perp_categories_json, perp_concise_annotations_json, settled_outcome_json,
+    settled_question_json, token_concise_annotations_json, user_star_state_json, votes_json,
 };
 
 use super::deployed_dexs;
@@ -127,8 +124,6 @@ pub(super) fn json(request: &InfoRequest, deployment: Option<&Deployment>) -> Op
         }
         // `0x2a430d0` -> `0x2ef7ac0`. Class 0 is an absent Option<bool>.
         InfoRequest::UserDexAbstraction { .. } => "null".to_owned(),
-        // `0x2666fe0` -> `0x2ef9dd0`.
-        InfoRequest::ValidatorL1Votes => validator_l1_votes_json(&[]),
         // `0x297bfa0`, `0x2cf9fd0` and `0x2cfa1e0` over one annotation store.
         InfoRequest::PerpAnnotation { coin } => annotation_opt_json(annotations().get(coin)),
         InfoRequest::PerpCategories => {
@@ -153,18 +148,15 @@ pub(super) fn json(request: &InfoRequest, deployment: Option<&Deployment>) -> Op
         // `0x2a37270` -> `0x2efbad0`. Only ValidatorL1VoteAction::ModifyAqav2 (`0x55c1110`,
         // `0x55c1580`) inserts into Exchange +0x398. See RE-012-i11361-oi-cap-and-auction-replies.
         InfoRequest::Aqav2InterestHistory { .. } => aqav2_interest_history_json(None),
-        // `0x2a588d0` -> `0x2ef49f0`, `0x2a52620`/`0x297bcb0` -> `0x2ef4da0`, `0x2a3a2c0` -> `0x2ef7df0`,
-        // and `0x2a53be0`/`0x2f19330` -> `0x2f00880`. Only refused outcome / Star actions populate these
-        // stores. See RE-012-i11361-outcome-and-star-replies.
-        InfoRequest::OutcomeTemplates => outcome_templates_json(&[]),
+        // `0x2a52620`/`0x297bcb0` -> `0x2ef4da0`, `0x2a3a2c0` -> `0x2ef7df0`, and
+        // `0x2a53be0`/`0x2f19330` -> `0x2f00880`. Only settlements and Star actions populate these
+        // stores, and a block that needs one is refused. See RE-012-i11361-outcome-and-star-replies.
         InfoRequest::SettledOutcome { .. } => settled_outcome_json(None),
         InfoRequest::SettledQuestion { .. } => settled_question_json(None),
         InfoRequest::UserStarState { .. } => user_star_state_json(&[]),
-        // `0x2a3b6a0` -> `0x2efcaa0` (`Exchange + 0x1a28` governance map) and
-        // `0x2a389f0`/`0x2b91db0` -> `0x2efecb0`/`0x2f16a00` (`OutcomeTracker` untouched,
-        // `fs = +0.0` omitted). See RE-012-i11361-votes-auctions-and-outcome-meta.
+        // `0x2a3b6a0` -> `0x2efcaa0` (`Exchange + 0x1a28` governance map).
+        // See RE-012-i11361-votes-auctions-and-outcome-meta.
         InfoRequest::Votes { .. } => votes_json(&[]),
-        InfoRequest::OutcomeMeta => outcome_meta_json(&OutcomeMetaSnapshot::default()),
         _ => return None,
     })
 }

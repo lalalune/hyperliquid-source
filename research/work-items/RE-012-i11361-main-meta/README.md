@@ -92,6 +92,7 @@ commit. No dependency change is part of this item.
 ## Remaining gaps
 
 This is not a synchronized Main state import or whole-node equivalence claim.
-Named DEXs, custom table descriptions and `marginTables`, isolation/delisting
-state, `allPerpMetas`, `perpDexStatus`, and native error-body equivalence remain
-open. Full-scope acceptance gates remain unchanged.
+Named DEXs, custom table descriptions and `marginTables`, isolation state,
+`allPerpMetas`, `perpDexStatus`, and native error-body equivalence remain
+open. A market that validators halted has had `isDelisted` since
+[the packet about live votes and halts](../RE-012-i11361-live-vote-and-halt-replies/README.md). Full-scope acceptance gates remain unchanged.

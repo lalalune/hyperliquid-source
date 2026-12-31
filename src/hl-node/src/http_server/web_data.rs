@@ -140,19 +140,28 @@ mod tests {
         tokens: Vec<(String, u8)>,
         balances: Vec<(usize, u64, u64, u64)>,
         orders: Vec<(String, u8, f64, f64, u64, u64, u8, f64, usize, Option<String>)>,
+        /// Only in `halted-holdings.jsonl`.
+        #[serde(default)]
+        halted: std::collections::BTreeSet<u64>,
         body: String,
     }
 
     const TIME: u64 = 1_775_782_861_789;
+    const HOLDINGS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../research/work-items/RE-015-i3921-web-data-state-115/holdings.jsonl"
+    ));
+    const HALTED: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../research/work-items/RE-012-i11361-live-vote-and-halt-replies/halted-holdings.jsonl"
+    ));
+
+    fn read(text: &str) -> impl Iterator<Item = Vector> {
+        text.lines().map(|line| serde_json::from_str(line).unwrap())
+    }
 
     fn vectors() -> Vec<Vector> {
-        include_str!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../research/work-items/RE-015-i3921-web-data-state-115/holdings.jsonl"
-        ))
-        .lines()
-        .map(|line| serde_json::from_str(line).unwrap())
-        .collect()
+        read(HOLDINGS).collect()
     }
 
     fn bytes<const N: usize>(hex: &str) -> [u8; N] {
@@ -162,6 +171,7 @@ mod tests {
     impl Vector {
         fn perps(&self, user: [u8; 20]) -> PerpLedger {
             let mut perps = PerpLedger::default();
+            perps.halted.extend(&self.halted);
             for (name, sz_decimals, margin_table, mark_px) in self.markets.clone() {
                 perps.markets.push(PerpMarket { name, sz_decimals, margin_table, oracle_px: 1, mark_px });
             }
@@ -243,6 +253,22 @@ mod tests {
         }
         println!("{whole} whole replies, {positions} positions, {spots} spot states");
         assert!(whole > 20 && positions > 100 && spots > 20);
+    }
+
+    /// The whole reply for markets that are halted, also with a position in one.
+    #[test]
+    fn halted_markets_are_marked_as_by_0x2b7d0a0() {
+        let (mut marked, mut held) = (0, 0);
+        for vector in read(HALTED) {
+            let user = bytes(&vector.user);
+            let (perps, spot) = (vector.perps(user), vector.spot(user));
+            let state = WebUserTables { time_ms: TIME as i64, ..Default::default() }.user_state(user);
+            let reply = json(&perps, &user, &state, "[]", &spot, Default::default(), TIME).unwrap();
+            assert_eq!(reply, vector.body, "{}", vector.name);
+            marked += reply.matches(r#","isDelisted":true"#).count();
+            held += vector.positions.iter().filter(|row| vector.halted.contains(&row.0.into())).count();
+        }
+        assert_eq!((marked, held), (11, 6));
     }
 
     /// A line of `vaults.jsonl`.

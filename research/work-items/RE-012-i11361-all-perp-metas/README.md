@@ -20,8 +20,10 @@ are omitted. The object ends with `collateralToken: 0`, the local Main/USDC
 invariant. The narrowed empty custom-map case has no `marginTables` field.
 
 States outside this guard retain the existing HTTP 500 unsupported response.
-Additional DEXs, custom table descriptions, and isolation or delisting state
-have no faithful public synchronized input here. Non-built-in IDs fail the
+Additional DEXs, custom table descriptions, and isolation state
+have no faithful public synchronized input here. A market that validators
+halted has had `isDelisted` since
+[the packet about live votes and halts](../RE-012-i11361-live-vote-and-halt-replies/README.md). Non-built-in IDs fail the
 explicit boundary guard. Even an unused nonempty custom map is rejected rather
 than silently dropping the native `marginTables` member. Existing data-error
 HTTP 422 and JSON-syntax HTTP 400 behavior is unchanged.
@@ -99,7 +101,7 @@ No temporary `bytes` alignment or other dependency workaround was needed.
 
 This is a bounded live-state projection, not a synchronized Main state import
 or whole-node equivalence claim. Additional DEXs, custom table descriptions,
-nonempty `marginTables`, isolation/delisting state, native error-body
+nonempty `marginTables`, isolation state, native error-body
 equivalence, and empty-ledger availability remain open. The captured node was
 never executed; there was no public networking or signing. No gate or
 byte-coverage credit is claimed.

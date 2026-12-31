@@ -1,0 +1,390 @@
+[
+ {
+  "case": "no halted market",
+  "markets": [
+   [
+    "BTC",
+    40,
+    0,
+    5
+   ],
+   [
+    "ETH",
+    25,
+    0,
+    4
+   ],
+   [
+    "A\"\\",
+    1,
+    0,
+    0
+   ]
+  ],
+  "halted": [],
+  "dexes": [],
+  "meta": "{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1}],\"collateralToken\":0}",
+  "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1}],\"collateralToken\":0}]"
+ },
+ {
+  "case": "the first market",
+  "markets": [
+   [
+    "BTC",
+    40,
+    0,
+    5
+   ],
+   [
+    "ETH",
+    25,
+    0,
+    4
+   ],
+   [
+    "A\"\\",
+    1,
+    0,
+    0
+   ]
+  ],
+  "halted": [
+   0
+  ],
+  "dexes": [],
+  "meta": "{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40,\"isDelisted\":true},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1}],\"collateralToken\":0}",
+  "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40,\"isDelisted\":true},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1}],\"collateralToken\":0}]"
+ },
+ {
+  "case": "the second market",
+  "markets": [
+   [
+    "BTC",
+    40,
+    0,
+    5
+   ],
+   [
+    "ETH",
+    25,
+    0,
+    4
+   ],
+   [
+    "A\"\\",
+    1,
+    0,
+    0
+   ]
+  ],
+  "halted": [
+   1
+  ],
+  "dexes": [],
+  "meta": "{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25,\"isDelisted\":true},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1}],\"collateralToken\":0}",
+  "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25,\"isDelisted\":true},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1}],\"collateralToken\":0}]"
+ },
+ {
+  "case": "the last market",
+  "markets": [
+   [
+    "BTC",
+    40,
+    0,
+    5
+   ],
+   [
+    "ETH",
+    25,
+    0,
+    4
+   ],
+   [
+    "A\"\\",
+    1,
+    0,
+    0
+   ]
+  ],
+  "halted": [
+   2
+  ],
+  "dexes": [],
+  "meta": "{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1,\"isDelisted\":true}],\"collateralToken\":0}",
+  "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1,\"isDelisted\":true}],\"collateralToken\":0}]"
+ },
+ {
+  "case": "every market",
+  "markets": [
+   [
+    "BTC",
+    40,
+    0,
+    5
+   ],
+   [
+    "ETH",
+    25,
+    0,
+    4
+   ],
+   [
+    "A\"\\",
+    1,
+    0,
+    0
+   ]
+  ],
+  "halted": [
+   0,
+   1,
+   2
+  ],
+  "dexes": [],
+  "meta": "{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40,\"isDelisted\":true},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25,\"isDelisted\":true},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1,\"isDelisted\":true}],\"collateralToken\":0}",
+  "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40,\"isDelisted\":true},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25,\"isDelisted\":true},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1,\"isDelisted\":true}],\"collateralToken\":0}]"
+ },
+ {
+  "case": "an ID past the last market",
+  "markets": [
+   [
+    "BTC",
+    40,
+    0,
+    5
+   ],
+   [
+    "ETH",
+    25,
+    0,
+    4
+   ],
+   [
+    "A\"\\",
+    1,
+    0,
+    0
+   ]
+  ],
+  "halted": [
+   3
+  ],
+  "dexes": [],
+  "meta": "{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1}],\"collateralToken\":0}",
+  "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1}],\"collateralToken\":0}]"
+ },
+ {
+  "case": "IDs of another DEX",
+  "markets": [
+   [
+    "BTC",
+    40,
+    0,
+    5
+   ],
+   [
+    "ETH",
+    25,
+    0,
+    4
+   ],
+   [
+    "A\"\\",
+    1,
+    0,
+    0
+   ]
+  ],
+  "halted": [
+   10000,
+   10001
+  ],
+  "dexes": [],
+  "meta": "{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1}],\"collateralToken\":0}",
+  "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1}],\"collateralToken\":0}]"
+ },
+ {
+  "case": "the last market and other IDs",
+  "markets": [
+   [
+    "BTC",
+    40,
+    0,
+    5
+   ],
+   [
+    "ETH",
+    25,
+    0,
+    4
+   ],
+   [
+    "A\"\\",
+    1,
+    0,
+    0
+   ]
+  ],
+  "halted": [
+   2,
+   10000,
+   18446744073709551615
+  ],
+  "dexes": [],
+  "meta": "{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1,\"isDelisted\":true}],\"collateralToken\":0}",
+  "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1,\"isDelisted\":true}],\"collateralToken\":0}]"
+ },
+ {
+  "case": "a set of two levels",
+  "markets": [
+   [
+    "M00",
+    1,
+    0,
+    0
+   ],
+   [
+    "M01",
+    2,
+    0,
+    1
+   ],
+   [
+    "M02",
+    3,
+    0,
+    2
+   ],
+   [
+    "M03",
+    4,
+    0,
+    3
+   ],
+   [
+    "M04",
+    5,
+    0,
+    4
+   ],
+   [
+    "M05",
+    6,
+    0,
+    5
+   ],
+   [
+    "M06",
+    7,
+    0,
+    6
+   ],
+   [
+    "M07",
+    8,
+    0,
+    0
+   ],
+   [
+    "M08",
+    9,
+    0,
+    1
+   ],
+   [
+    "M09",
+    10,
+    0,
+    2
+   ],
+   [
+    "M10",
+    11,
+    0,
+    3
+   ],
+   [
+    "M11",
+    12,
+    0,
+    4
+   ],
+   [
+    "M12",
+    13,
+    0,
+    5
+   ],
+   [
+    "M13",
+    14,
+    0,
+    6
+   ],
+   [
+    "M14",
+    15,
+    0,
+    0
+   ],
+   [
+    "M15",
+    16,
+    0,
+    1
+   ]
+  ],
+  "halted": [
+   0,
+   1,
+   3,
+   4,
+   5,
+   7,
+   8,
+   9,
+   11,
+   12,
+   13,
+   15,
+   10000,
+   10001,
+   20000,
+   18446744073709551615
+  ],
+  "dexes": [],
+  "meta": "{\"universe\":[{\"szDecimals\":0,\"name\":\"M00\",\"maxLeverage\":1,\"marginTableId\":1,\"isDelisted\":true},{\"szDecimals\":1,\"name\":\"M01\",\"maxLeverage\":2,\"marginTableId\":2,\"isDelisted\":true},{\"szDecimals\":2,\"name\":\"M02\",\"maxLeverage\":3,\"marginTableId\":3},{\"szDecimals\":3,\"name\":\"M03\",\"maxLeverage\":4,\"marginTableId\":4,\"isDelisted\":true},{\"szDecimals\":4,\"name\":\"M04\",\"maxLeverage\":5,\"marginTableId\":5,\"isDelisted\":true},{\"szDecimals\":5,\"name\":\"M05\",\"maxLeverage\":6,\"marginTableId\":6,\"isDelisted\":true},{\"szDecimals\":6,\"name\":\"M06\",\"maxLeverage\":7,\"marginTableId\":7},{\"szDecimals\":0,\"name\":\"M07\",\"maxLeverage\":8,\"marginTableId\":8,\"isDelisted\":true},{\"szDecimals\":1,\"name\":\"M08\",\"maxLeverage\":9,\"marginTableId\":9,\"isDelisted\":true},{\"szDecimals\":2,\"name\":\"M09\",\"maxLeverage\":10,\"marginTableId\":10,\"isDelisted\":true},{\"szDecimals\":3,\"name\":\"M10\",\"maxLeverage\":11,\"marginTableId\":11},{\"szDecimals\":4,\"name\":\"M11\",\"maxLeverage\":12,\"marginTableId\":12,\"isDelisted\":true},{\"szDecimals\":5,\"name\":\"M12\",\"maxLeverage\":13,\"marginTableId\":13,\"isDelisted\":true},{\"szDecimals\":6,\"name\":\"M13\",\"maxLeverage\":14,\"marginTableId\":14,\"isDelisted\":true},{\"szDecimals\":0,\"name\":\"M14\",\"maxLeverage\":15,\"marginTableId\":15},{\"szDecimals\":1,\"name\":\"M15\",\"maxLeverage\":16,\"marginTableId\":16,\"isDelisted\":true}],\"collateralToken\":0}",
+  "all": "[{\"universe\":[{\"szDecimals\":0,\"name\":\"M00\",\"maxLeverage\":1,\"marginTableId\":1,\"isDelisted\":true},{\"szDecimals\":1,\"name\":\"M01\",\"maxLeverage\":2,\"marginTableId\":2,\"isDelisted\":true},{\"szDecimals\":2,\"name\":\"M02\",\"maxLeverage\":3,\"marginTableId\":3},{\"szDecimals\":3,\"name\":\"M03\",\"maxLeverage\":4,\"marginTableId\":4,\"isDelisted\":true},{\"szDecimals\":4,\"name\":\"M04\",\"maxLeverage\":5,\"marginTableId\":5,\"isDelisted\":true},{\"szDecimals\":5,\"name\":\"M05\",\"maxLeverage\":6,\"marginTableId\":6,\"isDelisted\":true},{\"szDecimals\":6,\"name\":\"M06\",\"maxLeverage\":7,\"marginTableId\":7},{\"szDecimals\":0,\"name\":\"M07\",\"maxLeverage\":8,\"marginTableId\":8,\"isDelisted\":true},{\"szDecimals\":1,\"name\":\"M08\",\"maxLeverage\":9,\"marginTableId\":9,\"isDelisted\":true},{\"szDecimals\":2,\"name\":\"M09\",\"maxLeverage\":10,\"marginTableId\":10,\"isDelisted\":true},{\"szDecimals\":3,\"name\":\"M10\",\"maxLeverage\":11,\"marginTableId\":11},{\"szDecimals\":4,\"name\":\"M11\",\"maxLeverage\":12,\"marginTableId\":12,\"isDelisted\":true},{\"szDecimals\":5,\"name\":\"M12\",\"maxLeverage\":13,\"marginTableId\":13,\"isDelisted\":true},{\"szDecimals\":6,\"name\":\"M13\",\"maxLeverage\":14,\"marginTableId\":14,\"isDelisted\":true},{\"szDecimals\":0,\"name\":\"M14\",\"maxLeverage\":15,\"marginTableId\":15},{\"szDecimals\":1,\"name\":\"M15\",\"maxLeverage\":16,\"marginTableId\":16,\"isDelisted\":true}],\"collateralToken\":0}]"
+ },
+ {
+  "case": "a created DEX whose set has the ID 0",
+  "markets": [
+   [
+    "BTC",
+    40,
+    0,
+    5
+   ],
+   [
+    "ETH",
+    25,
+    0,
+    4
+   ],
+   [
+    "A\"\\",
+    1,
+    0,
+    0
+   ]
+  ],
+  "halted": [
+   1
+  ],
+  "dexes": [
+   "xyz"
+  ],
+  "meta": "{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25,\"isDelisted\":true},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1}],\"collateralToken\":0}",
+  "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40},{\"szDecimals\":4,\"name\":\"ETH\",\"maxLeverage\":25,\"marginTableId\":25,\"isDelisted\":true},{\"szDecimals\":0,\"name\":\"A\\\"\\\\\",\"maxLeverage\":1,\"marginTableId\":1}],\"collateralToken\":0},{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":0,\"name\":\"xyz:B\",\"maxLeverage\":49,\"marginTableId\":49,\"onlyIsolated\":true,\"isDelisted\":true,\"marginMode\":\"noCross\",\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}]"
+ }
+]

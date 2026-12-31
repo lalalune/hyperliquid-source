@@ -2093,6 +2093,14 @@ impl NodeEngine {
         LedgerMut { engine: self, get: |l| &l.disabled_nodes, get_mut: |l| &mut l.disabled_nodes }
     }
 
+    pub(crate) fn l1_votes(&self) -> Option<&crate::l1_votes::L1Votes> {
+        self.ledgers.l1_votes.as_ref()
+    }
+
+    pub(crate) fn outcomes(&self) -> Option<&crate::l1_votes::Outcomes> {
+        self.ledgers.outcomes.as_ref()
+    }
+
     /// The votes of validators on the L1. Blocks take no `validatorL1Vote`
     /// without a tracker, or while the period of the epochs is 0.
     pub fn l1_votes_mut(&mut self) -> LedgerMut<'_, Option<crate::l1_votes::L1Votes>> {
