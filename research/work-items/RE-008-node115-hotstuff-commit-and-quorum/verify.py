@@ -176,7 +176,7 @@ def main() -> int:
     data = BINARY_PATH.read_bytes()
     if args.write:
         records = build_records(data)
-        RECORDS_PATH.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         verify_records(records, data)
     else:
         records = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
