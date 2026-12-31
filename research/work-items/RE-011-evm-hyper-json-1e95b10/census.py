@@ -130,7 +130,7 @@ if __name__ == "__main__":
             at, blob = len(blob), blob+body
         records.append(dict(record, source_offset=at))
     controls(target, args.out)
-    text = (json.dumps(dict(target_sha256=elf.SHA, records=records), indent=1)+"\n").encode()
+    text = (json.dumps(dict(target_sha256=elf.SHA, records=records), indent=1, sort_keys=True)+"\n").encode()
     for name, value in [("bodies.bin", blob), ("census.json", text)]:
         if args.write:
             (HERE/name).write_bytes(value)
