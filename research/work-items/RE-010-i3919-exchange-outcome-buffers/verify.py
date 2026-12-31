@@ -158,7 +158,7 @@ def main(save):
                             relocations=fields, comparison=metrics))
         raw += body
     print("Rejected 102 target byte flips, four symbol substitutions and four GOT redirects")
-    proof = json.dumps(dict(target_sha256=SHA, bindings=DEST, records=records), indent=2)+"\n"
+    proof = json.dumps(dict(target_sha256=SHA, bindings=DEST, records=records), indent=2, sort_keys=True)+"\n"
     for path, content in [(HERE/"rebuilt.hex", raw.hex()+"\n"), (HERE/"bindings.json", proof)]:
         if save:
             path.write_text(content)
