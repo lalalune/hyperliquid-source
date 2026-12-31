@@ -215,7 +215,7 @@ class TestEvmRpcI3922RelocationsWave3(unittest.TestCase):
                 shutil.copy2(COMP_PATH, dst_pkt / "comparison.json")
                 shutil.copy2(PLACED_PATH, dst_pkt / "placed.bin")
             staged_path = td_path / "staged.json"
-            staged_path.write_text(json.dumps(staged), encoding="utf-8")
+            staged_path.write_text(json.dumps(staged, sort_keys=True), encoding="utf-8")
             cov = byte_progress.load_coverage(td_path, "staged.json", comps)
             entry_c = cov["components"]["evm-rpc"]
             self.assertEqual(entry_c["windows"], 191)
