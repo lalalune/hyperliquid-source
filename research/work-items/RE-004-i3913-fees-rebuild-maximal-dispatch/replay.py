@@ -107,7 +107,7 @@ for name,changed in [('truncated',original[:-1]),('extended',original+b'\x90')]:
 md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
 listing=lambda data:'\n'.join(f'{i.address:#x} {i.bytes.hex():24} {i.mnemonic} {i.op_str}'.rstrip() for i in md.disasm(data,start))+'\n'
 result=dict(target_sha256=d['target_sha256'],source_sha256=sha((P/'dispatch.rs').read_bytes()),rustc=subprocess.check_output(['rustc','+1.95.0','--version'],text=True).strip(),capstone=capstone.__version__,flags=flags,environment={'RUSTC_BOOTSTRAP':'1'},target_range=[hex(start),hex(start+len(original))],target_length=len(original),compiler_length=len(raw),target_body_sha256=sha(original),compiler_raw_hex=raw.hex(),compiler_body_sha256=sha(raw),compiler_relocations=rels,bindings=bindings,tls_binding_note='Synthetic symbolic GOT address only; it contains the observed TLS offset -0x488. No linked-byte identity is claimed.',fixtures=summaries,target_instructions=len(seen),compiler_instructions=len(cs),controls=controls,comparison_mode='extent-mismatch',normalization_masks=[])
-for name,value in [('comparison.json',json.dumps(result,indent=2)+'\n'),('observations.txt',listing(original)),('compiler.txt',listing(bytes(bound)))]:
+for name,value in [('comparison.json',json.dumps(result,indent=2, sort_keys=True)+'\n'),('observations.txt',listing(original)),('compiler.txt',listing(bytes(bound)))]:
  dest=work/('w28-dispatch-'+name);dest.write_text(value)
  if (P/name).exists():assert (P/name).read_text()==value,('archived output drift',name)
 if (P/'MANIFEST.sha256').exists():
