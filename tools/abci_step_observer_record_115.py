@@ -203,6 +203,8 @@ def relative_relocations(data):
             raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', blob):
             if info & 0xffffffff == 8:
+                if va in rows:
+                    raise ValueError(f'duplicate relative relocation at {va:#x}')
                 rows[va] = addend
     return rows
 
