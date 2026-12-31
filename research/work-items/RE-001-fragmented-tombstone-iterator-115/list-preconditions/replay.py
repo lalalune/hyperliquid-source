@@ -20,7 +20,7 @@ offset = text["offset"] - text["address"]
 starts = {(r["start"], r["fde"]) for r in idx}
 fdes = {r["start"]: r for r in eh_frame_records(image, sections)[1]}
 decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
-print("Linux x86-64 #115", digest, "Capstone", capstone.__version__)
+print("Linux x86-64 #115", digest, "Capstone", capstone.__version__, flush=True)
 # First and last address of each half-open basic instruction range.
 ranges = {
     0x5f31380: (0x5f3146f, [(0x5f31380, 0x5f3146f)]),
@@ -36,11 +36,11 @@ for start, (end, windows) in ranges.items():
     body = image[start+offset:end+offset]
     decoded = list(decoder.disasm(body, start))
     assert sum(i.size for i in decoded) == end-start
-    print("FDE", hex(start), hex(end), sha256(body).hexdigest())
+    print("FDE", hex(start), hex(end), sha256(body).hexdigest(), flush=True)
     for i in decoded:
         if any(lo <= i.address < hi for lo, hi in windows):
             inst[i.address] = bytes(i.bytes)
-            print(f"{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
+            print(f"{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip(), flush=True)
 anchors = {
     0x5f313f6: "4c896368", 0x5f31444: "f3410f6f442418",
     0x5f3144b: "66410f12442408", 0x5f3162e: "488b4228",
@@ -54,4 +54,4 @@ anchors = {
 }
 for address, encoded in anchors.items():
     assert inst[address].hex() == encoded
-print("anchors", len(anchors))
+print("anchors", len(anchors), flush=True)
