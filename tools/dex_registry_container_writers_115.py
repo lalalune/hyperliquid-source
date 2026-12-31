@@ -1630,9 +1630,9 @@ def build(data, out):
         if n % 8 == 0:
             spec = case.get('iter') or case.get('container') or case.get('state') or case.get('n')
             case_rows.append((n, fam, kind, ci + 1, json.dumps(spec if not isinstance(spec, dict) else
-                                                                  dict((k, v) for k, v in spec.items()), default=str),
-                              json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:]),
-                              json.dumps(case.get('plan')), case.get('alloc_fail', ''), steps,
+                                                                  dict((k, v) for k, v in spec.items()), default=str, allow_nan=False),
+                              json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:], allow_nan=False),
+                              json.dumps(case.get('plan'), allow_nan=False), case.get('alloc_fail', ''), steps,
                               '%x' % got['out'][0], got['cap'], len(got['data']), len(got['log']),
                               'ok' if not r else 'MISMATCH'))
     if mism:
@@ -1675,9 +1675,9 @@ def build(data, out):
         'cases.tsv': tsv(('id', 'family', 'kind', 'copy', 'input', 'writer', 'plan', 'alloc_fail', 'steps', 'result0', 'cap',
                           'len', 'log_rows', 'verdict'), case_rows),
         'controls.tsv': tsv(('class', 'control', 'detected', 'first_reason'), control_rows),
-        'summary.json': json.dumps(summary, indent=1, sort_keys=True) + '\n',
+        'summary.json': json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + '\n',
         'measure.json': json.dumps(dict(cases=total, negative_controls=len(control_rows), negative_detected=detected),
-                                   indent=1, sort_keys=True) + '\n',
+                                   indent=1, sort_keys=True, allow_nan=False) + '\n',
     }
     if detected != len(control_rows):
         raise Reject('a negative control was not detected: %s' % [r for r in control_rows if not r[2]])
@@ -1693,7 +1693,7 @@ def main(argv=None):
     ap.add_argument('--out', required=True, help='work-item folder that receives the generated evidence')
     args = ap.parse_args(argv)
     summary = build(TARGET.read_bytes(), args.out)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     return 0
 
 
