@@ -30,6 +30,23 @@ import pathlib
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -2141,7 +2158,7 @@ def controls(image, cases, sites):
     by_group = {}
     for c in cases:
         if c["k"] % CONTROL_STEP == 0:
-            by_group.setdefault(c["group"], []).append(c)
+            _setdefault_strict(by_group, c["group"], []).append(c)
     pool_all = [c for g in GROUPS for c in by_group[g]]
     for mut in MODEL_MUTANTS:
         _, bad, _ = evaluate(image, pool_all, frozenset([mut]), stop_on_first=True)
@@ -2268,7 +2285,7 @@ def generate(out, scale=1.0, with_controls=True):
     by = {}
     digest = hashlib.sha256()
     for c, got, _ in results:
-        d = by.setdefault(c["group"], {"cases": 0, "ok": 0, "error": 0, "panic": 0, "reserve_calls": 0})
+        d = _setdefault_strict(by, c["group"], {"cases": 0, "ok": 0, "error": 0, "panic": 0, "reserve_calls": 0})
         d["cases"] += 1
         if c["group"] in ITOA_GROUPS:
             d["ok"] += 1
