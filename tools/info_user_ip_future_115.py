@@ -34,6 +34,24 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 
+def _iter_unpack_strict(fmt, data, section):
+    """struct.iter_unpack over a section slice, refusing truncation.
+
+    data[offset:offset + size] silently returns fewer bytes when the
+    file is truncated; when the shortfall is a multiple of the entry
+    size, iter_unpack then silently yields fewer relocation entries
+    instead of failing where the truncation happened. Reject a slice
+    whose length differs from the declared section size; an intact
+    section delegates to struct.iter_unpack unchanged.
+    """
+    blob = data[section["offset"]:section["offset"] + section["size"]]
+    if len(blob) != section["size"]:
+        raise ValueError(
+            "relocation section is truncated: slice has %d of %d declared bytes"
+            % (len(blob), section["size"]))
+    return struct.iter_unpack(fmt, blob)
+
+
 
 def _require_fields(*names):
     for name in names:
@@ -173,7 +191,7 @@ def relative_relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:
             continue
-        for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        for va, info, addend in _iter_unpack_strict('<QQq', data, sec):
             if info & 0xffffffff == 8:
                 rel[va] = addend
     return rel
