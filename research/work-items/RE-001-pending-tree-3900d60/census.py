@@ -176,16 +176,16 @@ def main():
         if args.write:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, name+" drift")
-    print(SHA, "two builds agree", rec["text_sha256"])
-    print(hex(START), rec["comparison"], rec["controls"])
+    print(SHA, "two builds agree", rec["text_sha256"], flush=True)
+    print(hex(START), rec["comparison"], rec["controls"], flush=True)
     for row in rec["helpers"]:
         print(row["target"], row["target_size"], row["probe_size"],
-              row.get("comparison", {}).get("equal_non_relocation_bytes", "different sizes"))
+              row.get("comparison", {}).get("equal_non_relocation_bytes", "different sizes"), flush=True)
     linked = rec["linked_pending"]
     for name, entry in [("0x3be8990", linked["parent"]), ("0x3eca790", linked)]:
         m = entry["comparison"]
         print(name, m["raw_equal_bytes"], "/", m["bytes"], "raw,",
-              m["equal_non_relocation_bytes"], "/", m["non_relocation_bytes"], "outside fields")
+              m["equal_non_relocation_bytes"], "/", m["non_relocation_bytes"], "outside fields", flush=True)
 
 
 if __name__ == "__main__":
