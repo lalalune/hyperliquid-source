@@ -167,6 +167,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 def _require_fields(*names):
@@ -349,7 +369,7 @@ class Status:
     def as_dict(self):
         _require_fields('CODE_NAME')
         return {"code": self.code,
-                "code_name": CODE_NAME.get(self.code, "?"),
+                "code_name": _get_strict(CODE_NAME, self.code, "?"),
                 "subcode": self.subcode, "severity": self.severity,
                 "state": self.state,
                 "state_bytes_hex": None if self.state is None else
@@ -366,7 +386,7 @@ class Status:
     def __repr__(self):
         _require_fields('CODE_NAME')
         return "Status(%s, sub=%d, sev=%d, state=%r)" % (
-            CODE_NAME.get(self.code, self.code), self.subcode,
+            _get_strict(CODE_NAME, self.code, self.code), self.subcode,
             self.severity, self.state)
 
 
@@ -444,10 +464,10 @@ def _require_db_options(db_options):
     if type(db_options.get("db_paths")) is not list:
         raise TypeError("db_paths must be an exact list")
     for name in _BOOL_FIELDS:
-        if type(db_options.get(name)) is not bool:
+        if type(_get_strict(db_options, name)) is not bool:
             raise TypeError("%s must be an exact bool" % name)
     for name in _U64_FIELDS:
-        value = db_options.get(name)
+        value = _get_strict(db_options, name)
         if type(value) is not int or not 0 <= value <= 0xFFFFFFFFFFFFFFFF:
             raise TypeError("%s must be an exact u64 int" % name)
 
