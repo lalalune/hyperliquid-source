@@ -173,7 +173,7 @@ def main():
     for path, data in [('raw.bin', raw), ('bodies.bin', blob), ('records.json', doc),
                        ('windows.json', dict(target=dict(sha256=census.SHA), windows=windows))]:
         if isinstance(data, dict):
-            data = (json.dumps(data, indent=1)+'\n').encode()
+            data = (json.dumps(data, indent=1, sort_keys=True)+'\n').encode()
         if '--write' in sys.argv:
             (HERE/path).write_bytes(data)
         assert (HERE/path).read_bytes() == data
