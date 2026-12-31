@@ -155,7 +155,7 @@ def main(save):
                   target_hex=linked.hex(), target_body_sha256=digest(linked), source_body_sha256=digest(body),
                   relocations=masks, bindings=[(i, symbols[a], a) for i, a in FIELDS], calls=CALLS,
                   comparison=metrics)
-    for filename, value in [("bindings.json", json.dumps(record, indent=2)), ("rebuilt.hex", body.hex())]:
+    for filename, value in [("bindings.json", json.dumps(record, indent=2, sort_keys=True)), ("rebuilt.hex", body.hex())]:
         if save:
             (HERE / filename).write_text(value + "\n")
         require((HERE / filename).read_text() == value + "\n", "archive mismatch " + filename)
