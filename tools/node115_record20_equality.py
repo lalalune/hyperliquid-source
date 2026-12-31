@@ -96,6 +96,9 @@ def decode_body(body):
 
 
 def caller_target(data, file_offset, va):
+    if type(data) is not bytes or type(file_offset) is not int or type(va) is not int \
+            or not 0 <= file_offset or file_offset + 5 > len(data):
+        raise ValueError('caller_target requires exact bytes and an in-image offset/va')
     code = data[file_offset:file_offset + 5]
     demand(len(code) == 5 and code[0] in (0xe8, 0xe9), 'caller opcode changed')
     target = va + 5 + struct.unpack_from('<i', code, 1)[0]
