@@ -28,6 +28,15 @@ PIN = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 BRANCH_STOP = {'ret', 'ud2', 'int3', 'hlt'}
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(condition, label):
     if not condition:
         raise ValueError(label)
@@ -822,7 +831,7 @@ def main():
     parser.add_argument('--target', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
     parser.add_argument('--write', action='store_true', help='rewrite verification.json from this run')
     args = parser.parse_args()
-    packet = json.loads((HERE / 'records.json').read_text())
+    packet = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_223_0204)
     data = args.target.read_bytes()
     require(hashlib.sha256(data).hexdigest() == PIN == packet['target_sha256'], 'target SHA-256')
     require(capstone.__version__ == packet['capstone'], 'use the recorded Capstone version')
