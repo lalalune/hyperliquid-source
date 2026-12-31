@@ -31,6 +31,26 @@ the gate jumps away before the type-byte store. The handle decoding
 and version checks after the gate are not modeled.
 """
 from types import MappingProxyType
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 BLOCK_LEGACY = 0xDB4775248B80FB57
 BLOCK_CURRENT = 0x88E241B785F4CFF7
@@ -112,7 +132,7 @@ def build_footer(format_version, checksum_type, table_magic,
     handles = (_encode_handle_pair(metaindex_handle, "metaindex_handle")
                + _encode_handle_pair(index_handle, "index_handle"))
     if format_version == 0:
-        magic = SUBSTITUTIONS.get(table_magic, table_magic)
+        magic = _get_strict(SUBSTITUTIONS, table_magic, table_magic)
         if len(handles) > 40:
             raise ValueError("handle encodings exceed the 40-byte region")
         body = handles + bytes(40 - len(handles))
