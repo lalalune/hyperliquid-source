@@ -33,6 +33,15 @@ PATTERN = r"SpotUserState\$GT\$9serialize17h"
 KINDS = (2, 4, 9, 41, 42)
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def command(units):
     return ["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked", "-p", "trading_state_encoders",
             "--bin", "trading_state_encoders_one", "--", f"-Ccodegen-units={units}"]
@@ -129,7 +138,7 @@ def controls(target, start, body, rows):
 
 def main(argv):
     target = Target()
-    doc = json.loads((HERE / "records.json").read_text()) if (HERE / "records.json").exists() else None
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_221_0104) if (HERE / "records.json").exists() else None
     if "--rebuild" in argv or "--write" in argv:
         body, rows = build()
         rec = records(target, body, rows)
