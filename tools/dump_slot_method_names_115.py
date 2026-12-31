@@ -1,3 +1,18 @@
+
+
+def _exact_int_value(value):
+    # int(1.9) truncates to 1 and int(True) is 1, so an
+    # inexact or bool field reads as the integer it does
+    # not spell instead of refusing like any other
+    # malformed numeric field.
+    if type(value) in (bool, float):
+        raise TypeError('numeric field is not an exact integer')
+    if type(value) is str:
+        text = value[1:] if value[:1] in ('+', '-') else value
+        if not text or any(c not in '0123456789' for c in text):
+            raise ValueError('numeric text is not an exact decimal spelling')
+    return int(value)
+
 """Model of the vtable-slot method names behind ColumnFamilyOptions::Dump.
 
 RE-001, node #115, artifact SHA-256
@@ -237,7 +252,7 @@ def logger_close(closed):
     # closed_ is a byte; bool is its 0/1 spelling.
     _require_fields('_byte')
     if type(closed) is bool:
-        closed = int(closed)
+        closed = _exact_int_value(closed)
     if _byte(closed, "closed"):
         return ("ok_noop", True)
     return ("close_impl", True)
