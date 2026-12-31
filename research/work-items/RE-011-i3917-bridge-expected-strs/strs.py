@@ -79,7 +79,7 @@ def scan():
         body = image.data[image.offset(a):image.offset(a) + 16]
         out.append(dict(address=hex(a), text=text, text_address=hex(t), functions=[hex(f) for f in sorted(refs[a])],
                         function_windows=[w[0] for w in windows], target_body_sha256=digest(body)))
-    (HERE / 'target.json').write_text(json.dumps(dict(target_sha256=SHA, records=out), indent=1) + NL)
+    (HERE / 'target.json').write_text(json.dumps(dict(target_sha256=SHA, records=out), indent=1, sort_keys=True) + NL)
     for r in out:
         print(r['address'], repr(r['text']), 'referenced by', ' '.join(r['functions']))
     print(len(out), '&str constants with a serde length message, referenced only by bridge code;',
@@ -92,7 +92,7 @@ def build(directory):
     (directory / 'Cargo.toml').write_text(NL.join(['[package]', 'name = "bridge_expected_strs"', 'version = "0.1.0"',
                                                    'edition = "2021"', '', '[lib]', 'path = "src/lib.rs"', '']))
     q = chr(39)
-    src = ''.join(chr(35) + '[inline(never)] pub fn e%d() -> &%sstatic &%sstatic str { &%s }' % (i, q, q, json.dumps(t)) + NL
+    src = ''.join(chr(35) + '[inline(never)] pub fn e%d() -> &%sstatic &%sstatic str { &%s }' % (i, q, q, json.dumps(t, sort_keys=True)) + NL
                   for i, t in enumerate(texts))
     (directory / 'src/lib.rs').write_text(src)
     env = dict(os.environ, CARGO_INCREMENTAL='0', RUSTFLAGS='-C save-temps')
@@ -139,7 +139,7 @@ def objects(directory):
                          relocations=[dict(offset=0, width=8, kind=8, addend=int(r['text_address'], 16))]))
     (HERE / 'probe.bin').write_bytes(blob)
     (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=SHA, probe_sha256=digest(blob), probe_records=len(found),
-                                                       records=rows), indent=1) + NL)
+                                                       records=rows), indent=1, sort_keys=True) + NL)
     print('probe &str constants', len(found), 'for', len(rows), '#115 records')
 
 
@@ -191,7 +191,7 @@ def register():
         va = int(r['address'], 16)
         windows.append(dict(
             id='node115-bridge-expected-str-%x' % va, target='node115', component='bridge',
-            label='&str %s, %s (%#x)' % (json.dumps(r['text']), 'serde invalid-length message' if TEXT.match(r['text']) else 'plain text constant', va),
+            label='&str %s, %s (%#x)' % (json.dumps(r['text'], sort_keys=True), 'serde invalid-length message' if TEXT.match(r['text']) else 'plain text constant', va),
             section='.data.rel.ro', address=va, size=16, target_body_sha256=r['target_body_sha256'],
             source=dict(path=REL + '/probe.bin', encoding='binary', offset=r['source_offset'], length=16,
                         body_sha256=r['source_body_sha256']),
@@ -199,14 +199,14 @@ def register():
             boundary_basis='16-byte &str object (RELATIVE word to the text, length); the probe emits it as a complete input section',
             evidence=REL + '/records.json',
             relocations=dict(path=REL + '/records.json', pointer=['records', i, 'relocations'])))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':')) + NL)
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':'), sort_keys=True) + NL)
     path = ROOT / 'research/data-windows.json'
     reg = json.loads(path.read_text())
     if SHARD not in reg['shards']:
         reg['shards'].append(SHARD)
     for name in ('probe.bin', 'records.json'):
         reg['evidence_sha256'][REL + '/' + name] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(reg, indent=2) + NL)
+    path.write_text(json.dumps(reg, indent=2, sort_keys=True) + NL)
     print('registered', len(windows), 'data windows', 16 * len(windows), 'B')
 
 
