@@ -61,7 +61,7 @@ def main(objdir):
     (HERE / "bodies.bin").write_bytes(body)
     doc = {"target_sha256": c.SHA, "crate": "alt_state_decode", "windows_total": 1, "bytes_total": end - START,
            "raw_equal_bytes": w["raw_equal_bytes"], "unique_bodies": 1, "not_selected": {}, "windows": [w]}
-    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
     print(hex(START), hex(end), end - START, "B raw-equal", w["raw_equal_bytes"], "operands", w["operands"])
     print("expected text", EXPECTED.decode())
     print("symbol", symbol[:300])
