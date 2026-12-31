@@ -12,6 +12,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -821,13 +841,13 @@ def enum_dispatch(im, index, count):
         require(a in index and b in index, 'envelope table target is not an instruction start')
         store = index[a]
         require(store['bytes'] == (bytes.fromhex('c64301')+bytes([tag])).hex(), 'quoted envelope tag store changed')
-        jump = index.get(a+store['size'])
+        jump = _get_strict(index, a+store['size'])
         require(jump is not None and jump['kind'] == 'jump' and jump['target'] == 0x1773f2d,
                 'quoted envelope success destination changed')
 
-        require(index[b]['bytes'] == '4d85f6' and index.get(b+3, {}).get('bytes') == '4c89ef',
+        require(index[b]['bytes'] == '4d85f6' and _get_strict(index, b+3, {}).get('bytes') == '4c89ef',
                 'object envelope guard changed')
-        branch = index.get(b+6)
+        branch = _get_strict(index, b+6)
         require(branch is not None and branch['kind'] in ('jne','je'), 'object envelope branch changed')
         if branch['kind'] == 'jne':
             require(branch['target'] == 0x1773ea0, 'object error target changed')
@@ -1058,7 +1078,7 @@ def collect(im):
     for ins in plain_index.values():
         if ins['va'] != PARSER and ('rax' in (ins.get('reg'), ins.get('rm')) or
                                     ins.get('mem', {}).get('base') == 'rax'):
-            successor = plain_index.get(ins['va'] + ins['size'])
+            successor = _get_strict(plain_index, ins['va'] + ins['size'])
             require((ins['bytes'].startswith('b0') or ins['bytes'] == '31c0') and
                     successor is not None and successor['kind'] == 'ret',
                     'plain rejection AL can be overwritten before return')
