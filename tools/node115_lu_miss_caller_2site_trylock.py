@@ -45,6 +45,26 @@ import re
 import struct
 import subprocess
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -914,47 +934,47 @@ def main(argv=()):
     check("call target multiset exact", dict(tgt) == expect,
           str(dict(tgt)))
     check("distinct call targets 10", len(tgt) == 10, str(len(tgt)))
-    check("no bti sites", tgt.get(0x63D9880, 0) == 0,
-          str(tgt.get(0x63D9880, 0)))
+    check("no bti sites", _get_strict(tgt, 0x63D9880, 0) == 0,
+          str(_get_strict(tgt, 0x63D9880, 0)))
     check("lu-miss sites 2",
           sorted(a for a, t in ct if t == 0x63D9700) ==
           [0x63C9C29, 0x63C9C76],
           str([hex(a) for a, t in ct if t == 0x63D9700]))
-    check("no second-handler sites", tgt.get(0x634EBB0, 0) == 0,
-          str(tgt.get(0x634EBB0, 0)))
-    check("lock-wait helper called once", tgt.get(0x63BF680, 0) == 1,
-          str(tgt.get(0x63BF680, 0)))
-    check("trylock plt called once", tgt.get(0x63F17B0, 0) == 1,
-          str(tgt.get(0x63F17B0, 0)))
-    check("unlock plt called twice", tgt.get(0x63F0B70, 0) == 2,
-          str(tgt.get(0x63F0B70, 0)))
-    check("no 0x63be540 helper sites", tgt.get(0x63BE540, 0) == 0,
-          str(tgt.get(0x63BE540, 0)))
-    check("no 0x63be4d0 helper sites", tgt.get(0x63BE4D0, 0) == 0,
-          str(tgt.get(0x63BE4D0, 0)))
-    check("no 0x63bd6c0 helper sites", tgt.get(0x63BD6C0, 0) == 0,
-          str(tgt.get(0x63BD6C0, 0)))
+    check("no second-handler sites", _get_strict(tgt, 0x634EBB0, 0) == 0,
+          str(_get_strict(tgt, 0x634EBB0, 0)))
+    check("lock-wait helper called once", _get_strict(tgt, 0x63BF680, 0) == 1,
+          str(_get_strict(tgt, 0x63BF680, 0)))
+    check("trylock plt called once", _get_strict(tgt, 0x63F17B0, 0) == 1,
+          str(_get_strict(tgt, 0x63F17B0, 0)))
+    check("unlock plt called twice", _get_strict(tgt, 0x63F0B70, 0) == 2,
+          str(_get_strict(tgt, 0x63F0B70, 0)))
+    check("no 0x63be540 helper sites", _get_strict(tgt, 0x63BE540, 0) == 0,
+          str(_get_strict(tgt, 0x63BE540, 0)))
+    check("no 0x63be4d0 helper sites", _get_strict(tgt, 0x63BE4D0, 0) == 0,
+          str(_get_strict(tgt, 0x63BE4D0, 0)))
+    check("no 0x63bd6c0 helper sites", _get_strict(tgt, 0x63BD6C0, 0) == 0,
+          str(_get_strict(tgt, 0x63BD6C0, 0)))
     check("prev FDE 0x63c9500 called once at 0x63c9a09",
           sorted(a for a, t in ct if t == 0x63C9500) == [0x63C9A09],
           str([hex(a) for a, t in ct if t == 0x63C9500]))
-    check("#314 window not called", tgt.get(0x63495B0, 0) == 0,
-          str(tgt.get(0x63495B0, 0)))
-    check("#315 window not called", tgt.get(0x6353A70, 0) == 0,
-          str(tgt.get(0x6353A70, 0)))
-    check("#316 window not called", tgt.get(0x6355900, 0) == 0,
-          str(tgt.get(0x6355900, 0)))
-    check("#317 window not called", tgt.get(0x63577F0, 0) == 0,
-          str(tgt.get(0x63577F0, 0)))
-    check("#318 window not called", tgt.get(0x635A7A0, 0) == 0,
-          str(tgt.get(0x635A7A0, 0)))
-    check("#319 window not called", tgt.get(0x635C6D0, 0) == 0,
-          str(tgt.get(0x635C6D0, 0)))
-    check("#320 window not called", tgt.get(0x635E2E0, 0) == 0,
-          str(tgt.get(0x635E2E0, 0)))
-    check("#313 window not called", tgt.get(0x63C2F00, 0) == 0,
-          str(tgt.get(0x63C2F00, 0)))
-    check("#298 window not called", tgt.get(0x6362F90, 0) == 0,
-          str(tgt.get(0x6362F90, 0)))
+    check("#314 window not called", _get_strict(tgt, 0x63495B0, 0) == 0,
+          str(_get_strict(tgt, 0x63495B0, 0)))
+    check("#315 window not called", _get_strict(tgt, 0x6353A70, 0) == 0,
+          str(_get_strict(tgt, 0x6353A70, 0)))
+    check("#316 window not called", _get_strict(tgt, 0x6355900, 0) == 0,
+          str(_get_strict(tgt, 0x6355900, 0)))
+    check("#317 window not called", _get_strict(tgt, 0x63577F0, 0) == 0,
+          str(_get_strict(tgt, 0x63577F0, 0)))
+    check("#318 window not called", _get_strict(tgt, 0x635A7A0, 0) == 0,
+          str(_get_strict(tgt, 0x635A7A0, 0)))
+    check("#319 window not called", _get_strict(tgt, 0x635C6D0, 0) == 0,
+          str(_get_strict(tgt, 0x635C6D0, 0)))
+    check("#320 window not called", _get_strict(tgt, 0x635E2E0, 0) == 0,
+          str(_get_strict(tgt, 0x635E2E0, 0)))
+    check("#313 window not called", _get_strict(tgt, 0x63C2F00, 0) == 0,
+          str(_get_strict(tgt, 0x63C2F00, 0)))
+    check("#298 window not called", _get_strict(tgt, 0x6362F90, 0) == 0,
+          str(_get_strict(tgt, 0x6362F90, 0)))
     bsr = [addr_of(l) for l in lines if re.search(r"\tbsr\s", l)]
     check("bsr 0", bsr == [], str([hex(a) for a in bsr]))
     locks = [(addr_of(l), operands_of(l)) for l in lines
@@ -1327,7 +1347,7 @@ def main(argv=()):
             if x in seen:
                 continue
             seen.add(x)
-            stack.extend(succ.get(x, ()))
+            stack.extend(_get_strict(succ, x, ()))
         return False
 
     check("entry reaches lu-miss site 1", reaches(START, 0x63C9C29))
@@ -1529,47 +1549,47 @@ def main(argv=()):
             k = bisect.bisect_right(starts, va) - 1
             if k >= 0 and fdes[k][0] <= va < fdes[k][1]:
                 if tgtv == 0x63D9700:
-                    counts[fdes[k][0]] = counts.get(fdes[k][0], 0) + 1
+                    counts[fdes[k][0]] = _get_strict(counts, fdes[k][0], 0) + 1
                 if tgtv == 0x63D9880:
-                    bti_counts[fdes[k][0]] = bti_counts.get(fdes[k][0], 0) + 1
+                    bti_counts[fdes[k][0]] = _get_strict(bti_counts, fdes[k][0], 0) + 1
                 if tgtv == 0x634EBB0:
-                    sh_counts[fdes[k][0]] = sh_counts.get(fdes[k][0], 0) + 1
+                    sh_counts[fdes[k][0]] = _get_strict(sh_counts, fdes[k][0], 0) + 1
         pos = tbytes.find(b"\xe8", pos + 1)
     tiers = {}
     for v in counts.values():
-        tiers[v] = tiers.get(v, 0) + 1
+        tiers[v] = _get_strict(tiers, v, 0) + 1
     check("raw-e8 lu-miss total 168", sum(counts.values()) == 168,
           str(sum(counts.values())))
     check("raw-e8 lu-miss tiers",
           tiers == {1: 18, 2: 14, 3: 1, 4: 11, 5: 1, 6: 2, 7: 1, 8: 1, 10: 3, 13: 1},
           str(tiers))
     check("raw-e8 lu-miss FDEs 53", len(counts) == 53, str(len(counts)))
-    check("this FDE raw lu-miss 2", counts.get(START, 0) == 2,
-          str(counts.get(START, 0)))
+    check("this FDE raw lu-miss 2", _get_strict(counts, START, 0) == 2,
+          str(_get_strict(counts, START, 0)))
     bti_tiers = {}
     for v in bti_counts.values():
-        bti_tiers[v] = bti_tiers.get(v, 0) + 1
+        bti_tiers[v] = _get_strict(bti_tiers, v, 0) + 1
     check("raw-e8 bti total 108", sum(bti_counts.values()) == 108,
           str(sum(bti_counts.values())))
     check("raw-e8 bti tiers",
           bti_tiers == {1: 17, 2: 12, 4: 8, 5: 1, 6: 2, 8: 1, 10: 1},
           str(bti_tiers))
     check("raw-e8 bti FDEs 42", len(bti_counts) == 42, str(len(bti_counts)))
-    check("this FDE raw bti 0", bti_counts.get(START, 0) == 0,
-          str(bti_counts.get(START, 0)))
+    check("this FDE raw bti 0", _get_strict(bti_counts, START, 0) == 0,
+          str(_get_strict(bti_counts, START, 0)))
     check("this FDE raw second-handler 0",
-          sh_counts.get(START, 0) == 0, str(sh_counts.get(START, 0)))
+          _get_strict(sh_counts, START, 0) == 0, str(_get_strict(sh_counts, START, 0)))
     check("raw-e8 second-handler total 64", sum(sh_counts.values()) == 64,
           str(sum(sh_counts.values())))
     check("raw-e8 second-handler FDEs 28", len(sh_counts) == 28,
           str(len(sh_counts)))
-    check("next candidate raw lu-miss 6", counts.get(0x63CCD60, 0) == 6,
-          str(counts.get(0x63CCD60, 0)))
-    check("next candidate raw bti 0", bti_counts.get(0x63CCD60, 0) == 0,
-          str(bti_counts.get(0x63CCD60, 0)))
+    check("next candidate raw lu-miss 6", _get_strict(counts, 0x63CCD60, 0) == 6,
+          str(_get_strict(counts, 0x63CCD60, 0)))
+    check("next candidate raw bti 0", _get_strict(bti_counts, 0x63CCD60, 0) == 0,
+          str(_get_strict(bti_counts, 0x63CCD60, 0)))
     check("next candidate raw second-handler 1",
-          sh_counts.get(0x63CCD60, 0) == 1,
-          str(sh_counts.get(0x63CCD60, 0)))
+          _get_strict(sh_counts, 0x63CCD60, 0) == 1,
+          str(_get_strict(sh_counts, 0x63CCD60, 0)))
 
     # lu-miss frontier survey consistency (records.json)
     survey = rec.get("survey", {})
