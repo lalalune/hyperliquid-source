@@ -18,6 +18,15 @@ checks.HERE = HERE
 check, Node = checks.check, checks.Node
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def controls(doc, blob, node, rel):
     """Changed inputs must be refused. Returns the number of refused changes."""
     first = doc['records'][0]
@@ -43,7 +52,7 @@ def controls(doc, blob, node, rel):
 
 def main():
     node = Node()
-    doc, blob = json.loads((HERE / 'records.json').read_text()), (HERE / 'data.bin').read_bytes()
+    doc, blob = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_223_0204), (HERE / 'data.bin').read_bytes()
     rel = node.relocations()
     counts = check(doc, blob, node, rel)
     results = json.loads((HERE / 'results.json').read_text())
