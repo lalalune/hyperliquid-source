@@ -20,6 +20,26 @@ large unpinned function; the model takes it as an opaque
 callable, exactly as the binary invokes it through the
 std::function invoker.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ARTIFACT_DIGEST = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -241,7 +261,7 @@ class RegistryMap:
         # weak_ptr is not adopted). Building a second node here
         # made count disagree with the node index and destroy
         # released/deleted the same key twice.
-        existing = self.nodes.get(key)
+        existing = _get_strict(self.nodes, key)
         if existing is not None:
             return existing
         node = MapNode(key, weak)
