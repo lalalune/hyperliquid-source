@@ -181,7 +181,7 @@ def main():
         print(label, {k: hex(v) for k, v in row[label].items()})
     check_target(node, row, src, four)
     packet = dict(target_sha256=SHA, compiler=version, records=[row], sort4_sha256=digest(four))
-    for name, data in [("records.json", (json.dumps(packet, indent=2) + "\n").encode()),
+    for name, data in [("records.json", (json.dumps(packet, indent=2, sort_keys=True) + "\n").encode()),
                        ("bodies.bin", src), ("sort4.bin", four)]:
         path = HERE / name
         if args.write:
