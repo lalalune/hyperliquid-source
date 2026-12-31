@@ -1594,6 +1594,8 @@ def main(argv=None):
                         help='compare the committed packet with a '
                              'regeneration, without writing')
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     if args.check and args.out is not None:
         parser.error('--check and --out are mutually exclusive')
     # Validate the case count before touching the binary or the packet.
