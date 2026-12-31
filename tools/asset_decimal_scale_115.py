@@ -838,7 +838,7 @@ def generate(out, case_count=24000):
     write_rows(out / "bodies.tsv", ("body", "start", "end", "bytes", "instructions", "reached", "slot_calls"),
                [(NAMES[t], "%#x" % sizes[t][0], "%#x" % sizes[t][1], sizes[t][1] - sizes[t][0], len(tables[t]), reached[t],
                  " ".join("%#x:%#x" % pair for pair in sites(image, t, *sizes[t]))) for t in TARGETS])
-    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return measure
 
 
