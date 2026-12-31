@@ -154,7 +154,7 @@ def main(a,b):
                target=target.hex(),comparison=result,relocations=slots,main_sha256=source,unwind=info,
                keys=keys,destinations=DEST,helpers=support,f64_reference_sha256=ref)
     doc = dict(node115=SHA,path=PATH,records=[row],controls=controls)
-    for name,data in [('census.json',(json.dumps(doc,indent=2)+'\n').encode()),('bodies.bin',code)]:
+    for name,data in [('census.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode()),('bodies.bin',code)]:
         if sys.argv[3:]==['--save']:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes()==data,name)
