@@ -182,7 +182,7 @@ def main():
             if ref.get("qualified") is False:
                 print(" gap", ref["site"], ref["destination"], ref["compiled_size"],
                       "/", ref["native_size"], "jump size", ref.get("jump_size", "-"))
-    doc = json.dumps(dict(target_sha256=snap.state.SHA, records=rows), indent=2) + "\n"
+    doc = json.dumps(dict(target_sha256=snap.state.SHA, records=rows), indent=2, sort_keys=True) + "\n"
     for name, content in (("bodies.bin", data), ("census.json", doc.encode())):
         if args.write:
             (HERE/name).write_bytes(content)
