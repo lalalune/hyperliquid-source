@@ -134,7 +134,7 @@ def main():
         print(r["target_start"], r["length"], r["element"], "raw_equal", r["raw_equal_bytes"],
               "non_reloc_diff", r["non_relocation_diff_bytes"], "elem_fmt", r["element_debug_fmt_in_node_vtable"],
               "OK" if ok else "FAIL")
-    text = json.dumps(doc, indent=1) + "\n"
+    text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
         (HERE / "records.json").write_text(text)
         (HERE / "bodies.bin").write_bytes(bodies)
