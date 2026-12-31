@@ -227,7 +227,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(SHA256, "Capstone", cs.__version__, args.mode)
     report, code = compare_build(args.directory, args.mode)
-    for ext, text in [(".json", json.dumps(report, indent=2)+"\n"), (".hex", code)]:
+    for ext, text in [(".json", json.dumps(report, indent=2, sort_keys=True)+"\n"), (".hex", code)]:
         path = HERE / (args.mode+ext)
         if args.write:
             path.write_text(text)
