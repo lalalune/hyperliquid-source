@@ -712,7 +712,7 @@ def reconstructed_match(value, table):
         owned = 0
     except UnicodeDecodeError:
         owned = 1
-    return ('unknown', value.decode('utf-8', 'replace').encode('utf-8'), owned)
+    return ('unknown', value.decode('utf-8', 'strict').encode('utf-8'), owned)
 
 
 def reconstructed_unwind(value):
