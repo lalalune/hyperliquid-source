@@ -110,7 +110,7 @@ def main():
         first, second = [examine(node, build(Path(directory)/run, finalized=True)) for run in ('a', 'b')]
     require(first == second, 'build drift')
     body, record = first
-    for suffix, data in [('bin', body), ('json', (json.dumps(record, indent=1)+'\n').encode())]:
+    for suffix, data in [('bin', body), ('json', (json.dumps(record, indent=1, sort_keys=True)+'\n').encode())]:
         path = HERE/('finalized.'+suffix)
         if args.write:
             path.write_bytes(data)
