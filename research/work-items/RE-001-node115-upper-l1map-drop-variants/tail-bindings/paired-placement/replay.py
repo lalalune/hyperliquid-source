@@ -118,10 +118,10 @@ for name, group in copies.items():
 check(len(votes) == 10, "flanking groups")
 # Even without its own two witnesses, each group must have exactly one
 # member with the shared Rust Location of the other anchored groups.
-print("allocator", hex(alloc), "two-sided", len(votes))
+print("allocator", hex(alloc), "two-sided", len(votes), flush=True)
 blob = bytearray()
 predicted = {}
-print("start copies left right location tail offset size")
+print("start copies left right location tail offset size", flush=True)
 for s, name in symbols.items():
     loc, = {copies[n][left[1]] for n, (left, right) in votes.items() if n != name}
     dest, = [t for t, value in copies[name].items() if value == loc]
@@ -138,7 +138,7 @@ for s, name in symbols.items():
     predicted[s] = len(blob), bytes(body)
     print(hex(s), ",".join(map(hex, sorted(copies[name]))),
           *([hex(x[0]) for x in votes[name]] if name in votes else ["-", "-"]),
-          hex(loc), hex(dest), len(blob), len(body))
+          hex(loc), hex(dest), len(blob), len(body), flush=True)
     blob.extend(body)
 
 # Only now read the held-out wrapper bytes.
@@ -157,7 +157,7 @@ for s, (offset, body) in predicted.items():
         bad[r["offset"]] ^= 1
         check(bad != text(s), "field control")
 check(len(blob) == 652, "bytes")
-print("placed", len(blob), sha(blob))
+print("placed", len(blob), sha(blob), flush=True)
 
 
 # Node-derived predictions are diagnostic only. Never write to the registry.
