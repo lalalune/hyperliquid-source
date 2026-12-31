@@ -113,7 +113,7 @@ record={'target_sha256':m.SHA256,'bounds':{hex(a):hex(b) for a,b in BOUNDS.items
         'compiler':subprocess.check_output(['rustc','+1.95.0','-vV'],text=True).strip(),
         'candidate':source,'controls':controls}
 if '--record' in sys.argv:
-    (P/'records.json').write_text(json.dumps(record,indent=2)+'\n')
+    (P/'records.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
     (P/'observations.asm').write_text('\n'.join(lines)+'\n')
 else:
     assert record==json.loads((P/'records.json').read_text()), 'record changed'
@@ -124,4 +124,4 @@ for release in [False,True]:
     if release:cmd.append('--release')
     subprocess.run(cmd,check=True)
 print(json.dumps({'target_size':141,'source_size':source['size'],'status':source['status'],
-                  'matching_fresh_builds':2,'static_controls':controls,'rust_tests':'debug and release passed'},indent=2))
+                  'matching_fresh_builds':2,'static_controls':controls,'rust_tests':'debug and release passed'},indent=2, sort_keys=True))
