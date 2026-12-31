@@ -16,12 +16,12 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TEXT_DELTA = 0x1000
 image = NODE.read_bytes()
 assert sha256(image).hexdigest() == SHA
-print("RE-001 #3906 Linux x86-64 #115", SHA)
+print("RE-001 #3906 Linux x86-64 #115", SHA, flush=True)
 
 def run(*args, **kw):
     return subprocess.check_output([str(a) for a in args], text=True, **kw)
 
-print(run("rustc", "-V").strip(), "|", run("cargo", "-V").strip())
+print(run("rustc", "-V").strip(), "|", run("cargo", "-V").strip(), flush=True)
 frames = run("readelf", "-wf", NODE)
 rela = run("readelf", "-rW", NODE)
 WINDOWS = [
@@ -30,9 +30,9 @@ WINDOWS = [
 text = image[0x1419300 - TEXT_DELTA:0x1419300 - TEXT_DELTA + 83719936]
 for start, end, slot, _, label in WINDOWS:
     row, = [r for r in frames.splitlines() if f"pc={start:016x}..{end:016x}" in r]
-    print(label, row.strip())
+    print(label, row.strip(), flush=True)
     got, = re.findall(rf"^{slot:016x} .*?R_X86_64_RELATIVE +{start:x}$", rela, re.M)
-    print("  GOT", got.split()[0], "->", hex(start))
+    print("  GOT", got.split()[0], "->", hex(start), flush=True)
     sites, direct = [], []
     for m in re.finditer(rb"\xff\x15", text):
         va = 0x1419300 + m.start()
@@ -42,11 +42,11 @@ for start, end, slot, _, label in WINDOWS:
         va = 0x1419300 + m.start()
         if va + 5 + int.from_bytes(text[m.start() + 1:m.start() + 5], "little", signed=True) == start:
             direct.append(hex(va))
-    print("  call [GOT] sites", len(sites), " ".join(sites))
-    print("  direct call sites", len(direct))
+    print("  call [GOT] sites", len(sites), " ".join(sites), flush=True)
+    print("  direct call sites", len(direct), flush=True)
     assert sites
     copies = [hex(m.start() + TEXT_DELTA) for m in re.finditer(re.escape(image[start - TEXT_DELTA:end - TEXT_DELTA]), image)]
-    print("  exact body occurrences in image", copies)
+    print("  exact body occurrences in image", copies, flush=True)
 
 work = Path("work/re001-period-counter"); work.mkdir(parents=True, exist_ok=True)
 env = dict(os.environ, CARGO_TARGET_DIR=str(work.resolve() / "target"),
@@ -54,8 +54,8 @@ env = dict(os.environ, CARGO_TARGET_DIR=str(work.resolve() / "target"),
            CARGO_PROFILE_RELEASE_CODEGEN_UNITS="1")
 obj = work.resolve() / "base.o"
 for src in ("src/node115-base/src/time.rs", "src/node115-base/src/bucket_guard.rs", "src/node115-base/src/bucket_guard/period_counter.rs"):
-    print(src, sha256(Path(src).read_bytes()).hexdigest())
-print("cargo rustc --release --offline --lib (overflow-checks=true, codegen-units=1) -- --emit=obj")
+    print(src, sha256(Path(src).read_bytes()).hexdigest(), flush=True)
+print("cargo rustc --release --offline --lib (overflow-checks=true, codegen-units=1) -- --emit=obj", flush=True)
 subprocess.check_call(["cargo", "rustc", "--release", "--offline", "--lib", "--quiet", "--",
                        f"--emit=obj={obj}"], cwd="src/node115-base", env=env,
                       stderr=subprocess.DEVNULL)
@@ -73,13 +73,13 @@ for start, end, _, pat, label in WINDOWS:
     dis = run("objdump", "-dw", "-Mintel", f"--start-address={start:#x}", f"--stop-address={end:#x}", NODE)
     assert target == bytes.fromhex("".join(re.findall(r"^ +[0-9a-f]+:\t([0-9a-f ]+)\t", dis, re.M)))
     equal = sum(a == b for a, b in zip(raw, target))
-    print(label, sym, "source", len(raw), "target", len(target), "raw equal", equal, "relocations 0")
+    print(label, sym, "source", len(raw), "target", len(target), "raw equal", equal, "relocations 0", flush=True)
     assert raw == target
     for i in range(len(raw)):
         for bit in range(8):
             bad = bytearray(raw); bad[i] ^= 1 << bit
             assert bytes(bad) != target
-    print("  all", 8 * len(raw), "single-bit source mutations rejected")
+    print("  all", 8 * len(raw), "single-bit source mutations rejected", flush=True)
     if label.endswith("(second copy)"):
         offset = next(r["source_offset"] for r in records if r["source_body_sha256"] == sha256(raw).hexdigest())
     else:
@@ -87,7 +87,7 @@ for start, end, _, pat, label in WINDOWS:
     records.append({"label": label, "symbol": re.sub(r"17h[0-9a-f]{16}E$", "", sym), "start": start, "end": end,
                     "source_offset": offset, "source_body_sha256": sha256(raw).hexdigest(),
                     "target_body_sha256": sha256(target).hexdigest(), "relocations": []})
-    print("  sha256", sha256(target).hexdigest())
+    print("  sha256", sha256(target).hexdigest(), flush=True)
 
 doc = {"target_sha256": SHA, "rustc": run("rustc", "-V").strip(),
        "build": "cargo rustc --release --offline --lib in src/node115-base, "
@@ -99,5 +99,5 @@ if "--write" in sys.argv:
     (HERE / "bodies.bin").write_bytes(bodies)
     (HERE / "windows.json").write_text(text_doc)
 assert (HERE / "bodies.bin").read_bytes() == bodies and (HERE / "windows.json").read_text() == text_doc
-print("bodies.bin", sha256(bodies).hexdigest(), "windows.json", sha256(text_doc.encode()).hexdigest())
-print("1 FDE, 491 target bytes, 491 raw equal, 0 relocations, 0 masks")
+print("bodies.bin", sha256(bodies).hexdigest(), "windows.json", sha256(text_doc.encode()).hexdigest(), flush=True)
+print("1 FDE, 491 target bytes, 491 raw equal, 0 relocations, 0 masks", flush=True)
