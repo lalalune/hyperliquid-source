@@ -105,6 +105,24 @@ is the name of its BASE typeinfo 0x64ca638 (RELATIVE record at
 correctly; #3304 itself is not edited.
 """
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 BIG_DISPOSE = 0x5F061B0
@@ -251,7 +269,7 @@ class Memory:
     def free(self, addr, size):
         _require_fields(self, "_bytes", "_next", "freed", "live")
         self.freed.append((addr, size))
-        self.live.pop(addr, None)
+        _pop_strict(self.live, addr, None)
 
     def write_qword(self, addr, value):
         _require_fields(self, "_bytes", "_next", "freed", "live")
