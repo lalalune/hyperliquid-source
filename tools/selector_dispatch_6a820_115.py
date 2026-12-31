@@ -80,7 +80,10 @@ def user_slice(key):
     """(data, size) entry key -> compared slice (data, size - 8 wrapping)."""
     data, size = _pair(key, "entry key")
     # Entry key sizes are qwords (+0x38/+0x48).
-    return (data, (_exact(size, "entry key size", MASK64) - 8) & MASK64)
+    size = _exact(size, "entry key size", MASK64)
+    if size < 8:
+        raise ValueError("entry key size below its 8-byte footer")
+    return (data, size - 8)
 
 
 def _slice(value):
