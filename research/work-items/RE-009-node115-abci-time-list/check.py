@@ -182,7 +182,7 @@ def main():
     lock = BASE/"RE-010-node115-l1-shared-hash-byte-matches/harness/Cargo.lock"
     doc = dict(target_sha256=SHA,source_sha256=sha(src.encode()),lock_sha256=sha(lock.read_bytes()),
                table=hex(TABLE),helpers=helpers,records=[record])
-    for name,content in [("bodies.bin",first[0]),("census.json",json.dumps(doc,indent=2,default=bytes.hex).encode()+b"\n")]:
+    for name,content in [("bodies.bin",first[0]),("census.json",json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True).encode()+b"\n")]:
         p = HERE/name
         if args.write:
             p.write_bytes(content)
