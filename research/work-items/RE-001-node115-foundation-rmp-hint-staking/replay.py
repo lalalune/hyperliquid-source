@@ -132,8 +132,8 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
-        print('direct helper checks', helpers)
+              len(rel), constants, flush=True)
+        print('direct helper checks', helpers, flush=True)
         table = next(x for x in constants if int(x, 16) in TABLE)
         base = int(table, 16)
         index = EXPECTED[a].index(base)
@@ -163,7 +163,7 @@ def compare(t, target, frames, directory):
     control = windows.pop()
     assert control['start'] == 0x373b610
     del pool[control['offset']:]
-    print('control only', hex(control['start']), control['body_sha256'], control['target_body_sha256'])
+    print('control only', hex(control['start']), control['body_sha256'], control['target_body_sha256'], flush=True)
     doc = dict(target_sha256=census.SHA, windows_total=len(windows), bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows), windows=windows)
     return bytes(pool), json.dumps(doc, indent=2).encode() + b'\n'
@@ -189,7 +189,7 @@ def edges(t, target):
                        for p, _, m, op in ins(a))
             assert a+load+7 + struct.unpack('<i', t.read(a+load+3, 4))[0] == 0x64df4a0
             assert t.rel[0x64df4a0] == FREE
-        print(hex(site), 'calls', hex(a), 'stride', stride, 'capacity cap', (1 << 20) // stride)
+        print(hex(site), 'calls', hex(a), 'stride', stride, 'capacity cap', (1 << 20) // stride, flush=True)
     assert (0x2f6262c, 5, 'call', '0x3220210') in ins(0x2f625f0)
     for off, reader, field, name in [
         (0x1b6, 0x30a8750, 'staking_user', 'TradingUser'),
@@ -203,7 +203,7 @@ def edges(t, target):
             addr = site + 7 + struct.unpack('<i', t.read(site+3, 4))[0]
             value = t.rel.get(addr, addr)
             assert t.read(value, len(text)) == text.encode()
-            print(hex(site), hex(value), text)
+            print(hex(site), hex(value), text, flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 if __name__ == '__main__':
@@ -213,7 +213,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -225,7 +225,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode, table and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode, table and binding controls', flush=True)
