@@ -79,6 +79,8 @@ def _exact(value, name, mask=MASK64):
 
 
 def _field(record, name):
+    if type(record) is not dict or type(name) is not str or not name:
+        raise ValueError('_field requires an exact dict record and non-empty str name')
     # Only an exact str key is the stored field: a str-subclass
     # key hash-equals the documented name, so record[name]
     # spelled the state/produce/snapshot field from a field
@@ -91,6 +93,8 @@ def _field(record, name):
 
 
 def _optional_field(record, name):
+    if type(record) is not dict or type(name) is not str or not name:
+        raise ValueError('_optional_field requires an exact dict record and non-empty str name')
     # An absent optional field defaults; a hash-equal
     # str-subclass spelling of it is not absence.
     for key in record:
