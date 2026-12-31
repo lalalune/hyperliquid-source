@@ -169,7 +169,7 @@ def exception_sites(image, frame, starts):
 
 
 def spec():
-    value = json.loads((PACKET / 'spec.json').read_text(), object_pairs_hook=unique)
+    value = json.loads((PACKET / 'spec.json').read_text(encoding="utf-8"), object_pairs_hook=unique)
     require(value['schema'] == 1 and value['target_sha256'] == SHA256
             and value['target_bytes'] == 105896032, 'spec identity changed')
     return value
@@ -439,7 +439,7 @@ def main():
     args = parser.parse_args()
     report = export(args.binary, args.output) if args.output else analyze(args.binary.read_bytes())
     if args.check:
-        expected = json.loads((PACKET / 'static/records.json').read_text(), object_pairs_hook=unique)
+        expected = json.loads((PACKET / 'static/records.json').read_text(encoding="utf-8"), object_pairs_hook=unique)
         require(report == expected, 'committed static evidence differs')
     print(json.dumps({'primary_bytes': report['primary_bytes'], 'bodies': len(report['bodies']),
         'total_bytes': sum(r['bytes'] for r in report['bodies']),
