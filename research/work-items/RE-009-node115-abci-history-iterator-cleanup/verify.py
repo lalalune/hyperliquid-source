@@ -115,7 +115,7 @@ def audit(out, write):
     data = dict(target_sha256=sha(t.data), xrefs=xrefs, records=records, helpers=helpers,
                 negative=controls, collect=dict(symbol=collect[1], length=len(collect[2]),
                 source_sha256=sha(collect[2]), target_sha256=sha(t.body(0x2373100))))
-    for name, payload in (("bodies.bin", bytes(blob)), ("compiled.json", (json.dumps(data, indent=2)+"\n").encode())):
+    for name, payload in (("bodies.bin", bytes(blob)), ("compiled.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode())):
         path = HERE / name
         if write:
             path.write_bytes(payload)
