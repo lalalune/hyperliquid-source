@@ -9,6 +9,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PACKET_DIR = REPO / "research" / "work-items" / "RE-012-node115-node-runtime-closure"
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "records.json", "verify.py")
 
 
 class TestNodeRuntimeClosure115(unittest.TestCase):
@@ -30,6 +31,7 @@ class TestNodeRuntimeClosure115(unittest.TestCase):
         from tools.verify_packets import parse_manifest
 
         entries = parse_manifest(PACKET_DIR / "MANIFEST.sha256")
+        self.assertEqual(sorted(rel for _, rel in entries), sorted(EXPECTED_MANIFEST_ENTRIES))
         self.assertEqual(len(entries), 3)
         proc = subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
