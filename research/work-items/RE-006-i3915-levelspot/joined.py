@@ -182,7 +182,7 @@ def main():
         check(controls==changed and len(controls)==10, 'controls by layout')
         print(name,json.dumps(summary,sort_keys=True),'changed-field checks',len(changed))
     check(at == len(rust), 'object length')
-    output = (json.dumps(dict(cases=rows,controls=controls),separators=(',',':'))+'\n').encode()
+    output = (json.dumps(dict(cases=rows,controls=controls),separators=(',',':'), sort_keys=True)+'\n').encode()
     path = c.HERE/'joined.json'
     if args.write:
         path.write_bytes(output)
