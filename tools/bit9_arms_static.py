@@ -314,7 +314,7 @@ class Insn:
         return self.va + len(self.data)
 
     def comment_target(self):
-        m = re.match(r"^([0-9a-f]+)\b", self.comment)
+        m = re.fullmatch(r"([0-9a-f]+)(?:\s*<[^>]*>)?", self.comment)
         return int(m.group(1), 16) if m else None
 
 
@@ -414,7 +414,7 @@ def parse_operand(operand):
         return ("imm", int(operand, 16))
     if re.fullmatch(r"-?[0-9]+", operand):
         return ("imm", int(operand))
-    m = re.match(r"^([0-9a-f]+)\s*<", operand)
+    m = re.fullmatch(r"([0-9a-f]+)\s*<[^>]*>", operand)
     if m:
         return ("addr", int(m.group(1), 16))
     return ("other", operand)
@@ -1436,7 +1436,11 @@ def analyse(data):
         raise ValueError(f"refresh slot census changed: {slots_for_helper}")
     if slots_for_c1c2:
         raise ValueError(f"unexpected slots at C1/C2: {slots_for_c1c2}")
-    slot_targets = {off: add for off, _info, add in rel}
+    slot_targets = {}
+    for off, _info, add in rel:
+        if off in slot_targets:
+            raise ValueError(f"duplicate relocation offset {off:#x}")
+        slot_targets[off] = add
 
     sites, neighbours = rip_census(data, secs)
     movabs = movabs_census(data, secs)
