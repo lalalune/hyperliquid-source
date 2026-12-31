@@ -89,7 +89,7 @@ with tempfile.TemporaryDirectory(prefix='w12n47-',dir=P) as tmp:
     exe=tmp/'tests'
     run(['rustc','+1.95.0','--edition=2021','--test','-C','opt-level=3','-C','overflow-checks=yes',str(P/'cleanup.rs'),'-o',str(exe)])
     testlog=run([str(exe),'--test-threads=1'])
-    print(testlog.strip())
+    print(testlog.strip(), flush=True)
     result={
         'target_sha256':DIGEST,'function':hex(A),'extent':N,
         'file_offset':hex(next(e.address_offsets(A,N))),
@@ -121,4 +121,4 @@ with tempfile.TemporaryDirectory(prefix='w12n47-',dir=P) as tmp:
     else:
         assert not sys.argv[1:], 'Unknown option'
         assert result==json.loads(expected.read_text()), 'recorded evidence differs'
-    print(json.dumps({k:result[k] for k in ['function','extent','raw_equal_bytes','normalized_equal_bytes','target_helper','controls_rejected','two_objects_equal']},indent=2))
+    print(json.dumps({k:result[k] for k in ['function','extent','raw_equal_bytes','normalized_equal_bytes','target_helper','controls_rejected','two_objects_equal']},indent=2), flush=True)
