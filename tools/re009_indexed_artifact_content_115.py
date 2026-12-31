@@ -35,6 +35,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -472,7 +492,7 @@ class Insn:
         if missing:
             raise Reject('instruction is missing fields: %r' % (missing,))
         for k in self.__slots__:
-            setattr(self, k, kw.get(k))
+            setattr(self, k, _get_strict(kw, k))
         if self.rm is not None:
             self.rm = _rm(self.rm)
         _check_insn(self)
@@ -886,11 +906,11 @@ class Machine:
             m = (1 << (8 * size)) - 1
             if op in ('add', 'adc', 'sbb', 'sub', 'cmp', 'xor', 'or', 'and', 'test'):
                 if ins.ext == 'imm':
-                    a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
-                    a, b, dst = self.regs[ins.reg] & m, self.get(ins.rm, size), ('reg', ins.reg)
+                    a, b, dst = self.regs[ins.reg] & m, _get_strict(self, ins.rm, size), ('reg', ins.reg)
                 else:
-                    a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), self.regs[ins.reg] & m, ins.rm
                 top = 1 << (8 * size - 1)
                 if op in ('add', 'adc'):
                     r = a + b + (1 if op == 'adc' and self.cf else 0)
@@ -913,7 +933,7 @@ class Machine:
                     self.setflags(r, size)
                     self.put(dst, r, size)
             elif op == 'shl':
-                a = self.get(ins.rm, size)
+                a = _get_strict(self, ins.rm, size)
                 n = ins.imm & (0x3f if size == 8 else 0x1f)
                 r = (a << n) & m
                 if n:
@@ -925,7 +945,7 @@ class Machine:
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)
                 elif ins.ext == 'to_reg':
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
                 else:
                     self.put(ins.rm, self.regs[ins.reg], size)
             elif op == 'movimm':
@@ -935,25 +955,25 @@ class Machine:
             elif op == 'setb':
                 self.put(ins.rm, 1 if self.cf else 0, 1)
             elif op == 'imul':
-                full = sx(self.get(ins.rm, size), 8 * size) * ins.imm
+                full = sx(_get_strict(self, ins.rm, size), 8 * size) * ins.imm
                 r = full & m
                 ovf = full != sx(r, 8 * size)
                 self.setflags(r, size, ovf, ovf)
                 self.put(('reg', ins.reg), r, size)
             elif op == 'cmovs':
                 if self.sf:
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
                 elif size == 4:
                     self.regs[ins.reg] &= 0xffffffff
             elif op == 'movsxd':
                 if size == 8:
-                    self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                    self.regs[ins.reg] = u64(sx(_get_strict(self, ins.rm, 4), 32))
                 else:
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 1), size)
             elif op == 'movzx16':
-                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 2), size)
             elif op in ('movups_load', 'movaps_load'):
                 if op == 'movaps_load' and ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
                     raise Reject('misaligned movaps load at 0x%x' % self.ea(ins.rm))
@@ -966,7 +986,7 @@ class Machine:
                 else:
                     self.store(self.ea(ins.rm), self.xmm[ins.reg], 16)
             elif op == 'movd':
-                self.xmm[ins.reg] = self.get(ins.rm, ins.size)
+                self.xmm[ins.reg] = _get_strict(self, ins.rm, ins.size)
             elif op == 'pcmpeqb':
                 a, b = self.xmm[ins.reg], self.xget(ins.rm)
                 r = 0
@@ -980,15 +1000,15 @@ class Machine:
                 v = self.xmm[ins.rm[1]]
                 self.regs[ins.reg] = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))
             elif op == 'neg':
-                a = self.get(ins.rm, size)
+                a = _get_strict(self, ins.rm, size)
                 r = (-a) & m
                 self.setflags(r, size, a != 0, a == (1 << (8 * size - 1)))
                 self.put(ins.rm, r, size)
             elif op == 'bt':
                 bit = self.regs[ins.reg] & (8 * size - 1)
-                self.cf = bool((self.get(ins.rm, size) >> bit) & 1)
+                self.cf = bool((_get_strict(self, ins.rm, size) >> bit) & 1)
             elif op in ('inc', 'dec'):
-                a = self.get(ins.rm, size)
+                a = _get_strict(self, ins.rm, size)
                 r = (a + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.sf = bool(r >> (8 * size - 1))
@@ -1005,7 +1025,7 @@ class Machine:
             elif op == 'jmp':
                 nxt = ins.target
             elif op == 'jmpind':
-                nxt = self.get(ins.rm, 8)
+                nxt = _get_strict(self, ins.rm, 8)
             elif op == 'push':
                 value = self.regs[ins.reg] & ((1 << (8 * size)) - 1)
                 self.regs[4] -= size
