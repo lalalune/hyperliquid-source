@@ -13,6 +13,8 @@ PACKET = REPO / "research/work-items/RE-008-i3926-consensus-bincode-vec-decoders
 
 class TestConsensusBincodeVecDecoders115(unittest.TestCase):
     def test_manifest_sha256_and_forbid_unsafe(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-i3926-consensus-bincode-vec-decoders-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bincode_fork.rs', 'bodies.bin', 'consensus_types.rs', 'consensus_vec_decoders.rs', 'offline.log', 'records.json', 'registration.log', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 7)
