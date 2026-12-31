@@ -289,7 +289,7 @@ def run(write):
     doc = dict(target=DIGEST, source=sha(source), rustc=version, flags=FLAGS, records=rows,
                slots=slots, edges=edges, cleanup_arm=hex(arm), retired=dict(raw=rb.hex(),fields=fields,diff=diff),
                data={hex(k): [data[v][0].hex(), data[v][1]] for k,v in mapped.items()})
-    for filename, value in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', bodies)]:
+    for filename, value in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', bodies)]:
         path = HERE / filename
         if write:
             path.write_bytes(value)
