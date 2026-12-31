@@ -123,7 +123,7 @@ def main():
   except ValueError:identity.append({'name':name,'rejected':True})
   else:raise ValueError('identity control escaped')
  rec={'packet':CONFIG['packet'],'target_sha256':SHA,'target_size':len(data),'base':BASE,'coordinates':'linked ELF virtual addresses; exclusive ends; mapped section offsets','selected_owners':selected,'instruction_pins':CONFIG['pins'],'selected_data':CONFIG['data'],'direct_edges':direct,'rip_call_bindings':bindings,'normal_zero_epilogues':zero,'negative_controls':controls,'identity_controls':identity,'tools':{'python':platform.python_version(),'host':platform.system()+' '+platform.machine(),'llvm':subprocess.check_output([LLVM+'llvm-objdump','--version'],text=True).splitlines()[0]},'parser_sha256':{s:hashlib.sha256((ROOT/s).read_bytes()).hexdigest() for s in ('tools/elf_index.py','tools/fde_extents.py')},'limits':['No target execution or instruction evaluator','Static conditional facts, not runtime equivalence','No Rust reconstruction or acceptance gate','Full repository test gate not claimed; static-only subset is recorded by integration']}
- exports['records.json']=json.dumps(rec,indent=2)+'\n'
+ exports['records.json']=json.dumps(rec,indent=2, sort_keys=True)+'\n'
  if args.output:
   need(not args.output.exists(),'fresh output directory required');args.output.mkdir(parents=True)
   for name,text in exports.items():(args.output/name).write_text(text)
