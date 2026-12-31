@@ -172,7 +172,7 @@ def main():
         print(row["source_symbol"], hex(row["source_va"]), "memcmp@GLIBC_2.2.5 GOT",
               hex(row["source_got"]), "->", hex(node.slot), row["relocations"])
     replay(packet, bodies)
-    for name, data in [("records.json", (json.dumps(packet, indent=2) + "\n").encode()),
+    for name, data in [("records.json", (json.dumps(packet, indent=2, sort_keys=True) + "\n").encode()),
                        ("bodies.bin", bodies)]:
         path = HERE / name
         if args.write:
