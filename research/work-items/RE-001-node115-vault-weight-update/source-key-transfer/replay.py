@@ -17,12 +17,12 @@ assert rows[0x44aee44]==('mov','rcx, r12')
 base['window'](0x44ae810,0x44af2e1,0x44aec00,0x44aec2f)
 base['window'](0x446bdd0,0x446bf59,0x446bdd0,0x446bf59)
 for slot,target in [(0x64e5078,0x446bdd0),(0x64e6d20,0x3beb980),(0x64e5ae8,0x421a520)]:
-    print(hex(slot),base['rel'][slot])
+    print(hex(slot),base['rel'][slot], flush=True)
     assert base['rel'][slot][:2]==(8,target)
 groups = child['groups']
 stops = ('bounds3','division','unwrap')
 for k,g in groups.items():
-    print(k,Counter(x[1][0] for x in g))
+    print(k,Counter(x[1][0] for x in g), flush=True)
 
 image = m.Image(base['data'])
 lay,machine = m.Layout(image),m.machine(image)
@@ -250,7 +250,7 @@ for i in range(2304):
         if not touched:
             starts[1]='absent'
     if missing and stage in ("return","reject") and coverage["sample",stage]==0:
-        print("vacant",stage,user.hex(),delta,starts,events,sorted(touched))
+        print("vacant",stage,user.hex(),delta,starts,events,sorted(touched), flush=True)
         coverage["sample",stage]+=1
     result = [out,''.join(events),str(m.i64(machine.load(pos,8))),*map(str,starts),str(len(touched))]
     for key in (leader,user):
@@ -261,16 +261,16 @@ for i in range(2304):
     expected.append(' '.join(result))
     group = stage, out if stage!='return' else 'ok'
     if not counts[group]:
-        print(i,group,expected[-1])
+        print(i,group,expected[-1], flush=True)
     counts[group]+=1
-print(sorted(counts.items()))
-print(coverage)
+print(sorted(counts.items()), flush=True)
+print(coverage, flush=True)
 assert coverage["ordinary"]==sum("L" in line.split()[1] for line in expected)
 assert coverage["ordinary"]+coverage["protected"]==counts["return","ok"]+counts["reject","reject"]
 assert coverage['vacant','return','ok'] and coverage['vacant','reject','reject']
-print('events',[(c,sum(c in line.split()[1] for line in expected)) for c in 'LDsX'])
+print('events',[(c,sum(c in line.split()[1] for line in expected)) for c in 'LDsX'], flush=True)
 assert counts['pre','range'] and counts['reject','reject'] and counts['return','ok']
-print(converted.cache_info())
+print(converted.cache_info(), flush=True)
 build = child['build']
 for level in (0,3):
     build(here/'probe.rs',inputs,expected,level)
