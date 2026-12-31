@@ -119,10 +119,10 @@ def inspect(folder, key, frames, read, variant=None):
         results.append(helper(files, obj, ref, name, GOT.get(d, d), frames, read))
     raw = sum(x == y for x, y in zip(code, target))
     outside = size - 4*len(fields)
-    print(key, hex(a), raw, "/", size, "outside", outside, "caller", hex(pc))
+    print(key, hex(a), raw, "/", size, "outside", outside, "caller", hex(pc), flush=True)
     print("helpers source/target and unmasked differences",
           " ".join("%x:%d/%d:%s" % (h["start"], *h["lengths"],
-                   len(h["differences"]) if "differences" in h else "-") for h in results))
+                   len(h["differences"]) if "differences" in h else "-") for h in results), flush=True)
     return code, dict(start=a, end=a+size, stride=stride, frame=frame, caller=parent, site=pc,
                       call=caller[-5:].hex(), raw_target=target.hex(), raw_equal=raw, outside=outside,
                       target_body_sha256=prior.sha(target), source_body_sha256=prior.sha(code),
@@ -171,13 +171,13 @@ def main():
     for slot, addr in GOT.items():
         r = dyn[slot]
         assert (r["r_info_type"], r["r_info_sym"], r["r_addend"]) == (8, 0, addr)
-        print("RELATIVE", hex(slot), hex(addr))
+        print("RELATIVE", hex(slot), hex(addr), flush=True)
     for slot, name in [(0x64dfb50, "memcmp"), (0x64ee178, "_Unwind_Resume")]:
         r = dyn[slot]
         assert r["r_info_type"] == (7 if slot == 0x64ee178 else 6) and r["r_addend"] == 0
         assert elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name
     assert read(R, 6) == b"\xff\x25"+struct.pack("<i", 0x64ee178-R-6)
-    print("Python", sys.version.split()[0], "capstone", capstone.__version__, "pyelftools", elftools.__version__)
+    print("Python", sys.version.split()[0], "capstone", capstone.__version__, "pyelftools", elftools.__version__, flush=True)
     rows, blob = [], bytearray()
     for key, (a, _, _, _, parent, _, _) in CASES.items():
         for addr in (a, parent):
@@ -195,7 +195,7 @@ def main():
     assert rows[0]["helpers"][2]["differences"] == [164, 165]
     tree = model["helpers"][2]
     assert tree["start"] == 0x3881c40 and tree["differences"] == []
-    print("Boolean control, supporting BTreeMap", json.dumps(tree, sort_keys=True))
+    print("Boolean control, supporting BTreeMap", json.dumps(tree, sort_keys=True), flush=True)
     controls = []
     for folder in args.builds:
         _, (obj, sym) = par.units(folder/"plain")
@@ -213,7 +213,7 @@ def main():
         assert [i for i in range(len(raw)) if i not in mask and raw[i] != target[i]] == diff
         bad_symbol = obj.get_section_by_name(".symtab").get_symbol(rels[7]["r_info_sym"])
         assert bad_symbol.name == "_Unwind_Resume"
-        print("plain Vec", len(raw), "object differences", diff, "cleanup call", rels[7]["r_offset"])
+        print("plain Vec", len(raw), "object differences", diff, "cleanup call", rels[7]["r_offset"], flush=True)
         assert not prior.equal(pair["start"], bytes.fromhex(pair["raw_target"]), raw,
                                pair["relocations"], pair["destinations"])
         controls.append(dict(body=raw.hex(), symbol=sym.name, differences=diff,
@@ -224,10 +224,10 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
-        print(name, prior.sha(data))
+        print(name, prior.sha(data), flush=True)
     print(len(blob), "bytes, raw", sum(r["raw_equal"] for r in rows),
-          "outside", sum(r["outside"] for r in rows))
-    print(base.SHA, "two builds, lengths, flips, shifts and sort slot redirects passed")
+          "outside", sum(r["outside"] for r in rows), flush=True)
+    print(base.SHA, "two builds, lengths, flips, shifts and sort slot redirects passed", flush=True)
 
 
 if __name__ == "__main__":
