@@ -159,7 +159,7 @@ def main(directory, write):
     assert sum(x != y for x, y in zip(raw[:1158], raw[1158:])) == 14
     records = dict(target_sha256=c.DIGEST, records=records, support=support, gaps=gaps,
                    callers=callers, relative=SLOTS, memcmp_slot=0x64DFB50)
-    for file, payload in [("records.json", (json.dumps(records, indent=2)+"\n").encode()), ("bodies.bin", raw)]:
+    for file, payload in [("records.json", (json.dumps(records, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", raw)]:
         if write:
             (HERE / file).write_bytes(payload)
         assert (HERE / file).read_bytes() == payload
