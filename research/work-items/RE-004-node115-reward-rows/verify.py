@@ -141,7 +141,7 @@ def main():
                   relative={hex(k): hex(v) for k, v in bindings.items()},
                   lsda=frame['lsda'], lsda_hex=lsda.hex(), rejected_bit_flips=len(target))
     for file, text in [('rebuilt.hex', source.hex()+'\n'),
-                       ('records.json', json.dumps(record, indent=2)+'\n')]:
+                       ('records.json', json.dumps(record, indent=2, sort_keys=True)+'\n')]:
         path = HERE / file
         if sys.argv[1:] == ['--write']:
             path.write_text(text)
