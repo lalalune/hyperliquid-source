@@ -26,4 +26,4 @@ for i in cs.disasm(image.read(0x2b7a290,4755),0x2b7a290):
 output={'selected_storage_interval':'[sender+0x58,sender+0x68)','records':records,
         'direct_writes':[r['va'] for r in records if r['access']&capstone.CS_AC_WRITE],
         'limits':'RBX-relative explicit memory operands only; dynamic alias and helper-effect closure is not established.'}
-print(json.dumps(output,indent=2))
+print(json.dumps(output,indent=2, sort_keys=True))
