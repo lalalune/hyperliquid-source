@@ -1,3 +1,14 @@
+
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
 """Model of the node #115 lazy one-time resolver 0x5f074e0 and
 its canonical chain-walk continuation 0x5d4b100.
 
@@ -67,7 +78,7 @@ def _flag_byte(value, name):
         return value
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
-    return (value & 0xFF) != 0
+    return (_exact_mask(value, 0xFF)) != 0
 
 
 def _exact_dict(value, name):
