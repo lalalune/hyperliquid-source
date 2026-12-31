@@ -171,7 +171,7 @@ def main(write):
             raise ValueError('accepted operand change')
     print('24 paths, 12 corruptions rejected, 96 data bytes including 3 RELATIVE slots')
     for name, content in [('paths.tsv', ''.join(lines).encode()), ('tables.bin', bytes(blob)),
-                          ('tables.json', (json.dumps(dict(target_sha256=SHA, records=records), indent=1)+'\n').encode())]:
+                          ('tables.json', (json.dumps(dict(target_sha256=SHA, records=records), indent=1, sort_keys=True)+'\n').encode())]:
         if write:
             (HERE/name).write_bytes(content)
         require((HERE/name).read_bytes() == content, name)
