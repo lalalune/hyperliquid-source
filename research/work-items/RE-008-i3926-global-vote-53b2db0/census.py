@@ -181,7 +181,7 @@ if __name__ == '__main__':
     result = analyze(args.base, args.control)
     if result:
         bodies, doc = result
-        for name, data in [('bodies.bin', bodies), ('census.json', (json.dumps(doc, separators=(',', ':'))+'\n').encode())]:
+        for name, data in [('bodies.bin', bodies), ('census.json', (json.dumps(doc, separators=(',', ':'), sort_keys=True)+'\n').encode())]:
             print(name, digest(data))
             if args.record:
                 (HERE / name).write_bytes(data)
