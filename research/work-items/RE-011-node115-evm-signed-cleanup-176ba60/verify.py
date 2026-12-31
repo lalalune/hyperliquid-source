@@ -218,7 +218,7 @@ def main():
         candidate = build(package, target_dir)
         result = compare(candidate, node)
         result['controls'] = {k: result['windows'].pop(k) for k in UNITS if k != 'TxLegacy'}
-        print(json.dumps(result, indent=2))
+        print(json.dumps(result, indent=2, sort_keys=True))
         source = dep / 'lib.rs'
         original = source.read_text()
         for label, old, new in [
@@ -250,7 +250,7 @@ def main():
         bad[key] = bytes(buf)
     reject('swapped inner drops', candidate, bad)
     outputs = {key+'.bin': candidate[key][1] for key in result['windows']}
-    outputs['records.json'] = (json.dumps(result, indent=2)+'\n').encode()
+    outputs['records.json'] = (json.dumps(result, indent=2, sort_keys=True)+'\n').encode()
     for name, value in outputs.items():
         if args.write:
             (HERE / name).write_bytes(value)
