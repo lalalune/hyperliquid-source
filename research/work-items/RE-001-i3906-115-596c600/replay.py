@@ -43,8 +43,8 @@ assert any(i.address == 0x4bffd45 and i.mnemonic == "call" and
            i.operands[0].imm == START for i in md.disasm(caller, 0x4bffc10))
 ins = {i.address: i for i in md.disasm(body, START)}
 assert sum(i.size for i in ins.values()) == length
-print(HERE.name, SHA, "capstone", cs.__version__)
-print("0x4bffd45 ->", hex(START), hex(END), length, hashlib.sha256(body).hexdigest())
+print(HERE.name, SHA, "capstone", cs.__version__, flush=True)
+print("0x4bffd45 ->", hex(START), hex(END), length, hashlib.sha256(body).hexdigest(), flush=True)
 for pc, dest in [(0x596c7a8, 0x479cce0), (0x596c82f, 0x4973dc0),
                  (0x596c960, 0x4dbdc20), (0x596cab6, 0x4891b10)]:
     assert ins[pc].mnemonic == "call" and ins[pc].operands[0].imm == dest
@@ -135,14 +135,14 @@ def trace(path):
 
 paths = {p: trace(p) for p in ("push", "grow", "key-error", "value-error")}
 for name, data in paths.items():
-    print(name, data.hex())
+    print(name, data.hex(), flush=True)
 assert paths["push"] == paths["grow"]
 assert paths["push"][20:24] == bytes([201, 202, 203, 204])
 want = paths["push"][:20] + bytes(4) + paths["push"][24:] + paths["key-error"] + paths["value-error"]
 rust = ["rustup", "run", "1.95.0", "rustc"]
 copy = shutil.which("gobjcopy") or "objcopy"
-print(subprocess.check_output(rust + ["-V"], text=True).strip())
-print(subprocess.check_output([copy, "--version"], text=True).splitlines()[0])
+print(subprocess.check_output(rust + ["-V"], text=True).strip(), flush=True)
+print(subprocess.check_output([copy, "--version"], text=True).splitlines()[0], flush=True)
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(rust + ["--edition=2021", "--crate-type=lib", "--target",
                            "x86_64-unknown-linux-gnu", "--emit=obj", "-O",
@@ -151,11 +151,11 @@ with tempfile.TemporaryDirectory() as tmp:
                    cwd=tmp, check=True)
     got = (Path(tmp) / "origins").read_bytes()
 assert got == want
-print("Rust origin agreement 68 mapped row bytes + 4 unspecified + 32 + 32 error bytes")
+print("Rust origin agreement 68 mapped row bytes + 4 unspecified + 32 + 32 error bytes", flush=True)
 for name, a, b in [("key permutation", 1, 7), ("value starts early", 22, 24),
                    ("wrong error source", 72, 104)]:
     bad = bytearray(got)
     bad[a], bad[b] = bad[b], bad[a]
     diff = [j for j in range(len(want)) if bad[j] != want[j]]
     assert diff == [a, b]
-    print("rejected", name, diff)
+    print("rejected", name, diff, flush=True)
