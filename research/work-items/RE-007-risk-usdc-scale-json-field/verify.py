@@ -298,7 +298,7 @@ def main():
                   site=0x1f62436, targets=[LOOK, TUPLE], object_helper_sizes=sizes,
                   target_body_sha256=sha(node), source_body_sha256=sha(body), symbol=name,
                   relocations=rows, comparison=stats, cfi=rules, helpers=observed)
-    for file, data in [('field.bin', body), ('records.json', (json.dumps({hex(VA): record}, indent=2)+'\n').encode())]:
+    for file, data in [('field.bin', body), ('records.json', (json.dumps({hex(VA): record}, indent=2, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/file).write_bytes(data)
         require((HERE/file).read_bytes() == data, file)
