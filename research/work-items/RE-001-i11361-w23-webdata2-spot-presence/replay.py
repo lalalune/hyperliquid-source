@@ -181,5 +181,5 @@ def run():
         result={'target_sha256':SHA,'fixtures':len(actual),'wire_bytes':len(output),'wire_sha256':hashlib.sha256(output).hexdigest(),'static_fdes':len(measurements['fdes']),'instruction_anchors':len(CHECKS),'parent_fields':17,'spot_fields':7,'escrow_fields':3,'rust_tests':1,'wire_mutation_controls':3,'static_instruction_mutation_controls':1,'captured_binary_executed':False,'comparison':'authored Rust vs independent Python expectations grounded in static instructions; not target differential execution'}
     if '--record' in sys.argv: (HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n')
     else: require(result==json.loads((HERE/'results.json').read_text()),'results drift')
-    print(json.dumps(result,indent=2))
+    print(json.dumps(result,indent=2), flush=True)
 if __name__=='__main__': run()
