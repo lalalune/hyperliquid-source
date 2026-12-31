@@ -17,6 +17,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -547,7 +567,7 @@ def collect(data):
     bodies = []
     selected = {}
     for role, start, expected_end, expected_hash in FUNCTIONS:
-        fde, idx = by_start.get(start), indexed.get(start)
+        fde, idx = _get_strict(by_start, start), _get_strict(indexed, start)
         if fde is None or idx is None or fde['fde'] != idx['fde'] or fde['end'] != expected_end:
             raise ValueError('selected FDE/index mismatch')
         body = raw_at(data, secs, start, fde['end'] - start)
