@@ -176,7 +176,7 @@ def main():
         windows.append(row)
         placed += code
     doc = dict(target_sha256=v.TARGET_SHA256,object_sha256=v.sha(b),slots=rs,records=rows)
-    files = {'placed.bin':placed,'records.json':(json.dumps(doc,indent=1)+'\n').encode()}
+    files = {'placed.bin':placed,'records.json':(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode()}
     for key,raw in files.items():
         if args.write:
             (HERE/key).write_bytes(raw)
