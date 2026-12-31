@@ -55,6 +55,22 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 SLUG = "RE-001-node115-lu-completion-callers"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
@@ -2065,7 +2081,7 @@ def verify(root, packet_dir, binary_path):
             if "." + sec not in sections:
                 continue
             _nm, _typ, _addr, off, size, _e = sections["." + sec]
-            if image[off:off + size].find(pat) != -1:
+            if _find_strict(image[off:off + size], pat) != -1:
                 fail(f"absolute completion reference in .{sec}")
     except ValueError as exc:
         fail("identity reader %s" % exc)
