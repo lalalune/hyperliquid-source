@@ -2885,8 +2885,8 @@ def _exact_evidence(evidence):
     if type(measure) is not dict:
         raise ValueError("render requires an exact measure dict")
     try:
-        json.dumps({key: value for key, value in evidence.items() if not key.startswith("_")}, sort_keys=True, ensure_ascii=False).encode("utf-8")
-        json.dumps(measure, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        json.dumps({key: value for key, value in evidence.items() if not key.startswith("_")}, sort_keys=True, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        json.dumps(measure, sort_keys=True, ensure_ascii=False, allow_nan=False).encode("utf-8")
         for text in lines + [row[2] for row in sites] + [row[key] for row in results for key in ("kind", "result", "by")] + [row[key] for row in controls for key in ("control", "kind", "by")]:
             text.encode("ascii")
     except (TypeError, ValueError):
@@ -2901,7 +2901,7 @@ def render(evidence):
     case_lines = evidence.pop("_lines")
     controls = evidence.pop("_controls")
     measure = evidence.pop("_measure")
-    files = {"evidence.json": (json.dumps(evidence, indent=2, sort_keys=True) + "\n").replace("\x40", "[at]")}
+    files = {"evidence.json": (json.dumps(evidence, indent=2, sort_keys=True, allow_nan=False) + "\n").replace("\x40", "[at]")}
     lines = ["target\tsite\tcall\tcaller_fde\tcaller_fde_end"]
     lines += ["%#x\t%#x\t%s\t%#x\t%#x" % row_ for row_ in sites]
     files["call_sites.tsv"] = "\n".join(lines) + "\n"
@@ -2912,7 +2912,7 @@ def render(evidence):
     lines = ["control\tkind\tdetected\tby"]
     lines += ["%s\t%s\t%d\t%s" % (row_["control"], row_["kind"], row_["detected"], row_["by"]) for row_ in controls]
     files["controls.tsv"] = "\n".join(lines) + "\n"
-    files["measure.json"] = json.dumps(measure, indent=2, sort_keys=True) + "\n"
+    files["measure.json"] = json.dumps(measure, indent=2, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
