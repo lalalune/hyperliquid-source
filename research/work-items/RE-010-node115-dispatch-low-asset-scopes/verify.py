@@ -204,7 +204,7 @@ def main():
     inputs += [RESOLVE/p for p in ['meta.rs','dexes.rs','resolve.rs']] + [BASE]
     hashes = {str(p.relative_to(v.ROOT)): sha(p.read_bytes()) for p in inputs}
     result = dict(target_sha256=v.SHA, build=v.BUILD, inputs=hashes, records=records)
-    text = json.dumps(result,indent=2)+'\n'
+    text = json.dumps(result,indent=2, sort_keys=True)+'\n'
     if args.write:
         path.write_text(text)
         body.write_text(data.hex()+'\n')
