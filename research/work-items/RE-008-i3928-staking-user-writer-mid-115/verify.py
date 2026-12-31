@@ -70,10 +70,10 @@ def verify(rebuild=False,write=False):
         source_body_sha256=base.digest(body),target_body_sha256=base.digest(target),
         relocations=rels,bindings=bindings,comparison=result,helpers=helper_records,
         accepted_match=False,reason='Writer monomorphization and callee equivalence unresolved; no registry credit')
-    print(json.dumps(report,indent=2))
+    print(json.dumps(report,indent=2, sort_keys=True))
     if write:
         (HERE/'candidate.bin').write_bytes(body)
-        metadata.write_text(json.dumps(report,indent=2)+'\n')
+        metadata.write_text(json.dumps(report,indent=2, sort_keys=True)+'\n')
     require((HERE/'candidate.bin').read_bytes()==body and json.loads(metadata.read_text())==report,'saved evidence')
     print('PASS: static observations reproducible; matched FDE credit = 0')
 if __name__=='__main__':
