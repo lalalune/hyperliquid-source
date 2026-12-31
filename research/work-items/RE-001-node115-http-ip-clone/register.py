@@ -25,4 +25,4 @@ require(shard.relative_to(ROOT).as_posix() in reg["shards"], "shard")
 require(delta["evidence_sha256"].items() <= reg["evidence_sha256"].items(), "pins")
 rows = [w for w in json.loads(shard.read_bytes())["windows"] if w["id"].startswith(WINDOW_PREFIX)]
 require(sorted(rows, key=lambda w: w["start"]) == sorted(delta["windows"], key=lambda w: w["start"]), "rows")
-print(len(rows), "vendored-crates windows", sum(w["end"]-w["start"] for w in rows), "bytes")
+print(len(rows), "vendored-crates windows", sum(w["end"]-w["start"] for w in rows), "bytes", flush=True)
