@@ -1466,7 +1466,7 @@ def _refuse_surrogate_text(value, active=()):
 def render(result):
     _refuse_surrogate_text(result)
     return {
-        'summary.json': json.dumps(result['summary'], indent=2, sort_keys=True) + '\n',
+        'summary.json': json.dumps(result['summary'], indent=2, sort_keys=True, allow_nan=False) + '\n',
         'functions.tsv': tsv(('kind', 'copy', 'entry', 'fde_end', 'fde_bytes', 'decoded_instructions',
                               'decoded_bytes', 'sha256'), result['functions']),
         'instructions.tsv': tsv(('kind', 'entry', 'va', 'length', 'bytes', 'op', 'target'), result['instructions']),
