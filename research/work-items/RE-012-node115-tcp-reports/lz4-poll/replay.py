@@ -256,13 +256,13 @@ def main(dirs):
     (HERE / 'placed.hex').write_text(placed.hex() + '\n')
     (HERE / 'records.json').write_text(json.dumps(dict(
         target=SHA, start=START, end=END, target_body_sha256=TARGET_BODY,
-        rebuilt_sha256=sha(rb), placed_sha256=sha(placed), fields=records), indent=1) + '\n')
+        rebuilt_sha256=sha(rb), placed_sha256=sha(placed), fields=records), indent=1, sort_keys=True) + '\n')
     (HERE / 'results.json').write_text(json.dumps(dict(
         target=SHA, start=START, end=END, target_body_sha256=TARGET_BODY,
         target_instructions=len(tl), target_call_site_rows=trows,
         prior=dict(size=len(prior), instructions=len(pl), changed_lines=changed(tl, pl),
                    changed_lines_stackless=changed(stackless(tl), stackless(pl))),
-        rebuilt=res, builds=len(results)), indent=1) + '\n')
+        rebuilt=res, builds=len(results)), indent=1, sort_keys=True) + '\n')
 
 
 if __name__ == '__main__':
