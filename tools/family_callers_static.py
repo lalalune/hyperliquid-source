@@ -305,7 +305,7 @@ def generate(data, out_dir):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + '\n')
     fdes = _fde_index(data)
     retained = set(_all_ranges(records))
     lines = []
@@ -334,7 +334,7 @@ def _verify():
                  if p.name != 'README.md' and p.name != 'MANIFEST.sha256'}
     ok = generated == committed
     print(json.dumps({'matches': ok,
-                      'packet': 'RE-006-node115-family-callers'}))
+                      'packet': 'RE-006-node115-family-callers'}, allow_nan=False))
     return 0 if ok else 1
 
 
