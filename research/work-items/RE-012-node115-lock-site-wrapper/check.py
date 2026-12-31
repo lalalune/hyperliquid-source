@@ -109,7 +109,7 @@ def main():
         c["raw_equal_bytes"], c["relocation_bytes"]))
     print("caller %#x binds the instance at %s" % (report["caller"]["start"], report["caller"]["track_call_offsets"]))
     if args.write:
-        (HERE / "records.json").write_text(json.dumps(report, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(report, indent=1, sort_keys=True) + "\n")
         (HERE / "rebuilt.hex").write_text(data)
 
 
