@@ -2191,7 +2191,7 @@ def generate(data, out_dir):
 
 def main(argv):
     if len(argv) != 3 or argv[1] != 'generate':
-        print('usage: sibling_search_static.py generate <output-dir>', file=sys.stderr)
+        print('usage: sibling_search_static.py generate <output-dir>', file=sys.stderr, flush=True)
         return 2
     artifact = ROOT / 'artifacts/node/115/hl-node'
     generate(artifact.read_bytes(), argv[2])
