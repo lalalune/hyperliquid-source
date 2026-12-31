@@ -192,7 +192,7 @@ def main(write):
     data = dict(target_sha256=elf.TARGET_SHA256, source_sha256=elf.sha((P/'range.rs').read_bytes()),
                 records=records,callers=sites,guard=guard,destinations=DEST,
                 location=[dyn[DEST[5]],path,line,col],panic=[panic,t.fde_extent(panic)])
-    for name,blob in [('records.json',(json.dumps(data,indent=2)+'\n').encode()),('bodies.bin',payload)]:
+    for name,blob in [('records.json',(json.dumps(data,indent=2, sort_keys=True)+'\n').encode()),('bodies.bin',payload)]:
         if write:
             (P/name).write_bytes(blob)
         need((P/name).read_bytes()==blob, name)
