@@ -40,6 +40,8 @@ def objects():
 
 
 def main():
+    if sys.argv[1:] not in ([], ['--write']):
+        raise SystemExit(__doc__)
     row = last.record(objects(), last.uc.load_target(), START, 'cme')
     line = json.dumps(row, separators=(',', ':')) + '\n'
     if '--write' in sys.argv:
