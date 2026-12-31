@@ -767,7 +767,7 @@ def main() -> None:
 
     if args.write:
         OUT_TSV.write_text(tsv_text, encoding="utf-8", newline="\n")
-        OUT_JSON.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
+        OUT_JSON.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
         print(f"WROTE {len(rows)} live #115 emulated transport vectors across {len(by_fn)} entrypoints (12 FDEs); {len(controls)}/10 byte-patch controls rejected.")
         return
 
