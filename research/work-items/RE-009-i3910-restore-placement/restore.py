@@ -634,7 +634,7 @@ def comparable(document):
                 result[key] = walk(item)
         return result
 
-    return walk(json.loads(json.dumps(document)))
+    return walk(json.loads(json.dumps(document, sort_keys=True)))
 
 
 def main():
