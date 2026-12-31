@@ -188,7 +188,7 @@ def run(write):
                                         sha256=sha(code),relocations=rows,comparison=result))
         raw.extend(code)
         print("rejected height +0",hex(va),len(code),sha(code))
-    output = (json.dumps(doc,indent=2,default=bytes.hex)+"\n").encode()
+    output = (json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True)+"\n").encode()
     for filename,data in [("bodies.bin",bytes(raw)),("census.json",output)]:
         path = HERE / filename
         if write:
