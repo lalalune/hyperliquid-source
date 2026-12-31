@@ -53,7 +53,7 @@ def check_frames(t, current):
         require(isinstance(placed, dict), 'frame placement')
         windows = U['REG']['lines_for'](a, placed, ('l1-shared', None), layout)
         require(isinstance(windows, list) and len(windows) == 2, 'FDE and LSDA')
-        print(hex(a), want, *[len(w[2]) for w in windows], 'sites', len(frame['sites']))
+        print(hex(a), want, *[len(w[2]) for w in windows], 'sites', len(frame['sites']), flush=True)
         lines.append('\t'.join([f'{a:x}', HERE.name, 'equal', want, src['symbol']]))
     return '\n'.join(lines)+'\n'
 
@@ -87,7 +87,7 @@ def check_fields(doc, nd, t):
         lines.append('\t'.join(map(str, [off, kind, hex(va), label])))
     require(counts == {'code': 47, 'bytes': 7, 'obj': 5}, 'field kinds')
     print('simulator', len(code), 'bytes', len(code)-4*len(fields), 'fixed',
-          sum(b == c for b, c in zip(code, t.body(A, len(code)), strict=True)), 'raw', dict(counts))
+          sum(b == c for b, c in zip(code, t.body(A, len(code)), strict=True)), 'raw', dict(counts), flush=True)
     return '\n'.join(lines)+'\n'
 
 
@@ -97,7 +97,7 @@ def run(folder=None):
     if folder:
         require(encoded(capture(folder, t)) == saved, 'compiled records')
     doc = json.loads(saved)
-    print('node #115', uc.SHA256, sha(saved))
+    print('node #115', uc.SHA256, sha(saved), flush=True)
     for name, rows in [('results', check_frames(t, doc['source'])), ('simulation', check_fields(doc, nd, t))]:
         require(rows == (HERE/(name+'.tsv')).read_text(), name)
 
