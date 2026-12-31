@@ -461,7 +461,7 @@ def write_delta(records: list[dict], bodies_sha: str, records_sha: str, delta_pa
         "windows": windows,
     }
     delta_path.parent.mkdir(parents=True, exist_ok=True)
-    delta_path.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+    delta_path.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def main() -> int:
@@ -527,7 +527,7 @@ def main() -> int:
         bodies_path = HERE / "bodies.bin"
         records_path = HERE / "records.json"
         bodies_path.write_bytes(bodies)
-        records_path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        records_path.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         write_delta(records, sha256_bytes(bodies), sha256_bytes(records_path.read_bytes()), args.delta_out)
         print(
             f"GENERATED {len(records)} FDEs ({doc['summary']['total_bytes']} B total: "
