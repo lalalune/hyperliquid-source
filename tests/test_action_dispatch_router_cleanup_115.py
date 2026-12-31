@@ -23,7 +23,7 @@ class CleanupRecords(unittest.TestCase):
         self.assertEqual([r['start'] for r in saved['rows']], [0x54a2f90, 0x54a3a00, 0x55faa80])
         self.assertEqual([r['calls']['calls_checked'] for r in saved['rows']], [99, 99, 97])
         self.assertEqual([r['mutations_rejected'] for r in saved['rows']], [133, 133, 137])
-        self.assertEqual(json.loads(json.dumps(v['run']())), saved)
+        self.assertEqual(json.loads(json.dumps(v['run'](), sort_keys=True)), saved)
 
 
 class CleanupControls(unittest.TestCase):
