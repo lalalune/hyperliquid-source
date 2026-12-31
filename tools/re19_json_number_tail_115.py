@@ -2617,6 +2617,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     image = load_image()
