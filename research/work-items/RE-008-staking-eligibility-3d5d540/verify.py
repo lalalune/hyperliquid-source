@@ -193,7 +193,7 @@ def main():
                get_control=dict(raw=raw.hex(), refs=fields(wrong), transfers=negative))
     output = HERE / "comparison.json"
     if sys.argv[1:] == ["--write"]:
-        output.write_text(json.dumps(doc, indent=2)+"\n")
+        output.write_text(json.dumps(doc, indent=2, sort_keys=True)+"\n")
     check(json.loads(output.read_bytes()) == doc, "stored evidence")
     print(doc["node"])
     print("0x3d5d540 unmatched", len(r["raw"])//2, "vs", len(native), "transfers", len(r["actual"]),
