@@ -121,7 +121,7 @@ def run():
     else:
         assert out.read_text()==rendered,"measurement drift"
     print(json.dumps({"vectors":len(rows),"roundtrips":len(roundtrips),"controls":len(controls),"fdes":len(fdes),
-                      "instructions":len(seen),"status":"PASS"}))
+                      "instructions":len(seen),"status":"PASS"}), flush=True)
 
 if __name__ == "__main__":
     run()
