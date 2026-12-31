@@ -129,7 +129,7 @@ if __name__ == "__main__":
     objects = [elf.Obj(p) for p in sorted(folder.glob("evm_ser.*.rcgu.o"))]
     second, vec = inspect(t, md, objects, VEC, len(bodies))
     bodies += second
-    report = (json.dumps(dict(target_sha256=elf.SHA, callers=edges, records=[row, vec]), indent=2)+"\n").encode()
+    report = (json.dumps(dict(target_sha256=elf.SHA, callers=edges, records=[row, vec]), indent=2, sort_keys=True)+"\n").encode()
     # Path-dependent ThinLTO promotion suffixes affect names only. All symbol resolution above uses raw names.
     report = re.sub(rb"\.llvm\.[0-9]+(?=\x22)", b"", report)
     for file, content in [("bodies.bin", bodies), ("census.json", report)]:
