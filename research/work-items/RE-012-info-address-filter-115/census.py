@@ -148,7 +148,7 @@ def census(build):
              HERE.parent / "RE-012-info-margin-rows-115/top.rs"]
     doc = dict(target_sha256=q["SHA"], records=records, helpers=rows, controls=controls,
                trace=trace(node), data=links, sources={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in files})
-    return (json.dumps(doc, indent=2) + "\n").encode(), bytes(blob)
+    return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode(), bytes(blob)
 
 
 def build_delta(records, bodies_sha, census_sha):
