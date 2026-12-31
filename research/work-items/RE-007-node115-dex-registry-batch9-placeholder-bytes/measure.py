@@ -47,7 +47,7 @@ def main():
     for k in ("all", "dex_registry_first_party"):
         print(k, doc[k])
     path = HERE / "result.json"
-    text = json.dumps(doc, indent=1) + "\n"
+    text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
         path.write_text(text)
         print("wrote result.json")
