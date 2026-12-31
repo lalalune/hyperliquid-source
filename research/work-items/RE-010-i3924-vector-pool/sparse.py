@@ -208,7 +208,7 @@ if __name__ == "__main__":
         again = run(Path(b), *args)
         check(result == again and compare(elf, again) == count, "rebuild")
     path = HERE / "sparse.json"
-    report = json.dumps(result, indent=2) + "\n"
+    report = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if sys.argv[1:] == ["--write"]:
         path.write_text(report)
     check(report == path.read_text(), "record drift")
