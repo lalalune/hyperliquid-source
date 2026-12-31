@@ -86,7 +86,7 @@ def main():
             raise ValueError("crossed route accepted")
     file = HERE / "dispatch.json"
     if args.write:
-        file.write_text(json.dumps(doc, indent=2) + "\n")
+        file.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
     require(json.loads(file.read_bytes()) == doc, "dispatch drift")
     rows = prior + doc["added"]
     # Batch 4 also has inline records. A shard-only check misses them.
