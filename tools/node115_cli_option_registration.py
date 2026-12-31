@@ -38,6 +38,10 @@ def _require_fields(obj, *names):
 
 class Image:
     def __init__(self, data, verify_identity=True):
+        # The identity switch is a bool: 0/None/'' silently skipped
+        # the digest binding and 'false' enabled it by truthiness.
+        if type(verify_identity) is not bool:
+            raise ValueError('verify_identity must be an exact bool')
         self.data = data
         if verify_identity:
             require(len(data) == TARGET_BYTES and hashlib.sha256(data).hexdigest() == TARGET_SHA256, 'sole Node115 identity')
