@@ -9,6 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "research/work-items/RE-004-node115-fees-callee-owners"
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "check.py", "offline.log", "records.json")
 
 
 def load_check():
@@ -48,7 +49,11 @@ class FeesCalleeOwnersTest(unittest.TestCase):
                 self.check.validate(bad)
 
     def test_manifest(self):
-        for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
+        manifest_lines = (HERE / "MANIFEST.sha256").read_text().splitlines()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in manifest_lines if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
+        for line in manifest_lines:
             want, name = line.split("  ")
             self.assertEqual(hashlib.sha256((HERE / name).read_bytes()).hexdigest(), want, name)
 
