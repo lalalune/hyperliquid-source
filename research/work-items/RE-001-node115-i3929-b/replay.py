@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
     expected = {}
     with open('artifacts/node/115/hl-node','rb') as f:
         assert hashlib.file_digest(f,'sha256').hexdigest() == SHA
-        print('target',SHA)
+        print('target',SHA, flush=True)
         elf = ELFFile(f)
         for n in names:
             sec = elf.get_section_by_name('.'+n)
@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
             assert b == ref, n
             va = sec['sh_addr'] + skip
             print('.'+n, hex(va), 'file', hex(sec['sh_offset']+skip),
-                  'equal', len(b), 'sha256', digest(b))
+                  'equal', len(b), 'sha256', digest(b), flush=True)
             root = str(P.relative_to(Path.cwd()))
             candidates.append(dict(
                 id='node115-loader-'+n.replace('.','-'), target='node115',
@@ -72,7 +72,7 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
                                 else 'Complete file-backed ELF section extent'),
                 evidence=root+'/offline.txt'))
             blob.extend(b)
-    print('total raw equal', len(blob), 'mask bytes 0')
+    print('total raw equal', len(blob), 'mask bytes 0', flush=True)
     controls = [
         ('binding', 'import __libc_start_main FUNC', 'import __libc_start_main OBJECT', {'dynsym'}),
         ('slot', 'GLOB_DAT '+str(0x64df458), 'GLOB_DAT '+str(0x64df460), {'rela.dyn'}),
@@ -85,9 +85,9 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
         bad = build(graph.replace(before, after, 1))
         changed = {n for n in names if expected[n] != bad[n]}
         assert changed == affected, (label,changed)
-        print('rejected', label, *sorted(changed))
+        print('rejected', label, *sorted(changed), flush=True)
     assert build(graph) == built
-    print('repeat build identical')
+    print('repeat build identical', flush=True)
     packet = dict(schema_version=1, windows=[], data_windows=candidates,
                   targets={'node115':dict(path='artifacts/node/115/hl-node',sha256=SHA)},
                   evidence_sha256={root+'/loader.bin':digest(blob),
