@@ -273,7 +273,7 @@ def trial(m):
     rows = []
     for args in cases():
         out = replay(m, **args)
-        rows.append(json.dumps(dict(**(defaults | args), expected=out), separators=(',', ':')))
+        rows.append(json.dumps(dict(**(defaults | args), expected=out), separators=(',', ':'), sort_keys=True))
     return '\n'.join(rows)+'\n'
 
 
@@ -325,7 +325,7 @@ if __name__ == '__main__':
     matrix = trial(machine)
     record, decoded = audit(machine)
     record['corruptions'] = controls(machine.image, decoded)
-    for name, data in [('cases.jsonl', matrix), ('records.json', json.dumps(record, indent=2)+'\n')]:
+    for name, data in [('cases.jsonl', matrix), ('records.json', json.dumps(record, indent=2, sort_keys=True)+'\n')]:
         path = HERE / name
         if args.write:
             path.write_text(data)
