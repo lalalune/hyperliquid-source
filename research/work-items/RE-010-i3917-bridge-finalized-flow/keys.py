@@ -247,7 +247,7 @@ def main():
         for case_row in row['cases']:
             print(case_row['first'], case_row['second'],
                   [(hex(row['start']+s['call']), len(s['key'])) for s in case_row['steps']], 'then exit')
-    out = (json.dumps(record, indent=1)+'\n').encode()
+    out = (json.dumps(record, indent=1, sort_keys=True)+'\n').encode()
     if args.write:
         (HERE/'keys.json').write_bytes(out)
     require(out == (HERE/'keys.json').read_bytes(), 'record drift')
