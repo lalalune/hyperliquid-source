@@ -50,7 +50,7 @@ def scan(out, probe, units, h2):
     hits = {a: [dict(h, sites=operands(h)) for h in hits[a]] for a in hits if a in TARGETS}
     row = dict(harness="%s/%s" % (HERE.name, probe), units="%s, h2 %s" % (units, h2), functions=build.emitted, distinct=len(build.funcs))
     Path(str(out).rstrip("/") + ".pkl").write_bytes(pickle.dumps(dict(row=row, hits=hits, votes=votes)))
-    print(json.dumps(row))
+    print(json.dumps(row, sort_keys=True))
     for a in sorted(TARGETS & set(hits)):
         for h in hits[a]:
             print(hex(a), "score", h["score"], "literal bytes", h["literal"], h["names"][0])
@@ -62,7 +62,7 @@ def main(argv):
     if argv[:1] == ["--select"]:
         packet.select(HERE, argv[1:], WINDOW_PREFIX)
     doc = json.loads((HERE / "census.json").read_bytes())
-    print("verified", json.dumps(packet.verify(HERE, doc)))
+    print("verified", json.dumps(packet.verify(HERE, doc), sort_keys=True))
     for r in doc["records"]:
         print(hex(r["start"]), r["end"] - r["start"], r["harness"], r["label"])
     if "--register" in argv:
