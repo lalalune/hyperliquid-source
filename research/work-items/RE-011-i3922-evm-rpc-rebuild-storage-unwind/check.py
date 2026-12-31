@@ -200,7 +200,7 @@ def main():
                    PRIOR/"candidate.rs",PRIOR/"check.py",PRIOR/"source-body.bin",prior.SHIM]})
     path = HERE/"comparison.json"
     if opts.write:
-        path.write_text(json.dumps(out,indent=2)+"\n")
+        path.write_text(json.dumps(out,indent=2, sort_keys=True)+"\n")
     else:
         assert json.loads(path.read_text()) == out
     print("PASS: 106 mapped CFI states; 2 protected cleanup edges; 12/14 call dispositions equal; 2 retained absent/zero-pad mismatches; 6 controls rejected")
