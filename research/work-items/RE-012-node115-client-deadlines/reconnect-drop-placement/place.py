@@ -124,7 +124,7 @@ def main():
         output.append(result)
         blob.extend(linked)
     (HERE/'placed.bin').write_bytes(blob)
-    (HERE/'results.json').write_text(json.dumps(output, indent=1)+'\n')
+    (HERE/'results.json').write_text(json.dumps(output, indent=1, sort_keys=True)+'\n')
     print('target', SHA, 'FDEs', len(fdes), 'image', sha(blob))
 
 
