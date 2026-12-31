@@ -45,7 +45,7 @@ def verify(objdump='objdump'):
     print(json.dumps({'packet':'RE-012-node115-cli-output-config','primary_bytes':840,
                       'context_bytes':5156,'complete_selected_bytes':5996,
                       'raw_instruction_rows':1417,'captured_execution':False,
-                      'fresh_native_address_bytes_equal':True}))
+                      'fresh_native_address_bytes_equal':True}, sort_keys=True))
 
 
 if __name__=='__main__':
