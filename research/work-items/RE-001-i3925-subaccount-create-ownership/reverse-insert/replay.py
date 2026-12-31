@@ -89,21 +89,21 @@ class Insert(x.Machine):
         for addr, data, name in ((M,header,'header'), (ROW,rows,'rows'), (CTRL-256,slots,'buckets'),
                                  (CTRL,ctrl,'controls'), (self.out,result,'return'), (NEW,OWNER,'owner')):
             check(m.bytes_at(addr,len(data)) == data, name)
-        print(f'flip={flip} broken={broken} exit={pc:#x} output={result.hex()} rows={hashlib.sha256(rows).hexdigest()}')
+        print(f'flip={flip} broken={broken} exit={pc:#x} output={result.hex()} rows={hashlib.sha256(rows).hexdigest()}', flush=True)
 
 
 if __name__ == '__main__':
     image = x.load_image(expected=SHA)
-    print(SHA, sys.version.split()[0])
+    print(SHA, sys.version.split()[0], flush=True)
     for va in (0x366a620,0x47159b0,0x3ece840):
         a,b = image.exact_fde(va)
-        print(hex(a),hex(b),hashlib.sha256(image.blob[image.offset(a):image.offset(a)+b-a]).hexdigest())
+        print(hex(a),hex(b),hashlib.sha256(image.blob[image.offset(a):image.offset(a)+b-a]).hexdigest(), flush=True)
     rig = Insert(image)
     rig.case()
     for i in range(20):
         rig.case(i)
     rig.case(broken=True)
-    print('visited', ' '.join(hex(a) for a in sorted(rig.seen)))
+    print('visited', ' '.join(hex(a) for a in sorted(rig.seen)), flush=True)
     for address, before, after, flip, reason in [
         (0x3ece8fc, 4, 3, None, 'assertion edge'),
         (0x3eceb56, 28, 27, None, 'rows'),
@@ -119,6 +119,6 @@ if __name__ == '__main__':
             Insert(image, {address:after}).case(flip)
         except ValueError as exc:
             check(str(exc) == reason, str(exc))
-            print(f'rejected {address:#x} {before:02x}->{after:02x} {reason}')
+            print(f'rejected {address:#x} {before:02x}->{after:02x} {reason}', flush=True)
         else:
             raise ValueError('mutation survived')
