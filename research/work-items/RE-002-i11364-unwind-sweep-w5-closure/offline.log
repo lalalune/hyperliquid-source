@@ -1,0 +1,46 @@
+# RE-002 #11364 — Wave 5 Multi-Component FP Unwind Closure (Node #115)
+target: artifacts/node/115/hl-node
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+base_commit: bdf0209e0c6575b86b7744231799e5ca62c6ec45
+compiler: rustc 1.95.0 (59807616e 2026-04-14)
+captured_binaries_executed: false
+network_access: offline
+
+summary:
+  total_records: 24
+  equal: 24
+  padding: 0
+  fde_bytes: 2148
+  lsda_bytes: 1214
+  lsda_count: 14
+  by_component: dex-registry=6 assets=5 consensus=3 abci=10
+  ledger_total_before: 131419
+  ledger_total_after: 131443
+  overlap_committed_ledgers: 0
+  overlap_open_prs: 0
+
+verified_records:
+  abci         0x22ebc70 equal   63b0f2e78e4213e8 fde= 52 lsda=  0 RE-009-node115-abci-live-exchange-json
+  consensus    0x230bc90 equal   f95c1a6dd115a131 fde=140 lsda= 73 RE-012-i3927-shared-message-drop
+  dex-registry 0x276e270 equal   4364df860aa4e6e8 fde=152 lsda= 61 RE-007-node115-dex-own-position-sales
+  assets       0x2925b40 equal   dfc4e59bda2f00e2 fde= 76 lsda=  0 RE-001-node115-residual-spot-json
+  assets       0x2928d10 equal   171f2067d34caa8c fde= 68 lsda=  0 RE-009-i3923-abci-aqav2-token
+  abci         0x3671c00 equal   2ed74c9ec0a4cda1 fde= 68 lsda=  0 RE-001-i3912-latest-rate-value-writer
+  abci         0x3673480 equal   44f31282306928d3 fde= 80 lsda=  0 RE-001-node115-p06-f64-outline
+  assets       0x3c434c0 equal   d10fe7d6f9b02935 fde= 76 lsda=  0 RE-001-node115-residual-pretty-pairs
+  assets       0x3c466b0 equal   171f2067d34caa8c fde= 68 lsda=  0 RE-009-i3923-abci-aqav2-token
+  abci         0x415a7e0 equal   ecbfe53679aa98fb fde= 84 lsda= 33 RE-008-node115-staking-address-set-writers
+  consensus    0x480e170 equal   40cd0215d1a21321 fde= 80 lsda=  0 RE-008-node115-validator-config-visit-seq
+  abci         0x520cd30 equal   fdf34dca49179340 fde= 56 lsda=  0 RE-008-i3928-staking-rmp-low
+  abci         0x5575680 equal   0605f205ff638edf fde= 84 lsda= 65 RE-009-node115-class-value
+  abci         0x5575f60 equal   0605f205ff638edf fde= 84 lsda= 65 RE-009-node115-class-value
+  dex-registry 0x5598040 equal   6bb4445146caf504 fde= 84 lsda= 61 RE-006-i3915-perp-place-closures-match
+  dex-registry 0x559cd60 equal   6bb4445146caf504 fde= 84 lsda= 61 RE-006-i3915-perp-place-closures-match
+  dex-registry 0x559d110 equal   eab6920f01fa8d5f fde= 84 lsda= 61 RE-006-i3915-perp-place-closures-match
+  abci         0x5637af0 equal   0d645e5f029d2fe8 fde=104 lsda=141 RE-008-staking-cstaking-drop
+  consensus    0x57e77f0 equal   866d6b8f76cc6c33 fde= 84 lsda= 37 RE-008-node115-traced-link-send
+  dex-registry 0x5938fc0 equal   4364df860aa4e6e8 fde=152 lsda= 61 RE-007-node115-dex-own-position-sales
+  dex-registry 0x593a150 equal   4364df860aa4e6e8 fde=152 lsda= 61 RE-007-node115-dex-own-position-sales
+  abci         0x5a04e40 equal   5bb55264ba4979c8 fde= 84 lsda=205 RE-009-node115-apply-block
+  abci         0x5a06600 equal   683599fb5b7c85de fde= 84 lsda=229 RE-009-node115-apply-block
+  assets       0x5a2b210 equal   171f2067d34caa8c fde= 68 lsda=  0 RE-009-i3923-abci-aqav2-token

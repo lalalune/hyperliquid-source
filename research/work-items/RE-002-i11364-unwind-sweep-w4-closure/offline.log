@@ -1,0 +1,14 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ .venv/bin/python3 -B research/work-items/RE-002-i11364-unwind-sweep-w4-closure/verify.py --check
+CHECK PASS: 9 unwind records verified (6 equal, 3 padding; 708 FDE B, 493 LSDA B across 8 LSDAs)
+
+$ .venv/bin/python3 -B research/work-items/RE-002-i11364-unwind-sweep-w4-closure/verify.py --self-test
+SELF-TEST PASS: 9 unwind records (6 equal, 3 padding; 708 FDE B, 493 LSDA B across 8 LSDAs; 62 controls rejected)
