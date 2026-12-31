@@ -493,7 +493,7 @@ def analyze(data):
 
 
 def load_record(binary=TARGET):
-    with Path(binary).open('rb') as handle:
+    with Path(binary).open('rb', newline="\n") as handle:
         require(Path(binary).stat().st_size == SIZE, 'node #115 digest mismatch')
         with mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
             return analyze(data)
@@ -718,7 +718,7 @@ def generate(binary, output):
         (output / name).write_bytes(contents)
     if output.resolve() != PACKET.resolve():
         (output / 'verify.py').write_bytes((PACKET / 'verify.py').read_bytes())
-    (output / 'MANIFEST.sha256').write_text(manifest_text(output), encoding='utf-8')
+    (output / 'MANIFEST.sha256').write_text(manifest_text(output), encoding='utf-8', newline="\n")
     return record
 
 
