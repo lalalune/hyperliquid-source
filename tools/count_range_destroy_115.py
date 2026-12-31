@@ -91,6 +91,8 @@ class StringField:
     def __init__(self, kind, capacity=0):
         if type(kind) is not str or kind not in ("inline", "heap"):
             raise ValueError("bad string kind")
+        if type(capacity) is not int or capacity < 0:
+            raise ValueError("string capacity must be an exact non-negative integer")
         self.kind = kind
         self.capacity = capacity
 
