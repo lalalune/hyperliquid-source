@@ -413,7 +413,7 @@ def route_model(destination, parser_tag, component):
 def parse_lsda(data, secs, fde):
     if fde['lsda'] is None:
         return []
-    sec = unique_section(secs, '.gcc_except_table')
+    sec = unique_section(secs, '.gcc_except_table', 1)  # SHT_PROGBITS
     pos, _ = read_va(data, secs, fde['lsda'], 2)
     limit = sec['offset'] + sec['size']
     if not (sec['offset'] <= pos < limit) or pos + 2 > limit or data[pos] != 0xff:
