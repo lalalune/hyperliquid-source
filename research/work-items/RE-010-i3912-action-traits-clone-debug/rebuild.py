@@ -345,7 +345,7 @@ def self_test() -> dict:
     ro = {o for f in s0["relocations"] for o in range(f["offset"], f["offset"] + 4)}
     fi = next(i for i in range(s0["bytes"]) if i not in ro)
     mb = bytearray(bodies); mb[s0["offset"] + fi] ^= 0xFF
-    mp = json.loads(json.dumps(payload))
+    mp = json.loads(json.dumps(payload, sort_keys=True))
     nsha = sha256_bytes(bytes(mb[s0["offset"]:s0["offset"] + s0["bytes"]]))
     mp["sources"][r0["source"]]["body_sha256"] = nsha
     mp["records"][0]["source_body_sha256"] = nsha
@@ -356,7 +356,7 @@ def self_test() -> dict:
         pass
 
     # Control 2: shorten FDE
-    m2 = json.loads(json.dumps(payload)); m2["records"][0]["end"] -= 1
+    m2 = json.loads(json.dumps(payload, sort_keys=True)); m2["records"][0]["end"] -= 1
     try:
         verify_stored(bodies, m2, check_rule_h=False)
         raise SystemExit("CTRL 2 FAILED")
@@ -364,7 +364,7 @@ def self_test() -> dict:
         pass
 
     # Control 3: corrupt literal
-    m3 = json.loads(json.dumps(payload)); patched = False
+    m3 = json.loads(json.dumps(payload, sort_keys=True)); patched = False
     for r in m3["records"]:
         for w in m3["sources"][r["source"]]["refers"]:
             if w[0] == "bytes" and len(w[1]) >= 2:
@@ -379,7 +379,7 @@ def self_test() -> dict:
         pass
 
     # Control 4: corrupt callee_sig
-    m4 = json.loads(json.dumps(payload)); cpatched = False
+    m4 = json.loads(json.dumps(payload, sort_keys=True)); cpatched = False
     for r in m4["records"]:
         if r.get("callee_verified") and m4["sources"][r["source"]].get("callee_sig"):
             m4["sources"][r["source"]]["callee_sig"][0][1] += 1
@@ -450,13 +450,13 @@ def register() -> tuple[int, int]:
             "relocations": {"path": f"{REL}/records.json", "pointer": ["sources", r["source"], "relocations"]},
         })
 
-    SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":"), ensure_ascii=False) + "\n")
+    SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     bw = json.loads(MANIFEST_BW.read_text())
     if SHARD_REL not in bw["shards"]:
         bw["shards"].append(SHARD_REL)
     bw["evidence_sha256"][f"{REL}/bodies.bin"] = sha256_bytes(bodies)
     bw["evidence_sha256"][f"{REL}/records.json"] = sha256_bytes(RECORDS_PATH.read_bytes())
-    MANIFEST_BW.write_text(json.dumps(bw, indent=2, ensure_ascii=False) + "\n")
+    MANIFEST_BW.write_text(json.dumps(bw, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
     rb = sum(w["end"] - w["start"] for w in windows)
     print(f"REGISTERED_W7: {len(windows)} Rule-H-strict windows ({rb:,} B) into {SHARD_REL}")
     return len(windows), rb
@@ -471,7 +471,7 @@ def main():
     if args.extract:
         bodies, payload = extract_from_targets(args.extract)
         BODIES_PATH.write_bytes(bodies)
-        RECORDS_PATH.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n")
+        RECORDS_PATH.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
         st = verify_stored(bodies, payload)
         print(f"EXTRACTED_W7: {st['count']} FDEs ({st['bytes']:,} B, raw={st['raw_equal_bytes']:,} B, FP={st['fp_count']}/{st['fp_bytes']:,} B, LIB={st['lib_count']}/{st['lib_bytes']:,} B, withheld={st['withheld_count']}/{st['withheld_bytes']:,} B)")
     if args.register:
