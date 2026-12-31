@@ -14,6 +14,26 @@ from elf_index import expected_unwind_count, sections, unwind_index
 # Same one validated inventory reader as elf_index/reproduce; this module
 # used to carry its own weaker copy (see elf_index).
 from reproduce import load_inventory  # noqa: E402,F401  (re-exported)
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -162,7 +182,7 @@ def eh_frame_records(data, secs=None):
             cies[cie['va']] = cie
         else:
             cie_va = va + pos + 4 - base - cie_delta
-            cie = cies.get(cie_va)
+            cie = _get_strict(cies, cie_va)
             if cie is None:
                 raise ValueError(f'FDE at {va + pos - base:#x} names no preceding CIE')
             begin, after = pcrel(data, body, end, va, base)
@@ -218,7 +238,7 @@ def fde_extents(data):
         raise ValueError('Duplicate FDE record addresses')
     referenced, start_mismatch = set(), 0
     for row in table:
-        fde = by_va.get(row['fde'])
+        fde = _get_strict(by_va, row['fde'])
         if fde is None:
             raise ValueError(f"Unwind table entry {row['index']} does not name an FDE record")
         if row['fde'] in referenced:
