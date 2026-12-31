@@ -198,7 +198,7 @@ def main():
             " ".join("%#x" % c for c in calls),
             len(jumps), " ".join("%#x" % j for j in jumps),
             len(qw), " ".join("%#x" % q for q in qw),
-            len(rel), " ".join("%#x" % r for r in rel)))
+            len(rel), " ".join("%#x" % r for r in rel)), flush=True)
         for site in calls:
             rows.append((site, target, "call"))
         for site in jumps:
@@ -214,11 +214,11 @@ def main():
             parts = line.split()
             if len(parts) >= 4 and int(parts[3], 16) in RELOCATED:
                 handle.write(line + "\n")
-    print("--- push-back / growth pair ---")
+    print("--- push-back / growth pair ---", flush=True)
     growth_calls, _ = scan(sites, 0x6099790)
-    print("growth calls: %s" % " ".join("%#x" % c for c in growth_calls))
+    print("growth calls: %s" % " ".join("%#x" % c for c in growth_calls), flush=True)
     pushback_calls, _ = scan(sites, 0x6099CE0)
-    print("push-back calls: %s" % " ".join("%#x" % c for c in pushback_calls))
+    print("push-back calls: %s" % " ".join("%#x" % c for c in pushback_calls), flush=True)
 
 
 if __name__ == "__main__":
