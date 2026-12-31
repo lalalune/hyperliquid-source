@@ -21,4 +21,4 @@ for s in e.iter_sections():
 w=json.load(open(R/'research/byte-windows/deps-wave-3929.json'))
 rows=[r for r in w['windows'] if r['start'] in (0x3ced370,0x3f10fb0)]
 d=dict(target_sha256=sha(b),base=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),coordinator=subprocess.check_output(['git','rev-parse','refs/remotes/coordinator/w13'],text=True).strip(),fde=fde,chunks=[dict(va=a,hex=read(a,n).hex()) for a,n in [(0x3ced370,60),(0x3f10fb0,78),(0x3f13ab0,30),(0x3b91872,7)]],callback_relocation=rels,initializer_catalogue=rows,component=next(c for c in json.load(open(R/'research/components.json'))['components'] if c['id']=='fees'),seed_record=json.load(open(R/'research/catalogue/seed-candidates.json')))
-(P/'focused.json').write_text(json.dumps(d,indent=2)+'\n')
+(P/'focused.json').write_text(json.dumps(d,indent=2, sort_keys=True)+'\n')
