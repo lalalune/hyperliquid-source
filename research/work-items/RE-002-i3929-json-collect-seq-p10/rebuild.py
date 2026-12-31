@@ -230,8 +230,8 @@ def windows(report):
 
 def lines(report):
     """JSON text with one record per line."""
-    head = json.dumps({k: v for k, v in report.items() if k != 'records'}, separators=(',', ':'))[:-1]
-    return head + ',"records":[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in report['records']) + '\n]}\n'
+    head = json.dumps({k: v for k, v in report.items() if k != 'records'}, separators=(',', ':'), sort_keys=True)[:-1]
+    return head + ',"records":[\n' + ',\n'.join(json.dumps(r, separators=(',', ':'), sort_keys=True) for r in report['records']) + '\n]}\n'
 
 
 def register(report):
@@ -243,10 +243,10 @@ def register(report):
         registry['shards'] = sorted([*registry['shards'], shard])
     for name in ('bodies.bin', 'comparison.json'):
         registry['evidence_sha256'][f'{REL}/{name}'] = digest((HERE / name).read_bytes())
-    index.write_text(json.dumps(registry, separators=(',', ':')) + '\n')
+    index.write_text(json.dumps(registry, separators=(',', ':'), sort_keys=True) + '\n')
     # Windows that other packets placed in this shard are kept as they are.
     kept = [w for w in json.loads(SHARD.read_text())['windows'] if not w['id'].startswith(PREFIX)] if SHARD.exists() else []
-    SHARD.write_text(json.dumps(dict(schema_version=1, windows=windows(report) + kept), separators=(',', ':')) + '\n')
+    SHARD.write_text(json.dumps(dict(schema_version=1, windows=windows(report) + kept), separators=(',', ':'), sort_keys=True) + '\n')
 
 
 def main():
