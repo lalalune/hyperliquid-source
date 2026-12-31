@@ -198,7 +198,7 @@ assert read(callsite, 24) != read(empty, 24)
 print("controls 12 wrong tables raw equal, edges differ; 4 slot swaps differ; 4 missing edges, 4 size flips, 2 shifted paths, wrong Location rejected")
 for file, content in [("linked.bin", blob), ("records.json", {"records": records}),
                       ("candidates.json", {"schema_version": 1, "windows": [], "data_windows": candidates})]:
-    payload = content if file.endswith(".bin") else (json.dumps(content, indent=2)+"\n").encode()
+    payload = content if file.endswith(".bin") else (json.dumps(content, indent=2, sort_keys=True)+"\n").encode()
     if sys.argv[1:] == ["--save"]:
         (packet/file).write_bytes(payload)
     else:
