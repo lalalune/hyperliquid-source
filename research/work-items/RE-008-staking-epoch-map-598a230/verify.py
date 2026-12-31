@@ -137,7 +137,7 @@ def main():
         target = t.read(va+p,10)
         check(control != target, "empty allocation")
         data["control"].append([va,p,sha(other[1]),control.hex(),target.hex()])
-    files = {"bodies.bin":pool, "census.json":(json.dumps(doc,indent=1)+"\n").encode(),
+    files = {"bodies.bin":pool, "census.json":(json.dumps(doc,indent=1, sort_keys=True)+"\n").encode(),
              "records.json":(json.dumps(data,indent=1,sort_keys=True)+"\n").encode()}
     for name,raw in files.items():
         if sys.argv[5:] == ["--write"]:
