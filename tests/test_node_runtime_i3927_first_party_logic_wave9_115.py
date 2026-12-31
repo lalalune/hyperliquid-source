@@ -67,7 +67,7 @@ class TestNodeRuntimeI3927FirstPartyLogicWave9115(unittest.TestCase):
         mod = load_verify()
         bodies = (PACKET_DIR / "bodies.bin").read_bytes()
         placed, doc, delta = mod.verify_and_build_records(ROOT, bodies)
-        rec_bytes = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+        rec_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
         self.assertEqual(placed, (PACKET_DIR / "placed.bin").read_bytes())
         self.assertEqual(rec_bytes, (PACKET_DIR / "records.json").read_bytes())
 
