@@ -1,3 +1,18 @@
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 
 
 # --- Pinned addresses (node #115) -------------------------------------
@@ -2817,7 +2832,7 @@ def _merge_driver_merge_and_finish(value, out, new_table,
     == 0 -> keep out; else zero out. The new table is
     cleared either way."""
     for clone in list(new_table._nodes()):
-        if arg7_map.find(clone.key) is None:
+        if _find_strict(arg7_map, clone.key) is None:
             arg7_map.index(clone.key).set(clone.value)
     new_table.clear()
     if (value.code & 0xFF) != 0:
