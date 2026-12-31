@@ -68,8 +68,8 @@ def compare(deps):
                 body[i] == tgt[i] for i in range(len(body)) if i not in masked),
         }
         out.append(row)
-        print(json.dumps(row))
-    json.dump(out, open(RESULTS, "w"), indent=1)
+        print(json.dumps(row, sort_keys=True))
+    json.dump(out, open(RESULTS, "w"), indent=1, sort_keys=True)
     open(RESULTS, "a").write("\n")
 
 
