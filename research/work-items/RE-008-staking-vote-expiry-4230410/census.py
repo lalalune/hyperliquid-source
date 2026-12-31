@@ -165,7 +165,7 @@ def main():
     doc = dict(target=NODE, compiler=version, flags=FLAGS, source=sha(src), helper=sha(COMMON.read_bytes()),
                lock=sha(util.MANIFEST.with_name('Cargo.lock').read_bytes()), records=rows,
                strict_signer=negative[SIGNER][1].hex(), strict_fields=negative[SIGNER][2])
-    for file, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', body)]:
+    for file, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', body)]:
         if sys.argv[1:] == ['--write']:
             (HERE/file).write_bytes(data)
         check((HERE/file).read_bytes() == data, file)
