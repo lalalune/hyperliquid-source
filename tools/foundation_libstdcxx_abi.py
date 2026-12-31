@@ -16,6 +16,24 @@ import os
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 TARGET_RELATIVE = os.path.join("artifacts", "node", "115", "hl-node")
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TARGET_SIZE = 105896032
@@ -195,7 +213,7 @@ def read_elf_sections(data):
             need(entry["offset"] + entry["size"] <= len(data), "section %r is outside the file" % label)
         else:
             need(entry["offset"] <= len(data), "section %r starts outside the file" % label)
-        sections.setdefault(label, []).append(entry)
+        _setdefault_strict(sections, label, []).append(entry)
     return sections
 
 
