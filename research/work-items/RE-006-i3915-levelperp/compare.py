@@ -421,7 +421,7 @@ def replay(engines):
             else:
                 expected = result
         counts[str(expected[1])] += 1
-        fields = [json.dumps(o, separators=(',',':')) for o in (asdict(case),expected)]
+        fields = [json.dumps(o, separators=(',',':'), sort_keys=True) for o in (asdict(case),expected)]
         traces.append(str(i)+'\t'+'\t'.join(fields))
     cov = [coverage(e, s) for e,s in zip(engines,seen)]
     check(cov[0] == cov[1] and cov[2] == cov[3], 'pair coverage')
@@ -630,7 +630,7 @@ def main():
     meta['controls'] = [controls(m,i>1) for i,m in enumerate(all_engines)]
     print('Controls detected per program', [len(t) for t in meta['controls']])
     def encoded(o):
-        return (json.dumps(o,indent=2)+'\n').encode()
+        return (json.dumps(o,indent=2, sort_keys=True)+'\n').encode()
     outputs = {
         HERE/'records.json':encoded(meta), HERE/'traces.tsv':traces, HERE/'unplaced.bin':b''.join(symbols),
         HERE/'synthetic.bin':b''.join(e.code for e in rust), HERE/'rejected.bin':negative,
