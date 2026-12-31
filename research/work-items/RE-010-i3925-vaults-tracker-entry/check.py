@@ -300,7 +300,7 @@ def main():
                             length=len(b),object_sha256=v.sha(b),fields=[r['offset'] for r in rs]))
     print('seven alternate key assignments, low-bit flips, shifted starts, masks and truncations rejected')
     doc = dict(target_sha256=v.TARGET_SHA256,region=proof,records=records,unmatched_calls=entries)
-    files = {'placed.bin':placed,'object.bin':unlinked,'records.json':(json.dumps(doc,indent=1)+'\n').encode()}
+    files = {'placed.bin':placed,'object.bin':unlinked,'records.json':(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode()}
     for key,b in files.items():
         if args.write:
             (HERE/key).write_bytes(b)
