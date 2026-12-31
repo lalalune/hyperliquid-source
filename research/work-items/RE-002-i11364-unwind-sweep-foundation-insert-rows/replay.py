@@ -175,14 +175,14 @@ def main():
         if args.write:
             file.write_bytes(data.encode())
         require(file.read_bytes() == data.encode(), file.name)
-    print("Linux x86-64 node #115", uc.SHA256)
-    print("Fresh builds" if args.objects else "Saved records")
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print("Fresh builds" if args.objects else "Saved records", flush=True)
     for r in doc["rows"]:
         a = r["start"]
-        print(hex(a), CRATES[a], SIZES[a], "bytes, unwind equal, original CFA +4")
-    print(sum(SIZES.values()), "bytes,", sum(len(r["relocations"]) for r in doc["rows"]), "operands")
+        print(hex(a), CRATES[a], SIZES[a], "bytes, unwind equal, original CFA +4", flush=True)
+    print(sum(SIZES.values()), "bytes,", sum(len(r["relocations"]) for r in doc["rows"]), "operands", flush=True)
     for pair in report:
-        print(pair["left"], pair["right"], len(pair["shifts"]), "state offsets,", pair["references"], "references")
+        print(pair["left"], pair["right"], len(pair["shifts"]), "state offsets,", pair["references"], "references", flush=True)
 
 
 if __name__ == "__main__":
