@@ -245,7 +245,7 @@ if __name__ == "__main__":
     print(len(rows), "distinct FDEs", pos, "bytes", equal, "raw", fields, "fields", pos-4*fields, "outside")
     print("tables", list(data["tables"]), "450 cells, rejected", len(data["rejected"]))
     print("controls", data["controls"])
-    for name, raw in (("bodies.bin", blob), ("records.json", (json.dumps(data, indent=2)+"\n").encode())):
+    for name, raw in (("bodies.bin", blob), ("records.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode())):
         if args.write:
             (HERE/name).write_bytes(raw)
         assert raw == (HERE/name).read_bytes()
