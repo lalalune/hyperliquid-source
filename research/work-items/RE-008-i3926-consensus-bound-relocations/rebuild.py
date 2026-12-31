@@ -307,7 +307,7 @@ def main() -> None:
     args = parser.parse_args()
 
     placed_bin, rejected_bin, doc = build_comparison()
-    comp_bytes = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     if args.write:
         (PACKET_DIR / "placed.bin").write_bytes(placed_bin)
