@@ -94,6 +94,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -598,7 +618,7 @@ def slots(data):
     rela = rela_entries(data)
     records = {}
     for name, slot in SLOTS.items():
-        rows = rela.get(slot)
+        rows = _get_strict(rela, slot)
         check(bool(rows), f'slot {name} {slot:#x} has no relocation')
         typ, sym, add = rows[0]
         record = {'slot': hex(slot), 'type': typ,
@@ -863,7 +883,7 @@ def indirect_reference_census(data):
         if text[i] == 0xff and text[i + 1] == 0x15:
             disp = struct.unpack_from('<i', text, i + 2)[0]
             slot = base + i + 6 + disp
-            if rel.get(slot) in spawn_set:
+            if _get_strict(rel, slot) in spawn_set:
                 slot_calls += 1
         if (text[i] in (0x48, 0x4c) and text[i + 1] == 0x8d
                 and (text[i + 2] & 0xc7) == 0x05):
