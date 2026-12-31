@@ -153,7 +153,7 @@ def main():
     require(listed == {p.name for p in PACKET.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256'}, 'complete manifest')
     print(json.dumps({'result': 'PASS', 'target_sha256': SHA,
           'full_fdes_inspected': 4, 'new_registered_bytes': 0,
-          'live_registry_overlaps': ownership(), 'rejected_controls': rejected}, indent=2))
+          'live_registry_overlaps': ownership(), 'rejected_controls': rejected}, indent=2), flush=True)
 
 if __name__ == '__main__':
     main()
