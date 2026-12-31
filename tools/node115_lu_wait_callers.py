@@ -80,6 +80,23 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-wait-callers")
 PACKET_DIR = PACKET
@@ -1847,7 +1864,7 @@ def main():
             i = bisect.bisect_right(starts, s) - 1
             if i < 0 or not sorted_fdes[i][0] <= s < sorted_fdes[i][1]:
                 raise ValueError("census site %#x is in no FDE" % s)
-            groups.setdefault(sorted_fdes[i], []).append(s)
+            _setdefault_strict(groups, sorted_fdes[i], []).append(s)
         dist = collections.Counter(len(v) for v in groups.values())
         check("caller FDE count", len(groups) == 385, len(groups))
         check("sites-per-FDE distribution",
