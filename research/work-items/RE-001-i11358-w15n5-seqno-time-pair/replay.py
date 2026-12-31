@@ -63,12 +63,12 @@ def main():
     require(calls=={0x5f38c17:0x61bd540,0x5f38c3c:0x61bd540,0x5f38cce:0x61cf670,0x5f38d03:0x63f0d70},'decode call closure')
     callers=[i.address for i in cs.disasm(bytes.fromhex((P/'5f3a2e0.hex').read_text()),0x5f3a2e0) if i.mnemonic=='call' and i.op_str=='0x5f38be0']
     require(len(callers)==1,'Add(string) caller')
-    print('Target SHA-256:',SHA)
-    print('Static bodies, literals, direct calls and target-byte corruption control: PASS')
-    print('Add(string) call site:',hex(callers[0]))
-    print(run(['rustc','+1.95.0','--version'],text=True).strip())
-    print(run(['g++','--version'],text=True).splitlines()[0])
-    print(run(['objdump','--version'],text=True).splitlines()[0])
+    print('Target SHA-256:',SHA, flush=True)
+    print('Static bodies, literals, direct calls and target-byte corruption control: PASS', flush=True)
+    print('Add(string) call site:',hex(callers[0]), flush=True)
+    print(run(['rustc','+1.95.0','--version'],text=True).strip(), flush=True)
+    print(run(['g++','--version'],text=True).splitlines()[0], flush=True)
+    print(run(['objdump','--version'],text=True).splitlines()[0], flush=True)
     (P/'.scratch').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=P/'.scratch',prefix='replay-') as tmp:
         d=Path(tmp)
@@ -99,8 +99,8 @@ def main():
         rows=[tuple(map(int,line.split())) for line in reference.splitlines()]
         require(len(rows)==len(cases),'output cardinality')
         for n,(_,expected) in enumerate(gold): require(rows[n]==expected,'golden '+str(n))
-        print('Offline cases:',len(cases),'output sha256:',digest(reference.encode()))
-        print('Golden outcomes:',json.dumps(rows[:len(gold)]))
+        print('Offline cases:',len(cases),'output sha256:',digest(reference.encode()), flush=True)
+        print('Golden outcomes:',json.dumps(rows[:len(gold)]), flush=True)
         # Real compiled negative controls, not a bypassed comparator.
         source=(P/'candidate.rs').read_text()
         mutants={
@@ -114,12 +114,12 @@ def main():
             output=run([d/name],input=payload,text=True)
             require(output!=reference,'undetected mutant '+name)
             count=sum(a!=b for a,b in zip(reference.splitlines(),output.splitlines()))
-            print('Rejected compiled mutant:',name,'differing cases:',count)
+            print('Rejected compiled mutant:',name,'differing cases:',count, flush=True)
         native=bytes.fromhex((P/'5f38be0.hex').read_text())
         for label,path,symbol in [('Rust',d/'candidate.o','decode_pair'),('C++',d/'reference.o','_ZN7rocksdb18SeqnoToTimeMapping13SeqnoTimePair6DecodeERNS_5SliceE')]:
             raw=body(path,symbol)
-            print('Full-body comparison:',json.dumps({'language':label,'target_length':len(native),'candidate_length':len(raw),'candidate_sha256':digest(raw),'raw_equal':raw==native,'normalization':'none','ABI_equal_claim':False},sort_keys=True))
-            print(label+' fresh full body hex:',raw.hex())
+            print('Full-body comparison:',json.dumps({'language':label,'target_length':len(native),'candidate_length':len(raw),'candidate_sha256':digest(raw),'raw_equal':raw==native,'normalization':'none','ABI_equal_claim':False},sort_keys=True), flush=True)
+            print(label+' fresh full body hex:',raw.hex(), flush=True)
             if label == 'C++':
                 with path.open('rb') as stream:
                     elf=ELFFile(stream)
@@ -142,12 +142,12 @@ def main():
                 changed=bytearray(raw);changed[0]^=1
                 for r in reloc: changed[r['offset']:r['offset']+4]=bytes(4)
                 require(changed!=masked_target,'normalized comparator corruption control')
-                print('Fresh C++ relocation-normalized complete body: PASS; nonrelocation corruption: rejected')
-                print('Fresh C++ relocation records:',json.dumps(reloc,sort_keys=True))
+                print('Fresh C++ relocation-normalized complete body: PASS; nonrelocation corruption: rejected', flush=True)
+                print('Fresh C++ relocation records:',json.dumps(reloc,sort_keys=True), flush=True)
         run(['g++',*flags,'-c',V/'util/coding.cc','-o',d/'coding.o'])
         helper=body(d/'coding.o','_ZN7rocksdb14GetVarint64PtrEPKcS1_Pm')
         require(helper==bytes.fromhex((P/'61bd540.hex').read_text()),'fresh varint helper raw bytes')
-        print('Fresh C++ varint helper complete raw bytes: PASS',len(helper),digest(helper))
-        print('All source-only offline checks: PASS; no target execution')
+        print('Fresh C++ varint helper complete raw bytes: PASS',len(helper),digest(helper), flush=True)
+        print('All source-only offline checks: PASS; no target execution', flush=True)
 
 if __name__=='__main__': main()
