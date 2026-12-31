@@ -220,7 +220,7 @@ def rebuild(args, tmp):
                   display_witness=witness, controls=controls, code_bytes=len(image), code_sha256=digest(image),
                   text_layout=dict(start=prior_start, end=end, bytes=len(full), padding=len(full)-len(image),
                                    sha256=digest(full)), records=records)
-    return {"linked-code.bin": image, "linked-comparison.json": (json.dumps(result, indent=2) + "\n").encode()}
+    return {"linked-code.bin": image, "linked-comparison.json": (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()}
 
 
 def main():
