@@ -247,8 +247,9 @@ def render(result):
         # it appears.
         if type(value) in (str, int, bool, type(None)):
             return
-        if type(value) is float and math.isfinite(value):
-            return
+        # No other float location is measured (see above):
+        # this arm accepted any finite float anywhere and
+        # rendered it as if bind had measured it there.
         if type(value) is list:
             if id(value) in active:
                 raise ValueError('render requires exact evidence values')
