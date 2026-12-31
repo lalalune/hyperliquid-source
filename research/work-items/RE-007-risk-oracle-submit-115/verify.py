@@ -370,7 +370,7 @@ def stable_record(raw):
             seen.add(pos)
             row['symbol'] = prefix+'<hash>E'
     require(seen==set(helpers),'private wrapper set')
-    return json.dumps(doc,indent=2)
+    return json.dumps(doc,indent=2, sort_keys=True)
 
 
 def verify_export(saved, replay):
@@ -386,7 +386,7 @@ def check_record_controls(raw):
         row, = (r for r in doc['relocations'] if r['offset']==0x3bc)
         key,old,new = change
         row[key] = row[key].replace(old,new) if key=='symbol' else new
-        reject(pattern,verify_export,raw,json.dumps(doc))
+        reject(pattern,verify_export,raw,json.dumps(doc, sort_keys=True))
 
 
 def main():
@@ -451,7 +451,7 @@ def main():
     result = dict(target_sha256=sha(data),reference=dur['BASE'],**primary,helpers=records,
                   inputs=inputs,callers=USERS,tracker_slot=0x64e79c8,destinations=destinations,
                   locations=LOCATIONS,fixtures=EXPECTED)
-    for name,raw in [('submit.bin',body),('records.json',(json.dumps(result,indent=2)+'\n').encode())]:
+    for name,raw in [('submit.bin',body),('records.json',(json.dumps(result,indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(raw)
         if name == 'records.json':
