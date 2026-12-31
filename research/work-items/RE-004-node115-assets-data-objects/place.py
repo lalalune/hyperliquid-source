@@ -92,8 +92,8 @@ def main():
     else:
         keep = {r["va"] for r in json.loads((HERE / "records.json").read_text())["records"]}
     records, payload = S.build(node, doc, out, keep)
-    text = json.dumps(dict(target_sha256=S.SHA256, records=records, pointer_tables=S.pointer_tables(out)), indent=1) + "\n"
-    shard = json.dumps(dict(schema_version=1, windows=[], data_windows=rows(records, payload)), indent=1) + "\n"
+    text = json.dumps(dict(target_sha256=S.SHA256, records=records, pointer_tables=S.pointer_tables(out)), indent=1, sort_keys=True) + "\n"
+    shard = json.dumps(dict(schema_version=1, windows=[], data_windows=rows(records, payload)), indent=1, sort_keys=True) + "\n"
     if write:
         (HERE / "records.json").write_text(text)
         (HERE / "placed.bin").write_bytes(payload)
