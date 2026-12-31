@@ -186,7 +186,7 @@ def register(doc, files):
 if __name__ == '__main__':
     assert __debug__ and sys.argv[4:] in ([], ['--register'])
     doc, blob = check(*map(Path, sys.argv[1:4]))
-    files = {HERE/'comparison.json': (json.dumps(doc, indent=2)+'\n').encode(), HERE/'bodies.bin': blob}
+    files = {HERE/'comparison.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode(), HERE/'bodies.bin': blob}
     if sys.argv[4:]:
         register(doc, files)
     else:
