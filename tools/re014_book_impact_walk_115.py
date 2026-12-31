@@ -1022,7 +1022,7 @@ def generate(walks, nexts, scales, probe, sample):
                                      [line.split("\t") for line in sample_rows["next"]]),
         "cases-scale-sample.tsv": tsv(("label", "fields_0x00_to_0x70", "outcome"),
                                       [line.split("\t") for line in sample_rows["scale"]]),
-        "measure.json": json.dumps(measure, indent=1, sort_keys=True) + "\n",
+        "measure.json": json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n",
     }
 
 
