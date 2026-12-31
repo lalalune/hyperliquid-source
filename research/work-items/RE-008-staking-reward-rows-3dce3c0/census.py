@@ -287,7 +287,7 @@ def main():
                sources=[sha(s.encode()) for s in (up, down)], records=[row], context=matches,
                gaps=gaps, data=data, tests=tests, masked_hits=hits, controls=controls,
                slots={hex(k):hex(v) for k,v in SLOTS.items()}, outer=frames[0x422c320])
-    for file, buf in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for file, buf in [("bodies.bin", raw), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE/file).write_bytes(buf)
         check((HERE/file).read_bytes() == buf, file)
