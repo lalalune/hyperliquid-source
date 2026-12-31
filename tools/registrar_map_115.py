@@ -10,6 +10,26 @@ The model is a small explicit-memory simulation: flat address-keyed
 fields plus an allocation log, so tests can assert the exact operation
 sequence the binary performs.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 # --- pinned constants (see records.json) -----------------------------------
 
@@ -166,8 +186,7 @@ class Memory:
 
     def get(self, addr, off, default=None):
         _require_fields(self, "fields", "blobs", "cells", "next_addr", "ops")
-        return self.fields.get(
-            (_addr(addr) + _size(off, "offset"))
+        return _get_strict(self.fields, (_addr(addr) + _size(off, "offset"))
             & ((1 << 64) - 1), default)
 
 
@@ -188,18 +207,18 @@ class StdString:
 
     @property
     def ptr(self):
-        value = self.mem.get(self.addr, STR_PTR)
+        value = _get_strict(self.mem, self.addr, STR_PTR)
         return None if value is None else _addr(value, "string pointer")
 
     @property
     def length(self):
-        value = self.mem.get(self.addr, STR_LEN)
+        value = _get_strict(self.mem, self.addr, STR_LEN)
         return None if value is None else _size(value,
                                                 "string length")
 
     @property
     def capacity(self):
-        value = self.mem.get(self.addr, STR_CAP)
+        value = _get_strict(self.mem, self.addr, STR_CAP)
         return None if value is None else _size(value,
                                                 "string capacity")
 
@@ -212,8 +231,8 @@ class StdString:
 
     def value(self):
         if self.is_local():
-            return self.mem.blobs.get(self.sso_buffer, "")
-        return self.mem.blobs.get(self.ptr, "")[:self.length]
+            return _get_strict(self.mem.blobs, self.sso_buffer, "")
+        return _get_strict(self.mem.blobs, self.ptr, "")[:self.length]
 
 
 def string_assign(mem, obj_addr, cstr):
@@ -269,7 +288,7 @@ class StdFunction:
 
     @property
     def manager(self):
-        return self.mem.get(self.addr, FN_MANAGER)
+        return _get_strict(self.mem, self.addr, FN_MANAGER)
 
 
 class RegistrarNode:
@@ -290,7 +309,7 @@ class RegistrarNode:
 
     @property
     def nxt(self):
-        return self.mem.get(self.addr, NODE_NXT)
+        return _get_strict(self.mem, self.addr, NODE_NXT)
 
     @nxt.setter
     def nxt(self, value):
@@ -367,7 +386,7 @@ class RegistrarMap:
                 raise ValueError("cyclic registrar chain")
             seen.add(node)
             out.append(node)
-            node = self.mem.get(node, NODE_NXT)
+            node = _get_strict(self.mem, node, NODE_NXT)
         return out
 
 
@@ -412,10 +431,10 @@ def ctor_replay(reg, add_library):
     node = reg.before_begin
     while not _is_null_qword(node):
         name = StdString(reg.mem, node + NODE_KEY).value()
-        creator = reg.mem.get(node + NODE_VALUE, FN_MANAGER)
+        creator = _get_strict(reg.mem, node + NODE_VALUE, FN_MANAGER)
         visited.append((name, creator))
         add_library(name, creator)
-        node = reg.mem.get(node, NODE_NXT)
+        node = _get_strict(reg.mem, node, NODE_NXT)
     return visited
 
 
@@ -437,25 +456,25 @@ def map_destroy(mem, reg):
     count = _size(reg.bucket_count, "bucket count")
     buckets = _addr(reg.buckets, "buckets")
     for node in reg.chain():
-        manager = mem.get(node + NODE_VALUE, FN_MANAGER)
+        manager = _get_strict(mem, node + NODE_VALUE, FN_MANAGER)
         if not _is_null_qword(manager) and not callable(manager):
             raise ValueError("node manager must be callable or None")
         key = StdString(mem, node + NODE_KEY)
         if not key.is_local():
             if key.ptr is None or key.capacity is None \
-                    or mem.cells.get(key.ptr) != key.capacity + 1:
+                    or _get_strict(mem.cells, key.ptr) != key.capacity + 1:
                 raise ValueError("key string heap cell is inconsistent")
-        if mem.cells.get(node) != NODE_SIZE:
+        if _get_strict(mem.cells, node) != NODE_SIZE:
             raise ValueError("node cell is inconsistent")
     if buckets != reg.single_bucket \
-            and mem.cells.get(buckets) != count * 8:
+            and _get_strict(mem.cells, buckets) != count * 8:
         raise ValueError("bucket array cell is inconsistent")
     destroyed = []
     node = reg.before_begin
     while not _is_null_qword(node):
         node = _addr(node, "node address")
-        manager = mem.get(node + NODE_VALUE, FN_MANAGER)
-        nxt = mem.get(node, NODE_NXT)
+        manager = _get_strict(mem, node + NODE_VALUE, FN_MANAGER)
+        nxt = _get_strict(mem, node, NODE_NXT)
         name = StdString(mem, node + NODE_KEY).value()
         called = False
         if not _is_null_qword(manager):
