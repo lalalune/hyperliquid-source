@@ -148,7 +148,7 @@ def main():
                   xrefs=chain, fallback=im.blob[q:q+96].hex(), slots=slots, unwind=frames, copies=copies, twin_bindings=bindings,
                   unmatched=dict(symbol=caller, source_hex=parent.hex(), calls=refs),
                   negative=dict(source_hex=negative.hex(), differences=diff))
-    data = json.dumps(dict(target_sha256=c.TARGET, records=[record]), indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=c.TARGET, records=[record]), indent=2, sort_keys=True) + "\n"
     for path, raw in [(HERE / "census.json", data.encode()), (HERE / "bodies.bin", body)]:
         if args.save:
             path.write_bytes(raw)
