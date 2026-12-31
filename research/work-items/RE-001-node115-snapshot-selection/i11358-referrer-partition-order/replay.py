@@ -103,7 +103,7 @@ def check(code,verbose=False):
                                ([1]*(n-1)+[2],0)]:
                 counts.append(partition(code,keys,pivot,inclusive))
             if verbose:
-                print(n,'<=' if inclusive else '<','prefix lengths',*counts)
+                print(n,'<=' if inclusive else '<','prefix lengths',*counts, flush=True)
 
 
 check(ins,True)
