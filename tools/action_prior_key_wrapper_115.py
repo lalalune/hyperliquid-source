@@ -1118,6 +1118,8 @@ def main(argv=None):
     ap.add_argument('--out', required=True)
     ap.add_argument('--binary', default=str(BINARY))
     args = ap.parse_args(argv)
+    if not Path(args.out).parts:
+        ap.error('--out must not be empty')
     data, text = load_binary(args.binary)
     stats, ctl = write_outputs(args.out, data, text)
     print('cases=%d mismatches=%d controls=%d detected=%d' % (
