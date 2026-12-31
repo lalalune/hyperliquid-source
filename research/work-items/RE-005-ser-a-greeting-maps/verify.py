@@ -34,6 +34,15 @@ LITERALS = {0x2CE1FBB: 0x60F7B7, 0x2CE1FCE: 0x456BB0}
 SORT_SLOTS = {0x2DAFE14: 0x64E8640, 0x2DD276E: 0x64E8668}
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def edges(read, relative):
     found = {}
     for prefix, sites in [("e8", CALLS), ("488d15", ROWS), ("488d05", LITERALS), ("ff15", SORT_SLOTS)]:
@@ -155,7 +164,7 @@ def main():
     parser.add_argument("--rebuild", action="store_true")
     parser.add_argument("--crate", action="store_true", help="also compile the current fork")
     args = parser.parse_args()
-    saved = json.loads((HERE / "records.json").read_text())
+    saved = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_221_0104)
     verify(saved, *V["target"](), build() if args.rebuild else None)
     print(saved["compiler"], "ThinLTO", saved["target"])
     print("GreetingHash, tags 0..2, verified FDEs", len(saved["fdes"]))
