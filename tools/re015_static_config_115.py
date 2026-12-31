@@ -1001,7 +1001,7 @@ def collect(data):
       'reader-cases.tsv':tsv(['case','scope','read_error','parser_tag','value','selected_outcome'],reader_rows),
       'value-dispatch.tsv':tsv(['index','name','jump_slot_va','jump_slot_offset','jump_bytes','leaf_va','leaf_offset','leaf_bytes','output_byte','success_va'],value_rows),
       'table-refs.tsv':tsv(['role','lea_va','file_offset','bytes','target_va','selected_entries'],table_refs),
-      'summary.json':(json.dumps(summary,indent=2,sort_keys=True)+'\n').encode('utf-8'),
+      'summary.json':(json.dumps(summary,indent=2,sort_keys=True, allow_nan=False)+'\n').encode('utf-8'),
     }
     return files, summary
 
@@ -1021,7 +1021,7 @@ def main():
     if args.compare_94 is not None:
         secs=sections(data)
         names,_,_=name_rows(data,secs,relative_relocations(data,secs))
-        print(json.dumps(compare_94(args.compare_94.read_bytes(),names),indent=2,sort_keys=True))
+        print(json.dumps(compare_94(args.compare_94.read_bytes(),names),indent=2,sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
