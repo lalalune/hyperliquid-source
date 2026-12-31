@@ -469,7 +469,7 @@ def derive(image, only=None, write=False):
         want = [member[k] for k in case['keys'] if k in member]
         require(case['ips'] == want, 'replay', f"{case['chain']} {case['case']} is not ascending-key order")
     if write:
-        CASES.write_text(''.join(json.dumps(c, separators=(',', ':')) + '\n' for c in cases))
+        CASES.write_text(''.join(json.dumps(c, separators=(',', ':'), sort_keys=True) + '\n' for c in cases))
     stored = committed()
     if only is not None:
         stored = [c for c in stored if (c['chain'], c['case']) in only]
@@ -532,7 +532,7 @@ def controls(image):
 def main():
     image = x.load_image()
     facts = derive(image, write='--write' in sys.argv)
-    print(json.dumps(facts, indent=1))
+    print(json.dumps(facts, indent=1, sort_keys=True))
     rejected = 0
     for name, patches, check in controls(image):
         try:
