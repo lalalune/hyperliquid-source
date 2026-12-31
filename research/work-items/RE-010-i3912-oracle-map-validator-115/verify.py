@@ -275,6 +275,6 @@ if __name__ == '__main__':
             raise ValueError('undetected lookup relocation change')
         print('9 changed lookup relocations rejected')
     if args.write:
-        JOINT.write_text(json.dumps(update, indent=1) + '\n')
+        JOINT.write_text(json.dumps(update, indent=1, sort_keys=True) + '\n')
     else:
         require(update == json.loads(JOINT.read_bytes()), 'different joint build')
