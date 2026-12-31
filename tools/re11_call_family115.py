@@ -20,6 +20,24 @@ import pathlib
 import struct
 import sys
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -535,7 +553,7 @@ class Machine:
                 self.push(self.regs[f["r"]])
         elif 0x58 <= op <= 0x5f:
             if size == 16:
-                self.set_reg(f["r"], 16, self.pop(2), f)
+                self.set_reg(f["r"], 16, _pop_strict(self, 2), f)
             else:
                 self.regs[f["r"]] = self.pop()
         elif op == 0x98:  # cbw/cwde/cdqe: sign-extend accumulator from half width
@@ -1094,7 +1112,7 @@ def range_model(w, memwords, shift, expand, mut=frozenset()):
         need = wd(end)
         if need > memwords:
             ev.append(("expand", need))
-            st = expand.pop(0)
+            st = _pop_strict(expand, 0)
             if st:
                 return ("err", st, ev)
         if o + ln > M64 and "overflow_clamp" not in mut:
@@ -1112,7 +1130,7 @@ def range_model(w, memwords, shift, expand, mut=frozenset()):
         need = wd(end)
         if need > memwords:
             ev.append(("expand", need))
-            st = expand.pop(0)
+            st = _pop_strict(expand, 0)
             if st:
                 return ("err", st, ev)
         if o + ln > M64 and "overflow_clamp" not in mut:
@@ -1269,7 +1287,7 @@ def setup(m, c, fill=STACK_FILL):
 
     def grow(mc):
         events.append(("expand", mc.regs[7] - INTERP_AT, mc.regs[6] - INTERP_AT, mc.regs[2] - HOST_AT, mc.regs[1]))
-        mc.regs[0] = expand.pop(0)
+        mc.regs[0] = _pop_strict(expand, 0)
         clobber(mc)
 
     def host(which):
