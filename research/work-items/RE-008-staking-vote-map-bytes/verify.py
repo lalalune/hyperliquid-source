@@ -181,7 +181,7 @@ if __name__ == "__main__":
         print(tag, hex(row["start"]), row["raw_equal"], "raw,", len(code)-masks,
               "unmasked equal,", len(code), "placed. Control", len(short), hex(prior))
     report = dict(target_sha256=state.SHA, records=records)
-    for file, content in [("census.json", (json.dumps(report, indent=2)+"\n").encode()), ("bodies.bin", bodies)]:
+    for file, content in [("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", bodies)]:
         if args.write:
             (HERE/file).write_bytes(content)
         assert (HERE/file).read_bytes() == content
