@@ -24,6 +24,23 @@ import json
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as cpu  # noqa: E402
@@ -59,7 +76,7 @@ def load_image():
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ToolError("node #115 binary digest mismatch")
     image = cpu.Image(data)
-    image.slots.setdefault(SLOT_MEMCPY, MEMCPY)
+    _setdefault_strict(image.slots, SLOT_MEMCPY, MEMCPY)
     return image
 
 
@@ -524,12 +541,12 @@ def run_machine(image, body, case, patches=()):
     try:
         m.run(m.pc)
     except Halt as h:
-        COVER.setdefault(body, set()).update(m.seen)
+        _setdefault_strict(COVER, body, set()).update(m.seen)
         return h.how, env
     except cpu.Done as d:
         if d.how != "ret":
             raise ToolError(f"unexpected stop {d.how}")
-    COVER.setdefault(body, set()).update(m.seen)
+    _setdefault_strict(COVER, body, set()).update(m.seen)
     if m.regs[cpu.RSP] != cpu.STACK + 8:
         raise ToolError("stack not balanced at return")
     return m.regs[cpu.RAX], env
@@ -602,7 +619,7 @@ def cases(body):
             case.update(path=path, name=name, ctag=ctag, tag=(k // 4) % 4 if body == "B" else 0,
                         parent_rc=parent, write_rc=write, extra=extra, conv_rc=0x5a00 + (k & 0xff))
             for key, val in (("gcap", 0), ("jcap", 0x80), ("jerr", 0), ("jecap", 0x80), ("alloc_ok", True)):
-                case.setdefault(key, val)
+                _setdefault_strict(case, key, val)
             case["rmp_calls"] = list(sc["rmp_calls"])
             yield k, case
             k += 1
