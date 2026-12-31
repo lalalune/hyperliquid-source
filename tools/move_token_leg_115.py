@@ -140,10 +140,17 @@ REFERENCES = (
 
 
 def call_target(data, va):
+    if type(data) is not bytes or type(va) is not int or not 0 <= va <= (1 << 64) - 5:
+        raise ValueError('call target requires exact bytes data and a qword va with room for the call')
     raw = read_va(data, va, 5)
+    if type(raw) is not bytes or len(raw) != 5:
+        raise ValueError('call target read is truncated')
     if raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
-    return va + 5 + struct.unpack_from('<i', raw, 1)[0]
+    target = va + 5 + struct.unpack_from('<i', raw, 1)[0]
+    if not 0 <= target < (1 << 64):
+        raise ValueError('call target is outside the address space')
+    return target
 
 
 def location(data, rel, va):
