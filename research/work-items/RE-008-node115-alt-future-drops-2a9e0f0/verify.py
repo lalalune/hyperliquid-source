@@ -56,6 +56,15 @@ VTABLES = {0x64478d8: 0x2a9e0f0, 0x64478b8: 0x2a9fca0, 0x64b8c40: 0x5a3ede0, 0x6
 CONTROL = ("futures.rs", 'slow! { "C": Counter', 'slow! { "C-unwind": Counter')
 
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def build(edit=None):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         tmp = Path(tmp)
@@ -164,7 +173,7 @@ def main():
                 (HERE / name).write_text(text + "\n")
             check((HERE / name).read_text() == text + "\n", name)
         print("two fresh offline builds agree; the source control differs")
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_219_0004)
     flips = self_test(target, doc, bytes.fromhex((HERE / "rebuilt.hex").read_text()))
     for r in doc["records"]:
         c = r["comparison"]
