@@ -136,7 +136,7 @@ def run(folder, write):
         check(diff, mode)
         print("control", mode, len(other), "state", hex(state_offset(other)), cert.sha(other))
     report = dict(target_sha256=SHA, records=records, lsda_hex=frame[2].hex())
-    for file, raw in [("bodies.bin", body), ("census.json", (json.dumps(report, indent=2)+"\n").encode())]:
+    for file, raw in [("bodies.bin", body), ("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/file).write_bytes(raw)
         check((HERE/file).read_bytes() == raw, file)
