@@ -1004,13 +1004,13 @@ def generate(out_dir):
         "mutants": {"map": MAP_MUT, "install": INSTALL_MUT},
         "control_cases": {"map": CONTROL_CASES, "install": INSTALL_CONTROL_CASES},
     }
-    (out / "constants.json").write_text(json.dumps(consts, indent=1, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=1, sort_keys=True, allow_nan=False) + "\n")
     summary.update({"cases": n_cases, "mismatches": n_bad, "negative_controls": n_ctl, "negative_detected": n_det,
                     "survivors": len(survivors),
                     "evaluated_instructions": sum(v["steps"] for v in summary["functions"].values())})
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     (out / "measure.json").write_text(json.dumps({"cases": n_cases, "negative_controls": n_ctl, "negative_detected": n_det,
-                                                  "mismatches": n_bad}, indent=1, sort_keys=True) + "\n")
+                                                  "mismatches": n_bad}, indent=1, sort_keys=True, allow_nan=False) + "\n")
     names = sorted(p.name for p in out.iterdir() if p.is_file() and p.name not in ("MANIFEST.sha256", "README.md"))
     if (out / "README.md").exists():
         names.append("README.md")
