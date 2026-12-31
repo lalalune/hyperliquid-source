@@ -56,7 +56,7 @@ def main():
            "comparison": metrics, "corruptions_rejected": counts}
     proof = {"target_sha256": base.TARGET, "rustc": "1.95.0", "records": [row],
              "shared_control": {"size": len(shared), "sha256": base.digest(shared)}}
-    for name, data in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", body.hex())):
+    for name, data in (("bindings.json", json.dumps(proof, indent=2, sort_keys=True)), ("rebuilt.hex", body.hex())):
         if args.save:
             (HERE / name).write_text(data + "\n")
         base.require((HERE / name).read_text() == data + "\n", "archive differs: " + name)
