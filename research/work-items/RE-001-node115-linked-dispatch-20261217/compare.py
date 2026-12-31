@@ -177,7 +177,7 @@ def run():
                             offset=len(blob), linked_sha256=sha(linked), target_sha256=sha(target)))
         blob.extend(linked)
     print("complete bodies", len(records), "bytes", len(blob), "sha256", sha(blob))
-    files = {"linked.hex": blob.hex()+"\n", "records.json": json.dumps(records, indent=2)+"\n"}
+    files = {"linked.hex": blob.hex()+"\n", "records.json": json.dumps(records, indent=2, sort_keys=True)+"\n"}
     for name, contents in files.items():
         path = HERE / name
         if sys.argv[1:] == ["--write"]:
