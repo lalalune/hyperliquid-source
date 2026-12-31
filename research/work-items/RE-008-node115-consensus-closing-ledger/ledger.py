@@ -148,9 +148,9 @@ def main():
         "relocation_fields": {f"{n} {'compared' if g else 'open'}": v for (n, g), v in sorted(fields.items())},
         "referenced_objects": {f"{n} {'compared' if g else 'open'}": v for (n, g), v in sorted(objects.items())},
         "unwind_records": dict(sorted(unwind.items()))}
-    print(json.dumps(result, indent=1))
+    print(json.dumps(result, indent=1, sort_keys=True))
     if "--write" in sys.argv:
-        (HERE / "summary.json").write_text(json.dumps(result, indent=1) + "\n")
+        (HERE / "summary.json").write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
         for name, head, body in (("functions.tsv", ["start", "size", "window", "fields", "fields_compared", "unwind"], functions),
                                  ("data.tsv", ["address", "section", "users", "compared"], listing)):
             with (HERE / name).open("w", newline="") as handle:
