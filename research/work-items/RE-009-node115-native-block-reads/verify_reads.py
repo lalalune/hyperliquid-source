@@ -166,7 +166,7 @@ if __name__ == "__main__":
     params = args.parse_args()
     print(SHA256, "Capstone", cs.__version__)
     report, raw = verify(load_image(), params.directory)
-    for path, text in [(HERE/"records.json", json.dumps(report, indent=2)+"\n"), (HERE/"rebuilt.hex", raw)]:
+    for path, text in [(HERE/"records.json", json.dumps(report, indent=2, sort_keys=True)+"\n"), (HERE/"rebuilt.hex", raw)]:
         if params.write and not same_export(path.read_text(), text):
             path.write_text(text)
         require(same_export(path.read_text(), text), path.name)
