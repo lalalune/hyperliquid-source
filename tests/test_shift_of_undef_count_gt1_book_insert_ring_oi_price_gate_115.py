@@ -26,7 +26,7 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
         m.of = True
         return m
 
-    def check(self, mod, op):
+    def check(self, mod, op, count_one_of=True):
         m = self.machine(mod); m.regs[0] = 1 << 62
         m.step(mod.Insn(0x1000, 4, op, ("r", 0), ("i", 2), 8))
         self.assertIsNone(m.of)
@@ -36,18 +36,24 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
         self.assertIn(m.condition(4), (True, False))
         m = self.machine(mod); m.regs[0] = 1 << 62
         m.step(mod.Insn(0x1000, 4, op, ("r", 0), ("i", 1), 8))
-        self.assertIs(m.of, True)
-        self.assertIs(m.condition(0), True)
+        self.assertIs(m.of, count_one_of)
+        self.assertIs(m.condition(0), count_one_of)
         m = self.machine(mod); m.regs[0] = 5
         m.step(mod.Insn(0x1000, 4, op, ("r", 0), ("i", 0), 8))
         self.assertIs(m.of, True)
         self.assertEqual(m.regs[0], 5)
 
     def test_first_tool(self):
+        # book_insert_ring_115 models no rotate: its decoder SHIFTS
+        # table is {4: shl, 5: shr, 6: shl, 7: sar} and step() halts
+        # on an unmodelled "rol", so no rotate path can retain a
+        # stale OF there. Drive both modelled shift forms instead.
         self.check(a, "shl")
+        self.check(a, "shr", count_one_of=False)
 
     def test_second_tool(self):
         self.check(b, "rol")
+        self.check(b, "shl")
 
 
 if __name__ == "__main__":
