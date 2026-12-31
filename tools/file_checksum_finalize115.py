@@ -340,7 +340,7 @@ def generate(data, dest):
     rows = run_cases(cases)
     aggregate = case_aggregate(rows)
 
-    with (dest / 'windows.tsv').open('w', encoding='utf-8') as handle:
+    with (dest / 'windows.tsv').open('w', encoding='utf-8', newline="\n") as handle:
         handle.write('label\tstart\tend\tbytes\tsha256\n')
         for label, start, end in WINDOWS:
             handle.write(f"{label}\t{start:#x}\t{end:#x}\t{end - start}"
@@ -350,7 +350,7 @@ def generate(data, dest):
     # first structured crc words); the full 2400-case run is summarised
     # in result.json by its aggregate digest.
     sample = rows[:64]
-    with (dest / 'cases.tsv').open('w', encoding='utf-8') as handle:
+    with (dest / 'cases.tsv').open('w', encoding='utf-8', newline="\n") as handle:
         handle.write('idx\tcrc\tprior_len\tprior_hex\tout_hex\n')
         for idx, (crc, prior, out) in enumerate(sample):
             handle.write(f"{idx}\t{crc:#010x}\t{len(prior)}\t"
@@ -432,7 +432,7 @@ def generate(data, dest):
                   'aggregate_sha256': aggregate},
     }
     (dest / 'result.json').write_text(json.dumps(result, indent=2) + '\n',
-                                      encoding='utf-8')
+                                      encoding='utf-8', newline="\n")
 
     records = {
         'target_digest': DIGEST,
@@ -513,7 +513,7 @@ def generate(data, dest):
         ],
     }
     (dest / 'records.json').write_text(json.dumps(records, indent=2) + '\n',
-                                       encoding='utf-8')
+                                       encoding='utf-8', newline="\n")
     return result
 
 
