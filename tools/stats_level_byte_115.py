@@ -10,6 +10,9 @@ four gate shapes and the three instrumented timed-lock helpers, all
 against the pinned binary evidence.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 # --- StatsLevel (v8.1.1 statistics.h L1079-1117) -------------------------
 K_DISABLE_ALL = 0
 K_EXCEPT_HISTOGRAM_OR_TIMERS = 1
@@ -83,6 +86,15 @@ MASK64 = (1 << 64) - 1
 
 
 def _is_null_qword(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # 0x606fbf9 / 0x606ff5f / 0x6070054 / 0x606ca6d / 0x606ca76 /
     # 0x606ccdd / 0x606cce6 / 0x606cf4f / 0x606cf58 test 64-bit pointers against 0.
     return value is None or (type(value) is int and (value & MASK64) == 0)
