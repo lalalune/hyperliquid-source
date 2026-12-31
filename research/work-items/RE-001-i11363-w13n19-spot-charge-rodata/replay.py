@@ -63,7 +63,7 @@ def main():
     run(common+ext+['--emit=obj',str(P/'retain.rs'),'-o',str(obj)])
     run(common+ext+['-C','link-arg=-Wl,--emit-relocs',str(P/'retain.rs'),'-o',str(linked)])
     tests=W/'tests';run(common+ext+['--test',str(P/'retain.rs'),'-o',str(tests)])
-    print(run([str(tests)]).strip())
+    print(run([str(tests)]).strip(), flush=True)
     built=[]
     for path in [obj,linked]:
         be=elf(path);secs=list(be.iter_sections());locations=[];refs=[]
@@ -95,5 +95,5 @@ def main():
     out=json.dumps(result,indent=2)+'\n';(W/'measurements.json').write_text(out)
     if '--capture' in sys.argv:(P/'measurements.json').write_text(out)
     else:equal(result,json.loads((P/'measurements.json').read_text()))
-    print('PASS: exact 35-byte extent; two target copies; object and linked PC32 relocations;',controls,'negative controls')
+    print('PASS: exact 35-byte extent; two target copies; object and linked PC32 relocations;',controls,'negative controls', flush=True)
 if __name__=='__main__':main()
