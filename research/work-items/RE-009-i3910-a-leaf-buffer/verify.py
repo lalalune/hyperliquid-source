@@ -86,7 +86,7 @@ def main():
         row,source=extract(target,out/'release/snapshot-leaf-buffer')
         print('live comparison:',row['comparison'])
         if a.generate:
-            (HERE/'records.json').write_text(json.dumps(dict(target_sha256=v.SHA,row=row),indent=2)+'\n')
+            (HERE/'records.json').write_text(json.dumps(dict(target_sha256=v.SHA,row=row),indent=2, sort_keys=True)+'\n')
             (HERE/'rebuilt.hex').write_text(source.hex()+'\n')
     records=json.loads((HERE/'records.json').read_text()); v.check(records['target_sha256']==v.SHA,'target digest')
     print('archived comparison:',verify(target,records['row'],bytes.fromhex((HERE/'rebuilt.hex').read_text())))
