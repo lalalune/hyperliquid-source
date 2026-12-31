@@ -307,7 +307,7 @@ def generate(base, objects):
     report = dict(target_sha256=TARGET,source_sha256=digest(archive),records=entries,
                   support=helpers,edges=checked,literals=literals,old_model=previous,
                   set_control=set_control,itoa19=controls,wrong_key=wrong_key)
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),"bodies.bin":archive}
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),"bodies.bin":archive}
 
 
 def main():
