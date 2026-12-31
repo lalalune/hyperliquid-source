@@ -88,7 +88,7 @@ def main():
     obj = build(True)
     check(obj == build(False), "two fresh objects")
     data, code = verify(Object(obj), Target())
-    for name, result in (("records.json", json.dumps(data, indent=2)), ("rebuilt.hex", code.hex())):
+    for name, result in (("records.json", json.dumps(data, indent=2, sort_keys=True)), ("rebuilt.hex", code.hex())):
         path = HERE / name
         if sys.argv[1:] == ["--write"]:
             path.write_text(result + "\n")
