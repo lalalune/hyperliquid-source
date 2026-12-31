@@ -205,7 +205,7 @@ def main():
 
     rec_path = os.path.join(PACKET_DIR, "records.json")
     try:
-        rec = json.load(open(rec_path))
+        rec = json.load(open(rec_path, newline="\n"))
     except Exception as e:
         print("VERIFIER FAIL: cannot read records.json: %s" % e)
         return 1
@@ -293,7 +293,7 @@ def main():
         # objdump regeneration (strip first 2 header lines: blank + path line).
         r = run(["objdump", "-d", "--start-address=%s" % hex(s),
                  "--stop-address=%s" % hex(e), BINARY])
-        stored = open(os.path.join(PACKET_DIR, ex["objdump"]), "r").read().splitlines()[2:]
+        stored = open(os.path.join(PACKET_DIR, ex["objdump"]), "r", newline="\n").read().splitlines()[2:]
         if r.stdout.splitlines()[2:] != stored:
             fail("%s objdump regeneration differs" % name)
         else:
@@ -439,7 +439,7 @@ def main():
             seen_dirs.add(slug)
             ndirs += 1
             try:
-                collect_ranges(json.load(open(rp)), priors)
+                collect_ranges(json.load(open(rp, newline="\n")), priors)
             except Exception:
                 pass
     for (s, e) in mine:
@@ -460,7 +460,7 @@ def main():
     # MANIFEST hashes.
     man_path = os.path.join(PACKET_DIR, "MANIFEST.sha256")
     try:
-        man_lines = open(man_path).read().splitlines()
+        man_lines = open(man_path, newline="\n").read().splitlines()
     except Exception as e:
         fail("cannot read MANIFEST: %s" % e)
         man_lines = []
