@@ -201,7 +201,7 @@ def main():
     check(objects == build(), "unstable sections or RELA")
     print("two builds, five tests each, 4320 guard cases per suite")
     result, raw = evidence(node, objects)
-    for name, data in (("records.json", (json.dumps(result, indent=2)+"\n").encode()), ("raw.bin", raw)):
+    for name, data in (("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()), ("raw.bin", raw)):
         if args.write:
             (HERE / name).write_bytes(data)
         check((HERE / name).read_bytes() == data, name)
