@@ -24,9 +24,9 @@ def main(argv):
         (gain if pat == "01" else loss)[crate] += 1
     doc = {u: {k: r["per_unit"][u][k] for k in ("records_reproduced", "fdes_matched", "fde_bytes_matched", "cgus_per_crate")} for u in C.UNITS}
     doc.update(only_unset=dict(sorted(gain.items())), only_16=dict(sorted(loss.items())), record_patterns=r["record_patterns"], dependent=r["dependent"])
-    print(json.dumps({k: v for k, v in doc.items() if k != "dependent"}, indent=1))
+    print(json.dumps({k: v for k, v in doc.items() if k != "dependent"}, indent=1, sort_keys=True))
     if "--write" in argv:
-        (HERE / "requests.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (HERE / "requests.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     return doc
 
 
