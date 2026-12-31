@@ -119,7 +119,7 @@ def compare():
 if __name__=='__main__':
     sys.path[:0] = ['tools',str(HERE.parent/'RE-001-node115-fde-component-ownership')]
     bodies, census = compare()
-    for path, data in [(HERE/'bodies.bin',bodies),(HERE/'census.json',(json.dumps(census,indent=2)+'\n').encode())]:
+    for path, data in [(HERE/'bodies.bin',bodies),(HERE/'census.json',(json.dumps(census,indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:]==['--write']:
             path.write_bytes(data)
         else:
