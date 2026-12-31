@@ -1,5 +1,7 @@
 """Model of node #115 routine 0x5d50a70: refresh one destination
 from one source.
+from decimal import Decimal
+from fractions import Fraction
 
 Pinned from the digest-verified node #115 binary
 (SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301).
@@ -160,6 +162,15 @@ def _is_null_qword(value):
     the binary tests, not only ``None``; opaque non-integer
     tokens stay live.
     """
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
