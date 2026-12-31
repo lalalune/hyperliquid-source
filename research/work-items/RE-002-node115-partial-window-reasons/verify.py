@@ -28,6 +28,15 @@ WINDOWS = {
 MD = Cs(CS_ARCH_X86, CS_MODE_64)
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(ok, why):
     if not ok:
         raise SystemExit("FAIL: " + why)
@@ -216,7 +225,7 @@ def main():
     if "--write" in sys.argv:
         (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
     else:
-        need(json.loads((PACKET / "records.json").read_text()) == doc, "records.json differs from the recomputation")
+        need(json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_221_0104) == doc, "records.json differs from the recomputation")
     n = controls(node, reg, pj["functions"], pbin)
     for wid, r in records.items():
         print("%-28s %s %4d B %-11s candidate diffs %s" % (wid, r["start"], r["bytes"], r["kind"],
