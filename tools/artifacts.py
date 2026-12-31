@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def digest(path):
     h = hashlib.sha256()
-    with Path(path).open('rb') as f:
+    with Path(path).open('rb', newline="\n") as f:
         for block in iter(lambda: f.read(1024 * 1024), b''):
             h.update(block)
     return h.hexdigest()
