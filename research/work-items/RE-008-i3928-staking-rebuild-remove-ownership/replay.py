@@ -126,8 +126,8 @@ def main():
   rejected(lambda:compare(*altered[n],read(0x4562190,218),0x4562190,names));logs.append('lost-bool-niche object rejected\n')
  result=reports[0];result['source_controls']=['wrong-index: exit 101','unordered-remove: exit 101','lost-bool-niche: rejected full function comparison']
  result['test_metrics']=next(l for l in logs[0].splitlines() if 'cases=' in l).split('cases=')[1]
- output=json.dumps(result,indent=2)+'\n';(work/'comparison.json').write_text(output)
- (work/'offline.log').write_text(json.dumps(logs,indent=2)+'\n');(work/'original.tsv').write_text('\n'.join(raw)+'\n')
+ output=json.dumps(result,indent=2, sort_keys=True)+'\n';(work/'comparison.json').write_text(output)
+ (work/'offline.log').write_text(json.dumps(logs,indent=2, sort_keys=True)+'\n');(work/'original.tsv').write_text('\n'.join(raw)+'\n')
  if '--record' in sys.argv:
   for name in ['comparison.json','offline.log','original.tsv']:shutil.copyfile(work/name,HERE/name)
  else:
