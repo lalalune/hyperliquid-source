@@ -10,6 +10,18 @@ import sys
 
 import node115_prior_corpus as prior_corpus
 
+
+def _exact_split_sep(value, sep, *args, _method='split', **kwargs):
+    # str/bytes.split(sep) returns the whole field as a
+    # single token when the separator is absent, so a
+    # respelled field reads as a one-field record instead
+    # of refusing like any other malformed row. Evidence
+    # rows spell their separator.
+    if sep not in value:
+        raise ValueError('field does not spell its separator')
+    return getattr(value, _method)(sep, *args, **kwargs)
+
+
 SLUG = "RE-001-node115-lockwait-caller-1site-resolver-fixed-338"
 START = 0x63A1050
 END = 0x63A1310
@@ -119,7 +131,7 @@ def strict_lines(text):
 
 
 def addr_of(line):
-    return int(line.split(":", 1)[0].strip(), 16)
+    return int(_exact_split_sep(line, ":", 1, _method='split')[0].strip(), 16)
 
 
 def mnemonic_of(line):
