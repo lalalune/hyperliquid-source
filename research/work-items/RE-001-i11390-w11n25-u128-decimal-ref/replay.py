@@ -67,4 +67,4 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as td:
  assert (P/'observations.json').read_text()==json.dumps(report,indent=2)+'\n'
  assert (P/'target.asm').read_text()==run(['objdump','-d',f'--start-address={START}',f'--stop-address={END}','artifacts/node/115/hl-node'])
  assert (P/'source.asm').read_text()==run(['objdump','-dr','--section=.text.recovered',objects[0]]).replace(str(objects[0]),'probe.o')
- print(json.dumps(report,indent=2))
+ print(json.dumps(report,indent=2), flush=True)
