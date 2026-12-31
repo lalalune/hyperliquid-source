@@ -137,7 +137,7 @@ def _bytes_like(value, name):
     if type(value) is memoryview and value.ndim == 1 \
             and value.format in (None, "B", "b", "c"):
         try:
-            return value.cast("B")
+            return bytes(value.cast("B"))
         except (TypeError, ValueError):
             raise ValueError(
                 "%s must be a contiguous byte string" % name)
