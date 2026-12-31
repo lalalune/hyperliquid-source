@@ -385,7 +385,7 @@ def flow(insns, refs, sites):
             event = [op, i.op_str, visit(after)]
         else:
             return visit(after)
-        return sha(json.dumps(event).encode())
+        return sha(json.dumps(event, sort_keys=True).encode())
 
     root = visit(start)
     require(seen == set(code), "unvisited code")
@@ -412,7 +412,7 @@ def main():
                 target_sha256=q["SHA"], slots={hex(a): hex(v) for a, v in SLOTS.items()},
                 constants={hex(a): v.hex() for a, v in POOL.items()}, arms=rows,
                 inputs={f: sha((HERE/f).read_bytes()) for f in ("Cargo.lock", "Cargo.toml", "src/lib.rs")})
-    record = json.dumps(data, indent=1) + "\n"
+    record = json.dumps(data, indent=1, sort_keys=True) + "\n"
     path = HERE / "comparison.json"
     if args.write:
         path.write_text(record)
