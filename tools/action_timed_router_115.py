@@ -2338,10 +2338,10 @@ def generate(out_dir):
         "suite_cases": len(suite), "controls": len(controls), "detected": detected, "equivalent": len(equiv),
         "cases_per_shape": {k: shape_cases[k] for k in sorted(shape_cases)},
     }
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     (out_dir / "measure.json").write_text(json.dumps({"cases": count, "negative_controls": len(controls),
                                                       "negative_detected": detected, "equivalent": len(equiv)},
-                                                     sort_keys=True) + "\n")
+                                                     sort_keys=True, allow_nan=False) + "\n")
     names = sorted(p.name for p in out_dir.iterdir() if p.name not in ("README.md", "MANIFEST.sha256"))
     lines = ["%s  %s\n" % (hashlib.sha256((out_dir / n).read_bytes()).hexdigest(), n) for n in names]
     return summary, lines
@@ -2366,7 +2366,7 @@ def main(argv=None):
         names = sorted(p.name for p in out.iterdir() if p.name != "MANIFEST.sha256")
         (out / "MANIFEST.sha256").write_text("".join("%s  %s\n" % (hashlib.sha256((out / n).read_bytes()).hexdigest(), n)
                                                     for n in names))
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
