@@ -207,7 +207,7 @@ def main():
         doc.update(work_item=HERE.name, component='node-runtime', issue=3927, target_sha256=w.SHA,
                    helper_sha256=sha(HELPER.read_bytes()), caller=proof,
                    control=dict(body=raw.hex(), literal=literal.decode(), comparison=test))
-    for name, blob in [('bodies.bin', body), ('records.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, blob in [('bodies.bin', body), ('records.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes() == blob, name)
