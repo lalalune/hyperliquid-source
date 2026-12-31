@@ -159,7 +159,7 @@ def main():
               len(dispatch), "bytes,", sum(LENGTHS.values()), "literal bytes")
     result = dict(target_sha256=uc.SHA256, records=records)
     for name, blob in (("placed.bin", code), ("tables.bin", data),
-                       ("records.json", (json.dumps(result, indent=2)+"\n").encode())):
+                       ("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode())):
         if args.write:
             (HERE / name).write_bytes(blob)
         require((HERE / name).read_bytes() == blob, name)
