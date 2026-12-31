@@ -91,7 +91,7 @@ def tests(scratch, run, prepared):
                 and event["outcome"] == "converted", "timeout projection did not reach first conversion")
         require(result["selected_wire_header"]["height"] == 43 and
                 result["selected_root_comparison"]["selected_checks_pass"], "wrong selected Context values")
-        print(f"{title} wire_sha256={hashlib.sha256(candidate).hexdigest()} {json.dumps(result)}")
+        print(f"{title} wire_sha256={hashlib.sha256(candidate).hexdigest()} {json.dumps(result, sort_keys=True)}")
 
     for label, candidate, expected in (
         ("different-embedded-identity", payload(49, 37, False), "identity mismatch before conversion"),
