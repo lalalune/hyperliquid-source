@@ -135,10 +135,14 @@ def dispose_record_strings(record):
     if type(fields) is not dict:
         raise ValueError("record must be an exact Record with an exact fields dict")
     plan = []
+    seen_fields = set()
     for offset in FIELD_OFFSETS:
         if not _has_exact_offset(fields, offset):
             raise ValueError("missing string field %#x" % offset)
         field = fields[offset]
+        if id(field) in seen_fields:
+            raise ValueError("string field is aliased across offsets")
+        seen_fields.add(id(field))
         if type(field) is not StringField:
             raise ValueError("field must be an exact StringField")
         inline = _field(field, "inline", "StringField")
