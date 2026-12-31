@@ -179,5 +179,5 @@ def main():
     else:
         assert json.loads((P/'records.json').read_text())==result
         assert (P/'observations.asm').read_text()==excerpt
-    print(json.dumps(result|{'result':'PASS','rustc':rustc,'capstone':cs.__version__},sort_keys=True))
+    print(json.dumps(result|{'result':'PASS','rustc':rustc,'capstone':cs.__version__},sort_keys=True), flush=True)
 if __name__=='__main__':main()
