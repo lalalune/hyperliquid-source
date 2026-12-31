@@ -99,9 +99,14 @@ def collect_ranges(obj, out, _in_exhibits=False, _top=True):
                     collect_ranges(e, out, _in_exhibits=True, _top=False)
             elif k == "range" and (_in_exhibits or "name" in obj):
                 if isinstance(v, list):
+                    if len(v) != 2:
+                        raise ValueError("range requires exactly [start, end]")
                     out.append((num(v[0]), num(v[1])))
                 elif isinstance(v, str):
-                    out.append(tuple(int(x, 16) for x in v.split("..")))
+                    parts = v.split("..")
+                    if len(parts) != 2:
+                        raise ValueError("range requires exactly 'start..end'")
+                    out.append(tuple(int(x, 16) for x in parts))
                 else:
                     raise ValueError("range requires [start, end] or "
                                      "'start..end' string")
