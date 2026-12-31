@@ -159,7 +159,7 @@ def main():
                bindings=CALLS, compiled_frame=frame, target_frame=want, comparison=stats)
     doc = dict(target_sha256=DIGEST, rust=rust, flags=FLAGS, paths=paths,
                source_sha256=sha((HERE/"entry.rs").read_bytes()), records=[row])
-    for name, data in [("census.json", (json.dumps(doc, indent=2, default=bytes.hex)+"\n").encode()),
+    for name, data in [("census.json", (json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True)+"\n").encode()),
                        ("bodies.bin", raw)]:
         if args.write:
             (HERE/name).write_bytes(data)
