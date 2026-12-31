@@ -106,7 +106,7 @@ def measure(node):
 
 if __name__ == "__main__":
     placed, report = measure(original.Node())
-    for name, data in (("placed.bin", placed), ("comparison.json", (json.dumps(report, indent=2)+"\n").encode())):
+    for name, data in (("placed.bin", placed), ("comparison.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())):
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, name)
