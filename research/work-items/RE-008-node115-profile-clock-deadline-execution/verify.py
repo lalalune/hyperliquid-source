@@ -807,7 +807,7 @@ def main():
         "summary": summary,
         "outcome_rows": outcomes,
         "results_sha256": hashlib.sha256(json.dumps([[r["name"], list(r["duration"]), list(r["deadline"])]
-                                                     for r in rows]).encode()).hexdigest(),
+                                                     for r in rows], sort_keys=True).encode()).hexdigest(),
         "controls": controls,
         "rows": [{"name": r["name"], "class": r["class"], "x": "%#018x" % r["x"], "x_value": repr(f64(r["x"])),
                   "path": x_path(r["x"]), "days": r["days"], "secs": r["secs"], "frac": r["frac"],
@@ -817,7 +817,7 @@ def main():
     if args.write:
         RUST_TEST.write_text(render_rust(rows))
         rustfmt(RUST_TEST)
-        RECORDS.write_text(json.dumps(records, indent=1) + "\n")
+        RECORDS.write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
     parsed = parse_rust(RUST_TEST.read_text())
     expected_rows = [{key: row[key] for key in ("name", "x", "days", "secs", "frac", "duration", "deadline")}
                      for row in rows]
@@ -827,7 +827,7 @@ def main():
             "the Rust test differs from verify.py's rendering outside the table (hand edit or rustfmt drift)")
     require(json.loads(RECORDS.read_text()) == records, "records.json differs from the re-derived records")
 
-    print(json.dumps({key: records[key] for key in ("cases", "coverage", "summary", "results_sha256")}, indent=1))
+    print(json.dumps({key: records[key] for key in ("cases", "coverage", "summary", "results_sha256")}, indent=1, sort_keys=True))
     print("controls:", ", ".join("%s -> %s" % (name, value["first_changed_case"] if isinstance(value, dict)
                                                else value) for name, value in controls.items()))
     print("ok: %d cases interpreted; the Rust table and records.json match" % len(rows))
