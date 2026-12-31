@@ -603,11 +603,11 @@ def run(out_dir):
         detected += bad
         ctl_lines.append('range:%s\t-\t%d' % (label, bad))
     sample.close()
-    (out / 'wrapper-cases.tsv').write_text('\n'.join(lines) + '\n')
-    (out / 'controls.tsv').write_text('\n'.join(ctl_lines) + '\n')
+    (out / 'wrapper-cases.tsv').write_text('\n'.join(lines) + '\n', encoding="utf-8")
+    (out / 'controls.tsv').write_text('\n'.join(ctl_lines) + '\n', encoding="utf-8")
     (out / 'measure.json').write_text(json.dumps(
         {'cases': total, 'negative_controls': controls, 'negative_detected': detected,
-         'machine_steps': steps}, indent=1, sort_keys=True) + '\n')
+         'machine_steps': steps}, indent=1, sort_keys=True) + '\n', encoding="utf-8")
     return total, controls, detected
 
 
