@@ -12,6 +12,26 @@ from pathlib import Path
 import re
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import load_manifest
@@ -64,7 +84,7 @@ def grouped(data, pattern):
     seen = {}
     for m in re.finditer(pattern, data):
         key = tuple(g.decode() for g in m.groups())
-        first, n = seen.get(key, (m.start(), 0))
+        first, n = _get_strict(seen, key, (m.start(), 0))
         seen[key] = (first, n + 1)
     return dict(sorted(seen.items()))
 
@@ -233,7 +253,7 @@ def derive(data):
 
     # An unrecognised type/machine is not an exact fact with value None;
     # this reader only derives provenance for x86-64 EXEC/DYN captures.
-    elf_type = {2: 'EXEC', 3: 'DYN'}.get(struct.unpack_from('<H', data, 16)[0])
+    elf_type = _get_strict({2: 'EXEC', 3: 'DYN'}, struct.unpack_from('<H', data, 16)[0])
     if elf_type is None:
         raise ValueError('Unsupported ELF type for build provenance')
     if struct.unpack_from('<H', data, 18)[0] != 0x3E:
