@@ -38,6 +38,26 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -223,7 +243,7 @@ def vtable(data, rel, va):
     if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
         raise ValueError('vtable requires exact bytes data, dict rel and int va')
     size, align = struct.unpack('<QQ', read_va(data, va + 8, 16))
-    return rel.get(va), size, align, rel.get(va + 24)
+    return _get_strict(rel, va), size, align, _get_strict(rel, va + 24)
 
 
 def bind(data, fdes):
@@ -248,7 +268,7 @@ def bind(data, fdes):
             raise ValueError(f'Location at {va:#x} changed')
 
     rel = relative_relocations(data)
-    if rel.get(SPAWN_SLOT) != SPAWN or rel.get(LOC_16) != CHANNEL_FILE or rel.get(LOC_20) != CHANNEL_FILE:
+    if _get_strict(rel, SPAWN_SLOT) != SPAWN or _get_strict(rel, LOC_16) != CHANNEL_FILE or _get_strict(rel, LOC_20) != CHANNEL_FILE:
         raise ValueError('relocations changed')
     vt = {VT_118: (DROP_118, 0x118, 8, POLL_118), VT_108: (DROP_108, 0x108, 8, POLL_108)}
     for va, want in vt.items():
