@@ -41,7 +41,7 @@ class SmallInputOrderingPacketTest(unittest.TestCase):
         evidence["window"]["sha256"] = "0" * 64
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "evidence.json"
-            path.write_text(json.dumps(evidence), encoding="utf-8")
+            path.write_text(json.dumps(evidence, sort_keys=True), encoding="utf-8")
             proc = run_checker(path)
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("window digest", proc.stderr)
@@ -53,7 +53,7 @@ class SmallInputOrderingPacketTest(unittest.TestCase):
         evidence["comparison"]["cmp"]["bytes_hex"] = bytes(raw).hex()
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "evidence.json"
-            path.write_text(json.dumps(evidence), encoding="utf-8")
+            path.write_text(json.dumps(evidence, sort_keys=True), encoding="utf-8")
             proc = run_checker(path)
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("cmp site", proc.stderr)
@@ -66,7 +66,7 @@ class SmallInputOrderingPacketTest(unittest.TestCase):
         site["bytes_hex"] = bytes(raw).hex()
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "evidence.json"
-            path.write_text(json.dumps(evidence), encoding="utf-8")
+            path.write_text(json.dumps(evidence, sort_keys=True), encoding="utf-8")
             proc = run_checker(path)
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("stride site", proc.stderr)
@@ -93,7 +93,7 @@ class SmallInputOrderingPacketTest(unittest.TestCase):
         evidence["model"]["pairs"][0][-1] = 99
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "evidence.json"
-            path.write_text(json.dumps(evidence), encoding="utf-8")
+            path.write_text(json.dumps(evidence, sort_keys=True), encoding="utf-8")
             proc = run_checker(path)
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("model relation", proc.stderr)
