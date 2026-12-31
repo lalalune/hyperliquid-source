@@ -13,6 +13,21 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _isalnum_strict(value):
+    """value.isalnum() refusing empty text.
+
+    A computed string that silently collapsed to "" reports
+    "".isalnum() == False, so a stripped field reads as
+    "not alphanumeric" and the caller takes the reject path
+    instead of failing where the text was produced. Reject empty
+    str text; every other call delegates unchanged.
+    """
+    if isinstance(value, str) and not value:
+        raise ValueError("isalnum text is empty; refusing false non-alphanumeric")
+    return value.isalnum()
+
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections
@@ -413,7 +428,7 @@ def pair(data, secs, relocs, address):
         text = contents.decode('ascii')
     except UnicodeDecodeError as exc:
         raise ValueError('selected name is not ASCII') from exc
-    if not text.isalnum():
+    if not _isalnum_strict(text):
         raise ValueError('selected name is not alphanumeric')
     return {'slot': address, 'file_offset': offset, 'relocation_offset': rel_off,
             'text_va': pointer, 'text_offset': text_off, 'text_section': section,
