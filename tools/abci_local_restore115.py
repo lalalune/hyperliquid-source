@@ -726,6 +726,10 @@ def check_historical(data94, data115, secs115):
     _, frames94 = eh_frame_records(data94, secs94)
     indexed94 = {row['start']: row for row in table94}
     selected94 = {row['start']: row for row in frames94 if row['start'] in (0x32725d0, 0x3273810)}
+    # A duplicate FDE start would silently keep only the last
+    # extent; refuse the ambiguity (cf. check_fdes/abci_local_restore).
+    if len(selected94) != sum(1 for row in frames94 if row['start'] in (0x32725d0, 0x3273810)):
+        raise ValueError('duplicate FDE start')
     for start, sites in ((0x32725d0, (0x3272785, 0x327280f)), (0x3273810, (0x3273856, 0x3273871))):
         entry, fde = indexed94.get(start), selected94.get(start)
         if entry is None or fde is None or entry['fde'] != fde['fde'] or any(not start <= site < fde['end'] for site in sites):
