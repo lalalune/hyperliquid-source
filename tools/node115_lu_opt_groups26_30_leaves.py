@@ -195,11 +195,20 @@ def collect_ranges(obj, out):
                         continue
                     if "range" in e:
                         r = e["range"]
-                        if isinstance(r, list):
-                            out.append((_range_num(r[0]), _range_num(r[1])))
+                        if type(r) is list:
+                            if len(r) != 2:
+                                raise ValueError("range must have exactly two bounds")
+                            start, end = _range_num(r[0]), _range_num(r[1])
+                        elif type(r) is str:
+                            parts = r.split("..")
+                            if len(parts) != 2:
+                                raise ValueError("range must have exactly two bounds")
+                            start, end = int(parts[0], 16), int(parts[1], 16)
                         else:
-                            a, b = r.split("..")
-                            out.append((int(a, 16), int(b, 16)))
+                            raise ValueError("range must be a two-bound list or 'a..b' str")
+                        if start < 0 or end < start:
+                            raise ValueError("range bounds must be non-negative and ordered")
+                        out.append((start, end))
                     elif "start" in e and "end" in e:
                         out.append((_range_num(e["start"]),
                                     _range_num(e["end"])))
