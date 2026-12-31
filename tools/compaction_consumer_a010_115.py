@@ -461,7 +461,7 @@ def part_a(i):
         2: "pending-compaction-bytes",
         4: "write-buffer-manager-limit",
     }
-    if i not in names:
+    if (type(i) is not int or i not in names):
         raise ValueError("part_a undefined for %d" % i)
     return names[i]
 
