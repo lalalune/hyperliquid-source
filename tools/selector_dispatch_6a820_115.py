@@ -41,6 +41,9 @@ Raises LengthError when the key builder's capacity guard trips
 (a slice length above 0x3fffffffffffffff minus the current size).
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 
@@ -54,6 +57,15 @@ class LengthError(Exception):
 
 
 def _is_null_pointer(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # 0x5f6a862 / 0x5f6a922 (test %rcx,%rcx) and 0x5f6a9c5 / 0x5f6aa38 /
     # 0x5f6aaa0 (test %r13,%r13 / test %r8,%r8): zero 64-bit pointer qword is null.
     return value is None or (type(value) is int and (value & MASK64) == 0)
