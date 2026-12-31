@@ -193,7 +193,10 @@ def generate_boundaries():
     return out
 
 
-BOUNDARIES = generate_boundaries()
+# Pinned read-only: bucket_index and Histogram read this
+# table on every record, so an importer appending or
+# rewriting a boundary changed later bucketing/rendering.
+BOUNDARIES = tuple(generate_boundaries())
 
 
 def bucket_index(value):
