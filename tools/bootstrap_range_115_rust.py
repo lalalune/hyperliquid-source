@@ -44,7 +44,7 @@ def build(rustc, output):
     # output directory: the count check ran inside the mutant loop,
     # after the o0/o3 profiles, so a drifted binding stranded a
     # partial output and every retry failed with 'output must be new'.
-    source = (COMPONENT / 'lib.rs').read_text()
+    source = (COMPONENT / 'lib.rs').read_text(encoding="utf-8")
     for name, before, after in MUTATIONS:
         need(source.count(before) == 1, 'compiled mutation binding')
     need(not output.exists(), 'output must be new')
@@ -53,9 +53,9 @@ def build(rustc, output):
     subprocess.run([sys.executable, str(ROOT / 'tools/bootstrap_range_115_freeze.py'), str(replay)], check=True)
     for file in ('native-context.json', 'native-controls.json', 'selected-instructions.json'):
         need((replay / file).read_bytes() == (PACKET / file).read_bytes(), 'native evidence differs: ' + file)
-    freeze = json.loads((PACKET / 'FREEZE.json').read_text())
+    freeze = json.loads((PACKET / 'FREEZE.json').read_text(encoding="utf-8"))
     need(not freeze['node115_production_source_exists'], 'expected pre115source freeze')
-    current = json.loads((replay / 'FREEZE.json').read_text())
+    current = json.loads((replay / 'FREEZE.json').read_text(encoding="utf-8"))
     for field in freeze:
         if field != 'node115_production_source_exists':
             need(current[field] == freeze[field], 'freeze differs: ' + field)
