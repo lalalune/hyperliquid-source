@@ -359,7 +359,7 @@ def report(image, changes=None):
                    events=EVENTS, constructors=CONSTRUCTORS, routes=ROUTES)
     lines = ["address\tfunction\tbytes\tdecoded"]
     lines += [f"{pc:#x}\t{start:#x}\t{raw}\t{op}" for pc, (start, raw, op) in sorted(t.used.items())]
-    return {"records.json": json.dumps(details, indent=2) + "\n", "sites.tsv": "\n".join(lines) + "\n"}
+    return {"records.json": json.dumps(details, indent=2, sort_keys=True) + "\n", "sites.tsv": "\n".join(lines) + "\n"}
 
 
 if __name__ == "__main__":
