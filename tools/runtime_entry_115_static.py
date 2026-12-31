@@ -167,7 +167,12 @@ class Image:
 
 
 def instruction(ins):
-    return {'va': hex(ins.address), 'bytes': bytes(ins.bytes).hex(),
+    if type(getattr(ins, 'address', None)) is not int or ins.address < 0 \
+            or type(getattr(ins, 'bytes', None)) is not bytes or not ins.bytes \
+            or type(getattr(ins, 'mnemonic', None)) is not str or not ins.mnemonic \
+            or type(getattr(ins, 'op_str', None)) is not str:
+        raise ValueError('instruction requires exact non-negative address, non-empty bytes, mnemonic and operands')
+    return {'va': hex(ins.address), 'bytes': ins.bytes.hex(),
             'mnemonic': ins.mnemonic, 'operands': ins.op_str}
 
 
