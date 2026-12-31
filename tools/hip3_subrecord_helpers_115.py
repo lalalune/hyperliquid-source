@@ -43,6 +43,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -127,7 +147,7 @@ class Insn:
 
     def __init__(self, **kw):
         for k in self.__slots__:
-            setattr(self, k, kw.get(k))
+            setattr(self, k, _get_strict(kw, k))
 
 
 GROUP1 = {0: 'add', 1: 'or', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
@@ -465,11 +485,11 @@ class Machine:
             m = (1 << (8 * size)) - 1
             if op in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'sbb'):
                 if ins.ext == 'imm':
-                    a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
-                    a, b, dst = self.regs[ins.reg] & m, self.get(ins.rm, size), ('reg', ins.reg)
+                    a, b, dst = self.regs[ins.reg] & m, _get_strict(self, ins.rm, size), ('reg', ins.reg)
                 else:
-                    a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), self.regs[ins.reg] & m, ins.rm
                 if op == 'add':
                     r = a + b
                     self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & (1 << (8 * size - 1))))
@@ -494,7 +514,7 @@ class Machine:
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)
                 elif ins.ext == 'to_reg':
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
                 else:
                     self.put(ins.rm, self.regs[ins.reg], size)
             elif op == 'movimm':
@@ -502,16 +522,16 @@ class Machine:
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
-                self.put(('reg', ins.reg), u64(sx(self.get(ins.rm, 4), 32)), 8)
+                self.put(('reg', ins.reg), u64(sx(_get_strict(self, ins.rm, 4), 32)), 8)
             elif op == 'jmp_reg':
                 nxt = self.regs[ins.rm[1]]
                 self.jumps.append((pc, nxt))
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 1), size)
             elif op == 'movzx16':
-                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 2), size)
             elif op == 'neg':
-                a = self.get(ins.rm, 8)
+                a = _get_strict(self, ins.rm, 8)
                 r = (-a) & MASK
                 self.zf, self.cf, self.of = r == 0, a != 0, a == 1 << 63
                 self.put(ins.rm, r, 8)
@@ -522,10 +542,10 @@ class Machine:
                     nxt = ins.target
             elif op == 'cmovae':
                 if not self.cf:
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
             elif op == 'shl64':
                 count = ins.imm & 63
-                a = self.get(ins.rm, 8)
+                a = _get_strict(self, ins.rm, 8)
                 r = (a << count) & MASK
                 if count:
                     cf = bool((a >> (64 - count)) & 1)
@@ -534,7 +554,7 @@ class Machine:
                 self.put(ins.rm, r, 8)
             elif op == 'shl':
                 count = ins.imm & 31
-                a = self.get(ins.rm, 1)
+                a = _get_strict(self, ins.rm, 1)
                 r = (a << count) & 0xff
                 if count:
                     cf = bool((a >> (8 - count)) & 1) if count <= 8 else False
@@ -589,7 +609,7 @@ class Machine:
                 # INC/DEC preserve CF; ZF from the result, OF only
                 # on the signed boundary (0x7f..+1 / 0x80..-1), so a
                 # following jno sees a defined overflow flag.
-                a = self.get(ins.rm, size)
+                a = _get_strict(self, ins.rm, size)
                 r = (a + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.of = a == (m >> 1) if op == 'inc' else a == (m >> 1) + 1
@@ -798,7 +818,7 @@ def record_args(m, role, args):
     out = [norm(a) for a in args[:ROLE_ARGS[role]]]
     if role == 'marker':
         out = [args[0] & 0xff]
-    deref = ROLE_DEREF.get(role)
+    deref = _get_strict(ROLE_DEREF, role)
     if deref:
         p = args[2]
         if not on_stack(p):
@@ -968,7 +988,7 @@ def recon(helper, inp, fail_at, variant=None):
         counter[0] += 1
         if k != fail_at:
             return None
-        return {'str': ERR_KEY, 'u64': ERR[:2]}.get(ROLE_KIND[role], ERR)
+        return _get_strict({'str': ERR_KEY, 'u64': ERR[:2]}, ROLE_KIND[role], ERR)
 
     def done():
         return bytes(w.data), log, w.len, tuple(out)
@@ -1305,7 +1325,7 @@ def resolve_roles(image, helper, rows, slot_target):
     known = set(t for t in roles.values() if t is not None) | ({helper['grow']} if helper['grow'] else set())
     unknown = [t for t in calls if t not in known]
     missing = [r for r, t in sorted(roles.items()) if t is None]
-    order = {'oi_map': ['map'], 'time_newtype': ['newtype', 'ext']}.get(helper['kind'], [])
+    order = _get_strict({'oi_map': ['map'], 'time_newtype': ['newtype', 'ext']}, helper['kind'], [])
     missing = [r for r in order if r in missing]
     if len(unknown) != len(missing):
         raise Reject('call targets of 0x%x do not match the role table' % helper['entry'])
@@ -1375,14 +1395,14 @@ def build(data):
         sites = {}
         for r in rows:
             if r.op in ('call', 'call_ind', 'jmp') and r.target not in (None,) and not va <= r.target < h['end']:
-                sites[r.target] = sites.get(r.target, 0) + 1
+                sites[r.target] = _get_strict(sites, r.target, 0) + 1
             if r.op == 'call_mem':
-                sites[h['roles']['write_char']] = sites.get(h['roles']['write_char'], 0) + 1
+                sites[h['roles']['write_char']] = _get_strict(sites, h['roles']['write_char'], 0) + 1
         for role, target in sorted(list(h['roles'].items()) + ([('grow', h['grow'])] if h['grow'] else [])):
             how = 'got slot' if any(r.op == 'call_ind' and r.target == target for r in rows) else (
                 'vtable slot' if role == 'write_char' else ('tail jmp' if any(
                     r.op == 'jmp' and r.target == target for r in rows) else 'direct'))
-            role_rows.append((h['kind'], h['copy'], '0x%x' % va, role, ROLE_KIND.get(role, 'grow'), how,
+            role_rows.append((h['kind'], h['copy'], '0x%x' % va, role, _get_strict(ROLE_KIND, role, 'grow'), how,
                               '0x%x' % target, sites[target]))
 
     # Key and error texts: inline imm64 pairs and rip-relative rodata are
@@ -1408,7 +1428,7 @@ def build(data):
             if got[1] and got[1][-1][1] == 'panic':
                 outcome = 'panic'
             path = (h['kind'], '0x%x' % h['entry'], outcome, 'fail@-' if fail_at is None else 'fail@%d' % fail_at)
-            by_path[path] = by_path.get(path, 0) + 1
+            by_path[path] = _get_strict(by_path, path, 0) + 1
             cases.append((h['kind'], '0x%x' % h['entry'], fmt_input(h, inp), '' if fail_at is None else fail_at,
                           got[0].hex(), fmt_log(got[1]), got[2], ','.join('0x%x' % x for x in got[3]),
                           'match' if ok else 'MISMATCH'))
