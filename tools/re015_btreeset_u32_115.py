@@ -21,6 +21,26 @@ import pathlib
 import struct
 import sys
 import time
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -362,7 +382,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1229,7 +1249,7 @@ class Wild(Exception):
 
 
 def first_edge(tree, a):
-    n = tree.by.get(a)
+    n = _get_strict(tree.by, a)
     if n is None or n["edges"] is None:
         raise Wild
     return addr(n["edges"][0])
@@ -1258,7 +1278,7 @@ def next_model(w, tree, mut=frozenset(), locs=(LOC_ASCEND, LOC_TAG)):
         node, height, idx = a, 0, 0
     else:
         node, height, idx = w[1], w[2], w[3]
-    view = tree.by.get(node)
+    view = _get_strict(tree.by, node)
     if view is None:
         raise Wild
     while idx >= len(view["keys"]) + (1 if "len-off1" in mut else 0):
@@ -1873,7 +1893,7 @@ def static_rows(image, ext):
     nrows = {va: next_facts(image, ext, va) for va in sorted(NEXTS)}
     # one next per family, shared by both layouts
     for va, r in BODIES.items():
-        if NEXTS.get(r["nxt"]) != r["fam"]:
+        if _get_strict(NEXTS, r["nxt"]) != r["fam"]:
             fail(f"body {va:#x} next {r['nxt']:#x} is not the {r['fam']} one")
     return rows, nrows
 
@@ -2135,7 +2155,7 @@ def generate(out, per_body=PER_BODY, per_next=PER_NEXT):
     kinds = {}
     for c, got, _ in results:
         kind = case_kind(c, rows)
-        kinds[kind] = kinds.get(kind, 0) + 1
+        kinds[kind] = _get_strict(kinds, kind, 0) + 1
         if c["kind"] == "body":
             digest.update(got["out"] or b"")
             digest.update(got["result"])
