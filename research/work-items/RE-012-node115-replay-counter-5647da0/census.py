@@ -256,7 +256,7 @@ def main():
         rows.append(dict(start=va, end=va+length, source=models[va],
                          source_sha256=bp.digest(body), target_sha256=bp.digest(code),
                          status='extent-mismatch'))
-    payload = json.dumps(dict(target_sha256=readers.SHA, slots=slots, records=rows), indent=2) + '\n'
+    payload = json.dumps(dict(target_sha256=readers.SHA, slots=slots, records=rows), indent=2, sort_keys=True) + '\n'
     bodies = b''.join(bytes.fromhex(m['source']['model']['body']) for m in rows)
     if args.write:
         report.write_text(payload)
