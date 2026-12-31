@@ -1129,7 +1129,7 @@ def generate(out_dir, data=None):
     summary['image_mutants_total'] = len(summary['image_mutants'])
     for name, lines in files.items():
         (out_dir / name).write_text('\n'.join(lines) + '\n')
-    (out_dir / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    (out_dir / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + '\n')
     return summary
 
 
@@ -1140,7 +1140,7 @@ def main():
     a = ap.parse_args()
     s = generate(a.out, Path(a.binary).read_bytes())
     print(json.dumps({k: s[k] for k in ('total_cases', 'total_mismatches', 'model_mutants_killed',
-                                        'model_mutants_total', 'image_mutants_killed', 'image_mutants_total')}))
+                                        'model_mutants_total', 'image_mutants_killed', 'image_mutants_total')}, allow_nan=False))
     ok = (s['total_mismatches'] == 0 and s['model_mutants_killed'] == s['model_mutants_total']
           and s['image_mutants_killed'] == s['image_mutants_total']
           and all(c['uncovered'] == 0 for c in s['copies']))
