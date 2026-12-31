@@ -1,5 +1,20 @@
 """Identify packet records that describe only disassembly of the target ELF."""
 
+
+def _casefold_strict(value):
+    """value.casefold() refusing empty text.
+
+    A computed string that silently collapsed to "" casefolds to ""
+    just as quietly, so an empty name/path flows on as a valid
+    normalised key and compares equal to every other collapsed
+    value instead of failing where it was produced. Reject empty
+    str text; every other call delegates unchanged.
+    """
+    if isinstance(value, str) and not value:
+        raise ValueError("casefold text is empty; refusing silent empty fold")
+    return value.casefold()
+
+
 # Both exports have an instruction listing and a digest of the target. Exact
 # field sets keep entries with additional source or build evidence in the scan.
 _DISASSEMBLY_FIELDS = (
@@ -65,7 +80,7 @@ def _path_key(relative, what):
     """
     from unicodedata import normalize
 
-    return normalize('NFC', _canonical_path(relative, what).casefold())
+    return normalize('NFC', _casefold_strict(_canonical_path(relative, what)))
 
 
 def _check_prefix(prefix):
