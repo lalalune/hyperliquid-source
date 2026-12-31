@@ -1010,9 +1010,9 @@ def generate(out):
                "counts": COUNTS, "controls_live": len(live), "controls_detected": detected,
                "controls_unreached": len(crow) - len(live), "equivalent_mutants": len(equiv),
                "coverage": {name: [hit, total] for name, _, total, hit in cov}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     (out / "measure.json").write_text(json.dumps({"cases": len(cases), "negative_controls": len(live),
-                                                    "negative_detected": detected}, sort_keys=True) + "\n")
+                                                    "negative_detected": detected}, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -1025,7 +1025,7 @@ def main(argv=None):
     except ToolError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
-    print(json.dumps({k: s[k] for k in ("cases", "mismatches", "controls_live", "controls_detected")}, sort_keys=True))
+    print(json.dumps({k: s[k] for k in ("cases", "mismatches", "controls_live", "controls_detected")}, sort_keys=True, allow_nan=False))
     return 0
 
 
