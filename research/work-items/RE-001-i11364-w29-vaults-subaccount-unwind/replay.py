@@ -80,5 +80,5 @@ def main():
     path=P/'measurements.json'
     if '--write' in __import__('sys').argv: path.write_text(json.dumps(result,indent=2)+'\n')
     else: assert json.loads(path.read_text())==result, 'committed measurements differ'
-    print(json.dumps({'records':len(records),'fde_raw_equal':sum(not r['fde_raw_difference_offsets'] for r in records),'fde_normalized_equal':sum(r['fde_normalized_equal'] for r in records),'cie_raw_equal':sum(r['cie_raw_equal'] for r in records),'negative_controls':4}))
+    print(json.dumps({'records':len(records),'fde_raw_equal':sum(not r['fde_raw_difference_offsets'] for r in records),'fde_normalized_equal':sum(r['fde_normalized_equal'] for r in records),'cie_raw_equal':sum(r['cie_raw_equal'] for r in records),'negative_controls':4}), flush=True)
 if __name__=='__main__': main()
