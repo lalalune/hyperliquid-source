@@ -174,7 +174,7 @@ def main():
     assert common.sha(image) == common.SHA == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
     for path in [HERE / 'history.rs', common.MAP / 'src/l1_map/mod.rs', common.MAP / 'src/l1_map/entry.rs',
                  common.BASE / 'jem.rs', Path(common.__file__).resolve().relative_to(Path.cwd())]:
-        print(path, common.sha(path.read_bytes()))
+        print(path, common.sha(path.read_bytes()), flush=True)
     print('RE-001 #3906 node #115', common.SHA, 'Python', sys.version.split()[0],
           'capstone', cs.__version__, 'pyelftools', elftools.__version__, flush=True)
     common.run(['rustc', '+1.95.0', '-Vv'])
@@ -193,12 +193,12 @@ def main():
                        (0x64df770, 0x1680bd0), (0x64df4c0, 0x1680cab)]:
         r = dyn[slot]
         assert (r['r_info_type'], r['r_info_sym'], r['r_addend']) == (8, 0, dest)
-        print('RELATIVE', hex(slot), hex(dest))
+        print('RELATIVE', hex(slot), hex(dest), flush=True)
     site = 0x420baff
     assert frames[0x420b9c0]['end'] >= site + 5
     inst = list(MD.disasm(read(0x420b9c0, site+5-0x420b9c0), 0x420b9c0))[-1]
     assert inst.address == site and inst.mnemonic == 'call' and inst.operands[0].imm == START
-    print('caller', hex(site), inst.bytes.hex(), '->', hex(START), frame)
+    print('caller', hex(site), inst.bytes.hex(), '->', hex(START), frame, flush=True)
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         first, second = [check(build(Path(tmp) / n), read, frames) for n in ['first', 'second']]
     assert first == second
@@ -207,11 +207,11 @@ def main():
     if '--write' in sys.argv:
         path.write_text(data)
     assert data == path.read_text()
-    print('two builds agree', common.sha(data.encode()), '1291 vs 1279, no aligned comparison')
+    print('two builds agree', common.sha(data.encode()), '1291 vs 1279, no aligned comparison', flush=True)
     for k in ['instructions', 'slots', 'call_site_rows', 'controls']:
-        print(k, first[k])
+        print(k, first[k], flush=True)
     for address, result in first['helpers'].items():
-        print(address, result['source'], result['target'], 'raw', result.get('raw', 'unmeasured'))
+        print(address, result['source'], result['target'], 'raw', result.get('raw', 'unmeasured'), flush=True)
 
 
 if __name__ == '__main__':
