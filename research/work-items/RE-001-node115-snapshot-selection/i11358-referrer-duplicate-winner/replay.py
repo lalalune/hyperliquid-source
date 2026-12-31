@@ -5,7 +5,7 @@ import runpy
 base = Path(__file__).resolve().parents[1] / 'i11358-referrer-storage'
 lib = runpy.run_path(str(base / 'replay.py'))
 ins, md, cs = (lib[k] for k in ('ins','md','cs'))
-print(lib['digest'],cs.__version__)
+print(lib['digest'],cs.__version__, flush=True)
 lib['frame'](0x10f64e8)
 lib['frame'](0x11a3a5c)
 assert lib['destination'](ins[0x2daff9c]) == 0x23180c0
@@ -85,14 +85,14 @@ def check(code, verbose=False):
                              (0x23181a8,'jl',0x231824b),(0x231837e,'jl',0x231829f)]:
         assert code[pc].mnemonic == branch and code[pc].operands[0].imm == target
     if verbose:
-        print('lane equalities', [sorted(x) for x in first])
+        print('lane equalities', [sorted(x) for x in first], flush=True)
     for a,b,bases,swap in [
             (0x2318135,0x231819d,{'rbx':80},True),
             (0x2318302,0x2318368,{'r12':160,'rax':80},True),
             (0x2318260,0x2318296,{'r12':160,'rax':0},False)]:
         mapping = transfer(a,b,bases,code,swap)
         if verbose:
-            print(hex(a),'source byte per output byte',mapping)
+            print(hex(a),'source byte per output byte',mapping, flush=True)
 
 
 check(ins,True)
@@ -104,7 +104,7 @@ for pc in (0x23180fd,0x23182dc,0x2318198,0x2318363,0x2318266):
     try:
         check(ins | {pc:next(md.disasm(bytes(raw),pc))})
     except AssertionError:
-        print(f'rejected {pc:x} {raw.hex()}')
+        print(f'rejected {pc:x} {raw.hex()}', flush=True)
     else:
         raise AssertionError(pc)
 
@@ -116,5 +116,5 @@ for start,stop in [(0x23181a1,0x231824b),(0x231837b,0x231840d)]:
         if i.mnemonic == 'call':
             d = lib['destination'](i)
             targets.append(d)
-            print(f'{i.address:x} -> {d:x}')
+            print(f'{i.address:x} -> {d:x}', flush=True)
     assert targets == [0x635de30,0x2474870,0x635de30,0x635de30]
