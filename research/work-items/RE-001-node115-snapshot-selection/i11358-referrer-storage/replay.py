@@ -20,7 +20,7 @@ def frame(f):
     assert f+4-c in (0xca6ed8, 0x103d604)
     a = f+8+d
     data = bodies[a] = elf[a-4096:a-4096+n]
-    print(f'FDE {f:x} {elf[f:f+16].hex()} {a:x}..{a+n:x}', sha256(data).hexdigest())
+    print(f'FDE {f:x} {elf[f:f+16].hex()} {a:x}..{a+n:x}', sha256(data).hexdigest(), flush=True)
     for i in md.disasm(data, a):
         ins[i.address] = i
     assert i.address+i.size == a+n
@@ -29,7 +29,7 @@ def frame(f):
 def show(a, b):
     while a < b:
         i = ins[a]
-        print(f'{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
+        print(f'{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
         a += i.size
     assert a == b
 
@@ -69,18 +69,18 @@ def verify(code, verbose=False):
         actual = route(n,k,code)
         assert actual == expected
         if verbose:
-            print(n,k,*(hex(x) for x in actual))
+            print(n,k,*(hex(x) for x in actual), flush=True)
 
 
 if __name__ == '__main__':
-    print(digest, cs.__version__)
+    print(digest, cs.__version__, flush=True)
     for f in (0x11366b4,0x11a3a5c,0x10f64e8,0x1118cbc,0x1104d90,0xd436f0,
               0x10ed698,0x10a9ed0,0x1311674,0x130f7dc,0xf3a9d8,0xf3aba0):
         frame(f)
     for a,d in [(0x273bbe8,0x2daff70),(0x23b5a26,0x22c9290),(0x23b5ae5,0x1cde9f0),
                 (0x23b5b5a,0x26cf880),(0x23b5b7b,0x4f39c10),(0x2db0050,0x4f408e0)]:
         assert destination(ins[a]) == d and d in bodies
-        print(f'{a:x} -> {d:x}')
+        print(f'{a:x} -> {d:x}', flush=True)
     for a,b in [(0x273bbd7,0x273bbf2),(0x2daff70,0x2db005b),(0x24d2b0d,0x24d2b27),
                 (0x23b5a10,0x23b5b86),(0x26cf92b,0x26cf93d)]:
         show(a,b)
@@ -91,7 +91,7 @@ if __name__ == '__main__':
         try:
             verify(ins | {a:next(md.disasm(bytes(raw),a))})
         except AssertionError:
-            print(f'rejected {a:x} {raw.hex()}')
+            print(f'rejected {a:x} {raw.hex()}', flush=True)
         else:
             raise AssertionError(a)
     x,y = 0x4f408e0,0x4f39c10
@@ -104,9 +104,9 @@ if __name__ == '__main__':
             fields.update(range(a-x+off,a-x+i.size))
             show(a,a+i.size)
             show(j.address,j.address+j.size)
-            print(hex(destination(i)),hex(destination(j)))
+            print(hex(destination(i)),hex(destination(j)), flush=True)
             if destination(i) != destination(j):
                 assert (destination(i),destination(j)) == (0x4f9c660,0x4fa0780)
     diff = [k for k,(l,r) in enumerate(zip(bodies[x],bodies[y],strict=True)) if l != r]
-    print('raw differences',diff,'mask',sorted(fields))
+    print('raw differences',diff,'mask',sorted(fields), flush=True)
     assert set(diff) <= fields
