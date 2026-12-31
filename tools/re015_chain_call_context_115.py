@@ -85,8 +85,9 @@ def extract(data):
         offset = row['offset'] + va - row['address']
         return data[offset:offset + size]
 
+    span_lengths = {0x240627b: 10, 0x2406296: 8, 0x24062ae: 14, 0x24062b5: 8, 0x24062c7: 10}
     for va, expected in TEXT_SPANS.items():
-        if section_bytes('.text', va, len(bytes.fromhex(expected))).hex() != expected:
+        if type(expected) is not str or len(expected) != span_lengths[va] or section_bytes('.text', va, len(bytes.fromhex(expected))).hex() != expected:
             raise ValueError(f'{va:#x}: instruction bytes changed')
     call = bytes.fromhex(TEXT_SPANS[CALL_SITE])
     destination = CALL_SITE + len(call) + struct.unpack('<i', call[1:])[0]
