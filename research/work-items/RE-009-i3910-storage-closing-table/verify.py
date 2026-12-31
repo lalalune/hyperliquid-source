@@ -117,8 +117,8 @@ def compare(recorded, found):
 def main(args):
     table, found = survey(refs.Target())
     if '--write' in args:
-        OPEN.write_text(json.dumps(found, indent=1) + '\n')
-        TABLE.write_text(json.dumps(table, indent=1) + '\n')
+        OPEN.write_text(json.dumps(found, indent=1, sort_keys=True) + '\n')
+        TABLE.write_text(json.dumps(table, indent=1, sort_keys=True) + '\n')
     recorded = json.loads(OPEN.read_text())
     new = compare(recorded, found)
     require(not new, f'open items that open.json does not list: {new}')
@@ -126,7 +126,7 @@ def main(args):
         if found[kind]:
             require(compare(dict(recorded, **{kind: [a for a in recorded[kind] if a != found[kind][0]]}), found),
                     f'control: {kind}')
-    print(json.dumps(table))
+    print(json.dumps(table, sort_keys=True))
     print('PASS open now:', {k: f'{len(v)} of {len(recorded[k])} recorded' for k, v in found.items()})
 
 
