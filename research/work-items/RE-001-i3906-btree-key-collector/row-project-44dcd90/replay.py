@@ -108,7 +108,7 @@ for name, data in outputs.items():
         (here / name).write_bytes(data)
     else:
         assert (here / name).read_bytes() == data
-print("RE-001 #3906 node #115", digest, "Capstone", capstone.__version__)
-print("two builds identical, raw", stats["raw_equal_bytes"], "placed", len(placed), "of", len(target))
-print("mode +0xe8 differing offsets", mismatch["non_relocation_difference_offsets"])
-print("rejected", len(target), "individual low-bit flips including", len(masked), "call field bytes")
+print("RE-001 #3906 node #115", digest, "Capstone", capstone.__version__, flush=True)
+print("two builds identical, raw", stats["raw_equal_bytes"], "placed", len(placed), "of", len(target), flush=True)
+print("mode +0xe8 differing offsets", mismatch["non_relocation_difference_offsets"], flush=True)
+print("rejected", len(target), "individual low-bit flips including", len(masked), "call field bytes", flush=True)
