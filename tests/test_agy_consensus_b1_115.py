@@ -13,6 +13,8 @@ SHARD = "research/byte-windows/agy-consensus-b1.json"
 
 class AgyConsensusBatch1Test(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-agy-consensus-b1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'records.json', 'source/next_block/node.rs', 'source/next_block/rules.rs', 'source/rpc_cap/Cargo.lock', 'source/rpc_cap/Cargo.toml', 'source/rpc_cap/root.rs', 'source/rpc_cap/rpc_store.rs', 'source/rpc_cap/src/lib.rs', 'source/summary_str/ext.rs', 'source/summary_str/main.rs', 'verify.py'])
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertGreaterEqual(len(lines), 10)
         for line in lines:
