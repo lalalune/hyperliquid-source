@@ -31,6 +31,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -62,7 +82,7 @@ class Insn:
 
     def __init__(self, **kw):
         for k in self.__slots__:
-            setattr(self, k, kw.get(k))
+            setattr(self, k, _get_strict(kw, k))
 
 
 def decode(image, va):
@@ -292,7 +312,7 @@ def decode(image, va):
     kw['length'] = i
     kw['raw'] = bytes(raw[:i])
     for k in ('a', 'b'):
-        o = kw.get(k)
+        o = _get_strict(kw, k)
         if o and o[0] == 'm' and o[5]:
             kw[k] = ('m', None, None, 1, va + i + o[4], True)
     ins = Insn(**kw)
@@ -364,7 +384,7 @@ class Machine:
             return int.from_bytes(self.image.read(addr, n), 'little')
         out = bytearray()
         for k in range(n):
-            b = self.mem.get(addr + k)
+            b = _get_strict(self.mem, addr + k)
             if b is None:
                 raise Reject('read of unset scratch byte 0x%x' % (addr + k))
             out.append(b)
@@ -497,29 +517,29 @@ class Machine:
             nxt = pc + ins.length
             mn, size = ins.mn, ins.size
             if mn in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'sbb'):
-                a, b = self.get(ins.a, size), self.get(ins.b, size)
+                a, b = _get_strict(self, ins.a, size), _get_strict(self, ins.b, size)
                 r = self.alu(mn, a, b, size)
                 if mn not in ('cmp', 'test'):
                     self.put(ins.a, r, size)
             elif mn == 'adc':
                 raise Reject('adc is not modelled')
             elif mn == 'mov':
-                self.put(ins.a, self.get(ins.b, size), size)
+                self.put(ins.a, _get_strict(self, ins.b, size), size)
             elif mn == 'lea':
                 self.put(ins.a, self.ea(ins.b), size)
             elif mn == 'movzx':
-                self.put(ins.a, self.get(ins.b, ins.imm), size)
+                self.put(ins.a, _get_strict(self, ins.b, ins.imm), size)
             elif mn == 'movsxd':
                 if size == 8:
-                    self.put(ins.a, sx(self.get(ins.b, 4), 32), 8)
+                    self.put(ins.a, sx(_get_strict(self, ins.b, 4), 32), 8)
                 else:
-                    self.put(ins.a, self.get(ins.b, size), size)
+                    self.put(ins.a, _get_strict(self, ins.b, size), size)
             elif mn in ('movups', 'movaps'):
                 if mn == 'movaps':
                     o = ins.a if ins.a[0] == 'm' else ins.b
                     if o[0] == 'm' and self.ea(o) % 16:
                         raise Reject('misaligned movaps at 0x%x' % pc)
-                self.put(ins.a, self.get(ins.b, 16), 16)
+                self.put(ins.a, _get_strict(self, ins.b, 16), 16)
             elif mn == 'xorps':
                 self.xmm[ins.a[1]] = 0
             elif mn == 'push':
@@ -531,7 +551,7 @@ class Machine:
                 self.regs[4] = (self.regs[4] + size) & MASK
                 self.put(ins.a, val, size)
             elif mn == 'neg':
-                a = self.get(ins.a, size)
+                a = _get_strict(self, ins.a, size)
                 r = (-a) & mask(size)
                 self.flags(r, size, a != 0, a == 1 << (8 * size - 1))
                 self.put(ins.a, r, size)
@@ -539,13 +559,13 @@ class Machine:
                 # Operand size governs: 66 f7 is DX:AX = AX * r/m16 (upper
                 # bits preserved), plain f7 is EDX:EAX (upper halves zeroed),
                 # REX.W f7 is RDX:RAX.  put() applies exactly those rules.
-                r = (self.regs[0] & mask(size)) * self.get(ins.a, size)
+                r = (self.regs[0] & mask(size)) * _get_strict(self, ins.a, size)
                 self.put(('r', 0), r, size)
                 self.put(('r', 2), r >> (8 * size), size)
                 self.cf = self.of = bool(r >> (8 * size))
                 self.zf = self.sf = self.pf = None
             elif mn in ('inc', 'dec'):
-                a = self.get(ins.a, size)
+                a = _get_strict(self, ins.a, size)
                 r = (a + (1 if mn == 'inc' else -1)) & mask(size)
                 sign = 1 << (8 * size - 1)
                 cf = self.cf
@@ -553,8 +573,8 @@ class Machine:
                 self.put(ins.a, r, size)
             elif mn in ('shl', 'shr', 'rol', 'ror', 'sar'):
                 bits = 8 * size
-                cnt = self.get(ins.b, 1) & (63 if size == 8 else 31)
-                a = self.get(ins.a, size)
+                cnt = _get_strict(self, ins.b, 1) & (63 if size == 8 else 31)
+                a = _get_strict(self, ins.a, size)
                 if mn in ('rol', 'ror'):
                     rot = cnt % bits
                     if not rot:
@@ -593,9 +613,9 @@ class Machine:
                     r = a
                 self.put(ins.a, r, size)
             elif mn == 'bswap':
-                self.put(ins.a, int.from_bytes(self.get(ins.a, size).to_bytes(size, 'little'), 'big'), size)
+                self.put(ins.a, int.from_bytes(_get_strict(self, ins.a, size).to_bytes(size, 'little'), 'big'), size)
             elif mn == 'tzcnt':
-                v = self.get(ins.b, size)
+                v = _get_strict(self, ins.b, size)
                 r = (v & -v).bit_length() - 1 if v else 8 * size
                 self.flags(r, size, v == 0, None)
                 self.pf = None
@@ -606,9 +626,9 @@ class Machine:
                 if size not in (4, 8):
                     raise Reject('16-bit cmov is not modelled')
                 if self.cond(CC.index(mn[4:])):
-                    self.put(ins.a, self.get(ins.b, size), size)
+                    self.put(ins.a, _get_strict(self, ins.b, size), size)
                 elif size == 4:
-                    self.put(ins.a, self.get(ins.a, 4), 4)
+                    self.put(ins.a, _get_strict(self, ins.a, 4), 4)
             elif mn.startswith('j') and mn not in ('jmp', 'jmp_mem') and ins.target is not None:
                 if self.cond(CC.index(mn[1:])):
                     nxt = ins.target
@@ -639,7 +659,7 @@ class Machine:
             elif mn == 'ud2':
                 raise Reject('reached ud2 at 0x%x' % pc)
             elif mn == 'xchg':
-                va_a, va_b = self.get(ins.a, size), self.get(ins.b, size)
+                va_a, va_b = _get_strict(self, ins.a, size), _get_strict(self, ins.b, size)
                 self.put(ins.a, va_b, size)
                 self.put(ins.b, va_a, size)
             elif mn == 'nop':
@@ -941,16 +961,16 @@ class World:
         self.nalloc = 0
 
     def item(self, key, val):
-        idx = self.names.get(key)
-        if idx is None or self.names.get(('vk', val)) != idx:
+        idx = _get_strict(self.names, key)
+        if idx is None or _get_strict(self.names, ('vk', val)) != idx:
             return ('?', key, val)
         return idx
 
     def key_only(self, key):
-        return self.names.get(key, ('?', key))
+        return _get_strict(self.names, key, ('?', key))
 
     def val_only(self, val):
-        return self.names.get(('vk', val), ('?', val))
+        return _get_strict(self.names, ('vk', val), ('?', val))
 
     def tgt(self, ptr):
         _require_fields('STACK_TOP', 'WR')
@@ -988,7 +1008,7 @@ def make_stubs(world, cp):
             return
         new = m.heap
         m.heap += ((size + 15) & ~15) + 16
-        old = m.sizes.get(ptr, 0)
+        old = _get_strict(m.sizes, ptr, 0)
         for k in range(min(old, size)):
             if ptr + k in m.mem:
                 m.mem[new + k] = m.mem[ptr + k]
@@ -1314,7 +1334,7 @@ def run_direct(image, cover, cp, case):
     if exp_out is None and exp['panic'] is None:
         exp['panic'] = 'next'
     if fam == 'header':
-        got['hdr'] = (m.mem.get(OUT + 8), m.mem.get(OUT + 9))
+        got['hdr'] = (_get_strict(m.mem, OUT + 8), _get_strict(m.mem, OUT + 9))
         exp['hdr'] = (hdr[1], hdr[2])
     return got, exp, m.steps
 
@@ -1598,7 +1618,7 @@ def build(data, out):
         for r in rows:
             if r.mn in ('call_mem', 'jmp_mem'):
                 s = r.a[4]
-                slot_sites[s] = slot_sites.get(s, 0) + 1
+                slot_sites[s] = _get_strict(slot_sites, s, 0) + 1
     if sorted(slot_sites) != sorted(SLOT.values()):
         raise Reject('slot set differs from the modelled slots')
     rel = image.relative_addends(set(slot_sites))
@@ -1623,7 +1643,7 @@ def build(data, out):
         steps_total += steps
         if r:
             mism += 1
-        counts[(fam, kind)] = counts.get((fam, kind), 0) + 1
+        counts[(fam, kind)] = _get_strict(counts, (fam, kind), 0) + 1
         summary = '%d|%s|%s|%d|%d|%x|%d|%d|%d|%s' % (n, fam, kind, ci + 1, steps, got['out'][0], got['cap'],
                                                      len(got['data']), len(got['log']), got['panic'] is not None)
         digest.update(summary.encode())
