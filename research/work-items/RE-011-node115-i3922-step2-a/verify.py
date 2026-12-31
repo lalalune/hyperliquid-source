@@ -477,4 +477,4 @@ if __name__ == '__main__':
         print('local Arc control 233 vs 235, two PLT32 fields, rejected')
     else:
         res = run(Path(sys.argv[1]))
-    Path(sys.argv[-1]).write_text(json.dumps(res, indent=2) + '\n')
+    Path(sys.argv[-1]).write_text(json.dumps(res, indent=2, sort_keys=True) + '\n')
