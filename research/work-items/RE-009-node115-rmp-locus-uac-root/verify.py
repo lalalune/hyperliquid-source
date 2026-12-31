@@ -111,13 +111,13 @@ def controls(folder, rustc, tmp):
 
     def witness(name, source, count, bound_height=height):
         return save(name, json.dumps({"height": bound_height, "checkpoint_sha256": source,
-                                      "uac_compact_count": count}).encode())
+                                      "uac_compact_count": count}, sort_keys=True).encode())
 
     def reference(name, selected, root_height=height, stale=False):
         slots = [[0, [[0, [[2, words(root_height)]]], [11, selected]]]]
         digest = leaf(b"stale") if stale else tree.digest(helper, tree.decode_tree(slots))
         return save(name, json.dumps({"height": height, "abci_digest": digest,
-                                      "exchange_abci_hash": slots}).encode())
+                                      "exchange_abci_hash": slots}, sort_keys=True).encode())
 
     first, second = bytes.fromhex("11" * 20), bytes.fromhex("22" * 20)
     rows = [
