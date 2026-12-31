@@ -1477,6 +1477,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True, help='evidence folder to (re)generate')
     args = ap.parse_args()
+    if not Path(args.out).parts:
+        ap.error('--out must not be empty')
     s = generate(args.out)
     print(json.dumps({k: s[k] for k in ('cases', 'mismatches', 'model_mutants', 'image_mutants')}, sort_keys=True))
     bad = s['mismatches'] or s['model_mutants']['killed'] != s['model_mutants']['total'] \
