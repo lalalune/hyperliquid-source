@@ -106,6 +106,12 @@ def leaf560(obj, refresh):
     # it, so the head is re-read here: a refresh that
     # installs, clears or replaces the first node decides
     # the result, not the stale pre-refresh reference.
+    # The refresh may have deleted or respelled the head
+    # field it was handed: re-validate the record instead of
+    # crashing raw with KeyError on the re-read.
+    _exact_dict(obj, "obj", {"head_first"})
+    if "head_first" not in obj:
+        raise ValueError("obj is missing head_first")
     first = obj["head_first"]
     if first is None:
         return MASK64
