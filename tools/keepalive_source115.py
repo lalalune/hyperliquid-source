@@ -17,6 +17,19 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from fde_extents import eh_frame_records
 from elf_index import sections
 
+
+import hashlib as _hashlib
+
+def _exact_hashlib_new(name, value, *args, **kwargs):
+    # hashlib.sha256(bytearray/memoryview) digests a mutable
+    # respelling of the evidence bytes, so a buffer that can
+    # change under the reader reads as the exact bytes it
+    # does not spell. Evidence digests are over exact bytes.
+    if type(value) is not bytes:
+        raise TypeError('digest input is not exact bytes')
+    return _hashlib.new(name, value, *args, **kwargs)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 BODIES = {
@@ -54,7 +67,7 @@ def need(ok, message):
 
 
 def sha(raw):
-    return hashlib.sha256(raw).hexdigest()
+    return _exact_hashlib_new('sha256', raw).hexdigest()
 
 
 def _exact_address(value, name='va'):
