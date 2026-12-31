@@ -44,26 +44,26 @@ def extract(data):
 def main():
     data = bytearray(Path(NODE).read_bytes())
     check(hashlib.sha256(data).hexdigest() == SHA)
-    print('RE-010 #3914 node115', SHA, 'capstone', capstone.__version__)
+    print('RE-010 #3914 node115', SHA, 'capstone', capstone.__version__, flush=True)
     frames = subprocess.check_output(['readelf', '-wf', NODE], text=True)
     for a, b in [(0x5378220, 0x537aa59), (LEAF, LEAF+86)]:
         (row,) = [s for s in frames.splitlines() if f' FDE ' in s and
                   f'pc={a:016x}..{b:016x}' in s]
-        print(row)
+        print(row, flush=True)
     result = extract(data)
     if sys.argv[1:] == ['--dump']:
-        print(result, end='')
+        print(result, end='', flush=True)
         return
     expected = (HERE / 'target.txt').read_text()
     check(result == expected)
-    print('exact target slices and unique slot PASS')
+    print('exact target slices and unique slot PASS', flush=True)
     for pos in [TABLE+144, 0x5379193-4096, 0x53791b2-4096,
                 0x53791cf-4096, 0x5379d56-4096, LEAF+0x46-4096]:
         data[pos] ^= 1
         try:
             check(extract(data) == expected)
         except ValueError:
-            print(f'rejected file offset {pos:#x} xor 1')
+            print(f'rejected file offset {pos:#x} xor 1', flush=True)
         else:
             raise ValueError('missed mutation')
         data[pos] ^= 1
