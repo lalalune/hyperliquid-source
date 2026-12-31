@@ -16,7 +16,7 @@ helpers = {0x45525a0, 0x45578e0, 0x4546c80, 0x454e1d0, 0x4571a10, 0x4571f10,
            0x4563a70, 0x3bcc440, 0x3dda220, 0x3d99730, 0x3cd3dd0, 0x3f170d0,
            0x3cd3550, 0x3f19c20, 0x455e070}
 for addr in sorted(helpers|{entry}):
-    print('FDE', *map(hex,image.exact_fde(addr)))
+    print('FDE', *map(hex,image.exact_fde(addr)), flush=True)
 
 
 class Update(shared['Shared']):
@@ -111,15 +111,15 @@ if __name__=='__main__':
         expected.append(out)
         counts[k,out.split()[0]]+=1
         seen.update(u.machine.seen)
-    print(counts)
-    print('visited',*[hex(x) for x in sorted(helpers|{entry,0x44ae2a4}) if x in seen])
+    print(counts, flush=True)
+    print('visited',*[hex(x) for x in sorted(helpers|{entry,0x44ae2a4}) if x in seen], flush=True)
     for i in (0,4,8,121,122,123):
-        print(inputs[i].strip(),expected[i])
+        print(inputs[i].strip(),expected[i], flush=True)
     builds(inputs,expected)
     for pc,old,new in [(0x44ae009,0x77,0x73),(0x44ae085,8,4)]:
         assert image.blob[image.offset(pc)]==old
         bad=Update(image,{pc:new})
         changes=sum(bad.one(initial,delta%(1<<64),bits,k,fault)!=out
                     for ((initial,delta),bits,k,fault),out in zip(cases,expected,strict=True))
-        print(hex(pc),old,new,changes,'changed')
+        print(hex(pc),old,new,changes,'changed', flush=True)
         assert changes
