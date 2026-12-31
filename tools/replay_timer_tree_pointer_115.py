@@ -133,7 +133,11 @@ def verify(data, authenticate=True):
                          'fde': matches[0]}
 
     def read_va(va, size):
-        hits = [s for s in secs if s['type'] != 8 and s['address'] <= va
+        # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+        # debug) is not mapped at its sh_addr, so resolving a VA
+        # through it fabricates bytes for unmapped memory (cf.
+        # the flags & 2 gate in sibling VA-mapping helpers).
+        hits = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2 and s['address'] <= va
                 and va + size <= s['address'] + s['size']]
         if len(hits) != 1:
             raise ValueError(f'ambiguous or missing VA mapping at {va:#x}')
