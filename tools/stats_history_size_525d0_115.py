@@ -44,6 +44,24 @@ slice while the estimate exceeds the limit and slices remain,
 then log the Post-GC line.
 """
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 FILE_STRING = "db/db_impl/db_impl.cc"
 PRE_GC_FORMAT = "[%s:976] [Pre-GC] In-memory stats history size: %zu bytes, slice count: %zu"
 POST_GC_FORMAT = "[%s:985] [Post-GC] In-memory stats history size: %zu bytes, slice count: %zu"
@@ -219,6 +237,6 @@ def trim_history(history, limit):
     _check_history(history, all_entries=True)
     lines = [pre_gc_log_line(history)]
     while history.slices and stats_history_size(history) > limit:
-        history.slices.pop(0)
+        _pop_strict(history.slices, 0)
     lines.append(post_gc_log_line(history))
     return lines
