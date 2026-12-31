@@ -10,6 +10,21 @@ import struct
 import subprocess
 import sys
 
+
+def _is_symlink_strict(path):
+    """path.is_symlink() refusing an empty/collapsed path.
+
+    A computed path that silently collapsed to "" becomes
+    Path("") == Path("."), so is_symlink() quietly judges the
+    current working directory instead of the intended path.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("is_symlink path is empty/collapsed to '.'; refusing to judge the current directory")
+    return path.is_symlink()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -338,7 +353,7 @@ def derive(target):
 
 def _packet_names(packet, complete):
     packet = Path(packet)
-    if packet.is_symlink() or not packet.is_dir():
+    if _is_symlink_strict(packet) or not packet.is_dir():
         raise AssertionError('missing packet: %s' % packet)
     names = []
     for entry in packet.iterdir():
