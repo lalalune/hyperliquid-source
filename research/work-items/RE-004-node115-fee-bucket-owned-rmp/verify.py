@@ -42,6 +42,15 @@ PC32, PLT32 = 2, 4
 GT = chr(36) + 'GT' + chr(36)
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(blob):
     return sha256(blob).hexdigest()
 
@@ -234,7 +243,7 @@ def main():
                         sizes=neg_sizes)
     else:
         bodies = [bytes.fromhex(h) for h in hexes]
-        old = json.loads((HERE / 'records.json').read_text())
+        old = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_221_0104)
         fieldss = [[dict((k, r[k]) for k in r if k != 'symbol_va') for r in rec['relocations']]
                    for rec in old['records']]
         negative = old['negative_control']
