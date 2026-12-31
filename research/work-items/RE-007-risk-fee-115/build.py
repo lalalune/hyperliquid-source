@@ -84,7 +84,7 @@ def build(dst):
     build_log = dst / "cargo.log"
     with build_log.open("wb") as log:
         subprocess.run(CMD, cwd=dst, env=env, stderr=log, check=True)
-    (dst / "inputs.json").write_text(json.dumps(inputs, indent=2) + "\n")
+    (dst / "inputs.json").write_text(json.dumps(inputs, indent=2, sort_keys=True) + "\n")
     binary, body, edges = extract(dst)
     print(dst.name, len(body), sha(body), len(edges), "relocations", flush=True)
 
