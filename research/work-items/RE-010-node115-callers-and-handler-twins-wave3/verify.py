@@ -436,7 +436,7 @@ def main():
         )
         if args.write:
             (HERE / "rebuilt.hex").write_text(hex_text)
-            (HERE / "records.json").write_text(json.dumps(out, indent=2) + "\n")
+            (HERE / "records.json").write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
         else:
             require((HERE / "rebuilt.hex").read_text() == hex_text, "rebuilt.hex drift")
             saved = json.loads((HERE / "records.json").read_text())
