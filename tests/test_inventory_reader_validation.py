@@ -58,7 +58,7 @@ class InventoryReaderTests(unittest.TestCase):
         elif isinstance(value, str):
             self.path.write_text(value, encoding='utf-8')
         else:
-            self.path.write_text(json.dumps(value), encoding='utf-8')
+            self.path.write_text(json.dumps(value, sort_keys=True), encoding='utf-8')
         return self.path
 
     def refused(self, value):
@@ -98,13 +98,13 @@ class InventoryReaderTests(unittest.TestCase):
             self.assertEqual(counter(path), 7)
 
     def test_duplicate_keys_refused_at_any_depth(self):
-        text = json.dumps(valid_inventory())
+        text = json.dumps(valid_inventory(), sort_keys=True)
         self.refused(text[:-1] + ', "fde_count_eh_frame_hdr": 999}')
         self.refused('{"sections": {".text": 1, ".text": 2}}')
 
     def test_non_json_and_non_finite_numbers_refused(self):
         for token in ['NaN', 'Infinity', '-Infinity', '1e999']:
-            doc = json.dumps(valid_inventory()).replace('4096', token, 1)
+            doc = json.dumps(valid_inventory(), sort_keys=True).replace('4096', token, 1)
             self.refused(doc)
 
     def test_invalid_utf8_and_malformed_json_refused(self):
