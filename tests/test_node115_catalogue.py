@@ -112,8 +112,8 @@ class CatalogueTests(unittest.TestCase):
             (root / 'research').mkdir()
             components = copy.deepcopy(self.components)
             components[0]['artifact'] = 'node94'
-            (root / 'research/components.json').write_text(json.dumps({'components': components}))
-            (root / 'research/progress.json').write_text(json.dumps(self.progress))
+            (root / 'research/components.json').write_text(json.dumps({'components': components}, sort_keys=True))
+            (root / 'research/progress.json').write_text(json.dumps(self.progress, sort_keys=True))
             for row in self.progress['components'].values():
                 for ev in row.get('evidence', []):
                     dest = root / ev
@@ -145,7 +145,7 @@ class CatalogueTests(unittest.TestCase):
                 dest.write_bytes((ROOT / path).read_bytes())
         dest_reg = root / 'research/byte-windows.json'
         dest_reg.parent.mkdir(parents=True, exist_ok=True)
-        dest_reg.write_text(json.dumps(registry, separators=(',', ':')) + '\n')
+        dest_reg.write_text(json.dumps(registry, separators=(',', ':'), sort_keys=True) + '\n')
         return root, registry
 
     def test_work_item_manifests_count_both_spellings_once_per_packet(self):
@@ -397,7 +397,7 @@ class CatalogueTests(unittest.TestCase):
             else:
                 self.fail('No two distinct records in one relocation census')
             first['relocations'] = dict(second['relocations'])
-            (root / 'research/byte-windows.json').write_text(json.dumps(registry))
+            (root / 'research/byte-windows.json').write_text(json.dumps(registry, sort_keys=True))
             with self.assertRaisesRegex(ValueError, 'Relocation record belongs to another window'):
                 byte_progress.load_coverage(root, 'research/byte-windows.json', self.components)
 
@@ -452,27 +452,27 @@ class CatalogueTests(unittest.TestCase):
             sample = base['windows'][:2]
             (root / 'research/byte-windows').mkdir(parents=True)
             (root / 'research/byte-windows/s1.json').write_text(
-                json.dumps({'schema_version': 1, 'windows': [sample[0]]}))
+                json.dumps({'schema_version': 1, 'windows': [sample[0]]}, sort_keys=True))
             index = {k: v for k, v in base.items() if k != 'windows'}
             index['shards'] = ['research/byte-windows/s1.json']
             index['windows'] = [sample[1]]
-            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            (root / 'research/byte-windows.json').write_text(json.dumps(index, sort_keys=True))
             loaded = byte_progress.load_registry(root, 'research/byte-windows.json')
             self.assertEqual([w['id'] for w in loaded['windows']], [sample[0]['id'], sample[1]['id']])
             self.assertNotIn('shards', loaded)
             # Duplicate shard rejected
             index['shards'] = ['research/byte-windows/s1.json', 'research/byte-windows/s1.json']
-            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            (root / 'research/byte-windows.json').write_text(json.dumps(index, sort_keys=True))
             with self.assertRaisesRegex(ValueError, 'Duplicate shard'):
                 byte_progress.load_registry(root, 'research/byte-windows.json')
             # Missing shard rejected
             index['shards'] = ['research/byte-windows/missing.json']
-            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            (root / 'research/byte-windows.json').write_text(json.dumps(index, sort_keys=True))
             with self.assertRaisesRegex(ValueError, 'Missing/external byte evidence'):
                 byte_progress.load_registry(root, 'research/byte-windows.json')
             # Path traversal outside root rejected
             index['shards'] = ['../outside.json']
-            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            (root / 'research/byte-windows.json').write_text(json.dumps(index, sort_keys=True))
             with self.assertRaisesRegex(ValueError, 'Missing/external byte evidence'):
                 byte_progress.load_registry(root, 'research/byte-windows.json')
 
