@@ -84,7 +84,7 @@ def check(api, target):
         mutated=bytearray(native);mutated[addr-0x4205370:addr-0x4205370+len(replacement)]=replacement
         controls.append(api.reject(label,lambda: facts(mutated,0x4205370,TARGET)))
     result={'source_sha256':api.sha((api.HERE/'construction.rs').read_bytes()),'source_length':191,'source_body_sha256':api.sha(bodies[0]),'native_inlined_region':['0x42053a4','0x4205489'],'native_fde':['0x4205370','0x4205dde'],'comparison':'initialized-field dataflow contract, not a whole-function byte match','source_relocations':[],'source_calls':[],'native_checked_facts':len(TARGET),'source_checked_facts':len(SOURCE),'controls':controls,'initialized_words':{'compact':[0,1,2,3,4],'tree_root_present':list(range(9)),'tree_root_absent':[0,1,2,4,5,6,8]},'compact_tail':'native writes words 5..8, but tag 2 iterator never reads them; Rust leaves this inactive payload unspecified','empty_tree_height':'words 3 and 7 contain absent Option payload, ignored; never read in owned controls'}
-    out=json.dumps(result,indent=2)+'\n'
+    out=json.dumps(result,indent=2, sort_keys=True)+'\n'
     observations='target inline construction (inside settlement FDE)\n'+'\n'.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in api.rows(native,0x4205370) if 0x42053a4<=i.address<0x4205489)+'\ncompiler complete constructor\n'+'\n'.join(f'{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip() for i in api.rows(bodies[0],0))+'\n'
     for filename,data in [('construction.json',out),('construction.tsv',observations)]:
         (api.WORK/filename).write_text(data)
