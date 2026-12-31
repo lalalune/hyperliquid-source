@@ -149,8 +149,8 @@ def main():
     step = joined(a/"prune", t, im, body)
     require(step == joined(b/"prune", t, im, body), "step repeat")
     for name, blob in [("bodies.bin", body),
-                       ("iterator.json", json.dumps(step, default=bytes.hex, indent=2).encode()+b"\n"),
-                       ("census.json", json.dumps(doc, default=bytes.hex, indent=2).encode()+b"\n")]:
+                       ("iterator.json", json.dumps(step, default=bytes.hex, indent=2, sort_keys=True).encode()+b"\n"),
+                       ("census.json", json.dumps(doc, default=bytes.hex, indent=2, sort_keys=True).encode()+b"\n")]:
         if sys.argv[3:] == ["--write"]:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes() == blob, name)
