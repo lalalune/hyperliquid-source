@@ -2424,6 +2424,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     measure = generate(args.out)
     print(json.dumps(measure, sort_keys=True))
 
