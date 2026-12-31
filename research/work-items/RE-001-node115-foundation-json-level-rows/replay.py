@@ -134,7 +134,7 @@ def compare(t, target, frames, directory):
                         assert want + pos + 4 + struct.unpack_from('<i', actual, pos)[0] == dest
                         assert dest in t.fde
                         info['calls'][hex(want+pos-1)] = [hex(dest), label]
-                        print('helper call', hex(want+pos-1), hex(dest), model)
+                        print('helper call', hex(want+pos-1), hex(dest), model, flush=True)
                 helpers[hex(want)] = info
         names = census.demangle(names)
         assert any('from_unique_rows' in n and model in n for n in names)
@@ -147,7 +147,7 @@ def compare(t, target, frames, directory):
         assert 'PerpMarket' in row[1] and model in vector[1]
         assert all(key in n and 'Level' in n for _, n in (row, vector))
         assert EXPECTED[a][row[0]] != EXPECTED[a][vector[0]]
-        print('row/vector', *(hex(EXPECTED[a][i]) for i, _ in (row, vector)))
+        print('row/vector', *(hex(EXPECTED[a][i]) for i, _ in (row, vector)), flush=True)
         symbol, = census.demangle([fn[0]])
         f, = [f for f in frames if f['start'] == a]
         assert f['end'] == a + len(body)
@@ -160,9 +160,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         wrong = bytearray(code)
         pos = rel[row[0]]['offset']
@@ -171,7 +171,7 @@ def compare(t, target, frames, directory):
         try:
             resolve(t, a, wrong, rel)
         except AssertionError:
-            print('rejected vector destructor for pending row', hex(a+pos))
+            print('rejected vector destructor for pending row', hex(a+pos), flush=True)
         else:
             raise AssertionError('accepted incorrect cleanup')
         for r in rel:
@@ -205,7 +205,7 @@ def compare(t, target, frames, directory):
             try:
                 resolve(t, a, altered, w['relocations'])
             except AssertionError:
-                print('rejected other market destination', hex(a + pos), hex(wrong))
+                print('rejected other market destination', hex(a + pos), hex(wrong), flush=True)
             else:
                 raise AssertionError('market substitution accepted')
     doc = dict(target_sha256=census.SHA, windows_total=len(windows), bytes_total=len(pool),
@@ -240,7 +240,7 @@ def edges(t, target):
         (0x3f49640, 0x3f496d1, 0x3fd6200),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for parent, offset, text in [
         (0x3efb050, 0x3c06, 'spot_books'), (0x4042ae0, 0xa63, 'books'),
         (0x4042ae0, 0x1b02, 'perp_to_annotation'),
@@ -252,7 +252,7 @@ def edges(t, target):
         assert any(p == site and op == 'lea' and 'rip' in arg for p, _, op, arg in ins(parent))
         addr = site + 7 + struct.unpack('<i', t.read(site+3, 4))[0]
         assert t.read(addr, len(text)) == text.encode()
-        print(hex(site), hex(addr), text)
+        print(hex(site), hex(addr), text, flush=True)
     for a in CASES:
         assert (a+0x70, 5, 'mov', 'edx, 0x88') in ins(a)
         assert (a+0xbe, 3, 'test', 'rbp, rbp') in ins(a)
@@ -267,7 +267,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -279,7 +279,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
