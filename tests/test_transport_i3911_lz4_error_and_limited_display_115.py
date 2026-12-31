@@ -31,6 +31,7 @@ def _prior_candidates(window):
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKET_DIR = REPO_ROOT / "research/work-items/RE-012-i3911-lz4-error-and-limited-display"
+EXPECTED_MANIFEST_ENTRIES = ("Cargo.lock", "Cargo.toml", "README.md", "bodies.bin", "offline.log", "rebuild.py", "records.json", "src/main.rs")
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 import byte_progress as bp  # noqa: E402
 import verify_packets as vp  # noqa: E402
@@ -39,6 +40,9 @@ import verify_packets as vp  # noqa: E402
 class TestTransportLz4ErrorAndLimitedDisplay115(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
         manifest = PACKET_DIR / "MANIFEST.sha256"
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in manifest.read_text().splitlines() if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         rows = vp.parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 7)
         for want, rel in rows:
