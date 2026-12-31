@@ -26,10 +26,17 @@ class Image:
  def read(self,a,n):
   o=self.offset(a,n);return self.b[o:o+n]
 def obligations(im,only=None):
- scope=json.loads((PACKET/'scope.json').read_text());require(scope['target_sha256']==SHA,'wrong scope target')
- if only is not None:require(sum(p['name']==only for p in scope['pins']+scope['data_pins'])==1,'unknown obligation')
- for p in scope['pins']+scope['data_pins']:
+ scope=json.loads((PACKET/'scope.json').read_text())
+ require(isinstance(scope,dict) and scope.get('target_sha256')==SHA
+  and isinstance(scope.get('pins'),list) and isinstance(scope.get('data_pins'),list),'wrong scope target')
+ pins=scope['pins']+scope['data_pins']
+ require(all(isinstance(p,dict) and isinstance(p.get('name'),str) and p['name'] for p in pins)
+  and len({p['name'] for p in pins})==len(pins),'duplicate obligation')
+ if only is not None:require(sum(p['name']==only for p in pins)==1,'unknown obligation')
+ for p in pins:
   if only is not None and p['name']!=only:continue
+  require(isinstance(p.get('va'),str) and re.fullmatch(r'0x[0-9a-f]+',p['va'])
+   and isinstance(p.get('bytes'),str) and re.fullmatch(r'([0-9a-f]{2})+',p['bytes']),'inexact obligation: '+p['name'])
   want=bytes.fromhex(p['bytes']);require(im.read(int(p['va'],16),len(want))==want,'changed obligation: '+p['name'])
  return scope
 
