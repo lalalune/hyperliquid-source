@@ -217,13 +217,13 @@ def main():
     record = dict(start=START, end=END, source_offset=0, target_body_sha256=digest(target), source_body_sha256=digest(body),
                   target=details, source_fde=fde, relocations=rows, builds=2, comparison=result, controls=rejected)
     doc = dict(target_sha256=SHA, records=[record])
-    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE / name
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, name+" drift")
-    print(SHA, hex(START), json.dumps(result))
-    print("Two builds agree. Unwind check passed.", json.dumps(rejected))
+    print(SHA, hex(START), json.dumps(result, sort_keys=True))
+    print("Two builds agree. Unwind check passed.", json.dumps(rejected, sort_keys=True))
 
 
 if __name__ == "__main__":
