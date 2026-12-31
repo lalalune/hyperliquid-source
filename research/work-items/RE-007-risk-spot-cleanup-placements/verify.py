@@ -144,7 +144,7 @@ def main(outer, inner, write):
         xrefs(t, md, caller, caller+size, [(caller+jump, "jmp", va), (caller+call, "call", va)])
         records[hex(va)] = check(t, frames, md, va, dict(zip(HLOCAL, local, strict=True)),
                                  sym, a, b, helpers)
-    data = (json.dumps(records, indent=2)+"\n").encode()
+    data = (json.dumps(records, indent=2, sort_keys=True)+"\n").encode()
     file = HERE / "records.json"
     if write:
         file.write_bytes(data)
