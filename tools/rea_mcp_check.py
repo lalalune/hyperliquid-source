@@ -165,7 +165,7 @@ def main(argv=None):
     expected = load_expected_version(ROOT / 'config/rea.json')
     work = ROOT / 'work/rea-smoke'
     work.mkdir(parents=True, exist_ok=True)
-    with (work / 'mcp-stderr.log').open('wb') as diagnostics:
+    with (work / 'mcp-stderr.log').open('wb', newline="\n") as diagnostics:
         launch = [sys.executable, str(ROOT / 'tools/rea.py')]
         if args.native_smoke:
             launch += ['--profile', 'native-smoke']
