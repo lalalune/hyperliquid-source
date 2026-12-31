@@ -79,7 +79,11 @@ def relation(source,limited,charged,limit,p):
  # image bytes: a dict subclass can lie about a charge/threshold
  # through __getitem__, and bool charges alias 1.
  need(type(p) is dict and set(p)=={'readCharge','readThreshold','markerFloor','someMarker','flagCharge','flagLimitCondition'},'parameters are not the exact record')
- for k in ('readCharge','readThreshold','markerFloor','someMarker','flagCharge'):_exact_int(p[k],255,k)
+ for k in ('readCharge','readThreshold','someMarker','flagCharge'):_exact_int(p[k],255,k)
+ # markerFloor is the cmp against 251 (0xfb): markers 251-253 are the
+ # width prefixes below, so a floor past 251 reads a width marker as a
+ # single-byte value and desynchronises the whole record.
+ _exact_int(p['markerFloor'],251,'markerFloor')
  # Exact str only: parameters() spells the condition as a plain
  # 'jae'/'ja', but a str subclass can lie through __eq__ -- passing
  # the membership check as 'jae' yet comparing unequal at the
