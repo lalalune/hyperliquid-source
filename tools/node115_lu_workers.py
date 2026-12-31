@@ -158,6 +158,8 @@ def exhibit_bytes(lines, start):
     shown = b""
     for line in lines:
         addr, row = line.split("\t")[:2]
+        if not row.strip():
+            raise ValueError("empty objdump byte row: %r" % line)
         if int(addr.strip().removesuffix(":"), 16) != start + len(shown):
             raise ValueError("row does not follow the previous one: %r" % line)
         shown += bytes.fromhex(row)
