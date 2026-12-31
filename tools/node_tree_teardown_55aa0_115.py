@@ -118,6 +118,7 @@ def destroy(root, emit):
         raise TypeError("emit must be callable")
     events = []
     seen = set()
+    seen_payloads = set()
     root = _link(root)
 
     # Walk with an explicit stack instead of recursing on the +0x18
@@ -142,6 +143,14 @@ def destroy(root, emit):
             seen.add(id(node))
             payload, down, nxt = _node_slots(node)
             payload = _payload(payload)
+            # One payload object spelled on two nodes is one
+            # refcounted allocation: releasing it per node is
+            # a double release the tree walk never performs.
+            if payload is not None:
+                key = payload if type(payload) is int else id(payload)
+                if key in seen_payloads:
+                    raise ValueError("payload released twice")
+                seen_payloads.add(key)
             if nxt is not None:
                 stack.append((nxt, None, False))
             stack.append((node, payload, True))
