@@ -156,7 +156,7 @@ def main():
     doc = dict(target_sha256=lib.NODE, source_sha256=sha(src.encode()), windows=[row],
                flags=lib.tools["FLAGS"]+lib.tools["THIN"], hits=hits, tests=tests, call_sites=pads, controls=variants,
                collector=parent, step_sha256=step["placed_sha256"], tree=gaps[hex(TREE)])
-    for file, buf in [("bodies.bin",raw), ("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
+    for file, buf in [("bodies.bin",raw), ("census.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE/file).write_bytes(buf)
         check((HERE/file).read_bytes() == buf, file)
