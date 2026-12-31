@@ -147,7 +147,7 @@ def main():
         count = score(target, rows)
         report["builds"][version] = dict(rows=rows, locations_agree=count)
         print(version, [row["length"] for row in rows], count, "of 9 Tokio locations")
-    encoded = json.dumps(report, indent=2) + "\n"
+    encoded = json.dumps(report, indent=2, sort_keys=True) + "\n"
     output = HERE / "records.json"
     if args.write:
         check(not output.exists(), "records already exist")
