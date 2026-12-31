@@ -96,6 +96,12 @@ DUMP_LIMIT = 2000  # bodies at most this many bytes are exported in full
 
 
 def _owner(starts, fdes, va):
+    if type(starts) not in (list, tuple) or type(fdes) is not dict or type(va) is not int or va < 0 \
+            or any(type(s) is not int or s < 0 for s in starts) \
+            or any(b <= a for a, b in zip(starts, starts[1:])) \
+            or any(s not in fdes or type(fdes[s]) not in (list, tuple) or not fdes[s]
+                   or type(fdes[s][0]) is not int or fdes[s][0] <= s for s in starts):
+        raise ValueError('_owner requires strictly increasing exact starts, matching FDE ends, and an exact non-negative va')
     i = bisect.bisect_right(starts, va) - 1
     if i < 0:
         return None
