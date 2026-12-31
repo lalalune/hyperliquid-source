@@ -320,7 +320,7 @@ def main():
                   selectors=selectors(node, result["functions"][".lookup"]), display=invalid_dex(node))
     inputs = [BASE/"Cargo.toml", BASE/"Cargo.lock", SOURCE/"lib.rs", SOURCE/"tags.rs"]
     result["inputs"] = {str(path): sha256(path.read_bytes()).hexdigest() for path in inputs}
-    report = json.dumps(result, indent=2)+"\n"
+    report = json.dumps(result, indent=2, sort_keys=True)+"\n"
     if sys.argv[1:] == ["--write"]:
         (HERE/"records.json").write_text(report)
     check(report == (HERE/"records.json").read_text(), "committed record")
