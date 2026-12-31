@@ -531,7 +531,7 @@ def generate(data, out):
                         'instructions, functions, action semantics, runtime reachability, '
                         'helper closure or equivalent behavior.'),
     }
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
     return summary
 
 
