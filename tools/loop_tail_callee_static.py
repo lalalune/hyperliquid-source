@@ -925,19 +925,19 @@ def generate(records):
     OUT.mkdir(parents=True, exist_ok=True)
     data = TARGET.read_bytes()
     (OUT / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True) + '\n', newline="\n")
     for role in EXPORTED:
         (OUT / f'{role}.objdump.txt').write_text(
-            exports(data, role))
+            exports(data, role), newline="\n")
     (OUT / 'frames.txt').write_text(
-        ''.join(frame_lines(data)))
+        ''.join(frame_lines(data)), newline="\n")
     manifest = []
     for path in sorted(OUT.iterdir()):
         if path.name == 'MANIFEST.sha256':
             continue
         manifest.append(
             f'{sha(path.read_bytes())}  {path.name}\n')
-    (OUT / 'MANIFEST.sha256').write_text(''.join(manifest))
+    (OUT / 'MANIFEST.sha256').write_text(''.join(manifest), newline="\n")
 
 
 def main(argv):
