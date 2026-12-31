@@ -133,14 +133,14 @@ def check(program, verbose=False):
         assert out == [rows[i][:20]+rows[i][24:] for i in keep]
         assert it == (data,data+80*len(rows),200,data+80*len(rows))
         if verbose:
-            print(j,len(rows),keep,it[1]-data)
+            print(j,len(rows),keep,it[1]-data, flush=True)
     for i in range(6):
         rows = [row(n,n,end if i == n else high) for n in range(6)]
         out,it = intake(rows,8,program)
         assert out == [x[:20]+x[24:] for x in rows[:i]]
         assert it == (data,data+80*(i+1),8,data+480)
         if verbose:
-            print('synthetic end',i,len(out),it[1]-data)
+            print('synthetic end',i,len(out),it[1]-data, flush=True)
 
 
 if __name__ == '__main__':
@@ -159,6 +159,6 @@ if __name__ == '__main__':
         try:
             check(code | {a:decode(i)})
         except AssertionError as e:
-            print('rejected',hex(a),raw.hex(),i.mnemonic,i.op_str,type(e).__name__)
+            print('rejected',hex(a),raw.hex(),i.mnemonic,i.op_str,type(e).__name__, flush=True)
         else:
             raise AssertionError(hex(a))
