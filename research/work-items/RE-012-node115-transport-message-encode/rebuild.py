@@ -131,7 +131,7 @@ def replay(directory=None, write=False):
         paths[0].write_text(sources.hex() + "\n")
         paths[1].write_text(placed.hex() + "\n")
         paths[2].write_text(json.dumps(
-            dict(target_sha256=shared.SHA256, records=rows, outlined=last), indent=1) + "\n")
+            dict(target_sha256=shared.SHA256, records=rows, outlined=last), indent=1, sort_keys=True) + "\n")
     saved = json.loads(paths[2].read_text())
     shared.require(rows == saved["records"] and last == saved["outlined"]
                    and placed == bytes.fromhex(paths[1].read_text())
