@@ -1052,8 +1052,8 @@ def render(result):
         'cases-sample.tsv': tsv(('index', 'function', 'flag', 'ring', 'fail_position', 'shape', 'steps', 'calls',
                                  'last_call', 'out_words', 'verdict'), result['sampled']),
         'negative-controls.tsv': tsv(('control', 'kind', 'cases', 'mismatching'), result['controls']),
-        'summary.json': json.dumps(result['summary'], indent=2, sort_keys=True) + '\n',
-        'measure.json': json.dumps(result['measure'], indent=2, sort_keys=True) + '\n',
+        'summary.json': json.dumps(result['summary'], indent=2, sort_keys=True, allow_nan=False) + '\n',
+        'measure.json': json.dumps(result['measure'], indent=2, sort_keys=True, allow_nan=False) + '\n',
     }
 
 
@@ -1071,7 +1071,7 @@ def main(argv=None):
     s = result['summary']
     if not s['reconstruction_matches_all'] or not s['all_negative_controls_caught']:
         print('reconstruction or negative controls failed', file=sys.stderr)
-        print(json.dumps(s, indent=1, sort_keys=True), file=sys.stderr)
+        print(json.dumps(s, indent=1, sort_keys=True, allow_nan=False), file=sys.stderr)
         for c in result['controls']:
             if c[3] == 0:
                 print('not caught:', c, file=sys.stderr)
