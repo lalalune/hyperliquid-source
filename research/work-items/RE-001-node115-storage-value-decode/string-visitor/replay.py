@@ -16,7 +16,7 @@ with contextlib.redirect_stdout(log):
 assert log.getvalue() == (prior / "comparison.txt").read_text()
 read, frames, slots, sha, cs, crate = (old[k] for k in
     ("read", "frames", "slots", "sha", "cs", "crate"))
-print("node115", sha(old["raw"]), "prior display PASS")
+print("node115", sha(old["raw"]), "prior display PASS", flush=True)
 ops = {}
 for va, ranges in {
     0x3151e90: [(0x315237d,0x3152397),(0x3152499,0x31524b3),(0x31525b1,0x3152614)],
@@ -26,12 +26,12 @@ for va, ranges in {
 }.items():
     end = frames[va]["end"]
     body = read(va,end-va)
-    print("FDE",hex(frames[va]["fde"]),hex(va),hex(end),sha(body))
+    print("FDE",hex(frames[va]["fde"]),hex(va),hex(end),sha(body), flush=True)
     ins = {i.address:i for i in cs.disasm(body,va)}
     for a,b in ranges or [(va,end)]:
         while a < b:
             i = ops[a] = ins[a]
-            print(hex(a),i.bytes.hex(),(i.mnemonic+" "+i.op_str).rstrip())
+            print(hex(a),i.bytes.hex(),(i.mnemonic+" "+i.op_str).rstrip(), flush=True)
             a += i.size
         assert a == b
 
@@ -48,7 +48,7 @@ assert ops[0x31525e5].op_str=="byte ptr [r15 + 8], 7"
 assert ops[0x431ef02].op_str=="byte ptr [rsp + 0x18], 5"
 for table,index,dest in [(rel(0x5c4f387),5,0x5c4f590),(0x944260,7,0x5c3ef0f)]:
     raw = read(table+4*index,4)
-    print("dispatch",hex(table),index,raw.hex(),hex(dest))
+    print("dispatch",hex(table),index,raw.hex(),hex(dest), flush=True)
     assert table+struct.unpack("<i",raw)[0]==dest
 assert slots[rel(0x431ef2b)]==0x5c4f380
 literals = {}
@@ -59,7 +59,7 @@ for pc,value in [(0x431ef4d,b'\x0einvalid type: \xc0\x0b, expected \xc0\0'),
                  (0x5c3edb2,b'*incomplete utf-8 byte sequence from index \xc0\0')]:
     literals[pc] = read(rel(pc),len(value))
     assert literals[pc]==value
-    print(hex(rel(pc)),value.hex(),value)
+    print(hex(rel(pc)),value.hex(),value, flush=True)
 rows = {r["start"]:r for r in json.loads(Path("research/byte-windows/dep-rust-core-01.json").read_text())["windows"]}
 def core(pc):
     slot = rel(pc)
@@ -72,12 +72,12 @@ def core(pc):
         f.seek(src["offset"])
         body = f.read(length)
     assert body==read(va,length) and sha(body)==row["target_body_sha256"]==src["body_sha256"]
-    print(hex(pc),hex(slot),hex(va),len(body),sha(body),row["label"])
+    print(hex(pc),hex(slot),hex(va),len(body),sha(body),row["label"], flush=True)
     return row["label"].split()[-1]
 names = {p:core(p) for p in (0x315237d,0x5c4f10d,0x5c3ed5f,0x5c3ed70,0x5c3ed8f,0x5c3ed9f,0x5c3edbe)}
 
 example = crate/"examples/string_result.rs"
-print("source",sha(example.read_bytes()))
+print("source",sha(example.read_bytes()), flush=True)
 work = Path("work/i3918")
 lib = work/"libstorage.rlib"
 def rust(*args):
@@ -89,7 +89,7 @@ def build():
     return obj.read_bytes()
 raw = build()
 assert raw==build()
-print("two identical objects",sha(raw))
+print("two identical objects",sha(raw), flush=True)
 elf = ELFFile(io.BytesIO(raw))
 syms = elf.get_section_by_name(".symtab")
 def refs(section):
@@ -104,7 +104,7 @@ for kind,va in [("Debug",0x5c4f100),("Display",0x5c3ed40)]:
     section = elf.get_section(s["st_shndx"])
     code = section.data()
     target = read(va,frames[va]["end"]-va)
-    print("caller PC32",hex(r["r_offset"]),section.name,len(code),code.hex(),len(target),target.hex())
+    print("caller PC32",hex(r["r_offset"]),section.name,len(code),code.hex(),len(target),target.hex(), flush=True)
     sym, = [x for x in syms.iter_symbols() if x["st_shndx"]==s["st_shndx"] and x["st_info"]["type"]=="STT_FUNC"]
     assert sym["st_size"]==len(code)
     if kind=="Debug":
@@ -117,15 +117,15 @@ for kind,va in [("Debug",0x5c4f100),("Display",0x5c3ed40)]:
             bad = bytearray(target)
             bad[j] ^= 1
             assert linked!=bad
-        print("debug raw",sum(a==b for a,b in zip(code,target)),"resolved",len(linked),"bit controls",len(target))
+        print("debug raw",sum(a==b for a,b in zip(code,target)),"resolved",len(linked),"bit controls",len(target), flush=True)
     else:
         assert len(code)==130 and len(target)==137
         for (r,s),pc in zip(refs(section),[0x5c3ed5f,0x5c3ed70,0x5c3ed83,0x5c3ed8f,0x5c3ed9f,0x5c3edb2,0x5c3edbe],strict=True):
             assert r["r_addend"]==-4
-            print("display",hex(r["r_offset"]),hex(pc),s.name)
+            print("display",hex(r["r_offset"]),hex(pc),s.name, flush=True)
             if pc in literals:
                 data = elf.get_section(s["st_shndx"]).data()[s["st_value"]:s["st_value"]+s["st_size"]]
-                print(data)
+                print(data, flush=True)
                 assert r["r_info_type"]==2 and data==literals[pc]
             else:
                 assert r["r_info_type"]==9
@@ -160,11 +160,11 @@ def run(inputs):
         actual = result.decode().splitlines()
         for x,a,b in zip(inputs,actual,answers,strict=True):
             assert a==b,(x,a,b)
-        print(flags,len(actual),sha(fixture),sha(result))
+        print(flags,len(actual),sha(fixture),sha(result), flush=True)
     for x in (b'\xe1\x80!',b'\xf0\x90',b'x'*32,b'x'*31+b'\xff'):
-        print(x.hex(),expected(x))
+        print(x.hex(),expected(x), flush=True)
     for a,b in [('index 0','index 1'),('of 2 bytes','of 1 bytes'),('invalid type','invalid length')]:
         count = sum(s.replace(a,b)!=s for s in actual)
         assert count>0
-        print('rejected output mutation',a,b,count)
+        print('rejected output mutation',a,b,count, flush=True)
 run(cases)
