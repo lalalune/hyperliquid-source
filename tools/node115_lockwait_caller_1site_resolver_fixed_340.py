@@ -37,6 +37,20 @@ import re
 import struct
 import subprocess
 import sys
+def _ascii_lower(text):
+    """Lowercase only ASCII A-Z, not Unicode case folds.
+
+    Bare str.lower() folds the Kelvin sign U+212A to ASCII 'k', so a
+    register operand spelled '%p\u212aru' silently canonicalises to
+    the real register 'pkru'. Non-ASCII characters now survive
+    unchanged and fail strict register validation downstream.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).translate(bytes.maketrans(
+            b"ABCDEFGHIJKLMNOPQRSTUVWXYZ", b"abcdefghijklmnopqrstuvwxyz"))
+    return text.translate(str.maketrans(
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"))
+
 
 SLUG = "RE-001-node115-lockwait-caller-1site-resolver-fixed-340"
 NAME = "lockwait_caller_1site_resolver_fixed_340"
@@ -763,7 +777,7 @@ def canon(reg):
         return None
     if type(reg) is not str or not reg or reg != reg.strip():
         raise ValueError("register operand is not exact: %r" % (reg,))
-    r = reg[1:].lower() if reg.startswith("%") else reg.lower()
+    r = _ascii_lower(reg[1:]) if reg.startswith("%") else _ascii_lower(reg)
     if not r or "%" in r:
         raise ValueError("register operand is not exact: %r" % (reg,))
     if r in _REG_CANON:
