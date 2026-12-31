@@ -1779,7 +1779,7 @@ def sa_generate(out):
     }
     if summary["controls_detected"] != summary["controls"]:
         fail("a negative control was not detected")
-    (out / "signed-action-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "signed-action-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -2274,7 +2274,7 @@ def fh_generate(out, per_helper=fh_PER_HELPER):
     if summary["controls_detected"] != summary["controls"]:
         missed = [n for _, n, h in ctrl if h is None]
         fail(f"negative controls not detected: {missed}")
-    (out / "field-helpers-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "field-helpers-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -2855,7 +2855,7 @@ def nt_generate(out, per_body=nt_PER_BODY):
     if summary["controls_detected"] != summary["controls"]:
         missed = [n for _, n, h in ctrl if h is None]
         fail(f"negative controls not detected: {missed}")
-    (out / "newtype-tuples-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "newtype-tuples-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -3036,7 +3036,7 @@ def fl_generate(out):
     }
     if summary["controls_detected"] != summary["controls"]:
         fail("flow: a negative control was not detected")
-    (out / "flow-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "flow-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 # ---------------------------------------------------------------- the merged packet
@@ -3064,7 +3064,7 @@ def generate(out, layers=None):
     }
     if summary["controls_detected"] != summary["controls"] or summary["mismatches"]:
         fail("merged packet is not clean")
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -3079,7 +3079,7 @@ def main(argv=None):
     except ToolError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     return 0
 
 
