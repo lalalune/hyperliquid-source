@@ -271,7 +271,13 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
 
-    def check(value, active=()):
+    def check(value, active=(), depth=0):
+        # Unbounded nesting recursed check (and then the
+        # encoder) into a raw RecursionError instead of the
+        # ValueError every other malformed evidence shape
+        # gets; cap depth like the sibling renderers.
+        if depth > 200:
+            raise ValueError('render requires exact evidence values')
         # Only the top-level dict was exact-checked, so fabricated
         # nested values (floats, tuples, bytes, non-text keys,
         # subclass values) were emitted by json.dumps as if they
@@ -297,7 +303,7 @@ def render(result):
             if id(value) in active:
                 raise ValueError('render requires exact evidence values')
             for item in value:
-                check(item, active + (id(value),))
+                check(item, active + (id(value),), depth + 1)
             return
         if type(value) is dict:
             if id(value) in active:
@@ -305,8 +311,8 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact evidence values')
-                check(key, active + (id(value),))
-                check(item, active + (id(value),))
+                check(key, active + (id(value),), depth + 1)
+                check(item, active + (id(value),), depth + 1)
             return
         raise ValueError('render requires exact evidence values')
 
