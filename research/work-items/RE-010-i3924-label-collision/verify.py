@@ -244,7 +244,7 @@ def main():
         check(len(helper) == 2245, "Pattern extent mismatch")
         doc["pattern"] = dict(caller=real.hex(), symbol=name, helper=helper.hex(), native_length=2437)
     doc.update(stride112=changed, target=SHA, callers=callers, target_dynamic=dyn, default=negative.hex())
-    report = json.dumps(doc, indent=2)+"\n"
+    report = json.dumps(doc, indent=2, sort_keys=True)+"\n"
     body = bytes.fromhex(doc["records"][0]["object"])
     if sys.argv[1:] == ["--write"]:
         (HERE/"census.json").write_text(report)
