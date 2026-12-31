@@ -40,6 +40,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -391,7 +411,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1217,7 +1237,7 @@ def bh_model(c, mut=frozenset()):
             pool = list(c["entries"].items()) + [(k, bytes(32)) for _, _, k in c["decoys"]]
             hit = next((v for k, v in pool if k[:8] == key[:8]), None)
         else:
-            hit = None if "never_hit" in mut else c["entries"].get(key)
+            hit = None if "never_hit" in mut else _get_strict(c["entries"], key)
         if hit is not None:
             raw = hit
         else:
@@ -1295,7 +1315,7 @@ def bh_setup(m, c):
 
     def provider(mc):
         out, me, num = mc.regs[7], mc.regs[6], mc.regs[2]
-        who = {BH_CACHE_AT: "host[0x398]", BH_PROVIDER_SELF: "cache[0x90]"}.get(me, f"{me:#x}")
+        who = _get_strict({BH_CACHE_AT: "host[0x398]", BH_PROVIDER_SELF: "cache[0x90]"}, me, f"{me:#x}")
         events.append(("provider", who, num))
         for i, b in enumerate(bh_provided(num)):
             mc.store(out + i, 1, b)
@@ -1497,7 +1517,7 @@ def bh_opcode_slots(image):
     for table, want in BH_OP_TABLES:
         for op in (BH_BLOCKHASH_OP, BH_SLOAD_OP):
             slot = table + 8 * op
-            got = image.relative.get(slot)
+            got = _get_strict(image.relative, slot)
             if op == BH_BLOCKHASH_OP and got != want:
                 fail(f"opcode table {table:#x} slot {op:#x} is {got}")
             rows[f"{table:#x}+{8 * op:#x}"] = {"opcode": f"{op:#x}", "target": f"{got:#x}"}
@@ -1691,7 +1711,7 @@ def bh_generate(out):
             res = f"ret={got['ret'][1]:#x},n={s['n']},top={bh_wtag(s['top'])}"
             if c["entry"] == BH_BH_CACHED and "cache_raw" in got:
                 res += f",growth={got['cache_raw'][0]},items={got['cache_raw'][1]}"
-        classes[oc] = classes.get(oc, 0) + 1
+        classes[oc] = _get_strict(classes, oc, 0) + 1
         lines.append(f"{i}\t{inp}\t{oc}\t{calls}\t{res}\t{'yes' if ok else 'NO'}")
     (out / "blockhash-cases.tsv").write_text("\n".join(lines) + "\n")
     (out / "blockhash-outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
@@ -2355,10 +2375,10 @@ def cr_sweep_padded(image, lo, hi):
 def cr_static_evidence(image):
     fdes = fde_rows(image, set(CR_BODIES.values()))
     for table in CR_OP_TABLES:
-        if image.relative.get(table + 8 * CR_SLOAD_OP) not in CR_SLOAD_BODIES:
+        if _get_strict(image.relative, table + 8 * CR_SLOAD_OP) not in CR_SLOAD_BODIES:
             fail(f"opcode table {table:#x} is not anchored by the SLOAD slot")
         for op in CR_OPS:
-            if image.relative.get(table + 8 * op) != CR_BODIES[op]:
+            if _get_strict(image.relative, table + 8 * op) != CR_BODIES[op]:
                 fail(f"opcode table {table:#x} slot {op:#x} does not name {cr_name(op)}")
     for va, want, _ in CR_CHECKED:
         got = cr_hexs(image.code(va, len(bytes.fromhex(want.replace(" ", "")))))
@@ -2501,7 +2521,7 @@ def cr_generate(out):
         I, H, P, S = c["I"], c["H"], c["P"], c["stack"]
         n = I["len"]
         oc = cr_outcome(c, want)
-        classes[(cr_name(c["op"]), oc)] = classes.get((cr_name(c["op"]), oc), 0) + 1
+        classes[(cr_name(c["op"]), oc)] = _get_strict(classes, (cr_name(c["op"]), oc), 0) + 1
 
         def sw(i):
             return f"{S[i]:#x}" if 0 <= i < n else "-"
@@ -2529,7 +2549,7 @@ def cr_generate(out):
         for (va, f), r in zip(insns[op], labels):
             total += 1
             hit += r == "yes"
-            reached[r] = reached.get(r, 0) + 1
+            reached[r] = _get_strict(reached, r, 0) + 1
             ins_lines.append(f"{cr_name(op)}\t{va:#x}\t{cr_hexs(f['bytes'])}\t{r}")
     (out / "create-frame-decoded-instructions.tsv").write_text("\n".join(ins_lines) + "\n")
     fn = ["role\tname\tstart\tend\tsize\tsha256"]
@@ -2601,13 +2621,13 @@ def shared_layout(image):
         fail(f"opcode tables differ between the families: {bh_tables} vs {CR_OP_TABLES}")
     rows = {}
     for i, table in enumerate(CR_OP_TABLES):
-        sload = image.relative.get(table + 8 * CR_SLOAD_OP)
+        sload = _get_strict(image.relative, table + 8 * CR_SLOAD_OP)
         if sload != CR_SLOAD_BODIES[i]:
             fail(f"SLOAD anchor of {table:#x} is {sload}")
         slots = {"BLOCKHASH": BH_OP_TABLES[i][1], "CREATE": CR_BODIES[CR_CREATE], "CREATE2": CR_BODIES[CR_CREATE2]}
         ops = {"BLOCKHASH": 0x40, "CREATE": CR_CREATE, "CREATE2": CR_CREATE2}
         for label, body in slots.items():
-            if image.relative.get(table + 8 * ops[label]) != body:
+            if _get_strict(image.relative, table + 8 * ops[label]) != body:
                 fail(f"slot {ops[label]:#x} of {table:#x} does not hold {body:#x}")
         rows[f"{table:#x}"] = {"SLOAD": f"{sload:#x}", **{k: f"{v:#x}" for k, v in slots.items()}}
     return rows
