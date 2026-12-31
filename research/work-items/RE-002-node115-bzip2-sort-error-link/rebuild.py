@@ -273,7 +273,7 @@ def rebuild(args, tmp):
     result = dict(target_sha256=TARGET,crate_sha256=CRATE,error_call_witnesses=sites,callback_fde=fdes[callback]["fde"],
                   shell_sort_increments=table,callback_relocations=fields,
                   control_version="0.1.13+1.0.8",control_line=73,target_line=74,records=results)
-    return {"linked-code.bin":bytes(code),"linked-comparison.json":(json.dumps(result,indent=2)+"\n").encode()}
+    return {"linked-code.bin":bytes(code),"linked-comparison.json":(json.dumps(result,indent=2, sort_keys=True)+"\n").encode()}
 
 
 def main():
