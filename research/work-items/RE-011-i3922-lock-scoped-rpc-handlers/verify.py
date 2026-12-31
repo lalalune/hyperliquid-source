@@ -433,7 +433,7 @@ def verify_committed(im, raw_bin: bytes) -> tuple[dict, bytes]:
 def build_delta(rec_doc: dict, bodies: bytes) -> dict:
     bodies_rel = "research/work-items/RE-011-i3922-lock-scoped-rpc-handlers/bodies.bin"
     records_rel = "research/work-items/RE-011-i3922-lock-scoped-rpc-handlers/records.json"
-    records_bytes = (json.dumps(rec_doc, indent=2) + "\n").encode("utf-8")
+    records_bytes = (json.dumps(rec_doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
     windows = []
     for idx, r in enumerate(rec_doc["records"]):
         windows.append({
@@ -499,7 +499,7 @@ def main() -> None:
             print(f"DOUBLE-BUILD DETERMINISM PASS: bodies.bin sha256={digest(bodies)}")
         if args.write:
             (HERE / "bodies.bin").write_bytes(bodies)
-            (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+            (HERE / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         else:
             committed_doc, committed_bodies = verify_committed(im, raw_bin)
             require(bodies == committed_bodies, "rebuilt bodies.bin differs from committed")
@@ -510,7 +510,7 @@ def main() -> None:
     if args.delta_out is not None:
         delta = build_delta(doc, bodies)
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     s = doc["summary"]
     if args.self_test:
