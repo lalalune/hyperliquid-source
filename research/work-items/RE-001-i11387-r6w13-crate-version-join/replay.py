@@ -264,12 +264,12 @@ def controls(result):
     witness=(ROOT/'artifacts/node/115/hl-node').read_bytes()[0x430400:0x430440]
     changed=bytearray(witness); changed[0]^=1
     try:check_hash(changed,digest(witness))
-    except ValueError:print('REJECTED one-byte target witness corruption')
+    except ValueError:print('REJECTED one-byte target witness corruption', flush=True)
     else:raise ValueError('byte corruption accepted')
     for label,mutate in mutations:
         d=copy.deepcopy(result); mutate(d)
         try:validate(d)
-        except ValueError: print('REJECTED',label)
+        except ValueError: print('REJECTED',label, flush=True)
         else:raise ValueError('control accepted: '+label)
 
 
@@ -298,15 +298,15 @@ def main():
         need(set(recorded['inputs'])==set(result['inputs']),'input set drift')
         for path in sorted(result['inputs']):
             if recorded['inputs'][path]!=result['inputs'][path]:
-                print('LOCK DRIFT' if path==LOCK else 'INPUT DRIFT',path,recorded['inputs'][path][:12],'->',result['inputs'][path][:12])
+                print('LOCK DRIFT' if path==LOCK else 'INPUT DRIFT',path,recorded['inputs'][path][:12],'->',result['inputs'][path][:12], flush=True)
         old={r['directory']:r for r in recorded['rows']}
         for row in result['rows']:
             o=old[row['directory']]
             if (o['hl_node_lock_versions'],o['lock_assessment'])!=(row['hl_node_lock_versions'],row['lock_assessment']):
-                print('LOCK ROW',row['directory'],o['hl_node_lock_versions'],o['lock_assessment'],'->',row['hl_node_lock_versions'],row['lock_assessment'])
-    print('PASS', TARGET, result['summary'], '131/131 directories')
+                print('LOCK ROW',row['directory'],o['hl_node_lock_versions'],o['lock_assessment'],'->',row['hl_node_lock_versions'],row['lock_assessment'], flush=True)
+    print('PASS', TARGET, result['summary'], '131/131 directories', flush=True)
     for r in result['source_position_tests']:
-        print('SOURCE',r['crate'],r['version'],{k:v for k,v in r.items() if k in ('occupied','reference_lines_equal','reference_lines_at_target_coordinates','sites')})
-    print('INPUTS',len(result['inputs']),'MEASUREMENTS',digest(data))
+        print('SOURCE',r['crate'],r['version'],{k:v for k,v in r.items() if k in ('occupied','reference_lines_equal','reference_lines_at_target_coordinates','sites')}, flush=True)
+    print('INPUTS',len(result['inputs']),'MEASUREMENTS',digest(data), flush=True)
 
 if __name__=='__main__':main()
