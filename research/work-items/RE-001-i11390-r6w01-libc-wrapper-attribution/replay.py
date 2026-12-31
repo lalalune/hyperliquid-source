@@ -168,8 +168,8 @@ def main():
         path.write_text(json.dumps(result, indent=2, sort_keys=True)+'\n')
     else:
         require(result == json.loads(path.read_text()), 'committed measurements replay')
-    print('PASS: 34 wrapper bytes; 4 independently resolved relocation fields; 40 negative controls; retained object hashes agree')
-    print('LIMIT: original public objects unavailable in repository; no fresh extraction/link, no new byte credit')
+    print('PASS: 34 wrapper bytes; 4 independently resolved relocation fields; 40 negative controls; retained object hashes agree', flush=True)
+    print('LIMIT: original public objects unavailable in repository; no fresh extraction/link, no new byte credit', flush=True)
 
 
 if __name__ == '__main__':
