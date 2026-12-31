@@ -145,7 +145,7 @@ def main():
     doc = dict(packet=HERE.name, component="evm-rpc", issue=3922, target_sha256=receipt.SHA,
                compiler=version, inputs={str(p.relative_to(ROOT)): digest(p.read_bytes())
                                          for p in inputs}, records=[record], census=inventory)
-    for file, value in [("records.json", (json.dumps(doc, indent=2) + "\n").encode()),
+    for file, value in [("records.json", (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()),
                         ("bodies.bin", code)]:
         if args.write:
             (HERE / file).write_bytes(value)
