@@ -144,12 +144,12 @@ def main():
         if args.write:
             path.write_bytes(data.encode())
         require(path.read_bytes() == data.encode(), path.name)
-    print("Linux x86-64 node #115", uc.SHA256)
-    print("Recompiled objects" if args.objects else "Saved records", "match this packet.")
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print("Recompiled objects" if args.objects else "Saved records", "match this packet.", flush=True)
     for a, sites in summary["callers"].items():
-        print(a, len(sites), "calls, 74 bytes and unwind equal, tree", hex(PLAN[int(a, 16)][2]))
-    print("177 direct calls, 296 wrapper bytes, 1386 tree bytes, 12 fields, 4 source locations.")
-    print("Rejected three alternate row layouts. Four new Foundation unwind records.")
+        print(a, len(sites), "calls, 74 bytes and unwind equal, tree", hex(PLAN[int(a, 16)][2]), flush=True)
+    print("177 direct calls, 296 wrapper bytes, 1386 tree bytes, 12 fields, 4 source locations.", flush=True)
+    print("Rejected three alternate row layouts. Four new Foundation unwind records.", flush=True)
 
 
 if __name__ == "__main__":
