@@ -150,3 +150,15 @@ class Evex256permi2fpbcastTests(unittest.TestCase):
                 xmm3=(lanes(8, *([200] * n))) & ((1 << 128) - 1))
         got = m.zmm[1] if 1 == 2 else m.ymm[1] if 1 == 1 else m.xmm[1]
         self.assertEqual(got, lanes(8, *([200] * n)))
+
+    def test_broadcast_lane_at_heap_end(self):
+        n = 32 // 4
+        machine = x86_115.Machine(None)
+        end = HEAP + x86_115.HEAP_SIZE
+        machine.regs[0] = end - 4
+        machine.memory.write(end - 4, 4, 200)
+        machine.kregs = [0, 0]
+        machine.ymm = {1: lanes(4, *[n + i for i in range(n)]),
+                       2: lanes(4, *[100 + i for i in range(n)])}
+        machine.step(x86_115.decode(window(evexb(2, 1, 0, 2, 0x77, 1, ll=1)), 0))
+        self.assertEqual(machine.ymm[1], lanes(4, *([200] * n)))
