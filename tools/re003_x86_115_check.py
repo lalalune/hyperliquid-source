@@ -28,6 +28,23 @@ import struct
 import sys
 import types
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -128,7 +145,7 @@ def survey(image, decode=X.decode):
 
 def canon_any(row):
     names = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at")
-    values = [getattr(row, name, None) for name in names]
+    values = [_getattr_strict(row, name, None) for name in names]
     values[2] = ALIAS.get(values[2], values[2])
     return tuple(values)
 
@@ -231,17 +248,17 @@ def recording(machine_cls, memory_cls, rec):
 @contextlib.contextmanager
 def bound(module, shared):
     """Point a merged tool at the shared interpreter: Machine, Memory, decode and the exception classes it catches."""
-    saved = {name: getattr(module, name) for name in SHARED_NAMES}
+    saved = {name: _getattr_strict(module, name) for name in SHARED_NAMES}
     old_memory = module.Memory
     swapped = []
     for name, value in list(vars(module).items()):
         if isinstance(value, type) and value is not old_memory and old_memory in value.__bases__:
             swapped.append((value, value.__bases__))
-    saved_errors = {name: getattr(shared, name) for name in RAISED}
+    saved_errors = {name: _getattr_strict(shared, name) for name in RAISED}
     for name in RAISED:
-        setattr(shared, name, getattr(module, name))
+        setattr(shared, name, _getattr_strict(module, name))
     for name in SHARED_NAMES:
-        setattr(module, name, getattr(shared, name))
+        setattr(module, name, _getattr_strict(shared, name))
     for klass, bases in swapped:
         klass.__bases__ = tuple(shared.Memory if base is old_memory else base for base in bases)
     try:
@@ -297,7 +314,7 @@ def adapter_funding(spec_name):
         k = m.constant_bits(image)
         harness = m.Harness(image)
         cases = m.named_cases() + list(m.random_cases(count))
-        spec = getattr(m, spec_name)
+        spec = _getattr_strict(m, spec_name)
 
         def step(case):
             got, log = m.run_case(harness, case)
