@@ -522,7 +522,14 @@ def parse_options_file(cfg, lines, file_readahead_size=None):
         if not line or line.startswith("#"):
             continue
         if line.startswith("[") and line.endswith("]"):
-            section = line[1:-1].split()[0]
+            # An empty/blank section header ('[]', '[ ]') has
+            # no section name: split()[0] crashed with a raw
+            # IndexError instead of refusing the corrupt file
+            # the way verify_from_file documents.
+            parts = line[1:-1].split()
+            if not parts:
+                raise ValueError('corrupt options file: empty section header')
+            section = parts[0]
             continue
         if "=" not in line:
             raise ValueError("not a statement: %r" % raw)
