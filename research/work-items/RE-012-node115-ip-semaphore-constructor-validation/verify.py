@@ -619,7 +619,7 @@ def record_corruptions(subject_bytes):
     def mutate(fn):
         doc = json.loads(records)
         fn(doc)
-        return json.dumps(doc).encode()
+        return json.dumps(doc, sort_keys=True).encode()
 
     lines = rebuilt.decode().split()
     flipped = bytearray(bytes.fromhex(lines[0]))
