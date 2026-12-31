@@ -116,7 +116,7 @@ outputs={'measurements.json':json.dumps(report,indent=2)+'\n','residuals.txt':'\
 for name,content in outputs.items():
     if '--write' in sys.argv: (HERE/name).write_text(content)
     else: assert (HERE/name).read_text()==content, 'changed '+name
-print(json.dumps(report['summary'],sort_keys=True))
+print(json.dumps(report['summary'],sort_keys=True), flush=True)
 for r in rows:
-    print(r['crate'],r['candidate_versions'],r['start'],r['length'],r['raw_equal_bytes'],r['masked_bytes'],len(r['residual_offsets']))
-print('locations',[(x['crate'],x['line'],x['column']) for x in locations])
+    print(r['crate'],r['candidate_versions'],r['start'],r['length'],r['raw_equal_bytes'],r['masked_bytes'],len(r['residual_offsets']), flush=True)
+print('locations',[(x['crate'],x['line'],x['column']) for x in locations], flush=True)
