@@ -143,7 +143,7 @@ def run_negative_controls(root: Path = ROOT) -> int:
         p1 = e1 / "research/questions/qcp-root-selector.json"
         d1 = json.loads(p1.read_text(encoding="utf-8"))
         d1["target"]["sha256"] = "0" * 64
-        p1.write_text(json.dumps(d1), encoding="utf-8")
+        p1.write_text(json.dumps(d1, sort_keys=True), encoding="utf-8")
         rejected.append(_expect_value_error("wrong target digest", lambda: reg.load_questions(e1)))
 
         # 2. Ready question with unmet hard prerequisite
@@ -155,7 +155,7 @@ def run_negative_controls(root: Path = ROOT) -> int:
             pq = e2 / "research/questions" / f"{qid}.json"
             dq = json.loads(pq.read_text(encoding="utf-8"))
             dq.update(updates)
-            pq.write_text(json.dumps(dq), encoding="utf-8")
+            pq.write_text(json.dumps(dq, sort_keys=True), encoding="utf-8")
         rejected.append(_expect_value_error("ready with unmet hard prereq", lambda: reg.load_questions(e2)))
 
         # 3. Concurrent active reservation claims
@@ -190,7 +190,7 @@ def run_negative_controls(root: Path = ROOT) -> int:
         )))
 
         # 6. Reassignment dropping prior_work
-        forged = json.loads(json.dumps(ledger))
+        forged = json.loads(json.dumps(ledger, sort_keys=True))
         forged["grants"][-1]["prior_work"] = []
         rejected.append(_expect_value_error(
             "reassignment drops prior_work", lambda: reg.validate_reservations(forged, known)
@@ -206,7 +206,7 @@ def run_negative_controls(root: Path = ROOT) -> int:
         d7 = json.loads(p7.read_text(encoding="utf-8"))
         d7["evidence_status"] = "partial"
         d7["evidence_review"] = []
-        p7.write_text(json.dumps(d7), encoding="utf-8")
+        p7.write_text(json.dumps(d7, sort_keys=True), encoding="utf-8")
         rejected.append(_expect_value_error(
             "contradiction deletes accepted review", lambda: reg.load_questions(e7)
         ))
