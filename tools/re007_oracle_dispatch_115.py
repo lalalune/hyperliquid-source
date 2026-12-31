@@ -17,6 +17,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1790,7 +1801,7 @@ def p64(v):
 def p16(v):
     if type(v) is not int:
         raise ValueError('p16 requires exact int v')
-    return (v & 0xFFFF).to_bytes(2, "little")
+    return (_exact_mask(v, 0xFFFF)).to_bytes(2, "little")
 
 
 def p32(v):
