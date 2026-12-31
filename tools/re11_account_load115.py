@@ -1256,15 +1256,15 @@ def generate(out, per_variant=6000, probe=800):
         "kind\tcontrol\tdetected\n" + "".join(f"{a}\t{b}\t{d}\n" for a, b, d, _ in ctl))
     (out / "unexecuted-mutants.tsv").write_text(
         "function\tsite\tkind\n" + "".join(f"{s:#x}\t{v:#x}\t{k}\n" for s, v, k in unexecuted))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True, allow_nan=False) + "\n")
     detected = sum(r[2] for r in ctl)
     summary = {"binary_sha256": SHA256, "cases": n, "mismatches": bad, "machine_steps": steps_total,
                "covered_instructions": covered, "outcome_classes": classes,
                "negative_controls": {"total": len(ctl), "detected": detected},
                "unexecuted_mutant_sites": len(unexecuted)}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     (out / "measure.json").write_text(json.dumps(
-        {"cases": n, "negative_controls": len(ctl), "negative_detected": detected, "mismatches": bad}, sort_keys=True) + "\n")
+        {"cases": n, "negative_controls": len(ctl), "negative_detected": detected, "mismatches": bad}, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -1277,7 +1277,7 @@ def main(argv=None):
     except ToolError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     bad = summary["mismatches"] or summary["negative_controls"]["detected"] != summary["negative_controls"]["total"]
     return 1 if bad else 0
 
