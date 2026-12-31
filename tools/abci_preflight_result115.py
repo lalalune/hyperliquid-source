@@ -1231,6 +1231,8 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--old-elf', type=Path, help='optional authenticated historical ELF for Location comparison')
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     data = BINARY.read_bytes()
     if args.old_elf is not None:
         print(json.dumps(historical_crosscheck(data, args.old_elf.read_bytes()), sort_keys=True))
