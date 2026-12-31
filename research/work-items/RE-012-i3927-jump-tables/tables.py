@@ -106,7 +106,7 @@ def collect(image, misc, wire):
     rows = list(recorded()) + list(built(MISC, misc)) + list(built(WIRE, wire))
     out, blob = place(image, rows)
     (HERE / 'placed.bin').write_bytes(blob)
-    (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=base.SHA256, tables=out), indent=1) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=base.SHA256, tables=out), indent=1, sort_keys=True) + '\n')
     print(len(out), 'tables,', len(blob), 'B')
 
 
@@ -147,14 +147,14 @@ def register():
             source_kind='Case offsets of the compiled function (rustc 1.95.0), placed at the #115 addresses',
             boundary_basis='Starts where the lea of the function points; as many cells as the compiled table, or up to the next table of the function',
             evidence=REL + '/records.json', relocations=None))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':')) + '\n')
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':'), sort_keys=True) + '\n')
     path = ROOT / 'research/data-windows.json'
     index = json.loads(path.read_text())
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     for name in ('placed.bin', 'records.json'):
         index['evidence_sha256'][REL + '/' + name] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    path.write_text(json.dumps(index, indent=2) + '\n')
+    path.write_text(json.dumps(index, indent=2, sort_keys=True) + '\n')
     print('registered', len(windows), 'data windows', sum(w['size'] for w in windows), 'B')
 
 
