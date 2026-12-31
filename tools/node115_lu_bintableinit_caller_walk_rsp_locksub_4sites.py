@@ -13,6 +13,26 @@ import re
 import struct
 import sys
 from bisect import bisect_right
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk-rsp-locksub"
@@ -1119,7 +1139,7 @@ def main(argv=()):
     for key in ("bytes", "strict", "calls", "bin_table_init_sites",
                 "lu_miss_sites", "ret", "bsr", "gap_before",
                 "padding_after"):
-        _int(win.get(key), "records window " + key, 0, _U64)
+        _int(_get_strict(win, key), "records window " + key, 0, _U64)
     check("records window",
           win.get("start") == "0x63d3080"
           and win.get("end") == "0x63d379c"
@@ -1142,7 +1162,7 @@ def main(argv=()):
     check("records packet", type(rec.get("packet")) is int
           and rec.get("packet") == 285)
     for key in ("bin_table_init_sites", "lu_miss_sites"):
-        if type(rec.get(key)) is not list or any(
+        if type(_get_strict(rec, key)) is not list or any(
                 type(x) is not dict for x in rec[key]):
             raise ValueError("records.json %s is not exact" % key)
         for entry in rec[key]:
@@ -1258,14 +1278,14 @@ def main(argv=()):
                 va = t_addr + pos
                 i = bisect.bisect_right(starts, va) - 1
                 if i >= 0 and fdes[i][0] <= va < fdes[i][1]:
-                    cnt[fdes[i]] = cnt.get(fdes[i], 0) + 1
+                    cnt[fdes[i]] = _get_strict(cnt, fdes[i], 0) + 1
         pos += 1
     check("raw total 108", sum(cnt.values()) == 108,
           str(sum(cnt.values())))
-    check("raw this FDE 4", cnt.get(WINDOW) == 4, str(cnt.get(WINDOW)))
+    check("raw this FDE 4", _get_strict(cnt, WINDOW) == 4, str(_get_strict(cnt, WINDOW)))
     tiers = {}
     for v in cnt.values():
-        tiers[v] = tiers.get(v, 0) + 1
+        tiers[v] = _get_strict(tiers, v, 0) + 1
     check("raw tiers",
           tiers == {10: 1, 8: 1, 6: 2, 5: 1, 4: 8, 2: 12, 1: 17},
           str(tiers))
@@ -1281,7 +1301,7 @@ def main(argv=()):
                ((0x6365660, 0x63673D9), 4),
                (WINDOW, 4)]
     check("raw ranking",
-          all(cnt.get(fde) == want for fde, want in ranking))
+          all(_get_strict(cnt, fde) == want for fde, want in ranking))
     four = sorted(fde for fde, want in cnt.items() if want == 4)
     claimed = sorted(fde for fde, want in ranking if want == 4)
     check("raw remaining 4raw",
