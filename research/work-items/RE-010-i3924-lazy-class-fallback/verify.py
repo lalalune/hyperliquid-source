@@ -268,7 +268,7 @@ def main():
             off = row["va"] - 0x52562e0
             require(bad.get_section_by_name(".pair").data()[off:off+248].hex() == row["linked"],
                     "control changed a reader")
-    content = json.dumps(result, indent=2)+"\n"
+    content = json.dumps(result, indent=2, sort_keys=True)+"\n"
     path = HERE/"records.json"
     if sys.argv[1:] == ["--write"]:
         path.write_text(content)
