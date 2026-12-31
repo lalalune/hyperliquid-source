@@ -197,7 +197,7 @@ def bindings(image):
 def frame_data(frame):
     result = {f: v.hex() if isinstance(v, bytes) else v for f, v in frame.items()
               if f in (*frames.FIELDS, 'sites', 'filters')}
-    return json.loads(json.dumps(result))
+    return json.loads(json.dumps(result, sort_keys=True))
 
 
 def match_unwind(a, b):
@@ -378,7 +378,7 @@ def controls(copy, src, target, row):
             changed[off] ^= 1 << bit
             require(changed != valid, 'one-bit error')
     unwind = row['compiled_frame']
-    changed = json.loads(json.dumps(unwind))
+    changed = json.loads(json.dumps(unwind, sort_keys=True))
     changed['sites'][1][2] += 1
     reject(lambda: match_unwind(changed, row['target_frame']), 'landing pad')
     changed = dict(unwind, lsda='00'+unwind['lsda'][2:])
@@ -462,8 +462,8 @@ def verify(image, rows, write):
     require(source[str(CASES)] == FIXTURES, 'interpreted fixture set')
     proof = dict(target_sha256=SHA, rustc=REV, inputs=source, bindings=bindings(image), records=rows)
     shard = dict(schema_version=1, windows=[window(i, row) for i, row in enumerate(rows)])
-    for path, text in [(HERE/'rebuilt.hex', data.hex()+'\n'), (HERE/'records.json', json.dumps(proof, indent=1)+'\n'),
-                       (SHARD, json.dumps(shard, separators=(',', ':'))+'\n')]:
+    for path, text in [(HERE/'rebuilt.hex', data.hex()+'\n'), (HERE/'records.json', json.dumps(proof, indent=1, sort_keys=True)+'\n'),
+                       (SHARD, json.dumps(shard, separators=(',', ':'), sort_keys=True)+'\n')]:
         if write:
             path.write_text(text)
         require(text.encode() == path.read_bytes(), 'changed proof ' + path.name)
