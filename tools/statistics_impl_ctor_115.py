@@ -177,6 +177,8 @@ def bucket_count_value(global_begin, global_end):
             - _exact(global_begin, "global begin")) & MASK64
     if diff >= (1 << 63):
         diff -= 1 << 64
+    if diff < 0:
+        raise ValueError("bucket globals end before they begin")
     return diff >> 3
 
 
