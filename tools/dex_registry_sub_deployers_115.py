@@ -1508,8 +1508,8 @@ def build(data, out):
                                                     len(got['log']), got['panic'] is not None)).encode())
         if n % 6 == 0:
             spec = case.get('tag', case.get('state'))
-            case_rows.append((n, fam, ci + 1, json.dumps(spec, default=str), json.dumps(case.get('set')),
-                              json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:]),
+            case_rows.append((n, fam, ci + 1, json.dumps(spec, default=str, allow_nan=False), json.dumps(case.get('set'), allow_nan=False),
+                              json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:], allow_nan=False),
                               case.get('alloc_fail', ''), steps, len(got['data']), got['cap'], len(got['log']),
                               'ok' if not r else 'MISMATCH'))
     if mism:
@@ -1556,9 +1556,9 @@ def build(data, out):
         'cases.tsv': tsv(('id', 'family', 'copy', 'tag_or_state', 'set', 'writer', 'alloc_fail', 'steps', 'bytes', 'cap',
                           'log_rows', 'verdict'), case_rows),
         'controls.tsv': tsv(('class', 'control', 'detected', 'first_reason'), control_rows),
-        'summary.json': json.dumps(summary, indent=1, sort_keys=True) + '\n',
+        'summary.json': json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + '\n',
         'measure.json': json.dumps(dict(cases=total, negative_controls=len(control_rows), negative_detected=detected),
-                                   indent=1, sort_keys=True) + '\n',
+                                   indent=1, sort_keys=True, allow_nan=False) + '\n',
     }
     if detected != len(control_rows):
         raise Reject('a negative control was not detected: %s' % [r for r in control_rows if not r[2]])
@@ -1574,7 +1574,7 @@ def main(argv=None):
     ap.add_argument('--out', required=True, help='work-item folder that receives the generated evidence')
     args = ap.parse_args(argv)
     summary = build(TARGET.read_bytes(), args.out)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     return 0
 
 
