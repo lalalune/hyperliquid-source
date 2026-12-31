@@ -54,6 +54,15 @@ SPECS = [
 ]
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
@@ -313,7 +322,7 @@ def write_outputs() -> None:
 def verify_committed(rebuild: bool = False, self_test: bool = False) -> None:
     check_lockfile_zero_registry()
     fdes, read_va = load_target_helpers()
-    data = json.loads((HERE / "records.json").read_text())
+    data = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_225_0304)
     bodies = (HERE / "bodies.bin").read_bytes()
     assert data["target_sha256"] == TARGET_SHA256
 
