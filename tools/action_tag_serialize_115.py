@@ -22,6 +22,24 @@ import os
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from elf_index import sections  # noqa: E402
@@ -641,7 +659,7 @@ def build(root):
         uses = {}
         for i, target in enumerate(c['entries']):
             for va, n in c['arms'][target][1]:
-                uses.setdefault(va, (n, []))[1].append(i)
+                _setdefault_strict(uses, va, (n, []))[1].append(i)
         for va in sorted(uses):
             n, idx = uses[va]
             eff = step(img.read(va, n), va)[1]
