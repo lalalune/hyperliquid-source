@@ -115,6 +115,26 @@ from pathlib import Path
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105_896_032
@@ -1195,7 +1215,7 @@ def access_census(data):
             check(count == 0,
                   f'census pattern {pattern} hit in {role}: {count}')
             zero[pattern] = 0
-        for pattern, want in EXACT_COUNTS.get(role, {}).items():
+        for pattern, want in _get_strict(EXACT_COUNTS, role, {}).items():
             count = text.count(pattern)
             check(count == want,
                   f'census count {pattern} in {role}: {count} != {want}')
@@ -1264,7 +1284,7 @@ def caller_census(data):
         check(sites == EXPECTED_CALLERS[name],
               f'caller census mismatch for {name}: {sites}')
         check(tails[name] == [], f'tail call to {name}')
-        check(lea_refs[name] == EXPECTED_LEA_REFS.get(name, []),
+        check(lea_refs[name] == _get_strict(EXPECTED_LEA_REFS, name, []),
               f'lea references to {name}: {lea_refs[name]}')
     return {'direct_call_sites': calls, 'tail_call_sites': tails,
             'lea_references': lea_refs}
@@ -1320,7 +1340,7 @@ def slot_census(data):
             pos = data.find(needle, pos + 1)
         check(len(occurrences) == 1,
               f'{role} address occurrence count changed')
-        check(entries.get(slot) == (8, start),
+        check(_get_strict(entries, slot) == (8, start),
               f'{role} relocation slot changed')
         neighbours = {}
         for other in sorted(entries):
