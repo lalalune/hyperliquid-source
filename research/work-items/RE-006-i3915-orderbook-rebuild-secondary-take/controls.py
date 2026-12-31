@@ -24,11 +24,11 @@ with tempfile.TemporaryDirectory(dir=work,prefix='secondary-controls-') as tmp:
         if change:
             old,new=change;assert s.count(old)==1,(name,s.count(old));s=s.replace(old,new)
         module=tmp/(name+'.rs');module.write_text(s)
-        harness=tmp/'harness.rs';harness.write_text('#[path='+json.dumps(str(module))+'] mod recovery;\n'+tests)
+        harness=tmp/'harness.rs';harness.write_text('#[path='+json.dumps(str(module), sort_keys=True)+'] mod recovery;\n'+tests)
         binary=tmp/name
         subprocess.run(['rustc','--edition=2024','--test',str(harness),'--extern','node115_twap_finish='+str(lib),'-o',str(binary)],check=True,capture_output=True)
         p=subprocess.run([str(binary)],capture_output=True,text=True)
         (work/(name+'.log')).write_text(p.stdout+p.stderr)
         assert (p.returncode==0)==(change is None),(name,p.stdout,p.stderr)
         rows.append({'case':name,'exit_code':p.returncode,'outcome':'pass' if change is None else 'rejected by unchanged tests'})
-    print(json.dumps(rows,indent=2))
+    print(json.dumps(rows,indent=2, sort_keys=True))
