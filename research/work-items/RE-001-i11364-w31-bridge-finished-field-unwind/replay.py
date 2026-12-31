@@ -228,8 +228,8 @@ def main():
     require(dest.read_text() == encoded, 'committed measurements drift')
     if not args.write:
         subprocess.run([sys.executable, '-B', str(HERE / 'check_main.py')], cwd=ROOT, check=True)
-    print(json.dumps(result['totals'], sort_keys=True))
-    print('PASS: two fresh offline builds, body bindings, FDE/CIE comparisons, header lookups and corruption controls')
+    print(json.dumps(result['totals'], sort_keys=True), flush=True)
+    print('PASS: two fresh offline builds, body bindings, FDE/CIE comparisons, header lookups and corruption controls', flush=True)
 
 
 if __name__ == '__main__':
