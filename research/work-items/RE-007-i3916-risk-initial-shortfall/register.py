@@ -54,14 +54,14 @@ def main() -> None:
             break
     if not replaced:
         raise RuntimeError("existing window node115-risk-available-margin-shortfall-3bebd70 not found")
-    BW.write_text(json.dumps(bw, separators=(",", ":")) + "\n")
+    BW.write_text(json.dumps(bw, separators=(",", ":"), sort_keys=True) + "\n")
 
     comp = json.loads(COMP.read_text())
     for c in comp["components"]:
         if c["id"] == "risk":
             if "src/node115-risk-initial-shortfall" not in c["implementation_paths"]:
                 c["implementation_paths"].append("src/node115-risk-initial-shortfall")
-    COMP.write_text(json.dumps(comp, indent=2) + "\n")
+    COMP.write_text(json.dumps(comp, indent=2, sort_keys=True) + "\n")
     print("UPGRADED_OK: node115-risk-available-margin-shortfall-3bebd70 -> 898/898 B relocation-qualified (0 diffs)")
 
 
