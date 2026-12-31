@@ -18,6 +18,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-context-merge")
+EXPECTED_MANIFEST_ENTRIES = ('../../../tests/test_node115_lu_context_merge.py', '../../../tests/test_node115_lu_context_merge_identity.py', '../../../tools/node115_lu_context_merge.py', 'EVIDENCE.md', 'README.md', 'mg_entry.hex', 'mg_entry.objdump.txt', 'mg_exit.hex', 'mg_exit.objdump.txt', 'mg_loop.hex', 'mg_loop.objdump.txt', 'mg_scalar.hex', 'mg_scalar.objdump.txt', 'records.json')
 BINARY = os.path.join(ROOT, "artifacts/node/115/hl-node")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import node115_lu_context_merge as verifier  # noqa: E402
@@ -123,6 +124,9 @@ class TestContextMerge(unittest.TestCase):
     def test_manifest_hashes(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as _f:
             man = _f.read().strip().splitlines()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in man if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         self.assertEqual(len(man), 14)
         for line in man:
             h, path = line.split(None, 1)
