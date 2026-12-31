@@ -16,7 +16,7 @@ class ActionWireEntrypointBindingsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.doc = mod.verify_bindings(ROOT)
-        cls.doc_bytes = (json.dumps(cls.doc, indent=2) + "\n").encode("utf-8")
+        cls.doc_bytes = (json.dumps(cls.doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     def test_committed_records_match_live_node115_verification(self):
         self.assertEqual((PACKET / "records.json").read_bytes(), self.doc_bytes)
