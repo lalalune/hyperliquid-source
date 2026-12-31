@@ -30,7 +30,7 @@ for name, data in {
     'result.json': json.dumps(dict(target_sha256=sha(elf), label='VecDeque::binary_search_by (u32, 64-byte payload)',
         dependency='rust-alloc', caller=hex(call), start=hex(start), size=len(body),
         source='source.hex', offset=0, source_sha256=sha(body), target_body_sha256=sha(target),
-        raw_equal=True, masks=[], registration='already covered', membership_cases=12420), indent=2)
+        raw_equal=True, masks=[], registration='already covered', membership_cases=12420), indent=2, sort_keys=True)
 }.items():
     path = p / name
     if path.exists():
