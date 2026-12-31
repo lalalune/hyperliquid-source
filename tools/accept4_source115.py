@@ -64,6 +64,13 @@ class Image:
             where, info, addend = struct.unpack_from('<QQq', data, pos)
             kind, sym = info & 0xffffffff, info >> 32
             if kind == 8:
+                # One slot, one binding: a second credited .rela.dyn
+                # entry for this slot silently overwrote the first
+                # here, so conflicting relocation evidence passed
+                # as a single target. Refuse duplicates (cf. the
+                # duplicate-slot guard in checkpoint_lifecycle_static).
+                if where in self.relative:
+                    raise ValueError('duplicate relocation slot: %#x' % where)
                 self.relative[where] = addend
             elif kind in (6, 7):
                 need(sym * 24 < dynsym['size'], f'symbol index {sym} out of .dynsym')
