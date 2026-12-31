@@ -128,7 +128,7 @@ def main():
     require(doc['control'] == control(args.base/'b'), 'repeat control')
     doc['target_caller'] = call(n, CALLER, 0x38d47a1, START)
     require(doc['target_caller']['site'] == 0x38d40a9, 'xref')
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', body)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', body)]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, 'replay')
