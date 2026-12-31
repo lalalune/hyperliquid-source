@@ -9,6 +9,20 @@ import subprocess
 import sys
 
 import node115_prior_corpus as prior_corpus
+def _ascii_lower(text):
+    """Lowercase only ASCII A-Z, not Unicode case folds.
+
+    Bare str.lower() folds the Kelvin sign U+212A to ASCII 'k', so a
+    register operand spelled '%p\u212aru' silently canonicalises to
+    the real register 'pkru'. Non-ASCII characters now survive
+    unchanged and fail strict register validation downstream.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).translate(bytes.maketrans(
+            b"ABCDEFGHIJKLMNOPQRSTUVWXYZ", b"abcdefghijklmnopqrstuvwxyz"))
+    return text.translate(str.maketrans(
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"))
+
 
 SLUG = "RE-001-node115-lockwait-caller-1site-resolver-fixed-338"
 START = 0x63A1050
@@ -153,7 +167,7 @@ _REG_CANON = {
 def canon(reg):
     if reg is None:
         return None
-    r = reg.lstrip("%").lower()
+    r = _ascii_lower(reg.lstrip("%"))
     if r in _REG_CANON:
         return _REG_CANON[r]
     m = re.match(r"^(r\d+)[dwb]?$", r)
