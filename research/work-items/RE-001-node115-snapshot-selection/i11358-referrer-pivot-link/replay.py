@@ -23,7 +23,7 @@ def run(*args):
 
 
 for tool in ('rustc', 'ld', 'objcopy'):
-    print(run(tool, '--version').splitlines()[0])
+    print(run(tool, '--version').splitlines()[0], flush=True)
 
 
 def build(source, got=0x64dfb50):
@@ -42,14 +42,14 @@ def build(source, got=0x64dfb50):
         run('objcopy','-O','binary','-j','.text',so,raw)
         data = raw.read_bytes()[:int(size,16)]
         assert len(data) == int(size,16)
-        print(symbol, rel, sha256(data).hexdigest(), data.hex())
+        print(symbol, rel, sha256(data).hexdigest(), data.hex(), flush=True)
         return data
 
 
 def diff(data):
     assert len(data) == len(target)
     offsets = [k for k,(a,b) in enumerate(zip(data,target)) if a != b]
-    print('different offsets', offsets)
+    print('different offsets', offsets, flush=True)
     return offsets
 
 
@@ -62,4 +62,4 @@ for k in (0x3f,0x7e,0xb4):
     changed = bytearray(one)
     changed[k] ^= 1
     assert diff(changed) == [k]
-print('203/203 linked raw bytes, two builds, wrong GOT and three bit flips rejected')
+print('203/203 linked raw bytes, two builds, wrong GOT and three bit flips rejected', flush=True)
