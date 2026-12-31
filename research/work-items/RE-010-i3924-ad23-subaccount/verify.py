@@ -396,7 +396,7 @@ def verify(image, models, write):
              (HERE / 'records.json', json.dumps(proof, sort_keys=True, separators=(',', ':')) + '\n')]
     windows = [window(row, i) for i, row in enumerate(models) if row['placed_equal']]
     if windows:
-        files.append((SHARD, json.dumps(dict(schema_version=1, windows=windows), separators=(',', ':')) + '\n'))
+        files.append((SHARD, json.dumps(dict(schema_version=1, windows=windows), separators=(',', ':'), sort_keys=True) + '\n'))
     else:
         require(not SHARD.exists(), 'unexpected unmatched shard')
     for path, data in files:
