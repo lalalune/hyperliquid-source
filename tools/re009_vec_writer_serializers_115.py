@@ -21,6 +21,23 @@ import pathlib
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import re16_state_compose115 as ev  # noqa: E402
@@ -1058,7 +1075,7 @@ def generate(out):
     for n, (lo, hi) in sorted(extents.items()):
         for va, f in sweep_rows(img, lo, hi):
             run = int(va in seen)
-            cov.setdefault(n, [0, 0])
+            _setdefault_strict(cov, n, [0, 0])
             cov[n][0] += run
             cov[n][1] += 1
             ins.append(f"{n}\t{va:#x}\t{f['bytes'].hex()}\t{run}")
