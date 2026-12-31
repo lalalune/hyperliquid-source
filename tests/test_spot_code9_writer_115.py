@@ -7,10 +7,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-010-node115-spot-code9-writer"
+EXPECTED_MANIFEST_ENTRIES = ("../../../src/exchange/tests/data/spot_code9_115.tsv", "../../../src/exchange/tests/spot_call_115.rs", "../../../tests/test_spot_code9_writer_115.py", "README.md", "code9.log", "code9.py", "rust.log")
 
 
 class Code9Test(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         out = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PKT, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
