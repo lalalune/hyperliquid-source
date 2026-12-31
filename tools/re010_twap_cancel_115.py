@@ -11,6 +11,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -407,9 +427,9 @@ class Image:
 def validate_fdes(image):
     result = []
     for role, start, end, body_sha in FDE_SPECS:
-        fde = image.fdes.get(start)
+        fde = _get_strict(image.fdes, start)
         demand(fde is not None and fde['end'] == end, 'unexpected FDE extent: ' + role)
-        demand(image.index.get(start) == fde['fde'], 'FDE index mismatch: ' + role)
+        demand(_get_strict(image.index, start) == fde['fde'], 'FDE index mismatch: ' + role)
         executable = [s for s in image.sections if s['type'] != 8 and s['flags'] & 4
                       and s['address'] <= start and end <= s['address'] + s['size']]
         demand(len(executable) == 1, 'FDE extent is not in one file-backed executable section: ' + role)
@@ -527,7 +547,7 @@ def checked_branches(image):
     for label, va, expected in BRANCHES:
         raw, condition, target = decode_branch(image, va)
         demand(target == expected, 'branch target mismatch: ' + label)
-        expected_condition = SHIFT_CONDITIONS.get(label, ARITH_CONDITIONS.get(label))
+        expected_condition = _get_strict(SHIFT_CONDITIONS, label, _get_strict(ARITH_CONDITIONS, label))
         if expected_condition is not None:
             demand(condition == expected_condition, 'branch condition mismatch: ' + label)
         rows.append((label, va, image.offset(va, len(raw)), raw, condition, target))
