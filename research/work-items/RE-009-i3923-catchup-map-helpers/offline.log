@@ -1,0 +1,31 @@
+RE-009 #3923. Linux x86-64 node #115.
+Source revision 46972983ba8ea0768f5e685950ac51aa55d19313
+Rust 1.95.0 (59807616e 2026-04-14), Python 3.12.3, Capstone 5.0.7, pyelftools 0.33
+Offline network namespaces. No capture in compiler namespace. Read-only noexec capture in verifier.
+p=research/work-items/RE-009-i3923-catchup-map-helpers
+$ python3 -B -u "$p/build_maps.py" "$out/final1.json"
+44018 3969689fbf262f16a8ec15d475a1c807077d41bbad57d0edc2211f74d160dc99
+$ python3 -B -u "$p/build_maps.py" "$out/final2.json"
+44018 3969689fbf262f16a8ec15d475a1c807077d41bbad57d0edc2211f74d160dc99
+$ cmp "$out/final1.json" "$out/final2.json"
+exit 0
+$ python3 -B -u "$p/verify_maps.py" --fresh "$out/final2.json"
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1cd5b10 1770 bytes, 19 fields, 1694 raw
+0x23a9160 419 bytes, 9 fields, 384 raw
+0x23b34d0 419 bytes, 9 fields, 384 raw
+0x24bc480 261 bytes, 6 fields, 239 raw
+0x24bcd50 261 bytes, 6 fields, 239 raw
+0x24dee50 725 bytes, 9 fields, 698 raw
+0x4f3aa80 263 bytes, 8 fields, 232 raw
+0x4f42bf0 263 bytes, 8 fields, 232 raw
+0x4f735b0 1710 bytes, 6 fields, 1686 raw
+0x4f81f40 1710 bytes, 6 fields, 1686 raw
+0x57fdec0 155 bytes, 3 fields, 146 raw
+0x57fefc0 155 bytes, 3 fields, 146 raw
+0x5962770 100 bytes, 2 fields, 95 raw
+0x5963650 233 bytes, 4 fields, 221 raw
+4 map helpers, 1246/1360 raw, 1240/1240 fixed
+14 distinct starts including the four helpers, 8082/8444 raw, 8052/8052 fixed
+98 fields, 22 LSDA sites. All frames and data references checked.
+Rejected 1240 fixed-byte flips and 4 crossed symbols. Three build controls recorded.

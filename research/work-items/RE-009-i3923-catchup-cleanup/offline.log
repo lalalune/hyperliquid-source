@@ -1,0 +1,90 @@
+RE-009 #3923 on 041840c8b72c7684e811fa7f2f22db0c972db2e3
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Linux x86-64, offline Rust 1.95.0, two fresh builds per source through compile_pair()
+Reproduction: unshare -Urn python3 -B research/work-items/RE-009-i3923-catchup-cleanup/compare.py --rebuild
+first compile
+second compile identical
+[('node', 1688, None), ('nth_back', 1699, 764), ('reverse', 1687, 818)]
+Compiler data SHA-256 ee6100ce6989253968db04eb3045d3516926d6575f62df84c8ab94310a281757
+Windows Python 3.12 replay: python -B research/work-items/RE-009-i3923-catchup-cleanup/compare.py
+nth_back 8099 bytes, 1699 instructions, 168 of 170 classifications, 4 call order differences
+reverse 8072 bytes, 1687 instructions, 170 of 170 classifications, 0 call order differences
+both builds: six history replacements, normal and exceptional, 15 cleanup routes
+rejected exception save (save exception)
+rejected replacement slot (overlapping store)
+rejected resume register (resume exception)
+rejected deallocation action (reverse call table)
+
+Follow-up on bdf0209e0. Linux x86-64, Python 3.12.3, Capstone 5.0.7,
+pyelftools 0.33, Rust 1.95.0 (59807616e), LLVM 22.1.2 and MC 18.1.3.
+Two cold offline builds from different directories with no capture mounted.
+Each started with 20,749 verified source files, 201 research includes,
+a private Cargo home and target, three jobs and incremental off. I supplied
+a local static librocksdb.a from the vendored build via ROCKSDB_LIB_DIR
+and ROCKSDB_STATIC=1. SHA-256
+b70a82c21b7fe02e9b777c5b748b0cddc390a7f805b88d6da98b2f48a3e08750.
+Vendored warnings including lifetime and unused-item warnings remain.
+The comparisons ran separately in isolated namespaces with the capture
+mounted read-only and noexec. No node, linked probe or protocol ran.
+
+Selected negative results
+The first LLVM lowering missed three jumps. The rustc trap settings
+reproduced them. Grouped anonymous data changed relocation addends.
+Restoring rustc's own section names reproduced all the ordinary fields.
+Early scheduling with the original vector payload produced 632 call-frame
+bytes including four trailing no-ops. The joint launcher produces 628.
+Using the later thread capture changed register allocation. A separate
+earlier launch probe selected 1,797 bytes and this experiment's first
+Rust-only model called a 1,441-byte specialization. The joint caller
+selects 1,894 bytes with 43 relocations. Adding common deque operations,
+tree operations and sort users in twelve trials left the four one-byte
+collection differences in place.
+
+The first nested reference walk refused nonstandard addends and found
+unclassified thread-local fields. The final checks pin all three interior
+data references and both pairs of thread-local counts. Two definitions
+of I/O error drop at 0x2df7230 collided after removing LLVM suffixes.
+The function table retains both full names.
+
+Legacy projections, twice each
+two fresh builds of each selector matched the compiler records
+nth_back 8099 bytes, 1699 instructions, 168 of 170 classifications, 4 call order differences
+reverse 8072 bytes, 1687 instructions, 170 of 170 classifications, 0 call order differences
+both builds: six history replacements, normal and exceptional, 15 cleanup routes
+rejected exception save (save exception)
+rejected replacement slot (overlapping store)
+rejected resume register (resume exception)
+rejected deallocation action (reverse call table)
+
+New compiler results
+hub Rust 8051 7e6ad062410cb0215740f73cc05b73a2123f216e9690151163f9f870ecf5a806 199
+hub scheduled.o 8099 6aab0b7de5101dd1dfd19cc9834aee4e11168571f28a3ea07d30d698b4878a52 199
+hub without-builder.o 8077 cd8f318908d6dec28b05af38a262e568f7fbc8cce3fc7396b8c570e021957261 199
+hub without-tag.o 8096 e441cc87d36b78c797434423581f8c3afeea63b3f94f265c2ed23dac85b915b3 199
+hub without-vacant.o 8071 164602a39e4266b574505f64b9bbbd1b5da57914ddd7aeae70d2b0f79036eb3c 199
+hub without-finish.o 8071 1e42b66365db81b799e749a5913a3eee2ca9ceded37238792755b23568896708 199
+hub without-missing.o 8104 25a00d6a29c6649090eeb3af7c60e704206e6dec1eee2335543a1e6f05756c37 199
+hub without-join.o 8071 8f24aebf9db03ff4f646685a20a330a74402023e559f47a58d5b7525ad5db021 199
+eight Rust 8051 7e6ad062410cb0215740f73cc05b73a2123f216e9690151163f9f870ecf5a806 199
+eight scheduled.o 8099 6aab0b7de5101dd1dfd19cc9834aee4e11168571f28a3ea07d30d698b4878a52 199
+vector Rust 8051 7e6ad062410cb0215740f73cc05b73a2123f216e9690151163f9f870ecf5a806 199
+vector scheduled.o 8099 6aab0b7de5101dd1dfd19cc9834aee4e11168571f28a3ea07d30d698b4878a52 199
+
+Compared with the read-only input
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rust 8051 bytes, 1909 equal in common extent
+scheduled 8099 bytes, 7328 raw, 7303/7303 outside 199 fields, exact unwind comparison
+170 call offsets, families and exception classifications, 6 replacements, 15 cleanup paths
+rejected 7303 byte flips, 199 missing operands, 199 addend errors and crossed step symbols
+inspected 199 references, 69 symbols, 25 of 40 local code targets equal outside fields
+129 pairs at 123 starts, 103 equal outside fields with matching unwind, 4 padding, 22 code
+829 fields, 411 local code references, 14 selected maintenance and storage frames equal
+vector same selector code, 0x457c3f0 82 vs 121
+eight same selector code, 0x3907b70 850 vs 834
+all six omitted scheduling choices failed [8077, 8096, 8071, 8071, 8104, 8071]
+fresh compiler records, operand and function tables reproduced
+
+Both cold runs reproduced these SHA-256 digests
+11eb76f126a45c724618ab8af663c431d404464fd76e83178aa8e39257135e27  layout.json
+fcf7949053f6c095594e8c948c9ec60eb3158087aded5861d13a6dd4027e0ed5  operands.tsv
+5b8b7640673e4ae659006a0e6a8c0646aff886de510a37bb261220dd8a80d03e  functions.tsv
