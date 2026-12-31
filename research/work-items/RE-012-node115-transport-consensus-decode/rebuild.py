@@ -178,7 +178,7 @@ def replay(directory=None, write=False):
         base.require(directory is not None, "writing requires a rebuild")
         paths[0].write_text(sources.hex() + "\n")
         paths[1].write_text(placed.hex() + "\n")
-        paths[2].write_text(json.dumps(rows, indent=1) + "\n")
+        paths[2].write_text(json.dumps(rows, indent=1, sort_keys=True) + "\n")
     base.require(rows == json.loads(paths[2].read_text()) and placed == bytes.fromhex(paths[1].read_text())
                  and sources == bytes.fromhex(paths[0].read_text()), "replay drift")
     base.require(rows["wrapper"]["comparison"]["raw_equal"], "placed code")
