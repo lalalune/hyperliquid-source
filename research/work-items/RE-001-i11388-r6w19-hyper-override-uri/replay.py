@@ -163,5 +163,5 @@ for name,value in files.items():
     p=HERE/name
     if '--record' in sys.argv: p.write_text(json.dumps(value,indent=2)+'\n')
     else: assert json.loads(p.read_text())==value, f'{name} differs'
-print('PASS: target identity, 8 FDE extents, 3 callers, 5 paired branch witnesses, emitted panic format, 2 object builds, 3 corruption controls')
-print(f'UNMATCHED complete extents: target 5385 bytes; standalone Rust selector {len(src)} bytes. No byte credit.')
+print('PASS: target identity, 8 FDE extents, 3 callers, 5 paired branch witnesses, emitted panic format, 2 object builds, 3 corruption controls', flush=True)
+print(f'UNMATCHED complete extents: target 5385 bytes; standalone Rust selector {len(src)} bytes. No byte credit.', flush=True)
