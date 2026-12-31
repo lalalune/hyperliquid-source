@@ -55,7 +55,7 @@ def _is_relative_target(value):
     # Targets name repository artifacts; an absolute or parent-escaping
     # spelling would point the smoke check (and the REA subprocess) at
     # bytes outside the tree the manifest authenticates.
-    return (isinstance(value, str) and bool(value)
+    return (isinstance(value, str) and bool(value) and '\x00' not in value
             and not PurePosixPath(value).is_absolute()
             and not PureWindowsPath(value).is_absolute()
             and not PureWindowsPath(value).drive
