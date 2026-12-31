@@ -4,7 +4,7 @@
 //! The engine has a home for some of the 58 Exchange and 16 Locus fields only.
 //! [`uses`] says for each what happens with it. Blocks after such a start may
 //! hold only the actions that read and write nothing else: `noop`,
-//! `evmUserModify`, `setDisplayName`, `approveAgent` without a name,
+//! `evmUserModify`, `setDisplayName`, `approveAgent` without a name or with a zero key,
 //! `convertToMultiSigUser`, `cancel` and `cancelByCloid`. Any other action or
 //! opaque bytes refuse the block, because going on would give a wrong state. So
 //! does the cancel of an order that [`orders`] does not cover.
@@ -58,6 +58,8 @@ use crate::ledgers::{Ledgers, put, take};
 use crate::multi_sig_users::{MultiSigUsers, Signers};
 use crate::sub_accounts::SubAccount;
 
+mod agent_order;
+use agent_order::AgentChanges;
 pub(crate) mod orders;
 use orders::Orders;
 
@@ -120,6 +122,7 @@ pub(crate) struct Started {
     /// Keys and accounts that got their first row since, in that order.
     pub new_rings: Vec<Address>,
     pub new_usage: Vec<Address>,
+    agent_changes: AgentChanges,
     /// `None` in a directory that was started before these and the post-only period were kept.
     pub classes: Option<Classes>,
 }
@@ -165,8 +168,15 @@ impl Started {
         let row = |s: &Self| (s.digest, (s.evm_enabled, (s.evm_users.iter().copied().collect(), s.previous_ms)));
         let mut out = Vec::new();
         // INFERRED local format only. Keep both original Option tags and
-        // their exact bytes for every ledger with millisecond clocks.
+        // their exact bytes until the agent maps need an ordering record.
         match started {
+            // Tag 3 carries order changes for the maps written by agent
+            // approval and removal. All earlier rows retain their encoding.
+            Some(s) if s.agent_changes != AgentChanges::default() => {
+                out.push(3);
+                put(&mut out, (row(s), s.previous_ns, s.current_ns));
+                s.agent_changes.encode(&mut out);
+            }
             Some(s) if (s.previous_ns, s.current_ns) != (0, 0) => {
                 out.push(2);
                 put(&mut out, (row(s), s.previous_ns, s.current_ns));
@@ -213,11 +223,16 @@ impl Started {
     }
 
     pub fn decode(input: &mut &[u8]) -> Result<Option<Self>, String> {
-        let (row, previous_ns, current_ns) = if let Some(rest) = input.strip_prefix(&[2]) {
-            *input = rest;
+        let mut agent_changes = AgentChanges::default();
+        let (row, previous_ns, current_ns) = if matches!(input.first(), Some(2 | 3)) {
+            let tag = input[0];
+            *input = &input[1..];
             let (row, prev, now) = take::<(Row, u32, u32)>(input)?;
-            if prev >= 1_000_000 || now >= 1_000_000 || (prev, now) == (0, 0) {
+            if prev >= 1_000_000 || now >= 1_000_000 || (tag == 2 && (prev, now) == (0, 0)) {
                 return Err("invalid sub-millisecond checkpoint time".into());
+            }
+            if tag == 3 {
+                agent_changes = AgentChanges::decode(input)?;
             }
             (Some(row), prev, now)
         } else {
@@ -232,7 +247,8 @@ impl Started {
         let evm_users = users.into_iter().collect();
         let orders = Orders::decode(input)?;
         let (broadcasters, signers) = take::<(Vec<_>, Vec<_>)>(input)?;
-        let (new_rings, new_usage) = take(input)?;
+        let (new_rings, new_usage): (Vec<_>, Vec<_>) = take(input)?;
+        agent_changes.check(new_rings.len())?;
         Ok(Some(Self {
             digest,
             evm_enabled,
@@ -245,6 +261,7 @@ impl Started {
             signers: signers.into_iter().collect(),
             new_rings,
             new_usage,
+            agent_changes,
             classes: None,
         }))
     }
@@ -487,6 +504,7 @@ pub(crate) fn ledgers(state: &NamedCheckpoint, digest: [u8; 32]) -> Result<Ledge
         signers: staking.validator_to_profile.iter().map(|(_, profile)| profile.signer.0).collect(),
         new_rings: Vec::new(),
         new_usage: Vec::new(),
+        agent_changes: AgentChanges::default(),
         classes: Some(classes),
     });
     Ok(out)
@@ -567,7 +585,8 @@ pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, ro
 
     let agents = &mut state.agent_tracker;
     let rings = out.replay.rings.iter().map(|(user, ring)| (*user, ring.iter().collect())).collect();
-    merge(&mut agents.address_to_nonce_set, rings, &started.new_rings);
+    let changes = &started.agent_changes;
+    changes.rings(&mut agents.address_to_nonce_set, rings, &started.new_rings);
     let tracker = &out.agents.0;
     let mut rows = BTreeMap::new();
     for (user, row) in &tracker.agents.user_to_main_agent {
@@ -578,7 +597,7 @@ pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, ro
         rows.insert(*user, MainAgent { valid_until, address: User(row.address) });
     }
     let order: Vec<_> = tracker.agents.user_to_main_agent.iter().map(|(user, _)| *user).collect();
-    merge(&mut agents.user_to_main_agent, rows, &order);
+    changes.primary(&mut agents.user_to_main_agent, rows, &order);
     let mut rows = BTreeMap::new();
     for (user, extra) in &tracker.user_to_extra_agents {
         let mut list = Vec::new();
@@ -591,9 +610,9 @@ pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, ro
         }
         rows.insert(*user, list);
     }
-    merge(&mut agents.user_to_extra_agents, rows, &[]);
+    changes.extra(&mut agents.user_to_extra_agents, rows);
     let rows = tracker.agents.linked.agent_to_user.iter().map(|(agent, user)| (*agent, User(*user))).collect();
-    merge(&mut agents.agent_to_user, rows, &[]);
+    changes.reverse(&mut agents.agent_to_user, rows);
     let mut rows = BTreeMap::new();
     for (user, pending) in &tracker.agents.linked.state.pending {
         // Both sets order pairs by address, then by time.
@@ -603,7 +622,7 @@ pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, ro
         }
         rows.insert(*user, PendingRemovals(list));
     }
-    merge(&mut agents.user_to_pending_agent_removals, rows, &[]);
+    changes.pending(&mut agents.user_to_pending_agent_removals, rows);
 
     let names = out.settings.names.iter().map(|(user, name)| (User(*user), name.clone())).collect();
     state.maps.user_to_display_name = Some(names);
