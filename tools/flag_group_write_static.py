@@ -48,6 +48,23 @@ LIMITS=('Write target 0x1680500 only: the tagged fourth argument (odd is an inli
  'correspondence, or reconstruction gate is claimed.')
 
 
+
+def _section_219_0004(rows, name, optional=False, predicate=None):
+    # One name, one section: a next() first-match lookup silently
+    # took the first section when the ELF carried two with the
+    # same name, so which bytes were read was decided by table
+    # order. Refuse duplicates (unique_sections siblings on the
+    # same pinned binary already require this).
+    matches = [row for row in rows if row['name'] == name
+               and (predicate is None or predicate(row))]
+    if len(matches) > 1:
+        raise ValueError('duplicate section name: ' + name)
+    if not matches:
+        if optional:
+            return None
+        raise ValueError('missing section: ' + name)
+    return matches[0]
+
 def read(data,va,n):
     if type(data) is not bytes or type(va) is not int or type(n) is not int or n <= 0:
         raise ValueError('read requires exact bytes data, exact int va and positive exact int n')
@@ -59,7 +76,7 @@ def read(data,va,n):
 
 
 def relocations(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_section_219_0004(sections(data), '.rela.dyn')
     by_offset={}
     target_hits=[]
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
@@ -97,7 +114,7 @@ def table_methods(data):
 
 
 def address_as_data_count(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_section_219_0004(sections(data), '.rela.dyn')
     needle=struct.pack('<Q',WRITE);count=0;index=data.find(needle)
     while index!=-1:
         if not (sec['offset']<=index<sec['offset']+sec['size']):
@@ -107,7 +124,7 @@ def address_as_data_count(data):
 
 
 def slot_call_census(data,fdes):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_section_219_0004(sections(data), '.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     def via_slot(op):
         out=[];index=body.find(op)
