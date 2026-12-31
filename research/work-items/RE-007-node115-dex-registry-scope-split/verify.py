@@ -137,7 +137,7 @@ def main():
     for o in doc["rows"]:
         print("%s %5d %-17s %s" % (hex(o["start"]), o["end"] - o["start"], o["cls"], o["why"][:90]))
     path = HERE / "split.json"
-    text = json.dumps(doc, indent=1) + "\n"
+    text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
         path.write_text(text)
         print("wrote split.json")
