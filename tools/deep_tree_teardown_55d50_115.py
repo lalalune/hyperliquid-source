@@ -73,7 +73,8 @@ def _check_ref(ref):
         raise ValueError("ref must be an exact Ref")
     # name is read by the release events, so its presence is
     # required here, before owners moves.
-    _field(ref, "name")
+    if type(_field(ref, "name")) is not str:
+        raise ValueError("ref name must be an exact string")
     if type(_field(ref, "destroyed")) is not bool:
         raise ValueError("destroyed must be an exact bool")
     if type(_field(ref, "owners")) is not int or ref.owners < 1 \
