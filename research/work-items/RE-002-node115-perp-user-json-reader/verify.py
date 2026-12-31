@@ -48,6 +48,15 @@ v.HERE, v.WINDOWS = HERE, [WINDOW]
 v.BITS = [(0, 0), (0x13, 4), (0x1dd, 2), (0x400, 3), (0xc88, 1), (0x125f, 2), (0x17ac, 6), (0x1d3e, 5)]
 
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def compile_reader(root, opts, control=""):
     directory = root / (control or "reader")
     directory.mkdir()
@@ -129,7 +138,7 @@ def recompile(t, write):
             if write and i == 0:
                 (HERE / "records.json").write_text(json.dumps(v.document(recs, blob), indent=1) + "\n")
                 (HERE / "bodies.bin").write_bytes(blob)
-            old = json.loads((HERE / "records.json").read_text())
+            old = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_222_0134)
             fp.check(same_record(v.document(recs, blob), old), "record changed")
             fp.check(blob == (HERE / "bodies.bin").read_bytes(), "compiled bytes changed")
             print("Offline build", i + 1, "matches the saved record")
