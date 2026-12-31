@@ -508,7 +508,7 @@ def render_walk(record):
 
 
 def generate(binary=TARGET, out=PACKET):
-    with Path(binary).open('rb') as handle:
+    with Path(binary).open('rb', newline="\n") as handle:
         demand(handle.seek(0, 2) == 105896032, 'node #115 size/SHA-256 mismatch')
         with mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
             result = records(data)
