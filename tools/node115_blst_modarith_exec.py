@@ -879,7 +879,7 @@ def generate(out):
     (out / 'executed-instructions.tsv').write_text('function\tva\tlength\tdecoded\n' + '\n'.join(listing) + '\n')
     (out / 'negative-controls.tsv').write_text('kind\tcontrol\tdetected\n' + '\n'.join('%s\t%s\t%d' % (k, d, int(x)) for k, d, x in ctl) + '\n')
     (out / 'measure.json').write_text(json.dumps({'cases': total, 'negative_controls': len(ctl), 'negative_detected': detected,
-                                                  'functions': len(SPECS), 'seed': SEED}, indent=1, sort_keys=True) + '\n')
+                                                  'functions': len(SPECS), 'seed': SEED}, indent=1, sort_keys=True, allow_nan=False) + '\n')
     return total, len(ctl), detected
 
 
