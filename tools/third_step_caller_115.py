@@ -157,12 +157,16 @@ def twin_diff(data, rel, a, b, size):
         if x[k] == 0xe8 and y[k] == 0xe8:
             covered.update(range(k + 1, k + 5))
     rest = [i for i in range(size) if x[i] != y[i] and i not in covered]
+    if size <= 0:
+        raise ValueError('twin_diff requires a positive size')
     windows, same_target, same_location = [], 0, 0
     for i in rest:
         if windows and i <= windows[-1] + 3:
             continue
         windows.append(i)
     for s in windows:
+        if s + 4 > size:
+            raise ValueError(f'twin byte {s:#x} has no whole rel32 window')
         ta = a + s + 4 + struct.unpack_from('<i', x, s)[0]
         tb = b + s + 4 + struct.unpack_from('<i', y, s)[0]
         if ta == tb:
