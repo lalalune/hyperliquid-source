@@ -134,6 +134,6 @@ def run():
     for name,b in outputs.items():
         if '--write' in sys.argv: (P/name).write_bytes(b)
         else: assert (P/name).read_bytes()==b, 'replay mismatch: '+name
-    print(json.dumps({k:v for k,v in summary.items() if k not in ('inputs_sha256','decode_incomplete_fdes','options')},indent=2))
-    print('PASS: generated' if '--write' in sys.argv else 'PASS: exact replay')
+    print(json.dumps({k:v for k,v in summary.items() if k not in ('inputs_sha256','decode_incomplete_fdes','options')},indent=2), flush=True)
+    print('PASS: generated' if '--write' in sys.argv else 'PASS: exact replay', flush=True)
 if __name__=='__main__': run()
