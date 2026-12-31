@@ -204,8 +204,8 @@ def register_storage():
     doc['windows'].remove(row)
     storage = json.loads(shard.read_bytes())
     storage['windows'].append(row)
-    shard.write_text(json.dumps(storage, separators=(',', ':'))+'\n')
-    index.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False)+'\n')
+    shard.write_text(json.dumps(storage, separators=(',', ':'), sort_keys=True)+'\n')
+    index.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False, sort_keys=True)+'\n')
 
 
 if __name__ == '__main__':
@@ -217,7 +217,7 @@ if __name__ == '__main__':
     print('RE-009 #3910 Linux x86-64 node #115', SHA)
     row, code = check(args.deps)
     doc = dict(target_sha256=SHA, records=[row])
-    for name, raw in [('bodies.bin', code), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, raw in [('bodies.bin', code), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(raw)
         require((HERE/name).read_bytes() == raw, name)
