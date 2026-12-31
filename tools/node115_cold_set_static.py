@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from types import MappingProxyType
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_OP_MEM
 from fde_extents import eh_frame_records
@@ -11,11 +12,14 @@ from merge_delegate_static import _relocations, _dynsym_name, descriptor_templat
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-OWNERS = {
+OWNERS = MappingProxyType({
     0x4743990: (0x4743ff0, 'eeac52dec8e29f0c1c3084ba80545a9b551b44c69b974a60f2220d564f961eef'),
     0x474ba60: (0x474bcd3, '4527e1e0d1ad267cdd6951f2eb2898a962a2124d6096038fd63087ea43637d44'),
-}
-ANCHORS = {
+})
+# Pinned read-only: extract/trace_cold_path judge the
+# capture by these tables, so an importer clearing or
+# rewriting an entry changed what a later run verified.
+ANCHORS = MappingProxyType({
     0x474ba86: '48837b1000', 0x474ba8b: '0f84f0010000',
     0x474bc81: 'be01000000', 0x474bc8c: 'b901000000',
     0x474bc91: 'ff15f1f2d901', 0x474bc97: 'e9f5fdffff',
@@ -26,7 +30,7 @@ ANCHORS = {
     0x4743b5e: '4c8b6918', 0x4743b65: '0f84c7030000',
     0x4743f32: '31c0', 0x4743f3e: '4c8921', 0x4743f41: '4c894108',
     0x4743f45: '4c897910', 0x4743f49: '48894118', 0x4743f50: '742e',
-}
+})
 
 
 def trace_cold_path(target):
