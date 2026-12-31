@@ -33,7 +33,7 @@ def main():
     bodies = bytearray()
     print(HERE.name, routers.d.SHA)
     routers.append(doc, bodies)
-    for name, data in [("census.json", (json.dumps(doc, indent=2, default=bytes.hex)+"\n").encode()), ("bodies.bin", bodies)]:
+    for name, data in [("census.json", (json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True)+"\n").encode()), ("bodies.bin", bodies)]:
         path = HERE/name
         if args.write:
             path.write_bytes(data)
