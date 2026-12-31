@@ -91,6 +91,8 @@ class MarkCollect115Test(unittest.TestCase):
             bodies.write_bytes(original)
 
     def test_manifest_matches_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-risk-mark-collect/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['research/work-items/RE-007-node115-risk-mark-collect/README.md', 'research/work-items/RE-007-node115-risk-mark-collect/bodies.bin', 'research/work-items/RE-007-node115-risk-mark-collect/boundary.py', 'research/work-items/RE-007-node115-risk-mark-collect/calls.py', 'research/work-items/RE-007-node115-risk-mark-collect/offline.log', 'research/work-items/RE-007-node115-risk-mark-collect/packet.json', 'research/work-items/RE-007-node115-risk-mark-collect/records.json', 'research/work-items/RE-007-node115-risk-mark-collect/register.py', 'research/work-items/RE-007-node115-risk-mark-collect/shape.py', 'research/work-items/RE-007-node115-risk-mark-collect/verify.py', 'src/node115-risk-mark-collect/Cargo.lock', 'src/node115-risk-mark-collect/Cargo.toml', 'src/node115-risk-mark-collect/px/Cargo.toml', 'src/node115-risk-mark-collect/px/src/lib.rs', 'src/node115-risk-mark-collect/src/main.rs', 'tests/test_risk_mark_collect_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 10)
         for digest, name in rows:
