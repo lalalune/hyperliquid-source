@@ -392,14 +392,14 @@ def generate(data, dest):
     rows = run_cases(cases, table)
     aggregate = case_aggregate(rows)
 
-    with (dest / 'tables.tsv').open('w', encoding='utf-8') as handle:
+    with (dest / 'tables.tsv').open('w', encoding='utf-8', newline="\n") as handle:
         handle.write('name\taddress\tfile_offset\tbytes\tsha256\n')
         secs = checked['sections']
         for name, va, size in TABLES:
             handle.write(f"{name}\t{va:#x}\t{file_offset(secs, va, size):#x}"
                          f"\t{size}\t{checked['table_hashes'][name]}\n")
 
-    with (dest / 'windows.tsv').open('w', encoding='utf-8') as handle:
+    with (dest / 'windows.tsv').open('w', encoding='utf-8', newline="\n") as handle:
         handle.write('label\tstart\tend\tbytes\tsha256\n')
         for label, start, end in WINDOWS:
             handle.write(f"{label}\t{start:#x}\t{end:#x}\t{end - start}"
@@ -410,7 +410,7 @@ def generate(data, dest):
     # result.json by its aggregate digest.
     sample = rows[:len(BOUNDARY_LENGTHS)] + rows[len(BOUNDARY_LENGTHS):
                                                  len(BOUNDARY_LENGTHS) + 41]
-    with (dest / 'cases.tsv').open('w', encoding='utf-8') as handle:
+    with (dest / 'cases.tsv').open('w', encoding='utf-8', newline="\n") as handle:
         handle.write('idx\tcrc1\tcrc2\tlen\tcrc_out\n')
         for idx, (crc1, crc2, n, out) in enumerate(sample):
             handle.write(f"{idx}\t{crc1:#010x}\t{crc2:#010x}\t{n}"
@@ -464,7 +464,7 @@ def generate(data, dest):
                                     'to 0xd4(%rbx)'},
     }
     (dest / 'result.json').write_text(json.dumps(result, indent=2) + '\n',
-                                      encoding='utf-8')
+                                      encoding='utf-8', newline="\n")
 
     records = {
         'target_digest': DIGEST,
@@ -519,7 +519,7 @@ def generate(data, dest):
         ],
     }
     (dest / 'records.json').write_text(json.dumps(records, indent=2) + '\n',
-                                       encoding='utf-8')
+                                       encoding='utf-8', newline="\n")
     return result
 
 
