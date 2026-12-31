@@ -47,7 +47,7 @@ def main():
             window["comparison_mode"] = "extent-mismatch"
         windows.append(window)
     registry["windows"] = windows
-    registry_path.write_text(json.dumps(registry, separators=(",", ":")) + "\n")
+    registry_path.write_text(json.dumps(registry, separators=(",", ":"), sort_keys=True) + "\n")
 
     components_path = ROOT / "research" / "components.json"
     components = json.loads(components_path.read_text())
@@ -55,7 +55,7 @@ def main():
     row = next(c for c in rows if c["id"] == doc["component"])
     if doc["crate"] not in row["implementation_paths"]:
         row["implementation_paths"].append(doc["crate"])
-        components_path.write_text(json.dumps(components, indent=2) + "\n")
+        components_path.write_text(json.dumps(components, indent=2, sort_keys=True) + "\n")
     print(f"registered {len(doc['records'])} windows from {REL}")
 
 
