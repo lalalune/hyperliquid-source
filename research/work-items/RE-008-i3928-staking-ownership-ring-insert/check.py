@@ -32,7 +32,7 @@ record={'target_sha256':m.PIN,'functions':functions,'branches':branches,
 assert record['relocations']['0x64df568']==['GLOB_DAT','memmove']
 render='\n'.join(lines+xref)+'\n'
 if '--write' in sys.argv:
-    (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n')
+    (HERE/'observations.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
     (HERE/'disassembly.txt').write_text(render)
 else:
     assert record==json.loads((HERE/'observations.json').read_text())
