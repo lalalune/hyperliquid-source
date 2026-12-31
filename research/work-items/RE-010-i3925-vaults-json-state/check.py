@@ -263,7 +263,7 @@ def main():
             if other['target']=='node115' and other['id']!=w['id']:
                 assert other['end']<=a or other['start']>=w['end'],other['id']
         windows.append(w)
-    files = {'records.json':(json.dumps(dict(target_sha256=v.TARGET_SHA256,records=records),indent=1)+'\n').encode(),
+    files = {'records.json':(json.dumps(dict(target_sha256=v.TARGET_SHA256,records=records),indent=1, sort_keys=True)+'\n').encode(),
              'body.bin':placed,'object.bin':builds[702][1]+builds[755][1]+builds[573][1]}
     for path,b in files.items():
         if args.write:
