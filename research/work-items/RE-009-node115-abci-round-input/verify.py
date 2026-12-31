@@ -146,7 +146,7 @@ def verify(args):
     print(len(sites),"producer anchors. Two builds per profile. Six opcode and 40 field mutations rejected.")
     doc = dict(target_sha256=d.SHA,records=rows,misses=misses,census=census,anchors=sites,control=bad,
                sources={f.name:d.digest(f.read_bytes()) for f in paths})
-    for filename,data in [("compiled.json",(json.dumps(doc,indent=2)+"\n").encode()),
+    for filename,data in [("compiled.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode()),
                           ("body.bin",bytes.fromhex(rows[0]["body"]))]:
         path = HERE/filename
         if args.write:
