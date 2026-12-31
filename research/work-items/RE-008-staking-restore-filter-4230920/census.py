@@ -171,7 +171,7 @@ def run(write):
             symbol=symbol, cie_hex=cie.hex(), target_cie=node_cie.hex(), object_fde=fde.hex(), target_fde=node_fde.hex()))
         print(hex(va), 'raw equal', rows[-1]['raw_equal'], '/', n, 'placed equal', n, '/', n)
     doc = dict(target=DIGEST, source=sha(source), rustc=version, flags=FLAGS, records=rows, edges=edges)
-    for filename, value in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()),
+    for filename, value in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()),
                             ('bodies.bin', placed[SCAN])]:
         path = HERE / filename
         if write:
