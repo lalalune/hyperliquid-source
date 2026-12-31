@@ -110,7 +110,7 @@ row = dict(id="node115-l1-shared-system-address-421a680", component="l1-shared",
            relocations=dict(path=evidence, pointer=["relocations"]))
 
 def encode(data):
-    return (json.dumps(data, indent=2) + "\n").encode()
+    return (json.dumps(data, indent=2, sort_keys=True) + "\n").encode()
 
 outputs = {"body.bin": body, "records.json": encode(records),
            "generated-candidate.json": encode(dict(schema_version=1, windows=[row])),
