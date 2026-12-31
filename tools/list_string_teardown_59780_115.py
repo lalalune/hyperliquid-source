@@ -73,8 +73,18 @@ def _buffer_kind(holder):
 
 
 def _byte_count(holder):
-    count = _qword("count", _field(holder, "count"))
-    return (count * 8) & MASK64
+    raw = _field(holder, "count")
+    count = _qword("count", raw)
+    # count is a qword element count and the routine memsets /
+    # sized-deletes count * 8 bytes: a count above MASK64 // 8
+    # (or a negative/wider spelling _qword would mask into one)
+    # wraps the byte size -- count == 2**61 memsets and frees
+    # 0 bytes for a buffer that cannot exist. Refuse counts
+    # whose byte size is not representable; every feasible
+    # buffer keeps its exact memset/free size.
+    if raw != count or count > MASK64 // 8:
+        raise ValueError("count byte size overflows a qword")
+    return count * 8
 
 
 def list_string_teardown(holder):
