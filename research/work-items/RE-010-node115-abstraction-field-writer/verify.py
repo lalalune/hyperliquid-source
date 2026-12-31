@@ -230,7 +230,7 @@ def generate():
     check_operands(records)
     doc = {"target_sha256": TARGET_SHA, "bodies_sha256": hashlib.sha256(blob).hexdigest(), "records": records}
     (PACKET / "bodies.bin").write_bytes(blob)
-    (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (PACKET / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
 
 def verify(target, doc, blob):
