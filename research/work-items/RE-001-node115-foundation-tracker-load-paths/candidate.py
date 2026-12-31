@@ -50,7 +50,7 @@ def main():
         records = [dict(start=t, end=t + len(image.body(t)), symbol=engine.S.short(name), configuration='units16',
                         source_offset=0, source_body_sha256=engine.digest(body), relocations=[f for f, _ in fields])
                    for t in TARGETS]
-        (HERE / 'candidate.json').write_text(json.dumps(dict(target_sha256=engine.S.SHA, records=records), indent=1) + chr(10))
+        (HERE / 'candidate.json').write_text(json.dumps(dict(target_sha256=engine.S.SHA, records=records), indent=1, sort_keys=True) + chr(10))
     body = (HERE / 'candidate.bin').read_bytes()
     for row in compare(image, body):
         print(json.dumps(row, sort_keys=True))
