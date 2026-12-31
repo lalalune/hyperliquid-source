@@ -232,11 +232,16 @@ def require(cond, msg):
 
 
 def read(data, va, size):
-    for s in sections(data):
-        if (s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
-                and va + size <= s['address'] + s['size']):
-            off = s['offset'] + va - s['address']
-            return s['name'], data[off:off + size]
+    # Exactly one file-backed mapping (cf. curl_options_static.read).
+    rows = [s for s in sections(data)
+            if s['type'] != 8 and (s.get('flags', 2) & 2)
+            and s['address'] <= va
+            and va + size <= s['address'] + s['size']]
+    if len(rows) != 1:
+        raise ValueError(f'no unique section covers {va:#x}')
+    s = rows[0]
+    off = s['offset'] + va - s['address']
+    return s['name'], data[off:off + size]
     raise ValueError(f'no section covers {va:#x}')
 
 
