@@ -209,7 +209,7 @@ if __name__ == "__main__":
         saved = json.loads((HERE / "records.json").read_bytes())
         units, source, literal = saved["units"], (HERE / "source.bin").read_bytes(), saved["literal"]
     report, linked = replay(Target(), units, source, literal)
-    for name, blob in (("records.json", (json.dumps(report, indent=2)+"\n").encode()),
+    for name, blob in (("records.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()),
                        ("source.bin", source), ("linked.bin", linked)):
         path = HERE / name
         if sys.argv[1:] == ["--rebuild", "--write"]:
