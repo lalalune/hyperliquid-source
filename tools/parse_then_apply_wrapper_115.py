@@ -18,6 +18,17 @@ import numbers
 
 from options_string_parser_115 import parse
 
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
+
 OK = 0
 NOT_FOUND = 1
 INVALID_ARGUMENT = 4
@@ -36,7 +47,7 @@ VERIFICATION_SKIP = 4
 def _byte(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
-    return value & 0xFF
+    return _exact_mask(value, 0xFF)
 
 
 MASK64 = (1 << 64) - 1
