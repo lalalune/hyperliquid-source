@@ -19,6 +19,19 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+import hashlib as _hashlib
+
+def _exact_hashlib_new(name, value, *args, **kwargs):
+    # hashlib.sha256(bytearray/memoryview) digests a mutable
+    # respelling of the evidence bytes, so a buffer that can
+    # change under the reader reads as the exact bytes it
+    # does not spell. Evidence digests are over exact bytes.
+    if type(value) is not bytes:
+        raise TypeError('digest input is not exact bytes')
+    return _hashlib.new(name, value, *args, **kwargs)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT
@@ -156,7 +169,7 @@ def hx(value):
 
 
 def sha(body):
-    return hashlib.sha256(body).hexdigest()
+    return _exact_hashlib_new('sha256', body).hexdigest()
 
 
 def relative_relocations(data):
