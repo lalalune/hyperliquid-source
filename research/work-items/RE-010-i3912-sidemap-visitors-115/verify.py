@@ -189,6 +189,6 @@ if __name__ == '__main__':
     if args.controls:
         controls(image, cases)
     if args.write:
-        path.write_text(json.dumps(cases, indent=2) + '\n')
+        path.write_text(json.dumps(cases, indent=2, sort_keys=True) + '\n')
     else:
         require(cases == json.loads(path.read_bytes()), 'different rebuild')
