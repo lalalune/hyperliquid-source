@@ -230,7 +230,7 @@ def main(here, component, windows, harnesses, argv=None):
             built = rebuild(target, windows, harnesses, Path(scratch))
         print(f'{len(harnesses)} harnesses built twice, registry-free, empty CARGO_HOME: records identical')
         if args.write:
-            path.write_text(json.dumps(built, indent=1) + '\n')
+            path.write_text(json.dumps(built, indent=1, sort_keys=True) + '\n')
         # Symbol hashes and the order of functions in an object depend on the checkout path.
         plain = [[{k: v for k, v in r.items() if k not in ('symbol', 'fde_position')} for r in rows]
                  for rows in (built, json.loads(path.read_text()))]
