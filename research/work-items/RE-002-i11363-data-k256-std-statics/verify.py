@@ -62,7 +62,7 @@ def run_controls(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> list[
     # Control 1: flip byte in GEN_LOOKUP_TABLE
     bad_comp = bytearray(compiled_bytes)
     bad_comp[0] ^= 0x01
-    bad_doc = json.loads(json.dumps(doc))
+    bad_doc = json.loads(json.dumps(doc, sort_keys=True))
     bad_doc["compiled_bin_sha256"] = hashlib.sha256(bytes(bad_comp)).hexdigest()
     bad_doc["records"][0]["sha256"] = hashlib.sha256(bytes(bad_comp[:bad_doc["records"][0]["size"]])).hexdigest()
     try:
@@ -72,7 +72,7 @@ def run_controls(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> list[
         out.append(f"control-1 flipped k256 static byte: rejected ({e})")
 
     # Control 2: drop GEN_LOOKUP_TABLE relocation to precompute_gen_lookup_table
-    bad_doc = json.loads(json.dumps(doc))
+    bad_doc = json.loads(json.dumps(doc, sort_keys=True))
     bad_doc["records"][0]["relocations"] = []
     try:
         verify_all(target_bytes, compiled_bytes, bad_doc)
@@ -81,7 +81,7 @@ def run_controls(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> list[
         out.append(f"control-2 dropped k256 relocation: rejected ({e})")
 
     # Control 3: corrupt precompute_gen_lookup_table addend
-    bad_doc = json.loads(json.dumps(doc))
+    bad_doc = json.loads(json.dumps(doc, sort_keys=True))
     bad_doc["records"][0]["relocations"][0]["addend"] += 16
     try:
         verify_all(target_bytes, compiled_bytes, bad_doc)
