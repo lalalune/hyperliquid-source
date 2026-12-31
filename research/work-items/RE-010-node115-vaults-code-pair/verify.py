@@ -222,7 +222,7 @@ def main():
         print("matching compiler object extractions", len(args.build))
     body, result = compare(first)
     for name, value in (("compiler.json", first), ("records.json", result), ("placed.bin", body)):
-        data = value if isinstance(value, bytes) else (json.dumps(value, indent=2) + "\n").encode()
+        data = value if isinstance(value, bytes) else (json.dumps(value, indent=2, sort_keys=True) + "\n").encode()
         if args.write:
             (HERE / name).write_bytes(data)
         else:
