@@ -18,6 +18,26 @@ import os
 import re
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk-120rsp"
@@ -787,7 +807,7 @@ def main(argv=()):
     # Records consistency: the packet's own claims must match the recount,
     # with exact int identity (a bool/float spelling never aliases).
     def recorded(container, key):
-        value = container.get(key)
+        value = _get_strict(container, key)
         return value if type(value) is int else None
 
     ok("records exhibit strict", recorded(ex, "strict") == len(strict),
@@ -812,7 +832,7 @@ def main(argv=()):
        window.get("bsr"))
 
     def site_list(key):
-        rows = rec.get(key)
+        rows = _get_strict(rec, key)
         if type(rows) is not list or any(type(r) is not dict for r in rows):
             raise ValueError("records %s is not an exact site list" % key)
         return [r.get("site") for r in rows]
@@ -828,20 +848,20 @@ def main(argv=()):
     if len(by_addr) != len(strict):
         raise ValueError("duplicate instruction addresses")
     for site, lea_addr, kind, br_addr, br_tgt, rejoin in BTI_SITES:
-        lea_mn, lea_ops = by_addr.get(lea_addr, ("", ""))
+        lea_mn, lea_ops = _get_strict(by_addr, lea_addr, ("", ""))
         ok("site %x lea 0x120(rsp)" % site,
            lea_mn == "lea" and lea_ops.startswith("0x120(%rsp),%")
            and "," not in lea_ops[len("0x120(%rsp),"):],
            lea_ops[:60])
-        br_mn, br_ops = by_addr.get(br_addr, ("", ""))
+        br_mn, br_ops = _get_strict(by_addr, br_addr, ("", ""))
         want_mn = "je" if kind == "je" else "jne"
         ok("site %x %s branch" % (site, want_mn),
            br_mn == want_mn and _direct_target(br_ops, "branch") == br_tgt,
            br_ops[:60])
-        tst_mn, tst_ops = by_addr.get(br_addr - 3, ("", ""))
+        tst_mn, tst_ops = _get_strict(by_addr, br_addr - 3, ("", ""))
         ok("site %x test rbx,rbx" % site,
            tst_mn == "test" and tst_ops == "%rbx,%rbx", tst_ops[:60])
-        call_mn, call_ops = by_addr.get(site, ("", ""))
+        call_mn, call_ops = _get_strict(by_addr, site, ("", ""))
         ok("site %x calls bin_table_init" % site,
            call_mn == "call"
            and _direct_target(call_ops, "call") == BTI_TARGET)
@@ -913,9 +933,9 @@ def main(argv=()):
                 if f is None:
                     unenclosed.append(va)
                 else:
-                    grouped[f] = grouped.get(f, 0) + 1
+                    grouped[f] = _get_strict(grouped, f, 0) + 1
     ok("raw-e8 unenclosed matches", len(unenclosed) == 0, unenclosed[:3])
-    rank_ok = all(grouped.get((s, e), 0) == c for s, e, c in RANKING)
+    rank_ok = all(_get_strict(grouped, (s, e), 0) == c for s, e, c in RANKING)
     ok("raw-e8 ranking", rank_ok,
        {hex(k[0]): v for k, v in grouped.items() if v >= 4})
     big = {f for f, c in grouped.items() if c >= 4}
