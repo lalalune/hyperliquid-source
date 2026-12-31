@@ -169,7 +169,7 @@ def main():
     # Static branch calculations, not target/probe execution.
     report["boundaries"]=[dict(used=u,input_length=n,capacity=18,branch="slice panic" if u>18 else "short-write panic" if n>18-u else "success",copied=None if u>18 else min(n,18-u)) for u,n in [(0,0),(0,18),(0,19),(17,1),(17,2),(18,0),(18,1),(19,0),(255,0)]]
     report["controls"]=dict(unmasked_mutations=controls,extent_mutations=2,swapped_owners=2,compiled_capacity_rejections=2,swapped_vtable_rejections=11)
-    encoded=json.dumps(report,indent=2)+"\n"
+    encoded=json.dumps(report,indent=2, sort_keys=True)+"\n"
     if "--record" in sys.argv: (P/"observations.json").write_text(encoded)
     else: require(json.loads((P/"observations.json").read_text())==report,"replay drift")
     print("target",common.SHA)
