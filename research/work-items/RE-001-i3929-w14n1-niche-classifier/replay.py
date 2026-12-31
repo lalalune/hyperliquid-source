@@ -107,8 +107,8 @@ def main():
                                      operands=i.op_str) for i in ins], cases=cases, rejected_controls=controls)
     expected = json.loads((HERE / 'findings.json').read_text())
     require(report == expected, 'focused findings changed')
-    print(json.dumps(report, indent=2))
-    print('PASS: exact #115 FDE, bytes, CFG, data references, current non-ownership, 30 boundary cases, 23 rejected controls')
+    print(json.dumps(report, indent=2), flush=True)
+    print('PASS: exact #115 FDE, bytes, CFG, data references, current non-ownership, 30 boundary cases, 23 rejected controls', flush=True)
 
 if __name__ == '__main__':
     main()
