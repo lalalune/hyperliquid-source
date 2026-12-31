@@ -261,7 +261,7 @@ def main():
     doc = dict(task='RE-007', issue=3916, component='risk', release=115, target_sha256=SHA,
                reference=BASE, compiler=RUST, flags=FLAGS, command=COMPILE,
                records=[record(t, builds[0])])
-    for filename, data in [('bodies.bin', builds[0][1]), ('records.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for filename, data in [('bodies.bin', builds[0][1]), ('records.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         path = HERE/filename
         if args.write:
             path.write_bytes(data)
