@@ -90,6 +90,8 @@ def parse_sections(d):
 
 
 def section_bytes(d, sec, va, size):
+    if type(va) is not int or type(size) is not int or type(sec) is not dict or any(type(sec.get(k)) is not int for k in ('address','offset','size')):
+        raise ValueError('section_bytes requires exact int va/size and section record')
     off = sec['offset'] + va - sec['address']
     if size < 0 or va < sec['address'] or off + size > sec['offset'] + sec['size']:
         raise ValueError('range outside section')
