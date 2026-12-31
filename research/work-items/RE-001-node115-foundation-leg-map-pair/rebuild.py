@@ -228,7 +228,7 @@ if __name__ == "__main__":
         tag, = [s.name for _, _, s, _ in control[2] if "8visit_i8" in s.name]
         assert TYPES[a] in tag and "ArrayVisitor" not in tag
         print("single wrapper", len(control[1]), key.sha(control[1]), tag)
-    for name, blob in [("bodies.bin", pool), ("census.json", json.dumps(doc, indent=2).encode()+b"\n")]:
+    for name, blob in [("bodies.bin", pool), ("census.json", json.dumps(doc, indent=2, sort_keys=True).encode()+b"\n")]:
         if args.write:
             (P/name).write_bytes(blob)
         saved = (P/name).read_bytes()
