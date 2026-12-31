@@ -540,7 +540,7 @@ def manifest_bytes(files):
 
 
 def generate(binary=TARGET, out=None):
-    with Path(binary).open('rb') as handle:
+    with Path(binary).open('rb', newline="\n") as handle:
         require(handle.seek(0, 2) > 0, 'node #115 digest mismatch')
         with mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
             require(sha(data) == SHA, 'node #115 digest mismatch')
