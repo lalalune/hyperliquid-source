@@ -18,6 +18,26 @@ import stat
 import struct
 import sys
 from bisect import bisect_right
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SLUG = "RE-001-node115-lu-bintableinit-caller-6sites"
@@ -1022,7 +1042,7 @@ def main(argv=()):
         lea = SITE_LEA[site]
         reg = SITE_REG[site]
         check("site %s lea" % site,
-              by_addr.get(lea) == ("lea", "0x20(%rsp)," + reg))
+              _get_strict(by_addr, lea) == ("lea", "0x20(%rsp)," + reg))
         si = idx_at(strict, site)
         window = strict[max(0, si - 5):si] if si is not None else []
         check("site %s arg" % site,
@@ -1102,7 +1122,7 @@ def main(argv=()):
             ("second-level-mask", ("63ce974", "and", "$0x1ffff8,%eax")),
             ("leaf-fff-index", ("63ce9d8", "and", "$0xfff,%edx"))):
         check("marker " + name,
-              by_addr.get(want[0]) == (want[1], want[2]))
+              _get_strict(by_addr, want[0]) == (want[1], want[2]))
     check("marker second-table",
           [p[0] for p in strict
            if p[2] == "lea" and "# 6727a00" in p[3]]
@@ -1118,7 +1138,7 @@ def main(argv=()):
         _text(key, "records fde key")
     for key in ("bytes", "calls", "gap_before", "padding_after", "rets",
                 "strict"):
-        _int(fde.get(key), "records fde " + key, 0, _U64)
+        _int(_get_strict(fde, key), "records fde " + key, 0, _U64)
     check("records fde",
           fde.get("start") == "0x63ce8c0"
           and fde.get("end") == "0x63cf8bc"
@@ -1150,7 +1170,7 @@ def main(argv=()):
           and exhibits[0].get("rets") == EXPECTED["ret"])
     for key in ("bin_table_init_sites", "lu_miss_sites",
                 "other_callees"):
-        if type(rec.get(key)) is not list or any(
+        if type(_get_strict(rec, key)) is not list or any(
                 type(x) is not dict for x in rec[key]):
             raise ValueError("records.json %s is not exact" % key)
         for entry in rec[key]:
@@ -1279,19 +1299,19 @@ def main(argv=()):
                 va = t_addr + pos
                 i = bisect.bisect_right(starts, va) - 1
                 if i >= 0 and fdes[i][0] <= va < fdes[i][1]:
-                    cnt[fdes[i]] = cnt.get(fdes[i], 0) + 1
+                    cnt[fdes[i]] = _get_strict(cnt, fdes[i], 0) + 1
         pos += 1
     check("raw total 108", sum(cnt.values()) == 108,
           str(sum(cnt.values())))
-    check("raw this FDE 6", cnt.get(WINDOW) == 6, str(cnt.get(WINDOW)))
+    check("raw this FDE 6", _get_strict(cnt, WINDOW) == 6, str(_get_strict(cnt, WINDOW)))
     tiers = {}
     for v in cnt.values():
-        tiers[v] = tiers.get(v, 0) + 1
+        tiers[v] = _get_strict(tiers, v, 0) + 1
     check("raw tiers",
           tiers == {10: 1, 8: 1, 6: 2, 5: 1, 4: 8, 2: 12, 1: 17},
           str(tiers))
     check("raw ranking",
-          all(cnt.get(fde) == want for fde, want in (
+          all(_get_strict(cnt, fde) == want for fde, want in (
               ((0x63CBA10, 0x63CCD22), 10),
               ((0x63C9C80, 0x63CB146), 8),
               (WINDOW, 6),
