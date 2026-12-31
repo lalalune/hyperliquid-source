@@ -276,7 +276,7 @@ def main():
         a, off = row['start'], row['source_offset']
         n = controls(row, blob[off:off+row['bytes']], node.body(a))
         print(f'{a:#x} rejected {n} single-byte mutations across both images')
-    for name, data in [('bodies.bin', blob), ('records.json', (json.dumps(records, indent=2)+'\n').encode())]:
+    for name, data in [('bodies.bin', blob), ('records.json', (json.dumps(records, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, f'{name} drift')
