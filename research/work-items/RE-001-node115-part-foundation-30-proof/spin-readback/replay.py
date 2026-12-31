@@ -15,7 +15,7 @@ from verify import ELFFile, TARGET, SHA, MASK, MD, read, show, imported, dest, c
 def load():
     with contextlib.redirect_stdout(io.StringIO()):
         source = option["load"]()
-    print("RE-001 #3906 #115", SHA, cs.__version__, elftools.__version__)
+    print("RE-001 #3906 #115", SHA, cs.__version__, elftools.__version__, flush=True)
     with TARGET.open("rb") as f:
         elf = ELFFile(f)
         code = pair.body(elf, 0x388980, 0x6370d10, 535)
@@ -31,10 +31,10 @@ def load():
         slots = [(a, t, v) for a, t, v in struct.iter_unpack("<QQq", entries)
                  if 0x64de650 <= a < 0x64de678]
         assert slots == [(0x64de658, 8, 0x43242d), (0x64de670, 8, 0x6370d10)]
-        print("record", read(elf, ".data.rel.ro", 0x64de650, 40).hex())
+        print("record", read(elf, ".data.rel.ro", 0x64de650, 40).hex(), flush=True)
         for row in slots:
-            print("rela", struct.pack("<QQq", *row).hex())
-        print("key", read(elf, ".rodata", slots[0][2], 15))
+            print("rela", struct.pack("<QQq", *row).hex(), flush=True)
+        print("key", read(elf, ".rodata", slots[0][2], 15), flush=True)
         return source, code
 
 
@@ -78,7 +78,7 @@ if __name__ == "__main__":
             key = " ".join(map(str, (token, *args)))
             cases[key] = str(bool(int(accepted))).lower() + " " + project(code, int(value), *args)
             if token.startswith("0x") and args[0] == 3 and args[2] == 0:
-                print(key, "=>", cases[key])
+                print(key, "=>", cases[key], flush=True)
     for pc, byte in [(0x6370d26, 2), (0x6370d51, 7), (0x6370d80, 7),
                      (0x6370ee8, 4), (0x6370ef0, 23)]:
         raw = bytearray(code[pc].bytes)
@@ -87,7 +87,7 @@ if __name__ == "__main__":
         for n in (3, 2, 7, 9):
             args = (0x102030405060708, 7 if pc == 0x6370d26 else 3, n, 0)
             if project(code, *args) != project(alt, *args):
-                print("rejected", hex(pc), raw.hex(), args, project(alt, *args))
+                print("rejected", hex(pc), raw.hex(), args, project(alt, *args), flush=True)
                 break
         else:
             raise AssertionError(hex(pc))
