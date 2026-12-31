@@ -126,7 +126,8 @@ def destroy(wrapper, dispatch_fn):
     # Deleted vptr/base_called_with were silently recreated by the
     # writes below; refuse before any vptr write or release.
     _field(sub, "vptr")
-    _field(wrapper, "base_called_with")
+    if _field(wrapper, "base_called_with") is not None:
+        raise ValueError("wrapper was already destroyed")
     field_48 = _field(sub, "field_48")
     field_38 = _field(sub, "field_38")
     release_48 = _non_null(field_48)
