@@ -161,7 +161,7 @@ def main():
         print(method, hex(start), result)
     report = dict(target_sha256=SHA, source_sha256=sha((ROOT / SOURCE).read_bytes()),
                   relative_slots=slots, locations=LOCATIONS, records=records)
-    for filename, text in [("records.json", json.dumps(report, indent=2)), ("rebuilt.hex", rebuilt.hex())]:
+    for filename, text in [("records.json", json.dumps(report, indent=2, sort_keys=True)), ("rebuilt.hex", rebuilt.hex())]:
         path = HERE / filename
         if sys.argv[1:] == ["--write"]:
             path.write_text(text + "\n")
