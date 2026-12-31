@@ -41,7 +41,7 @@ def main():
     evidence = {PACKET + '/' + n: hashlib.sha256((ROOT / PACKET / n).read_bytes()).hexdigest()
                 for n in ('records.json', 'bodies.bin')}
     replaced, added = vreg.upsert_windows(todo, evidence=evidence)
-    print(len(todo), 'unclaimed of', len(records), 'records:', added, 'added,', replaced, 'replaced')
+    print(len(todo), 'unclaimed of', len(records), 'records:', added, 'added,', replaced, 'replaced', flush=True)
 
 
 if __name__ == '__main__':
