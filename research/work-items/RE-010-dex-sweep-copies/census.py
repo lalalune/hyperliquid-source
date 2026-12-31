@@ -218,7 +218,7 @@ def run(cache):
         print(hex(start), symbol, result, 'LSDA bytes', len(table['lsda_section'])//2)
     require(seen == set(CHANGED), 'helper set')
     doc = dict(node115=digest(data), links={hex(k):hex(v) for k,v in COMMON.items()}, records=records)
-    return json.dumps(doc, indent=2).encode()+b'\n', bytes(bodies)
+    return json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n', bytes(bodies)
 
 
 if __name__ == '__main__':
