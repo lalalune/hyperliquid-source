@@ -266,6 +266,8 @@ def cleanup(record, events):
     pointer and calls sized delete without a null branch, then releases
     and resumes. Other exception paths enter at 0x61bcdb5 instead."""
     _exact_list(events, "events")
+    if type(record) is not Record:
+        raise ValueError('cleanup requires the owned record')
     _unwind(True, events)
 
 
