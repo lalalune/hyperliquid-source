@@ -232,7 +232,7 @@ def negative_controls(target, doc):
                    lambda r: r['callee'].update(unwind_resume_calls=[]),               # deny the callee's resume
                    lambda r: r.update({'class': 2}),                                   # flip the classification
                    lambda r: r.update(compiled_lsda=node_table)):                      # claim the rebuild was equal
-        bad = json.loads(json.dumps(record))
+        bad = json.loads(json.dumps(record, sort_keys=True))
         mutate(bad)
         try:
             static_check(target, {'windows': [bad] + [r for r in doc['windows'] if r is not record]})
