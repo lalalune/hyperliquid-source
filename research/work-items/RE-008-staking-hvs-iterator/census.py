@@ -201,7 +201,7 @@ def main():
         _, fn = function(compile_probe(parent, units, width), "hvs_next")
         assert len(fn[1]) == size != len(source)
         print("control units", units, "value bytes", width*4, "body", size, sha(fn[1]))
-    doc = json.dumps(dict(target_sha256=state.SHA, records=rows), indent=2) + "\n"
+    doc = json.dumps(dict(target_sha256=state.SHA, records=rows), indent=2, sort_keys=True) + "\n"
     for path, data in [(HERE/"bodies.bin", source), (HERE/"census.json", doc.encode())]:
         if args.write:
             path.write_bytes(data)
