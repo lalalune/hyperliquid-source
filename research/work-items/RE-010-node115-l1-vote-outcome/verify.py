@@ -640,7 +640,7 @@ def run(image, copy, sc, patches=None, seen=None, reached=None):
 
 
 def line(row):
-    return json.dumps(row, separators=(",", ":"), ensure_ascii=False)
+    return json.dumps(row, separators=(",", ":"), ensure_ascii=False, sort_keys=True)
 
 
 def table(image, copy, patches=None, only=None, seen=None, reached=None):
@@ -669,7 +669,7 @@ ORDERED += [template("t", hints=h) for h in (H2, (("b", 0),), (("aa", 0),), (("a
 
 def order_table(image, patches=None, step=1, seen=None):
     """compare(a, b) for all pairs; the hint maps of the two sides cycle through the four forms."""
-    lines = [json.dumps(ORDERED, separators=(",", ":"))]
+    lines = [json.dumps(ORDERED, separators=(",", ":"), sort_keys=True)]
     pairs = [(i, j) for i in range(len(ORDERED)) for j in range(len(ORDERED))]
     row = []
     for n, (i, j) in enumerate(pairs[::step]):
@@ -684,9 +684,9 @@ def order_table(image, patches=None, step=1, seen=None):
         if seen is not None:
             seen |= m.seen
     if step == 1:
-        lines += [json.dumps(row[i:i + len(ORDERED)], separators=(",", ":")) for i in range(0, len(row), len(ORDERED))]
+        lines += [json.dumps(row[i:i + len(ORDERED)], separators=(",", ":"), sort_keys=True) for i in range(0, len(row), len(ORDERED))]
     else:
-        lines.append(json.dumps(row))
+        lines.append(json.dumps(row, sort_keys=True))
     return "\n".join(lines) + "\n"
 
 
