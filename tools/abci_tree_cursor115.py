@@ -886,6 +886,8 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--historical', type=Path)
     args = parser.parse_args()
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     # Both inputs are authenticated before the output directory is created.
     result = analyse(TARGET.read_bytes())
     if args.historical is not None:
