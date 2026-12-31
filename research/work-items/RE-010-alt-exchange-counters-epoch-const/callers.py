@@ -89,7 +89,7 @@ def main(objdir):
     doc['not_selected']['operand or attribution check'] -= len(added)
     doc['not_selected']['attributed by caller (callers.py)'] = len(added)
     (HERE / 'bodies.bin').write_bytes(pool)
-    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + chr(10))
+    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + chr(10))
     for w in added:
         print(hex(w['start']), w['end'] - w['start'], w['raw_equal_bytes'], w['component'], w['attribution_basis'])
     print('added', len(added), 'bytes', sum(w['end'] - w['start'] for w in added))
