@@ -771,7 +771,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     files = render(result)
     for name, text in files.items():
-        (out / name).write_text(text)
+        (out / name).write_text(text, encoding="utf-8")
     print(files["measure.json"], end="")
     return 0
 
