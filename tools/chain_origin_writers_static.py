@@ -1090,7 +1090,7 @@ def generate(binary, output):
                    if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l]
     (output / 'frames.txt').write_text('\n'.join(frames) + '\n')
     (output / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + '\n')
     return records
 
 
@@ -1109,7 +1109,7 @@ def main():
                           'registration_count':
                           records['registration_census']['count'],
                           'getter_census_sites':
-                          len(records['direct_call_census']['field_getter'])}))
+                          len(records['direct_call_census']['field_getter'])}, allow_nan=False))
     else:
         generate(args.binary, Path(args.output))
         print(f'wrote {args.output}')
