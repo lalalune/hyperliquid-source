@@ -190,7 +190,7 @@ def main(write):
                             control=dict(source_hex=control.hex(), relocations=rel, comparison=baseline)))
     doc = dict(node_sha256=SHA, flags=FLAGS, bindings=refs, records=records)
     for path, data in [(HERE / "bodies.bin", body),
-                       (HERE / "census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+                       (HERE / "census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             path.write_bytes(data)
         require(path.read_bytes() == data, "archive " + path.name)
