@@ -9,6 +9,19 @@ import decimal_scaled_u64 as cpu
 import snapshot_selection_static as native
 from elf_index import sections
 
+
+import hashlib as _hashlib
+
+def _exact_hashlib_new(name, value, *args, **kwargs):
+    # hashlib.sha256(bytearray/memoryview) digests a mutable
+    # respelling of the evidence bytes, so a buffer that can
+    # change under the reader reads as the exact bytes it
+    # does not spell. Evidence digests are over exact bytes.
+    if type(value) is not bytes:
+        raise TypeError('digest input is not exact bytes')
+    return _hashlib.new(name, value, *args, **kwargs)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 TARGET=ROOT/'artifacts/node/115/hl-node'
 COMPONENT=ROOT/'src/node115-snapshot-selectors'
@@ -21,7 +34,7 @@ def need(ok,message):
      raise ValueError('need requires exact bool condition and str message')
  if not ok:raise ValueError(message)
 
-def sha(raw):return hashlib.sha256(raw).hexdigest()
+def sha(raw):return _exact_hashlib_new('sha256', raw).hexdigest()
 
 class Image:
  file_offset=cpu.Image.file_offset
