@@ -447,7 +447,7 @@ def controls(image):
 def main():
     image = x.load_image()
     facts = derive(image)
-    print(json.dumps(facts, indent=1))
+    print(json.dumps(facts, indent=1, sort_keys=True))
     rejected = 0
     for name, patches, check in controls(image):
         try:
