@@ -114,7 +114,7 @@ def main():
                   target_body_sha256=sha(target), source=SOURCE, source_sha256=sha((ROOT / SOURCE).read_bytes()),
                   symbol=name, source_body_sha256=sha(body), relocations=rels, comparison=result,
                   got_slot=hex(SLOT), indirect_call_candidates=sites, rejected_bit_flips=len(target))
-    files = {"rebuilt.hex": body.hex() + "\n", "records.json": json.dumps(record, indent=2) + "\n"}
+    files = {"rebuilt.hex": body.hex() + "\n", "records.json": json.dumps(record, indent=2, sort_keys=True) + "\n"}
     for filename, contents in files.items():
         path = HERE / filename
         if sys.argv[1:] == ["--write"]:
