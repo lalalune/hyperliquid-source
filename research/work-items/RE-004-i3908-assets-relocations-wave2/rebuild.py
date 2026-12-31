@@ -693,7 +693,7 @@ def run_placement(
         },
         "records": records,
     }
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
     delta = {
         "evidence_sha256": {
             f"{PACKET_REL}/placed.bin": sha256_bytes(placed_final),
@@ -744,9 +744,9 @@ def staged_coverage_check(root: Path, registry_path: Path, delta: dict) -> dict:
     stage_dir = root / "work/i3908"
     stage_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8") as tf_base,          tempfile.NamedTemporaryFile(mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8") as tf_staged:
-        json.dump(base_reg, tf_base)
+        json.dump(base_reg, tf_base, sort_keys=True)
         tf_base.flush()
-        json.dump(staged_reg, tf_staged)
+        json.dump(staged_reg, tf_staged, sort_keys=True)
         tf_staged.flush()
         base_cov = bp.load_coverage(root, str(Path(tf_base.name).relative_to(root)), comps)
         new_cov = bp.load_coverage(root, str(Path(tf_staged.name).relative_to(root)), comps)
@@ -770,10 +770,10 @@ def main() -> int:
         f"rules={s['rule_counts']}"
     )
     if args.write:
-        (PACKET_DIR / "inputs.json").write_text(json.dumps(inputs_doc, indent=2) + "\n", encoding="utf-8")
+        (PACKET_DIR / "inputs.json").write_text(json.dumps(inputs_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         (PACKET_DIR / "placed.bin").write_bytes(placed)
         (PACKET_DIR / "rejected.bin").write_bytes(rejected)
-        (PACKET_DIR / "comparison.json").write_text(json.dumps(comp, indent=2) + "\n", encoding="utf-8")
+        (PACKET_DIR / "comparison.json").write_text(json.dumps(comp, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if args.check:
         if (PACKET_DIR / "placed.bin").read_bytes() != placed:
             raise SystemExit("placed.bin mismatch")
