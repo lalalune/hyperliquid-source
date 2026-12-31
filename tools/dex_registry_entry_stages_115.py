@@ -1302,8 +1302,8 @@ def build(data, out):
         if n % 10 == 0:
             spec = (case['value'],) if case['kind'] in LEAF else (case['key'], case['val']) \
                 if case['kind'] == 'entry' else case['state'][:1] + (len(case['state'][1]), case['state'][2]) + (case['item'],)
-            case_rows.append((n, case['copy'] + 1, case['kind'], json.dumps(spec),
-                              json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:3]),
+            case_rows.append((n, case['copy'] + 1, case['kind'], json.dumps(spec, allow_nan=False),
+                              json.dumps(case['writer'][:1] + (len(case['writer'][1]),) + case['writer'][2:3], allow_nan=False),
                               case.get('alloc_fail', ''), steps, '%x' % got['out'], got['cap'], len(got['data']),
                               len(got['log']), 'ok' if not r else 'MISMATCH'))
     if mism:
@@ -1345,9 +1345,9 @@ def build(data, out):
         'cases.tsv': tsv(('id', 'copy', 'kind', 'input', 'writer', 'alloc_fail', 'steps', 'result0', 'cap', 'len',
                           'log_rows', 'verdict'), case_rows),
         'controls.tsv': tsv(('class', 'control', 'detected', 'first_reason'), control_rows),
-        'summary.json': json.dumps(summary, indent=1, sort_keys=True) + '\n',
+        'summary.json': json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + '\n',
         'measure.json': json.dumps(dict(cases=total, negative_controls=len(control_rows), negative_detected=detected),
-                                   indent=1, sort_keys=True) + '\n',
+                                   indent=1, sort_keys=True, allow_nan=False) + '\n',
     }
     if detected != len(control_rows):
         raise Reject('a negative control was not detected: %s' % [r for r in control_rows if not r[2]])
@@ -1363,7 +1363,7 @@ def main(argv=None):
     ap.add_argument('--out', required=True, help='work-item folder that receives the generated evidence')
     args = ap.parse_args(argv)
     summary = build(TARGET.read_bytes(), args.out)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     return 0
 
 
