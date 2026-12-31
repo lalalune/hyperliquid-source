@@ -909,6 +909,8 @@ def main():
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--compare-94',type=Path)
     args = p.parse_args()
+    if args.out is not None and not args.out.parts:
+        p.error('--out must not be empty')
     data = TARGET.read_bytes()
     generated = build(data)
     comparison = compare_old(data,args.compare_94.read_bytes()) if args.compare_94 else None
