@@ -326,7 +326,7 @@ def generate(binary, output):
             gate.decode_export(asm, a, b, code(data, a, b-a))
             if name == 'callee':
                 bases = store_bases(asm)
-                calls = sorted(set(re.findall(r'\tcall\s+([0-9a-f]+)', asm)))
+                calls = sorted(set(re.findall(r'\tcall\s+([0-9a-f]+)(?![0-9a-zA-Z])', asm)))
                 require(bases == ['r14', 'rbx'] and calls == ['37c7260'], 'callee writes outside its state or calls elsewhere')
             (output/f'{name}.objdump.txt').write_bytes(asm.replace(str(snap), '<authenticated-node115>').encode('utf-8'))
     (output/'frames.txt').write_bytes((rows[0]+'\n').encode('utf-8'))
