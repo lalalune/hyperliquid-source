@@ -415,7 +415,7 @@ def inspect(data):
 
 def collect(binary=TARGET):
     # Hash the same read-only mapping that is parsed; no target execution or subprocess.
-    with Path(binary).open('rb') as stream:
+    with Path(binary).open('rb', newline="\n") as stream:
         require(stream.seek(0, 2) > 0, 'node #115 digest mismatch')
         stream.seek(0)
         with mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as data:
