@@ -240,7 +240,7 @@ if __name__ == "__main__":
     blob = (args.first / "forward.o").read_bytes()
     require(blob == (args.second / "forward.o").read_bytes(), "objects differ")
     body, doc = analyze(blob)
-    out = [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=1) + "\n").encode())]
+    out = [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=1, sort_keys=True) + "\n").encode())]
     for name, payload in out:
         path = HERE / name
         if args.write:
