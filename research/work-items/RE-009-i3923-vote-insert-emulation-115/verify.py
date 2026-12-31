@@ -582,7 +582,7 @@ def main():
         "executed_callees": {"%#x" % f: reach(BODIES[0], f) for f in callees},
         "negative_controls_caught_cases": negatives,
     }
-    print(json.dumps({k: v for k, v in summary.items() if k != "executed_callees"}, indent=1))
+    print(json.dumps({k: v for k, v in summary.items() if k != "executed_callees"}, indent=1, sort_keys=True))
     if args.quick:
         return 0
     # Flip each conditional jump of 0x28aeac0; the slow bound cases run only for mutants that survive the rest.
@@ -602,7 +602,7 @@ def main():
     unexplained = [va for va, r, k in mutants if r and k is None and va not in DISCARDED]
     summary["mutants"] = {"sites": len(mutants), "killed": sum(k is not None for _, _, k in mutants), "survived_reached": survived,
                           "unreached": ["%#x" % va for va, r, _ in mutants if not r]}
-    print(json.dumps(summary["mutants"], indent=1))
+    print(json.dumps(summary["mutants"], indent=1, sort_keys=True))
     files = {
         "summary.json": json.dumps(summary, indent=1, sort_keys=True) + "\n",
         "vectors.tsv": "height\tdigest\tkey\taddress\tsig\tfraction_bits\tvset\tactive\tweights\ttotal\tbefore\tafter\treturned\n"
