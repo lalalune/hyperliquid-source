@@ -39,6 +39,24 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-locus-scl-115'
@@ -247,7 +265,7 @@ def holders(data):
     starts = [e['start'] for e in entries]
     sites = {LOCUS_CALL: LOCUS, 0x33f3040: KEY_READER}
     for va in list(PINS) + list(JUMPS) + [KEY_CALL, NAME_RECORD_LEA]:
-        sites.setdefault(va, SCL)
+        _setdefault_strict(sites, va, SCL)
     for f in FIELDS.values():
         for va in (f[0], f[1], f[3], f[5], f[7]):
             sites[va] = SCL
