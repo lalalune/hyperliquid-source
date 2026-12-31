@@ -33,6 +33,26 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import RELATIVE, TARGET, SHA256, read_va, fixed, relative_relocations, text, direct_calls
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-hex-digest-callers-115'
 SLOT, ENCODER, TABLE = 0x64e4d08, 0x2eabb50, 0x455d40
@@ -197,7 +217,7 @@ def bind(data, fdes):
     _check_fdes(fdes)
     for va, expect in FIXED.items():
         fixed(data, va, expect)
-    if relative_relocations(data).get(SLOT) != ENCODER:
+    if _get_strict(relative_relocations(data), SLOT) != ENCODER:
         raise ValueError('slot no longer points at the encoder')
     if read_va(data, TABLE, 16) != b'0123456789abcdef':
         raise ValueError('hex table changed')
@@ -217,7 +237,7 @@ def bind(data, fdes):
     for (cap, length) in shapes:
         if cap != 2 * length + 2:
             raise ValueError(f'shape capacity {cap:#x} does not fit length {length:#x}')
-    if not all(site in shapes.get((0x42, 0x20), []) for site in LEAF_SITES):
+    if not all(site in _get_strict(shapes, (0x42, 0x20), []) for site in LEAF_SITES):
         raise ValueError('hash-tree leaf sites left the 32-byte shape')
     table = {}
     for (cap, length), sites in sorted(shapes.items(), key=lambda kv: -len(kv[1])):
