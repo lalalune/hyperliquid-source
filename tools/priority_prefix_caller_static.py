@@ -92,6 +92,10 @@ def read(data,va,n):
 
 
 def relocation_hits(data,targets):
+    if type(data) is not bytes or type(targets) not in (list, tuple) or any(
+            type(t) is not int or not 0 <= t < (1 << 64) for t in targets) \
+            or len(set(targets)) != len(targets):
+        raise ValueError('relocation_hits requires exact bytes and distinct exact u64 targets')
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     hits={t:[] for t in targets}
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
