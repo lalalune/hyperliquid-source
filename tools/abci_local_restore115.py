@@ -632,8 +632,12 @@ def link_unwind(transfers, lsda_rows):
 
 
 def checked_word(value, bits):
-    if type(bits) is not int or bits <= 0:
-        raise ValueError('modeled width must be exact int')
+    # Every modeled word is at most u64 (callers use
+    # 8/32/64): a wider width let values past the u64
+    # address space pass as checked words, and a huge
+    # width built a giant shift bound.
+    if type(bits) is not int or not 0 < bits <= 64:
+        raise ValueError('modeled width must be exact int in 1..64')
     if type(value) is not int or not 0 <= value < 1 << bits:
         raise ValueError('unsigned value outside modeled width')
     return value
