@@ -279,7 +279,7 @@ def rebuild(args, tmp):
         output.extend(data)
     result = dict(target_sha256=db.prior.TARGET, provenance=proof, main_placement=shim, records=records,
                   linkage=plt_report, regions=regions, concatenated_sha256=digest(output))
-    return (json.dumps(result, indent=2) + "\n").encode(), output
+    return (json.dumps(result, indent=2, sort_keys=True) + "\n").encode(), output
 
 
 def main():
