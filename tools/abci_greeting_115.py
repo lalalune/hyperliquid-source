@@ -14,6 +14,23 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _is_dir_strict(value):
+    """value.is_dir() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").is_dir() is True for the current
+    directory, so an empty packet/output directory passes the
+    existence check and the caller reads or writes the current
+    directory itself instead of failing where the empty path was
+    supplied. Reject a path with no parts; every other call
+    delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.is_dir()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index
@@ -1606,7 +1623,7 @@ def read_packet(directory):
     require(isinstance(directory, (str, Path)) and len(str(directory)) > 0,
             'packet directory is not an exact path')
     directory = Path(directory)
-    require(directory.is_dir() and not directory.is_symlink(),
+    require(_is_dir_strict(directory) and not directory.is_symlink(),
             'packet directory does not exist')
     entries = {entry.name: entry for entry in directory.iterdir()}
     declared = set(_PACKET_HEADERS) | set(_PACKET_JSON)
