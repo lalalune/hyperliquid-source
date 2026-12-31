@@ -140,7 +140,7 @@ def render(probes):
                                 for o, t, a, s in fields],
                    status='unequal extent, no mask or credit')
     record = dict(sha256=ad.SHA256, cell=cell.hex(), fdes=roots, sites=selected, rebuilt=rebuilt)
-    return {'records.json': json.dumps(record, indent=2) + '\n', 'rebuilt.hex': body.hex() + '\n'}
+    return {'records.json': json.dumps(record, indent=2, sort_keys=True) + '\n', 'rebuilt.hex': body.hex() + '\n'}
 
 
 if __name__ == '__main__':
