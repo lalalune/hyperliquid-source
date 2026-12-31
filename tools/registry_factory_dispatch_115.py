@@ -19,6 +19,26 @@ ConfigOptions+0x40 is a std::shared_ptr<ObjectRegistry> (object at +0x40,
 control block at +0x48), built by the default init 0x60bb890 through
 0x61f9400 (fresh 0xd0-byte registry from the getter 0x61f92b0, PR #4015).
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 if __package__:
     from .registry_create_115 import PatternEntry
@@ -376,7 +396,7 @@ class ObjectLibrary:
         self.entries = {}  # type name -> [FactoryEntry]
 
     def map_get(self, type_name):
-        return _field(self, "entries").get(type_name)
+        return _get_strict(_field(self, "entries"), type_name)
 
 
 class ObjectRegistry:
@@ -484,7 +504,7 @@ def dispatch(registry, name, out_slot, invokers,
                            + " from unguarded one ", name)),
                 out_slot)
     control = ControlBlock(raw_slot[0],
-                           CTRL_VTABLE_BY_TYPE.get(type_name, CTRL_VTABLE))
+                           _get_strict(CTRL_VTABLE_BY_TYPE, type_name, CTRL_VTABLE))
     out_slot.store(raw_slot[0], control)
     return Status(K_OK), out_slot
 
