@@ -25,6 +25,26 @@ import re
 import struct
 import sys
 from collections import Counter
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SLUG = "RE-001-node115-lu-bintableinit-caller-5sites-walk"
 ROOT = os.environ.get("HL279_ROOT") or os.path.dirname(
@@ -766,9 +786,9 @@ def main(argv=()):
             by_addr[int(m.group(1), 16)] = i
     for site, block, je_addr, rejoin in zip(
             EXPECTED_SITES, EXPECTED_BLOCKS, EXPECTED_JE, EXPECTED_REJOINS):
-        si = by_addr.get(site)
-        bi = by_addr.get(block)
-        ji = by_addr.get(je_addr)
+        si = _get_strict(by_addr, site)
+        bi = _get_strict(by_addr, block)
+        ji = _get_strict(by_addr, je_addr)
         ok = si is not None and bi is not None and ji is not None
         if ok:
             block_lines = obj_lines[bi:si + 1]
@@ -789,7 +809,7 @@ def main(argv=()):
     # Lu-miss rejoin shape: the instruction after each miss call
     # restores r11d and jumps to the recorded rejoin.
     for site, rejoin in zip(EXPECTED_MISS, EXPECTED_MISS_REJOINS):
-        si = by_addr.get(site)
+        si = _get_strict(by_addr, site)
         ok = si is not None and any(
             ("%x" % rejoin) in ln and "\tjmp" in ln
             for ln in obj_lines[si + 1:si + 4])
