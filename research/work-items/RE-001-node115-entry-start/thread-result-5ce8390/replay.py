@@ -16,7 +16,7 @@ with contextlib.redirect_stdout(log):
     parent = runpy.run_path(str(prev / "replay.py"))
 assert log.getvalue() == (prev / "offline.txt").read_text()
 h, ctx, s = (parent[k] for k in ("h", "ctx", "s"))
-print(ctx["digest"], "shutdown replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
+print(ctx["digest"], "shutdown replay", hashlib.sha256(log.getvalue().encode()).hexdigest(), flush=True)
 edge, slot = h["edge"], h["slot"]
 seq = s["sequence"]
 h["record"](0x5cf7550, 0x5cf76ae, "rust-tls-rt-rust-std")
@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["rustc", "--edition=2021", "--test", "result.rs", "-o", exe],
                    cwd=root, check=True)
     assert "1 passed; 0 failed" in subprocess.check_output([exe], text=True)
-    print("210 synthetic packet cases passed")
+    print("210 synthetic packet cases passed", flush=True)
     obj = Path(tmp)/"result.o"
     cmd = ["rustc", "--edition=2021", "--crate-type=cdylib", "-O",
            "-Cllvm-args=-inline-cold-callsite-threshold=90", "--emit=obj", "result.rs"]
@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory() as tmp:
         return obj.read_bytes()
     data = build()
     assert data == build()
-    print(cmd, "two builds", hashlib.sha256(data).hexdigest())
+    print(cmd, "two builds", hashlib.sha256(data).hexdigest(), flush=True)
 elf = ELFFile(io.BytesIO(data))
 names = [sec.name for sec in elf.iter_sections() if sec.name.startswith(".text.")]
 process, = [n for n in names if "6result7process" in n]
@@ -78,10 +78,10 @@ for name, va, body, table, spec in [
         h["edge"](va+offset-(1 if kind == 4 else 2), dest)
     h["compare"](elf, ".text."+name, va, body, spec)
     data = elf.get_section_by_name(".gcc_except_table."+name).data()
-    print(name, "object LSDA", data.hex(), "target", table.hex())
+    print(name, "object LSDA", data.hex(), "target", table.hex(), flush=True)
     assert data == table
     for i in range(len(data)):
         bad = bytearray(data)
         bad[i] ^= 1
         assert bad != table
-    print(len(data), "LSDA controls")
+    print(len(data), "LSDA controls", flush=True)
