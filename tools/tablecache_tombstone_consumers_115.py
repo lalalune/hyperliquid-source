@@ -233,7 +233,12 @@ def update_range_tombstone_seqnums(levels, skip_mask, slot_0x18,
     skip_mask = _qword(skip_mask, "skip_mask")
     if type(levels) not in (list, tuple):
         raise ValueError("levels must be a plain sequence of records")
+    seen_levels = set()
     for level in levels:
+        if type(level) is tuple and len(level) == 3 and type(level[0]) is int:
+            if level[0] in seen_levels:
+                raise ValueError("duplicate level_index in levels")
+            seen_levels.add(level[0])
         if type(level) is not tuple or len(level) != 3:
             raise ValueError("level must be an exact "
                              "(index, state, key) record")
