@@ -309,7 +309,7 @@ def main():
         assert (HERE/'pairs.tsv').read_text() == index_text, 'TSV index drift'
         assert result['pairs'] == expected, 'pair table drift'
         assert result['summary'] == json.loads((HERE/'measurements.json').read_text()), 'summary drift'
-    print(json.dumps(result['summary'], indent=2))
+    print(json.dumps(result['summary'], indent=2), flush=True)
 
 if __name__ == '__main__':
     main()
