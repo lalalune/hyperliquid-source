@@ -491,7 +491,7 @@ def main():
     controls(target, base, rows, proof)
     if args.save:
         for dest, value in ((RECORDS, rows), (WITNESS, proof)):
-            dest.write_text(json.dumps(value, separators=(',', ':'))+'\n')
+            dest.write_text(json.dumps(value, separators=(',', ':'), sort_keys=True)+'\n')
     elif args.link and not args.plain:
         saved = json.loads(RECORDS.read_bytes()), json.loads(WITNESS.read_bytes())
         verify_all(target, base, *saved, False)
