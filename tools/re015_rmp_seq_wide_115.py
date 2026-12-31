@@ -572,10 +572,10 @@ def generate(out, per_body=PER_BODY, per_uint=PER_UINT):
     if summary["controls_detected"] != summary["controls"]:
         missed = [n for _, n, h in ctrl if h is None]
         fail(f"negative controls not detected: {missed}")
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     (out / "measure.json").write_text(json.dumps(
         {"cases": ncases, "negative_controls": summary["controls"], "negative_detected": summary["controls_detected"]},
-        indent=2, sort_keys=True) + "\n")
+        indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -625,7 +625,7 @@ def main(argv=None):
     except ERRORS as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     return 0
 
 
