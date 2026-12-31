@@ -509,7 +509,7 @@ def generate(data, dest):
     total_releases = sum(ops.count('R') for _, ops, _ in rows)
     total_inits = sum(r['init_runs'] for _, _, r in rows)
 
-    with (dest / 'windows.tsv').open('w', encoding='utf-8') as handle:
+    with (dest / 'windows.tsv').open('w', encoding='utf-8', newline="\n") as handle:
         handle.write('label\tstart\tend\tbytes\tsha256\n')
         for label, start, end in WINDOWS:
             handle.write(f"{label}\t{start:#x}\t{end:#x}\t{end - start}"
@@ -519,7 +519,7 @@ def generate(data, dest):
     # full 2400-case run is summarised in result.json by its aggregate
     # digest.
     sample = rows[:64]
-    with (dest / 'cases.tsv').open('w', encoding='utf-8') as handle:
+    with (dest / 'cases.tsv').open('w', encoding='utf-8', newline="\n") as handle:
         handle.write('idx\tthreaded\tinit_guard\tinit_live\tinit_empty\tops\tgets\tinit_runs\tfinal_use\tfinal_live\n')
         for idx, (initial, ops, result) in enumerate(sample):
             handle.write(f"{idx}\t{1 if initial['threaded'] else 0}"
@@ -575,7 +575,7 @@ def generate(data, dest):
                   'aggregate_sha256': aggregate},
     }
     (dest / 'result.json').write_text(json.dumps(result, indent=2) + '\n',
-                                      encoding='utf-8')
+                                      encoding='utf-8', newline="\n")
 
     records = {
         'target_digest': DIGEST,
@@ -705,7 +705,7 @@ def generate(data, dest):
         ],
     }
     (dest / 'records.json').write_text(json.dumps(records, indent=2) + '\n',
-                                       encoding='utf-8')
+                                       encoding='utf-8', newline="\n")
     return result
 
 
