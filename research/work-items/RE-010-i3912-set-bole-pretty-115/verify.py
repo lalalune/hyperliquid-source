@@ -162,7 +162,7 @@ def main():
         doc, body = json.loads(DOC.read_text()), BODY.read_bytes()
     placed = check(node, doc, body, True)
     if args.write:
-        DOC.write_text(json.dumps(doc, indent=1) + '\n')
+        DOC.write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
         BODY.write_bytes(body)
         LINKED.write_bytes(placed)
     original = json.loads(DOC.read_text())
