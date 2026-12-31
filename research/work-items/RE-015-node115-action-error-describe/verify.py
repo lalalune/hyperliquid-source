@@ -139,7 +139,7 @@ def build() -> None:
                        jump_table=jump_table(e, va, ops[JT_FIELD]), data=data_refs),
                code_fn=dict(symbol=cname, size=cn, hex=e.read(cva, cn).hex()))
     (HERE / "ours.bin").write_bytes(code)
-    (HERE / "ours.json").write_text(json.dumps(out, indent=1) + chr(10))
+    (HERE / "ours.json").write_text(json.dumps(out, indent=1, sort_keys=True) + chr(10))
     print("build: fn", name, n, "B sha256", sha(code), "relocations", len(relocs))
 
 
@@ -252,7 +252,7 @@ def main() -> None:
     if "--build" in sys.argv:
         build()
     rec = analyze()
-    text = json.dumps(rec, indent=1) + chr(10)
+    text = json.dumps(rec, indent=1, sort_keys=True) + chr(10)
     if "--check" in sys.argv:
         require((HERE / "records.json").read_text() == text, "records.json drift")
         print("check: records.json reproduces")
