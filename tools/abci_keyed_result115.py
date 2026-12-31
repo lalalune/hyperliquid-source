@@ -448,6 +448,11 @@ def decode_transfer(va, raw):
     elif raw[:2] == b'\xff\x15' and len(raw) == 6:
         kind, target = 'rip_indirect_call_slot', va + 6 + struct.unpack_from('<i', raw, 2)[0]
     elif raw[:2] == b'\xff\x53' and len(raw) == 3:
+        # This arm returned before the u64 VA check every
+        # other form gets, so a negative or overflowing va
+        # was accepted as a selected call site.
+        if not 0 <= va < (1 << 64) or va + len(raw) > (1 << 64):
+            raise ValueError('transfer target outside u64 address space')
         return 'register_indirect_call_offset', int.from_bytes(raw[2:], 'little', signed=True)
     elif len(raw) == 2 and 0x70 <= raw[0] <= 0x7f:
         kind, target = 'short_conditional', va + 2 + int.from_bytes(raw[1:], 'little', signed=True)
