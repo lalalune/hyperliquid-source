@@ -148,7 +148,7 @@ def main():
         records.append(dict(row, offset=len(raw)))
         raw.extend(data)
     print(len(records), 'objects,', len(raw), 'bytes,', controls, 'controls rejected')
-    text = json.dumps(dict(target_sha256=close.unwind.SHA256, records=records), indent=1) + '\n'
+    text = json.dumps(dict(target_sha256=close.unwind.SHA256, records=records), indent=1, sort_keys=True) + '\n'
     index, binary = HERE / 'strings.json', HERE / 'strings.bin'
     if args.write:
         index.write_text(text)
