@@ -18,6 +18,26 @@ import hashlib
 import json
 import struct
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET_SHA256 = (
     'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -173,7 +193,7 @@ def _validate_section(data, section, name):
                          ('addr', MASK64), ('offset', MASK64),
                          ('size', MASK64), ('addralign', MASK64),
                          ('entsize', MASK64)):
-        _exact_int(section.get(field), name + ' ' + field)
+        _exact_int(_get_strict(section, field), name + ' ' + field)
         assert 0 <= section[field] <= limit, \
             name + ' ' + field + ' out of native width'
     want_type, want_flags, want_entsizes, link_rule = _SECTION_IDENTITY[name]
@@ -191,7 +211,7 @@ def _validate_section(data, section, name):
             section.get('info') == 0, name + ' does not name its symbol table'
     assert section.get('addralign') == 8, name + ' is not 8-byte aligned'
     for field in ('addr', 'offset', 'size'):
-        _exact_int(section.get(field), name + ' ' + field)
+        _exact_int(_get_strict(section, field), name + ' ' + field)
     assert section['size'] > 0, name + ' is empty'
     assert section['addr'] % 8 == 0 and section['offset'] % 8 == 0, \
         name + ' address/offset is not 8-byte aligned'
@@ -224,8 +244,8 @@ def relative_relocations(data, section):
 
 
 def slot_records(data, section, expected_type, relocations):
-    name = {SHT_INIT_ARRAY: '.init_array',
-            SHT_FINI_ARRAY: '.fini_array'}.get(expected_type)
+    name = _get_strict({SHT_INIT_ARRAY: '.init_array',
+            SHT_FINI_ARRAY: '.fini_array'}, expected_type)
     assert name is not None, 'unexpected array section type'
     _validate_section(data, section, name)
     assert type(relocations) is dict, 'relocations are not a record'
@@ -235,7 +255,7 @@ def slot_records(data, section, expected_type, relocations):
     records = []
     for index in range(count):
         va = section['addr'] + index * 8
-        targets = relocations.get(va, [])
+        targets = _get_strict(relocations, va, [])
         assert type(targets) is list and len(targets) == 1, \
             '%s[%d] is not bound by exactly one RELATIVE relocation' % (
                 name, index)
@@ -438,7 +458,7 @@ def parse_eh_frame(data, section):
             cies[va] = _parse_cie(data, body + 4, record_end, va)
         else:
             cie_va = section['addr'] + (body - base) - first
-            cie = cies.get(cie_va)
+            cie = _get_strict(cies, cie_va)
             assert cie is not None, 'FDE references an unknown CIE'
             field_va = section['addr'] + (body + 4 - base)
             start, position = _read_encoded(
@@ -578,7 +598,7 @@ def compare(path, recorded, derived, mismatches):
             mismatches.append((path, recorded, derived))
             return
         for key in sorted(derived):
-            compare(path + '.' + key, recorded.get(key, '<missing>'),
+            compare(path + '.' + key, _get_strict(recorded, key, '<missing>'),
                     derived[key], mismatches)
         for key in sorted(recorded, key=repr):
             if key not in derived:
@@ -655,7 +675,7 @@ def check_excerpts(packet, lines, recorded, mismatches):
             assert line in allowed[name], \
                 name + ' line is not derived from the target: ' + line
             section, index = _line_slot(line)
-            assert last.get(section, -1) < index, \
+            assert _get_strict(last, section, -1) < index, \
                 name + ' lines are not in increasing order: ' + line
             last[section] = index
         assert type(entry) is dict and name in entry, \
@@ -671,7 +691,7 @@ def check_observed(recorded, lines, mismatches):
         'observed_frame_lines': set(lines['init_frames'] + lines['fini_frames']),
     }
     for name in ('observed_slot_lines', 'observed_frame_lines'):
-        body = recorded.get(name)
+        body = _get_strict(recorded, name)
         if type(body) is not list or not body:
             mismatches.append((name, body, '<non-empty list of derived lines>'))
             continue
@@ -681,7 +701,7 @@ def check_observed(recorded, lines, mismatches):
                 mismatches.append((name, line, '<line derived from the target>'))
                 continue
             section, index = _line_slot(line)
-            if last.get(section, -1) >= index:
+            if _get_strict(last, section, -1) >= index:
                 mismatches.append((name, line, '<lines in increasing slot order>'))
             last[section] = index
 
