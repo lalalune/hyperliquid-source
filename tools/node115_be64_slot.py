@@ -250,7 +250,7 @@ def produce(out, target=TARGET):
         with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
             record = collect(data)
     out.mkdir(parents=True, exist_ok=True)
-    (out/'records.json').write_text(json.dumps(record, indent=2)+'\n')
+    (out/'records.json').write_text(json.dumps(record, indent=2, allow_nan=False)+'\n')
     (out/'README.md').write_text(render(record))
     files = ['README.md', 'records.json', 'verify.py']
     if not (out/'verify.py').is_file():
