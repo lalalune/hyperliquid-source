@@ -155,7 +155,7 @@ def main():
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     result = produce()
-    expected = json.dumps(result, indent=2, sort_keys=True) + '\n'
+    expected = json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n'
     if args.write:
         PACKET.mkdir(parents=True, exist_ok=True)
         (PACKET / 'records.json').write_text(expected)
@@ -164,7 +164,7 @@ def main():
             f'--stop-address={END}', str(TARGET.relative_to(ROOT))], cwd=ROOT)))
     elif (PACKET / 'records.json').read_text() != expected:
         raise ValueError('Retained records differ from authenticated input')
-    print(json.dumps({k: result[k] for k in ('start', 'end', 'native_instructions', 'body_sha256')}))
+    print(json.dumps({k: result[k] for k in ('start', 'end', 'native_instructions', 'body_sha256')}, allow_nan=False))
 
 
 if __name__ == '__main__':
