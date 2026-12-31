@@ -191,7 +191,7 @@ def main(argv):
           'bytes', sum(o['size'] for o in objects if o['covered'] == 'whole'),
           'of which open before', sum(o['size'] - o['build_equal_before'] for o in objects if o['covered'] == 'whole'))
     if '--json' in flags:
-        (HERE / ('tables-windows.json' if specs else 'tables.json')).write_text(json.dumps({'tables': result, 'equal_bytes': len(covered), 'objects': objects}, indent=1) + chr(10))
+        (HERE / ('tables-windows.json' if specs else 'tables.json')).write_text(json.dumps({'tables': result, 'equal_bytes': len(covered), 'objects': objects}, indent=1, sort_keys=True) + chr(10))
     return 0
 
 
