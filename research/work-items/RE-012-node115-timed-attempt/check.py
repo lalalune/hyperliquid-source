@@ -161,7 +161,7 @@ def main():
         dict((k, v) for k, v in c.items() if not isinstance(v, list)), sort_keys=True)))
     if args.write:
         (HERE / 'rebuilt.hex').write_text(body.hex() + '\n')
-        (HERE / 'records.json').write_text(json.dumps(report, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(report, indent=1, sort_keys=True) + '\n')
 
 
 if __name__ == '__main__':
