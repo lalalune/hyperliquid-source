@@ -9,6 +9,26 @@ import subprocess
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-004-node115-u128-binary64'
@@ -32,20 +52,20 @@ def _validate_record(record):
     if type(record) is not dict:
         raise ValueError('Migration record must be an exact dict')
     for field in ('start', 'end', 'file_offset', 'historical_target_start'):
-        value = record.get(field)
+        value = _get_strict(record, field)
         if type(value) is not int or not 0 <= value < 1 << 64:
             raise ValueError(f'Migration record {field} must be an exact u64 int')
     fde = record.get('fde')
     if type(fde) is not dict:
         raise ValueError('Migration record fde must be an exact dict')
     for field in ('fde', 'cie', 'start', 'end'):
-        value = fde.get(field)
+        value = _get_strict(fde, field)
         if type(value) is not int or not 0 <= value < 1 << 64:
             raise ValueError(f'Migration record fde.{field} must be an exact u64 int')
     if fde.get('lsda') is not None:
         raise ValueError('Migration record fde.lsda must be None')
     for field in ('target_sha256', 'body_sha256', 'inputs_sha256', 'expected_sha256'):
-        if type(record.get(field)) is not str:
+        if type(_get_strict(record, field)) is not str:
             raise ValueError(f'Migration record {field} must be an exact str')
     if record['target_sha256'] != SHA:
         raise ValueError('Migration record target_sha256 changed')
