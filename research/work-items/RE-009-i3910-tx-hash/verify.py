@@ -415,7 +415,7 @@ def run():
     print("prior anchors", len(result["anchors"]), "bytes", sum(x["length"] for x in result["anchors"].values()),
           "with legacy capacity helper fields at 12, 384, 397")
     print("PASS", len(result["negative_controls"]), "corruptions rejected")
-    return (json.dumps(result, indent=2)+"\n").encode()
+    return (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()
 
 
 if __name__ == "__main__":
