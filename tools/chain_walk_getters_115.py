@@ -143,14 +143,14 @@ def run_getter(outer, slot_offset, out):
             # e.g. None) pass.
             if isinstance(result, (bool, float, complex, Decimal,
                                    Fraction)):
-                raise ValueError("handler result is not a qword: %r"
-                                 % (result,))
+                # Static refusal: rendering the refused result
+                # would invoke its __repr__, which may itself raise.
+                raise ValueError("handler result is not a qword")
             if isinstance(result, int) and type(result) is not int:
                 # An int subclass is not the exact qword either:
                 # it would be stored unmasked as an opaque token
                 # instead of the qword it spells.
-                raise ValueError("handler result is not a qword: %r"
-                                 % (result,))
+                raise ValueError("handler result is not a qword")
             # The handler may have resized ``out`` while it ran;
             # refuse a store target that is no longer the
             # one-element list instead of crashing raw with
