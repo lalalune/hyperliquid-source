@@ -176,10 +176,10 @@ def main():
     }
     if "--write" in sys.argv:
         (HERE / "source.hex").write_text(code.hex() + "\n")
-        (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
     assert (HERE / "source.hex").read_text().strip() == code.hex(), "source.hex is stale"
     assert json.loads((HERE / "records.json").read_text()) == records, "records.json is stale"
-    print(json.dumps(report, indent=1))
+    print(json.dumps(report, indent=1, sort_keys=True))
     return 0
 
 
