@@ -133,7 +133,7 @@ save("body.bin",obj)
 doc = dict(target=digest,frames=frames,caller="0x3c3b8c2",calls=calls,flags=builder.FLAGS,
            source_sha256=sha(src.encode()),symbol=name,fields=fields,trace=trace,
            search_fields=builder.fields(child),search_raw_sha256=sha(raw),search_placed_sha256=sha(placed))
-save("comparison.json",(json.dumps(doc,indent=2)+"\n").encode())
+save("comparison.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())
 row = dict(id="node115-staking-withdrawal-debit-3d5dfb0",component="staking",target="node115",
            label="Withdrawal balance filter and in-place collection (0x3d5dfb0)",
            start=start,end=start+584,comparison_mode="extent-mismatch",
@@ -141,4 +141,4 @@ row = dict(id="node115-staking-withdrawal-debit-3d5dfb0",component="staking",tar
            boundary_basis="Full FDE 0x125d5c4, drain edge and complete paid STT_FUNC",
            target_body_sha256=sha(target),evidence=str(here/"comparison.json"),
            source=dict(path=str(here/"body.bin"),encoding="binary",offset=0,length=len(obj),body_sha256=sha(obj)))
-save("original-mismatch.json",(json.dumps(dict(schema_version=1,windows=[row]),indent=2)+"\n").encode())
+save("original-mismatch.json",(json.dumps(dict(schema_version=1,windows=[row]),indent=2, sort_keys=True)+"\n").encode())
