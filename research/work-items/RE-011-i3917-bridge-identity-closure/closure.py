@@ -571,7 +571,7 @@ def main(args):
     functions, destinations, result = measure(World(), supports())
     report(result)
     files = {'functions.tsv': text(FUNCTIONS, functions), 'destinations.tsv': text(DESTINATIONS, destinations),
-             'measure.json': json.dumps(result, indent=1) + '\n'}
+             'measure.json': json.dumps(result, indent=1, sort_keys=True) + '\n'}
     if args == ['--write']:
         for name, value in files.items():
             (HERE / name).write_text(value)
