@@ -21,6 +21,26 @@ import sys
 from pathlib import Path
 
 import numpy as np
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 GLOBAL = 0x64fee20
 GLOBAL_END = 0x64fee38          # base + 0x18 (Once word included)
@@ -207,7 +227,7 @@ class Elf:
             return {'kind': 'RELATIVE', 'target': hex(add),
                     'body': [hex(b[0]), hex(b[1])] if b else None}
         name = self._syms[sym] if sym < len(self._syms) else str(sym)
-        return {'kind': {6: 'GLOB_DAT', 7: 'JUMP_SLOT'}.get(typ, str(typ)),
+        return {'kind': _get_strict({6: 'GLOB_DAT', 7: 'JUMP_SLOT'}, typ, str(typ)),
                 'symbol': name}
 
 
@@ -347,7 +367,7 @@ def main():
     print(json.dumps({'matches': got == want}))
     if got != want:
         for key in want:
-            if got.get(key) != want[key]:
+            if _get_strict(got, key) != want[key]:
                 print('MISMATCH', key, file=sys.stderr)
         return 1
     return 0
