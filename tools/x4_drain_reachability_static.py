@@ -79,6 +79,22 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key.
+    Reject an empty str/bytes key; every other call delegates
+    unchanged, including the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("get key is empty; refusing silent default lookup on %r" % (value,))
+    return value.get(key, *args)
+
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from elf_index import sections, unwind_index
@@ -372,7 +388,7 @@ def slots(data):
     rela = rela_entries(data)
     records = {}
     for name, slot in SLOTS.items():
-        rows = rela.get(slot)
+        rows = _get_strict(rela, slot)
         check(bool(rows), f'slot {name} {slot:#x} has no relocation')
         typ, add = rows[0]
         records[name] = {'slot': hex(slot), 'type': typ,
