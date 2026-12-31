@@ -63,19 +63,19 @@ def simulate(image, patches=None):
             both.append((cap, cap_trace, gate, "".join(events) or "-"))
         assert both[0] == both[1]
         rows.append((tag, base, child, own, present, bits, *both[0]))
-    print("cap instructions visited", sum(CAP <= pc < 0x44ac60e for pc in m.seen))
+    print("cap instructions visited", sum(CAP <= pc < 0x44ac60e for pc in m.seen), flush=True)
     return rows
 
 
 def main():
     assert v.SHA256 == TARGET
     image = v.load_image()
-    print(TARGET)
+    print(TARGET, flush=True)
     assert image.relative()[v.SLOT_OVERFLOW] == 0x4524E40
     for begin, end in [(CAP, 0x44ac60e), (v.GATE, 0x44abfaf)]:
         assert image.exact_fde(begin) == (begin, end)
         offset = image.offset(begin)
-        print("FDE", hex(begin), hex(end), hashlib.sha256(image.blob[offset:offset+end-begin]).hexdigest())
+        print("FDE", hex(begin), hex(end), hashlib.sha256(image.blob[offset:offset+end-begin]).hexdigest(), flush=True)
     rows = simulate(image)
     table = "tag base child leader present share_bits cap cap_trace gate gate_trace\n"
     table += "".join(" ".join(map(str, row)) + "\n" for row in rows)
@@ -83,15 +83,15 @@ def main():
     if sys.argv[2:] == ["--write"]:
         output.write_text(table)
     assert output.read_text() == table
-    print(len(rows), "rows", hashlib.sha256(table.encode()).hexdigest())
+    print(len(rows), "rows", hashlib.sha256(table.encode()).hexdigest(), flush=True)
     for col in (7, 9):
-        print("diagnostic traces", col, sorted(set(r[col] for r in rows)), "nonempty", sum(r[col] != "-" for r in rows))
+        print("diagnostic traces", col, sorted(set(r[col] for r in rows)), "nonempty", sum(r[col] != "-" for r in rows), flush=True)
     for va, old, new in [(0x44ac1e0, 0x70, 0x71), (0x44ac450, 0x80, 0x81), (0x44ac4d6, 0x80, 0x81)]:
         assert image.blob[image.offset(va)] == old
         switched = simulate(image, {va: new})
         changed = sum(a != b for a, b in zip(rows, switched, strict=True))
         assert changed
-        print("JO to JNO", hex(va), changed, "rows changed")
+        print("JO to JNO", hex(va), changed, "rows changed", flush=True)
 
 
 if __name__ == "__main__":
