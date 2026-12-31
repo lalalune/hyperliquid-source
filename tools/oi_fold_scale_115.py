@@ -21,6 +21,22 @@ import pathlib
 import struct
 import sys
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2221,13 +2237,13 @@ def reference_rows(image):
     address, text = image.text_bytes()
     wanted = {entry: [] for entry in ENTRIES}
     for opcode, kind in ((0xE8, "call"), (0xE9, "jump")):
-        at = text.find(bytes((opcode,)))
+        at = _find_strict(text, bytes((opcode,)))
         while at != -1:
             if at + 5 <= len(text):
                 target = address + at + 5 + struct.unpack_from("<i", text, at + 1)[0]
                 if target in wanted:
                     wanted[target].append((address + at, kind))
-            at = text.find(bytes((opcode,)), at + 1)
+            at = _find_strict(text, bytes((opcode,)), at + 1)
     for slot, kind, addend, _ in image.relocations():
         if kind == 8 and addend in wanted:
             wanted[addend].append((slot, "relocation"))
@@ -2271,7 +2287,7 @@ def mutants(image):
                 if -128 <= disp < 128:
                     at = raw.rfind(bytes((disp & 0xFF,)), 0, limit)
                 else:
-                    at = raw.find(struct.pack("<i", disp), 0, limit)
+                    at = _find_strict(raw, struct.pack("<i", disp), 0, limit)
                 if at > 0:
                     found.append((entry, insn.va, "disp", {insn.va + at: raw[at] ^ 8}))
     return found
