@@ -270,6 +270,9 @@ _CHECKSUM_LENS = [0, 1, 2, 3, 4, 8, 16, 32, 64, 128]
 
 
 def _pattern(kind, n):
+    if type(kind) is not int or kind not in (0, 1, 2, 3, 4) \
+            or type(n) is not int or n < 0:
+        raise ValueError("pattern requires kind 0..4 and non-negative length")
     if kind == 0:
         return "a" * n
     if kind == 1:
