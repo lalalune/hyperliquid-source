@@ -98,7 +98,7 @@ def analyze(node, dis, start, size):
     return dict(start=hex(start), end=hex(start+size), cie=hex(frame["cie"]), fde=hex(frame["fde"]),
                 lsda=hex(frame["lsda"]) if frame["lsda"] else None, sha256=sha(body),
                 cleanup_rows=cleanups, instructions=len(ins), reached=len(reached), outside=other, branches=len(jumps),
-                jump_pairs_sha256=sha(json.dumps(jumps).encode()), refs=refs)
+                jump_pairs_sha256=sha(json.dumps(jumps, sort_keys=True).encode()), refs=refs)
 
 
 def main():
@@ -114,7 +114,7 @@ def main():
         result.extend([x,y])
     print("Same local branch pairs and reference sites within each pair")
     path = HERE/"edges.json"
-    data = json.dumps(dict(node=SHA,functions=result),indent=1)+"\n"
+    data = json.dumps(dict(node=SHA,functions=result),indent=1, sort_keys=True)+"\n"
     if sys.argv[1:]==["--write"]:
         path.write_text(data)
     check(path.read_text()==data,"graph drift")
