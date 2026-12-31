@@ -212,6 +212,8 @@ class EntryStageTests(unittest.TestCase):
             m.run(ent)
 
     def test_committed_evidence_matches_manifest_and_measure(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/dex-registry-entry-stages-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'cases.tsv', 'controls.tsv', 'functions.tsv', 'instructions.tsv', 'measure.json', 'slots.tsv', 'stage-roles.tsv', 'summary.json', 'unexecuted.tsv'])
         manifest = (FOLDER / 'MANIFEST.sha256').read_text().splitlines()
         self.assertGreater(len(manifest), 8)
         for line in manifest:
