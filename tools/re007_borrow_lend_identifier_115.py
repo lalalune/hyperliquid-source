@@ -723,9 +723,9 @@ def render(result):
         'paths.tsv': tsv(('function', 'arm', 'outcome', 'min_steps', 'max_steps', 'cases'), result['paths']),
         'damage-controls.tsv': tsv(('function', 'kind', 'byte_va', 'change', 'verdict', 'first_case'), result['damage']),
         'negative-controls.tsv': tsv(('family', 'control', 'detections', 'cases'), result['negatives']),
-        'summary.json': json.dumps(s, indent=2, sort_keys=True) + '\n',
+        'summary.json': json.dumps(s, indent=2, sort_keys=True, allow_nan=False) + '\n',
         'measure.json': json.dumps(dict(cases=s['cases'], negative_controls=s['negative_controls'],
-                                        negative_detected=s['negative_detected']), indent=2, sort_keys=True) + '\n',
+                                        negative_detected=s['negative_detected']), indent=2, sort_keys=True, allow_nan=False) + '\n',
     }
 
 
@@ -743,7 +743,7 @@ def main(argv=None):
     s = result['summary']
     if not s['reconstruction_matches_all'] or s['negative_detected'] != s['negative_controls']:
         print('reconstruction or negative controls failed', file=sys.stderr)
-        print(json.dumps(s, indent=1, sort_keys=True), file=sys.stderr)
+        print(json.dumps(s, indent=1, sort_keys=True, allow_nan=False), file=sys.stderr)
         return 1
     out = Path(args.out)
     if not out.is_absolute():
