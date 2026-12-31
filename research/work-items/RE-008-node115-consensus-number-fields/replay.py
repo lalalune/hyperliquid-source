@@ -249,7 +249,7 @@ def main():
     registry = load_registry(addresses)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         result, source = run(build(Path(tmp)), target, registry, inv, done)
-    for name, data in [("records.json", (json.dumps(result, indent=2)+"\n").encode()),
+    for name, data in [("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()),
                        ("bodies.bin", source)]:
         if args.write:
             (HERE / name).write_bytes(data)
