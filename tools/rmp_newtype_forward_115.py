@@ -296,6 +296,20 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op == 0x62:  # EVEX prefix: vgf2p8affineinvqb-ymm-evex-cf-s-54g6
+        v, w_, x = code[p], code[p + 1], code[p + 2]; p += 3
+        rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+               | (1 if not v & 0x20 else 0))
+        form["rex"] = rex
+        form["em"] = v & 3
+        form["ew"] = (w_ >> 7) & 1
+        form["vvvv"] = (~(w_ >> 3)) & 15
+        form["evl"] = (x >> 5) & 3
+        form["eop"] = code[p]; p += 1
+        if (form["eop"] != 207 or form["em"] != 3 or (w_ & 3) != 1 or form["ew"] != 1 or form["evl"] != 1 or x & 0x1f != 8):
+            fail(f"unsupported EVEX form {form['eop']:#x} at {va:#x}")
+        p = modrm(p)
+        form["imm"] = code[p]; p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1036,6 +1050,38 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op == 0x62:  # vgf2p8affineinvqb-ymm-evex-cf-s-54g6
+            if not hasattr(self, "ymm"):
+                self.ymm = [v & M128 for v in self.xmm]
+            rm = f["rm"]
+            b = self.ymm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 32)
+            a = self.ymm[f["vvvv"]]
+            acc = self.ymm[f["reg"]]
+            def _mul(x, y):
+                r_ = 0
+                while y:
+                    if y & 1: r_ ^= x
+                    x = ((x << 1) ^ 0x11b) & 255 if x & 128 else x << 1
+                    y >>= 1
+                return r_
+            def _inv(x):
+                if x == 0: return 0
+                for _i in range(1, 256):
+                    if _mul(x, _i) == 1: return _i
+            _out = bytearray()
+            for _q in range(4):
+                _rows = ((a >> (64 * _q)) & M64).to_bytes(8, "little")
+                for _x in b.to_bytes(32, "little")[8 * _q:8 * _q + 8]:
+                    _x = _inv(_x)
+                    _v = 0
+                    for _j in range(8):
+                        if bin(_rows[_j] & _x).count("1") % 2: _v |= 1 << (7 - _j)
+                    _out.append(_v ^ f["imm"])
+            r = int.from_bytes(bytes(_out), "little")
+            self.ymm[f["reg"]] = r
+            self.xmm[f["reg"]] = r & M128
+            if hasattr(self, "zmm"):
+                self.zmm[f["reg"]] = r
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
