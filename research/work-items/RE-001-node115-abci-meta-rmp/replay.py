@@ -61,7 +61,7 @@ def frames(path, bounds):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     def read(a, n):
@@ -139,7 +139,7 @@ def run(out):
         local_frames = frames(path, {(0, n)})
         assert len(cfi) > 1 and local_frames and all(rows_ == cfi for _, rows_ in local_frames)
         print(hex(a), n, selector, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"],
-              "fixed", len(cfi)-1, "CFI rows")
+              "fixed", len(cfi)-1, "CFI rows", flush=True)
         if a != ROOT:
             helpers.append(dict(start=a, symbol=name, comparison=metrics, target_sha256=sha(native),
                                 source_sha256=sha(raw), relocations=fields, cfi=cfi, lsda=lsda.hex()))
@@ -160,7 +160,7 @@ def run(out):
                          source_body_sha256=sha(raw), target_body_sha256=sha(native), comparison=metrics,
                          source_offset=len(blob), edges=EDGES, cfi=cfi))
         blob += raw
-    print("644 negatives rejected, no helper credit")
+    print("644 negatives rejected, no helper credit", flush=True)
     return blob, dict(target_sha256=prior.SHA, records=rows, helpers=helpers)
 
 
