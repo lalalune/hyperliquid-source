@@ -135,7 +135,7 @@ if __name__ == '__main__':
         sys.exit(0)
     rec, b, placed = result
     doc = dict(target_sha256=R.SHA, records=[rec])
-    files = {'comparison.json': (json.dumps(doc, separators=(',', ':'))+'\n').encode(),
+    files = {'comparison.json': (json.dumps(doc, separators=(',', ':'), sort_keys=True)+'\n').encode(),
              'bodies.bin': placed, 'unlinked.bin': b}
     for f, data in files.items():
         if args.write:
