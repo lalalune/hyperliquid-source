@@ -10,7 +10,7 @@ p = Path(__file__).resolve().parent
 doc = json.loads((p/'records.json').read_bytes())
 blob = (p/'bodies.bin').read_bytes()
 assert doc['target_sha256'] == SHA
-print('#115', SHA)
+print('#115', SHA, flush=True)
 offset = 0
 assert [(r['mode'], r['units']) for r in doc['records']] == [
     ('remote', 3), ('remote', 2), ('event', 3), ('binary', 3), ('late', 3)]
@@ -31,10 +31,10 @@ for row in doc['records']:
             assert code[1609:1616].hex() == '4c8b3500000000'
             assert target[1609:1616].hex() == '49c7c6d0eeffff'
             assert not compare(code, target, row['relocations'][1:])['relocation_qualified']
-        print(row['mode'], len(code), metrics['raw_equal_bytes'], metrics['equal_non_relocation_bytes'])
+        print(row['mode'], len(code), metrics['raw_equal_bytes'], metrics['equal_non_relocation_bytes'], flush=True)
     else:
         assert row['extent_mismatch'] and len(code) in (3820, 4910)
-        print(row['mode'], len(code), 'extent mismatch')
+        print(row['mode'], len(code), 'extent mismatch', flush=True)
         for s in row.get('siblings', []):
             a = s['start']
             other = read(a, frames[a]['end']-a, '.text')
@@ -50,4 +50,4 @@ assert digest(candidate) == caller['sha256'] and digest(parent) == caller['targe
 metrics = compare(candidate, parent, caller['relocations'])
 assert all(caller[k] == v for k, v in metrics.items())
 assert metrics['non_relocation_difference_offsets'] == [10412, 10414]
-print('0x17457f0', len(parent), metrics['non_relocation_difference_offsets'])
+print('0x17457f0', len(parent), metrics['non_relocation_difference_offsets'], flush=True)
