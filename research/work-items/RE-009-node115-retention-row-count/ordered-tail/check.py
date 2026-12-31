@@ -53,7 +53,7 @@ print('raw match twice, rejected byte changes',len(body))
 record = dict(target_sha256=SHA256, address=hex(start), size=len(body), label=label,
               offset=0, dependency='rust-core', source='compiler.hex',
               source_sha256=sha(body), target_body_sha256=sha(b), raw_match=True, masks=[])
-for file, data in [('compiler.hex',body.hex()),('body.json',json.dumps(record,indent=2))]:
+for file, data in [('compiler.hex',body.hex()),('body.json',json.dumps(record,indent=2, sort_keys=True))]:
     dest = q/file
     if not dest.exists():
         dest.write_text(data+'\n')
