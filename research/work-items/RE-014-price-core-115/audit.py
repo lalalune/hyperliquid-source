@@ -46,6 +46,6 @@ def audit(objdump):
  (P/'owner.gnu.txt').write_text(text)
  (P/'owner.capstone.tsv').write_text(''.join(f'{x.address:#x}\t{x.bytes.hex()}\t{x.mnemonic}\t{x.op_str}'.rstrip()+'\n' for x in rows))
  report={'target_sha256':record['target_sha256'],'owner':owner['start'],'owner_file_offset':image.offset(lo),'bytes':len(raw),'full_instruction_rows':len(rows),'selected_visited_instructions':len(record['visited_addresses']),'selected_region_instruction_count':sum(0x3be586d<=x.address<0x3be59f9 or x.address==0x3be57aa for x in rows),'unvisited_selected_addresses':[hex(x.address) for x in rows if (0x3be586d<=x.address<0x3be59f9 or x.address==0x3be57aa) and x.address not in record['visited_addresses']],'fde':fs[0],'cie':cies[fs[0]['cie']],'unwind_raw':unwind,'selected_rip_constants':constants,'prefix_helpers_unclosed':calls,'recorded_direct_RIP_callers':len(callers),'gnu_version':subprocess.check_output([str(objdump),'--version'],text=True).splitlines()[0],'machine_byte_equivalence_or_original_build_claim':False}
- (P/'audit.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
+ (P/'audit.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n');print(json.dumps(report, sort_keys=True))
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--objdump',type=Path,required=True);a=p.parse_args();audit(a.objdump.resolve())
