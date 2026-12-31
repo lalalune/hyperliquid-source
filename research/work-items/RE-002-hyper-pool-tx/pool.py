@@ -98,7 +98,7 @@ if __name__ == '__main__':
         print(hex(r['start']), r['source_length'], r['raw_equal_bytes'], r['equal_non_relocation_bytes'],
               r['non_relocation_bytes'], r.get('prior', {}).get('raw_equal_bytes'))
     print('16 CGUs', sorted(r['source_length'] for r in result['sixteen_cgu']))
-    for name, data in [('bodies.bin', blob), ('records.json', (json.dumps(result, indent=2)+'\n').encode())]:
+    for name, data in [('bodies.bin', blob), ('records.json', (json.dumps(result, indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(data)
         else:
