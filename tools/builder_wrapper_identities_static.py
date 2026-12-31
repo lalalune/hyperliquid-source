@@ -81,6 +81,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = (ROOT / 'research/work-items/'
@@ -368,7 +388,7 @@ def dynsym_name(data, index):
 
 def relative_at(by_offset, va):
     """Value a .data.rel.ro / .got cell holds after RELATIVE fixups."""
-    entries = by_offset.get(va, [])
+    entries = _get_strict(by_offset, va, [])
     rel = [a for t, _, a in entries if t == 8]
     if rel:
         return rel[0]
@@ -418,7 +438,7 @@ def body_of(data, role):
 
 def run_pins(data, role):
     base, body = body_of(data, role)
-    for va, hexs, message in PINS.get(role, []):
+    for va, hexs, message in _get_strict(PINS, role, []):
         pin(body, va - base, bytes.fromhex(hexs), f'{role} {message}')
     return base, body
 
@@ -444,7 +464,7 @@ def location_records(data, by_offset, table):
 def slot_records(data, by_offset):
     out = []
     for slot, (kind, want) in sorted(SLOTS.items()):
-        entries = by_offset.get(slot, [])
+        entries = _get_strict(by_offset, slot, [])
         if kind == 'relative':
             rel = [a for t, _, a in entries if t == 8]
             require(len(rel) == 1 and rel[0] == want,
@@ -751,7 +771,7 @@ def analyze(data):
     _, rows, _ = fde_extents(data)
     by_start = {r['start']: r for r in rows}
     for role, (a, b, want) in sorted(OWNERS.items()):
-        row = by_start.get(a)
+        row = _get_strict(by_start, a)
         require(row is not None and row['end'] == b,
                 f'{role} FDE extent changed')
         digest = hashlib.sha256(read(data, a, b - a)[1]).hexdigest()
@@ -896,7 +916,7 @@ def exports(data):
               f'--start-address={a:#x}', f'--stop-address={b:#x}',
               str(snapshot)], text=True)
             ins = decode_export(asm, a, b, read(data, a, b - a)[1])
-            for va in PIN_STARTS.get(role, []):
+            for va in _get_strict(PIN_STARTS, role, []):
                 require(va in ins,
                         f'{role} instruction start missing')
             out[role] = asm.replace(str(snapshot),
