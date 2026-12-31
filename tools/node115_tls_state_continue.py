@@ -210,7 +210,7 @@ def main():
     if not os.path.isfile(rec_path):
         print("FAIL: records.json missing at", rec_path)
         return 1
-    rec = json.load(open(rec_path))
+    rec = json.load(open(rec_path, newline="\n"))
     bin_path = os.path.join(root, "artifacts/node/115/hl-node")
     data = open(bin_path, "rb").read()
 
@@ -244,7 +244,7 @@ def main():
         else:
             ok(f"{name}: hex bytes match binary")
         odt = open(os.path.join(pkt, name + ".objdump.txt"),
-                   "r", errors="replace").read()
+                   "r", errors="replace", newline="\n").read()
         sc = strict_count(odt)
         if sc != ex["strict"]:
             fail(f"{name}: strict count {sc} != {ex['strict']}")
@@ -390,7 +390,7 @@ def main():
             if os.path.realpath(rp) == own_real:
                 continue
             try:
-                obj = json.load(open(rp))
+                obj = json.load(open(rp, newline="\n"))
             except Exception:
                 continue
             nrec += 1
@@ -414,7 +414,7 @@ def main():
         fail("MANIFEST.sha256 missing")
     else:
         listed = set()
-        for line in open(man_path):
+        for line in open(man_path, newline="\n"):
             parts = line.split()
             if len(parts) == 2:
                 listed.add(parts[1])
