@@ -79,18 +79,18 @@ def main():
         body=bytes.fromhex(row['focused_source_hex'])
         assert sha(body)==row['focused_source_sha256']==row['source']['body_sha256']
         assert row['source_span_equals_target'] and body.hex()==actual['frames'][hex(row['start'])]['hex']
-    print('Authenticated #115; FDE extents, complete instructions, location and callee slots replayed; five record corruption controls rejected.')
+    print('Authenticated #115; FDE extents, complete instructions, location and callee slots replayed; five record corruption controls rejected.', flush=True)
     with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as td:
         tmp=pathlib.Path(td)
         result=build(tmp);check(result,json.loads((P/'comparison.json').read_text()))
         command(['rustc','+1.95.0','--edition=2021','--test',P/'candidate.rs','-o',tmp/'tests'])
-        print(command([tmp/'tests']).stdout)
+        print(command([tmp/'tests']).stdout, flush=True)
         mutant=tmp/'mutant.rs';mutant.write_text((P/'candidate.rs').read_text().replace('queue_xor >= 2','queue_xor >= 1'))
         command(['rustc','+1.95.0','--edition=2021','--test',mutant,'-o',tmp/'mutant-tests'])
         rejected=command([tmp/'mutant-tests'],ok=False)
         assert rejected.returncode!=0 and 'tests::wake_boundaries ... FAILED' in rejected.stdout
-        print('Wake-threshold source mutation rejected by boundary tests.')
-        print(json.dumps({k:v for k,v in result.items() if k not in ('candidate_hex','relocations')},sort_keys=True))
-    print('PASS: bounded reconstruction replay; no target execution and no equivalence claim.')
+        print('Wake-threshold source mutation rejected by boundary tests.', flush=True)
+        print(json.dumps({k:v for k,v in result.items() if k not in ('candidate_hex','relocations')},sort_keys=True), flush=True)
+    print('PASS: bounded reconstruction replay; no target execution and no equivalence claim.', flush=True)
 
 if __name__=='__main__':main()
