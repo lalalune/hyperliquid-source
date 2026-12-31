@@ -2553,6 +2553,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True, help="output folder")
     options = parser.parse_args(argv)
+    if not pathlib.Path(options.out).parts:
+        parser.error('--out must not be empty')
     files = render(analyse(load_image()))
     write_outputs(options.out, files)
     for name in sorted(files):
