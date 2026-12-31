@@ -246,7 +246,7 @@ if __name__ == "__main__":
         assert left["source_body_sha256"] == right["source_body_sha256"]
         for r, s in zip(left["relocations"], right["relocations"], strict=True):
             assert (r["offset"], r["target"]) == (s["offset"], s["target"])
-    report = (json.dumps(dict(target_sha256=elf.SHA, callers=edges, records=rows), indent=2)+"\n").encode()
+    report = (json.dumps(dict(target_sha256=elf.SHA, callers=edges, records=rows), indent=2, sort_keys=True)+"\n").encode()
     for file, content in [("bodies.bin", bodies), ("census.json", report)]:
         if args.write:
             (HERE / file).write_bytes(content)
