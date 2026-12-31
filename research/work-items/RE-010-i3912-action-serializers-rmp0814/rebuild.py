@@ -390,7 +390,7 @@ def self_test() -> dict:
     flip_idx = next(i for i in range(s0["bytes"]) if i not in rel_offs)
     mut_bodies = bytearray(bodies)
     mut_bodies[s0["offset"] + flip_idx] ^= 0xFF
-    mut_payload = json.loads(json.dumps(payload))
+    mut_payload = json.loads(json.dumps(payload, sort_keys=True))
     new_sha = sha256_bytes(bytes(mut_bodies[s0["offset"]:s0["offset"] + s0["bytes"]]))
     mut_payload["sources"][r0["source"]]["body_sha256"] = new_sha
     mut_payload["records"][0]["source_body_sha256"] = new_sha
@@ -401,7 +401,7 @@ def self_test() -> dict:
         pass
 
     # Negative control 2: shorten FDE extent by 1 byte
-    mut2 = json.loads(json.dumps(payload))
+    mut2 = json.loads(json.dumps(payload, sort_keys=True))
     mut2["records"][0]["end"] -= 1
     try:
         verify_stored(bodies, mut2, check_rule_h=False)
@@ -410,7 +410,7 @@ def self_test() -> dict:
         pass
 
     # Negative control 3: corrupt a literal referent
-    mut3 = json.loads(json.dumps(payload))
+    mut3 = json.loads(json.dumps(payload, sort_keys=True))
     lit_patched = False
     for r in mut3["records"]:
         s = mut3["sources"][r["source"]]
@@ -429,7 +429,7 @@ def self_test() -> dict:
         pass
 
     # Negative control 4: corrupt a callee_sig expected FDE size
-    mut4 = json.loads(json.dumps(payload))
+    mut4 = json.loads(json.dumps(payload, sort_keys=True))
     cs_patched = False
     for r in mut4["records"]:
         if r.get("callee_verified"):
@@ -520,13 +520,13 @@ def register() -> tuple[int, int]:
             },
         })
 
-    SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":"), ensure_ascii=False) + "\n")
+    SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     bw = json.loads(MANIFEST_BW.read_text())
     if SHARD_REL not in bw["shards"]:
         bw["shards"].append(SHARD_REL)
     bw["evidence_sha256"][f"{REL}/bodies.bin"] = sha256_bytes(bodies)
     bw["evidence_sha256"][f"{REL}/records.json"] = sha256_bytes(RECORDS_PATH.read_bytes())
-    MANIFEST_BW.write_text(json.dumps(bw, indent=2, ensure_ascii=False) + "\n")
+    MANIFEST_BW.write_text(json.dumps(bw, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
 
     reg_bytes = sum(w["end"] - w["start"] for w in windows)
     print(f"REGISTERED: {len(windows)} Rule-H-strict windows ({reg_bytes:,} B) into {SHARD_REL}")
@@ -543,7 +543,7 @@ def main():
     if args.extract:
         bodies, payload = extract_from_targets(args.extract)
         BODIES_PATH.write_bytes(bodies)
-        RECORDS_PATH.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n")
+        RECORDS_PATH.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
         stats = verify_stored(bodies, payload)
         print(
             f"EXTRACTED: {stats['count']} Rule-H-strict FDEs ({stats['bytes']:,} B, "
