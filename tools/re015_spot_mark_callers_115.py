@@ -39,6 +39,10 @@ def _require_fields(*names):
 
 def extract(data):
     _require_fields('TARGET_SHA256', 'EXPECTED', 'sections', 'eh_frame_records')
+    # Presence is not identity: a rebound/emptied EXPECTED
+    # census verified callers this packet never pinned.
+    if TARGET_SHA256 != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301' or set(EXPECTED) != {0x22e3810, 0x3d4d420, 0x5361090} or EXPECTED[0x22e3810]['call_site'] != 0x25d6860 or EXPECTED[0x3d4d420]['call_site'] != 0x36712c0 or EXPECTED[0x5361090]['call_site'] != 0x50bc360:
+        raise ValueError('pinned caller table changed')
     if type(data) is not bytes:
         raise ValueError('extract requires exact bytes binary')
     actual_hash = hashlib.sha256(data).hexdigest()
