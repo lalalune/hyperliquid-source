@@ -626,7 +626,7 @@ def main():
     data = TARGET.read_bytes()
     assert hashlib.sha256(data).hexdigest() == SHA
     payload = analyze(data)
-    retained = json.loads((PACKET / 'records.json').read_text())
+    retained = json.loads((PACKET / 'records.json').read_text(encoding="utf-8"))
     assert payload == retained, 'records.json does not match the ' \
                                 'artifact-derived payload'
     import tempfile
