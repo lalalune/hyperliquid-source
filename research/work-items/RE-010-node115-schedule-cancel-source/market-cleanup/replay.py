@@ -110,7 +110,7 @@ def compare(va, size, spec):
         bad[offset] ^= 1
         assert not agrees(bad), offset
     print("metrics",json.dumps(dict(size=size,raw_equal=size-len(raw),
-          placed_equal=sum(a==b for a,b in zip(placed,target)),flips_rejected=size)))
+          placed_equal=sum(a==b for a,b in zip(placed,target)),flips_rejected=size), sort_keys=True))
     for i in decoder.disasm(target,va):
         print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
 
