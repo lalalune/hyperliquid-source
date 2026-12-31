@@ -616,7 +616,7 @@ def generate(data):
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + '\n')
     (OUT / 'frames.txt').write_text(''.join(frame_lines()))
     for role in EXPORTED:
         (OUT / f'{role}.objdump.txt').write_text(exports(role))
@@ -645,7 +645,7 @@ def main():
     check((OUT / 'MANIFEST.sha256').read_text()
           == ''.join(manifest_lines()), 'MANIFEST.sha256 is stale')
     print(json.dumps({'packet': WORK_ITEM, 'matches': True},
-                     sort_keys=True))
+                     sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
