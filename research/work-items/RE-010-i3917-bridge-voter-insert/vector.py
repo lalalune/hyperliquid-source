@@ -170,7 +170,7 @@ def main():
         first = compile_probe(Path(tmp)/'a', node, bounds)
         require(first == compile_probe(Path(tmp)/'b', node, bounds), 'build drift')
     blob, records = first
-    for file, content in [('vector.bin', blob), ('vector.json', (json.dumps(records, indent=2)+'\n').encode())]:
+    for file, content in [('vector.bin', blob), ('vector.json', (json.dumps(records, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/file).write_bytes(content)
         require((HERE/file).read_bytes() == content, 'packet drift')
