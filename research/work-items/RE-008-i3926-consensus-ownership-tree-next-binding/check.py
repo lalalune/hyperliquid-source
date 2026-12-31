@@ -156,9 +156,9 @@ def main():
             witnesses.append(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}'.rstrip())
     fdes = [f for f in im.fdes if f['start']==START]
     result['original_fdes'] = fdes
-    for name, text in [('observations.json',json.dumps(result,indent=2)+'\n'),
+    for name, text in [('observations.json',json.dumps(result,indent=2, sort_keys=True)+'\n'),
                         ('raw.tsv','\n'.join(witnesses)+'\n'),('rebuilt.hex',body.hex()+'\n'),
-                        ('source-callers.json',json.dumps(source_callers,indent=2)+'\n')]:
+                        ('source-callers.json',json.dumps(source_callers,indent=2, sort_keys=True)+'\n')]:
         path=HERE/name
         if args.record and not path.exists(): path.write_text(text)
         require(path.read_text()==text, 'snapshot '+name)
