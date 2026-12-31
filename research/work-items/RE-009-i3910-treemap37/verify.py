@@ -327,7 +327,7 @@ def propose(path, prior, result):
     digests = {PACKET+"comparison.json": sha(encode(result)),
                PACKET+"placed.bin": result["placed_sha256"]}
     payload = dict(prior_shard_sha256=shards, windows=windows, data_windows=[], evidence_sha256=digests)
-    path.write_text(json.dumps(payload, indent=2)+"\n")
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True)+"\n")
     print("PASS preserved candidates and ownership", len(windows), sha(path.read_bytes()))
 
 
