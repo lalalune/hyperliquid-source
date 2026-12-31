@@ -256,6 +256,9 @@ class ListCopyInsert:
                 raise
             try:
                 node = _nonnull_qword(node, "allocated node")
+                if node in temp or node in seen or node in (dest, position, last):
+                    raise ListCopyInsertError(
+                        "allocated node %#x aliases a live node" % node)
             except ListCopyInsertError:
                 # operator new never hands back the null node to
                 # hook and splice into the destination. Refuse
