@@ -61,6 +61,22 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 TOOL = Path(__file__).resolve()
 ROOT = TOOL.parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-001-node115-lu-rwlock-read-wait"
@@ -1733,14 +1749,14 @@ def main():
         loads = 0
         for rex in (0x48, 0x49, 0x4C, 0x4D):
             pat = bytes([rex, 0x8B])
-            pos = text.find(pat)
+            pos = _find_strict(text, pat)
             while pos >= 0:
                 if pos + 7 <= len(text) \
                         and (text[pos + 2] & 0xC7) == 0x05:
                     disp = struct.unpack_from("<i", text, pos + 3)[0]
                     if TEXT_VA + pos + 7 + disp == SELF_SLOT:
                         loads += 1
-                pos = text.find(pat, pos + 1)
+                pos = _find_strict(text, pat, pos + 1)
         if loads != 0:
             raise ValueError(
                 "register-indirect slot loads %d != 0" % loads)
