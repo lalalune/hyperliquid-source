@@ -336,7 +336,7 @@ def main():
     first, second = records
     require(first == second, "two builds")
     out = HERE/"records.json"
-    raw = json.dumps(first, indent=2)+"\n"
+    raw = json.dumps(first, indent=2, sort_keys=True)+"\n"
     if sys.argv[1:] == ["--write"]:
         out.write_text(raw)
     require(out.read_text() == raw, "records")
