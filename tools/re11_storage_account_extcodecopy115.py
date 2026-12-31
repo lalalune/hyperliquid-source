@@ -36,6 +36,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -387,7 +407,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1124,7 +1144,7 @@ def sl_model(c, mut=frozenset()):
     miss = SL_R_OOG if berlin else SL_R_FATAL
     if "miss_swap" in mut:
         miss = SL_R_FATAL if berlin else SL_R_OOG
-    entry = c["entries"].get(c["addr"]) if c["items"] else None
+    entry = _get_strict(c["entries"], c["addr"]) if c["items"] else None
     if entry is None:
         return done(miss if "miss_ok" not in mut else SL_R_OK)
     cold = c["params"][SL_P_COLD]
@@ -1549,7 +1569,7 @@ def sl_outcome(c, got):
     if kind == "panic":
         return "panic"
     names = {SL_R_OK: "ok", SL_R_OOG: "out-of-gas", SL_R_UNDERFLOW: "underflow", SL_R_FATAL: "miss-or-error"}
-    head = names.get(code, f"r{code:#x}")
+    head = _get_strict(names, code, f"r{code:#x}")
     fork = "berlin" if c["spec"] > 6 else "pre-berlin"
     if not got["events"]:
         if c["n"] == 0:
@@ -1583,7 +1603,7 @@ def sl_generate(out):
         else:
             s = got["state"]
             res = f"ret={got['ret'][1]:#x},gas={s['gas']:#x},top={sl_wtag(s['top'])}"
-        classes[oc] = classes.get(oc, 0) + 1
+        classes[oc] = _get_strict(classes, oc, 0) + 1
         lines.append(f"{i}\t{inp}\t{oc}\t{call}\t{res}\t{'yes' if ok else 'NO'}")
     (out / "sl-cases.tsv").write_text("\n".join(lines) + "\n")
     (out / "sl-outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
@@ -1666,7 +1686,7 @@ AR_WORDS_PER_FILL = 4
 
 
 def ar_name(op):
-    return AR_NAMES.get(op, "LOADER")
+    return _get_strict(AR_NAMES, op, "LOADER")
 
 
 def ar_keccak_f(st):
@@ -1772,7 +1792,7 @@ def ar_model(c, mut=frozenset()):
             out[AR_O_COLD], out[AR_O_EMPTY] = int(r[1]), int(r[2])
         s["out"] = bytes(out)
         return s
-    gate = {AR_EXTCODEHASH: AR_HASH_GATE - ("hash_gate_minus_one" in mut), AR_SELFBALANCE: AR_SELF_GATE}.get(op)
+    gate = _get_strict({AR_EXTCODEHASH: AR_HASH_GATE - ("hash_gate_minus_one" in mut), AR_SELFBALANCE: AR_SELF_GATE}, op)
     if gate is not None and c["spec"] < gate:
         s["ret"] = AR_R_NOT_ACTIVE
         return s
@@ -2131,10 +2151,10 @@ def ar_static_evidence(image):
     starts = set(AR_BODIES.values()) | set(AR_LOADERS.values())
     fdes = fde_rows(image, starts)
     for table, copy in zip(AR_OP_TABLES, (0, 1)):
-        if image.relative.get(table + 8 * AR_SLOAD_OP) not in AR_SLOAD_BODIES:
+        if _get_strict(image.relative, table + 8 * AR_SLOAD_OP) not in AR_SLOAD_BODIES:
             fail(f"opcode table {table:#x} is not anchored by the SLOAD slot")
         for op in AR_OPS:
-            if image.relative.get(table + 8 * op) != AR_BODIES[(op, copy)]:
+            if _get_strict(image.relative, table + 8 * op) != AR_BODIES[(op, copy)]:
                 fail(f"opcode table {table:#x} slot {op:#x} does not name the {ar_name(op)} copy {copy}")
     for va, want, _ in AR_CHECKED:
         got = ar_hexs(image.code(va, len(bytes.fromhex(want.replace(" ", "")))))
@@ -2287,7 +2307,7 @@ def ar_generate(out):
         body = AR_LOADERS[c["copy"]] if c["op"] == AR_LOADER_OP else AR_BODIES[(c["op"], c["copy"])]
         oc = ar_outcome(c, want)
         key = (ar_name(c["op"]), c["copy"], oc)
-        classes[key] = classes.get(key, 0) + 1
+        classes[key] = _get_strict(classes, key, 0) + 1
         res = "-"
         if want["ret"] == AR_R_OK and c["op"] != AR_LOADER_OP:
             res = f"{want['stack'][want['len'] - 1]:064x}"
@@ -2313,7 +2333,7 @@ def ar_generate(out):
             total += 1
             hit += va in seen
             r = ar_reach(key, va, seen, sites)
-            unreached[r] = unreached.get(r, 0) + 1
+            unreached[r] = _get_strict(unreached, r, 0) + 1
             ins_lines.append(f"{ar_name(key[0])}\t{key[1]}\t{va:#x}\t{ar_hexs(f['bytes'])}\t{r}")
     (out / "ar-decoded-instructions.tsv").write_text("\n".join(ins_lines) + "\n")
     fn = ["role\tname\tcopy\tstart\tend\tsize\tsha256"]
@@ -2447,7 +2467,7 @@ class TW_Table:
             for k in range(16):
                 if g[k] == h2:
                     i = (pos + k) & self.mask
-                    if self.slots.get(i, (None,))[0] == key:
+                    if _get_strict(self.slots, i, (None,))[0] == key:
                         return i, ins
             if ins is None:
                 sp = [k for k in range(16) if g[k] & 0x80]
@@ -2618,7 +2638,7 @@ def tw_apply(c, regions, arg, journal, edits):
     mem = {base: bytearray(m) for base, m in regions}
     arg = bytearray(arg)
     journal = bytearray(journal)
-    inner = c["maps"].get(c["addr"])
+    inner = _get_strict(c["maps"], c["addr"])
     if inner is not None:
         im, coff = mem[inner["base"]], inner["coff"]
         oslot = c["slot_of"][c["addr"]]
@@ -3048,14 +3068,14 @@ def tw_generate(out):
     classes = {}
     for i, c, want, got, ok in rows:
         oc = tw_outcome(c, want, got) if want is not None else "error"
-        inner = c["maps"].get(c["addr"])
+        inner = _get_strict(c["maps"], c["addr"])
         inp = (f"buckets={c['buckets']},outer_items={c['outer_items']},addrs={len(c['order'])},"
                f"present={int(inner is not None)},inner_buckets={inner['buckets'] if inner else '-'},"
                f"inner_items={inner['items'] if inner else '-'},inner_growth={inner['growth'] if inner else '-'},"
                f"tombs={len(c['tombs'])}/{len(inner['tombs']) if inner else '-'},jcap={c['jcap']},jlen={c['jlen']},"
                f"addr={c['addr'].hex()},key={tw_wtag(c['key'])},value={tw_wtag(c['value'])}")
         calls = ",".join(x[0] for x in got.get("calls", [])) or "-"
-        classes[oc] = classes.get(oc, 0) + 1
+        classes[oc] = _get_strict(classes, oc, 0) + 1
         lines.append(f"{i}\t{c['mode']}\t{inp}\t{oc}\t{calls}\t{'yes' if ok else 'NO'}")
     (out / "tw-cases.tsv").write_text("\n".join(lines) + "\n")
     (out / "tw-outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
@@ -3674,9 +3694,9 @@ def ec_static_evidence(image):
     starts = set(EC_BODIES.values())
     fdes = fde_rows(image, starts)
     for table, copy in zip(EC_OP_TABLES, (0, 1)):
-        if image.relative.get(table + 8 * EC_SLOAD_OP) not in EC_SLOAD_BODIES:
+        if _get_strict(image.relative, table + 8 * EC_SLOAD_OP) not in EC_SLOAD_BODIES:
             fail(f"opcode table {table:#x} is not anchored by the SLOAD slot")
-        if image.relative.get(table + 8 * EC_EXTCODECOPY) != EC_BODIES[copy]:
+        if _get_strict(image.relative, table + 8 * EC_EXTCODECOPY) != EC_BODIES[copy]:
             fail(f"opcode table {table:#x} slot {EC_EXTCODECOPY:#x} does not name EXTCODECOPY copy {copy}")
     for va, want, _, both in EC_CHECKED:
         n = len(bytes.fromhex(want.replace(" ", "")))
@@ -3824,8 +3844,8 @@ def ec_outcome(c, want):
     forced = " forced-growth" if c["mode"] in ("huge-size", "huge-mem") else ""
     if want["panic"] is not None:
         return "panic:" + EC_PANIC_NAMES[want["panic"]] + tag + forced
-    r = {EC_R_OK: "ok", EC_R_OOG: "out-of-gas", EC_R_INVALID_OPERAND: "invalid-operand", EC_R_UNDERFLOW: "underflow",
-         EC_R_FATAL: "fatal"}.get(want["ret"], f"growth-error-{want['ret']:#04x}")
+    r = _get_strict({EC_R_OK: "ok", EC_R_OOG: "out-of-gas", EC_R_INVALID_OPERAND: "invalid-operand", EC_R_UNDERFLOW: "underflow",
+         EC_R_FATAL: "fatal"}, want["ret"], f"growth-error-{want['ret']:#04x}")
     if want["ret"] == EC_R_OK:
         kinds = [k[0] for k in want["calls"]]
         r += "+copy" if "memcpy" in kinds else ""
@@ -3863,7 +3883,7 @@ def ec_generate(out, per_copy=EC_PER_COPY):
         n = c["len"]
         oc = ec_outcome(c, want)
         key = (c["copy"], oc)
-        classes[key] = classes.get(key, 0) + 1
+        classes[key] = _get_strict(classes, key, 0) + 1
         ops = [f"{c['stack'][n - 1 - i]:#x}" if n > i else "-" for i in (1, 2, 3)]
         lines.append("\t".join([
             c["id"], f"{EC_BODIES[c['copy']]:#x}", c["mode"], str(n), *ops, f"{c['gas']:#x}", f"{c['cpw']:#x}",
@@ -3887,7 +3907,7 @@ def ec_generate(out, per_copy=EC_PER_COPY):
             total += 1
             hit += va in seen
             r = ec_reach(copy, va, seen, after)
-            unreached[r] = unreached.get(r, 0) + 1
+            unreached[r] = _get_strict(unreached, r, 0) + 1
             ins_lines.append(f"{copy}\t{va:#x}\t{ec_hexs(f['bytes'])}\t{r}")
     if unreached.get("no:unreached"):
         fail(f"{unreached['no:unreached']} reachable instructions were not executed")
