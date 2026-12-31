@@ -1142,6 +1142,8 @@ def main():
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--sweep-count', type=int, default=3000)
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
 
     data = TARGET.read_bytes()
     if len(data) != TARGET_SIZE or sha256(data) != TARGET_SHA256:
