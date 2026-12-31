@@ -49,6 +49,15 @@ SLOTS = {
 }
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -251,7 +260,7 @@ def main():
         need(bodies == (PACKET / 'bodies.bin').read_bytes(), 'rebuilt bytes differ from bodies.bin')
         need(text == (PACKET / 'records.json').read_text(), 'rebuilt records differ from records.json')
         print('rebuild reproduces bodies.bin and records.json')
-    stored = json.loads((PACKET / 'records.json').read_text())
+    stored = json.loads((PACKET / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_221_0104)
     bodies = (PACKET / 'bodies.bin').read_bytes()
     need([(r['start'], r['end']) for r in stored['records']] == [w[:2] for w in WINDOWS], 'window list differs')
     for r, (start, end, _, _, line, column) in zip(stored['records'], WINDOWS):
