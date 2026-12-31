@@ -134,9 +134,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         # Swap value seed and collector, then confuse normal and panic cleanup.
         for idx, other in [(2, 0x3f4ba40), (6, 0x3cb53f0), (4, 0x36de6d0), (9, 0x3d95e10)]:
@@ -148,7 +148,7 @@ def compare(t, target, frames, directory):
             try:
                 resolve(t, a, wrong, rel)
             except AssertionError:
-                print('rejected wrong destination', hex(other), 'at', hex(a+pos))
+                print('rejected wrong destination', hex(other), 'at', hex(a+pos), flush=True)
             else:
                 raise AssertionError('accepted incorrect reader or collector')
         for r in rel:
@@ -187,7 +187,7 @@ def edges(t, target):
         (0x3793390, 0x37935f5, 0x36de6d0),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for a, off, op, arg in [
         (START, 0xd9, 'je', '0x374880f'),
         (START, 0xe4, 'jne', '0x3748867'),
@@ -200,7 +200,7 @@ def edges(t, target):
         (0x36de6d0, 0xc, 'mov', 'rsi, qword ptr [rdi]'),
     ]:
         assert any(p == a+off and i == op and operand == arg for p, _, i, operand in ins(a)), hex(a+off)
-        print(hex(a+off), op, arg)
+        print(hex(a+off), op, arg, flush=True)
     md.detail = True
     for a, site, text in [
         (0x406a900, 0x406bb65, b'struct SpotClearinghouse with 14 elements'),
@@ -210,7 +210,7 @@ def edges(t, target):
         assert inst.mnemonic == 'lea' and 'rip' in inst.op_str
         dest = t.rel[inst.address + inst.size + inst.disp]
         assert t.read(dest, len(text)) == text
-        print(hex(site), hex(dest), text.decode())
+        print(hex(site), hex(dest), text.decode(), flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -221,7 +221,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -233,7 +233,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
