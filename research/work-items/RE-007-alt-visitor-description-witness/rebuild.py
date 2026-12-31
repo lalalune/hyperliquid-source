@@ -248,7 +248,7 @@ def update_registry(rel, pairs):
             for name in ('comparison.json', 'placed.bin'):
                 document['evidence_sha256'][f'{rel}/{name}'] = digest((ROOT / rel / name).read_bytes())
         if changed:
-            path.write_text(json.dumps(document, separators=(',', ':'), ensure_ascii=False) + '\n')
+            path.write_text(json.dumps(document, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     print('registry entries changed elsewhere and left alone:', skipped, file=sys.stderr)
 
 
@@ -259,9 +259,9 @@ def main():
     args = parser.parse_args()
     if args.collect:
         registry = load_registry(ROOT)
-        (HERE / 'inputs.json').write_text(json.dumps(collect(registry), separators=(',', ':'), ensure_ascii=False) + '\n')
+        (HERE / 'inputs.json').write_text(json.dumps(collect(registry), separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     document, placed, previous = build(json.loads((HERE / 'inputs.json').read_text()))
-    text = json.dumps(document, indent=1) + '\n'
+    text = json.dumps(document, indent=1, sort_keys=True) + '\n'
     if args.write:
         (HERE / 'comparison.json').write_text(text)
         (HERE / 'placed.bin').write_bytes(placed)
@@ -270,7 +270,7 @@ def main():
     else:
         require((HERE / 'placed.bin').read_bytes() == placed, 'placed.bin differs from the replay')
         require((HERE / 'comparison.json').read_text() == text, 'comparison.json differs from the replay')
-    print(json.dumps(document['summary'], indent=1))
+    print(json.dumps(document['summary'], indent=1, sort_keys=True))
 
 
 if __name__ == '__main__':
