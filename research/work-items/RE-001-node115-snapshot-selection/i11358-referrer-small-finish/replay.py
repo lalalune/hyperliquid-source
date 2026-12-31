@@ -15,16 +15,16 @@ show(0x1686060,0x168607d)
 show(0x1680e80,0x1680eac)
 for site, target in [(0x53f196b,0x1686060),(0x1686077,0x1680e80),(0x1680ea6,None)]:
     ptr = rip(ins[site])
-    print('RELATIVE',hex(site),hex(ptr),hex(slots[ptr]))
+    print('RELATIVE',hex(site),hex(ptr),hex(slots[ptr]), flush=True)
     assert target is None or slots[ptr] == target
 loc = rip(ins[0x168606b])
 raw = elf[loc-8192:loc-8192+24]
 _,size,line,col = struct.unpack('<QQII',raw)
-print('location',hex(loc),raw.hex(),hex(slots[loc]),elf[slots[loc]:slots[loc]+size],line,col)
+print('location',hex(loc),raw.hex(),hex(slots[loc]),elf[slots[loc]:slots[loc]+size],line,col, flush=True)
 assert (size,line,col)==(95,860,5)
 msg = rip(ins[0x1686064])
 tag = ins[0x1686072].operands[1].imm
-print('diagnostic',hex(msg),tag,elf[msg:msg+(tag>>1)])
+print('diagnostic',hex(msg),tag,elf[msg:msg+(tag>>1)], flush=True)
 
 
 def comparisons(code):
@@ -124,7 +124,7 @@ def trial(code,keys,broken=False):
         c += not left
     if broken:
         assert a!=b or c!=d
-        print('inconsistent signs, cursor pairs',a,b,c,d)
+        print('inconsistent signs, cursor pairs',a,b,c,d, flush=True)
         return
     assert a==b and c==d
     assert out == sorted(range(n),key=keys.__getitem__)
@@ -141,7 +141,7 @@ def check(code,verbose=False):
         for keys in cases:
             trial(code,keys)
         if verbose:
-            print('length',n,'cases',len(cases))
+            print('length',n,'cases',len(cases), flush=True)
     if verbose:
         trial(code,[0]*8,True)
 
