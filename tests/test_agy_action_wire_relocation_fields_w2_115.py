@@ -116,7 +116,7 @@ class AgyActionWireRelocationFieldsW2115Tests(unittest.TestCase):
         (ROOT / "work").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as td:
             sub_path = Path(td) / "subset-byte-windows.json"
-            sub_path.write_text(json.dumps(subset_doc))
+            sub_path.write_text(json.dumps(subset_doc, sort_keys=True))
             cov = byte_progress.load_coverage(ROOT, sub_path, components)
         matched = [w for w in cov["windows"] if w["id"] in rec_ids]
         self.assertEqual(len(matched), 47)
