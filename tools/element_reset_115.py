@@ -44,6 +44,9 @@ end := begin store. Returns {"deletes": [(target, size), ...],
 "node_calls": [callee_arg, ...]} in execution order.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 MASK64 = (1 << 64) - 1
 
 
@@ -61,6 +64,15 @@ EMBEDDED = _Embedded()
 
 
 def _is_null_ptr(ptr):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(ptr, (int, float, complex, Decimal, Fraction)) \
+            and type(ptr) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (ptr,))
     # A string field's buffer pointer is a qword: a plain
     # integer 0 (or 2**64 wrapping to it) is the null buffer
     # the allocator ignores, exactly like None. Opaque heap tokens
