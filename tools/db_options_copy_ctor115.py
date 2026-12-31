@@ -1335,7 +1335,7 @@ def _canonical_json(text, what):
     except ValueError as err:
         raise ValueError(what + ' is not canonical JSON: ' + str(err))
     _exact_json_value(value)
-    if json.dumps(value, sort_keys=True) != text:
+    if json.dumps(value, sort_keys=True, allow_nan=False) != text:
         raise ValueError(what + ' is not canonical JSON')
     return value
 
@@ -1409,8 +1409,8 @@ def write_cases():
     for group, case_id, inputs, expected in all_rows:
         lines.append("%s\t%s\t%s\t%s" % (
             group, case_id,
-            json.dumps(inputs, sort_keys=True),
-            json.dumps(expected, sort_keys=True)))
+            json.dumps(inputs, sort_keys=True, allow_nan=False),
+            json.dumps(expected, sort_keys=True, allow_nan=False)))
     text = "\n".join(lines) + "\n"
     _parse_cases(text, recompute=True)
     if not CASES.parent.is_dir():
@@ -1478,8 +1478,8 @@ def verify_cases():
         if got != row["expected"]:
             mismatches += 1
             print("MISMATCH %s:\n  got %s\n  exp %s" % (
-                row["case_id"], json.dumps(got, sort_keys=True),
-                json.dumps(row["expected"], sort_keys=True)))
+                row["case_id"], json.dumps(got, sort_keys=True, allow_nan=False),
+                json.dumps(row["expected"], sort_keys=True, allow_nan=False)))
             if mismatches >= 3:
                 break
     print("verify: %d cases, %d mismatches" % (len(rows), mismatches))
