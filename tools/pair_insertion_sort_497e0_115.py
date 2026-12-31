@@ -57,7 +57,10 @@ def insertion_sort(pairs):
         if type(pair) is not tuple or len(pair) != 2:
             raise ValueError("element must be an exact (first, second) tuple")
         first, second = pair
-        if type(first) is not int or type(second) is not int:
+        # A qword has no negative spelling: masking -1
+        # silently re-read it as 2**64-1 and sorted it
+        # last, instead of the out-of-range refusal.
+        if type(first) is not int or type(second) is not int or first < 0 or second < 0:
             raise ValueError("qword out of range")
         out.append((first & MASK, second & MASK))
     for i in range(1, len(out)):
