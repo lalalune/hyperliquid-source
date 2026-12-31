@@ -19,6 +19,15 @@ VISITORS = {716: 26, 814: 26, 1650: 26, 4433: 30, 4750: 40, 6051: 40, 5870: 40}
 TABLES = ((0, 225), (900, 18), (972, 225))
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, why):
     if not ok:
         raise ValueError(why)
@@ -248,5 +257,5 @@ def calculate(image):
 if __name__ == "__main__":
     data, report = calculate(uc.load_target())
     check((HERE / "placed.bin").read_bytes() == data, "stored placement")
-    check(json.loads((HERE / "records.json").read_bytes()) == report, "report")
+    check(json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_223_0204) == report, "report")
     print("Withdrawal readers: 216 placements, 20283/20283 raw equal")
