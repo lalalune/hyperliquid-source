@@ -107,6 +107,7 @@ def capstone_rows(text):
     for line in text.splitlines():
         fields = line.split("\t")
         need(len(fields) == 4, "Capstone row fields")
+        need(re.fullmatch(r"[0-9a-f]+", fields[0]) is not None and re.fullmatch(r"(?:[0-9a-f]{2})+", fields[1]) is not None, "Capstone row address/code must be lowercase hex")
         rows.append((int(fields[0], 16), bytes.fromhex(fields[1])))
     return rows
 
