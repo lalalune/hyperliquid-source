@@ -1033,10 +1033,16 @@ def _sha256(body):
 
 
 def _section_bytes(sections_, data, start, end):
-    for sec in sections_:
-        if sec['type'] != 8 and (sec.get('flags', 2) & 2) and sec['address'] <= start and end <= sec['address'] + sec['size']:
-            off = sec['offset'] + (start - sec['address'])
-            return data[off:off + end - start]
+    # Exactly one file-backed mapping (cf. curl_options_static.read).
+    matches = [sec for sec in sections_
+               if sec['type'] != 8 and (sec.get('flags', 2) & 2)
+               and sec['address'] <= start
+               and end <= sec['address'] + sec['size']]
+    if len(matches) != 1:
+        raise PacketError(f'no unique file-backed section covers {start:#x}..{end:#x}')
+    sec = matches[0]
+    off = sec['offset'] + (start - sec['address'])
+    return data[off:off + end - start]
     raise PacketError(f'no file-backed section covers {start:#x}..{end:#x}')
 
 
