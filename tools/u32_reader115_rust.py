@@ -99,6 +99,9 @@ def expected(blob, mode, limit, count, charge=4, threshold=4):
     # exact unsigned qwords evaluate() loads into rcx/r8/r9: a bool,
     # float, int subclass, negative, or value past 2**64-1 never
     # spells one, and a bytearray/list/bytes subclass is not the blob.
+    if (type(charge) is not int or type(threshold) is not int
+            or not 0 <= charge <= MAX or threshold < 0):
+        raise ValueError('expected requires unsigned charge and threshold')
     if (type(blob) is not bytes
             or any(type(value) is not int or not 0 <= value <= MAX
                    for value in (mode, limit, count))):
