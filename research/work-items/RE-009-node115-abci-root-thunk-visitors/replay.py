@@ -232,10 +232,10 @@ def main():
     else:
         retained = json.loads(records.read_bytes())["models"]
         models, thunk = retained[:-1], retained[-1]
-    proof = json.loads(json.dumps(replay(models, thunk, sibling_rows())))
+    proof = json.loads(json.dumps(replay(models, thunk, sibling_rows()), sort_keys=True))
     if args.write:
         require(len({b.resolve() for b in args.builds}) == 2, "two builds required")
-        records.write_text(json.dumps(proof, separators=(",", ":")) + "\n")
+        records.write_text(json.dumps(proof, separators=(",", ":"), sort_keys=True) + "\n")
         bodies.write_bytes(image_of(proof["models"]))
     require(json.loads(records.read_bytes()) == proof
             and bodies.read_bytes() == image_of(proof["models"]), "packet drift")
