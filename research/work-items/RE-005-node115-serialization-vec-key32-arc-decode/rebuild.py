@@ -175,7 +175,7 @@ def main():
     fn = build_variant(units=16, inline_helper=True)
     rec, blob = report(data, secs, rows, fn)
     if a.write:
-        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(rec, indent=1, sort_keys=True) + '\n')
         (HERE / 'bodies.bin').write_bytes(blob)
     old, old_blob = committed()
     check(rec['records'][0]['source_body_sha256'] == old['records'][0]['source_body_sha256'] and blob == old_blob,
