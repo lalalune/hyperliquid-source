@@ -16,6 +16,26 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -312,7 +332,7 @@ def select_fdes(table, fdes, selected):
         by_start.setdefault(row['start'], []).append(row)
     out = []
     for name, start in selected:
-        if start not in index or len(by_start.get(start, ())) != 1:
+        if start not in index or len(_get_strict(by_start, start, ())) != 1:
             raise ValueError('selected entry lacks one indexed FDE')
         fde = by_start[start][0]
         if index[start]['fde'] != fde['fde'] or fde['end'] <= start:
