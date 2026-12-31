@@ -140,7 +140,7 @@ def register(document):
             require(w['target'] != 'node115' or w['evidence'] == evidence
                     or w['end'] <= r['start'] or w['start'] >= r['end'], 'Window overlap')
     write = lambda path, value, raw: path.write_text(  # noqa: E731
-        json.dumps(value, separators=(',', ':'), ensure_ascii=False) + ('\n' if raw.endswith('\n') else ''))
+        json.dumps(value, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + ('\n' if raw.endswith('\n') else ''))
     for i, r in enumerate(document['records']):
         path = ROOT / f"research/byte-windows/{SHARDS[r['function']]}.json"
         raw = path.read_text()
@@ -172,7 +172,7 @@ def main():
     for name in ('check', 'write', 'register'):
         action.add_argument('--' + name, action='store_true')
     args = parser.parse_args()
-    encode = lambda value: (json.dumps(value, indent=1) + '\n').encode()  # noqa: E731
+    encode = lambda value: (json.dumps(value, indent=1, sort_keys=True) + '\n').encode()  # noqa: E731
     if args.objects:
         fresh = encode(extract(args.objects))
         if args.write:
@@ -186,7 +186,7 @@ def main():
             and (PACKET / 'records.json').read_bytes() == encode(document), 'Committed evidence differs')
     if args.register:
         register(document)
-    print(json.dumps(document['summary']))
+    print(json.dumps(document['summary'], sort_keys=True))
 
 
 if __name__ == '__main__':
