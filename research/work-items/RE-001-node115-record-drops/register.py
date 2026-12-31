@@ -27,4 +27,4 @@ for owner, stem in OWNERS.items():
         shard['windows'].extend(subset)
         Path(path).write_text(json.dumps(shard,separators=(',',':'))+'\n')
     assert [r for r in shard['windows'] if r['id'].startswith(WINDOW_PREFIX)] == subset
-    print(path, len(subset))
+    print(path, len(subset), flush=True)
