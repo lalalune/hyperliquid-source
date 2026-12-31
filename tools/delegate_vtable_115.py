@@ -95,6 +95,26 @@ Slot contracts (0x10..0x98), each pinned by a whole-function excerpt:
       (flag ? 0 : wrapped time) + the offset at +0x40; StatisticsImpl
       runs the +0x38 field's pre/post hooks around core 0x6070430.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 # --- vtable bases ---------------------------------------------------------
 
@@ -265,7 +285,7 @@ def nickname(cls):
     """NickName() (slot 0x90): "" except PosixClock/PosixEnv."""
     if cls in NO_NAME_SLOT:
         raise ValueError("no slot 0x90 for %s" % cls)
-    return NICKNAME.get(cls, "")
+    return _get_strict(NICKNAME, cls, "")
 
 
 def is_instance_of(cls, candidate):
@@ -323,7 +343,7 @@ def wrapped_object(cls, fields):
     """
     if cls in NO_NAME_SLOT:
         raise ValueError("no slot 0x88 for %s" % cls)
-    off = WRAPPED_OFFSET.get(cls)
+    off = _get_strict(WRAPPED_OFFSET, cls)
     if off is None:
         return 0
     # Only an exact int key is the stored offset field:
