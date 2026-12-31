@@ -190,7 +190,7 @@ def main():
     print('Rejected both extent changes and all', len(code), 'single-byte XOR-1 changes.')
     body, proof = HERE/'bodies.bin', HERE/'census.json'
     pins = {}
-    for path, data in [(body, code), (proof, (json.dumps(doc, indent=2)+'\n').encode())]:
+    for path, data in [(body, code), (proof, (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.record:
             path.write_bytes(data)
         assert path.read_bytes() == data
