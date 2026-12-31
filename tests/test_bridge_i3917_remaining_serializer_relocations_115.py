@@ -15,6 +15,8 @@ PACKET_DIR = ROOT / "research/work-items/RE-011-i3917-bridge-remaining-serialize
 
 class TestBridgeI3917RemainingSerializerRelocations115(unittest.TestCase):
     def test_manifest_and_comparison_integrity(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3917-bridge-remaining-serializer-relocations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'comparison.json', 'inputs.json', 'placed.bin', 'rebuild.py'])
         manifest = PACKET_DIR / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file())
         seen = set()
