@@ -199,6 +199,20 @@ def render(result):
     # str would render silently as a packet no bind() produced.
     if type(result) is not dict:
         raise ValueError('result must be an exact dict')
+    def _check(value, active=()):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list or type(value) is dict:
+            if id(value) in active:
+                raise ValueError('result must be acyclic evidence')
+            items = value.items() if type(value) is dict else enumerate(value)
+            for k, item in items:
+                if type(value) is dict and type(k) is not str:
+                    raise ValueError('result keys must be exact strings')
+                _check(item, active + (id(value),))
+            return
+        raise ValueError('result values must be exact evidence values')
+    _check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
