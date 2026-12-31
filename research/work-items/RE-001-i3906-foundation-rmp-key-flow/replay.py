@@ -105,14 +105,14 @@ def main():
     saved = json.loads((HERE / "objects.json").read_text())
     if len(sys.argv) == 2:
         check(extract(Path(sys.argv[1])) == saved, "recompiled evidence differs")
-        print("Fresh compiler records match the export.")
-    print("Node #115", unwind.SHA256)
+        print("Fresh compiler records match the export.", flush=True)
+    print("Node #115", unwind.SHA256, flush=True)
     delta = replay(unwind.load_target(), saved)
     check(delta == json.loads((HERE / "differences.json").read_text()), "difference ledger")
     for va, result in delta.items():
         print(va, "unwind equal, key bytes 0..19 preserved with and without growth,",
-              len(result["differing_offsets"]), "non-relocation bytes differ")
-    print("Neither body is an exact code match.")
+              len(result["differing_offsets"]), "non-relocation bytes differ", flush=True)
+    print("Neither body is an exact code match.", flush=True)
 
 
 if __name__ == "__main__":
