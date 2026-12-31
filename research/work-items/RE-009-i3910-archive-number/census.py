@@ -214,8 +214,8 @@ def register_storage():
     doc['windows'].remove(row)
     storage = json.loads(shard.read_bytes())
     storage['windows'].append(row)
-    shard.write_text(json.dumps(storage, separators=(',', ':'))+'\n')
-    index.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False)+'\n')
+    shard.write_text(json.dumps(storage, separators=(',', ':'), sort_keys=True)+'\n')
+    index.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False, sort_keys=True)+'\n')
 
 
 if __name__ == '__main__':
@@ -229,7 +229,7 @@ if __name__ == '__main__':
     placed = place(meta, windows)
     result = compare(meta, placed)
     report = dict(target_sha256=SHA, records=[result])
-    for name, data in [('census.json', (json.dumps(report, indent=2)+'\n').encode()),
+    for name, data in [('census.json', (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()),
                        ('bodies.bin', placed)]:
         if args.write:
             (HERE/name).write_bytes(data)
