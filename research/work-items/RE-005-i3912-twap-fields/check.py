@@ -238,6 +238,6 @@ if __name__ == '__main__':
     verify(image, doc)
     path = HERE / 'comparison.json'
     if args.write:
-        path.write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+        path.write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
     require(doc == json.loads(path.read_text()), 'replay')
     print('Two dispatch tables and ten helper comparisons agree. Fourteen table and twenty boundary mutations rejected.')
