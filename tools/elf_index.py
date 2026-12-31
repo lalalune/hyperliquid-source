@@ -11,6 +11,19 @@ from pathlib import Path
 import struct
 import sys
 
+
+from pathlib import Path as _ExactPath
+
+def _exact_path(value):
+    # Path('a//b'), Path('a/./b') and Path('a/b/') all read
+    # as Path('a/b'), so a respelled path reads as a path it
+    # does not spell instead of refusing like any other
+    # malformed evidence path. Evidence paths are exact.
+    if type(value) is not str or not value or str(_ExactPath(value)) != value:
+        raise ValueError('path is not an exact path spelling')
+    return _ExactPath(value)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 
 # The retained inventories have one validated reader (reproduce.py, the
@@ -157,7 +170,7 @@ def unwind_index(data):
 def _path(value, what):
     if not isinstance(value, (str, os.PathLike)) or not os.fspath(value):
         raise ValueError(f'Invalid {what} path: {value!r}')
-    return Path(value)
+    return _exact_path(value)
 
 
 def _check_expected(expected_count, expected_artifact):
