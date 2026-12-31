@@ -143,7 +143,7 @@ def main(record=False):
         promoted_control=dict(body=bad[0]['body'],placed_difference_offsets=differences),
         controls=dict(instruction_mutations=778,jump_table_mutations=sum(len(x['table']) for x in rows[0]['data'].values()),
                       promoted_abi=True,unowned_string=True,wrong_callee=True,two_builds=True))
-    encoded = json.dumps(result,indent=1)+'\n'
+    encoded = json.dumps(result,indent=1, sort_keys=True)+'\n'
     if record: (HERE/'comparison.json').write_text(encoded)
     assert (HERE/'comparison.json').read_text() == encoded
     print('node115',m.d.SHA)
