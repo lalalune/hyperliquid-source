@@ -176,7 +176,7 @@ def main():
   incoming=incoming,rejected=rejected,relative_entry_pointers=pointers,slot_calls=slot_calls,
   controls=mutations,capstone=capstone.__version__,parser_sha256=prior.digest(p.read_bytes()))
  raw='address\tbytes\tinstruction\n'+'\n'.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic} {i.op_str}' for i in ins+helper_ins if i.address in ANCHORS or i.address in EXPECTED or i.address in HELPER_ANCHORS)+'\n'
- for name,data in [('observations.json',json.dumps(result,indent=2)+'\n'),('raw.tsv',raw)]:
+ for name,data in [('observations.json',json.dumps(result,indent=2, sort_keys=True)+'\n'),('raw.tsv',raw)]:
   dest=HERE/name
   if args.record:dest.write_text(data)
   need(dest.read_text()==data,'snapshot '+name)
@@ -185,6 +185,6 @@ def main():
   exe=Path(td)/'selector-tests'
   subprocess.run(['rustc','+1.95.0','--edition=2021','--test','-Copt-level=2',str(HERE/'selector.rs'),'-o',str(exe)],check=True)
   subprocess.run([str(exe)],check=True)
- print(json.dumps({'normal_paths':counts,'controls':mutations,'incoming':len(incoming)},indent=2))
+ print(json.dumps({'normal_paths':counts,'controls':mutations,'incoming':len(incoming)},indent=2, sort_keys=True))
  print('PASS static QC summary owner; no full-body Rust identity claim')
 if __name__=='__main__':main()
