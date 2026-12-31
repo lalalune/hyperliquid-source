@@ -47,7 +47,7 @@ class PeerExclusions(unittest.TestCase):
         image = V["X"].load_image()
         for start in (V["ENTRY"], V["MODEL"]):
             result = V["replay"](image, start, V["place"](self.row, start))
-            self.assertEqual(json.loads(json.dumps(result)), self.doc["replay"])
+            self.assertEqual(json.loads(json.dumps(result, sort_keys=True)), self.doc["replay"])
             self.assertEqual(len(result["traces"]), 53)
             self.assertEqual(len(result["visited"]), 179)
 
