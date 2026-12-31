@@ -20,6 +20,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -467,7 +487,7 @@ class Harness:
                 parent[id(kid)] = (node, position)
         for node in nodes:
             at = base[id(node)]
-            link = parent.get(id(node))
+            link = _get_strict(parent, id(node))
             struct.pack_into("<Q", blob, at + PARENT_AT, HEAP + base[id(link[0])] if link else 0)
             struct.pack_into("<H", blob, at + PIDX_AT, link[1] if link else 0)
             struct.pack_into("<H", blob, at + LEN_AT, node["len"])
@@ -607,7 +627,7 @@ def spec_scale(record, variant=()):
     except OverflowError:
         return {"panic": ("panic", LOCATIONS["scale_mul"])}
     defined = spec_scale_mask(record)
-    return {"out": tuple((out.get(offset) & (MASK[4] if offset in DWORD_WORDS else M64)) if offset in defined else None
+    return {"out": tuple((_get_strict(out, offset) & (MASK[4] if offset in DWORD_WORDS else M64)) if offset in defined else None
                          for offset in range(0, 0x78, 8))}
 
 
@@ -777,7 +797,7 @@ def static_tables(image):
             for operand in (row.a, row.b):
                 if isinstance(operand, tuple) and operand and operand[0] == "m" and operand[1] is not None:
                     key = (name, operand[4] & 0xFFFF if operand[4] >= 0 else operand[4])
-                    offsets[key] = offsets.get(key, 0) + 1
+                    offsets[key] = _get_strict(offsets, key, 0) + 1
     return pins, branches, offsets, sites
 
 
@@ -930,7 +950,7 @@ def tsv(header, rows):
 
 
 def tally(classes, label):
-    classes[label] = classes.get(label, 0) + 1
+    classes[label] = _get_strict(classes, label, 0) + 1
 
 
 def generate(walks, nexts, scales, probe, sample):
