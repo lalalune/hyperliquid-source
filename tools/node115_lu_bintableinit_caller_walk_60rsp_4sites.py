@@ -16,6 +16,26 @@ import re
 import struct
 import sys
 from collections import Counter
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk-60rsp"
 WINDOW_START = 0x6365660
@@ -883,8 +903,8 @@ def main(argv):
 
     # 6. canary + stack_chk_fail, exact instructions
     check("canary-store",
-          by_addr.get(0x63656A7) == ("mov", "%fs:0x28,%rax")
-          and by_addr.get(0x63656B0) == ("mov", "%rax,0x1e8(%rsp)"))
+          _get_strict(by_addr, 0x63656A7) == ("mov", "%fs:0x28,%rax")
+          and _get_strict(by_addr, 0x63656B0) == ("mov", "%rax,0x1e8(%rsp)"))
     check("stack-chk-fail-call",
           [(a, t) for a, t in calls if t == 0x63F0D70]
           == [(0x6366D8D, 0x63F0D70)])
@@ -912,7 +932,7 @@ def main(argv):
         raise ValueError("records window is not an exact object")
 
     def recorded(container, key):
-        value = container.get(key)
+        value = _get_strict(container, key)
         return value if type(value) is int else None
 
     check("records-slug", rec.get("slug") == SLUG)
@@ -932,7 +952,7 @@ def main(argv):
             ("lu_miss_sites",
              ["0x6366f6e", "0x636731f", "0x636739d", "0x63673cf"],
              "records-miss-sites")):
-        rows = rec.get(key)
+        rows = _get_strict(rec, key)
         if type(rows) is not list or any(type(r) is not dict for r in rows):
             raise ValueError("records %s is not an exact site list" % key)
         check(name, [r.get("site") for r in rows] == want)
@@ -994,9 +1014,9 @@ def main(argv):
             if j2 >= 0 and fdes[j2][0] <= va < fdes[j2][1]:
                 by_fde[fdes[j2]] += 1
         idx = tdata.find(b"\xe8", idx + 1)
-    rank_ok = all(by_fde.get((s, e), 0) == c for s, e, c in RANKING)
+    rank_ok = all(_get_strict(by_fde, (s, e), 0) == c for s, e, c in RANKING)
     check("raw-e8-ranking", rank_ok,
-          {("%x..%x" % (s, e)): by_fde.get((s, e), 0)
+          {("%x..%x" % (s, e)): _get_strict(by_fde, (s, e), 0)
            for s, e, _ in RANKING})
     four = sorted([f for f, c in by_fde.items() if c == 4])
     claimed_four = sorted([(s, e) for s, e, _ in RANKING if _ == 4])
