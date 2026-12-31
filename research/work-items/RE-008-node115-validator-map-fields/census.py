@@ -159,7 +159,7 @@ def run(folder, write):
     check(records[0]["symbol"] != records[1]["symbol"], "same source symbol")
     check(records[0]["target_body_sha256"] != records[1]["target_body_sha256"], "same target")
     doc = dict(target_sha256=SHA, records=records)
-    for name, raw in [("bodies.bin", bodies), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, raw in [("bodies.bin", bodies), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/name).write_bytes(raw)
         check((HERE/name).read_bytes() == raw, name)
