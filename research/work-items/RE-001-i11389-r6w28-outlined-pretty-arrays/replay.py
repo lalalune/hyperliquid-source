@@ -73,5 +73,5 @@ def main():
  result=measure();s=json.dumps(result,indent=2)+'\n'
  if args.write:(P/'measurements.json').write_text(s)
  else:assert json.loads((P/'measurements.json').read_text())==result
- print(json.dumps({'peer_counts':[len(g['matches']) for g in result['groups']],'source_match_count':result['source_match_count'],'controls':result['controls']},sort_keys=True))
+ print(json.dumps({'peer_counts':[len(g['matches']) for g in result['groups']],'source_match_count':result['source_match_count'],'controls':result['controls']},sort_keys=True), flush=True)
 if __name__=='__main__':main()
