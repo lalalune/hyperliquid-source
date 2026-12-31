@@ -30,6 +30,15 @@ GOT = (9, 41, 42)
 FETCH = ROOT / "research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/harness/Cargo.toml"
 
 
+def _strict_object_pairs_226_0334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, why):
     if not ok:
         raise ValueError(why)
@@ -348,7 +357,7 @@ def main():
         return controls(node, targets)
     if args:
         rebuild(node, targets, args == ["--write"])
-    records = json.loads((HERE / "records.json").read_text())["records"]
+    records = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_226_0334)["records"]
     blob = (HERE / "bodies.bin").read_bytes()
     check([r["start"] for r in records] == [t["va"] for t in targets], "records cover targets.json")
     total = same = 0
