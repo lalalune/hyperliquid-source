@@ -13,6 +13,15 @@ A, E, GOT = 0x3d2a6b0, 0x3d2a72a, 0x64df9f8
 CALLER, CALL = 0x3c48b40, 0x3c48f04
 require = lib.require
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def build():
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
         command = ['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked']
@@ -80,7 +89,7 @@ def main():
         (HERE/'body.bin').write_bytes(source)
         (HERE/'records.json').write_text(json.dumps(record,indent=2)+'\n')
     else:
-        require(json.loads((HERE/'records.json').read_text()) == record, 'records replay')
+        require(json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_224_0234) == record, 'records replay')
         require((HERE/'body.bin').read_bytes() == source, 'unlinked body replay')
     print('PASS two builds; caller',hex(CALL),'->',hex(A),'-> GOT',hex(GOT),'bcmp; 123 corruption controls; overlaps',len(overlaps))
     print(json.dumps(comparison,sort_keys=True))
