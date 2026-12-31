@@ -55,7 +55,7 @@ def windows():
 
 
 if __name__ == "__main__":
-    text = json.dumps(windows(), indent=1) + "\n"
+    text = json.dumps(windows(), indent=1, sort_keys=True) + "\n"
     if sys.argv[1:] == ["--write"]:
         SHARD.write_text(text)
     elif SHARD.read_text() != text:
