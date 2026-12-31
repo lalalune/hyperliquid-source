@@ -238,6 +238,11 @@ def site_a_sum(records):
     to 0 (the binary jumps past the loop with rbx 0)."""
     total = 0
     for v in records:
+        # The +0x10 field is a qword: a bool summed as 1 and
+        # a float crashed the mask raw, neither of which is
+        # a record field spelling. Read exact ints at width.
+        if type(v) is not int:
+            raise ValueError('record field must be an exact integer')
         total = (total + v) & 0xFFFFFFFFFFFFFFFF
     return total
 
