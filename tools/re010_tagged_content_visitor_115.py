@@ -650,6 +650,12 @@ class Machine:
         return r
 
     def cond(self, cc):
+        if cc in (0, 1, 12, 13, 14, 15) and self.flags['o'] is None:
+            # OF is undefined after a rotate/shift with masked count
+            # greater than 1 (Intel SDM) and is poisoned to None;
+            # a condition reading it (jo/jno/jl/jge/jle/jg) must halt
+            # instead of consuming None via the s != o comparison.
+            raise Fault("overflow flag read after an instruction that leaves OF undefined")
         f = self.flags
         v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
@@ -682,6 +688,10 @@ class Machine:
                 self.flags['c'] = int(cf)
                 if n == 1:
                     self.flags['o'] = int(bool(r >> (w - 1) & 1) != cf)
+                elif n > 1:
+                    # OF is undefined for a masked count > 1; poison
+                    # it instead of the definite 0 setf just wrote.
+                    self.flags['o'] = None
             # A zero count preserves flags and still writes at operand width.
             self.put(ins.a, w, r if n else v, nxt)
         elif op == 'bswap':
