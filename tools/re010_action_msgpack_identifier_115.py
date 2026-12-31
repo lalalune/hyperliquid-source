@@ -30,6 +30,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -458,7 +478,7 @@ class Copy:
         if img.plt_symbol(self.by_role['_Unwind_Resume']) != '_Unwind_Resume':
             raise Fault(f'{label}: last callee is not the _Unwind_Resume PLT stub')
         for slot in self.slots:
-            if slot not in SLOTS or img.relative.get(slot) != SLOTS[slot][1]:
+            if slot not in SLOTS or _get_strict(img.relative, slot) != SLOTS[slot][1]:
                 raise Fault(f'{label}: GOT slot {slot:#x} is not a known RELATIVE target')
         jt = [i for i in self.insns if i.op == 'lea' and i.b[5]]
         tables = [i.va + i.size + i.b[4] for i in jt]
@@ -511,7 +531,7 @@ class Machine:
         for _ in range(STEP_LIMIT):
             if not self.c.start <= pc < self.c.end:
                 raise Fault(f'left function at {pc:#x}')
-            ins = self.cache.get(pc)
+            ins = _get_strict(self.cache, pc)
             if ins is None:
                 raise Fault(f'jump into the middle of an instruction at {pc:#x}')
             self.trace.append(pc)
@@ -718,8 +738,8 @@ class Machine:
         r = self.r
         if ins.op == 'callr':
             slot = self.addr(ins.a, nxt)
-            name = SLOTS.get(slot, (None,))[0]
-            if name is None or self.img.relative.get(slot) != SLOTS[slot][1]:
+            name = _get_strict(SLOTS, slot, (None,))[0]
+            if name is None or _get_strict(self.img.relative, slot) != SLOTS[slot][1]:
                 raise Fault(f'indirect call through {slot:#x}')
             if name == 'any':
                 if (r[7], r[6]) != (OUT_BASE, DES_BASE):
@@ -742,7 +762,7 @@ class Machine:
             self.clobber()
             return None
         target = nxt + ins.b
-        role = self.c.role.get(target)
+        role = _get_strict(self.c.role, target)
         knob = self.knob
         if role in ('visit_map', 'visit_seq'):
             if self.where(r[7]) != 'tmp':
@@ -1130,7 +1150,7 @@ def generate(out_dir, data=None):
     kinds, listed = {}, 0
     for i, case, want, got_all in rows:
         inp, peek, depth, flag, knob = case
-        kinds[want[0][0]] = kinds.get(want[0][0], 0) + 1
+        kinds[want[0][0]] = _get_strict(kinds, want[0][0], 0) + 1
         # Every case is compared; the listing keeps every CASE_STRIDE-th one plus every
         # case whose result kind is rare (fewer than 400 cases), to bound the file size.
         if i % CASE_STRIDE and want[0][0] not in RARE_KINDS:
@@ -1155,7 +1175,7 @@ def generate(out_dir, data=None):
                 why = 'ud2 (table entry for a non-Marker tag)'
             else:
                 why = 'depth-restore overflow panic (map/seq visitor gets no deserializer)'
-            residue[why] = residue.get(why, 0) + (c.label == 'C1')
+            residue[why] = _get_strict(residue, why, 0) + (c.label == 'C1')
             lines.append(f'{c.label}\t{ins.va - c.start:#05x}\t{ins.op}\t{why}')
     (out / 'coverage.tsv').write_text('\n'.join(lines) + '\n')
     covered = {c.label: len([i for i in c.insns if i.va in cover[c.label]]) for c in copies}
