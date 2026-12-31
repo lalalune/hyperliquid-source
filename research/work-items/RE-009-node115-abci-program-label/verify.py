@@ -158,7 +158,7 @@ def main():
     print("map then default", diff)
     result = dict(target_sha256=d.SHA, source_sha256=d.digest(source.encode()), build=BUILD,
                   records=[record], alternate=diff, links=links(node, args.target))
-    for name, data in [("body.bin", code), ("compiled.json", (json.dumps(result, indent=2)+"\n").encode())]:
+    for name, data in [("body.bin", code), ("compiled.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data, name
