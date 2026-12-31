@@ -183,7 +183,7 @@ def main():
     record = dict(start=START, end=START+96, source_offset=0, source_body_sha256=digest(code),
                   target_body_sha256=digest(target), relocations=fields, unwind=rows,
                   target_hex=target.hex(), **metrics)
-    census = json.dumps(dict(target_sha256=SHA, records=[record]), indent=2) + "\n"
+    census = json.dumps(dict(target_sha256=SHA, records=[record]), indent=2, sort_keys=True) + "\n"
     for name, data in [("bodies.bin", code), ("census.json", census.encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(data)
