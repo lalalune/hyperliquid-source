@@ -61,7 +61,7 @@ def main():
         comparison=dict(target_va='0x230d060',target_length=379,target_sha256=sha(target),
           object_sha256=sha(objects[0]),raw_equal=target==mainbody,normalization='none',
           source_bodies=[dict(section=n,length=len(b),sha256=sha(b)) for n,b in bodies],relocations=rel)
-        save_or_check('comparison.json',json.dumps(comparison,indent=2)+'\n')
+        save_or_check('comparison.json',json.dumps(comparison,indent=2, sort_keys=True)+'\n')
         out=run(['objdump','-dr','-Mintel',str(obj)]).replace(str(obj),'helper.o')
         save_or_check('source-disassembly.txt','\n'.join(s.rstrip() for s in out.splitlines())+'\n')
         print('comparison:',json.dumps(comparison,sort_keys=True))
