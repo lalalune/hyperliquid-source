@@ -107,7 +107,7 @@ def write(packet, objdir):
            "bytes_total": sum(w["end"] - w["start"] for w in windows),
            "raw_equal_bytes": sum(w["raw_equal_bytes"] for w in windows), "unique_bodies": len(where),
            "not_selected": dict(skipped), "windows": windows}
-    (packet / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (packet / "census.json").write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
     for w in windows:
         print(hex(w["start"]), w["end"] - w["start"], "raw-equal", w["raw_equal_bytes"], w["operands"], w["symbol"][:170])
     print("windows", len(windows), "bytes", doc["bytes_total"], "not selected", doc["not_selected"])
