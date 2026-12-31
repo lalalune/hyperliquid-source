@@ -1,0 +1,2092 @@
+{
+ "schema_version": 1,
+ "component": "exchange",
+ "issue": "#3919",
+ "node_path": "artifacts/node/115/hl-node",
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (x86_64-unknown-linux-gnu)",
+ "build_flags": [
+  "cargo +1.95.0 rustc --release --offline --locked --target x86_64-unknown-linux-gnu -p exch",
+  "-- -C save-temps -C symbol-mangling-version=v0 -C linker=true -C codegen-units=4"
+ ],
+ "bodies_sha256": "c8ea759502caa12b21ff0323b74ce3387047770f3412fcf1913767a065a524e1",
+ "bodies_bytes": 5382,
+ "records": [
+  {
+   "id": "node115-i3919-exchange-convert-oi-caps-sim-2c4efa0",
+   "component": "exchange",
+   "variant": "SimAux",
+   "aux_perp_dexs_offset": "0x7c0",
+   "start": 46460832,
+   "end": 46463523,
+   "start_hex": "0x2c4efa0",
+   "end_hex": "0x2c4fa23",
+   "source_offset": 0,
+   "source_body_sha256": "0ac28329362a338feb37b3ca22677a60976e2f60fbd08fd5b52ffeab6a065fec",
+   "target_body_sha256": "e4f997779452541b93575d5bf3e234d0ffb3e517a7a6752c4a57c53e33976dfc",
+   "caller": {
+    "call_site": "0x2c490a3",
+    "function": "0x2c47660"
+   },
+   "comparison": {
+    "bytes": 2691,
+    "raw_equal_bytes": 2522,
+    "relocation_bytes": 172,
+    "non_relocation_bytes": 2519,
+    "equal_non_relocation_bytes": 2519,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "3ed8dcdf28eefe5b",
+    "fde_bytes": 84,
+    "lsda_bytes": 69,
+    "evidence": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/harness/Cargo.toml"
+   },
+   "unwind_details": {
+    "node_digest": "3ed8dcdf28eefe5b",
+    "compiled_digest": "3ed8dcdf28eefe5b",
+    "compiled_cfa_bytes": 68,
+    "node_cfa_bytes": 68,
+    "lsda_call_sites": 10
+   },
+   "relocations": [
+    {
+     "offset": 345,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 570,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 621,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 670,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 751,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 777,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 822,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 840,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 854,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 929,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 956,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 969,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 981,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 993,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1309,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1459,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1475,
+     "width": 4,
+     "kind": 2,
+     "addend": 44
+    },
+    {
+     "offset": 1486,
+     "width": 4,
+     "kind": 2,
+     "addend": 28
+    },
+    {
+     "offset": 1497,
+     "width": 4,
+     "kind": 2,
+     "addend": 12
+    },
+    {
+     "offset": 1509,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1604,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1624,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1707,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1718,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1811,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1965,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1985,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2059,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2070,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2111,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2255,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2311,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2414,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2433,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2449,
+     "width": 4,
+     "kind": 2,
+     "addend": 5
+    },
+    {
+     "offset": 2461,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2590,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2606,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2650,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2660,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2673,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2681,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2687,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x159",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x2448e50",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x23a",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::str::pattern::CharSearcher::next_match",
+     "node_va": "0x43cd290",
+     "basis": "compiled callee matches node outside its 4 relocations (754 B)"
+    },
+    {
+     "offset": "0x26d",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::PerpDexs::by_name [stand-in]",
+     "got_slot": "0x64e6a68",
+     "node_va": "0x446af70",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x29e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::coin_to_perp [stand-in]",
+     "got_slot": "0x64e69b8",
+     "node_va": "0x421a8b0",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x2ef",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::current_oi [stand-in]",
+     "got_slot": "0x64e7ca0",
+     "node_va": "0x4485840",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x309",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[0]",
+     "node_va": "0x459490",
+     "data_label": "f64(0.5)",
+     "data_hex": "000000000000e03f",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x336",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[1]",
+     "node_va": "0x459808",
+     "data_label": "f64(-2^63 / i64::MIN)",
+     "data_hex": "000000000000e0c3",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x348",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[2]",
+     "node_va": "0x459360",
+     "data_label": "f64(+2^63)",
+     "data_hex": "000000000000e043",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x356",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[3]",
+     "node_va": "0x458e50",
+     "data_label": "f64(0x43dfffffffffffff / i64::MAX-below)",
+     "data_hex": "ffffffffffffdf43",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x3a1",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "base_l1map::L1Map<u64, Option<u64>>::insert [stand-in]",
+     "node_va": "0x2dbefa0",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x3bc",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x3c9",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[1]",
+     "node_va": "0x459808",
+     "data_label": "f64(-2^63 / i64::MIN)",
+     "data_hex": "000000000000e0c3",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x3d5",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[2]",
+     "node_va": "0x459360",
+     "data_label": "f64(+2^63)",
+     "data_hex": "000000000000e043",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x3e1",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[3]",
+     "node_va": "0x458e50",
+     "data_label": "f64(0x43dfffffffffffff / i64::MAX-below)",
+     "data_hex": "ffffffffffffdf43",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x51d",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x5b3",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_malloc",
+     "got_slot": "0x64df480",
+     "node_va": "0x6355830",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x5c3",
+     "kind": 2,
+     "addend": 44,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x60e421",
+     "data_label": "long_err_str[48:64]",
+     "data_hex": "757272656e74206f70656e20696e7465",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x5ce",
+     "kind": 2,
+     "addend": 28,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x60e411",
+     "data_label": "long_err_str[32:48]",
+     "data_hex": "73742068616c66206f66207468652063",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x5d9",
+     "kind": 2,
+     "addend": 12,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x60e401",
+     "data_label": "long_err_str[16:32]",
+     "data_hex": "70206d757374206265206174206c6561",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x5e5",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x60e3f1",
+     "data_label": "long_err_str[0:16]",
+     "data_hex": "4f70656e20696e746572657374206361",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x644",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x658",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x2448e50",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x6ab",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x6b6",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x2448e50",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x713",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x7ad",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x7c1",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x2448e50",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x80b",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x816",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x2448e50",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x83f",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x8cf",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x907",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<u64, Option<u64>>::dying_next",
+     "node_va": "0x2447830",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x96e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x981",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_malloc",
+     "got_slot": "0x64df480",
+     "node_va": "0x6355830",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x991",
+     "kind": 2,
+     "addend": 5,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x60e43e",
+     "data_label": "short_err_str[9:25]",
+     "data_hex": "726573742063617020746f6f206c6f77",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x99d",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x60e435",
+     "data_label": "short_err_str[0:16]",
+     "data_hex": "4f70656e20696e746572657374206361",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0xa1e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0xa2e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "alloc::raw_vec::handle_error",
+     "got_slot": "0x64df498",
+     "node_va": "0x141e264",
+     "basis": "rust std/alloc panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0xa5a",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0xa64",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<base_l1map::L1MapIntoIter<Unval<String>, Option<Unval<u64>>>>",
+     "node_va": "0x2c92ae0",
+     "basis": "compiled callee matches node outside its 6 relocations (449 B)"
+    },
+    {
+     "offset": "0xa71",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<base_l1map::L1Map<u64, Option<u64>>>",
+     "node_va": "0x2c8f590",
+     "basis": "compiled callee matches node outside its 2 relocations (171 B)"
+    },
+    {
+     "offset": "0xa79",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "_Unwind_Resume",
+     "node_va": "0x63f0a50",
+     "basis": "external libunwind PLT thunk"
+    },
+    {
+     "offset": "0xa7f",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "node_va": "0x1680cab",
+     "basis": "rust std/alloc panic symbol (defined in sysroot rlib)"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3919-exchange-convert-oi-caps-live-55bbaf0",
+   "component": "exchange",
+   "variant": "LiveAux",
+   "aux_perp_dexs_offset": "0x1330",
+   "start": 89897712,
+   "end": 89900403,
+   "start_hex": "0x55bbaf0",
+   "end_hex": "0x55bc573",
+   "source_offset": 2691,
+   "source_body_sha256": "c74084f2684d88e80e426c6771dea65e6146db94eea91c481099696e56a83d86",
+   "target_body_sha256": "42417e1cbaa091cb2f8af35dfa36943c5ea449140c5077ca2b8b8bbb59427c56",
+   "caller": {
+    "call_site": "0x55ae463",
+    "function": "0x55aca20"
+   },
+   "comparison": {
+    "bytes": 2691,
+    "raw_equal_bytes": 2541,
+    "relocation_bytes": 172,
+    "non_relocation_bytes": 2519,
+    "equal_non_relocation_bytes": 2519,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "unwind": {
+    "result": "padding",
+    "record": "c005f7c389f25ac4",
+    "fde_bytes": 84,
+    "lsda_bytes": 69,
+    "evidence": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/harness/Cargo.toml"
+   },
+   "unwind_details": {
+    "node_digest": "3ed8dcdf28eefe5b",
+    "compiled_digest": "c005f7c389f25ac4",
+    "compiled_cfa_bytes": 72,
+    "node_cfa_bytes": 68,
+    "lsda_call_sites": 10
+   },
+   "relocations": [
+    {
+     "offset": 345,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 570,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 621,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 670,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 751,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 777,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 822,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 840,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 854,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 929,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 956,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 969,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 981,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 993,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1309,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1459,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1475,
+     "width": 4,
+     "kind": 2,
+     "addend": 44
+    },
+    {
+     "offset": 1486,
+     "width": 4,
+     "kind": 2,
+     "addend": 28
+    },
+    {
+     "offset": 1497,
+     "width": 4,
+     "kind": 2,
+     "addend": 12
+    },
+    {
+     "offset": 1509,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1604,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1624,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1707,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1718,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1811,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1965,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1985,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2059,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2070,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2111,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2255,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2311,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2414,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2433,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2449,
+     "width": 4,
+     "kind": 2,
+     "addend": 5
+    },
+    {
+     "offset": 2461,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2590,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2606,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2650,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2660,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2673,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2681,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2687,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x159",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x51dd330",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x23a",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::str::pattern::CharSearcher::next_match",
+     "node_va": "0x43cd290",
+     "basis": "compiled callee matches node outside its 4 relocations (754 B)"
+    },
+    {
+     "offset": "0x26d",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::PerpDexs::by_name [stand-in]",
+     "got_slot": "0x64e6a68",
+     "node_va": "0x446af70",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x29e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::coin_to_perp [stand-in]",
+     "got_slot": "0x64e69b8",
+     "node_va": "0x421a8b0",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x2ef",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::current_oi [stand-in]",
+     "got_slot": "0x64e7ca0",
+     "node_va": "0x4485840",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x309",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[0]",
+     "node_va": "0x459490",
+     "data_label": "f64(0.5)",
+     "data_hex": "000000000000e03f",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x336",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[1]",
+     "node_va": "0x459808",
+     "data_label": "f64(-2^63 / i64::MIN)",
+     "data_hex": "000000000000e0c3",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x348",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[2]",
+     "node_va": "0x459360",
+     "data_label": "f64(+2^63)",
+     "data_hex": "000000000000e043",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x356",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[3]",
+     "node_va": "0x458e50",
+     "data_label": "f64(0x43dfffffffffffff / i64::MAX-below)",
+     "data_hex": "ffffffffffffdf43",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x3a1",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "base_l1map::L1Map<u64, Option<u64>>::insert [stand-in]",
+     "node_va": "0x4dd3d10",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x3bc",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x3c9",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[1]",
+     "node_va": "0x459808",
+     "data_label": "f64(-2^63 / i64::MIN)",
+     "data_hex": "000000000000e0c3",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x3d5",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[2]",
+     "node_va": "0x459360",
+     "data_label": "f64(+2^63)",
+     "data_hex": "000000000000e043",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x3e1",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[3]",
+     "node_va": "0x458e50",
+     "data_label": "f64(0x43dfffffffffffff / i64::MAX-below)",
+     "data_hex": "ffffffffffffdf43",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x51d",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x5b3",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_malloc",
+     "got_slot": "0x64df480",
+     "node_va": "0x6355830",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x5c3",
+     "kind": 2,
+     "addend": 44,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x92a03b",
+     "data_label": "long_err_str[48:64]",
+     "data_hex": "757272656e74206f70656e20696e7465",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x5ce",
+     "kind": 2,
+     "addend": 28,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x92a02b",
+     "data_label": "long_err_str[32:48]",
+     "data_hex": "73742068616c66206f66207468652063",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x5d9",
+     "kind": 2,
+     "addend": 12,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x92a01b",
+     "data_label": "long_err_str[16:32]",
+     "data_hex": "70206d757374206265206174206c6561",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x5e5",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x92a00b",
+     "data_label": "long_err_str[0:16]",
+     "data_hex": "4f70656e20696e746572657374206361",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x644",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x658",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x51dd330",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x6ab",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x6b6",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x51dd330",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x713",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x7ad",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x7c1",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x51dd330",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x80b",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x816",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x51dd330",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x83f",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x8cf",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x907",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<u64, Option<u64>>::dying_next",
+     "node_va": "0x51da3a0",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x96e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x981",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_malloc",
+     "got_slot": "0x64df480",
+     "node_va": "0x6355830",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x991",
+     "kind": 2,
+     "addend": 5,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x92a058",
+     "data_label": "short_err_str[9:25]",
+     "data_hex": "726573742063617020746f6f206c6f77",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x99d",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x92a04f",
+     "data_label": "short_err_str[0:16]",
+     "data_hex": "4f70656e20696e746572657374206361",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0xa1e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0xa2e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "alloc::raw_vec::handle_error",
+     "got_slot": "0x64df498",
+     "node_va": "0x141e264",
+     "basis": "rust std/alloc panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0xa5a",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0xa64",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<base_l1map::L1MapIntoIter<Unval<String>, Option<Unval<u64>>>>",
+     "node_va": "0x562d400",
+     "basis": "compiled callee matches node outside its 6 relocations (449 B)"
+    },
+    {
+     "offset": "0xa71",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<base_l1map::L1Map<u64, Option<u64>>>",
+     "node_va": "0x562a860",
+     "basis": "compiled callee matches node outside its 2 relocations (171 B)"
+    },
+    {
+     "offset": "0xa79",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "_Unwind_Resume",
+     "node_va": "0x63f0a50",
+     "basis": "external libunwind PLT thunk"
+    },
+    {
+     "offset": "0xa7f",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "node_va": "0x1680cab",
+     "basis": "rust std/alloc panic symbol (defined in sysroot rlib)"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3919-exchange-convert-oi-caps-sim-55bc580",
+   "component": "exchange",
+   "variant": "SimAux",
+   "aux_perp_dexs_offset": "0x7c0",
+   "start": 89900416,
+   "end": 89903107,
+   "start_hex": "0x55bc580",
+   "end_hex": "0x55bd003",
+   "source_offset": 0,
+   "source_body_sha256": "0ac28329362a338feb37b3ca22677a60976e2f60fbd08fd5b52ffeab6a065fec",
+   "target_body_sha256": "3b3a038ff51530e80925d834b44f51d44717d0588c2a3361676dbef213dbb137",
+   "caller": {
+    "call_site": "0x55b4163",
+    "function": "0x55b2720"
+   },
+   "comparison": {
+    "bytes": 2691,
+    "raw_equal_bytes": 2541,
+    "relocation_bytes": 172,
+    "non_relocation_bytes": 2519,
+    "equal_non_relocation_bytes": 2519,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "3ed8dcdf28eefe5b",
+    "fde_bytes": 84,
+    "lsda_bytes": 69,
+    "evidence": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/harness/Cargo.toml"
+   },
+   "unwind_details": {
+    "node_digest": "3ed8dcdf28eefe5b",
+    "compiled_digest": "3ed8dcdf28eefe5b",
+    "compiled_cfa_bytes": 68,
+    "node_cfa_bytes": 68,
+    "lsda_call_sites": 10
+   },
+   "relocations": [
+    {
+     "offset": 345,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 570,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 621,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 670,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 751,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 777,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 822,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 840,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 854,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 929,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 956,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 969,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 981,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 993,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1309,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1459,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1475,
+     "width": 4,
+     "kind": 2,
+     "addend": 44
+    },
+    {
+     "offset": 1486,
+     "width": 4,
+     "kind": 2,
+     "addend": 28
+    },
+    {
+     "offset": 1497,
+     "width": 4,
+     "kind": 2,
+     "addend": 12
+    },
+    {
+     "offset": 1509,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1604,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1624,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1707,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1718,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1811,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1965,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1985,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2059,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2070,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2111,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2255,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2311,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2414,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2433,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2449,
+     "width": 4,
+     "kind": 2,
+     "addend": 5
+    },
+    {
+     "offset": 2461,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2590,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2606,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2650,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2660,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2673,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2681,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2687,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x159",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x51dd330",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x23a",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::str::pattern::CharSearcher::next_match",
+     "node_va": "0x43cd290",
+     "basis": "compiled callee matches node outside its 4 relocations (754 B)"
+    },
+    {
+     "offset": "0x26d",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::PerpDexs::by_name [stand-in]",
+     "got_slot": "0x64e6a68",
+     "node_va": "0x446af70",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x29e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::coin_to_perp [stand-in]",
+     "got_slot": "0x64e69b8",
+     "node_va": "0x421a8b0",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x2ef",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::current_oi [stand-in]",
+     "got_slot": "0x64e7ca0",
+     "node_va": "0x4485840",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x309",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[0]",
+     "node_va": "0x459490",
+     "data_label": "f64(0.5)",
+     "data_hex": "000000000000e03f",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x336",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[1]",
+     "node_va": "0x459808",
+     "data_label": "f64(-2^63 / i64::MIN)",
+     "data_hex": "000000000000e0c3",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x348",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[2]",
+     "node_va": "0x459360",
+     "data_label": "f64(+2^63)",
+     "data_hex": "000000000000e043",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x356",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[3]",
+     "node_va": "0x458e50",
+     "data_label": "f64(0x43dfffffffffffff / i64::MAX-below)",
+     "data_hex": "ffffffffffffdf43",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x3a1",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "base_l1map::L1Map<u64, Option<u64>>::insert [stand-in]",
+     "node_va": "0x4dd3d10",
+     "basis": "stand-in interface only (callee body not reconstructed here)"
+    },
+    {
+     "offset": "0x3bc",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x3c9",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[1]",
+     "node_va": "0x459808",
+     "data_label": "f64(-2^63 / i64::MIN)",
+     "data_hex": "000000000000e0c3",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x3d5",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[2]",
+     "node_va": "0x459360",
+     "data_label": "f64(+2^63)",
+     "data_hex": "000000000000e043",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x3e1",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.cst8[3]",
+     "node_va": "0x458e50",
+     "data_label": "f64(0x43dfffffffffffff / i64::MAX-below)",
+     "data_hex": "ffffffffffffdf43",
+     "basis": "exact 8-byte IEEE-754 f64 constant in .rodata"
+    },
+    {
+     "offset": "0x51d",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x5b3",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_malloc",
+     "got_slot": "0x64df480",
+     "node_va": "0x6355830",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x5c3",
+     "kind": 2,
+     "addend": 44,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x92a03b",
+     "data_label": "long_err_str[48:64]",
+     "data_hex": "757272656e74206f70656e20696e7465",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x5ce",
+     "kind": 2,
+     "addend": 28,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x92a02b",
+     "data_label": "long_err_str[32:48]",
+     "data_hex": "73742068616c66206f66207468652063",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x5d9",
+     "kind": 2,
+     "addend": 12,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x92a01b",
+     "data_label": "long_err_str[16:32]",
+     "data_hex": "70206d757374206265206174206c6561",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x5e5",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x92a00b",
+     "data_label": "long_err_str[0:16]",
+     "data_hex": "4f70656e20696e746572657374206361",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x644",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x658",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x51dd330",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x6ab",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x6b6",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x51dd330",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x713",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x7ad",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x7c1",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x51dd330",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x80b",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x816",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<Unval<String>, Option<Unval<u64>>>::dying_next",
+     "node_va": "0x51dd330",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x83f",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x8cf",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x907",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<u64, Option<u64>>::dying_next",
+     "node_va": "0x51da3a0",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x96e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x981",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_malloc",
+     "got_slot": "0x64df480",
+     "node_va": "0x6355830",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0x991",
+     "kind": 2,
+     "addend": 5,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x92a058",
+     "data_label": "short_err_str[9:25]",
+     "data_hex": "726573742063617020746f6f206c6f77",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0x99d",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": ".rodata.str",
+     "node_va": "0x92a04f",
+     "data_label": "short_err_str[0:16]",
+     "data_hex": "4f70656e20696e746572657374206361",
+     "basis": "exact 16-byte UTF-8 error literal slice in .rodata"
+    },
+    {
+     "offset": "0xa1e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0xa2e",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "alloc::raw_vec::handle_error",
+     "got_slot": "0x64df498",
+     "node_va": "0x141e264",
+     "basis": "rust std/alloc panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0xa5a",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "node_va": "0x635de30",
+     "basis": "extern C jemalloc ABI symbol (defined outside build)"
+    },
+    {
+     "offset": "0xa64",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<base_l1map::L1MapIntoIter<Unval<String>, Option<Unval<u64>>>>",
+     "node_va": "0x562d400",
+     "basis": "compiled callee matches node outside its 6 relocations (449 B)"
+    },
+    {
+     "offset": "0xa71",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "core::ptr::drop_in_place<base_l1map::L1Map<u64, Option<u64>>>",
+     "node_va": "0x562a860",
+     "basis": "compiled callee matches node outside its 2 relocations (171 B)"
+    },
+    {
+     "offset": "0xa79",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "_Unwind_Resume",
+     "node_va": "0x63f0a50",
+     "basis": "external libunwind PLT thunk"
+    },
+    {
+     "offset": "0xa7f",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "node_va": "0x1680cab",
+     "basis": "rust std/alloc panic symbol (defined in sysroot rlib)"
+    }
+   ]
+  }
+ ]
+}

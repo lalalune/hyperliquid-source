@@ -1,0 +1,110 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3919-exchange-convert-oi-caps-sim-2c4efa0",
+   "label": "Exchange<SimAux>::convert_oi_caps: validate coin & cap, check >= 1_000_000 and >= half current_oi, insert into L1Map (0x2c4efa0, perp_dexs +0x7c0) [stand-in callees: L1Map::insert, PerpDexs::by_name, coin_to_perp, current_oi]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 46460832,
+   "end": 46463523,
+   "target_body_sha256": "e4f997779452541b93575d5bf3e234d0ffb3e517a7a6752c4a57c53e33976dfc",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2691,
+    "body_sha256": "0ac28329362a338feb37b3ca22677a60976e2f60fbd08fd5b52ffeab6a065fec"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness, release profile, overflow checks, ThinLTO, codegen-units=4, unplaced object",
+   "boundary_basis": "Complete #115 FDE (2,691 B), equal CFA program and 10-site LSDA (3ed8dcdf28eefe5b), all 43 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "3ed8dcdf28eefe5b",
+    "fde_bytes": 84,
+    "lsda_bytes": 69,
+    "evidence": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/harness/Cargo.toml"
+   }
+  },
+  {
+   "id": "node115-i3919-exchange-convert-oi-caps-live-55bbaf0",
+   "label": "Exchange<LiveAux>::convert_oi_caps: validate coin & cap, check >= 1_000_000 and >= half current_oi, insert into L1Map (0x55bbaf0, perp_dexs +0x1330) [stand-in callees: L1Map::insert, PerpDexs::by_name, coin_to_perp, current_oi]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89897712,
+   "end": 89900403,
+   "target_body_sha256": "42417e1cbaa091cb2f8af35dfa36943c5ea449140c5077ca2b8b8bbb59427c56",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 2691,
+    "length": 2691,
+    "body_sha256": "c74084f2684d88e80e426c6771dea65e6146db94eea91c481099696e56a83d86"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness, release profile, overflow checks, ThinLTO, codegen-units=4, unplaced object",
+   "boundary_basis": "Complete #115 FDE (2,691 B), matching CFA program and 10-site LSDA (last-FDE 4-byte DW_CFA_nop padding, c005f7c389f25ac4), all 43 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "padding",
+    "record": "c005f7c389f25ac4",
+    "fde_bytes": 84,
+    "lsda_bytes": 69,
+    "evidence": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/harness/Cargo.toml"
+   }
+  },
+  {
+   "id": "node115-i3919-exchange-convert-oi-caps-sim-55bc580",
+   "label": "Exchange<SimAux>::convert_oi_caps: validate coin & cap, check >= 1_000_000 and >= half current_oi, insert into L1Map (0x55bc580, perp_dexs +0x7c0) [stand-in callees: L1Map::insert, PerpDexs::by_name, coin_to_perp, current_oi]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89900416,
+   "end": 89903107,
+   "target_body_sha256": "3b3a038ff51530e80925d834b44f51d44717d0588c2a3361676dbef213dbb137",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2691,
+    "body_sha256": "0ac28329362a338feb37b3ca22677a60976e2f60fbd08fd5b52ffeab6a065fec"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness, release profile, overflow checks, ThinLTO, codegen-units=4, unplaced object",
+   "boundary_basis": "Complete #115 FDE (2,691 B), equal CFA program and 10-site LSDA (3ed8dcdf28eefe5b), all 43 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "3ed8dcdf28eefe5b",
+    "fde_bytes": 84,
+    "lsda_bytes": 69,
+    "evidence": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-oi-caps-convert-115/harness/Cargo.toml"
+   }
+  }
+ ]
+}
