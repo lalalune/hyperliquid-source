@@ -118,6 +118,13 @@ def lower_bound(records, key):
     # leaves the key itself unread.
     if type(records) is not list:
         raise ValueError("records must be an exact list")
+    # The lower-bound walk is only meaningful on a range
+    # ordered by the record comparison: on unsorted records
+    # present() returned False for a record the range holds
+    # instead of refusing the malformed range.
+    for _i in range(len(records) - 1):
+        if record_less(records[_i + 1], records[_i]):
+            raise ValueError("records are not in sorted order")
     # 0x5d5ad4f skips the key loads for an empty interval.
     first, count = 0, len(records)
     while count > 0:
