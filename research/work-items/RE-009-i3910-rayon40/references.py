@@ -29,4 +29,4 @@ def capture(archive):
 
 if __name__=="__main__":
     rows = capture(Path(sys.argv[1]))
-    Path(sys.argv[2]).write_text(json.dumps(rows,indent=2)+"\n")
+    Path(sys.argv[2]).write_text(json.dumps(rows,indent=2, sort_keys=True)+"\n")
