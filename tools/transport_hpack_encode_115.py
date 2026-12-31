@@ -2135,7 +2135,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True, help="work-item folder that receives every generated evidence file")
     args = parser.parse_args(argv)
     measure = build(args.out)
-    print(json.dumps({key: measure[key] for key in ("cases", "negative_controls", "negative_detected", "equivalent")}))
+    print(json.dumps({key: measure[key] for key in ("cases", "negative_controls", "negative_detected", "equivalent")}, sort_keys=True))
     return 0
 
 
