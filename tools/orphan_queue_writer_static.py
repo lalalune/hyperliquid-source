@@ -500,16 +500,16 @@ def frame_lines():
 def generate(records):
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True) + '\n', newline="\n")
     (OUT / 'frames.txt').write_text(
-        '\n'.join(frame_lines()) + '\n')
+        '\n'.join(frame_lines()) + '\n', newline="\n")
     for name, va in BODIES.items():
         fde = fde_of(fde_table(), va)
         text = subprocess.run(
             ['objdump', '-d', '--start-address=%#x' % fde[0],
              '--stop-address=%#x' % fde[1], str(TARGET)],
             capture_output=True, text=True).stdout
-        (OUT / ('%s.objdump.txt' % name)).write_text(text)
+        (OUT / ('%s.objdump.txt' % name)).write_text(text, newline="\n")
 
 
 def main(argv):
