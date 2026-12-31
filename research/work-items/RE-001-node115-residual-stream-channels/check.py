@@ -254,7 +254,7 @@ def register(doc, files):
     lib['upsert_windows'](windows, shard=str(shard),
                           evidence={str(f): digest(b) for f, b in files.items()})
     if pretty:
-        shard.write_text(json.dumps(json.loads(shard.read_bytes()), indent=2)+'\n')
+        shard.write_text(json.dumps(json.loads(shard.read_bytes()), indent=2, sort_keys=True)+'\n')
 
 
 if __name__ == '__main__':
@@ -264,7 +264,7 @@ if __name__ == '__main__':
     ap.add_argument('--register', action='store_true')
     args = ap.parse_args()
     doc, blob = check(args.root)
-    files = {P/'comparison.json': (json.dumps(doc, indent=2)+'\n').encode(), P/'bodies.bin': blob}
+    files = {P/'comparison.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode(), P/'bodies.bin': blob}
     if args.register:
         register(doc, files)
     else:
