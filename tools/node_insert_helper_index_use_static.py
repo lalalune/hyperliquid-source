@@ -98,6 +98,23 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT
@@ -842,7 +859,7 @@ def analyze(data, binary=TARGET):
         length = next_va[va] - va if va in next_va else 5
         if 'rip' in ops:
             slot = resolve_slot(body, start, va, length)
-            slot_calls.setdefault(slot, []).append(va)
+            _setdefault_strict(slot_calls, slot, []).append(va)
         else:
             direct_calls[va] = branch_target(ops)
     require(slot_calls == HELPER_SLOT_CALLS,
@@ -1093,8 +1110,7 @@ def analyze(data, binary=TARGET):
                 continue
             length = lnext[va] - va if va in lnext else 6
             if 'rip' in ops:
-                lslot.setdefault(
-                    resolve_slot(lbody, lstart, va, length), []).append(va)
+                _setdefault_strict(lslot, resolve_slot(lbody, lstart, va, length), []).append(va)
             else:
                 direct[va] = branch_target(ops)
         require(direct == spec['materialisation_calls'],
