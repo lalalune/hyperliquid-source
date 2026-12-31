@@ -34,6 +34,15 @@ EXPECTED = {
 }
 
 
+def _strict_object_pairs_226_0334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def callee_sizes(out):
     import subprocess
     table = {}
@@ -136,7 +145,7 @@ def analyze(code=None, relocs=None, unit=None, symbol=None, sizes=None):
     im = load_image(ROOT / 'artifacts/node/115/hl-node')
     require(im.exact_fde(START) == (START, START + SIZE), 'FDE extent')
     if code is None:
-        old = json.loads((HERE / 'records.json').read_text())
+        old = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_226_0334)
         code = (HERE / 'rebuilt.bin').read_bytes()
         relocs = [dict(offset=r['offset'], width=4, kind=r['kind'], addend=r['addend'], symbol=r['symbol']) for r in old['source_relocations']]
         unit, symbol = old['codegen_unit'], old['source_symbol']
