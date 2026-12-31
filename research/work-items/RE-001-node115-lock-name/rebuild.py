@@ -218,7 +218,7 @@ def run(out):
     output = dict(target_sha256=sha(image), compiler=subprocess.check_output(["rustc","+1.95.0","-vV"], text=True).strip(),
                   lockfile_sha256=sha((HERE/"Cargo.lock").read_bytes()), fields=fields, windows=[packet,*others],
                   rotation_control=changed["non_relocation_difference_offsets"])
-    (out/"comparison.json").write_text(json.dumps(output,indent=2)+"\n")
+    (out/"comparison.json").write_text(json.dumps(output,indent=2, sort_keys=True)+"\n")
     (out/"formatter.bin").write_bytes(raw)
     print(f"{len(raw)} formatter bytes, {len(edges)} bound operands, {len(fields)} field references, {len(others)} companion FDEs")
 
