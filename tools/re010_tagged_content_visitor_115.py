@@ -30,6 +30,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -505,7 +525,7 @@ class Fn:
             if i.op == 'callr':
                 slot = i.va + i.size + i.a[4]
                 r = reloc_name(img, slot)
-                if r is None or r[0] != 'relative' or SLOTS.get(role) != r[1]:
+                if r is None or r[0] != 'relative' or _get_strict(SLOTS, role) != r[1]:
                     raise Fault(f'{self.start:#x}: GOT slot {slot:#x} is not the {role} target')
                 t = r[1]
             else:
@@ -567,7 +587,7 @@ class Machine:
             for _ in range(case.get('steps', 4000)):
                 if not self.f.start <= pc < self.f.end:
                     raise Fault(f'left function at {pc:#x}')
-                ins = self.f.cache.get(pc)
+                ins = _get_strict(self.f.cache, pc)
                 if ins is None:
                     raise Fault(f'jump into the middle of an instruction at {pc:#x}')
                 self.trace.append(pc)
@@ -1215,7 +1235,7 @@ def generate(out_dir, data=None, huge=True):
     img = Image(data)
     fns, anchors = [], {}
     for row in FUNCS:
-        f = Fn(img, row, anchors.get(row[0]))
+        f = Fn(img, row, _get_strict(anchors, row[0]))
         anchors.setdefault(row[0], f)
         fns.append(f)
     cases = all_cases(huge)
@@ -1277,7 +1297,7 @@ def generate(out_dir, data=None, huge=True):
     for f in (anchors['map'], anchors['seq']):
         for site in image_sites(f):
             res = run_image_mutant(data, img, f, site, small)
-            ik[res] = ik.get(res, 0) + 1
+            ik[res] = _get_strict(ik, res, 0) + 1
             total += 1
             mt.append(f'image\t{f.form} {site[2]} byte {site[0]:#x} xor {site[1]:#x}\t{res}')
     summary['image_mutants'] = dict(sorted(ik.items()), total=total)
