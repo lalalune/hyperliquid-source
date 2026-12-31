@@ -706,7 +706,7 @@ def generate(out_dir):
     rs += ['        _ => Err(Error::unknown_variant(value, VARIANTS)), // VARIANTS.len() == 92',
            '    }', '}']
     files = {
-        'summary.json': json.dumps(summary, indent=2, sort_keys=True) + '\n',
+        'summary.json': json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n',
         'names.tsv': '\n'.join(name_rows) + '\n',
         'length-switch.tsv': '\n'.join(table_rows) + '\n',
         'cases.tsv': '\n'.join(case_rows) + '\n',
