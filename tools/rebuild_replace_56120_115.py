@@ -234,6 +234,8 @@ def apply(dest, src_a, src_b, singleton, emit):
 
 def _validate_cleanup(new, dest, events):
     _validate_events(events)
+    if getattr(new, "_cleanup_done", False):
+        raise ValueError("new object cleanup already ran")
     if type(new) is not NewObject:
         raise TypeError("new must be an exact NewObject")
     if type(new.sub) is not SubObject:
@@ -250,6 +252,7 @@ def _validate_cleanup(new, dest, events):
 def cleanup_full(new, dest, events):
     """Landing pad at 0x5d5624f + resume path."""
     _validate_cleanup(new, dest, events)
+    new._cleanup_done = True
     release(new.b1, events)
     new.sub.table = MIDDLE_TABLE
     release(new.sub.a1, events)
@@ -261,6 +264,7 @@ def cleanup_full(new, dest, events):
 def cleanup_delete(new, dest, events):
     """Landing pad at 0x5d56261 + resume path."""
     _validate_cleanup(new, dest, events)
+    new._cleanup_done = True
     events.append(("delete_new", 0x58))
     cleanup_resume(dest, events)
 
