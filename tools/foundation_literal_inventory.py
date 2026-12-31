@@ -16,6 +16,21 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _is_file_strict(path):
+    """path.is_file() refusing an empty/collapsed path.
+
+    A computed path that silently collapsed to "" becomes
+    Path("") == Path("."), so is_file() quietly judges the
+    current working directory instead of the intended path.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("is_file path is empty/collapsed to '.'; refusing to judge the current directory")
+    return path.is_file()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_REL = 'artifacts/node/115/hl-node'
 TARGET = ROOT / TARGET_REL
@@ -70,7 +85,7 @@ def sha256_file(path):
     require(type(path) is str or isinstance(path, Path),
             'path must be an exact path spelling')
     path = Path(path)
-    require(path.is_file(), 'not a regular file: %s' % path)
+    require(_is_file_strict(path), 'not a regular file: %s' % path)
     digest = hashlib.sha256()
     with open(path, 'rb') as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b''):
