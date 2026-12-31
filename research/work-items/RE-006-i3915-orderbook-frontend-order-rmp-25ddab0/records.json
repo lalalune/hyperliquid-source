@@ -1,0 +1,595 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-006-i3915-orderbook-frontend-order-rmp-25ddab0",
+  "issue": "#3915",
+  "component": "orderbook",
+  "target": "node115",
+  "target_binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": {
+    "opt_level": 3,
+    "codegen_units": 16,
+    "lto": "thin",
+    "overflow_checks": true,
+    "crate_type": "cdylib"
+  },
+  "determinism": {
+    "pass_a_body_sha256": "f769d2671bf946d3c0442462957bbb902e12e9234b0cb83c288a97adc20c17e3",
+    "pass_b_body_sha256": "f769d2671bf946d3c0442462957bbb902e12e9234b0cb83c288a97adc20c17e3",
+    "equal": true
+  },
+  "window": {
+    "id": "node115-orderbook-frontend-order-rmp-25ddab0",
+    "start": 39705264,
+    "end": 39706406,
+    "start_hex": "0x25ddab0",
+    "end_hex": "0x25ddf26",
+    "length": 1142,
+    "symbol": "_ZN39hl_node115_orderbook_frontend_order_rmp9order_mod1_122_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_orderbook_frontend_order_rmp..order_mod..FrontendOrder$GT$9serialize17h3d2657a51dcd4e43E",
+    "target_body_sha256": "885ff98802ea751ec22313e907885e7e32cbf22277dc26fda1987942d8cc8039",
+    "body_sha256": "f769d2671bf946d3c0442462957bbb902e12e9234b0cb83c288a97adc20c17e3",
+    "relocation_count": 43,
+    "relocation_bytes": 172,
+    "non_relocation_bytes": 970,
+    "non_relocation_diffs": 0,
+    "relocation_qualified": true,
+    "relocations": [
+      {
+        "offset": 42,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3rmp6encode13write_map_len17h5c9e68363126e93bE"
+      },
+      {
+        "offset": 106,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3rmp6encode15write_array_len17h3972a393d8659532E"
+      },
+      {
+        "offset": 131,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".Lanon.efd4fbe4452a23832026285e3849f7b9.1"
+      },
+      {
+        "offset": 144,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3rmp6encode3str9write_str17h8a9d120cd9a40d9dE"
+      },
+      {
+        "offset": 170,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3rmp6encode3str9write_str17h8a9d120cd9a40d9dE"
+      },
+      {
+        "offset": 194,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".Lanon.efd4fbe4452a23832026285e3849f7b9.2"
+      },
+      {
+        "offset": 207,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3rmp6encode3str9write_str17h8a9d120cd9a40d9dE"
+      },
+      {
+        "offset": 234,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": "anon.ec69b04ff829474ec20fe4de2d89c979.14.llvm.2253897343075400317"
+      },
+      {
+        "offset": 243,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": "anon.ec69b04ff829474ec20fe4de2d89c979.13.llvm.2253897343075400317"
+      },
+      {
+        "offset": 256,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3rmp6encode3str9write_str17h8a9d120cd9a40d9dE"
+      },
+      {
+        "offset": 280,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 293,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3rmp6encode3str9write_str17h8a9d120cd9a40d9dE"
+      },
+      {
+        "offset": 320,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "float_to_string"
+      },
+      {
+        "offset": 341,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3rmp6encode3str9write_str17h8a9d120cd9a40d9dE"
+      },
+      {
+        "offset": 368,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "sdallocx"
+      },
+      {
+        "offset": 408,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 421,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3rmp6encode3str9write_str17h8a9d120cd9a40d9dE"
+      },
+      {
+        "offset": 448,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN99_$LT$hl_node115_orderbook_frontend_order_rmp..FloatString$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h4d51c95feb1e7076E"
+      },
+      {
+        "offset": 473,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 486,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3rmp6encode3str9write_str17h8a9d120cd9a40d9dE"
+      },
+      {
+        "offset": 513,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3rmp6encode4uint10write_uint17he15096cd38f1a557E"
+      },
+      {
+        "offset": 545,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 571,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".Lanon.efd4fbe4452a23832026285e3849f7b9.7"
+      },
+      {
+        "offset": 589,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 615,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 633,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 660,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 678,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 706,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 732,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 750,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 776,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 794,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 820,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 838,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 865,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 883,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 908,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 926,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 951,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 972,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 1130,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "sdallocx"
+      },
+      {
+        "offset": 1138,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      }
+    ],
+    "verified_literals": [
+      {
+        "offset": 131,
+        "target_va": "0x459ec0",
+        "literal": "coin"
+      },
+      {
+        "offset": 194,
+        "target_va": "0x45a034",
+        "literal": "side"
+      },
+      {
+        "offset": 234,
+        "target_va": "0x5f3ed7",
+        "literal": "A"
+      },
+      {
+        "offset": 243,
+        "target_va": "0x5f3ed3",
+        "literal": "B"
+      },
+      {
+        "offset": 280,
+        "target_va": "0x5f1602",
+        "literal": "limitPx"
+      },
+      {
+        "offset": 408,
+        "target_va": "0x5f15d8",
+        "literal": "sz"
+      },
+      {
+        "offset": 473,
+        "target_va": "0x5f14b4",
+        "literal": "oid"
+      },
+      {
+        "offset": 571,
+        "target_va": "0x456b20",
+        "literal": "triggerCondition"
+      },
+      {
+        "offset": 615,
+        "target_va": "0x5f1847",
+        "literal": "isTrigger"
+      },
+      {
+        "offset": 660,
+        "target_va": "0x5f1850",
+        "literal": "triggerPx"
+      },
+      {
+        "offset": 732,
+        "target_va": "0x5f1859",
+        "literal": "isPositionTpsl"
+      },
+      {
+        "offset": 776,
+        "target_va": "0x5f15da",
+        "literal": "reduceOnly"
+      },
+      {
+        "offset": 820,
+        "target_va": "0x5f1867",
+        "literal": "orderType"
+      },
+      {
+        "offset": 865,
+        "target_va": "0x5f1870",
+        "literal": "origSz"
+      },
+      {
+        "offset": 908,
+        "target_va": "0x5f14a3",
+        "literal": "tif"
+      },
+      {
+        "offset": 951,
+        "target_va": "0x5f15fd",
+        "literal": "cloid"
+      }
+    ],
+    "verified_calls": [
+      {
+        "offset": 42,
+        "target_va": "0x25e7670",
+        "callee": "rmp::encode::write_map_len",
+        "got": false
+      },
+      {
+        "offset": 106,
+        "target_va": "0x25e7940",
+        "callee": "rmp::encode::write_array_len",
+        "got": false
+      },
+      {
+        "offset": 144,
+        "target_va": "0x25e8750",
+        "callee": "rmp::encode::str::write_str",
+        "got": false
+      },
+      {
+        "offset": 170,
+        "target_va": "0x25e8750",
+        "callee": "rmp::encode::str::write_str",
+        "got": false
+      },
+      {
+        "offset": 207,
+        "target_va": "0x25e8750",
+        "callee": "rmp::encode::str::write_str",
+        "got": false
+      },
+      {
+        "offset": 256,
+        "target_va": "0x25e8750",
+        "callee": "rmp::encode::str::write_str",
+        "got": false
+      },
+      {
+        "offset": 293,
+        "target_va": "0x25e8750",
+        "callee": "rmp::encode::str::write_str",
+        "got": false
+      },
+      {
+        "offset": 320,
+        "target_va": "0x64e5bd8",
+        "callee": "float_to_string@GOT",
+        "got": true
+      },
+      {
+        "offset": 341,
+        "target_va": "0x25e8750",
+        "callee": "rmp::encode::str::write_str",
+        "got": false
+      },
+      {
+        "offset": 368,
+        "target_va": "0x64df4a0",
+        "callee": "sdallocx@GOT",
+        "got": true
+      },
+      {
+        "offset": 421,
+        "target_va": "0x25e8750",
+        "callee": "rmp::encode::str::write_str",
+        "got": false
+      },
+      {
+        "offset": 448,
+        "target_va": "0x24a5a00",
+        "callee": "FloatString::serialize",
+        "got": false
+      },
+      {
+        "offset": 486,
+        "target_va": "0x25e8750",
+        "callee": "rmp::encode::str::write_str",
+        "got": false
+      },
+      {
+        "offset": 513,
+        "target_va": "0x25e9c70",
+        "callee": "rmp::encode::uint::write_uint",
+        "got": false
+      },
+      {
+        "offset": 545,
+        "target_va": "0x260f880",
+        "callee": "Compound::serialize_field<u64>(timestamp)",
+        "got": false
+      },
+      {
+        "offset": 589,
+        "target_va": "0x260e1b0",
+        "callee": "Compound::serialize_field<String>",
+        "got": false
+      },
+      {
+        "offset": 633,
+        "target_va": "0x260f110",
+        "callee": "Compound::serialize_field<bool>",
+        "got": false
+      },
+      {
+        "offset": 678,
+        "target_va": "0x260f230",
+        "callee": "Compound::serialize_field<FloatString>",
+        "got": false
+      },
+      {
+        "offset": 706,
+        "target_va": "0x260f920",
+        "callee": "Compound::serialize_field<Vec<FrontendOrder>>(children)",
+        "got": false
+      },
+      {
+        "offset": 750,
+        "target_va": "0x260f110",
+        "callee": "Compound::serialize_field<bool>",
+        "got": false
+      },
+      {
+        "offset": 794,
+        "target_va": "0x260f110",
+        "callee": "Compound::serialize_field<bool>",
+        "got": false
+      },
+      {
+        "offset": 838,
+        "target_va": "0x260e1b0",
+        "callee": "Compound::serialize_field<String>",
+        "got": false
+      },
+      {
+        "offset": 883,
+        "target_va": "0x260f230",
+        "callee": "Compound::serialize_field<FloatString>",
+        "got": false
+      },
+      {
+        "offset": 926,
+        "target_va": "0x260f420",
+        "callee": "Compound::serialize_field<Option<Tif>>",
+        "got": false
+      },
+      {
+        "offset": 972,
+        "target_va": "0x260e230",
+        "callee": "Compound::serialize_field<Option<Cloid>>",
+        "got": false
+      },
+      {
+        "offset": 1130,
+        "target_va": "0x64df4a0",
+        "callee": "sdallocx@GOT",
+        "got": true
+      },
+      {
+        "offset": 1138,
+        "target_va": "0x63f0a50",
+        "callee": "_Unwind_Resume@plt",
+        "got": false
+      }
+    ],
+    "unwind": {
+      "result": "equal",
+      "record": "8804db858db40791",
+      "fde_bytes": 72,
+      "lsda_bytes": 21,
+      "evidence": "research/work-items/RE-006-i3915-orderbook-frontend-order-rmp-25ddab0/records.json",
+      "harness": "research/work-items/RE-006-i3915-orderbook-frontend-order-rmp-25ddab0/harness",
+      "symbol": "_ZN39hl_node115_orderbook_frontend_order_rmp9order_mod1_122_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_orderbook_frontend_order_rmp..order_mod..FrontendOrder$GT$9serialize17h3d2657a51dcd4e43E"
+    }
+  }
+}
