@@ -28,6 +28,15 @@ WINDOWS = [
 # The harness callee in each call field must name the same #115 function in every window.
 CALLEES = {"hash": 0x4717440, "find_user_states": 0x3EE6740, "find_spot_users": 0x3EE69C0}
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def hasher_writes_key_only(read):
     start, n = CALLEES["hash"], 0x80
     body = read(start, n)
@@ -153,7 +162,7 @@ def write(objdir):
 
 
 def register():
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_219_0004)
     rel = HERE.relative_to(ROOT).as_posix()
     index_path = ROOT / "research/byte-windows.json"
     index = json.loads(index_path.read_text())
