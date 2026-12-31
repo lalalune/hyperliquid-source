@@ -79,11 +79,11 @@ record=dict(target_sha256=v.SHA,base=BASE,source_sha256=v.sha(source.encode()),c
             target_slots={hex(a):hex(b) for a,b in slots.items()},cfi=v.cfi(frame).hex(),
             cfg_edges=cfg,two_builds_identical=True,tests='7 passed',compiled_mutants_rejected=mutants,
             prior_comparator_controls=19,unique_coverage_increment=0)
-record=json.loads(json.dumps(record))
-(W/'comparison.json').write_text(json.dumps(record,indent=2)+'\n')
+record=json.loads(json.dumps(record, sort_keys=True))
+(W/'comparison.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
 (W/'compiler.hex').write_text(body.hex()+'\n')
 if (P/'comparison.json').exists(): assert json.loads((P/'comparison.json').read_text())==record
 if (P/'compiler.hex').exists(): assert (P/'compiler.hex').read_text()==body.hex()+'\n'
 print(tests.strip())
-print(json.dumps(record,indent=2))
+print(json.dumps(record,indent=2, sort_keys=True))
 print('PASS: integrated full function, relocations, CFI, repeated builds, 19 comparator and 2 compiled controls')
