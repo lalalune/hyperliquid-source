@@ -167,7 +167,7 @@ def main():
                            r, prior, ops) for r in pending["records"]]
     path = THIS / "timeout.json"
     data = (json.dumps(dict(target_sha256=SHA, source_sha256=source_hash, records=results),
-                       indent=2)+"\n").encode()
+                       indent=2, sort_keys=True)+"\n").encode()
     if args.write:
         path.write_bytes(data)
     check(path.read_bytes() == data, "timeout records")
