@@ -12,6 +12,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-003-node115-priority-prefix'
@@ -118,7 +138,7 @@ def analyze(data):
             raise ValueError('prefix transfer destination changed')
         if hashlib.sha256(prefix).hexdigest() != PREFIX_SHA or body[0x25e:0x26d] != EPILOGUE:
             raise ValueError('prefix dataflow or epilogue changed')
-        info, string_va = rels.get(slot, (None, None))
+        info, string_va = _get_strict(rels, slot, (None, None))
         if info != 8 or read(data, slot+8, 8)[1] != struct.pack('<Q', len(text)) or read(data, string_va, len(text))[1] != text:
             raise ValueError('priority diagnostic relocation/text changed')
         # Three different missing-prefix branches bind the same diagnostic.
@@ -173,7 +193,7 @@ def generate(binary, output):
                     at = int(line.split(':',1)[0],16)
                     observed[at-start] = line.split('\t')[-1].split()[0]
             prefix_transfers = {a for a,op in observed.items() if a<PREFIX_SIZE and op.startswith(('j','loop','call','ret'))}
-            if prefix_transfers != set(BRANCHES) | {0x164} or observed.get(0x26c) != 'ret':
+            if prefix_transfers != set(BRANCHES) | {0x164} or _get_strict(observed, 0x26c) != 'ret':
                 raise ValueError('native prefix transfer set changed')
             if not {start+0x16d,start+0x1d2,start+0x239,start+0x25e} <= set(ins):
                 raise ValueError('priority evidence boundary disagreement')
