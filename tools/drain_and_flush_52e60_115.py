@@ -191,7 +191,14 @@ def _unlink(table, head, record_id, records, modulus, key):
         return _pointer(_field(records[node], "next"))
 
     cur = bucket_head
+    _seen_chain = set()
     while True:
+        # A next-link cycle that never reaches the record
+        # (or a null) spun this walk forever instead of
+        # refusing the malformed chain like a missing record.
+        if id(cur) in _seen_chain or cur in _seen_chain:
+            raise ValueError("record not present in its bucket chain")
+        _seen_chain.add(cur)
         following = nxt(cur)
         if following == record_id:
             pred = cur
