@@ -657,7 +657,7 @@ def build(root):
         cases=total, cases_matched=matched, spec_mutants=len(smut), byte_mutants=len(bmut),
         mutants_killed=killed, rules=dict(camelCase=len(VARIANTS) - len(RENAMES) - len(SUFFIX_ACTION),
                                           suffix_action=len(SUFFIX_ACTION), renames=len(RENAMES)),
-    ), indent=2, sort_keys=True) + '\n'
+    ), indent=2, sort_keys=True, allow_nan=False) + '\n'
     return files, (matched == total and killed == len(smut) + len(bmut)
                    and all(c['covered'] == c['end'] - c['start'] for c in copies))
 
