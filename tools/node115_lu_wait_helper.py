@@ -57,6 +57,22 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-wait-helper")
 PACKET_DIR = PACKET
@@ -1509,7 +1525,7 @@ def _census(raw):
         pos = 0
         needle = bytes([opcode])
         while True:
-            i = window.find(needle, pos)
+            i = _find_strict(window, needle, pos)
             if i < 0 or i + 5 > len(window):
                 break
             va = lo_off + i + 0x1000
@@ -1522,7 +1538,7 @@ def _census(raw):
         pos = 0
         needle = bytes([prefix, 0x8D])
         while True:
-            i = window.find(needle, pos)
+            i = _find_strict(window, needle, pos)
             if i < 0 or i + 7 > len(window):
                 break
             if (window[i + 2] & 0xC7) == 0x05:
