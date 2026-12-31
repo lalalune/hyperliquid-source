@@ -78,7 +78,7 @@ def extract(image, data):
         records.append(record)
         bodies += body
     return {"weights.hex": bodies.hex()+"\n",
-            "weights.json": json.dumps(dict(target_sha256=TARGET, records=records), indent=2)+"\n"}
+            "weights.json": json.dumps(dict(target_sha256=TARGET, records=records), indent=2, sort_keys=True)+"\n"}
 
 
 def main():
