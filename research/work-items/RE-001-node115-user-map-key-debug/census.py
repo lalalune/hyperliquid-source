@@ -132,12 +132,12 @@ if __name__ == "__main__":
     rows = [analyze(args.first, t, image, i) for i in (2, 3)]
     require(rows == [analyze(args.second, t, image, i) for i in (2, 3)], "two builds")
     doc = dict(target_sha256=SHA, records=rows[:1], control=rows[1], **evidence)
-    print("node115", SHA, hex(A), "two builds identical")
+    print("node115", SHA, hex(A), "two builds identical", flush=True)
     for r in rows:
-        print(r["opt_level"], r["compiler_hex"], r["target_hex"], r["comparison"])
+        print(r["opt_level"], r["compiler_hex"], r["target_hex"], r["comparison"], flush=True)
     for name, data in [("bodies.bin", bytes.fromhex(rows[0]["compiler_hex"])),
                        ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
-        print(name, sha(data))
+        print(name, sha(data), flush=True)
