@@ -332,7 +332,7 @@ def generate(base, objects):
                   archives=list(archives.values()),edges=edges,neighbors=neighbors,layout=layout)
     print("173/189, 3 shapes among 182 FDEs, 1 in this callee group. 16 unresolved bytes. No helper credit.")
     print("Rejected 173 flips, 4 missing fields and 2 shifts. Detected 4 changed destinations.")
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),"bodies.bin":body}
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),"bodies.bin":body}
 
 
 def main():
