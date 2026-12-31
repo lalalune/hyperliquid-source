@@ -8,6 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research/work-items/RE-001-node115-unindexed-par-extend"
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "bodies.bin", "build.sh", "census.json", "offline.log",
+                             "plan.json", "probe/Cargo.lock", "probe/Cargo.toml", "probe/src/main.rs",
+                             "probe/variants/rows24.rs", "variants.log")
 SCRIPT = ROOT / "research/work-items/RE-001-i11390-p03-ipv4-set-debug-entries/packet.py"
 
 
@@ -25,7 +28,10 @@ class UnindexedParExtend(unittest.TestCase):
         self.assertEqual(sorted(map(key, shard["windows"])), sorted(map(key, doc["windows"])))
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        names = [line.split("  ", 1)[1] for line in lines]
+        self.assertEqual(sorted(names), sorted(EXPECTED_MANIFEST_ENTRIES))
+        for line in lines:
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
