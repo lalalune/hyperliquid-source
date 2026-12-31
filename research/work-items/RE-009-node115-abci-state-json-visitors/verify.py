@@ -51,7 +51,7 @@ COMMON = {0x64E08F8: "7StrRead 9parse_str", 0x64DF508: "memcpy", 0x64DF480: "_rj
 
 
 def packed(value):
-    return json.loads(json.dumps(value, default=bytes.hex))
+    return json.loads(json.dumps(value, default=bytes.hex, sort_keys=True))
 
 
 def relocs(o, sec, at, size):
@@ -461,10 +461,10 @@ def check(t, sources, bodies, data, write=False):
                                offset=368, comparison_mode="extent-mismatch"))
     files = {HERE / "bodies.bin": bodies, HERE / "data.bin": data}
     for path, shard in registry(census).items():
-        files[path] = (json.dumps(shard, separators=(",", ":")) + "\n").encode()
+        files[path] = (json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n").encode()
     path = HERE / "census.json"
     if write:
-        path.write_text(json.dumps(census, indent=2) + "\n")
+        path.write_text(json.dumps(census, indent=2, sort_keys=True) + "\n")
     else:
         require(stable_symbols(census) == stable_symbols(loads_evidence(path.read_bytes())), "census")
     for f, value in files.items():
