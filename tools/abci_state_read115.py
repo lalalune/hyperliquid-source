@@ -1102,7 +1102,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def json_bytes(value):
     _refuse_surrogate_text(value)
-    return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
+    return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True, allow_nan=False) + '\n').encode('ascii')
 
 
 def csv_bytes(rows, fields):
@@ -1180,7 +1180,7 @@ def main(argv=None):
     authenticate(data)
     comparison = compare_old(args.old_elf.read_bytes(), data) if args.old_elf else None
     summary = generate(data, args.out)
-    print(json.dumps({'summary': summary, 'historical_check': comparison}, sort_keys=True))
+    print(json.dumps({'summary': summary, 'historical_check': comparison}, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
