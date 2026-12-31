@@ -141,7 +141,7 @@ def write(check=False):
     want, image = texts(), E.Image()
     seen = witness({s: len(w[0]) for s, w in want.items()})
     placed, records = rebuild(image, want, functions(), seen)
-    text = json.dumps(document(records), indent=1) + "\n"
+    text = json.dumps(document(records), indent=1, sort_keys=True) + "\n"
     if check:
         need((HERE / "placed.bin").read_bytes() == placed, "placed.bin is stale")
         need((HERE / "comparison.json").read_text() == text, "comparison.json is stale")
@@ -151,7 +151,7 @@ def write(check=False):
     d = document(records)
     print("repair: %d windows compiled with their text, all raw-equal; %d of them replace another text" % (d["windows"], d["replaced"]))
     for k in ("replaced_by_component", "replaced_by_basis", "not_replaced_by_source"):
-        print(k + ": " + json.dumps(d[k], indent=1))
+        print(k + ": " + json.dumps(d[k], indent=1, sort_keys=True))
     if check:
         controls(image, want, seen)
 
@@ -182,7 +182,7 @@ def controls(image, want, seen):
         refused("a window moved by 16 bytes", {start + 16: want[start]}, made, {start + 16: seen[start]})
         if seen[start].get("name"):
             refused("a deserializer that names another type", {start: want[start]}, made, {start: {**seen[start], "name": fake}})
-    print("controls refused: " + json.dumps(dict(sorted(n.items()))))
+    print("controls refused: " + json.dumps(dict(sorted(n.items())), sort_keys=True))
 
 
 def rows(path):
@@ -214,7 +214,7 @@ def rows(path):
             new["boundary_basis"] = "Exact node #115 .text FDE; rustc 1.95.0 rebuild with the real text, its operand placed at that text"
             out.setdefault(shard, []).append(new)
     need(not todo, "not in the registry: " + ", ".join(todo))
-    Path(path).write_text(json.dumps(out))
+    Path(path).write_text(json.dumps(out, sort_keys=True))
     print("rows: %d in %s" % (sum(map(len, out.values())), ", ".join("%s (%d)" % (k, len(v)) for k, v in sorted(out.items()))))
 
 
