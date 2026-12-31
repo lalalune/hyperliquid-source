@@ -88,7 +88,7 @@ def main():
         rec = record(start, data, body, rels, dests)
         print(name, hex(start), 'target', rec['target_body_sha256'], 'comparison', rec['comparison'])
         out = HERE / ('records-%x.json' % start)
-        text = (json.dumps(rec, indent=2) + '\n').encode()
+        text = (json.dumps(rec, indent=2, sort_keys=True) + '\n').encode()
         if sys.argv[1:] == ['--write']:
             out.write_bytes(text)
         require(out.read_bytes() == text, out.name)
