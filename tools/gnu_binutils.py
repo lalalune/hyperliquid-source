@@ -23,7 +23,11 @@ import unittest
 # "GNU objdump (GNU Binutils) 2.44", the distro parenthetical
 # "(GNU Binutils for Ubuntu)", the bare "GNU objdump 2.44", a three-part
 # version, and leading/trailing U+FFFD from non-UTF-8 localized bytes.
-_TOOL_NAME = re.compile(r"[a-z][a-z0-9_-]*")
+# A plain program name starts and ends alphanumeric: a
+# trailing separator ('objdump-', 'objdump_') is not a
+# tool spelling, yet it validated and attested a banner
+# for a program that cannot exist under that name.
+_TOOL_NAME = re.compile(r"[a-z](?:[a-z0-9_-]*[a-z0-9])?")
 _VERSION = r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*))?"
 
 
