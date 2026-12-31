@@ -97,7 +97,7 @@ def main(args):
             folder = Path(args[args.index('--keep') + 1] if '--keep' in args else temporary).resolve()
             library = refs.placer.library()
             rows = compare(target, library, build(folder), WINDOWS)
-            text = '[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in rows) + '\n]\n'
+            text = '[\n' + ',\n'.join(json.dumps(r, separators=(',', ':'), sort_keys=True) for r in rows) + '\n]\n'
             if '--write' in args:
                 RECORDS.write_text(text)
             refs.require(RECORDS.read_text() == text, 'the build differs from records.json')
