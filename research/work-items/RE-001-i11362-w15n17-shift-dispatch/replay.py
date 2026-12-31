@@ -176,5 +176,5 @@ with tempfile.TemporaryDirectory(prefix='replay-',dir=HERE) as tmp:
 report=dict(target_sha256=SHA,comparison=results,cases=len(expected),revision_four_null_cases=4,static_equation_cases=static_cases,byte_corruptions=byte_controls,table_corruptions=6,semantic_mutants=mutants,compiler=subprocess.check_output(['rustc','--version'],text=True).strip(),flags=flags)
 if '--record' in sys.argv:(HERE/'results.json').write_text(json.dumps(report,indent=2)+'\n')
 else:check(report==json.loads((HERE/'results.json').read_text()),'saved results')
-print(json.dumps({k:v for k,v in report.items() if k!='comparison'},indent=2))
-for row in results:print(row['name'],row['comparison'],row['candidate_length'],row['target_length'])
+print(json.dumps({k:v for k,v in report.items() if k!='comparison'},indent=2), flush=True)
+for row in results:print(row['name'],row['comparison'],row['candidate_length'],row['target_length'], flush=True)
