@@ -36,6 +36,28 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-user-value-d-115'
@@ -237,7 +259,7 @@ def lea_census(data, ext, fn):
     for i in range(len(code) - 6):
         if code[i] in (0x48, 0x4c) and code[i + 1] == 0x8d and (code[i + 2] & 0xc7) == 5:
             target = fn + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
-            found[target] = found.get(target, 0) + 1
+            found[target] = _get_strict(found, target, 0) + 1
     return found
 
 
