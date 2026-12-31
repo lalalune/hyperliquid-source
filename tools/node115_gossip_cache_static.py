@@ -209,7 +209,7 @@ def main():
     if args.controls:exports['controls.json']=encoded(controls(data))
     for name,text in exports.items():
         path=PACKET/name
-        if args.write:path.write_text(text)
+        if args.write:path.write_text(text, encoding="utf-8")
         else:need(path.read_text()==text,'regeneration differs: '+name)
     print(json.dumps({'bodies':len(record['bodies']),'bytes':record['primary_bytes'],'instructions':record['primary_instructions'],'callers':record['callers']}))
 
