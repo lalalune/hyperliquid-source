@@ -29,6 +29,26 @@ import pathlib
 import random
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -360,7 +380,7 @@ def model(c, mut=frozenset()):
                 "boundary": st["boundary"], "mlen": c["mlen"]}
 
     def panic(name):
-        st["boundary"] = ("panic", (MSG_C if c["table"] == "C" else MSG).get(name, MSG[name]))
+        st["boundary"] = ("panic", _get_strict(MSG_C if c["table"] == "C" else MSG, name, MSG[name]))
         return done(None)
 
     def expand(end_bytes):
