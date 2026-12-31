@@ -90,7 +90,7 @@ assert samples == [tuple(map(int,l.split())) for l in Path(__file__).with_name("
 rows = [(['','Å"\n','a','z'][j%4], bytes([255-j])+bytes(18)+bytes([j]), *sample)
         for j,sample in enumerate(samples)]
 def emit(values):
-    print(200,json.dumps([dict(zip(fields,v)) for v in values],ensure_ascii=False,separators=(',',':')))
+    print(200,json.dumps([dict(zip(fields,v)) for v in values],ensure_ascii=False,separators=(',',':'), sort_keys=True))
 emit(collect([]))
 emit(collect(rows, miss=True))
 base = collect(rows)
