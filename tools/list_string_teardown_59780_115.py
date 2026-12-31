@@ -49,7 +49,12 @@ def dispose_string(field):
     if field[0] != "heap" or len(field) != 2:
         raise ValueError("unknown string field kind")
     capacity = _qword("capacity", field[1])
-    return ("free_string", (capacity + 1) & MASK64)
+    # The sized delete frees capacity + 1 bytes: at the qword
+    # maximum that wraps to a zero-byte free of a live heap
+    # string instead of refusing the corrupt capacity.
+    if capacity == MASK64:
+        raise ValueError("string capacity overflows the free size")
+    return ("free_string", capacity + 1)
 
 
 def _field(holder, name):
