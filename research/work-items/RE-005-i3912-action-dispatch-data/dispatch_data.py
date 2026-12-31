@@ -306,7 +306,7 @@ def analyze(image):
 
 
 def render(report, archive, fields):
-    return {'comparison.json': json.dumps(report, separators=(',', ':'))+'\n',
+    return {'comparison.json': json.dumps(report, separators=(',', ':'), sort_keys=True)+'\n',
             'placed.hex': '\n'.join(archive[i:i+64].hex() for i in range(0, len(archive), 64))+'\n',
             'operands.tsv': fields}
 
