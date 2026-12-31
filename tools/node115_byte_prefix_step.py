@@ -89,6 +89,14 @@ def inspect(data, authenticate=True):
     # and a truthy non-bool (1, 'yes') is not the caller's boolean.
     if type(authenticate) is not bool:
         raise ValueError('authenticate must be an exact bool')
+    # The captured ELF evidence is exact bytes, as in the
+    # sibling daycount model: a bytearray spelling is mutable
+    # under the digest/geometry reads (and a str spelling
+    # crashes raw inside them), so neither is the captured
+    # target this binds. Refuse before any read; exact bytes
+    # authenticate and inspect exactly as before.
+    if type(data) is not bytes:
+        raise ValueError('data must be exact bytes')
     if authenticate and hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 digest mismatch')
     secs = sections(data)
