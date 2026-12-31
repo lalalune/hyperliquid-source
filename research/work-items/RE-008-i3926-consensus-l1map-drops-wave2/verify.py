@@ -336,7 +336,7 @@ def main() -> int:
         td = args.target_dir or (REPO_ROOT / "work" / "consensus_w2_target")
         bodies, summary = build_artifacts(td)
         BODIES_PATH.write_bytes(bodies)
-        RECORDS_PATH.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         write_manifest()
         print("WROTE %d windows (%d B, %d raw-equal = %.2f%%, %d relocs, 0 diffs)" % (
             summary["window_count"], summary["total_bytes"], summary["raw_equal_bytes"],
@@ -345,7 +345,7 @@ def main() -> int:
         return 0
     if args.self_test:
         res = verify_stored(rebuild=args.rebuild, target_dir=args.target_dir)
-        print(json.dumps(res, indent=2))
+        print(json.dumps(res, indent=2, sort_keys=True))
         return 0
     ap.print_help()
     return 1
