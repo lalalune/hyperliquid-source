@@ -75,6 +75,15 @@ CONTROLS = (
 )
 
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -348,7 +357,7 @@ def main():
         (PACKET / "compiled.bin").write_bytes(b"".join(b for b, _ in compiled))
         (PACKET / "body.bin").write_bytes(b"".join(relax(b, r)[0] for b, r in compiled))
         (PACKET / "records.json").write_text(json.dumps(build_records(image, compiled), indent=2) + "\n")
-    recorded = json.loads((PACKET / "records.json").read_text())
+    recorded = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_219_0004)
     compiled = load(recorded)
     require((PACKET / "body.bin").read_bytes() == b"".join(relax(b, r)[0] for b, r in compiled), "body.bin is not the relaxed compiled body")
     if args.rebuild:
