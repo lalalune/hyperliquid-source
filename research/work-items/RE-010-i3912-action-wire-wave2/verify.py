@@ -380,7 +380,7 @@ def main() -> int:
     records_path = PACKET_DIR / "records.json"
     if args.write:
         bodies_path.write_bytes(body1)
-        records_path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        records_path.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if args.check:
         pinned_body = bodies_path.read_bytes()
         pinned = json.loads(records_path.read_text(encoding="utf-8"))
