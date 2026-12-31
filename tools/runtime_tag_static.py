@@ -11,6 +11,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-002-node115-runtime-tag'
@@ -73,7 +93,7 @@ def stable_tag(p,mask):
               'fallback_mask': 0xFF, 'high_tag': 0xFF,
               'word_sign_tag': 0xFF}
     if type(p) is not dict or any(
-            type(p.get(name)) is not int
+            type(_get_strict(p, name)) is not int
             or not 0 <= p[name] <= limit
             for name, limit in widths.items()):
         raise ValueError('runtime tag parameters must be exact integers')
@@ -114,7 +134,7 @@ def analyze(data):
             if code[:len(prefix)]!=prefix or site+len(code)+struct.unpack_from('<i',code,len(prefix))[0]!=row['target']:raise ValueError('runtime RIP binding changed')
     s=next(s for s in sections(data) if s['name']=='.rela.dyn')
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[s['offset']:s['offset']+s['size']])}
-    if any(rels.get(int(a))!=tuple(row) for a,row in spec['relocations'].items()):raise ValueError('runtime relocation changed')
+    if any(_get_strict(rels, int(a))!=tuple(row) for a,row in spec['relocations'].items()):raise ValueError('runtime relocation changed')
     path=b'l1/src/utils.rs'
     if read(data,0x44ada0,len(path))[1]!=path or read(data,0x646e9b0,16)[1]!=struct.pack('<QII',len(path),28,43):raise ValueError('runtime caller source Location changed')
     _,fs,_=fde_extents(data);frames={(f['start'],f['end']):f for f in fs};owners=[]
