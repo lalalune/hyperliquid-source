@@ -19,6 +19,28 @@ import pathlib
 import struct
 import sys
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as cpu  # noqa: E402  shared #115 evaluator (Image, decode, Machine)
@@ -100,7 +122,7 @@ def call_rows(image, start):
         elif insn.key == 0xFF and (image.data[insn.modrm] >> 3) & 7 == 2:
             slot = slot_of(image, insn)
             if slot is not None:
-                rows.append((insn.va, "slot_call", image.slots.get(slot, 0), f"slot={slot:#x}"))
+                rows.append((insn.va, "slot_call", _get_strict(image.slots, slot, 0), f"slot={slot:#x}"))
     return rows
 
 
@@ -171,25 +193,25 @@ class Machine(cpu.Machine):
         if key == 0x98:          # cbw / cwde / cdqe
             self.pc = here + insn.size
             if insn.rex & 8:
-                v = self.get(cpu.RAX, 32)
+                v = _get_strict(self, cpu.RAX, 32)
                 self.put(cpu.RAX, 64, None if v is None else (v - (1 << 32) if v >> 31 else v) & U64)
             elif insn.wide16:
-                v = self.get(cpu.RAX, 8)
+                v = _get_strict(self, cpu.RAX, 8)
                 self.put(cpu.RAX, 16, None if v is None else ((v | 0xff00) if v >> 7 else v))
             else:
-                v = self.get(cpu.RAX, 16)
+                v = _get_strict(self, cpu.RAX, 16)
                 self.put(cpu.RAX, 32, None if v is None else ((v | 0xffff0000) if v >> 15 else v))
             return
         if key == 0xFF and (data[insn.modrm] >> 3) & 7 == 6:   # push r/m64
             self.pc = here + insn.size
             v = self.read(self.operand(insn), 64)
-            sp = self.get(cpu.RSP, 64) - 8
+            sp = _get_strict(self, cpu.RSP, 64) - 8
             self.set_reg(cpu.RSP, sp)
             self.store(sp, 8, v)
             return
         if key == 0xFF and (data[insn.modrm] >> 3) & 7 == 2 and data[insn.modrm] >> 6 == 3:
             self.pc = here + insn.size                   # call reg
-            target = self.get((data[insn.modrm] & 7) | ((insn.rex & 1) << 3), 64)
+            target = _get_strict(self, (data[insn.modrm] & 7) | ((insn.rex & 1) << 3), 64)
             if target is None:
                 cpu.fail(f"call through unknown register at {here:#x}")
             self.call(target, here)
@@ -225,14 +247,14 @@ class Machine(cpu.Machine):
         return super().two_byte(insn, key, bits, rexr, here)
 
     def bytes_at(self, at, n):
-        return [self.mem.get(at + i) for i in range(n)]
+        return [_get_strict(self.mem, at + i) for i in range(n)]
 
     def call(self, target, where):
         _require_fields(self, "case", "roles", "log", "by_target")
-        role = "memcmp" if target == MEMCMP else self.by_target.get(target)
+        role = "memcmp" if target == MEMCMP else _get_strict(self.by_target, target)
         if role is None:
             raise cpu.Done(f"unexpected call {target:#x}", where)
-        a = [self.get(r, 64) for r in (cpu.RDI, cpu.RSI, cpu.RDX, cpu.RCX, cpu.R8, cpu.R9)]
+        a = [_get_strict(self, r, 64) for r in (cpu.RDI, cpu.RSI, cpu.RDX, cpu.RCX, cpu.R8, cpu.R9)]
         ret = getattr(self, "stub_" + role)(a)
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
@@ -277,7 +299,7 @@ class Machine(cpu.Machine):
         self.log.append(("locate", a[0] - ENTRY_SP, a[1], a[2], a[3], a[4]))
 
     def stub_helper(self, a):
-        sp = self.get(cpu.RSP, 64)
+        sp = _get_strict(self, cpu.RSP, 64)
         self.log.append(("helper", a[0] - ENTRY_SP, a[1], a[2], a[3], a[4], self.load(sp, 8)))
         self.store(a[0], 8, self.case["count"])
         self.store(a[0] + 8, 8, DESC_PTR)
@@ -427,7 +449,7 @@ def run_body(image, start, case, seen=None):
         if seen is not None:
             seen |= m.seen
     if start in LOOKUPS:
-        return ("ret", m.load(OUT, 8), m.get(cpu.RAX, 64) == OUT, tuple(m.log))
+        return ("ret", m.load(OUT, 8), _get_strict(m, cpu.RAX, 64) == OUT, tuple(m.log))
     return ("ret", m.load(TRACKER + 0x80, 8), m.load(TRACKER + 0x90, 2), tuple(m.log))
 
 
@@ -712,7 +734,7 @@ def generate(out_dir):
             total_cases += 1
             real.append(got)
             key = outcome(got)
-            counts[key] = counts.get(key, 0) + 1
+            counts[key] = _get_strict(counts, key, 0) + 1
             digest.update(key.encode() + b"\n")
         picked = select_cases(all_cases, real)
         for i in picked[:150]:
