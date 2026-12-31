@@ -261,7 +261,7 @@ def prove(t, directory):
                             unwind=cfi(t, start, fn), switches=switches(t, start, fn, rows), relocations=rows))
         blob.extend(code)
     evidence = dict(target_sha256=SHA, records=records, direct=[helpers[d] for d in sorted(helpers)], location=loc)
-    return json.loads(json.dumps(evidence)), bytes(blob)
+    return json.loads(json.dumps(evidence, sort_keys=True)), bytes(blob)
 
 
 def place(code, rows, refs):
@@ -434,7 +434,7 @@ def candidate(evidence):
 
 
 def normalized(data):
-    return json.loads(json.dumps(data), object_hook=lambda d: {
+    return json.loads(json.dumps(data, sort_keys=True), object_hook=lambda d: {
         k: canonical(v) if k == "symbol" else v for k, v in d.items()})
 
 
@@ -451,7 +451,7 @@ def main():
         evidence, blob = prove(t, args.objects)
         verify(t, evidence, blob, args.controls)
         if args.write:
-            records_path.write_text(json.dumps(evidence, indent=2) + "\n")
+            records_path.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
             bodies_path.write_bytes(blob)
         else:
             require(blob == bodies_path.read_bytes(), "different compiler output")
@@ -462,7 +462,7 @@ def main():
         evidence, blob = json.loads(records_path.read_text()), bodies_path.read_bytes()
         verify(t, evidence, blob, args.controls)
     if args.candidate:
-        args.candidate.write_text(json.dumps(candidate(evidence), indent=2) + "\n")
+        args.candidate.write_text(json.dumps(candidate(evidence), indent=2, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
