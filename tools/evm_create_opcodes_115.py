@@ -24,6 +24,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -317,7 +337,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1429,7 +1449,7 @@ def model_resize(c, sh, words, mut=frozenset()):
 
 
 def diff(a, b):
-    return [k for k in a if a.get(k) != b.get(k)]
+    return [k for k in a if _get_strict(a, k) != _get_strict(b, k)]
 
 
 # ---------------------------------------------------------------- cases
@@ -1769,7 +1789,7 @@ def table_rows(image):
     for t in ("A", "B", "C"):
         for op in range(256):
             h = image.word(TABLES[t] + 8 * op)
-            name = {0xf0: "CREATE", 0xf5: "CREATE2"}.get(op, "-")
+            name = _get_strict({0xf0: "CREATE", 0xf5: "CREATE2"}, op, "-")
             rows.append(f"{t}\t{op:#04x}\t{h:#x}\t{name}")
     return rows
 
@@ -1804,7 +1824,7 @@ def digest(obs):
 
 
 def tag(x):
-    return x if isinstance(x, str) else (STATUS_NAMES.get(x, f"{x:#x}") if isinstance(x, int) else f"{x[0]}@{x[1]:#x}")
+    return x if isinstance(x, str) else (_get_strict(STATUS_NAMES, x, f"{x:#x}") if isinstance(x, int) else f"{x[0]}@{x[1]:#x}")
 
 
 def evaluate(image, ext, mach, sh, rows, resize_rows):
@@ -1818,7 +1838,7 @@ def evaluate(image, ext, mach, sh, rows, resize_rows):
         ok = not diff(got, want)
         bad += 0 if ok else 1
         key = f"{c['kind']}:{tag(got['status']).split('@')[0]}"
-        classes[key] = classes.get(key, 0) + 1
+        classes[key] = _get_strict(classes, key, 0) + 1
         if k < CTL_MAIN:
             real_main.append(digest(got))
         if k % STRIDE == 0:
@@ -1833,7 +1853,7 @@ def evaluate(image, ext, mach, sh, rows, resize_rows):
         ok = not diff(got, want)
         bad += 0 if ok else 1
         key = f"resize:{tag(got['status']).split('@')[0]}"
-        classes[key] = classes.get(key, 0) + 1
+        classes[key] = _get_strict(classes, key, 0) + 1
         if k < CTL_RESIZE:
             real_resize.append(digest(got))
         if k % STRIDE == 0:
