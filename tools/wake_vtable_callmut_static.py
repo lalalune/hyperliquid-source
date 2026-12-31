@@ -50,6 +50,28 @@ from pathlib import Path
 
 import numpy as np
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 WAKE_VTABLE = 0x64c54b8
 WAKE_CALL = 0x5cdcda0
 WAKE_CALL_ONCE = 0x5cdd040
@@ -394,7 +416,7 @@ def analyze(data, artifact_path=None):
     slots = {}
     for off in (0x00, 0x08, 0x10, 0x18, 0x20, 0x28):
         va = WAKE_VTABLE + off
-        r = elf.rela.get(va)
+        r = _get_strict(elf.rela, va)
         slots[f'+{off:#x}'] = {
             'file_qword': hex(elf.u64(va)),
             'rela': None if r is None else {
