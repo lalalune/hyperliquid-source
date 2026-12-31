@@ -24,6 +24,28 @@ from byte_progress import relaxation_bytes
 from elf_index import sections
 from fde_extents import INDIRECT_PCREL_SDATA4, PCREL_SDATA4, eh_frame_records, parse_cie, sdata4, sleb, uleb
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -186,7 +208,7 @@ class Image:
             for at, info, add in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']]):
                 kind = info & 0xffffffff
                 if kind == R_RELATIVE:
-                    name = self.names.get(add, f'{add:#x}')
+                    name = _get_strict(self.names, add, f'{add:#x}')
                 elif kind == R_64 and not add:
                     require(info >> 32 < len(dynamic),
                             f'relocation symbol index outside .dynsym: {info >> 32}')
@@ -355,7 +377,7 @@ class Object:
     def relocations(self, i):
         """Offset to (kind, symbol index, addend). A field has one relocation in compiled code."""
         if i not in self._rel:
-            s, out = self.rela.get(i), {}
+            s, out = _get_strict(self.rela, i), {}
             if s:
                 require(s[5] % 24 == 0, 'relocation section size is not a multiple of 24')
                 for at, info, add in struct.iter_unpack('<QQq', self.data[s[4]:s[4] + s[5]]):
@@ -393,7 +415,7 @@ class Object:
         fields = []
         for at, (kind, _, _) in self.relocations(shndx).items():
             if offset <= at < offset + size:
-                before, after = RELAXABLE.get(kind, (0, 0))
+                before, after = _get_strict(RELAXABLE, kind, (0, 0))
                 start = max(at - offset - before, 0)
                 fields.append((start, at - offset + (8 if kind in WIDE else 4) + after - start))
         at = self.sh[shndx][4] + offset
@@ -606,7 +628,7 @@ def main(argv=None):
         have, code = image.frame(start), None  # Operand fields of a linked body are not known here.
     require(bool(have), 'compiled function has no unwind record')
     print('symbol', names[0])
-    print('code outside relocation fields', {None: 'not checked (linked image)'}.get(code, code))
+    print('code outside relocation fields', _get_strict({None: 'not checked (linked image)'}, code, code))
     diff = differences(have, want)
     for field in FIELDS:
         show = have[field].hex() if isinstance(have[field], bytes) else have[field]
