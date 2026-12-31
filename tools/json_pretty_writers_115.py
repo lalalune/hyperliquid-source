@@ -13,6 +13,26 @@ import pathlib
 import random
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -46,8 +66,7 @@ PANEL = 24
 
 # ---------------------------------------------------------------- reference model (pure Python)
 
-CANON_ESCAPE = bytes([{8: 0x62, 9: 0x74, 10: 0x6e, 12: 0x66, 13: 0x72, 0x22: 0x22, 0x5c: 0x5c}.get(
-    i, 0x75 if i < 0x20 else 0) for i in range(256)])
+CANON_ESCAPE = bytes([_get_strict({8: 0x62, 9: 0x74, 10: 0x6e, 12: 0x66, 13: 0x72, 0x22: 0x22, 0x5c: 0x5c}, i, 0x75 if i < 0x20 else 0) for i in range(256)])
 
 
 class Variant:
@@ -57,7 +76,7 @@ class Variant:
         self.kw = kw
 
     def get(self, name, default):
-        return self.kw.get(name, default)
+        return _get_strict(self.kw, name, default)
 
 
 NORMAL = Variant()
@@ -243,7 +262,7 @@ class Emu(Machine):
                 core.fail(f"bswap r16 at {self.pc:#x} is not modelled")
             bits = 64 if insn.rex & 8 else 32
             reg = (insn.key[1] & 7) | ((insn.rex & 1) << 3)
-            value = self.get(reg, bits)
+            value = _get_strict(self, reg, bits)
             swapped = None if value is None else int.from_bytes(
                 value.to_bytes(bits // 8, "little"), "big")
             self.seen.add(self.pc)
@@ -313,7 +332,7 @@ class Emu(Machine):
             # lookup for the rip-relative form.
             operand = self.operand(insn)
             if operand[0] == "m" and operand[1] is None and operand[2] is None:
-                target = self.image.slots.get(operand[4])
+                target = _get_strict(self.image.slots, operand[4])
                 if target is None:
                     core.fail(f"call through unknown slot {operand[4]:#x} at {self.pc:#x}")
             else:
@@ -343,10 +362,10 @@ class Emu(Machine):
     def call(self, target, where):
         img = self.image
         if target == COPY_SENTINEL:
-            dst, src, n = (self.get(r, 64) for r in (core.RDI, core.RSI, core.RDX))
+            dst, src, n = (_get_strict(self, r, 64) for r in (core.RDI, core.RSI, core.RDX))
             data = []
             for i in range(n):
-                b = self.mem.get(src + i)
+                b = _get_strict(self.mem, src + i)
                 if b is None:
                     b = img.read_only(src + i)
                 if b is None:
@@ -356,7 +375,7 @@ class Emu(Machine):
                 self.mem[dst + i] = b
             self.clobber(dst)
         elif target == F_GROW:
-            vec, length, add = (self.get(r, 64) for r in (core.RDI, core.RSI, core.RDX))
+            vec, length, add = (_get_strict(self, r, 64) for r in (core.RDI, core.RSI, core.RDX))
             cap = self.load(vec, 8)
             self.grows += 1
             if cap - length >= add:
@@ -364,7 +383,7 @@ class Emu(Machine):
             self.store(vec, 8, length + add)
             self.clobber(0)
         elif target == F_VALUE:
-            first, ser = self.get(core.RDI, 64), self.get(core.RSI, 64)
+            first, ser = _get_strict(self, core.RDI, 64), _get_strict(self, core.RSI, 64)
             self.log.append(("value", first, ser))
             self.push_marker(self.load(ser, 8), b"<V>")
             self.clobber(self.hooks["value_result"])
@@ -401,7 +420,7 @@ def put_writer(m, prefix, cap):
 
 def take_writer(m):
     cap, ptr, length = (m.load(WRITER + 8 * i, 8) for i in range(3))
-    out = bytes(m.mem.get(ptr + i, 0xee) for i in range(length))
+    out = bytes(_get_strict(m.mem, ptr + i, 0xee) for i in range(length))
     top = max([a - BUF for a in m.mem if BUF <= a < BUF + 0x100000] or [-1])
     return out, cap, length, top
 
@@ -538,7 +557,7 @@ def run_begin(img, tab, case):
     how = execute(m, F_BEGIN, {core.RDI: HOLDER, core.RSI: SER})
     out = check_writer(m, how, len(prefix))
     wiring = tuple(entry[1] == 0xabcdef and entry[2] == SER for entry in m.log)
-    rax = m.get(core.RAX, 64) if how == "ret" else None
+    rax = _get_strict(m, core.RAX, 64) if how == "ret" else None
     return how, out, (m.load(SER + 24, 8), m.load(SER + 32, 1)), wiring, rax, m.grows
 
 
