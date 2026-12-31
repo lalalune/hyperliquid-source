@@ -147,7 +147,7 @@ if __name__ == '__main__':
     subprocess.run(['rustc','+1.95.0','-Vv'],check=True)
     with tempfile.TemporaryDirectory(dir='work') as root:
         code, report = replay(t,Path(root).resolve())
-    for name, raw in [('bodies.bin',code),('census.json',(json.dumps(report,indent=2,default=bytes.hex)+'\n').encode())]:
+    for name, raw in [('bodies.bin',code),('census.json',(json.dumps(report,indent=2,default=bytes.hex, sort_keys=True)+'\n').encode())]:
         print(name,sha(raw))
         if args.write:
             (HERE/name).write_bytes(raw)
