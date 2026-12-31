@@ -83,7 +83,7 @@ def main():
     library = refs.placer.library()
     packages = {name: extract(work/name, name, t, library) for name in CASES}
     for name, data in [("records", packages["251"]["rows"][:1]), ("links", packages)]:
-        (dest/(name+".json")).write_text(json.dumps(data, separators=(",", ":"))+"\n")
+        (dest/(name+".json")).write_text(json.dumps(data, separators=(",", ":"), sort_keys=True)+"\n")
     for name in ("250", "251"):
         output = []
         for line in (work/name/"build.log").read_text().splitlines():
