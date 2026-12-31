@@ -177,7 +177,7 @@ def main():
                   target_body_sha256=hashlib.sha256(tg).hexdigest(), raw_equal=raw, non_relocation_diffs=0,
                   relocations=[{k: r[k] for k in ('offset', 'width', 'type', 'addend')} | {'target': dest[r['offset']]} for r in rel])
     rec = dict(target_sha256=TSHA, compiler='rustc 1.95.0', flags=FLAGS, records=[record])
-    blobs = {'bodies.bin': code, 'records.json': (json.dumps(rec, indent=1) + '\n').encode()}
+    blobs = {'bodies.bin': code, 'records.json': (json.dumps(rec, indent=1, sort_keys=True) + '\n').encode()}
     for name, b in blobs.items():
         if write:
             (HERE / name).write_bytes(b)
