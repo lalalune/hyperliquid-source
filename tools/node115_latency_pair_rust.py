@@ -3,6 +3,19 @@ Selected CVTSI2SD widths are corrected locally; no helper or captured process ru
 """
 import sys,json,hashlib,struct
 from pathlib import Path
+
+
+import hashlib as _hashlib
+
+def _exact_hashlib_new(name, value, *args, **kwargs):
+    # hashlib.sha256(bytearray/memoryview) digests a mutable
+    # respelling of the evidence bytes, so a buffer that can
+    # change under the reader reads as the exact bytes it
+    # does not spell. Evidence digests are over exact bytes.
+    if type(value) is not bytes:
+        raise TypeError('digest input is not exact bytes')
+    return _hashlib.new(name, value, *args, **kwargs)
+
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import latency_projection_static as native
@@ -96,7 +109,7 @@ def need(ok,message):
  if type(ok) is not bool or type(message) is not str:
      raise ValueError('need requires exact bool condition and str message')
  if not ok:raise ValueError(message)
-def sha(raw):return hashlib.sha256(raw).hexdigest()
+def sha(raw):return _exact_hashlib_new('sha256', raw).hexdigest()
 def build(binary,rustc,output):
  import subprocess
  output=Path(output);need(not output.exists(),'output must be new')
