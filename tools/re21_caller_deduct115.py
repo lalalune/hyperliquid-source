@@ -300,6 +300,19 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op == 0x62:  # EVEX prefix: vaesenclast-zmm-evex-dd-s-54g5
+        v, w_, x = code[p], code[p + 1], code[p + 2]; p += 3
+        rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+               | (1 if not v & 0x20 else 0))
+        form["rex"] = rex
+        form["em"] = v & 3
+        form["ew"] = (w_ >> 7) & 1
+        form["vvvv"] = (~(w_ >> 3)) & 15
+        form["evl"] = (x >> 5) & 3
+        form["eop"] = code[p]; p += 1
+        if (form["eop"] != 221 or form["em"] != 2 or (w_ & 3) != 1 or form["ew"] != 0 or form["evl"] != 2 or x & 0x1f != 8):
+            fail(f"unsupported EVEX form {form['eop']:#x} at {va:#x}")
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -809,6 +822,34 @@ class Machine:
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 self.store(at, 16, self.xmm[f["reg"]])
+        elif op == 0x62:  # vaesenclast-zmm-evex-dd-s-54g5
+            if not hasattr(self, "zmm"):
+                self.zmm = [v & M128 for v in self.xmm]
+            rm = f["rm"]
+            b = self.zmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 64)
+            a = self.zmm[f["vvvv"]]
+            acc = self.zmm[f["reg"]]
+            _sb = bytes.fromhex("637c777bf26b6fc53001672bfed7ab76ca82c97dfa5947f0add4a2af9ca472c0b7fd9326363ff7cc34a5e5f171d8311504c723c31896059a071280e2eb27b27509832c1a1b6e5aa0523bd6b329e32f8453d100ed20fcb15b6acbbe394a4c58cfd0efaafb434d338545f9027f503c9fa851a3408f929d38f5bcb6da2110fff3d2cd0c13ec5f974417c4a77e3d645d197360814fdc222a908846eeb814de5e0bdbe0323a0a4906245cc2d3ac629195e479e7c8376d8dd54ea96c56f4ea657aae08ba78252e1ca6b4c6e8dd741f4bbd8b8a703eb5664803f60e613557b986c11d9ee1f8981169d98e949b1e87e9ce5528df8ca1890dbfe6426841992d0fb054bb16")
+            def _mul(x, y):
+                r = 0
+                while y:
+                    if y & 1: r ^= x
+                    x = ((x << 1) ^ 0x11b) & 255 if x & 128 else x << 1
+                    y >>= 1
+                return r
+            r = 0
+            for _i in range(4):
+                _s = list(((a >> (128 * _i)) & M128).to_bytes(16, "little"))
+                _k = ((b >> (128 * _i)) & M128).to_bytes(16, "little")
+                _s = [_sb[_x] for _x in _s]
+                _o = _s[:]; _s = [0] * 16
+                for _c in range(4):
+                    for _r in range(4): _s[_r + 4 * _c] = _o[_r + 4 * ((_c + _r) % 4)]
+                r |= int.from_bytes(bytes(_x ^ _y for _x, _y in zip(_s, _k)), "little") << (128 * _i)
+            self.zmm[f["reg"]] = r
+            self.xmm[f["reg"]] = r & M128
+            if hasattr(self, "ymm"):
+                self.ymm[f["reg"]] = r & ((1 << 256) - 1)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
