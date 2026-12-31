@@ -121,8 +121,8 @@ def register_shard():
     shard = ROOT/SHARD
     doc = json.loads(shard.read_text())
     doc["windows"].extend(rows)
-    shard.write_text(json.dumps(doc,separators=(",",":"))+"\n")
-    index.write_text(json.dumps(registry,separators=(",",":"),ensure_ascii=False)+"\n")
+    shard.write_text(json.dumps(doc,separators=(",",":"), sort_keys=True)+"\n")
+    index.write_text(json.dumps(registry,separators=(",",":"),ensure_ascii=False, sort_keys=True)+"\n")
 
 
 def main():
@@ -132,7 +132,7 @@ def main():
     parser.add_argument("--register",action="store_true")
     args = parser.parse_args()
     body,doc = check(args.build)
-    for name,blob in [("bodies.bin",body),("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
+    for name,blob in [("bodies.bin",body),("census.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes() == blob, "replay")
