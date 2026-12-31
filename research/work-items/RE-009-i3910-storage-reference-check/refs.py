@@ -214,6 +214,6 @@ def best(records):
     """One record per window: the one with the most equal fields; ties by harness name."""
     chosen = {}
     for row in sorted(records, key=lambda r: (-sum(f['class'] in SAME for f in r['fields']), r['harness'], r['symbol'],
-                                              json.dumps(r['fields']))):
+                                              json.dumps(r['fields'], sort_keys=True))):
         chosen.setdefault(row['start'], row)
     return [chosen[s] for s in sorted(chosen, key=lambda s: int(s, 16))]
