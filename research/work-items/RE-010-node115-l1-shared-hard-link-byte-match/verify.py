@@ -44,6 +44,15 @@ V0 = {'3std3sys2fs8metadata': 'std::sys::fs::metadata', '3std3sys2fs9hard_link':
       '3fmt6format12format_inner': 'alloc::fmt::format::format_inner', '7Display3fmt': '<String as Display>::fmt'}
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -215,7 +224,7 @@ def main():
         need(bodies == (PACKET / 'bodies.bin').read_bytes(), 'rebuilt bytes differ from bodies.bin')
         need(text == (PACKET / 'records.json').read_text(), 'rebuilt records differ from records.json')
         print('rebuild reproduces bodies.bin and records.json')
-    stored = json.loads((PACKET / 'records.json').read_text())
+    stored = json.loads((PACKET / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_225_0304)
     bodies = (PACKET / 'bodies.bin').read_bytes()
     record, = stored['records']
     rels = record['relocations']
