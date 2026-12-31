@@ -170,7 +170,7 @@ if __name__ == '__main__':
         if args.write:
             file.write_bytes(data)
         require(file.read_bytes() == data, file.name)
-    print('Linux x86-64 node #115', uc.SHA256)
-    print('0x236b1e0 and 0x5b78020, each 6 GOT calls, 4 direct calls, 2 locations, 795 bytes equal, exact unwind')
-    print('0x5b796b0, 2 callers, 6 GOT calls, 2 direct calls, 2 locations, 544 bytes equal, exact unwind')
-    print('Placed SHA-256', sha256(placed).hexdigest())
+    print('Linux x86-64 node #115', uc.SHA256, flush=True)
+    print('0x236b1e0 and 0x5b78020, each 6 GOT calls, 4 direct calls, 2 locations, 795 bytes equal, exact unwind', flush=True)
+    print('0x5b796b0, 2 callers, 6 GOT calls, 2 direct calls, 2 locations, 544 bytes equal, exact unwind', flush=True)
+    print('Placed SHA-256', sha256(placed).hexdigest(), flush=True)
