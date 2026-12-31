@@ -210,7 +210,7 @@ def main():
     doc = dict(target_sha256=DIGEST, records=rows, data=data, cargo=CARGO, rust=RUST+"4",
                other_helpers=gaps, shifted=control, compiler=subprocess.check_output(["rustc","+1.95.0","-Vv"],text=True),
                inputs={str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in files})
-    record = (json.dumps(doc, separators=(",", ":"))+"\n").encode()
+    record = (json.dumps(doc, separators=(",", ":"), sort_keys=True)+"\n").encode()
     if args.record:
         BIN.write_bytes(blob)
         DOC.write_bytes(record)
