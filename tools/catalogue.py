@@ -171,6 +171,8 @@ def published_data_shards(data_rows, shard_rows=DATA_COVERAGE_SHARD_ROWS):
     return files
 
 def update_readme_progress(readme, block):
+    if PROGRESS_START in block or PROGRESS_END in block:
+        raise ValueError('generated progress block must not contain progress markers')
     if readme.count(PROGRESS_START) != 1 or readme.count(PROGRESS_END) != 1:
         raise ValueError('README must contain exactly one generated progress marker pair')
     before, rest = readme.split(PROGRESS_START)
