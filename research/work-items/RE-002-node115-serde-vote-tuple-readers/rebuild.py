@@ -300,7 +300,7 @@ def generate(base,objects):
     print("2713 to 2729 of 2948 raw, 2724/2724 literals, 56 unresolved compiler fields")
     print("12 tuple callers, 12 payload visitors, 12 key paths, 48 callee checks")
     print("Rejected 2724 corruptions, 56 omitted fields, 16 shifted extents, 12 wrong key assignments")
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),
             "bodies.bin":bytes(bodies)}
 
 
