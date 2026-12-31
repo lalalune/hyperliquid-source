@@ -395,7 +395,7 @@ def main() -> int:
 
     if args.generate:
         records = build_records(data, fdes, arms)
-        RECORDS_PATH.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     else:
         records = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
 
