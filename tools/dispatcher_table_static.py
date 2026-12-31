@@ -91,6 +91,26 @@ import tempfile
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
@@ -392,7 +412,7 @@ def slot_records(data, rel):
     out = []
     for slot in sorted(SLOTS):
         kind, want = SLOTS[slot]
-        entry = rel['slots'].get(slot)
+        entry = _get_strict(rel['slots'], slot)
         require(entry is not None, f'no relocation for slot {slot:#x}')
         if kind == 'relative':
             require(entry['type'] == 8 and entry['addend'] == want,
@@ -416,7 +436,7 @@ def bodies(data, fdes):
     out = []
     for role in sorted(BODIES):
         start = BODIES[role]
-        fde = fdes.get(start)
+        fde = _get_strict(fdes, start)
         require(fde is not None, f'{role} is not an FDE start')
         end = fde['end']
         blob = read(data, start, end - start)
@@ -428,7 +448,7 @@ def bodies(data, fdes):
 
 def run_pins(data, role):
     start = BODIES[role]
-    for rel, want, _ in PINS.get(role, []):
+    for rel, want, _ in _get_strict(PINS, role, []):
         got = read(data, start + rel, len(bytes.fromhex(want)))
         require(got.hex() == want,
                 f'{role} pin at {start + rel:#x} changed')
@@ -445,7 +465,7 @@ def all_pins(data):
 
 
 def qword(data, rel_window, va):
-    entry = rel_window.get(va)
+    entry = _get_strict(rel_window, va)
     if entry is not None:
         require(entry['type'] == 8, f'cell {va:#x} is not RELATIVE')
         return entry['addend'] & 0xffffffffffffffff
@@ -505,7 +525,7 @@ def string_records(data):
 
 
 def decode_location(data, rel, va):
-    entry = rel['window'].get(va)
+    entry = _get_strict(rel['window'], va)
     require(entry is not None and entry['type'] == 8,
             f'Location file cell at {va:#x} has no RELATIVE relocation')
     file_ptr = entry['addend'] & 0xffffffffffffffff
@@ -597,7 +617,7 @@ def text_census(data, fdes):
         pos = j + 1
     slot_sites = {}
     for slot in sorted(wanted):
-        sites = [hex(x) for x in site_lists.get(slot, [])]
+        sites = [hex(x) for x in _get_strict(site_lists, slot, [])]
         require(sites == SLOT_CALL_SITES[hex(slot)],
                 f'call-site census changed for slot {slot:#x}')
         slot_sites[hex(slot)] = sites
@@ -705,7 +725,7 @@ def exports(data):
                  f'--stop-address={end:#x}', str(snapshot)], text=True)
             ins = decode_export(asm, start, end,
                                 read(data, start, end - start))
-            for va in PIN_STARTS.get(role, []):
+            for va in _get_strict(PIN_STARTS, role, []):
                 require(va in ins, f'{role} instruction start missing')
             out[role] = asm.replace(str(snapshot),
                                     '<authenticated-node115>')
