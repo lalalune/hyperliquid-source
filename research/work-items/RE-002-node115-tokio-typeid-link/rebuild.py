@@ -125,7 +125,7 @@ def rebuild(args, tmp):
                   records=[rec], code_sha256=digest(code), controls=controls, prefix=layout,
                   following=FOLLOWING, start=codec.START, stop=stop, text_sha256=digest(full))
     return {"linked-code.bin": code, "linked-text.bin": full,
-            "linked-comparison.json": (json.dumps(report, indent=2) + "\n").encode()}
+            "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()}
 
 
 if __name__ == "__main__":
