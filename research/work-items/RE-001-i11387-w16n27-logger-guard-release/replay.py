@@ -31,8 +31,8 @@ def read(va, size):
             return blob[offset:offset+size]
     raise ValueError(hex(va))
 
-print('Target #115', SHA)
-print('Capstone', capstone.__version__, 'pyelftools', elftools.__version__)
+print('Target #115', SHA, flush=True)
+print('Capstone', capstone.__version__, 'pyelftools', elftools.__version__, flush=True)
 fdes = [f for f in elf.get_dwarf_info().EH_CFI_entries() if isinstance(f, FDE)]
 for name, r in obs['records'].items():
     matches = [f for f in fdes if f['initial_location'] == r['va']]
@@ -43,7 +43,7 @@ for name, r in obs['records'].items():
     assert sha(body) == r['sha256']
     if 'hex' in r:
         assert body.hex() == r['hex']
-    print(name, hex(r['va']), 'complete FDE length', r['length'], sha(body))
+    print(name, hex(r['va']), 'complete FDE length', r['length'], sha(body), flush=True)
 rel = {r['r_offset']: r['r_addend'] for r in elf.get_section_by_name('.rela.dyn').iter_relocations() if r['r_info_type'] == 8}
 assert rel[obs['got']['va']] == obs['got']['destination'] == obs['records']['slow']['va']
 caller = json.loads((BASE / 'caller-record.json').read_text())
@@ -59,7 +59,7 @@ md.detail = True
 ins = list(md.disasm(native, 0x4740f60))
 assert sum(i.size for i in ins) == 52 and ins[-1].mnemonic == 'ret'
 for i in ins:
-    print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str)
+    print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
 assert ins[-2].mnemonic == 'jmp'
 assert ins[-2].address + ins[-2].size + ins[-2].operands[0].mem.disp == obs['got']['va']
 
@@ -75,7 +75,7 @@ def compare(got, expected=native):
     assert got == expected
 
 flags = ['rustc', '+1.95.0', '--edition', '2024', '-C', 'opt-level=3']
-print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip())
+print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip(), flush=True)
 # Output is transient, inside the current authorized repository root.
 with tempfile.TemporaryDirectory(prefix='w27-release-', dir=Path.cwd()) as td:
     temp = Path(td)
@@ -96,8 +96,8 @@ with tempfile.TemporaryDirectory(prefix='w27-release-', dir=Path.cwd()) as td:
         return bytes(linked)
     linked = link(obs['got']['va'])
     compare(linked)
-    print('Unlinked SHA256', sha(raw), 'raw difference offsets', [i for i, (a,b) in enumerate(zip(raw,native)) if a != b])
-    print('One R_X86_64_GOTPCREL at +47 ->', hex(obs['got']['va']), 'linked SHA256', sha(linked), 'no masks')
+    print('Unlinked SHA256', sha(raw), 'raw difference offsets', [i for i, (a,b) in enumerate(zip(raw,native)) if a != b], flush=True)
+    print('One R_X86_64_GOTPCREL at +47 ->', hex(obs['got']['va']), 'linked SHA256', sha(linked), 'no masks', flush=True)
     for i in range(52):
         corrupt = bytearray(linked); corrupt[i] ^= 1
         reject(lambda: compare(corrupt), 'candidate byte')
@@ -106,7 +106,7 @@ with tempfile.TemporaryDirectory(prefix='w27-release-', dir=Path.cwd()) as td:
     reject(lambda: compare(linked[:-1]), 'truncated extent')
     reject(lambda: compare(linked + b'\xcc'), 'extended extent')
     reject(lambda: compare(link(obs['got']['va'] + 8)), 'wrong GOT slot')
-    print('PASS: every body byte corrupted in candidate and target; both extent controls; redirected GOT')
+    print('PASS: every body byte corrupted in candidate and target; both extent controls; redirected GOT', flush=True)
     for token, replacement in [('data, 3,', 'data, 4,'), ('byte_add(16)', 'byte_add(8)'), ('fetch_sub(1,', 'fetch_sub(2,')]:
         text = (BASE/'candidate.rs').read_text()
         assert text.count(token) == 1
@@ -114,8 +114,8 @@ with tempfile.TemporaryDirectory(prefix='w27-release-', dir=Path.cwd()) as td:
         subprocess.run(flags + ['--crate-type', 'lib', '--emit=obj', str(mutant), '-o', str(temp/'mutant.o')], check=True)
         me = ELFFile(io.BytesIO((temp/'mutant.o').read_bytes()))
         assert me.get_section_by_name('.text.release_guard').data() != raw
-        print('PASS: source mutation rejected:', token, '->', replacement)
+        print('PASS: source mutation rejected:', token, '->', replacement, flush=True)
     executable = temp/'tests'
     subprocess.run(flags + ['--test', str(BASE/'tests.rs'), '-o', str(executable)], check=True)
     subprocess.run([str(executable), '--test-threads=1'], check=True)
-print('PASS: 24 branch/boundary fixtures; no captured executable run')
+print('PASS: 24 branch/boundary fixtures; no captured executable run', flush=True)
