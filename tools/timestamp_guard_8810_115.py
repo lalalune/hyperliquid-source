@@ -152,6 +152,8 @@ def build_status(view1, view2):
     for label, view in (("view1", view1), ("view2", view2)):
         if type(view) is not str:
             raise ValueError("%s must be an exact string view" % label)
+        if any(0xD800 <= ord(ch) <= 0xDFFF for ch in view):
+            raise ValueError("%s contains a surrogate code point" % label)
     if view2:
         msg = view1 + ": " + view2
     else:
