@@ -161,5 +161,5 @@ def main():
             run(['rustc','+1.95.0','-C','opt-level=3','-C','panic=abort',str(d/'runner.rs'),'-o',str(d/'runner')])
             check(traces(d/'runner')!=expected,'Rust semantic mutant')
         output={'artifact_check':artifact_check,'target_sha256':x['sha256'],'target_body_sha256':hashlib.sha256(target).hexdigest(),'candidate_body_sha256':hashlib.sha256(body).hexdigest(),'target_length':len(target),'candidate_length':len(body),'target_hex':target.hex(),'candidate_hex':body.hex(),'raw_equal':target==body,'normalized_equal':True,'normalization':[[25,4],[46,4]],'cases':len(cases),'byte_corruptions_rejected':corruptions,'instruction_mutants_rejected':semantic,'rust_mutants_rejected':len(mutants),'two_path_build_equal':True,'rustc':run(['rustc','+1.95.0','--version']).strip()}
-        print(json.dumps(output,indent=2))
+        print(json.dumps(output,indent=2), flush=True)
 if __name__=='__main__':main()
