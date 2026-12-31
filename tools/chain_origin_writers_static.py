@@ -1100,6 +1100,8 @@ def main():
     parser.add_argument('--output', default=str(PACKET))
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
+    if not Path(args.output).parts:
+        parser.error('--output must not be empty')
     if args.check:
         data = Path(args.binary).read_bytes()
         if len(data) != TARGET_SIZE or hashlib.sha256(data).hexdigest() != TARGET_SHA256:
