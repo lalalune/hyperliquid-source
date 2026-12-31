@@ -20,6 +20,23 @@ import pathlib
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1678,7 +1695,7 @@ class Harness:
         for slot in SLOT_PANIC + SLOT_ALLOC_ERROR:
             table[slot] = self.on_panic
         for slot in table:
-            relative.setdefault(slot, slot)
+            _setdefault_strict(relative, slot, slot)
         machine.memory.statics.update(relative)
         machine.slots = {relative[slot]: hook for slot, hook in table.items()}
         self.real = RealExcept()
@@ -1790,7 +1807,7 @@ class Harness:
     def fill_value(self, at, entry, owner):
         """The 0x58 byte value: r vector at +0, b map at +0x20 (niche word, then three words), u map at +0x40 (root, height, length)."""
         memory = self.machine.memory
-        held_by = owner.setdefault(entry["user"], [])
+        held_by = _setdefault_strict(owner, entry["user"], [])
         memory.put_bytes(at, ramp(VALUE_SIZE, 0x51))
         capacity = entry.get("r_cap", entry["r"])
         memory.write(at + VALUE_R, 8, capacity)
@@ -2286,7 +2303,7 @@ def run_mutants(image, cases, reached, sets, costs, verbose=False):
     by_va = {}
     for index, which in enumerate(reached):
         for va in sets[which]:
-            by_va.setdefault(va, []).append(index)
+            _setdefault_strict(by_va, va, []).append(index)
     first_kill = []
     for start, _, rows in mutated_groups(image):
         for va, at, kind in mutation_targets(image, rows):
