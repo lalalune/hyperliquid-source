@@ -216,4 +216,4 @@ with TemporaryDirectory(dir='work') as tmp:
         off=addr-int(sec[3],16)+int(sec[5],16)
         code=exe.read_bytes()[off:off+size]
         assert len(code)==size
-        print(json.dumps(dict(target=sha(b),address=hex(start),size=end-start,label='probe::arrays::integer',dependency='shared serialization inferred',source_sha256=sha((src/'raw_number.rs').read_bytes()),opt=level,cases=count,actual=sha(got),raw_equal=target_body==code,compiler_hex=code.hex(),file_offset=off,compiler_size=size,compiler_sha256=sha(code),masks=[])))
+        print(json.dumps(dict(target=sha(b),address=hex(start),size=end-start,label='probe::arrays::integer',dependency='shared serialization inferred',source_sha256=sha((src/'raw_number.rs').read_bytes()),opt=level,cases=count,actual=sha(got),raw_equal=target_body==code,compiler_hex=code.hex(),file_offset=off,compiler_size=size,compiler_sha256=sha(code),masks=[]), sort_keys=True))
