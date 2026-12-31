@@ -72,7 +72,7 @@ def tests(scratch, operations, fixture):
     require(positive["cursor"][4]["cutoff_after"] == 40 and
             positive["selected_wire_header"]["round"] == 50 and
             positive["selected_root_comparison"]["selected_checks_pass"], "converter cutoff reset at a batch boundary")
-    print(json.dumps({key: value for key, value in positive.items() if key != "cursor"}))
+    print(json.dumps({key: value for key, value in positive.items() if key != "cursor"}, sort_keys=True))
 
     wrong = groups[1] | {"baseline": 43}
     for label, candidate, expected in (
@@ -105,6 +105,6 @@ if __name__ == "__main__":
                 report = run(args.case.resolve(), args.case_sha, scratch, operations)
             except (ValueError, KeyError, TypeError, OverflowError, OSError, subprocess.SubprocessError) as error:
                 parser.error(str(error))
-            print(json.dumps(report))
+            print(json.dumps(report, sort_keys=True))
             raise SystemExit(0 if report["selected_root_comparison"]["selected_checks_pass"] else 1)
         tests(scratch, operations, fixtures)
