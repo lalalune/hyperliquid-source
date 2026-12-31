@@ -144,7 +144,7 @@ def controls(folder, rustc, tmp):
         slots = [[0, [[0, [[2, word(root_height)]]], [10, [[0, word(15)], [6, selected], [7, word(25)]]]]]]
         digest = leaf(b"stale") if stale else tree.digest(helper, tree.decode_tree(slots))
         return save(name, json.dumps({"height": height, "abci_digest": digest,
-                                      "exchange_abci_hash": slots}).encode())
+                                      "exchange_abci_hash": slots}, sort_keys=True).encode())
 
     maximum = (1 << 64) - 1
     activity = {"p": 2, "m": maximum, "L": 6, "M": {"t": 10, "s": 11, "c": 12, "u": 13, "l": 14},
