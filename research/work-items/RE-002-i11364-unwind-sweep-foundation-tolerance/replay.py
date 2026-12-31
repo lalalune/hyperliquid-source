@@ -191,13 +191,13 @@ def main():
         if args.write:
             (HERE/file).write_text(data)
         require((HERE/file).read_text() == data, file)
-    print(uc.SHA256, "compiled objects" if args.objects else "saved records")
-    print(ledger.rstrip())
+    print(uc.SHA256, "compiled objects" if args.objects else "saved records", flush=True)
+    print(ledger.rstrip(), flush=True)
     print("Joint build", sum(SIZES.values()), "bytes,",
-          sum(len(r["relocations"]) for r in doc["rows"]), "operands, four equal unwind records")
-    print("Control differences", report["control_differences"])
-    print("Location differences", report["node_locations"], report["compiler_locations"])
-    print("Join mismatch", report["join"])
+          sum(len(r["relocations"]) for r in doc["rows"]), "operands, four equal unwind records", flush=True)
+    print("Control differences", report["control_differences"], flush=True)
+    print("Location differences", report["node_locations"], report["compiler_locations"], flush=True)
+    print("Join mismatch", report["join"], flush=True)
 
 
 if __name__ == "__main__":
