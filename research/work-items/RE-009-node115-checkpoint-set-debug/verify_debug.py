@@ -31,7 +31,7 @@ def fixture(root):
         names = [f"checkpoint/{n:04}x" for n in reversed(range(count))]
         if count > 1:
             names.extend(['checkpoint/"', 'checkpoint/\n', 'checkpoint/雪', names[0]])
-        items = [json.dumps(n, ensure_ascii=False) for n in sorted(set(names))]
+        items = [json.dumps(n, ensure_ascii=False, sort_keys=True) for n in sorted(set(names))]
         single = "{" + ", ".join(items) + "}"
         pretty = "{\n" + "".join("    "+s+",\n" for s in items) + "}" if items else "{}"
         for mode, want in [("names", "no checkpoints to load: "+single+"\n"+pretty),
@@ -230,7 +230,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(SHA256, "Capstone", cs.__version__)
     report, code = run(args.directory)
-    for filename, text in [("records.json", json.dumps(report, indent=2)+"\n"), ("rebuilt.hex", code)]:
+    for filename, text in [("records.json", json.dumps(report, indent=2, sort_keys=True)+"\n"), ("rebuilt.hex", code)]:
         path = HERE / filename
         if args.write:
             path.write_text(text)
