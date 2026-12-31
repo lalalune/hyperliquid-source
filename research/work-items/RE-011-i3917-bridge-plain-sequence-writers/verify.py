@@ -28,6 +28,15 @@ STARTS = [0x5305ca0, 0x53067a0]
 SHARD, INDEX = 'research/byte-windows/state-sequence-writers.json', 'research/byte-windows.json'
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -55,7 +64,7 @@ def result(compiled, node, image):
 def check(compiled, given):
     blob, records = result(compiled, *given)
     need((HERE / 'placed.bin').read_bytes() == blob, 'placed.bin differs')
-    need(json.loads((HERE / 'records.json').read_text()) == records, 'records.json differs')
+    need(json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_223_0204) == records, 'records.json differs')
     return records['records']
 
 
