@@ -35,6 +35,17 @@ slot return) at +0x128, not its third argument (rdx, the chain head).
 import math
 import struct
 
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
+
 ARTIFACT_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 CONSUMER = 0x5EEFDA0
 WALKER = 0x5D4D490
@@ -82,7 +93,7 @@ def _qword(name, value):
 def _dword(name, value):
     if type(value) is not int:
         raise ValueError("%s is not a dword" % name)
-    return value & 0xFFFFFFFF
+    return _exact_mask(value, 0xFFFFFFFF)
 _DIV_MAGIC = 0x431BDE82D7B634DB  # (x * magic >> 64) >> 18 == x // 1_000_000
 _NEG_QNAN = struct.unpack("<d", struct.pack("<Q", 0xFFF8000000000000))[0]
 
