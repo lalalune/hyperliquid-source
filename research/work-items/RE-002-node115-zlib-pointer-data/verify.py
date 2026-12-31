@@ -27,6 +27,15 @@ SHARD = ROOT / "research/data-windows/dep-native-libraries-zlib-pointer-data.jso
 REL = lambda p: p.relative_to(ROOT).as_posix()
 
 
+def _strict_object_pairs_226_0334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def node_elf():
     raw = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     require(digest(raw) == TARGET, "target digest")
@@ -139,7 +148,7 @@ def analyze(lib, tmp):
 
 def offline_check():
     _, data, base, dyn = node_elf()
-    rep = json.loads((HERE / "records.json").read_text())
+    rep = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_226_0334)
     blob = (HERE / "compiled.bin").read_bytes()
     va, size = rep["address"], rep["size"]
     require(digest(blob) == rep["compiled_bin_sha256"] and len(blob) == size, "compiled.bin")
