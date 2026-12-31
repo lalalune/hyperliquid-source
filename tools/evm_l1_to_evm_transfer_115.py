@@ -32,6 +32,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -387,7 +407,7 @@ class Machine:
 
     def fetch(self, va):
         _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "regions", "stubs", "words", "steps", "writes", "stops")
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1474,7 +1494,7 @@ def arg_ptr(m, v):
 
 
 def who(v):
-    return {VEC_AT: "vec", SVEC_AT: "vec", SER_AT: "ser"}.get(v, ("ptr", v))
+    return _get_strict({VEC_AT: "vec", SVEC_AT: "vec", SER_AT: "ser"}, v, ("ptr", v))
 
 
 def text_at(m, ptr, n):
@@ -1557,7 +1577,7 @@ def install(m, c, vec_at):
         return stub
 
     for role, va in ROLE_VA[FAMILY_OF[c["body"]]].items():
-        m.stubs[va] = {"vec_reserve": reserve, "grow": grow}.get(role) or make(role)
+        m.stubs[va] = _get_strict({"vec_reserve": reserve, "grow": grow}, role) or make(role)
     m.stubs[m.image.word(PANIC_GOT)] = "add_overflow_panic"
 
 
@@ -1828,7 +1848,7 @@ def body_row(image, ext, va):
     leas = [(v + f["len"] + f["rm"][4]) & M64 for v, f in insns
             if f["op"] == 0x8d and f["rm"][0] == "m" and f["rm"][1] == "rip"]
     return {"end": ext[va], "size": ext[va] - va, "insns": len(insns), "leas": leas,
-            "calls": [(v, how, t, role_of.get(t, "?")) for v, how, t in calls],
+            "calls": [(v, how, t, _get_strict(role_of, t, "?")) for v, how, t in calls],
             "names": names, "inline": inline_names(image, insns), "flags": flag_tests(insns)}
 
 
@@ -1933,7 +1953,7 @@ def byte_sites(image, ext, reached):
                 at = v + f["len"] - 1
             else:
                 continue
-            sites.append({"body": va, "insn": v, "at": at, "old": raw[at - v], "xor": SITE_XOR.get(v, 0x01)})
+            sites.append({"body": va, "insn": v, "at": at, "old": raw[at - v], "xor": _get_strict(SITE_XOR, v, 0x01)})
     return sites
 
 
@@ -2015,7 +2035,7 @@ def generate(out, scale=1.0):
         lines.append(f"{va:#x}\t{BODY_NAME[va]}\t{r['end']:#x}\t{r['size']}\t{r['insns']}\t{hit}\t{flags}\t{texts}")
         for v, f in insns:
             if v not in reached:
-                cov.append(f"{va:#x}\t{v:#x}\t{f['len']}\t{UNREACHED_WHY.get(KIND_OF[va], 'unexplained')}")
+                cov.append(f"{va:#x}\t{v:#x}\t{f['len']}\t{_get_strict(UNREACHED_WHY, KIND_OF[va], 'unexplained')}")
     (out / "bodies.tsv").write_text("\n".join(lines) + "\n")
     (out / "unreached.tsv").write_text("\n".join(cov) + "\n")
 
