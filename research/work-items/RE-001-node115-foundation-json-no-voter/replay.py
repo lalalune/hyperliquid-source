@@ -20,13 +20,13 @@ def edges(t, target):
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     for a, site, dest in [(0x40b2660, 0x40b2914, 0x3ca7450), (0x3ca7450, 0x3ca7682, VA)]:
         assert (site, 5, 'call', hex(dest)) in md.disasm_lite(target.body(a), a)
-        print(hex(a), hex(site), 'call', hex(dest))
+        print(hex(a), hex(site), 'call', hex(dest), flush=True)
     for off, text in [(0x5a4, b'vks'), (0x9d1, b'hvs')]:
         p = 0x40b2660 + off
         assert t.read(p, 3) == bytes.fromhex('488d05')
         addr = p + 7 + struct.unpack('<i', t.read(p+3, 4))[0]
         assert t.read(addr, 3) == text
-        print(hex(p), hex(addr), text.decode())
+        print(hex(p), hex(addr), text.decode(), flush=True)
     for va, shift, scale in [(VA, 2, 2), (CONTROL, 3, 8)]:
         ins = {p-va: (op, args) for p, _, op, args in md.disasm_lite(target.body(va), va)}
         assert ins[0x20] == ('cmp', 'byte ptr [rsp], 0')
@@ -34,7 +34,7 @@ def edges(t, target):
         assert ins[0x32] == ('jne', hex(va+0x51))
         assert ins[0xe5] == ('shl', f'rax, {shift}')
         assert ins[0xe9] == ('lea', f'rsi, [rax + rax*{scale}]')
-        print(hex(va), 'drop stride', (1 << shift) * (1 + scale))
+        print(hex(va), 'drop stride', (1 << shift) * (1 + scale), flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -78,7 +78,7 @@ def prior_control(directory, target):
               if all(name in fn[0] for name in ('NoVoter', 'MapVisitor', 'visit_map', 'chrono'))]
     diff = census.byte_progress.compare(prior[1], target.body(VA), census.rows_for(prior))
     assert len(prior[1]) == 253 and diff['non_relocation_difference_offsets'] == [35, 36]
-    print('prior', digest(prior[1]), prior[1][32:38].hex(), 'differences', [35, 36])
+    print('prior', digest(prior[1]), prior[1][32:38].hex(), 'differences', [35, 36], flush=True)
     return prior[1]
 
 
@@ -131,7 +131,7 @@ def compare(t, target, frames, directory, previous):
                           names=names, relocations=rel, body_sha256=digest(body),
                           target_body_sha256=digest(code), exception_table=table, helper_checks=helpers,
                           **{k: frame[k] for k in ('cie', 'fde', 'lsda')}, **status)
-        print(hex(va), status['raw_equal_bytes'], status['equal_non_relocation_bytes'], helpers)
+        print(hex(va), status['raw_equal_bytes'], status['equal_non_relocation_bytes'], helpers, flush=True)
     # The previous 253-byte near miss used a different comparison and condition code.
     assert body[0x20:0x26] == bytes.fromhex('803c24007407')
     assert previous[0x20:0x26] == bytes.fromhex('803c24017507')
@@ -159,7 +159,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -172,7 +172,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, FDE, LSDA, opcode, shift, tag, stride and seven binding controls')
+    print('verified two builds, FDE, LSDA, opcode, shift, tag, stride and seven binding controls', flush=True)
