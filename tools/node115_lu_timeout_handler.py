@@ -59,6 +59,26 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SLUG = 'RE-001-node115-lu-timeout-handler'
 TOOL = Path(__file__).resolve()
@@ -1352,7 +1372,7 @@ def _validate_records(rec):
     _exact_keys(rec, list(EXPECTED_RECORDS), "records")
     if rec != EXPECTED_RECORDS:
         for key in EXPECTED_RECORDS:
-            if rec.get(key) != EXPECTED_RECORDS[key]:
+            if _get_strict(rec, key) != EXPECTED_RECORDS[key]:
                 raise ValueError("records.json %s is not exact" % key)
         raise ValueError("records.json is not exact")
     return rec
@@ -1442,7 +1462,7 @@ def _check_packet(packet, hex_path=None, records_path=None):
              "register-indirect call sites are not exact")
     by_va = {int(row[0], 16): row[2] + " " + row[3] for row in rows}
     for va, frags in NEED_FRAGS:
-        text = by_va.get(va, "")
+        text = _get_strict(by_va, va, "")
         for frag in frags:
             _require(frag in text,
                      "site %s: %r lacks %r" % (hex(va), text, frag))
@@ -1472,7 +1492,7 @@ def _body_census(body):
         if body[i] == 0xFF and body[i + 1] == 0x15:
             disp = struct.unpack_from("<i", body, i + 2)[0]
             slot = BODY_LO + i + 6 + disp
-            got[slot] = got.get(slot, 0) + 1
+            got[slot] = _get_strict(got, slot, 0) + 1
         if body[i] == 0xE8:
             rel = struct.unpack_from("<i", body, i + 1)[0]
             target = BODY_LO + i + 5 + rel
@@ -1602,21 +1622,21 @@ def main():
         if len(rela) != EXPECT_RELA:
             fail("rela.dyn entries are not exact")
         for slot, want in EXPECT_GOT.items():
-            entry = rela.get(slot)
+            entry = _get_strict(rela, slot)
             if entry is None or entry[0] != 8 or entry[1] != want:
                 fail(f"GOT {hex(slot)} -> "
                      f"{entry[1] if entry else None} != {hex(want)}")
         for slot_text, target_text in \
                 records["got_resolutions"].items():
             slot = int(slot_text, 16)
-            entry = rela.get(slot)
+            entry = _get_strict(rela, slot)
             if entry is None or entry[0] != 8 \
                     or entry[1] != int(target_text, 16):
                 fail("GOT resolution %s is not exact" % slot_text)
         if any(addend == BODY_LO for _info, addend in rela.values()):
             fail("a GOT slot resolves to the handler")
         for va, _line, _col in LOCATION_STRUCTS:
-            entry = rela.get(va)
+            entry = _get_strict(rela, va)
             if entry is None or entry[0] != 8 \
                     or entry[1] != PANIC_FILE_VA:
                 fail(f"panic Location {hex(va)} does not point at "
