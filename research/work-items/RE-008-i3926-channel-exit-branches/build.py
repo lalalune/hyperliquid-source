@@ -72,7 +72,7 @@ def main():
         negative, controls = check.controls(tmp/"split")
         doc["controls"] = controls
     files = {"bodies.bin": body, "split.bin": negative,
-             "records.json": (json.dumps(doc, indent=2)+"\n").encode()}
+             "records.json": (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()}
     for filename, data in files.items():
         path = HERE / filename
         if args.write:
