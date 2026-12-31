@@ -22,7 +22,7 @@ def compare(cases):
         result = sp.check_output([exe], text=True, input="\n".join(cases)).splitlines()
         for key, actual in zip(cases, result, strict=True):
             assert cases[key] == actual, (key, cases[key], actual)
-    print("Rust matched", len(cases), "distinct inputs")
+    print("Rust matched", len(cases), "distinct inputs", flush=True)
 
 
 def verify_clock(elf):
@@ -32,7 +32,7 @@ def verify_clock(elf):
     start = addr + 8 + delta
     assert length >= 12 and addr + 4 - back == 0xCA6ED8
     assert (start, size) == (0x63BFCF0, 92)
-    print(f"fde {addr:x} {raw.hex()} {start:x}+{size}")
+    print(f"fde {addr:x} {raw.hex()} {start:x}+{size}", flush=True)
     body = v.read(elf, ".text", start, size)
     clock = {i.address: i for i in v.MD.disasm(body, start)}
     assert sum(i.size for i in clock.values()) == size
@@ -42,7 +42,7 @@ def verify_clock(elf):
     data = load.address + load.size + load.disp
     initial = v.read(elf, ".rodata", data, 8)
     assert data == 0xB9E838 and initial == bytes(8)
-    print("rodata", hex(data), initial.hex())
+    print("rodata", hex(data), initial.hex(), flush=True)
     assert v.imported(elf, 0x63F0B10) == "clock_gettime"
     assert v.imported(elf, 0x63F0D70) == "__stack_chk_fail"
     return clock
@@ -71,7 +71,7 @@ def check(ins, site, gate, read, cmp, flag, store, alt_store):
     assert v.dest(ins[0x63BFD47]) == 0x63F0D70
 
 
-print("RE-001 #3906 #115", v.SHA, v.cs.__version__, v.elftools.__version__)
+print("RE-001 #3906 #115", v.SHA, v.cs.__version__, v.elftools.__version__, flush=True)
 with v.TARGET.open("rb") as stream:
     assert hashlib.sha256(stream.read()).hexdigest() == v.SHA
     elf = v.ELFFile(stream)
@@ -101,7 +101,7 @@ for site, extra in zip(v.SITES, [
         try:
             check({**ins, a: bad}, site, *extra)
         except AssertionError:
-            print("rejected", hex(a), raw.hex(), bad.mnemonic, bad.op_str)
+            print("rejected", hex(a), raw.hex(), bad.mnemonic, bad.op_str, flush=True)
         else:
             raise AssertionError(a)
 
@@ -129,6 +129,6 @@ for site, extra in zip(v.SITES, [
         key = " ".join(map(str, (*wall, *clock, delay)))
         result = f"{stored} {flag} {timespec}"
         assert cases.setdefault(key, result) == result
-print("finite collision", cases[f"0 0 0 1 {m-1}"])
-print("untimed", cases[f"0 0 0 1 {m}"])
+print("finite collision", cases[f"0 0 0 1 {m-1}"], flush=True)
+print("untimed", cases[f"0 0 0 1 {m}"], flush=True)
 compare(cases)
