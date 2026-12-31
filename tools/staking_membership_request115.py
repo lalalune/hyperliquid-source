@@ -22,6 +22,22 @@ import pathlib
 import struct
 import sys
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1973,7 +1989,7 @@ def unwrap_site(image, entry, blob=None):
     if blob is not None:
         base = image.offset(start)
         code = bytes(blob[base:base + BODY_SIZE])
-    mark = code.find(bytes.fromhex("be2b000000"))
+    mark = _find_strict(code, bytes.fromhex("be2b000000"))
     if mark < 26 or code[mark + 5:mark + 7] != b"\xff\x15" or start + mark + 11 + struct.unpack_from("<i", code, mark + 7)[0] != UNWRAP_SLOT:
         raise EvidenceError("expect-failure call not found in %#x" % entry)
     pointers = []
@@ -1991,8 +2007,8 @@ def cell_offsets(image, entry, blob=None):
     if blob is not None:
         base = image.offset(start)
         code = bytes(blob[base:base + BODY_SIZE])
-    test, load = code.find(bytes.fromhex("4983be")), code.find(bytes.fromhex("4d8bbe"))
-    if test < 0 or load < 0 or code[test + 7] != 0 or code.find(bytes.fromhex("4983be"), test + 1) >= 0 or code.find(bytes.fromhex("4d8bbe"), load + 1) >= 0:
+    test, load = _find_strict(code, bytes.fromhex("4983be")), _find_strict(code, bytes.fromhex("4d8bbe"))
+    if test < 0 or load < 0 or code[test + 7] != 0 or _find_strict(code, bytes.fromhex("4983be"), test + 1) >= 0 or _find_strict(code, bytes.fromhex("4d8bbe"), load + 1) >= 0:
         raise EvidenceError("cell test or load not unique in %#x" % entry)
     return struct.unpack_from("<I", code, test + 3)[0], struct.unpack_from("<I", code, load + 3)[0]
 
@@ -2257,11 +2273,11 @@ def damage_jobs(image):
     for name, entry in BODIES:
         start, code = body_code(image, entry)
         site = slot_sites(start, code, LOOKUP_SLOT)[0]
-        mark = code.find(bytes.fromhex("be2b000000"))
+        mark = _find_strict(code, bytes.fromhex("be2b000000"))
         for delta, what in ((site - 7 + 1, "lea displacement byte"), (site - 8, "lea register byte"), (mark - 26 + 3, "message pointer"),
                             (mark - 19 + 4, "vtable pointer"), (mark - 12 + 5, "location pointer"), (mark + 1, "message length"),
-                            (code.find(bytes.fromhex("4983be")) + 3, "count cell displacement"),
-                            (code.find(bytes.fromhex("4d8bbe")) + 3, "head cell displacement")):
+                            (_find_strict(code, bytes.fromhex("4983be")) + 3, "count cell displacement"),
+                            (_find_strict(code, bytes.fromhex("4d8bbe")) + 3, "head cell displacement")):
             jobs.append((name, entry, delta, what))
     return jobs
 
