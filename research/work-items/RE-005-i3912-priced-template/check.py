@@ -88,7 +88,7 @@ def collect(folder):
                          symbol=s, edges=edges, unwind=unwind, target=R.digest(image.body(a)),
                          result=R.compare(b, image.body(a), [r for r, _ in f])))
     records, blob = R.records(image, selected, b"")
-    return json.loads(json.dumps(dict(target_sha256=R.SHA, records=records, details=info))), blob
+    return json.loads(json.dumps(dict(target_sha256=R.SHA, records=records, details=info), sort_keys=True)), blob
 
 
 def objects(folder):
@@ -217,7 +217,7 @@ if __name__ == "__main__":
         doc, blob = collect(args.objects)
         check(doc, blob)
         if args.write:
-            meta.write_text(json.dumps(doc, indent=2) + "\n")
+            meta.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
             data.write_bytes(blob)
         assert json.loads(meta.read_text()) == doc and data.read_bytes() == blob
     else:
