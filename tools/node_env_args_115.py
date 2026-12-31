@@ -17,6 +17,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -205,7 +225,7 @@ class Harness:
         statics = machine.memory.statics
         for slot, _ in SLOT_ROLES:
             statics[slot] = MARK + slot
-        if image.relative().get(SLOT_VALIDATOR) != VALIDATE:
+        if _get_strict(image.relative(), SLOT_VALIDATOR) != VALIDATE:
             raise EvidenceError("validator slot does not resolve to the validator body")
         statics[SLOT_VALIDATOR] = VALIDATE
         machine.slots.update({
@@ -620,7 +640,7 @@ def survey(image, total=CASE_TOTAL):
         counts[names[case.kind]] += 1
         seen_by[names[case.kind]] |= machine.seen
         kind = got[0]
-        outcomes[(names[case.kind], kind)] = outcomes.get((names[case.kind], kind), 0) + 1
+        outcomes[(names[case.kind], kind)] = _get_strict(outcomes, (names[case.kind], kind), 0) + 1
         stream.update(repr(want).encode("ascii"))
         if index < DETECT_PREFIX or index % DETECT_STEP == 0:
             detect.append((case, got))
@@ -688,7 +708,7 @@ def structural_controls(image, detect):
             rows.append((label + " is refused as a function start", False))
         except EvidenceError:
             rows.append((label + " is refused as a function start", True))
-    rows.append(("validator slot does not resolve to the collector", image.relative().get(SLOT_VALIDATOR) != COLLECT))
+    rows.append(("validator slot does not resolve to the collector", _get_strict(image.relative(), SLOT_VALIDATOR) != COLLECT))
     rows.append(("unwrap message length is 43", len(UNWRAP_MESSAGE) == 43))
     harness = Harness(image)
     case, expected = next((c, e) for c, e in detect if c.kind == COLLECT and e[0] == "ok" and e[2])
@@ -725,7 +745,7 @@ def slot_rows(image):
         kinds[slot] = (kind, addend, symbol)
     rows = []
     for slot, role in SLOT_ROLES:
-        kind, addend, symbol = kinds.get(slot, (-1, 0, 0))
+        kind, addend, symbol = _get_strict(kinds, slot, (-1, 0, 0))
         rows.append((slot, kind, symbol, role))
     return rows
 
