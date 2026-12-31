@@ -28,7 +28,10 @@ def main():
     if hashlib.sha256(image.blob).hexdigest() != SHA256:
         sys.exit("wrong target")
     raw = (b.CANCELS / "orders.rmp").read_bytes()
-    for name, table in b.tables(image, raw).items():
+    tables = b.tables(image, raw)
+    if set(tables) != {"blocks.tsv", "gate.tsv", "order.tsv"}:
+        sys.exit("table census")
+    for name, table in tables.items():
         if table != (b.HERE / name).read_text():
             sys.exit(name + " is not what #115 gives")
         print("%s: %d rows, the same" % (name, table.count("\n")))
@@ -40,7 +43,10 @@ def main():
             bad = table(image, raw, {at: new}).splitlines()
         except (b.x.Halt, AssertionError) as error:
             sys.exit("%#x: the run stops: %r" % (at, error))
-        rows = [n for n, (left, right) in enumerate(zip(good[table].splitlines(), bad), 1) if left != right]
+        good_rows = good[table].splitlines()
+        rows = [n for n, (left, right) in enumerate(zip(good_rows, bad), 1) if left != right]
+        if len(good_rows) != len(bad):
+            rows.append(max(len(good_rows), len(bad)))
         if not rows:
             sys.exit("the change at %#x is not seen" % at)
         print("%#x %#04x -> %#04x (%s): other rows %s" % (at, old, new, what, rows))
