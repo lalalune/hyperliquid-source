@@ -119,6 +119,13 @@ class Image:
         for i in range(rd['size'] // 24):
             off, info, add = struct.unpack_from('<QQq', data, rd['offset'] + i * 24)
             if info & 0xffffffff == 8:
+                # One slot, one binding: a second credited .rela.dyn
+                # entry for this slot silently overwrote the first
+                # here, so conflicting relocation evidence passed
+                # as a single target. Refuse duplicates (cf. the
+                # duplicate-slot guard in checkpoint_lifecycle_static).
+                if off in self.relative:
+                    raise ValueError('duplicate relocation slot: %#x' % off)
                 self.relative[off] = add
 
     def off(self, va, n=1):
