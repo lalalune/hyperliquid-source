@@ -224,7 +224,7 @@ if __name__ == "__main__":
               r["end"]-r["start"], "placed", r["unwind"]["fde"], "extra CFI nops",
               r["unwind"].get("extra_nops", 0))
     print("Wrong call placement, shifts, truncation, missing masks and allocation change rejected.")
-    for filename, data in [("census.json", (json.dumps(report, indent=2)+"\n").encode()),
+    for filename, data in [("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()),
                            ("bodies.bin", blob), ("helpers.bin", helpers)]:
         if args.write:
             (HERE/filename).write_bytes(data)
