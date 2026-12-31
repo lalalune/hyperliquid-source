@@ -257,7 +257,7 @@ def main():
     node = target()
     candidate = builds()
     result = compare(candidate, node)
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, sort_keys=True))
     for label, key, pos in [('opcode', 'guard', 0), ('masked call', 'collect', 0xa8),
                             ('jump table', 0, 4), ('message', 1, 0), ('column', 2, 20),
                             ('path', 3, 8)]:
@@ -274,7 +274,7 @@ def main():
         else:
             raise ValueError('accepted ' + label)
     outputs = {key+'.bin': candidate[key][1] for key in UNITS}
-    outputs['records.json'] = (json.dumps(result, indent=2)+'\n').encode()
+    outputs['records.json'] = (json.dumps(result, indent=2, sort_keys=True)+'\n').encode()
     for name, value in outputs.items():
         if args.write:
             (HERE / name).write_bytes(value)
