@@ -84,7 +84,7 @@ def run(out):
                     if i.mnemonic == "call" and "rax + 0x20" in i.op_str]
         assert indirect == ([0x5bd47ce, 0x5bd47f9, 0x5bd4969, 0x5bd4994] if a == ARC else [])
         m = check(a, raw, fields, table, native, lsda)
-        print(hex(a), hex(end), sha(raw), m, "LSDA", hex(ptr), len(table))
+        print(hex(a), hex(end), sha(raw), m, "LSDA", hex(ptr), len(table), flush=True)
         for off, reason in [(0, "instruction"), (fields[0]["offset"], "destination"),
                             (None, "extent"), (None, "exception table")]:
             bad, bad_lsda = bytearray(native), bytearray(lsda)
@@ -98,7 +98,7 @@ def run(out):
                 check(a, raw, fields, table, bad, bad_lsda)
             except AssertionError as e:
                 assert str(e) == reason
-                print("rejected", reason, off)
+                print("rejected", reason, off, flush=True)
             else:
                 raise AssertionError("corruption accepted")
         records.append(dict(start=a, end=end, label=label, symbol=key, source_offset=len(blob),
@@ -107,7 +107,7 @@ def run(out):
                             uncredited_helpers=helpers))
         blob.extend(raw)
     summary = summarize([r["comparison"] for r in records])
-    print(prior.SHA, summary)
+    print(prior.SHA, summary, flush=True)
     return bytes(blob), dict(target_sha256=prior.SHA, records=records, summary=summary)
 
 
