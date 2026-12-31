@@ -91,7 +91,7 @@ def extract(folder, target, control):
 
 def semantic_record(doc):
     """Preserve raw names in the first run. Compare Rust type paths across build roots."""
-    doc = json.loads(json.dumps(doc))
+    doc = json.loads(json.dumps(doc, sort_keys=True))
     for row in doc['writers']:
         for entry in [row, *row['fields']]:
             name = entry['symbol']
@@ -192,7 +192,7 @@ def main():
                             placed_sha256=digest(linked)))
     doc = dict(target_sha256=SHA, writers=records)
     if args.write:
-        path.write_text(json.dumps(doc, indent=2) + '\n')
+        path.write_text(json.dumps(doc, indent=2, sort_keys=True) + '\n')
     expected = json.loads(path.read_text())
     if args.objects:
         require(semantic_record(doc) == semantic_record(expected), 'build or records changed')
