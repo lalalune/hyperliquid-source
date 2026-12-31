@@ -2304,6 +2304,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     blob = pathlib.Path(BINARY).read_bytes()
     if hashlib.sha256(blob).hexdigest() != SHA256:
         raise EvidenceError("binary SHA-256 mismatch")
