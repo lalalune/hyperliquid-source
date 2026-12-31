@@ -363,13 +363,13 @@ if __name__ == "__main__":
         if args.generate:
             path.write_bytes(payload)
         check(path.read_bytes() == payload, "stale " + name)
-    print("RE-001 #115", DIGEST, "two identical probe builds")
+    print("RE-001 #115", DIGEST, "two identical probe builds", flush=True)
     for r in results+helpers:
         print(hex(r["start"]), r["raw_equal_bytes"], "/", r["bytes"], "raw equal,",
               len(r["relocations"]), "relocations, non-relocation differences",
-              r["non_relocation_difference_offsets"])
-    print("16 CGU sizes", controls)
-    print("opcode, short symbol, prefix and all 32 root redirect controls passed")
+              r["non_relocation_difference_offsets"], flush=True)
+    print("16 CGU sizes", controls, flush=True)
+    print("opcode, short symbol, prefix and all 32 root redirect controls passed", flush=True)
     if args.register:
         from register_census_delta import register
         register(HERE)
