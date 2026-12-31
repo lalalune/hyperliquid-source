@@ -3,6 +3,28 @@ import sys
 import unittest
 from pathlib import Path
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import order_value_lookups_115 as mod  # noqa: E402
 
@@ -51,7 +73,7 @@ class SseRexRegisters(unittest.TestCase):
 
     def test_pmovmskb_rex_b_source(self):
         m = self.machine("66410fd7c0")             # pmovmskb eax, xmm8
-        self.assertEqual(m.get(mod.RAX, 64), 0xffff)
+        self.assertEqual(_get_strict(m, mod.RAX, 64), 0xffff)
 
     def test_movd_rex_r_destination(self):
         m = self.machine("66440f6ec8")             # movd xmm9, eax
@@ -60,8 +82,8 @@ class SseRexRegisters(unittest.TestCase):
     def test_low_registers_unchanged(self):
         m = self.machine("660f74c1")               # pcmpeqb xmm0, xmm1
         self.assertEqual((m.xmm[0], m.xmm[8]), (bytes(16), C))
-        self.assertEqual(self.machine("660fd7c1").get(mod.RAX, 64), 0)
-        self.assertEqual(self.machine("66440fd7c0").get(mod.cpu.R8, 64), 0)   # pmovmskb r8d, xmm0
+        self.assertEqual(_get_strict(self.machine("660fd7c1"), mod.RAX, 64), 0)
+        self.assertEqual(_get_strict(self.machine("66440fd7c0"), mod.cpu.R8, 64), 0)   # pmovmskb r8d, xmm0
 
 
 if __name__ == "__main__":
