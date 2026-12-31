@@ -71,6 +71,23 @@ import subprocess
 import sys
 import tempfile
 
+
+def _iterdir_strict(path):
+    """path.iterdir() refusing an empty/collapsed directory path.
+
+    A computed directory that silently collapsed to "" becomes
+    Path("") == Path("."), so iterdir() quietly lists the current
+    working directory instead of the intended output/packet
+    directory: entries from the wrong directory are then judged,
+    compared, or even unlinked as if they were the output's own.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("iterdir path is empty/collapsed to '.'; refusing to list the current directory")
+    return path.iterdir()
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
 from fde_extents import fde_extents
@@ -485,7 +502,7 @@ def _refuse_output_alias(binary, output, names):
     output = Path(output)
     candidates = [output / name for name in names]
     try:
-        candidates += [entry for entry in output.iterdir()
+        candidates += [entry for entry in _iterdir_strict(output)
                        if entry.name != binary.name]
     except OSError:
         pass
