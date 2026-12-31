@@ -34,6 +34,23 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -478,7 +495,7 @@ class Copy:
                 rv = ref.va + ref.size + ref.b[4]
                 for k, v in C1_CONSTS.items():
                     if rv == v:
-                        found.setdefault(k, set()).add(mine.va + mine.size + mine.b[4])
+                        _setdefault_strict(found, k, set()).add(mine.va + mine.size + mine.b[4])
         if sorted(found) != sorted(C1_CONSTS) or any(len(v) != 1 for v in found.values()):
             raise Fault(f'{self.label}: rodata operands do not line up with C1')
         self.consts = {k: v.pop() for k, v in found.items()}
@@ -1184,7 +1201,7 @@ def generate(out_dir, data=None):
     ud2 = [i.va - base.start for i in base.insns if i.op == 'ud2']
     arm_groups = {}
     for t in range(MARKER_TABLE_LEN):
-        arm_groups.setdefault(base.marker_arms[t] - base.start, []).append(t)
+        _setdefault_strict(arm_groups, base.marker_arms[t] - base.start, []).append(t)
     unreachable_tags = [t for t, a in enumerate(base.marker_arms) if a - base.start in ud2]
 
     # insns.tsv: C1 listing (shape bytes are shared by C2/C3) --------------------
