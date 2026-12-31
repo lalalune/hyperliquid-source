@@ -90,6 +90,8 @@ def entry_for(map_addr: int) -> dict | None:
 def pack_source(map_addr: int) -> str:
     """Where the entry's pack comes from: the 'ttl' pack is immediate."""
     map_addr = _exact(map_addr, 64, "map_addr")
+    if map_addr == 0x65094C0:
+        return "none"
     if map_addr == 0x6509440:
         return "immediate"
     if map_addr == 0x6509400:
