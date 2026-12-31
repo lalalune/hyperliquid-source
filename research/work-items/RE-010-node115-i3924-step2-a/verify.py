@@ -468,8 +468,8 @@ def main():
                   new_dependency_window=hex(TREE), new_first_party_bytes=0)
     dis = decode(bytes.fromhex(tree["target_hex"]), TREE)
     tsv = "".join(f"{a:#x}\t{x.bytes.hex()}\t{x.mnemonic} {x.op_str}".rstrip() + "\n" for a, x in dis.items())
-    outputs = {"records.json": json.dumps(record, indent=2) + "\n", "target.tsv": tsv,
-               "remove.hex": tree["source_hex"] + "\n", "candidate.json": json.dumps(candidate(tree), indent=2) + "\n"}
+    outputs = {"records.json": json.dumps(record, indent=2, sort_keys=True) + "\n", "target.tsv": tsv,
+               "remove.hex": tree["source_hex"] + "\n", "candidate.json": json.dumps(candidate(tree), indent=2, sort_keys=True) + "\n"}
     for name, text in outputs.items():
         if sys.argv[1:]:
             (P / name).write_text(text)
