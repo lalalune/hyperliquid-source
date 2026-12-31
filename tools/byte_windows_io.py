@@ -16,6 +16,26 @@ through a shard path that leaves the repository.
 """
 import json
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 REGISTRY = "research/byte-windows.json"
 
@@ -168,11 +188,11 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
         seen_identities.add(identity)
         hit = [row["id"] for row in rows if row["id"] in by_id]
         if hit:
-            shard["windows"] = [by_id.get(row["id"], row) for row in rows]
+            shard["windows"] = [_get_strict(by_id, row["id"], row) for row in rows]
             shards.append((path, shard))
             pending.difference_update(hit)
     hit = [row["id"] for row in index_rows if row["id"] in by_id]
-    index["windows"] = [by_id.get(row["id"], row) for row in index_rows]
+    index["windows"] = [_get_strict(by_id, row["id"], row) for row in index_rows]
     pending.difference_update(hit)
     if pending:
         raise KeyError("windows not in registry: " + ", ".join(sorted(pending)))
