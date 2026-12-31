@@ -11,6 +11,26 @@ import os
 import re
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
@@ -903,12 +923,12 @@ def main(argv=()):
             if va + 5 + rel32 == 0x63D9880:
                 enc = enclosing(va)
                 if enc is not None:
-                    raw_count[enc] = raw_count.get(enc, 0) + 1
+                    raw_count[enc] = _get_strict(raw_count, enc, 0) + 1
     check("raw-e8 total", sum(raw_count.values()) == 108, sum(raw_count.values()))
-    check("raw-e8 this FDE", raw_count.get((START, END), 0) == 2)
+    check("raw-e8 this FDE", _get_strict(raw_count, (START, END), 0) == 2)
     tiers = {}
     for v in raw_count.values():
-        tiers[v] = tiers.get(v, 0) + 1
+        tiers[v] = _get_strict(tiers, v, 0) + 1
     check("raw-e8 tiers", tiers == {10: 1, 8: 1, 6: 2, 5: 1, 4: 8, 2: 12, 1: 17}, str(tiers))
 
     for path in prior_corpus.paths(ROOT, os.path.join('*', 'records.json')):
