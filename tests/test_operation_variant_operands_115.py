@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-010-i3912-operation-variant-operands"
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "build.sh", "capture.py", "captured.json.xz", "judge.py", "keep.sh", "names.py", "offline.log", "operands.py", "operands.tsv.xz", "windows.txt")
 sys.path[:0] = [str(PACKET), str(ROOT / "tools"), str(ROOT / "tests")]
 import byte_progress  # noqa: E402
 from replaced_rows import ReplacedRows  # noqa: E402
@@ -24,6 +25,9 @@ class OperationVariantOperands(unittest.TestCase):
         cls.doc = operands.load()
 
     def test_manifest(self):
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
