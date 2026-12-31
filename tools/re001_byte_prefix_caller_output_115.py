@@ -56,6 +56,8 @@ def _pinned_keys(name, keys):
     value = globals().get(name)
     if type(value) is not dict or set(value) != keys:
         raise ValueError("%s constant is not the pinned value" % name)
+    if name == "COMMON_COPY" and value != {0x535048c: "0f100424", 0x5350490: "0f104c2410", 0x5350495: "0f114b18", 0x5350499: "0f114308"}:
+        raise ValueError("%s constant is not the pinned value" % name)
 
 
 def extract(data):
