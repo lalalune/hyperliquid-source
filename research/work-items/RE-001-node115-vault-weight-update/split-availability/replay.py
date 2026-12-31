@@ -15,10 +15,10 @@ def compare(folder, inputs, expected):
                             '--extern',f'vaults={lib}/libvaults.rlib','-o',exe],check=True)
             out = subprocess.check_output([exe],input=''.join(inputs),text=True)
             diff = [i for i,(x,y) in enumerate(zip(out.splitlines(),expected,strict=True)) if x!=y]
-            print(profile,len(inputs),len(diff),'differences',hashlib.sha256(out.encode()).hexdigest())
+            print(profile,len(inputs),len(diff),'differences',hashlib.sha256(out.encode()).hexdigest(), flush=True)
             if diff:
                 i = diff[0]
-                print(inputs[i],expected[i],out.splitlines()[i])
+                print(inputs[i],expected[i],out.splitlines()[i], flush=True)
             assert not diff
 
 
@@ -58,8 +58,8 @@ if __name__=='__main__':
         result,events = out.split()
         group = ('return' if result.isdigit() else result,events)
         if not counts[group]:
-            print(i,inputs[-1].strip(),out)
+            print(i,inputs[-1].strip(),out, flush=True)
         counts[group]+=1
-    print(counts,changed)
+    print(counts,changed, flush=True)
     assert all(changed.values())
     compare(here,inputs,expected)
