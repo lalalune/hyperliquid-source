@@ -379,7 +379,7 @@ def main():
                 check(config == result['build'] and all(result[k] == v for k, v in records.items())
                       and asm == first, 'clean repeat')
             print('Passed final build', i+1)
-    for name, contents in [('records.json', json.dumps(result, indent=2)+'\n'), ('target.asm', asm)]:
+    for name, contents in [('records.json', json.dumps(result, indent=2, sort_keys=True)+'\n'), ('target.asm', asm)]:
         if '--write' in sys.argv:
             (HERE/name).write_text(contents)
         check((HERE/name).read_text() == contents, 'stale '+name)
