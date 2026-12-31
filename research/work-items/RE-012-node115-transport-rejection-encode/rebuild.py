@@ -96,7 +96,7 @@ def replay(directory=None, write=False):
     result = measure(image(), source, obj)
     if write:
         require(directory is not None, "writing requires a rebuild")
-        record.write_text(json.dumps(result, indent=2) + "\n")
+        record.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
         code.write_text(source.hex() + "\n")
     require(result == json.loads(record.read_text()) and source == bytes.fromhex(code.read_text()),
             "replay drift")
@@ -110,4 +110,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     row = replay(args.target_dir, args.write)
     print(HERE.name, SHA256, hex(START), hex(END))
-    print(json.dumps(row["comparison"]))
+    print(json.dumps(row["comparison"], sort_keys=True))
