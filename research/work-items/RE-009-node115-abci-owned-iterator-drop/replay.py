@@ -156,7 +156,7 @@ def main():
     doc = dict(target_sha256=SHA, records=records, lock_sha256=sha(lock.read_bytes()),
                peers=len(peers), hits=hits)
     for name, data in [("bodies.bin", b"".join(entries[w][0] for w in (80, 96))),
-                       ("census.json", json.dumps(doc, indent=2, default=bytes.hex).encode()+b"\n")]:
+                       ("census.json", json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True).encode()+b"\n")]:
         path = HERE/name
         if "--write" in sys.argv:
             path.write_bytes(data)
