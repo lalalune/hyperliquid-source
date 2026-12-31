@@ -28,6 +28,15 @@ SPECS = json.loads((PACKET / 'specs.json').read_text(encoding='utf-8'))
 GOT_KINDS = {9, 41, 42}
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -250,7 +259,7 @@ def cross_check() -> int:
 
 def self_test() -> None:
     node, sec, frames, rel = load_node()
-    doc = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
+    doc = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'), object_pairs_hook=_strict_object_pairs_224_0234)
     rebuilt = (PACKET / 'rebuilt.bin').read_bytes()
     assert doc['target_sha256'] == TARGET_SHA256 and sha(rebuilt) == doc['rebuilt_sha256']
     assert [r['start'] for r in doc['records']] == [int(s['start'], 16) for s in SPECS]
