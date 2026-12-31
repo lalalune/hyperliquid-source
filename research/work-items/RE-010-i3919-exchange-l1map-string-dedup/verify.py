@@ -147,7 +147,7 @@ def main(save):
     record = dict(target_sha256=TARGET, start=START, end=END, symbol=symbol, rustc=version,
                   target_hex=target.hex(), target_body_sha256=digest(target), source_body_sha256=digest(body),
                   relocations=masks, bindings=SITES, calls=CALLS, comparison=metrics)
-    for name, value in [("bindings.json", json.dumps(record, indent=2)), ("rebuilt.hex", body.hex())]:
+    for name, value in [("bindings.json", json.dumps(record, indent=2, sort_keys=True)), ("rebuilt.hex", body.hex())]:
         if save:
             (HERE / name).write_text(value + "\n")
         require((HERE / name).read_text() == value + "\n", "archive mismatch " + name)
