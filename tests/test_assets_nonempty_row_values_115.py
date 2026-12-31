@@ -50,7 +50,7 @@ class AssetsNonemptyRowValuesTest(unittest.TestCase):
         self.assertEqual(deps, {})
 
     def test_foreign_dependency_tag_fails(self):
-        doc = json.loads(json.dumps(self.doc))
+        doc = json.loads(json.dumps(self.doc, sort_keys=True))
         doc['windows'][0]['dependency'] = 'rust-core'
         with self.assertRaises(ValueError):
             self.census.verify(doc=doc, bodies=self.bodies, quiet=True)
@@ -86,7 +86,7 @@ class AssetsNonemptyRowValuesTest(unittest.TestCase):
             off = next(k for k in range(w['end'] - w['start']) if k not in masked)
             bad = bytearray(self.bodies)
             bad[w['source']['offset'] + off] ^= 0xff
-            doc = json.loads(json.dumps(self.doc))
+            doc = json.loads(json.dumps(self.doc, sort_keys=True))
             doc['summary']['bodies_bin_sha256'] = self.census.sha(bytes(bad))
             for x in doc['windows']:
                 if x['source']['offset'] == w['source']['offset']:
@@ -97,7 +97,7 @@ class AssetsNonemptyRowValuesTest(unittest.TestCase):
                 self.census.verify(doc=doc, bodies=bytes(bad), quiet=True)
 
     def test_shifted_fde_bounds_fail(self):
-        doc = json.loads(json.dumps(self.doc))
+        doc = json.loads(json.dumps(self.doc, sort_keys=True))
         doc['windows'][0]['start'] += 1
         with self.assertRaises(ValueError):
             self.census.verify(doc=doc, bodies=self.bodies, quiet=True)
