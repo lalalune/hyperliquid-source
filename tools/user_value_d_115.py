@@ -36,6 +36,21 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
 
+
+def _isalpha_strict(value):
+    """value.isalpha() refusing empty text.
+
+    A computed string that silently collapsed to "" reports
+    "".isalpha() == False, so a stripped field reads as
+    "not alphabetic" and the caller takes the reject path instead
+    of failing where the text was produced. Reject empty str
+    text; every other call delegates unchanged.
+    """
+    if isinstance(value, str) and not value:
+        raise ValueError("isalpha text is empty; refusing false non-alpha")
+    return value.isalpha()
+
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-user-value-d-115'
@@ -255,7 +270,7 @@ def key_names(data, ext):
             raise ValueError(f'{fn:#x} has a 16-byte constant compare')
     code = read_va(data, VALUE_DECODER, ext[VALUE_DECODER] - VALUE_DECODER)
     letters = {VALUE_DECODER + i: chr(code[i + 1]) for i in range(len(code) - 1)
-               if code[i] == 0x3c and 0x41 <= code[i + 1] <= 0x7a and chr(code[i + 1]).isalpha()}
+               if code[i] == 0x3c and 0x41 <= code[i + 1] <= 0x7a and _isalpha_strict(chr(code[i + 1]))}
     if letters != KEY_COMPARES:
         raise ValueError(f'value decoder letter compares changed: {letters}')
     guards = {0x1be17b7: read_va(data, 0x1be17b7, 4) == bytes.fromhex('4183ff01'),
