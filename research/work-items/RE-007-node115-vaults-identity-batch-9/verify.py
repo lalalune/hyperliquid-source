@@ -256,7 +256,7 @@ def do_generate():
             }
         ],
     }
-    (HERE / "records.json").write_text(json.dumps(rec, indent=2) + "\n")
+    (HERE / "records.json").write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
 
     log_lines = [
         f"RE-007 #3925 batch 9 offline verification log (node #115 {TARGET_SHA256})",
@@ -347,7 +347,7 @@ def do_register():
         )
     shard_data["windows"].extend(new_ws)
     shard_data["windows"].sort(key=lambda x: (x["start"], x["end"], x["id"]))
-    shard_path.write_text(json.dumps(shard_data, separators=(",", ":")) + "\n")
+    shard_path.write_text(json.dumps(shard_data, separators=(",", ":"), sort_keys=True) + "\n")
 
     bw_path = ROOT / "research/byte-windows.json"
     bw = json.loads(bw_path.read_text())
@@ -357,7 +357,7 @@ def do_register():
         shards.sort()
     bw.setdefault("evidence_sha256", {})[rec_rel] = rec_sha
     bw["evidence_sha256"][f"{REL}/bodies.bin"] = sha((HERE / "bodies.bin").read_bytes())
-    bw_path.write_text(json.dumps(bw, indent=2) + "\n")
+    bw_path.write_text(json.dumps(bw, indent=2, sort_keys=True) + "\n")
     print(f"Registered {len(new_ws)} new window(s) into {shard_rel} and updated byte-windows.json")
 
 
