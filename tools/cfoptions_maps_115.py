@@ -40,6 +40,24 @@ Usage: python3 -m tools.cfoptions_maps_115
 import math
 import re
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 if __package__:
     from . import optiontypeinfo_maps_115 as option
 else:
@@ -461,7 +479,7 @@ def _parse_lines(map_name, lines, i, values, ignored):
             nested = ENTRIES.get((map_name, section))
             if nested is None or "sub_map" not in nested:
                 return i
-            values.setdefault(section, {})
+            _setdefault_strict(values, section, {})
             i = _parse_lines(nested["sub_map"], lines, i + 1,
                              values[section], ignored)
             continue
@@ -485,7 +503,7 @@ def _parse_lines(map_name, lines, i, values, ignored):
                 ignored.append(elem)
             else:
                 value = _coerce(sub, raw)
-                values.setdefault(name, {})[elem] = value
+                _setdefault_strict(values, name, {})[elem] = value
         else:
             values[key] = _coerce(entry, raw)
         i += 1
