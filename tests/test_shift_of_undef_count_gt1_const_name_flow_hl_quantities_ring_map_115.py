@@ -35,10 +35,13 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
             m = machine(mod)
             step(mod, m, "shl", 2)
             self.assertIsNone(m.of, mod.__name__)
-            with self.assertRaises(mod.Halt):
-                m.condition(0)
-            with self.assertRaises(mod.Halt):
-                m.condition(6)
+            # condition() indexes its table by code >> 1 (raw x86 cc):
+            # 0/1 -> of, 12/13 -> sf != of, 14/15 -> zf or sf != of.
+            for code in (0, 1, 12, 13, 14, 15):
+                with self.assertRaises(mod.Halt):
+                    m.condition(code)
+            # Raw cc 6 (jbe: cf or zf) does not read OF.
+            self.assertIsInstance(m.condition(6), bool)
 
     def test_multi_bit_rotate_and_shld_poison_of(self):
         m = machine(hl_quantities_ring_map_115)
@@ -59,7 +62,7 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
             m = machine(mod)
             step(mod, m, "shr", 2)
             self.assertIsNone(m.of, mod.__name__)
-            for code in (0, 6, 7):
+            for code in (0, 1, 12, 13, 14, 15):
                 with self.assertRaises(mod.Halt):
                     m.condition(code)
 
