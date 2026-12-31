@@ -38,7 +38,7 @@ def make(base):
         records.append({**row, 'literal_in': path, 'offset': len(blob), 'sha256': sha(data), 'relocations': []})
         blob += data
     doc = {'target_sha256': sha(target.data), 'data_sha256': sha(blob), 'records': records}
-    return {'records.json': (json.dumps(doc, indent=1) + '\n').encode(), 'data.bin': blob}
+    return {'records.json': (json.dumps(doc, indent=1, sort_keys=True) + '\n').encode(), 'data.bin': blob}
 
 
 def main(argv):
