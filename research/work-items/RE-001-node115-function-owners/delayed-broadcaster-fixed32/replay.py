@@ -12,10 +12,10 @@ slots = {r['r_offset']:(r['r_info'],r['r_addend'])
          for r in a.elf.get_section_by_name('.rela.dyn').iter_relocations()
          if r['r_offset'] in (cache,init)}
 assert slots=={cache:(8,0x6500098),init:(8,0x5cadd50)}
-print('RELATIVE',slots)
+print('RELATIVE',slots, flush=True)
 for addr,data in [(digits,b'0123456789abcdef'),(0x4503b0,bytes([15])*16),(0x5ed201,b'Address')]:
     assert a.image[addr:addr+len(data)]==data
-    print(hex(addr),data.hex())
+    print(hex(addr),data.hex(), flush=True)
 for va in (0x5cadd50,0x25e8bf0,reserve,0x226e3e0):
     a.body(va)
 row = {i.address:i for i in a.body(0x2755c50,1228)}
@@ -35,13 +35,13 @@ for folder,meta,code,original,va,plan in [
     d = here.parent/folder
     doc = (d/(meta+'.json')).read_bytes()
     blob = (d/(code+'.bin')).read_bytes()
-    print(folder,a.sha(doc),a.sha(blob))
+    print(folder,a.sha(doc),a.sha(blob), flush=True)
     r, = [x for x in a.json.loads(doc)['records'] if x['start']==original]
     n = r['end']-original
     off = r['source_offset']
     raw = blob[off:off+n]
     assert len(raw)==n and a.sha(raw)==r['source_body_sha256']
-    print(hex(original),off,r.get('symbol',r.get('source_symbol')),a.sha(raw),raw.hex())
+    print(hex(original),off,r.get('symbol',r.get('source_symbol')),a.sha(raw),raw.hex(), flush=True)
     body = a.body(va,n)
     a.trace(body)
     ix.update({i.address:i for i in body})
@@ -55,7 +55,7 @@ for folder,meta,code,original,va,plan in [
         op, = [i for i in body if i.address+i.size==va+k+4]
         assert op.address+(op.imm_offset if kind==4 else op.disp_offset)==va+k
         assert op.mnemonic in (('call','jmp') if kind==4 else ('mov','call') if kind==9 else ('lea','movdqa'))
-        print('bind',k,kind,hex(dest),rel.get('object_symbol',rel.get('symbol','unnamed')))
+        print('bind',k,kind,hex(dest),rel.get('object_symbol',rel.get('symbol','unnamed')), flush=True)
         struct.pack_into('<i',placed,k,dest-va-k-4)
     assert placed==target
     for j in range(n):
@@ -68,7 +68,7 @@ for folder,meta,code,original,va,plan in [
         struct.pack_into('<i',bad,k,dest+16-va-k-4)
         assert bad!=target
     print('result',hex(va),'raw',sum(x==y for x,y in zip(raw,target)),
-          'placed',n,'rejected',n+len(plan))
+          'placed',n,'rejected',n+len(plan), flush=True)
 assert ix[0x282dec3].bytes[-8:]+ix[0x282ded1].bytes[-3:]==b'broadcaster'
 assert ix[0x282dee2].op_str=='rsi, rdx' and ix[0x282deed].op_str=='0x22ebeb0'
 assert ix[0x22ebeb8].op_str=='r14, [rsi + 1]'
@@ -96,4 +96,4 @@ for space,want in [(0,0x298bc43),(1,0x298bc70),(2,0x298bca1),(33,0x298bca1),(34,
           ix[0x298bbc4].operands[0].imm if space-2<=ix[0x298bbc0].operands[1].imm
           else ix[0x298bbc4].address+ix[0x298bbc4].size)
     assert pc==want
-    print('spare',space,'first reserve block or copy',hex(pc))
+    print('spare',space,'first reserve block or copy',hex(pc), flush=True)
