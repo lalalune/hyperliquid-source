@@ -125,7 +125,7 @@ def audit(out, deps, write):
         print("rejected", made[-1])
     sources = {name: sha((HERE / "probe" / (name + ".rs")).read_bytes()) for name in CRATES}
     data = dict(target_sha256=sha(target.data), source_sha256=sources, records=[record], controls=made)
-    for name, content in (("bodies.bin", body), ("compiled.json", (json.dumps(data, indent=1) + "\n").encode())):
+    for name, content in (("bodies.bin", body), ("compiled.json", (json.dumps(data, indent=1, sort_keys=True) + "\n").encode())):
         if write:
             (HERE / name).write_bytes(content)
         require((HERE / name).read_bytes() == content, name)
