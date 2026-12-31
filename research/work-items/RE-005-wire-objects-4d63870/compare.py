@@ -105,7 +105,7 @@ def main():
               'fields', sum(len(r['relocations']) for r in rows))
     doc = dict(target_sha256=R.SHA, records=records)
     pins = live['evidence_sha256'].copy()
-    for name, data in [('comparison.json', (json.dumps(doc, indent=1)+'\n').encode()), ('objects.bin', output)]:
+    for name, data in [('comparison.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()), ('objects.bin', output)]:
         path = HERE/name
         if args.write:
             path.write_bytes(data)
