@@ -52,6 +52,15 @@ CONTROLS = (
 )
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -337,7 +346,7 @@ def main():
         bodies, arms = rebuild()
         (PACKET / 'body.bin').write_bytes(b''.join(b for b, _ in bodies))
         (PACKET / 'records.json').write_text(json.dumps(build_records(image, bodies, arms), indent=2) + '\n')
-    recorded = json.loads((PACKET / 'records.json').read_text())
+    recorded = json.loads((PACKET / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_223_0204)
     bodies, arms = load(recorded), recorded['jump_table_arms']
     if args.rebuild:
         require(rebuild() == (bodies, arms), 'Rebuild differs from the committed bodies')
