@@ -556,7 +556,7 @@ def _read_binary():
 def _read_census():
     global _CENSUS_CACHE
     if _CENSUS_CACHE is None:
-        _CENSUS_CACHE = json.load(open(ROOT / CENSUS_PATH))["records"]
+        _CENSUS_CACHE = json.load(open(ROOT / CENSUS_PATH, newline="\n"))["records"]
     return _CENSUS_CACHE
 
 
@@ -982,7 +982,7 @@ def main(argv=None):
     if args.gen_cases:
         rows = generate_cases()
         PACKET.mkdir(parents=True, exist_ok=True)
-        with open(PACKET / "cases.tsv", "w") as fh:
+        with open(PACKET / "cases.tsv", "w", newline="\n") as fh:
             fh.write("id\tgroup\tscenario\tparam\texpected\n")
             for r in rows:
                 fh.write("\t".join(r[k] for k in (
