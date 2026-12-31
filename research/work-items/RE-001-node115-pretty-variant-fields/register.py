@@ -35,4 +35,4 @@ for dep, path in SHARDS.items():
     expected = [{k: v for k, v in w.items() if v is not None} for w in delta["windows"] if w["dependency"] == dep]
     actual = [w for w in json.loads(path.read_text())["windows"] if w["id"].startswith(WINDOW_PREFIX)]
     assert expected == actual
-    print(path, len(actual), sum(w["end"] - w["start"] for w in actual))
+    print(path, len(actual), sum(w["end"] - w["start"] for w in actual), flush=True)
