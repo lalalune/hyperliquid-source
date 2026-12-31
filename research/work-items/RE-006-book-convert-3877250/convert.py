@@ -175,7 +175,7 @@ def main():
         blob.extend(out)
     print('bytes', sum(r['raw'] for r in records), len(blob), 'rejected 1370 flips, 8 lengths, 8 substitutions')
     doc = dict(target_sha256=census.SHA, records=records)
-    for name, data in [('placed.bin', blob), ('comparison.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, data in [('placed.bin', blob), ('comparison.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
