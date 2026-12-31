@@ -1035,6 +1035,8 @@ def main(argv=None):
     parser.add_argument("--probe", type=int, default=250)
     parser.add_argument("--sample", type=int, default=3)
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     files = generate(args.walks, args.nexts, args.scales, args.probe, args.sample)
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
