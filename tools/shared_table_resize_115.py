@@ -229,6 +229,8 @@ def release_table(table, single_threaded):
     """The release loop as written: last entry to first, nulls skipped."""
     if type(table) is not Table or type(table.entries) is not list:
         raise ValueError("table must be an exact Table of entries")
+    if type(getattr(table, 'header_count', None)) is not int or table.header_count != len(table.entries):
+        raise ValueError('header count does not match the entry range')
     # Validate every entry before releasing any: a malformed
     # entry late in the walk would otherwise leave the entries
     # already visited released and the rest untouched. A list
