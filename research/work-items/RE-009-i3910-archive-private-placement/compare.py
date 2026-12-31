@@ -397,7 +397,7 @@ def matches(body, fields, native):
 
 
 def serial(record):
-    return json.loads(json.dumps(record, default=lambda x: x.hex()))
+    return json.loads(json.dumps(record, default=lambda x: x.hex(), sort_keys=True))
 
 
 def frame_from(record):
