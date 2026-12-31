@@ -19,6 +19,21 @@ MARKER = "PRIOR_CORPUS %s %d records verified" % (MANIFEST_SHA256, RECORD_COUNT)
 _cache = {}
 
 
+def _unique_object(pairs):
+    # Plain json.loads keeps only the last value of a duplicated key,
+    # silently dropping the shadowed one (cf. census_evidence).
+    out = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError('duplicate JSON key: ' + key)
+        out[key] = value
+    return out
+
+
+def _reject_constant(name):
+    raise ValueError('non-JSON constant: ' + name)
+
+
 def verify_files(root, entries):
     root = Path(root).resolve()
     found = []
@@ -62,7 +77,7 @@ def _reference(root):
         raise ValueError("missing pinned public prior corpus") from exc
     if hashlib.sha256(raw).hexdigest() != MANIFEST_SHA256:
         raise ValueError("prior corpus manifest digest mismatch")
-    record = json.loads(raw)
+    record = json.loads(raw, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
     entries = record["records"]
     if (record.get("schema") != 1 or record.get("target_sha256") != TARGET_SHA256
             or len(entries) != RECORD_COUNT):
@@ -183,7 +198,7 @@ def is_documented(root, lo, hi):
         raise ValueError("invalid documented-range bounds")
     _, found = _reference(root)
     for path in found:
-        record = json.loads(path.read_bytes())
+        record = json.loads(path.read_bytes(), object_pairs_hook=_unique_object, parse_constant=_reject_constant)
         if any(a <= lo and hi <= b for a, b in _explicit_ranges(record)):
             return True
     return False
@@ -215,4 +230,4 @@ def is_reference_packet(root, slug, record):
     _, found = _reference(root)
     matching = [p for p in found if p.parent.name == slug]
     return (len(matching) == 1
-            and _exact_json_equal(json.loads(matching[0].read_bytes()), record))
+            and _exact_json_equal(json.loads(matching[0].read_bytes(), object_pairs_hook=_unique_object, parse_constant=_reject_constant), record))
