@@ -176,7 +176,7 @@ def main():
                    controls=dict(byte_mutations=SIZE*2, wrong_kinds=len(SITES),
                                  swapped=dict(source_hex=raw.hex(), bytes=len(raw),
                                               rejection='pair symbol size')))
-    for name, blob in [('bodies.bin', source), ('records.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, blob in [('bodies.bin', source), ('records.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes() == blob, name)
