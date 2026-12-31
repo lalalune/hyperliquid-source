@@ -100,6 +100,14 @@ def drain_until_quiet(obj, worker):
     # fields through properties, so the loop would read quiet
     # (or pending) values the object never held and return
     # while work is still pending at +0x1430/+0x143c.
+    # CALLEE_ARG_OFFSET is the pinned worker argument
+    # (object +0xa10) and the pending widths are pinned: a
+    # rebound constant called the worker with a foreign
+    # argument or read pending fields at a foreign width.
+    if globals().get("CALLEE_ARG_OFFSET") != 0xA10 or \
+            globals().get("UINT64_MAX") != 2 ** 64 - 1 or \
+            globals().get("UINT32_MAX") != 2 ** 32 - 1:
+        raise ValueError("drain constants are not the pinned values")
     if type(obj) is not DrainObject:
         raise TypeError("obj must be a DrainObject")
     if not callable(worker):
