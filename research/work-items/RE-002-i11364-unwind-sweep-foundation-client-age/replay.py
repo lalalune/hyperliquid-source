@@ -126,12 +126,12 @@ def main():
         if args.write:
             (HERE/path).write_text(data)
         require((HERE/path).read_text() == data, path)
-    print(uc.SHA256, "compiled objects" if args.objects else "saved records")
-    print(ledger.rstrip())
+    print(uc.SHA256, "compiled objects" if args.objects else "saved records", flush=True)
+    print(ledger.rstrip(), flush=True)
     for a in SIZES:
         r = report[hex(a)]
         print(hex(a), SIZES[a], "bytes placed,", len(r["placed"]["destinations"]),
-              "operands, caller", r["caller"]["pc"], "control has four extra zero CFI bytes")
+              "operands, caller", r["caller"]["pc"], "control has four extra zero CFI bytes", flush=True)
 
 
 if __name__ == "__main__":
