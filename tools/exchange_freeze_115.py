@@ -1,6 +1,26 @@
 from pathlib import Path
 from types import MappingProxyType
 import sys,hashlib,json,struct
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 import decimal_scaled_u64 as cpu
 TARGET=ROOT/'artifacts/node/115/hl-node';SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -122,8 +142,8 @@ def evaluate(image,which,outer_tag,tag,height,freeze_target,cadence):
    return 'R',m.seen
   if m.pc==c['skip']:return 'K',m.seen
   if m.pc==c['prepare']:
-   request=m.get(cpu.RBX if which==0 else cpu.RBP,8)
-   freeze=m.load(cpu.STACK+0xd8,1) if which==0 else m.get(cpu.R13,8)
+   request=_get_strict(m, cpu.RBX if which==0 else cpu.RBP, 8)
+   freeze=m.load(cpu.STACK+0xd8,1) if which==0 else _get_strict(m, cpu.R13, 8)
    if request not in (0,1) or freeze not in (0,1):raise ValueError('undefined active flag byte')
    return f'P\t{request}\t{freeze}',m.seen
   if not c['entry']<=m.pc<c['prepare']:raise ValueError('escaped exchange prelude')
