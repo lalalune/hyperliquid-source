@@ -158,7 +158,7 @@ def main():
         imms, calls = profile(a)
         print("profile", hex(a), L.END[a] - a, "imms", imms, "callee sizes", calls)
     path = HERE / "callees.json"
-    text = json.dumps(doc, indent=1) + "\n"
+    text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
         path.write_text(text)
         print("wrote callees.json")
