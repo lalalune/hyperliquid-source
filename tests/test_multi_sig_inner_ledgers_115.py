@@ -12,6 +12,8 @@ PACKET = ROOT / "research/work-items/RE-010-i11358-multi-sig-inner-ledgers"
 
 class MultiSigInnerLedgersTest(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i11358-multi-sig-inner-ledgers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['research/work-items/RE-010-i11358-multi-sig-inner-ledgers/README.md', 'research/work-items/RE-010-i11358-multi-sig-inner-ledgers/arms.py', 'research/work-items/RE-010-i11358-multi-sig-inner-ledgers/arms.tsv', 'research/work-items/RE-010-i11358-multi-sig-inner-ledgers/check.py', 'research/work-items/RE-010-i11358-multi-sig-inner-ledgers/offline.log', 'tests/test_multi_sig_inner_ledgers_115.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
