@@ -12,13 +12,13 @@ from bole_rate115 import load_image, SHA256
 from byte_progress import require
 
 image = load_image()
-print("node #115", SHA256)
+print("node #115", SHA256, flush=True)
 decoder = Cs(CS_ARCH_X86, CS_MODE_64)
 for base, end in ((0x5ff3000, 0x5ff3045), (0x5ff3050, 0x5ff30a2)):
     require(image.exact_fde(base) == (base, end), "FDE")
     start = image.offset(base)
     data = image.blob[start:start + end-base]
-    print(hex(base), hex(end), sha256(data).hexdigest())
+    print(hex(base), hex(end), sha256(data).hexdigest(), flush=True)
     instructions = {i.address-base: i for i in decoder.disasm(data, base)}
     require(sum(i.size for i in instructions.values()) == len(data), "extent")
     controls = {
@@ -44,7 +44,7 @@ for base, end in ((0x5ff3000, 0x5ff3045), (0x5ff3050, 0x5ff30a2)):
 
     check(instructions)
     for off, ins in instructions.items():
-        print(f"{ins.address:#x} {ins.bytes.hex()} {ins.mnemonic} {ins.op_str}".rstrip())
+        print(f"{ins.address:#x} {ins.bytes.hex()} {ins.mnemonic} {ins.op_str}".rstrip(), flush=True)
     for off, byte in ((0x12, 3), (0x19, 0), (0x27, 3), (0x35, 0)):
         edited = bytearray(instructions[off].bytes)
         edited[byte] ^= 8 if byte else 1  # select the object pointer or invert JE
@@ -52,7 +52,7 @@ for base, end in ((0x5ff3000, 0x5ff3045), (0x5ff3050, 0x5ff30a2)):
         try:
             check(instructions | {off: replacement})
         except ValueError:
-            print(f"rejected {base+off:#x} {replacement.mnemonic} {replacement.op_str}")
+            print(f"rejected {base+off:#x} {replacement.mnemonic} {replacement.op_str}", flush=True)
         else:
             raise ValueError("accepted changed load or condition")
 
@@ -67,5 +67,5 @@ for base, end in ((0x5ff3000, 0x5ff3045), (0x5ff3050, 0x5ff30a2)):
         expected = [name for mask, name in [(8, "release cipher"), (2, "release wrapped fs")] if bits & mask]
         actual = [entry for entry in obj.destroy_log if entry.startswith("release")]
         require(actual == expected, f"{base:#x} mask {bits:#x}")
-        print(f"row {bits:02d}", int("release cipher" in actual), int("release wrapped fs" in actual))
-    print("passed all 16 masks")
+        print(f"row {bits:02d}", int("release cipher" in actual), int("release wrapped fs" in actual), flush=True)
+    print("passed all 16 masks", flush=True)
