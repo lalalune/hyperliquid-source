@@ -213,14 +213,16 @@ class Machine(cpu.Machine):
             self.call(target, here)
             return
         if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xDB, 0xD7, 0xEB, 0xDF) and _mandatory_prefix(insn) == 0x66:
-            if key[1] in (0xEB, 0xDF):
-                # F0 lock is #UD on POR/PANDN and 67h truncates the
-                # effective address, which operand() does not model.
-                i = insn.off
-                while data[i] in cpu.PREFIXES:
-                    if data[i] in (0xF0, 0x67):
-                        cpu.fail(f"lock/address-size prefix on por/pandn at {here:#x}")
-                    i += 1
+            # F0 lock is #UD on every arm here (pcmpeqb/pand/
+            # pmovmskb/por/pandn) and 67h truncates the effective
+            # address, which operand() does not model.
+            if insn.size > 15:
+                cpu.fail(f"instruction over the 15-byte length limit at {here:#x}")
+            i = insn.off
+            while data[i] in cpu.PREFIXES:
+                if data[i] in (0xF0, 0x67):
+                    cpu.fail(f"lock/address-size prefix on SSE form at {here:#x}")
+                i += 1
             self.pc = here + insn.size
             reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
             operand = self.operand(insn)
