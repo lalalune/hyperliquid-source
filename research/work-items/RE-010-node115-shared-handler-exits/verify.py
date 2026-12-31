@@ -9,6 +9,15 @@ HERE = Path(__file__).resolve().parent
 EXTRA = ["-Cllvm-args=--tail-dup-size=1", "-Cllvm-args=--tail-merge-size=1"]
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def load(name):
     path = HERE.parent / ("RE-010-node115-" + name) / "verify.py"
     spec = importlib.util.spec_from_file_location("exits_" + name.replace("-", "_"), path)
@@ -28,7 +37,7 @@ ROUTES = {2: (batch, "route_2", 0x2c12050, 1595),
 
 
 def comparison_inputs(mod):
-    prior = json.loads((mod.HERE / "records.json").read_text())
+    prior = json.loads((mod.HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     require(prior["target_sha256"] == d.SHA and prior["flags"] == mod.FLAGS
             and prior["cargo"] == mod.CARGO, "baseline options")
     require(prior["harness_sha256"] == {p: d.digest((mod.BASE / p).read_bytes())
