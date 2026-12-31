@@ -47,7 +47,7 @@ before=build(base["source"])
 after=build(source,True)
 assert after==build(source)
 name,b,r,table=after
-print("RE-001 #3906 node #115",m["digest"])
+print("RE-001 #3906 node #115",m["digest"], flush=True)
 print("Repeated consumer builds agree. Two Rust tests passed.",flush=True)
 
 a=0x3913ec0
@@ -129,13 +129,13 @@ for j in (110,157,189,220,226,227,328,377):
     bad=bytearray(b)
     bad[j]^=1
     assert not same_flow(bytes(bad))
-print("Rejected original load order and eight control mutations.")
+print("Rejected original load order and eight control mutations.", flush=True)
 # First landing pad to end, bounded independently by the two LSDAs.
 tail=bytearray(b[328:])
 for off,dest in [(370,0x64df4a0),(378,0x63f0a50)]:
     struct.pack_into("<i",tail,off-328,dest-a-(off+1)-4)
 assert tail==t[329:]
-print("Unmatched consumer 382 vs 383. 54-byte cleanup matches after placement.")
+print("Unmatched consumer 382 vs 383. 54-byte cleanup matches after placement.", flush=True)
 result=dict(target_sha256=m["digest"],source_sha256=sha(source.encode()),command=base["command"],
             frames=fdes,bindings=bindings,source=b.hex(),target=t.hex(),prior=before[1].hex(),
             symbol=name,relocations=r,source_table=table.hex(),target_table=lsda.hex(),
