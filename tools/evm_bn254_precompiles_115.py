@@ -24,6 +24,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -717,7 +737,7 @@ def static_evidence(image):
                 "alloc-error": ALLOC_ERR, "dealloc": DEALLOC, "vec-grow": VEC_GROW, "vtable-even": V_EVEN,
                 "vtable-odd": V_ODD, "panic-mul": PANIC_MUL, "panic-add": PANIC_ADD, "panic-slice": PANIC_SLICE}
     for k, v in expected.items():
-        if image.relative.get(int(slots[k]["slot"], 16)) != v:
+        if _get_strict(image.relative, int(slots[k]["slot"], 16)) != v:
             fail(f"relocation word {k} is not {v:#x}")
     static_bytes = image.read(STATIC_VA, 0x18)
     consts = {"binary_sha256": SHA256, "slots": slots, "static_initial_bytes": static_bytes.hex(),
@@ -942,7 +962,7 @@ def generate(out):
 
         def sink(i, c, want, got, ok):
             oc = "error" if want is None else outcome(c, want)
-            classes[oc] = classes.get(oc, 0) + 1
+            classes[oc] = _get_strict(classes, oc, 0) + 1
             res = result_text(got)
             fh.write(f"{i}\t{c['target']}\t{arg_text(c)}\t{oc}\t{event_text(got)}\t{res}\t{'yes' if ok else 'NO'}\n")
             digest.update(("%d|%s|%s\n" % (i, oc, res)).encode())
