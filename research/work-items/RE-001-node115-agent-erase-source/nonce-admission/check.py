@@ -44,4 +44,4 @@ def run(m):
 baseline,digest=run(0)
 controls=[run(i)[0] for i in range(1,4)]
 assert all(controls)
-print(json.dumps(dict(compared=2710,differences=baseline,changed=controls,raw_sha256=digest)))
+print(json.dumps(dict(compared=2710,differences=baseline,changed=controls,raw_sha256=digest), sort_keys=True))
