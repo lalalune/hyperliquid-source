@@ -188,7 +188,7 @@ def verify(rebuild=False, write=False):
                   flags=FLAGS, compiler="rustc 1.95.0 LLVM 22.1.2", capstone=d.capstone.__version__,
                   object=meta, comparison=metrics, destinations=[dest for _, _, dest in FIELDS],
                   native=metadata(node, meta), source_sha256=sources())
-    for dest, data in ((path, json.dumps(packet, indent=2) + "\n"),
+    for dest, data in ((path, json.dumps(packet, indent=2, sort_keys=True) + "\n"),
                        (code, "\n".join(body[i:i+64].hex() for i in range(0, len(body), 64)) + "\n")):
         if write:
             dest.write_text(data)
