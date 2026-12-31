@@ -100,6 +100,8 @@ def table_entry(owner, index):
         return None
     if begin is None:
         raise ValueError("null table base with a non-equal end")
+    if end is None:
+        raise ValueError("null table end with a non-empty base")
     # The base is the documented list of entry qwords. Indexing
     # alone aliases other shapes: a str base returns a character,
     # bytes a byte value, and a dict its value at the index key --
