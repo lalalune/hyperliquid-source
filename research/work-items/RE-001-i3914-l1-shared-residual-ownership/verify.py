@@ -377,7 +377,7 @@ def main():
     if args.order or args.write:
         live['file_bracket_holdout'] = order_check()
     if args.write:
-        path.write_text(json.dumps(live, indent=1) + '\n')
+        path.write_text(json.dumps(live, indent=1, sort_keys=True) + '\n')
     kept = json.loads(path.read_text())
     for name, value in live.items():
         if kept.get(name) != value:
