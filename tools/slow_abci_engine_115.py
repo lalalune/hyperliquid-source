@@ -152,18 +152,33 @@ def slot_calls(data, slot):
 
 def glob_dat_symbol(data, slot):
     from elf_index import sections
+    if type(data) is not bytes or type(slot) is not int or not 0 <= slot < (1 << 64):
+        raise ValueError('glob_dat_symbol requires exact bytes data and a qword slot')
     secs = sections(data)
+    def one(name):
+        rows = [s for s in secs if type(s) is dict and s.get('name') == name]
+        if len(rows) != 1 or type(rows[0].get('offset')) is not int or type(rows[0].get('size')) is not int or rows[0]['offset'] < 0 or rows[0]['size'] < 0 or rows[0]['offset'] + rows[0]['size'] > len(data):
+            raise ValueError(f'expected one in-bounds {name} section')
+        return rows[0]
     for sec in secs:
-        if sec['type'] != 4:
+        if type(sec) is not dict or sec.get('type') != 4:
             continue
+        if type(sec.get('offset')) is not int or type(sec.get('size')) is not int or sec['offset'] < 0 or sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
+            raise ValueError('relocation section is truncated or out of bounds')
         for va, info, _ in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if va == slot and info & 0xffffffff == 6:
                 index = info >> 32
-                dynsym = next(s for s in secs if s['name'] == '.dynsym')
-                dynstr = next(s for s in secs if s['name'] == '.dynstr')
+                dynsym, dynstr = one('.dynsym'), one('.dynstr')
+                if dynsym['size'] % 24 or index >= dynsym['size'] // 24:
+                    raise ValueError('symbol index is outside .dynsym')
                 name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
+                if name_off >= dynstr['size']:
+                    raise ValueError('symbol name offset is outside .dynstr')
                 start = dynstr['offset'] + name_off
-                return data[start:data.index(b'\0', start)].decode()
+                end = data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
+                if end < 0:
+                    raise ValueError('symbol name is not NUL-terminated inside .dynstr')
+                return data[start:end].decode()
     return None
 
 
