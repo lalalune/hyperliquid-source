@@ -66,7 +66,7 @@ def check(document, blob):
     stored = R.unpack(document)
     assert [r['start'] for r in stored] == sorted(READERS)
     print('node #115', R.SHA)
-    print('totals', json.dumps(R.measure(image, stored, blob)))
+    print('totals', json.dumps(R.measure(image, stored, blob), sort_keys=True))
     names = collections.defaultdict(set)
     for r in stored:
         start, size = r['start'], r['end'] - r['start']
