@@ -30,6 +30,8 @@ def find_target_binary() -> Path | None:
 
 class TestEvmI3918RelocationsWave3_115(unittest.TestCase):
     def test_01_manifest_and_schema(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3918-evm-relocations-wave3/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['comparison.json', 'evidence.md', 'placed.bin', 'rebuild.py', 'specs.json'])
         manifest = (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
         entries = [ln.strip().split("  ", 1) for ln in manifest if ln.strip()]
         self.assertGreaterEqual(len(entries), 5)
