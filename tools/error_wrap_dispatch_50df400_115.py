@@ -197,7 +197,12 @@ def error_wrap(mem, out, value, env):
         # LSDA landing pad 0x50df49d runs cleanup(value) on
         # every unwind out of the wrap call: a wrap callee
         # raising KeyboardInterrupt/SystemExit skipped it.
-        cleanup(value)
+        # The pad then resumes the original exception, so a
+        # cleanup failure must not replace it.
+        try:
+            cleanup(value)
+        except BaseException:
+            pass
         raise
     # rax is a qword: bits above bit 63 (and a negative spelling)
     # wrap like every other word this model reads, instead of
