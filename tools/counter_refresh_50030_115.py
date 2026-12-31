@@ -92,7 +92,11 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
                     - _exact(sub38, "sub38")) & MASK
         ops.append(("producer_null_path", adjusted, "computed_unconsumed"))
         return _phase_b(None, ops, slot_c8, waiter_byte)
-    # Phase A.
+    # Phase A. The stored counter is a qword on both arms:
+    # on the replace arm (flag20 nonzero) it was never read,
+    # so a bool/str counter spelling passed silently while
+    # the accumulate arm refused the same spelling.
+    _exact(counter, "counter")
     flag20 = _byte(flag20, "flag20")
     _pinned_identity("KNOWN_PRODUCER", 0x5D4D490)
     if _qword(slot98, "slot98") == KNOWN_PRODUCER:
