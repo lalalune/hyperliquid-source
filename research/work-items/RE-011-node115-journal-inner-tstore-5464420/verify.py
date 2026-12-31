@@ -323,7 +323,7 @@ def verify(rebuild=False, controls=False, write=False, quiet=False):
     rejected = run_controls(src, target, relocs, ops) if controls else 0
     if write:
         body.write_text("".join(src[i:i + 16].hex() + "\n" for i in range(0, len(src), 16)))
-        evidence.write_text(json.dumps(doc, indent=2) + "\n")
+        evidence.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
     else:
         require(src == bytes.fromhex(body.read_text()), "saved body differs from rebuild")
         require(doc == prior, "evidence differs from verification")
