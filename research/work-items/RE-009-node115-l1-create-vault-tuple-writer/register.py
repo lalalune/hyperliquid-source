@@ -18,7 +18,7 @@ for i, r in enumerate(recs):
         source=dict(path=D + "/bodies.bin", encoding="binary", offset=r["source_offset"], length=r["source_length"],
                     body_sha256=r["source_body_sha256"]),
         relocations=dict(path=D + "/records.json", pointer=["records", i, "relocations"])))
-open(P, "w").write(json.dumps(dict(schema_version=1, windows=W), separators=(",", ":"), ensure_ascii=False) + "\n")
+open(P, "w").write(json.dumps(dict(schema_version=1, windows=W), separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 m = json.load(open(M))
 if P not in m["shards"]:
     ordered = m["shards"] == sorted(m["shards"])
@@ -28,5 +28,5 @@ if P not in m["shards"]:
 h = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
 for f in ("bodies.bin", "records.json"):
     m["evidence_sha256"][D + "/" + f] = h(D + "/" + f)
-open(M, "w").write(json.dumps(m, separators=(",", ":"), ensure_ascii=False) + "\n")
+open(M, "w").write(json.dumps(m, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 print("ok", len(W))
