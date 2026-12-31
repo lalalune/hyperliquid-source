@@ -195,10 +195,10 @@ def register():
                     "overlap with " + w["id"])
         if len(kept) != len(data["windows"]) or s == shard:
             data["windows"] = kept + ([row] if s == shard else [])
-            (ROOT / s).write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+            (ROOT / s).write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     for name in ("unlinked.bin", "comparison.json"):
         index["evidence_sha256"][rel + "/" + name] = R.digest((HERE / name).read_bytes())
-    (index_path).write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    (index_path).write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     print("registered", wid, "in", shard)
 
 
@@ -248,7 +248,7 @@ def main():
                   source_body_sha256=R.digest(body), target_body_sha256=R.digest(target),
                   placed_sha256=R.digest(linked), placements=placements, relocations=masks)
     doc = dict(target_sha256=R.SHA, callers=PATHS, records=[record])
-    files = {"comparison.json": (json.dumps(doc, separators=(",", ":"), default=str) + "\n").encode(),
+    files = {"comparison.json": (json.dumps(doc, separators=(",", ":"), default=str, sort_keys=True) + "\n").encode(),
              "unlinked.bin": body, "bodies.bin": linked}
     for file, data in files.items():
         if args.write:
