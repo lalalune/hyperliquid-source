@@ -471,7 +471,7 @@ def main() -> int:
         bin_neg = run_binary_negative_controls(bodies1, doc1, node)
         src_neg = run_source_negative_controls(node)
         (HERE / "bodies.bin").write_bytes(bodies1)
-        (HERE / "records.json").write_text(json.dumps(doc1, indent=2) + "\n", encoding="utf-8")
+        (HERE / "records.json").write_text(json.dumps(doc1, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         log_lines = [
             f"target: {TARGET_REL} ({TARGET_SIZE} B, sha256={TARGET_SHA256})",
             f"windows: {doc1['total_windows']} ({doc1['total_bytes']} B, {doc1['total_raw_equal_bytes']} B raw-equal, {doc1['total_relocations']} relocs, 0 non-reloc diffs)",
