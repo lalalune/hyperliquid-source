@@ -46,6 +46,15 @@ TARGETS = [
 GOTPCREL = (9, 41, 42)
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
@@ -198,7 +207,7 @@ def run(log):
 
 
 def register():
-    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_223_0204)
     rec_rel, bod_rel = f"{PACKET_REL}/records.json", f"{PACKET_REL}/bodies.bin"
     rows = []
     for i, r in enumerate(doc["records"]):
