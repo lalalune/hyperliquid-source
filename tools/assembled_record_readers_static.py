@@ -364,6 +364,11 @@ def parse_objdump(text):
         if m:
             site = int(m.group(1), 16)
             raw = bytes(int(x, 16) for x in m.group(2).split())
+            # One site, one instruction: a duplicated address
+            # silently overwrote the earlier row, so the
+            # census read whichever spelling came last.
+            if site in out:
+                raise ValueError('duplicate objdump site %#x' % site)
             out[site] = (raw, m.group(3).strip())
     return out
 
