@@ -137,4 +137,4 @@ for outer, inner, site in pairs:
             raise ValueError("undetected mutation")
         print("mutations rejected", 1+len(bindings))
 print("raw equal positions", sum(r["end"]-r["start"]-len(r["raw_differences"]) for r in records))
-print(json.dumps(records))
+print(json.dumps(records, sort_keys=True))
