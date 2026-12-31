@@ -217,6 +217,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=ROOT)
     args = parser.parse_args()
+    if not args.root.parts:
+        parser.error('--root must not be empty')
     summary = shard_registry(args.root)
     print(json.dumps({k: v for k, v in summary.items() if k != 'shards'}, indent=2))
 
