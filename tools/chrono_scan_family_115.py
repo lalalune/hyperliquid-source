@@ -67,6 +67,17 @@ class Case:
     __slots__ = ("kind", "data", "a", "b", "crit")
 
     def __init__(self, kind, data, a=0, b=0, crit=False):
+        # A case is one pinned scan entry over exact bytes
+        # with integer bounds: an unknown kind crashed
+        # label() with a raw KeyError, a str data crashed
+        # bytes() with TypeError, and float bounds were
+        # silently truncated by label()'s %d.
+        if type(kind) is not int or kind not in NAMES:
+            raise ValueError('case kind is not a pinned scan entry')
+        if type(data) not in (bytes, bytearray):
+            raise ValueError('case data must be exact bytes')
+        if type(a) is not int or type(b) is not int or type(crit) is not bool:
+            raise ValueError('case bounds must be exact ints and crit a bool')
         self.kind, self.data, self.a, self.b, self.crit = kind, bytes(data), a, b, crit
 
     def label(self):
