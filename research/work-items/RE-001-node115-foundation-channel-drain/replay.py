@@ -41,7 +41,7 @@ def build(mode):
                if "drop_in_place$LT$tokio..sync..mpsc..chan..Chan$LT$up..Message" in s.name]
     pc = symbol["st_value"]
     assert symbol["st_size"] == len(image.body(pc)) == END-START
-    print(mode, symbol.name, hex(pc), digest(image.body(pc)))
+    print(mode, symbol.name, hex(pc), digest(image.body(pc)), flush=True)
     return image, pc
 
 
@@ -73,7 +73,7 @@ def compare(src, pc, target, va, expected, seen, negative=False):
                 n, line, col = struct.unpack("<QII", img.read(addr+8, 16))
                 assert (line, col) == (416, 45)
                 assert img.read(img.slots[addr], n).endswith(b"/src/sync/mpsc/list.rs")
-                print("list.rs", line, col, "path length", n)
+                print("list.rs", line, col, "path length", n, flush=True)
         elif dest == POP:
             assert a[off-1] == 0xe8 and operand in src.frames
         else:
@@ -85,11 +85,11 @@ def compare(src, pc, target, va, expected, seen, negative=False):
         bindings.append(dict(symbol=sym, source=operand, target=dest, relative_addend=referent))
         if not negative:
             print(hex(off), kind, sym, hex(operand), "->", hex(dest),
-                  hex(referent) if referent else "direct")
+                  hex(referent) if referent else "direct", flush=True)
     assert len(mask) == 4*len(expected)
     diffs = [i for i, (x,y) in enumerate(zip(a,b)) if x != y and i not in mask]
     if negative:
-        print("inline(always) outside differences", [(i, a[i], b[i]) for i in diffs])
+        print("inline(always) outside differences", [(i, a[i], b[i]) for i in diffs], flush=True)
         assert diffs == [72, 83]
         return
     assert not diffs
@@ -106,7 +106,7 @@ def compare(src, pc, target, va, expected, seen, negative=False):
         assert not accepts(bad)
     raw = sum(x == y for x, y in zip(a, b))
     print(hex(va), hex(va+len(b)), "raw", raw, "of", len(b), "outside", len(b)-len(mask),
-          "rejected", len(b), "flips plus short and long")
+          "rejected", len(b), "flips plus short and long", flush=True)
     return dict(start=va, end=va+len(b), source_body_sha256=digest(a),
                 target_body_sha256=digest(b), raw_equal_bytes=raw,
                 unmasked_equal_bytes=len(b)-len(mask), relocations=rels, bindings=bindings)
@@ -116,14 +116,14 @@ def replay():
     target = Image(prior.target_data())
     assert digest(target.data) == SHA and target.frames[START]["end"] == END
     print("RE-001 #3906 node #115", SHA, "capstone", capstone.__version__,
-          "pyelftools", elftools.__version__)
-    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+          "pyelftools", elftools.__version__, flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     caller = 0x5a8d420
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     assert len(target.body(caller)) == 109
     site, = [i for i in md.disasm(target.body(caller), caller) if i.address == 0x5a8d42e]
     assert site.mnemonic == "call" and int(site.op_str, 16) == START
-    print("caller", hex(site.address), site.bytes.hex(), site.mnemonic, site.op_str)
+    print("caller", hex(site.address), site.bytes.hex(), site.mnemonic, site.op_str, flush=True)
     subprocess.run(["bash", str(HERE / "build.sh")], check=True)
     alt, alt_pc = build("always")
     compare(alt, alt_pc, target, START, DRAIN, {}, negative=True)
@@ -133,12 +133,12 @@ def replay():
     cfi, lsda = target.unwind(START)
     assert src.unwind(pc) == repeat.unwind(second) == (cfi, lsda)
     print("FDE", hex(target.frames[START]["fde"]), cfi.hex(),
-          "LSDA", hex(target.frames[START]["lsda"]), lsda.hex())
+          "LSDA", hex(target.frames[START]["lsda"]), lsda.hex(), flush=True)
     seen = {}
     record = compare(src, pc, target, START, DRAIN, seen)
     pop = compare(src, seen[POP], target, POP, QUEUE, seen)
     inner = src.body(src.slots[seen[0x64e4fd0]])
-    print("Arc finalizer source vs target", len(inner), len(target.body(0x5a8d060)))
+    print("Arc finalizer source vs target", len(inner), len(target.body(0x5a8d060)), flush=True)
     assert len(inner) == 254 and len(target.body(0x5a8d060)) == 240
     return src.body(pc), dict(target_sha256=SHA, drain=record, pop_control=pop,
                               inner_source_sha256=digest(inner), inner_source_length=len(inner),
@@ -173,7 +173,7 @@ def main():
         assert overlaps == [row]
         assert all(path.read_bytes() == data for path, data in files.items())
         assert all(registry["evidence_sha256"][key] == val for key, val in pins.items())
-    print("verified one rust-core window", len(body), "bytes")
+    print("verified one rust-core window", len(body), "bytes", flush=True)
 
 
 if __name__ == "__main__":
