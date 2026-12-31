@@ -116,7 +116,7 @@ def main():
     require(compiled == build(source), "repeated compilation")
     records = []
     files = {}
-    print("node #115", SHA256)
+    print("node #115", SHA256, flush=True)
     for va in (ARC, FRAME):
         name, raw, fields, frame = compiled[va]
         check_frame(va, frame, image.frame(va))
@@ -124,10 +124,10 @@ def main():
         stats = compare(raw, image.body(va, len(raw)), fields)
         fixed = len(raw) - 4 * len(fields)
         require(stats["equal_non_relocation_bytes"] == fixed, "fixed bytes")
-        print(hex(va), name, "raw", stats["raw_equal_bytes"], "fixed", fixed, "placed", len(raw))
-        print("CIE CFA LSDA agree", frame["sites"])
+        print(hex(va), name, "raw", stats["raw_equal_bytes"], "fixed", fixed, "placed", len(raw), flush=True)
+        print("CIE CFA LSDA agree", frame["sites"], flush=True)
         for b in bindings:
-            print(b["offset"], b["symbol"], hex(b["address"]), hex(b["destination"]))
+            print(b["offset"], b["symbol"], hex(b["address"]), hex(b["destination"]), flush=True)
         records.append(dict(start=va, end=va+len(raw), symbol=name, raw=raw.hex(),
                             raw_sha256=digest(raw), placed_sha256=digest(linked),
                             raw_equal=stats["raw_equal_bytes"], fixed_equal=fixed, fields=bindings,
@@ -137,7 +137,7 @@ def main():
     wrong = build(source.replace(b'extern "C" {\n    fn release_rows', b'extern "C-unwind" {\n    fn release_rows'))
     sizes = [len(wrong[va][1]) for va in (ARC, FRAME)]
     require(sizes == [432, 148], "unwind control")
-    print("Rejected unwind-capable rows and plain releases", sizes)
+    print("Rejected unwind-capable rows and plain releases", sizes, flush=True)
     doc = dict(target_sha256=SHA256, source_sha256=digest(source), compiler=FLAGS, records=records)
     files["records.json"] = (json.dumps(doc, indent=2) + "\n").encode()
     for name, data in files.items():
