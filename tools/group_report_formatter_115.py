@@ -127,6 +127,8 @@ def _snprintf(buf, offset, text):
     the would-be length. Only offset > BUFFER_SIZE (rem < 0) underflows
     size_t and raises ValueError.
     """
+    if type(globals().get("BUFFER_SIZE")) is not int or globals().get("BUFFER_SIZE") != 1000:
+        raise ValueError("buffer size is not the pinned 1000")
     rem = BUFFER_SIZE - offset
     if rem < 0:
         raise ValueError("snprintf remaining size underflow at offset %d" % offset)
