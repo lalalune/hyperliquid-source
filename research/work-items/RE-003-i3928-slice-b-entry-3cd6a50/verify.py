@@ -113,7 +113,7 @@ def main():
         'credited_fdes': 0, 'credited_bytes': 0, 'identity_gate_requested': False,
         'instruction_anchors': {hex(k):v for k,v in anchors.items()},
         'variants': {name: rebuild(name, ty, body, data) for name, ty in VARIANTS.items()}}
-    out = json.dumps(result, indent=2) + '\n'
+    out = json.dumps(result, indent=2, sort_keys=True) + '\n'
     if args.write:
         (HERE / 'records.json').write_text(out)
     else:
