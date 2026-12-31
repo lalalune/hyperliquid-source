@@ -261,7 +261,7 @@ for b, key in records.items():
 print("data", len(rows), len(blob), sha256(blob).hexdigest())
 doc = dict(target_sha256=u.SHA256, probe_sha256=sha256(blob).hexdigest(),
            image_sha256=sha256(q.data).hexdigest(), bounds_sha256=sha256(small.data).hexdigest(), records=rows)
-files = {"probe.bin": blob, "records.json": (json.dumps(doc, separators=(",", ":"))+"\n").encode()}
+files = {"probe.bin": blob, "records.json": (json.dumps(doc, separators=(",", ":"), sort_keys=True)+"\n").encode()}
 for name, content in files.items():
     if write:
         (here/name).write_bytes(content)
@@ -304,14 +304,14 @@ def shards():
     for name in sorted(groups):
         shard = groups[name]
         if write:
-            (root/name).write_text(json.dumps(kept(shard), separators=(",", ":"))+"\n")
+            (root/name).write_text(json.dumps(kept(shard), separators=(",", ":"), sort_keys=True)+"\n")
         assert bp.load_registry(root, name) == kept(shard)
         if name not in index["shards"]:
             index["shards"].append(name)
         print(name, len(shard["data_windows"]))
     reg = root/"research/data-windows.json"
     if write:
-        reg.write_text(json.dumps(index, indent=2)+"\n")
+        reg.write_text(json.dumps(index, indent=2, sort_keys=True)+"\n")
     assert index == json.loads(reg.read_bytes(), object_pairs_hook=bp.unique_object)
 
 
