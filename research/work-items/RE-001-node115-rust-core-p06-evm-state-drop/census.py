@@ -48,7 +48,7 @@ def register():
     for w in shard["windows"]:
         w["label"] = ("core (rustc 1.95.0) " + re.sub(r"::h[0-9a-f]{16}", "", w["label"]).replace("esprobe::", "")
                       + " [layout stand-in types after RE-001-node115-record-drops engine.rs: 9,944-byte EVM root with three 0x908-byte tables, hub Arc, history, block, two contexts, token vectors, transfer queue and disabled set]")
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 base.occupied = occupied
