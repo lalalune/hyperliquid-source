@@ -60,7 +60,7 @@ def main():
         result=dict(target_length=len(target),target_sha256=sha(target),object_sha256=sha(objects[0]),
             source_bodies=[dict(section=n,length=len(b),sha256=sha(b)) for n,b in bodies],
             raw_equal=target==mainbody,normalization='none',relocations=rel)
-        saved('comparison.json',json.dumps(result,indent=2)+'\n');print(json.dumps(result,sort_keys=True))
+        saved('comparison.json',json.dumps(result,indent=2, sort_keys=True)+'\n');print(json.dumps(result,sort_keys=True))
         source=(HERE/'helper.rs').read_text()
         mutations={
             'signed-size':('(size as isize) > 0','size != 0','signed_buffer'),
