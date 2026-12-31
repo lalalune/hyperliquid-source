@@ -271,7 +271,7 @@ def main() -> None:
     if a.rebuild or a.app:
         app = a.app or build(HERE / "harness", ROOT / "work/re015-serde-json-residual-pair")
         rec, blob = analyse(app)
-        js = json.dumps(rec, indent=1) + "\n"
+        js = json.dumps(rec, indent=1, sort_keys=True) + "\n"
         if a.summary_only:
             pass
         elif a.write:
@@ -280,9 +280,9 @@ def main() -> None:
         else:
             assert (HERE / "records.json").read_text() == js, "records.json differs from rebuild"
             assert (HERE / "bodies.bin").read_bytes() == blob, "bodies.bin differs from rebuild"
-        print(json.dumps(rec["summary"], indent=1))
+        print(json.dumps(rec["summary"], indent=1, sort_keys=True))
         return
-    print(json.dumps(check_committed(), indent=1))
+    print(json.dumps(check_committed(), indent=1, sort_keys=True))
 
 
 if __name__ == "__main__":
