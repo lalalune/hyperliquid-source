@@ -215,16 +215,16 @@ def main():
     args = parser.parse_args()
     captured = target()
     print(json.dumps(dict((f["name"], dict(direct_callers=[hex(c) for c in t["callers"]], got_targets=t["got"]))
-                          for f, t in zip(FUNCS, captured))))
+                          for f, t in zip(FUNCS, captured)), sort_keys=True))
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         first = build(Path(tmp) / "first")
         second = build(Path(tmp) / "second")
         require(first == second, "build drift")
         print(json.dumps(dict((f["name"], dict(probe_instances_of_target_size=x["instances"]))
-                              for f, x in zip(FUNCS, first))))
+                              for f, x in zip(FUNCS, first)), sort_keys=True))
         if args.controls:
-            print(json.dumps(control(tmp)))
+            print(json.dumps(control(tmp), sort_keys=True))
     windows, blob, results = [], b"", []
     for f, mine, t in zip(FUNCS, first, captured):
         rows = rows_of(f)
@@ -257,13 +257,13 @@ def main():
                   rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
                   windows=windows)
     if args.write:
-        for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", blob)]:
+        for name, value in [("records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()), ("body.bin", blob)]:
             path = HERE / name
             path.write_bytes(value)
             require(path.read_bytes() == value, "drift in " + name)
     else:
         replay(HERE, report, blob, [t["body"] for t in captured], [x["links"][0] for x in first])
-    print(json.dumps(results))
+    print(json.dumps(results, sort_keys=True))
 
 
 if __name__ == "__main__":
