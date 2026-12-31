@@ -23,7 +23,13 @@ def same_data(T, O, shn, off, va, depth=0):
     """Like build.same_data, but a source path that differs only before its crate directory is recorded, not failed."""
     d, rel = O.data(shn), dict((r[0], r) for r in O.rel.get(shn, []))
     flags, entry = O.H[shn][2], O.H[shn][9]
-    end = d.index(b"\0", off) + 1 if flags & 0x20 else off + entry if flags & 0x10 else len(d)
+    if flags & 0x20:
+        nul = d.find(b"\0", off)
+        if nul < 0:
+            raise AssertionError("string operand at %#x has no NUL terminator" % off)
+        end = nul + 1
+    else:
+        end = off + entry if flags & 0x10 else len(d)
     out, i, skip, line = [], off, set(), set()
     while i < end:
         if i in rel:
