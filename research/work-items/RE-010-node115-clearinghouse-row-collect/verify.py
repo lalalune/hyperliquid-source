@@ -229,7 +229,7 @@ def main():
         text += r.pop("body").hex()
     result = dict(target_sha256=d.SHA, flags=FLAGS, sources={n: d.digest((HERE / n).read_bytes()) for n in SOURCES},
                   objects=rows, records=records)
-    for file, value in ((path, json.dumps(result, indent=1) + "\n"), (raw, text + "\n")):
+    for file, value in ((path, json.dumps(result, indent=1, sort_keys=True) + "\n"), (raw, text + "\n")):
         if args.write:
             file.write_text(value)
         require(file.read_text() == value, f"{file.name} differs")
