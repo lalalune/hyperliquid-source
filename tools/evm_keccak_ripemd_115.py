@@ -20,6 +20,32 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_list(value):
+    # list(text) spells a string as its characters, so a
+    # respelled record reads as rows it does not hold
+    # instead of refusing like any other non-record.
+    if type(value) in (str, bytes, bytearray, dict, set, frozenset):
+        raise TypeError('record is not a list of rows')
+    return list(value)
+
+def _exact_tuple(value):
+    # tuple(text) spells a string as its characters, so a
+    # respelled record reads as rows it does not hold
+    # instead of refusing like any other non-record.
+    if type(value) in (str, bytes, bytearray, dict, set, frozenset):
+        raise TypeError('record is not a tuple of rows')
+    return tuple(value)
+
+def _exact_sorted(value, *args, **kwargs):
+    # sorted(text) spells a string as its sorted characters,
+    # so a respelled record reads as rows it does not hold
+    # instead of refusing like any other non-record.
+    if type(value) in (str, bytes, bytearray):
+        raise TypeError('record is not a list of rows')
+    return sorted(value, *args, **kwargs)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2352,7 +2378,7 @@ def flip_rho(index, delta):
 
 
 def swap_rc(rc, index, value):
-    table = list(rc)
+    table = _exact_list(rc)
     table[index] = value
     return tuple(table)
 
