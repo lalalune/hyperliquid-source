@@ -34,6 +34,23 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT  # noqa: E402
@@ -599,7 +616,7 @@ def analyze(data):
 
     groups = {}
     for va in sorted(raw):
-        groups.setdefault(owner(va), []).append(va)
+        _setdefault_strict(groups, owner(va), []).append(va)
     census_digests = {}
     for start in sorted(groups):
         end = fdes[start][0]
@@ -785,7 +802,7 @@ def analyze(data):
         fmt_kinds[kind] = fmt_kinds.get(kind, 0) + 1
     fmt_groups = {}
     for va in sorted(raw_fmt):
-        fmt_groups.setdefault(owner(va), []).append(va)
+        _setdefault_strict(fmt_groups, owner(va), []).append(va)
     small = {s: v for s, v in fmt_groups.items()
              if fdes[s][0] - s <= 64}
     validated = 0
