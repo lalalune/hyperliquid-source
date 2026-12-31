@@ -530,7 +530,7 @@ class Tracker:
         event = {"site": hx(site), "kind": kind,
                  "word": value[0] if value else None}
         event.update(kw)
-        key = json.dumps(event, sort_keys=True)
+        key = json.dumps(event, sort_keys=True, allow_nan=False)
         if key not in self._seen_events:
             self._seen_events.add(key)
             self.events.append(event)
@@ -1055,7 +1055,7 @@ def track_fde(insns, fde):
     events = sorted(
         tracker.events,
         key=lambda e: (int(e["site"], 16), e["kind"], e["word"] or "",
-                       json.dumps(e, sort_keys=True)))
+                       json.dumps(e, sort_keys=True, allow_nan=False)))
     loads = sorted(tracker.loads,
                    key=lambda load: (int(load["site"], 16), load["word"]))
     record = {
@@ -1606,7 +1606,7 @@ def analyse(data):
     for record in bit9_records:
         pairs = sorted({arm_pair_key(seq)
                         for seq in record["sequences"]})
-        key = json.dumps(pairs)
+        key = json.dumps(pairs, allow_nan=False)
         body_members.setdefault(key, []).append(record["range"])
     body_groups = [
         {"pairs": [list(p) for p in json.loads(key)],
@@ -1771,7 +1771,7 @@ def generate(binary, output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     (output / "records.json").write_text(
-        json.dumps(records, indent=2) + "\n", encoding="utf-8")
+        json.dumps(records, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     (output / "frames.txt").write_text(frames_text, encoding="utf-8")
     (output / "consumers.objdump.txt").write_text(
         consumers_text, encoding="utf-8")
