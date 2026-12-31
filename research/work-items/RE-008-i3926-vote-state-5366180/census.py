@@ -182,7 +182,7 @@ if __name__ == '__main__':
               c['bytes'], 'raw, fields', len(r['edges']), 'non-reloc diffs',
               c['non_relocation_difference_offsets'])
     print(doc['summary'])
-    for name, blob in [('bodies.bin', bodies), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, blob in [('bodies.bin', bodies), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         print(name, sha(blob))
         if args.record:
             (HERE / name).write_bytes(blob)
