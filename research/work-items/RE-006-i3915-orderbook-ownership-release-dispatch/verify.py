@@ -10,6 +10,15 @@ sys.path.insert(0,str(ROOT/'tools'))
 from fde_extents import eh_frame_records
 from grow_family_panic_static import _decode_lsda
 PIN='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(x,label):
     if not x: raise ValueError(label)
 def load(name,path):
@@ -99,7 +108,7 @@ def main():
     dec=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);dec.detail=True
     actual=inspect(image,dec,fs)
     if '--capture' in sys.argv:(HERE/'records.json').write_text(json.dumps(actual,indent=2)+'\n')
-    expected=json.loads((HERE/'records.json').read_text());need(actual==expected,'evidence replay')
+    expected=json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_219_0004);need(actual==expected,'evidence replay')
     count=semantic_controls(image,dec,expected)
     # Full-u64 certificate for the observed mul-high/shift selector, no sampling.
     m=0x346dc5d63886594b; scale=1<<75; d=10000
