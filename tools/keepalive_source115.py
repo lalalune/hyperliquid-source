@@ -16,6 +16,26 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_GRP_JUMP
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from fde_extents import eh_frame_records
 from elf_index import sections
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -167,7 +187,7 @@ def direct_calls(im, targets):
         va = base + off; start, end = im.fde_of(va)
         if start not in cache:
             cache[start] = {i.address: i for i in decoded(im, start, end)}
-        ins = cache[start].get(va)
+        ins = _get_strict(cache[start], va)
         need(ins is not None and ins.mnemonic == 'call' and ins.size == 5, 'call census byte is not instruction')
         hits[target].append(va)
     return hits
@@ -240,7 +260,7 @@ def inspect(data, authenticate=True, check_body_hashes=True):
                              'rows': [{'va': hex(i.address), 'bytes': bytes(i.bytes).hex(),
                                        'mnemonic': i.mnemonic, 'operands': i.op_str} for i in rows]})
     for name, slot in IMPORTS.items():
-        need(im.named.get(name) == [slot], 'named import identity')
+        need(_get_strict(im.named, name) == [slot], 'named import identity')
     calls = direct_calls(im, CALLERS)
     need(calls == CALLERS, 'complete direct caller census')
     need(not any(v in CALLERS for v in im.relative.values()), 'unexpected address-taken helper')
@@ -273,15 +293,15 @@ def inspect(data, authenticate=True, check_body_hashes=True):
             need(hits[0]['addend'] == 0, 'GLOB_DAT addend')
     locations = []
     for va, (path, length, line, col) in LOCATIONS.items():
-        need(im.relative.get(va) == path, 'Location path relocation')
+        need(_get_strict(im.relative, va) == path, 'Location path relocation')
         need(im.read(va + 8, 16) == struct.pack('<QII', length, line, col), 'Location length/line/column')
         raw = im.read(path, length)
         locations.append({'va': hex(va), 'path_va': hex(path), 'path': raw.decode(), 'line': line, 'column': col,
                           'raw_hex': im.read(va, 24).hex(), 'path_sha256': sha(raw)})
     metadata = []
     for slot, (record, path, length, line) in METADATA.items():
-        need(im.relative.get(slot) == record, 'initial tracing metadata slot')
-        need(im.relative.get(record + 0x60) == path, 'tracing source path relocation')
+        need(_get_strict(im.relative, slot) == record, 'initial tracing metadata slot')
+        need(_get_strict(im.relative, record + 0x60) == path, 'tracing source path relocation')
         need(struct.unpack('<Q', im.read(record + 0x68, 8))[0] == length, 'tracing source path length')
         need(struct.unpack('<I', im.read(record + 0xc, 4))[0] == line, 'tracing source line')
         raw = im.read(path, length)
@@ -298,11 +318,11 @@ def inspect(data, authenticate=True, check_body_hashes=True):
                 row['direct_target'] = hex(i.operands[0].imm)
             elif i.operands[0].type == X86_OP_MEM and i.operands[0].mem.base == X86_REG_RIP:
                 slot=va+i.size+i.operands[0].mem.disp
-                row['slot']=hex(slot);row['binding']=im.relocations.get(slot)
+                row['slot']=hex(slot);row['binding']=_get_strict(im.relocations, slot)
             else: row['boundary']='opaque runtime indirect target'
             references.append(row)
     level_slot=0x64df748;level_word=0x64fee60
-    need(im.relative.get(level_slot)==level_word, 'initial level pointer binding')
+    need(_get_strict(im.relative, level_slot)==level_word, 'initial level pointer binding')
     need(im.read(level_word,8)==struct.pack('<Q',5), 'initial level word')
     need(not any(level_word-7<=slot<level_word+8 for slot in im.relocations), 'level word relocation overlap')
     for row in locations:
