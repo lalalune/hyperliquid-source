@@ -21,6 +21,28 @@ import pathlib
 import struct
 import sys
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -357,7 +379,7 @@ class Harness:
         old, size = regs[RDI], regs[RSI]
         self.log.append((name, size) + extra)
         self.expect(old in self.live or old >= 1, "realloc of an unknown block")
-        before = self.live.get(old, 0)
+        before = _get_strict(self.live, old, 0)
         new = self.allocate(size)
         if new and before and min(before, size) and size <= BACKED_LIMIT and before <= BACKED_LIMIT:
             machine.memory.copy(new, old, min(before, size))
@@ -456,7 +478,7 @@ class Case:
     def __init__(self, kind, **fields):
         self.kind = kind
         for name in self.__slots__[1:]:
-            setattr(self, name, fields.get(name, 0 if name not in ("fail_at", "key", "data", "indent") else (None if name == "fail_at" else b"")))
+            setattr(self, name, _get_strict(fields, name, 0 if name not in ("fail_at", "key", "data", "indent") else (None if name == "fail_at" else b"")))
 
 
 def spec_case(case, flags=frozenset()):
@@ -755,7 +777,7 @@ def function_rows(image, hits):
     for entry, name in BODIES:
         start, end = image.exact_fde(entry)
         for row in decode_range(image, start, end):
-            rows.append((name, "%#x" % row.va, row.size, row.op, hits.get(row.va, 0)))
+            rows.append((name, "%#x" % row.va, row.size, row.op, _get_strict(hits, row.va, 0)))
     return rows
 
 
