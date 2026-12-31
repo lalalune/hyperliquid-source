@@ -368,6 +368,36 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x02 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x70 == 0x20 and window[pos + 2] & 7 and window[pos + 3] == 0x70 and window[pos + 4] >> 6 == 3:
+        # AVX512VBMI2/VL vpshldvw (66 0F38 70 W1),
+        # pp01, m-mmmm=02, masked register-source form,
+        # dest ymm16-31 via P0 bit4 (EVEX.R') clear,
+        # writemask aaa=k1-k7, z merging or zeroing,
+        # EVEX.256 (L'L=01), b=0, U=1. Variable funnel
+        # shift of 16 packed words: old dest word is
+        # high part, first source inverted EVEX.vvvv/V'
+        # word is low part, count is low 4 bits of
+        # matching word of r/m ymm count source only
+        # (mod == 3, inverted X/B extend rm ymm0-31).
+        # P0 inverted R extends dest reg, reserved
+        # bits 0, m-mmmm 0F38. Unmasked, dest 0-15
+        # (P0 bit4 set), memory source, b=1, L'L!=01,
+        # W/U/pp/mm or opcode mismatch, legacy/REX
+        # before EVEX fall through. cc packs
+        # aaa | z << 3 | src1 << 4; width 32.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3) & 0xF) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("x", rm | evex_x | evex_b)
+        cc = aaa | z << 3 | src1 << 4
+        return finish("vpshldvw", ("x", reg | evex_r | 16), operand, 32, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -787,7 +817,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1452,6 +1483,49 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpshldvw":
+            # AVX512VBMI2/VL variable funnel shift packed
+            # words left (66 0F38 70 W1), masked
+            # register-source form dest above 15
+            # (row.cc packs aaa | z << 3 | src1 << 4,
+            # width 32, b=0, EVEX.256, r/m ymm is count
+            # source, dest ymm16-31). For each of 16
+            # word lanes with writemask bit set, dest
+            # lane is high word of (old dest word high
+            # concatenated with src1 word low) shifted
+            # left by count word & 15 (count 0 gives old
+            # dest). Clear mask bit merges old dest
+            # word, or zero ({z}); bits above 256
+            # zeroed. Writemask, src1, count and old
+            # dest read before dest write (alias ok).
+            # Vector file widened to 32, low128 synced.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 256) - 1)
+            src1 = _full(row.cc >> 4 & 31)
+            counts = _full(row.b[1])
+            old = _full(row.a[1])
+            mask = self.k[row.cc & 7]
+            result = 0
+            for i in range(16):
+                if mask >> i & 1:
+                    pair = (((old >> (16 * i)) & 0xFFFF) << 16) | ((src1 >> (16 * i)) & 0xFFFF)
+                    count = (counts >> (16 * i)) & 15
+                    lane = (pair << count >> 16) & 0xFFFF
+                elif row.cc >> 3 & 1:
+                    lane = 0
+                else:
+                    lane = (old >> (16 * i)) & 0xFFFF
+                result |= lane << (16 * i)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
