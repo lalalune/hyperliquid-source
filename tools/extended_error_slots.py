@@ -493,9 +493,9 @@ def generate() -> dict:
 def check() -> None:
     data = TARGET.read_bytes()
     records = analyze(data)
-    retained = json.loads((PACKET / "records.json").read_text())
+    retained = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     require(records == retained, "records regeneration mismatch")
-    require((PACKET / "MANIFEST.sha256").read_text() == manifest(PACKET),
+    require((PACKET / "MANIFEST.sha256").read_text(encoding="utf-8") == manifest(PACKET),
             "manifest mismatch")
     print("check ok")
 
