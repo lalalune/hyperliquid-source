@@ -41,6 +41,15 @@ PLAIN, TLS = (2, 4, 9, 41, 42), (22, 23)
 BYTES = ("cfa", "cie", "lsda")
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(cond, msg):
     if not cond:
         raise ValueError(msg)
@@ -256,7 +265,7 @@ def main():
             diffs = len(compare(body, tgt, rels)["non_relocation_difference_offsets"]) if len(body) == len(tgt) else None
             check(diffs != 0, f"control {name} also matches")
             print(f"CONTROL {name}: {len(body)} B, non-relocation differences {diffs}: rejected")
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_224_0234)
     bodies = (PACKET / "bodies.bin").read_bytes()
     for rec, (cmp, rels, sites, verdict) in zip(doc["records"], validate(raw, secs, fdes, doc, bodies)):
         print(f"{rec['start']:#x}: {rec['length']} B, {cmp['raw_equal_bytes']} raw-equal, {rels} relocations, "
