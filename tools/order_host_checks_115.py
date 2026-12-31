@@ -27,6 +27,26 @@ import pathlib
 import struct
 import sys
 import types
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -166,7 +186,7 @@ class Machine(cpu.Machine):
         return super().reload(reg, at, size)
 
     def call(self, target, where):
-        hook = self.hooks.get(target)
+        hook = _get_strict(self.hooks, target)
         if hook is None:
             return super().call(target, where)
         hook(self)
@@ -215,8 +235,8 @@ class Machine(cpu.Machine):
         two, data = key[1], self.image.data
         operand = self.operand(insn)
         reg = ((data[insn.modrm] >> 3) & 7) | rexr
-        count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else self.get(RCX, 8)
-        value, fill = self.read(operand, bits), self.get(reg, bits)
+        count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else _get_strict(self, RCX, 8)
+        value, fill = self.read(operand, bits), _get_strict(self, reg, bits)
         if value is None or fill is None or count is None:
             fail(f"double shift of an unknown value at {here:#x}")
         count &= 63 if bits == 64 else 31
@@ -303,17 +323,17 @@ class Machine(cpu.Machine):
             self.seen.add(here)
             self.pc = here + insn.size
             if insn.rex & 8:
-                low = self.get(RAX, 32)
+                low = _get_strict(self, RAX, 32)
                 if low is None:
                     fail(f"cltq of an unknown value at {here:#x}")
                 self.set_reg(RAX, low | (U64 ^ 0xffffffff) if low >> 31 else low)
             elif insn.wide16:
-                low = self.get(RAX, 8)
+                low = _get_strict(self, RAX, 8)
                 if low is None:
                     fail(f"cbw of an unknown value at {here:#x}")
                 self.put(RAX, 16, (low | 0xff00) if low >> 7 else low)
             else:
-                low = self.get(RAX, 16)
+                low = _get_strict(self, RAX, 16)
                 if low is None:
                     fail(f"cwde of an unknown value at {here:#x}")
                 self.put(RAX, 32, (low | 0xffff0000) if low >> 15 else low)
@@ -352,7 +372,7 @@ def put_word(m, at, value, size=8):
 
 def panic_hook(tag):
     def hook(m):
-        m.log.append(("panic", tag) + tuple(m.get(r, 64) for r in (RDI, RSI)))
+        m.log.append(("panic", tag) + tuple(_get_strict(m, r, 64) for r in (RDI, RSI)))
         raise cpu.Done("panic", m.pc)
     return hook
 
@@ -635,7 +655,7 @@ def sip_eval(image, c, flaw=None):
         m.set_reg(r, v)
     run(m, START["sip_hash"])
     want = sip13(c.k0, c.k1 ^ (1 if flaw == "key1" else 0), c.word)
-    return m.get(RAX, 64) == want, "siphash13", "-", m
+    return _get_strict(m, RAX, 64) == want, "siphash13", "-", m
 
 
 # ---------------------------------------------------------------- probes
@@ -707,8 +727,8 @@ def probe_eval_for(body):
             return ok, "panic-bounds", "-", m
         if how != "ret" and how != "return":
             return False, "no-return", "-", m
-        al = m.get(RAX, 8)
-        got = (al, m.get(RDX, 64) if al else None)
+        al = _get_strict(m, RAX, 8)
+        got = (al, _get_strict(m, RDX, 64) if al else None)
         want = (exp[1], exp[2])
         if flaw == "slot_off" and want[1] is not None:
             want = (want[0], want[1] + 1)
@@ -737,7 +757,7 @@ def ring_eval_for(body):
         pos = bisect.bisect_left(c.box.keys, c.key)
         found = pos < len(c.box.keys) and c.box.keys[pos] == c.key
         want = (0, pos) if found else (1, pos + (1 if flaw == "late" else 0))
-        got = (m.get(RAX, 8), m.get(RDX, 64))
+        got = (_get_strict(m, RAX, 8), _get_strict(m, RDX, 64))
         wrap = c.box.head + len(c.box.keys) > c.box.cap
         return got == want, f"rows={min(len(c.box.keys), 4)} wrap={int(wrap)} -> {'found' if found else 'absent'}", "-", m
     return evaluate
@@ -759,10 +779,10 @@ def map_get_eval(image, c, flaw=None):
     m.set_reg(RDI, MAP)
     m.set_reg(RSI, KEYP)
     run(m, START["map_get"])
-    want = where.get(c.key, 0)
+    want = _get_strict(where, c.key, 0)
     if flaw == "first_row" and want and c.box.kind == "ring":
         want = where[c.box.keys[0]]
-    got = m.get(RAX, 64)
+    got = _get_strict(m, RAX, 64)
     label = f"{c.box.kind}{'-h' + str(c.box.height) if c.box.kind == 'tree' else ''} -> {'hit' if want else 'miss'}"
     ok = got == want and (not want or m.load(got, 8) == c.vals[c.key])
     return ok, label, "-", m
@@ -800,7 +820,7 @@ def check_a_eval(image, c, flaw=None):
     if flaw == "first_key":
         key = c.regs[0]
         want = c.vals[key] if key in c.vals else 1
-    return how != "panic" and m.get(RAX, 8) == want, f"{c.box.kind} -> {'state' if key in c.vals else 'absent'}", "-", m
+    return how != "panic" and _get_strict(m, RAX, 8) == want, f"{c.box.kind} -> {'state' if key in c.vals else 'absent'}", "-", m
 
 
 # ---------------------------------------------------------------- check d
@@ -839,7 +859,7 @@ def check_d_eval(image, c, flaw=None):
     want = (1 if product < 1 << 64 else 0, product & U64)
     if flaw == "overflow_ok":
         want = (1, product & U64)
-    got = (m.get(RAX, 64), m.get(RDX, 64))
+    got = (_get_strict(m, RAX, 64), _get_strict(m, RDX, 64))
     return how != "panic" and got == want, f"d={'0' if d == 0 else '1-15' if d < 16 else '16+'} -> {'ok' if want[0] else 'overflow'}", "-", m
 
 
@@ -943,7 +963,7 @@ def check_b_eval(image, c, flaw=None):
     if c.panic:
         return how == "panic" and m.log[-1][1:4] == (1,) + c.panic, "panic-bounds", "-", m
     want = check_b_expected(c, flaw)
-    got = m.get(RAX, 8)
+    got = _get_strict(m, RAX, 8)
     stage = "tree" if c.key in c.tree_keys else "a-miss" if c.key not in c.a.keys else "chain"
     return how != "panic" and got == want, f"{stage} -> {want}", "-", m
 
@@ -1011,7 +1031,7 @@ def check_c_eval(image, c, flaw=None):
     if c.panic:
         return how == "panic" and m.log[-1][1:4] == (1,) + c.panic, "panic-bounds", "-", m
     want, label = check_c_expected(c, flaw)
-    return how != "panic" and m.get(RAX, 8) == want, f"{label}", "-", m
+    return how != "panic" and _get_strict(m, RAX, 8) == want, f"{label}", "-", m
 
 
 # ---------------------------------------------------------------- battery
