@@ -7,11 +7,11 @@ node = Path('artifacts/node/115/hl-node')
 data = node.read_bytes()
 digest = hashlib.sha256(data).hexdigest()
 assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-print(digest, sys.version, cs.__version__)
+print(digest, sys.version, cs.__version__, flush=True)
 frames = sp.check_output(['readelf','-wf',node],text=True).splitlines()
 for a,b in [(0x5378220,0x537aa59),(0x4d3bbe0,0x4d3c990),(0x4d3caa0,0x4d3cb24)]:
     line, = [s for s in frames if f'pc={a:016x}..{b:016x}' in s]
-    print(line)
+    print(line, flush=True)
 md = cs.Cs(cs.CS_ARCH_X86,cs.CS_MODE_64)
 md.detail = True
 code = {}
@@ -19,11 +19,11 @@ for a,b in [(0x53786c0,0x5378767),(0x53787be,0x53787d2),(0x537890a,0x537892c),
             (0x4d3bbe0,0x4d3bc2e),(0x4d3c1d7,0x4d3c1e5),(0x4d3c4b5,0x4d3c4cd),
             (0x4d3caa0,0x4d3cb24)]:
     for i in md.disasm(data[a-4096:b-4096],a):
-        print(hex(i.address),i.bytes.hex(),i.mnemonic+(' '+i.op_str if i.op_str else ''))
+        print(hex(i.address),i.bytes.hex(),i.mnemonic+(' '+i.op_str if i.op_str else ''), flush=True)
         code[i.address]=i
     assert i.address+i.size==b
 for pos,n in [(0x91310c+75*4,4),(0x9132d0,24)]:
-    print(hex(pos),data[pos:pos+n].hex())
+    print(hex(pos),data[pos:pos+n].hex(), flush=True)
 H=1<<63
 M=2*H-1
 seen=set()
@@ -191,9 +191,9 @@ for s in (6,7,8,9):
 lines=sp.check_output([sys.argv[1]],input=b''.join(c[1] for c in cases)).decode().splitlines()
 for j,((s,_,(result,calls),_,_),line) in enumerate(zip(cases,lines,strict=True)):
     assert line==f'{s} {result} {calls}',(j,line,result,calls)
-    print(j,line)
+    print(j,line, flush=True)
 for site in [0x5378735,0x537873c,0x4d3bc06]:
     changed=sum(project(image,q,site)!=answer for s,_,answer,image,q in cases if s<4)
     assert changed
-    print('mutation',hex(site),changed)
-print('cases',len(cases),'static',len(cases)-4,'guard',4,'visited',len(seen))
+    print('mutation',hex(site),changed, flush=True)
+print('cases',len(cases),'static',len(cases)-4,'guard',4,'visited',len(seen), flush=True)
