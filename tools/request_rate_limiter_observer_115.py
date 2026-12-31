@@ -200,6 +200,8 @@ def frame_of(fdes, va):
 
 def stride(n):
     """Model of 0x15494e2..0x154950c: k = 1 below 2000, else ((n >> 4) * MAGIC) >> 64."""
+    if type(n) is not int or not 0 <= n < (1 << 64):
+        raise ValueError('stride requires an exact qword count')
     return 1 if n < 2000 else ((n >> 4) * MAGIC) >> 64
 
 
