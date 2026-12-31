@@ -168,13 +168,13 @@ def main():
         if args.write:
             path.write_bytes(data.encode())
         require(path.read_bytes() == data.encode(), path.name)
-    print("Linux x86-64 node #115", uc.SHA256)
-    print("Recompiled objects" if args.objects else "Saved records", "match this packet.")
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print("Recompiled objects" if args.objects else "Saved records", "match this packet.", flush=True)
     for row in doc["rows"]:
         print(hex(row["start"]), row["model"], row["frame"]["range"], "bytes, unwind equal,",
-              len(row["relocations"]), "fields")
-    print("6 Foundation frames, 1944 placed bytes. Shared 143-byte cleanup also matches.")
-    print("85 operands. Client table +24, +32 and +40 dispatch to", *summary["methods"])
+              len(row["relocations"]), "fields", flush=True)
+    print("6 Foundation frames, 1944 placed bytes. Shared 143-byte cleanup also matches.", flush=True)
+    print("85 operands. Client table +24, +32 and +40 dispatch to", *summary["methods"], flush=True)
 
 
 if __name__ == "__main__":
