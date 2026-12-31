@@ -194,7 +194,7 @@ def vectors(path):
             if name != method:
                 continue
             if raw not in (None, "null", "[]", "[ ]") and not (
-                raw.startswith("[") and raw[1:].lstrip().startswith(json.dumps(selector))
+                raw.startswith("[") and raw[1:].lstrip().startswith(json.dumps(selector, sort_keys=True))
             ):
                 continue
             print(f"{name} {raw!r} -> {result}")
