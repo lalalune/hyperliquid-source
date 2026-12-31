@@ -81,7 +81,7 @@ def census(build):
                reserve=helper, pic_reserve=other, pic_grow=finish, runtime=base["bindings"](node),
                sources={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in files})
     print("node115", q["SHA"], "checked response paths, CFI, LSDA and edge controls")
-    return (json.dumps(doc, indent=2) + "\n").encode(), bytes(blob)
+    return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode(), bytes(blob)
 
 
 def build_delta(records, bodies_sha, census_sha):
