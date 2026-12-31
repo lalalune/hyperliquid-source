@@ -455,7 +455,7 @@ def main():
         "max_fallback_cases": fallback,
         "leap_second_inputs": leap,
         "pre_8b7dcd206_differs": sorted(marked),
-        "results_sha256": hashlib.sha256(json.dumps([[r["name"], list(r["expected"])] for r in rows])
+        "results_sha256": hashlib.sha256(json.dumps([[r["name"], list(r["expected"])] for r in rows], sort_keys=True)
                                          .encode()).hexdigest(),
         "controls": controls,
         "rows": [{"name": r["name"], "seconds": r["seconds"], "days": r["days"], "secs": r["secs"],
@@ -466,7 +466,7 @@ def main():
     if args.write:
         RUST_TEST.write_text(render_rust(rows, differing))
         rustfmt(RUST_TEST)
-        RECORDS.write_text(json.dumps(records, indent=1) + "\n")
+        RECORDS.write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
     parsed = parse_rust(RUST_TEST.read_text())
     expected_rows = [{key: row[key] for key in ("name", "seconds", "days", "secs", "frac", "expected",
                                                 "pre_8b7dcd206_differs")} for row in rows]
@@ -476,7 +476,7 @@ def main():
     require(json.loads(RECORDS.read_text()) == records, "records.json differs from the re-derived records")
 
     print(json.dumps({key: records[key] for key in ("cases", "coverage", "max_fallback_cases",
-                                                    "pre_8b7dcd206_differs", "results_sha256")}, indent=1))
+                                                    "pre_8b7dcd206_differs", "results_sha256")}, indent=1, sort_keys=True))
     print("controls:", ", ".join("%s -> %s" % (name, value.get("first_changed_case", value) if isinstance(value, dict)
                                                else value) for name, value in controls.items()))
     print("ok: %d cases interpreted; the Rust table and records.json match; %d year rows differ from the "
