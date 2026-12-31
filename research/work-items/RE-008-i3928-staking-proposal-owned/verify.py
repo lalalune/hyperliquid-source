@@ -95,7 +95,7 @@ def main():
                   calls=[dict(site=a,destination=b) for a,b in CALLS.items()],
                   observations=observations, compiler='rustc 1.95.0', records=records,
                   credited_fdes=0, credited_bytes=0, identity_gate_changed=False)
-    payload = (json.dumps(result,indent=2)+'\n').encode()
+    payload = (json.dumps(result,indent=2, sort_keys=True)+'\n').encode()
     if args.write:
         (HERE/'records.json').write_bytes(payload)
     require((HERE/'records.json').read_bytes() == payload,'records drift')
