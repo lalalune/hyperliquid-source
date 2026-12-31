@@ -149,7 +149,7 @@ def main():
     registry = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115']
     found = derive(image, registry, COPIES)
     if '--write' in sys.argv:
-        (HERE / 'records.json').write_text(json.dumps(found, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(found, indent=1, sort_keys=True) + '\n')
     stored = json.loads((HERE / 'records.json').read_text())
     problems = check(found, stored)
     for p in problems:
