@@ -35,6 +35,24 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import SHA256, RELATIVE, TARGET, read_va, fixed, direct_calls, frame, relative_relocations
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 PACKET = ROOT / 'research/work-items/RE-008-move-token-paired-sites-115'
 MOVE_TOKEN = 0x5580d10
 CLS_SLOT, CLS_GET = 0x64e7b20, 0x446b370
@@ -207,7 +225,7 @@ def bind(data, fdes):
             got[shape] = got.get(shape, 0) + 1
     by_fn = {}
     for row in sites:
-        by_fn.setdefault(row['function'], []).append(f"{row['site']} {row['shape']}")
+        _setdefault_strict(by_fn, row['function'], []).append(f"{row['site']} {row['shape']}")
     p_rows = [r for r in sites if r['shape'] == 'P']
     return {
         'target': RELATIVE, 'sha256': SHA256, 'task': 'RE-008', 'component': 'exchange',
