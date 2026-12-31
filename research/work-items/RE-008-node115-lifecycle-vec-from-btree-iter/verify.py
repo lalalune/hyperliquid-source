@@ -254,9 +254,9 @@ def main():
     records = {"work_item": HERE.name, "target": "artifacts/node/115/hl-node", "target_sha256": SHA, "compiler": ver,
                "records": recs}
     if "--write" in sys.argv:
-        (HERE / "records.json").write_text(json.dumps(records, indent=1) + chr(10))
+        (HERE / "records.json").write_text(json.dumps(records, indent=1, sort_keys=True) + chr(10))
     assert json.loads((HERE / "records.json").read_text()) == records, "records.json is stale"
-    print(json.dumps({"cases": reports}, indent=1))
+    print(json.dumps({"cases": reports}, indent=1, sort_keys=True))
     return 0
 
 
