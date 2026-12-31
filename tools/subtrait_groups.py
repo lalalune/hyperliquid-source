@@ -24,6 +24,23 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
@@ -312,7 +329,7 @@ def analyze(data: bytes) -> dict:
     for b in bases:
         tid = type_id_const(rel, data, fdes, b)
         if tid is not None and cell_is_relative(rel, b):
-            drops_by_tid.setdefault(tid, set()).add(
+            _setdefault_strict(drops_by_tid, tid, set()).add(
                 cell(rel, data, b))
 
     members = []
@@ -377,7 +394,7 @@ def analyze(data: bytes) -> dict:
                     == cell(rel, data, pvt + 8),
                     f"slot-3 shim size != pair size at "
                     f"{hx(base)} group {g}")
-            role = roles.setdefault(key, {
+            role = _setdefault_strict(roles, key, {
                 "key": key, "key_va": hx(cva),
                 "accessor_type_id": atid, "pair_type_id": ptid})
             require(role["accessor_type_id"] == atid
