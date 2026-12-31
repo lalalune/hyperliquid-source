@@ -25,6 +25,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -104,7 +124,7 @@ class Insn:
 
     def __init__(self, **kw):
         for k in self.__slots__:
-            setattr(self, k, kw.get(k))
+            setattr(self, k, _get_strict(kw, k))
 
 
 GROUP1 = {0: 'add', 1: 'or', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
@@ -425,11 +445,11 @@ class Machine:
             m = (1 << (8 * size)) - 1
             if op in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'sbb'):
                 if ins.ext == 'imm':
-                    a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
-                    a, b, dst = self.regs[ins.reg] & m, self.get(ins.rm, size), ('reg', ins.reg)
+                    a, b, dst = self.regs[ins.reg] & m, _get_strict(self, ins.rm, size), ('reg', ins.reg)
                 else:
-                    a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), self.regs[ins.reg] & m, ins.rm
                 if op == 'add':
                     r = a + b
                     self.setflags(r, size, r > m)
@@ -454,7 +474,7 @@ class Machine:
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)
                 elif ins.ext == 'to_reg':
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
                 else:
                     self.put(ins.rm, self.regs[ins.reg], size)
             elif op == 'movimm':
@@ -462,14 +482,14 @@ class Machine:
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
-                self.put(('reg', ins.reg), u64(sx(self.get(ins.rm, 4), 32)), 8)
+                self.put(('reg', ins.reg), u64(sx(_get_strict(self, ins.rm, 4), 32)), 8)
             elif op == 'jmp_reg':
                 nxt = self.regs[ins.rm[1]]
                 self.jumps.append((pc, nxt))
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 1), size)
             elif op == 'shl':
-                a, n = self.get(ins.rm, 1), ins.imm & 31
+                a, n = _get_strict(self, ins.rm, 1), ins.imm & 31
                 r = (a << n) & 0xff
                 if n:
                     # CF is the last bit shifted out (0 once the count
@@ -497,7 +517,7 @@ class Machine:
                     out |= max(a - b, 0) << (8 * k)
                 self.xmm[ins.reg] = out
             elif op == 'movsd_load':
-                self.xmm[ins.reg] = self.get(ins.rm, 8)
+                self.xmm[ins.reg] = _get_strict(self, ins.rm, 8)
             elif op == 'movsd_store':
                 self.store(self.ea(ins.rm), self.xmm[ins.reg] & MASK, 8)
             elif op == 'movups_load':
@@ -519,7 +539,7 @@ class Machine:
                 # INC/DEC preserve CF; ZF from the result, OF only
                 # on the signed boundary (0x7f..+1 / 0x80..-1), as in
                 # the hip3-subrecord tool.
-                a = self.get(ins.rm, size)
+                a = _get_strict(self, ins.rm, size)
                 r = (a + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.of = a == (m >> 1) if op == 'inc' else a == (m >> 1) + 1
@@ -744,7 +764,7 @@ def rmp_stubs(body, script, seed):
     f64form = body['f64']
 
     def mk(role):
-        kind = RMP_KINDS.get(role, 'f64')
+        kind = _get_strict(RMP_KINDS, role, 'f64')
 
         def stub(m, args):
             if role in ('hdr_map', 'hdr_arr'):
@@ -929,7 +949,7 @@ def recon_rmp(body, flag, fail_at, seed, v=None):
         return log, err
     fields = list(v.get('fields', FIELDS))
     for role, key, desc in fields:
-        kind = {'tracker': 'rec', 'qrs': 'rec', 'u64': 'u64', 'htm': 'rec'}.get(role)
+        kind = _get_strict({'tracker': 'rec', 'qrs': 'rec', 'u64': 'u64', 'htm': 'rec'}, role)
         if role == 'f64':
             kind = 'str' if f64form == 'ret' else 'rec'
             if v.get('f64_rec_error') and kind == 'str':
@@ -1342,8 +1362,8 @@ def pick_sites(rows, style, per_kind=1):
     _require_fields('corruption_sites')
     seen, out = {}, []
     for s in corruption_sites(rows, style):
-        if seen.get(s[0], 0) < per_kind:
-            seen[s[0]] = seen.get(s[0], 0) + 1
+        if _get_strict(seen, s[0], 0) < per_kind:
+            seen[s[0]] = _get_strict(seen, s[0], 0) + 1
             out.append(s)
     return out
 
@@ -1435,7 +1455,7 @@ def build(data, seeds=SEEDS):
         sites = {}
         for x in rows:
             if x.op in ('call', 'call_ind'):
-                sites[x.target] = sites.get(x.target, 0) + 1
+                sites[x.target] = _get_strict(sites, x.target, 0) + 1
         extra = {}
         if body['style'] in ('json', 'jsonc'):
             extra = dict(grow=body['grow'], overflow_panic=SLOT_OVERFLOW, fmt_panic=SLOT_FMT, error_ctor=SLOT_ERRCTOR)
