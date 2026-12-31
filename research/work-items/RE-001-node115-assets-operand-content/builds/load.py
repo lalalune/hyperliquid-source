@@ -30,4 +30,4 @@ for shard,w in W:
     out.append({'start':num(w['start']),'end':num(w['end']),'shard':shard,'row':w,'chain':chain})
 print(rev,len(own),len(W),len(slim),'max MB',resource.getrusage(resource.RUSAGE_SELF).ru_maxrss>>20); print('missing',[hex(a) for a in own if a not in {num(w['start']) for _,w in W}])
 D='work/assets-content/'
-gzip.open(D+'rows.json.gz','wt').write(json.dumps({'rev':rev,'own':own,'rows':out})); gzip.open(D+'slim.json.gz','wt').write(json.dumps(slim))
+gzip.open(D+'rows.json.gz','wt').write(json.dumps({'rev':rev,'own':own,'rows':out}, sort_keys=True)); gzip.open(D+'slim.json.gz','wt').write(json.dumps(slim, sort_keys=True))
