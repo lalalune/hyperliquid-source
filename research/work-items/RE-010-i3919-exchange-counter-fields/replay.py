@@ -259,7 +259,7 @@ def main():
                bytes_total=len(pool), raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows),
                parent=dict(start=root, end=root+extent, source=parent, target_sha256=sha(raw),
                            callers=chain, calls=calls), stamp=evidence, helpers=a, outer_helpers=dependencies, controls=controls)
-    for file, data in [('census.json', (json.dumps(doc, indent=1)+'\n').encode()), ('bodies.bin', pool)]:
+    for file, data in [('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()), ('bodies.bin', pool)]:
         if args.write:
             (HERE / file).write_bytes(data)
         require((HERE / file).read_bytes() == data, 'drift ' + file)
