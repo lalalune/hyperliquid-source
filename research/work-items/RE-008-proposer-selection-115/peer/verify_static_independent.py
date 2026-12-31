@@ -132,6 +132,6 @@ summary = {'status': 'PASS', 'target_sha256': sha(data), 'full_bodies': len(bodi
            'all_rela_records': len(relas), 'unique_entry_slot_writer': writers,
            'incoming_instruction_sites': incoming, 'source_sha256': sha((packet/'rust/lib.rs').read_bytes()),
            'limits': 'Independent ELF/FDE/GNU byte authentication of selected extents and named calls, not a new exhaustive call census or captured execution.'}
-(out/'commands.json').write_text(json.dumps(commands, indent=2)+'\n')
-(out/'static-review.json').write_text(json.dumps(summary, indent=2)+'\n')
-print(json.dumps(summary, indent=2))
+(out/'commands.json').write_text(json.dumps(commands, indent=2, sort_keys=True)+'\n')
+(out/'static-review.json').write_text(json.dumps(summary, indent=2, sort_keys=True)+'\n')
+print(json.dumps(summary, indent=2, sort_keys=True))
