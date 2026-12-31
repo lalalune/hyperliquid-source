@@ -531,6 +531,8 @@ def register_ttl(creator):
     registry.lock()
     registry.libraries.append(temp)
     registry.unlock()
-    creator(library, "")
-    temp.release()
+    try:
+        creator(library, "")
+    finally:
+        temp.release()
     return library
