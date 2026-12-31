@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-i3914-l1-shared-denominator"
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "build.py", "derive_refs.py", "derive_refs.tsv", "inventory.tsv", "offline.log", "summary.json")
 FIRST_PARTY = ("proved-compared", "proved-uncompared", "packet-proved-compared", "packet-proved-uncompared",
                "lead-compared", "lead-uncompared", "owned-here-registered-elsewhere")
 EVIDENCE_FILES = {
@@ -17,7 +18,11 @@ EVIDENCE_FILES = {
 
 class L1SharedDenominator115(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        manifest_lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in manifest_lines if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
+        for line in manifest_lines:
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
