@@ -292,7 +292,7 @@ def main() -> int:
 
     if mode == "--write":
         bodies_path.write_bytes(bodies)
-        records_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        records_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"WROTE {bodies_path} ({len(bodies)} B, sha256={payload['bodies_sha256']})")
         for rec in payload["records"]:
             c = rec["comparison"]
