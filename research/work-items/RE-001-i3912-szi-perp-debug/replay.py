@@ -39,7 +39,7 @@ def compile_probe(out):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -54,7 +54,7 @@ def run(out):
     assert read(SLOT-24, 24) == struct.pack("<QQQ", 0, 8, 8) and links[SLOT] == TARGET
     assert read(KIND+8, 8) == struct.pack("<Q", 4) and links[KIND] == PERP and read(PERP, 4) == b"Perp"
     assert links[WRITE] == 0x1680500
-    print("vtable slot", hex(SLOT), "KIND record", hex(KIND), "-> Perp", hex(PERP))
+    print("vtable slot", hex(SLOT), "KIND record", hex(KIND), "-> Perp", hex(PERP), flush=True)
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         obj, sym = compile_probe(Path(tmp))
@@ -100,7 +100,7 @@ def run(out):
             assert str(e) in ("extent", "instruction", "destination")
         else:
             raise AssertionError("accepted mutation")
-    print(hex(TARGET), hex(TARGET+SIZE), sha(raw), metrics, "rejected", SIZE+1)
+    print(hex(TARGET), hex(TARGET+SIZE), sha(raw), metrics, "rejected", SIZE+1, flush=True)
     row = dict(start=TARGET, end=TARGET+SIZE, fde=fde["fde"], source_offset=0, symbol=sym.name,
                target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics, relocations=fields)
     return raw, dict(target_sha256=prior.SHA, records=[row], source_sha256=sha((HERE/"szi.rs").read_bytes()))
