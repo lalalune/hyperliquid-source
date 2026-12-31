@@ -116,7 +116,7 @@ def main():
           'branches':[{'va':hex(i.address),'target':hex(i.operands[0].imm),'condition':i.mnemonic} for i in ins if i.group(capstone.CS_GRP_JUMP)],
           'mutation_vas':[hex(a) for a in mutations]}
  if '--record' in sys.argv:
-  (HERE/'raw.txt').write_text(raw);(HERE/'observations.json').write_text(json.dumps(records,indent=2)+'\n')
+  (HERE/'raw.txt').write_text(raw);(HERE/'observations.json').write_text(json.dumps(records,indent=2, sort_keys=True)+'\n')
  else:
   assert (HERE/'raw.txt').read_text()==raw
   assert json.loads((HERE/'observations.json').read_text())==records
