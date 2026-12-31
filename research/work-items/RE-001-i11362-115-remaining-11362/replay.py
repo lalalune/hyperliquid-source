@@ -38,7 +38,7 @@ def decode(start, end, record):
     delta, size = struct.unpack_from("<iI", elf, fde + 8)
     check(fde + 8 + delta == start and size == end - start, "FDE range")
     data = body(start, end)
-    print(f"FDE {fde:#x} [{start:#x},{end:#x}) {size} sha256 {digest(data)}")
+    print(f"FDE {fde:#x} [{start:#x},{end:#x}) {size} sha256 {digest(data)}", flush=True)
     instructions = {i.address: i for i in decoder.disasm(data, start)}
     check(sum(i.size for i in instructions.values()) == size, "short decode")
     return instructions
@@ -76,7 +76,7 @@ def copies(begin, end, source, base, dest):
                   and not left.mem.index and right.type == cs.CS_OP_REG, "copy store")
             stores[left.mem.disp - dest] = regs[right.reg]
     check(pc == end and stores == {n: n for n in range(0, 112, 16)}, "lane map")
-    print(f"{begin:#x} rsp+{source:#x} -> {decoder.reg_name(base)}+{dest:#x} 7/7 lanes")
+    print(f"{begin:#x} rsp+{source:#x} -> {decoder.reg_name(base)}+{dest:#x} 7/7 lanes", flush=True)
 
 
 def binding(slot, target, symbol):
@@ -87,7 +87,7 @@ def binding(slot, target, symbol):
     row = json.loads(catalogue[catalogue.rfind(b'{"id":', 0, pos):catalogue.find(b'}', pos)+1])
     check(symbol in row["label"] and row["relocation_qualified"] and
           digest(body(target, row["end"])) == row["target_body_sha256"], "helper identity")
-    print(f"{slot:#x} -> {target:#x}", row["id"], row["target_body_sha256"], row["label"])
+    print(f"{slot:#x} -> {target:#x}", row["id"], row["target_body_sha256"], row["label"], flush=True)
 
 
 def reject(reason, fn, *args):
@@ -96,7 +96,7 @@ def reject(reason, fn, *args):
     except ValueError as e:
         if str(e) != reason:
             raise
-        print("rejected", reason)
+        print("rejected", reason, flush=True)
         return
     raise ValueError("control accepted")
 
@@ -106,9 +106,9 @@ with (root / "artifacts/node/115/hl-node").open("rb") as node, (
     elf = mmap.mmap(node.fileno(), 0, access=mmap.ACCESS_READ)
     catalogue = mmap.mmap(index.fileno(), 0, access=mmap.ACCESS_READ)
     check(digest(elf) == SHA, "node digest")
-    print("RE-001 #11362 node115", SHA)
+    print("RE-001 #11362 node115", SHA, flush=True)
     check(catalogue.find(f'"start":{START},'.encode()) == -1, "recheck registration")
-    print("before: no catalogue start", hex(START))
+    print("before: no catalogue start", hex(START), flush=True)
     record_fde = {START: 0x10525d8, CALLER: 0x105530c}
     code = decode(START, 0x15709e9, 0xba43ec) | decode(CALLER, 0x15a6509, 0xba4c84)
     rel = {addr: addend for addr, kind, addend in
@@ -118,7 +118,7 @@ with (root / "artifacts/node/115/hl-node").open("rb") as node, (
                    (0x15a4a8a, 0x15a4c17)]:
         while lo < hi:
             i = code[lo]
-            print(f"{lo:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
+            print(f"{lo:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}", flush=True)
             lo += i.size
         check(lo == hi, "instruction boundary")
 
@@ -142,7 +142,7 @@ with (root / "artifacts/node/115/hl-node").open("rb") as node, (
     check(struct.unpack_from("<QQ", elf, 0x63ffc78 - 0x2000) == (112, 8), "layout")
     binding(0x63ffc88, 0x474d260, "RollingFileAppender")
     binding(0x63ffc90, 0x474d4c0, "RollingFileAppender")
-    print("after: get_writer receiver -> 112-byte output -> RollingFileAppender pair")
+    print("after: get_writer receiver -> 112-byte output -> RollingFileAppender pair", flush=True)
     reject("FDE range", decode, START, 0x15709e8, 0xba43ec)
     reject("lane map", copies, 0x157067e, 0x15706de, 0x90, cs.x86.X86_REG_RAX, 0)
     reject("RIP operand", rip, 0x15a4b8f, 0x63ffc28)
