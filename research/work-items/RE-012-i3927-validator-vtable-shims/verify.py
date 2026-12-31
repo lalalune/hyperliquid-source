@@ -375,7 +375,7 @@ def main():
     vblob, vtables = compare_vtables(rows + [string], node)
     doc = dict(target_sha256=NODE_SHA256, records=rows, string=string, vtables=vtables,
                controls={**controls(rows, node, fdes), **vtable_controls(vtables, node)})
-    text = json.dumps(doc, indent=1) + '\n'
+    text = json.dumps(doc, indent=1, sort_keys=True) + '\n'
     if args.write:
         require(len(args.build) >= 1 and len(args.default_build) >= 1, '--write needs --build and --default-build')
         (HERE / 'compiled.bin').write_bytes(blob)
