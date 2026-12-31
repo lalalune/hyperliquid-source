@@ -380,7 +380,7 @@ def main():
         bodies += result[1]
     doc = dict(task='RE-007', issue=3916, component='risk', release=115, target_sha256=fold.SHA,
                reference=fold.BASE, compiler=fold.RUST, flags=FLAGS, records=records)
-    encoded = (json.dumps(doc, indent=2) + '\n').encode()
+    encoded = (json.dumps(doc, indent=2, sort_keys=True) + '\n').encode()
     for file, data in ((HERE/'bodies.bin', bodies), (HERE/'records.json', encoded)):
         if args.write:
             file.write_bytes(data)
