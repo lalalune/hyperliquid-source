@@ -99,7 +99,7 @@ def run(root, write):
                 lines.append("  differs %s %s" % (x["start"], bad))
     print("\n".join(lines))
     out = HERE / "measurements.json"
-    text = json.dumps(dict(target_sha256=U["SHA"], packets=result), indent=1) + "\n"
+    text = json.dumps(dict(target_sha256=U["SHA"], packets=result), indent=1, sort_keys=True) + "\n"
     if write:
         out.write_text(text)
     U["require"](out.read_text() == text, "measurements.json is not reproduced")
