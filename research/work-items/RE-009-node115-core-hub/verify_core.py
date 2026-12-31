@@ -258,7 +258,7 @@ if __name__ == "__main__":
     parser.add_argument("--control", action="store_true")
     args = parser.parse_args()
     report, text = verify(args.binary, args.control)
-    outputs = {"control.json" if args.control else "records.json": json.dumps(report, indent=2)+"\n"}
+    outputs = {"control.json" if args.control else "records.json": json.dumps(report, indent=2, sort_keys=True)+"\n"}
     if text is not None:
         outputs["rebuilt.hex"] = text
     for filename, value in outputs.items():
