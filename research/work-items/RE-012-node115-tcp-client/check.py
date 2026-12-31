@@ -308,7 +308,7 @@ if __name__ == '__main__':
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     report, raw = compare_all(args.directory)
-    for filename, data in [('records.json', json.dumps(report, indent=2)+'\n'), ('rebuilt.hex', raw)]:
+    for filename, data in [('records.json', json.dumps(report, indent=2, sort_keys=True)+'\n'), ('rebuilt.hex', raw)]:
         if args.write:
             (HERE / filename).write_text(data)
         else:
