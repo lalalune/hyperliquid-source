@@ -88,9 +88,9 @@ def main():
         credit_lines=kinds["credit"],replies=dict(sorted(Counter(" ".join(l.split()[1:3 if l.split()[1]!="ok" else 2]) for l in lines if l.startswith("reply")).items())),
         instructions=sum(g[5] for g in got),functions=len(hit),copy_sequences_equal=sum(g[1] for g in got),
         sweep=sweep,vectors=hashlib.sha256(text.encode()).hexdigest())
-    if a.save: RECORDS.write_text(json.dumps(record,indent=1)+"\n")
+    if a.save: RECORDS.write_text(json.dumps(record,indent=1, sort_keys=True)+"\n")
     require(json.loads(RECORDS.read_text())==record,"records drift")
-    print(json.dumps(record)); print("ok",record["vectors"],"%.0f s"%(time.time()-t))
+    print(json.dumps(record, sort_keys=True)); print("ok",record["vectors"],"%.0f s"%(time.time()-t))
 
 
 if __name__=="__main__": main()
