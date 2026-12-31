@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WORK_ITEM = ROOT / "research/work-items/RE-006-i3915-twap-add-twins-5a10870"
 VERIFY_PY = WORK_ITEM / "verify.py"
+EXPECTED_MANIFEST_ENTRIES = ('README.md', 'bodies.bin', 'comparison.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/dep/Cargo.toml', 'harness/dep/src/lib.rs', 'harness/src/main.rs', 'records.json', 'verify.py')
 
 
 class TestOrderbookTwapAddTwins5a10870(unittest.TestCase):
@@ -52,6 +53,10 @@ class TestOrderbookTwapAddTwins5a10870(unittest.TestCase):
         cmd = [sys.executable, "-B", str(VERIFY_PY), "--rebuild", "--controls"]
         if os.environ.get("HL_DOUBLE_BUILD", "1") != "0":
             cmd.append("--double-build")
+        manifest = (WORK_ITEM / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in manifest if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         tracked = ["bodies.bin", "records.json", "comparison.json", "MANIFEST.sha256"]
         before = {
             name: ((WORK_ITEM / name).read_bytes(), (WORK_ITEM / name).stat().st_mtime_ns)
