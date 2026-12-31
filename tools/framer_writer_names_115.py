@@ -110,6 +110,8 @@ def frames(fdes):
             raise ValueError('frames requires exact qword fde end after start')
         entries.append((start, end))
     ordered = sorted(entries)
+    if any(nxt[0] < cur[1] for cur, nxt in zip(ordered, ordered[1:])):
+        raise ValueError('frames requires non-overlapping fde entries')
     starts = [s for s, _ in ordered]
 
     def frame(va):
