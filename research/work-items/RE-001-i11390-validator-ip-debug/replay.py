@@ -178,4 +178,4 @@ if __name__ == "__main__":
             (ROOT/file).write_bytes(data)
         else:
             require((ROOT/file).read_bytes() == data, file)
-    print(log, end="")
+    print(log, end="", flush=True)
