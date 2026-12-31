@@ -560,7 +560,7 @@ def output(root, trial, target):
         src = Path('src/node115-risk-spot-hold-reserve/vendor')/vendor/'src'
         paths.extend(str(p) for p in sorted(src.rglob('*.rs')))
     report['inputs'] = {p:digest(Path(p).read_bytes()) for p in paths}
-    return (json.dumps(report, indent=2, default=bytes.hex)+'\n').encode()
+    return (json.dumps(report, indent=2, default=bytes.hex, sort_keys=True)+'\n').encode()
 
 
 if __name__ == '__main__':
