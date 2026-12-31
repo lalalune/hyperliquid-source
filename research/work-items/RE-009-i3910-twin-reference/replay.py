@@ -50,11 +50,11 @@ def rows(target, folder):
             picked.extend(chosen)
         trials.extend(candidates)
         print(name, verify.summary(chosen))
-    return refs.best(picked), sorted(trials, key=lambda r: (int(r['start'], 16), r['harness'], json.dumps(r)))
+    return refs.best(picked), sorted(trials, key=lambda r: (int(r['start'], 16), r['harness'], json.dumps(r, sort_keys=True)))
 
 
 def serialize(records):
-    return '[\n' + ',\n'.join(json.dumps(row, separators=(',', ':')) for row in records) + '\n]\n'
+    return '[\n' + ',\n'.join(json.dumps(row, separators=(',', ':'), sort_keys=True) for row in records) + '\n]\n'
 
 
 def compare(target, records, trials):
