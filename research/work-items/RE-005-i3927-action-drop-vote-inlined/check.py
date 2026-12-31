@@ -65,14 +65,14 @@ def register(doc):
             boundary_basis="Starts where the lea of the function points and ends at the next table or with the last compiled case",
             evidence=R.REL + "/comparison.json", relocations=None))
         at += len(raw)
-    (R.ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(",", ":")) + "\n")
+    (R.ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(",", ":"), sort_keys=True) + "\n")
     path = R.ROOT / "research/data-windows.json"
     index = json.loads(path.read_text())
     if SHARD not in index["shards"]:
         index["shards"].append(SHARD)
     for name in ("comparison.json", "tables.bin"):
         index["evidence_sha256"][R.REL + "/" + name] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    path.write_text(json.dumps(index, indent=2) + "\n")
+    path.write_text(json.dumps(index, indent=2, sort_keys=True) + "\n")
     print("registered", len(windows), "jump tables,", at, "bytes")
 
 
@@ -85,7 +85,7 @@ def main():
     files = [HERE / n for n in ("comparison.json", "bodies.bin", "tables.bin")]
     if args.build:
         doc, blob = units["collect"](args.build)
-        built = [(json.dumps(doc, separators=(",", ":")) + "\n").encode(), blob]
+        built = [(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n").encode(), blob]
         built.append(b"".join(tables(json.loads(built[0])).values()))
         if args.write:
             for path, raw in zip(files, built):
