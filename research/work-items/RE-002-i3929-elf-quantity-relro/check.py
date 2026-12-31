@@ -258,15 +258,15 @@ def register(write):
     assert reg["targets"]["node115"]["sha256"] == u.SHA256
     doc = dict(target_sha256=u.SHA256, vtables=rows)
     files = {"vtables.bin": b"".join(blobs[k] for k in sorted(blobs)),
-             "records.json": (json.dumps(doc, indent=1)+"\n").encode()}
+             "records.json": (json.dumps(doc, indent=1, sort_keys=True)+"\n").encode()}
     if write:
         for name, data in files.items():
             (here/name).write_bytes(data)
             reg["evidence_sha256"][rel+"/"+name] = sha256(data).hexdigest()
-        (root/path).write_text(json.dumps(shard, indent=1)+"\n")
+        (root/path).write_text(json.dumps(shard, indent=1, sort_keys=True)+"\n")
         if path not in reg["shards"]:
             reg["shards"].append(path)
-        index.write_text(json.dumps(reg, indent=2)+"\n")
+        index.write_text(json.dumps(reg, indent=2, sort_keys=True)+"\n")
     for name, data in files.items():
         assert (here/name).read_bytes() == data
         assert reg["evidence_sha256"][rel+"/"+name] == sha256(data).hexdigest()
