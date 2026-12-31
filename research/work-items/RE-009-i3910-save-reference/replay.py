@@ -307,7 +307,7 @@ def main():
     print('delta', dict(delta))
     print('controls refused', controls(target, placed, old, rows))
     if args.save:
-        RESULT.write_text('[\n'+',\n'.join(json.dumps(r, separators=(',', ':')) for r in rows)+'\n]\n')
+        RESULT.write_text('[\n'+',\n'.join(json.dumps(r, separators=(',', ':'), sort_keys=True) for r in rows)+'\n]\n')
         print('saved', RESULT.name, sha(RESULT.read_bytes()))
     elif args.link:
         require(checkpoint.portable(rows) == checkpoint.portable(json.loads(RESULT.read_bytes())), 'rebuild mismatch')
