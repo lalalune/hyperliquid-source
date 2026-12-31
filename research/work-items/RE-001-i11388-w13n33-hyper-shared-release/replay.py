@@ -118,7 +118,7 @@ with tempfile.TemporaryDirectory(prefix='.replay-', dir=P) as tmp:
         assert not compare(candidate,bad);rejected+=1
     assert not compare(candidate,body[:-1]) and not compare(candidate,body+b'\x00')
     run(flags+[str(P/'tests.rs'),'-o',str(t/'tests')])
-    print(run([str(t/'tests'),str(t/'vectors.txt')]).strip())
+    print(run([str(t/'tests'),str(t/'vectors.txt')]).strip(), flush=True)
     mutations=[('present != 0','present == 0'),('== 1 {','== 2 {'),('160, 0','159, 0')]
     for old,new in mutations:
         source=(P/'candidate.rs').read_text();assert old in source
@@ -126,6 +126,6 @@ with tempfile.TemporaryDirectory(prefix='.replay-', dir=P) as tmp:
         run(flags+[str(t/'tests.rs'),'-o',str(t/'mutant')])
         bad=subprocess.run([str(t/'mutant'),str(t/'vectors.txt')],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
         assert bad.returncode!=0
-    print(json.dumps({'target_sha256':J['target_sha256'],'target_extent':107,'candidate_extent':len(candidate),'raw_equal':candidate==body,'normalization_offsets':sorted(roles),'normalized_equal':True,'lsda_equal':True,'target_corruptions_rejected':rejected,'extent_controls_rejected':2,'rust_mutants_rejected':len(mutations),'cases':len(cases),'candidate_body_hex':candidate.hex(),'raw_difference_offsets':[n for n,(a,b) in enumerate(zip(candidate,body)) if a!=b],'fixture_sha256':hashlib.sha256(fixture.encode()).hexdigest()},sort_keys=True))
-    print(run(['rustc','+1.95.0','--version']).strip())
-    print('capstone',capstone.__version__)
+    print(json.dumps({'target_sha256':J['target_sha256'],'target_extent':107,'candidate_extent':len(candidate),'raw_equal':candidate==body,'normalization_offsets':sorted(roles),'normalized_equal':True,'lsda_equal':True,'target_corruptions_rejected':rejected,'extent_controls_rejected':2,'rust_mutants_rejected':len(mutations),'cases':len(cases),'candidate_body_hex':candidate.hex(),'raw_difference_offsets':[n for n,(a,b) in enumerate(zip(candidate,body)) if a!=b],'fixture_sha256':hashlib.sha256(fixture.encode()).hexdigest()},sort_keys=True), flush=True)
+    print(run(['rustc','+1.95.0','--version']).strip(), flush=True)
+    print('capstone',capstone.__version__, flush=True)
