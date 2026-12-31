@@ -301,8 +301,8 @@ def hex_encode(data, uppercase_flag):
     per byte). With flag 0 the helper replaces out with the raw
     input bytes instead -- modelled and tested, never taken here.
     """
-    if type(data) is not bytes or type(uppercase_flag) is not int:
-        raise ValueError('exact bytes data and exact int flag required')
+    if type(data) is not bytes or type(uppercase_flag) is not int or uppercase_flag not in (0, 1):
+        raise ValueError('exact bytes data and exact 0/1 int flag required')
     if not uppercase_flag:
         return data
     out = bytearray()
