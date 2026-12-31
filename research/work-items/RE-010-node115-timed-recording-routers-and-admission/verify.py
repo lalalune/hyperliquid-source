@@ -311,7 +311,7 @@ def main() -> None:
     img = X.load_image()
     blob, doc, lines = build_all(img)
     hex_text = blob.hex() + "\n"
-    rec_text = json.dumps(doc, indent=2) + "\n"
+    rec_text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
     log_text = "\n".join(lines) + "\n"
 
     if args.write:
