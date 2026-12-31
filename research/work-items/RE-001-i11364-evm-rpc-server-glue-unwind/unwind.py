@@ -113,7 +113,7 @@ def run(target, write):
         if x['lsda']:
             x['lsda']['section'] = x['lsda']['section'].split('17h')[0]
     out = HERE / 'measurements.json'
-    text = json.dumps(dict(target_sha256=U['SHA'], source_packet=SRC.name, rows=rows), indent=1) + '\n'
+    text = json.dumps(dict(target_sha256=U['SHA'], source_packet=SRC.name, rows=rows), indent=1, sort_keys=True) + '\n'
     if write:
         out.write_text(text)
     U['require'](out.read_text() == text, 'measurements.json is not reproduced')
