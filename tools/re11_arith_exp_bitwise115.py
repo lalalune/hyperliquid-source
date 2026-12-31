@@ -3060,6 +3060,8 @@ def main(argv=None):
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--full", action="store_true", help="also write cases-full.tsv (every case row)")
     args = ap.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        ap.error('--out must not be empty')
     try:
         summary = generate(args.out, args.full)
     except ToolError as exc:
