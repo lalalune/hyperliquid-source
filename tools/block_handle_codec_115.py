@@ -39,8 +39,19 @@ def _exact(value, name):
     return value
 
 
+def _pinned_mask():
+    # MASK64 is the varint64 width: a rebound or deleted module
+    # constant let the encoder accept values past 2**64-1 (or
+    # refuse in-range ones) and masked decoded groups at a
+    # foreign width.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("varint64 mask constant is not the 64-bit mask")
+
+
 def encode_varint64(value):
     """The encoder loop shared by both EncodeTo bodies."""
+    _pinned_mask()
     _exact(value, "varint64 value")
     if not 0 <= value <= MASK64:
         raise ValueError("varint64 value out of range")
@@ -95,6 +106,7 @@ def get_varint64(data, pos=0, limit=None):
     """
     # Normalize first: a memoryview over multi-byte elements must
     # read as its underlying bytes, not as oversized elements.
+    _pinned_mask()
     data = _exact_data(data)
     _exact(pos, "pos")
     if limit is not None:
