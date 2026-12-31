@@ -247,7 +247,7 @@ def main():
                data={k:v.hex() for k,v in data.items()},
                negative=dict(source_hex=bad.hex(), operands=bad_ops, differences=changes,
                              data={k:v.hex() for k,v in literals.items()}))
-    for name, raw in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
+    for name, raw in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)]:
         if args.save:
             (HERE/name).write_bytes(raw)
         require((HERE/name).read_bytes() == raw, "archive " + name)
