@@ -74,6 +74,7 @@ def sections(data):
 
 
 def read_va(data, section, va, n):
+    require(type(va) is int and type(n) is int and n >= 0, 'VA extent')
     require(section['address'] <= va and va + n <= section['address'] + section['size'], 'VA bounds')
     p = section['offset'] + va - section['address']
     return bytes(data[p:p+n])
