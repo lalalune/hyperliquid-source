@@ -132,6 +132,8 @@ def insert(holder, producer, resolver, consumer, events):
                          (consumer, "consumer")):
         if not callable(callee):
             raise ValueError("%s must be callable" % name)
+    if type(_field(holder, "component")) is not str:
+        raise ValueError("component must be an exact string")
     index, _, node = _select(_chain(_field(holder, "chain_head")))
     events.append(("producer", index))
     produced = producer(node)
