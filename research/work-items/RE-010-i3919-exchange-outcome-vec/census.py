@@ -166,7 +166,7 @@ def main():
     for control in (fold, drop):
         control["source_hex"] = functions[control["symbol"]][0].hex()
     doc = dict(target_sha256=c.TARGET, records=[row], controls=[fold, drop])
-    raw = (json.dumps(doc, indent=2)+"\n").encode()
+    raw = (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
     for filename, data in [("census.json", raw), ("bodies.bin", body)]:
         if args.save:
             (HERE / filename).write_bytes(data)
