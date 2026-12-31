@@ -156,6 +156,22 @@ sibling entry point 0x609a740, a separate Find entry point
 whose body is not pinned here.
 """
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 # --- Pinned addresses (node #115) -------------------------------------
 
 FIND_ENTRY = 0x609E510
@@ -1128,7 +1144,7 @@ def find_entry(value, delegate, name, out_string, options_map,
     if not parse_status.is_ok():
         return Status.ok(), out_string[0]
     for key, val in temp_map.items():
-        if options_map.find(key) is None:
+        if _find_strict(options_map, key) is None:
             options_map.index(key).set(val)
     return Status.ok(), out_string[0]
 
