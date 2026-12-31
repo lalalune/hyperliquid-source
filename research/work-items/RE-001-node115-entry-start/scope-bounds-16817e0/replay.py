@@ -23,7 +23,7 @@ def refs(obj, section):
         name = sym.name or sub.name
         pos = sym["st_value"]
         data = sub.data()[pos:pos+(sym["st_size"] or sub.data_size)] if sub else None
-        print(r["r_offset"], r["r_info_type"], name, r["r_addend"], pos)
+        print(r["r_offset"], r["r_info_type"], name, r["r_addend"], pos, flush=True)
         yield r["r_offset"], r["r_info_type"], name, r["r_addend"], data, sub
 
 def read_uleb(stream):
@@ -54,7 +54,7 @@ for a, end, fde, key, name, branch, retry, drop, panic in [
     while stream.tell() < 16:
         start, length, pad, action = [read_uleb(stream) for _ in range(4)]
         rows.append((a+start, a+start+length, a+pad if pad else 0, action))
-    print("LSDA", hex(addr), raw.hex(), [[hex(v) for v in row] for row in rows])
+    print("LSDA", hex(addr), raw.hex(), [[hex(v) for v in row] for row in rows], flush=True)
     assert rows == [(a,drop,0,0),(drop,drop+5,end-12,0),(drop+5,end,0,0)]
     assert a <= retry < drop and drop+5 < panic < end-12
     edge(retry, 0x5cee460)
@@ -66,7 +66,7 @@ for a, end, fde, key, name, branch, retry, drop, panic in [
     edge(panic+16, 0x64df570)
     controls(bytes.fromhex("49895e084889c7"),window(end-12,7))
     sec, = [s for s in writer.iter_sections() if s.name.startswith(".text.") and name in s.name]
-    print("unmatched writer",name,len(sec.data()),len(body))
+    print("unmatched writer",name,len(sec.data()),len(body), flush=True)
     assert len(sec.data()) != len(body)
     if name == "write_str":
         refs_list = list(refs(writer, sec))
@@ -75,7 +75,7 @@ for a, end, fde, key, name, branch, retry, drop, panic in [
         assert (kind,add,len(location)) == (2,-4,24)
         (off,k,_,offset,path,_), = refs(writer, section)
         assert (off,k,offset) == (0,1,0)
-        print("location",location.hex(),path[:73])
+        print("location",location.hex(),path[:73], flush=True)
         assert struct.unpack("<QQII", location) == (0,73,1881,36)
         controls(location, window(0x64c6440,24))
         controls(path[:73], window(0x43870c,73))
@@ -84,7 +84,7 @@ libdir = Path(subprocess.check_output(["rustc","--print","target-libdir"],text=T
 archive, = libdir.glob("libcore-*.rlib")
 member, = [m for m in subprocess.check_output(["ar","t",archive],text=True).splitlines() if m.endswith(".o")]
 data = subprocess.check_output(["ar","p",archive,member])
-print(archive.name,sha256(archive.read_bytes()).hexdigest(),member,sha256(data).hexdigest())
+print(archive.name,sha256(archive.read_bytes()).hexdigest(),member,sha256(data).hexdigest(), flush=True)
 core = ELFFile(io.BytesIO(data))
 display = "3impyNtB9_7Display3fmt"
 spec = []
@@ -97,19 +97,19 @@ for a,end,suffix,plan in [
     target = h["body"](a,end,"std")
     sec, = [s for s in core.iter_sections() if s.name.startswith(".text.") and s.name.endswith(suffix)]
     raw = sec.data()
-    print(sec.name,raw.hex(),target.hex())
+    print(sec.name,raw.hex(),target.hex(), flush=True)
     placed = bytearray(raw)
     for (off,k,name,add,payload,_),(pos,kind,frag,dest) in zip(refs(core,sec),plan,strict=True):
         assert (off,k,add) == (pos,kind,-4) and name.endswith(frag)
         struct.pack_into("<i",placed,pos,dest-a-pos-4)
-        print(hex(a+pos),hex(dest))
+        print(hex(a+pos),hex(dest), flush=True)
         if k == 2:
-            print("data",len(payload),payload.hex())
+            print("data",len(payload),payload.hex(), flush=True)
             controls(payload,window(dest,len(payload)))
             if frag == ".147":
                 assert payload == b"".join(f"{n:02}".encode() for n in range(100))
     controls(placed,target)
-    print("raw",sum(x==y for x,y in zip(raw,target)),"placed",len(target),"masks 0")
+    print("raw",sum(x==y for x,y in zip(raw,target)),"placed",len(target),"masks 0", flush=True)
 
 # The first format record has two integer holes (0xc0) and a terminator.
 import tempfile
@@ -127,6 +127,6 @@ with tempfile.TemporaryDirectory() as tmp:
     lines = subprocess.check_output([exe]).splitlines()
     cases = [(n,size) for size in [1,2,3,4,62] for n in [size+1,99,100,9999,10000,2**63-1]]
     for line,(n,size) in zip(lines,cases,strict=True):
-        print(line.decode())
+        print(line.decode(), flush=True)
         assert line == f"{n} {size} ".encode()+prefix+str(n).encode()+middle+str(size).encode()
-    print("30 overcounts, five exact and five zero writes passed")
+    print("30 overcounts, five exact and five zero writes passed", flush=True)
