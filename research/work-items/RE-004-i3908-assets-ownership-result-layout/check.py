@@ -129,9 +129,9 @@ def main():
         subprocess.run(['rustc','--edition=2024','-C','opt-level='+opt,str(HERE/'tail.rs'),'-o',str(exe)],check=True)
         assert subprocess.check_output([str(exe)])==expected
     result['numerical_projection']={'cases':256*7*4*4,'words_per_case':5,'sha256':sha(expected),'opt_levels':[0,3]}
-    result=json.loads(json.dumps(result))
+    result=json.loads(json.dumps(result, sort_keys=True))
     if args.record:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(HERE/'selected.asm').write_text(raw)
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n');(HERE/'selected.asm').write_text(raw)
     else:
         assert json.loads((HERE/'observations.json').read_text())==result
         assert (HERE/'selected.asm').read_text()==raw
