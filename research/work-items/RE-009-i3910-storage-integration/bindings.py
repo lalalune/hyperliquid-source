@@ -560,7 +560,7 @@ def main():
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     report, pending, profiles, records = review.review()
-    generated = {'review.json': json.dumps(report, indent=2) + '\n', 'remaining.tsv': pending,
+    generated = {'review.json': json.dumps(report, indent=2, sort_keys=True) + '\n', 'remaining.tsv': pending,
                  'profiles.tsv': profiles}
     reg = edges.Registry(edges.Elf())
     graph = edges.Audit(reg).render()
@@ -575,7 +575,7 @@ def main():
     rejected = controls(reg, graph, records)
     output = dict(target=edges.SHA, direct=primary, indirect=computed, shared=shared,
                   mapped=historical, controls=rejected)
-    tables.update({'bindings.json': json.dumps(output, indent=2) + '\n', 'sites.tsv': sites})
+    tables.update({'bindings.json': json.dumps(output, indent=2, sort_keys=True) + '\n', 'sites.tsv': sites})
     for name, text in tables.items():
         if args.write:
             (HERE / name).write_text(text)
