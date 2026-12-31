@@ -1903,6 +1903,8 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     parser.add_argument("--binary", default=str(TARGET))
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     data = pathlib.Path(args.binary).read_bytes()
     check_target(data)
     files = generate(data)
