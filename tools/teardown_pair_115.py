@@ -83,7 +83,12 @@ def release_storage(obj):
         # needed on this arm.
         return None
     _require_fields(obj, (0x10,))
-    return (begin, (_qword("capacity_end", obj[0x10]) - begin) & MASK64)
+    capacity_end = _qword("capacity_end", obj[0x10])
+    # A capacity end before begin is an inverted window: the
+    # wrapping subtraction sized a near-2**64 delete.
+    if capacity_end < begin:
+        raise ValueError("capacity end precedes begin")
+    return (begin, capacity_end - begin)
 
 
 def clear_container(obj):
