@@ -182,7 +182,7 @@ def main():
     print(f"{len(defs)} constants, {len(rows)} units, units without a constant={len(bare)}")
     directories = {r["directory"] for r in json.loads(
         (HERE.parent / "RE-002-i11387-crate-version-table/table.json").read_text())["rows"]}
-    result = json.dumps(table_rows(rows, defs, functions, directories), indent=1) + "\n"
+    result = json.dumps(table_rows(rows, defs, functions, directories), indent=1, sort_keys=True) + "\n"
     if args.write:
         (HERE / "proven-rows.json").write_text(result)
     same = result == (HERE / "proven-rows.json").read_text()
