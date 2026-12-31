@@ -99,7 +99,7 @@ def main():
         compiled = extract(args.builds[0])
         for build in args.builds[1:]:
             base.require(extract(build) == compiled, "object drift")
-        print("compiled", len(compiled))
+        print("compiled", len(compiled), flush=True)
     if args.write:
         base.require(len({b.resolve() for b in args.builds}) == 2, "two builds required")
         proof = prove(*reduce(base.replay(compiled), registered()))
@@ -115,12 +115,12 @@ def main():
     base.require(bodies.read_bytes() == base.image_of(proof["models"]), "bodies drift")
     base.require(json.loads(SHARD.read_bytes()) == windows(proof), "shard drift")
     rows = proof["records"]
-    print(HERE.name, base.SHA, "builds", len(args.builds))
+    print(HERE.name, base.SHA, "builds", len(args.builds), flush=True)
     print("windows", len(rows), "bytes", sum(r["end"] - r["start"] for r in rows),
           "outside relocations", sum(r["outside"] for r in rows), "raw equal", sum(r["raw_equal"] for r in rows),
-          "ambiguous", sum(r["fits"] > 1 for r in rows))
+          "ambiguous", sum(r["fits"] > 1 for r in rows), flush=True)
     for role, n in Counter(r["role"] for r in rows).most_common():
-        print(f"  {role}: {n}")
+        print(f"  {role}: {n}", flush=True)
 
 
 if __name__ == "__main__":
