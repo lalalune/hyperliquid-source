@@ -419,7 +419,7 @@ def run(args):
     compare(t, OTHER, EXCHANGE, args.third, args.fourth, blob, changes, new, metrics)
     report = dict(target=dict(path='artifacts/node/115/hl-node', sha256=SHA), windows=new,
                   replacements=list(changes.values()), comparisons=metrics)
-    for name, data in [('windows.json', (json.dumps(report, indent=2)+'\n').encode()), ('bodies.bin', blob)]:
+    for name, data in [('windows.json', (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', blob)]:
         if args.generate:
             (HERE/name).write_bytes(data)
         equal((HERE/name).read_bytes(), data)
