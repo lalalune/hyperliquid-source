@@ -79,7 +79,7 @@ def parse_lsda(data, pos, limit, name_of):
         delta, pos = uleb(data, pos, limit)
         base = pos + delta
         require(base <= limit, 'LSDA type base')
-    require(data[pos] == 1, 'LSDA call-site encoding')
+    require(pos < limit and data[pos] == 1, 'LSDA call-site encoding')
     length, pos = uleb(data, pos + 1, limit)
     table = pos + length
     require(table <= (limit if base is None else base), 'LSDA call-site table')
