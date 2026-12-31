@@ -301,7 +301,7 @@ if __name__ == "__main__":
     print("Two builds agree. Control", len(control), "bytes. Both visitors unmatched.")
     print("26 guards and keys, 17 missing fields, 1 fallback, 225 and 18 slot partitions checked.")
     print("Swapped and short tables, altered key and inverted guard rejected.")
-    for filename, data in [("census.json", (json.dumps(result, separators=(",", ":"))+"\n").encode()), ("bodies.bin", code)]:
+    for filename, data in [("census.json", (json.dumps(result, separators=(",", ":"), sort_keys=True)+"\n").encode()), ("bodies.bin", code)]:
         if args.write:
             (HERE/filename).write_bytes(data)
         assert data == (HERE/filename).read_bytes()
