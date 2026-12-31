@@ -194,7 +194,7 @@ def main():
         records, bodies = extract(node, args.elf)
         text = "".join(b.hex() + "\n" for b in bodies)
         if args.record:
-            report.write_text(json.dumps(records, indent=2) + "\n")
+            report.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
             artifact.write_text(text)
         require(records == json.loads(report.read_text()) and text == artifact.read_text(),
                 "build drift: rebuilt glue or relocations differ from records.json / rebuilt.hex")
