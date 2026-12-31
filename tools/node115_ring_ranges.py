@@ -66,7 +66,7 @@ def digest(data):
 
 @contextmanager
 def mapped(path):
-    with Path(path).open('rb') as handle:
+    with Path(path).open('rb', newline="\n") as handle:
         require(handle.seek(0, 2) > 0, 'Empty target')
         with mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
             yield data
@@ -412,7 +412,7 @@ def generate(binary, out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'records.json').write_bytes(records_bytes(record))
-    (out / 'README.md').write_text(render_readme(record), encoding='utf-8')
+    (out / 'README.md').write_text(render_readme(record), encoding='utf-8', newline="\n")
     return record
 
 
