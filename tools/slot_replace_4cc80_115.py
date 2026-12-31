@@ -165,6 +165,13 @@ def slot_replace(owner, key, a, b, slot, hooks):
     a = _exact_qword(a, "value a")
     b = _exact_qword(b, "value b")
     node = hooks.alloc(NODE_SIZE)
+    # The allocator hands back the modelled node: any other
+    # object crashed raw on the field writes below (or spelled
+    # them through a foreign fields mapping), after the alloc
+    # already ran. Refuse a non-Node / non-dict-fields result
+    # before any field store or insert callee.
+    if type(node) is not Node or type(getattr(node, "fields", None)) is not dict:
+        raise ValueError("alloc must return an exact Node with dict fields")
     flag_zero = (flag_byte & 0xFF) == 0
     node.fields[0x00] = VTABLE_FLAG_NONZERO
     if flag_zero:
