@@ -155,7 +155,7 @@ def main():
     doc.update(target_sha256=sha, caller=caller(m, frames),
                resume=dict(stub=stub.hex(), slot=slot, symbol=imp.name))
     print('RE-012 #3927 Linux x86-64 node #115', sha)
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', code)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', code)]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, 'replay '+name)
