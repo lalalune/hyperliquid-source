@@ -116,7 +116,7 @@ def main():
                   destinations=[v[-1] for v in FIELDS.values()],
                   frame={k: v.hex() if isinstance(v, bytes) else v for k, v in frame.items()},
                   split=other.hex())
-    for name, data in [("records.json", (json.dumps(record, indent=2)+"\n").encode()), ("placed.bin", placed)]:
+    for name, data in [("records.json", (json.dumps(record, indent=2, sort_keys=True)+"\n").encode()), ("placed.bin", placed)]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, name)
