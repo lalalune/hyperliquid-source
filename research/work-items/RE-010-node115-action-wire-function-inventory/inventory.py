@@ -196,12 +196,12 @@ def summarize(out):
 def main():
     out = build()
     summary = summarize(out)
-    print(json.dumps(summary, indent=1))
+    print(json.dumps(summary, indent=1, sort_keys=True))
     if '--write' in sys.argv:
         head = 'start_va\tend_va\tsize\tset\trule\tnote\towners_owner\towners_class\towners_rule\n'
         (PACKET / 'inventory.tsv').write_text(head + ''.join(
             '0x%x\t0x%x\t%d\t%s\t%s\t%s\t%s\t%s\t%s\n' % (v, e, e - v, s_, r, n, o, c, ru) for v, e, s_, r, n, o, c, ru in out))
-        (PACKET / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
+        (PACKET / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
 
 
 if __name__ == '__main__':
