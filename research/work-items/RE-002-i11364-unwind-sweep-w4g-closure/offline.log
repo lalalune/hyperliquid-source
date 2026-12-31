@@ -1,0 +1,4 @@
+$ .venv/bin/python3 -B research/work-items/RE-002-i11364-unwind-sweep-w4g-closure/verify.py --check
+CHECK PASS: 8 unwind records verified (6 equal, 2 padding; 552 FDE B, 389 LSDA B across 5 LSDAs)
+$ .venv/bin/python3 -B research/work-items/RE-002-i11364-unwind-sweep-w4g-closure/verify.py --self-test
+SELF-TEST PASS: 8 unwind records (6 equal, 2 padding; 552 FDE B, 389 LSDA B across 5 LSDAs; 45 controls rejected)
