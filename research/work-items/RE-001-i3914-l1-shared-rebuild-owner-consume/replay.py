@@ -127,5 +127,5 @@ def main():
         p=subprocess.run([str(exe)],capture_output=True,text=True)
         (work/f'{name}.log').write_text(p.stdout+p.stderr)
         assert p.returncode!=0, f'mutant {name} survived'
-    print(f'PASS two builds; {len(src)} versus {len(target)} bytes (extent mismatch retained); 9 static and 4 Rust mutation controls; full token crate debug/release tests.')
+    print(f'PASS two builds; {len(src)} versus {len(target)} bytes (extent mismatch retained); 9 static and 4 Rust mutation controls; full token crate debug/release tests.', flush=True)
 if __name__=='__main__':main()
