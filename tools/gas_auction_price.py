@@ -41,6 +41,23 @@ from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
 
 
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
+
 RAX, RCX, RDX, RBX, RSP, RBP, RSI, RDI = range(8)
 
 
@@ -99,7 +116,7 @@ def _require_fields(obj, *names):
     # path with a raw AttributeError instead of a clean refusal.
     # Preflight before reading.
     for name in names:
-        if getattr(obj, name, _MISSING) is _MISSING:
+        if _getattr_strict(obj, name, _MISSING) is _MISSING:
             raise ValueError("state is missing field %r" % name)
 
 
