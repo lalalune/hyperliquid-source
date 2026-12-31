@@ -47,7 +47,7 @@ def from_object(folder, target, wanted):
                     continue
                 why = uc.cause(compiled, target.frame(start))
                 if why not in ('equal', 'padding'):
-                    print(hex(start), why, names[0])
+                    print(hex(start), why, names[0], flush=True)
                     continue
                 item = dict(start=start, packet=path.relative_to(folder).parent.as_posix(), symbol=names[0], body=body.hex(),
                             relocations=sorted((a-offset, t) for a, (t, _, _) in obj.relocations(section).items()
@@ -126,8 +126,8 @@ def main():
     doc, results = HERE / 'records.json', HERE / 'results.tsv'
     if args.objects:
         rows = from_object(args.objects, target, wanted)
-        print(Counter((r['packet'], r['result']) for r in rows))
-        print(Counter(w for r in rows for _, w in r['relocations']))
+        print(Counter((r['packet'], r['result']) for r in rows), flush=True)
+        print(Counter(w for r in rows for _, w in r['relocations']), flush=True)
         encoded = json.dumps(dict(target_sha256=uc.SHA256, records=rows), separators=(',', ':'))+'\n'
         if args.write:
             doc.write_text(encoded)
@@ -139,9 +139,9 @@ def main():
     if args.write and args.objects:
         results.write_text(tsv)
     require(results.read_text() == tsv, 'ledger drift')
-    print('node #115', uc.SHA256)
+    print('node #115', uc.SHA256, flush=True)
     print(len(rows), 'functions', sum(len(r['body'])//2 for r in rows), 'bytes',
-          Counter(r['result'] for r in rows))
+          Counter(r['result'] for r in rows), flush=True)
 
 
 if __name__ == '__main__':
