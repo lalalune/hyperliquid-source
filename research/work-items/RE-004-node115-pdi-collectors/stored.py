@@ -160,7 +160,7 @@ def cases(m):
                 results.append(probe(m, ids, length))
     controls = [probe(m, (), 0, True, count) for count in
                 (1, 17, (1 << 59)-1, 1 << 59, (1 << 60)-1, 1 << 60)]
-    return dict(count=len(results), digest=sha(json.dumps(results).encode()),
+    return dict(count=len(results), digest=sha(json.dumps(results, sort_keys=True).encode()),
                 allocation_controls=controls, repeated=probe(m, [2, 1, 2], 3),
                 late_failure=probe(m, [2, 3, 1], 3))
 
@@ -241,7 +241,7 @@ def main(out, generate):
     doc = dict(node_sha256=Q["SHA"], records=[record], slots=slots, context=context,
                plain=dict(**alt, source_hex=other.hex(), source_sha256=sha(other)),
                cases=report, coverage=coverage, rejected=rejected, external=D["external_edges"](node))
-    for file, data in [("books.bin", code), ("stored.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for file, data in [("books.bin", code), ("stored.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if generate:
             (P/file).write_bytes(data)
         check((P/file).read_bytes() == data, "stale "+file)
