@@ -124,7 +124,7 @@ def register(results, write):
         h = digest(body)
         label = "Rust literal for " + r["consumer"]
         if r["text"]:
-            label += " " + json.dumps(r["text"])
+            label += " " + json.dumps(r["text"], sort_keys=True)
         row = dict(id=f"node115-storage-literal-{a:x}", target="node115", component="storage",
                    label=label, section=".rodata", address=a, size=n, target_body_sha256=h,
                    source=dict(path=SOURCE, encoding="binary", offset=len(data), length=n, body_sha256=h),
@@ -145,9 +145,9 @@ def register(results, write):
     print(json.dumps(stats, sort_keys=True), digest(data))
     for r in records:
         print(r["va"], r["size"], r["consumer"], r["instruction"], r["raw"], r["dependency"] or "first-party",
-              json.dumps(r["text"]))
+              json.dumps(r["text"], sort_keys=True))
     report = (json.dumps(dict(target_sha256=scan.SHA256, builds=list(BUILDS), metrics=stats,
-                              sections=records), indent=1) + "\n").encode()
+                              sections=records), indent=1, sort_keys=True) + "\n").encode()
     shard = dict(schema_version=1, windows=[], data_windows=rows)
     index = json.loads((ROOT / INDEX).read_bytes(), object_pairs_hook=bp.unique_object)
     require(index["targets"]["node115"]["sha256"] == scan.SHA256, "target")
@@ -155,10 +155,10 @@ def register(results, write):
         (ROOT / SOURCE).write_bytes(data)
         (ROOT / REPORT).write_bytes(report)
         index["evidence_sha256"].update({SOURCE: digest(data), REPORT: digest(report)})
-        (ROOT / SHARD).write_text(json.dumps(shard, indent=1) + "\n")
+        (ROOT / SHARD).write_text(json.dumps(shard, indent=1, sort_keys=True) + "\n")
         if SHARD not in index["shards"]:
             index["shards"].append(SHARD)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + "\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2, sort_keys=True) + "\n")
     require((ROOT / SOURCE).read_bytes() == data and (ROOT / REPORT).read_bytes() == report
             and bp.load_registry(ROOT, SHARD) == shard and SHARD in index["shards"], "replay")
     components = json.loads((ROOT / "research/components.json").read_bytes())["components"]
