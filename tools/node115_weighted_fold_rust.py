@@ -54,7 +54,7 @@ import itertools,capstone
 def oracle(binary=native.TARGET):
  blob=Path(binary).read_bytes()
  if len(blob)!=105896032 or hashlib.sha256(blob).hexdigest()!=native.SHA:raise ValueError('pinned node115 identity mismatch')
- record=native.analyze(blob);assert record==json.loads((native.PACKET/'records.json').read_text())
+ record=native.analyze(blob);assert record==json.loads((native.PACKET/'records.json').read_text(encoding="utf-8"))
  image=Image(blob)
  for a,b,_,_ in native.OWNERS.values():assert image.fde_of(a)==(a,b)
  stimuli=set();alphabet=[0,1,(1<<63)-1,cpu.U64];bases=[0,1,2,3,1<<62,(1<<63)-1,1<<63,cpu.U64-1,cpu.U64];statuses=[0,1,2,cpu.U64]
@@ -101,14 +101,14 @@ def sha(raw):return hashlib.sha256(raw).hexdigest()
 def build(binary,rustc,output):
  import subprocess
  output=Path(output);need(not output.exists(),'output must be new')
- result=oracle(binary);freeze=json.loads((PACKET/'FREEZE.json').read_text())
+ result=oracle(binary);freeze=json.loads((PACKET/'FREEZE.json').read_text(encoding="utf-8"))
  need(sha(result['inputs'])==freeze['input_sha256'] and sha(result['expected'])==freeze['expected_sha256'],'frozen expectations differ before compiler')
- need(result['record']==json.loads((PACKET/'native-records.json').read_text()),'owner record differs')
- need(json.loads(json.dumps(result['controls']))==json.loads((PACKET/'native-controls.json').read_text()),'native controls differ')
- need(result['selected_instructions']==json.loads((PACKET/'selected-instructions.json').read_text()),'selected instruction rows differ')
+ need(result['record']==json.loads((PACKET/'native-records.json').read_text(encoding="utf-8")),'owner record differs')
+ need(json.loads(json.dumps(result['controls']))==json.loads((PACKET/'native-controls.json').read_text(encoding="utf-8")),'native controls differ')
+ need(result['selected_instructions']==json.loads((PACKET/'selected-instructions.json').read_text(encoding="utf-8")),'selected instruction rows differ')
  need((COMPONENT/'target-smoke.tsv').read_bytes()==(PACKET/'target-smoke.tsv').read_bytes(),'smoke fixture differs')
  version=subprocess.check_output([str(rustc),'-Vv'],text=True);need(version.startswith('rustc 1.94.1 ('),'pinned Rust1.94.1 required')
- source=(COMPONENT/'lib.rs').read_text();mutations=[('checked-add','total.checked_add(weight)','Some(total.wrapping_add(weight))'),('wide-product','(total as u128) * 2','u128::from(total.wrapping_mul(2))'),('strictness','* 2 <','* 2 <=')]
+ source=(COMPONENT/'lib.rs').read_text(encoding="utf-8");mutations=[('checked-add','total.checked_add(weight)','Some(total.wrapping_add(weight))'),('wide-product','(total as u128) * 2','u128::from(total.wrapping_mul(2))'),('strictness','* 2 <','* 2 <=')]
  for _,old,_ in mutations:need(source.count(old)==1,'mutation binding changed')
  output.mkdir(parents=True);(output/'inputs.tsv').write_bytes(result['inputs']);(output/'expected.tsv').write_bytes(result['expected']);commands=[]
  def run(args,**kw):
