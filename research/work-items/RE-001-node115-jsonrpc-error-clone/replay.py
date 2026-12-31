@@ -67,7 +67,7 @@ def tables(obj, read, links, fdes, verbose=True):
     probe_id = obj.get_section(target["st_shndx"]).data()[start:start+16].hex()
     assert len(probe_id) == 32
     if verbose:
-        print("compiler type ID", probe_id)
+        print("compiler type ID", probe_id, flush=True)
     details = []
     for base, expected in TABLES.items():
         assert read(base, 96) == layout
@@ -87,7 +87,7 @@ def tables(obj, read, links, fdes, verbose=True):
         ident = read(0x4526c0, 16).hex()
         assert ident == "67ca9ee6b1fdc2c5df25dc7b1896b99d"
         if verbose:
-            print("table", hex(base), "size 56 align 8", hex(base+88), hex(slots[-1]), literals, ident)
+            print("table", hex(base), "size 56 align 8", hex(base+88), hex(slots[-1]), literals, ident, flush=True)
         details.append(dict(base=base, slots=slots, literals=literals, target_type_id=ident))
     return dict(compiler_type_id=probe_id, layout=layout.hex(), object_slots=names, tables=details)
 
@@ -104,7 +104,7 @@ def run(out):
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
              if k == 8}
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     memcpy, = [r for r in elf.get_section_by_name(".rela.dyn").iter_relocations()
                if r["r_offset"] == COPY]
     assert memcpy["r_info_type"] == 6 and memcpy["r_addend"] == 0
@@ -119,12 +119,12 @@ def run(out):
         assert site + 7 + struct.unpack("<i", read(site+3, 4))[0] == dest
         assert read(site-len(prefix)//2, len(prefix)//2).hex() == prefix
         assert read(site+7, len(suffix)//2).hex() == suffix
-        print("constructor", hex(site), prefix, read(site, 7).hex(), suffix, hex(dest))
+        print("constructor", hex(site), prefix, read(site, 7).hex(), suffix, hex(dest), flush=True)
     for a, site in [(0x5bdbf30, 0x5bdc34a), (0x5bdd2f0, 0x5bdd324)]:
         insn, = [i for i in prior.insns(read(a, fdes[a]["end"]-a), a) if i.address == site]
         assert insn.mnemonic == "call" and read(site, 5) == bytes.fromhex("41ff542458")
         assert read(site+5, 4) == bytes.fromhex("498b0424")
-        print("compatible call", hex(site), read(site, 9).hex())
+        print("compatible call", hex(site), read(site, 9).hex(), flush=True)
     with (HERE.parent / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         ledger = {int(r["start_va"], 16): int(r["end_va"], 16)
                   for r in csv.DictReader(f, delimiter="\t") if not r["same_neighbour_attribution_inference"]}
@@ -167,7 +167,7 @@ def run(out):
             fields.append(field)
         native, exception = read(a, end-a), read(lsda, size) if size else b""
         metrics = check(a, raw, fields, table, native, exception)
-        print(hex(a), hex(end), sha(raw), metrics, "LSDA", size)
+        print(hex(a), hex(end), sha(raw), metrics, "LSDA", size, flush=True)
         for off, why in [(0, "instruction"), (None, "extent")] + ([(-1, "exception table")] if size else []) + [
                 (r["offset"], "destination") for r in fields]:
             bad, bad_table = bytearray(native), bytearray(exception)
@@ -183,7 +183,7 @@ def run(out):
                 assert str(e) == why
             else:
                 raise AssertionError("accepted corruption")
-        print("rejected opcode, truncation,", int(bool(size)), "LSDA and", len(fields), "displacements")
+        print("rejected opcode, truncation,", int(bool(size)), "LSDA and", len(fields), "displacements", flush=True)
         rows.append(dict(start=a, end=end, fde=fdes[a]["fde"], source_offset=len(blob),
                          symbol=sym.name, target_body_sha256=sha(native), source_body_sha256=sha(raw),
                          comparison=metrics, relocations=fields, lsda_va=lsda, lsda=table.hex()))
@@ -198,7 +198,7 @@ def run(out):
             except AssertionError:
                 continue
             raise AssertionError("accepted vtable corruption")
-    print("rejected 8 vtable mutations")
+    print("rejected 8 vtable mutations", flush=True)
     return blob, dict(target_sha256=prior.SHA, records=rows[:1], helpers=rows[1:], dispatch=dispatch)
 
 
