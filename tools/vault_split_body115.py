@@ -23,6 +23,23 @@ import pathlib
 import struct
 import sys
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -909,7 +926,7 @@ def structural_controls(image, harness, cases):
     LOCATION.update(changed)
     try:
         wide = [case for case in cases if case.name == "clean-ring"][0]
-        wide = Case(**{slot: getattr(wide, slot) for slot in Case.__slots__ if slot != "amounts"}, amounts={**wide.amounts, wide.vault: MAX64, wide.set_keys[0]: 5})
+        wide = Case(**{slot: _getattr_strict(wide, slot) for slot in Case.__slots__ if slot != "amounts"}, amounts={**wide.amounts, wide.vault: MAX64, wide.set_keys[0]: 5})
         out.append(("tampered event location is refused", run_case(harness, wide) != spec(wide), "mismatch"))
     finally:
         LOCATION.clear()
