@@ -216,7 +216,7 @@ def main():
                                 source_body_sha256=sha(code), target_body_sha256=sha(target), relocations=masks,
                                 referents=fields, comparison={k: v for k, v in got.items() if not k.endswith('offsets')}))
             bodies += code
-        doc = json.dumps(dict(node_sha256=SHA, records=records), indent=1).encode() + b'\n'
+        doc = json.dumps(dict(node_sha256=SHA, records=records), indent=1, sort_keys=True).encode() + b'\n'
         for name, data in (('bodies.bin', bytes(bodies)), ('census.json', doc)):
             if a.write:
                 (HERE / name).write_bytes(data)
