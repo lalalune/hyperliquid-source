@@ -468,7 +468,7 @@ def trial(m, inputs):
     for args in inputs:
         out = replay(m, **args)
         rows.append(json.dumps(dict(**(defaults | args), expected=out,
-                                    user=owner(m, args.get('mode', 3), args.get('special', 0)).hex()), separators=(',', ':')))
+                                    user=owner(m, args.get('mode', 3), args.get('special', 0)).hex()), separators=(',', ':'), sort_keys=True))
     return '\n'.join(rows)+'\n'
 
 
@@ -537,7 +537,7 @@ if __name__ == '__main__':
     writes = trial(machine, write_cases())
     record, decoded = audit(machine)
     record['corruptions'] = controls(machine.image, decoded)
-    for name, data in [('cases.jsonl', matrix), ('writes.jsonl', writes), ('records.json', json.dumps(record, indent=2)+'\n')]:
+    for name, data in [('cases.jsonl', matrix), ('writes.jsonl', writes), ('records.json', json.dumps(record, indent=2, sort_keys=True)+'\n')]:
         path = HERE / name
         if args.write:
             path.write_text(data)
