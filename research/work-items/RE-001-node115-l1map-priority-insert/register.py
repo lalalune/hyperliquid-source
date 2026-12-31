@@ -33,4 +33,4 @@ reg = json.loads(index.read_bytes())
 assert not any(ours(w) for w in reg['windows']) and str(shard) in reg['shards']
 assert [w for w in json.loads(shard.read_bytes())['windows'] if ours(w)] == delta['windows']
 assert delta['evidence_sha256'].items() <= reg['evidence_sha256'].items()
-print('Verified priority insertion and both evidence hashes')
+print('Verified priority insertion and both evidence hashes', flush=True)
