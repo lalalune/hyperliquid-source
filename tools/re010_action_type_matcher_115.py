@@ -715,7 +715,7 @@ def generate(out_dir):
         'type_matcher.rs.txt': '\n'.join(rs) + '\n',
     }
     for name, text in files.items():
-        (out_dir / name).write_text(text, encoding='utf-8')
+        (out_dir / name).write_text(text, encoding='utf-8', newline="\n")
     return summary
 
 
