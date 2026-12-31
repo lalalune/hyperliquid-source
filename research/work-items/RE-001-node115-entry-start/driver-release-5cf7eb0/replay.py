@@ -16,26 +16,26 @@ log = io.StringIO()
 with contextlib.redirect_stdout(log):
     ctx = runpy.run_path(str(caller / 'replay.py'))['ctx']
 assert log.getvalue() == (caller / 'offline.txt').read_text()
-print('displaced replay passed', ctx['digest'], hashlib.sha256(log.getvalue().encode()).hexdigest())
+print('displaced replay passed', ctx['digest'], hashlib.sha256(log.getvalue().encode()).hexdigest(), flush=True)
 window, edge = ctx['window'], ctx['edge']
 catalogue = Path('research/catalogue/byte-coverage.json').read_bytes()
 
 def body(start, end, identity):
     line, = re.findall(rf'^\w+ .* FDE .* pc={start:016x}\.\.{end:016x}$', ctx['frames'], re.M)
-    print(line)
+    print(line, flush=True)
     key = b'{"id":"' + identity.encode() + b'"'
     offset = catalogue.index(key)
     record, _ = json.JSONDecoder().raw_decode(catalogue[offset:offset+4096].decode())
     data = window(start, end-start)
     assert (record['target'], record['start'], record['end'], record['target_body_sha256']) == (
         'node115', start, end, hashlib.sha256(data).hexdigest())
-    print(identity, record['target_body_sha256'], record['label'])
+    print(identity, record['target_body_sha256'], record['label'], flush=True)
     ctx['show'](start, end)
     return data
 
 def slot(address, dest):
     line, = re.findall(rf'^{address:016x} .*$', ctx['relocs'], re.M)
-    print(line)
+    print(line, flush=True)
     if isinstance(dest, int):
         assert line.split()[2:] == ['R_X86_64_RELATIVE', f'{dest:x}']
     else:
@@ -62,7 +62,7 @@ field = 0x13d5120 + 17
 addr = field + int.from_bytes(window(field,4),'little',signed=True)
 assert addr == 0x404a78 and window(field-1,1)==b'\x04'
 table = window(addr,17)
-print('LSDA',hex(field),hex(addr),table.hex())
+print('LSDA',hex(field),hex(addr),table.hex(), flush=True)
 assert table == bytes.fromhex('ffff010d 00680000 68069b0100 6e440000')
 assert base+table[8] == 0x5cf7f18 and base+(table[10]&127)+128*table[11] == 0x5cf7f4b
 
@@ -74,7 +74,7 @@ with tempfile.TemporaryDirectory() as tmp:
     obj = out.read_bytes()
     ctx['run'](cmd)
     assert obj == out.read_bytes()
-print('two builds',hashlib.sha256(obj).hexdigest())
+print('two builds',hashlib.sha256(obj).hexdigest(), flush=True)
 elf = ELFFile(io.BytesIO(obj))
 for va, name in [(0x5ce9190,'large'),(0x5ce8560,'small'),(0x5ce9860,'small')]:
     target = body(va,va+30,f'node115-tokio-driver-{va:x}')
@@ -87,8 +87,8 @@ for va, name in [(0x5ce9190,'large'),(0x5ce8560,'small'),(0x5ce9860,'small')]:
     placed = bytearray(raw)
     placed[25:29] = (0x64df4a0-va-29).to_bytes(4,'little',signed=True)
     assert placed == target
-    print(name,raw.hex(),'GOTPCREL +25 free_block -4',placed.hex())
-    print('raw equal',sum(x==y for x,y in zip(raw,target)), 'placed',len(target),'masks 0')
+    print(name,raw.hex(),'GOTPCREL +25 free_block -4',placed.hex(), flush=True)
+    print('raw equal',sum(x==y for x,y in zip(raw,target)), 'placed',len(target),'masks 0', flush=True)
     other = 'small' if name=='large' else 'large'
     wrong = elf.get_section_by_name('.text.'+other).data()
     assert [i for i in range(30) if wrong[i]!=raw[i]] == [17]
@@ -96,4 +96,4 @@ for va, name in [(0x5ce9190,'large'),(0x5ce8560,'small'),(0x5ce9860,'small')]:
         corrupt = placed.copy()
         corrupt[i] ^= 1
         assert corrupt != target
-    print('rejected swapped size +17 and flips +6 +13 +25')
+    print('rejected swapped size +17 and flips +6 +13 +25', flush=True)
