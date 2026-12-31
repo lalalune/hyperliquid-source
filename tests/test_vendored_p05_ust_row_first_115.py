@@ -42,7 +42,7 @@ class UstRowFirstTests(unittest.TestCase):
 
     def test_reject_other_byte(self):
         for i in range(3):
-            wrong = json.loads(json.dumps(self.proof["models"]))
+            wrong = json.loads(json.dumps(self.proof["models"], sort_keys=True))
             body = bytearray.fromhex(wrong[i]["body"])
             body[0x10] ^= 1
             wrong[i]["body"] = body.hex()
@@ -60,7 +60,7 @@ class UstRowFirstTests(unittest.TestCase):
 
     def test_shard_label(self):
         reg = load("p05_ust_row_first_register", PACKET / "register.py")
-        self.assertEqual(reg.SHARD.read_text(), json.dumps(reg.windows(), indent=1) + "\n")
+        self.assertEqual(reg.SHARD.read_text(), json.dumps(reg.windows(), indent=1, sort_keys=True) + "\n")
         w = {x["start"]: x for x in reg.windows()["windows"]}
         self.assertNotIn(0x1e7f640, w)
         owner = json.loads((PACKET.parents[2] / "research/byte-windows/re-010-node115-user-state-json.json").read_text())
