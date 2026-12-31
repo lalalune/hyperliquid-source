@@ -75,10 +75,15 @@ def objdump_lines(start, end):
 
 def parse_eh_frame(data):
     """Return list of (start, end) FDE ranges from .eh_frame (pcrel sdata4)."""
+    if type(data) is not bytes or len(data) < 64:
+        raise ValueError('eh_frame image must be exact bytes with an ELF header')
     e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
     e_shentsize = struct.unpack_from("<H", data, 0x3A)[0]
     e_shnum = struct.unpack_from("<H", data, 0x3C)[0]
     e_shstrndx = struct.unpack_from("<H", data, 0x3E)[0]
+    if e_shentsize < 40 or e_shnum == 0 or e_shstrndx >= e_shnum \
+            or e_shoff + e_shnum * e_shentsize > len(data):
+        raise ValueError('eh_frame section table is out of range')
     secs = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
@@ -95,8 +100,11 @@ def parse_eh_frame(data):
         if nm(name) == ".eh_frame":
             eh = (addr, offset, size)
             break
-    assert eh is not None
+    if eh is None:
+        raise ValueError('no .eh_frame section')
     eh_addr, eh_off, eh_size = eh
+    if eh_off + eh_size > len(data):
+        raise ValueError('.eh_frame section extends past end of file')
 
     def uleb(p):
         r = 0
