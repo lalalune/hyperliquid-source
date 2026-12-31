@@ -268,7 +268,7 @@ def main():
                slots=list(slots.items()), diagnostic=summary)
     wrappers = {k: build[k] for k in ('join', 'output')}
     payload = (json.dumps(dict(target_sha256=rep.readers.SHA, records=[row], wrappers=wrappers,
-                               control=control), indent=2)+'\n').encode()
+                               control=control), indent=2, sort_keys=True)+'\n').encode()
     if args.write:
         report.write_bytes(payload)
         raw.write_bytes(obj)
