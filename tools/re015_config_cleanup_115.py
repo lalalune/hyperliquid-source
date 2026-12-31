@@ -851,7 +851,7 @@ def produce(image, out):
         'hour_exhaustive_quotient_domain_size': limit,
         'limitations': 'Selected static witnesses only; external helper behavior, runtime values, concurrent initialization, complete xrefs and Rust equivalence remain unresolved.',
     }
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
     return summary
 
 
