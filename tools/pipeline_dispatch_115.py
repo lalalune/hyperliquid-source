@@ -24,6 +24,20 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _is_callable(fn):
+    # callable() only checks the slot exists: a scan/prologue
+    # whose metaclass __call__ property raises on access passed
+    # the gate and leaked that raw exception at the call site
+    # instead of this refusal (before any scan side effect).
+    try:
+        if not callable(fn):
+            return False
+        fn.__call__
+    except Exception:
+        return False
+    return True
+
+
 def dispatch(obj, arg, flag_value, scan, prologue):
     """Route one pipeline object through the scan and the prologue.
 
@@ -61,10 +75,10 @@ def dispatch(obj, arg, flag_value, scan, prologue):
     # non-callable one before the scan side effect; the scan
     # must be callable only on the nonzero arm that calls it
     # and stays unread on the zero arm.
-    if not callable(prologue):
+    if not _is_callable(prologue):
         raise ValueError("prologue is not callable")
     if flag & 0xFF != 0:
-        if not callable(scan):
+        if not _is_callable(scan):
             raise ValueError("scan is not callable")
         scan(obj)
     # Re-check after the scan: it may have replaced the exact
