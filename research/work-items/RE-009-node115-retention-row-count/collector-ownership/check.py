@@ -81,7 +81,7 @@ print("rejected", len(native), "single-byte mutations")
 record = dict(target_sha256=SHA256, address=hex(a), size=len(native), target_body_sha256=sha(native),
               source="compiler.hex", offset=0, source_length=len(body), source_sha256=sha(body),
               dependency="rust-alloc", label=label, raw_match=body == native, fields=fields, comparison=result)
-for file, text in [("compiler.hex", body.hex()), ("body.json", json.dumps(record, indent=2))]:
+for file, text in [("compiler.hex", body.hex()), ("body.json", json.dumps(record, indent=2, sort_keys=True))]:
     if "--record" in sys.argv:
         (q/file).write_text(text+"\n")
     require((q/file).read_text() == text+"\n", "record drift")
