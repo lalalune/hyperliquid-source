@@ -644,7 +644,7 @@ def write_cases():
     for gi, group in enumerate(["checks", "status", "throw", "bindings"]):
         rng = random.Random(115200 + gi)
         all_rows.extend(_gen_group(rng, group, 600))
-    with open(CASES, "w") as fh:
+    with open(CASES, "w", newline="\n") as fh:
         fh.write("group\tcase_id\tinputs_json\texpected_json\n")
         for group, case_id, inputs, expected in all_rows:
             fh.write("%s\t%s\t%s\t%s\n" % (
@@ -657,7 +657,7 @@ def write_cases():
 def verify_cases():
     _require_fields('CASES', 'json', 'run_case')
     rows = []
-    with open(CASES) as fh:
+    with open(CASES, newline="\n") as fh:
         header = fh.readline().rstrip("\n").split("\t")
         for line in fh:
             rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
@@ -717,7 +717,7 @@ def _fde_hashes(data, secs):
     legs = []
     census = json.load(open(
         Path(__file__).resolve().parents[1] / "research" / "work-items" /
-        "RE-002-node115-vendor-census" / "census.json"))["records"]
+        "RE-002-node115-vendor-census" / "census.json", newline="\n"))["records"]
     rec = {r["start"]: r for r in census}
     body = _read_va(data, secs, START, END - START)
     legs.append(("body hash",
