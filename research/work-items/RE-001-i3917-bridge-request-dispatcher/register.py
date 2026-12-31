@@ -31,12 +31,12 @@ def main():
     shard_path = ROOT / "research/byte-windows/fp-bridge.json"
     shard = json.loads(shard_path.read_text())
     shard["windows"] = [w for w in shard["windows"] if w["id"] != WID] + [window]
-    shard_path.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
+    shard_path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n")
     index_path = ROOT / "research/byte-windows.json"
     index = json.loads(index_path.read_text())
     for name in ("records.json", "dispatcher.o.bin", "dispatcher.placed.bin"):
         index["evidence_sha256"][REL + "/" + name] = sha(name)
-    index_path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
+    index_path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
