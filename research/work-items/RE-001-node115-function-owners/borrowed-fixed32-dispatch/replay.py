@@ -13,12 +13,12 @@ v = 0x298c640
 src = here.parents[1]/'RE-011-node115-evm-block-writers'
 doc = (src/'census.json').read_bytes()
 blob = (src/'bodies.bin').read_bytes()
-print(src.name, a.sha(doc), a.sha(blob))
+print(src.name, a.sha(doc), a.sha(blob), flush=True)
 r, = [x for x in a.json.loads(doc)['windows'] if x['start']==v]
-print(r)
+print(r, flush=True)
 raw = blob[r['offset']:r['offset']+299]
 assert a.sha(raw)==r['body_sha256'] and r['end']==v+299
-print('source',raw.hex())
+print('source',raw.hex(), flush=True)
 ins = a.body(v,len(raw))
 a.trace(ins)
 ix = {i.address:i for i in ins}
@@ -28,7 +28,7 @@ slots = (0x64dfa60,0x64dfa68)
 assert sorted((x['r_offset'],x['r_info'],x['r_addend'])
               for x in a.elf.get_section_by_name('.rela.dyn').iter_relocations()
               if x['r_offset'] in slots)==[(slots[0],8,0x6500098),(slots[1],8,0x5cadd50)]
-print('RELATIVE cache 64dfa60 -> 6500098, init 64dfa68 -> 5cadd50')
+print('RELATIVE cache 64dfa60 -> 6500098, init 64dfa68 -> 5cadd50', flush=True)
 for k in [0x5cadd50,0x25e8220,0x25e8750,0x2a31790]:
     body = a.body(k)
     if k==0x2a31790:
@@ -37,7 +37,7 @@ for k in [0x5cadd50,0x25e8220,0x25e8750,0x2a31790]:
         a.trace(i for i in body if 'rip' in i.op_str)
 for k,data in [(0x4503b0,bytes([15])*16),(0x455d40,b'0123456789abcdef')]:
     assert a.image[k:k+16]==data
-    print(hex(k),data.hex())
+    print(hex(k),data.hex(), flush=True)
 plan = [(9,slots[0]),(2,0x455d40),(4,0x25e8220),(9,slots[1]),(4,0x2a31790),(4,0x25e8750)]
 def place(bindings):
     out = bytearray(raw)
@@ -58,7 +58,7 @@ for j in range(len(raw)):
     bad = placed.copy()
     bad[j] ^= 1
     assert bad!=target
-print('raw',sum(x==y for x,y in zip(raw,target)),'placed',len(raw),'rejected',306)
+print('raw',sum(x==y for x,y in zip(raw,target)),'placed',len(raw),'rejected',306, flush=True)
 # Trace result construction and feature tests from decoded instructions.
 for k,s in [(0x65b,'byte ptr [rdx + 0xa], 0'),(0x65f,'0x298c6f7'),
             (0x696,'eax, 0x200'),(0x71c,'eax, 0x200'),(0x6f7,'edx, 0x20'),
@@ -78,7 +78,7 @@ for start in [0x298c708,0x298c74f]:
             tag += 4
             pc = ix[0x298c70e].operands[0].imm
         assert (pc,tag)==((0x298c759,2**63+4) if result==2 else (0x298c751,2**63))
-        print(hex(start),result,hex(pc),hex(tag))
+        print(hex(start),result,hex(pc),hex(tag), flush=True)
 # Enumerate rel32 candidates over .text, require a decoded FDE instruction boundary.
 starts = sorted(a.frames)
 sec = a.elf.get_section_by_name('.text')
@@ -100,4 +100,4 @@ assert hits=={0x21fde40:[0x21fdfe0,0x21fe15d,0x21fe199],0x2232a20:[0x2232dc6],
               0x22daf00:[0x22dafcf,0x22db010,0x22db092,0x22db0d3],
               0x22ec540:[0x22ec5e5],0x22f2a20:[0x22f2abf],0x2333f10:[0x233401c],
               0x233b3d0:[0x233b41b],0x233b840:[0x233b876]}
-print('direct edges 11 calls 2 jumps 8 FDEs')
+print('direct edges 11 calls 2 jumps 8 FDEs', flush=True)
