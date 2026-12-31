@@ -12,6 +12,23 @@ import sys
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _iterdir_strict(path):
+    """path.iterdir() refusing an empty/collapsed directory path.
+
+    A computed directory that silently collapsed to "" becomes
+    Path("") == Path("."), so iterdir() quietly lists the current
+    working directory instead of the intended output/packet
+    directory: entries from the wrong directory are then judged,
+    compared, or even unlinked as if they were the output's own.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("iterdir path is empty/collapsed to '.'; refusing to list the current directory")
+    return path.iterdir()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-tuple-threshold'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -703,8 +720,8 @@ def generate(binary, out):
                 'verify.py': (PACKET / 'verify.py').read_bytes()}
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    demand(all(not p.is_symlink() for p in out.iterdir()), 'Refuse output symlinks')
-    demand({p.name for p in out.iterdir()} <= {*PACKET_FILES, 'MANIFEST.sha256'}, 'Unexpected output file')
+    demand(all(not p.is_symlink() for p in _iterdir_strict(out)), 'Refuse output symlinks')
+    demand({p.name for p in _iterdir_strict(out)} <= {*PACKET_FILES, 'MANIFEST.sha256'}, 'Unexpected output file')
     for name, payload in payloads.items():
         (out / name).write_bytes(payload)
     (out / 'MANIFEST.sha256').write_bytes(manifest_bytes(out))
