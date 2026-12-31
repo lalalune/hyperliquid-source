@@ -146,7 +146,7 @@ def generate(base, objects):
     print("node #115",TARGET)
     print("6 exact FDEs, 465 raw bytes, 0 fields, 465 one-bit controls, 12 shifts and 6 call controls")
     report = dict(target_sha256=TARGET,source_sha256=digest(code),records=rows)
-    return {"bodies.bin":bytes(code),"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode()}
+    return {"bodies.bin":bytes(code),"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode()}
 
 
 def main():
