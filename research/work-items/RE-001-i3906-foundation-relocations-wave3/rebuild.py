@@ -457,11 +457,11 @@ def main() -> int:
     specs = json.loads(SPECS_PATH.read_text(encoding="utf-8"))
 
     res_a, blob_a = run_once(elf, text_va, text_off, specs)
-    json_a = json.dumps(res_a, indent=2) + "\n"
+    json_a = json.dumps(res_a, indent=2, sort_keys=True) + "\n"
 
     if args.double_build:
         res_b, blob_b = run_once(elf, text_va, text_off, specs)
-        json_b = json.dumps(res_b, indent=2) + "\n"
+        json_b = json.dumps(res_b, indent=2, sort_keys=True) + "\n"
         if blob_a != blob_b or json_a != json_b:
             raise RuntimeError("Double-build determinism failure")
 
