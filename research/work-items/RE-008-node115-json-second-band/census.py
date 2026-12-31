@@ -70,7 +70,7 @@ def load(here, base=BASE):
             if kind == "component" and w["dependency"] in (None, "vendored-crates"):
                 w["component"] = name
             print(hex(w["start"]), w["end"] - w["start"], w["component"], w["dependency"], w["symbol"][:150])
-        path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        path.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
     m.write = write
     return m
 
