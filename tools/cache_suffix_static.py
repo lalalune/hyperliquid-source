@@ -12,6 +12,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-cache-suffix'
@@ -85,7 +105,7 @@ def analyze(data):
         raise ValueError('suffix pointer/length layout changed')
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
-    if any(rels.get(a)!=(8,v) for a,v in BINDINGS.items()):
+    if any(_get_strict(rels, a)!=(8,v) for a,v in BINDINGS.items()):
         raise ValueError('cache formatting/global relocation changed')
     literals={0x9382b9:b'rmp',0x459f60:b'json',0x43d024:b'\xc0\x01.\xc0\0',0x44f615:b'\xc0\x12/hyperliquid_data/\xc0\0'}
     for a,value in literals.items():
@@ -93,7 +113,7 @@ def analyze(data):
             raise ValueError('suffix or descriptor bytes changed')
     consumers=[]
     for site,slot,call in [(0x595b000,0x64b6818,0x595b00f),(0x4ec7244,0x649dbf8,0x4ec7256)]:
-        key=KEYS[slot];info,pointer=rels.get(slot,(None,None))
+        key=KEYS[slot];info,pointer=_get_strict(rels, slot, (None,None))
         if info!=8 or read(data,slot+8,8)[1]!=struct.pack('<Q',len(key)) or read(data,pointer,len(key))[1]!=key:
             raise ValueError('cache key fat string changed')
         code=read(data,site,7)[1]
@@ -104,7 +124,7 @@ def analyze(data):
             raise ValueError('cache selector call changed')
         consumers.append({'key':key.decode(),'slot':hex(slot),'string_va':hex(pointer),'lea':hex(site),'call':hex(call),'suffix':'json'})
     # Same actual source Location is passed by both contextual callers.
-    slot=0x64b6778;info,pointer=rels.get(slot,(None,None));path=b'base/src/data_cache.rs'
+    slot=0x64b6778;info,pointer=_get_strict(rels, slot, (None,None));path=b'base/src/data_cache.rs'
     if info!=8 or read(data,pointer,len(path))[1]!=path or read(data,slot+8,16)[1]!=struct.pack('<QII',len(path),97,9):
         raise ValueError('cache source Location changed')
     owners=[]
