@@ -38,6 +38,15 @@ OBJECTS = {0x6411220: [24, 32], 0x6411248: [0], 0x63fe250: [24, 32],
            0x63fe278: [0], 0x64f01c0: [0], 0x64f06c0: [0]}
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(condition, message):
     if not condition:
         raise ValueError(message)
@@ -198,7 +207,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--rebuild', action='store_true')
     args = parser.parse_args()
-    records = json.loads((HERE / 'records.json').read_text())
+    records = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_221_0104)
     body = (HERE / 'bodies.bin').read_bytes()
     if args.rebuild:
         with tempfile.TemporaryDirectory() as td:
