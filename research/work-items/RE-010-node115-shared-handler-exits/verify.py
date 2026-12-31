@@ -147,7 +147,7 @@ def verify(write=False, rebuild=False, deps=None):
     packet = dict(target_sha256=d.SHA, capstone=d.capstone.__version__, inputs=inputs,
                   inner_flags=batch.INNER, cargo=batch.CARGO,
                   records=records)
-    for path, text in [(record_path, json.dumps(packet, indent=2) + "\n"),
+    for path, text in [(record_path, json.dumps(packet, indent=2, sort_keys=True) + "\n"),
                        (raw_path, "\n".join(raw[i:i+64].hex() for i in range(0, len(raw), 64)) + "\n")]:
         if write:
             path.write_text(text)
