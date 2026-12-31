@@ -45,16 +45,16 @@ def compile_probe():
              "-O", "-C", "overflow-checks=yes", "-C", "relocation-model=pie",
              "--crate-type", "lib", "--emit", "obj", str(HERE / "launch.rs")]
     print(subprocess.check_output(flags[:2] + ["-V"], text=True).strip(),
-          "pyelftools", elftools.__version__, "capstone", capstone.__version__)
-    print("launch.rs", digest((HERE / "launch.rs").read_bytes()))
+          "pyelftools", elftools.__version__, "capstone", capstone.__version__, flush=True)
+    print("launch.rs", digest((HERE / "launch.rs").read_bytes()), flush=True)
     Path("work").mkdir(exist_ok=True)
     builds = []
     for i in range(2):
         path = Path(f"work/re001-launch-{i}.o")
-        print(*flags, "-o", path)
+        print(*flags, "-o", path, flush=True)
         subprocess.run(flags + ["-o", path], check=True)
         builds.append(path.read_bytes())
-        print("object", digest(builds[-1]))
+        print("object", digest(builds[-1]), flush=True)
     assert builds[0] == builds[1]
     return ELFFile(BytesIO(builds[0]))
 
@@ -77,7 +77,7 @@ def unwind(obj, section, image, row):
     assert eh[pc+4:pc+9] == image[base+12:base+17]
     cfi = eh[pc+13:pc-4+length]
     assert cfi and cfi == image[base+21:base+4+length]
-    print("FDE", hex(base), "CFI", cfi.hex(), "LSDA", hex(row["lsda"]), lsda.hex())
+    print("FDE", hex(base), "CFI", cfi.hex(), "LSDA", hex(row["lsda"]), lsda.hex(), flush=True)
 
 
 def compare(obj, section, start, target):
@@ -98,7 +98,7 @@ def compare(obj, section, start, target):
         rows.append(dict(offset=off, kind=kind, width=4, addend=-4))
         bindings.append(dict(symbol=symbol, destination=dest, relative_addend=slot))
         mask.update(range(off, off+4))
-        print(f"+{off:#x} kind={kind} {symbol} -> {dest:#x}", hex(slot) if slot else "direct")
+        print(f"+{off:#x} kind={kind} {symbol} -> {dest:#x}", hex(slot) if slot else "direct", flush=True)
     assert len(mask) == 4*len(rows)
 
     def same(body):
@@ -114,7 +114,7 @@ def compare(obj, section, start, target):
         assert not same(mutated)
     raw = sum(a == b for a, b in zip(source, target))
     print("raw", raw, "/", len(source), "unmasked equal", len(source)-len(mask),
-          "mutations rejected", len(target), "plus short and long")
+          "mutations rejected", len(target), "plus short and long", flush=True)
     return dict(raw_equal_bytes=raw, unmasked_equal_bytes=len(source)-len(mask),
                 relocations=rows, bindings=bindings)
 
@@ -122,7 +122,7 @@ def compare(obj, section, start, target):
 def replay():
     image = Path("artifacts/node/115/hl-node").read_bytes()
     assert digest(image) == SHA
-    print("RE-001 #3906 node115", SHA)
+    print("RE-001 #3906 node115", SHA, flush=True)
     obj = compile_probe()
     elf = ELFFile(BytesIO(image))
     segments = [s for s in elf.iter_segments() if s["p_type"] == "PT_LOAD"]
@@ -161,7 +161,7 @@ def replay():
                 refs.setdefault(ins.operands[0].imm, []).append(hex(ins.address))
         literal, = [v for v in refs if read(v, len(name)) == name]
         print(name.decode(), "vtable", hex(vt), refs[vt], "name", hex(literal), refs[literal],
-              "direct drop", refs[start], "poll", hex(poll), "layout", size, 8)
+              "direct drop", refs[start], "poll", hex(poll), "layout", size, 8, flush=True)
         row = frames[start]
         assert row["end"] == end and read(end, 1) == b"\xcc"
         target = read(start, end-start)
@@ -169,7 +169,7 @@ def replay():
                 if "drop_in_place" in s.name and f"launch..{stem}.." in s.name]
         section = obj.get_section(sym["st_shndx"])
         assert sym["st_value"] == 0 and sym["st_size"] == section.data_size
-        print(hex(start), hex(end), "target", digest(target), "object body", digest(section.data()))
+        print(hex(start), hex(end), "target", digest(target), "object body", digest(section.data()), flush=True)
         unwind(obj, section, image, row)
         result = compare(obj, section, start, target)
         records.append(dict(start=start, end=end, label=name.decode(), symbol=sym.name,
@@ -211,7 +211,7 @@ def main():
         assert all(path.read_bytes() == data for path, data in outputs.items())
         assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
         assert all(row in registry["windows"] for row in rows)
-    print("verified", len(rows), "rust-core windows", len(blob), "bytes")
+    print("verified", len(rows), "rust-core windows", len(blob), "bytes", flush=True)
 
 
 if __name__ == "__main__":
