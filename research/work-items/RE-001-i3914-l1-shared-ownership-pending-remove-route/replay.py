@@ -134,5 +134,5 @@ def main():
     (work/'latest-records.json').write_text(encoded)
     print(json.dumps(dict(status='PASS',target=SHA,helper=hex(START),bytes=669,non_relocation_equal=661,
         resolved_direct_calls=2,builds=2,rust_tests=4,rejected_controls=records[0]['controls'],
-        leaf_diagnostic_equal=1870,leaf_unclosed_fields=len(leaf_rows),prior_dependencies='unchanged')))
+        leaf_diagnostic_equal=1870,leaf_unclosed_fields=len(leaf_rows),prior_dependencies='unchanged')), flush=True)
 if __name__=='__main__':main()
