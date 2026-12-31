@@ -201,7 +201,7 @@ if __name__ == "__main__":
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     print(SHA256, "Capstone", cs.__version__)
-    payload = json.dumps(compare_restore(load_image(), args.directory), indent=2)+"\n"
+    payload = json.dumps(compare_restore(load_image(), args.directory), indent=2, sort_keys=True)+"\n"
     path = HERE/"records.json"
     if args.write:
         path.write_text(payload)
