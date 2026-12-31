@@ -25,7 +25,7 @@ class Initialized(v.Harness):
         mem.put_bytes(v.SELF, bytes([self.fill])*120)
         assert m.run(start, {v.RDI: v.SELF}) == v.SELF
         buf = bytes(mem.heap[v.SELF-v.HEAP_BASE:v.SELF-v.HEAP_BASE+120])
-        print("cell", buf.hex())
+        print("cell", buf.hex(), flush=True)
         assert buf[116:] == bytes([self.fill])*4
         if self.offset:
             mem.write(v.SELF+self.offset, 8, self.value)
@@ -37,5 +37,5 @@ for h.fill in (0, 0xa5, 255):
     for h.offset, h.value in [(0, 0), (0x48, 1), (0x48, 1 << 63), (0x50, 7)]:
         result, events = h.run(v.Case("empty", "deque", [], []))
         expect = h.value if h.offset == 0x48 else 0
-        print(hex(h.offset), h.value, result, events)
+        print(hex(h.offset), h.value, result, events, flush=True)
         assert result == ("ok", expect, 0, 0, expect) and not events
