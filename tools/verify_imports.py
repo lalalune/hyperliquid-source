@@ -98,6 +98,7 @@ def validate_imports(manifest):
     _optional_strings(manifest, ('source_root', 'imported_on'), 'import manifest')
     if not manifest['files']:
         raise ValueError('Invalid import manifest: no imported files recorded')
+    seen_paths = set()
     for item in manifest['files']:
         if (type(item) is not dict
                 or type(item.get('path')) is not str or not item['path']
@@ -106,6 +107,14 @@ def validate_imports(manifest):
                 or type(item.get('size')) is not int or item['size'] < 0):
             raise ValueError('Invalid import manifest record')
         _optional_strings(item, ('origin', 'license'), 'import manifest')
+        # One path pins one imported file: a second record for
+        # the same (normalised) path, even with a conflicting
+        # digest/size, would let the manifest spell two pins
+        # for one file and inflate the verified count.
+        normalised = os.path.normpath(item['path'])
+        if normalised in seen_paths:
+            raise ValueError('Invalid import manifest: duplicate path')
+        seen_paths.add(normalised)
     return manifest
 
 
