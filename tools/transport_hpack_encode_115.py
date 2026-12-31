@@ -376,6 +376,50 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x03 and window[pos + 1] == 0xFD and window[pos + 2] & 0x78 == 0x28 and window[pos + 2] & 7 and window[pos + 3] == 0x26 and window[pos + 4] >> 6 == 3:
+        # AVX512F/VL vgetmantpd
+        # (66 0F3A 26 W1), pp01,
+        # m-mmmm=11, masked
+        # register-source form,
+        # dest ymm16-31 via
+        # EVEX.R'=0 (inverted
+        # extension), writemask
+        # aaa=k1-k7, z merging
+        # or zeroing, EVEX.256
+        # (L'L=01), b=0, imm8.
+        # Unary: src is r/m only,
+        # vvvv reserved =1111 and
+        # V'=1, so P1 is exactly
+        # 0xFD (W1 vvvv1111 U1
+        # pp01) and P2 bit3 set.
+        # P0 inverted R extends
+        # dest reg, inverted X/B
+        # extend src rm, reserved
+        # bits 0, m-mmmm 0F3A.
+        # Unmasked, dest 0-15,
+        # memory source, b=1,
+        # L'L!=01, W/vvvv/U/pp/mm
+        # or V'/opcode mismatch,
+        # legacy/REX before EVEX
+        # fall through. cc packs
+        # aaa | z << 3 | imm8 << 4
+        # (imm8[1:0] interval,
+        # imm8[3:2] sign control);
+        # width 32, size 7.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        imm8 = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("x", rm | evex_x | evex_b)
+        cc = aaa | z << 3 | imm8 << 4
+        return finish("vgetmantpd", ("x", reg | evex_r | 16), operand, 32, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -781,7 +825,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1445,6 +1490,90 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vgetmantpd":
+            # AVX512F/VL packed double-precision normalized
+            # mantissa extraction, masked reg-source dest
+            # above 15 (row.cc packs aaa | z << 3 |
+            # imm8 << 4, width 32, b=0, EVEX.256, unary
+            # src is r/m). For each of the 4 float64 lanes
+            # with its qword-granular writemask bit (4-bit
+            # mask) set, dest lane is getmant_fp64(src,
+            # imm8[3:2] sign control, imm8[1:0] interval)
+            # per Intel: dst sign is 0 if sign_control[0]
+            # else src sign; NaN quieted (sign/payload
+            # kept); +0/+inf give +1.0; -0 gives signed
+            # 1.0 (sign_control[0] ? +1.0 : -1.0); -inf and
+            # negative finite give QNaN indefinite when
+            # sign_control[1] else (signed 1.0 / mantissa
+            # with sign per sign_control[0]); denormals
+            # normalized by shifting fraction left until
+            # the leading bit emerges (exp decremented
+            # from bias); then interval sets exp: 00 ->
+            # bias ([1,2)), 01 -> bias-1 if unbiased exp
+            # odd else bias ([0.5,2)), 10 -> bias-1
+            # ([0.5,1)), 11 -> bias-1 if fraction[51] set
+            # else bias ([0.75,1.5)). Clear mask bit
+            # merges old dest lane, or zero ({z}); bits
+            # above 256 zeroed. Writemask, src and old
+            # dest read before dest write (alias allowed).
+            # Vector file widened to 32, low 128 synced.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src = (self.zmm[row.b[1]] & ~((1 << 128) - 1)) | (self.xmm[row.b[1]] & ((1 << 128) - 1))
+            old = (self.zmm[row.a[1]] & ~((1 << 128) - 1)) | (self.xmm[row.a[1]] & ((1 << 128) - 1))
+            mask = self.k[row.cc & 7]
+            imm8 = row.cc >> 4 & 0xFF
+            sc = imm8 >> 2 & 3
+            interv = imm8 & 3
+            result = 0
+            for i in range(4):
+                if mask >> i & 1:
+                    bits = (src >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                    sign = bits >> 63
+                    exp = (bits >> 52) & 0x7FF
+                    frac = bits & 0xFFFFFFFFFFFFF
+                    dst_sign = 0 if sc & 1 else sign
+                    signed_one = 0x3FF0000000000000 if sc & 1 else 0xBFF0000000000000
+                    if exp == 0x7FF and frac:
+                        lane = bits | (1 << 51)
+                    elif not sign and (exp == 0x7FF or (exp == 0 and frac == 0)):
+                        lane = 0x3FF0000000000000
+                    elif sign and exp == 0 and frac == 0:
+                        lane = signed_one
+                    elif sign and (exp == 0x7FF or sc & 2):
+                        lane = 0xFFF8000000000000 if sc & 2 else signed_one
+                    else:
+                        dst_exp = exp
+                        dst_frac = frac
+                        if exp == 0 and frac:
+                            dst_exp = 1023
+                            jbit = 0
+                            while not jbit:
+                                jbit = dst_frac >> 51 & 1
+                                dst_frac = (dst_frac << 1) & 0xFFFFFFFFFFFFF
+                                dst_exp -= 1
+                        if interv == 0:
+                            dst_exp = 1023
+                        elif interv == 1:
+                            dst_exp = 1022 if (dst_exp - 1023) & 1 else 1023
+                        elif interv == 2:
+                            dst_exp = 1022
+                        else:
+                            dst_exp = 1022 if dst_frac >> 51 & 1 else 1023
+                        lane = dst_sign << 63 | dst_exp << 52 | dst_frac
+                elif row.cc >> 3 & 1:
+                    lane = 0
+                else:
+                    lane = (old >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                result |= lane << (64 * i)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
