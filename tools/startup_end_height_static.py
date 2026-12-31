@@ -25,7 +25,11 @@ BOUNDS = [(0x595b1a0, 0x595b512), (0x2b41b70, 0x2b43283)]
 def reader(data):
     secs = sections(data)
     def read(address, size):
-        rows = [s for s in secs if s['type'] != 8 and s['address'] <= address and
+        # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+        # debug) is not mapped at its sh_addr, so resolving a VA
+        # through it fabricates bytes for unmapped memory (cf.
+        # the flags & 2 gate in sibling VA-mapping helpers).
+        rows = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2 and s['address'] <= address and
                 address + size <= s['address'] + s['size']]
         if len(rows) != 1:
             raise ValueError('ambiguous file-backed mapping')
