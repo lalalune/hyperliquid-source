@@ -118,8 +118,8 @@ else:
  expected=json.loads((HERE/'measurements.json').read_text())
  summary['baseline_commit']=expected['baseline_commit']
  assert summary==expected,'measurements differ'
-print(json.dumps({k:v for k,v in summary.items() if k not in ('records','controls','text','prior_comparisons','rejected_small_examples')},indent=2))
+print(json.dumps({k:v for k,v in summary.items() if k not in ('records','controls','text','prior_comparisons','rejected_small_examples')},indent=2), flush=True)
 for r in rows:
- if r['status']=='unregistered': print(hex(r['start']),r['bytes'],r['source_symbol'])
+ if r['status']=='unregistered': print(hex(r['start']),r['bytes'],r['source_symbol'], flush=True)
 
 subprocess.run([sys.executable,'-B',str(HERE/'check_latest.py')],cwd=ROOT,check=True)
