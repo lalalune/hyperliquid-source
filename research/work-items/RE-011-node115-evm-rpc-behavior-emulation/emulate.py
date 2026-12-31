@@ -673,7 +673,7 @@ def main() -> int:
 
     if args.write:
         VECTORS_PATH.write_text(tsv)
-        RECORDS_PATH.write_text(json.dumps(rec, indent=2) + "\n")
+        RECORDS_PATH.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
 
     if not args.write or args.self_test:
         committed_tsv = VECTORS_PATH.read_text()
