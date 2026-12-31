@@ -655,7 +655,7 @@ def manifest_bytes(payloads):
 
 
 def generate(binary, output):
-    with Path(binary).open('rb') as stream:
+    with Path(binary).open('rb', newline="\n") as stream:
         # Empty files cannot be mapped; report the same fail-closed identity error.
         require(stream.seek(0, 2) == SIZE, 'Node #115 size/digest mismatch')
         stream.seek(0)
