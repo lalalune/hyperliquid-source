@@ -29,6 +29,22 @@ uses an exact-match "FilterPolicy" creator to exercise the dispatch; it
 is a fixture, not a pinned creator.
 """
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 # Status codes (rocksdb Status::Code), as observed at the 0x61cf670 calls.
 K_OK = 0
 K_NOT_FOUND = 1
@@ -290,7 +306,7 @@ def _elem_match(pos, name, mode, elem):
         if name[pos:pos + len(elem)] != elem:
             return -1
         return pos + len(elem)
-    found = pos + 1 if not elem else name.find(elem, pos + 1)
+    found = pos + 1 if not elem else _find_strict(name, elem, pos + 1)
     if found == -1:
         return -1
     if mode in (3, 4) and not _numeric_part(name[pos:found], mode):
