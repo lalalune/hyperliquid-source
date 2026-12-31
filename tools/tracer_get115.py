@@ -97,6 +97,28 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 )
@@ -458,7 +480,7 @@ class Tracer:
         # sub $3, cmp $10 (8-bit): types 3..13 go to the jump table.
         d = (t - 3) & 0xFF
         if d <= 10:
-            mask = _SKIP_MASKS.get(t)
+            mask = _get_strict(_SKIP_MASKS, t)
             if mask is not None:
                 # Bit set in this+0x18 -> skip at once, without
                 # advancing the sampling counter.
@@ -547,7 +569,7 @@ def _gen_get(rng):
         key = bytes(rng.randrange(256) for _ in range(i % 13))
         tr = Tracer(FakeClock(clock), skip_flags=flags,
                     writer=FakeWriter())
-        status = tr.get(cf_id, key)
+        status = _get_strict(tr, cf_id, key)
         assert status.ok() and not tr.writer.written
         rows.append(("get",
                      f"{clock}|{flags}|0|{1 << 26}|0|0|{cf_id}|{key.hex()}",
@@ -562,7 +584,7 @@ def _gen_get(rng):
         key = bytes(rng.randrange(256) for _ in range(i % 13))
         tr = Tracer(FakeClock(clock), max_trace_file_size=max_size,
                     writer=FakeWriter(file_size=fsize))
-        status = tr.get(cf_id, key)
+        status = _get_strict(tr, cf_id, key)
         assert status.ok() and not tr.writer.written
         rows.append(("get",
                      f"{clock}|0|0|{max_size}|{fsize}|0|{cf_id}|{key.hex()}",
@@ -580,7 +602,7 @@ def _gen_get(rng):
         pattern = []
         for _ in range(6):
             before = len(tr.writer.written)
-            tr.get(cf_id, key)
+            _get_strict(tr, cf_id, key)
             pattern.append("R" if len(tr.writer.written) > before else "S")
         rows.append(("get",
                      f"{clock}|0|{period}|{1 << 26}|0|{counter0}|"
@@ -593,7 +615,7 @@ def _gen_get(rng):
         key = bytes(rng.randrange(256) for _ in range(i % 17))
         err = Status(K_CORRUPTION, b"disk full")
         tr = Tracer(FakeClock(clock), writer=FakeWriter(write_status=err))
-        status = tr.get(cf_id, key)
+        status = _get_strict(tr, cf_id, key)
         rows.append(("get",
                      f"{clock}|0|0|{1 << 26}|0|0|{cf_id}|{key.hex()}|err=2",
                      f"STATUS|{status.code}|{status.message.hex()}"))
@@ -611,7 +633,7 @@ def _gen_get(rng):
         else:
             key = bytes(rng.randrange(256) for _ in range(klen))
         tr = Tracer(FakeClock(clock), writer=FakeWriter())
-        status = tr.get(cf_id, key)
+        status = _get_strict(tr, cf_id, key)
         assert status.ok() and len(tr.writer.written) == 1
         rows.append(("get",
                      f"{clock}|0|0|{1 << 26}|0|0|{cf_id}|{key.hex()}",
@@ -672,11 +694,11 @@ def demo():
     clock = FakeClock(1700000000000000)
     writer = FakeWriter()
     tracer = Tracer(clock, writer=writer)
-    print("get(cf 0, 'key') ->", tracer.get(0, b"key"))
+    print("get(cf 0, 'key') ->", _get_strict(tracer, 0, b"key"))
     print("record:", writer.written[0].hex())
     print("payload:", build_get_payload(0, b"key").hex())
     skipped = Tracer(FakeClock(1), skip_flags=0x01, writer=FakeWriter())
-    print("get(flagged) ->", skipped.get(0, b"key"),
+    print("get(flagged) ->", _get_strict(skipped, 0, b"key"),
           "clock calls:", skipped.clock.calls)
 
 
