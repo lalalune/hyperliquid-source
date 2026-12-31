@@ -413,6 +413,11 @@ def unique_section(secs, name):
     found = [s for s in secs if type(s['name']) is str and s['name'] == name and s['type'] != 8]
     if len(found) != 1:
         raise ValueError('missing or duplicate section: ' + name)
+    # The name is an identity claim: .rela.dyn is SHT_RELA, .dynsym
+    # SHT_DYNSYM, .dynstr SHT_STRTAB (cf. elf_index section identity).
+    expected = {'.rela.dyn': 4, '.dynsym': 11, '.dynstr': 3}.get(name)
+    if expected is not None and found[0]['type'] != expected:
+        raise ValueError('section has wrong ELF type: ' + name)
     return found[0]
 
 
