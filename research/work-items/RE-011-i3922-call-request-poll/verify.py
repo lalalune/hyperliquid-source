@@ -54,6 +54,15 @@ TABLES = {
 }
 
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(cond, msg):
     if not cond:
         raise ValueError(msg)
@@ -369,7 +378,7 @@ def main():
         (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
         print(f"WROTE {len(doc['records'])} records, {len(blob)} B")
     blob = (HERE / "bodies.bin").read_bytes()
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_222_0134)
     check(doc["harness"]["lib_rs_sha256"] == digest(LIB.read_bytes()) and doc["harness"]["glue_files"] == GLUE_FILES,
           "harness inputs")
     if built is not None:
