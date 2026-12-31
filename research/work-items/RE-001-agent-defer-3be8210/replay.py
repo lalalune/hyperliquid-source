@@ -127,20 +127,20 @@ def main():
     first, second = [verify(node, args.directory/d) for d in ('first', 'second')]
     require(first == second, 'build drift')
     doc, body, raw = first
-    print('node #115', trees.SHA, 'two links', doc['text_sha256'])
+    print('node #115', trees.SHA, 'two links', doc['text_sha256'], flush=True)
     for name, r in zip(('schedule', 'local'), doc['controls']):
-        print(name, r['text'], r['raw'], 'raw, hash field', hex(r['hash_field']))
+        print(name, r['text'], r['raw'], 'raw, hash field', hex(r['hash_field']), flush=True)
     print(hex(m.START), hex(doc['source_fde']['start']), doc['raw_equal_bytes'], '/', m.SIZE,
-          'raw, unmatched,', len(doc['references']), 'references,', len(doc['source_routes']), 'routes')
+          'raw, unmatched,', len(doc['references']), 'references,', len(doc['source_routes']), 'routes', flush=True)
     for r in doc['runs']:
         print(hex(r['target']), hex(r['linked']), r['raw'], '/', r['size'], 'raw,', r['outside'],
-              'outside', r['fields'], 'fields,', r['rejected'], 'controls')
+              'outside', r['fields'], 'fields,', r['rejected'], 'controls', flush=True)
     for r in doc['writer_calls']:
         print(hex(r['target']), hex(r['linked']), '+', r['offset'], 'PLT32', hex(r['section']),
-              '+', r['addend'], '+ 4 ->', hex(r['writer']), r['rejected'], 'controls')
+              '+', r['addend'], '+ 4 ->', hex(r['writer']), r['rejected'], 'controls', flush=True)
     for r in doc['iterator_mismatches']:
-        print(hex(r['start']), r['raw_equal_bytes'], '/ 938 raw, unmatched')
-    print('39 disjoint helpers and loops', doc['insertions']['union'])
+        print(hex(r['start']), r['raw_equal_bytes'], '/ 938 raw, unmatched', flush=True)
+    print('39 disjoint helpers and loops', doc['insertions']['union'], flush=True)
     for name, data in [('body.bin', body), ('trees.bin', raw),
                        ('records.json', (json.dumps(doc, indent=2)+'\n').encode())]:
         if args.write:
