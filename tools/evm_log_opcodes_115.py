@@ -1953,11 +1953,11 @@ def generate(out):
     resize_rows = ["case\tfunction\twords\twords_before\tbase\tgas_in\tgas_out\tresult\twords_after\tmem_cost\tcell_len\t"
                    "flag\tstub_events\tobservation\tmatch"]
     bad, real_log, real_resize, classes = evaluate(image, ext, tm, sh, log_rows, resize_rows)
-    (out / "cases.tsv").write_text("\n".join(log_rows) + "\n")
-    (out / "resize-cases.tsv").write_text("\n".join(resize_rows) + "\n")
-    (out / "opcode-tables.tsv").write_text("\n".join(table_rows(image)) + "\n")
-    (out / "got-slots.tsv").write_text("\n".join(got_rows(image)) + "\n")
-    (out / "sites.tsv").write_text("\n".join(site_rows(image, ext)) + "\n")
+    (out / "cases.tsv").write_text("\n".join(log_rows) + "\n", newline="\n")
+    (out / "resize-cases.tsv").write_text("\n".join(resize_rows) + "\n", newline="\n")
+    (out / "opcode-tables.tsv").write_text("\n".join(table_rows(image)) + "\n", newline="\n")
+    (out / "got-slots.tsv").write_text("\n".join(got_rows(image)) + "\n", newline="\n")
+    (out / "sites.tsv").write_text("\n".join(site_rows(image, ext)) + "\n", newline="\n")
     lines = ["function\taddress\tlength\tbytes\topcode\texecuted"]
     covered = {}
     for f in ALL_FUNCS:
@@ -1968,20 +1968,20 @@ def generate(out):
             total += 1
             lines.append(f"{f:#x}\t{va:#x}\t{fm['len']}\t{fm['bytes'].hex()}\t{fm['op']:#x}\t{int(run)}")
         covered[f"{f:#x}"] = [hit, total]
-    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n", newline="\n")
     rows, detected, equivalent = controls(image, ext, sh, real_log, real_resize)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdescription\tfirst_detecting_case\n" + "".join("\t".join(r) + "\n" for r in rows))
+        "kind\tcontrol\tdescription\tfirst_detecting_case\n" + "".join("\t".join(r) + "\n" for r in rows), newline="\n")
     undetected = [r for r in rows if r[3] == "UNDETECTED"]
-    (out / "equivalent-mutants.tsv").write_text("mutant\taddress\treason\n")
-    (out / "outcome-classes.tsv").write_text("class\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+    (out / "equivalent-mutants.tsv").write_text("mutant\taddress\treason\n", newline="\n")
+    (out / "outcome-classes.tsv").write_text("class\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)), newline="\n")
     summary = {"binary_sha256": SHA256, "cases": N_LOG + N_RESIZE, "mismatches": bad,
                "covered_instructions": covered, "outcome_classes": classes,
                "negative_controls": {"total": len(rows), "detected": detected, "undetected": len(undetected)}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", newline="\n")
     measure = {"cases": N_LOG + N_RESIZE, "negative_controls": len(rows), "negative_detected": detected, "equivalent": 0,
                "mismatches": bad}
-    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n", newline="\n")
     return summary
 
 
