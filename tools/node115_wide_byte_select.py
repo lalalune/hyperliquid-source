@@ -14,6 +14,23 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _iterdir_strict(path):
+    """path.iterdir() refusing an empty/collapsed directory path.
+
+    A computed directory that silently collapsed to "" becomes
+    Path("") == Path("."), so iterdir() quietly lists the current
+    working directory instead of the intended output/packet
+    directory: entries from the wrong directory are then judged,
+    compared, or even unlinked as if they were the output's own.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("iterdir path is empty/collapsed to '.'; refusing to list the current directory")
+    return path.iterdir()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-001-node115-wide-byte-select'
@@ -496,7 +513,7 @@ def generate(binary, out):
 
 def verify_manifest(packet):
     packet = Path(packet)
-    if {p.name for p in packet.iterdir()} != LOCAL_FILES | {'MANIFEST.sha256'}:
+    if {p.name for p in _iterdir_strict(packet)} != LOCAL_FILES | {'MANIFEST.sha256'}:
         raise ValueError('packet file whitelist changed')
     seen = set()
     for line in (packet / 'MANIFEST.sha256').read_text().splitlines():
