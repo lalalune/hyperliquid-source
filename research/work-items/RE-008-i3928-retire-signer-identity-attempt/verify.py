@@ -274,7 +274,7 @@ def main():
     check(not any(r['match'] for r in rows), 'a variant matches: register it instead')
     result = dict(node=NODE, rustc=version, flags=FLAGS, base_sha256=BASE_SHA, probe_sha256=sha(probe.encode()),
                   target_sha256=sha(body), target_instructions=len(tins), variants=rows)
-    data = json.dumps(result, indent=1) + '\n'
+    data = json.dumps(result, indent=1, sort_keys=True) + '\n'
     if sys.argv[1:] == ['--write']:
         (HERE / 'variants.json').write_text(data)
     check((HERE / 'variants.json').read_text() == data, 'variants changed')
