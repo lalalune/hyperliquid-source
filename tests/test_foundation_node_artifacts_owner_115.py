@@ -68,6 +68,8 @@ class NodeArtifactsOwnerTests(unittest.TestCase):
         self.assertEqual(registry()[kept[0]]["component"], "foundation")
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-node-artifacts-owner/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'candidates.tsv', 'moved.tsv', 'offline.log', 'review.tsv', 'summary.json', 'verify.py'])
         listed = dict(reversed(line.split("  ")) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
         self.assertEqual(set(listed), {p.name for p in PACKET.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"})
         for name, digest in listed.items():
