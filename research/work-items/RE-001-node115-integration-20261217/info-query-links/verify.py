@@ -399,7 +399,7 @@ def market():
     assert read(".rodata", rip(lookup(0x44a61d0)[0x44a61f6]), 8).hex() == "c5200000700a0000"
     expect(0x44a61d0, 0x44a6236, "cmp word ptr [r14 + rax - 2], 0x302e")
     assert all(0 < amount < 2**53 and amount % unit == 0 for _, amount in data)
-    return json.dumps([[k, f"{amount/unit:.1f}"] for k, amount in data], separators=(",", ":"))
+    return json.dumps([[k, f"{amount/unit:.1f}"] for k, amount in data], separators=(",", ":"), sort_keys=True)
 
 
 position()
