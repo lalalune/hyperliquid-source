@@ -278,7 +278,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     records = collect(args.target.read_bytes(), json.loads(args.spec.read_text(encoding='utf-8')))
-    args.output.write_text(json.dumps(records, indent=2) + '\n', encoding='utf-8', newline='\n')
+    args.output.write_text(json.dumps(records, indent=2, allow_nan=False) + '\n', encoding='utf-8', newline='\n')
     return 0
 
 
