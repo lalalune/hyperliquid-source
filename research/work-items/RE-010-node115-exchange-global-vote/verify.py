@@ -448,7 +448,7 @@ def main():
     print("Handler, members, trailing words:",record["events"],flush=True)
     record["limits"] = exercise_limit(trace,binary)
     print(len(record["limits"]),"large-tree cases, zero differences",flush=True)
-    text = json.dumps(record,indent=2)+"\n"
+    text = json.dumps(record,indent=2, sort_keys=True)+"\n"
     dest = HERE/"records.json"
     if args.save:
         dest.write_text(text)
