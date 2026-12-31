@@ -17,6 +17,24 @@ import random
 import struct
 import sys
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import elf_index  # noqa: E402
 
@@ -270,7 +288,7 @@ class Machine:
             if p66 and not w:
                 # 2-byte slot; upper 48 bits of the destination survive
                 # (for pop sp, of the already-incremented rsp).
-                v = self.pop(2)
+                v = _pop_strict(self, 2)
                 self.r[dst] = (self.r[dst] & ~0xffff & M64) | v
             else:
                 self.r[dst] = self.pop()
