@@ -173,7 +173,7 @@ def inspect(image, paths):
         alo = {0x29: "false", 0x4d: "batch", 0x80: "modify", 0x5b: "order", 0x30: "inner"}[a]
         rows.append(f"{i}\t{priority}\t{exempt}\t{alo}")
     report = dict(target_sha256=TARGET, records=records, existing_dispatch=reports)
-    return {"records.json": json.dumps(report, indent=2) + "\n", "rebuilt.hex": rebuilt.hex()+"\n",
+    return {"records.json": json.dumps(report, indent=2, sort_keys=True) + "\n", "rebuilt.hex": rebuilt.hex()+"\n",
             "dispatch.tsv": "\n".join(rows)+"\n"}
 
 
