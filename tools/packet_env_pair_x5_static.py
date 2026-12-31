@@ -470,7 +470,17 @@ def build_records(data):
 
 
 def canonical(records):
-    return json.dumps(records, indent=1, sort_keys=True) + '\n'
+    def _keys(value):
+        if type(value) is dict:
+            if any(type(k) is not str for k in value):
+                raise ValueError('canonical records require exact str keys')
+            for item in value.values():
+                _keys(item)
+        elif type(value) in (list, tuple):
+            for item in value:
+                _keys(item)
+    _keys(records)
+    return json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + '\n'
 
 
 def load_records():
