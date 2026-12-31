@@ -142,7 +142,7 @@ if __name__ == '__main__':
     print('RE-009 #3923',SHA)
     subprocess.run(['rustc','+1.95.0','-Vv'],check=True)
     code, report = replay(args.root.resolve())
-    for name, raw in [('bodies.bin',code), ('census.json',(json.dumps(report,indent=2)+'\n').encode())]:
+    for name, raw in [('bodies.bin',code), ('census.json',(json.dumps(report,indent=2, sort_keys=True)+'\n').encode())]:
         print(name,sha(raw))
         if args.write:
             (HERE/name).write_bytes(raw)
