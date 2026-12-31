@@ -193,7 +193,7 @@ class Trace(x.Machine):
         name = self.text(inner[0], ["invalid IPv4 address syntax"])
         string, ip = m.read(rows[1][0], 8), m.read(rows[2][0], 8)
         public = self.value(string, 0x2485330)
-        self.warning = self.text(self.regs[x.RSI], [name, json.dumps(public), self.value(ip, 0x24b8a80)])
+        self.warning = self.text(self.regs[x.RSI], [name, json.dumps(public, sort_keys=True), self.value(ip, 0x24b8a80)])
 
     def outcome(self, case):
         self.case, self.top = case, STATE+0x1000
@@ -396,8 +396,8 @@ def main():
     record = dict(target=x.SHA256, function=[hex(v) for v in FDE], cases=len(rows), outcomes=dict(sorted(counts.items())),
                   carried=carried, controls=controls(img, rows[:120]))
     print(len(record["controls"]), "byte patches each change outcomes")
-    lines = "".join(json.dumps(dict(case, want=want), separators=(",", ":"))+"\n" for case, want in rows)
-    for name, text in (("cases.jsonl", lines), ("records.json", json.dumps(record, indent=1)+"\n")):
+    lines = "".join(json.dumps(dict(case, want=want), separators=(",", ":"), sort_keys=True)+"\n" for case, want in rows)
+    for name, text in (("cases.jsonl", lines), ("records.json", json.dumps(record, indent=1, sort_keys=True)+"\n")):
         if save:
             (HERE/name).write_text(text)
         check((HERE/name).read_text() == text, name)
