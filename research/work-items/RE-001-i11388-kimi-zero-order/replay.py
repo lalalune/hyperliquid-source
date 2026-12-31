@@ -504,7 +504,7 @@ def main():
         "negative_controls": len(observed["negative_controls"]),
         "new_window_registered": False,
         "executed_probe": False,
-    }, indent=2))
+    }, indent=2), flush=True)
 
 
 if __name__ == "__main__":
