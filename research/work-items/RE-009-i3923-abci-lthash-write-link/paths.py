@@ -368,7 +368,7 @@ if __name__ == "__main__":
                 print(pc, data["name"], hex(data["pad"]), len(data["paths"]), "paths")
     print("PASS two links, entry mutations, rel32 edits, exchanged pads, short/header/action LSDA controls")
     path = HERE/("optional.json" if variant else "records.json")
-    data = json.dumps(report, indent=1)+"\n"
+    data = json.dumps(report, indent=1, sort_keys=True)+"\n"
     if "--save" in sys.argv[3:]:
         path.write_text(data)
     require(path.read_text() == data, "record drift")
