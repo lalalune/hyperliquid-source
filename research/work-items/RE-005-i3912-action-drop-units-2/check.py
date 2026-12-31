@@ -135,7 +135,7 @@ if __name__ == "__main__":
     if args.build:
         doc, blob = collect(args.build)
         if args.write:
-            meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+            meta.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
             data.write_bytes(blob)
         assert json.loads(meta.read_text()) == doc and data.read_bytes() == blob
     doc = json.loads(meta.read_text())
