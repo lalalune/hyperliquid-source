@@ -1427,6 +1427,8 @@ def main(argv=None):
     group.add_argument('--out', type=Path)
     group.add_argument('--check', type=Path)
     args = parser.parse_args(argv)
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     image = Image(BINARY.read_bytes())
     generated = build(image)
     if args.check is not None:
