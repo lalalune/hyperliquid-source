@@ -60,7 +60,7 @@ class ReuseCalleeAudit(unittest.TestCase):
     @unittest.skipUnless(NODE.exists(), "target binary not present")
     def test_table_recomputes_from_target(self):
         doc = self.audit.table(self.audit.Image(NODE.read_bytes()))
-        self.assertEqual(json.dumps(doc, indent=1) + "\n", (PACKET / "table.json").read_text())
+        self.assertEqual(json.dumps(doc, indent=1, sort_keys=True) + "\n", (PACKET / "table.json").read_text())
 
 
 if __name__ == "__main__":
