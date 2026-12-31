@@ -77,7 +77,7 @@ def dispatch(node, frames, records):
 def stable(report):
     # The object's own FDE length padding and CIE distance move with crate-hash
     # spelling. tree.unwind has already matched the CFI program to the node.
-    out = json.loads(json.dumps(report))
+    out = json.loads(json.dumps(report, sort_keys=True))
     for rec in out["records"].values():
         if "unwind" in rec:
             rec["unwind"][0] = rec["unwind"][0][16:].rstrip("0")
