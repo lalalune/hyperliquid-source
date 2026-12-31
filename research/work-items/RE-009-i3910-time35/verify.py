@@ -205,10 +205,10 @@ def main():
     parser.add_argument('--proposal',type=Path)
     args = parser.parse_args()
     blob, records, table, replacement = execute()
-    items = [(HERE/'placed.bin',blob),(HERE/'records.json',(json.dumps(records,indent=2)+'\n').encode()),
+    items = [(HERE/'placed.bin',blob),(HERE/'records.json',(json.dumps(records,indent=2, sort_keys=True)+'\n').encode()),
              (HERE/'fields.tsv',table.encode())]
     if args.proposal:
-        items.append((args.proposal,(json.dumps(replacement,indent=2)+'\n').encode()))
+        items.append((args.proposal,(json.dumps(replacement,indent=2, sort_keys=True)+'\n').encode()))
     for path, expected in items:
         if args.write:
             path.write_bytes(expected)
