@@ -18,7 +18,7 @@ def sha(b): return hashlib.sha256(b).hexdigest()
 def run(args):
     result=subprocess.run(args,cwd=R,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
     if result.returncode:
-        print(result.stdout,file=sys.stderr)
+        print(result.stdout,file=sys.stderr, flush=True)
         result.check_returncode()
     return result.stdout
 def hits(data, needle):
@@ -231,7 +231,7 @@ def main():
     if '--capture' in sys.argv:(P/'measurements.json').write_text(encoded)
     else:
         check_archive(result)
-        print('PASS pinned 15- and 16-digit CGU records, 8 record and 2 archive controls')
-    print('PASS target extent and overlapping SIMD copy; actual exchange object and linked relocations;',controls,'corruption controls; 2 metadata-normalization controls')
-    print('Static inspection only; no whole-function or pool-layout equivalence.')
+        print('PASS pinned 15- and 16-digit CGU records, 8 record and 2 archive controls', flush=True)
+    print('PASS target extent and overlapping SIMD copy; actual exchange object and linked relocations;',controls,'corruption controls; 2 metadata-normalization controls', flush=True)
+    print('Static inspection only; no whole-function or pool-layout equivalence.', flush=True)
 if __name__=='__main__':main()
