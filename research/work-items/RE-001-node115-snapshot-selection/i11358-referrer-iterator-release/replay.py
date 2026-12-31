@@ -52,7 +52,7 @@ assert record['relocations'] == [
 
 def compare(label,body):
     diff = [i for i,(a,b) in enumerate(zip(body,target,strict=True)) if a!=b]
-    print(label,sha256(body).hexdigest(),192-len(diff),diff)
+    print(label,sha256(body).hexdigest(),192-len(diff),diff, flush=True)
     return diff
 
 
@@ -66,7 +66,7 @@ for f,callee in [(0x1116ea8,0x24b66c0),(0x113b57c,0x2783ba0)]:
         n = rel['offset']
         assert trial[n-1:n+4] == bytes.fromhex('e800000000')
         trial[n:n+4] = pack('<i',callee+rel['addend']-(start+n))
-        print(hex(callee),n,trial[n:n+4].hex(),target[n:n+4].hex())
+        print(hex(callee),n,trial[n:n+4].hex(),target[n:n+4].hex(), flush=True)
     assert bool(compare(hex(callee),trial)) == (callee != 0x2783ba0)
 
 decode = m['decode']
@@ -158,15 +158,15 @@ def verify(words,program):
 for n,capacity in [(0,0),(0,4),(65,72),(145,173)]:
     _,words = m['intake']([m['row'](i,i) for i in range(n)],capacity)
     assert verify(words,prog) == 0
-    print('exhausted',n,words,dispose(words,None,prog))
+    print('exhausted',n,words,dispose(words,None,prog), flush=True)
 for k in range(17):
     rows = [m['row'](i,i,m['end'] if i==k else m['high']) for i in range(17)]
     _,words = m['intake'](rows,23)
     assert verify(words,prog) == 16-k
-    print('marker',k,words,'single failures',16-k)
+    print('marker',k,words,'single failures',16-k, flush=True)
     if k == 13:
         sample = words
-        print('middle failure',dispose(words,2,prog))
+        print('middle failure',dispose(words,2,prog), flush=True)
 
 for a,pos,d in [(0x282b7ec,-1,8),(0x282b7fb,2,1),(0x282b816,-1,8),
                 (0x282b827,-1,8),(0x282b833,-1,1),(0x282b865,-1,8),
@@ -177,6 +177,6 @@ for a,pos,d in [(0x282b7ec,-1,8),(0x282b7fb,2,1),(0x282b816,-1,8),
     try:
         verify(sample,prog | {a:decode(i)})
     except AssertionError:
-        print('rejected',hex(a),raw.hex(),i.mnemonic,i.op_str)
+        print('rejected',hex(a),raw.hex(),i.mnemonic,i.op_str, flush=True)
     else:
         raise AssertionError(hex(a))
