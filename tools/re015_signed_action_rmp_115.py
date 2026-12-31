@@ -29,6 +29,17 @@ import struct
 
 import sys
 
+
+def _exact_range(value):
+    # range(negative) is silently empty, so a negative count
+    # reads as zero iterations instead of refusing like any
+    # other out-of-range count. Counts are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('count is not an exact non-negative integer')
+    return range(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1590,7 +1601,7 @@ def sa_all_cases(per_body=sa_PER_BODY):
     out = []
     for va in sorted(sa_BODIES):
         stream = Stream(f"re015-signed-action-{va:x}")
-        out.extend(sa_make_case(stream, va, k) for k in range(per_body))
+        out.extend(sa_make_case(stream, va, k) for k in _exact_range(per_body))
     return out
 
 def sa_extents(image):
