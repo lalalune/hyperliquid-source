@@ -221,7 +221,13 @@ def disp_count(data, lo, hi, disp):
     _exact_int(disp, 'disp')
     if not 0 <= disp < (1 << 32):
         raise ValueError('disp must be a u32')
-    return read_va(data, lo, hi - lo).count(struct.pack('<I', disp))
+    blob = read_va(data, lo, hi - lo)
+    needle = struct.pack('<I', disp)
+    count, pos = 0, blob.find(needle)
+    while pos >= 0:
+        count += 1
+        pos = blob.find(needle, pos + 1)
+    return count
 
 
 FUNCTIONS = {DRIVER: 0x5a07eb6, STEP: 0x5a08f7c, TAG0_FN: 0x548660e}
