@@ -286,7 +286,7 @@ def main():
     print('totals',sum(r['before']['raw_equal_bytes'] for r in rows),len(placed))
     print('CIE, FDE and LSDA exact. Rejected shifts, wrong displacements and 32 alternate table placements.')
     out = dict(target_sha256=v.TARGET_SHA256,personality_slot=slot,source=str(BASE),records=rows)
-    files = {'placed.bin':placed,'records.json':(json.dumps(out,indent=1)+'\n').encode()}
+    files = {'placed.bin':placed,'records.json':(json.dumps(out,indent=1, sort_keys=True)+'\n').encode()}
     for key,b in files.items():
         if args.write:
             (HERE/key).write_bytes(b)
