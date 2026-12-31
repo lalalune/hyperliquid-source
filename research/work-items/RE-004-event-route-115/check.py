@@ -215,8 +215,8 @@ def main(directory, write):
     print("callers, imported and relative slots, f64 and fallback checked")
     extra = dict(target_sha256=c.DIGEST, support=helper)
     result = dict(target_sha256=c.DIGEST, records=[record])
-    for file, data in [("records.json", (json.dumps(result, indent=2)+"\n").encode()), ("bodies.bin", raw),
-                       ("forward.json", (json.dumps(extra, indent=2)+"\n").encode())]:
+    for file, data in [("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", raw),
+                       ("forward.json", (json.dumps(extra, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE / file).write_bytes(data)
         assert (HERE / file).read_bytes() == data
