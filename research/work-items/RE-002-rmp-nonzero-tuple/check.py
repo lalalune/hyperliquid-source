@@ -251,7 +251,7 @@ def main():
                   "helper comparisons", sum("helper_bytes" in r for r in x["relocations"]))
         print("u32 control", ctrl["raw_equal_bytes"], "raw, 27 fixed differences. Visitor extent", ctrl["visitor_extent"])
     doc = dict(target_sha256=SHA, records=records)
-    output = (json.dumps(doc, indent=2)+"\n").encode()
+    output = (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
     for name, value in (("bodies.bin", code), ("records.json", output)):
         if sys.argv[1:] == ["--write"]:
             (HERE/name).write_bytes(value)
