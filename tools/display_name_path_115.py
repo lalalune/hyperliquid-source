@@ -704,7 +704,7 @@ def generate(data, out):
         'branch_vector_count': len(vector_rows),
         'limits': 'Static byte evidence and a branch model; no captured executable was run.',
     }
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
     return summary
 
 
