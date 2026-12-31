@@ -93,6 +93,8 @@ def file_offset(data, sec, va, size):
             or not 0 <= va <= (1 << 64) - 1 or size < 0:
         raise ValueError('file_offset requires exact bytes data, dict section and int va/size')
     _section(sec, ('name', 'address', 'size', 'offset'))
+    # SHF_ALLOC only: a non-allocated section is not mapped at sh_addr.
+    require(sec.get('flags', 2) & 2, f'{va:#x}: section is not allocated')
     require(sec['address'] <= va and va + size <= sec['address'] + sec['size'],
             f'{va:#x}: span is outside {sec["name"]}')
     offset = sec['offset'] + va - sec['address']
@@ -151,7 +153,8 @@ def extract(data, *, expected_digest=TARGET_SHA256):
                 f'target size/SHA-256 mismatch: size={len(data)}, sha256={digest}')
 
     secs = sections(data)
-    text_sections = [s for s in secs if s['name'] == '.text' and s['type'] != 8]
+    # SHF_ALLOC only: a non-allocated .text is not mapped at sh_addr.
+    text_sections = [s for s in secs if s['name'] == '.text' and s['type'] != 8 and s.get('flags', 2) & 2]
     require(len(text_sections) == 1, 'expected one file-backed .text section')
     text = text_sections[0]
     fde_map = {fde['start']: fde['end'] for _, fdes in [eh_frame_records(data, secs)] for fde in fdes}
