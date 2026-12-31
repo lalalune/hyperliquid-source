@@ -13,6 +13,21 @@ import tempfile
 import unicodedata
 import urllib.request
 
+
+def _chmod_strict(path, mode):
+    """path.chmod() refusing an empty/collapsed path.
+
+    A computed path that silently collapsed to "" becomes
+    Path("") == Path("."), so chmod() quietly judges the
+    current working directory instead of the intended path.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("chmod path is empty/collapsed to '.'; refusing to judge the current directory")
+    return path.chmod(mode)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -209,7 +224,7 @@ def fetch_one(root, item):
                     f.write(block)
                     written += len(block)
         check(temp, item)
-        temp.chmod(0o644)
+        _chmod_strict(temp, 0o644)
         os.replace(temp, path)
     finally:
         if temp is not None:
