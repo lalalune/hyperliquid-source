@@ -194,5 +194,6 @@ def create_cipher(spec: str, out_slot):
     destroy = getattr(old, "destroy", None)
     if callable(destroy):
         destroy()
-        return out_slot[0], old
+        out_slot[0] = cipher
+        return cipher, old
     return cipher, old
