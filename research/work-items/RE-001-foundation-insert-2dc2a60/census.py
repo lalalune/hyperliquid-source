@@ -307,7 +307,7 @@ def main():
     if not qualified:
         return
     assert [r['start'] for r in records] == list(TARGETS)
-    doc = json.dumps(dict(target_sha256=SHA, records=records), indent=2)+'\n'
+    doc = json.dumps(dict(target_sha256=SHA, records=records), indent=2, sort_keys=True)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', bytes(blob))]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
