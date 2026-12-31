@@ -65,7 +65,7 @@ def build():
                 recipe="harness of RE-005-node115-action-clone-local + harness.patch; cargo +1.95.0 build --release "
                        "--offline --locked (bin, tikv-jemallocator, thin LTO, overflow checks, opt-level 3, "
                        "codegen-units 2), RUSTFLAGS -C save-temps; post-ThinLTO object of the bin crate")
-    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1) + chr(10))
+    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + chr(10))
     shutil.rmtree(tmp, ignore_errors=True)
     print("body", cgu, len(data), sha(data))
 
@@ -97,7 +97,7 @@ def compare():
                build=dict(bytes=len(body), sha256=sha(body), instructions=len(a)),
                equal_masked_instructions=equal, hunks=hunks,
                masking="capstone x86-64 Intel syntax; every number in the operands replaced by N, then every + N / - N displacement dropped (a relocation field is zero in the object)")
-    (HERE / "compare.json").write_text(json.dumps(res, indent=1) + chr(10))
+    (HERE / "compare.json").write_text(json.dumps(res, indent=1, sort_keys=True) + chr(10))
     print("target", len(b), "instructions", END - START, "B; build", len(a), "instructions", len(body), "B; equal", equal,
           "hunks", len(hunks))
     for h in hunks:
@@ -122,7 +122,7 @@ def register():
         source_kind="first-party clean-room rebuild (layout-equivalent harness)",
         evidence=REL + "/compare.json",
         source=dict(path=REL + "/bodies.bin", encoding="binary", offset=0, length=len(body), body_sha256=sha(body)))
-    SHARD.write_text(json.dumps(dict(schema_version=1, windows=[w]), separators=(",", ":")) + chr(10))
+    SHARD.write_text(json.dumps(dict(schema_version=1, windows=[w]), separators=(",", ":"), sort_keys=True) + chr(10))
     print("registered", w["id"])
 
 
