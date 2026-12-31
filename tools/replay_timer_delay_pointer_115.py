@@ -10,6 +10,26 @@ import subprocess
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-017-node115-replay-timer-delay-pointer'
@@ -30,8 +50,8 @@ def _pinned(name, expected):
     # named another digest/commit as node #115, or a
     # dropped window crashed raw on the anchor read;
     # deleted, they crashed raw.
-    if type(globals().get(name)) is not type(expected) or \
-            globals().get(name) != expected:
+    if type(_get_strict(globals(), name)) is not type(expected) or \
+            _get_strict(globals(), name) != expected:
         raise ValueError("%s constant is not the pinned value" % name)
 
 
@@ -115,7 +135,7 @@ def verify(data, authenticate=True):
     for name, expected in anchors.items():
         insns = windows[name]['instructions']
         for pc, pair in expected.items():
-            insn = insns.get(pc)
+            insn = _get_strict(insns, pc)
             if insn is None or (insn.mnemonic, insn.op_str) != pair:
                 raise ValueError(f'{name} instruction changed at {pc:#x}')
 
@@ -148,7 +168,7 @@ def verify(data, authenticate=True):
     result_windows = {}
     for name, record in windows.items():
         insns = record['instructions']
-        selected = anchors.get(name, {})
+        selected = _get_strict(anchors, name, {})
         result_windows[name] = {
             'start': record['start'], 'end': record['end'],
             'file_offset': record['file_offset'],
