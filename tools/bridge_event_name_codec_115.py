@@ -678,6 +678,13 @@ def lossy(text):
 
 def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
+    # Only the pinned visitor shapes exist (VISITORS: kind
+    # str/bytes, form result/tagged): an unknown kind fell
+    # into the bytes/lossy arm and an unknown form into the
+    # tagged encoding, so a misspelled visitor reported an
+    # outcome no pinned visitor produces.
+    if kind not in ('str', 'bytes') or form not in ('result', 'tagged'):
+        raise ValueError('recon_visitor requires a pinned kind/form')
     tag = classify(text, names)
     if tag is not None:
         return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
