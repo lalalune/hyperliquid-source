@@ -164,7 +164,7 @@ def replacements(path, doc):
                          source_kind="Rust compiler record placed with adjacent dispatch or unwind references",
                          boundary_basis="Complete compiler section or FDE qualified by neighboring records"))
     refs = {str(base/n): sha((HERE/n).read_bytes()) for n in ("records.json", "placed.bin", "data.bin")}
-    path.write_text(json.dumps(dict(windows=rows, data_windows=data, evidence_sha256=refs), indent=2)+"\n")
+    path.write_text(json.dumps(dict(windows=rows, data_windows=data, evidence_sha256=refs), indent=2, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
@@ -173,7 +173,7 @@ if __name__ == "__main__":
     parser.add_argument("--replacements", type=Path)
     args = parser.parse_args()
     doc, code, data = run()
-    for name, blob in (("records.json", (json.dumps(doc, indent=2)+"\n").encode()),
+    for name, blob in (("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()),
                        ("placed.bin", code), ("data.bin", data)):
         if args.write:
             (HERE/name).write_bytes(blob)
