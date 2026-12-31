@@ -10,6 +10,23 @@ four gate shapes and the three instrumented timed-lock helpers, all
 against the pinned binary evidence.
 """
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 # --- StatsLevel (v8.1.1 statistics.h L1079-1117) -------------------------
 K_DISABLE_ALL = 0
 K_EXCEPT_HISTOGRAM_OR_TIMERS = 1
@@ -177,7 +194,7 @@ class Statistics:
         # 0x606ff06/0x606ff38 (0x606fef0) and 0x606ffe1/0x607002d (0x606ffd0):
         # value arrives in %rdx and is forwarded in %rsi (uint64_t, never %xmm0).
         value = _qword(value)
-        self.hists.setdefault(hist_id, []).append(value)
+        _setdefault_strict(self.hists, hist_id, []).append(value)
         if not _is_null_qword(self.delegate) and hist_id <= HIST_ID_MAX:
             self.delegate.record_hist(hist_id, value)
         return True
