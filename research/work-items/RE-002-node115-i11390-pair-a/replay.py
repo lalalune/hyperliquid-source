@@ -343,7 +343,7 @@ result = dict(target_sha256=SHA, source_sha256=digest((P/"probe.rs").read_bytes(
               object_sha256=digest(one), control_hex=small.hex(), **meta, relocations=refs,
               roles=roles, helpers=helpers, records=records)
 for name, content in [("body.bin",body),("records.json",result),("candidate.json",dict(windows=candidates))]:
-    data = content if isinstance(content,bytes) else (json.dumps(content,indent=2)+"\n").encode()
+    data = content if isinstance(content,bytes) else (json.dumps(content,indent=2, sort_keys=True)+"\n").encode()
     if sys.argv[1:]:
         (P/name).write_bytes(data)
     assert (P/name).read_bytes() == data, name
