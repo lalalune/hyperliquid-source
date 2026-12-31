@@ -28,6 +28,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -365,7 +385,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1409,7 +1429,7 @@ def arg_ptr(m, v):
 
 
 def who(v):
-    return {VEC_AT: "vec", SVEC_AT: "vec", SER_AT: "ser"}.get(v, ("ptr", v))
+    return _get_strict({VEC_AT: "vec", SVEC_AT: "vec", SER_AT: "ser"}, v, ("ptr", v))
 
 
 def text_at(m, ptr, n):
@@ -1788,7 +1808,7 @@ def header_ops(insns):
 def body_row(image, ext, va):
     insns = sweep(image, va, ext[va])
     calls = direct_calls(image, va, ext[va])
-    role_of = {v: r for r, v in ROLE_VA[FAMILY_OF.get(va, "a")].items()}
+    role_of = {v: r for r, v in ROLE_VA[_get_strict(FAMILY_OF, va, "a")].items()}
     role_of.update({v: "helper_" + n for n, v in HELPERS.items()})
     role_of.update({image.word(g): n for g, n in JSON_PANICS.items()})
     role_of[image.word(MEMCPY_GOT)] = "memcpy"
@@ -1796,7 +1816,7 @@ def body_row(image, ext, va):
     leas = [(v + f["len"] + f["rm"][4]) & M64 for v, f in insns
             if f["op"] == 0x8d and f["rm"][0] == "m" and f["rm"][1] == "rip"]
     return {"end": ext[va], "size": ext[va] - va, "insns": len(insns), "leas": leas,
-            "calls": [(v, how, t, role_of.get(t, "?")) for v, how, t in calls],
+            "calls": [(v, how, t, _get_strict(role_of, t, "?")) for v, how, t in calls],
             "names": names, "inline": inline_names(image, insns), "flags": flag_tests(insns),
             "header": header_ops(insns)}
 
@@ -1931,7 +1951,7 @@ def byte_sites(image, ext, reached):
                 continue
             if v in EQUIVALENT_SITES:
                 continue
-            sites.append({"body": owner, "insn": v, "at": at, "old": raw[at - v], "xor": SITE_XOR.get(v, 0x01)})
+            sites.append({"body": owner, "insn": v, "at": at, "old": raw[at - v], "xor": _get_strict(SITE_XOR, v, 0x01)})
     return sites
 
 
@@ -2007,7 +2027,7 @@ def generate(out, scale=1.0):
         flags = ",".join(f"+{o:#x}=={i}" for _, o, i in r["flags"]) or "-"
         texts = ",".join([n for _, _, n in r["names"]] + [f"imm:{n}" for _, n in r["inline"]]) or "-"
         hdr = "/".join(",".join(f"{x:#x}" for x in part) or "-" for part in r["header"])
-        lines.append(f"{va:#x}\t{BODY_NAME.get(va) or HELPER_NAME[va]}\t{r['end']:#x}\t{r['size']}\t{r['insns']}\t{hit}\t{flags}\t{texts}"
+        lines.append(f"{va:#x}\t{_get_strict(BODY_NAME, va) or HELPER_NAME[va]}\t{r['end']:#x}\t{r['size']}\t{r['insns']}\t{hit}\t{flags}\t{texts}"
                      f"\t{hdr}")
         for v, f in insns:
             if v not in reached:
