@@ -132,7 +132,7 @@ def main():
                   cie=cie.hex(), tuple_high_hex=neg.hex(), copy_caller_hex=alternative.hex(), caller=parent['symbol'])
     doc = dict(target_sha256=target.SHA256, records=[record],
                source_sha256=pretty.sha((ROOT/'work/fees-day-pretty/array.rs').read_bytes()))
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', body)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', body)]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
