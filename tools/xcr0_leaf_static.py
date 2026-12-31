@@ -221,7 +221,7 @@ def generate(binary,output):
                 if not set(required)<=set(ins):
                     raise ValueError('xcr0 consumer trace site not native instruction start')
     (output/'frames.txt').write_bytes(('\n'.join(lines)+'\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report,indent=2)+'\n').encode('utf-8'))
+    (output/'records.json').write_bytes((json.dumps(report,indent=2, allow_nan=False)+'\n').encode('utf-8'))
     return report
 
 
@@ -230,4 +230,4 @@ if __name__=='__main__':
     p.add_argument('--binary',type=Path,default=TARGET)
     p.add_argument('--output',type=Path,default=ROOT/'work/xcr0-leaf115')
     args=p.parse_args();report=generate(args.binary,args.output)
-    print(json.dumps({'functions':len(report['owners']),'bytes':sum(x['bytes'] for x in report['owners']),'executed':False}))
+    print(json.dumps({'functions':len(report['owners']),'bytes':sum(x['bytes'] for x in report['owners']),'executed':False}, allow_nan=False))
