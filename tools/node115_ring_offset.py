@@ -76,6 +76,8 @@ def decode(body):
 
 
 def offset(va):
+    if type(va) is not int or not TEXT_START <= va < TEXT_END:
+        raise ValueError('VA is outside .text')
     return TEXT_OFFSET + va - TEXT_START
 
 
