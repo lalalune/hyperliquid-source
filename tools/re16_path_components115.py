@@ -25,6 +25,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -432,7 +452,7 @@ def compare_next_back(res, cbuf, path, front, back, root, want, sites):
     ok = ok and struct.unpack_from("<Q", cbuf, 0)[0] == PATH_AT + PRE and base.u(cbuf, 8, 8) == n \
         and cbuf[0x38] == f and cbuf[0x39] == b and cbuf[0x3a] == root
     names = {6: "RootDir", 7: "CurDir", 8: "ParentDir", 9: "Normal", 0x0a: "None"}
-    text = f"{names.get(tag, hex(tag))} len={n} state={f}{b}"
+    text = f"{_get_strict(names, tag, hex(tag))} len={n} state={f}{b}"
     if comp is not None and comp[0] in (8, 9):
         text += f" piece={comp[1]}+{comp[2]}"
     return ok, text if ok else f"MISMATCH want={want} tag={tag:#x} len={base.u(cbuf, 8, 8)} state={cbuf[0x38]}{cbuf[0x39]}"
@@ -539,7 +559,7 @@ def generate(out):
     for i, case, ok, text in rows:
         kind, path, front, back, root, _, tag = case
         key = kind + "/" + tag + "/" + text.split(" ")[0].split("=")[0].split(":")[0]
-        classes[key] = classes.get(key, 0) + 1
+        classes[key] = _get_strict(classes, key, 0) + 1
         lines.append(f"{i}\t{kind}\t{tag}\t{front}\t{back}\t{root}\t{path.hex() or '-'}\t{text}\t{'yes' if ok else 'NO'}")
     (out / "cases.tsv").write_text("\n".join(lines) + "\n")
     (out / "outcome-classes.tsv").write_text(
