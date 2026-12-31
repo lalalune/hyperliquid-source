@@ -172,5 +172,5 @@ if __name__ == "__main__":
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, name)
-        print(sha(data), name)
-    print(doc["records"][0]["comparison"])
+        print(sha(data), name, flush=True)
+    print(doc["records"][0]["comparison"], flush=True)
