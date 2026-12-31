@@ -713,7 +713,7 @@ def main() -> None:
             "vectors_tsv_sha256": hashlib.sha256(tsv_text.encode()).hexdigest(),
             "byte_patch_controls": 8,
         }
-        SUMMARY_PATH.write_text(json.dumps(summary, indent=2) + "\n")
+        SUMMARY_PATH.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
         print(f"Generated {len(rows)} live emulated #115 evm vectors into {VECTORS_PATH.name}")
         return
 
