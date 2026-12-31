@@ -25,6 +25,11 @@ _cache = {}
 
 
 def _read(path):
+    # Row paths are repository-relative evidence paths: an
+    # absolute or .. path read bytes outside the tree and
+    # compared a packet against a foreign file.
+    if type(path) is not str or not path or path.startswith('/') or '..' in path.split('/'):
+        raise ValueError('packet path must stay inside the repository')
     if path not in _cache:
         _cache[path] = (ROOT / path).read_bytes()
     return _cache[path]
