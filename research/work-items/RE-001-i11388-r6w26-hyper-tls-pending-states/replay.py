@@ -120,5 +120,5 @@ def main():
     rawpath=P/'native.txt'
     if rawpath.exists():require(rawpath.read_text()==evidence,'raw replay differs')
     else:rawpath.write_text(evidence)
-    print(f'PASS #115 FDE {START:x}..{END:x}: {len(body)} bytes, {len(ins)} instructions; 3 dispatch tables; 2 store projections; 3 controls; two identical Rust objects. No captured execution.')
+    print(f'PASS #115 FDE {START:x}..{END:x}: {len(body)} bytes, {len(ins)} instructions; 3 dispatch tables; 2 store projections; 3 controls; two identical Rust objects. No captured execution.', flush=True)
 if __name__=='__main__':main()
