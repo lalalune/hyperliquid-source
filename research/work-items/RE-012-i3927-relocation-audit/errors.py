@@ -87,7 +87,7 @@ def main():
         with tempfile.TemporaryDirectory() as folder:
             results[packet] = recover(image, packet, wanted, Path(folder))
     path = HERE / "errors.json"
-    payload = (json.dumps(dict(target=SHA256, builds=results), indent=2)+"\n").encode()
+    payload = (json.dumps(dict(target=SHA256, builds=results), indent=2, sort_keys=True)+"\n").encode()
     if sys.argv[1:] == ["--write"]:
         path.write_bytes(payload)
     require(path.read_bytes() == payload, "error table evidence")
