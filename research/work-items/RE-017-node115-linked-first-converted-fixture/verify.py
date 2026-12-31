@@ -86,7 +86,7 @@ def verify(scratch, operations, fixture_args):
     require([item["outcome"] for item in report["cursor"]] == ["skipped"] * 9 + ["converted"]
             and report["selected_wire_header"]["round"] == 50
             and report["selected_root_comparison"]["selected_checks_pass"], "converted Context case mismatch")
-    print(json.dumps(report))
+    print(json.dumps(report, sort_keys=True))
 
     modified = list(spec["records"])
     record = (scratch / modified[3]["path"]).read_bytes()
@@ -123,6 +123,6 @@ if __name__ == "__main__":
                 report = run(args.case.resolve(), args.case_sha, scratch, *operations)
             except (ValueError, KeyError, TypeError, OverflowError, OSError, subprocess.SubprocessError) as error:
                 parser.error(str(error))
-            print(json.dumps(report))
+            print(json.dumps(report, sort_keys=True))
             raise SystemExit(0 if report["selected_root_comparison"]["selected_checks_pass"] else 1)
         verify(scratch, operations, fixture_args)
