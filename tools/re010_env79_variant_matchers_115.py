@@ -39,6 +39,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -370,7 +390,7 @@ def decode(img, va):
         ins.op = 'int3'
     elif op == 0xff:
         reg, rm = modrm()
-        ins.op = {4: 'jmpr', 2: 'callr'}.get(reg & 7)
+        ins.op = _get_strict({4: 'jmpr', 2: 'callr'}, reg & 7)
         if ins.op is None:
             raise Fault(f'unsupported ff form at {va:#x}')
         ins.a, ins.w = rm, 64
@@ -442,7 +462,7 @@ class Machine:
         for _ in range(STEP_LIMIT):
             if not self.start <= pc < self.end:
                 raise Fault(f'left function at {pc:#x}')
-            ins = self.cache.get(pc)
+            ins = _get_strict(self.cache, pc)
             if ins is None:
                 ins = self.cache[pc] = decode(self.img, pc)
             self.trace.append(pc)
@@ -630,7 +650,7 @@ class Machine:
     def call(self, ins, nxt):
         if ins.op == 'callr':
             slot = self.addr(ins.a, nxt)
-            target = self.img.relative.get(slot)
+            target = _get_strict(self.img.relative, slot)
             if self.kind != 'bytes':
                 raise Fault(f'indirect call through {slot:#x} in a visit_str matcher')
             if slot == LOSSY_SLOT and target == LOSSY_TARGET:
@@ -865,7 +885,7 @@ def generate(out_dir):
     img = Image(data)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    if img.relative.get(LOSSY_SLOT) != LOSSY_TARGET or img.relative.get(FREE_SLOT) != FREE_TARGET:
+    if _get_strict(img.relative, LOSSY_SLOT) != LOSSY_TARGET or _get_strict(img.relative, FREE_SLOT) != FREE_TARGET:
         raise Fault('GOT slot targets differ')
     _, fdes = eh_frame_records(data)
     summary = {'binary_sha256': SHA256, 'error_ctor': f'{ERROR_CTOR:#x}',
@@ -922,7 +942,7 @@ def generate(out_dir):
         if len(disp) != 1 or disp[0].op != 'callr':
             raise Fault(f'decoder {decoder:#x}+{DISPATCH_CALL_OFFSET} is not an indirect call')
         slot = disp[0].a[4] + disp_va + disp[0].size if disp[0].a[5] else None
-        if slot != DISPATCH_SLOT or img.relative.get(slot) != DISPATCH_TARGET:
+        if slot != DISPATCH_SLOT or _get_strict(img.relative, slot) != DISPATCH_TARGET:
             raise Fault(f'decoder {decoder:#x} dispatch slot does not resolve to {DISPATCH_TARGET:#x}')
         bind_rows.append(f'{decoder:#x}\t{DECODER_BYTES}\t{DISPATCH_CALL_OFFSET}\t{disp_va:#x}\t{DISPATCH_TARGET:#x}\t'
                          f'visit_u64 dispatcher via GOT {DISPATCH_SLOT:#x} ({label})')
@@ -965,7 +985,7 @@ def generate(out_dir):
                 mismatch += got != reconstructed_match(s, vtable)
                 got_all.append(got)
                 for pc in set(m.trace):
-                    executed[pc] = executed.get(pc, 0) + 1
+                    executed[pc] = _get_strict(executed, pc, 0) + 1
                 if ckind == 'exact':
                     st = [pc for pc in m.trace if cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16]
                     if len(st) != 1:
@@ -981,7 +1001,7 @@ def generate(out_dir):
                     unwind_mismatch += got != want
                     unwinds.append((ckind, s, got, want))
                     for pc in set(m.trace):
-                        executed[pc] = executed.get(pc, 0) + 1
+                        executed[pc] = _get_strict(executed, pc, 0) + 1
                 for ckind, s, got, want in unwinds:
                     unwind_rows.append(f'{label}\t{ckind}\t{s.hex()}\t{len(s)}\t{fmt(want)}\t{"=" if got == want else fmt(got)}')
                 for c in sites:
@@ -1003,7 +1023,7 @@ def generate(out_dir):
                     table_rows.append(f'{label}\t{kind}\t{lea_va:#x}\t{table:#x}\t{e}\t{t:#x}\t{role}')
             unexecuted = [f'{i.va:#x}' for i in insns if i.va not in executed and i.op != 'int3']
             for ins in insns:
-                insn_rows.append(f'{label}\t{kind}\t{ins.va:#x}\t{ins.raw.hex()}\t{ins.op}\t{executed.get(ins.va, 0)}')
+                insn_rows.append(f'{label}\t{kind}\t{ins.va:#x}\t{ins.raw.hex()}\t{ins.op}\t{_get_strict(executed, ins.va, 0)}')
             n_cases = sum(1 for g in got_all if g is not None)
             fn = {'enum': label, 'kind': kind, 'start': f'{start:#x}', 'fde_end': f'{end:#x}', 'bytes': end - start,
                   'instructions': len(insns), 'int3_padding': sum(1 for i in insns if i.op == 'int3'),
