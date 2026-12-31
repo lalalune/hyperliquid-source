@@ -44,7 +44,7 @@ def symbols(out, pattern, folder="obj"):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -103,17 +103,17 @@ def run(out):
                 assert struct.unpack("<QII", read(loc+8, 16)) == (95, line, column)
                 assert read(links[loc], 95) == (
                     b"/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs")
-                print("tree PC32", off, hex(loc), "navigate.rs", line, column)
+                print("tree PC32", off, hex(loc), "navigate.rs", line, column, flush=True)
             assert body[:507] == actual[:507] and body[511:522] == actual[511:522] and body[526:] == actual[526:]
         else:
             assert body == actual
-        print("linked helper", hex(addr), size, sha(read(addr, size)))
+        print("linked helper", hex(addr), size, sha(read(addr, size)), flush=True)
     target_tree = read(tree, 534)
     assert list(candidates) == [layout(target_tree)] == [(4, 0x110, 0x13e)]
     obj, sym, child, helper = candidates[layout(target_tree)]
     assert sym["st_info"]["bind"] == "STB_LOCAL"
-    print(hex(a), "sampler calls", [hex(c) for c in CALLS], "tree", hex(tree), layout(target_tree))
-    print("next local miss", len(helper), "vs", len(target_tree))
+    print(hex(a), "sampler calls", [hex(c) for c in CALLS], "tree", hex(tree), layout(target_tree), flush=True)
+    print("next local miss", len(helper), "vs", len(target_tree), flush=True)
     rows, blob = [], b""
     sec = obj.get_section(sym["st_shndx"])
     raw = sec.data()
@@ -144,7 +144,7 @@ def run(out):
     native = read(a, end-a)
     exception = read(lsda, len(table)) if lsda else b""
     metrics = check(a, raw, fields, table, native, exception)
-    print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table))
+    print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table), flush=True)
     cases = [(0, "instruction"), (None, "extent")] + [(-1, "exception table")] * bool(lsda)
     cases.extend((r["offset"], "destination") for r in fields)
     for pos, reason in cases:
@@ -161,7 +161,7 @@ def run(out):
             assert str(e) == reason
         else:
             raise AssertionError("accepted corruption")
-    print("rejected", len(cases), "mutations")
+    print("rejected", len(cases), "mutations", flush=True)
     rows.append(dict(start=a, end=end, fde=fde["fde"], source_offset=len(blob), symbol=sym.name,
                      target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics,
                      relocations=fields, lsda_va=lsda, lsda=table.hex(), parent=PARENT, callers=CALLS,
@@ -172,7 +172,7 @@ def run(out):
     other = read(TWIN, 690)
     check(TWIN, raw, fields, table, other, read(0x3f79d8, len(table)))
     assert other != native
-    print(hex(TWIN), "also matches including destinations and LSDA, excluded")
+    print(hex(TWIN), "also matches including destinations and LSDA, excluded", flush=True)
     return blob, dict(target_sha256=prior.SHA, records=rows)
 
 
