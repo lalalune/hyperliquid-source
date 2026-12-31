@@ -38,7 +38,7 @@ def data(ins):
             va = a.ref(i)
             n = len(keys[len(values)+4])
             values.append(a.image[va:va+n].decode())
-            print('data', hex(va), values[-1])
+            print('data', hex(va), values[-1], flush=True)
     return values
 
 
@@ -54,7 +54,7 @@ for key, mark, stores in zip(keys[:4], [0x25ddfac,0x25de009,0x25de064,0x25de0ea]
         assert i.mnemonic == 'mov' and i.disp >= 0
         out[i.disp:i.disp+i.imm_size] = i.bytes[i.imm_offset:]
     assert out == key.encode()
-    print('inline', hex(mark), key, out.hex())
+    print('inline', hex(mark), key, out.hex(), flush=True)
 
 # The first four source key calls correspond to fixed-string stores in the target.
 string, fmt, free = 0x25e8bf0, 0x64e5bd8, 0x64df4a0
@@ -93,7 +93,7 @@ def closure(o, fields):
         assert o.get_section(sym['st_shndx']).data()[sym['st_value']:][:len(key)] == key
         ins = a.body(va)
         assert key in b''.join(i.bytes[i.imm_offset:] for i in ins if i.mnemonic.startswith('mov') and i.imm_size)
-        print('nested key',key,hex(va))
+        print('nested key',key,hex(va), flush=True)
     got = {fmt:0x44a61d0,free:0x635de30,0x64e4d08:0x2eabb50}
     dyn = a.elf.get_section_by_name('.rela.dyn')
     assert [(r['r_offset'],r['r_addend']) for r in dyn.iter_relocations()
@@ -104,25 +104,25 @@ def closure(o, fields):
         placed = bytearray(raw)
         expected = a.image[va-4096:va-4096+len(raw)]
         a.body(va,len(raw))
-        print('adapter',hex(va),a.sha(raw),raw.hex(),expected.hex())
+        print('adapter',hex(va),a.sha(raw),raw.hex(),expected.hex(), flush=True)
         for (off,t,d,s),edge in zip(a.relocations(o,sec),edges,strict=True):
             sym = s.name or o.get_section(s['st_shndx']).name
             assert labels[edge] in sym and (t,d)==(9 if edge in got else 4,-4)
             assert raw[off:off+4] == bytes(4)
             struct.pack_into('<i',placed,off,edge-va-off-4)
-            print(off,t,sym,hex(edge))
+            print(off,t,sym,hex(edge), flush=True)
         assert placed == expected
         for i in range(len(raw)):
             bad = placed.copy()
             bad[i] ^= 1
             assert bad != expected
-        print('raw',sum(x==y for x,y in zip(raw,expected)),'placed and rejected',len(raw))
+        print('raw',sum(x==y for x,y in zip(raw,expected)),'placed and rejected',len(raw), flush=True)
 
 
 def compare(negative):
     o, sec, name = a.function('..Record$')
     raw = sec.data()
-    print('source', name, len(raw), a.sha(raw))
+    print('source', name, len(raw), a.sha(raw), flush=True)
     ins = list(a.md.disasm(raw, 0))
     assert ins[-1].address+ins[-1].size == len(raw) == 982
     if not negative:
@@ -149,11 +149,11 @@ def compare(negative):
         else:
             assert names[v or string] in label
         if not negative:
-            print('source call',hex(i.address),label,hex(v) if v else 'inline key')
+            print('source call',hex(i.address),label,hex(v) if v else 'inline key', flush=True)
     assert not refs and sites == plan and len(set(fields.values())) == 6
     if not negative:
         closure(o, fields)
-    print('offsets',layout(ins),'keys',strings)
+    print('offsets',layout(ins),'keys',strings, flush=True)
     return layout(ins), strings
 
 
@@ -163,5 +163,5 @@ a.objects = [a.ELFFile(a.io.BytesIO(p.read_bytes())) for p in
 bad, altered = compare(True)
 assert bad == offsets[:3]+[104,96]+offsets[5:]
 assert altered == keys[:7]+['triggerPy']+keys[8:]
-print('rejected swapped price and size and changed trigger key')
-print('target',1401,'source',982,'aligned credit',0)
+print('rejected swapped price and size and changed trigger key', flush=True)
+print('target',1401,'source',982,'aligned credit',0, flush=True)
