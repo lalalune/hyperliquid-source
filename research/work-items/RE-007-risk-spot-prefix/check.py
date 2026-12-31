@@ -103,7 +103,7 @@ def main():
     result = dict(target_sha256=elf.TARGET_SHA256, start=VA, end=VA+size,
                   target_body_sha256=elf.sha(captured), source_body_sha256=elf.sha(built),
                   source_length=len(built), symbol="collect_rows", object_rela=fields)
-    for name, data in [("records.json", (json.dumps(result, indent=2)+"\n").encode()), ("bodies.bin", built)]:
+    for name, data in [("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", built)]:
         path = Path(__file__).with_name(name)
         if sys.argv[3:] == ["--write"]:
             path.write_bytes(data)
