@@ -136,7 +136,7 @@ def main():
     print("width differences", diff)
     check(len(diff) == 2 and all(not any(o <= i < o+4 for o, *_ in rows) for i in diff), "width swap")
     doc = dict(windows=windows, records=records, target=dict(sha256=SHA), width_differences=diff)
-    files = {"windows.json": (json.dumps(doc, indent=2)+"\n").encode(), "bodies.bin": bodies,
+    files = {"windows.json": (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode(), "bodies.bin": bodies,
              "placed.bin": placed}
     for key, content in files.items():
         if args.write:
