@@ -45,7 +45,7 @@ def build(rustc, output):
     # spelling silently left 'cadence' unused, the mutant compile
     # then failed under -D warnings, and the stranded output made
     # every retry fail with 'output must be new'.
-    source = (COMPONENT / 'lib.rs').read_text()
+    source = (COMPONENT / 'lib.rs').read_text(encoding="utf-8")
     for name, before, after in MUTATIONS:
         need(source.count(before) == 1, 'compiled mutation binding')
     need(source.count('|cadence|') == 1, 'compiled mutation binding')
@@ -55,9 +55,9 @@ def build(rustc, output):
     subprocess.run([sys.executable, str(ROOT / 'tools/exchange_freeze_115_freeze.py'), str(replay)], check=True)
     for file in ('owners.json', 'native-controls.json', 'selected-instructions.json'):
         need((replay / file).read_bytes() == (PACKET / file).read_bytes(), 'native evidence differs: ' + file)
-    freeze = json.loads((PACKET / 'FREEZE.json').read_text())
+    freeze = json.loads((PACKET / 'FREEZE.json').read_text(encoding="utf-8"))
     need(not freeze['new115_source_exists'], 'expected pre115source freeze')
-    current = json.loads((replay / 'FREEZE.json').read_text())
+    current = json.loads((replay / 'FREEZE.json').read_text(encoding="utf-8"))
     for field in freeze:
         if field != 'new115_source_exists':
             need(current[field] == freeze[field], 'freeze differs: ' + field)
