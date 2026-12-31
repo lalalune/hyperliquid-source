@@ -23,6 +23,15 @@ FLAGS = ["--edition=2021", "-O", "-C", "overflow-checks=yes"]
 LIBS = ("chrono", "anyhow", "bytes", "rmp_serde", "serde_json")
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class RustcSpec(Spec):
     @property
     def build(self):
@@ -120,7 +129,7 @@ SPEC = RustcSpec(
 def jump_table_control():
     """Moving one jump-table entry by one byte, or dropping one, must fail the check."""
     node = rebuild_match.Node()
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_223_0204)
     blob = (HERE / "bodies.bin").read_bytes()
     rebuild_match.check(SPEC, node, doc, blob)
     rows = [r for r in doc["records"][0]["relocations"] if r["constant"] and "jump_table" in r["constant"]]
