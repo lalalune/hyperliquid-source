@@ -122,6 +122,8 @@ def read_va(data, va, size):
 
 
 def rip_target(data, va, prefix, length):
+    if type(prefix) is not bytes or type(length) is not int or length < len(prefix) + 4:
+        raise ValueError('rip_target requires exact bytes prefix and length covering prefix+disp32')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
