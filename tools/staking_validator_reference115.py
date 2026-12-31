@@ -348,6 +348,73 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] == 0xFD and window[pos + 2] == 0x08 and window[pos + 3] == 0x42:
+        # AVX512F VGETEXPPD, the unmasked EVEX.128
+        # form (EVEX.128.66.0F38.W1 42 /r, pp=66,
+        # m-mmmm=0F38; P1 exactly 0xFD fixes W=1,
+        # EVEX.vvvv=1111 and pp=66, P2 exactly 0x08
+        # fixes z=0, L'L=00, EVEX.b=0, EVEX.V'=1,
+        # aaa=0): the destination is the ModRM reg
+        # field and the source the r/m field, an
+        # xmm register or mem128 (disp8 scaled by
+        # 16). Registers above xmm15 (EVEX.R/R' or
+        # B/X extension) are rejected, as only
+        # xmm0-15 are modelled. Masked, EVEX.256/
+        # 512, broadcast/SAE, W=0 (vgetexpps),
+        # opcode 43 and xmm16-31 forms execute
+        # natively as separate variants; pp other
+        # than 66, m-mmmm other than 0F38, L'L=11,
+        # z without a mask, EVEX.vvvv other than
+        # 1111, EVEX.V'=0, another opcode, and a
+        # legacy prefix or REX before the EVEX
+        # prefix are native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vgetexppd register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vgetexppd register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vgetexppd", ("x", dest), operand, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1482,6 +1549,37 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vgetexppd":
+            # AVX512F VGETEXPPD (EVEX.128.66.0F38.W1
+            # 42 /r, unmasked): unbiased exponent of
+            # each packed double-precision lane as a
+            # double, sign ignored. Normal lanes give
+            # exponent field minus 1023; denormals
+            # give the exponent of the highest set
+            # fraction bit (down to -1074); signed
+            # zero gives -inf, signed infinity gives
+            # +inf, and a NaN is quieted with sign
+            # and payload preserved. The source is
+            # read before the destination write.
+            src = self.vector(row.b)
+            result = 0
+            for lane in range(2):
+                a = (src >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF
+                exp = (a >> 52) & 0x7FF
+                frac = a & 0x000FFFFFFFFFFFFF
+                if exp == 0x7FF:
+                    lane_bits = (a | 0x0008000000000000) if frac else 0x7FF0000000000000
+                elif exp == 0 and not frac:
+                    lane_bits = 0xFFF0000000000000
+                else:
+                    if exp:
+                        e = exp - 1023
+                    else:
+                        e = frac.bit_length() - 1075
+                    lane_bits = struct.unpack(
+                        "<Q", struct.pack("<d", float(e)))[0]
+                result |= lane_bits << (64 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
