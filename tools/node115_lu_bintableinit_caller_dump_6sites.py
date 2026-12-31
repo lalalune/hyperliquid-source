@@ -25,6 +25,26 @@ import re
 import struct
 import sys
 from collections import Counter
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SLUG = "RE-001-node115-lu-bintableinit-caller-6sites-dump"
 ROOT = os.environ.get("HL278_ROOT") or os.path.dirname(
@@ -756,7 +776,7 @@ def main(argv=()):
     # rejoin within the preceding lines of every bin_table_init site.
     by_addr = {addr_of(ln): i for i, ln in enumerate(obj_lines)}
     for site, rejoin in zip(EXPECTED_SITES, EXPECTED_REJOINS):
-        si = by_addr.get(site)
+        si = _get_strict(by_addr, site)
         ok = si is not None
         if ok:
             window = obj_lines[max(0, si - 6):si]
