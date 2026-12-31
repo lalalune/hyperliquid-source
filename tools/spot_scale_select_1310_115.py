@@ -751,7 +751,7 @@ def main():
                 f"--stop-address={w['end']}", str(TARGET.relative_to(ROOT))], cwd=ROOT))
         (PACKET / 'callers_excerpt.asm').write_bytes(
             canonical_export(b''.join(chunks)))
-    elif (PACKET / 'records.json').read_text() != expected:
+    elif (PACKET / 'records.json').read_text(encoding="utf-8") != expected:
         raise ValueError('Retained records differ from authenticated input')
     print(json.dumps({k: result[k] for k in ('start', 'end', 'native_instructions', 'body_sha256')}))
 
