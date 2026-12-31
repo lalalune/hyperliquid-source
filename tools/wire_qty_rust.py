@@ -63,7 +63,7 @@ def oracle(binary=native.TARGET):
     need(len(data) == 105896032 and digest(data) == native.SHA,
          'pinned node115 identity mismatch')
     record = native.analyze(data)
-    need(record == json.loads((native.PACKET/'records.json').read_text()),
+    need(record == json.loads((native.PACKET/'records.json').read_text(encoding="utf-8")),
          'accepted static records differ')
     parameters = native.parameters(data)
     lines = []
@@ -201,7 +201,7 @@ def build(binary, rustc, output, controls=False):
     need(repeat['library_sha256'] == profiles[1]['library_sha256'], 'own library is not reproducible')
     mutants = []
     if controls:
-        source = SOURCE.read_text()
+        source = SOURCE.read_text(encoding="utf-8")
         for name, old, new in [
             ('zero-scale', 'scale: 0,', 'scale: 8,'),
             ('seven-place-cap', 'let mut scale = 8;', 'let mut scale = 7;'),
