@@ -219,7 +219,7 @@ def verify(args):
                sources={f.name:d.digest(f.read_bytes()) for f in
                         [PROBE/"outcomes.rs",PROBE/"alloc.rs",MAPS,HERE/"returned.rs",
                          Path("src/node115-base/src/l1_map.rs")]})
-    for filename,data in [("compiled.json",(json.dumps(doc,indent=2)+"\n").encode()),
+    for filename,data in [("compiled.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode()),
                           ("body.bin",bytes.fromhex(rows[0]["body"]))]:
         path = HERE/filename
         if args.write:
