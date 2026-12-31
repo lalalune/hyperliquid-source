@@ -119,7 +119,7 @@ if __name__ == "__main__":
     assert len(wrong) == 1757
     print("reject direct iterator", len(wrong), "expected", len(body))
     doc = dict(target_sha256=elf.SHA, records=[row], caller_control=caller, direct_sha=sha(wrong))
-    report = (json.dumps(doc, indent=2)+"\n").encode()
+    report = (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
     report = re.sub(rb"\.llvm\.[0-9]+(?=\x22)", b"", report)
     for file, content in [("bodies.bin", body), ("census.json", report)]:
         if args.write:
