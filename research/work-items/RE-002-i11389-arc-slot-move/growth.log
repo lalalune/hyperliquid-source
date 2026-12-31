@@ -1,0 +1,16 @@
+original Tokio 17 schedules 12488 bytes
+move Tokio 17 schedules 12488 bytes
+overlap Tokio 17 schedules 12488 bytes
+17 schedules, 672 prelinked states and one refusal per side, 103 instruction offsets
+73 allocations in normal runs. Refusal stops before handle_alloc_error.
+link compare-exchange success/failure 45/28, 7/21, 21/35. Tail 213/28.
+trace 12488 73183345a65a718912108df62b40a9097c4840bba747ce984d83a3aee556377f
+rejected +0x49 tail position
+rejected +0x87 allocation size
+rejected +0xa0 initialized next block
+rejected +0xd8 initialized next block
+rejected +0xfc initialized next block
+rejected +0x12a release watermark
+rejected +0x15c release flag
+rejected +0x18a payload write order
+rejected +0x18f publication mask
