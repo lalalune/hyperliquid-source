@@ -2208,6 +2208,8 @@ def main(argv=None):
     ap.add_argument("--per-body", type=int, default=PER_BODY)
     ap.add_argument("--per-next", type=int, default=PER_NEXT)
     args = ap.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        ap.error('--out must not be empty')
     try:
         summary = generate(args.out, args.per_body, args.per_next)
     except ToolError as exc:
