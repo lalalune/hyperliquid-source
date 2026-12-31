@@ -81,7 +81,7 @@ def function(obj, func):
 
 
 def unwind(frame):
-    return json.loads(json.dumps({key: frame[key] for key in FIELDS}, default=bytes.hex))
+    return json.loads(json.dumps({key: frame[key] for key in FIELDS}, default=bytes.hex, sort_keys=True))
 
 
 def extract(role, objects):
