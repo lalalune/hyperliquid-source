@@ -203,10 +203,10 @@ def audit(im, roots, first_try=False):
     if first_try:
         require(sum(not r['comparison']['relocation_qualified'] for r in builds) == 11,
                 'first attempt')
-        return {'negative.json': json.dumps(data, indent=2) + '\n',
+        return {'negative.json': json.dumps(data, indent=2, sort_keys=True) + '\n',
                 'negative.hex': '\n'.join(hexes) + '\n'}
     require(len(controls) == 78 and len(builds) == 41, 'combined attempt')
-    return {'records.json': json.dumps(data, indent=2) + '\n',
+    return {'records.json': json.dumps(data, indent=2, sort_keys=True) + '\n',
             'rebuilt.hex': '\n'.join(hexes) + '\n', 'dust.tsv': lines}
 
 
