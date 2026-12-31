@@ -21,7 +21,7 @@ def extract(obj, sec, offset, size):
             fields.append([at-offset, kind, add, clean(obj.text(label) or obj.section_name(section))])
     frame = obj.frame(sec, offset)
     return {"body": obj.body(sec, offset, size)[0].hex(), "fields": fields,
-            "sites": json.loads(json.dumps(frame["sites"]))}
+            "sites": json.loads(json.dumps(frame["sites"], sort_keys=True))}
 
 
 def compile_case(root, units):
