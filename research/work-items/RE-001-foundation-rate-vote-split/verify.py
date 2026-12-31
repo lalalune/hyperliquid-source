@@ -329,7 +329,7 @@ def main():
         print('Only symbol fingerprints differ between build and archive')
     rows = registration(saved, binary)
     if args.rows:
-        args.rows.write_text(json.dumps(rows, indent=2)+'\n')
+        args.rows.write_text(json.dumps(rows, indent=2, sort_keys=True)+'\n')
 
 
 if __name__ == '__main__':
