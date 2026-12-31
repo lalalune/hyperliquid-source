@@ -145,7 +145,7 @@ def main():
     objects = build() if args.rebuild or args.write else read(source)
     body, report = compare(v.Node(), objects)
     for path, data in [(source, objects), (HERE / "comparison.json", report), (HERE / "placed.bin", body)]:
-        blob = data if isinstance(data, bytes) else (json.dumps(data, indent=2) + "\n").encode()
+        blob = data if isinstance(data, bytes) else (json.dumps(data, indent=2, sort_keys=True) + "\n").encode()
         if args.write:
             path.write_bytes(blob)
         require(path.read_bytes() == blob, path.name)
