@@ -325,7 +325,7 @@ def main():
             controls[hex(a)] = dict(symbol=ctrl[0], source=ctrl[1].hex(), ops=ctrl[2])
     doc = dict(target_sha256=c.TARGET, records=records, callers=edges, helpers=helpers, controls=controls,
                promotion_controls=promotions)
-    for path, data in [(HERE/"bodies.bin", bodies), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, data in [(HERE/"bodies.bin", bodies), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--save"]:
             path.write_bytes(data)
         require(path.read_bytes() == data, "archive "+path.name)
