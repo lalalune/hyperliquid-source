@@ -36,7 +36,7 @@ def run(deps, out):
             row["harness"] = "context35" if keep else "context35-omitted-core"
         print(rows[0]["harness"], verify.summary(rows))
         name = "records.json" if keep else "without-core.json"
-        (out/name).write_text(json.dumps(rows, indent=2)+"\n")
+        (out/name).write_text(json.dumps(rows, indent=2, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
