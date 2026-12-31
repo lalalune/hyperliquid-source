@@ -141,9 +141,9 @@ def main():
     file = HERE/'compiler.json'
     obj = compiler(args.builds) if args.builds else json.loads(file.read_bytes())
     result = analyze(audit.Image(alt.NODE.read_bytes()), obj)
-    files = {'compiler.json': json.dumps(obj, indent=2)+'\n',
+    files = {'compiler.json': json.dumps(obj, indent=2, sort_keys=True)+'\n',
              'writer.hex': obj['writer']['body']+'\n',
-             'comparison.json': json.dumps(result, indent=2)+'\n'}
+             'comparison.json': json.dumps(result, indent=2, sort_keys=True)+'\n'}
     for name, text in files.items():
         if args.write:
             (HERE/name).write_text(text)
