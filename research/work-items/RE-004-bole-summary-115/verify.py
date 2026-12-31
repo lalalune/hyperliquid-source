@@ -127,7 +127,7 @@ def main(first, second, write):
     assert hits == [ENTRY, TWIN], hits
     print("masked matches", [hex(v) for v in hits], "among", len(same), "FDEs of this size")
     doc = dict(target_sha256=d["SHA"], records=records, same_size=len(same))
-    for name, data in (("bodies.bin", body), ("records.json", (json.dumps(doc, indent=1) + "\n").encode())):
+    for name, data in (("bodies.bin", body), ("records.json", (json.dumps(doc, indent=1, sort_keys=True) + "\n").encode())):
         if write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data, name
