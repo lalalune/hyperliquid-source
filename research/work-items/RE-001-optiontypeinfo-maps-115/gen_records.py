@@ -367,7 +367,7 @@ def main():
         ],
     }
     with open(HERE / "records.json", "w") as f:
-        json.dump(records, f, indent=2)
+        json.dump(records, f, indent=2, sort_keys=True)
         f.write("\n")
     print(f"wrote records.json: {len(entries)} entries "
           f"({len(offset_zero)} offset-0: {len(real_zero)} real, "
