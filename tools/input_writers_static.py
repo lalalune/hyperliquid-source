@@ -691,7 +691,7 @@ def generate():
     OUT.mkdir(parents=True, exist_ok=True)
     payload = analyze(data)
     (OUT / 'records.json').write_text(
-        json.dumps(payload, indent=1, sort_keys=True) + '\n')
+        json.dumps(payload, indent=1, sort_keys=True, allow_nan=False) + '\n')
     (OUT / 'frames.txt').write_text(''.join(frame_lines(data)))
     for role in sorted(EXPORTED):
         (OUT / f'{role}.objdump.txt').write_text(exports(data, role))
@@ -706,4 +706,4 @@ if __name__ == '__main__':
     if args.generate:
         generate()
     else:
-        print(json.dumps(analyze(), indent=1, sort_keys=True))
+        print(json.dumps(analyze(), indent=1, sort_keys=True, allow_nan=False))
