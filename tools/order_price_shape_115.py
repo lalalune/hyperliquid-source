@@ -76,8 +76,12 @@ class Image:
     def offset(self, va):
         if type(va) is not int:
             raise ValueError('Image.offset requires exact int va')
+        # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+        # debug) is not mapped at its sh_addr, so resolving a VA
+        # through it fabricates bytes for unmapped memory (cf.
+        # the flags & 2 gate in sibling VA-mapping helpers).
         for section in self.mapped:
-            if section["address"] <= va < section["address"] + section["size"]:
+            if section.get('flags', 2) & 2 and section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
         raise EvidenceError("address outside file-backed sections: %#x" % va)
 
