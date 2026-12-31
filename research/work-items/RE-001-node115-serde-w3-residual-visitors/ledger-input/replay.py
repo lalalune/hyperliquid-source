@@ -40,12 +40,12 @@ def main():
 
     data, secs = visitor.load_target()
     assert sha(data) == TARGET
-    print("Linux x86-64 #115", TARGET)
+    print("Linux x86-64 #115", TARGET, flush=True)
     _, fdes, _ = fde_extents(data)
     fde, = [f for f in fdes if f["start"] == LO]
     assert (fde["section"], fde["end"], fde["fde"], fde["cie"], fde["lsda"], fde["index"]) == (
         ".text", HI, 0xcad6fc, 0xca6ed8, None, 1107)
-    print("FDE", hex(fde["fde"]), "CIE", hex(fde["cie"]), "index", fde["index"], "no LSDA")
+    print("FDE", hex(fde["fde"]), "CIE", hex(fde["cie"]), "index", fde["index"], "no LSDA", flush=True)
     del fdes
 
     def prior(path):
@@ -67,14 +67,14 @@ def main():
         assert rebuilt == tsv
         assert report["registry_node115_windows"] == doc["registry_node115_windows"]
         hits = overlap(db)
-        print(commit, sha(raw), report["registry_node115_windows"], "windows")
-        print("residual.tsv", sha(rebuilt), "overlap", len(hits))
+        print(commit, sha(raw), report["registry_node115_windows"], "windows", flush=True)
+        print("residual.tsv", sha(rebuilt), "overlap", len(hits), flush=True)
         if commit == BEFORE:
             assert not hits
             lines = old.splitlines(keepends=True)
             row, = [line for line in lines if line.startswith(b"0x14be160\t")]
             assert lines[0] + row == (HERE / "original.tsv").read_bytes()
-            print(row.decode().rstrip())
+            print(row.decode().rstrip(), flush=True)
         else:
             assert ledger.project(db) == ledger.PROJECTION.read_bytes()
             assert not any(line.startswith(b"0x14be160\t") for line in rebuilt.splitlines())
@@ -90,8 +90,8 @@ def main():
     target = visitor.read_va(data, secs, LO, HI - LO)
     assert sha(body) == current["source"]["body_sha256"]
     assert sha(target) == current["target_body_sha256"]
-    print(current["id"], "source", sha(body), "target", sha(target))
-    print(sum(a == b for a, b in zip(body, target)), "/", len(body), "raw equal bytes")
+    print(current["id"], "source", sha(body), "target", sha(target), flush=True)
+    print(sum(a == b for a, b in zip(body, target)), "/", len(body), "raw equal bytes", flush=True)
     starts, _ = visitor.registry()
     for role, field, reason in [("call", "registered_window", "call"), ("jump_table", "entries", "table-entry 78")]:
         mutant = copy.deepcopy(rec)
@@ -101,7 +101,7 @@ def main():
         else:
             rel[field][-1] += 1
         assert visitor.check(mutant, body, data, secs, starts) == reason
-        print("rejected", reason)
+        print("rejected", reason, flush=True)
 
 
 if __name__ == "__main__":
