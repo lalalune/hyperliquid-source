@@ -88,6 +88,17 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
+
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 )
@@ -232,7 +243,7 @@ def set_payload_map(payload_map, payload_type):
     with kWriteBatchData (1) and discards the return value.
     Returns (new_payload_map, changed).
     """
-    new = (payload_map & 0xFFFFFFFFFFFFFFFF) | (1 << (payload_type & 63))
+    new = (_exact_mask(payload_map, 0xFFFFFFFFFFFFFFFF)) | (1 << (payload_type & 63))
     return new & 0xFFFFFFFFFFFFFFFF, new != payload_map
 
 
