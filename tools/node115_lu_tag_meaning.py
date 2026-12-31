@@ -53,6 +53,26 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SLUG = 'RE-001-node115-lu-tag-meaning'
 TOOL = Path(__file__).resolve()
@@ -1424,7 +1444,7 @@ def _validate_records(rec):
     _exact_keys(rec, list(EXPECTED_RECORDS), "records")
     if rec != EXPECTED_RECORDS:
         for key in EXPECTED_RECORDS:
-            if rec.get(key) != EXPECTED_RECORDS[key]:
+            if _get_strict(rec, key) != EXPECTED_RECORDS[key]:
                 raise ValueError("records.json %s is not exact" % key)
         raise ValueError("records.json is not exact")
     return rec
@@ -1749,7 +1769,7 @@ def main():
             # must be the RELATIVE addend exactly, never a file
             # value alone.
             value = qword(va, "slot")
-            entry = rela.get(va)
+            entry = _get_strict(rela, va)
             if entry is None or entry != (8, want):
                 fail(f"slot {va:#x} relocation is not exact")
             if value:
@@ -1785,7 +1805,7 @@ def main():
             off = _va_offset(sections, addr, 24, 0x2000, "location")
             ptr, ln, ln_no, col_no = struct.unpack(
                 "<QQII", data[off:off + 24])
-            entry = rela.get(addr)
+            entry = _get_strict(rela, addr)
             if entry is None or entry != (8, addend):
                 fail(f"location {addr:#x} relocation is not exact")
             value = ptr if ptr else addend
