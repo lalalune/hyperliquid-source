@@ -476,7 +476,7 @@ def packet_bytes(record):
 
 
 def inspect_file(path):
-    with Path(path).open('rb') as stream:
+    with Path(path).open('rb', newline="\n") as stream:
         if stream.seek(0, 2) == 0:
             raise ValueError('node #115 digest mismatch')
         stream.seek(0)
