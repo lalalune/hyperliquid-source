@@ -138,11 +138,11 @@ for f in functions:
                 if t in (0x64da4c0,0x64da500):rootrefs.append([hex(i.address),i.bytes.hex(),hex(t)])
 assert rootrefs
 out={'target_sha256':SHA,'residual_count':69,'named_array_edges':sum(e['kind']=='named-array' for e in edges),'indexed_edges':len(indexed),
-     'named_nodes':464,'leaf_nodes':395,'leaf_binding_sha256':hashlib.sha256(json.dumps(leaves).encode()).hexdigest(),
+     'named_nodes':464,'leaf_nodes':395,'leaf_binding_sha256':hashlib.sha256(json.dumps(leaves, sort_keys=True).encode()).hexdigest(),
      'edges':edges,'indexed':indexed,'functions':[function_record(f) for f in functions],
      'anchors':{hex(a):b for a,b in anchors.items()},'root_references':rootrefs}
 if '--write' in sys.argv:
-    (HERE/'observations.json').write_text(json.dumps(out,indent=2)+'\n')
+    (HERE/'observations.json').write_text(json.dumps(out,indent=2, sort_keys=True)+'\n')
 else:
     assert out==json.loads((HERE/'observations.json').read_text()), 'record drift'
 # Semantic mutations are applied after authentication, only to in-memory models.
@@ -164,4 +164,4 @@ reject('callback inside FDE instead of start',lambda:graph(r))
 r=dict(rel);r[0x64da4d8]=0x64da4c0
 reject('cycle back to root',lambda:graph(r))
 print(json.dumps({'sha256':SHA,'capstone':capstone.__version__,'edges':len(edges),'named':58,'indexed':11,
-                  'nodes':464,'leaves':395,'negative_controls':controls,'status':'PASS'},indent=2))
+                  'nodes':464,'leaves':395,'negative_controls':controls,'status':'PASS'},indent=2, sort_keys=True))
