@@ -551,7 +551,7 @@ def main():
                       "twap_state_fields": len(facts["twap_state_fields"]), "parent_fields": len(facts["parent_fields"]),
                       "trim_cases": len(trims), "trim_controls": controls, "template": native,
                       "display": display["symbol"],
-                      "comment": comment}, indent=1))
+                      "comment": comment}, indent=1, sort_keys=True))
 
 
 if __name__ == "__main__":
