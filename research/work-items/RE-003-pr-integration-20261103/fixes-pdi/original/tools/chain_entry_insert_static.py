@@ -1046,7 +1046,7 @@ def main():
                           'worker_get_or_insert_sites':
                           records['worker_census']['get_or_insert_slot_sites'],
                           'builder_insert_sites':
-                          records['builder_census']['insert_call_sites']}))
+                          records['builder_census']['insert_call_sites']}, sort_keys=True))
     else:
         generate(args.binary, Path(args.output))
         print(f'wrote {args.output}')
