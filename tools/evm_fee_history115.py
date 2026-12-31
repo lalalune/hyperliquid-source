@@ -1199,6 +1199,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args(argv)
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     # Generate everything before creating output, so a mismatch writes nothing.
     files = collect(BINARY.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
