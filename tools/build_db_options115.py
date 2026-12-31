@@ -739,8 +739,8 @@ def write_cases():
         for group, case_id, inputs, expected in all_rows:
             fh.write("%s\t%s\t%s\t%s\n" % (
                 group, case_id,
-                json.dumps(inputs, sort_keys=True),
-                json.dumps(expected, sort_keys=True)))
+                json.dumps(inputs, sort_keys=True, allow_nan=False),
+                json.dumps(expected, sort_keys=True, allow_nan=False)))
     print("wrote %d cases to %s" % (len(all_rows), CASES))
 
 
@@ -970,7 +970,7 @@ def live_engine_check():
     except Exception as exc:  # noqa: BLE001 - report, do not raise
         report["ok"] = False
         report["error"] = repr(exc)
-    print("live engine check:", json.dumps(report))
+    print("live engine check:", json.dumps(report, allow_nan=False))
     return report["ok"], report
 
 
