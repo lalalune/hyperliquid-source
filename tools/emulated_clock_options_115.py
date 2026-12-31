@@ -1,3 +1,14 @@
+
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
 """Model of node #115's EmulatedSystemClock options and time methods.
 
 Evidence: research/work-items/RE-001-emulated-clock-options-115/.
@@ -27,7 +38,7 @@ def _flag(value, name):
         return value
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
-    return (value & 0xFF) != 0
+    return (_exact_mask(value, 0xFF)) != 0
 
 
 def _i32(value, name):
