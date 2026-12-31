@@ -122,7 +122,7 @@ def controls(folder, rustc, directory):
         rows = [[11, branch[::-1] if reverse else branch], [12, leaf(b"unrelated")]]
         digest = leaf(b"stale") if stale else tree.digest(helper, tree.decode_tree(rows))
         return save(name, json.dumps({"height": height, "abci_digest": digest,
-                                      "exchange_abci_hash": rows}).encode())
+                                      "exchange_abci_hash": rows}, sort_keys=True).encode())
 
     source = checkpoint("first.rmp", values)
     exact = reference("correct.json", some, nil)
