@@ -56,7 +56,7 @@ def symbols(out, pattern, folder="obj"):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -134,12 +134,12 @@ def run(out):
                         assert children[r["destination"]] == r["symbol"]
                 helper["comparison"] = check(dest, data, refs, b"", target, b"")
                 helper["relocations"] = refs
-            print(hex(dest), len(data), len(target), helper.get("miss", "qualified helper"))
+            print(hex(dest), len(data), len(target), helper.get("miss", "qualified helper"), flush=True)
             helpers.append(helper)
         native = read(a, end-a)
         exception = read(lsda, len(table)) if lsda else b""
         metrics = check(a, raw, fields, table, native, exception)
-        print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table))
+        print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table), flush=True)
         cases = [(0, "instruction"), (None, "extent")] + [(-1, "exception table")] * bool(lsda)
         cases.extend((r["offset"], "destination") for r in fields)
         for pos, reason in cases:
@@ -156,7 +156,7 @@ def run(out):
                 assert str(e) == reason
             else:
                 raise AssertionError("accepted corruption")
-        print("rejected", len(cases), "mutations")
+        print("rejected", len(cases), "mutations", flush=True)
         rows.append(dict(start=a, end=end, fde=fde["fde"], source_offset=len(blob), symbol=sym.name,
                          target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics,
                          relocations=fields, lsda_va=lsda, lsda=table.hex(), caller=parent,
