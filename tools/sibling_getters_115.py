@@ -61,6 +61,13 @@ def _masked_map(mapping, name):
 
 
 def _field(mapping, key, name):
+    # Only an exact dict is the documented record: a dict
+    # subclass can lie through __getitem__/__iter__ about the
+    # fields it spells (cf. hourly_line_framing_115 and
+    # slow_abci_block_sender_115 _exact_field, and the
+    # _exact_dict helpers in sibling models).
+    if type(mapping) is not dict:
+        raise ValueError('record must be an exact dict')
     # A missing documented field is a modelling gap, refused
     # with ValueError like every other malformed operand here
     # (and like a link naming no stored node), not a raw
