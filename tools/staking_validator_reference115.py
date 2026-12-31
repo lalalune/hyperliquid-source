@@ -2530,12 +2530,12 @@ def render(result, image):
     measure = dict(cases=result["case_count"], negative_controls=len(counted) + killed, negative_detected=detected,
                    edits_tried=result["edit_count"], edits_killed=killed, edits_survived=survived, worlds=result["worlds"],
                    machine_steps=result["steps"])
-    files["measure.json"] = json.dumps(measure, indent=1, sort_keys=True) + "\n"
+    files["measure.json"] = json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n"
     files["result.json"] = json.dumps({
         "binary": "artifacts/node/115/hl-node", "sha256": SHA256, "bodies": [[n, "%#x" % e, "%#x" % s] for n, e, s in BODIES],
         "cases": result["case_count"], "mismatches": 0, "controls": measure["negative_controls"], "detected": detected,
         "outcomes": sorted({o for (_, _, o) in result["groups"]}),
-    }, indent=1, sort_keys=True) + "\n"
+    }, indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
@@ -2548,7 +2548,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (args.out / name).write_text(text, encoding="ascii", newline="\n")
-    print(json.dumps({"files": sorted(files)}))
+    print(json.dumps({"files": sorted(files)}, allow_nan=False))
     return 0
 
 
