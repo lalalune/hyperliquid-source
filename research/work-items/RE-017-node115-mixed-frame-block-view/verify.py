@@ -80,7 +80,7 @@ def test(scratch, bridge_args, known_fixture):
                      "source_frame_receipts": receipt,
                      "block_view_sha256": derived["capture_sha256"],
                      "selected_wire_header": derived["selected_wire_header"],
-                     "selected_root_comparison": derived["selected_root_comparison"]}))
+                     "selected_root_comparison": derived["selected_root_comparison"]}, sort_keys=True))
     for label, wrong, expected in (
         ("wrong-kind", declared[0] | {"kind": "Block"}, "wrong decoded frame kind at 0"),
         ("wrong-tx-count", declared[0] | {"prepared_count": 0}, "Tx frame 0 has no prepared Block count"),
@@ -108,6 +108,6 @@ if __name__ == "__main__":
         bridge_args, fixture = prepare(args.repo.resolve(), scratch)
         if args.case:
             result = run(args.case.resolve(), args.case_sha, scratch, *bridge_args)
-            print(json.dumps(result))
+            print(json.dumps(result, sort_keys=True))
             raise SystemExit(0 if result["derived_block_view"]["selected_root_comparison"]["selected_checks_pass"] else 1)
         test(scratch, bridge_args, fixture)
