@@ -128,7 +128,7 @@ def write(objdir):
            "normalization": "Mask exactly the three recorded four-byte PC-relative call operands; all other bytes and internal branches remain literal.",
            "negative_controls": negatives, "windows": windows}
     (HERE / "bodies.bin").write_bytes(pool)
-    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
     print("wrote", len(windows), "windows", len(pool), "unique body bytes")
 
 
