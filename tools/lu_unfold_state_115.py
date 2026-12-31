@@ -201,12 +201,14 @@ def relative_relocations(data):
         raise ValueError('relocation census requires exact bytes data')
     rel = {}
     for sec in sections(data):
-        if sec['type'] != 4:
+        if type(sec) is not dict or sec.get('type') != 4:
             continue
-        if sec['size'] % 24:
-            raise ValueError(f"relocation section {sec['name']} is truncated")
+        if type(sec.get('offset')) is not int or type(sec.get('size')) is not int or sec['offset'] < 0 or sec['size'] < 0 or sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
+            raise ValueError(f"relocation section {sec.get('name')} is truncated or out of bounds")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                if va in rel:
+                    raise ValueError(f'duplicate relative relocation at {va:#x}')
                 rel[va] = addend
     return rel
 
