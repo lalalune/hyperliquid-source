@@ -105,6 +105,6 @@ def expected(observed):
     # The trace supplies individual inputs. Use additional synthetic
     # groupings to exercise the same writer with more than one block.
     cases = [[pair] for pair in entries] + [rows for rows in groups.values() if rows] + [entries]
-    out = [json.dumps([TIME, ["handle_blocks_and_txs", case]], separators=(",", ":"))+"\n"
+    out = [json.dumps([TIME, ["handle_blocks_and_txs", case]], separators=(",", ":"), sort_keys=True)+"\n"
            for case in cases]
     return "".join(out).encode()
