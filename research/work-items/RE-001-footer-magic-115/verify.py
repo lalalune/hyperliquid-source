@@ -170,7 +170,7 @@ if (HERE / "relocations.txt").read_text() != "":
     fail("relocations.txt is not empty")
 
 # 9. Semantic records only.
-blob = json.dumps(records)
+blob = json.dumps(records, sort_keys=True)
 if "mnemonic" in blob or "instructions" in blob:
     fail("records.json carries line-level detail")
 for key in ("target", "constants", "routines", "footer_layout",
