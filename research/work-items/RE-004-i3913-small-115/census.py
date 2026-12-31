@@ -460,7 +460,7 @@ def main():
     doc = dict(target_sha256=SHA, baseline=BASE, records=[rec], helpers=helpers,
                tables=tables, locations=locations, controls=control)
     for name, data in [("bodies.bin", bytes.fromhex(rec["source_hex"])),
-                       ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+                       ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:]:
             (HERE/name).write_bytes(data)
         verify_capture(name, data)
