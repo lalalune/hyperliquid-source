@@ -1,3 +1,14 @@
+
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
 """Model of node #115 shard refresh routine 0x605e170 (RE-001).
 
 The routine is the shard re-selection helper of the node's
@@ -99,7 +110,7 @@ def index_mask(shift_dword):
     """(1 << (shift & 31)) - 1, the 32-bit shl/sub pair."""
     shift_dword = _exact(shift_dword, "shift dword")
     _pinned("U32", 0xFFFFFFFF)
-    return ((1 << (shift_dword & 31)) - 1) & U32
+    return ((1 << (_exact_mask(shift_dword, 31))) - 1) & U32
 
 
 def refresh(array_base, shift_dword, selector, seed):
