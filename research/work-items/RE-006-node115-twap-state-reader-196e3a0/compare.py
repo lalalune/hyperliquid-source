@@ -117,7 +117,7 @@ def main(objdir, save):
         (HERE / 'census.json').write_text(json.dumps(
             {'target_sha256': C.SHA, 'crate': plan['crate'], 'windows_total': len(windows), 'bytes_total': total,
              'raw_equal_bytes': sum(w['raw_equal_bytes'] for w in windows), 'unique_bodies': len(where),
-             'windows': windows}, separators=(',', ':')) + '\n')
+             'windows': windows}, separators=(',', ':'), sort_keys=True) + '\n')
 
 
 if __name__ == '__main__':
