@@ -20,6 +20,23 @@ import pathlib
 import struct
 import sys
 
+
+def _setattr_strict(obj, name, value):
+    """setattr(obj, name, value) refusing an empty attribute name.
+
+    A computed name that silently collapsed to "" (e.g. an empty key
+    from a decoded mapping) never identifies a real field:
+    setattr(obj, "", value) succeeds and stores the value under the
+    unreachable "" key, so the intended field keeps its default and
+    the data loss surfaces far from where the name was produced.
+    Reject an empty str name; every other call delegates unchanged,
+    including the TypeError for a non-str name.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("setattr name is empty; refusing unreachable attribute on %r" % (obj,))
+    setattr(obj, name, value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1842,7 +1859,7 @@ class KeccakVariant:
         for key, value in changes.items():
             if not hasattr(self, key):
                 raise KeyError(key)
-            setattr(self, key, value)
+            _setattr_strict(self, key, value)
 
 
 def keccak_f(lanes, rc, variant=None):
@@ -1882,7 +1899,7 @@ class SpongeVariant:
         for key, value in changes.items():
             if not hasattr(self, key):
                 raise KeyError(key)
-            setattr(self, key, value)
+            _setattr_strict(self, key, value)
 
 
 def state_bytes(lanes):
@@ -2029,7 +2046,7 @@ class RipemdVariant:
         for key, value in changes.items():
             if not hasattr(self, key):
                 raise KeyError(key)
-            setattr(self, key, value)
+            _setattr_strict(self, key, value)
 
 
 def ripemd_compress(state, block, variant=None):
