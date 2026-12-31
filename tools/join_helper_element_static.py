@@ -1110,12 +1110,12 @@ def generate(data, out_dir):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
-    (out_dir / 'frames.txt').write_text(_frames(data))
+        json.dumps(records, indent=1, sort_keys=True) + '\n', newline="\n")
+    (out_dir / 'frames.txt').write_text(_frames(data), newline="\n")
     for body, (start, end) in (('helper', HELPER['range']),
                                ('fallback', FALLBACK['range'])):
         name = f'{body}_full_body_{start:x}_{end:x}_objdump.txt'
-        (out_dir / name).write_text(_body_export(data, start, end))
+        (out_dir / name).write_text(_body_export(data, start, end), newline="\n")
     return records
 
 
