@@ -120,7 +120,7 @@ def census(build):
                   projections={m: sha((build/m/"lib.rs").read_bytes()) for m in ("normal", "key")})
     print("One match among", len(spans), "FDEs. 236 mutations and three shifted destinations rejected.")
     print("Key control", changes, "caller 1190/1401 unmatched")
-    return (json.dumps(report, indent=2)+"\n").encode(), raw
+    return (json.dumps(report, indent=2, sort_keys=True)+"\n").encode(), raw
 
 
 def build_delta(records, bodies_sha, census_sha):
