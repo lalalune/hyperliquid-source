@@ -465,7 +465,7 @@ print('Packet whitelist, source hashes and authenticated regeneration OK')
 
 def packet_bytes(record):
     contents = {'README.md': readme(record).encode(),
-                'records.json': (json.dumps(record, indent=2, sort_keys=True) + '\n').encode(),
+                'records.json': (json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + '\n').encode(),
                 'verify.py': VERIFIER.encode()}
     hashes = {name: digest(data) for name, data in contents.items()}
     for relative in SOURCE_FILES:
@@ -526,7 +526,7 @@ def main():
     parser.add_argument('--out', type=Path, default=PACKET)
     args = parser.parse_args()
     result = generate(args.binary, args.out)
-    print(json.dumps(result['counts'], sort_keys=True))
+    print(json.dumps(result['counts'], sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
