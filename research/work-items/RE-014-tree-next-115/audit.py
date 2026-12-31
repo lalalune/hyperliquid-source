@@ -21,4 +21,4 @@ def audit():
   if im.view.locations('base/src/quorum_policy.rs').get(0x6475bd8)!=(72,9):raise ValueError('source Location changed')
   return dict(target_sha256=native.SHA,owners=len(f['owners']),bytes=sum(o['bytes'] for o in f['owners']),instructions=sum(o['instructions'] for o in f['owners']),core_instructions=126,core_visited=121,static_calls={hex(k):hex(v) for k,v in calls.items()},source_context='base/src/quorum_policy.rs:72:9; context only',full_caller_execution=False,full_component_gates=False)
  finally:im.close()
-if __name__=='__main__':print(json.dumps(audit(),indent=2))
+if __name__=='__main__':print(json.dumps(audit(),indent=2, sort_keys=True))
