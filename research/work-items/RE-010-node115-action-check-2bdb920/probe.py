@@ -103,7 +103,7 @@ def main(argv=None):
                   flags=FLAGS, compiler="rustc 1.95.0", capstone=d.capstone.__version__,
                   main_rs_sha256=d.digest((HERE / "main.rs").read_bytes()),
                   probe=stats, relocations=relocs)
-    data = json.dumps(packet, indent=2) + "\n"
+    data = json.dumps(packet, indent=2, sort_keys=True) + "\n"
     hexed = "\n".join(body[i:i + 64].hex() for i in range(0, len(body), 64)) + "\n"
     if args.rebuild:
         out.write_text(data)
