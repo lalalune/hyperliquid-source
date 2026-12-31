@@ -98,6 +98,8 @@ def read_variants(path=VARIANTS):
 
 
 def target_for_index(image, table_base, index):
+    if type(index) is not int or not 0 <= index < ENTRY_COUNT:
+        raise EvidenceError('dispatch table index out of range')
     entry = table_base + index * 4
     displacement = struct.unpack("<i", image.read(entry, 4))[0]
     return entry, table_base + displacement
