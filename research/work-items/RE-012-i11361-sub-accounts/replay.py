@@ -256,7 +256,7 @@ def generate():
             ch_body = run(8, lambda b, ch=ch: clearinghouse(ch))
             sp_body = run(9, lambda b, sp=sp: spot(b, sp))
             rows.append(f"{label}\t{i}\t{name.hex() or '-'}\t0x{sub.hex()}\t0x{master.hex()}\t{ch_body}\t{sp_body}")
-            parts.append('{"name":' + json.dumps(name.decode(), ensure_ascii=False, separators=(",", ":"))
+            parts.append('{"name":' + json.dumps(name.decode(), ensure_ascii=False, separators=(",", ":"), sort_keys=True)
                          + f',"subAccountUser":"0x{sub.hex()}","master":"0x{master.hex()}"'
                          + ',"clearinghouseState":' + ch_body + ',"spotState":' + sp_body + "}")
         composed = "null" if case is None else "[" + ",".join(parts) + "]"
