@@ -260,7 +260,7 @@ def analyze(t, directory):
                   probe_sha256_text=digest(code), symbol=name, callers=list(map(hex, calls)),
                   target_lsda=lsda(target_table, len(node)), probe_lsda=lsda(table, len(code)),
                   flow=flow, references=refs, helpers=helpers(t, directory, rows), sibling_calls=siblings)
-    return json.dumps(report, indent=2)+'\n', code
+    return json.dumps(report, indent=2, sort_keys=True)+'\n', code
 
 
 def main():
