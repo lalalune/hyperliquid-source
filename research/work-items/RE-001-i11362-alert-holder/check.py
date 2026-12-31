@@ -106,4 +106,4 @@ def screen(items):
 if __name__ == "__main__":
     import unwind_compare_115 as uc
     print(json.dumps(dict(sha256=uc.SHA256, alert=holds(uc.load_target()),
-                          screen=screen(ROOT / "research/work-items")), indent=2))
+                          screen=screen(ROOT / "research/work-items")), indent=2, sort_keys=True))
