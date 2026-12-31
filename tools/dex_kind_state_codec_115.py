@@ -30,6 +30,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -159,7 +179,7 @@ class Insn:
 
     def __init__(self, **kw):
         for k in self.__slots__:
-            setattr(self, k, kw.get(k))
+            setattr(self, k, _get_strict(kw, k))
 
 
 GROUP1 = {0: 'add', 1: 'or', 2: 'adc', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
@@ -416,11 +436,11 @@ class Machine:
             m = (1 << (8 * size)) - 1
             if op in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'adc', 'sbb'):
                 if ins.ext == 'imm':
-                    a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
-                    a, b, dst = self.regs[ins.reg] & m, self.get(ins.rm, size), ('reg', ins.reg)
+                    a, b, dst = self.regs[ins.reg] & m, _get_strict(self, ins.rm, size), ('reg', ins.reg)
                 else:
-                    a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), self.regs[ins.reg] & m, ins.rm
                 if op == 'add':
                     r = a + b
                     self.setflags(r, size, r > m)
@@ -447,15 +467,15 @@ class Machine:
                     self.put(dst, r, size)
             elif op == 'cbw':
                 src = size // 2
-                self.put(('reg', 0), u64(sx(self.get(('reg', 0), src), 8 * src)), size)
+                self.put(('reg', 0), u64(sx(_get_strict(self, ('reg', 0), src), 8 * src)), size)
             elif op == 'cwd':
-                sign = self.get(('reg', 0), size) >> (8 * size - 1)
+                sign = _get_strict(self, ('reg', 0), size) >> (8 * size - 1)
                 self.put(('reg', 2), -1 if sign else 0, size)
             elif op == 'mov':
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)
                 elif ins.ext == 'to_reg':
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
                 else:
                     self.put(ins.rm, self.regs[ins.reg], size)
             elif op == 'movimm':
@@ -463,9 +483,9 @@ class Machine:
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 1), size)
             elif op == 'shl':
-                a, n = self.get(ins.rm, 1), ins.imm & 31
+                a, n = _get_strict(self, ins.rm, 1), ins.imm & 31
                 r = (a << n) & 0xff
                 if n:
                     # CF is the last bit shifted out (0 once the count
@@ -476,13 +496,13 @@ class Machine:
             elif op == 'setne':
                 self.put(ins.rm, 0 if self.zf else 1, 1)
             elif op == 'movups_load':
-                self.xmm[ins.reg] = self.get(ins.rm, 16) if ins.rm[0] == 'mem' else self.xmm[ins.rm[1]]
+                self.xmm[ins.reg] = _get_strict(self, ins.rm, 16) if ins.rm[0] == 'mem' else self.xmm[ins.rm[1]]
             elif op == 'movups_store':
                 if ins.rm[0] != 'mem':
                     raise Reject('register movups store at 0x%x' % pc)
                 self.store(self.ea(ins.rm), self.xmm[ins.reg], 16)
             elif op == 'inc':
-                r = (self.get(ins.rm, size) + 1) & m
+                r = (_get_strict(self, ins.rm, size) + 1) & m
                 self.zf = r == 0
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja'):
@@ -792,7 +812,7 @@ def wrong_casefold(text):
 
 def wrong_swap(text):
     t = recon_classify(text)
-    return {0: 1, 1: 0}.get(t, t)
+    return _get_strict({0: 1, 1: 0}, t, t)
 
 
 def wrong_three_bytes(text):
@@ -1047,7 +1067,7 @@ def build(data):
         for name, variant in WRONG_SERIALIZERS.items():
             neg[name] += got4 != recon_serialize(c, flag, value, cap, length, fail_at, variant)
         key = ('0x%x' % c['entry'], got[4].steps, 'ok' if got4[3][0] == OK_WORD else 'err')
-        path_counts[key] = path_counts.get(key, 0) + 1
+        path_counts[key] = _get_strict(path_counts, key, 0) + 1
         sink.append(('0x%x' % c['entry'], flag, label, cap, length, '-' if fail_at is None else fail_at,
                      esc(got4[0]), fmt_log(got4[1]), got4[2], ':'.join('%016x' % x for x in got4[3]),
                      'match' if same else 'MISMATCH'))
@@ -1086,7 +1106,7 @@ def build(data):
             vis_total += 1
             vis_ok += same
             key = ('0x%x' % va, m.steps, status)
-            path_counts[key] = path_counts.get(key, 0) + 1
+            path_counts[key] = _get_strict(path_counts, key, 0) + 1
             outcomes.append('%s:%s%s' % (status, '-' if value is None else '0x%x' % value, '' if same else '!'))
             got_tag = None if status == 'err' else value >> 8
             for item in neg_vis.values():
