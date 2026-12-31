@@ -34,6 +34,28 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import fixed, read_va, relative_relocations, rip_target, text
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-visor-abci-states-log-115'
@@ -210,7 +232,7 @@ def census(data, calls, leas):
 def location(data, va, rel):
     if type(data) is not bytes or type(va) is not int or type(rel) is not dict:
         raise ValueError('location lookup requires exact bytes data, int va and dict relocs')
-    ptr = rel.get(va)
+    ptr = _get_strict(rel, va)
     if type(ptr) is not int:
         raise ValueError(f'location at {va:#x} has no exact relocation target')
     raw = read_va(data, va + 8, 16)
@@ -243,7 +265,7 @@ def bind(data, fdes):
             raise ValueError(f'reference at {va:#x} changed')
     rel = relative_relocations(data)
     for slot, target in RELOCS.items():
-        if rel.get(slot) != target:
+        if _get_strict(rel, slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
     vt_raw = read_va(data, VTABLE + 8, 24)
     if len(vt_raw) != 24:
