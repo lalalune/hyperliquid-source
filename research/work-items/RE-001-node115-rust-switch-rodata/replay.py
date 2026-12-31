@@ -153,7 +153,7 @@ def compare(out):
         print(k, harness, "cumulative sections", len(results), "bytes",
               sum(len(b) for _, b in results.values()), flush=True)
     print("Candidate sections and bytes", sum(map(len, wanted.values())),
-          sum(n * len(v) for (_, _, n), v in wanted.items()))
+          sum(n * len(v) for (_, _, n), v in wanted.items()), flush=True)
     require(len(results) == sum(map(len, wanted.values())) == 3532 and
             sum(len(b) for _, b in results.values()) == 2600564, "incomplete population")
     return results
@@ -182,8 +182,8 @@ def register(results, write):
                  references=sum(len(r["refs"]) for r in records),
                  bases=sum(len({s[1] for s in r["refs"]}) for r in records),
                  wrong_with_first_base=sum(r["secondary_cells"] for r in records))
-    print("node #115", scan.SHA256)
-    print(stats, digest(data))
+    print("node #115", scan.SHA256, flush=True)
+    print(stats, digest(data), flush=True)
     report = (json.dumps(dict(target_sha256=scan.SHA256, builds=BUILDS, metrics=stats,
                               sections=records), indent=1)+"\n").encode()
     index = json.loads((ROOT / INDEX).read_bytes(), object_pairs_hook=bp.unique_object)
@@ -211,7 +211,7 @@ def register(results, write):
     checked = [r for r in covered if r["evidence"] == REPORT]
     require(len(checked) == len(rows) and all(r["raw_equal"] and not r["relocation_bytes"]
             for r in checked), "catalogue comparison")
-    print("All linked bytes equal without masks. Both shifts and three bit flips per section rejected.")
+    print("All linked bytes equal without masks. Both shifts and three bit flips per section rejected.", flush=True)
 
 
 if __name__ == "__main__":
