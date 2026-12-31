@@ -3,6 +3,25 @@ First provider result is an explicit register boundary; no helper is substituted
 """
 import sys,hashlib,json
 from pathlib import Path
+
+
+def _exists_strict(value):
+    """value.exists() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").exists() is True for the current
+    directory, so an empty output directory is treated as the
+    current directory itself: guards either refuse it with a
+    misleading already-exists / must-be-new error naming the
+    wrong problem, or, where an existing directory is allowed,
+    proceed to read or write the current directory instead of
+    failing where the empty path was supplied. Reject a path
+    with no parts; every other call delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.exists()
+
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import weighted_comparison_static as native
@@ -100,7 +119,7 @@ def need(ok,message):
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def build(binary,rustc,output):
  import subprocess
- output=Path(output);need(not output.exists(),'output must be new')
+ output=Path(output);need(not _exists_strict(output),'output must be new')
  result=oracle(binary);freeze=json.loads((PACKET/'FREEZE.json').read_text())
  need(sha(result['inputs'])==freeze['input_sha256'] and sha(result['expected'])==freeze['expected_sha256'],'frozen expectations differ before compiler')
  need(result['record']==json.loads((PACKET/'native-records.json').read_text()),'owner record differs')
