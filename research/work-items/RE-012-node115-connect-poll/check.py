@@ -104,10 +104,10 @@ def run(target):
 
 if __name__ == "__main__":
     report, raw = run(sys.argv[1])
-    out = [("records.json", json.dumps(report, indent=2) + "\n"), ("rebuilt.hex", raw)]
+    out = [("records.json", json.dumps(report, indent=2, sort_keys=True) + "\n"), ("rebuilt.hex", raw)]
     for name, text in out:
         if "--write" in sys.argv:
             (HERE / name).write_text(text)
         elif (HERE / name).read_text() != text:
             raise SystemExit(name + " differs")
-    print(json.dumps({k: report[k] for k in ("native", "rebuilt", "prior_registered")}, indent=1))
+    print(json.dumps({k: report[k] for k in ("native", "rebuilt", "prior_registered")}, indent=1, sort_keys=True))
