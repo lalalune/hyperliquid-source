@@ -94,6 +94,7 @@ def evaluate(m,payload,offset=0):
     return [m.load(out+8*i,8) for i in range(4)]
 
 def expected(payload,p,table,offset=0):
+    require(type(payload) is bytes and type(offset) is int and offset>=0,'expected requires exact bytes payload and non-negative exact int offset')
     r=native.numeric_projection(payload,p,table)
     if 'value' in r:return [r['tag'],r['value'],0,0]
     require(bytes.fromhex(r['copied_bytes_hex'])==payload,'Native copied payload changed')
