@@ -125,6 +125,8 @@ def call_sites(data, wanted):
     """One pass over .text: every E8 rel32 call whose target is in `wanted`."""
     if type(data) is not bytes or type(wanted) is not set or any(type(t) is not int for t in wanted):
         raise ValueError('call_sites requires exact bytes data and a set of exact int targets')
+    if not wanted:
+        return {}
     base, code = text(data)
     out = {t: [] for t in wanted}
     pos = code.find(b'\xe8')
