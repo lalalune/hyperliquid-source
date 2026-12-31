@@ -136,7 +136,7 @@ def evaluate(image, raw, ctx58, patches=None):
     if rax != 0:
         return dict(outcome="serialize-error", tag="-", json="-", element=r["element"])
     doc = json.loads(text.decode("utf-8"))
-    compact = json.dumps(doc, separators=(",", ":"), ensure_ascii=False)
+    compact = json.dumps(doc, separators=(",", ":"), ensure_ascii=False, sort_keys=True)
     return dict(outcome="pushed", tag="%#x" % int.from_bytes(r["element"][:8], "little"), json=compact,
                 element=r["element"], pretty=text)
 
