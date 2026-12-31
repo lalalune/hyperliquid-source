@@ -585,7 +585,7 @@ def main():
             status = 1
     print(json.dumps({k: summary[k] for k in ("full_runs", "full_mismatches", "full_halts", "negative_controls_caught_runs",
                                                "bounded_runs", "bounded_failures", "clamp_runs", "clamp_failures",
-                                               "clamp_negative_controls_caught", "mutants", "twins", "jump_tables")}, indent=1))
+                                               "clamp_negative_controls_caught", "mutants", "twins", "jump_tables")}, indent=1, sort_keys=True))
     if (mismatches or halts or bounded_bad or clamp_bad or not all(negatives.values()) or not all(clamp_neg.values())
             or summary["mutants"]["survived_reached"]):
         status = 1
