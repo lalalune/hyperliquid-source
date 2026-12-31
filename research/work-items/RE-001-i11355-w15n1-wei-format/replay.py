@@ -45,8 +45,8 @@ def main():
             sec=next(s for s in e.iter_sections() if s['sh_addr']<=w['start'] and w['end']<=s['sh_addr']+s['sh_size'])
             off=sec['sh_offset']+w['start']-sec['sh_addr']
             assert hashlib.sha256(b[off:off+w['end']-w['start']]).hexdigest()==w['target_body_sha256']
-        print('Full target digest, focused bytes, FDE prefixes and relocation records: PASS')
-    else: print('Frozen focused-slice mode: full artifact not present; no fresh artifact authentication')
+        print('Full target digest, focused bytes, FDE prefixes and relocation records: PASS', flush=True)
+    else: print('Frozen focused-slice mode: full artifact not present; no fresh artifact authentication', flush=True)
     # Check every PC-relative site of the full rejected parent pair.
     a,b=0x54c8980,0x54c8710
     na,sa=decoded(body(a),a);nb,sb=decoded(body(b),b);assert na==nb and len(sa)==len(sb)
@@ -61,16 +61,16 @@ def main():
             assert len(nx)==len(ny)==1383 and nx!=ny
             verdict='reject: complete callee bodies differ outside relocations'
         verdicts.append(dict(offset=hex(o),kind=k,left=hex(x),right=hex(y),verdict=verdict))
-    print(json.dumps({'parent_destination_audit':verdicts},sort_keys=True))
+    print(json.dumps({'parent_destination_audit':verdicts},sort_keys=True), flush=True)
     # A single-slot GOT load must not invent an edge from adjacent words.
     _,sites=decoded(body(0x54c5f30),0x54c5f30)
     assert (0x279,'rip',0x64e78d0) in sites
     assert all(d!=0x64e78e8 for _,_,d in sites)
     assert R['relocations']['0x64e78d0']['addend']==0x3bf61d0
     assert R['relocations']['0x64e78e8']['addend']==0x434eaa0
-    print('Adjacent GOT-slot false-edge control: PASS')
+    print('Adjacent GOT-slot false-edge control: PASS', flush=True)
     compiler=run(['rustc','+1.95.0','--version']).strip();assert compiler=='rustc 1.95.0 (59807616e 2026-04-14)'
-    print(compiler)
+    print(compiler, flush=True)
     with tempfile.TemporaryDirectory(prefix='wei-replay-',dir=HERE) as temp:
         t=Path(temp);obj=t/'candidate.o'
         flags=['rustc','+1.95.0','--crate-name','wei_candidate','-C','opt-level=3','-C','panic=unwind']
@@ -109,7 +109,7 @@ def main():
         hsym=elf.get_section(hr['sh_link']).get_symbol(hrel[0]['r_info_sym']).name
         assert '9Formatter3pad' in hsym and hrel[0]['r_offset']==15
         assert decoded(body(0x46dd7f0),0x46dd7f0)[1]==[(13,'rip',0x64df720)]
-        print(json.dumps({'source_destinations':source_destinations,'helper_destination':hsym},sort_keys=True))
+        print(json.dumps({'source_destinations':source_destinations,'helper_destination':hsym},sort_keys=True), flush=True)
         # No field is silently ignored: each byte mutation must break code or destinations.
         rejected=0
         for j in range(142):
@@ -118,12 +118,12 @@ def main():
             except AssertionError:ok=False
             assert not ok, j
             rejected+=1
-        print('Full function comparison: PASS; six 4-byte relocation fields only; helper comparison: PASS')
-        print(f'Corruption controls: {rejected} single-byte changes rejected (including masked displacement fields)')
+        print('Full function comparison: PASS; six 4-byte relocation fields only; helper comparison: PASS', flush=True)
+        print(f'Corruption controls: {rejected} single-byte changes rejected (including masked displacement fields)', flush=True)
         test=t/'candidate-tests'
         subprocess.run(flags+['--test',str(HERE/'candidate.rs'),'-o',str(test)],check=True)
-        print(run([str(test)]).strip())
+        print(run([str(test)]).strip(), flush=True)
         # Stable comparison identities, independent of object symbol spelling/path metadata.
-        print(json.dumps({'normalized_main_sha256':hashlib.sha256(norm).hexdigest(),'normalized_helper_sha256':hashlib.sha256(decoded(hs,0)[0]).hexdigest()},sort_keys=True))
-    print('No parent copy promoted; standard-library transitive closure and concrete original type remain unproved.')
+        print(json.dumps({'normalized_main_sha256':hashlib.sha256(norm).hexdigest(),'normalized_helper_sha256':hashlib.sha256(decoded(hs,0)[0]).hexdigest()},sort_keys=True), flush=True)
+    print('No parent copy promoted; standard-library transitive closure and concrete original type remain unproved.', flush=True)
 if __name__=='__main__':main()
