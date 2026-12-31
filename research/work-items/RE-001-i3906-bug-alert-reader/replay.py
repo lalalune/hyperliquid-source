@@ -150,15 +150,15 @@ def main():
     equal = sum(x == y for x, y in zip(raw, placed))
     doc = dict(target_sha256=SHA256, start=VA, end=VA+N, symbol=name, fields=fields, frame=frame,
                raw_sha256=digest(raw), placed_sha256=digest(placed), equal_before=equal)
-    print("node #115", SHA256)
-    print(hex(VA), hex(VA+N), "raw", equal, "fixed", N-4*len(fields), "placed", N, digest(placed))
-    print("fields", len(fields), "unwind sites", len(frame["sites"]), "CFA/CIE/LSDA exact")
+    print("node #115", SHA256, flush=True)
+    print(hex(VA), hex(VA+N), "raw", equal, "fixed", N-4*len(fields), "placed", N, digest(placed), flush=True)
+    print("fields", len(fields), "unwind sites", len(frame["sites"]), "CFA/CIE/LSDA exact", flush=True)
     for path, result in (("raw.bin", raw), ("placed.bin", placed),
                          ("records.json", (json.dumps(doc, indent=2)+"\n").encode())):
         if args.write:
             (HERE / path).write_bytes(result)
         require((HERE / path).read_bytes() == result, path)
-    print("PASS")
+    print("PASS", flush=True)
 
 
 if __name__ == "__main__":
