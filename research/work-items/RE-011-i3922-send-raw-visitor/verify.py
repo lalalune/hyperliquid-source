@@ -180,7 +180,7 @@ if __name__ == "__main__":
     image, target = readers.Image(), unwind.load_target()
     proof, body = extract(args.first, image, target)
     require((proof, body) == extract(args.second, image, target), "build drift")
-    data = (json.dumps(proof, indent=2)+"\n").encode()
+    data = (json.dumps(proof, indent=2, sort_keys=True)+"\n").encode()
     if args.write:
         DOC.write_bytes(data)
         BIN.write_bytes(body)
