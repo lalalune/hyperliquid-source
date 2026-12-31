@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3915-priority-expiry-518e690",
+      "label": "Orderbook: age a level's ordinary cursor, consume priority timestamps and prune the sorted prefix (0x518e690)",
+      "target": "node115",
+      "component": "orderbook",
+      "start": 85517968,
+      "end": 85520441,
+      "target_body_sha256": "7ac6fbd7060b27d71407569070f3188d9b4a11419ca3fb5b8500e0affd3e7af5",
+      "evidence": "research/work-items/RE-006-i3915-priority-expiry/records.json",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-priority-expiry/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 2473,
+        "body_sha256": "7ac6fbd7060b27d71407569070f3188d9b4a11419ca3fb5b8500e0affd3e7af5"
+      },
+      "source_kind": "Rust 1.95.0 with target-assisted peer placement, unplaced compiler section preserved",
+      "boundary_basis": "Complete FDE, equal parsed unwind. Four helper bodies and six incoming slab arguments checked.",
+      "prior_candidate": {
+        "id": "node115-i3915-priority-expiry-518e690",
+        "label": "Orderbook: age a level's ordinary cursor, consume priority timestamps and prune the sorted prefix (0x518e690)",
+        "target": "node115",
+        "component": "orderbook",
+        "start": 85517968,
+        "end": 85520441,
+        "target_body_sha256": "7ac6fbd7060b27d71407569070f3188d9b4a11419ca3fb5b8500e0affd3e7af5",
+        "evidence": "research/work-items/RE-006-i3915-priority-expiry/records.json",
+        "source": {
+          "path": "research/work-items/RE-006-i3915-priority-expiry/objects.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2473,
+          "body_sha256": "657c41e43078612baec03f39d97a8e05bd3f9b6ad3bdfaca920cf09f28bc8b6f"
+        },
+        "source_kind": "Independent Rust object, 1.95.0 and ThinLTO, six codegen units in up",
+        "boundary_basis": "Whole FDE and compiler symbol, equal outside 20 relocation fields",
+        "relocations": {
+          "path": "research/work-items/RE-006-i3915-priority-expiry/records.json",
+          "pointer": [
+            "prune",
+            "fields"
+          ]
+        }
+      },
+      "unwind": {
+        "result": "equal",
+        "record": "d391ea932ee0a365",
+        "fde_bytes": 84,
+        "lsda_bytes": 20,
+        "evidence": "research/work-items/RE-006-i3915-priority-expiry/records.json",
+        "harness": "research/work-items/RE-006-i3915-priority-expiry/compile_prune.py",
+        "symbol": "_ZN2up6recent6Recent5prune17h45976a7472e409a7E"
+      }
+    }
+  ]
+}
