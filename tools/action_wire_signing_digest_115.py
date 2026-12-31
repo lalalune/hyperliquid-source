@@ -17,6 +17,22 @@ import pathlib
 import struct
 import sys
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2478,7 +2494,7 @@ def byte_edits(image, spec):
         (hash_fn, spec["hash"], b"\x49\x8b\x47\x50", 3, "time-read-offset", "fast"),
     )
     for data, entry, pattern, delta_at, label, mode in table:
-        at = data.find(pattern)
+        at = _find_strict(data, pattern)
         if at >= 0:
             edits.append((label, entry + at + delta_at, 1, mode))
     for at in range(len(wrapper) - 7):
