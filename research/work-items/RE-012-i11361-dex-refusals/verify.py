@@ -153,7 +153,7 @@ def main():
             request = {"type": kind, "dex": dex}
             if index in (9, 11):
                 request["user"] = "0x" + USER.hex()
-            query = json.dumps(request, separators=(",", ":"))
+            query = json.dumps(request, separators=(",", ":"), sort_keys=True)
             lookup, service, err, reply, status, body, steps = interpret(img, index, dex)
             size = len(dex.encode())
             all_orders = index in (9, 11) and dex == "ALL_DEXS"
