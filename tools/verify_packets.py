@@ -37,7 +37,7 @@ ENTRY = re.compile(r'^([0-9a-f]{64})  (\S.*)$')
 
 def digest(path):
     hasher = hashlib.sha256()
-    with Path(path).open('rb') as handle:
+    with Path(path).open('rb', newline="\n") as handle:
         for block in iter(lambda: handle.read(1024 * 1024), b''):
             hasher.update(block)
     return hasher.hexdigest()
