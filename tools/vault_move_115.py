@@ -27,6 +27,23 @@ import pathlib
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -2391,7 +2408,7 @@ def eval_helpers(image, lay, cases, override=None, stop_on_first=False, machine_
         n += 1
         if hit_log is not None:
             for va in m.cur:
-                lst = hit_log.setdefault(va, [])
+                lst = _setdefault_strict(hit_log, va, [])
                 if len(lst) < HIT_CAP:
                     lst.append(c["id"])
             m.cur = set()
@@ -2645,7 +2662,7 @@ def generate(out, scale=1.0):
             fail(f"owner case {c['k']}: {why}")
         n_owner += 1
         for va in m.cur:
-            lst = owner_hits.setdefault(va, [])
+            lst = _setdefault_strict(owner_hits, va, [])
             if len(lst) < HIT_CAP:
                 lst.append(c["k"])
         m.cur = set()
