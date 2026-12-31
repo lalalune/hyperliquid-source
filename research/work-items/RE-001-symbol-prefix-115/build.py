@@ -50,6 +50,6 @@ def build(rustc,out):
     if run([exe],out/'own-rlib-repeat.tsv',input=inputs,cwd=empty)!=actual:raise ValueError('own rlib repeat differs')
    results.append(dict(variant=name,opt=opt,rows=record['rows'],mismatches=mismatches,smoke_exit=smoke.returncode,actual_sha256=hashlib.sha256(actual).hexdigest()))
  report=dict(target_sha256=native.SHA,pre_rust_output_freeze_commit='66e9b42c1646be7380bf801f00c7882cb4d47135',source_sha256=hashlib.sha256((source/'lib.rs').read_bytes()).hexdigest(),driver_sha256=hashlib.sha256((source/'input_only_driver.rs').read_bytes()).hexdigest(),fixture_sha256=hashlib.sha256((native.PACKET/'client_fixture.rs').read_bytes()).hexdigest(),input_sha256=record['input_sha256'],expected_sha256=record['expected_sha256'],compiler=compiler,runs=results,captured_process_executed=False,ABI_or_whole_caller_equivalence=False)
- (out/'results.json').write_text(json.dumps(report,indent=2)+'\n');print('BUILD PASS',[(r['variant'],r['opt'],r['mismatches'],r['smoke_exit']) for r in results])
+ (out/'results.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n');print('BUILD PASS',[(r['variant'],r['opt'],r['mismatches'],r['smoke_exit']) for r in results])
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--rustc',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();build(a.rustc.resolve(),a.output.resolve())
