@@ -74,5 +74,5 @@ def main():
  else:
   frozen=json.loads((P/'measurements.json').read_text());assert out==frozen,'measurement drift'
   assert (P/'raw-disassembly.txt').read_text()=='\n'.join(raw)+'\n','disassembly drift'
- print(json.dumps({'result':'PASS','windows':len(WINDOWS),'fde_ranges':len(STARTS),'literal_checks':len(literals),'anchor_mutations_rejected':negatives,'body':'null','status':200,'captured_code_executed':False}))
+ print(json.dumps({'result':'PASS','windows':len(WINDOWS),'fde_ranges':len(STARTS),'literal_checks':len(literals),'anchor_mutations_rejected':negatives,'body':'null','status':200,'captured_code_executed':False}), flush=True)
 if __name__=='__main__':main()
