@@ -245,7 +245,7 @@ def replies(image, patches=None):
 def main():
     image = X.load_image()
     found = replies(image)
-    text = json.dumps(dict(rows=B.plain(CREATED), created=B.plain(found[0]), main=B.plain(found[1])), separators=(",", ":")).replace("],[{", "],\n[{") + "\n"
+    text = json.dumps(dict(rows=B.plain(CREATED), created=B.plain(found[0]), main=B.plain(found[1])), separators=(",", ":"), sort_keys=True).replace("],[{", "],\n[{") + "\n"
     if "--write" in sys.argv:
         (HERE / "vectors.json").write_text(text)
     require((HERE / "vectors.json").read_text() == text, "vectors.json")
