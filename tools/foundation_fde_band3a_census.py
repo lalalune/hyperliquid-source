@@ -641,7 +641,7 @@ def verify(packet=None, target=None):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--packet')
     parser.add_argument('--target')
     arguments = parser.parse_args()
