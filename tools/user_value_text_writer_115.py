@@ -302,6 +302,8 @@ def generate(binary=TARGET, output=PACKET):
         str(output).encode("utf-8")
     except UnicodeEncodeError:
         raise ValueError("generate requires an exact output path")
+    binary = Path(binary)
+    output = Path(output) if output is not None else None
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
