@@ -162,7 +162,7 @@ def main(out, generate):
     check([i for i, (a, b) in enumerate(zip(placed, node.code(T), strict=True)) if a != b]
           == [0x1e7, 0x3cc], "negative placement")
     report.update(node_sha256=Q["SHA"], negative=dict(source_sha256=sha(raw), edits=diff))
-    for name, value in [("bodies.bin", blob), ("records.json", (json.dumps(report, indent=2)+"\n").encode())]:
+    for name, value in [("bodies.bin", blob), ("records.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         if generate:
             (HERE/name).write_bytes(value)
         check((HERE/name).read_bytes() == value, "stale " + name)
