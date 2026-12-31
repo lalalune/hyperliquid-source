@@ -31,7 +31,7 @@ for a,b in im.frames.items():
     r=im.refs(a)
     if (b-a,r[0],tuple(x[:2] for x in r[1])) in shapes: hits.append(hex(a))
 assert not hits, ('new exact-shape candidates',hits)
-print('Discovery:',len(shapes),'vault/collateral shapes; no uncovered exact-shape candidate')
+print('Discovery:',len(shapes),'vault/collateral shapes; no uncovered exact-shape candidate', flush=True)
 w=next(w for w in windows if w['id']=='node115-fp-i3913-fees-rmp-w1-293e850')
 assert not [w for w in windows if w.get('comparison_mode')!='extent-mismatch' and w['start']<A+N and w['end']>A], 'candidate now covered; review snapshot drift'
 assert im.frames[A]==A+N and im.frames[B]==B+N
@@ -108,11 +108,11 @@ report={'target_sha256':sha(im.raw),'base':'28db14324','candidate':hex(A),'vault
  'disassembly':disassembly,'verdict':'REJECT exact-copy: key length/data and element stride differ; collect helper differs too'}
 expected=HERE/'observations.json'
 if expected.exists(): assert json.loads(expected.read_text())==json.loads(json.dumps(report)), 'observation drift'
-else: print(json.dumps(report,indent=2))
-print('Static comparison and controls PASS')
-print('Python',sys.version.split()[0],'capstone',capstone.__version__)
+else: print(json.dumps(report,indent=2), flush=True)
+print('Static comparison and controls PASS', flush=True)
+print('Python',sys.version.split()[0],'capstone',capstone.__version__, flush=True)
 rustc=['rustup','run','1.95.0','rustc']
-print(subprocess.check_output(rustc+['--version'],text=True).strip())
+print(subprocess.check_output(rustc+['--version'],text=True).strip(), flush=True)
 with tempfile.TemporaryDirectory(prefix='.replay-',dir=HERE) as td:
     hashes=[]
     for n in (1,2):
@@ -121,5 +121,5 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=HERE) as td:
         hashes.append(sha(out.read_bytes()))
         subprocess.run([str(out),'--nocapture'],check=True)
     assert hashes[0]==hashes[1], 'double build differs'
-    print('Double-build SHA256',hashes[0])
-print(report['verdict'])
+    print('Double-build SHA256',hashes[0], flush=True)
+print(report['verdict'], flush=True)
