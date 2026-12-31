@@ -209,7 +209,7 @@ def main():
             (HERE / 'records.json').write_text(json.dumps({
                 'target_sha256': SHA,
                 'compiler': subprocess.check_output(['rustc', '+1.95.0', '--version'], text=True).strip(),
-                'records': rows}, indent=1) + chr(10))
+                'records': rows}, indent=1, sort_keys=True) + chr(10))
         else:
             old = json.loads((HERE / 'records.json').read_text())['records']
             strip = lambda rs: [{k: v for k, v in r.items() if k not in ('symbol', 'operands')} for r in rs]
