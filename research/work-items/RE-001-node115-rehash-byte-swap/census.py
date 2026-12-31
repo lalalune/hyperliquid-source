@@ -102,7 +102,7 @@ def compare():
                                 width_128_bytes=len(control), width_128_sha256=sha(control)))
     report = dict(target_sha256=TARGET, rust_source_sha256=sha(src.encode()),
                   command=FLAGS + " swap.rs -o swap.o", builds=2, records=[record])
-    return body, json.dumps(report, indent=2).encode() + b"\n"
+    return body, json.dumps(report, indent=2, sort_keys=True).encode() + b"\n"
 
 
 def build_delta(records, bodies_sha, census_sha):
@@ -131,7 +131,7 @@ def register():
     require(w["id"] == WINDOW_PREFIX + "1450e90", "unexpected delta")
     doc["windows"].append(w)
     for file, payload in [(shard, doc), (path, reg)]:
-        file.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+        file.write_text(json.dumps(payload, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
