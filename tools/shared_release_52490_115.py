@@ -246,7 +246,7 @@ def release(cell, events, fail=None):
             events.append(("pair-helper", PAIR_HELPER))
             _pair_release(cell, events, fails)
             _callback(cell, events, fails, tail=False)
-        except RuntimeError:
+        except (RuntimeError, ValueError):
             events.append(("cleanup-panic", PANIC_SHIM,
                            PANIC_MESSAGE))
             raise CleanupPanic(PANIC_MESSAGE)
@@ -259,7 +259,7 @@ def release(cell, events, fail=None):
         # resume. The pair release is NOT run a second time.
         try:
             _callback(cell, events, fails, tail=False)
-        except RuntimeError:
+        except (RuntimeError, ValueError):
             events.append(("cleanup-panic", PANIC_SHIM,
                            PANIC_MESSAGE))
             raise CleanupPanic(PANIC_MESSAGE)
