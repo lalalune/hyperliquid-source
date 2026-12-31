@@ -35,6 +35,23 @@ from pathlib import Path
 from gnu_binutils import gnu_objdump  # noqa: E402
 
 
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
+
 MASK = (1 << 64) - 1
 
 
@@ -132,7 +149,7 @@ def _require_fields(obj, *names):
     # path with a raw AttributeError instead of a clean refusal.
     # Preflight before reading.
     for name in names:
-        if getattr(obj, name, _MISSING) is _MISSING:
+        if _getattr_strict(obj, name, _MISSING) is _MISSING:
             raise ValueError("state is missing field %r" % name)
 
 
@@ -250,7 +267,7 @@ class Machine:
     def __init__(self, insns, img, slots):
         self.img = img
         self.slots = slots
-        table = {name[2:]: getattr(self, name) for name in dir(self) if name.startswith('i_')}
+        table = {name[2:]: _getattr_strict(self, name) for name in dir(self) if name.startswith('i_')}
         for cc in self.CC:
             table['j' + cc] = partial(self.jcc, cc)
             table['cmov' + cc] = partial(self.cmov, cc)
@@ -283,7 +300,7 @@ class Machine:
             self.known[idx] = 0
 
     def flag(self, name):
-        val = getattr(self, name)
+        val = _getattr_strict(self, name)
         if val is None:
             raise Unmodelled(f'read of unset {name} at {self.pc:#x}')
         return val
