@@ -146,7 +146,12 @@ def read_va(data, va, size):
 def text(data):
     if type(data) is not bytes:
         raise ValueError('text lookup requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    matches = [s for s in sections(data) if type(s) is dict and s.get('name') == '.text']
+    if len(matches) != 1:
+        raise ValueError('expected exactly one .text section')
+    sec = matches[0]
+    if any(type(sec.get(k)) is not int or not 0 <= sec[k] < (1 << 64) for k in ('address', 'offset', 'size')) or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('.text section is truncated or out of bounds')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
