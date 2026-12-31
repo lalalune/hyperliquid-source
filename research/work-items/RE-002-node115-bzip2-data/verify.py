@@ -163,8 +163,8 @@ def outputs(ps, keep, summary):
                          source=dict(path=REL(HERE / "pool.bin"), encoding="binary", offset=p["offset"], length=p["size"], body_sha256=digest(body)),
                          source_kind="GCC 13.3 libbzip2 1.0.8 (bzip2-sys 0.1.13) bytes from RE-002-node115-bzip2-c-link linked-tables.bin / linked-data.bin / linked-comparison.json (%s)" % p["kind"],
                          boundary_basis=basis, evidence=REL(HERE / "records.json")))
-    return {HERE / "pool.bin": bytes(blob), HERE / "records.json": (json.dumps(summary, indent=1) + "\n").encode(),
-            SHARD: (json.dumps(dict(schema_version=1, windows=[], data_windows=rows), indent=1) + "\n").encode()}
+    return {HERE / "pool.bin": bytes(blob), HERE / "records.json": (json.dumps(summary, indent=1, sort_keys=True) + "\n").encode(),
+            SHARD: (json.dumps(dict(schema_version=1, windows=[], data_windows=rows), indent=1, sort_keys=True) + "\n").encode()}
 
 
 def check(write=False):
