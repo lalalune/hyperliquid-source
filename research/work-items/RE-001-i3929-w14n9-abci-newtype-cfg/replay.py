@@ -193,7 +193,7 @@ def main():
     print(json.dumps(dict(status='PASS', target_sha256=SHA, function=[hex(START), hex(END)],
                           instructions=counts[0], direct_calls=counts[1],
                           semantic_and_ownership_controls=controls, body_mutations_rejected=body_rejections,
-                          registered_overlap=0, target_executed=False, implementation_equivalence=False), indent=2))
+                          registered_overlap=0, target_executed=False, implementation_equivalence=False), indent=2), flush=True)
 
 
 if __name__ == '__main__':
