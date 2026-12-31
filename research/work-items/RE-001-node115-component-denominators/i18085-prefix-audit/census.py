@@ -16,7 +16,7 @@ assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b53
 summary, frames, _ = fde_extents(data)
 fde = {f['start']: f['end'] for f in frames}
 assert len(fde) == len(frames) == 135313
-print('node115', digest, 'FDEs', len(fde))
+print('node115', digest, 'FDEs', len(fde), flush=True)
 components = json.loads(Path('research/catalogue/components.json').read_bytes())['components']
 owners = {c['id'] for c in components}
 paths = sorted(root.glob('research/work-items/*-inventory/inventory.tsv'))
@@ -29,8 +29,8 @@ for p in paths:
     for s, n, owner in catalogue._inventory_entries(root, p):
         if not owner.startswith(catalogue.NOT_OWNED):
             rows.add((m[1], s, s+n))
-print('eligible component intervals', len(rows), 'distinct ranges', len({(s,e) for _,s,e in rows}))
-print('inventory vs FDE', Counter('exact' if fde.get(s)==e else 'different' for _,s,e in sorted(rows)))
+print('eligible component intervals', len(rows), 'distinct ranges', len({(s,e) for _,s,e in rows}), flush=True)
+print('inventory vs FDE', Counter('exact' if fde.get(s)==e else 'different' for _,s,e in sorted(rows)), flush=True)
 
 def classify(s, e, end):
     if end is None:
@@ -44,7 +44,7 @@ registry = byte_progress.load_registry(root)
 assert registry['targets']['node115']['sha256'] == digest
 unbound = [(w['id'],w['evidence']) for w in registry['windows']
            if w['evidence'] not in registry['evidence_sha256']]
-print('unpinned evidence', sorted(unbound))
+print('unpinned evidence', sorted(unbound), flush=True)
 views = []
 for name, view in [('generated',coverage), ('registry',registry)]:
     windows = [w for w in view['windows'] if w['target']=='node115'
@@ -57,7 +57,7 @@ for name, view in [('generated',coverage), ('registry',registry)]:
         s,e = w['start'],w['end']
         assert s<e and w.get('bytes',e-s)==e-s
         assert sha256(data[s-0x1000:e-0x1000]).hexdigest()==w['target_body_sha256'], w['id']
-    print(name, 'target bodies verified', len(windows))
+    print(name, 'target bodies verified', len(windows), flush=True)
     views.append({(w['id'],w['start'],w['end']) for w in windows})
     for label, intervals in [('inventory',sorted(rows)),('FDE',[(None,s,e) for s,e in fde.items()])]:
         counts = Counter()
@@ -67,6 +67,6 @@ for name, view in [('generated',coverage), ('registry',registry)]:
             if kind=='absent' and ((i and ends[starts[i-1]]>s) or (i<len(starts) and starts[i]<e)):
                 kind='other_overlap'
             counts[kind]+=1
-        print(label,dict(sorted(counts.items())))
+        print(label,dict(sorted(counts.items())), flush=True)
         assert not counts['prefix'] and not counts['overrun']
-print('generated only',len(views[0]-views[1]),'registry only',len(views[1]-views[0]))
+print('generated only',len(views[0]-views[1]),'registry only',len(views[1]-views[0]), flush=True)
