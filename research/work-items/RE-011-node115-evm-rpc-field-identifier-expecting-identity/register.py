@@ -50,7 +50,7 @@ def main() -> int:
             row["relocations"] = {"path": rec_rel, "pointer": ["records", i, "relocations"]}
         kept.append(row)
     reg["windows"] = kept
-    REG.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    REG.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     paths = spec.get("implementation_paths", [])
     if paths:
         comp_path = ROOT / "research" / "components.json"
@@ -60,7 +60,7 @@ def main() -> int:
         added = [p for p in paths if p not in have]
         if added:
             have.extend(added)
-            comp_path.write_text(json.dumps(comps, indent=2) + "\n", encoding="utf-8")
+            comp_path.write_text(json.dumps(comps, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"registered {len(doc['records'])} windows from {PACKET_REL}")
     return 0
 
