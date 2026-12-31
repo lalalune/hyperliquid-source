@@ -239,11 +239,11 @@ def main():
     t = Node()
     cases = json.loads((a.packet / 'cases.json').read_text())
     pool, doc = run(t, cases, a.dirs[0])
-    norm = lambda d: re.sub(r'(17h[0-9a-f]{16}E|\.llvm\.\d+|Cs[0-9A-Za-z]{8,13}_|anon\.[0-9a-f]+\.)', '', json.dumps(d))
+    norm = lambda d: re.sub(r'(17h[0-9a-f]{16}E|\.llvm\.\d+|Cs[0-9A-Za-z]{8,13}_|anon\.[0-9a-f]+\.)', '', json.dumps(d, sort_keys=True))
     for d in a.dirs[1:]:
         other = run(t, cases, d)
         assert other[0] == pool and norm(other[1]) == norm(doc), 'builds differ'
-    text = json.dumps(doc, indent=1) + '\n'
+    text = json.dumps(doc, indent=1, sort_keys=True) + '\n'
     if a.write:
         (a.packet / 'bodies.bin').write_bytes(pool)
         (a.packet / 'census.json').write_text(text)
