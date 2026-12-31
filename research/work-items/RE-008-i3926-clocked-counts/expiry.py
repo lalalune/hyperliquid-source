@@ -119,7 +119,7 @@ def main():
         body, record = build(Path(tmp), args.controls, args.repeat)
     from verify_pruned import r, require
     files = {"pruned.bin": body,
-             "expiry.json": (json.dumps(record, indent=2)+"\n").encode()}
+             "expiry.json": (json.dumps(record, indent=2, sort_keys=True)+"\n").encode()}
     for name, data in files.items():
         path = HERE / name
         if args.write:
