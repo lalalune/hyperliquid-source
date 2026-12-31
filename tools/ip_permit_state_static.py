@@ -25,6 +25,23 @@ DIRECT=MappingProxyType({0x4770fe7:0x4774c50,0x477106e:0x5ce5310,0x47710c6:0x477
 U64=(1<<64)-1
 
 
+
+def _section_219_0004(rows, name, optional=False, predicate=None):
+    # One name, one section: a next() first-match lookup silently
+    # took the first section when the ELF carried two with the
+    # same name, so which bytes were read was decided by table
+    # order. Refuse duplicates (unique_sections siblings on the
+    # same pinned binary already require this).
+    matches = [row for row in rows if row['name'] == name
+               and (predicate is None or predicate(row))]
+    if len(matches) > 1:
+        raise ValueError('duplicate section name: ' + name)
+    if not matches:
+        if optional:
+            return None
+        raise ValueError('missing section: ' + name)
+    return matches[0]
+
 def read(data,va,n):
     # Exact buffer and exact unsigned address/length only, as in the
     # sibling models: a negative n passed the containment check and
@@ -104,7 +121,7 @@ def analyze(data):
     code=read(data,0x4770f8c,2)[1]
     if code[0]!=0x75 or 0x4770f8e+struct.unpack('<b',code[1:])[0]!=0x4770f70:
         raise ValueError('CAS retry transfer changed')
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_section_219_0004(sections(data), '.rela.dyn')
     rels={}
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         # A second record for one slot silently shadowed the
