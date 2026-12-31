@@ -616,13 +616,13 @@ def generate(data):
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
-    (OUT / 'frames.txt').write_text(''.join(frame_lines()))
+        json.dumps(records, indent=1, sort_keys=True) + '\n', encoding="utf-8")
+    (OUT / 'frames.txt').write_text(''.join(frame_lines()), encoding="utf-8")
     for role in EXPORTED:
-        (OUT / f'{role}.objdump.txt').write_text(exports(role))
+        (OUT / f'{role}.objdump.txt').write_text(exports(role), encoding="utf-8")
     check((OUT / 'README.md').is_file(),
           'README.md must exist before MANIFEST generation')
-    (OUT / 'MANIFEST.sha256').write_text(''.join(manifest_lines()))
+    (OUT / 'MANIFEST.sha256').write_text(''.join(manifest_lines()), encoding="utf-8")
 
 
 def main():
