@@ -39,8 +39,10 @@ def require(condition, message):
     # The guard every attestation below goes through: a truthy
     # spelling (1, "false") passed as the checked fact, and a
     # non-str message rode into the ValueError unchecked.
-    if type(condition) is not bool or type(message) is not str:
-        raise ValueError('require requires exact bool condition and str message')
+    if type(condition) is not bool or type(message) is not str or not message:
+        # An empty message raised ValueError(''), a refusal
+        # with no reason for the attestation it stopped.
+        raise ValueError('require requires exact bool condition and non-empty str message')
     if not condition:
         raise ValueError(message)
 
