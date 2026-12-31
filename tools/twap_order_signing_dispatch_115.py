@@ -34,6 +34,7 @@ def verify(data, check_identity=True):
     # silently enable or disable the identity gate, and a
     # memoryview/list/str image must not alias the captured bytes
     # (the self-test's mutated bytearray copy stays readable).
+    require(type(TARGET_SIZE) is int and TARGET_SIZE == 105_896_032 and TARGET_SHA256 == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "pinned target identity constants")
     require(type(check_identity) is bool, "check_identity must be an exact bool")
     require(type(data) in (bytes, bytearray), "target must be exact bytes")
     require(len(data) == TARGET_SIZE, "target size")
