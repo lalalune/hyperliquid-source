@@ -190,7 +190,7 @@ def measure(directory):
 if __name__ == "__main__":
     print("RE-004 #3908 node #115", d.SHA)
     blob, doc = measure(Path(sys.argv[1]))
-    for name, data in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, data in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if sys.argv[2:] == ["--write"]:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
