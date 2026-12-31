@@ -61,6 +61,11 @@ def _exact_dict(value, name):
 
 
 def _exact_keys(value, allowed, name):
+    # Only an exact dict is the documented record: a dict
+    # subclass can lie through __iter__ about its keys
+    # (cf. element_teardown_115._exact_keys).
+    if type(value) is not dict:
+        raise ValueError('%s must be an exact dict' % name)
     if any(type(key) is not str for key in value) or not (
             set(value) <= allowed):
         raise ValueError("%s carries undocumented keys" % name)
