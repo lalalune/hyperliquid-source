@@ -245,7 +245,7 @@ def main():
     t = v.ELF.Target()
     print("RE-011 #3918 #115", v.ELF.SHA)
     doc, body = collect(t, args.build)
-    for path, raw in [("elements.json", (json.dumps(doc, indent=2)+"\n").encode()),
+    for path, raw in [("elements.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()),
                       ("element-bodies.bin", body)]:
         if args.write:
             (HERE/path).write_bytes(raw)
