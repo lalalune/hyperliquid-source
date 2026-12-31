@@ -109,7 +109,7 @@ def main():
                           withdrawn_from_re010=sum(r['verdict'] == 'withdrawn' for r in mine),
                           withdrawn_from_re010_bytes=sum(r['size'] for r in mine if r['verdict'] == 'withdrawn'),
                           labelled_in_re010=sum(r['verdict'] == 'kept-callee-differs' for r in mine),
-                          sites=sum(len(r['sites']) for r in table['rows']))))
+                          sites=sum(len(r['sites']) for r in table['rows'])), sort_keys=True))
     print('OK')
 
 
