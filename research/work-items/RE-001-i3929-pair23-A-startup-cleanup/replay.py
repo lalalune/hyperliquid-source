@@ -348,8 +348,8 @@ def main():
                         ls_starts[start] = address
     with (ROOT / "artifacts/node/115/hl-node").open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
         check(digest(data) == DIGEST, "wrong target")
-        print("RE-001-i3929-pair23-A-startup-cleanup node115", DIGEST)
-        print("probe sha256", out["probe_sha256"])
+        print("RE-001-i3929-pair23-A-startup-cleanup node115", DIGEST, flush=True)
+        print("probe sha256", out["probe_sha256"], flush=True)
         out["dynamic"] = dynamic(data)
         out["trace"] = trace(data)
         with tempfile.TemporaryDirectory(dir=args.scratch.resolve()) as tmp:
@@ -364,7 +364,7 @@ def main():
                 fde = record["fde"]
                 print(hex(va), "text raw", code["raw_equal"], "/", code["size"],
                       "fields", len(code["operands"]), "FDE raw", fde["raw_equal"], "/", fde["size"],
-                      "LSDA raw", (record["lsda"] or {}).get("raw_equal", 0))
+                      "LSDA raw", (record["lsda"] or {}).get("raw_equal", 0), flush=True)
         with tempfile.TemporaryDirectory(dir=args.scratch.resolve()) as tmp:
             # A different codegen split emits an equal-length *unused* global; follow the call.
             other = build(tmp, 16)
@@ -383,13 +383,13 @@ def main():
             text(data, other, unused_nodes, DROP)
             out["control16"] = {"unreached_by_wrapper": unused[1].name, "wrapper": caller[1].name, "reached": reached[1].name,
                                 "size": len(reached_body), "source_hex": reached_body.hex()}
-            print("16 CGU control: matching wrapper reaches", len(reached_body), "bytes; expected 186, rejected")
+            print("16 CGU control: matching wrapper reaches", len(reached_body), "bytes; expected 186, rejected", flush=True)
     encoded = (json.dumps(out, indent=2, sort_keys=True) + "\n").encode()
     result = PACKET / "records.json"
     if args.write:
         result.write_bytes(encoded)
     check(result.read_bytes() == encoded, "stored comparison differs")
-    print("records sha256", digest(encoded))
+    print("records sha256", digest(encoded), flush=True)
 
 
 if __name__ == "__main__":
