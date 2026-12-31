@@ -47,7 +47,7 @@ def catalogue(message):
         assert row["section"] == ".rodata" and row["address"] == MESSAGE
         assert row["size"] == len(message) == 61
         assert row["source"]["body_sha256"] == row["target_body_sha256"] == sha(message)
-    print("registry windows", count, "overlapping message", len(overlaps))
+    print("registry windows", count, "overlapping message", len(overlaps), flush=True)
 
 
 def target():
@@ -75,7 +75,7 @@ def target():
         start = frame + 8 + delta
         assert (length, start, extent) == (80, 0x15444d0, 1211)
         assert start <= SITE and SITE + 25 <= start + extent
-        print("FDE", hex(frame), raw.hex(), hex(start), hex(start + extent))
+        print("FDE", hex(frame), raw.hex(), hex(start), hex(start + extent), flush=True)
         old = json.loads(OLD.read_text())["records"][0]
         assert sha(read(".text", start, extent)) == old["target_body_sha256"]
         operands = {x["offset"]: (x, y, z) for x, y, z in
@@ -86,15 +86,15 @@ def target():
         assert bytes.fromhex(operands[1009][1]["bytes"]) == msg
         prior = bytes.fromhex(operands[1016][1]["bytes"])
         assert operands[1016][2]["unchecked_data"] and prior != loc
-        print("prior records", sha(OLD.read_bytes()), "message equal, unchecked Location", prior.hex())
-        print("target message", msg.hex(), "Location", loc.hex(), "site", code.hex())
+        print("prior records", sha(OLD.read_bytes()), "message equal, unchecked Location", prior.hex(), flush=True)
+        print("target message", msg.hex(), "Location", loc.hex(), "site", code.hex(), flush=True)
         rela = elf.get_section_by_name(".rela.dyn").data()
         refs = [(a, k, v) for a, k, v in struct.iter_unpack("<QQq", rela)
                 if a in (LOCATION, SLOT)]
         assert sorted(refs) == [(LOCATION, 8, 0x43fea4), (SLOT, 8, 0x1680e60)]
         assert read(".rodata", 0x43fea4, 21) == PATH.encode() + bytes(1)
         assert operands[1027][2]["got"] == "0x1680e60"
-        print("R_X86_64_RELATIVE", [(hex(a), hex(v)) for a, k, v in refs])
+        print("R_X86_64_RELATIVE", [(hex(a), hex(v)) for a, k, v in refs], flush=True)
         return msg, loc, code, operands[1027][0]["symbol"]
 
 
@@ -104,7 +104,7 @@ def build(folder, padding):
     source.write_bytes(b"\n" * padding + (HERE / "probe.rs").read_bytes())
     subprocess.run(FLAGS, cwd=folder, check=True)
     obj = folder / "check.o"
-    print("padding", padding, "object", sha(obj.read_bytes()))
+    print("padding", padding, "object", sha(obj.read_bytes()), flush=True)
     with obj.open("rb") as f:
         elf = ELFFile(f)
 
@@ -127,8 +127,8 @@ def build(folder, padding):
         (file_ref,) = relocations(location)
         assert file_ref[:3] == (0, 1, 0)
         assert elf.get_section(file_ref[3]["st_shndx"]).data() == PATH.encode() + bytes(1)
-        print("compiled", message.data().hex(), location.data().hex(), block.hex())
-        print("fields", fields, "Location +0 R_X86_64_64", PATH, rows[2][3].name)
+        print("compiled", message.data().hex(), location.data().hex(), block.hex(), flush=True)
+        print("fields", fields, "Location +0 R_X86_64_64", PATH, rows[2][3].name, flush=True)
         return message.data(), location.data(), block, rows[2][3].name, fields, sha(obj.read_bytes())
 
 
@@ -149,16 +149,16 @@ def compare(expected, result):
 def main():
     if not __debug__:
         raise RuntimeError("requires assertions")
-    print(HERE.name, SHA, "pyelftools", elftools.__version__)
-    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
-    print(*FLAGS)
+    print(HERE.name, SHA, "pyelftools", elftools.__version__, flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
+    print(*FLAGS, flush=True)
     expected = target()
     catalogue(expected[0])
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         good = build(root / "one", 636)
         assert good == build(root / "two", 636)
-        print("placed", compare(expected, good))
+        print("placed", compare(expected, good), flush=True)
         bad_line = build(root / "shift", 637)
         for reason, bad in [
             ("Location", bad_line),
@@ -170,10 +170,10 @@ def main():
                 compare(expected, bad)
             except AssertionError as error:
                 assert str(error) == reason
-                print("rejected", reason)
+                print("rejected", reason, flush=True)
             else:
                 raise AssertionError("accepted control")
-    print("PASS message 61/61 raw, Location 24/24 raw plus path, site 25/25 placed")
+    print("PASS message 61/61 raw, Location 24/24 raw plus path, site 25/25 placed", flush=True)
 
 
 if __name__ == "__main__":
