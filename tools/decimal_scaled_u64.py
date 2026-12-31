@@ -27,6 +27,26 @@ import struct
 
 
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 
@@ -138,7 +158,7 @@ class Image:
         return self.fdes[i]
 
     def fetch(self, va):
-        insn = self.cache.get(va)
+        insn = _get_strict(self.cache, va)
         if insn is None:
             if not self.text_va <= va < self.text_va + self.text_size:
                 fail(f"fetch outside .text at {va:#x}")
@@ -398,7 +418,7 @@ class Machine:
         for reg, factor in ((base, 1), (index, scale)):
             if reg is None:
                 continue
-            value = self.get(reg, 64)
+            value = _get_strict(self, reg, 64)
             if value is None:
                 fail(f"address uses an unknown register at {self.pc:#x}")
             total += value * factor
@@ -407,7 +427,7 @@ class Machine:
     def load(self, at, size):
         out = 0
         for i in range(size):
-            byte = self.mem.get(at + i)
+            byte = _get_strict(self.mem, at + i)
             if byte is None:
                 byte = self.image.read_only(at + i)
             if byte is None:
@@ -435,7 +455,7 @@ class Machine:
         """Load a register byte by byte. A 32-bit load clears the top half."""
         value, known = 0, U64 << (8 * size) & U64
         for i in range(size):
-            byte = self.mem.get(at + i)
+            byte = _get_strict(self.mem, at + i)
             if byte is None:
                 byte = self.image.read_only(at + i)
             if byte is not None:
@@ -536,7 +556,7 @@ class Machine:
             return
         if target in self.image.panic_targets:
             raise Done("panic", where)
-        sp = self.get(RSP, 64) - 8
+        sp = _get_strict(self, RSP, 64) - 8
         self.set_reg(RSP, sp)
         self.store(sp, 8, where + self.image.fetch(where).size)
         self.pc = target
@@ -566,26 +586,26 @@ class Machine:
             return
         if key == 0x98:  # cbw/cwde/cdqe: sign-extend accumulator from half width
             src = bits // 2
-            value = self.get(RAX, src)
+            value = _get_strict(self, RAX, src)
             if value is not None and value >> (src - 1):
                 value -= 1 << src
             self.put(RAX, bits, None if value is None else value & ((1 << bits) - 1))
             return
         if key == 0x99:  # cwd/cdq/cqo: sign-fill rdx from the accumulator sign bit
-            value = self.get(RAX, bits)
+            value = _get_strict(self, RAX, bits)
             self.put(RDX, bits, None if value is None else (1 << bits) - 1 if value >> (bits - 1) else 0)
             return
         if 0x50 <= key <= 0x57:
             reg = (key & 7) | ((rex & 1) << 3)
             size = 2 if insn.wide16 and not rex & 8 else 8
-            sp = self.get(RSP, 64) - size
+            sp = _get_strict(self, RSP, 64) - size
             self.set_reg(RSP, sp)
             self.spill(sp, reg, size)
             return
         if 0x58 <= key <= 0x5f:
             reg = (key & 7) | ((rex & 1) << 3)
             size = 2 if insn.wide16 and not rex & 8 else 8
-            sp = self.get(RSP, 64)
+            sp = _get_strict(self, RSP, 64)
             if size == 2:
                 value = self.load(sp, 2)
                 if value is None:
@@ -671,7 +691,7 @@ class Machine:
             width = bits if key & 1 else 8
             size = 1 if width == 8 else 2 if width == 16 else 4
             kind = key >> 3
-            res = self.alu(kind, self.get(RAX, width), self.immediate(insn, size, width), width)
+            res = self.alu(kind, _get_strict(self, RAX, width), self.immediate(insn, size, width), width)
             if kind != 7:
                 self.put(RAX, width, res)
             return
@@ -687,7 +707,7 @@ class Machine:
         if key in (0xa8, 0xa9):
             width = 8 if key == 0xa8 else bits
             imm = self.immediate(insn, 1 if width == 8 else 2 if width == 16 else 4, width)
-            left = self.get(RAX, width)
+            left = _get_strict(self, RAX, width)
             if left is None:
                 self.flags = [None, None, None, None, None]
             else:
@@ -702,7 +722,7 @@ class Machine:
             elif key in (0xd1, 0xd0):
                 count = 1
             else:
-                count = self.get(RCX, 8)
+                count = _get_strict(self, RCX, 8)
             self.write(operand, width, self.shift(kind, self.read(operand, width, rex), count, width), rex)
             return
         if key in (0x69, 0x6b):
@@ -725,14 +745,14 @@ class Machine:
                 return
             if key == 0xff and kind == 2:
                 if operand[0] == "m" and operand[1] is None and operand[2] is None:
-                    target = self.image.slots.get(operand[4])
+                    target = _get_strict(self.image.slots, operand[4])
                     if target is None:
                         fail(f"call through unknown slot {operand[4]:#x} at {here:#x}")
                     self.call(target, here)
                     return
                 fail(f"indirect call at {here:#x}")
             if key == 0xff and kind == 4 and operand[0] == "r":
-                target = self.get(operand[1], 64)
+                target = _get_strict(self, operand[1], 64)
                 if target is None:
                     fail(f"jump through unknown register at {here:#x}")
                 self.pc = target
@@ -748,7 +768,7 @@ class Machine:
             self.jump(key - 0x70, insn, here)
             return
         if key == 0xc3:
-            sp = self.get(RSP, 64)
+            sp = _get_strict(self, RSP, 64)
             mark = self.load(sp, 8)
             if mark is None:
                 fail(f"return to an unknown address at {here:#x}")
@@ -796,7 +816,7 @@ class Machine:
             return
         if width < 32:
             fail(f"narrow multiply or divide at {here:#x}")
-        low = self.get(RAX, width)
+        low = _get_strict(self, RAX, width)
         if kind == 4:
             if low is None or value is None:
                 fail(f"mul of an unknown value at {here:#x}")
@@ -807,7 +827,7 @@ class Machine:
             self.flags = [full >> width != 0, None, None, full >> width != 0, None]  # PF undefined after mul
             return
         if kind == 6:
-            high = self.get(RDX, width)
+            high = _get_strict(self, RDX, width)
             if low is None or value is None or high is None:
                 fail(f"div of an unknown value at {here:#x}")
             if value == 0:
@@ -843,7 +863,7 @@ class Machine:
             reg = ((data[insn.modrm] >> 3) & 7) | rexr
             taken = self.condition(two - 0x40)
             src = self.read(self.operand(insn), bits)
-            old = self.get(reg, bits)
+            old = _get_strict(self, reg, bits)
             self.put(reg, bits, None if taken is None else src if taken else old)
             return
         if 0x90 <= two <= 0x9f:
@@ -856,13 +876,13 @@ class Machine:
             return
         if two == 0xaf:
             reg = ((data[insn.modrm] >> 3) & 7) | rexr
-            self.signed_multiply(reg, self.get(reg, bits), self.read(self.operand(insn), bits), bits)
+            self.signed_multiply(reg, _get_strict(self, reg, bits), self.read(self.operand(insn), bits), bits)
             return
         if two in (0xa4, 0xa5, 0xac, 0xad):
             operand = self.operand(insn)
             reg = ((data[insn.modrm] >> 3) & 7) | rexr
-            count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else self.get(RCX, 8)
-            value, fill = self.read(operand, bits), self.get(reg, bits)
+            count = data[insn.off + insn.size - 1] if two in (0xa4, 0xac) else _get_strict(self, RCX, 8)
+            value, fill = self.read(operand, bits), _get_strict(self, reg, bits)
             if value is None or fill is None or count is None:
                 fail(f"double shift of an unknown value at {here:#x}")
             count &= 63 if bits == 64 else 31
