@@ -180,7 +180,7 @@ def check_records():
         fail("upper message length mismatch")
     if len(messages["0x966bf0"]["text"]) != 67:
         fail("bottom message length mismatch")
-    blob = json.dumps(record)
+    blob = json.dumps(record, sort_keys=True)
     if "endbr64" in blob or "movq" in blob:
         fail("records.json carries instruction-level detail")
 
