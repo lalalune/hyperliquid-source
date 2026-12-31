@@ -216,7 +216,7 @@ def replay(cache):
     records, body = results[0]
     doc = dict(node115=digest(data), source_body_sha256=digest(body),
                relative={hex(k):hex(v) for k,v in LINKS.items()}, records=records)
-    return json.dumps(doc, indent=2).encode()+b'\n', body
+    return json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n', body
 
 
 if __name__ == '__main__':
