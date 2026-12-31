@@ -185,7 +185,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as d:
         body, record = examine(node, build(Path(d)/'first'))
         require((body, record) == examine(node, build(Path(d)/'second')), 'build drift')
-    raw = json.dumps(record, indent=1)+'\n'
+    raw = json.dumps(record, indent=1, sort_keys=True)+'\n'
     doc, source = HERE/'records.json', HERE/'vacancy.bin'
     if args.write:
         doc.write_text(raw)
