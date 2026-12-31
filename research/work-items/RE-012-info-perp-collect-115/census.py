@@ -124,7 +124,7 @@ def census(build):
                control=ctrl.data().hex(), helpers=helpers, uncredited=uncredited,
                chained_gap=dict(raw=chained.data().hex(), frame=node.frame(0x2379B70)),
                sources={str(f.relative_to(ROOT)): sha(f.read_bytes()) for f in files})
-    return (json.dumps(doc, indent=2)+"\n").encode(), sec.data()+drop.data()
+    return (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode(), sec.data()+drop.data()
 
 
 def build_delta(records, bodies_sha, census_sha):
