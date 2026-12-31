@@ -2569,12 +2569,12 @@ def render(result):
         killed = sum(1 for r in rows if r[2] == "killed")
         survived = sum(1 for r in rows if r[2] == "survived")
         summary["mutations"] = {"total": len(rows), "killed": killed, "survived": survived}
-    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True) + "\n"
+    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n"
     extra = result["wrong"] + result["constants"] + result["inputs"]
     detected = killed + sum(1 for row in extra if row[1] == "detected")
     summary["controls"] = {"mutants": killed, "wrong_implementations": len(result["wrong"]), "corrupted_constants": len(result["constants"]), "rejected_inputs": len(result["inputs"]), "equivalent_survivors": survived}
-    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True) + "\n"
-    files["measure.json"] = json.dumps({"cases": cases, "negative_controls": killed + len(extra), "negative_detected": detected}, indent=1, sort_keys=True) + "\n"
+    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n"
+    files["measure.json"] = json.dumps({"cases": cases, "negative_controls": killed + len(extra), "negative_detected": detected}, indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
@@ -2596,7 +2596,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (args.out / name).write_text(text, encoding="ascii", newline="\n")
-    print(json.dumps({"files": sorted(files), "cases": json.loads(files["measure.json"])["cases"]}))
+    print(json.dumps({"files": sorted(files), "cases": json.loads(files["measure.json"])["cases"]}, allow_nan=False))
     return 0
 
 
