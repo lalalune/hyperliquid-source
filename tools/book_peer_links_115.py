@@ -2602,11 +2602,11 @@ def render(image, count):
     files["evidence.json"] = json.dumps(dict(
         binary_sha256=SHA256, bodies=len(BODIES), cases=len(case_rows), mutants=len(mutant_rows), survivors=len(unexplained),
         controls=len(control_rows), outcome_classes=len(tally),
-    ), indent=2, sort_keys=True) + "\n"
+    ), indent=2, sort_keys=True, allow_nan=False) + "\n"
     files["measure.json"] = json.dumps(dict(
         cases=len(case_rows), negative_controls=negative_controls, negative_detected=negative_detected,
         equivalent=len(equivalent), unexplained=len(unexplained),
-    ), indent=2, sort_keys=True) + "\n"
+    ), indent=2, sort_keys=True, allow_nan=False) + "\n"
     return files, unexplained
 
 
