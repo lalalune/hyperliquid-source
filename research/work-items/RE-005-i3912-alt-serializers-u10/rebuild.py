@@ -120,7 +120,7 @@ def register(image, document):
             added.append(w)
     for name in ("comparison.json", "bodies.bin"):
         registry["evidence_sha256"][REL + "/" + name] = R.digest((HERE / name).read_bytes())
-    REGISTRY.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False) + "\n")
+    REGISTRY.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     return len(added), sum(w["end"] - w["start"] for w in added)
 
 
@@ -151,7 +151,7 @@ def main():
             found, data = R.records(image, {s: accepted[s] for s in keep}, b"")
             document = dict(target_sha256=R.SHA, build=dict(features=FEATURES, units=UNITS, path=str(FIXED)),
                             registered=new, records=found)
-            path.write_text(json.dumps(document, separators=(",", ":")) + "\n")
+            path.write_text(json.dumps(document, separators=(",", ":"), sort_keys=True) + "\n")
             bodies.write_bytes(data)
         else:
             stored = json.loads(path.read_text())
@@ -164,7 +164,7 @@ def main():
     total = R.measure(image, document["records"], bodies.read_bytes())
     new = [r for r in document["records"] if r["start"] in document["registered"]]
     total.update(registered_functions=len(new), registered_bytes=sum(r["end"] - r["start"] for r in new))
-    print(json.dumps(total))
+    print(json.dumps(total, sort_keys=True))
     data = bodies.read_bytes()
     called = R.action_called(image, document["records"])
     for r in new:
