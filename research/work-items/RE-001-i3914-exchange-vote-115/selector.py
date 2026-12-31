@@ -243,7 +243,7 @@ def replay():
                 for row in a:
                     counts.update(row[-2])
                     lines.append(" ".join(map(str, row[-1])))
-                streams["settings"].update(json.dumps(a, separators=(",", ":")).encode())
+                streams["settings"].update(json.dumps(a, separators=(",", ":"), sort_keys=True).encode())
     print("40 competing settings rounds, 520 submissions, ten distinct winning payloads", flush=True)
     text = "\n".join(lines)+"\n"
     require(text == (HERE / "settings.txt").read_text(), "settings transcript")
@@ -254,7 +254,7 @@ def replay():
                     a, b = (decided(t, settings, index, chain, listed, kind) for t in (node, probe))
                     require(a == b, "decision replay")
                     counts.update(a[-1])
-                    streams["settings"].update(json.dumps(a, separators=(",", ":")).encode())
+                    streams["settings"].update(json.dumps(a, separators=(",", ":"), sort_keys=True).encode())
     print("120 pre-decided trials, 40 each matching, conflicting and missing", flush=True)
     controls(image, pairs, code, settings)
     for row in expected["limits"]:
