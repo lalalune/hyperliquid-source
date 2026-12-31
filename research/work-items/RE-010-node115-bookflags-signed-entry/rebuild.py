@@ -200,7 +200,7 @@ def main():
         verify(image, *first)
         require(first == rebuild(image, base), 'repeated builds disagree')
         if args.write:
-            record.write_text(json.dumps(first[0], indent=2) + '\n')
+            record.write_text(json.dumps(first[0], indent=2, sort_keys=True) + '\n')
             binary.write_bytes(first[1])
         require(first == (json.loads(record.read_bytes()), binary.read_bytes()), 'committed extracts')
         print('Both variants reproduced twice from empty Cargo homes.')
