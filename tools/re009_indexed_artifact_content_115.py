@@ -36,6 +36,21 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _is_file_strict(path):
+    """path.is_file() refusing an empty/collapsed path.
+
+    A computed path that silently collapsed to "" becomes
+    Path("") == Path("."), so is_file() quietly judges the
+    current working directory instead of the intended path.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("is_file path is empty/collapsed to '.'; refusing to judge the current directory")
+    return path.is_file()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -2050,7 +2065,7 @@ def main(argv=None):
     if not args.out or not args.binary:
         raise Reject('--out/--binary must not be empty')
     binary = Path(args.binary)
-    if not binary.is_file():
+    if not _is_file_strict(binary):
         raise Reject('binary is not an exact regular file: %s' % args.binary)
     if Path(args.out).exists() and not Path(args.out).is_dir():
         raise Reject('--out exists and is not a directory: %s' % args.out)
