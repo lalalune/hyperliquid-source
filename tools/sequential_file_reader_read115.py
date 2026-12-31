@@ -955,8 +955,8 @@ def generate_cases(seed=115):
     def add(cid, group, scenario, param):
         expected = _run_scenario(param)
         rows.append({"id": cid, "group": group, "scenario": scenario,
-                     "param": json.dumps(param, sort_keys=True),
-                     "expected": json.dumps(expected, sort_keys=True)})
+                     "param": json.dumps(param, sort_keys=True, allow_nan=False),
+                     "expected": json.dumps(expected, sort_keys=True, allow_nan=False)})
 
     # --- group 1: buffered_path (600) ---
     n = [0]
@@ -1413,8 +1413,8 @@ def _bindings_rows():
 
     def add(cid, kind, check, param, expected):
         rows.append({"id": cid, "group": "bindings", "scenario": kind,
-                     "param": json.dumps(param, sort_keys=True),
-                     "expected": json.dumps(expected, sort_keys=True)})
+                     "param": json.dumps(param, sort_keys=True, allow_nan=False),
+                     "expected": json.dumps(expected, sort_keys=True, allow_nan=False)})
 
     def fn(cid, key, value):
         add(f"bind-{cid:04d}", "function", "function", {"key": key},
@@ -1647,10 +1647,10 @@ def _bindings_rows():
         rows.append({"id": f"bind-byte-{off:04d}", "group": "bindings",
                      "scenario": "byte_at",
                      "param": json.dumps({"key": f"byte_at_{off:#x}",
-                                          "offset": off}, sort_keys=True),
+                                          "offset": off}, sort_keys=True, allow_nan=False),
                      "expected": json.dumps(
                          {"byte_at": f"byte_at_{off:#x}",
-                          "value": value}, sort_keys=True)})
+                          "value": value}, sort_keys=True, allow_nan=False)})
     return rows
 
 
@@ -1874,7 +1874,7 @@ def main(argv=None):
         return 2
     if argv[0] == "live-engine-check":
         result = live_engine_check()
-        print(json.dumps(result, sort_keys=True))
+        print(json.dumps(result, sort_keys=True, allow_nan=False))
         return 0
     outdir = Path(argv[1]) if len(argv) > 1 else PACKET
     outdir.mkdir(parents=True, exist_ok=True)
@@ -1885,7 +1885,7 @@ def main(argv=None):
         for row in rows:
             f.write("\t".join(str(v) for v in row) + "\n")
     with open(outdir / "cases.json", "w", encoding="utf-8") as f:
-        json.dump(cases, f, indent=2, sort_keys=True)
+        json.dump(cases, f, indent=2, sort_keys=True, allow_nan=False)
     print(f"generated {len(cases)} cases, {len(rows)} cases.tsv rows")
     print(f"wrote {outdir / 'cases.tsv'}")
     return 0
