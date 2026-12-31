@@ -25,6 +25,15 @@ SUPPORT = ((0x22bbd20, 0x26d5bb0, 0x2931e00, 0x2474630),
            (0x5348180, 0x51d26b0, 0x51c0fd0, 0x51b1980))
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, what):
     if not ok:
         raise ValueError(what)
@@ -227,5 +236,5 @@ def calculate(image):
 if __name__ == "__main__":
     blob, report = calculate(uc.load_target())
     require(blob == (HERE / "placed.bin").read_bytes(), "linked output")
-    require(report == json.loads((HERE / "records.json").read_bytes()), "report")
+    require(report == json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_224_0234), "report")
     print("HIP-3 selection: 108 operands, 4940 -> 5351/5351 raw equal")
