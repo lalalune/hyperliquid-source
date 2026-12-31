@@ -87,6 +87,23 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105896032
 TARGET_SHA256 = ('a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867'
@@ -950,7 +967,7 @@ def classify_accesses(text, regs):
     stores, loads, leas, other_dst = {}, {}, {}, {}
 
     def put(table, reg, off, va):
-        table.setdefault(reg, {}).setdefault(off, []).append(va)
+        _setdefault_strict(_setdefault_strict(table, reg, {}), off, []).append(va)
 
     for ln in text.splitlines():
         m = _LINE.match(ln)
@@ -1210,7 +1227,7 @@ def lvl4c_frame_census(data):
                 if r is None:
                     continue
                 key = f'{r}_{label}'
-                records.setdefault(key, {})[off.lstrip('+')] = \
+                _setdefault_strict(records, key, {})[off.lstrip('+')] = \
                     [hex(va) for va in vas]
     for key, want in LVL4C_FRAME.items():
         if key.startswith('entry_slot'):
