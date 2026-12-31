@@ -72,7 +72,7 @@ pub fn tier_sum(m: &L1Map<u64, MarginTier>) -> u64 {
 
 pub fn exercise(b: &[u8]) {
     let mut r = VecDeque::new();
-    let tier = MarginTier { upper_bound: None, maintenance_deduction: 0, max_leverage: NonZeroU8::new(b[0] | 1).unwrap() };
+    let tier = MarginTier { upper_bound: None, maintenance_deduction: 0, max_leverage: NonZeroU8::new(b.first().copied().unwrap_or(0) | 1).unwrap() };
     r.push_back((b.len() as u64, tier));
     let mut t = BTreeMap::new();
     t.insert(b.len() as u64, tier);
