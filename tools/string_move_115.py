@@ -8,6 +8,8 @@ usable length is capacity + 1 (the extra byte holds the NUL).
 
 move_assign(dst, src) implements the helper exactly as traced
 from the disassembly:
+from decimal import Decimal
+from fractions import Fraction
 
 * Heap source: the destination takes over the source's heap
   buffer, size, and capacity. The source is left empty: it takes
@@ -42,6 +44,15 @@ MASK64 = (1 << 64) - 1
 
 
 def _is_null_pointer(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # The string pointer is a qword: a plain integer 0 (or
     # 2**64 wrapping to it) is the null pointer, exactly like
     # None. The "inline" marker and heap buffers stay live.
