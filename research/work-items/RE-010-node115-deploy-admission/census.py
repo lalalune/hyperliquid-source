@@ -167,7 +167,7 @@ def main(write):
     bodies, census = HERE / "bodies.bin", HERE / "census.json"
     if write:
         bodies.write_bytes(archive)
-        census.write_text(json.dumps(doc, indent=2)+"\n")
+        census.write_text(json.dumps(doc, indent=2, sort_keys=True)+"\n")
     require(bodies.read_bytes() == archive and json.loads(census.read_bytes()) == doc, "archive")
 
 
