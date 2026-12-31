@@ -34,7 +34,7 @@ def check_choice(reader, live, own, target, at, actual):
         off = link['rejected_offset']
         trial = dex_bad[off:off+len(target)]
         assert link['rejected_flip_byte'] == 0 and trial[0] == target[0] ^ 1 and trial[1:] == target[1:]
-        print('DEX REJECT', hex(own['start']), 'offset 0')
+        print('DEX REJECT', hex(own['start']), 'offset 0', flush=True)
         return 'dex'
     assert live['prior_candidate'] == previous[ident]
     assert symbols[ident]['body_sha256'] == own['source_body_sha256']
@@ -57,7 +57,7 @@ def check_choice(reader, live, own, target, at, actual):
         wrong = bytearray(target)
         struct.pack_into('<i', wrong, at, alt - own['start'] - at - 4)
         assert not compare(wrong, target, link['relocations'])['relocation_qualified']
-        print('VARIANT REJECT', hex(own['start']), at, hex(alt), 'FDE', hex(fdes[alt][1]))
+        print('VARIANT REJECT', hex(own['start']), at, hex(alt), 'FDE', hex(fdes[alt][1]), flush=True)
     else:
         assert choice['reason'] == 'stand-in-replaced' and ident not in refuted
     return choice['reason']
@@ -96,7 +96,7 @@ def reject(reader, index):
     bad = bytearray(target)
     struct.pack_into('<i', bad, at, 0x17fbba0 - key[0] - at - 4)
     assert not same(image=bad)
-    print('REJECT', 5 + len(changes) + 7, 'detached controls on record', index)
+    print('REJECT', 5 + len(changes) + 7, 'detached controls on record', index, flush=True)
 
 
 work = ROOT / 'research/work-items'
@@ -110,7 +110,7 @@ links = json.loads((ROOT / LINKS).read_bytes())
 refuted = {r['id']: r for r in links['refuted_predictions']}
 dex_bad = (ROOT / DEX).with_name('rejected.bin').read_bytes()
 assert digest(dex_bad) == 'd506d4cdf6a06edcc64d026797f0360bfcf3ee46a66078cdca934cf54d60dfd6'
-print('Linux x86-64 node #115', TARGET, 'action report', digest(raw))
+print('Linux x86-64 node #115', TARGET, 'action report', digest(raw), flush=True)
 counts = Counter()
 ledger = []
 for wave, size, count in ((3, 269, 4), (4, 222, 42)):
@@ -123,7 +123,7 @@ for wave, size, count in ((3, 269, 4), (4, 222, 42)):
     matched = reader.repeats(path, raw, action)
     assert len(matched) == count and len(reader.active) == len(reader.mine) == size
     assert set(reader.mine) == set(reader.active)
-    print('wave', wave, 'owners', size, 'reports', len(matched))
+    print('wave', wave, 'owners', size, 'reports', len(matched), flush=True)
     if wave == 3:
         fdes = {r['start']: (r['end'], r['fde']) for r in fde_extents(reader.image)[1] if r['section'] == '.text'}
         for callee in (0x17fbab0, 0x2cf1270, 0x2f7fe00, 0x45a8ef0, 0x47d2c90,
@@ -134,7 +134,7 @@ for wave, size, count in ((3, 269, 4), (4, 222, 42)):
             literals = [destination(callee, code, o+3) for o in offsets]
             kind = reader.error_kind(callee)
             assert (kind, literals) in ((b'field', [0x444c91, 0x443106]), (b'variant', [0x43fdff, 0x4365be]))
-            print('HELPER', hex(callee), hex(end), 'FDE', hex(fde), kind.decode(), *(hex(x) for x in literals))
+            print('HELPER', hex(callee), hex(end), 'FDE', hex(fde), kind.decode(), *(hex(x) for x in literals), flush=True)
     # New candidates must still treat all other reports as occupied.
     generation = set(mod.collect_peer_intervals(generating=True))
     for index in sorted(matched):
@@ -159,7 +159,7 @@ for wave, size, count in ((3, 269, 4), (4, 222, 42)):
         if link['relocations']:
             assert len(link['relocations']) == 1 and link['relocations'][0]['offset'] in (41, 80)
             assert not after['raw_equal'] and after['raw_difference_offsets']
-            print('PARTIAL', hex(start), 'remaining differences', after['raw_difference_offsets'])
+            print('PARTIAL', hex(start), 'remaining differences', after['raw_difference_offsets'], flush=True)
             counts['partial'] += 1
         else:
             assert placed == target
@@ -170,20 +170,20 @@ for wave, size, count in ((3, 269, 4), (4, 222, 42)):
             calls = [caller+off for off, byte in enumerate(code[:-4])
                      if byte == 0xe8 and destination(caller, code, off+1) == start]
             assert len(calls) == 2
-            print('CALLS', hex(caller), *(hex(c) for c in calls), 'to', hex(start))
+            print('CALLS', hex(caller), *(hex(c) for c in calls), 'to', hex(start), flush=True)
         print(i, hex(start), hex(end), 'FDE', hex(fdes[start][1]), 'action', index, 'model', r['model'],
               'table', hex(own['table_va']), 'E8', hex(start+at-1), 'to', hex(actual), choice,
-              'raw', r['raw_equal'], after['raw_equal_bytes'], 'of', len(body))
+              'raw', r['raw_equal'], after['raw_equal_bytes'], 'of', len(body), flush=True)
         ledger.append((wave, i, live['id'], hex(start), hex(end), hex(fdes[start][1]), index, r['model'],
                        hex(own['table_va']), hex(actual), choice, placement, live['evidence'],
                        digest(body), digest(placed), digest(target)))
     reject(reader, min(matched))
     del reader
-print('outcomes', dict(counts))
+print('outcomes', dict(counts), flush=True)
 assert counts == {'dex': 2, 'original': 14, 'kind-corrected': 19, 'stand-in-replaced': 11,
                   'raw': 40, 'partial': 6}
 data = ''.join('\t'.join(map(str, row))+'\n' for row in ledger).encode()
-print('ledger SHA-256', digest(data))
+print('ledger SHA-256', digest(data), flush=True)
 assert digest(data) == 'e6387bd6ba4856b130f3e12df6427f4532faa197cd0444efcfcbbef6ce6b7ed5'
 if len(sys.argv) == 2:
     Path(sys.argv[1]).write_bytes(data)
