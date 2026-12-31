@@ -136,7 +136,7 @@ def audit(out, write):
                comparison_mode='extent-mismatch', target_frame=frame(native), built_frame=frame(body),
                relocations=rel, instruction_alignment=cmp)
     result = dict(target_sha256=TARGET_SHA, toolchain=TOOLCHAIN, flags=FLAGS[3:], records=[rec])
-    for fname, data in (('bodies.bin', body), ('compiled.json', (json.dumps(result, indent=1) + '\n').encode())):
+    for fname, data in (('bodies.bin', body), ('compiled.json', (json.dumps(result, indent=1, sort_keys=True) + '\n').encode())):
         path = HERE / fname
         if write:
             path.write_bytes(data)
