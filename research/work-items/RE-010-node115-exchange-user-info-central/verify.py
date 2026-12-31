@@ -72,7 +72,7 @@ def main():
                 raise SystemExit("relocation destinations differ at 0x%x" % r["start"])
         if a.write:
             hexf.write_text(nb.hex() + "\n")
-            recf.write_text(json.dumps({"records": nr}, indent=1) + "\n")
+            recf.write_text(json.dumps({"records": nr}, indent=1, sort_keys=True) + "\n")
             log.append("functions %d, bytes %d, raw-equal %d, non-relocation diffs 0" % (len(nr), B.SIZE * len(nr), sum(r["raw_equal_bytes"] for r in nr)))
             (HERE / "offline.log").write_text("\n".join(log) + "\n")
             print("\n".join(log))
