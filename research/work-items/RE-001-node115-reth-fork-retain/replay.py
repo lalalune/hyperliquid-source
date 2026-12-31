@@ -90,7 +90,7 @@ def run(out):
             r["destination"] = dest
         native, lsda = body(a), read(ptr, size)
         metrics = check(a, raw, fields, table, native, lsda)
-        print(hex(a), hex(end), sha(raw), metrics, "LSDA", hex(ptr), size)
+        print(hex(a), hex(end), sha(raw), metrics, "LSDA", hex(ptr), size, flush=True)
         for off, reason in [(0, "instruction"), (fields[0]["offset"], "destination"),
                             (None, "extent"), (None, "exception table")]:
             bad, bad_table = bytearray(native), bytearray(lsda)
@@ -104,7 +104,7 @@ def run(out):
                 check(a, raw, fields, table, bad, bad_table)
             except AssertionError as e:
                 assert str(e) == reason
-                print("rejected", reason, off)
+                print("rejected", reason, off, flush=True)
             else:
                 raise AssertionError("accepted corruption")
         records.append(dict(start=a, end=end, symbol=symbol, source_body_sha256=sha(raw),
@@ -116,8 +116,8 @@ def run(out):
     for lens, ptrs in [(LENGTH, PTR), (0x940c50, 0x64be9c8), (0x940b88, 0x64be870), (0x45a5d0, 0x63f5e08)]:
         native = [read(got[ptrs+8*i], n) for i, n in enumerate(struct.unpack("<25Q", read(lens, 200)))]
         assert native == names
-        print(hex(lens), hex(ptrs), len(names), "names agree")
-    print(prior.SHA, " ".join(n.decode() for n in names))
+        print(hex(lens), hex(ptrs), len(names), "names agree", flush=True)
+    print(prior.SHA, " ".join(n.decode() for n in names), flush=True)
     return raw, dict(target_sha256=prior.SHA, caller=INSERT, site=0x5bd51c2, window=records[0],
                      uncredited_row_drop=records[1], names=[dict(name=n.decode(), va=got[PTR+8*i])
                                                          for i, n in enumerate(names)])
