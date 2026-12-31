@@ -15,6 +15,23 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index  # noqa: E402
@@ -249,14 +266,14 @@ class Image:
         _, records = eh_frame_records(data, self.secs)
         self.fdes = {}
         for row in records:
-            self.fdes.setdefault(row['start'], []).append(row)
+            _setdefault_strict(self.fdes, row['start'], []).append(row)
         rela = [s for s in self.secs if s['name'] == '.rela.dyn' and s['type'] == 4]
         if len(rela) != 1 or rela[0]['size'] % 24:
             raise ValueError('invalid dynamic relocation section')
         self.rela = {}
         for p in range(rela[0]['offset'], rela[0]['offset'] + rela[0]['size'], 24):
             off = struct.unpack_from('<Q', data, p)[0]
-            self.rela.setdefault(off, []).append(p)
+            _setdefault_strict(self.rela, off, []).append(p)
 
     def read(self, va, size):
         section, offset = locate(self.secs, va, size)
