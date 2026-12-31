@@ -71,7 +71,7 @@ def fixtures(scratch, inputs, fixture):
         return run(scratch / case["path"], case["sha256"], output, *inputs)
 
     report = measure("matched", store)
-    print(json.dumps(report))
+    print(json.dumps(report, sort_keys=True))
     require(report["before_filter"] == 2 and report["successful_rows"] == [1]
             and report["archive_matches"] and report["archive_keys"] == [keys[1]], "wrong attachment provenance")
     require(report["cursor"][0]["outcome"] == "converted" and report["cursor"][0]["successor"] == 41
@@ -79,7 +79,7 @@ def fixtures(scratch, inputs, fixture):
             and report["selected_wire_header"]["height"] == 43
             and report["selected_root_comparison"]["selected_checks_pass"], "wrong conversion outcome")
 
-    different_archive = json.loads(json.dumps(archive))
+    different_archive = json.loads(json.dumps(archive, sort_keys=True))
     different_archive["abci_block"]["signed_action_bundles"][0][0] = keys[0]
     mismatched = measure("other-archive-keys", store, archive=save_json("other-archive.jsonl", different_archive))
     require(not mismatched["archive_matches"] and mismatched["selected_root_comparison"]["selected_checks_pass"],
@@ -123,7 +123,7 @@ if __name__ == "__main__":
         operations, fixture = prepare(args.repo.resolve(), scratch)
         if args.case:
             report = run(args.case.resolve(), args.case_sha, scratch, *operations)
-            print(json.dumps(report))
+            print(json.dumps(report, sort_keys=True))
             raise SystemExit(0 if report["archive_matches"] and report["selected_root_comparison"]["selected_checks_pass"]
                              else 1)
         fixtures(scratch, operations, fixture)
