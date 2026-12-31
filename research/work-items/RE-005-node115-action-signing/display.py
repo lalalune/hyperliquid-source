@@ -14,7 +14,7 @@ def tables(image, rows):
     messages, args, raw = [], [], ["tag\ttemplate_hex"]
     for tag, _, kind, address, fields in rows:
         message = display.display_text(image, rows, tag).decode()
-        messages.append("    " + json.dumps(message, ensure_ascii=False) + ",")
+        messages.append("    " + json.dumps(message, ensure_ascii=False, sort_keys=True) + ",")
         if kind == "S":
             if "{}" in message:
                 raise ValueError("literal contains a hole")
