@@ -174,8 +174,8 @@ def main():
         return check(node)
     rows, made = measure(node)
     OPEN.write_text(text(rows))
-    SUMMARY.write_text(json.dumps(made, indent=1) + '\n')
-    print(json.dumps(made, indent=1))
+    SUMMARY.write_text(json.dumps(made, indent=1, sort_keys=True) + '\n')
+    print(json.dumps(made, indent=1, sort_keys=True))
 
 
 if __name__ == '__main__':
