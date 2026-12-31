@@ -24,6 +24,15 @@ SOURCES = ["Cargo.toml", "src/lib.rs", "src/aws_name.rs", "src/chain.rs",
 NODE_VENDOR = "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json"
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def load(name: str):
     path = ROOT / "research/work-items" / name / "verify.py"
     spec = importlib.util.spec_from_file_location(name.replace("-", "_"), path)
@@ -95,7 +104,7 @@ def portable(rec: dict) -> dict:
 
 
 def check_committed(rec=None) -> dict:
-    rec = rec or json.loads((HERE / "records.json").read_text())
+    rec = rec or json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     assert rec["sources"] == source_digests(), "src/global-constants changed: rerun --rebuild --write"
     res = O.check_committed(rec)
     ident = rec["identity"]
