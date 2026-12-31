@@ -12,7 +12,7 @@ a = SimpleNamespace(**runpy.run_path(str(here.parent/'direct-amount/replay.py'))
 src = here.parents[1]/'RE-002-node115-deps-wave-alloy-serde'
 doc = (src/'census.json').read_bytes()
 blob = (src/'bodies.bin').read_bytes()
-print(src.name, a.sha(doc), a.sha(blob))
+print(src.name, a.sha(doc), a.sha(blob), flush=True)
 records = {r['start']:r for r in a.json.loads(doc)['records']}
 
 
@@ -22,7 +22,7 @@ def place(v, bindings, source=None):
     off = r['source_offset']
     raw = blob[off:off+n]
     assert a.sha(raw)==r['source_body_sha256']
-    print('extract',hex(r['start']),r['build'],r['symbol'],off,a.sha(raw),raw.hex())
+    print('extract',hex(r['start']),r['build'],r['symbol'],off,a.sha(raw),raw.hex(), flush=True)
     ins = a.body(v,n)
     a.trace(ins)
     target = a.image[v-4096:v-4096+n]
@@ -40,7 +40,7 @@ def place(v, bindings, source=None):
         assert (rel['kind'],rel['width'],rel['addend'])==(kind,4,-4)
         assert raw[k:k+4]==bytes(4)
         struct.pack_into('<i',out,k,dest-v-k-4)
-        print('bind',hex(i.address),kind,hex(dest))
+        print('bind',hex(i.address),kind,hex(dest), flush=True)
     assert out==target
     for j in range(n):
         bad = out.copy()
@@ -51,7 +51,7 @@ def place(v, bindings, source=None):
         k = rel['offset']
         struct.pack_into('<i',bad,k,dest+1-v-k-4)
         assert bad!=target
-    print('result',hex(v),sum(x==y for x,y in zip(raw,target)),n,len(bindings))
+    print('result',hex(v),sum(x==y for x,y in zip(raw,target)),n,len(bindings), flush=True)
     return {i.address:i for i in ins}
 
 
@@ -93,7 +93,7 @@ def main():
         assert check(h,pc,'jne','0x22db394')==skip
         f = place(v,[key,string,opt],0x4e0f510 if index==1 else None)
         assert a.image[key:key+len(name)]==name.encode()
-        print('field',index*16,hex(key),name)
+        print('field',index*16,hex(key),name, flush=True)
         check(f,v+24,'mov',f'edx, {hex(len(name))}')
         check(f,v+11,'cmp','byte ptr [rsi + 0xb], 0')
         check(f,v+15,'je',hex(v+49))
@@ -108,7 +108,7 @@ def main():
             other = rows[2-index][3]
             assert a.image[other:other+13]!=name.encode()
             assert key!=other and a.ref(f[v+17])!=other
-            print('rejected swapped key',hex(other))
+            print('rejected swapped key',hex(other), flush=True)
     q = place(opt,[0x29fe9c0,0x231dc90,0x231e050])
     check(q,opt+14,'cmp','dword ptr [rsi], 1')
     check(q,opt+17,'jne','0x2967a28')
@@ -131,7 +131,7 @@ def main():
         dest = pc+5+struct.unpack_from('<i',data,pos+1)[0]
         if dest in edges.values():
             found[pc] = dest
-            print('rel32',hex(pc),hex(dest))
+            print('rel32',hex(pc),hex(dest), flush=True)
     assert found==edges
 
 
