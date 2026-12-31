@@ -231,7 +231,7 @@ def build(binary, rustc, output, controls=False):
               'target_controls': target_controls(binary) if controls else [], 'commands': calls,
               'captured_program_executed_or_emulated': False,
               'limits': 'Pure scalar/observed-word projection only; no original type, ABI, formatter, runtime or byte equivalence.'}
-    (output/'RESULT.json').write_text(json.dumps(result, indent=2)+'\n')
+    (output/'RESULT.json').write_text(json.dumps(result, indent=2, allow_nan=False)+'\n')
     return result
 
 
@@ -246,4 +246,4 @@ if __name__ == '__main__':
         result = build(args.binary, args.rustc, args.output, args.controls)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, str(error)+'\n')
-    print(json.dumps({'status': result['status'], 'cases_per_profile': result['case_count']}))
+    print(json.dumps({'status': result['status'], 'cases_per_profile': result['case_count']}, allow_nan=False))
