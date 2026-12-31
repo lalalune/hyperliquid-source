@@ -87,7 +87,7 @@ def main():
                 w['component'] = 'exchange'
                 w['label'] = MOVES[w['start']]
         indent = 1 if text.startswith('{\n ') else None
-        SHARD.write_text(json.dumps(doc, indent=indent, separators=(',', ':') if indent is None else None)
+        SHARD.write_text(json.dumps(doc, indent=indent, separators=(',', ':') if indent is None else None, sort_keys=True)
                          + ('\n' if text.endswith('\n') else ''))
         with (OWNERS / 'moved-windows.tsv').open('a', newline='') as handle:
             csv.writer(handle, delimiter='\t', lineterminator='\n').writerows(rows)
