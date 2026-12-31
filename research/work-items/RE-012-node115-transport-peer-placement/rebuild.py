@@ -136,7 +136,7 @@ def replay(directory=None, write=False):
                   source_body_sha256=sha(placed), raw_equal_bytes=len(placed))
     if write:
         require(directory is not None, "writing requires a rebuild")
-        record.write_text(json.dumps(result, indent=2)+"\n")
+        record.write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
         linked.write_text(placed.hex()+"\n")
     require(result == json.loads(record.read_text()) and placed == bytes.fromhex(linked.read_text()),
             "replay drift")
