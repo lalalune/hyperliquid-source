@@ -27,6 +27,24 @@ import struct
 import sys
 from pathlib import Path
 
+def _iter_unpack_strict(fmt, data, section):
+    """struct.iter_unpack over a section slice, refusing truncation.
+
+    data[offset:offset + size] silently returns fewer bytes when the
+    file is truncated; when the shortfall is a multiple of the entry
+    size, iter_unpack then silently yields fewer relocation entries
+    instead of failing where the truncation happened. Reject a slice
+    whose length differs from the declared section size; an intact
+    section delegates to struct.iter_unpack unchanged.
+    """
+    blob = data[section["offset"]:section["offset"] + section["size"]]
+    if len(blob) != section["size"]:
+        raise ValueError(
+            "relocation section is truncated: slice has %d of %d declared bytes"
+            % (len(blob), section["size"]))
+    return struct.iter_unpack(fmt, blob)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item  # noqa: E402
 from elf_index import sections  # noqa: E402
@@ -70,7 +88,7 @@ def dynsym_name(data, slot):
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
     dynstr = next(s for s in secs if s['name'] == '.dynstr')
     for sec in rela:
-        for va, info, _ in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        for va, info, _ in _iter_unpack_strict('<QQq', data, sec):
             if va == slot and info & 0xffffffff == 6:
                 idx = info >> 32
                 name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * idx)[0]
