@@ -299,7 +299,7 @@ def composed(label, case, rows):
         dex_bodies, cells = [], []
         for dex, ch in dexes:
             body = run(8, lambda b, ch=ch: clearinghouse(ch))
-            dex_bodies.append("[" + json.dumps(dex.decode(), ensure_ascii=False, separators=(",", ":"))
+            dex_bodies.append("[" + json.dumps(dex.decode(), ensure_ascii=False, separators=(",", ":"), sort_keys=True)
                               + "," + body + "]")
             nested.append(body)
             cells += [dex.hex() or "-", body]
@@ -307,7 +307,7 @@ def composed(label, case, rows):
         nested.append(sp_body)
         rows.append("\t".join([label, str(index), name.hex() or "-", "0x" + sub.hex(), "0x" + master.hex(),
                                 str(abstraction), sp_body] + cells))
-        text = ('{"name":' + json.dumps(name.decode(), ensure_ascii=False, separators=(",", ":"))
+        text = ('{"name":' + json.dumps(name.decode(), ensure_ascii=False, separators=(",", ":"), sort_keys=True)
                 + f',"subAccountUser":"0x{sub.hex()}","master":"0x{master.hex()}"'
                 + ',"dexToClearinghouseState":[' + ",".join(dex_bodies) + "]"
                 + ',"spotState":' + sp_body)
