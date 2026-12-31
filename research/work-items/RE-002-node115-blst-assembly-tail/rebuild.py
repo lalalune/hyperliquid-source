@@ -107,7 +107,7 @@ def rebuild(args, tmp):
                   assembly_base=base, table_base=table, cpu_initializer=ctor, constructor_slot=slot,
                   preceding_bss=slots[-2:], rocksdb_bss=stop, cpu_word=candidate, placements=trials,
                   code_bytes=len(image), code_sha256=digest(image), records=records)
-    return {"linked-code.bin": image, "linked-comparison.json": (json.dumps(report, indent=2) + "\n").encode()}
+    return {"linked-code.bin": image, "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()}
 
 
 def main():
