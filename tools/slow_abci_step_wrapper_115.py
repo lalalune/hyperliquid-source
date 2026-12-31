@@ -201,7 +201,7 @@ def render(result):
     # rendered as a packet no bind ever produced.
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    return (json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
