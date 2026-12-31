@@ -35,6 +35,23 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import SHA256, RELATIVE, TARGET, read_va, fixed, direct_calls, frame, relative_relocations
 
+
+def _rfind_strict(value, needle, *rest):
+    """value.rfind(needle, ...) refusing an empty needle.
+
+    A computed needle that silently collapsed to ""/b"" never
+    identifies a real marker: "abc".rfind("") returns len(value)
+    (the end bound), a false "found at the end" indistinguishable
+    from a genuine match there, so a stripped marker is masked as
+    present and parsing proceeds from a bogus offset instead of
+    failing where the needle was produced. Reject an empty
+    str/bytes needle; every other call delegates unchanged.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("rfind needle is empty; refusing false match at end")
+    return value.rfind(needle, *rest)
+
+
 PACKET = ROOT / 'research/work-items/RE-008-move-token-paired-sites-115'
 MOVE_TOKEN = 0x5580d10
 CLS_SLOT, CLS_GET = 0x64e7b20, 0x446b370
@@ -63,7 +80,7 @@ def _last(win, pat, before=None):
     if type(win) is not bytes or type(pat) is not bytes or (before is not None and type(before) is not int):
         raise ValueError('_last requires exact bytes win/pat and int before')
     end = len(win) if before is None else before
-    return win.rfind(pat, 0, end)
+    return _rfind_strict(win, pat, 0, end)
 
 
 def _rcx_plus58_load(win):
