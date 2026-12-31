@@ -216,6 +216,8 @@ class CtxRegistry:
         exactly like the binary's callee (test rdi,rdi; je -> ret 0)."""
         if handle is None or handle == 0:
             return 0
+        if type(handle) is not int:
+            raise ValueError("CCtx handle must be an exact integer")
         live = _field(self, "_live", "registry")
         freed = _field(self, "_freed", "registry")
         if handle in freed:
@@ -230,6 +232,8 @@ class CtxRegistry:
     def free_dctx(self, handle):
         if handle is None or handle == 0:
             return 0
+        if type(handle) is not int:
+            raise ValueError("DCtx handle must be an exact integer")
         live = _field(self, "_live", "registry")
         freed = _field(self, "_freed", "registry")
         if handle in freed:
