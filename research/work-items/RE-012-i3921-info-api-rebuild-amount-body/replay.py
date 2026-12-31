@@ -179,7 +179,7 @@ def main():
         assert count==0 if name=='baseline' else count>0
         mutation_counts[name]=count
     result=dict(cfg_corruption_controls=cfg_controls,source_mutation_mismatches=mutation_counts,target_sha256=target['target_sha256'],target_start=hex(0x44a61d0),target_end=hex(0x44a6312),source_length=len(body),target_length=len(target_body),source_sha256=digest(body),linked_sha256=digest(linked),target_body_sha256=digest(target_body),raw_equal=equal,normalization_masks=[],aligned_equal_bytes=sum(a==z for a,z in zip(linked,target_body)) if len(linked)==len(target_body) else None,relocations=rr,identity_controls=controls,decimal_cases=len(bits),decimal_output_sha256=digest(('\n'.join(actual)+'\n').encode()),compiler=run(['rustc','+1.95.0','--version'],text=True).strip())
-    (OUT/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+    (OUT/'comparison.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     (OUT/'compiler-body.hex').write_text(body.hex()+'\n')
     (OUT/'linked-body.hex').write_text(linked.hex()+'\n')
     (OUT/'compiler-disassembly.txt').write_text('\n'.join(f'{i.address:08x} {i.bytes.hex():22} {i.mnemonic} {i.op_str}'.rstrip() for i in decode(body,0))+'\n')
