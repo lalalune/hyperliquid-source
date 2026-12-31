@@ -414,7 +414,7 @@ def shard(source_digest):
 
 
 def encode(obj):
-    return (json.dumps(obj, separators=(",", ":")) + "\n").encode()
+    return (json.dumps(obj, separators=(",", ":"), sort_keys=True) + "\n").encode()
 
 
 def prove(image, built):
