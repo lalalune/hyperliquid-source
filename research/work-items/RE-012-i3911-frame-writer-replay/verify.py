@@ -69,6 +69,15 @@ BUMP = X.HEAP_BASE + 0x40000
 STATE = 0x310
 
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Run:
     def __init__(self, image, case, patches=None):
         self.image = image
@@ -416,7 +425,7 @@ def main():
     else:
         if (HERE / "vectors.tsv").read_text() != tsv:
             raise SystemExit("vectors.tsv differs from the replay")
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_219_0004)
         if retained["cases"] != json.loads(json.dumps(records)):
             raise SystemExit("records.json cases differ from the replay")
         if controls and retained["controls"] != controls:
