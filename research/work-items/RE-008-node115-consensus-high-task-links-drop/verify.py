@@ -68,7 +68,7 @@ if __name__=='__main__':
         second=(OUT/'repro-b/release/task-links-drop').read_bytes()
     record=collect(first,second)
     if '--write' in sys.argv:
-        (HERE/'records.json').write_text(json.dumps(record,indent=2)+'\n')
+        (HERE/'records.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
     else:
         assert record==json.loads((HERE/'records.json').read_text()),'record drift'
-    print(json.dumps(record['comparison'],indent=2))
+    print(json.dumps(record['comparison'],indent=2, sort_keys=True))
