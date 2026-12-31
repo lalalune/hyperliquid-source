@@ -1293,7 +1293,7 @@ def generate(im, out):
             'constructor_rbp_writers': [hex(v) for v in writers],
             'constructor_rbp_at_targets': {hex(k): v for k, v in outcomes.items()},
             'limitations': 'Static selected paths, not target execution, a complete CFG, helper closure, or equivalence.'}
-    (out / 'summary.json').write_text(json.dumps(data, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / 'summary.json').write_text(json.dumps(data, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
     return data
 
 
