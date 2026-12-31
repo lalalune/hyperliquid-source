@@ -16,7 +16,7 @@ from controls import reject,flips,equal
 def challenge(nodes,forecast):
     v=View(0xa5,nodes)
     rt=runtime(v)
-    equal(json.loads(json.dumps(sibling(v,nodes,rt)[1])),forecast["bank"])
+    equal(json.loads(json.dumps(sibling(v,nodes,rt)[1], sort_keys=True)),forecast["bank"])
     tests=[]
     def damage(pc,off,fn,label):
         q=pc+off-v.base[".text"]
