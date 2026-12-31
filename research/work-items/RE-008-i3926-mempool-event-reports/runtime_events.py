@@ -145,7 +145,7 @@ def expected(observed):
                 else:
                     raise ValueError("registration result")
                 body = ["register_block", first, value]
-        lines.append(json.dumps([TIME, body], separators=(",", ":")) + "\n")
+        lines.append(json.dumps([TIME, body], separators=(",", ":"), sort_keys=True) + "\n")
     if digest(observed) != "96f622c1f2bbb95cd2aca6342e9ba589da2b8168127ed6217efbe6c4d922058a":
         raise ValueError("recorded projection changed")
     return "".join(lines).encode("ascii")
