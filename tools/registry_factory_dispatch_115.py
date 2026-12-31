@@ -100,6 +100,8 @@ CREATORS = {
 
 def status_message(msg1, msg2):
     """The 0x61cf670 message rule: msg1, or msg1 + ': ' + msg2."""
+    if type(msg1) is not str or type(msg2) is not str:
+        raise ValueError('status_message requires exact str messages')
     if not msg2:
         return msg1
     return msg1 + ": " + msg2
