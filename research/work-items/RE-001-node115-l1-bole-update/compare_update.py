@@ -146,7 +146,7 @@ def main(left,right):
         (HERE/'delta.tsv').write_bytes(members)
     assert (HERE/'delta.tsv').read_bytes()==members
     print('delta.tsv',v.digest(members))
-    data=(json.dumps(dict(sha256=v.TARGET,records=records,callers=callers),indent=1)+'\n').encode()
+    data=(json.dumps(dict(sha256=v.TARGET,records=records,callers=callers),indent=1, sort_keys=True)+'\n').encode()
     path=HERE/'comparison.json'
     if '--write' in sys.argv:
         path.write_bytes(data)
