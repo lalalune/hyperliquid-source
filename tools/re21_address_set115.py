@@ -662,11 +662,11 @@ def write_tsv(path, header, rows):
     writer = csv.writer(output, delimiter="\t", lineterminator="\n")
     writer.writerow(header)
     writer.writerows(rows)
-    path.write_text(output.getvalue(), encoding="utf-8")
+    path.write_text(output.getvalue(), encoding="utf-8", newline="\n")
 
 
 def write_json(path, obj):
-    path.write_text(json.dumps(obj, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(obj, indent=2, ensure_ascii=True) + "\n", encoding="utf-8", newline="\n")
 
 
 def generate(data, out):
