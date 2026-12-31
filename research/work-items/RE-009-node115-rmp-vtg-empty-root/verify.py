@@ -146,7 +146,7 @@ def controls(folder, rustc, tmp):
         slots = [[0, [[4, leaf(bytes(8))]]], [32, selected]]
         digest = leaf(b"stale") if stale else tree.digest(helper, tree.decode_tree(slots))
         return save(name, json.dumps({"height": height, "abci_digest": digest,
-                                      "exchange_abci_hash": slots}).encode())
+                                      "exchange_abci_hash": slots}, sort_keys=True).encode())
 
     zero = leaf(bytes(8))
     rejected = 0
