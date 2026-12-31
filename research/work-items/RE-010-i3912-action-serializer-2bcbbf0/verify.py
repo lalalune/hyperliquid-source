@@ -272,7 +272,7 @@ def run():
         rust=RUST + FLAGS,
         records=[row],
     )
-    return {"records.json": json.dumps(meta, indent=2) + "\n", "rebuilt.hex": body.hex() + "\n"}
+    return {"records.json": json.dumps(meta, indent=2, sort_keys=True) + "\n", "rebuilt.hex": body.hex() + "\n"}
 
 
 if __name__ == "__main__":
