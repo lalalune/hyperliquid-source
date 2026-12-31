@@ -115,7 +115,7 @@ def record(target_dir):
                         'relocation_symbols': names}]}
     print('verified', check(doc, code, node))
     (HERE / 'bodies.bin').write_bytes(code)
-    (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
 
 
 def rebuild(target_dir):
