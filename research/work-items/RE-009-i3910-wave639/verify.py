@@ -345,7 +345,7 @@ def propose(previous, result):
     for name in ('previous.json', 'inputs.json', 'objects.json'):
         pins[STUB+name] = sha((HERE/name).read_bytes())
     args.propose.write_text(json.dumps(dict(windows=windows, data_windows=[], evidence_sha256=pins),
-                                       indent=2)+'\n')
+                                       indent=2, sort_keys=True)+'\n')
     print('PASS eight existing owners with complete priors', sha(args.propose.read_bytes()))
 
 
