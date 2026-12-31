@@ -163,6 +163,15 @@ def copy_string(source):
     (_M_create + memcpy) path. Every path yields exactly the source
     bytes, with the length stored and a NUL terminator after them.
     """
+    # The source is the checksum_ std::string bytes: a str
+    # crashed raw in the bytearray assignment, a list of
+    # ints copied as if it were the string, and a strided
+    # view compacted into bytes nobody stored flat.
+    if type(source) is memoryview and (source.ndim != 1 or not source.c_contiguous):
+        raise ValueError("source must be exact bytes")
+    if type(source) not in (bytes, bytearray, memoryview):
+        raise ValueError("source must be exact bytes")
+    source = bytes(source)
     length = len(source)
     if length == 0:
         return b''
