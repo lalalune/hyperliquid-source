@@ -96,7 +96,7 @@ def check(t):
         print("OK", line(r))
         for d in r["destinations"]:
             print("   ", " ".join(f"{k}={v}" for k, v in d.items()))
-    print("CHECK OK:", json.dumps(old["total"]))
+    print("CHECK OK:", json.dumps(old["total"], sort_keys=True))
     return old, blob
 
 
@@ -134,7 +134,7 @@ def rebuild(t, write=False):
     outs = [fp.records(t, WINDOWS, chosen(f)) for f in built[:2]]
     fp.check(outs[0][1] == outs[1][1], "two builds differ")
     if write:
-        (HERE / "records.json").write_text(json.dumps(document(*outs[0]), indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(document(*outs[0]), indent=1, sort_keys=True) + "\n")
         (HERE / "bodies.bin").write_bytes(outs[0][1])
     old = json.loads((HERE / "records.json").read_text())
     for recs, blob in outs:
