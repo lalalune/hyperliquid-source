@@ -38,7 +38,7 @@ def sha(b):
 
 
 def canonical(d):
-    return (json.dumps(d, indent=2) + '\n').encode()
+    return (json.dumps(d, indent=2, sort_keys=True) + '\n').encode()
 
 
 def digest_target():
