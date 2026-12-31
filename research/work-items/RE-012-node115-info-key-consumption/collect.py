@@ -84,8 +84,8 @@ def main():
   else:raise ValueError('relocation mutation escaped')
  record.update({'native_rows':allrows,'native_instruction_count':len(allrows),'rip_references':rip,'direct_edges':edges,'relocations':rel})
  versions={'python':sys.version.split()[0],'objdump':subprocess.check_output([a.objdump,'--version'],text=True).splitlines()[0],'readelf':subprocess.check_output([a.readelf,'--version'],text=True).splitlines()[0]}
- exports['evidence.json']=json.dumps(record,indent=2)+'\n';exports['validation.json']=json.dumps({'controls':controls,'count':len(controls),'versions':versions,'captured_execution':False,'instruction_evaluation':False,'native_input':'private byte-identical authenticated snapshot; only path and terminal newlines normalized'},indent=2)+'\n'
+ exports['evidence.json']=json.dumps(record,indent=2, sort_keys=True)+'\n';exports['validation.json']=json.dumps({'controls':controls,'count':len(controls),'versions':versions,'captured_execution':False,'instruction_evaluation':False,'native_input':'private byte-identical authenticated snapshot; only path and terminal newlines normalized'},indent=2, sort_keys=True)+'\n'
  a.output.mkdir(parents=True)
  for name,value in exports.items():(a.output/name).write_text(value)
- print(json.dumps({'bytes':sum(e-s for s,e in RANGES),'FDEs':len(RANGES),'instructions':len(allrows),'negative_controls':len(controls)}))
+ print(json.dumps({'bytes':sum(e-s for s,e in RANGES),'FDEs':len(RANGES),'instructions':len(allrows),'negative_controls':len(controls)}, sort_keys=True))
 if __name__=='__main__':main()
