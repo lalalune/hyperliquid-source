@@ -34,7 +34,7 @@ def call_sites(raw, base):
 def replay():
     image = Path("artifacts/node/115/hl-node").read_bytes()
     check(hashlib.sha256(image).hexdigest() == NODE, "node digest")
-    print("Linux x86-64 #115 SHA256", NODE)
+    print("Linux x86-64 #115 SHA256", NODE, flush=True)
     secs = sections(image)
     by_name = {s["name"]: s for s in secs}
     cies, frames = eh_frame_records(image, secs)
@@ -72,15 +72,15 @@ def replay():
         fde, = [f for f in frames if f["start"] == start]
         check(fde["end"] == end and fde["lsda"] == lsda, hex(start))
         digest = hashlib.sha256(read(start, end - start)).hexdigest()
-        print(f"FDE {fde['fde']:#x} [{start:#x},{end:#x}) SHA256 {digest}")
+        print(f"FDE {fde['fde']:#x} [{start:#x},{end:#x}) SHA256 {digest}", flush=True)
         if lsda is None:
             return
         check(cies[fde["cie"]]["personality_slot"] == 0x64fee68, "personality")
         data = read(lsda, size, ".gcc_except_table")
         check(call_sites(data, start) == expected, hex(lsda))
-        print(f"LSDA {lsda:#x} {data.hex()}")
+        print(f"LSDA {lsda:#x} {data.hex()}", flush=True)
         for a, b, pad in expected:
-            print(f"  [{a:#x},{b:#x}) landing {hex(pad) if pad else 'none'} action 0")
+            print(f"  [{a:#x},{b:#x}) landing {hex(pad) if pad else 'none'} action 0", flush=True)
         return data
 
     record = region(0x5d4e420, 0x5d4e59c, 0x40821a, 19, [
@@ -126,7 +126,7 @@ def replay():
         check(str(error) == "non-cleanup action", "unexpected rejection")
     else:
         raise ValueError("accepted changed action")
-    print("PASS slot reload, guarded calls, cold fragments and two LSDA controls")
+    print("PASS slot reload, guarded calls, cold fragments and two LSDA controls", flush=True)
 
 
 if __name__ == "__main__":
