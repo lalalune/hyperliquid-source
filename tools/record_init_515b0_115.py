@@ -19,6 +19,26 @@ own +0xa0 and (+0x160 holding own +0x170, +0x168 = 0) read as two
 empty ranges. Those readings are inferences; the field values
 themselves are observations.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ADDRESS = 0x5D515B0
 MASK64 = (1 << 64) - 1
@@ -173,7 +193,7 @@ class Record:
         self._check_state()
         value = 0
         for i in range(width):
-            value |= self.mem.get(offset + i, 0) << (8 * i)
+            value |= _get_strict(self.mem, offset + i, 0) << (8 * i)
         return value
 
     def is_established(self, offset):
@@ -188,4 +208,4 @@ class Record:
         """
         at = _offset(at, "at")
         return (self.read(at, 8), self.read(at + 8, 8),
-                self.mem.get((self.read(at, 8) - self.base) & MASK64, None))
+                _get_strict(self.mem, (self.read(at, 8) - self.base) & MASK64, None))
