@@ -195,7 +195,7 @@ if __name__ == "__main__":
         raw.extend(b)
         print("rejected",new,len(b),sha(b))
     raw = bytes(raw)
-    output = (json.dumps(doc, indent=2, default=bytes.hex)+"\n").encode()
+    output = (json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True)+"\n").encode()
     for filename, data in [("bodies.bin",raw),("census.json",output)]:
         path = HERE / filename
         if args.write:
