@@ -76,7 +76,7 @@ def main():
                             relocations=rec['relocations'], referents=referents,
                             referents_consistent=consistent, call_sites=sites_t,
                             call_sites_equal_canonical=sites_c == sites_t, comparison=comparison))
-    text = json.dumps(dict(target_sha256=elf.SHA256, records=records), indent=1) + '\n'
+    text = json.dumps(dict(target_sha256=elf.SHA256, records=records), indent=1, sort_keys=True) + '\n'
     if '--write' in sys.argv:
         (HERE / 'records.json').write_text(text)
     else:
@@ -87,7 +87,7 @@ def main():
                               raw_equal_bytes=c['raw_equal_bytes'], relocation_bytes=c['relocation_bytes'],
                               relocation_qualified=c['relocation_qualified'],
                               referents_consistent=r['referents_consistent'],
-                              call_sites_equal_canonical=r['call_sites_equal_canonical'])))
+                              call_sites_equal_canonical=r['call_sites_equal_canonical']), sort_keys=True))
 
 
 if __name__ == '__main__':
