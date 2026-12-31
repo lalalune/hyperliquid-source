@@ -338,7 +338,7 @@ def main():
         print('rejected', len(rec['fields']), 'edge mutations, tag 2 and missing timeout cleanup')
         for key, h in rec['helpers'].items():
             print(' helper', key, h['target'], h['size'], h['target_size'], h.get('relocation_qualified'))
-    for name, content in [('records.json', (json.dumps(report, indent=2)+'\n').encode()),
+    for name, content in [('records.json', (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()),
                           ('bodies.bin', blob)]:
         if args.write:
             (HERE/name).write_bytes(content)
