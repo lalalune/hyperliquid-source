@@ -450,7 +450,7 @@ def main():
     b = probe(right, node, a['rows'])
     check(a == b, 'clean builds differ')
     if args.emit:
-        print(json.dumps(a, separators=(',', ':')))
+        print(json.dumps(a, separators=(',', ':'), sort_keys=True))
         return
     check(a == saved, 'replay drift')
     print(HERE.name, 'issue #3920', BASE, NODE)
