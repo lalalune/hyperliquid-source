@@ -118,7 +118,7 @@ def report(target, paths):
                builds=len(names), builds_with_functions=sum(h['functions'] > 0 for h in ledger.harnesses),
                totals=tally(target, rows), left_to_component_packets=dict(dropped.most_common()), without_result=dict(
                    windows=sum(left.values()), packets=len(left), largest=dict(left.most_common(25))))
-    (HERE / 'summary.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'summary.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
 
 
 def load():
@@ -192,7 +192,7 @@ def main():
     known = others(target)
     later = check(target, rows, records, known)
     print(f'{len(rows)} windows rechecked against #115; {later} of them are in another ledger too by now')
-    print(json.dumps(json.loads((HERE / 'summary.json').read_text())['totals'], indent=1))
+    print(json.dumps(json.loads((HERE / 'summary.json').read_text())['totals'], indent=1, sort_keys=True))
     controls(target, rows, records, known)
 
 
