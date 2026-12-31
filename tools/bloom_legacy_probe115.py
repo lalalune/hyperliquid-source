@@ -456,6 +456,10 @@ class Harness:
 def function_rows(image):
     _, fdes = base.fde_extents.eh_frame_records(image.data, image.secs)
     starts = {f["start"]: f["end"] for f in fdes}
+    # A duplicate FDE start would silently keep only the last
+    # extent; refuse the ambiguity (cf. check_fdes/abci_local_restore).
+    if len(starts) != len(fdes):
+        raise ValueError('duplicate FDE start')
     rows = []
     for name, va in (("hash", HASH), ("single", SINGLE), ("multi", MULTI), ("addkey", ADDKEY)):
         if va not in starts:
