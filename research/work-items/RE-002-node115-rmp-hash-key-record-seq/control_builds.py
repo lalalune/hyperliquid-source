@@ -17,6 +17,7 @@ VARIANTS = (
     # the identifier itself as the key; the type argument in the symbol is then `Hash`
     ('barekey', dict(cargo=['--bin', 'keyed', '--features', 'other,barekey'], rename=('7HashKey', '4Hash'))),
     ('opaque', dict(cargo=['--bin', 'keyed', '--features', 'other,opaque'])),    # value writer never opened in its caller
+    ('units2', dict(units=2)),                                                   # same source, 2 units
 )
 
 if __name__ == '__main__':

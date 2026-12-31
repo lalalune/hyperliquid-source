@@ -40,7 +40,7 @@ Two properties separate this function from its matched sibling `0x414b670` (32-b
 
 `other` (a second map, inside a struct with a flattened part) says nothing about the node's types. Without it the list writer keeps its element closure as a call and has 1,102 bytes; I did not trace why the second map changes that.
 
-Controls (`control_builds.py`, one property changed each; every one is rejected by the comparison):
+Controls (`control_builds.py`, one property changed each, 16 units unless stated; every one is rejected by the comparison):
 
 | Build | Change | Function bytes |
 | --- | --- | ---: |
@@ -48,6 +48,7 @@ Controls (`control_builds.py`, one property changed each; every one is rejected 
 | noother | no second map | 1,102 |
 | barekey | key is the 32-byte identifier itself | 1,581 |
 | opaque | value writer marked `#[inline(never)]`, so its instance for the bytes-only serializer is a call as well | 1,683 |
+| units2 | same source, 2 codegen units | 1,663 |
 
 `verify.py --controls` additionally rejects 7 corrupted inputs (2 kinds not applicable to this packet).
 
@@ -82,7 +83,7 @@ The callees with another body are tied to the node only by their place in the ca
 - `Rec16`: only its size (128 bytes, from the 160-byte element and the value offset `+0x20`), the fact that its writer for the bytes-only serializer folds to an error and that its two real writers are calls reach the compared function. Its fields are stand-ins; the node's record writers at `0x3c32760` and `0x3c322c0` have other bodies and are not reconstructed here.
 - The configuration type argument of the serializer leaves no trace in this function; the matched instance is the one of `rmp_serde::to_vec`.
 - `RingIter` is the stand-in of `RE-002-node115-rmp-ring-tree-sequences`; its limits apply.
-- Feature `other` and the unit count select a build in which the element closure is opened inside the list writer. They are not claims about the node's build.
+- Feature `other` and the unit count (16 and 4 pass, 2 does not) select a build in which the element closure is opened inside the list writer. They are not claims about the node's build.
 - Still uncovered in `0x4129000..0x41d6000`: `0x4129620`, `0x413a030`, `0x416c890`, `0x41c1700`, `0x41c7ed0`.
 
 ## Reproduce
