@@ -543,7 +543,7 @@ def replay(engines):
             holds[result[-2][0]] += 1
         if result[-1]:
             removals += int(result[-1][-1])
-        fields = [json.dumps(v,separators=(',',':')) for v in (i,asdict(case),result,a,c)]
+        fields = [json.dumps(v,separators=(',',':'), sort_keys=True) for v in (i,asdict(case),result,a,c)]
         trace.append('\t'.join(fields))
     cov = [coverage(m,s) for m,s in zip(engines,seen)]
     for m,record in zip(engines,cov):
@@ -669,7 +669,7 @@ def main():
     meta['controls'] = [controls(m) for i,m in enumerate(all_engines)]
     print('Controls detected per program', [len(t) for t in meta['controls']])
     def encoded(o):
-        return (json.dumps(o,indent=2)+'\n').encode()
+        return (json.dumps(o,indent=2, sort_keys=True)+'\n').encode()
     outputs = {
         HERE/'records.json':encoded(meta), HERE/'traces.tsv':traces, HERE/'unplaced.bin':b''.join(symbols),
         HERE/'synthetic.bin':b''.join(e.code for e in rust), HERE/'alternates.bin':alternate,
