@@ -1079,7 +1079,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
                        'overflow guards share l1/src/asset/pdi.rs:32:14'),
     }
     (outdir / 'measure.json').write_text(
-        json.dumps(measure, indent=2, sort_keys=True) + '\n')
+        json.dumps(measure, indent=2, sort_keys=True, allow_nan=False) + '\n')
     evidence = {
         'target_sha256': TARGET_SHA256,
         'tool': 'tools/pdi_name_lookup115.py',
@@ -1131,7 +1131,7 @@ def emit(outdir, body, insns, slot_roles, named, sweep_count, sweep_mismatches,
         ],
     }
     (outdir / 'evidence.json').write_text(
-        json.dumps(evidence, indent=2, sort_keys=True) + '\n')
+        json.dumps(evidence, indent=2, sort_keys=True, allow_nan=False) + '\n')
 
 
 # ---------------------------------------------------------------------------
