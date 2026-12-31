@@ -135,7 +135,7 @@ def replay(image, oracle=None):
         actual, cursor = cpu.trial(key, start, text)
         require(actual == expected, f"{kind} {text!r} got {actual}, expected {expected}")
         results.append([key, hex(start), text, actual, cursor])
-    print(len(results), "trials", Counter((r[0], "error" if r[3] == "error" else "ok") for r in results))
+    print(len(results), "trials", Counter((r[0], "error" if r[3] == "error" else "ok") for r in results), flush=True)
     return results
 
 
@@ -158,11 +158,11 @@ def controls(image):
             cpu.memory.statics[slot] = cpu.memory.read(slot+4, 4)
             require(cpu.trial(key, child, text)[0].startswith("1 "), "swapped mode")
             del cpu.memory.statics[slot]
-    print("detected both swapped action arms and four e-to-n changes")
+    print("detected both swapped action arms and four e-to-n changes", flush=True)
 
 
 if __name__ == "__main__":
-    print("node #115", uc.SHA256)
+    print("node #115", uc.SHA256, flush=True)
     image = C["V"]["R"]["E"].Image()
     results = replay(image, *sys.argv[1:])
     controls(image)
