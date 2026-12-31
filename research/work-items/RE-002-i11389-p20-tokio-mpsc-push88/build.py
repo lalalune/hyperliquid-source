@@ -89,7 +89,7 @@ def build():
     rustc = subprocess.run(['rustc', '-V'], capture_output=True, text=True).stdout.strip()
     meta = {'rustc': rustc, 'profile': 'release, opt-level 3, overflow-checks, ThinLTO, -C save-temps; codegen-units per binary %s'
             % ', '.join('%s=%d' % (b, u) for b, u in CONFIG['bins']), 'objects': len(objs), 'bodies': recs}
-    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1) + '\n')
+    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1, sort_keys=True) + '\n')
     print('objects', len(objs), 'bodies', len(recs), 'bytes', len(blob),
           'roles', dict(Counter((r['role'], r['length']) for r in recs)))
 
@@ -271,10 +271,10 @@ def match(register):
     out = {'schema_version': 1, 'work_item': 'RE-002', 'issue': 11389, 'target': ELF, 'target_sha256': SHA,
            'config': CONFIG, 'summary': summary, 'callee_conflicts': conflicts,
            'records': records, 'rejected': rejected, 'captured_binary_executed': False}
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
     assert not conflicts, conflicts
     if register: write_registry(records, blob)
-    print(json.dumps(summary, indent=1))
+    print(json.dumps(summary, indent=1, sort_keys=True))
 
 
 def registered_comparison(w, cache):
@@ -331,11 +331,11 @@ def write_registry(records, blob):
     index['evidence_sha256'] = pins
     if new:
         shard = CONFIG['shard']
-        Path(shard).write_text(json.dumps({'schema_version': 1, 'windows': new}, separators=(',', ':'), ensure_ascii=False) + '\n')
+        Path(shard).write_text(json.dumps({'schema_version': 1, 'windows': new}, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
         if shard not in index['shards']: index['shards'].append(shard)
     elif CONFIG['shard'] in index['shards']:  # no new window left (registered meanwhile by another packet)
         index['shards'].remove(CONFIG['shard']); Path(CONFIG['shard']).unlink()
-    Path('research/byte-windows.json').write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
+    Path('research/byte-windows.json').write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     print('replaced', len(repl), 'new', len(new))
 
 
