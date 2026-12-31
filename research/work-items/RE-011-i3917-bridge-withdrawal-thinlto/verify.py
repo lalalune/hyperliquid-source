@@ -190,7 +190,7 @@ def main():
         check(len(args.objects) == 1, 'one build required')
         row = extract(args.objects[0], image, prior)
         verify(row, image, prior)
-        saved.write_text(json.dumps(row, indent=2) + '\n')
+        saved.write_text(json.dumps(row, indent=2, sort_keys=True) + '\n')
     row = json.loads(saved.read_text())
     verify(row, image, prior)
     controls(row, image, prior)
