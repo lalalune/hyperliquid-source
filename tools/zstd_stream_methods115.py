@@ -136,6 +136,22 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key.
+    Reject an empty str/bytes key; every other call delegates
+    unchanged, including the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("get key is empty; refusing silent default lookup on %r" % (value,))
+    return value.get(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
           / "re-002-node115-rocksdb-zstd-stream-methods-115")
@@ -336,7 +352,7 @@ def reset_uncompress(holder):
 def _engine_inbuffer(holder):
     """Build the real ZSTD_inBuffer from the holder's stored triple."""
     src_token, size, pos = holder.read_inbuffer()
-    data = holder.inputs.get(src_token) if src_token else None
+    data = _get_strict(holder.inputs, src_token) if src_token else None
     inbuf = ZSTD_inBuffer()
     if data is None:
         inbuf.src = None
@@ -1150,7 +1166,7 @@ def _replay_binding(case):
             _BINDING_LOOKUP = {
                 c["scenario"] + "|" + c["param"]: c["expected"]
                 for c in _bindings_checks()}
-        got = _BINDING_LOOKUP.get(scenario + "|" + param)
+        got = _get_strict(_BINDING_LOOKUP, scenario + "|" + param)
         assert got == expected, (case["id"], scenario, param, got, expected)
         return expected
     if scenario.startswith("vtable-slot"):
