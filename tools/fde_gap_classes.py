@@ -18,6 +18,24 @@ from elf_index import sections
 from fde_extents import fde_extents
 from gnu_binutils import validated_banner
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 SHT_RELA, SHT_NOBITS = 4, 8
 SHF_WRITE, SHF_ALLOC = 1, 2
@@ -177,7 +195,7 @@ def decode(binary, start, end, objdump='objdump'):
 def is_fill(text):
     words = text.split()
     while words and words[0] in PREFIXES:
-        words.pop(0)
+        _pop_strict(words, 0)
     return bool(words) and (words[0] in FILL_MNEMONICS or words == ['xchg', '%ax,%ax'])
 
 
@@ -234,7 +252,7 @@ def classify(raw, start, rows):
         while current and is_fill(current[-1]['text']):
             current.pop()
         while current and is_fill(current[0]['text']):
-            current.pop(0)
+            _pop_strict(current, 0)
         if current:
             lower, upper = current[0]['va'], current[-1]['va'] + len(current[-1]['raw'])
             body = raw[lower - start:upper - start]
@@ -277,7 +295,7 @@ def _reference_target(text):
     words = text.split(' ')
     prefixes = []
     while words and words[0] in _TEXT_PREFIXES:
-        prefixes.append(words.pop(0))
+        prefixes.append(_pop_strict(words, 0))
     if not words:
         raise ValueError(f'Objdump instruction is only prefixes: {text!r}')
     mnemonic, operand = words[0], ' '.join(words[1:])
