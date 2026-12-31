@@ -250,12 +250,12 @@ def produce(out, target=TARGET):
         with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
             record = collect(data)
     out.mkdir(parents=True, exist_ok=True)
-    (out/'records.json').write_text(json.dumps(record, indent=2)+'\n')
-    (out/'README.md').write_text(render(record))
+    (out/'records.json').write_text(json.dumps(record, indent=2)+'\n', newline="\n")
+    (out/'README.md').write_text(render(record), newline="\n")
     files = ['README.md', 'records.json', 'verify.py']
     if not (out/'verify.py').is_file():
         raise ValueError('verify.py must exist in output directory')
-    (out/'MANIFEST.sha256').write_text(''.join(hashlib.sha256((out/n).read_bytes()).hexdigest()+'  '+n+'\n' for n in files))
+    (out/'MANIFEST.sha256').write_text(''.join(hashlib.sha256((out/n).read_bytes()).hexdigest()+'  '+n+'\n' for n in files), newline="\n")
     return record
 
 
