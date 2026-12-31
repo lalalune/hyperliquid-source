@@ -98,7 +98,7 @@ def main():
         subprocess.run(options+['--test',str(HERE/'tests.rs'),'-o',str(td/'tests')],check=True,cwd=ROOT)
         test=subprocess.run([str(td/'tests'),'--nocapture','--test-threads=1'],text=True,capture_output=True)
         check(test.returncode==0,test.stdout+test.stderr)
-        print(test.stdout.strip())
+        print(test.stdout.strip(), flush=True)
         source=(HERE/'predicate.rs').read_text()
         changes={
             'force_before_clock':('    let now = clock();\n',''),
@@ -122,8 +122,8 @@ def main():
         # First guard boundary is outside the second guard, hence changing only
         # that endpoint is observationally redundant. Preserve this negative result.
         check(undetected==['guard1_endpoint'],'unexpected undetected mutations '+str(undetected))
-        print('Rust mutation controls rejected:',', '.join(rejected))
-        print('Expected redundant mutation NOT detected:',', '.join(undetected))
+        print('Rust mutation controls rejected:',', '.join(rejected), flush=True)
+        print('Expected redundant mutation NOT detected:',', '.join(undetected), flush=True)
         record=dict(target_sha256=SHA,range=[hex(START),hex(END)],file_offset=hex(off),
             target_body_sha256=digest(raw),target_length=len(raw),instructions=len(ins),
             branch_edges=edges,rip_references=refs,
@@ -141,6 +141,6 @@ def main():
         check(record==json.loads((HERE/'observations.json').read_text()),'saved observation mismatch')
         check(raw_text==(HERE/'target-disassembly.txt').read_text(),'raw disassembly mismatch')
         check(compiled_text==(HERE/'compiler-disassembly.txt').read_text(),'compiler disassembly mismatch')
-    print(f"PASS: full target FDE {len(raw)} bytes; Rust {record['compiled']['length']} bytes; {record['comparison']}; no identity credit")
-    print('Versions:',sys.version.split()[0],capstone.__version__,subprocess.check_output(['rustc','--version'],text=True).strip())
+    print(f"PASS: full target FDE {len(raw)} bytes; Rust {record['compiled']['length']} bytes; {record['comparison']}; no identity credit", flush=True)
+    print('Versions:',sys.version.split()[0],capstone.__version__,subprocess.check_output(['rustc','--version'],text=True).strip(), flush=True)
 if __name__=='__main__': main()
