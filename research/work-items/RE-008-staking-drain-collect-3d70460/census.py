@@ -210,7 +210,7 @@ def main():
     doc = dict(target=NODE, compiler=version, flags=FLAGS, source=sha(src), base=sha(util.BASE.read_bytes()), helper=sha(COMMON.read_bytes()),
                lock=sha(util.MANIFEST.with_name('Cargo.lock').read_bytes()),
                records=rows, control_raw=control[1].hex(), control_fields=control[2])
-    for file, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', body)]:
+    for file, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', body)]:
         if sys.argv[1:] == ['--write']:
             (HERE/file).write_bytes(data)
         check((HERE/file).read_bytes() == data, file)
