@@ -68,7 +68,7 @@ def register(doc):
     pretty = reg.SHARD.read_text().startswith('{\n  "schema_version"')
     reg.register(doc)
     if pretty:
-        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2) + '\n')
+        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2, sort_keys=True) + '\n')
 
 
 def main():
@@ -96,7 +96,7 @@ def main():
     require(not doc['opaque']['accepted'], 'opaque profile control')
     rec, = doc['records']
     code = controls(rec)
-    for name, raw in [('records.json', (json.dumps(doc, indent=2)+'\n').encode()), ('rebuilt.bin', code)]:
+    for name, raw in [('records.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('rebuilt.bin', code)]:
         if args.write:
             (HERE/name).write_bytes(raw)
         require((HERE/name).read_bytes() == raw, name)
