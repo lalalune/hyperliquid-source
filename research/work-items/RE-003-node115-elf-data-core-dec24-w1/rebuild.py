@@ -235,7 +235,7 @@ def match(index, node, first):
                found=[[address, kind, blob.hex(), function, field, extra]
                       for (address, _), (kind, blob, function, field, extra) in sorted(got.found.items())])
     WORK.mkdir(parents=True, exist_ok=True)
-    (WORK / f'{index}.json').write_text(json.dumps(doc) + '\n')
+    (WORK / f'{index}.json').write_text(json.dumps(doc, sort_keys=True) + '\n')
     print(f'{index} {crate} ({units}): two equal builds, {len(first)} objects, {len(got.bound)} functions bound, '
           f'{len(got.found)} data ranges, {sum(size for _, size in got.found)} bytes', flush=True)
 
