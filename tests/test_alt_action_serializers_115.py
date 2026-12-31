@@ -91,7 +91,7 @@ class ActionSerializers(unittest.TestCase):
         short = json.loads(archive)
         short['records'] = [r for r in short['records'] if r['start'] != packet.RESTORED[0]]
         with self.assertRaisesRegex(ValueError, 'restored evidence differs'):
-            packet.restore_separate_unit(text, json.dumps(short))
+            packet.restore_separate_unit(text, json.dumps(short, sort_keys=True))
 
     def test_cancel_symbol_ties_use_dispatch_name_and_collection_stride(self):
         # The selected source spelling can flip even when the 480-byte body is identical.
@@ -229,7 +229,7 @@ class ActionSerializers(unittest.TestCase):
         # Even when no other packet holds them, a rewrite of the shard leaves them out.
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / 'shard.json'
-            path.write_text(json.dumps(dict(schema_version=1, windows=[])))
+            path.write_text(json.dumps(dict(schema_version=1, windows=[]), sort_keys=True))
             with mock.patch.object(packet, 'SHARD', path), \
                     mock.patch.object(packet, 'load_registry', lambda root: dict(windows=[])):
                 packet.register(self.image, self.records)
