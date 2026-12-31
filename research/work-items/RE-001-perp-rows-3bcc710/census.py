@@ -63,14 +63,14 @@ def inspect(folder, frames, read):
             continue
         ref = obj.get_section_by_name(".symtab").get_symbol(rel["r_info_sym"])
         helpers.append(parallel.helper(files, obj, ref, name, SLOTS.get(dest, dest), frames, read))
-    print("helpers", [(hex(h["start"]), h["lengths"], len(h["differences"]) if "differences" in h else None) for h in helpers])
+    print("helpers", [(hex(h["start"]), h["lengths"], len(h["differences"]) if "differences" in h else None) for h in helpers], flush=True)
     controls = []
     for units in (8, 4):
         _, control = find(folder/f"perp-{units}")
         alt = par.function(*control).data()
         assert len(alt) != len(code)
         controls.append(dict(units=units, symbol=control[1].name, body=alt.hex()))
-        print("control", units, len(alt), prior.sha(alt))
+        print("control", units, len(alt), prior.sha(alt), flush=True)
     row.update(source_offset=0, outside=len(code)-4*len(calls), helpers=helpers, controls=controls, caller=PARENT,
                site=SITE, call=read(SITE, 5).hex(), rust_source_sha256=prior.sha((folder/"lib.rs").read_bytes()))
     return code, row
@@ -123,8 +123,8 @@ def main():
         if sys.argv[3:]:
             (HERE/filename).write_bytes(data)
         assert (HERE/filename).read_bytes() == data
-        print(filename, prior.sha(data))
-    print(base.SHA, sys.version.split()[0], parallel.capstone.__version__, parallel.elftools.__version__)
+        print(filename, prior.sha(data), flush=True)
+    print(base.SHA, sys.version.split()[0], parallel.capstone.__version__, parallel.elftools.__version__, flush=True)
 
 
 if __name__ == "__main__":
