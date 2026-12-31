@@ -93,7 +93,7 @@ def case(x,v):
     count+=1
     stream.extend(struct.pack('<H',len(x))+x)
     expected.extend(struct.pack('<BH',*v) if type(v)==tuple else emit(v))
-def enc(v):return json.dumps(v,separators=(',',':')).encode()
+def enc(v):return json.dumps(v,separators=(',',':'), sort_keys=True).encode()
 from itertools import product
 keys=['a','é','😀','', 'a"b','\n','\\']
 vals=[True,False,None,42,-12,1.25,'é',[{},False],{'y':[1]}]
@@ -148,4 +148,4 @@ with TemporaryDirectory(dir='work') as tmp:
             off=addr-int(sec[3],16)+int(sec[5],16)
             code=exe.read_bytes()[off:off+size]
             assert len(code)==size
-            print(json.dumps(dict(target=sha(b),address=hex(start),size=end-start,label='probe::arrays::'+label,dependency='shared serialization inferred',source_sha256=sha((src/'raw_object.rs').read_bytes()),opt=level,cases=count,actual=sha(got),raw_equal=target_body==code,compiler_hex=code.hex(),file_offset=off,compiler_size=size,compiler_sha256=sha(code),masks=[])))
+            print(json.dumps(dict(target=sha(b),address=hex(start),size=end-start,label='probe::arrays::'+label,dependency='shared serialization inferred',source_sha256=sha((src/'raw_object.rs').read_bytes()),opt=level,cases=count,actual=sha(got),raw_equal=target_body==code,compiler_hex=code.hex(),file_offset=off,compiler_size=size,compiler_sha256=sha(code),masks=[]), sort_keys=True))
