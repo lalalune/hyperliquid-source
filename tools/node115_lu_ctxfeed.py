@@ -68,6 +68,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -716,7 +736,7 @@ def _validate_tables():
         raise ValueError("EXPECT_OUTGOING total is not exact")
     for target, count in EXPECT_OUTGOING.items():
         _va(target, "outgoing target"); _int(count, "outgoing count", 1, 50)
-    if EXPECT_OUTGOING.get(FEED) != 3 or EXPECT_OUTGOING.get(COLLECT) != 3:
+    if _get_strict(EXPECT_OUTGOING, FEED) != 3 or _get_strict(EXPECT_OUTGOING, COLLECT) != 3:
         raise ValueError("EXPECT_OUTGOING feed/collect counts are not exact")
     if EXPECT_INCOMING != 56 or EXPECT_RELA != 60723:
         raise ValueError("census count table is not exact")
@@ -1418,7 +1438,7 @@ def _parse_outgoing(lines, claimed=None):
                     raise ValueError(
                         "direct call rel32 != operand target: %r"
                         % (line,))
-                outgoing[target] = outgoing.get(target, 0) + 1
+                outgoing[target] = _get_strict(outgoing, target, 0) + 1
                 calls.append(addr)
         elif mnemonic == "ret" and not operands:
             rets.append(addr)
