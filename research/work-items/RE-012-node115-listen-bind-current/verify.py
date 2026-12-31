@@ -21,7 +21,7 @@ def root(units):
 
 
 def serialize(report):
-    return (json.dumps(report, indent=2) + "\n").encode()
+    return (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
 
 
 def check_saved(report, raw, saved_records, saved_raw):
