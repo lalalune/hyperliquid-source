@@ -64,7 +64,7 @@ def main():
     shifted = [dict(r, start_va=hex(int(r['start_va'], 16) + 4)) if r is c else r for r in rows]
     controls['shift_C_start_rejected'] = bool(check(shifted, F, callers))
     out = {'rows': len(rows), 'counted': recount, 'failures': bad[:20], 'failure_count': len(bad), 'negative_controls': controls}
-    print(json.dumps(out, indent=1))
+    print(json.dumps(out, indent=1, sort_keys=True))
     return 0 if not bad and all(controls.values()) else 1
 
 
