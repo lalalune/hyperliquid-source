@@ -618,7 +618,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def encode_json(value):
     _refuse_surrogate_text(value)
-    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('utf-8')
+    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + '\n').encode('utf-8')
 
 
 def analyze(data):
