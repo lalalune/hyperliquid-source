@@ -141,7 +141,7 @@ def extract(image, obj, fixture):
                       destination_offsets=offsets)
     data = dict(target_sha256=TARGET, fixture_sha256=sha(fixture.encode()),
                 object_sha256=sha(obj), records=records)
-    return {"rebuilt.hex": rebuilt.hex()+"\n", "records.json": json.dumps(data, indent=2)+"\n"}
+    return {"rebuilt.hex": rebuilt.hex()+"\n", "records.json": json.dumps(data, indent=2, sort_keys=True)+"\n"}
 
 
 def main():
