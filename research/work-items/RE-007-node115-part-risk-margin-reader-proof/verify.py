@@ -122,7 +122,7 @@ def main():
     print("object", body.hex())
     print("target", target.hex())
     print("raw", record["raw_equal"], "/85 outside RELA", count, "/77")
-    for name, content in [("reader.bin", body), ("records.json", (json.dumps(record, indent=2)+"\n").encode())]:
+    for name, content in [("reader.bin", body), ("records.json", (json.dumps(record, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(content)
         require((HERE / name).read_bytes() == content, "stale " + name)
