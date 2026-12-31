@@ -61,7 +61,7 @@ def sha(data):
 
 
 def encode(x):
-    return (json.dumps(x, separators=(",", ":")) + "\n").encode()
+    return (json.dumps(x, separators=(",", ":"), sort_keys=True) + "\n").encode()
 
 
 def extract(path, key):
