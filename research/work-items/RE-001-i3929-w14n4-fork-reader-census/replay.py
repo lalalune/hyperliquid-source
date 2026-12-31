@@ -48,7 +48,7 @@ def run(label, candidate, expect_success, altered_path=None, altered_bytes=None)
         result = unittest.TextTestRunner(stream=stream).run(suite)
     assert result.wasSuccessful() == expect_success, label + '\n' + stream.getvalue()
     print(json.dumps({'control': label, 'accepted': result.wasSuccessful(),
-                      'failures': len(result.failures), 'errors': len(result.errors)}), flush=True)
+                      'failures': len(result.failures), 'errors': len(result.errors)}, sort_keys=True), flush=True)
 
 run('all 234 original candidates and current owners', registry, True)
 a = missing[0]['start']
@@ -68,6 +68,6 @@ for label, change in [
 census_path = ROOT / 'research/work-items/RE-010-alt-trading-state-json-trackers-and-value/census.json'
 bad = copy.deepcopy(census)
 bad['windows'][0]['relocations'][0]['offset'] += 1
-run('changed original relocation record', registry, False, census_path, json.dumps(bad).encode())
+run('changed original relocation record', registry, False, census_path, json.dumps(bad, sort_keys=True).encode())
 run('changed target identity', registry, False, ROOT / 'artifacts/node/115/hl-node', bytes([node[0]^1])+node[1:])
 print('PASS: static-only; 234 per-function opcode controls also enforced; no gate claimed.', flush=True)
