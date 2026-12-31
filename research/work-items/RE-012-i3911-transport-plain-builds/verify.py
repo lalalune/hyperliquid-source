@@ -29,6 +29,15 @@ CASES = json.loads((HERE / 'cases.json').read_text())
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Elf:
     def __init__(self, data):
         self.data = data
@@ -404,7 +413,7 @@ def main():
         (HERE / 'records.json').write_text(json.dumps(dict(target=SHA, functions=rows), indent=1) + '\n')
         (HERE / 'placed.bin').write_bytes(blob)
         return
-    old = json.loads((HERE / 'records.json').read_text())['functions']
+    old = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_220_0034)['functions']
     if a.check:
         _, _, rows, blob = run(windows())
         show(rows)
