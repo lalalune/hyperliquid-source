@@ -451,13 +451,13 @@ def main():
             doc = dict(work_item=PACKET.name, issue=3910, target_sha256=TARGET_SHA256, rustflags=RUSTFLAGS,
                        bodies_sha256=sha(blob), records=records)
             (PACKET / "bodies.bin").write_bytes(blob)
-            (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+            (PACKET / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
         need(bodies == committed()[1], "fresh build differs from the committed bodies")
     doc, bodies = committed()
     blob, records = analyse(bodies, target)
     need(records == doc["records"] and sha(blob) == doc["bodies_sha256"], "records.json")
     if a.self_test:
-        print("controls", json.dumps(controls(blob, records, target)))
+        print("controls", json.dumps(controls(blob, records, target), sort_keys=True))
     for r in records:
         print("%x %d bytes, %d raw-equal, %d in relocation fields, %s" % (
             r["start"], r["length"], r["raw_equal_bytes"], r["relocation_bytes"], r["key"]))
