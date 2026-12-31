@@ -183,7 +183,7 @@ def main():
         check(changes == [(i, 104, 112) for i in (62, 136, 247)], "stride changes")
         check(not u.same_code(wide, fields, node.body(FIND, 337)), "wrong stride")
     doc.update(stride112=wide.hex(), target=SHA, callers=[first.hex(), second.hex()], target_dynamic=dyn, default=negative.hex())
-    report = json.dumps(doc, indent=2)+"\n"
+    report = json.dumps(doc, indent=2, sort_keys=True)+"\n"
     body = bytes.fromhex(doc["records"][0]["linked"])
     if sys.argv[1:] == ["--write"]:
         (HERE/"census.json").write_text(report)
