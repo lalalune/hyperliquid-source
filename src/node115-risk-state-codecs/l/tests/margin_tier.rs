@@ -34,3 +34,11 @@ fn margin_tier_messagepack_boundaries() {
     }
     assert!(rmp_serde::from_slice::<RawMarginTier>(&[0x92, 0, 0]).is_err());
 }
+
+#[test]
+fn exercise_accepts_a_table_with_no_margin_tiers() {
+    // (0, RawMarginTable { description: "", margin_tiers: [] }) in
+    // positional MessagePack form. This is a valid table, so exercising it
+    // must not panic indexing a first tier that does not exist.
+    risk_state_codecs::margin::exercise(&[0x92, 0, 0x92, 0xa0, 0x90]);
+}

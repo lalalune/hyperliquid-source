@@ -32,7 +32,9 @@ pub fn exercise(b: &[u8]) {
     if let Ok(v) = rmp_serde::from_slice::<(u64, RawMarginTable)>(b) {
         ser(&v);
         ser(&v.1);
-        ser(&v.1.margin_tiers[0]);
+        if let Some(first) = v.1.margin_tiers.first() {
+            ser(first);
+        }
         ser(&Tagged::Deploy(Deploy::InsertMarginTable(v.0, v.1.clone())));
         ser(&BTreeMap::from([(v.0, v.1)]));
     }
