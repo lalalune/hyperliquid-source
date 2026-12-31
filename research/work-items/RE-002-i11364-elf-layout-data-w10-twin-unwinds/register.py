@@ -355,7 +355,7 @@ def main():
     R.write(files, shards)
     doc = json.loads((ROOT / 'research/data-windows.json').read_text())
     doc['evidence_sha256'][f'{R.PACKET}/twins.tsv'] = R.sha(files['twins.tsv'])
-    (ROOT / 'research/data-windows.json').write_text(json.dumps(doc, indent=2) + '\n')
+    (ROOT / 'research/data-windows.json').write_text(json.dumps(doc, indent=2, sort_keys=True) + '\n')
     print((HERE / 'summary.json').read_text(), end='')
 
 
