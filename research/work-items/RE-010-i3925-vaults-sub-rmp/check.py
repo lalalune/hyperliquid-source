@@ -207,7 +207,7 @@ def main():
         windows.append(update)
         placed += code
         objects += result[1]
-    files = {'records.json': (json.dumps(dict(target_sha256=v.TARGET_SHA256, records=records), indent=1)+'\n').encode(),
+    files = {'records.json': (json.dumps(dict(target_sha256=v.TARGET_SHA256, records=records), indent=1, sort_keys=True)+'\n').encode(),
              'placed.bin': placed, 'object.bin': objects}
     for path, b in files.items():
         if args.write:
