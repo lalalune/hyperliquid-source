@@ -174,7 +174,7 @@ if __name__ == "__main__":
     for row in report["records"]:
         print(hex(row["start"]), hex(row["table"]), row["cases"],
               row["before"]["raw_equal_bytes"], "->", row["after"]["raw_equal_bytes"])
-    for name, value in (("placed.bin", code), ("comparison.json", (json.dumps(report, indent=2)+"\n").encode())):
+    for name, value in (("placed.bin", code), ("comparison.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())):
         path = HERE / name
         if sys.argv[1:] == ["--write"]:
             path.write_bytes(value)
