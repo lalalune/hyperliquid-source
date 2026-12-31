@@ -63,7 +63,7 @@ def refs(obj, sec):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -121,7 +121,7 @@ def run(out):
         assert read(vt, 24) == struct.pack("<QQQ", 0, 8, 8) and links[vt+24] == retr
         assert links[fat] == data and read(data, 4) == market
         assert read(fat, 16) == local(co, record)
-        print(market.decode(), "parent", hex(parent), "vtable", hex(vt), "string", hex(data))
+        print(market.decode(), "parent", hex(parent), "vtable", hex(vt), "string", hex(data), flush=True)
         bindings[retr] = [0x93a46f, 0x46e7c4, px, 0x93a46c, 0x46e7c4, 0x53d4ce0, 0x46e7c5, PAD, px,
                           0x46e7c5, PAD, 0x53d4ce0, 0x46e7c2, 0x46e84d]
         bindings[px] = [0x93619f, 0x5616320, 0x581f830, 0x433a2e, 0x64df6f0, fat, 0x43df9a, 0x64df6f0, 0x9361a1]
@@ -137,7 +137,7 @@ def run(out):
             selected[sz] = name
             bindings[sz] = [0x9361a2, 0x5616320, 0x64e0a98, 0x433a2e, 0x64df6f0,
                             CASES[market][4], 0x43df9a, 0x64df6f0, 0x9361a1]
-            print(market.decode(), "size reference", hex(site), hex(sz))
+            print(market.decode(), "size reference", hex(site), hex(sz), flush=True)
         if n != 516 or name in selected.values():
             continue
         static, trail, static2, trail2 = [sym for r, sym in refs(obj, sec) if r["r_info_type"] == 4]
@@ -160,14 +160,14 @@ def run(out):
         selected[order] = name
         bindings[order] = [0x938561, 0x46e7c4, trigger, 0x458ce0, 0x46e7c4, parent,
                            0x46e7c5, PAD, trigger, 0x46e7c5, PAD, parent, 0x46e7c2, 0x46e84d]
-        print(market.decode(), "outer", hex(order), "static", hex(trigger), "trailing", hex(parent))
+        print(market.decode(), "outer", hex(order), "static", hex(trigger), "trailing", hex(parent), flush=True)
     assert set(selected) == set(LABELS)
     for addr, size in [(0x5616320, 19), (0x581f830, 254), (0x53d4ce0, 296)]:
         (child, (co, cs, n)), = [(k, v) for k, v in defs.items() if v[2] == size and "$GT$3fmt" in k]
         assert fdes[addr]["end"] == addr+size and len(cs.data()) == size
         mask = {i for r, _ in refs(co, cs) for i in range(r["r_offset"], r["r_offset"]+4)}
         assert all(i in mask or x == y for i, (x,y) in enumerate(zip(read(addr, size), cs.data(), strict=True)))
-        print("helper", hex(addr), size, "equal outside", len(mask), "operand bytes")
+        print("helper", hex(addr), size, "equal outside", len(mask), "operand bytes", flush=True)
     rows, blob = [], b""
     for a in sorted(selected):
         name = selected[a]
@@ -231,7 +231,7 @@ def run(out):
                 assert str(e) in ("extent", "instruction", "destination")
             else:
                 raise AssertionError("accepted mutation")
-        print(hex(a), hex(a+n), sha(raw), metrics, "rejected", n+1)
+        print(hex(a), hex(a+n), sha(raw), metrics, "rejected", n+1, flush=True)
         rows.append(dict(start=a, end=a+n, fde=fde["fde"], source_offset=len(blob), symbol=name,
                          target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics,
                          relocations=fields))
@@ -248,7 +248,7 @@ def run(out):
                 assert str(e) == "destination"
             else:
                 raise AssertionError("accepted swapped market")
-    print("eight exchanged market assignments rejected")
+    print("eight exchanged market assignments rejected", flush=True)
     return blob, dict(target_sha256=prior.SHA, records=rows)
 
 
