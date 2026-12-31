@@ -344,4 +344,4 @@ for which, start, off, target in [
     report["parent_transfers"].append(dict(site=hex(start+off-1), original=op.hex(),
         placed=insn.hex(), destination=hex(target), prior_text_helper_bytes=old))
 
-print(json.dumps(report, indent=2))
+print(json.dumps(report, indent=2, sort_keys=True))
