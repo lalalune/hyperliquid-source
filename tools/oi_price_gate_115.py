@@ -21,6 +21,26 @@ import random
 import re
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -127,7 +147,7 @@ class Image:
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
-            ends[row["start"]] = max(ends.get(row["start"], 0), row["end"])
+            ends[row["start"]] = max(_get_strict(ends, row["start"], 0), row["end"])
         self.fde_ends = ends
         self.starts = sorted(ends)
 
@@ -443,8 +463,8 @@ def decode(read, va):
             reg, rm = modrm()
             if rm[0] != "m":
                 raise EvidenceError("prefetch register operand at %#x" % va)
-            return finish({0: "prefetchnta", 1: "prefetcht0",
-                           2: "prefetcht1", 3: "prefetcht2"}.get(reg & 7, "nop"))
+            return finish(_get_strict({0: "prefetchnta", 1: "prefetcht0",
+                           2: "prefetcht1", 3: "prefetcht2"}, reg & 7, "nop"))
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
@@ -723,7 +743,7 @@ class Memory:
         buffer, at = self.locate(addr, count)
         if buffer is None:
             raise Halt("write outside stack and heap: %#x" % addr)
-        buffer[at:at + count] = (value & MASK.get(count, (1 << (8 * count)) - 1)).to_bytes(count, "little")
+        buffer[at:at + count] = (value & _get_strict(MASK, count, (1 << (8 * count)) - 1)).to_bytes(count, "little")
 
     def put_bytes(self, addr, data):
         buffer, at = self.locate(addr, len(data))
@@ -869,7 +889,7 @@ class Machine:
             limit -= 1
             if limit < 0:
                 raise Halt("step limit")
-            row = cache.get(pc)
+            row = _get_strict(cache, pc)
             if row is None:
                 row = decode(self.read_code, pc)
                 cache[pc] = row
@@ -887,7 +907,7 @@ class Machine:
         op = row.op
         width = row.width
         if op == "mov":
-            self.put(row.a, width, self.get(row.b, width))
+            self.put(row.a, width, _get_strict(self, row.b, width))
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
         elif op == "lea":
@@ -898,7 +918,7 @@ class Machine:
             # a 2-byte slot (REX.W wins over 66h).
             self.push(self.regs[row.a[1]], width)
         elif op == "pushi":
-            self.push(self.get(row.a, 8))
+            self.push(_get_strict(self, row.a, 8))
         elif op == "pop":
             value = self.pop(width)
             if row.a[1] == RSP:
@@ -909,11 +929,11 @@ class Machine:
                 self.put(row.a, width, value)
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
             carry = int(self.cf) if op in ("adc", "sbb") else 0
-            result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
+            result = self.add_sub(_get_strict(self, row.a, width), _get_strict(self, row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
         elif op in ("and", "or", "xor", "test"):
-            left, right = self.get(row.a, width), self.get(row.b, width)
+            left, right = _get_strict(self, row.a, width), _get_strict(self, row.b, width)
             result = left & right if op in ("and", "test") else left | right if op == "or" else left ^ right
             self.set_logic(result, width)
             if op != "test":
@@ -922,7 +942,7 @@ class Machine:
             self.push(row.next)
             if row.target in self.real:
                 return row.target
-            hook = self.calls.get(row.target)
+            hook = _get_strict(self.calls, row.target)
             if not hook:
                 raise Halt("unmodelled call to %#x at %#x" % (row.target, row.va))
             self.stub(hook)
@@ -930,7 +950,7 @@ class Machine:
         elif op == "imul1":
             bits = 8 * width
             left = self.regs[RAX] & MASK[width]
-            right = self.get(row.a, width)
+            right = _get_strict(self, row.a, width)
             if left & SIGN[width]:
                 left -= 1 << bits
             if right & SIGN[width]:
@@ -959,19 +979,19 @@ class Machine:
                     (right >> (32 * ((row.target >> 4) & 3))) & MASK[4], (right >> (32 * ((row.target >> 6) & 3))) & MASK[4]]
             self.xmm[row.a[1]] = pick[0] | pick[1] << 32 | pick[2] << 64 | pick[3] << 96
         elif op == "calli":
-            target = self.get(row.a, 8)
+            target = _get_strict(self, row.a, 8)
             if target in self.real:
                 self.push(row.next)
                 return target
-            hook = self.slots.get(target)
+            hook = _get_strict(self.slots, target)
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.call_site = row.va
             self.call_target = target
             self.stub(hook)
         elif op == "jmpi":
-            target = self.get(row.a, 8)
-            hook = self.slots.get(target)
+            target = _get_strict(self, row.a, 8)
+            hook = _get_strict(self.slots, target)
             if hook:
                 self.stub(hook)
                 return self.pop()
@@ -985,7 +1005,7 @@ class Machine:
             # bit offset from the base address (not masked), touching
             # the single byte that holds the bit.
             if row.a[0] == "m" and row.b[0] != "i":
-                index = self.get(row.b, width)
+                index = _get_strict(self, row.b, width)
                 signed = index - (1 << (8 * width)) if index & SIGN[width] else index
                 addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
                 byte = self.memory.read(addr, 1)
@@ -996,9 +1016,9 @@ class Machine:
                             byte & ~bit if op == "btr" else byte ^ bit)
                     self.memory.write(addr, 1, byte)
             else:
-                index = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
+                index = row.b[1] if row.b[0] == "i" else _get_strict(self, row.b, width)
                 bit = index & (8 * width - 1)
-                value = self.get(row.a, width)
+                value = _get_strict(self, row.a, width)
                 self.cf = bool(value >> bit & 1)
                 if op != "bt":
                     value = (value | 1 << bit if op == "btsr" else
@@ -1008,7 +1028,7 @@ class Machine:
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
-            value = self.get(row.b, row.cc)
+            value = _get_strict(self, row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
         elif op in ("paddw", "psubw", "psubd"):
             size = {"paddw": 2, "psubw": 2, "psubd": 4}[op]
@@ -1020,36 +1040,36 @@ class Machine:
                 self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) - ((right >> shift) & MASK[size])) & MASK[size]) << shift
                                          for shift in range(0, 128, 8 * size))
         elif op == "movzx":
-            self.put(row.a, width, self.get(row.b, row.cc))
+            self.put(row.a, width, _get_strict(self, row.b, row.cc))
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
-            value = self.get(row.b, width)
-            self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
+            value = _get_strict(self, row.b, width)
+            self.put(row.a, width, value if self.condition(row.cc) else _get_strict(self, row.a, width))
         elif op in ("inc", "dec"):
             carry = self.cf
-            value = self.add_sub(self.get(row.a, width), 1, 0, width, op == "dec")
+            value = self.add_sub(_get_strict(self, row.a, width), 1, 0, width, op == "dec")
             self.cf = carry
             self.put(row.a, width, value)
         elif op == "neg":
-            value = self.add_sub(0, self.get(row.a, width), 0, width, True)
+            value = self.add_sub(0, _get_strict(self, row.a, width), 0, width, True)
             self.put(row.a, width, value)
         elif op == "not":
-            self.put(row.a, width, ~self.get(row.a, width))
+            self.put(row.a, width, ~_get_strict(self, row.a, width))
         elif op == "mul":
             if width == 1:
                 # Byte mul is AX = AL * src; RDX plays no part.
-                product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
+                product = (self.regs[RAX] & MASK[1]) * _get_strict(self, row.a, 1)
                 self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
                 self.cf = self.of = product > MASK[1]
             else:
-                product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
+                product = (self.regs[RAX] & MASK[width]) * _get_strict(self, row.a, width)
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
             bits = 8 * width
-            left = self.get(row.b, width)
+            left = _get_strict(self, row.b, width)
             left -= (left >> (bits - 1)) << bits
             product = left * row.target
             self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
@@ -1058,7 +1078,7 @@ class Machine:
             if op == "sal":
                 op = "shl"
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
-            value = self.get(row.a, width)
+            value = _get_strict(self, row.a, width)
             bits = 8 * width
             if op in ("rol", "ror"):
                 rotate = count % bits
@@ -1136,7 +1156,7 @@ class Machine:
         elif op == "cqo":
             self.regs[RDX] = MASK[8] if self.regs[RAX] & SIGN[8] else 0
         elif op == "imul2":
-            left, right = self.get(row.a, width), self.get(row.b, width)
+            left, right = _get_strict(self, row.a, width), _get_strict(self, row.b, width)
             left = left - (1 << (8 * width)) if left & SIGN[width] else left
             right = right - (1 << (8 * width)) if right & SIGN[width] else right
             product = left * right
@@ -1147,20 +1167,20 @@ class Machine:
                     "prefetcht1", "prefetcht2"):
             pass
         elif op == "cmpxchg":
-            current = self.get(row.a, width)
+            current = _get_strict(self, row.a, width)
             wanted = self.regs[RAX] & MASK[width]
             self.add_sub(wanted, current, 0, width, True)
             if wanted == current:
-                self.put(row.a, width, self.get(row.b, width))
+                self.put(row.a, width, _get_strict(self, row.b, width))
             else:
                 self.put(("r", RAX), width, current)
         elif op == "bswap":
-            self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
+            self.put(row.a, width, int.from_bytes(_get_strict(self, row.a, width).to_bytes(width, "little"), "big"))
         elif op in ("shld", "shrd"):
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
             if count:
-                high, low = self.get(row.a, width), self.get(row.b, width)
+                high, low = _get_strict(self, row.a, width), _get_strict(self, row.b, width)
                 if op == "shld":
                     pair = high << bits | low
                     value = pair << count >> bits & MASK[width]
@@ -1176,9 +1196,9 @@ class Machine:
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register
-                self.put(row.a, width, self.get(row.a, width))
+                self.put(row.a, width, _get_strict(self, row.a, width))
         elif op == "xadd":
-            first, second = self.get(row.a, width), self.get(row.b, width)
+            first, second = _get_strict(self, row.a, width), _get_strict(self, row.b, width)
             self.put(row.a, width, self.add_sub(first, second, 0, width, False))
             # An aliased register keeps the sum. For memory, use its address before updating the register.
             if row.a != row.b:
@@ -1186,7 +1206,7 @@ class Machine:
         elif op == "bsf":
             # BSF defines ZF (set iff the source is zero); a zero source
             # leaves the destination unchanged, mirroring BSR in these tools.
-            source = self.get(row.b, width)
+            source = _get_strict(self, row.b, width)
             self.zf = source == 0
             if source:
                 self.put(row.a, width, (source & -source).bit_length() - 1)
@@ -1206,22 +1226,22 @@ class Machine:
         elif op == "bsr":
             # BSR defines ZF (set iff the source is zero); a zero source
             # leaves the destination unchanged, as in the sibling tools.
-            source = self.get(row.b, width)
+            source = _get_strict(self, row.b, width)
             self.zf = source == 0
             if source:
                 self.put(row.a, width, source.bit_length() - 1)
         elif op == "lzcnt":
-            source = self.get(row.b, width)
+            source = _get_strict(self, row.b, width)
             count = 8 * width - source.bit_length()
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, width, count)
         elif op == "xchg":
-            first, second = self.get(row.a, width), self.get(row.b, width)
+            first, second = _get_strict(self, row.a, width), _get_strict(self, row.b, width)
             self.put(row.a, width, second)
             self.put(row.b, width, first)
         elif op == "div":
-            divisor = self.get(row.a, width)
+            divisor = _get_strict(self, row.a, width)
             if divisor == 0:
                 raise Halt("division by zero at %#x" % row.va)
             if width == 1:
@@ -1239,10 +1259,10 @@ class Machine:
                 self.put(("r", RDX), width, remainder)
         elif op == "movsxd":
             if width == 8:
-                value = self.get(row.b, 4)
+                value = _get_strict(self, row.b, 4)
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
-                self.put(row.a, width, self.get(row.b, width))
+                self.put(row.a, width, _get_strict(self, row.b, width))
         else:
             self.step_vector(row, op)
         return row.next
@@ -1275,7 +1295,7 @@ class Machine:
                 self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & MASK[8])
         elif op == "movq":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
+                self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else _get_strict(self, row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("sqrtsd", "sqrtss", "sqrtpd", "sqrtps"):
@@ -1418,7 +1438,7 @@ class Machine:
             else:
                 self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
-            value = self.get(row.b, row.width)
+            value = _get_strict(self, row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
         elif op in ("andps", "andnps", "orps", "unpckhps"):
             # Packed-single logical ops and unpckhps, the no-prefix
@@ -1525,7 +1545,7 @@ class Machine:
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
         elif op == "movd":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.get(row.b, 4)
+                self.xmm[row.a[1]] = _get_strict(self, row.b, 4)
             else:
                 self.put(row.a, 4, self.xmm[row.b[1]] & MASK[4])
         elif op == "punpcklbw":
@@ -1547,7 +1567,7 @@ class Machine:
             source = self.xmm[row.b[1]]
             self.put(row.a, 4, sum(((source >> (8 * at + 7)) & 1) << at for at in range(16)))
         elif op == "tzcnt":
-            value = self.get(row.b, row.width)
+            value = _get_strict(self, row.b, row.width)
             result = 8 * row.width if value == 0 else (value & -value).bit_length() - 1
             self.cf = value == 0
             self.zf = result == 0
@@ -1569,7 +1589,7 @@ class Machine:
             self.xmm[row.a[1]] = lanes
         elif op == "pinsrw":
             shift = 16 * (row.target & 7)
-            self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
+            self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | _get_strict(self, row.b, 2) << shift
         elif op == "movhpsout":
             self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
         elif op == "psrld":
@@ -1700,8 +1720,8 @@ class Spec:
             exact = price * total
             fits = -SIGN[8] <= exact < SIGN[8]
             product = wrapped(exact)
-        low = LIMIT_LOW + {"low_plus": 1, "low_minus": -1}.get(bug, 0)
-        high = LIMIT_HIGH + {"limit_plus": 1, "limit_minus": -1}.get(bug, 0)
+        low = LIMIT_LOW + _get_strict({"low_plus": 1, "low_minus": -1}, bug, 0)
+        high = LIMIT_HIGH + _get_strict({"limit_plus": 1, "limit_minus": -1}, bug, 0)
         word_min = self.w["mode_min"]
         if bug == "record_always":
             word_min = True
@@ -1724,7 +1744,7 @@ class Spec:
         w = self.w
         bug = self.bug
         sizes = {} if w["form"] == "null" else w["sizes"]
-        stored = sizes.get(asset, 1 if bug == "absent_is_one" else 0)
+        stored = _get_strict(sizes, asset, 1 if bug == "absent_is_one" else 0)
         book = 0
         if w["books"] is not None:
             index = asset % (9999 if bug == "book_mod_9999" else 10000)
@@ -1925,14 +1945,14 @@ class Harness:
     def on_format(self, m):
         memory = m.memory
         template = m.regs[RSI]
-        count = {TEXT_ASSET: 3, TEXT_MISSING: 3, TEXT_TOTAL: 2}.get(template)
+        count = _get_strict({TEXT_ASSET: 3, TEXT_MISSING: 3, TEXT_TOTAL: 2}, template)
         if count is None:
             raise Halt("template %#x" % template)
         args = []
         for index in range(count):
             at = memory.read(m.regs[RDX] + index * 16, 8)
             show = memory.read(m.regs[RDX] + index * 16 + 8, 8)
-            kind = self.show.get(show)
+            kind = _get_strict(self.show, show)
             if kind is None:
                 raise Halt("display function %#x" % show)
             args.append((kind, memory.read(at, {"u32": 4, "kind": 1, "f64": 8, "source": 1}[kind])))
@@ -2163,10 +2183,10 @@ CRASHES = (Halt, IndexError, KeyError, OverflowError, ValueError, TypeError, Zer
 
 def compare_answers(case, found, wanted):
     if found != wanted:
-        keys = sorted(key for key in set(wanted) | set(found) if found.get(key) != wanted.get(key))
+        keys = sorted(key for key in set(wanted) | set(found) if _get_strict(found, key) != _get_strict(wanted, key))
         detail = ""
         if keys:
-            left, right = found.get(keys[0]), wanted.get(keys[0])
+            left, right = _get_strict(found, keys[0]), _get_strict(wanted, keys[0])
             if isinstance(left, list) and isinstance(right, list):
                 pairs = [(one, two) for one, two in zip(left, right) if one != two]
                 left, right = pairs[0] if pairs else (len(left), len(right))
@@ -2540,7 +2560,7 @@ def run_mutants(image, subset, reached, verbose=False):
     first_kill = []
     for start, _, rows in mutated_groups(image):
         for va, at, kind in mutation_targets(image, rows):
-            indices = by_va.get(va)
+            indices = _get_strict(by_va, va)
             if not indices:
                 results.append({"function": start, "va": va, "kind": kind, "result": "unreached", "by": ""})
                 continue
@@ -2773,8 +2793,8 @@ def analyse(image, full=True, verbose=False):
                 raise EvidenceError("spec mismatch: %s" % trouble)
         seen |= machine.seen
         name = outcome_name(case, wanted)
-        outcomes[name] = outcomes.get(name, 0) + 1
-        kinds[case.kind] = kinds.get(case.kind, 0) + 1
+        outcomes[name] = _get_strict(outcomes, name, 0) + 1
+        kinds[case.kind] = _get_strict(kinds, case.kind, 0) + 1
         if index < curated:
             lines.append(case_line(case, wanted))
         if index < curated or index % SAMPLE_EVERY == 0:
@@ -2796,7 +2816,7 @@ def analyse(image, full=True, verbose=False):
     relative = harness.relative
     tables = {SLOT_HOST: HOST, SLOT_FOLD: FOLD, SLOT_FORMAT: 0x141E3A0, SLOT_GROW: 0x5C8B150, SLOT_FREE: 0x635DE30, SLOT_UNWRAP: 0x1680C30}
     for slot, value in tables.items():
-        if relative.get(slot) != value:
+        if _get_strict(relative, slot) != value:
             raise EvidenceError("slot %#x" % slot)
     shows = {"%#x" % slot: "%#x" % relative[slot] for slot in (SLOT_SHOW_U32, SLOT_SHOW_KIND, SLOT_SHOW_SOURCE, SLOT_SHOW_F64, SLOT_RECORD, SLOT_BOUNDS)}
     site_rows = []
@@ -2855,7 +2875,7 @@ def reason_for(row):
     for low, high, reason in REASON_RANGES:
         if low <= va < high:
             return reason
-    return REASONS.get(va, "no case in the list separates this mutant; no claim rests on this row")
+    return _get_strict(REASONS, va, "no case in the list separates this mutant; no claim rests on this row")
 
 
 FINITE = "the input is 0.1 times an i64, so it is finite and inside the i64 range: this guard and its clamp arm change nothing"
@@ -2876,11 +2896,11 @@ def _exact_evidence(evidence):
     sites, results, lines, controls, measure = (evidence[key] for key in ("_sites", "_results", "_lines", "_controls", "_measure"))
     if type(sites) not in (list, tuple) or any(type(row) not in (list, tuple) or len(row) != 5 or any(type(row[i]) is not int for i in (0, 1, 3, 4)) or type(row[2]) is not str for row in sites):
         raise ValueError("render requires exact site rows")
-    if type(results) not in (list, tuple) or any(type(row) is not dict or type(row.get("function")) is not int or type(row.get("va")) is not int or any(type(row.get(key)) is not str for key in ("kind", "result", "by")) for row in results):
+    if type(results) not in (list, tuple) or any(type(row) is not dict or type(row.get("function")) is not int or type(row.get("va")) is not int or any(type(_get_strict(row, key)) is not str for key in ("kind", "result", "by")) for row in results):
         raise ValueError("render requires exact result rows")
     if type(lines) not in (list, tuple) or any(type(line) is not str for line in lines):
         raise ValueError("render requires exact case lines")
-    if type(controls) not in (list, tuple) or any(type(row) is not dict or type(row.get("detected")) not in (bool, int) or any(type(row.get(key)) is not str for key in ("control", "kind", "by")) for row in controls):
+    if type(controls) not in (list, tuple) or any(type(row) is not dict or type(row.get("detected")) not in (bool, int) or any(type(_get_strict(row, key)) is not str for key in ("control", "kind", "by")) for row in controls):
         raise ValueError("render requires exact control rows")
     if type(measure) is not dict:
         raise ValueError("render requires an exact measure dict")
