@@ -287,6 +287,20 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op == 0x62:  # EVEX prefix: vpcmpgtq-ymm-evex-37
+        v, w_, x = code[p], code[p + 1], code[p + 2]; p += 3
+        rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+               | (1 if not v & 0x20 else 0))
+        form["rex"] = rex
+        form["em"] = v & 3
+        form["ew"] = (w_ >> 7) & 1
+        form["vvvv"] = (~(w_ >> 3)) & 15
+        form["evl"] = (x >> 5) & 3
+        form["eop"] = code[p]; p += 1
+        if (form["eop"] != 55 or form["em"] != 2 or (w_ & 3) != 1
+                or form["ew"] != 1 or form["evl"] != 1 or x & 0x1f != 8):
+            fail(f"unsupported EVEX form {form['eop']:#x} at {va:#x}")
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1077,6 +1091,17 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op == 0x62:  # vpcmpgtq-ymm-evex-37
+            if not hasattr(self, "ymm"):
+                self.ymm = [v & M128 for v in self.xmm]
+            rm = f["rm"]
+            b = self.ymm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 32)
+            a = self.ymm[f["vvvv"]]
+            la = struct.unpack("<4q", a.to_bytes(32, "little"))
+            lb = struct.unpack("<4q", b.to_bytes(32, "little"))
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            self.k[f["reg"]] = sum((1 << i) for i in range(4) if la[i] > lb[i])
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
