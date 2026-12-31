@@ -76,6 +76,7 @@ def evaluate(m,rows,key,counter,enabled,offset=0):
  flag=m.load(engine.BUFFER,8);return [m.load(engine.BUFFER+8*i,8) for i in range(3)] if flag else [0]
 
 def raw_record(blob,word,token,fill):
+ require(type(blob) is bytes and type(word) is int and 0<=word<=(1<<32)-1 and type(token) is int and 0<=token<=(1<<64)-1 and type(fill) is int and 0<=fill<=255,'raw_record requires exact bytes blob, u32 word, u64 token and byte fill')
  r=bytearray([fill]*56);struct.pack_into('<QQI',r,0,0x100000+fill*256,len(blob),word);struct.pack_into('<Q',r,24,token);return bytes(r)
 def project(code,rows,key,counter,enabled):
  p=native.probe_layout(code)
