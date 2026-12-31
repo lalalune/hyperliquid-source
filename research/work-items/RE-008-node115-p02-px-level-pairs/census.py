@@ -55,7 +55,7 @@ def write(objdir):
             short = short.replace(prefix, "")
         short = short.replace("book::Level<book::PerpMarket>", "book::Level<M>").replace("book::Level<book::SpotMarket>", "book::Level<M>").replace("spot_qty::Px", "Px")
         w["symbol"] = short + " [M = PerpMarket or SpotMarket: same body]"
-    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 def verify(objdir=None):
