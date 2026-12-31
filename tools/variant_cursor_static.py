@@ -1423,7 +1423,7 @@ def main():
         data = ARTIFACT.read_bytes()
         authenticate(data)
         report = analyze(data, ARTIFACT)
-        retained = json.loads((PACKET_DIR / 'records.json').read_text())
+        retained = json.loads((PACKET_DIR / 'records.json').read_text(encoding="utf-8"))
         require(report == {k: v for k, v in retained.items()
                            if k != 'source_exports'},
                 'retained records drifted from the binary')
