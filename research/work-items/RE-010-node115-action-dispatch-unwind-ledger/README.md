@@ -4,6 +4,78 @@
 - Target: Linux x86-64 node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301. Static only.
 - Claim status: measurement. collect.py compares unwind records of objects compiled by the lane packets; nothing is registered.
 
+## Snapshot at 16fed025d6
+
+The registry now contains 838 action-dispatch windows spanning 845,203
+text bytes. Relative to the 792-window ledger it adds 52 starts, removes
+six and changes the identifier of the pending transaction check. The
+order iterator at 0x27881a0 now belongs to Foundation. Staking owns the
+720-byte handler copy at 0x55f3d50.
+
+| Verdict | Windows | Text bytes |
+| --- | ---: | ---: |
+| Equal | 771 | 764,380 |
+| Alignment padding | 56 | 55,855 |
+| No record | 11 | 24,968 |
+
+On this same 838-window set, the prior derivation left 53 windows without
+records. The additional comparisons resolve 42 covering 80,687 text bytes.
+Thirty-one are equal. Ten have extra alignment bytes on the compiler side
+and one on the node side.
+These are code extents associated with the records, not new code matches.
+
+The [new check](ledger.py) reads saved objects from the AD23 packets and
+the [pending transaction check](../RE-010-node115-pending-evm-tx-check/).
+It checks the pinned node digest, FDE range, both body hashes and every
+code byte outside the reported relocation fields. It compares the compiler
+frame to the node directly, including the CIE, CFA, personality, exception
+table and types. The pending check has no exception table. Its saved CFI
+omits the zero augmentation length byte, which is checked separately.
+
+The name parser at 0x44b7020 uses the [two-build owner
+record](../RE-005-i3912-asset-neighbors/owners-offline.log). Its extractor
+checks the three relocation symbols. The ledger compares the code outside
+the 33 recorded relocation fields and places the three
+frame references plus the backward CIE distance. The 32-byte CIE,
+84-byte FDE and 48-byte exception table, including two alignment bytes,
+match the node. The two neighboring functions have unequal extents and
+are excluded.
+
+Sixteen records come from recompiling the two early waves, the L1Map fold,
+three governance handlers, one rate vote, three spot deploy handlers and
+the deposit credit handler with
+Rust 1.95.0 for x86_64-unknown-linux-gnu. The extractor checks the symbol,
+raw body and relocation offsets, kinds and addends against each original
+packet before saving the six compiler frame fields. The ThinLTO harnesses
+use the repository allocator ABI and stop before linking. Governance
+uses four codegen units for 0x2484830 and two for the other copies.
+A four-unit build at 0x59daa80 has the right length but differs on 558
+fixed bytes and fails the body check.
+
+The spot and deposit builds use vendored IndexMap 2.7.1 and 2.10.0,
+respectively, with equivalent 1.0.3. Spot uses the tracked hashbrown 0.15.2
+instead of the lockfile's 0.15.5. Deposit uses 0.15.4. The comparison
+requires the same raw bodies and relocation fields as the saved builds.
+
+The 2,864-byte spot copies appear in opposite order in the two frame
+sections. At 0x5439240 the node FDE is 84 bytes and the compiler FDE is 88.
+At 0x5439d70 the node FDE is 88 bytes and the compiler FDE is 84. In both
+cases the extra four bytes are trailing DW_CFA_nop instructions. Across
+the 56 padding windows only 0x5439d70 has node-side padding.
+[padding.py](padding.py) checks the address as well as reporting the counts.
+
+To reproduce from this directory with the target installed, run
+
+```sh
+python3 -B wave_frames.py | cmp wave_frames.json -
+```
+
+The offline ledger reads the saved frames without invoking Rust.
+These comparisons establish neither linker placement nor full acceptance.
+
+[Refresh log](refresh.log) records the result. The existing offline log
+and the measurements below describe earlier snapshots.
+
 ## Method
 
 [ledger.py](ledger.py) takes every window of component action-dispatch in the registry (research/byte-windows.json and
@@ -39,7 +111,7 @@ one side only; everything else is equal. [ledger.tsv](ledger.tsv) lists every wi
 holds the totals. Without --refresh ledger.py re-derives ledger.tsv for its own window list and fails on any change;
 it reports registry windows added or removed since, without failing.
 
-## Observations ([offline.log](offline.log))
+## Earlier 792-window snapshot ([offline.log](offline.log))
 
 | Status | Windows | Text bytes |
 | --- | ---: | ---: |
@@ -141,7 +213,7 @@ recording-endpoints (census.json drift; it compiled no relocatable object, so on
 dispatch-high-spot-send-drop. The objects they compiled before failing are used as they are; the survey binds them by
 body equality only, so a failed packet check cannot make a record equal.
 
-## Inference and next step
+## Inference at the earlier snapshot
 
 The registered-window set is smaller in scope than the complete handler and dependency graph.
 [padding.py](padding.py) (offline.log) reads the node FDE of each of the 42 padding windows: none of them has the

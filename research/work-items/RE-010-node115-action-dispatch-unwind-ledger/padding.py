@@ -19,15 +19,16 @@ import unwind_compare_115 as uc  # noqa: E402
 def main():
     target = uc.load_target()
     rows = [r for r in csv.DictReader(open(PACKET / "ledger.tsv"), delimiter="\t") if r["status"] == "padding"]
-    node = 0
+    node = set()
     for r in rows:
         cfa = target.frame(int(r["start"], 16))["cfa"]
         padded = uc.trimmed(cfa) != cfa
-        node += padded
+        if padded:
+            node.add(int(r['start'], 16))
         print(r["start"], r["bytes"], "node-padded" if padded else "compiled-padded", r["id"])
-    print("padding windows", len(rows), "bytes", sum(int(r["bytes"]) for r in rows), "node-padded", node,
-          "compiled-padded", len(rows) - node)
-    return node
+    print("padding windows", len(rows), "bytes", sum(int(r["bytes"]) for r in rows), "node-padded", len(node),
+          "compiled-padded", len(rows) - len(node))
+    return int(node != {0x5439d70})
 
 
 if __name__ == "__main__":
