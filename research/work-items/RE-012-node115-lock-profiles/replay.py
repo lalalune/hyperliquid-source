@@ -290,7 +290,7 @@ if __name__ == '__main__':
     layout = compute['source_size'], reset['source_size']
     require(layout in layouts, f'unreviewed lock profile layout {layout}')
     prefix = layouts[layout]
-    for filename, data in [('records.json', json.dumps(report, indent=2)+'\n'), ('rebuilt.hex', source)]:
+    for filename, data in [('records.json', json.dumps(report, indent=2, sort_keys=True)+'\n'), ('rebuilt.hex', source)]:
         filename = prefix + filename
         if args.write:
             (HERE / filename).write_text(data)
