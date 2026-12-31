@@ -31,6 +31,23 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT
@@ -1029,7 +1046,7 @@ def load_fdes(data):
     require(len(fdes) == EXPECTED_FDE_RECORDS, 'FDE record count changed')
     by_start = {}
     for fde in fdes:
-        by_start.setdefault(fde['start'], fde['end'])
+        _setdefault_strict(by_start, fde['start'], fde['end'])
     require(len(by_start) == EXPECTED_FDE_RECORDS,
             'FDE starts are not unique')
     return by_start
