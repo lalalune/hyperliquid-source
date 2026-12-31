@@ -11,7 +11,7 @@ builds = prev['builds']
 builds.__globals__['here'] = here
 entry, join = 0x44ad9e0, 0x44add10
 assert image.exact_fde(entry) == (entry, 0x44ae31f)
-print('FDE', *map(hex, image.exact_fde(entry)))
+print('FDE', *map(hex, image.exact_fde(entry)), flush=True)
 owner = v.HEAP_BASE+0xd000
 root = owner+0x200
 
@@ -97,8 +97,8 @@ for held, start, shape, fault, price, (initial, delta), (mode, who, n) in produc
     inputs.append(' '.join(map(str, row))+'\n')
     expected.append(out)
     paths[h.path, out.split()[-1]] += 1
-print(paths)
-print(Counter(expected))
+print(paths, flush=True)
+print(Counter(expected), flush=True)
 builds(inputs, expected)
 for pc, old, new in [(0x44ada2a, 0x8e, 0x8c), (0x44ada5b, 2, 3)]:
     assert image.blob[image.offset(pc)] == old
@@ -107,4 +107,4 @@ for pc, old, new in [(0x44ada2a, 0x8e, 0x8c), (0x44ada5b, 2, 3)]:
     for line, want in zip(inputs, expected, strict=True):
         changes += bad.one(*map(int, line.split())) != want
     assert changes
-    print(hex(pc), hex(old), '->', hex(new), changes, 'changed')
+    print(hex(pc), hex(old), '->', hex(new), changes, 'changed', flush=True)
