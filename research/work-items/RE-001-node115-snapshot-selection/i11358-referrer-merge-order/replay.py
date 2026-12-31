@@ -8,13 +8,13 @@ root = Path(__file__).resolve().parents[1]
 lib = runpy.run_path(str(root/'i11358-referrer-storage/replay.py'))
 cs, frame, ins, bodies, slots, show, md = (
     lib[k] for k in 'cs frame ins bodies slots show md'.split())
-print('RE-001 #11358', lib['digest'], sys.version.split()[0], cs.__version__)
-print(check_output(['readelf','--version'], text=True).splitlines()[0])
+print('RE-001 #11358', lib['digest'], sys.version.split()[0], cs.__version__, flush=True)
+print(check_output(['readelf','--version'], text=True).splitlines()[0], flush=True)
 imports = {}
 for line in check_output(['readelf','-Wr','artifacts/node/115/hl-node'], text=True).splitlines():
     parts = line.split()
     if 'R_X86_64_GLOB_DAT' in parts and int(parts[0],16) in (0x64dfb50,0x64df508):
-        print(line)
+        print(line, flush=True)
         imports[int(parts[0],16)] = parts[4]
 assert imports == {0x64dfb50:'memcmp@GLIBC_2.2.5',0x64df508:'memcpy@GLIBC_2.14'}
 
@@ -48,13 +48,13 @@ def compare(a,b,links,code):
         assert i.bytes[:pos] == j.bytes[:pos] and i.bytes[pos+4:] == j.bytes[pos+4:]
         assert links.get(u,u) == v
         print(f'{a+k:x} {i.bytes.hex()} {b+k:x} {j.bytes.hex()} mask +{k+pos:x}/4',
-              i.mnemonic,hex(u),hex(v),*(imports.get(t) or hex(slots.get(t,t)) for t in (u,v)))
+              i.mnemonic,hex(u),hex(v),*(imports.get(t) or hex(slots.get(t,t)) for t in (u,v)), flush=True)
         masked += 4
         calls += i.mnemonic == 'call'
         k += i.size
     diffs = [i for i,(l,r) in enumerate(zip(x,y,strict=True)) if l!=r]
-    print('diff',*diffs)
-    print('raw',k-len(diffs),'of',k,'unmasked equal',k-masked,'masked',masked,'call operands',calls)
+    print('diff',*diffs, flush=True)
+    print('raw',k-len(diffs),'of',k,'unmasked equal',k-masked,'masked',masked,'call operands',calls, flush=True)
 
 
 def corrupt(test, a, old, new):
@@ -65,7 +65,7 @@ def corrupt(test, a, old, new):
     try:
         test(ins | {a:j})
     except AssertionError:
-        print('rejected',hex(a),old,new)
+        print('rejected',hex(a),old,new, flush=True)
         return
     raise AssertionError('control escaped')
 
@@ -99,7 +99,7 @@ def decisions(code, verbose=False):
                 side = ('LR' if backward else 'RL')[taken]
                 assert side == ('R' if (sign >= 0 if backward else sign < 0) else 'L')
                 if verbose:
-                    print(hex(i.address),'back' if backward else 'front',sign,side,len(copied))
+                    print(hex(i.address),'back' if backward else 'front',sign,side,len(copied), flush=True)
 
 
 if __name__ == '__main__':
