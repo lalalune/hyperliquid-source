@@ -97,7 +97,7 @@ def collect(folder):
                     helpers[x].append(entry)
     frame = o.frame(i, 0)
     unwind = {k: v.hex() if isinstance(v, bytes) else v for k, v in frame.items() if k in U.FIELDS}
-    return dict(target_sha256=U.SHA256, start=START, size=SIZE, fields=fields, helpers=helpers, unwind=json.loads(json.dumps(unwind))), body
+    return dict(target_sha256=U.SHA256, start=START, size=SIZE, fields=fields, helpers=helpers, unwind=json.loads(json.dumps(unwind, sort_keys=True))), body
 
 
 def named(o, shndx, value):
@@ -200,7 +200,7 @@ def check(doc, body, node, quiet=False):
                 same |= mine == theirs
         (equal if same else other).append((dest, size, sorted({len(h['body']) // 2 for h in versions}), name))
     want = node.image.frame(START)
-    have = json.loads(json.dumps({k: v.hex() if isinstance(v, bytes) else v for k, v in want.items() if k in U.FIELDS}))
+    have = json.loads(json.dumps({k: v.hex() if isinstance(v, bytes) else v for k, v in want.items() if k in U.FIELDS}, sort_keys=True))
     require(have == doc['unwind'], 'unwind record')
     if quiet:
         return
@@ -236,14 +236,14 @@ def controls(doc, body, node):
     calls = [f for f in doc['fields'] if 'symbol' in f and f['kind'] == PLT32]
     for a, b in zip(calls, calls[1:]):
         if a['symbol'] != b['symbol']:
-            swap = json.loads(json.dumps(doc))
+            swap = json.loads(json.dumps(doc, sort_keys=True))
             for f in swap['fields']:
                 if f['offset'] == a['offset']:
                     f['symbol'] = b['symbol']
             trials.append((swap, body))
     for key in 'bytes', 'location', 'vtable', 'static':
         for f in [f for f in doc['fields'] if key in f]:
-            swap = json.loads(json.dumps(doc))
+            swap = json.loads(json.dumps(doc, sort_keys=True))
             g, = [g for g in swap['fields'] if g['offset'] == f['offset']]
             if key == 'location':
                 g[key][1] += 1
@@ -288,7 +288,7 @@ def main():
     if args.build:
         doc, body = collect(args.build.resolve())
         doc['relocations'] = [{k: f[k] for k in ('offset', 'kind', 'addend')} for f in doc['fields']]
-        text = json.dumps(doc, separators=(',', ':')) + '\n'
+        text = json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n'
         if args.write:
             js.write_text(text)
             binary.write_bytes(body)
