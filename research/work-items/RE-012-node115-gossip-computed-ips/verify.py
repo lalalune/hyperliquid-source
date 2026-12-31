@@ -164,7 +164,7 @@ def evidence(im):
         except Exception:
             print(i,hex(m.last),m.log[-4:])
             raise
-        lines.append(json.dumps([q,result],separators=(',',':'))+'\n')
+        lines.append(json.dumps([q,result],separators=(',',':'), sort_keys=True)+'\n')
     print(len(lines),stats,flush=True)
     raw = ''.join(lines).encode()
     freeze('cases.jsonl',raw)
@@ -207,5 +207,5 @@ def evidence(im):
 
 if __name__=='__main__':
     result = evidence(x.load_image())
-    freeze('records.json',(json.dumps(result,indent=2)+'\n').encode())
+    freeze('records.json',(json.dumps(result,indent=2, sort_keys=True)+'\n').encode())
     print(x.SHA256,result['visited'],'visited',result['steps'],'steps',len(result['controls']),'controls')
