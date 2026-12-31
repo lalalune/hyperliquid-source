@@ -304,6 +304,20 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op == 0x62:  # EVEX prefix: vrndscaleps-zmm-evex-08-s-54g4
+        v, w_, x = code[p], code[p + 1], code[p + 2]; p += 3
+        rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+               | (1 if not v & 0x20 else 0))
+        form["rex"] = rex
+        form["em"] = v & 3
+        form["ew"] = (w_ >> 7) & 1
+        form["vvvv"] = (~(w_ >> 3)) & 15
+        form["evl"] = (x >> 5) & 3
+        form["eop"] = code[p]; p += 1
+        if (form["eop"] != 8 or form["em"] != 3 or (w_ & 3) != 1 or form["ew"] != 0 or form["evl"] != 2 or x & 0x1f != 8 or form["vvvv"] != 0):
+            fail(f"unsupported EVEX form {form['eop']:#x} at {va:#x}")
+        p = modrm(p)
+        form["imm"] = code[p]; p += 1
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -921,6 +935,31 @@ class Machine:
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op == 0x62:  # vrndscaleps-zmm-evex-08-s-54g4
+            if not hasattr(self, "zmm"):
+                self.zmm = [v & M128 for v in self.xmm]
+            rm = f["rm"]
+            b = self.zmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 64)
+            acc = self.zmm[f["reg"]]
+            if f["imm"] & 15 > 3: fail(f"unsupported rounding mode at {va:#x}")
+            _mode = f["imm"] & 3; r = 0
+            for _i in range(16):
+                _bits = (b >> (32 * _i)) & 0xffffffff
+                _x = struct.unpack("<f", struct.pack("<I", _bits))[0]
+                _exp = (_bits >> 23) & 255
+                if _exp == 255:
+                    r |= _bits << (32 * _i); continue
+                if _mode == 0: _res = float(round(_x))
+                elif _mode == 1: _res = float(int(_x // 1))
+                elif _mode == 2: _res = float(-int((-_x) // 1))
+                else: _res = float(int(_x))
+                _rb = struct.unpack("<I", struct.pack("<f", _res))[0]
+                if _res == 0: _rb = _bits & 0x80000000
+                r |= _rb << (32 * _i)
+            self.zmm[f["reg"]] = r
+            self.xmm[f["reg"]] = r & M128
+            if hasattr(self, "ymm"):
+                self.ymm[f["reg"]] = r & ((1 << 256) - 1)
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
