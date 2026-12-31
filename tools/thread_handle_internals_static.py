@@ -879,14 +879,14 @@ def main():
         generate(data)
         return
     records = analyze(data)
-    expected = json.loads((OUT / 'records.json').read_text())
+    expected = json.loads((OUT / 'records.json').read_text(encoding="utf-8"))
     check(records == expected, 'records.json is stale')
     for role in EXPORTED:
-        check((OUT / f'{role}.objdump.txt').read_text()
+        check((OUT / f'{role}.objdump.txt').read_text(encoding="utf-8")
               == exports(role), f'{role}.objdump.txt is stale')
-    check((OUT / 'frames.txt').read_text() == ''.join(frame_lines()),
+    check((OUT / 'frames.txt').read_text(encoding="utf-8") == ''.join(frame_lines()),
           'frames.txt is stale')
-    check((OUT / 'MANIFEST.sha256').read_text()
+    check((OUT / 'MANIFEST.sha256').read_text(encoding="utf-8")
           == ''.join(manifest_lines()), 'MANIFEST.sha256 is stale')
     print(json.dumps({'packet': WORK_ITEM, 'matches': True},
                      sort_keys=True))
