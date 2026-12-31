@@ -460,7 +460,7 @@ def run_rebuild(root: Path, raw: bytes, tsec: dict, write: bool = False) -> None
         if write:
             (HERE / "rebuilt.bin").write_bytes(rebuilt_bytes)
             (HERE / "placed.bin").write_bytes(placed_bytes)
-            (HERE / "records.json").write_text(json.dumps(rec_obj, indent=2) + "\n", encoding="utf-8")
+            (HERE / "records.json").write_text(json.dumps(rec_obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             print(f"WROTE rebuilt.bin ({len(rebuilt_bytes)} B), placed.bin ({len(placed_bytes)} B), records.json")
         else:
             check((HERE / "rebuilt.bin").read_bytes() == rebuilt_bytes, "rebuilt.bin differs from clean rebuild")
