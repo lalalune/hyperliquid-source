@@ -33,7 +33,7 @@ marker=read(rip(0x16fe51f),imm(0x16fe515)).decode()
 print(hex(rip(0x16fe51f)),marker.encode().hex())
 assert marker=="$serde_json::private::RawValue"
 left,comma,colon,right=[chr(imm(a)) for a in (0x173efe9,0x173f0ff,0x173f0c4,0x173f181)]
-encode=lambda x:json.dumps(x,ensure_ascii=False,separators=(",",":"))
+encode=lambda x:json.dumps(x,ensure_ascii=False,separators=(",",":"), sort_keys=True)
 cases=[]
 def add(wire,expected):
     for payload in ['[1,"",'+wire+']','{"data":'+wire+',"code":1,"message":""}']:
