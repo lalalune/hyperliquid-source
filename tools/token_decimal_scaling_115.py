@@ -23,6 +23,23 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as cpu  # noqa: E402
@@ -813,7 +830,7 @@ def misc_controls(image):
 
 
 def _exact_image(image, name):
-    if type(getattr(image, "data", None)) not in (bytes, bytearray) or type(getattr(image, "slots", None)) is not dict or any(type(getattr(image, field, None)) is not int or getattr(image, field) < 0 for field in ("text_va", "text_off", "text_size")) or not callable(getattr(image, "fde_of", None)) or not callable(getattr(image, "file_offset", None)):
+    if type(getattr(image, "data", None)) not in (bytes, bytearray) or type(getattr(image, "slots", None)) is not dict or any(type(_getattr_strict(image, field, None)) is not int or _getattr_strict(image, field) < 0 for field in ("text_va", "text_off", "text_size")) or not callable(getattr(image, "fde_of", None)) or not callable(getattr(image, "file_offset", None)):
         raise ValueError(name + " requires an exact image")
 
 
