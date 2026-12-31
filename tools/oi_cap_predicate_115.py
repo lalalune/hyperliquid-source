@@ -19,6 +19,22 @@ import re
 import struct
 import sys
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1653,12 +1669,12 @@ def direct_sites(image, targets):
     base, text = image.text_bytes()
     found = {target: [] for target in targets}
     for opcode in (b"\xe8", b"\xe9"):
-        at = text.find(opcode)
+        at = _find_strict(text, opcode)
         while 0 <= at <= len(text) - 5:
             target = base + at + 5 + struct.unpack_from("<i", text, at + 1)[0]
             if target in found:
                 found[target].append((base + at, opcode[0]))
-            at = text.find(opcode, at + 1)
+            at = _find_strict(text, opcode, at + 1)
     return found
 
 
@@ -2499,14 +2515,14 @@ def step_name_sites(image):
     rows = []
     for section in image.mapped:
         data = image.blob[section["offset"]:section["offset"] + section["size"]]
-        at = data.find(STEP_NAME)
+        at = _find_strict(data, STEP_NAME)
         while at >= 0:
             va = section["address"] + at
             for match in re.finditer(rb"[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]", text, re.S):
                 spot = match.start()
                 if base + spot + 7 + struct.unpack_from("<i", text, spot + 3)[0] == va:
                     rows.append({"string_va": "%#x" % va, "lea": "%#x" % (base + spot), "owner_fde": "%#x" % image.fde(base + spot)[0], "owner_size": image.fde(base + spot)[1] - image.fde(base + spot)[0]})
-            at = data.find(STEP_NAME, at + 1)
+            at = _find_strict(data, STEP_NAME, at + 1)
     return rows
 
 
