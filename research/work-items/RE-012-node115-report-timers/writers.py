@@ -6,7 +6,7 @@ from verify import require, sha
 
 
 def verify(prior, result, raw, write):
-    report = json.loads(json.dumps(result))
+    report = json.loads(json.dumps(result, sort_keys=True))
     old = json.loads((prior/'records.json').read_text())
     data = bytes.fromhex(raw)
     original = bytes.fromhex((prior/'rebuilt.hex').read_text())
@@ -44,7 +44,7 @@ def verify(prior, result, raw, write):
     if direct:
         require(updated.pop('polls') == json.loads(output.read_text())['polls'], 'boxed polls')
         output = prior.parent/'RE-012-node115-report-endpoints/writers.json'
-    text = json.dumps(updated, indent=2)+'\n'
+    text = json.dumps(updated, indent=2, sort_keys=True)+'\n'
     if write:
         output.write_text(text)
     else:
