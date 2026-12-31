@@ -202,8 +202,8 @@ def height_draw(seed, bound, count):
     in the node is (height - 1) * 8.
     """
     seed = _exact(seed, "seed", 0xFFFFFFFF)
-    if type(count) is not int:
-        raise ValueError("count must be an exact integer")
+    if type(count) is not int or not 0 <= count <= (1 << 64) - 1:
+        raise ValueError("count must be an exact qword count")
     if count <= 1:
         # bound is unread on the no-advance arm.
         return (1, seed, 0)
