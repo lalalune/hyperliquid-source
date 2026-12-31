@@ -1979,9 +1979,9 @@ def main():
                             'deallocator_slot': hex(0x64df490), 'old_table_drop': hex(0x3ddd030),
                             'finish_grow': hex(FINISH_GROW), 'alloc_error_slot': hex(SLOT_ALLOC_ERR)},
     }
-    (out / 'evidence.json').write_text(json.dumps(evidence, indent=1, sort_keys=True) + '\n')
+    (out / 'evidence.json').write_text(json.dumps(evidence, indent=1, sort_keys=True) + '\n', encoding="utf-8")
     (out / 'measure.json').write_text(json.dumps({'cases': total, 'negative_controls': n_neg,
-                                                   'negative_detected': n_det}, indent=1) + '\n')
+                                                   'negative_detected': n_det}, indent=1) + '\n', encoding="utf-8")
     print(json.dumps({'cases': total, 'negative_controls': n_neg, 'negative_detected': n_det,
                       'survivors': equiv, 'unexecuted': len(unexecuted)}))
     if n_det != n_neg:
