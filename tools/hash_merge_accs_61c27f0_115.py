@@ -133,6 +133,8 @@ def merge_accs(acc, secret, start):
     # metaclass __eq__ can lie and pass a `type(acc) in
     # (list, tuple)` check for a class that is neither.
     _require_fields('MASK64', 'SECRET_BYTES', '_exact', '_fold64', 'avalanche')
+    if MASK64 != 0xFFFFFFFFFFFFFFFF or SECRET_BYTES != 64 or PRIME64_2 != 0x165667B19E3779F9:
+        raise ValueError('merge constants are not the pinned values')
     if (type(acc) is not list and type(acc) is not tuple) or \
             len(acc) != 8:
         raise ValueError("merge body reads exactly 8 accumulators")
