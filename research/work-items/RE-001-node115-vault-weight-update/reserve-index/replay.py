@@ -16,9 +16,9 @@ for i in range(1024):
         line = out+' '+stage
     expected.append(line)
     if i%64==1 and i<256 or i in (9,17,25,33,41,49,57):
-        print(i, start,delta,line)
+        print(i, start,delta,line, flush=True)
     counts[stage]+=1
-print(counts,hashlib.sha256(('\n'.join(expected)+'\n').encode()).hexdigest())
+print(counts,hashlib.sha256(('\n'.join(expected)+'\n').encode()).hexdigest(), flush=True)
 build = t['a']['build']
 for level in (0,3):
     build(here/'probe.rs',inputs,expected,level)
