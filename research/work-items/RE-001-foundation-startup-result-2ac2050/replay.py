@@ -39,7 +39,7 @@ def result_paths(t, ins, producer):
         for line in sequence.strip().splitlines():
             i = ins[start]
             assert i.mnemonic+' '+i.op_str == line.strip(), (hex(start), line)
-            print(hex(start), i.bytes.hex(), i.mnemonic, i.op_str)
+            print(hex(start), i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
             start += i.size
 
     if producer:
@@ -94,7 +94,7 @@ def result_paths(t, ins, producer):
         copy, = [r for r in rela.iter_relocations() if r['r_offset'] == slot]
         sym = elf.get_section(rela['sh_link']).get_symbol(copy['r_info_sym'])
         assert sym.name == 'memcpy' and copy['r_info_type'] == 6 and copy['r_addend'] == 0
-        print(hex(slot), 'GLOB_DAT', sym.name)
+        print(hex(slot), 'GLOB_DAT', sym.name, flush=True)
         check(0x2add8cc, """
             mov rax, qword ptr [rsp + 0x208]
             mov qword ptr [rax], r14
@@ -158,7 +158,7 @@ def result_paths(t, ins, producer):
         i = ins[site]
         assert i.mnemonic == 'lea' and i.op_str.startswith(reg+', [rip ') and i.size == 7
         assert resolve(site, i.bytes, 3) == base
-        print(hex(site), i.bytes.hex(), reg, hex(base))
+        print(hex(site), i.bytes.hex(), reg, hex(base), flush=True)
     expected = [(0x605905, b'network upgrade'), (0x605914, b'fresh'),
                 (0x605919, b'stale'), (0x60591e, b'missing')]
     for idx, (address, label) in enumerate(expected):
@@ -169,7 +169,7 @@ def result_paths(t, ins, producer):
         assert (target, length) == (address, len(label))
         assert t.read(target, length) == label
         assert t.read(target+1, length) != label and t.read(target, length-1) != label
-        print(idx, size.hex(), delta.hex(), hex(target), label)
+        print(idx, size.hex(), delta.hex(), hex(target), label, flush=True)
 
 
 def xrefs(t):
@@ -188,14 +188,14 @@ def xrefs(t):
         for site, dst in pairs:
             i = ins[site]
             assert i.bytes[0] == 0xe8 and resolve(site, i.bytes, 1) == dst
-            print(hex(parent), hex(site), i.bytes.hex(), i.mnemonic, i.op_str)
+            print(hex(parent), hex(site), i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
         if parent == PARENT:
             for site, reg, dst in [(0x2ac2181, 'rsi', 0x2ac21bd), (0x2ac2284, 'rdi', 0x2ac2292)]:
                 cmp = ins[site]
                 jump = ins[site+cmp.size]
                 assert cmp.mnemonic == 'cmp' and cmp.op_str == reg+', rax'
                 assert jump.mnemonic == 'jl' and jump.op_str == hex(dst)
-                print(hex(site), cmp.bytes.hex(), cmp.op_str, jump.mnemonic, jump.op_str)
+                print(hex(site), cmp.bytes.hex(), cmp.op_str, jump.mnemonic, jump.op_str, flush=True)
 
 
 def select(path):
@@ -224,7 +224,7 @@ def simple_frame(t, f, obj, fn):
         n = 4+struct.unpack_from('<I', data, off)[0]
         target = t.read(va, n)
         assert len(target) == n and all(j in skip or data[off+j] == target[j] for j in range(n))
-        print(hex(va), target.hex(), data[off:off+n].hex())
+        print(hex(va), target.hex(), data[off:off+n].hex(), flush=True)
     return ''
 
 
@@ -245,7 +245,7 @@ def controls(va, body, code, rows):
         redirected = code[:i]+struct.pack('<i', alt-va-i-4)+code[i+4:]
         assert c.byte_progress.compare(body, redirected, rows)['relocation_qualified']
         assert not bound(redirected)
-    print('rejected', len(body), 'flips', len(rows), 'redirects, shift, short and long')
+    print('rejected', len(body), 'flips', len(rows), 'redirects, shift, short and long', flush=True)
 
 
 def compare(t, frames, directory):
@@ -258,7 +258,7 @@ def compare(t, frames, directory):
                  for fn in o.funcs if fn[0] == key]
     assert len(iterator[1]) == 850 and t.fde[NEXT]-NEXT == 834
     print('uncredited iterator', hex(NEXT), '850 vs 834', digest(iterator[1]),
-          digest(t.read(NEXT, 834)))
+          digest(t.read(NEXT, 834)), flush=True)
     pool, windows = bytearray(), []
     for va in [CYCLE, SETUP, STATE, ROWS, OUTCOME, PARENT]:
         obj, fn = selected[va]
@@ -269,7 +269,7 @@ def compare(t, frames, directory):
         rows = c.rows_for(fn)
         stats = c.byte_progress.compare(body, code, rows)
         assert stats['relocation_qualified']
-        print(hex(va), len(body), stats['raw_equal_bytes'], 'raw', digest(body))
+        print(hex(va), len(body), stats['raw_equal_bytes'], 'raw', digest(body), flush=True)
         if va in KNOWN:
             assert digest(body) == KNOWN[va]
             continue
@@ -287,10 +287,10 @@ def compare(t, frames, directory):
                 assert kind == 4 and dst in t.fde and 'IntoIter<u32, ()>>::dying_next' in label
             else:
                 assert kind == 4 and dst == RESUME and label == '_Unwind_Resume'
-            print(hex(va), off, kind, add, hex(dst), hex(t.rel.get(dst, 0)), label)
+            print(hex(va), off, kind, add, hex(dst), hex(t.rel.get(dst, 0)), label, flush=True)
             r['symbol'] = label
         table = (unwind if va == PARENT else simple_frame)(t, f, obj, fn)
-        print(hex(va), hex(f['fde']), hex(f['lsda'] or 0), len(table)//2, 'LSDA bytes')
+        print(hex(va), hex(f['fde']), hex(f['lsda'] or 0), len(table)//2, 'LSDA bytes', flush=True)
         if va == ROWS:
             continue
         controls(va, body, code, rows)
@@ -306,7 +306,7 @@ def compare(t, frames, directory):
         for va, n in zip((PARENT, OUTCOME), expected, strict=True):
             body = variant[va][1][1]
             assert len(body) == n
-            print(name, hex(va), n, digest(body))
+            print(name, hex(va), n, digest(body), flush=True)
             if n == 77 or name in ('extra', 'word'):
                 assert body == selected[va][1][1]
     for mode, alignment in [('moved', 1), ('word', 4)]:
@@ -316,7 +316,7 @@ def compare(t, frames, directory):
         load, ret = dec.disasm(ptr, 0)
         assert load.mnemonic == 'mov' and load.op_str == f'eax, {alignment}'
         assert ret.mnemonic == 'ret' and ret.address + ret.size == len(ptr)
-        print(mode, 'empty pointer', alignment, ptr.hex())
+        print(mode, 'empty pointer', alignment, ptr.hex(), flush=True)
     doc = dict(target_sha256=c.SHA, windows_total=2, bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows), windows=windows)
     return bytes(pool), json.dumps(doc, indent=2).encode()+b'\n'
@@ -329,7 +329,7 @@ def main():
     args = ap.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t = c.Target()
-    print(c.SHA)
+    print(c.SHA, flush=True)
     xrefs(t)
     cies, fs = eh_frame_records(t.raw)
     frames = {f['start']: f for f in fs}
@@ -340,7 +340,7 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
 
 
 if __name__ == '__main__':
