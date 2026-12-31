@@ -1,7 +1,8 @@
 //! One record with a list of text pairs behind a one-field tuple struct, written with rmp-serde 1.3.0 through a
 //! borrowed buffer whose writes reserve fallibly, with struct maps. Only the machine code of
 //! `serialize_newtype_struct::<Vec<Pair>>` (with `collect_seq` opened inside it) is compared with node #115.
-//! `Others`, `ByHand` and the ballast are build devices; they say nothing about the types or crates of the node.
+//! `Others`, `ByHand`, `strext`, `growext` and the ballast are build devices; they say nothing about the types or
+//! crates of the node.
 use serde::Serialize;
 use std::hint::black_box;
 #[global_allocator]

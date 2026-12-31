@@ -12,6 +12,7 @@
 | --- | ---: | --- | --- |
 | `0x417c0b0..0x417c363` | 691 | main | `<&mut rmp_serde::Serializer<Vec<u8>, StructMapConfig<DefaultConfig>> as serde::Serializer>::collect_seq::<&Vec<String>>`, type arguments are stand-ins (see Limits) |
 | `0x419c5c0..0x419ca45` | 1,157 | pairs | `<&mut rmp_serde::Serializer<Vec<u8>, StructMapConfig<DefaultConfig>> as serde::Serializer>::serialize_newtype_struct::<Vec<Pair>>` with `collect_seq` opened inside it; `Pair` is a stand-in |
+| `0x419a670..0x419aa96` | 1,062 | pairs-buffer | `<&mut rmp_serde::Serializer<&mut Buffer, StructMapConfig<DefaultConfig>> as serde::Serializer>::serialize_newtype_struct::<Vec<Pair>>` with `collect_seq` opened inside it; `Buffer` and `Pair` are stand-ins |
 
 Builds, all with the release profile with thin LTO and overflow checks:
 
@@ -20,8 +21,6 @@ Builds, all with the release profile with thin LTO and overflow checks:
 | main | `harness/Cargo.toml` | `rmp_text_seq` | `ballast,byhand` | 4 | 12 |
 | pairs | `harness-pairs/Cargo.toml` | `rmp_pair_seq` | `ballast,byhand` | 4 | 14 (`src/ballast_names.rs`) |
 | pairs-buffer | `harness-pairs-buffer/Cargo.toml` | `rmp_pair_buf` | `ballast,byhand,strext,growext` | 2 | 14 |
-
-| `0x419a670..0x419aa96` | 1,062 | pairs-buffer | `<&mut rmp_serde::Serializer<&mut Buffer, StructMapConfig<DefaultConfig>> as serde::Serializer>::serialize_newtype_struct::<Vec<Pair>>` with `collect_seq` opened inside it; `Buffer` and `Pair` are stand-ins |
 
 ## What the node shows
 
@@ -82,14 +81,14 @@ For `0x419c5c0` (build pairs) the same two devices act as follows. Unit placemen
 
 The caller (`serialize_field` of the record) must be in another unit than the list writer, otherwise the writer is opened inside it and no function of its own is emitted (seen at 12 writers, 4 units in scratch builds).
 
-For `0x419a670` (build pairs-buffer; the same result at 14 writers with 6 units and at 16, 20 and 24 writers with 2 units in scratch builds):
+For `0x419a670` (build pairs-buffer; scratch builds at 14 writers with 6 units and at 16 and 20 writers with 2 units gave the same instruction sequence, compared with call targets masked):
 
 | Device | Effect before linking | Property |
 | --- | --- | --- |
 | `byhand` | as above | depth and configuration read after the allocation |
-| `strext`: the address of `write_str::<Vec<u8>>` taken in another unit | Without it that function has one caller, `serialize_str` of the buffering serializer, and is opened inside it (inliner remark: cost -14,650); `serialize_str` is then too large to open in the list writer and stays a call there, twice | two direct calls of `0x41c6610` |
+| `strext`: the address of `write_str::<Vec<u8>>` taken in another unit | Without it that function has one caller, `serialize_str` of the buffering serializer, and is opened inside it (inliner remark: cost -14,650). The list writer of that build calls `serialize_str` twice where the node calls `write_str` (seen in its relocations); my reading is that `serialize_str` is then too large to be opened there | two direct calls of `0x41c6610` |
 | `growext`: a `Vec<u64>` that reserves | Without it every caller of `do_reserve_and_handle` passes size 1 and alignment 1 and the build drops both arguments (two instructions fewer, 1,046 bytes) | `mov ecx,0x1; mov r8d,0x1` before the call of `0x43bd910` |
-| `ballast` | without it the build has 1,167 bytes; which placement it changes was not traced | |
+| `ballast` | Both `write_str` instances are in the unit of the list writer, `write_array_len` and `write_marker` in the other one. Without it both `write_str` instances are in the other unit (`-Zprint-mono-items=yes`, 2 units) and the build has 1,167 bytes | whole function |
 
 Controls (`control_builds.py`, one device dropped each; every one is rejected by the comparison):
 
@@ -128,13 +127,13 @@ The 1,180 and 1,152 bytes of the plain builds are the sizes that `RE-010-i3912-n
 | Symbol | Node address | Harness body |
 | --- | --- | --- |
 | `rmp::encode::write_array_len::<Vec<u8>>` | `0x3d50540` | equal |
-| `RawVecInner::reserve::do_reserve_and_handle::<Global>` (pairs only, 4 fields) | `0x43bd910` | equal |
+| `RawVecInner::reserve::do_reserve_and_handle::<Global>` (pairs: 4 fields; pairs-buffer: 1) | `0x43bd910` | equal in pairs; 127 bytes built, 142 in the node in pairs-buffer |
 | `alloc::raw_vec::handle_error` | `0x141e264` | equal |
 | `panic_const_add_overflow` | `0x1681da0` | equal |
 | `rmp::encode::write_array_len::<&mut Buffer>` (pairs-buffer) | `0x3d50270` | 598 bytes built, 713 in the node |
 | `rmp::encode::str::write_str::<&mut Buffer>` (pairs-buffer) | `0x41c6110` | 1,211 bytes built, 1,270 in the node |
 | `MaybeUnknownLengthCompound::<&mut Buffer, _>::end` (pairs-buffer) | `0x41acea0` | 436 bytes built, 446 in the node |
-| `rmp::encode::str::write_str::<Vec<u8>>` | `0x41c6610` | 536 bytes built, 532 in the node |
+| `rmp::encode::str::write_str::<Vec<u8>>` | `0x41c6610` | 536 bytes built, 532 in the node (main, pairs); equal in pairs-buffer |
 | `MaybeUnknownLengthCompound::<Vec<u8>, _>::end` | `0x41acd70` | 293 bytes built, 298 in the node |
 | `_Unwind_Resume` | `0x63f0a50` | table slot |
 | `_rjem_malloc`, `_rjem_sdallocx` | `0x6355830`, `0x635de30` | not compiled by this harness |
