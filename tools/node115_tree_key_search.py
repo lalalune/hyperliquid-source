@@ -240,7 +240,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--binary', type=Path, default=TARGET)
     args = parser.parse_args()
-    with args.binary.open('rb') as stream, mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as data:
+    with args.binary.open('rb', newline="\n") as stream, mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = build(data)
     # README and verifier are independently reviewed, fixed packet inputs.
     for name in ('README.md', 'verify.py'):
@@ -250,7 +250,7 @@ def main():
     (args.out / 'records.json').write_bytes(encoded)
     names = ('README.md', 'records.json', 'verify.py')
     manifest = ''.join(hashlib.sha256((args.out / n).read_bytes()).hexdigest() + '  ' + n + '\n' for n in names)
-    (args.out / 'MANIFEST.sha256').write_text(manifest, encoding='utf-8')
+    (args.out / 'MANIFEST.sha256').write_text(manifest, encoding='utf-8', newline="\n")
 
 if __name__ == '__main__':
     main()
