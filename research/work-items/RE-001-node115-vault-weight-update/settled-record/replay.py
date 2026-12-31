@@ -16,7 +16,7 @@ assert rows[0x44aee4c] == ('call','0x44ad9e0')
 assert rows[0x44aef96] == ('jb','0x44af19c')
 assert rows[0x44aefaa] == ('jo','0x44af1c3')
 assert base['rel'][0x64e4ea8][:2] == (8,0x4524e40)
-print('report',base['rel'][0x64e4ea8])
+print('report',base['rel'][0x64e4ea8], flush=True)
 image = move.Image(base['data'])
 lay, machine = move.Layout(image), move.machine(image)
 leader,user,vault = (bytes([x])*20 for x in (17,204,170))
@@ -61,9 +61,9 @@ for n in range(768):
     expected.append(result)
     group = kind,occupied,events
     if not counts[group]:
-        print(n,group,settle,result)
+        print(n,group,settle,result, flush=True)
     counts[group] += 1
-print(sorted(counts.items()))
+print(sorted(counts.items()), flush=True)
 assert len(counts)==10
 def build(source, inputs, expected, level, mutation=None):
     with tempfile.TemporaryDirectory() as tmp:
@@ -79,7 +79,7 @@ def build(source, inputs, expected, level, mutation=None):
         sp.run(flags + [source, "--extern", "weights=libweights.rlib", "-o", "probe"], cwd=root, check=True)
         out = sp.check_output([root/"probe"], input="".join(inputs), text=True)
         diff = sum(a != b for a, b in zip(out.splitlines(), expected, strict=True))
-        print(level, mutation, len(expected), "differences", diff, hashlib.sha256(out.encode()).hexdigest())
+        print(level, mutation, len(expected), "differences", diff, hashlib.sha256(out.encode()).hexdigest(), flush=True)
         assert bool(diff) == bool(mutation)
 
 
