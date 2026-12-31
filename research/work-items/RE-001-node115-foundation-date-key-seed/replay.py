@@ -45,7 +45,7 @@ def location(t, obj, sym, older):
     va = FIELDS[3][1]
     assert struct.unpack('<QII', t.read(va+8, 16)) == (60, 570, 9)
     assert t.read(t.rel[va], 60).endswith(b'serde_json/src/read.rs')
-    print(f'Location serde_json/src/read.rs, probe {line}:{col} vs target 570:9')
+    print(f'Location serde_json/src/read.rs, probe {line}:{col} vs target 570:9', flush=True)
 
 
 def cfi(t, frame, obj, fn):
@@ -61,7 +61,7 @@ def cfi(t, frame, obj, fn):
     compiled = raw[start:start+44]
     assert compiled[:4] == original[:4] == struct.pack('<I', 40)
     assert compiled[12:] == original[12:] and compiled[8:12] == bytes(4)
-    print('CIE', raw[cie:cie+24].hex(), 'object FDE', compiled.hex(), 'target', original.hex())
+    print('CIE', raw[cie:cie+24].hex(), 'object FDE', compiled.hex(), 'target', original.hex(), flush=True)
 
 
 def edges(t):
@@ -70,7 +70,7 @@ def edges(t):
         return {x: (op, text) for x, _, op, text in md.disasm_lite(t.read(a, t.fde[a]-a), a)}
     for caller, site in [(CALLER, SITE), (0x3741960, 0x37419d5), (0x3758e60, 0x3758ef9)]:
         assert instructions(caller)[site] == ('call', hex(A))
-        print(hex(caller), hex(site), 'calls', hex(A))
+        print(hex(caller), hex(site), 'calls', hex(A), flush=True)
     decoded = instructions(A)
     for site, op, text in [
         (0x3f47d50, 'call', '0x3f479f0'),
@@ -91,7 +91,7 @@ def edges(t):
         (0x3f47de4, 'mov', 'dword ptr [rbx + 4], eax'),
     ]:
         assert decoded[site] == (op, text), decoded[site]
-        print(hex(site), op, text)
+        print(hex(site), op, text, flush=True)
 
 
 # The two direct callees are controls only. Follow their actual symbol references.
@@ -110,7 +110,7 @@ def helpers(t, obj, fn, functions, definitions):
         assert len(body) == len(code)
         result = census.byte_progress.compare(body, code, census.rows_for(helper))
         assert result['relocation_qualified']
-        print('callee control', hex(a), digest(body), digest(code), result)
+        print('callee control', hex(a), digest(body), digest(code), result, flush=True)
         for (pos, kind, sym, add), spec in zip(helper[2], targets, strict=True):
             dest = a + pos + 4 + struct.unpack_from('<i', code, pos)[0]
             assert (kind, add, dest) == spec
@@ -118,7 +118,7 @@ def helpers(t, obj, fn, functions, definitions):
                 assert t.rel[dest] == {0x64df520: 0x1681da0, 0x64e1b48: 0x1627430}[dest]
             if kind == 4:
                 assert dest in t.fde
-            print('field', hex(pos), kind, add, hex(dest))
+            print('field', hex(pos), kind, add, hex(dest), flush=True)
     # The two PC32 references point to the beginning and one-past-end.
     first, last = helper[2][:2]
     assert first[2].name == last[2].name
@@ -135,7 +135,7 @@ def helpers(t, obj, fn, functions, definitions):
         section, at, length = src.referent(sym, 0)
         assert length == 1 and src.bytes(section)[at:at+1] == t.read(t.rel[base+p], 1) == b'-'
         assert int.from_bytes(data[p+8:p+16], 'little') == 1
-    print('format table', hex(base), size, digest(data), 'two single hyphens at +56 and +128')
+    print('format table', hex(base), size, digest(data), 'two single hyphens at +56 and +128', flush=True)
 
 
 def compare(t, frame, directory, control=False, older=False):
@@ -164,7 +164,7 @@ def compare(t, frame, directory, control=False, older=False):
         refs = [sym.name or obj.sections[sym['st_shndx']].name for _, _, sym, _ in fn[2]]
         assert not any('has_next_key' in n for n in refs)
         assert any('peek_error' in n for n in refs)
-        print('single key control', len(body), digest(body), 'no call to has_next_key')
+        print('single key control', len(body), digest(body), 'no call to has_next_key', flush=True)
         return
     assert len(body) == frame['end'] - A == 188
     code = t.read(A, len(body))
@@ -191,7 +191,7 @@ def compare(t, frame, directory, control=False, older=False):
                           names, strict=True):
         assert role in name, name
     print(hex(SITE), 'calls', hex(A), len(body), metrics['raw_equal_bytes'],
-          metrics['equal_non_relocation_bytes'], names, helper_sizes)
+          metrics['equal_non_relocation_bytes'], names, helper_sizes, flush=True)
     for path in sorted((directory / 'x86_64-unknown-linux-gnu/release/deps').glob('row_reads-*.chrono-*.o')):
         dep = census.Obj(path)
         for sym in dep.st.iter_symbols():
@@ -204,7 +204,7 @@ def compare(t, frame, directory, control=False, older=False):
     address = FIELDS[1][2]
     original = t.read(address, t.fde[address] - address)
     assert (len(parsed), len(original)) == (1069, 619)
-    print('parse_str extent mismatch', len(parsed), digest(parsed), len(original), digest(original))
+    print('parse_str extent mismatch', len(parsed), digest(parsed), len(original), digest(original), flush=True)
     helpers(t, obj, fn, functions, definitions)
     cfi(t, frame, obj, fn)
     # Every one-bit change tested here must fail either comparison or destination checks.
@@ -227,7 +227,7 @@ def compare(t, frame, directory, control=False, older=False):
         try:
             bind(t, changed, fields)
         except AssertionError:
-            print('rejected', hex(other), 'at', hex(A+pos))
+            print('rejected', hex(other), 'at', hex(A+pos), flush=True)
         else:
             raise AssertionError('accepted wrong destination')
     row = dict(**frame, offset=0, component='foundation', dependency='vendored-crates',
@@ -247,7 +247,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t = census.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t)
     cies, frames = eh_frame_records(t.raw)
     frame, = [f for f in frames if f['start'] == A]
@@ -256,7 +256,7 @@ if __name__ == '__main__':
     first, second = [compare(t, frame, d) for d in args.dirs]
     assert first == second
     if args.older:
-        print('serde_json 1.0.140 control')
+        print('serde_json 1.0.140 control', flush=True)
         assert compare(t, frame, args.older, older=True) == first
     body, row = first
     doc = dict(target_sha256=census.SHA, windows_total=1, bytes_total=len(body),
@@ -265,7 +265,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, shift, bit flip at every offset, bindings and CFI')
+    print('verified two builds, shift, bit flip at every offset, bindings and CFI', flush=True)
