@@ -103,7 +103,7 @@ def main():
             require(relocate(base, body, bad) != output[base], "wrong destination")
     print("33 wrong bindings rejected")
     files = {f"{addr:x}.hex": data.hex() for addr, data in output.items()}
-    files["records.json"] = json.dumps(records, indent=2)
+    files["records.json"] = json.dumps(records, indent=2, sort_keys=True)
     for name, data in files.items():
         path = HERE / name
         if sys.argv[1:] == ["--write"]:
