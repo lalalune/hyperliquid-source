@@ -1031,7 +1031,7 @@ def generate(out_dir):
     summary['image_mutants'] = image_mutants(data, img, fdes)
     summary['failed_functions'] = all_bad
     files = {
-        'summary.json': json.dumps(summary, indent=2, sort_keys=True) + '\n',
+        'summary.json': json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n',
         'decoder-bindings.tsv': '\n'.join(bind_rows) + '\n',
         'functions.tsv': '\n'.join(fn_rows) + '\n',
         'names.tsv': '\n'.join(name_rows) + '\n',
