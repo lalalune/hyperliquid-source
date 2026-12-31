@@ -465,7 +465,7 @@ PINNED = {'path': 'artifacts/node/115/hl-node', 'sha256': SHA256, 'size': SIZE}
 def claim_problems(image):
     """problems_in() on a corrupted image with the target identity pinned, so
     only a claim check can reject it (review finding 3 on 2502d0975)."""
-    r = json.loads(json.dumps(derive(image, False)))
+    r = json.loads(json.dumps(derive(image, False), sort_keys=True))
     r['target'] = dict(PINNED)
     return problems_in(r)
 
@@ -514,7 +514,7 @@ def controls(data, rec):
                               ('duplicate-ID branch inverted', 'id_map', {0x2da0d22: 0x74}),
                               ('resolver bound moved to 51', 'resolve', {0x3c4315f: 0x33})):
         try:
-            got = json.loads(json.dumps(emulate.run(patch, (part,))))[part]
+            got = json.loads(json.dumps(emulate.run(patch, (part,)), sort_keys=True))[part]
         except (emulate.x.Halt, emulate.x.Panicked) as exc:
             got = None
             results.append((name, False))
@@ -522,14 +522,14 @@ def controls(data, rec):
             continue
         results.append((name, len(got) == len(rec['vectors'][part]) and got != rec['vectors'][part]))
     # 7. A changed vector row, a changed threshold and a changed loaded ID 50 row.
-    alt = json.loads(json.dumps(rec))
+    alt = json.loads(json.dumps(rec, sort_keys=True))
     alt['vectors']['convert'][1]['tiers_out']['rows'][0][4] = 51
     expect('vector row changed', rust_problems(alt), 'Rust vector block differs')
-    alt = json.loads(json.dumps(rec))
+    alt = json.loads(json.dumps(rec, sort_keys=True))
     alt['constants']['flat_max_tiers'] = '0x41'
     expect('threshold changed', rust_problems(alt) + problems_in(alt),
            'SNAPSHOT_FLAT_MAX not bound', 'constants ')
-    alt = json.loads(json.dumps(rec))
+    alt = json.loads(json.dumps(rec, sort_keys=True))
     alt['vectors']['resolve'][0]['queries'][3]['rows'][0][4] = 50
     expect('loaded ID 50 row changed', rust_problems(alt) + vector_problems(alt),
            'Rust vector block differs', 'loaded ID 50 result')
@@ -541,10 +541,10 @@ def main():
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA256:
         sys.exit('target identity mismatch')
     rec = derive(data)
-    rec = json.loads(json.dumps(rec))
+    rec = json.loads(json.dumps(rec, sort_keys=True))
     path = HERE / 'records.json'
     if sys.argv[1:] == ['--write']:
-        path.write_text(json.dumps(rec, indent=1) + '\n')
+        path.write_text(json.dumps(rec, indent=1, sort_keys=True) + '\n')
     stored = json.loads(path.read_text())
     probs = problems_in(rec) + rust_problems(rec) + vector_problems(rec)
     if stored != rec:
@@ -557,7 +557,7 @@ def main():
     print(json.dumps({'problems': probs, 'anchors': len(rec['anchors']),
                       'vectors': [len(rec['vectors']['convert']), len(rec['vectors']['id_map']),
                                   len(rec['vectors']['resolve'])],
-                      'controls_rejected': f'{rejected}/{len(ctl)}'}, indent=1))
+                      'controls_rejected': f'{rejected}/{len(ctl)}'}, indent=1, sort_keys=True))
     sys.exit(1 if probs else 0)
 
 
