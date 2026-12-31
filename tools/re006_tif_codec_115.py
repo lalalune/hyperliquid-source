@@ -30,6 +30,21 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _is_absolute_strict(value):
+    """value.is_absolute() refusing an empty path.
+
+    An output path that silently collapsed to "" becomes Path(".")
+    (no parts), which is not absolute, so the caller joins it onto
+    the repo root and writes its output files into the root itself
+    instead of failing where the empty path was supplied. Reject a
+    path with no parts; every other call delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent repo-root target")
+    return value.is_absolute()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -1262,7 +1277,7 @@ def main(argv=None):
         print(json.dumps(result['summary'], indent=1, sort_keys=True), file=sys.stderr)
         return 1
     out = Path(args.out)
-    if not out.is_absolute():
+    if not _is_absolute_strict(out):
         out = ROOT / out
     out.mkdir(parents=True, exist_ok=True)
     for name, text in render(result).items():
