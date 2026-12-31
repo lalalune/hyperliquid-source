@@ -232,6 +232,16 @@ class Registry:
         self.disposed = False
 
     def _zero_fields(self):
+        # The zeroing resets the modelled containers too,
+        # not only the flat memory image: a re-ctor/clone
+        # otherwise kept the previous libraries, names,
+        # managed map, parent and disposed flag behind the
+        # zeroed vectors/map/shared-ptr it just wrote.
+        self.libraries = []
+        self.names = []
+        self.managed = {}
+        self.parent = None
+        self.disposed = False
         mem = self.mem
         for off, size in ((LIBRARIES, 24), (NAMES, 24)):
             mem.put(self.addr, off, 0)
