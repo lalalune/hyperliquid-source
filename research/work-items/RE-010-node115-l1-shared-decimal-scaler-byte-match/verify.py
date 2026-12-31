@@ -35,6 +35,15 @@ CALLS = {
 ABS_MASK = bytes.fromhex('ffffff4f') + b'\xff' * 12
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def rebuild():
     target = Path(os.environ.get('L1_SCALER_TARGET_DIR', ROOT / 'work/target/l1-shared-scaler'))
     deps = target / 'release/deps'
@@ -109,7 +118,7 @@ def main():
         need(bodies == (PACKET / 'bodies.bin').read_bytes(), 'rebuilt bytes differ from bodies.bin')
         need(text == (PACKET / 'records.json').read_text(), 'rebuilt records differ from records.json')
         print('rebuild reproduces bodies.bin and records.json')
-    record, = json.loads((PACKET / 'records.json').read_text())['records']
+    record, = json.loads((PACKET / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_224_0234)['records']
     bodies, rels = (PACKET / 'bodies.bin').read_bytes(), record['relocations']
     need((record['start'], record['end'], sha(bodies)) == (START, END, record['source_body_sha256']),
          'stored window or body digest differs')
