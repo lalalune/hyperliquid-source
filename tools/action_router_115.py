@@ -20,6 +20,17 @@ import sys
 from elf_index import sections
 
 
+def _exact_range(value):
+    # range(negative) is silently empty, so a negative count
+    # reads as zero iterations instead of refusing like any
+    # other out-of-range count. Counts are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('count is not an exact non-negative integer')
+    return range(value)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -729,7 +740,7 @@ def valid_tags():
 
 def case_inputs(per_tag):
     for tag in valid_tags():
-        for v in range(per_tag):
+        for v in _exact_range(per_tag):
             yield tag, v & 1, NOWS[(v // 2 + tag) % len(NOWS)], PTRS[(v * 3 + tag) % len(PTRS)]
 
 
