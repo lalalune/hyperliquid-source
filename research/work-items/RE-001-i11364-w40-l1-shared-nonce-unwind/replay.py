@@ -128,5 +128,5 @@ def main():
             need(prior[key]==result[key],'replayed unwind result: '+key)
         masks=prior['body']['normalization']['fields']
         need(masked(bytes.fromhex(prior['body']['compiled_hex']),masks)==masked(bytes.fromhex(result['body']['compiled_hex']),masks),'rebuilt body outside call fields')
-    print(json.dumps({k:result[k] for k in ['target_start','raw_fde','normalized_fde','raw_cie','raw_cfi_with_padding','controls']},indent=2))
+    print(json.dumps({k:result[k] for k in ['target_start','raw_fde','normalized_fde','raw_cie','raw_cfi_with_padding','controls']},indent=2), flush=True)
 if __name__=='__main__': main()
