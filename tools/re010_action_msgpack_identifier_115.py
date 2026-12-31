@@ -1225,6 +1225,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True)
     args = ap.parse_args()
+    if not Path(args.out).parts:
+        ap.error('--out must not be empty')
     s = generate(args.out)
     print(json.dumps({k: s[k] for k in ('cases', 'mismatches', 'covered_instructions',
                                         'model_mutants_killed', 'image_mutants_killed')}, sort_keys=True))
