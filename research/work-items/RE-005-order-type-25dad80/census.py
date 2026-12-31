@@ -212,6 +212,6 @@ if __name__ == "__main__":
         assert (blob, doc) == rebuild(node, b)
         if args.write:
             bodies.write_bytes(blob)
-            census.write_text(json.dumps(doc, indent=1) + "\n")
+            census.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
         assert (blob, doc) == (bodies.read_bytes(), json.loads(census.read_text()))
     verify(node, bodies.read_bytes(), json.loads(census.read_text()))
