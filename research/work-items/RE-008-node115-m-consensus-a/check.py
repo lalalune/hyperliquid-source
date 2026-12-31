@@ -200,7 +200,7 @@ def compare(folder, save=False):
                "candidates.json":dict(schema_version=1, windows=windows)}
     for name, data in outputs.items():
         if isinstance(data, dict):
-            data = (json.dumps(data, indent=2)+"\n").encode()
+            data = (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()
         if save:
             (HERE/name).write_bytes(data)
         else:
