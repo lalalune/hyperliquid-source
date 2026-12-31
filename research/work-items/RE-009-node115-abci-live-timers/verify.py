@@ -480,7 +480,7 @@ def measure(t, tmp):
                            if i not in skip and x != y]
                 require(changed, 'budget comparison')
                 print(key, 'inclusive budget changes', len(changed), 'non-RELA bytes in common extent')
-    return json.dumps(doc, indent=2, default=bytes.hex)+'\n'
+    return json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True)+'\n'
 
 
 def stable_names(raw):
