@@ -29,6 +29,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -381,7 +401,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1511,7 +1531,7 @@ def model(c, mut=frozenset()):
     res = None
     try:
         g = c["group"]
-        at = c["base"] + FIELD_AT.get(g, 0)
+        at = c["base"] + _get_strict(FIELD_AT, g, 0)
         if g == "body":
             res = f.record(c["base"])
         elif g == "u64f":
@@ -1541,7 +1561,7 @@ def arg_ptr(m, v):
 
 
 def who(v):
-    return {SER_AT: "ser"}.get(v, ("ptr", v))
+    return _get_strict({SER_AT: "ser"}, v, ("ptr", v))
 
 
 def plan_for(c, k):
@@ -1637,7 +1657,7 @@ def run_case(m, c):
     for k, v in zip(SAVED_REGS, SAVED):
         m.regs[k] = v
     g = c["group"]
-    at = ST_AT + c["base"] + FIELD_AT.get(g, 0)
+    at = ST_AT + c["base"] + _get_strict(FIELD_AT, g, 0)
     if g == "body":
         m.regs[7], m.regs[6] = ST_AT + c["base"], SER_AT
     elif g == "guard":
@@ -1650,7 +1670,7 @@ def run_case(m, c):
     except Boundary as b:
         if b.kind not in PANICS.values():
             raise
-        arg = {"sub_overflow_panic": None, "unreachable_panic": (b.regs[7], b.regs[6])}.get(b.kind, b.regs[7])
+        arg = _get_strict({"sub_overflow_panic": None, "unreachable_panic": (b.regs[7], b.regs[6])}, b.kind, b.regs[7])
         panic = (b.kind, arg)
     ln = m.load(SVEC_AT + 0x10, 8)
     return {"calls": list(m.calls), "vec": bytes(sreg), "st": bytes(st), "rax": m.regs[0],
@@ -1874,7 +1894,7 @@ def body_row(image, ext, va):
     names.update({MEMCPY_GOT: "memcpy", ERROR_GOT: "error_ctor", ESCAPE_GOT: "escape_table",
                   HEX_GOT: "hex_digits"})
     return {"end": ext[va], "size": ext[va] - va, "insns": len(insns),
-            "calls": [(v, how, t, names.get(t, "?") if how == "got" else role_of.get(t, "?")) for v, how, t in calls],
+            "calls": [(v, how, t, _get_strict(names, t, "?") if how == "got" else _get_strict(role_of, t, "?")) for v, how, t in calls],
             "keys": key_texts(image, insns), "offsets": rbx_offsets(insns)}
 
 
@@ -1990,7 +2010,7 @@ def byte_sites(image, ext, reached):
                 continue
             if v in EQUIVALENT_SITES:
                 continue
-            sites.append({"body": va, "insn": v, "at": at, "old": raw[at - v], "xor": SITE_XOR.get(v, 0x01)})
+            sites.append({"body": va, "insn": v, "at": at, "old": raw[at - v], "xor": _get_strict(SITE_XOR, v, 0x01)})
     return sites
 
 
