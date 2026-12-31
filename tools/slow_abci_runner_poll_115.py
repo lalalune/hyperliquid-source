@@ -142,7 +142,8 @@ def imm32_sites(data, value):
     if type(value) is not int or not 0 <= value < 1 << 32:
         raise ValueError('value must be an exact dword')
     base, code = text(data)
-    return [base + m.start() for m in re.finditer(re.escape(struct.pack('<I', value)), code)]
+    needle = struct.pack('<I', value)
+    return [base + i for i in range(len(code) - 3) if code[i:i + 4] == needle]
 
 
 def bind(data, fdes):
