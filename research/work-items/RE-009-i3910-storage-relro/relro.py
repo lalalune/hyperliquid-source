@@ -203,7 +203,7 @@ def describe(r, body):
             path = names[0].split("/library/")[1] if names[0].startswith("/rustc/") else names[0].split("/z_vendor/")[-1]
             return f"Location {path}:{line}:{column}"
     if kinds == {"string"}:
-        return "str record " + json.dumps(names[0])
+        return "str record " + json.dumps(names[0], sort_keys=True)
     return "vtable [" + ", ".join(f"+{s["offset"]} {s["name"][:60]}" for s in r["slots"]) + "]"
 
 
@@ -257,7 +257,7 @@ def register(results, write):
         for s in r["slots"]:
             print("   slot", s["offset"], hex(s["addend"]), s["kind"], s["name"])
     report = (json.dumps(dict(target_sha256=scan.SHA256, builds=list(BUILDS), metrics=stats,
-                              sections=records), indent=1) + "\n").encode()
+                              sections=records), indent=1, sort_keys=True) + "\n").encode()
     shard = dict(schema_version=1, windows=[], data_windows=rows)
     index = json.loads((ROOT / INDEX).read_bytes(), object_pairs_hook=bp.unique_object)
     require(index["targets"]["node115"]["sha256"] == scan.SHA256, "target")
@@ -265,10 +265,10 @@ def register(results, write):
         (ROOT / SOURCE).write_bytes(data)
         (ROOT / REPORT).write_bytes(report)
         index["evidence_sha256"].update({SOURCE: digest(data), REPORT: digest(report)})
-        (ROOT / SHARD).write_text(json.dumps(shard, indent=1) + "\n")
+        (ROOT / SHARD).write_text(json.dumps(shard, indent=1, sort_keys=True) + "\n")
         if SHARD not in index["shards"]:
             index["shards"].append(SHARD)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + "\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2, sort_keys=True) + "\n")
     require((ROOT / SOURCE).read_bytes() == data and (ROOT / REPORT).read_bytes() == report
             and bp.load_registry(ROOT, SHARD) == shard and SHARD in index["shards"], "replay")
     components = json.loads((ROOT / "research/components.json").read_bytes())["components"]
