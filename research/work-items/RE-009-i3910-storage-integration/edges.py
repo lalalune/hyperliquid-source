@@ -424,7 +424,7 @@ class Audit:
         self.report['registered_data'] = inventory(self.r)
         self.report['controls'] = controls(self)
         return {
-            'graph.json': json.dumps(self.report, indent=2) + '\n',
+            'graph.json': json.dumps(self.report, indent=2, sort_keys=True) + '\n',
             'edges.tsv': rows(('lane', 'start', 'pc', 'field', 'mode', 'instruction', 'address',
                                'slot', 'binding', 'destination', 'target'), self.edges),
             'indirect.tsv': rows(('lane', 'start', 'pc', 'instruction', 'operand'), self.dynamic),
