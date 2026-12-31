@@ -268,7 +268,7 @@ def main():
     if args.write:
         compiled = rebuild()
         (PACKET / "compiled.bin").write_bytes(b"".join(b for b, _ in compiled))
-        (PACKET / "records.json").write_text(json.dumps(build_records(image, compiled), indent=2) + "\n")
+        (PACKET / "records.json").write_text(json.dumps(build_records(image, compiled), indent=2, sort_keys=True) + "\n")
     recorded = json.loads((PACKET / "records.json").read_text())
     compiled = load(recorded)
     if args.rebuild:
@@ -276,7 +276,7 @@ def main():
     require(build_records(image, compiled) == recorded, "Recorded comparison differs")
     controls(image, compiled)
     if args.register:
-        SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows(recorded)}, indent=2) + "\n")
+        SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows(recorded)}, indent=2, sort_keys=True) + "\n")
         index_path = ROOT / "research/byte-windows.json"
         index = json.loads(index_path.read_text())
         shard = SHARD.relative_to(ROOT).as_posix()
@@ -284,7 +284,7 @@ def main():
             index["shards"].append(shard)
         for name in ("compiled.bin", "records.json"):
             index["evidence_sha256"][f"{PACKET.relative_to(ROOT).as_posix()}/{name}"] = digest((PACKET / name).read_bytes())
-        index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+        index_path.write_text(json.dumps(index, separators=(",", ":"), sort_keys=True) + "\n")
     for r in recorded["records"]:
         c = r["comparison"]
         print("CANDIDATE {:#x}..{:#x}: {} bytes, {} raw-equal, {} relocations, {} non-relocation bytes differ at {}".format(
