@@ -65,9 +65,12 @@ class Image:
 
     def section_of(self, va):
         _require_fields(self, 'secs')
-        for s in self.secs:
-            if s['address'] <= va < s['address'] + s['size']:
-                return s
+        # Exactly one covering section (cf. curl_options_static.read).
+        matches = [s for s in self.secs
+                   if s['address'] <= va < s['address'] + s['size']]
+        if len(matches) != 1:
+            raise Reject('unmapped or ambiguous %#x' % va)
+        return matches[0]
         raise Reject('unmapped %#x' % va)
 
     def byte(self, va):
