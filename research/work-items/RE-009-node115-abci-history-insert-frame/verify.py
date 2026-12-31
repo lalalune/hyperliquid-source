@@ -145,7 +145,7 @@ def audit(root, write):
                 source_symbol=sym, source_length=len(src), source_body_sha256=sha(src),
                 target_body_sha256=sha(dst), status="extent-mismatch", relocation_qualified=False,
                 frame=frame, branches=branches, references=refs)
-    for name, body in (("candidate.bin", src), ("comparison.json", (json.dumps(data, indent=2)+"\n").encode())):
+    for name, body in (("candidate.bin", src), ("comparison.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode())):
         if write:
             (HERE / name).write_bytes(body)
         require((HERE / name).read_bytes() == body, name)
