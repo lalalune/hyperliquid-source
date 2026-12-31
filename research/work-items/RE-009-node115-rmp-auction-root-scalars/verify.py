@@ -144,7 +144,7 @@ def controls(folder, rustc, directory):
         tree = helpers["tree"]
         digest = leaf(0) if wrong_root else tree.digest(helper, tree.decode_tree(ordered))
         return save(name, json.dumps({"height": height, "abci_digest": digest,
-                                      "exchange_abci_hash": ordered}).encode())
+                                      "exchange_abci_hash": ordered}, sort_keys=True).encode())
 
     checkpoint = rmp("named.rmp", checkpoint_values)
     reference = raw("reference.json", 29)
