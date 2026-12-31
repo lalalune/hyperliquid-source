@@ -139,11 +139,11 @@ def main():
         if args.write:
             file.write_text(data)
         require(file.read_text() == data, file.name)
-    print("Linux x86-64 #115", uc.SHA256)
+    print("Linux x86-64 #115", uc.SHA256, flush=True)
     if args.objects:
-        print("Base reader matches all eight probe bodies and frames. Staged Vault still differs at four offsets.")
-    print("Text readers 0x5981140 and 0x5987bc0, 1652 bytes, 34 placements, both frames exact.")
-    print("16-unit control at 0x5981140 has four extra CFA padding bytes.")
+        print("Base reader matches all eight probe bodies and frames. Staged Vault still differs at four offsets.", flush=True)
+    print("Text readers 0x5981140 and 0x5987bc0, 1652 bytes, 34 placements, both frames exact.", flush=True)
+    print("16-unit control at 0x5981140 has four extra CFA padding bytes.", flush=True)
 
 
 if __name__ == "__main__":
