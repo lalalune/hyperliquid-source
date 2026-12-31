@@ -205,16 +205,16 @@ def checked_records(data):
 
 def generate(binary, out):
     _require_fields('PACKET')
-    with binary.open('rb') as file, mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ) as data:
+    with binary.open('rb', newline="\n") as file, mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = checked_records(data)
     # Authenticate before creating output. Static packet companions are copied verbatim.
     out.mkdir(parents=True, exist_ok=True)
-    (out/'records.json').write_text(json.dumps(record, indent=2, sort_keys=True)+'\n', encoding='utf-8')
+    (out/'records.json').write_text(json.dumps(record, indent=2, sort_keys=True)+'\n', encoding='utf-8', newline="\n")
     for name in ('README.md', 'verify.py'):
         content = (PACKET/name).read_bytes()
         (out/name).write_bytes(content)
     names = ('README.md', 'records.json', 'verify.py')
-    (out/'MANIFEST.sha256').write_text(''.join(hashlib.sha256((out/n).read_bytes()).hexdigest()+'  '+n+'\n' for n in names), encoding='ascii')
+    (out/'MANIFEST.sha256').write_text(''.join(hashlib.sha256((out/n).read_bytes()).hexdigest()+'  '+n+'\n' for n in names), encoding='ascii', newline="\n")
 
 
 def main():
