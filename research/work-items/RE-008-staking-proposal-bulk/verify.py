@@ -167,7 +167,7 @@ if __name__ == "__main__":
     for addr, helper in record["helpers"].items():
         print(addr, helper["compiled"], helper["target"], "masked equal", helper["masked_equal"])
     report = dict(target_sha256=state.SHA, records=[record], user_control=control.hex())
-    for file, data in [("census.json", (json.dumps(report, indent=2)+"\n").encode()), ("bodies.bin", code)]:
+    for file, data in [("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", code)]:
         if args.write:
             (HERE/file).write_bytes(data)
         assert (HERE/file).read_bytes() == data
