@@ -124,7 +124,7 @@ def controls(folder, rustc, tmp):
         slots = [[0, [[0, [[2, word(root_height)], [4, word(321)]]], *selected]], [38, leaf(b"unrelated")]]
         digest = leaf(b"stale") if stale else tree.digest(helper, tree.decode_tree(slots))
         return save(name, json.dumps({"height": height, "abci_digest": digest,
-                                      "exchange_abci_hash": slots}).encode())
+                                      "exchange_abci_hash": slots}, sort_keys=True).encode())
 
     pmu = (1 << 64) - 1
     for chain, chain_tag in (("Local", 0), ("Sandbox", 1), ("Testnet", 2), ("Mainnet", 3)):
