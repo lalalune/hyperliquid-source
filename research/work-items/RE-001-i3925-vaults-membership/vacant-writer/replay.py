@@ -94,7 +94,7 @@ if __name__ == '__main__':
     inputs = list(build())
     expected, vm = execute(inputs)
     raw = expected.copy()
-    print("raw target sha256", hashlib.sha256(b"".join(raw)).hexdigest())
+    print("raw target sha256", hashlib.sha256(b"".join(raw)).hexdigest(), flush=True)
     assert {0x3ec8574,0x4717f7f,0x44730cd,0x447dd6d,0x3ec838b} <= vm.seen
     actual = subprocess.check_output(['work/vleaf/vacant'], input=b''.join(inputs))
     for i, data in enumerate(inputs):
@@ -106,12 +106,12 @@ if __name__ == '__main__':
                 out[start:start+4] = data[start+11:start+15]
             expected[i] = bytes(out)
     target = b''.join(expected)
-    print("raw different bytes",sum(a!=b for a,b in zip(actual,b"".join(raw))))
+    print("raw different bytes",sum(a!=b for a,b in zip(actual,b"".join(raw))), flush=True)
     assert actual == target, next((i,a,b) for i,(a,b) in enumerate(zip(actual,target)) if a!=b)
-    print(cpu.SHA256, len(inputs), 'cases', len(actual), 'bytes after padding mask', hashlib.sha256(actual).hexdigest())
+    print(cpu.SHA256, len(inputs), 'cases', len(actual), 'bytes after padding mask', hashlib.sha256(actual).hexdigest(), flush=True)
     for va, old, new in [(0x4717f20,0x1a,0x1b),(0x3ec847e,57,56)]:
         assert vm.read_code(va, 1) == bytes([old])
         mutant, _ = execute(inputs[:96], {va:new})
         changed = sum(a != b for a,b in zip(raw, mutant))
         assert changed
-        print(hex(va), hex(old), '->', hex(new), changed, 'different snapshots of 96')
+        print(hex(va), hex(old), '->', hex(new), changed, 'different snapshots of 96', flush=True)
