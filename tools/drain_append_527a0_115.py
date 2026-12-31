@@ -114,6 +114,8 @@ class Source:
         return (_qword("base", self.base) + len(self.heap)) & MASK64
 
     def element(self, i):
+        if type(i) is not int or i < 0:
+            raise ValueError("element index must be a non-negative exact int")
         if i < INLINE_CAPACITY:
             return self.inline[i]
         return self.heap[i - INLINE_CAPACITY]
