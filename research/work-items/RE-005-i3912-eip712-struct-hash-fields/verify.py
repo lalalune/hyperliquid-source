@@ -30,6 +30,15 @@ CHAIN_NAMES = [b'Local', b'Sandbox', b'Testnet', b'Mainnet']
 VALUES = {'string': 's', 'address': '01' * 20, 'uint64': 5, 'uint32': 7, 'bool': True, 'bytes': bytes([1, 2]), 'bytes32': bytes([7]) * 32}
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def struct_hash_map(node: bytes, sec: dict) -> dict[str, list[str]]:
     '''Find, for every builder, the single FDE that calls it through its GOT slot.'''
     t = sec['.text']
@@ -235,7 +244,7 @@ def self_test() -> None:
     node, sec, frames, rel = B.load_node()
     smap = struct_hash_map(node, sec)
     assert smap == json.loads((PRIOR / 'struct-hash-map.json').read_text(encoding='utf-8'))
-    doc = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
+    doc = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'), object_pairs_hook=_strict_object_pairs_221_0104)
     rebuilt = (PACKET / 'rebuilt.bin').read_bytes()
     assert doc['target_sha256'] == B.TARGET_SHA256 and B.sha(rebuilt) == doc['rebuilt_sha256']
     by_builder = {s['start']: s for s in B.SPECS}
