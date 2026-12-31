@@ -491,7 +491,7 @@ def generate():
     data = TARGET.read_bytes()
     records = analyze(data)
     (OUT / 'records.json').write_text(
-        json.dumps(records, indent=2) + '\n')
+        json.dumps(records, indent=2, allow_nan=False) + '\n')
     spans = {s for s, _e in list(OWNERS.values())
              + list(PINNED_BODIES.values())}
     (OUT / 'frames.txt').write_text(
@@ -508,7 +508,7 @@ def main():
     records = analyze(data)
     on_disk = json.loads((OUT / 'records.json').read_text())
     print(json.dumps({'matches': records == on_disk},
-                     indent=2))
+                     indent=2, allow_nan=False))
 
 
 if __name__ == '__main__':
