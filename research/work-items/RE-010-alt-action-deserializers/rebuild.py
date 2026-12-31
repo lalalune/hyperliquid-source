@@ -302,7 +302,7 @@ def pack(records):
     sources, index, short_records = [], {}, []
     for r in records:
         source = {k: r[k] for k in SOURCE}
-        key = json.dumps(source)
+        key = json.dumps(source, sort_keys=True)
         if key not in index:
             index[key] = len(sources)
             sources.append(source)
@@ -369,7 +369,7 @@ def canonicals(stored):
     first, out = {}, {}
     for r in sorted(stored, key=lambda r: r['start']):
         # Two instances of a library generic share their symbol here, so their referents must agree as well.
-        key = r['source_offset'], r['symbol'], None if own(r['symbol']) else json.dumps(r['refers'])
+        key = r['source_offset'], r['symbol'], None if own(r['symbol']) else json.dumps(r['refers'], sort_keys=True)
         out[r['start']] = first.setdefault(key, r)
     return out
 
@@ -484,7 +484,7 @@ def register(image, stored):
             if record['start'] in prior:
                 added[-1]['prior_candidate'] = prior[record['start']]
     shard['windows'] += added
-    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     return len(added), sum(w['end'] - w['start'] for w in added)
 
 
@@ -497,14 +497,14 @@ def main():
     document, bodies = HERE / 'comparison.json', HERE / 'bodies.bin'
     if args.build:
         found, data = records(image, search(image, build_all(args.build)), bodies.read_bytes() if bodies.exists() else b'')
-        text = json.dumps(pack(found), separators=(',', ':')) + '\n'
+        text = json.dumps(pack(found), separators=(',', ':'), sort_keys=True) + '\n'
         if args.write:
             document.write_text(text)
             bodies.write_bytes(data)
         else:
             require(document.read_text() == text and bodies.read_bytes() == data, 'build differs from stored result')
     stored = unpack(json.loads(document.read_text()))
-    print(json.dumps(measure(image, stored, bodies.read_bytes())))
+    print(json.dumps(measure(image, stored, bodies.read_bytes()), sort_keys=True))
     if args.write:
         print('registered functions, bytes:', *register(image, stored))
 
