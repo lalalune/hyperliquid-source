@@ -38,6 +38,23 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -854,7 +871,7 @@ def parse_spec(text):
                     cs.append((f[0], f[1], 'des', f[2], None if f[3] == '-' else int(f[3], 16),
                                f[4], None if f[5] == '-' else int(f[5], 16)))
             arm.append((k, tuple(cs), parse_segs(toks.split())))
-        spec.setdefault(label, []).append(arm)
+        _setdefault_strict(spec, label, []).append(arm)
         if int(idx) != len(spec[label]) - 1:
             raise ValueError(f'SPEC {label} index {idx} out of order')
     return spec
