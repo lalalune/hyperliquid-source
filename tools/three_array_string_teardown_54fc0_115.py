@@ -79,6 +79,11 @@ def teardown(holder):
                 # sized delete takes (capacity + 1) modulo 2**64.
                 size = (_qword("capacity", capacity) + 1) & MASK64
                 frees.append(("elem", name, index, size))
-        frees.append(("buffer", name,
-                      _qword("capacity_bytes", capacity_bytes)))
+        cap_bytes = _qword("capacity_bytes", capacity_bytes)
+        if cap_bytes < len(elements) * 32:
+            # Elements are 32-byte strings inside the buffer:
+            # capacity_end-begin cannot be below their span.
+            raise ValueError(
+                "vector %s capacity_bytes below element span" % name)
+        frees.append(("buffer", name, cap_bytes))
     return frees
