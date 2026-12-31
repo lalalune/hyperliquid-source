@@ -1,0 +1,69 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--features",
+    "ballast,byhand"
+   ],
+   "units": 4
+  },
+  "pairs": {
+   "manifest": "harness-pairs/Cargo.toml",
+   "cargo": [
+    "--features",
+    "ballast,byhand"
+   ],
+   "units": 4
+  },
+  "pairs-buffer": {
+   "manifest": "harness-pairs-buffer/Cargo.toml",
+   "cargo": [
+    "--features",
+    "ballast,byhand,strext,growext"
+   ],
+   "units": 2
+  }
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_12rmp_(text_seq|pair_seq|pair_buf)(\\.llvm\\.\\d+)?$": "0x3d50540",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_12rmp_(text_seq|pair_seq|pair_buf)(\\.llvm\\.\\d+)?$": "0x41c6610",
+  "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB7_6config15StructMapConfigNtB1M_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_12rmp_(text_seq|pair_seq|pair_buf)(\\.llvm\\.\\d+)?$": "0x41acd70",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_12rmp_pair_seq(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtCs[0-9A-Za-z]+_12rmp_pair_buf6BufferEBN_(\\.llvm\\.\\d+)?$": "0x3d50270",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strQNtCs[0-9A-Za-z]+_12rmp_pair_buf6BufferEBM_(\\.llvm\\.\\d+)?$": "0x41c6110",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_12rmp_pair_buf(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtCs[0-9A-Za-z]+_12rmp_pair_buf6BufferINtNtB7_6config15StructMapConfigNtB1P_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endB1d_(\\.llvm\\.\\d+)?$": "0x41acea0"
+ },
+ "cases": [
+  {
+   "address": "0x417c0b0",
+   "build": "main",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB8_6config15StructMapConfigNtB1y_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqRIBX_NtNtB11_6string6StringEECs[0-9A-Za-z]+_12rmp_text_seq(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut rmp_serde::Serializer<Vec<u8>, StructMapConfig<DefaultConfig>> as serde::Serializer>::collect_seq::<&Vec<String>> [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x419c5c0",
+   "build": "pairs",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB8_6config15StructMapConfigNtB1y_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_newtype_structIBX_NtCs[0-9A-Za-z]+_12rmp_pair_seq4PairEEB3E_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut rmp_serde::Serializer<Vec<u8>, StructMapConfig<DefaultConfig>> as serde::Serializer>::serialize_newtype_struct::<Vec<Pair>>, collect_seq inlined [Pair = stand-in tuple struct of two String]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x419a670",
+   "build": "pairs-buffer",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtCs[0-9A-Za-z]+_12rmp_pair_buf6BufferINtNtB8_6config15StructMapConfigNtB1B_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_newtype_structINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtBZ_4PairEEBZ_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut rmp_serde::Serializer<&mut Buffer, StructMapConfig<DefaultConfig>> as serde::Serializer>::serialize_newtype_struct::<Vec<Pair>>, collect_seq inlined [Buffer = stand-in byte vector with fallible reserve, Pair = stand-in tuple struct of two String]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

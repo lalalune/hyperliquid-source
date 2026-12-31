@@ -1,0 +1,23 @@
+$ python3 -B research/work-items/RE-002-node115-rmp-text-sequence/verify.py --rebuild --controls
+rebuilt 3 bodies equal to bodies.bin
+0x417c0b0 691 bytes 644 raw equal 13 fields 44 lsda
+0x419c5c0 1157 bytes 1082 raw equal 22 fields 48 lsda
+0x419a670 1062 bytes 984 raw equal 22 fields 48 lsda
+verified 3 functions 2910 bytes
+controls rejected: 23 not applicable: 4
+$ python3 -B research/work-items/RE-002-node115-rmp-text-sequence/control_builds.py
+0x417c0b0 main-units16 function [728] bytes; node 691 ; comparison rejected
+0x417c0b0 main-nohand4 function [709] bytes; node 691 ; comparison rejected
+0x417c0b0 main-noballast4 function [728] bytes; node 691 ; comparison rejected
+0x417c0b0 main-plain16 function [726] bytes; node 691 ; comparison rejected
+0x419c5c0 pairs-units16 function [1180] bytes; node 1157 ; comparison rejected
+0x419c5c0 pairs-nohand4 function [1192] bytes; node 1157 ; comparison rejected
+0x419c5c0 pairs-noballast4 function [1147] bytes; node 1157 ; comparison rejected
+0x419c5c0 pairs-plain16 function [1180] bytes; node 1157 ; comparison rejected
+0x419a670 pairs-buffer-nohand function [1095] bytes; node 1062 ; comparison rejected
+0x419a670 pairs-buffer-nostrext function [1108] bytes; node 1062 ; comparison rejected
+0x419a670 pairs-buffer-nogrow function [1046] bytes; node 1062 ; comparison rejected
+0x419a670 pairs-buffer-noballast function [1167] bytes; node 1062 ; comparison rejected
+0x419a670 pairs-buffer-plain16 function [1152] bytes; node 1062 ; comparison rejected
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)

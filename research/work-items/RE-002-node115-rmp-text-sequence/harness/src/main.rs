@@ -1,0 +1,88 @@
+//! One record with a list of texts, written with rmp-serde 1.3.0 into an owned buffer with struct maps.
+//! Only the machine code of `collect_seq::<&Vec<String>>` is compared with node #115. The record, the other
+//! sequences, `ByHand` and the ballast are build devices; they say nothing about the types or crates of the node.
+use serde::Serialize;
+use std::hint::black_box;
+#[global_allocator]
+static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
+/// The field names follow `src/node115-exchange-perp-dex-rmp`; only `k` matters here.
+#[derive(Serialize)]
+pub struct Annotation {
+    pub l: u64,
+    pub c: String,
+    pub d: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub n: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub k: Vec<String>,
+}
+
+/// Further sequences: with them the function that closes a sequence has several callers and stays a call.
+#[derive(Serialize, Default)]
+pub struct Others {
+    pub a: Vec<u64>,
+    pub b: Vec<u32>,
+}
+
+/// A sequence opened by hand. `serialize_seq` is `#[inline]`, so this type's unit gets its own copy of it and becomes
+/// a second user of `UnknownLengthCompound::from`. That function is then no longer private to the unit of
+/// `collect_seq`, and LLVM does not replace its pointer argument by the values read through it.
+#[cfg(feature = "byhand")]
+pub struct ByHand(pub Vec<u64>);
+#[cfg(feature = "byhand")]
+impl Serialize for ByHand {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeSeq;
+        let mut seq = s.serialize_seq(Some(self.0.len()))?;
+        for x in &self.0 {
+            seq.serialize_element(x)?;
+        }
+        seq.end()
+    }
+}
+
+/// Further writers for the integer and length functions of `rmp::encode`. They make that module's codegen unit large,
+/// so that rustc merges the unit of `rmp::encode::str::write_str` into the unit of `collect_seq` and leaves
+/// `write_array_len` outside it.
+#[cfg(feature = "ballast")]
+mod ballast {
+    use std::hint::black_box;
+    use std::io::{Result, Write};
+    macro_rules! writers { ($($n:ident)*) => {
+        $( pub struct $n(pub Vec<u8>);
+           impl Write for $n {
+               fn write(&mut self, b: &[u8]) -> Result<usize> { self.0.write(b) }
+               fn flush(&mut self) -> Result<()> { Ok(()) }
+           } )*
+        pub fn keep() { $(
+            black_box(rmp::encode::write_uint::<$n> as *const ());
+            black_box(rmp::encode::write_sint::<$n> as *const ());
+            black_box(rmp::encode::write_array_len::<$n> as *const ());
+            black_box(rmp::encode::write_map_len::<$n> as *const ());
+            black_box(rmp::encode::write_bin_len::<$n> as *const ());
+            black_box(rmp::encode::write_ext_meta::<$n> as *const ());
+        )* }
+    } }
+    writers!(B00 B01 B02 B03 B04 B05 B06 B07 B08 B09 B10 B11);
+}
+
+fn main() {
+    #[cfg(feature = "ballast")]
+    ballast::keep();
+    #[cfg(feature = "byhand")]
+    {
+        let h = black_box(ByHand(Vec::new()));
+        let mut se = rmp_serde::Serializer::new(Vec::new()).with_struct_map();
+        black_box(h.serialize(&mut se).is_ok());
+        black_box(se.into_inner());
+    }
+    let o = black_box(Others::default());
+    let mut se = rmp_serde::Serializer::new(Vec::new()).with_struct_map();
+    black_box(o.serialize(&mut se).is_ok());
+    black_box(se.into_inner());
+    let a = black_box(Annotation { l: 0, c: String::new(), d: String::new(), n: None, k: Vec::new() });
+    let mut se = rmp_serde::Serializer::new(Vec::new()).with_struct_map();
+    black_box(a.serialize(&mut se).is_ok());
+    black_box(se.into_inner());
+}
