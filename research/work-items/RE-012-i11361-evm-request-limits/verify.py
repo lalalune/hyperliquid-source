@@ -213,7 +213,7 @@ def measure(image, patches=None, quick=False):
                       run.refusal(0x146B1B0, struct.pack("<QBB", 3, 1, 1), UTF8_ERROR),
                       run.refusal(0x146B1B0, struct.pack("<QBB", 3, 0, 0), UTF8_ERROR)]
     refused["info"] = [run.refusal(0x2F07400, struct.pack("<QQ", tag, STATE + 0x100), 0) for tag in range(5)]
-    return json.loads(json.dumps(dict(texts=texts, sizes=sizes, results=results, refused=refused)))
+    return json.loads(json.dumps(dict(texts=texts, sizes=sizes, results=results, refused=refused), sort_keys=True))
 
 
 def constant_users(image):
@@ -262,7 +262,7 @@ def main():
     found = measure(image)
     path = HERE / "vectors.json"
     if "--write" in sys.argv:
-        path.write_text(json.dumps(found, ensure_ascii=False, indent=0) + "\n")
+        path.write_text(json.dumps(found, ensure_ascii=False, indent=0, sort_keys=True) + "\n")
     require(json.loads(path.read_text()) == found, "vectors.json")
     print("bodies")
     for text, reply in found["texts"]:
