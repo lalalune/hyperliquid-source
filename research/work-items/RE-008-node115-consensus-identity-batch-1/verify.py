@@ -112,7 +112,7 @@ def main():
         check(peer["end"] == row["end"] and code[a:a+n] == other[b:b+n], "ThinLTO section")
         check(peer["relocations"] == [dict(r, type=9) if r["type"] == 41 else r
                                       for r in row["relocations"]], "ThinLTO operands")
-    for name, result in (("records.json", json.dumps(doc, indent=2)), ("rebuilt.hex", code.hex())):
+    for name, result in (("records.json", json.dumps(doc, indent=2, sort_keys=True)), ("rebuilt.hex", code.hex())):
         path = HERE / name
         if sys.argv[1:] == ["--write"]:
             path.write_text(result + "\n")
