@@ -345,7 +345,7 @@ def main() -> None:
 
     if args.write:
         (PACKET / "body.bin").write_bytes(b"".join(b for b, _ in bodies))
-        (PACKET / "records.json").write_text(json.dumps(built, indent=2) + "\n")
+        (PACKET / "records.json").write_text(json.dumps(built, indent=2, sort_keys=True) + "\n")
     else:
         recorded = json.loads((PACKET / "records.json").read_text())
         require(built == recorded, "Rebuilt/verified records differ from committed records.json")
