@@ -1102,7 +1102,7 @@ def main() -> None:
     img = NodeImage()
     if args.check:
         summary = check_committed(img)
-        print(json.dumps(summary, indent=2))
+        print(json.dumps(summary, indent=2, sort_keys=True))
         return
 
     require(args.objects is not None and args.chain_fmt_obj is not None, "--objects and --chain-fmt-obj required")
@@ -1111,8 +1111,8 @@ def main() -> None:
     predictions["objects"] = obj_hashes
     predictions["thinlto_prefix"] = prefix
 
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
-    pred_bytes = (json.dumps(predictions, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    pred_bytes = (json.dumps(predictions, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     if args.write:
         (HERE / "linked-code.bin").write_bytes(blob)
@@ -1137,9 +1137,9 @@ def main() -> None:
             "windows": delta_windows,
         }
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
-    print(json.dumps(comparison["summary"], indent=2))
+    print(json.dumps(comparison["summary"], indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
