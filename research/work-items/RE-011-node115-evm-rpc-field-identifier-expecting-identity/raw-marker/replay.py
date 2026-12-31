@@ -77,7 +77,7 @@ def case(x,p,tag,payload=0,depth=0):
     coords=struct.pack('<HH',1+pre.count(b'\n'),len(pre.split(b'\n')[-1]))
     result=coords+struct.pack('<BHQ',tag,p,payload)
     for _ in range(depth):
-        x=prefix+json.dumps(x.decode()).encode()
+        x=prefix+json.dumps(x.decode(), sort_keys=True).encode()
         result=coords+struct.pack('<BH',255,len(x))+result
         x+=b',bad'
     stream.extend(struct.pack('<H',len(x))+x)
@@ -135,4 +135,4 @@ with TemporaryDirectory(dir='work') as tmp:
             off=addr-int(sec[3],16)+int(sec[5],16)
             code=exe.read_bytes()[off:off+size]
             assert len(code)==size
-            print(json.dumps(dict(target=sha(b),address=hex(start),size=end-start,label='probe::arrays::'+label,dependency='shared serialization inferred',source_sha256=sha((src/'raw_object.rs').read_bytes()),opt=level,cases=count,actual=sha(got),raw_equal=target_body==code,compiler_hex=code.hex(),file_offset=off,compiler_size=size,compiler_sha256=sha(code),masks=[])))
+            print(json.dumps(dict(target=sha(b),address=hex(start),size=end-start,label='probe::arrays::'+label,dependency='shared serialization inferred',source_sha256=sha((src/'raw_object.rs').read_bytes()),opt=level,cases=count,actual=sha(got),raw_equal=target_body==code,compiler_hex=code.hex(),file_offset=off,compiler_size=size,compiler_sha256=sha(code),masks=[]), sort_keys=True))
