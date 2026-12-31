@@ -256,7 +256,7 @@ def main():
     target = Target()
     if args.build:
         func = built(args.build)
-        text = json.dumps(documents(target, func), indent=1) + "\n"
+        text = json.dumps(documents(target, func), indent=1, sort_keys=True) + "\n"
         if args.generate:
             (HERE / "bodies.bin").write_bytes(func["body"])
             (HERE / "windows.json").write_text(text)
