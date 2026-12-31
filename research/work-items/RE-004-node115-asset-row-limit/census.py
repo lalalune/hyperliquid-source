@@ -157,7 +157,7 @@ if __name__ == "__main__":
     parser.add_argument("--generate", action="store_true")
     args = parser.parse_args()
     blob, doc = measure(args.out)
-    for name, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.generate:
             (HERE / name).write_bytes(data)
         check((HERE / name).read_bytes() == data, "stale " + name)
