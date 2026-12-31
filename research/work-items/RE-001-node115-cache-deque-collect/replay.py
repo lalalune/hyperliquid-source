@@ -50,7 +50,7 @@ def symbols(out, pattern, folder="obj"):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -99,7 +99,7 @@ def run(out):
     refs = operands(co, part, [drop, drop, release, drop, release, resume, panic], links)
     assert all(r["symbol"] == children[r["destination"]] for r in refs)
     cmp = check(ITER, data, refs, exception, read(ITER, 212), read(0x3f2348, 32))
-    print(hex(ITER), "iterator drop", cmp, "LSDA", len(exception))
+    print(hex(ITER), "iterator drop", cmp, "LSDA", len(exception), flush=True)
     helper = dict(start=ITER, end=ITER+212, fde=fdes[ITER]["fde"], source_hex=data.hex(), symbol=cs.name, source_sha256=sha(data), target_sha256=sha(read(ITER, 212)),
                   relocations=refs, comparison=cmp, lsda_va=0x3f2348, lsda=exception.hex())
     # Check independent evidence for the two local misses, including Arc release slots.
@@ -113,16 +113,16 @@ def run(out):
     slots = [0x64e4f98, 0x64e4fa0, 0x64e4fa0, PANIC, 0x57d6c60, RESUME, PANIC]
     edges = [dict(r, destination=t) for r, t in zip(prior_row["relocations"], slots, strict=True)]
     assert links[slots[0]] == 0x5a8d7c0 and links[slots[1]] == 0x5a8b3e0
-    print(hex(SLICE), "prior slice", check(SLICE, rows, edges, b"", read(SLICE, 180), b""))
+    print(hex(SLICE), "prior slice", check(SLICE, rows, edges, b"", read(SLICE, 180), b""), flush=True)
     for dest in (SLICE, VECTOR):
         size = defs[children[dest]][1]["st_size"]
         assert size != fdes[dest]["end"]-dest
-        print(hex(dest), "local miss", size, "vs", fdes[dest]["end"]-dest)
+        print(hex(dest), "local miss", size, "vs", fdes[dest]["end"]-dest, flush=True)
     a, end, lsda = START, END, LSDA
     native = read(a, end-a)
     exception = read(lsda, len(table)) if lsda else b""
     metrics = check(a, raw, fields, table, native, exception)
-    print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table))
+    print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table), flush=True)
     cases = [(0, "instruction"), (None, "extent")] + [(-1, "exception table")] * bool(lsda)
     cases.extend((r["offset"], "destination") for r in fields)
     for pos, reason in cases:
@@ -139,7 +139,7 @@ def run(out):
             assert str(e) == reason
         else:
             raise AssertionError("accepted corruption")
-    print("rejected", len(cases), "mutations")
+    print("rejected", len(cases), "mutations", flush=True)
     record = dict(start=a, end=end, fde=fdes[a]["fde"], source_offset=0, symbol=sym.name,
                   target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics,
                   relocations=fields, lsda_va=lsda, lsda=table.hex(), caller=PARENT,
