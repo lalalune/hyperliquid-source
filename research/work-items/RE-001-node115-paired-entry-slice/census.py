@@ -382,7 +382,7 @@ if __name__ == "__main__":
                records=[results[0],probes["pair"]], single=probes["single"], long=probes["long"],
                wide=results[1], cow=results[2], command=BUILD,
                wide_flag="--cfg wide", cow_flag="--cfg cow")
-    for name, payload in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, payload in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         path = HERE / name
         if args.generate:
             path.write_bytes(payload)
@@ -403,5 +403,5 @@ if __name__ == "__main__":
             check(str(path.relative_to(ROOT)) in reg["shards"], "missing shard")
             shard = json.loads(path.read_bytes())
             shard["windows"].append(row)
-            path.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
-        root.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+            path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n")
+        root.write_text(json.dumps(reg, separators=(",", ":"), sort_keys=True) + "\n")
