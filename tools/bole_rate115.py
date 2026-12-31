@@ -22,6 +22,25 @@ import re
 import struct
 import sys
 
+
+def _exact_bytes(value):
+    # bytes(2) is two zero bytes and bytes({1: .., 2: ..})
+    # spells dict keys as bytes, so a count or a record
+    # reads as evidence bytes it does not hold instead of
+    # refusing like any other non-bytes field.
+    if type(value) in (int, bool, dict, set, frozenset, str):
+        raise TypeError('bytes field is not exact byte data')
+    return bytes(value)
+
+def _exact_bytearray(value):
+    # bytearray(2) is two zero bytes and bytearray({1: ..})
+    # spells dict keys as bytes, so a count or a record
+    # reads as evidence bytes it does not hold.
+    if type(value) in (int, bool, dict, set, frozenset, str):
+        raise TypeError('bytes field is not exact byte data')
+    return bytearray(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1777,7 +1796,7 @@ def util_result(rec, div, m=frozenset()):
 
 
 def result_bytes(base, outcome, word, m=frozenset()):
-    data = bytearray(base)
+    data = _exact_bytearray(base)
     if outcome[0]:
         data[0], data[1] = 1, outcome[1]
     else:
