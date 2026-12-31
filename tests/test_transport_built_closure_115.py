@@ -28,7 +28,7 @@ class TransportBuiltClosureTests(unittest.TestCase):
             shutil.copytree(PKT, tmp_pkt)
             s = json.loads((tmp_pkt / "summary.json").read_text())
             s["registry_deps"] = 1
-            (tmp_pkt / "summary.json").write_text(json.dumps(s))
+            (tmp_pkt / "summary.json").write_text(json.dumps(s, sort_keys=True))
             with self.assertRaises(ValueError):
                 mod.verify(ROOT, tmp_pkt)
 
@@ -39,7 +39,7 @@ class TransportBuiltClosureTests(unittest.TestCase):
             shutil.copytree(PKT, tmp_pkt)
             s = json.loads((tmp_pkt / "summary.json").read_text())
             s["runs"] = [r for r in s["runs"] if r["profile"] != "--all-features"]
-            (tmp_pkt / "summary.json").write_text(json.dumps(s))
+            (tmp_pkt / "summary.json").write_text(json.dumps(s, sort_keys=True))
             with self.assertRaises(ValueError):
                 mod.verify(ROOT, tmp_pkt)
 
