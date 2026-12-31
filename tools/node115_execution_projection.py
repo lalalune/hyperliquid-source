@@ -82,7 +82,11 @@ def produce(data=None):
     secs = sections(data)
 
     def read(va, count):
-        mapping = [s for s in secs if s['type'] != 8 and s['address'] <= va
+        # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+        # debug) is not mapped at its sh_addr, so resolving a VA
+        # through it fabricates bytes for unmapped memory (cf.
+        # the flags & 2 gate in sibling VA-mapping helpers).
+        mapping = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2 and s['address'] <= va
                    and va + count <= s['address'] + s['size']]
         if len(mapping) != 1:
             raise ValueError('Ambiguous or missing VA mapping')
