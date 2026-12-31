@@ -126,7 +126,7 @@ def main():
         check(sizes and 1216 not in sizes, "source control must differ")
         doc = dict(target_sha256=SHA, source_sha256={f: sha((HERE / f).read_bytes()) for f in ("Cargo.toml", "Cargo.lock", "src/main.rs")},
                    **known, control=dict(edit=list(CONTROL), edited_sizes=sorted(sizes)), records=records)
-        for name, text in (("records.json", json.dumps(doc, indent=1)), ("rebuilt.hex", code.hex())):
+        for name, text in (("records.json", json.dumps(doc, indent=1, sort_keys=True)), ("rebuilt.hex", code.hex())):
             if sys.argv[1:] == ["--write"]:
                 (HERE / name).write_text(text + "\n")
             check((HERE / name).read_text() == text + "\n", name)
