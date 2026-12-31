@@ -201,7 +201,7 @@ def main():
         require(result == build(root/"b", deps), "unstable probe")
         print("two identical sections, relocations and LSDA", len(result[0]), sha(result[0]))
         record = compare(t, *result)
-    data = json.dumps(record, indent=2) + "\n"
+    data = json.dumps(record, indent=2, sort_keys=True) + "\n"
     path = HERE/"records.json"
     if sys.argv[1:] == ["--record"]:
         path.write_text(data)
