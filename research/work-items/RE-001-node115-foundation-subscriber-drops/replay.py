@@ -40,20 +40,20 @@ def main():
         raise SystemExit("Use replay.py [--register] with assertions enabled")
     target = arc.Image(arc.prior.target_data())
     assert arc.digest(target.data) == arc.SHA
-    print("RE-001 #3906 node #115", arc.SHA, "pyelftools", arc.elftools.__version__)
-    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
+    print("RE-001 #3906 node #115", arc.SHA, "pyelftools", arc.elftools.__version__, flush=True)
+    print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(), flush=True)
     arc.edges(target, 0x5a4e800, 0x64e72c0, 0x5a8c530)
     caller = 0x5a8c530
     x = target.body(caller)
     for off, va in [(0xbf, TREE), (0xdf, SLICE), (0xea, SLICE), (0x26c, SLICE)]:
         assert x[off] == 0xe8 and arc.destination(x, caller, off+1) == va
-        print("direct", hex(caller+off), x[off:off+5].hex(), hex(va))
+        print("direct", hex(caller+off), x[off:off+5].hex(), hex(va), flush=True)
     subprocess.run(["bash", str(HERE / "build.sh")], check=True)
     arc.OUT = Path("work/re001-subscriber-drops")
     src, repeat, single = map(arc.Build, ("first", "repeat", "single"))
     tag = "main..Subscriber$RP$$u5d$"
     sizes = [len(img.body(unique(img, tag))) for img in (single, src, repeat)]
-    print("slice one unit, two units, repeat", sizes)
+    print("slice one unit, two units, repeat", sizes, flush=True)
     assert sizes == [116, 330, 330]
     shim = unique(src, "IntoIter$LT$$u5b$u8$u3b$$u20$20$u5d$$C$main..Subscriber")
     code = src.body(shim)
@@ -87,7 +87,7 @@ def main():
                      (SLOW[2], src.slots[seen[SLOW[1]]])]:
         w, = [w for w in valid if w["start"] == dest]
         assert w["target_body_sha256"] == arc.digest(target.body(dest))
-        print("already registered", hex(dest), w["id"], "source/target", len(src.body(pc)), len(target.body(dest)))
+        print("already registered", hex(dest), w["id"], "source/target", len(src.body(pc)), len(target.body(dest)), flush=True)
     result = dict(target_sha256=arc.SHA, windows=records)
     files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: bytes(bodies)}
     overlaps = [w for w in valid if any(w["start"] < r["end"] and w["end"] > r["start"] for r in rows)]
@@ -102,7 +102,7 @@ def main():
         assert all(path.read_bytes() == data for path, data in files.items())
         assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
     print("four FDEs", len(bodies), "raw", sum(r["raw_equal_bytes"] for r in records),
-          "outside", sum(r["unmasked_equal_bytes"] for r in records))
+          "outside", sum(r["unmasked_equal_bytes"] for r in records), flush=True)
 
 
 if __name__ == "__main__":
