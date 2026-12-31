@@ -333,7 +333,7 @@ def verify(rustc,output):
                 compiled_source_controls=controls,native_operand_controls=counterexamples,
                 captured_binary_executed=False,target_code_identity_measured=False,
                 scope='Only newly compiled own Rust is interpreted. Original leaf and selected dispatcher2 forwarding; finite valid-buffer/null comparisons. No streaming API, other selectors, source/compiler provenance or whole-node equivalence claimed.')
-    (output/'rust-validation.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf8',newline='\n')
+    (output/'rust-validation.json').write_text(json.dumps(record,indent=2, allow_nan=False)+'\n',encoding='utf8',newline='\n')
     lines=['Own compiled Rust checksum, function-relative offsets; not original target code.']
     lines.extend(f'{i.address-0x100000:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)
     (output/'own-rust.capstone.txt').write_text('\n'.join(lines)+'\n',encoding='utf8',newline='\n')
@@ -345,4 +345,4 @@ if __name__=='__main__':
     parser.add_argument('--rustc',type=Path,required=True)
     parser.add_argument('--out-dir',type=Path,required=True)
     args=parser.parse_args();r=verify(args.rustc,args.out_dir)
-    print(json.dumps({n:r[n] for n in ('evaluation_counts','mismatches','own_object_reproducible')}))
+    print(json.dumps({n:r[n] for n in ('evaluation_counts','mismatches','own_object_reproducible')}, allow_nan=False))
