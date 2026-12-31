@@ -226,12 +226,16 @@ def render(result):
         if type(value) in (int, bool, type(None)):
             return
         if type(value) is list:
+            if len(path) > 100:
+                raise ValueError('render requires shallow evidence')
             if id(value) in path:
                 raise ValueError('render requires exact acyclic evidence')
             for item in value:
                 check(item, path + (id(value),))
             return
         if type(value) is dict:
+            if len(path) > 100:
+                raise ValueError('render requires shallow evidence')
             if id(value) in path:
                 raise ValueError('render requires exact acyclic evidence')
             for key, item in value.items():
