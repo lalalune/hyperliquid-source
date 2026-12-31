@@ -26,6 +26,26 @@ Every u64 -> double conversion in the binary uses the high-bit fixup
 (t = (v >> 1) | (v & 1); convert t; double it) when the sign bit is
 set; u64_to_double below is that conversion.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 MASK64 = (1 << 64) - 1
 MAGIC100 = 0x28F5C28F5C28F5C3
@@ -60,8 +80,8 @@ def _pinned(name, expected):
     # and suffix shifts the dump layout: rebound, decimal
     # output, priority labels, struct lanes or a suffixed
     # size spelled another value.
-    if type(globals().get(name)) is not type(expected) or \
-            globals().get(name) != expected:
+    if type(_get_strict(globals(), name)) is not type(expected) or \
+            _get_strict(globals(), name) != expected:
         raise ValueError("%s constant is not the pinned value" % name)
 
 
@@ -504,7 +524,7 @@ def parse_u64(text):
         value = (-value) & MASK64
     # 0x61d1630..0x61d1714: single suffix char at orig_str[consumed].
     if i < len(text):
-        shift = _PARSE_U64_SUFFIX_SHIFTS.get(text[i])
+        shift = _get_strict(_PARSE_U64_SUFFIX_SHIFTS, text[i])
         if shift is not None:
             value = (value << shift) & MASK64
     return value
