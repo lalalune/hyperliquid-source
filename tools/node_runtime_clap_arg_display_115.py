@@ -3181,7 +3181,7 @@ def build(out):
                "equivalent": equivalent, "cases_by_kind": counters, "binary_sha256": SHA256,
                "instructions_executed_distinct": len(coverage)}
     with open(os.path.join(out, "measure.json"), "w", newline="\n") as handle:
-        json.dump(summary, handle, indent=1, sort_keys=True)
+        json.dump(summary, handle, indent=1, sort_keys=True, allow_nan=False)
         handle.write("\n")
     return summary
 
@@ -3190,7 +3190,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
-    print(json.dumps(build(args.out), sort_keys=True))
+    print(json.dumps(build(args.out), sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
