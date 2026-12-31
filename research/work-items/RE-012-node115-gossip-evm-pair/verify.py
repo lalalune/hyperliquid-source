@@ -172,7 +172,7 @@ if __name__ == '__main__':
     ap.add_argument('--write',action='store_true')
     args = ap.parse_args()
     doc, source = verify(load_image(),args.build)
-    for name, expected in [('records.json',json.dumps(doc,indent=2)+'\n'), ('rebuilt.hex',source.hex()+'\n')]:
+    for name, expected in [('records.json',json.dumps(doc,indent=2, sort_keys=True)+'\n'), ('rebuilt.hex',source.hex()+'\n')]:
         if args.write:
             (HERE/name).write_text(expected)
         require((HERE/name).read_text()==expected,'evidence drift '+name)
