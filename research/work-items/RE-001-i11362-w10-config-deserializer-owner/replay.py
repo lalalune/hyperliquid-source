@@ -131,4 +131,4 @@ else:assert (PACK/'raw-evidence.txt').read_text()==rawtext,'raw evidence drift'
 text=json.dumps(result,indent=2,sort_keys=True)+'\n'
 if '--write' in sys.argv:(PACK/'measurements.json').write_text(text)
 else:assert (PACK/'measurements.json').read_text()==text,'measurement drift'
-print('PASS: target digest, FDE, full decode, caller scan, type chain, 17 fields, boundary controls and saved evidence')
+print('PASS: target digest, FDE, full decode, caller scan, type chain, 17 fields, boundary controls and saved evidence', flush=True)
