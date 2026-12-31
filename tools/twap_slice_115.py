@@ -2296,10 +2296,10 @@ def render(image, per_copy, rows_every, mutant_limit):
                    coverage=[dict(copy=c[1], bytes=c[3], instructions=c[4], stepped=c[5]) for c in coverage],
                    mutants=len(mutants), mutants_detected=detected_mutants, survivors=survivors,
                    variants=len(variants), variants_detected=detected_variants, controls=len(controls))
-    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True) + "\n"
+    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n"
     measure = dict(cases=total, negative_controls=negative, negative_detected=detected, mutants_tried=len(mutants),
                    mutants_survived=survivors)
-    files["measure.json"] = json.dumps(measure, indent=1, sort_keys=True) + "\n"
+    files["measure.json"] = json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
