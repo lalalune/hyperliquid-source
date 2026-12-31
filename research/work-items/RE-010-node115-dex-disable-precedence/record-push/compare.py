@@ -64,4 +64,4 @@ for kind in ['default','jemalloc']:
         struct.pack_into('<i',wrong,pos,dest+8-4-(start+pos))
         assert wrong!=target
     row['wrong_bindings_rejected']=len(bindings)
-print(json.dumps(out,indent=2))
+print(json.dumps(out,indent=2, sort_keys=True))
