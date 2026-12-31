@@ -506,7 +506,7 @@ def build_and_verify(write: bool = False, double_build: bool = False, test_rust:
     if write:
         (PACKET_DIR / "unlinked.bin").write_bytes(unlinked_blob)
         (PACKET_DIR / "placed.bin").write_bytes(placed_blob)
-        (PACKET_DIR / "comparison.json").write_text(json.dumps(comparison, indent=2) + "\n", encoding="utf-8")
+        (PACKET_DIR / "comparison.json").write_text(json.dumps(comparison, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     else:
         check((PACKET_DIR / "unlinked.bin").read_bytes() == unlinked_blob, "unlinked.bin mismatch on rebuild")
         check((PACKET_DIR / "placed.bin").read_bytes() == placed_blob, "placed.bin mismatch on rebuild")
@@ -568,7 +568,7 @@ def build_and_verify(write: bool = False, double_build: bool = False, test_rust:
     }
     with tempfile.NamedTemporaryFile(dir=work_dir, prefix="bridge-w5-reg-", suffix=".json", mode="w", delete=False) as tf:
         tf_path = Path(tf.name)
-        json.dump(staged_reg, tf)
+        json.dump(staged_reg, tf, sort_keys=True)
     try:
         cov = byte_progress.load_coverage(
             ROOT, tf_path.relative_to(ROOT).as_posix(),
