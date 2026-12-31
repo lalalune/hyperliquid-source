@@ -16,7 +16,7 @@ assert rows[0x44aee44]==('mov','rcx, r12')
 groups = child['groups']
 stops = ('bounds3','division','unwrap')
 for k,g in groups.items():
-    print(k,Counter(x[1][0] for x in g))
+    print(k,Counter(x[1][0] for x in g), flush=True)
 
 image = m.Image(base['data'])
 lay,machine = m.Layout(image),m.machine(image)
@@ -125,9 +125,9 @@ for i in range(1024):
     expected.append(' '.join(result))
     group = stage, out if stage!='return' else 'ok'
     if not counts[group]:
-        print(i,group,expected[-1])
+        print(i,group,expected[-1], flush=True)
     counts[group]+=1
-print(sorted(counts.items()))
+print(sorted(counts.items()), flush=True)
 assert len(counts)==7
 build = child['build']
 for level in (0,3):
