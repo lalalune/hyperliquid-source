@@ -155,7 +155,7 @@ def run():
                   frames=[frame_data(original), frame_data(frame)],
                   inputs={str(f.relative_to(ROOT)):digest(f.read_bytes()) for f in inputs})
     path = HERE/'evidence.json'
-    rendered = json.dumps(record, indent=2)+'\n'
+    rendered = json.dumps(record, indent=2, sort_keys=True)+'\n'
     if sys.argv[1:] == ['--write']:
         path.write_text(rendered)
     require(path.read_text() == rendered, "evidence drift")
