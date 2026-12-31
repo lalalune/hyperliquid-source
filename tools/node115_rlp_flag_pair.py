@@ -145,7 +145,7 @@ def collect(artifact, packet, objdump):
     for label,start,end,_ in FUNCTIONS:
         rows=decoded(data,secs,start,end)
         (packet/(label+".capstone.json")).write_bytes(
-            (json.dumps(rows,indent=2)+"\n").encode())
+            (json.dumps(rows,indent=2, allow_nan=False)+"\n").encode())
         command=[str(objdump),"-d","-Mintel","--insn-width=16",
                  "--start-address="+hex(start),"--stop-address="+hex(end),str(relative)]
         p=subprocess.run(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
@@ -157,7 +157,7 @@ def collect(artifact, packet, objdump):
              "gnuVersion":version.splitlines()[0],"capstoneBindingVersion":capstone.__version__,
              "sourceBase":"05bc2de303c05525b71e7e257426e741bc66a390",
              "normalizationMasks":[],"capturedCodeExecuted":False}
-    (packet/"records.json").write_bytes((json.dumps(records,indent=2)+"\n").encode())
+    (packet/"records.json").write_bytes((json.dumps(records,indent=2, allow_nan=False)+"\n").encode())
     return verify(data,packet)
 
 def main():
@@ -171,5 +171,5 @@ def main():
         if a.objdump is None: p.error("--collect requires --objdump")
         result=collect(a.artifact,a.packet,a.objdump)
     else: result=verify(a.artifact.read_bytes(),a.packet)
-    print(json.dumps(result,sort_keys=True))
+    print(json.dumps(result,sort_keys=True, allow_nan=False))
 if __name__=="__main__": main()
