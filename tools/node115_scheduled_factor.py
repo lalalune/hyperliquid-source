@@ -871,7 +871,7 @@ def collect(image):
         'limitations': ('Selected byte patterns and LSDA entries, not a complete x86 CFG, '
                         'concurrency proof, target execution, Rust implementation or equivalence.'),
     }
-    results['summary.json'] = (json.dumps(summary, indent=2, sort_keys=True) + '\n').encode()
+    results['summary.json'] = (json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
     return results
 
 
@@ -891,7 +891,7 @@ def main(argv=None):
     for name, content in result.items():
         (args.out / name).write_bytes(content)
     if comparison is not None:
-        print(json.dumps(comparison, indent=2, sort_keys=True))
+        print(json.dumps(comparison, indent=2, sort_keys=True, allow_nan=False))
     return 0
 
 
