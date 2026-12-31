@@ -10,4 +10,4 @@ for _ in range(2500):
 text='\n'.join(lines)+'\n';root=Path(__file__).resolve().parents[3];fixture=root/'src/node115-mid-market-plan/tests/date-vectors.txt'
 if '--write' in sys.argv:fixture.write_text(text)
 else:assert fixture.read_text()==text
-print(json.dumps({'cases':2500,'fixture_sha256':hashlib.sha256(text.encode()).hexdigest(),'reference':'Python proleptic Gregorian date; not target execution'},indent=2))
+print(json.dumps({'cases':2500,'fixture_sha256':hashlib.sha256(text.encode()).hexdigest(),'reference':'Python proleptic Gregorian date; not target execution'},indent=2, sort_keys=True))
