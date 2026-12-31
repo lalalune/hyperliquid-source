@@ -224,7 +224,7 @@ def generate(output: Path | None = None) -> dict:
     if output is not None:
         output.mkdir(parents=True, exist_ok=True)
         (output / "records.json").write_text(
-            json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return report
 
 
