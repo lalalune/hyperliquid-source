@@ -276,7 +276,7 @@ def main(root, write):
     data, info = HERE/"bodies.bin", HERE/"records.json"
     if write:
         data.write_bytes(bodies)
-        info.write_text(json.dumps({"records": records}, indent=2)+"\n")
+        info.write_text(json.dumps({"records": records}, indent=2, sort_keys=True)+"\n")
     need(data.read_bytes() == bodies and stable(json.loads(info.read_bytes())["records"]) ==
          stable(records), "archive")
 
