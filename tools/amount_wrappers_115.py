@@ -165,6 +165,13 @@ _MUTS = ('mode_half_up', 'digits7', 'swap_pair', 'div_1000',
 
 
 def _field(case, name):
+    # Only an exact dict is the documented record: a dict
+    # subclass can lie through __getitem__/__iter__ about the
+    # fields it spells (cf. hourly_line_framing_115 and
+    # slow_abci_block_sender_115 _exact_field, and the
+    # _exact_dict helpers in sibling models).
+    if type(case) is not dict:
+        raise Error('record must be an exact dict')
     # Only an exact str key is the documented case field:
     # `name in case` / case[name] also found a str-subclass
     # key hash-equal to dec/digits/index/pairs/table/asset/
