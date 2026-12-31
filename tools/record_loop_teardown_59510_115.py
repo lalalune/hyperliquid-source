@@ -87,6 +87,8 @@ def record_loop_teardown(holder):
         raise ValueError("records is not a list: %r" % (holder["records"],))
     if holder["buffer_size"] is None and holder["records"]:
         raise ValueError("null buffer with a non-empty range")
+    if len({id(r) for r in holder["records"]}) != len(holder["records"]):
+        raise ValueError("record is aliased in the range")
     ops = []
     for index, record in enumerate(holder["records"]):
         if type(record) is not list:
