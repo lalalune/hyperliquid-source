@@ -140,7 +140,7 @@ def table(head, rows):
 def files(world):
     return {'predictions.tsv': table(('window', 'field', 'rule', 'in #115', 'predicted', 'reason'), predictions(world)),
             'statics.tsv': table(('window', 'field', 'static', 'pointer at', 'function', 'compared', 'evidence'), statics(world)),
-            'rows.json': json.dumps(bodies(world), indent=1) + '\n'}
+            'rows.json': json.dumps(bodies(world), indent=1, sort_keys=True) + '\n'}
 
 
 def self_test(world):
