@@ -171,6 +171,8 @@ def main():
     parser.add_argument('--target', type=Path, default=TARGET)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     result, native = run(args.target)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'proof.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
