@@ -9,6 +9,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -428,7 +448,7 @@ def validate_native_imports(rels):
                 0x64ec7b8: 'posix_spawnp', 0x64ec7c0: '_exit', 0x64ec810: 'execvp',
                 0x64dffc8: '__errno_location'}
     for slot, name in expected.items():
-        row = rels.get(slot)
+        row = _get_strict(rels, slot)
         meta = None if row is None else row['symbol_metadata']
         expected_binding = 2 if name == 'pidfd_spawnp' else 1
         if (row is None or row['symbol'] != name or meta is None or meta['type'] != 2
@@ -667,8 +687,8 @@ def collect(data):
     index_by_start = {e['start']: e for e in indexed}
     funcs, bodies = [], []
     for role, start, end in FUNCTIONS:
-        fs = fde_by_start.get(start, [])
-        idx = index_by_start.get(start)
+        fs = _get_strict(fde_by_start, start, [])
+        idx = _get_strict(index_by_start, start)
         if len(fs) != 1 or fs[0]['end'] != end or idx is None or idx['fde'] != fs[0]['fde']:
             raise ValueError('selected FDE/index mismatch at ' + hex(start))
         raw = get(data, secs, start, end - start)
@@ -798,7 +818,7 @@ def collect(data):
         for kind in range(256):
             for flag in range(256):
                 decision, _ = select_mode(constants, kind, flag, program)
-                counts[decision] = counts.get(decision, 0) + 1
+                counts[decision] = _get_strict(counts, decision, 0) + 1
         exhaustive[program_type] = {'cases': sum(counts.values()), 'decisions': dict(sorted(counts.items()))}
 
     probes = []
