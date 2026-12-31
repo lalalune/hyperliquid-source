@@ -207,6 +207,8 @@ def model(nodes, start, budget):
         raise ValueError('nodes must be an exact dict')
     current = _exact_pointer(start, 'start')
     while True:
+        if current not in nodes:
+            raise ValueError('node pointer is not in the modelled memory')
         record = nodes[current]
         if type(record) is not tuple or len(record) != 2:
             raise ValueError('node record must be an exact (u16, next) tuple')
