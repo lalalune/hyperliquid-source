@@ -296,7 +296,7 @@ def audit(root, write):
     print("two builds agree, capacity, opcode and displacement controls passed")
     data = dict(target_sha256=sha(t.data), xrefs=calls, records=[row, *rows], helpers=helpers, collection_helpers=related,
                 gaps=gaps, controls=controls, growth=growth_path(root, t, units, measure))
-    for name, payload in (("bodies.bin", bodies), ("compiled.json", (json.dumps(data, indent=2)+"\n").encode())):
+    for name, payload in (("bodies.bin", bodies), ("compiled.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode())):
         if write:
             (HERE / name).write_bytes(payload)
         require((HERE / name).read_bytes() == payload, name)
