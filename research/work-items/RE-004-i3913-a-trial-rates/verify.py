@@ -23,6 +23,15 @@ SITES = {START: [41, 93, 127, 159, 211, 245, 277, 329, 363, 385], RATE: [29, 73,
 SHARD = ROOT / 'research/byte-windows/fees-a-trial-rates.json'
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(condition, message):
     if not condition:
         raise ValueError(message)
@@ -219,7 +228,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--build', action='store_true')
     args = parser.parse_args()
-    record = json.loads((HERE / 'records.json').read_text())
+    record = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_221_0104)
     objects = saved(record)
     if args.build:
         check(objects == build(), 'live build')
