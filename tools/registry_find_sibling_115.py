@@ -237,7 +237,7 @@ def hash_bytes(data, seed=HASH_SEED):
     """libstdc++ _Hash_bytes (MurmurHash64A, m 0xc6a4a7935bd1e995,
     r 47). Same implementation as tools/registry_create_115.py,
     verified there against the system libstdc++."""
-    if isinstance(data, str):
+    if type(data) is str:
         data = data.encode()
     if isinstance(data, memoryview):
         # A strided/reversed/multi-dimensional view would be gathered
