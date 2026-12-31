@@ -8,6 +8,26 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -39,7 +59,7 @@ def offset(section, va):
     # native address/size/offset fields, and va an exact address:
     # a bool/float va or a spelled section aliased the mapping.
     if type(section) is not dict or type(va) is not int or any(
-            type(section.get(k)) is not int
+            type(_get_strict(section, k)) is not int
             for k in ('address', 'size', 'offset')):
         raise ValueError('address outside section')
     if not section['address'] <= va < section['address'] + section['size']:
@@ -80,7 +100,7 @@ def model(a, b):
 def rel32_candidates(data, text_section):
     if type(data) not in (bytes, bytearray) or type(
             text_section) is not dict or any(
-            type(text_section.get(k)) is not int
+            type(_get_strict(text_section, k)) is not int
             for k in ('address', 'size', 'offset')):
         raise ValueError('unexpected .text mapping')
     lo, hi = text_section['offset'], text_section['offset'] + text_section['size']
