@@ -465,7 +465,7 @@ def place_and_verify(prior_windows: list[dict]) -> tuple[bytes, dict, dict]:
         "records": records,
     }
 
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
     delta = {
         "evidence_sha256": {
             f"{PACKET_REL}/placed.bin": sha256_hex(placed_bin),
@@ -497,7 +497,7 @@ def main() -> int:
         ]
 
     placed_bin, comparison, delta = place_and_verify(prior_windows)
-    comp_text = json.dumps(comparison, indent=2) + "\n"
+    comp_text = json.dumps(comparison, indent=2, sort_keys=True) + "\n"
     sm = comparison["summary"]
     log_text = (
         f"Packet: RE-011-i3918-evm-relocations-raw-equal (issue #3918, component evm)\n"
@@ -519,13 +519,13 @@ def main() -> int:
         (PACKET_DIR / "placed.bin").write_bytes(placed_bin)
         (PACKET_DIR / "comparison.json").write_text(comp_text, encoding="utf-8")
         (PACKET_DIR / "previous.json").write_text(
-            json.dumps({"schema_version": 1, "windows": prev_used}, indent=2) + "\n",
+            json.dumps({"schema_version": 1, "windows": prev_used}, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
         (PACKET_DIR / "offline.log").write_text(log_text, encoding="utf-8")
         delta_path = Path(args.delta_out)
         delta_path.parent.mkdir(parents=True, exist_ok=True)
-        delta_path.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        delta_path.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(log_text, end="")
         print(f"Wrote placed.bin, comparison.json, previous.json, offline.log, and {delta_path}")
         return 0
