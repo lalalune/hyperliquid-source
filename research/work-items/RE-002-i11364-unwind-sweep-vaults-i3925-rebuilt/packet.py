@@ -283,7 +283,7 @@ def freeze(out, objects):
         blob += src
     doc = dict(schema_version=1, target="node115", target_sha256=base.SHA, objects=rows)
     (out / "objects.bin").write_bytes(blob)
-    (out / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (out / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
 
 def write(out, components):
@@ -361,7 +361,7 @@ def verify():
     counts = check_unwind(elf, rows, records)
     objects, blob = json.loads((HERE / "records.json").read_text())["objects"], (HERE / "objects.bin").read_bytes()
     total = check_objects(target, objects, blob)
-    copy = lambda x: json.loads(json.dumps(x))
+    copy = lambda x: json.loads(json.dumps(x, sort_keys=True))
     # Controls: one changed bit in every object, relocation and unwind record.
     for k, o in enumerate(objects):
         bad = bytearray(blob)
@@ -418,7 +418,7 @@ def main():
     if a.rebuilt:
         rebuilt(a.rebuilt)
     if a.shard:
-        (ROOT / SHARD).write_text(json.dumps(shard(), separators=(",", ":")) + "\n")
+        (ROOT / SHARD).write_text(json.dumps(shard(), separators=(",", ":"), sort_keys=True) + "\n")
     verify()
 
 
