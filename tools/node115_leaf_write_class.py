@@ -44,7 +44,7 @@ def check(name, cond, detail=""):
 
 def strict_count(path):
     n = 0
-    with open(path) as f:
+    with open(path, newline="\n") as f:
         for line in f:
             if STRICT_PAT.match(line):
                 n += 1
@@ -119,7 +119,7 @@ def main():
     check("binary size", len(data) == EXPECT_SIZE, f"got {len(data)}")
     check("binary sha256", hashlib.sha256(data).hexdigest() == EXPECT_SHA)
 
-    with open(RECORDS) as f:
+    with open(RECORDS, newline="\n") as f:
         rec = json.load(f)
     exhibits = rec["exhibits"]
     total_b = 0
@@ -137,7 +137,7 @@ def main():
         out = subprocess.run(["objdump", "-d", f"--start-address={hex(a)}",
                               f"--stop-address={hex(b)}", BIN],
                              capture_output=True, text=True).stdout
-        saved = open(os.path.join(PACKET, name + ".objdump.txt")).read()
+        saved = open(os.path.join(PACKET, name + ".objdump.txt"), newline="\n").read()
         check(f"{name} objdump regeneration", strip_header(out) == strip_header(saved))
         total_b += b - a
         total_s += e["strict"]
@@ -228,7 +228,7 @@ def main():
     claimed = []
     for p in sorted(paths):
         try:
-            with open(p) as f:
+            with open(p, newline="\n") as f:
                 prior = json.load(f)
         except Exception:
             continue
@@ -243,7 +243,7 @@ def main():
     print(f"INFO claimed ranges scanned: {len(uniq)}")
 
     # MANIFEST entries (sha256 of every listed file, MANIFEST itself excluded)
-    man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
+    man = open(os.path.join(PACKET, "MANIFEST.sha256"), newline="\n").read().splitlines()
     n_entries = 0
     for line in man:
         line = line.strip()
