@@ -37,6 +37,15 @@ OPERANDS = [(int(a, 0), off, int(s, 0)) for a, off, s in CASES['operands']]
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def stable(name):
     """A symbol without the hashes that depend on the path of the checkout."""
     name = re.sub(r'17h[0-9a-f]{16}E', '17h<hash>E', name)
@@ -306,7 +315,7 @@ def fields_of(records, node):
 
 
 def load():
-    return json.loads((HERE / 'records.json').read_text())
+    return json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_223_0204)
 
 
 def check(records, node, tables=True):
