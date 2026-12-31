@@ -219,7 +219,7 @@ def audit(out, write):
         raise AssertionError("swapped writer accepted")
     print("Rejected changed opcode, detected destination change and rejected wrong replay writer.")
     result = dict(target_sha256=sha(t.data), records=records)
-    for name, data in (("bodies.bin", raw), ("compiled.json", (json.dumps(result, indent=2)+"\n").encode())):
+    for name, data in (("bodies.bin", raw), ("compiled.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode())):
         path = HERE / name
         if write:
             path.write_bytes(data)
