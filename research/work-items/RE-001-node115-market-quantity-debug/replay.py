@@ -78,7 +78,7 @@ def refs(obj, sec):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -168,7 +168,7 @@ def run(out):
         support[hex(addr)] = dict(symbol=child, comparison=result, relocations=ops,
                                   source_hex=cs.data().hex(), target_sha256=sha(read(addr, size)))
         helpers[addr] = child
-        print("helper", hex(addr), size, "checked", len(ops), "operands")
+        print("helper", hex(addr), size, "checked", len(ops), "operands", flush=True)
     rows, blob = [], b""
     for a in sorted(selected):
         name = selected[a]
@@ -213,7 +213,7 @@ def run(out):
                 assert str(e) in ("extent", "instruction", "destination")
             else:
                 raise AssertionError("accepted mutation")
-        print(hex(a), hex(a+n), sha(raw), metrics, "rejected", n+1)
+        print(hex(a), hex(a+n), sha(raw), metrics, "rejected", n+1, flush=True)
         rows.append(dict(start=a, end=a+n, fde=fde["fde"], source_offset=len(blob), symbol=name,
                          target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics,
                          relocations=fields, frames=frames(obj, sec, fde, image), witness=witnesses[a]))
@@ -230,7 +230,7 @@ def run(out):
                 assert str(e) == "destination"
             else:
                 raise AssertionError("accepted swapped market")
-    print("eight exchanged market assignments rejected")
+    print("eight exchanged market assignments rejected", flush=True)
     return blob, dict(target_sha256=prior.SHA, records=rows, helpers=support, source_sha256=sha((HERE/"qty.rs").read_bytes()))
 
 
