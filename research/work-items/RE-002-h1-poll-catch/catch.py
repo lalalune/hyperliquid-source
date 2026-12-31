@@ -155,7 +155,7 @@ def main():
                   'LSDA', len(r['lsda'])//2 if 'lsda' in r else 'unchecked')
     doc = dict(target_sha256=SHA, records=[record], control=control,
                no_standalone_poll_catch=['i13orig-a/2', 'i13io-a/3', 'i13io-b/3'])
-    for path, data in [('catch.bin', code), ('records.json', (json.dumps(doc, indent=1)+'\n').encode())]:
+    for path, data in [('catch.bin', code), ('records.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (HERE/path).write_bytes(data)
         else:
