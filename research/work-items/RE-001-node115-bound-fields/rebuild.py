@@ -216,7 +216,7 @@ def verify(t, image, built, swapped, sites, ctors):
             swapped_size=len(other), swapped_sha256=sha(other)))
         bodies.extend(code)
     print("bytes", len(bodies), "tables", len(loops.TABLES), "slots", sum(len(r["fields"]) for r in ROOTS.values()))
-    return bytes(bodies), json.dumps(doc, default=bytes.hex, indent=2).encode()+b"\n"
+    return bytes(bodies), json.dumps(doc, default=bytes.hex, indent=2, sort_keys=True).encode()+b"\n"
 
 
 if __name__ == "__main__":
