@@ -15,7 +15,7 @@ with contextlib.redirect_stdout(log):
 assert log.getvalue() == (prev / "offline.txt").read_text()
 h, ctx = pool["h"], pool["ctx"]
 s = h["spawn"]
-print(ctx["digest"], "pool replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
+print(ctx["digest"], "pool replay", hashlib.sha256(log.getvalue().encode()).hexdigest(), flush=True)
 sequence, route = s["sequence"], s["route"]
 edge, slot = h["edge"], h["slot"]
 h["record"](0x5cf3fe0, 0x5cf4536, "rust-tls-rt-vendored-crates")
@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["rustc", "--edition=2021", "--test", "detach.rs", "-o", exe],
                    cwd=root, check=True)
     assert "2 passed; 0 failed" in subprocess.check_output([exe, "--test-threads=1"], text=True)
-print("18 moved cases plus 7 optional cases passed")
+print("18 moved cases plus 7 optional cases passed", flush=True)
 base = 0x5cf3570
 body = h["record"](base, 0x5cf35e1, "rsc")
 cleanup = s["landing"](base, 0xca6ed8 + 0x72d808)
@@ -59,10 +59,10 @@ specs = [(13, 9, "pthread_detach", 0x64dfe50), (31, 9, "first", 0x64dfe58),
          (103, 4, h["resume"], 0x63f0a50), (109, 9, h["panic"], 0x64df4c0)]
 h["compare"](elf, ".text.detach", base, body, specs)
 raw = elf.get_section_by_name(".gcc_except_table.detach").data()
-print("object LSDA", raw.hex())
+print("object LSDA", raw.hex(), flush=True)
 assert raw == ctx["lsda"](base)[0]
 for i in range(len(raw)):
     bad = bytearray(raw)
     bad[i] ^= 1
     assert bad != raw
-print(len(raw), "LSDA controls")
+print(len(raw), "LSDA controls", flush=True)
