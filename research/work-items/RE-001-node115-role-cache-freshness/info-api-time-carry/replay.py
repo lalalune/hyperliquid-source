@@ -11,8 +11,8 @@ node = 'artifacts/node/115/hl-node'
 elf = Path(node).read_bytes()
 digest = hashlib.sha256(elf).hexdigest()
 assert __debug__ and digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-print('RE-012 #3921 Linux x86-64 #115', digest)
-print(sys.version.split()[0], cs.__version__, subprocess.check_output(['rustc','-V'], text=True).strip())
+print('RE-012 #3921 Linux x86-64 #115', digest, flush=True)
+print(sys.version.split()[0], cs.__version__, subprocess.check_output(['rustc','-V'], text=True).strip(), flush=True)
 index = Path('work/index/node-115-fde.tsv').read_text().splitlines()
 rela = subprocess.check_output(['readelf','-rW',node], text=True).splitlines()
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
@@ -20,18 +20,18 @@ md.detail = True
 ops = {}
 for begin, end in [(0x2969e50,0x296a38d),(0x162a9a0,0x162ab02),(0x16290d0,0x16292fc)]:
     row, = [x for x in index if x.startswith(f'{begin:#x}\t{end:#x}\t')]
-    print(row)
+    print(row, flush=True)
     for ins in md.disasm(elf[begin-4096:end-4096],begin):
         ops[ins.address] = ins
         if begin == 0x162a9a0 or 0x296a11b <= ins.address < 0x296a25c:
-            print(f'{ins.address:x}', ins.bytes.hex(), ins.mnemonic, ins.op_str or "-")
+            print(f'{ins.address:x}', ins.bytes.hex(), ins.mnemonic, ins.op_str or "-", flush=True)
     assert ins.address+ins.size == end
 for site, dest in [(0x296a150,0x162a9a0),(0x296a1c8,0x16290d0)]:
     call = ops[site]
     slot = site + call.size + call.disp
     row, = [x for x in rela if x.startswith(f'{slot:016x} ')]
     assert call.mnemonic == 'call' and 'R_X86_64_RELATIVE' in row and int(row.split()[-1],16)==dest
-    print(row)
+    print(row, flush=True)
 
 def imm(va):
     return ops[va].operands[-1].imm
@@ -45,7 +45,7 @@ assert imm(0x162aa0c) & 0xffffffff == 2**32-unit
 fallback = 0x296a20d + ops[0x296a206].disp
 clock = struct.Struct('<iII')
 maximum = clock.unpack_from(elf,fallback)
-print('fallback',hex(fallback),elf[fallback:fallback+12].hex(),maximum)
+print('fallback',hex(fallback),elf[fallback:fallback+12].hex(),maximum, flush=True)
 # Only 0 or one day of excess is reachable. Check both caller guards and
 # the multiply-high division for precisely those inputs.
 for excess in (0,day):
@@ -76,13 +76,13 @@ for year in (-401,-1,0,99,399,1999,2024,262142):
                     for count in (60,61):
                         retained = count if date==now[0] and second//3600==now[1]//3600 else 0
                         expected.append(255 if count>=threshold and expiry>now else retained)
-print('clocks',len(inputs)//48,'old test stub incorrect expiries',old_errors)
+print('clocks',len(inputs)//48,'old test stub incorrect expiries',old_errors, flush=True)
 with tempfile.TemporaryDirectory() as tmp:
     probe = Path(tmp)/'probe'
     subprocess.run(['rustc','--edition=2021','-O',str(Path(__file__).with_name('check.rs')),'-o',probe],check=True)
     result = subprocess.check_output([probe],input=inputs)
     assert result == expected
-    print('expiry records',len(result)//14,'decisions',len(result)//7,'zero mismatches',hashlib.sha256(result).hexdigest())
+    print('expiry records',len(result)//14,'decisions',len(result)//7,'zero mismatches',hashlib.sha256(result).hexdigest(), flush=True)
     src = Path('src/info-api/src/role_cache.rs').read_text()
     driver = Path(__file__).with_name('check.rs').read_text()
     local = Path(tmp)/'check.rs'
@@ -96,4 +96,4 @@ with tempfile.TemporaryDirectory() as tmp:
         bad = subprocess.check_output([probe],input=inputs)
         errors = sum(bad[i:i+14]!=expected[i:i+14] for i in range(0,len(expected),14))
         assert errors
-        print('rejected',mutation,'incorrect records',errors)
+        print('rejected',mutation,'incorrect records',errors, flush=True)
