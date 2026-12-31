@@ -16,6 +16,23 @@ from elf_index import sections
 from fde_extents import fde_extents
 
 
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / 'artifacts/node/115/hl-node'
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -377,7 +394,7 @@ def _require_fields(obj, *names):
     # path with a raw AttributeError instead of the ValueError
     # every other malformed state gets. Preflight before reading.
     for name in names:
-        if getattr(obj, name, _MISSING) is _MISSING:
+        if _getattr_strict(obj, name, _MISSING) is _MISSING:
             raise ValueError("state is missing field %r" % name)
 
 
