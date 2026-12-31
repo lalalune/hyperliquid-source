@@ -69,7 +69,7 @@ record = dict(target_sha256=r["digest"], start=start, end=end, size=len(body), f
               source_sha256=sha256(source.read_bytes()).hexdigest(), body_sha256=sha256(body).hexdigest(),
               compiler_offset=0, compiler_hex="compiler.hex", raw_equal=True, masks=[], relocations=[],
               caller=0x2e145c8, builds=2, slice_pair_control_size=len(negative))
-for name, content in [("compiler.hex",body.hex()),("body.json",json.dumps(record,indent=2))]:
+for name, content in [("compiler.hex",body.hex()),("body.json",json.dumps(record,indent=2, sort_keys=True))]:
     path = packet / name
     if sys.argv[2:] == ["--emit"]:
         path.write_text(content+"\n")
