@@ -197,7 +197,11 @@ def resolve_target_binary() -> Path:
 
 
 def find_rel32_sites(data: bytes, secs: dict, target_va: int, opcode: bytes) -> list:
+    if not opcode:
+        raise ValueError("empty opcode")
     text = secs[".text"]
+    if not (0 <= text["offset"] and 0 <= text["size"] and text["offset"] + text["size"] <= len(data)):
+        raise ValueError(".text section outside the binary")
     tva = text["address"]
     tbytes = data[text["offset"]:text["offset"] + text["size"]]
     oplen = len(opcode)
@@ -217,6 +221,8 @@ def find_rel32_sites(data: bytes, secs: dict, target_va: int, opcode: bytes) -> 
 
 def find_rela_dyn_refs(data: bytes, secs: dict, target_va: int) -> list:
     rela = secs[".rela.dyn"]
+    if rela["size"] % 24 or not (0 <= rela["offset"] and 0 <= rela["size"] and rela["offset"] + rela["size"] <= len(data)):
+        raise ValueError(".rela.dyn is not a whole number of entries inside the binary")
     slots = []
     for o in range(rela["offset"], rela["offset"] + rela["size"], 24):
         r_offset, r_info, r_addend = struct.unpack_from("<QQq", data, o)
@@ -297,7 +303,11 @@ def check_provenance(data: bytes, secs: dict) -> dict:
         raise ValueError(f"Unexpected provenance: e8={direct}, e9={tail}, rela={rela_refs}")
 
     _, fdes, _ = fde_extents(data)
-    by_start = {f["start"]: (i, f) for i, f in enumerate(fdes)}
+    by_start = {}
+    for i, f in enumerate(fdes):
+        if f["start"] in by_start:
+            raise ValueError(f"duplicate FDE start 0x{f['start']:x}")
+        by_start[f["start"]] = (i, f)
     idx, fde = by_start.get(TARGET_VA, (None, {}))
     got = (idx, fde.get("end"), fde.get("fde"), fde.get("cie"), fde.get("lsda"))
     if got != (TARGET_FDE_IDX, TARGET_END, TARGET_FDE_VA, TARGET_CIE_VA, None):
