@@ -2040,7 +2040,7 @@ class Machine:
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
         elif op == "vevexvnniint16bcastmask":
             src1 = vec_read(self, row.cc, 16)
-            src2 = src_read(self, row.b, 16)
+            src2 = src_read(self, row.b, 4)
             size = 4
             lane = src2 & ((1 << (8 * size)) - 1)
             src2 = pack_lanes([lane] * (16 // size), size)
