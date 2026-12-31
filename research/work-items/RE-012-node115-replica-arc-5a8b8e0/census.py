@@ -111,7 +111,7 @@ def main():
         require(source['body'] == other['source']['model']['body'], 'twin code')
         require(replica.readers.maps.same(source, image.read(twin, image.fdes[twin]-twin)),
                 'twin outside fields')
-    payload = json.dumps(dict(target_sha256=replica.readers.SHA, slots=slots, records=rows), indent=2) + '\n'
+    payload = json.dumps(dict(target_sha256=replica.readers.SHA, slots=slots, records=rows), indent=2, sort_keys=True) + '\n'
     bodies = b''.join(bytes.fromhex(r['source']['model']['body']) for r in rows)
     if args.write:
         report.write_text(payload)
