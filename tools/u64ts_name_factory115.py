@@ -134,6 +134,23 @@ import struct
 import subprocess
 from pathlib import Path
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 )
@@ -633,7 +650,7 @@ def verify(binary_path):
         if case["kind"] != "factory":
             continue
         token = case["a_hex"]
-        runs.setdefault(token, []).append(case)
+        _setdefault_strict(runs, token, []).append(case)
     for token, run in runs.items():
         fac = Factory(bytes.fromhex(token))
         for i, case in enumerate(run):
