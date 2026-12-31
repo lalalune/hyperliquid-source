@@ -53,9 +53,9 @@ def _qword(value, name):
 
 
 def _byte(value, name):
-    if type(value) is not int:
-        raise ValueError("%s must be an exact integer" % name)
-    return value & 0xFF
+    if type(value) is not int or not 0 <= value <= 0xFF:
+        raise ValueError("%s must be an exact byte" % name)
+    return value
 
 
 def _exact_str(value, name):
