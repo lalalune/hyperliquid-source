@@ -195,7 +195,7 @@ def main():
                     'helper differences')
             print('equal outside helper RELA, destinations not checked')
     doc = dict(component='risk', target_sha256=elf.TARGET_SHA256, records=records)
-    for name, content in [('bodies.bin', bodies), ('records.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, content in [('bodies.bin', bodies), ('records.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(content)
         require((HERE/name).read_bytes() == content, name)
