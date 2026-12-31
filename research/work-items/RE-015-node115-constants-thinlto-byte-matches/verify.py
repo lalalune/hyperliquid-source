@@ -616,7 +616,7 @@ def main() -> int:
     if args.generate:
         recs, bodies = build_records(data, target_dir=args.target_dir)
         BODIES_PATH.write_bytes(bodies)
-        RECORDS_PATH.write_text(json.dumps(recs, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(recs, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         s = recs["summary"]
         print(
             f"Generated {s['windows']} new windows ({s['total_bytes']} B, "
