@@ -162,7 +162,7 @@ def main():
         summary.update(originals_unchanged=False, tools_unchanged=False, integrity_failure=str(error))
     summary['passed'] = 'failure' not in summary and len(summary['variants']) == 10 and all(x['detected'] for x in summary['variants']) and summary['originals_unchanged'] and summary['tools_unchanged']
     save(output / 'RESULTS.json', summary)
-    print(json.dumps({'passed': summary['passed'], 'detected': sum(x['detected'] for x in summary['variants']), 'variants': len(summary['variants'])}))
+    print(json.dumps({'passed': summary['passed'], 'detected': sum(x['detected'] for x in summary['variants']), 'variants': len(summary['variants'])}, sort_keys=True))
     return 0 if summary['passed'] else 1
 
 
