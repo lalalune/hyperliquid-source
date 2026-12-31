@@ -12,6 +12,26 @@ import json
 import os
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import elf_index  # noqa: E402
@@ -118,7 +138,7 @@ class Memory:
     def _page(self, addr, write):
         _require_fields(self, "image", "pages")
         key = addr >> 12
-        page = self.pages.get(key)
+        page = _get_strict(self.pages, key)
         if page is None:
             if write:
                 try:
@@ -136,7 +156,7 @@ class Memory:
         while n:
             lo = addr & 4095
             take = min(n, 4096 - lo)
-            page = self.pages.get(addr >> 12)
+            page = _get_strict(self.pages, addr >> 12)
             out += page[lo:lo + take] if page is not None else self.image.read(addr, take)
             addr, n = addr + take, n - take
         return bytes(out)
@@ -537,7 +557,7 @@ def call_fn(opnd, nxt):
 
     def f(cpu):
         slot = ea(cpu)
-        name = SLOTS.get(slot)
+        name = _get_strict(SLOTS, slot)
         if name is None:
             raise EmuError('call through unknown slot %#x' % slot)
         cpu.hook(name, slot)
@@ -1087,7 +1107,7 @@ def generate(binary, out_dir, env_count=6600, argv_count=2400):
     for start, end in sorted(extents.items()):
         for va, n, text, hexb in disassemble(image, start, end):
             lines_insn.append('%#x\t%d\t%s\t%s' % (va, n, text, hexb))
-            form_counts[text] = form_counts.get(text, 0) + 1
+            form_counts[text] = _get_strict(form_counts, text, 0) + 1
     write(out_dir, 'instructions.tsv', '\n'.join(lines_insn) + '\n')
     # hook slots
     slot_rows = ['slot_va\tmodel\tslot_bytes_in_file']
