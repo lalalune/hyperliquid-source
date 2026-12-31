@@ -170,7 +170,7 @@ def main():
     doc = dict(node115=digest(data), rust_source=digest((HERE/'guard.rs').read_bytes()),
                links={hex(k): hex(v) for k, v in LINKS.items()}, records=[rec],
                helpers=[r for _, r in result[1:]])
-    raw = (json.dumps(doc, indent=2)+'\n').encode()
+    raw = (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()
     for name, content in [('census.json',raw), ('bodies.bin',body)]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(content)
