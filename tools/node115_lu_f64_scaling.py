@@ -56,6 +56,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SLUG = "RE-001-node115-lu-f64-scaling"
 ROOT = Path(__file__).resolve().parents[1]
@@ -1755,7 +1775,7 @@ def _validate_tables():
         _range_pair(start, end, "family member")
         _va(fde_va, "family FDE"); _va(lsda, "family LSDA")
         _int(calls, "family calls", 0, 1 << 32)
-        if CENSUS_COUNTS.get(start) != calls:
+        if _get_strict(CENSUS_COUNTS, start) != calls:
             raise ValueError("census count is not exact")
         if len(sites) != 5 or list(sites) != sorted(sites) \
                 or any(not start <= s < end for s in sites):
@@ -1800,7 +1820,7 @@ def _validate_records(rec):
     _exact_keys(rec, list(EXPECTED_RECORDS), "records")
     if rec != EXPECTED_RECORDS:
         for key in EXPECTED_RECORDS:
-            if rec.get(key) != EXPECTED_RECORDS[key]:
+            if _get_strict(rec, key) != EXPECTED_RECORDS[key]:
                 raise ValueError("records.json %s is not exact" % key)
         raise ValueError("records.json is not exact")
     _require(rec["target_sha256"] == BINARY_SHA256
@@ -2052,7 +2072,7 @@ def _location_at(data, secs, rel, slot):
     if type(rel) is not dict:
         raise ValueError("relocations must be an exact dict")
     _va(slot, "Location slot")
-    addend = rel.get(slot)
+    addend = _get_strict(rel, slot)
     if addend is None:
         return None
     try:
@@ -2260,7 +2280,7 @@ def _eh_frame_records(data, sections):
             cies[rec_va] = cie
         else:
             cie_va = rec_va + 4 - cie_delta
-            cie = cies.get(cie_va)
+            cie = _get_strict(cies, cie_va)
             if cie is None:
                 raise ValueError(
                     "FDE at %#x names no preceding CIE" % rec_va)
@@ -2429,7 +2449,7 @@ def verify(data=None):
                     'bytes_hex']:
                 raise ValueError(
                     f"FDE record bytes changed for {owner['role']}")
-            cie = cies.get(fde['cie'])
+            cie = _get_strict(cies, fde['cie'])
             if cie is None or cie['bytes'].hex() != owner[
                     'frames']['cie']['bytes_hex']:
                 raise ValueError(
@@ -2472,7 +2492,7 @@ def verify(data=None):
         rel = _rela_relative(data, secs)
         for rec in record['location_records']:
             slot = int(rec['slot'], 16)
-            if rel.get(slot) != int(rec['rela_addend'], 16):
+            if _get_strict(rel, slot) != int(rec['rela_addend'], 16):
                 raise ValueError(
                     f"Location relocation changed for {rec['slot']}")
             if _read_cstr(data, secs, rel[slot]) != rec['string']:
@@ -2560,7 +2580,7 @@ def verify(data=None):
         fde = _fde_at(fdes, target)
         if fde is None or fde["end"] != hi:
             raise ValueError("call target FDE changed for %s" % name)
-        info, addend = rows.get(slot, (None, None))
+        info, addend = _get_strict(rows, slot, (None, None))
         if info is None:
             raise ValueError(
                 "call target GOT slot has no relocation: %s" % name)
