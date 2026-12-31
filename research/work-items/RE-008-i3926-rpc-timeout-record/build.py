@@ -115,7 +115,7 @@ def main():
         if args.controls:
             for many, link in controls:
                 check.control(link, many=many)
-    for name, contents in (("writer.bin", raw), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, contents in (("writer.bin", raw), ("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         path = HERE / name
         if args.write:
             path.write_bytes(contents)
