@@ -160,7 +160,7 @@ if __name__ == "__main__":
     assert (x, k, add) == (0xa6, 4, -4)
     assert "7any_num" in (symbol.name or owner.sections[symbol["st_shndx"]].name)
     print("no rlib consumer", len(control[1]),key.sha(control[1]))
-    for name, blob in [("bodies.bin",pool),("census.json",json.dumps(doc,indent=2).encode()+b"\n")]:
+    for name, blob in [("bodies.bin",pool),("census.json",json.dumps(doc,indent=2, sort_keys=True).encode()+b"\n")]:
         if args.write:
             (P/name).write_bytes(blob)
         assert (P/name).read_bytes() == blob
