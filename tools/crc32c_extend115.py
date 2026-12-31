@@ -275,6 +275,8 @@ def verify(data):
 
 def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     """Deterministic (crc_in, data) cases: boundary lengths, then random."""
+    if type(count) is not int or count < 0 or type(seed) is not int:
+        raise ValueError('generate_cases requires exact non-negative int count and int seed')
     rng = random.Random(seed)
     cases = []
     for length in BOUNDARY_LENGTHS:
