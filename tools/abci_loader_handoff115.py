@@ -984,5 +984,5 @@ if __name__ == '__main__':
     try:
         main()
     except (OSError, ValueError, struct.error) as error:
-        print('abci_loader_handoff115:', error, file=sys.stderr)
+        print('abci_loader_handoff115:', error, file=sys.stderr, flush=True)
         raise SystemExit(1)
