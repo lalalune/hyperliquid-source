@@ -249,6 +249,8 @@ class Evidence(unittest.TestCase):
         self.assertEqual(json.loads(files['measure.json'])['cases'], summary['cases'])
 
     def test_manifest_hashes(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/bridge-state-serializer-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'callee-roles.tsv', 'cases-sample.tsv', 'functions.tsv', 'instructions.tsv', 'key-literals.tsv', 'measure.json', 'negative-controls.tsv', 'paths.tsv', 'ring-classes.tsv', 'ring-descriptors.tsv', 'state-accesses.tsv', 'summary.json'])
         lines = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
         names = set()
         for line in lines:
