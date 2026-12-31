@@ -83,18 +83,37 @@ def decode(image, va):
     if va in image.cache:
         return image.cache[va]
     raw = image.read(va, 16)
+    # Legacy prefixes may repeat and appear in any order, and a REX
+    # byte not immediately before the opcode is ignored.
+    legacy = (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65, 0xf2, 0xf3)
+    prefixes = []
     i = 0
-    while raw[i] in (0x66, 0xf3):
+    while i < len(raw):
+        if raw[i] in legacy:
+            prefixes.append(raw[i])
+            i += 1
+        elif 0x40 <= raw[i] <= 0x4f and i + 1 < len(raw) and raw[i + 1] in legacy:
+            i += 1  # ignored REX
+        else:
+            break
+    rex = 0
+    if i < len(raw) and 0x40 <= raw[i] <= 0x4f:
+        rex = raw[i]
         i += 1
-    if 0x40 <= raw[i] <= 0x4f:
-        i += 1
+    if i >= len(raw):
+        return _base_decode(image, va)
     op = raw[i]
+    if op in (0x84, 0xfe) and any(p in (0x67, 0x64, 0x65) for p in prefixes) \
+            and i + 1 < len(raw) and raw[i + 1] >> 6 != 3:
+        raise Reject('address-size/FS/GS prefix with a memory operand at 0x%x' % va)
     if op in (0x84, 0xfe):
-        mod = bytearray(raw)
-        mod[i] = 0x85 if op == 0x84 else 0xff
-        ins = _base_decode(_Fake(bytes(mod)), va)
+        # Canonicalise away the legacy/ignored-REX sequence the base
+        # decoder does not scan, then restore the true length/raw.
+        canon = bytes(([rex] if rex else []) + [0x85 if op == 0x84 else 0xff]) + raw[i + 1:]
+        ins = _base_decode(_Fake(canon), va)
         if op == 0xfe and ins.op not in ('inc', 'dec'):
             raise Reject('unsupported fe form at 0x%x' % va)
+        ins.length += i - (1 if rex else 0)
         ins.size, ins.raw = 1, bytes(raw[:ins.length])
     elif op == 0x3c:
         ins = base.Insn(va=va, length=i + 2, raw=bytes(raw[:i + 2]), op='cmp', rm=('reg', 0), imm=raw[i + 1],
@@ -103,6 +122,8 @@ def decode(image, va):
         ins = base.Insn(va=va, length=i + 2, raw=bytes(raw[:i + 2]), op='ud2', size=0)
     else:
         return _base_decode(image, va)
+    if ins.length > 15:
+        raise Reject('instruction over the 15-byte length limit at 0x%x' % va)
     image.cache[va] = ins
     return ins
 
