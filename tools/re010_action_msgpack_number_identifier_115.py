@@ -34,6 +34,23 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -96,7 +113,7 @@ class Image:
         _, fdes = eh_frame_records(data)
         self.fde = {}
         for f in fdes:
-            self.fde.setdefault(f['start'], []).append(f)
+            _setdefault_strict(self.fde, f['start'], []).append(f)
 
     def off(self, va, n=1):
         _require_fields(self, 'secs')
