@@ -513,7 +513,7 @@ def record_contradiction(root, question_id, *, url, summary, against_review_url)
         "status": "open",
     })
     row["contradictions"] = contradictions
-    path.write_text(json.dumps(row, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(row, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
     return load_questions(root)
 
 
@@ -840,7 +840,7 @@ def refresh_ownership(root=ROOT):
     # so a refused refresh leaves the previous snapshot byte-unchanged.
     validate_ownership_snapshot(result)
     path = root / "research/questions/ownership-snapshot.json"
-    path.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
     print(f"Fetched read-only GitHub ownership context for {len(issues)} issues and {len(pulls)} pull requests.")
 
 
