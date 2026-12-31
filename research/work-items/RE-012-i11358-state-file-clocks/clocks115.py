@@ -166,7 +166,7 @@ BLOCKS = """
 
 def action(kind, args, plain=o.action):
     if kind == "long":
-        return json.dumps({"type": "cancel", "cancels": [{"a": int(args[0]), "o": 1}] * (MAX_ROWS + 1)}, separators=(",", ":"))
+        return json.dumps({"type": "cancel", "cancels": [{"a": int(args[0]), "o": 1}] * (MAX_ROWS + 1)}, separators=(",", ":"), sort_keys=True)
     return plain(kind, args)
 
 
@@ -262,7 +262,7 @@ list    T cancel 0:999
 """.strip().splitlines()
 AGENT = {"type": "approveAgent", "hyperliquidChain": "Testnet", "signatureChainId": "0x66eee", "agentAddress": o.hexed(b"\x5a" * 20), "agentName": None}
 SIGNERS = {"authorizedUsers": [o.hexed(o.B), o.hexed(o.C)], "threshold": 2}
-CONVERT = {"type": "convertToMultiSigUser", "hyperliquidChain": "Testnet", "signatureChainId": "0x66eee", "signers": json.dumps(SIGNERS)}
+CONVERT = {"type": "convertToMultiSigUser", "hyperliquidChain": "Testnet", "signatureChainId": "0x66eee", "signers": json.dumps(SIGNERS, sort_keys=True)}
 SIGNED = {"agent": AGENT, "convert": CONVERT}
 
 
@@ -300,7 +300,7 @@ def classes(image, raw, patches=None, lines=CLASSES):
             w.call(0x2BF9910, (w.S, w.new(20, who), 2, 0, 15, 0))
             got = "done"
         else:
-            text = json.dumps(SIGNED[kind] | {"nonce": ms}) if kind in SIGNED else action(kind, args)
+            text = json.dumps(SIGNED[kind] | {"nonce": ms}, sort_keys=True) if kind in SIGNED else action(kind, args)
             got = o.result(w, w.admit(who, ms, text, sender=o.E), kind)
         file = w.file()
         row = next(row for user, row in mp.load(file)["exchange"]["locus"]["ust"] if user == o.hexed(who))
