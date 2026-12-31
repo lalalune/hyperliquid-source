@@ -237,7 +237,7 @@ def main():
     replies = [one(img, c) for _, c in drafts]
     require(all(status == 200 for status, _ in replies), "status")
     require(all(one(img, c, dexs=3) == reply for (_, c), reply in zip(drafts, replies)), "replies with three DEXes")
-    rows = [json.dumps({"name": name, **c, "body": body}, separators=(",", ":"))
+    rows = [json.dumps({"name": name, **c, "body": body}, separators=(",", ":"), sort_keys=True)
             for (name, c), (_, body) in zip(drafts, replies)]
     lines = [f"Linux x86-64 node #115 {X.SHA256}"]
     for label, patches in CONTROLS:
