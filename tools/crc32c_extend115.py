@@ -359,7 +359,7 @@ def generate(data, dest):
                         'end': f'{INITIALIZER_END:#x}',
                         'fnptr_slot': f'{FNPTR_SLOT:#x}'},
     }
-    (dest / 'result.json').write_text(json.dumps(result, indent=2) + '\n',
+    (dest / 'result.json').write_text(json.dumps(result, indent=2, allow_nan=False) + '\n',
                                       encoding='utf-8')
 
     records = {
@@ -398,7 +398,7 @@ def generate(data, dest):
                        '0x82F63B78 over u32 words; not reconstructed here'},
         ],
     }
-    (dest / 'records.json').write_text(json.dumps(records, indent=2) + '\n',
+    (dest / 'records.json').write_text(json.dumps(records, indent=2, allow_nan=False) + '\n',
                                        encoding='utf-8')
     return result
 
