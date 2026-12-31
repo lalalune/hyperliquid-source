@@ -1,0 +1,43 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--bin",
+    "keyed",
+    "--features",
+    "other"
+   ],
+   "target": "keyed",
+   "units": 16
+  }
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_5keyed(\\.llvm\\.\\d+)?$": "0x3d50270",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtCs[0-9A-Za-z]+_17rmp_keyed_records7HashKeyNtB15_5Rec16ENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_5keyed(\\.llvm\\.\\d+)?$": "0x37c2cc0",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_5keyed(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_ZN10impl_serde9serialize10to_hex_raw17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2eabb50",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_5keyed(\\.llvm\\.\\d+)?$": "0x41c6110",
+  "^_RINvXNvCs[0-9A-Za-z]+_17rmp_keyed_recordss_1__NtB5_5Rec16NtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB1O_14FallibleWriterEECs[0-9A-Za-z]+_5keyed(\\.llvm\\.\\d+)?$": "0x3c32760",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_5keyed(\\.llvm\\.\\d+)?$": "0x41d3f60",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_5keyed(\\.llvm\\.\\d+)?$": "0x41c6610",
+  "^_RINvXNvCs[0-9A-Za-z]+_17rmp_keyed_recordss_1__NtB5_5Rec16NtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEECs[0-9A-Za-z]+_5keyed(\\.llvm\\.\\d+)?$": "0x3c322c0",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_5keyed(\\.llvm\\.\\d+)?$": "0x41d4150",
+  "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_5keyed(\\.llvm\\.\\d+)?$": "0x41acea0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x417d5a0",
+   "build": "main",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtCs[0-9A-Za-z]+_17rmp_keyed_records8RingIterNtB2j_7HashKeyNtB2j_5Rec16EECs[0-9A-Za-z]+_5keyed(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde::Serializer>::collect_seq::<RingIter<HashKey, Rec16>> [RingIter = iterator of the ring-or-tree map; HashKey = stand-in derived newtype over a 32-byte hex identifier; Rec16 = stand-in 128-byte record with a derived writer]"
+  }
+ ]
+}
