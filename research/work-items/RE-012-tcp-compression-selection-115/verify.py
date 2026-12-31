@@ -8,11 +8,20 @@ import struct
 import collect as evidence
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def verify():
     data = evidence.TARGET.read_bytes()
     image = evidence.Image(data)
     record, _ = evidence.collect(data)
-    expected = json.loads((evidence.PACKET / 'records.json').read_text())
+    expected = json.loads((evidence.PACKET / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     evidence.require(record == expected, 'retained evidence differs')
 
     # Mutate one actual byte in every independent instruction obligation.
