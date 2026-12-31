@@ -363,5 +363,8 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--binary',type=Path,default=TARGET)
     ap.add_argument('--output',type=Path,default=ROOT/'work/wire-qty-normal-form115')
-    args=ap.parse_args();r=generate(args.binary,args.output)
+    args=ap.parse_args()
+    if not args.output.parts:
+        ap.error('--output must not be empty')
+    r=generate(args.binary,args.output)
     print(json.dumps({'bytes':r['bytes'],'instructions':237,'captured_code_executed':False}))
