@@ -34,6 +34,16 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _exact_str(value):
+    # str(b'abc') is the repr "b'abc'", so a bytes field
+    # reads as text it does not spell instead of refusing
+    # like any other non-text field.
+    if type(value) in (bytes, bytearray, memoryview):
+        raise TypeError('text field is not exact text')
+    return str(value)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -1077,10 +1087,10 @@ def fmt(v):
     if isinstance(v, tuple):
         return '(' + ','.join(fmt(x) for x in v) + ')'
     if isinstance(v, int):
-        return hex(v) if v > 9 else str(v)
+        return hex(v) if v > 9 else _exact_str(v)
     if v is None:
         return '-'
-    return str(v)
+    return _exact_str(v)
 
 
 def compare(img, copies, cases, variant=None):
