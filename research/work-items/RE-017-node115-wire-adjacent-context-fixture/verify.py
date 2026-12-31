@@ -146,9 +146,9 @@ def fixture(scratch, kit, helper, hash_bytes):
 
 def run_case(path, digest, kit, probe, compare_case, helper, scratch):
     case, generated, header = export_case(path, digest, kit, probe, scratch)
-    print(json.dumps(header), flush=True)
+    print(json.dumps(header, sort_keys=True), flush=True)
     report = compare_case(case, generated, kit, helper)
-    print(json.dumps(report), flush=True)
+    print(json.dumps(report, sort_keys=True), flush=True)
     return report
 
 
