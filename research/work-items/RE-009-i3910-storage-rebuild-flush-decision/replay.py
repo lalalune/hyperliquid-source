@@ -97,7 +97,7 @@ with tempfile.TemporaryDirectory(prefix='flush-decision-',dir=work) as tmp:
         assert run.returncode!=0, f'mutant {i} survived'
         print(f'Mutant {i}: {old} -> {new}; exit {run.returncode}; rejected')
     report={'target_sha256':r['target_sha256'],'rustc':command(['rustc','+1.95.0','--version']).strip(),'source_sha256':sha((P/'recovered.rs').read_bytes()),'target_extent':len(target),'source_extent':len(body),'source_body_sha256':sha(body),'raw_equal':body==target,'comparison':'raw-equal' if body==target else 'unmatched','masks':[],'two_build_bodies_equal':True,'target_control_transfers':edges,'source_control_transfers':src_edges,'source_relocations':reloc,'target_dynamic_relocations_in_body':target_relocations,'tests_per_mode':6,'cartesian_cases_per_mode':6720,'compiled_mutants_rejected':len(mutations),'target_byte_corruptions_rejected':len(target)}
-    output=json.dumps(report,indent=2)+'\n'
+    output=json.dumps(report,indent=2, sort_keys=True)+'\n'
     if '--record' in sys.argv:
         (P/'comparison.json').write_text(output)
         (P/'source.asm').write_text('\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in source_ins)+'\n')
