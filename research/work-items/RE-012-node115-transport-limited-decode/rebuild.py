@@ -183,7 +183,7 @@ def replay(directory=None, write=False):
         require(directory is not None, "writing requires a rebuild")
         paths[0].write_text(source.hex() + "\n")
         paths[1].write_text(placed.hex() + "\n")
-        paths[2].write_text(json.dumps(row, indent=1) + "\n")
+        paths[2].write_text(json.dumps(row, indent=1, sort_keys=True) + "\n")
     require(row == json.loads(paths[2].read_text()) and placed == bytes.fromhex(paths[1].read_text())
             and source == bytes.fromhex(paths[0].read_text()), "replay drift")
     require(row["comparison"]["raw_equal"], "placed code")
