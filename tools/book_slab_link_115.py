@@ -26,6 +26,23 @@ import pathlib
 import struct
 import sys
 
+
+def _iterdir_strict(path):
+    """path.iterdir() refusing an empty/collapsed directory path.
+
+    A computed directory that silently collapsed to "" becomes
+    Path("") == Path("."), so iterdir() quietly lists the current
+    working directory instead of the intended output/packet
+    directory: entries from the wrong directory are then judged,
+    compared, or even unlinked as if they were the output's own.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("iterdir path is empty/collapsed to '.'; refusing to list the current directory")
+    return path.iterdir()
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2624,7 +2641,7 @@ def run_all(image, per_copy=PER_COPY, byte_controls=True):
 def write_outputs(image, results, out):
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    for old in out.iterdir():
+    for old in _iterdir_strict(out):
         if old.is_file() and old.name not in ("README.md", "MANIFEST.sha256"):
             old.unlink()
 
