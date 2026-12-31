@@ -124,5 +124,5 @@ def main():
     result=serial(results)
     need(result==json.loads((HERE/'results.json').read_text()),'saved results')
     (out/'results.json').write_text(json.dumps(result,indent=2)+'\n')
-    print('PASS complete body/FDE/LSDA comparisons; exact operands; opcode, record, CFA and LSDA controls')
+    print('PASS complete body/FDE/LSDA comparisons; exact operands; opcode, record, CFA and LSDA controls', flush=True)
 if __name__=='__main__': main()
