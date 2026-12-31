@@ -346,8 +346,8 @@ def export(binary, output):
                     'lock_prefix_presentation_only': True})
     for name, value in exports.items():
         (output / name).write_bytes(value)
-    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
-    (output / 'native-commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n', newline="\n")
+    (output / 'native-commands.json').write_text(json.dumps(commands, indent=2) + '\n', newline="\n")
     return report
 
 def main():
