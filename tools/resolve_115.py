@@ -123,6 +123,8 @@ def resolve(obj, obj_id, value_lookup):
     # refusal precedes either slot write, so a malformed result
     # leaves the cached slots untouched.
     result &= MASK64
+    if _field(obj, "sub", "object +0x08 subobject") is not subobject:
+        raise ValueError("subobject replaced during lookup")
     _check_slot_keys(obj)
     obj["slot_0x10"] = result
     obj["slot_0x38"] = result
