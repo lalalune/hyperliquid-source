@@ -16,7 +16,7 @@ packet = Path(__file__).resolve().parent
 raw = Path("artifacts/node/115/hl-node").read_bytes()
 digest = hashlib.sha256(raw).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-print("node115", digest)
+print("node115", digest, flush=True)
 elf = ELFFile(io.BytesIO(raw))
 
 
@@ -44,7 +44,7 @@ with open("work/index/node-115-fde.tsv") as stream:
         assert read(cie+8, 9).hex() == "017a5200017810011b" or (
             read(cie+8, 17).hex() == "017a504c5200017810079b11244b051b1b")
         assert fde+8+delta == start and start+n == int(row["end_va"], 16)
-        print(f"FDE {fde:x} [{start:x},{start+n:x})")
+        print(f"FDE {fde:x} [{start:x},{start+n:x})", flush=True)
         if start in (0x2cd8370, 0x2ae1690, 0x2ae41e0, 0x564cce0, 0x165de90, 0x165dfb0):
             for i in md.disasm(read(start, n), start):
                 ins[i.address] = i
@@ -57,7 +57,7 @@ rela = {r["r_offset"]: r["r_addend"] for r in elf.get_section_by_name(".rela.dyn
 def check(a, op, args=None):
     i = ins[a]
     assert i.mnemonic == op and (args is None or i.op_str == args), (hex(a), i.op_str)
-    print(f"{a:x} {i.bytes.hex()} {op} {i.op_str}".rstrip())
+    print(f"{a:x} {i.bytes.hex()} {op} {i.op_str}".rstrip(), flush=True)
     return i
 
 
@@ -72,7 +72,7 @@ def call(a, target):
         slot = a+i.size+x.mem.disp
         dest, via = rela[slot], hex(slot)
     assert dest == target
-    print(f"{a:x} {i.bytes.hex()} call {via} -> {dest:x}")
+    print(f"{a:x} {i.bytes.hex()} call {via} -> {dest:x}", flush=True)
 
 
 for a, t in [(0x2cd83a2, 0x2ae1690), (0x2ae1a47, 0x2ae41e0),
@@ -175,7 +175,7 @@ sentinel = ins[0x165e023].operands[1].imm + ins[0x165e24d].operands[1].mem.disp
 assert sentinel == ins[0x2ae4233].operands[1].imm + ins[0x2ae4311].operands[1].mem.disp
 sentinel %= 1 << 64
 word = sentinel.to_bytes(8, "little")
-print("worker error marker", word.hex(), "little endian")
+print("worker error marker", word.hex(), "little endian", flush=True)
 cases, expected = [], []
 for kind in range(256):
     source = bytearray(range(1, 57))
@@ -204,9 +204,9 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     actual = compare(source)
     assert actual == expected
     for k in [12, 15, 16, 17, 256, 257, 262, 263]:
-        print(k, actual[k])
+        print(k, actual[k], flush=True)
     print(len(cases), "cases", len(actual), "matching records", hashlib.sha256(
-        "\n".join(actual).encode()).hexdigest())
+        "\n".join(actual).encode()).hexdigest(), flush=True)
     for old, new in [("payload[48]", "payload[49]"), ("8..64", "9..65"),
                      ("as u32", "as u64"), ("== (1 << 63) + 1", "& 0xff == 1"),
                      ("select(*parsed)", "select({let mut p=*parsed; p.swap(78,79); p})")]:
@@ -216,4 +216,4 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
         changed = compare(mutant)
         assert changed != expected
         print("rejected", old, "->", new, "first differing record",
-              next(i for i, pair in enumerate(zip(changed, expected)) if pair[0] != pair[1]))
+              next(i for i, pair in enumerate(zip(changed, expected)) if pair[0] != pair[1]), flush=True)
