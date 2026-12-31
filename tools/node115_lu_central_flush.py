@@ -57,6 +57,26 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -1942,7 +1962,7 @@ def check_census(data):
         _require(not hits,
                  "census GOT slots naming %#x: %s"
                  % (target, [hex(x) for x in hits]))
-    _require(got.get(0x64EE138) == 0x6711B40,
+    _require(_get_strict(got, 0x64EE138) == 0x6711B40,
              "per-class array GOT slot 0x64ee138 addend mismatch")
     print("census ok: %d E8 sites over four targets, E9 empty, "
           "LEA empty, GOT empty, %d rela entries"
