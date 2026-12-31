@@ -1,3 +1,13 @@
+
+
+def _exact_bool(value):
+    # bool(text) is True for every non-empty string, so the
+    # spelling 'false' reads as the flag True it does not
+    # spell instead of refusing like any other non-flag.
+    if type(value) is not bool:
+        raise TypeError('flag is not an exact bool')
+    return value
+
 """Node #115 two-phase filtered accumulation (0x5f77330) with its
 accumulator leaf (0x5f6b590).
 
@@ -101,7 +111,7 @@ def _predicate_match(raw):
     # the predicate's return value (e.g. 0x100 has %al == 0 -> False).
     if type(raw) is int:
         return (raw & 0xFF) != 0
-    return bool(raw)
+    return _exact_bool(raw)
 
 
 def new_acc():
