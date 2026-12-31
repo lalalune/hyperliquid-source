@@ -2322,7 +2322,7 @@ def main(argv=None):
     killed = sum(1 for row in mutants if row["result"] == "killed")
     controls_total = len(flaws) + len(controls) + killed
     evidence["negative_controls"] = {"flawed_specifications": len(flaws), "input_corruptions": len(controls), "killed_byte_mutants": killed, "total": controls_total}
-    (out / "evidence.json").write_text(json.dumps(evidence, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    (out / "evidence.json").write_text(json.dumps(evidence, indent=1, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
     harness = Harness(image)
     rows = [case_row(harness, case) for case in hand_cases()]
     rows += [case_row(harness, case) for position, case in enumerate(generated_cases(GENERATED)) if position % 100 == 0]
@@ -2339,7 +2339,7 @@ def main(argv=None):
     (out / "mutations.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     measure = {"cases": evidence["cases"]["total"], "negative_controls": controls_total, "negative_detected": controls_total,
                "survivors_not_counted": evidence["mutations"]["survived"], "unreached_not_counted": evidence["mutations"]["unreached"]}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
     print("cases %d, mismatches %d, controls %d, mutants %r" % (evidence["cases"]["total"], evidence["mismatches"], controls_total, evidence["mutations"]))
     return 0
 
