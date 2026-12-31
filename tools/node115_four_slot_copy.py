@@ -201,10 +201,10 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--target', default=TARGET, type=Path)
     args = parser.parse_args()
-    with args.target.open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
+    with args.target.open('rb', newline="\n") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = inspect(data)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / 'records.json').write_text(json.dumps(record, indent=2) + '\n')
+    (args.out / 'records.json').write_text(json.dumps(record, indent=2) + '\n', newline="\n")
 
 
 if __name__ == '__main__':
