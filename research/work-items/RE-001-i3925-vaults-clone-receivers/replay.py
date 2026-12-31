@@ -343,10 +343,10 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--write"]:
         path.write_text(text)
     require(path.read_text() == text, "replay drift")
-    print("node #115", SHA)
-    print("Named field offsets", result["fields"])
+    print("node #115", SHA, flush=True)
+    print("Named field offsets", result["fields"], flush=True)
     for va, row in result["placements"].items():
-        print(va, row["unplaced_equal"], "->", row["placed_equal"], "fields", len(row["fields"]))
-    print("Clones", len(result["clones"]), "map writers", len(result["maps"]))
-    print("All instructions observed", result["unique_instructions"])
-    print("Rejected mutations", len(result["controls"]))
+        print(va, row["unplaced_equal"], "->", row["placed_equal"], "fields", len(row["fields"]), flush=True)
+    print("Clones", len(result["clones"]), "map writers", len(result["maps"]), flush=True)
+    print("All instructions observed", result["unique_instructions"], flush=True)
+    print("Rejected mutations", len(result["controls"]), flush=True)
