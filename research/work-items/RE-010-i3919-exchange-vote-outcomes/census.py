@@ -268,7 +268,7 @@ def main():
         print("same-build callee", hex(a), hex(b), n, m)
     doc = dict(target_sha256=c.TARGET, records=records, controls=controls, links=refs,
                callee_sizes=closure, location=loc.hex(), filename=name.hex())
-    for path, data in [(HERE/"bodies.bin", bodies), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, data in [(HERE/"bodies.bin", bodies), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[3:] == ["--save"]:
             path.write_bytes(data)
         require(path.read_bytes() == data, "archive "+path.name)
