@@ -674,14 +674,14 @@ def generate(data, out_dir):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True) + '\n', newline="\n")
     secs = sections(data)
     fdes = _fde_index(data)
-    (out_dir / 'frames.txt').write_text(_frames(fdes))
+    (out_dir / 'frames.txt').write_text(_frames(fdes), newline="\n")
     for name, (start, end, exported) in BODIES.items():
         if exported:
             (out_dir / _export_name(name, start, end)).write_text(
-                _body_export(data, start, end))
+                _body_export(data, start, end), newline="\n")
     return records
 
 
