@@ -106,11 +106,11 @@ class TestEvmRemainingRelocations115(unittest.TestCase):
         self.assertEqual((PACKET_DIR / "placed.bin").read_bytes(), placed_bin)
         self.assertEqual(
             (PACKET_DIR / "comparison.json").read_bytes(),
-            (json.dumps(comparison, indent=2) + "\n").encode("utf-8"),
+            (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8"),
         )
         self.assertEqual(
             (PACKET_DIR / "previous.json").read_bytes(),
-            (json.dumps(previous_doc, indent=2) + "\n").encode("utf-8"),
+            (json.dumps(previous_doc, indent=2, sort_keys=True) + "\n").encode("utf-8"),
         )
         s = comparison["summary"]
         self.assertEqual(s["windows_upgraded"], 58)
@@ -149,7 +149,7 @@ class TestEvmRemainingRelocations115(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=staged_dir, delete=True, encoding="utf-8"
         ) as tmp:
-            json.dump(staged, tmp, indent=2)
+            json.dump(staged, tmp, indent=2, sort_keys=True)
             tmp.flush()
             staged_path = Path(tmp.name)
             rel_tmp = staged_path.relative_to(REPO_ROOT)
@@ -164,7 +164,7 @@ class TestEvmRemainingRelocations115(unittest.TestCase):
             self.assertEqual((PACKET_DIR / "placed.bin").read_bytes(), placed2)
             self.assertEqual(
                 (PACKET_DIR / "comparison.json").read_bytes(),
-                (json.dumps(comp2, indent=2) + "\n").encode("utf-8"),
+                (json.dumps(comp2, indent=2, sort_keys=True) + "\n").encode("utf-8"),
             )
 
 
