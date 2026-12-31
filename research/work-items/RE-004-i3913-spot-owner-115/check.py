@@ -24,7 +24,8 @@ def check(ok, label):
 
 
 def decode(image, start, size):
-    check(image.fdes[start]["end"] == start+size, "extent")
+    check(type(start) is int and type(size) is int and size >= 0
+          and start in image.fdes and image.fdes[start]["end"] == start+size, "extent")
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     decoder.detail = True
     code = {i.address:i for i in decoder.disasm(image.body(start, size), start)}
@@ -37,16 +38,20 @@ def expect(code, pc, text):
 
 
 def rip(code, pc, reg):
+    check(type(pc) is int and pc in code and len(code[pc].operands) == 2, "RIP")
     i = code[pc]
     dst, src = i.operands
     check(i.mnemonic == "lea" and dst.type == x86.X86_OP_REG and i.reg_name(dst.reg) == reg
-          and src.type == x86.X86_OP_MEM and src.mem.base == x86.X86_REG_RIP and not src.mem.index, "RIP")
+          and src.type == x86.X86_OP_MEM and src.mem.base == x86.X86_REG_RIP and not src.mem.index
+          and src.mem.scale == 1, "RIP")
     return i.address+i.size+src.mem.disp
 
 
 def text(image, addr, expected):
     off = image._offset(".rodata", addr)
-    check(image.data[off:off+len(expected)] == expected, "literal")
+    check(isinstance(expected, bytes) and expected and type(off) is int
+          and 0 <= off <= len(image.data)-len(expected)
+          and image.data[off:off+len(expected)] == expected, "literal")
 
 
 def trace(code):
@@ -165,6 +170,7 @@ def proposed(directory):
 
 
 if __name__ == "__main__":
+    check(not sys.argv[1:], "usage: check.py")
     result = review(uc.load_target())
     result["target_sha256"] = uc.SHA256
     result["conditional"] = proposed(ITEMS / "RE-001-node115-identity-gate-scopes")
