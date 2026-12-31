@@ -22,7 +22,7 @@ def compare(cases):
         result = sp.check_output([exe], text=True, input="\n".join(cases)).splitlines()
         for key, actual in zip(cases, result, strict=True):
             assert cases[key] == actual, (key, cases[key], actual)
-    print("Rust matched", len(cases), "distinct inputs")
+    print("Rust matched", len(cases), "distinct inputs", flush=True)
 
 
 def check(ins, site):
@@ -43,7 +43,7 @@ def check(ins, site):
     assert add not in v.reachable(ins, branch)
 
 
-print("RE-001 #3906 #115", v.SHA, v.cs.__version__, v.elftools.__version__)
+print("RE-001 #3906 #115", v.SHA, v.cs.__version__, v.elftools.__version__, flush=True)
 with v.TARGET.open("rb") as stream:
     assert hashlib.sha256(stream.read()).hexdigest() == v.SHA
     elf = v.ELFFile(stream)
@@ -80,7 +80,7 @@ for site, starts in [
         try:
             check({**ins, a: bad}, site)
         except AssertionError:
-            print("rejected", hex(a), raw.hex(), bad.mnemonic, bad.op_str)
+            print("rejected", hex(a), raw.hex(), bad.mnemonic, bad.op_str, flush=True)
         else:
             raise AssertionError(a)
 
@@ -96,5 +96,5 @@ for site, starts in [
         result = total if eax <= 0 else (total + ((new - old) & m)) & m
         key = " ".join(map(str, (total, *first, *last)))
         assert cases.setdefault(key, str(result)) == str(result)
-    print(hex(site[0]), "both pre-wait conversions agree")
+    print(hex(site[0]), "both pre-wait conversions agree", flush=True)
 compare(cases)
