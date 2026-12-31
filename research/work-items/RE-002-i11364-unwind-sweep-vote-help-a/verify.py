@@ -90,7 +90,7 @@ def main(argv):
     elif mode == '--write' and len(argv) == 2:
         got = built(argv[1])
         text = result(got, *load())
-        path.write_text(json.dumps(got, indent=1) + '\n')
+        path.write_text(json.dumps(got, indent=1, sort_keys=True) + '\n')
         (HERE / 'results.tsv').write_text(text)
         print('wrote %d' % len(got))
     elif mode == '--objects' and len(argv) == 2:
