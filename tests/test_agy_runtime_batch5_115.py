@@ -19,6 +19,8 @@ def load_module(name, path):
 
 class TestAgyRuntimeBatch5Node115(unittest.TestCase):
     def test_manifest_and_offline_lockfile(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-agy-runtime-batch5/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'cases.json', 'harness/deps/Cargo.lock', 'harness/deps/Cargo.toml', 'harness/deps/src/lib.rs', 'harness/ips.rs', 'harness/l1_map.rs', 'harness/lock_read.rs', 'harness/sampler.rs', 'records.json', 'verify.py'])
         manifest = (ITEM / "MANIFEST.sha256").read_text().splitlines()
         self.assertGreaterEqual(len(manifest), 10)
         for line in manifest:
