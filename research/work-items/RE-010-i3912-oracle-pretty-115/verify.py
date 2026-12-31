@@ -98,7 +98,7 @@ def main():
     print('795 fixed bytes, 26 fields, 899 placed bytes, equal unwind, 26 addend changes detected')
     if '--write' in sys.argv:
         (HERE / 'placed.bin').write_bytes(placed)
-        (HERE / 'frame.json').write_text(json.dumps(frame, indent=1) + '\n')
+        (HERE / 'frame.json').write_text(json.dumps(frame, indent=1, sort_keys=True) + '\n')
     require((HERE / 'placed.bin').read_bytes() == placed, 'stored placement')
     require(json.loads((HERE / 'frame.json').read_text()) == frame, 'stored frame')
 
