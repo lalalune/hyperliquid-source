@@ -23,6 +23,17 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _exact_modulo(value, divisor):
+    # -1 % 256 is 255 and True % 256 is 1, so a negative or
+    # bool field wraps into the unsigned range instead of
+    # refusing like any other out-of-range field. Evidence
+    # values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(divisor) is not int or divisor <= 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value % divisor
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as cpu  # noqa: E402
@@ -622,7 +633,7 @@ def make_value(rng):
 def directed(n):
     """Cases that sit exactly on the percent bound, the signed bound and the 256-bit overflow edge."""
     rng = random.Random("directed-%d" % n)
-    pick = n % 4
+    pick = _exact_modulo(n, 4)
     if pick == 0:  # quotient on the percent bound: a * b = q * (scale * 100) (+ remainder)
         diff = rng.choice((0, 1, 2, 5, 8, 12, 17))
         toks = [(rng.randint(0, 6), 0), (4, 4 + diff)]
