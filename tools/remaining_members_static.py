@@ -26,6 +26,26 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT
@@ -106,17 +126,17 @@ def _decode(data, secs, start, end):
 def _check_pins(rows, pins, what):
     if rows != pins:
         for address in sorted(set(rows) | set(pins)):
-            if rows.get(address) != pins.get(address):
+            if _get_strict(rows, address) != _get_strict(pins, address):
                 raise AssertionError(
                     f'{what} instruction at {address:#x} differs: '
-                    f'{rows.get(address)!r} != {pins.get(address)!r}')
+                    f'{_get_strict(rows, address)!r} != {_get_strict(pins, address)!r}')
         raise AssertionError(f'{what} instructions differ')
     return rows
 
 
 def _check_calls(rows, calls):
     for address, target in calls.items():
-        row = rows.get(address)
+        row = _get_strict(rows, address)
         if row is None or row[1].split() != ['call', target]:
             raise AssertionError(f'call at {address:#x} is not a call to {target}')
 
@@ -182,7 +202,7 @@ def _flag_jump(rows, flag, fde_end):
     (jump address, mnemonic, target)."""
     addr = _row_end(rows, flag, fde_end)
     for _ in range(14):
-        row = rows.get(addr)
+        row = _get_strict(rows, addr)
         if row is None:
             break
         text = row[1]
@@ -238,7 +258,7 @@ def analyze(data):
         body_sites[info['body']].append(site)
     for slug, info in BODIES.items():
         start, end = info['range']
-        if extents.get(start) != (start, end):
+        if _get_strict(extents, start) != (start, end):
             raise AssertionError(f'{slug} range is not an exact FDE extent')
         if _digest(data, secs, start, end) != info['sha256']:
             raise AssertionError(f'{slug} body differs from its pinned digest')
@@ -288,7 +308,7 @@ def analyze(data):
     # --- callers ---
     caller_rows = {}
     for caller, ((start, end), caller_sha) in BOUNDARIES.items():
-        if extents.get(start) != (start, end):
+        if _get_strict(extents, start) != (start, end):
             raise AssertionError(f'caller {caller:#x} range is not an exact FDE extent')
         if _digest(data, secs, start, end) != caller_sha:
             raise AssertionError(f'caller {caller:#x} differs from its pinned digest')
@@ -336,7 +356,7 @@ def analyze(data):
         slug = info['body']
         body_start = BODIES[slug]['range'][0]
         rows = caller_rows[info['caller']]
-        row = rows.get(site)
+        row = _get_strict(rows, site)
         if row is None or row[1].split() != ['call', f'{body_start:#x}']:
             raise AssertionError(f'site {site:#x} is not a call to {body_start:#x}')
         base = info['base']
@@ -356,7 +376,7 @@ def analyze(data):
             if not test_text.startswith('test') or info['test'] <= info['flag']:
                 raise AssertionError(f'site {site:#x} flag register test differs')
         if info['fallback'] is not None:
-            frow = rows.get(info['fallback_call'])
+            frow = _get_strict(rows, info['fallback_call'])
             if frow is None or frow[1].split() != ['call', f"{info['fallback']:#x}"]:
                 raise AssertionError(f'site {site:#x} fallback call differs')
         else:
@@ -438,7 +458,7 @@ def analyze(data):
                     raise AssertionError(
                         f'height read {address:#x} is classed vector_copy but is {mnemonic}')
             elif cls == 'other_phase':
-                window = WINDOWS.get(f'caller_{caller:#x}_height_{address:#x}')
+                window = _get_strict(WINDOWS, f'caller_{caller:#x}_height_{address:#x}')
                 if window is None or address not in window['pins']:
                     raise AssertionError(
                         f'height read {address:#x} lacks an attribution window')
@@ -456,7 +476,7 @@ def analyze(data):
             ranges.append(WINDOWS[f'hit_{site:#x}']['range'])
     for key, census_entry in SLOT_CENSUS.items():
         for read in census_entry['height']:
-            for (ws, we) in unit_windows.get(key, []):
+            for (ws, we) in _get_strict(unit_windows, key, []):
                 if ws <= read < we:
                     raise AssertionError(
                         f'height read {read:#x} lies inside a consumption window')
