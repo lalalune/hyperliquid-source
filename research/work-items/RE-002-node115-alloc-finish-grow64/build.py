@@ -139,10 +139,10 @@ def main():
             blob += body
         (HERE / "bodies.bin").write_bytes(blob)
         doc = {"target_sha256": NODE_SHA, "toolchain": "rustc 1.95.0", "records": recs}
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
         print("wrote bodies.bin %d B and records.json" % len(blob))
         return
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     blob = (HERE / "bodies.bin").read_bytes()
     for r in doc["records"]:
         n = r["end"] - r["start"]
