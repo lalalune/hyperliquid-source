@@ -186,7 +186,7 @@ def main():
         if args.controls:
             check_controls(p, deps, extra, out, proof)
     report["clocked"] = wrapper
-    doc = (json.dumps(report, indent=2) + "\n").encode()
+    doc = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
     for name, data in (("row.bin", body), ("records.json", doc)):
         path = HERE / name
         if args.write:
