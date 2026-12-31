@@ -251,7 +251,7 @@ def main():
     print(json.dumps(dict(target_sha256=SHA, probe_sha256=sha(pie.data), object_sha256=sha(o.data),
                           reversed_sha256=sha(control[1].data),
                           capture_va="0x3d2a0ea", capture_hex=caller.hex(), summary=summary,
-                          tables=tables, functions=results), indent=2))
+                          tables=tables, functions=results), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
