@@ -975,11 +975,11 @@ def generate(data):
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
-    (OUT / 'frames.txt').write_text(''.join(frame_lines(data)))
+        json.dumps(records, indent=1, sort_keys=True) + '\n', newline="\n")
+    (OUT / 'frames.txt').write_text(''.join(frame_lines(data)), newline="\n")
     for role in EXPORTED:
         (OUT / f'{role}.objdump.txt').write_text(
-            exports(data, role))
+            exports(data, role), newline="\n")
 
 
 def main():
