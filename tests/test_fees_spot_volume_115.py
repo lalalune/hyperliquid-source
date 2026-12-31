@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "research/work-items"
 BUILT, FILLED = WORK / "RE-004-i3913-fees-spot-volume", WORK / "RE-004-i3913-fees-spot-volume-relocations-final"
+EXPECTED_BUILT_MANIFEST_ENTRIES = ("README.md", "bodies.bin", "build.sh", "compiled.py", "harness/Cargo.lock", "harness/Cargo.toml", "harness/l1/src/ledger.rs", "harness/l1/src/main.rs", "harness/l1/src/outcomes.rs", "harness/l1/src/qtys/impl_ntl.rs", "harness/l1/src/qtys/impl_wei.rs", "harness/l1/src/qtys/mod.rs", "harness/l1/src/spot.rs", "harness/l1/src/spot_meta.rs", "harness/outside/Cargo.toml", "harness/outside/src/lib.rs", "offline.log", "plan.json", "records.json")
+EXPECTED_FILLED_MANIFEST_ENTRIES = ("README.md", "comparison.json", "offline.log", "packet.json", "placed.bin", "previous.json", "rebuild.py", "windows.json", "witnesses.json")
 sys.path[:0] = [str(WORK / "RE-001-node115-relocation-engine"), str(ROOT / "tools"), str(ROOT / "tests")]
 import byte_progress  # noqa: E402
 import engine  # noqa: E402
@@ -28,7 +30,10 @@ class SpotVolume(unittest.TestCase):
         cls.result = json.loads((FILLED / "comparison.json").read_text())
 
     def test_manifests(self):
-        for packet in (BUILT, FILLED):
+        for packet, expected in ((BUILT, EXPECTED_BUILT_MANIFEST_ENTRIES), (FILLED, EXPECTED_FILLED_MANIFEST_ENTRIES)):
+            self.assertEqual(
+                sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (packet / "MANIFEST.sha256").read_text().splitlines() if line.strip()),
+                sorted(expected))
             for line in (packet / "MANIFEST.sha256").read_text().splitlines():
                 digest, name = line.split("  ")
                 self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
