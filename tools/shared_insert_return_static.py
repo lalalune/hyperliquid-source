@@ -25,6 +25,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -436,7 +456,7 @@ def read(data, section_list, va, size):
 def location(data, section_list, relas, record_va):
     _, raw = read(data, section_list, record_va, 24)
     _, length, packed = struct.unpack('<QQQ', raw)
-    file_va = relas.get(record_va)
+    file_va = _get_strict(relas, record_va)
     require(file_va is not None, f'Location has no file relocation: {hx(record_va)}')
     _, raw_path = read(data, section_list, file_va, length)
     return {
@@ -510,14 +530,14 @@ def owner_trace(body, base, name, spec, relas):
             slot, bound = payload
             require(resolve(body, base, offset, length) == slot,
                     f'Resolved target changed at {hx(va)}')
-            require(relas.get(slot) == bound,
+            require(_get_strict(relas, slot) == bound,
                     f'Slot binding changed at {hx(va)}')
             resolved[hx(offset)] = hx(slot)
         elif kind == 'slot_owner':
             slot, target = payload[name]
             require(resolve(body, base, offset, length) == slot,
                     f'Resolved target changed at {hx(va)}')
-            require(relas.get(slot) == target,
+            require(_get_strict(relas, slot) == target,
                     f'Slot binding changed at {hx(va)}')
             resolved[hx(offset)] = hx(slot)
         elif kind == 'e8':
