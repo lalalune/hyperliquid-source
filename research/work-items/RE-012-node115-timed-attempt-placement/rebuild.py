@@ -81,7 +81,7 @@ if __name__ == '__main__':
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     report, raw, linked = run(args.directory.resolve())
-    for name, data in [('records.json', (json.dumps(report, indent=1)+'\n').encode()),
+    for name, data in [('records.json', (json.dumps(report, indent=1, sort_keys=True)+'\n').encode()),
                        ('unlinked-code.bin', raw), ('linked-code.bin', linked)]:
         if args.write:
             (HERE/name).write_bytes(data)
