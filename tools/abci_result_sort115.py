@@ -852,7 +852,7 @@ def produce(data):
                                        'present_key': normal_count - 1,
                                        'present_return': [hit_tag, hit_index]},
                'scope': 'Selected static evidence only; FDE extents are not whole-function coverage.'}
-    outputs['facts.json'] = (json.dumps(summary, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    outputs['facts.json'] = (json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
     return outputs
 
 
