@@ -204,7 +204,7 @@ if __name__ == '__main__':
     require(first == second and first['size'] == 267 and args.runtime[0].resolve() != args.runtime[1].resolve(),
             'integrated comparison')
     doc = dict(target_sha256=SHA256, records=[record], integrated=first, **proof)
-    for name, expected in [('records.json', json.dumps(doc, indent=2)+'\n'), ('rebuilt.hex', code.hex()+'\n')]:
+    for name, expected in [('records.json', json.dumps(doc, indent=2, sort_keys=True)+'\n'), ('rebuilt.hex', code.hex()+'\n')]:
         if args.write:
             (HERE / name).write_text(expected)
         require((HERE / name).read_text() == expected, 'evidence drift in ' + name)
