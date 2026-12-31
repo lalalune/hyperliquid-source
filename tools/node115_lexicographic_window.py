@@ -156,7 +156,7 @@ def authenticate(data):
 
 
 def analyze(path):
-    with path.open('rb') as f, mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as data:
+    with path.open('rb', newline="\n") as f, mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as data:
         authenticate(data)
         return derive(data)
 
@@ -190,7 +190,7 @@ def main():
     args=p.parse_args()
     records=analyze(args.binary)
     args.out.mkdir(parents=True,exist_ok=True)
-    (args.out/'records.json').write_text(json.dumps(records,indent=2)+'\n',encoding='utf-8')
+    (args.out/'records.json').write_text(json.dumps(records,indent=2)+'\n',encoding='utf-8', newline="\n")
 
 if __name__ == '__main__':
     main()
