@@ -130,7 +130,7 @@ def render():
     require(observed == SLOTS.keys(), 'unobserved slot')
     print(f'{len(roots)} complete FDEs, {len(observed)} linked slots')
     return json.dumps(dict(sha256=ad.SHA256, units='linked VA', alphabet=alphabet.decode(),
-                           initial_state=iv.hex(), fdes=roots), indent=2) + '\n'
+                           initial_state=iv.hex(), fdes=roots), indent=2, sort_keys=True) + '\n'
 
 
 if __name__ == '__main__':
