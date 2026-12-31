@@ -96,7 +96,7 @@ def generate(build: Path, delta: Path) -> None:
                flags="-Copt-level=3 -Coverflow-checks=yes -Clto=thin, sv1 lockfile as RE-005-i3912-tagged-arm-bridge-deposit",
                rebuilt_sha256=B.sha(f1["body"]), rebuilt_bytes=len(f1["body"]), records=[rec_doc])
     rec = PACKET / "records.json"
-    rec.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    rec.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     rr, br = str(rec.relative_to(ROOT)), str((PACKET / "rebuilt.bin").relative_to(ROOT))
     win = dict(
         id=rec_doc["id"], label=rec_doc["label"], component="action-wire", target="node115", start=START, end=END,
@@ -108,7 +108,7 @@ def generate(build: Path, delta: Path) -> None:
     delta.parent.mkdir(parents=True, exist_ok=True)
     ev = {rr: B.sha(rec.read_bytes()), br: B.sha(f1["body"])}
     delta.write_text(json.dumps(dict(schema_version=1, work_item=WORK_ITEM, issue=3912, evidence_sha256=ev,
-                                     windows=[win]), indent=1) + "\n", encoding="utf-8")
+                                     windows=[win]), indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print("generated 1 record (%d B)" % (END - START))
 
 
