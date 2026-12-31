@@ -13,6 +13,29 @@ EXPECTED = ("2/2 complete FDEs relocation-qualified (0 raw-equal), 533 target by
             "491 raw-equal bytes, 0 non-relocation differences, 0 unmatched, "
             "6 negative controls rejected")
 
+EXPECTED_MANIFEST_ENTRIES = (
+    "research/work-items/RE-007-node115-risk-book-lookups/README.md",
+    "research/work-items/RE-007-node115-risk-book-lookups/bodies.bin",
+    "research/work-items/RE-007-node115-risk-book-lookups/callers.py",
+    "research/work-items/RE-007-node115-risk-book-lookups/cfi.sh",
+    "research/work-items/RE-007-node115-risk-book-lookups/cfi_compare.py",
+    "research/work-items/RE-007-node115-risk-book-lookups/compare.py",
+    "research/work-items/RE-007-node115-risk-book-lookups/diff.sh",
+    "research/work-items/RE-007-node115-risk-book-lookups/offline.log",
+    "research/work-items/RE-007-node115-risk-book-lookups/packet.json",
+    "research/work-items/RE-007-node115-risk-book-lookups/records.json",
+    "research/work-items/RE-007-node115-risk-book-lookups/register.py",
+    "research/work-items/RE-007-node115-risk-book-lookups/scan.sh",
+    "research/work-items/RE-007-node115-risk-book-lookups/variants.py",
+    "research/work-items/RE-007-node115-risk-book-lookups/verify.py",
+    "src/node115-risk-book-lookups/Cargo.lock",
+    "src/node115-risk-book-lookups/Cargo.toml",
+    "src/node115-risk-book-lookups/README.md",
+    "src/node115-risk-book-lookups/src/main.rs",
+    "src/node115-risk-book-lookups/tests/target_vectors.rs",
+    "tests/test_risk_book_lookups_115.py",
+)
+
 
 def run(*args):
     return subprocess.run([sys.executable, str(PACKET / "verify.py"), *args], cwd=ROOT,
@@ -58,6 +81,11 @@ class RiskBookLookups115Test(unittest.TestCase):
 
     def test_manifest_matches_files(self):
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
+        self.assertEqual(
+            sorted(name.strip().lstrip("*") for _, name in rows),
+            sorted(EXPECTED_MANIFEST_ENTRIES),
+            "manifest entries mismatch",
+        )
         self.assertGreaterEqual(len(rows), 8)
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
