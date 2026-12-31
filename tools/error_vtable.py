@@ -776,7 +776,7 @@ def generate(records, packet):
     require(hashlib.sha256(data).hexdigest() == SHA,
             'artifact digest mismatch')
     (packet / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + '\n')
     fdes = body_map(data)
     frames = []
     for role in sorted(BODIES):
@@ -940,7 +940,7 @@ def main():
     records = analyze(data)
     if args.write:
         write_packet(records)
-    print(json.dumps(records, indent=1, sort_keys=True))
+    print(json.dumps(records, indent=1, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
