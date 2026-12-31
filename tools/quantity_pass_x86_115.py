@@ -1153,6 +1153,10 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                else:
+                    # OF is undefined for a masked count > 1; poison
+                    # it instead of the definite False set_logic wrote.
+                    self.of = None
             self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
         elif op == "movx":
             if row.a[0] == "x":

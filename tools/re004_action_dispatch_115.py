@@ -1041,7 +1041,9 @@ class Machine:
             self.put(row.a, width, result)
             if masked:  # CF is the last bit rotated; OF is defined for a count of 1
                 self.cf = bool(result & SIGN[width])
-                self.of = self.cf != bool(result >> (bits - 2) & 1)
+                # OF is defined only for masked count 1; poison it
+                # for count > 1 instead of a fabricated value.
+                self.of = (self.cf != bool(result >> (bits - 2) & 1)) if masked == 1 else None
         elif op == "rol":
             bits = 8 * width
             masked = self.get(row.b, 1) & (63 if width == 8 else 31)
@@ -1051,7 +1053,9 @@ class Machine:
             self.put(row.a, width, result)
             if masked:  # CF is the last bit rotated; OF is defined for a count of 1
                 self.cf = bool(result & 1)
-                self.of = bool(result & SIGN[width]) != self.cf
+                # OF is defined only for masked count 1; poison it
+                # for count > 1 instead of a fabricated value.
+                self.of = (bool(result & SIGN[width]) != self.cf) if masked == 1 else None
         elif op == "bt":
             self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
         elif op == "calli":
