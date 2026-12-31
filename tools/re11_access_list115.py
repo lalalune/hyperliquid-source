@@ -24,6 +24,22 @@ import pathlib
 import struct
 import sys
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1237,7 +1253,7 @@ def loader_model(c, mut=frozenset()):
 
     for addr, keys in c["items"]:
         h = hash_addr(addr, map_seed, g[0], mut)
-        idx = outer.find(h, addr, lambda e, k: e.addr == k)
+        idx = _find_strict(outer, h, addr, lambda e, k: e.addr == k)
         if idx is None:
             if outer.growth_left == 0:
                 events.append(("reserve_map", outer.items, 1))
@@ -1260,7 +1276,7 @@ def loader_model(c, mut=frozenset()):
             if s.growth_left == 0:
                 events.append(("reserve_set", s.items, 1))
                 s.resize(1, sh)
-            if s.find(hk, limbs, lambda a, b: a == b) is None:
+            if _find_strict(s, hk, limbs, lambda a, b: a == b) is None:
                 s.put(s.insert_slot(hk), hk, limbs)
     events.append(("drop", CTX_AT + MAP_AT))
     return {"map": canon_table(outer, True), "events": events, "tls": tls, "tag": OUT_TAG}
