@@ -101,5 +101,5 @@ def main():
     if '--record' in __import__('sys').argv:
         (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
     else: require(result==json.loads((P/'observations.json').read_text()),'record drift')
-    print(json.dumps({'full_bodies':len(records),'corruption_controls':controls,'field_references':6,'new_coverage':0}))
+    print(json.dumps({'full_bodies':len(records),'corruption_controls':controls,'field_references':6,'new_coverage':0}), flush=True)
 if __name__=='__main__': main()
