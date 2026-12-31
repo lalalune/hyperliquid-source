@@ -154,13 +154,13 @@ def main():
                                                                       for k, v in REGISTRY.items()},
                  identified_destinations=len(identified), records=len(records), totals=dict(sorted(totals.items())),
                  rows=rows)
-    (HERE / 'table.json').write_text(json.dumps(table, indent=1) + '\n')
+    (HERE / 'table.json').write_text(json.dumps(table, indent=1, sort_keys=True) + '\n')
     mine = [x for x in rows if x['window'] and x['window']['source'].startswith(R.REL + '/')]
     print(json.dumps(dict(records=len(records), identified_destinations=len(identified), **totals,
                           rows=len(rows), rows_registered_here=len(mine),
                           withdrawn_here=sum(x['verdict'] == 'withdrawn' for x in mine),
                           withdrawn_here_bytes=sum(x['size'] for x in mine if x['verdict'] == 'withdrawn'),
-                          rows_registered_elsewhere=sum(1 for x in rows if x['window']) - len(mine))))
+                          rows_registered_elsewhere=sum(1 for x in rows if x['window']) - len(mine)), sort_keys=True))
 
 
 if __name__ == '__main__':
