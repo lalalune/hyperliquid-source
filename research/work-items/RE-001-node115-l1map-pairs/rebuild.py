@@ -327,7 +327,7 @@ def run(out):
                   helpers_sha256=sha(code), entries=methods, records=list(callees.values()), rejected=rejected)
     for path, raw in zip(ARCHIVES, (independent, searched, sources, code), strict=True):
         (out / path).write_bytes(raw)
-    (out / "linked-comparison.json").write_text(json.dumps(result, indent=2) + "\n")
+    (out / "linked-comparison.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     return result
 
 
