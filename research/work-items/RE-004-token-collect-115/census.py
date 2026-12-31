@@ -172,7 +172,7 @@ def main(directory):
                   source_location=found[fields[2]["symbol"]].hex(), target_location=location.hex(),
                   reserve=support, masked_matches=twins, mutation_offsets=mutations, **metrics)
     data = dict(target_sha256=address.DIGEST, records=[record])
-    for file, payload in [("census.json", (json.dumps(data, indent=2)+"\n").encode()), ("bodies.bin", body)]:
+    for file, payload in [("census.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)]:
         if sys.argv[2:] == ["--generate"]:
             (HERE / file).write_bytes(payload)
         assert (HERE / file).read_bytes() == payload
