@@ -666,6 +666,8 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     parser.add_argument("--cases", type=int, default=10000)
     args = parser.parse_args(argv)
+    if not Path(args.out).parts:
+        parser.error('--out must not be empty')
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     image = cpu.load_image()
