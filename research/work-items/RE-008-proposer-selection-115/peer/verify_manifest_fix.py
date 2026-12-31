@@ -63,5 +63,5 @@ for mode in ['ordinary', 'unlisted-file', 'unlisted-directory', 'dangling-extra'
             results.append({'control': mode, 'accepted': True, 'manifest_entries': count})
 record = {'status': 'PASS', 'fixed_verifier_sha256': hashlib.sha256(source).hexdigest(),
           'results': results, 'scope': 'Unchanged fixed verify_manifest AST function only, isolated temporary trees; no captured execution or new native builds.'}
-(args.out / 'manifest-fix-result.json').write_text(json.dumps(record, indent=2)+'\n')
-print(json.dumps(record, indent=2))
+(args.out / 'manifest-fix-result.json').write_text(json.dumps(record, indent=2, sort_keys=True)+'\n')
+print(json.dumps(record, indent=2, sort_keys=True))
