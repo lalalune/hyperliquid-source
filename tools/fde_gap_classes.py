@@ -546,6 +546,8 @@ def main():
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'work/index')
     parser.add_argument('--objdump', default='objdump')
     args = parser.parse_args()
+    if not args.output_dir.parts:
+        parser.error('--output-dir must not be empty')
     from artifacts import check, manifest_item
     rel = f'artifacts/node/{args.release}/hl-node'
     item = manifest_item(ROOT, rel)
