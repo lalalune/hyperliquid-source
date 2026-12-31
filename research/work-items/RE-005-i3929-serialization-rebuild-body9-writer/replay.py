@@ -166,7 +166,7 @@ if __name__=='__main__':
     rec,asm=static(first)
     print(f'PASS two identical compiler bodies: {len(first[0])} bytes, {len(first[1])} relocations; 2120/2120 non-relocation bytes; all call/data destinations',flush=True)
     print('PASS complete FDE/CFG, 9-entry jump table, helper hashes, incoming xrefs, 2244 byte + 9 table corruptions',flush=True)
-    for name,content in {'observations.json':json.dumps(rec,indent=2)+'\n','target.asm':asm,'compiled.hex':first[0].hex()+'\n'}.items():
+    for name,content in {'observations.json':json.dumps(rec,indent=2, sort_keys=True)+'\n','target.asm':asm,'compiled.hex':first[0].hex()+'\n'}.items():
         if args.write:(P/name).write_text(content)
         else:assert (P/name).read_text()==content,name
     behavior(W/'one')
