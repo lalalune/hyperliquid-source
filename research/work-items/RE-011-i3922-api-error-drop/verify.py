@@ -191,7 +191,7 @@ def main():
     doc = dict(packet=HERE.name, component="evm-rpc", target_sha256=SHA, records=rows)
     if args.write:
         blob.write_bytes(data)
-        records.write_text(json.dumps(doc, indent=2) + "\n")
+        records.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
     require(doc == json.loads(records.read_text()) and data == blob.read_bytes(), "packet drift")
 
 
