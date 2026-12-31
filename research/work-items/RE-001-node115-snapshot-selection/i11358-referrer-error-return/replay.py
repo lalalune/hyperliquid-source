@@ -98,7 +98,7 @@ def check(table_slots, verbose=False):
         assert ins[0x273bc87].mnemonic == 'call' and ins[0x273bc87].op_str == 'qword ptr [rcx]'
         assert table_slots[table] == 0x14cb790
         if verbose:
-            print('release bits', mask, 'table', hex(table), 'drop', hex(table_slots[table]))
+            print('release bits', mask, 'table', hex(table), 'drop', hex(table_slots[table]), flush=True)
 
 
 check(slots, True)
@@ -110,13 +110,13 @@ for a, reg in [(0x1502740, '4989c0'), (0x1502669, '4889c8'), (0x26a4c7a, '4889d0
     try:
         check(slots)
     except AssertionError:
-        print('rejected', hex(a), old.bytes.hex(), reg)
+        print('rejected', hex(a), old.bytes.hex(), reg, flush=True)
     else:
         raise AssertionError(a)
     ins[a] = old
 try:
     check({**slots, 0x63fa198: slots[0x63fa1a0]})
 except AssertionError:
-    print('rejected object_ref as object_drop', hex(slots[0x63fa1a0]))
+    print('rejected object_ref as object_drop', hex(slots[0x63fa1a0]), flush=True)
 else:
     raise AssertionError('wrong slot')
