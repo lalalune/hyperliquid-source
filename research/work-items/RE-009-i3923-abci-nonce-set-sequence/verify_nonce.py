@@ -212,7 +212,7 @@ def main(first,second):
                target=native.hex(),comparison=comparison,relocations=slots,bindings=bindings,
                frame=t.fdes[VA],unwind_and_location=info)
     doc = dict(node115=SHA,records=[rec],twins=twins,inputs=inputs,helpers=direct,newtype=data,controls=controls)
-    for name,blob in [('census.json',(json.dumps(doc,indent=2)+'\n').encode()),('bodies.bin',code)]:
+    for name,blob in [('census.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode()),('bodies.bin',code)]:
         if sys.argv[3:]==['--save']:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes()==blob,name)
