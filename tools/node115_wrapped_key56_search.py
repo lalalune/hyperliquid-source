@@ -475,7 +475,7 @@ def encode_json(record):
 
 def generate(binary, output):
     # mmap avoids a second in-memory image and allows bounded structural mutants.
-    with Path(binary).open('rb') as handle:
+    with Path(binary).open('rb', newline="\n") as handle:
         require(handle.seek(0, 2) == SIZE, 'node #115 size/digest mismatch')
         with mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
             require(digest(data) == SHA, 'node #115 size/digest mismatch')
