@@ -803,6 +803,11 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            # OF is undefined after a shift/rotate with masked count
+            # greater than 1 (Intel SDM); a condition reading it must
+            # halt instead of consuming an invented/stale value.
+            raise Halt("overflow flag read after an instruction that leaves OF undefined")
         if code in (10, 11) and self.pf is None:
             raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
@@ -1112,6 +1117,8 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != self.cf
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result & (SIGN[width] >> 1))
+                else:
+                    self.of = None  # OF undefined for count > 1 (Intel SDM)
                 self.put(row.a, width, result)
                 return row.next
             if op == "shl":
@@ -1136,6 +1143,8 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                else:
+                    self.of = None  # OF undefined for count > 1 (Intel SDM)
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -1189,6 +1198,8 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+                else:
+                    self.of = None  # OF undefined for count > 1 (Intel SDM)
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
         elif op == "bsf":
