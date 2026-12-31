@@ -1,0 +1,127 @@
+Selected results. Linux x86-64, Python 3.12, Rust 1.95.0.
+Checked 20,749 source inputs on bdf0209e0 and 201 research includes.
+Cargo locked offline, private home and target, three jobs, no incremental.
+Prebuilt vendored librocksdb.a SHA-256
+b70a82c21b7fe02e9b777c5b748b0cddc390a7f805b88d6da98b2f48a3e08750.
+Read-only capture used by the host interpreter. Isolated loopback for tests.
+Unrelated cfg, unused variable and lifetime warnings remain.
+The first fixture failed to compile with missing imports. After correcting
+the fixture, both added tests failed on the unchanged implementation.
+
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+input 5bc4e20a37b811f6d06ee2460af47ce39a7a9b247ecc450a9d70146aa8e0ea73
+24 userRateLimit replies 8c647148c6d206015ad4f7415c5db9e2041fe65feb5c947ca845a75ba89b367e
+
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+input 482c4bda47bd032fac09ae8f5fbab55abcf9a79c97b2d889f35635ca12b52f85
+3 sequences 29 requests b85f615ea7d073fee6319d15af3bc7b217a807fa8b5015a987b7440191deb86d
+
+Parent bdf0209e0
+  left: (200, "{\"cumVlm\":\"0.0\",\"nRequestsUsed\":10,\"nRequestsCap\":10000,\"nRequestsSurplus\":0}")
+ right: (200, "{\"cumVlm\":\"184467440737095520.0\",\"nRequestsUsed\":10,\"nRequestsCap\":184467440737105516,\"nRequestsSurplus\":0}")
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.13s
+
+Use just the first perpetual DEX.
+  left: (200, "{\"cumVlm\":\"92233720368547760.0\",\"nRequestsUsed\":10,\"nRequestsCap\":92233720368557758,\"nRequestsSurplus\":0}")
+ right: (200, "{\"cumVlm\":\"184467440737095520.0\",\"nRequestsUsed\":10,\"nRequestsCap\":184467440737105516,\"nRequestsSurplus\":0}")
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.15s
+
+Skip the additional perpetual word.
+  left: (200, "{\"cumVlm\":\"205.14\",\"nRequestsUsed\":0,\"nRequestsCap\":10205,\"nRequestsSurplus\":100}")
+ right: (200, "{\"cumVlm\":\"207.0\",\"nRequestsUsed\":0,\"nRequestsCap\":10207,\"nRequestsSurplus\":100}")
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.15s
+
+Read the raw spot counter.
+  left: (200, "{\"cumVlm\":\"207.24\",\"nRequestsUsed\":0,\"nRequestsCap\":10207,\"nRequestsSurplus\":100}")
+ right: (200, "{\"cumVlm\":\"207.0\",\"nRequestsUsed\":0,\"nRequestsCap\":10207,\"nRequestsSurplus\":100}")
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.14s
+
+Forget reserved request weight.
+  left: (200, "{\"cumVlm\":\"207.0\",\"nRequestsUsed\":16,\"nRequestsCap\":10207,\"nRequestsSurplus\":0}")
+ right: (200, "{\"cumVlm\":\"207.0\",\"nRequestsUsed\":0,\"nRequestsCap\":10207,\"nRequestsSurplus\":100}")
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.14s
+
+Wrap the volume sum.
+  left: (200, "{\"cumVlm\":\"0.02\",\"nRequestsUsed\":10,\"nRequestsCap\":10000,\"nRequestsSurplus\":0}")
+ right: (200, "{\"cumVlm\":\"184467440737095520.0\",\"nRequestsUsed\":10,\"nRequestsCap\":184467440737105516,\"nRequestsSurplus\":0}")
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.13s
+
+Skip source digest verification.
+  left: 200
+ right: 500
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.32s
+
+Named request budgets on the proposed code
+test named_request_budgets_match_the_interpreted_writer_through_restart ... ok
+test named_request_budgets_require_a_verified_first_read_and_can_retry ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.33s
+
+After removing all mutations
+     Running tests/state_file_start.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.33s
+
+Unmodified bdf0209e0, reproducing the existing account-class failure
+assertion failed: bytes.starts_with(&before)
+    block_actions::tests::state_clocks::only_the_canonical_classes_decode
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 606 filtered out; finished in 0.02s
+
+Standalone library
+assertion failed: bytes.starts_with(&before)
+    block_actions::tests::state_clocks::only_the_canonical_classes_decode
+test result: FAILED. 606 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.58s
+
+Standalone integrations
+     Running tests/activation_fee.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/block_actions.rs
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+     Running tests/deposit_votes.rs
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+     Running tests/info_request.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/orderbook_and_spot_api.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/perp_orders.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+     Running tests/state_file_start.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.63s
+     Running tests/trades.rs
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+With #56991 cb3fdb267 only
+test result: ok. 607 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 47.76s
+
+With #69397 eeb449ede only
+test result: ok. 615 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.24s
+
+Same combination, state file starts
+     Running tests/state_file_start.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.45s
+
+With #69397 and #62553 a29cd6662 together
+test result: ok. 615 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.06s
+
+Same combination, state file starts
+     Running tests/state_file_start.rs
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.58s
+
+readback.sh in a checkout combining this change with #69397 only
+test block_actions::tests::reserve_readback::rejected_nonces_and_unknown_destinations_precede_charge_overflow ... ok
+test block_actions::tests::reserve_readback::resting_orders_reduce_the_amount_the_payer_can_spend ... ok
+test block_actions::tests::reserve_readback::self_and_other_reservations_pay_even_the_zero_fee_routes ... ok
+test block_actions::tests::reserve_readback::starts_read_reservations_without_enabling_payments_on_incomplete_markets ... ok
+test block_actions::tests::reserve_weight::a_block_leaves_what_the_target_leaves ... ok
+test block_actions::tests::reserve_weight::a_state_file_gives_the_weight_and_refuses_the_action ... ok
+test block_actions::tests::reserve_weight::a_state_without_a_dex_or_its_fee_routes_refuses_the_block ... ok
+test block_actions::tests::reserve_weight::a_sub_account_and_a_marked_account_have_a_row ... ok
+test block_actions::tests::reserve_weight::a_user_that_something_else_names_has_no_row ... ok
+test block_actions::tests::reserve_weight::a_user_whose_row_may_be_missing_refuses_the_block ... ok
+test block_actions::tests::reserve_weight::ledgers_of_before_load_byte_for_byte ... ok
+test block_actions::tests::reserve_weight::the_reserve_and_the_failed_transfers_are_told_apart ... ok
+test block_actions::tests::state_clocks::a_directory_without_the_classes_is_read_and_not_continued ... ok
+test block_actions::tests::state_clocks::blocks_write_the_clocks_of_115 ... ok
+test block_actions::tests::state_clocks::cancels_set_the_class_of_115 ... ok
+test block_actions::tests::state_clocks::only_the_canonical_classes_decode ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 603 filtered out; finished in 1.24s
+test reserve_weight_uses_fee_routes_and_persists_the_request_budget ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.07s

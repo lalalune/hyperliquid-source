@@ -31,6 +31,68 @@ fn reply(cum_vlm: f64, used: u64, cap: u64, surplus: u64) -> String {
     .to_json()
 }
 
+/// The immutable inputs to 0x2b91990 on a named start. The live charge
+/// is read from the engine on each request. None of the actions currently
+/// admitted on a state-file start changes the volumes or buys weight.
+pub(crate) struct NamedBudgets {
+    // User to total in cents and reserved request weight. Missing means zero.
+    rows: std::collections::BTreeMap<[u8; 20], (u64, u64)>,
+}
+
+impl NamedBudgets {
+    fn load(state: node115_abci::state::named_checkpoint_typed::NamedCheckpoint) -> Self {
+        let mut rows = std::collections::BTreeMap::<[u8; 20], (u64, u64)>::new();
+        // 0x2a8b0a0 takes the scaled lane of each venue. 0x2b91a56
+        // adds a further word from each perpetual row, distinct from
+        // both S.r (raw volume) and the reserve in ust.r.
+        let locus = state.locus;
+        for house in locus.cls.0 {
+            for (user, row) in house.user_states.user_to_state.0 {
+                let value = row.volume.scaled.saturating_add(row.r);
+                if value != 0 {
+                    let total = &mut rows.entry(user.0).or_default().0;
+                    *total = total.saturating_add(value);
+                }
+            }
+        }
+        for (user, row) in locus.scl.user_states.0 {
+            if row.volume.scaled != 0 {
+                let total = &mut rows.entry(user.0).or_default().0;
+                *total = total.saturating_add(row.volume.scaled);
+            }
+        }
+        for (user, row) in locus.ust.rows {
+            if row.r != 0 {
+                rows.entry(user.0).or_default().1 = row.r;
+            }
+        }
+        Self { rows }
+    }
+}
+
+/// RE-010-i11358-reserve-weight. A missing or changed source must not
+/// silently turn a restored account into a new one. Only cache success.
+pub(crate) fn named(engine: &crate::engine::NodeEngine, user: &[u8; 20]) -> Result<String, &'static str> {
+    use node115_abci::abci_hash::blake3_hash;
+    use node115_abci::state::named_checkpoint_typed::decode_named_checkpoint;
+
+    let cache = &engine.named_budgets;
+    let records = if let Some(records) = cache.get() {
+        records
+    } else {
+        let start = engine.started().ok_or("missing rate budget source")?;
+        let path = engine.data_dir().join(crate::state_start::START_FILE);
+        let bytes = std::fs::read(path).map_err(|_| "rate budget source unavailable")?;
+        if blake3_hash(&bytes) != start.digest {
+            return Err("rate budget source changed");
+        }
+        let state = decode_named_checkpoint(&bytes).map_err(|_| "invalid rate budget source")?;
+        cache.get_or_init(|| NamedBudgets::load(state))
+    };
+    let (total, reserved) = records.rows.get(user).copied().unwrap_or_default();
+    Ok(json(total, engine.charged_weight(user), reserved))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

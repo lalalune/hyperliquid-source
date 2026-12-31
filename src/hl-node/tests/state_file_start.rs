@@ -278,6 +278,133 @@ fn blocks_run_on_a_state_file_with_or_without_a_restart() {
     assert_ne!(root_115(&bytes), root_115(files.last().unwrap()));
 }
 
+fn budget_input() -> NamedCheckpoint {
+    let mut state = decode_named_checkpoint(include_bytes!(
+        "../../../research/work-items/RE-012-i11358-state-file-clocks/clocks.rmp"
+    )).unwrap();
+    let l = &mut state.locus;
+    let rows = &mut l.cls.0[0].user_states.user_to_state.0;
+    for (user, scaled, raw, extra) in [
+        (OWNER, 10_012, 3, 87),
+        (DUE, (1u64 << 63) + 1, 7, 0),
+        ([0x0f; 20], 9_100_000_123, 819, 0),
+    ] {
+        let row = &mut rows.iter_mut().find(|(k, _)| k.0 == user).unwrap().1;
+        row.volume.scaled = scaled;
+        row.volume.raw = raw;
+        row.r = extra;
+    }
+    for (user, scaled, raw) in [
+        (OWNER, 1, 25),
+        ([0x12; 20], 25_000_050, 98),
+        ([0x71; 20], (1u64 << 53) + 199, 2),
+        ([0x44; 20], u64::MAX, 3),
+    ] {
+        let row = &mut l.scl.user_states.0.iter_mut().find(|(k, _)| k.0 == user).unwrap().1;
+        row.volume.scaled = scaled;
+        row.volume.raw = raw;
+    }
+    l.ust.rows.iter_mut().find(|(k, _)| k.0 == OWNER).unwrap().1.r = 116;
+    let mut second = l.cls.0[0].clone();
+    let rows = &mut second.user_states.user_to_state.0;
+    let row = &mut rows.iter_mut().find(|(k, _)| k.0 == OWNER).unwrap().1;
+    row.r = 99;
+    row.volume.scaled = 10_501;
+    row.volume.raw = 137;
+    l.cls.0.push(second);
+    state
+}
+
+/// The two synthetic agent keys act for the same account. Its original
+/// volumes and reserve are constant while the charged word changes.
+#[test]
+fn named_request_budgets_match_the_interpreted_writer_through_restart() {
+    use hl_node::engine::format_hex_20;
+    use hl_node::http_server::{HttpServerConfig, LocalHttpServer};
+    use std::sync::{Arc, RwLock};
+
+    const INPUT: &str = include_str!(
+        "../../../research/work-items/RE-010-i11358-reserve-weight/budgets.tsv"
+    );
+    let mut file = budget_input();
+    let hash: String = hl_node::evm::sha256::sha256(&file.encode().unwrap())
+        .iter().map(|b| format!("{b:02x}")).collect();
+    assert_eq!(hash, "5bc4e20a37b811f6d06ee2460af47ce39a7a9b247ecc450a9d70146aa8e0ea73");
+    let action = L1Action::Noop {}.encode(MODE).unwrap();
+    let blocks = [100u64, 120].map(|delta| (action.clone(), 1_704_164_645_678 + delta));
+    for record in &blocks {
+        file.agent_tracker.agent_to_user.0.push((User(signer(record)), User(OWNER)));
+    }
+    let dir = Dir::new("named-rate");
+    let bytes = file.encode().unwrap();
+    dir.file(&bytes);
+    let config = || HttpServerConfig { bind_addr: ([127, 0, 0, 1], 0).into(), serve_info: true, serve_evm_rpc: false };
+    let check = |server: &LocalHttpServer, tick: u64| {
+        let mut rows = 0;
+        for line in INPUT.lines() {
+            let [at, name, _, _, _, _, body] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
+            if at.parse::<u64>().unwrap() != tick {
+                continue;
+            }
+            let byte = match name {
+                "A" => 0x91, "B" => 0x23, "C" => 0x12, "D" => 0x71,
+                "F" => 0x0f, "G" => 0x44, "reserve" => 0xf0, "missing" => 0x77,
+                _ => panic!("{name}"),
+            };
+            let req = format!(r#"{{"type":"userRateLimit","user":"{}"}}"#, format_hex_20(&[byte; 20]));
+            let response = http_post(server.local_addr(), "/info", &req).unwrap();
+            assert_eq!((response.status_code, response.body.as_str()), (200, body), "{line}");
+            rows += 1;
+        }
+        assert_eq!(rows, 8);
+    };
+    let node = Arc::new(RwLock::new(dir.open().unwrap()));
+    let before = node.read().unwrap().abci_state_root();
+    let server = LocalHttpServer::start(node.clone(), config()).unwrap();
+    check(&server, 0);
+    assert_eq!(node.read().unwrap().abci_state_root(), before);
+    for (block, tick) in blocks.iter().zip([100, 120]) {
+        let result = run(&mut node.write().unwrap(), block.1, std::slice::from_ref(block)).unwrap();
+        assert_eq!(result, [ActionResult::Noop]);
+        check(&server, tick);
+    }
+    let root = node.read().unwrap().abci_state_root();
+    node.write().unwrap().persist_checkpoint().unwrap();
+    server.stop();
+    drop(node);
+    let reopened = dir.open().unwrap();
+    assert_eq!(reopened.abci_state_root(), root);
+    let server = LocalHttpServer::start(Arc::new(RwLock::new(reopened)), config()).unwrap();
+    check(&server, 120);
+    server.stop();
+}
+
+#[test]
+fn named_request_budgets_require_a_verified_first_read_and_can_retry() {
+    use hl_node::http_server::{HttpServerConfig, LocalHttpServer};
+    use std::sync::{Arc, RwLock};
+    let dir = Dir::new("bad-rate-source");
+    let bytes = budget_input().encode().unwrap();
+    dir.file(&bytes);
+    let engine = dir.open().unwrap();
+    let config = HttpServerConfig { bind_addr: ([127, 0, 0, 1], 0).into(), serve_info: true, serve_evm_rpc: false };
+    let server = LocalHttpServer::start(Arc::new(RwLock::new(engine)), config).unwrap();
+    let path = dir.data().join(START_FILE);
+    let query = || {
+        let req = format!(r#"{{"type":"userRateLimit","user":"{}"}}"#, hl_node::engine::format_hex_20(&OWNER));
+        http_post(server.local_addr(), "/info", &req).unwrap()
+    };
+    fs::write(&path, POPULATED).unwrap();
+    let bad = query();
+    assert_eq!(bad.status_code, 500);
+    assert!(!bad.body.contains(&dir.data().display().to_string()));
+    fs::write(&path, &bytes).unwrap();
+    let ok = query();
+    assert_eq!(ok.status_code, 200);
+    assert_eq!(ok.body, r#"{"cumVlm":"207.0","nRequestsUsed":0,"nRequestsCap":10207,"nRequestsSurplus":100}"#);
+    server.stop();
+}
+
 #[test]
 fn the_state_file_decides_what_an_action_does() {
     // Each row changes the state, and names the result of `setDisplayName`.
