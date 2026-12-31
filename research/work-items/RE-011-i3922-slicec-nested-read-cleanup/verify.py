@@ -40,6 +40,15 @@ CS = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 CS.detail = True
 
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -132,7 +141,7 @@ def main():
             sources = build(source, tmp / 'a')
             require(sources == build(source, tmp / 'b'), 'two independent object builds')
             print('PASS two clean rustc 1.95.0 object builds; no linked target operands')
-        old = None if args.write else json.loads((HERE / 'records.json').read_text())
+        old = None if args.write else json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_222_0134)
         saved = b'' if args.write else (HERE / 'bodies.bin').read_bytes()
         records, blob = [], bytearray()
         target_asm, source_asm = '', ''
