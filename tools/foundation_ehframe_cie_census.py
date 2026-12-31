@@ -647,7 +647,7 @@ def negative_controls(report):
                 ('terminator offset', terminator),
                 ('lowest start va', lowest_start)]
     for name, mutate in controls:
-        candidate = json.loads(json.dumps(report))
+        candidate = json.loads(json.dumps(report, allow_nan=False))
         mutate(candidate)
         try:
             compare(report, candidate, '')
@@ -690,7 +690,7 @@ def main(argv):
     authenticate(len(data), hashlib.sha256(data).hexdigest())
     report = derive(data)
     if derive_only:
-        print(json.dumps(report, indent=2))
+        print(json.dumps(report, indent=2, allow_nan=False))
         return 0
     if not EVIDENCE.is_file():
         raise CheckError('missing recorded packet %s' % EVIDENCE)
