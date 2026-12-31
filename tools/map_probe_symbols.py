@@ -23,6 +23,21 @@ symbol's identity.  Names that do not claim the v0 form (``sdallocx``,
 """
 import re
 
+
+def _isalpha_strict(value):
+    """value.isalpha() refusing empty text.
+
+    A computed string that silently collapsed to "" reports
+    "".isalpha() == False, so a stripped field reads as
+    "not alphabetic" and the caller takes the reject path instead
+    of failing where the text was produced. Reject empty str
+    text; every other call delegates unchanged.
+    """
+    if isinstance(value, str) and not value:
+        raise ValueError("isalpha text is empty; refusing false non-alpha")
+    return value.isalpha()
+
+
 _DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 _BASIC_TYPES = frozenset("abcdefghijlmnopqstuvwxyz")  # basic types, incl. p
 _VENDOR_SUFFIX = re.compile(r"\.[A-Za-z0-9._$-]+\Z")
@@ -205,7 +220,7 @@ class _Reader:
         elif kind == "N":
             self.copy(self.pos + 1)
             namespace = self.peek()
-            if not (namespace.isascii() and namespace.isalpha()):
+            if not (namespace.isascii() and _isalpha_strict(namespace)):
                 self.fail("expected a namespace")
             self.copy(self.pos + 1)
             self.path()
