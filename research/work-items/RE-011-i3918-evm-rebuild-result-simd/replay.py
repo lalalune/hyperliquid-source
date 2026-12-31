@@ -153,6 +153,6 @@ report={'target_sha256':c.SHA115,'source_sha256':sha((P/'candidate.rs').read_byt
     'output_sha256':sha(('\n'.join(expected)+'\n').encode()),'rustc':run(['rustc','--version']).stdout.strip(),
     'capstone':capstone.__version__,'imported_inputs':{str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in
     [ROOT/'tools/evm_call_outcome_codec_115.py',ROOT/'tools/fde_extents.py',P.parent/'RE-011-i3918-evm-rebuild-result-hex/oracle.py']}}
-save('report.json',json.dumps(report,indent=2)+'\n')
-save('selected.json',json.dumps([{'length':len(cases[j][1]),'alignment':cases[j][0],'input_hex':cases[j][1].hex(),'output':expected[j],'joined_output':joined_expected[j]} for j in [0,1,15,16,17,31,32,33,47,65]],indent=2)+'\n')
-print(json.dumps(report,indent=2))
+save('report.json',json.dumps(report,indent=2, sort_keys=True)+'\n')
+save('selected.json',json.dumps([{'length':len(cases[j][1]),'alignment':cases[j][0],'input_hex':cases[j][1].hex(),'output':expected[j],'joined_output':joined_expected[j]} for j in [0,1,15,16,17,31,32,33,47,65]],indent=2, sort_keys=True)+'\n')
+print(json.dumps(report,indent=2, sort_keys=True))
