@@ -150,8 +150,8 @@ def main():
     # Include the full small root transcripts; no surrounding node dump.
     transcript=lambda bb,aa:[[hex(i.address-aa),i.bytes.hex(),i.mnemonic,i.op_str] for i in decoded(bb,aa)]
     result={'target_sha256':PIN,'target_range':[hex(a),hex(z)],'target_body_sha256':sha(target),'target_size':len(target),'target_instructions':len(ins),'source_size':len(b),'source_linked_sha256':sha(b),'two_builds_equal':True,'raw_equal':False,'normalized_equal':None,'normalization_masks':[],'classification':'extent-mismatch','object':obj,'source_calls':calls,'target_calls':native_calls,'helper_raw_matches':helper_matches,'tree_helper_comparison':helper,'panic_relocation':relocation,'caller_fde':[hex(ca),hex(ends[ca])],'caller_edges':xrefs,'call_corruptions_rejected':controls,'source_mutants_rejected':rejected,'rust_cases_per_profile':116640,'rust_profiles':['debug','release'],'rustc':run(['rustc','+1.95.0','--version']).strip(),'capstone':capstone.__version__,'target_transcript':transcript(target,a),'source_transcript':transcript(b,base)}
-    out=json.dumps(result,indent=2)+'\n';(W/'results.json').write_text(out)
+    out=json.dumps(result,indent=2, sort_keys=True)+'\n';(W/'results.json').write_text(out)
     if (P/'results.json').exists():assert json.loads((P/'results.json').read_text())==result,'results changed'
     if (P/'MANIFEST.sha256').exists():run(['sha256sum','-c',str(P/'MANIFEST.sha256')])
-    print(json.dumps({k:result[k] for k in ['classification','target_size','source_size','two_builds_equal','call_corruptions_rejected','source_mutants_rejected','rust_cases_per_profile']}))
+    print(json.dumps({k:result[k] for k in ['classification','target_size','source_size','two_builds_equal','call_corruptions_rejected','source_mutants_rejected','rust_cases_per_profile']}, sort_keys=True))
 if __name__=='__main__':main()
