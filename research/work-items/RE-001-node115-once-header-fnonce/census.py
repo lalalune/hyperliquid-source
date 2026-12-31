@@ -171,7 +171,7 @@ if __name__ == "__main__":
     require(not first.samefile(second) and data == object_bytes(second), "two separate builds")
     print("node115", SHA, "identical object", sha(data))
     body, doc = analyze(data, first, second)
-    for name, payload in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, payload in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE/name
         if sys.argv[3:] == ["--write"]:
             path.write_bytes(payload)
