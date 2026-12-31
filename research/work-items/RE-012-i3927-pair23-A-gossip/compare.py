@@ -196,7 +196,7 @@ def main():
         diagnostic = b"'cold quorum l1 hash mismatch: computed=\xc0\x08 quorum=\xc0\x00"
         require(read(0x44AED5, len(diagnostic)) == diagnostic, "assertion")
         rows = [analyze(i, model, previous[i], read) for i, model in enumerate(models)]
-    payload = json.dumps(dict(target=SHA, rows=rows), indent=2) + "\n"
+    payload = json.dumps(dict(target=SHA, rows=rows), indent=2, sort_keys=True) + "\n"
     if args.write:
         output.write_text(payload)
     require(output.read_text() == payload, "export drift")
