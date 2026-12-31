@@ -10,6 +10,23 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-012-node115-cli-common-settings'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -53,7 +70,7 @@ class Image:
             require(section['size'] % 24 == 0, 'RELA entry width')
             for pos in range(section['offset'], section['offset'] + section['size'], 24):
                 slot, info, addend = struct.unpack_from('<QQq', data, pos)
-                self.relocations.setdefault(slot, []).append(
+                _setdefault_strict(self.relocations, slot, []).append(
                     {'slot': hex(slot), 'type': info & 0xffffffff,
                      'symbol': info >> 32, 'addend': hex(addend)})
 
