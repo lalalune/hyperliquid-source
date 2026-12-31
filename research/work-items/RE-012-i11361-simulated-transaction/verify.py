@@ -136,7 +136,7 @@ def row(request, balance=None, base=None, gas=100_000):
     state = {"0x" + B: {"code": "0x" + PROBE}}
     if balance is not None:
         state["0x" + A] = {"balance": hex(balance)}
-    return json.dumps([request, None, state] + ([{"baseFee": hex(base)}] if base is not None else []), separators=(",", ":"))
+    return json.dumps([request, None, state] + ([{"baseFee": hex(base)}] if base is not None else []), separators=(",", ":"), sort_keys=True)
 
 
 HASH1, HASH2 = "0x01" + "22" * 31, "0x02" + "22" * 31
@@ -212,7 +212,7 @@ def main():
     print("changed by the eth_call adapter: " + ", ".join("+%#x %d -> %d" % (at, a, b) for at, (a, b) in enumerate(zip(real, env)) if a != b))
     simulation = Simulation(image, env)
     rows = [[params, simulation.ask(params)] for params in dict.fromkeys(requests())]
-    text = "[\n" + ",\n".join(json.dumps(row) for row in rows) + "\n]\n"
+    text = "[\n" + ",\n".join(json.dumps(row, sort_keys=True) for row in rows) + "\n]\n"
     if "--write" in sys.argv:
         (HERE / "vectors.json").write_text(text)
     require((HERE / "vectors.json").read_text() == text, "vectors.json")
@@ -229,7 +229,7 @@ def main():
     for name, patches, params in CONTROLS:
         expected, found = next(row[1] for row in rows if row[0] == params), Simulation(image, env, patches).ask(params)
         require(found != expected, "not noticed: " + name)
-        print("  %s\n    before: %s\n    after:  %s" % (name, json.dumps(expected), json.dumps(found)))
+        print("  %s\n    before: %s\n    after:  %s" % (name, json.dumps(expected, sort_keys=True), json.dumps(found, sort_keys=True)))
 
 
 if __name__ == "__main__":
