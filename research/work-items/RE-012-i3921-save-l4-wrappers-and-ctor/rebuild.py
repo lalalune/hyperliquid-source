@@ -532,7 +532,7 @@ def stage_check(delta: dict[str, object]) -> dict[str, object]:
     with tempfile.NamedTemporaryFile(
         mode="w", suffix=".json", dir=str(REPO_ROOT / "work" / "i3921"), delete=False
     ) as tf:
-        json.dump(bw, tf)
+        json.dump(bw, tf, sort_keys=True)
         tmp_path = Path(tf.name)
     try:
         rel_tmp = str(tmp_path.relative_to(REPO_ROOT))
@@ -569,7 +569,7 @@ def main() -> int:
         bodies, report = extract_and_compare(bin_path, objs, hl_data, hl_segs)
         if args.write:
             BODIES_BIN.write_bytes(bodies)
-            RECORDS_JSON.write_text(json.dumps(report, indent=2) + "\n")
+            RECORDS_JSON.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
             print(f"WROTE {BODIES_BIN.relative_to(REPO_ROOT)} ({len(bodies)} B) and {RECORDS_JSON.relative_to(REPO_ROOT)}")
         else:
             if BODIES_BIN.exists():
@@ -588,17 +588,17 @@ def main() -> int:
 
     if args.self_test:
         ctrls = run_negative_controls(report, hl_data, hl_segs)
-        print("SELF-TEST PASS:", json.dumps(ctrls))
+        print("SELF-TEST PASS:", json.dumps(ctrls, sort_keys=True))
 
     delta = make_delta(report)
     if args.delta_out is not None:
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n")
         print(f"WROTE DELTA {args.delta_out}")
 
     if args.stage_check:
         info_cov = stage_check(delta)
-        print("STAGED byte_progress info-api:", json.dumps(info_cov, indent=2))
+        print("STAGED byte_progress info-api:", json.dumps(info_cov, indent=2, sort_keys=True))
 
     return 0
 
