@@ -21,6 +21,16 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_str(value):
+    # str(b'abc') is the repr "b'abc'", so a bytes field
+    # reads as text it does not spell instead of refusing
+    # like any other non-text field.
+    if type(value) in (bytes, bytearray, memoryview):
+        raise TypeError('text field is not exact text')
+    return str(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -105,7 +115,7 @@ def spec_grow_target(vec, length, add):
 
 
 def spec_decimal(value, flags=frozenset()):
-    text = str(value).encode()
+    text = _exact_str(value).encode()
     return text.rjust(20, b"0") if "zero_pad" in flags else text
 
 
