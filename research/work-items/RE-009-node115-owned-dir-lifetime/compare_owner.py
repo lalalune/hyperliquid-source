@@ -172,7 +172,7 @@ def main():
             raise ValueError(f"accepted mutation {addr:#x}")
         image.blob[image.offset(addr)] ^= 1
     image.blob = original
-    for name, value in [("records.json", json.dumps(report, indent=2)+"\n"), ("rebuilt.hex", bodies)]:
+    for name, value in [("records.json", json.dumps(report, indent=2, sort_keys=True)+"\n"), ("rebuilt.hex", bodies)]:
         if args.write:
             (HERE / name).write_text(value)
         require((HERE / name).read_text() == value, name)
