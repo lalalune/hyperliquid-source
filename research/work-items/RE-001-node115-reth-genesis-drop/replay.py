@@ -104,10 +104,10 @@ def probe(directory):
         record = dict(symbol=name, body_sha256=sha(helper), target_body_sha256=sha(body(dest)), comparison=m)
         assert controls.setdefault(hex(dest), record) == record
     metrics = qualify(raw, native, fields)
-    print(prior.SHA, hex(START), hex(END), sha(raw))
-    print(metrics)
+    print(prior.SHA, hex(START), hex(END), sha(raw), flush=True)
+    print(metrics, flush=True)
     for dest, control in controls.items():
-        print("helper only", dest, control["comparison"]["bytes"], "bytes")
+        print("helper only", dest, control["comparison"]["bytes"], "bytes", flush=True)
     for off, reason in [(0xe1, "literal"), (0x16, "binding"), (None, "extent")]:
         bad = bytearray(native)
         if off is None:
@@ -118,7 +118,7 @@ def probe(directory):
             qualify(raw, bad, fields)
         except AssertionError as e:
             assert str(e) == reason
-            print("rejected", off, reason)
+            print("rejected", off, reason, flush=True)
         else:
             raise AssertionError("accepted mutation")
     doc = dict(target_sha256=prior.SHA, start=START, end=END, symbol=key, target_body_sha256=sha(native),
