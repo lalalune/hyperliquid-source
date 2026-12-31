@@ -268,6 +268,10 @@ def insert_or_assign(out, key, value):
     if type(out) is not dict or type(key) is not str \
             or type(value) is not str:
         raise ValueError("out map entry is not an exact str -> str pair")
+    try:
+        key.encode('utf-8'); value.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('out map entry is not UTF-8 text') from None
     out[key] = value
 
 
