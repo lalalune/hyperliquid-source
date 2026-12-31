@@ -50,7 +50,13 @@ def read(data,va,n):
 
 
 def relocations(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    if type(data) is not bytes:
+        raise ValueError('relocations requires exact bytes data')
+    sec=next((s for s in sections(data) if s['name']=='.rela.dyn'),None)
+    if sec is None or type(sec.get('offset')) is not int or type(sec.get('size')) is not int \
+            or sec['offset'] < 0 or sec['size'] < 0 or sec['size'] % 24 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('.rela.dyn must be a whole number of 24-byte entries inside the image')
     by_offset={}
     by_addend={}
     addend_field={}
