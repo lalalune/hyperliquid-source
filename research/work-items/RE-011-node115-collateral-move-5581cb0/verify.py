@@ -415,7 +415,7 @@ def verify(mode=None, rebuild=False, controls=False, write=False, quiet=False):
     }
     rejected = negatives(*args) if controls else 0
     if write:
-        ev.write_text(json.dumps(record, indent=2) + "\n")
+        ev.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
         (HERE / "body.hex").write_text(format_hex(src))
     else:
         require(saved == record and read_body_hex(HERE / "body.hex") == src, "evidence mismatch")
