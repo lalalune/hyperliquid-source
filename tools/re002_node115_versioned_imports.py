@@ -8,7 +8,10 @@ import struct
 import foundation_libstdcxx_abi as elf
 
 PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-002-node115-versioned-imports/evidence.json"
-VERSIONS = {"GLIBC_2.39", "GLIBCXX_3.4.30"}
+# Pinned read-only: derive selects imports by this set,
+# so an importer adding a version changed which imports
+# a later derivation selected.
+VERSIONS = frozenset({"GLIBC_2.39", "GLIBCXX_3.4.30"})
 
 
 def derive(data):
