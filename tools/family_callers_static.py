@@ -71,6 +71,8 @@ class PacketError(AssertionError):
 
 
 def _hx(value):
+    if type(value) is not int or value < 0:
+        raise ValueError('_hx requires an exact non-negative int address')
     return f'0x{value:x}'
 
 
