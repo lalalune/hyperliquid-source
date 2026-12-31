@@ -169,7 +169,7 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory(dir='work') as root:
         tmp = Path(root).resolve()
         code, report = replay(t,tmp)
-    for name, raw in [('bodies.bin',code),('census.json',(json.dumps(report,indent=2,default=bytes.hex)+'\n').encode())]:
+    for name, raw in [('bodies.bin',code),('census.json',(json.dumps(report,indent=2,default=bytes.hex, sort_keys=True)+'\n').encode())]:
         print(name,sha(raw))
         if args.write:
             (HERE/name).write_bytes(raw)
