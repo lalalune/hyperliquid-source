@@ -296,7 +296,7 @@ def main() -> None:
     args = ap.parse_args()
     if args.write:
         rec = derive()
-        RECORDS_PATH.write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8", newline="\n")
+        RECORDS_PATH.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
         print(f"WROTE {rec['total_fdes']} FDEs (+{rec['total_bytes']:,} B)")
     else:
         run_self_test()
