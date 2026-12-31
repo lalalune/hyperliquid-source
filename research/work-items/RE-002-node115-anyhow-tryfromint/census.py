@@ -84,7 +84,7 @@ def generate(objdir):
     doc = dict(schema_version=1, issue=11389, target_sha256=sha(TARGET.read_bytes()), vtable=VTABLE, typeid=TYPEID,
                records=records)
     (HERE / "bodies.bin").write_bytes(blob)
-    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
 
 def rel32(va, b, off):
