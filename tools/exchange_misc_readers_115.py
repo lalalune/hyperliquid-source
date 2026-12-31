@@ -91,7 +91,13 @@ def fixed(data, va, expect):
 def text(data):
     if type(data) is not bytes:
         raise ValueError('text requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    # Exactly one allocated, file-backed .text (cf. re011 named_section).
+    matches = [s for s in sections(data)
+               if s['name'] == '.text' and s['type'] != 8
+               and s.get('flags', 2) & 2]
+    if len(matches) != 1:
+        raise ValueError('missing, duplicate or NOBITS .text section')
+    sec = matches[0]
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
