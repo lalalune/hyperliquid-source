@@ -278,7 +278,7 @@ def gate_passes(schedule, gate_cert, sources):
         return False
     if not gate.pair_passes(gate_cert['pairs'], schedule['stake']):
         return False
-    return all(gate.range_passes(r, schedule['in'][off]) for r, off in zip(gate_cert['ranges'], (0x88, 0x90)))
+    return all(gate.range_passes(r, schedule['in'][off]) for r, off in zip(gate_cert['ranges'], (0x88, 0x90), strict=True))
 
 
 def analyze(data):
