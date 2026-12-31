@@ -36,7 +36,12 @@ def _pinned(name, expected):
 
 
 def decode_window(body, start, end):
+    if type(body) not in (bytes, bytearray) or type(start) is not int or type(end) is not int \
+            or not 0 <= start < end or len(body) != end - start:
+        raise ValueError('decode_window requires exact body bytes and a non-empty exact window matching the body length')
     insns = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, start))
+    if [i.address for i in insns] != [start + sum(j.size for j in insns[:k]) for k in range(len(insns))]:
+        raise ValueError('instruction decode is not sequential from the window start')
     if sum(i.size for i in insns) != end - start:
         raise ValueError(f'incomplete instruction decode for {start:#x}..{end:#x}')
     return {i.address: i for i in insns}
