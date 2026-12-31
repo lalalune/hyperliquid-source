@@ -153,7 +153,7 @@ def controls(target):
         return [rows[0], '\t'.join(p), *rows[2:]]
 
     def record(change):
-        out = json.loads(json.dumps(records))
+        out = json.loads(json.dumps(records, sort_keys=True))
         change(next(r for r in out if r['compiled']['lsda'])['compiled'])
         return out
 
