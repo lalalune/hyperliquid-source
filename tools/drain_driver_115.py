@@ -1,3 +1,14 @@
+
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
 """Python model of node #115's drain driver 0x5f14180, its prepare
 callee 0x5f13f90 and its refresh callee 0x5f13450.
 
@@ -56,7 +67,7 @@ def _exact_dict(value, name, keys=()):
 def _signed_count(value):
     if type(value) is not int:
         raise ValueError("refcount must be an integer")
-    bits = value & 0xffffffff
+    bits = _exact_mask(value, 0xffffffff)
     return bits - (1 << 32) if bits >= (1 << 31) else bits
 
 
