@@ -139,7 +139,7 @@ def main(obj, write):
         writer["source_hex"] = w.hex()
     records = dict(target_sha256=c.DIGEST, records=[record], support=[hashed, writer],
                    relative_bindings=bindings, locations=descriptors)
-    for file, payload in [("records.json", (json.dumps(records, indent=2)+"\n").encode()), ("bodies.bin", raw)]:
+    for file, payload in [("records.json", (json.dumps(records, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", raw)]:
         if write:
             (HERE / file).write_bytes(payload)
         assert (HERE / file).read_bytes() == payload
