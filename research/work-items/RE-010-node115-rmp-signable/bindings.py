@@ -158,7 +158,7 @@ def extract(image, folder, tabs, deps):
     versions = {p["name"]: [p["version"], p["checksum"]] for p in packages
                 if p["name"] in ("ethers-core", "serde", "rmp-serde", "tikv-jemallocator", "tiny-keccak")}
     meta = dict(target_sha256=TARGET, lock_sha256=sha(LOCK.read_bytes()), packages=versions, records=records)
-    return {"records.json": json.dumps(meta, indent=2)+"\n", "rebuilt.hex": source.hex()+"\n"}
+    return {"records.json": json.dumps(meta, indent=2, sort_keys=True)+"\n", "rebuilt.hex": source.hex()+"\n"}
 
 
 def main():
