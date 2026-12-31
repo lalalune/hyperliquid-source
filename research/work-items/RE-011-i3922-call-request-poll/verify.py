@@ -366,7 +366,7 @@ def main():
         blob, doc = write(*built, target)
         doc["control"] = control
         (HERE / "bodies.bin").write_bytes(blob)
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
         print(f"WROTE {len(doc['records'])} records, {len(blob)} B")
     blob = (HERE / "bodies.bin").read_bytes()
     doc = json.loads((HERE / "records.json").read_text())
