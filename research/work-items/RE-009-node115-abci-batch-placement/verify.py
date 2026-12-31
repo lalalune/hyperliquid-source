@@ -19,6 +19,15 @@ ROLES = ("collect", "location", "assert", "output", "cleanup", "input", "resume"
 KINDS = (4, 2, 9, 4, 9, 4, 4, 9)
 
 
+def _strict_object_pairs_226_0334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def bindings(t):
     # Seed with already compared producer and drop functions, never their callers'
     # operand tables. Identify the collectors by their own outgoing edges.
@@ -130,7 +139,7 @@ def verify(build=False, write=False):
     if build:
         units, source = units_from_build()
     else:
-        units = json.loads((HERE / "records.json").read_bytes())["units"]
+        units = json.loads((HERE / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_226_0334)["units"]
         source = (HERE / "source.bin").read_bytes()
     records, linked = reproduce(Target(), units, source)
     for name, data in [("source.bin", source), ("linked.bin", linked),
