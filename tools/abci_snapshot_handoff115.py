@@ -568,7 +568,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def write_json(path, obj):
     _refuse_surrogate_text(obj)
-    path.write_text(json.dumps(obj, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(obj, sort_keys=True, indent=2, allow_nan=False) + '\n', encoding='utf-8')
 
 
 def validate_layout(vals):
@@ -785,7 +785,7 @@ def main(argv=None):
     if args.historical is not None:
         check_historical(args.historical.read_bytes())
     summary = generate(data, args.out)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
