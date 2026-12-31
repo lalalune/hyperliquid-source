@@ -411,7 +411,7 @@ def verify_records(rebuild: bool = False, record: bool = False) -> dict:
                         "inverted_eq_non_rel_diffs": len(cmp_inv_eq["non_relocation_difference_offsets"]),
                     },
                 }
-                RECORDS_PATH.write_text(json.dumps(rec_doc, indent=2) + "\n")
+                RECORDS_PATH.write_text(json.dumps(rec_doc, indent=2, sort_keys=True) + "\n")
             else:
                 assert BODIES_PATH.read_bytes() == bodies_blob, "Rebuilt bodies.bin differs from recorded bodies.bin"
 
