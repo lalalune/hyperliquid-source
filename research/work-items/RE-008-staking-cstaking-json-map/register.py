@@ -8,4 +8,4 @@ if __name__ == "__main__":
     # Keep the existing shard's two-space JSON formatting after registration.
     import json
     shard = census.ROOT / "research/byte-windows/fp-staking.json"
-    shard.write_text(json.dumps(json.loads(shard.read_bytes()), indent=2) + "\n")
+    shard.write_text(json.dumps(json.loads(shard.read_bytes()), indent=2, sort_keys=True) + "\n")
