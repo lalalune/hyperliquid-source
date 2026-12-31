@@ -157,7 +157,7 @@ def main(save):
                             target_body_sha256=digest(target), target_hex=target.hex(), relocations=masks,
                             symbols=[f[3] for f in fields], comparison=metrics, caller=hex(caller), sites=sites))
     proof = dict(target_sha256=SHA, rust_sha256=digest(SOURCE.read_bytes()), bindings=bindings, records=records)
-    for name, data in [("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", body.hex())]:
+    for name, data in [("bindings.json", json.dumps(proof, indent=2, sort_keys=True)), ("rebuilt.hex", body.hex())]:
         path = HERE / name
         if save:
             path.write_text(data + "\n")
