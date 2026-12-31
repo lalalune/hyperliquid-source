@@ -156,7 +156,7 @@ def main():
               "comparison": metrics, "corruptions_rejected": counts,
               "direct_callers": [hex(c) for c in callers]}
     proof = {"target_sha256": TARGET, "rustc": "1.95.0", "records": [record]}
-    for name, data in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", body.hex())):
+    for name, data in (("bindings.json", json.dumps(proof, indent=2, sort_keys=True)), ("rebuilt.hex", body.hex())):
         if args.save:
             (HERE / name).write_text(data + "\n")
         require((HERE / name).read_text() == data + "\n", "archive differs: " + name)
