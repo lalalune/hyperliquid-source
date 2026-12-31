@@ -318,7 +318,7 @@ def main():
         assert raw==(HERE/'raw-objdump.txt').read_text(),'objdump drift'
         assert table==(HERE/'windows.tsv').read_text(),'pair table drift'
         pinned=json.loads(meta_path.read_text());assert a.inputs==pinned['input_sha256'],'input drift'
-    print(json.dumps({k:v for k,v in result.items() if k!='windows'},sort_keys=True,indent=2))
-    print('PASS static replay; captured binaries executed: false')
+    print(json.dumps({k:v for k,v in result.items() if k!='windows'},sort_keys=True,indent=2), flush=True)
+    print('PASS static replay; captured binaries executed: false', flush=True)
 
 if __name__=='__main__':main()
