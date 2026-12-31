@@ -21,7 +21,7 @@ def time(words):
     return (epoch + timedelta(days=((day >> 4) & 511)-1,seconds=sec)).isoformat()+f'.{ns:09}'
 
 def wire(value):
-    return json.dumps(value,separators=(',',':'))
+    return json.dumps(value,separators=(',',':'), sort_keys=True)
 
 def add(r):
     w, user, e = r['write'], r['user'], r['expected']
@@ -102,4 +102,4 @@ for i,col,val in [(34,4,'a'),(39,4,'ë'*8),(142,4,'n0'),(152,7,'member'),(156,7,
     run = subprocess.run(exe,input=data([row]),capture_output=True)
     assert run.returncode!=0 and b'post-state 0' in run.stderr,(i,run.stdout)
     print('rejected',i,col,repr(val))
-print(json.dumps(dict(writer_states=167,deadline_checks=10,mismatches=0,rejected=6)))
+print(json.dumps(dict(writer_states=167,deadline_checks=10,mismatches=0,rejected=6), sort_keys=True))
