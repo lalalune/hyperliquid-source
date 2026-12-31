@@ -23,6 +23,23 @@ follows open PR #3575; the picker and seed excerpts are re-derived
 fresh from the binary in this packet.
 """
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 _MASK64 = (1 << 64) - 1
@@ -66,7 +83,7 @@ def _field(obj, name, label):
     if type(state) is not dict or not any(
             type(key) is str and key == name for key in state):
         raise ValueError("%s is missing field %r" % (label, name))
-    return getattr(obj, name)
+    return _getattr_strict(obj, name)
 
 
 def _require_field(obj, name, label):
