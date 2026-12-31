@@ -21,6 +21,22 @@ import pathlib
 import struct
 import sys
 
+
+def _find_strict(haystack, needle, *args):
+    """haystack.find(needle[, start[, end]]) refusing an empty needle.
+
+    A computed needle that silently collapsed to "" (or b"") never
+    identifies a real marker: "abc".find("") returns 0, a false
+    "found at position 0" indistinguishable from a genuine match at
+    the start, so a stripped marker is masked as present and parsing
+    proceeds from a bogus offset. Reject an empty str/bytes needle;
+    every other call delegates unchanged, including start/end.
+    """
+    if isinstance(needle, (str, bytes)) and not needle:
+        raise ValueError("find needle is empty; refusing false match at 0 in %r" % (haystack,))
+    return haystack.find(needle, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2199,10 +2215,10 @@ def sites_in_block(image):
         if k == 0:
             continue
         pat = struct.pack("<I", k)
-        pos = code.find(pat)
+        pos = _find_strict(code, pat)
         while pos >= 0:
             const_sites.append((start + pos, k))
-            pos = code.find(pat, pos + 1)
+            pos = _find_strict(code, pat, pos + 1)
     return rol_sites, const_sites
 
 
@@ -2240,7 +2256,7 @@ def wrapper_patch_sites(image):
     )
     out = []
     for label, pat, at in patterns:
-        pos = code.find(pat)
+        pos = _find_strict(code, pat)
         if pos < 0:
             raise ToolError("wrapper pattern missing: " + label)
         out.append((label, start + pos + at))
@@ -2673,7 +2689,7 @@ def sha_byte_sites(image):
         off = image.offset(start)
         code = bytes(image.blob[off:off + end - start])
         for label, pat, at in patterns:
-            pos = code.find(pat)
+            pos = _find_strict(code, pat)
             if pos < 0:
                 raise ToolError("sha wrapper pattern missing: " + label)
             out.append((label, start + pos + at))
