@@ -151,7 +151,7 @@ def audit(tmp, write):
                relocations=rel, links=links, comparison=metrics, unwind=unwind)
     doc = dict(target_sha256=r.sha(t.data), records=[row], xrefs=xrefs, helpers=helpers, controls=controls,
                joint=closure(tmp, src, t, plt, glob, code))
-    for filename, data in (("bodies.bin", code), ("compiled.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for filename, data in (("bodies.bin", code), ("compiled.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         file = HERE / filename
         if write:
             file.write_bytes(data)
