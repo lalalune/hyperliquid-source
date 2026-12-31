@@ -426,6 +426,50 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x0F == 0x02 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] == 0x08 and window[pos + 3] == 0x4F:
+        # AVX512F+VL VRSQRT14SD, the plain
+        # unmasked register EVEX.128 form only
+        # (EVEX.NDS.128.66.0F38.W1 4F /r, pp=66,
+        # m-mmmm=0F38; P1 masked with 0x87 equals
+        # 0x85 fixes W=1, EVEX.U=1 and pp=66
+        # while EVEX.vvvv carries src1 inverted,
+        # P2 exactly 0x08 fixes z=0, L'L=00,
+        # EVEX.b=0, EVEX.V'=1 (src1 in xmm0-15),
+        # aaa=0): dest is the ModRM reg field,
+        # src2 the r/m field, an xmm register
+        # (mod=3 only), and cc carries the src1
+        # xmm index. Registers above xmm15
+        # (EVEX.R/R' or B/X extension, or
+        # EVEX.V'=0 for src1) are rejected, as
+        # only xmm0-15 are modelled. Masked,
+        # memory source, L'L=01/10 (ignored for
+        # this scalar form natively), W=0
+        # (vrsqrt14ss), opcode 4E (vrsqrt14pd),
+        # opcode 4D (vrcp14sd) and xmm16-31
+        # forms execute natively as separate
+        # variants; pp other than 66, m-mmmm
+        # 00/0F/0F3A, L'L=11, z without a mask,
+        # EVEX.b with a register operand (no SAE
+        # for this instruction), EVEX.U=0, and a
+        # legacy prefix or REX before EVEX are
+        # native #UD.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or mod != 3:
+            raise EvidenceError("vrsqrt14sd register at %#x" % va)
+        src2 = rm | evex_b | (evex_x << 1)
+        if src2 > 15:
+            raise EvidenceError("vrsqrt14sd register at %#x" % va)
+        return finish("vrsqrt14sd", ("x", dest), ("x", src2), 16,
+                      cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1498,6 +1542,62 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vrsqrt14sd":
+            # AVX512F+VL VRSQRT14SD (EVEX.NDS.128.
+            # 66.0F38.W1 4F /r, unmasked register
+            # form): dest[63:0] is an approximate
+            # reciprocal square root of src2[63:0]
+            # (row.b) with maximum relative error
+            # below 2^-14, and dest[127:64] is
+            # copied from src1[127:64] (the
+            # EVEX.vvvv register in cc); src1[63:0]
+            # and src2[127:64] are ignored. Only
+            # the error bound is architectural;
+            # the exact estimate bits are
+            # processor-defined, so this model
+            # computes the exact reciprocal square
+            # root in double precision and
+            # truncates the mantissa to 16
+            # fraction bits (relative error below
+            # 2^-16), matching native results
+            # exactly for powers of two and simple
+            # values and staying well inside the
+            # bound elsewhere (native max relative
+            # error observed about 0.87 * 2^-14).
+            # Specials follow the native behaviour
+            # exactly: +0/-0 give +infinity/
+            # -infinity, +infinity gives +0, a
+            # negative finite value, -infinity or
+            # a negative denormal gives the QNaN
+            # indefinite 0xFFF8000000000000, and a
+            # NaN is returned quieted with sign
+            # and payload preserved. Both sources
+            # are read before dest is written, so
+            # dest may alias either source.
+            src1 = self.xmm[row.cc]
+            bits = self.vector(row.b) & 0xFFFFFFFFFFFFFFFF
+            sign = bits & 0x8000000000000000
+            exponent = (bits >> 52) & 0x7FF
+            fraction = bits & 0xFFFFFFFFFFFFF
+            if exponent == 0x7FF and fraction:
+                lane_bits = bits | 0x8000000000000
+            elif sign and (exponent or fraction):
+                lane_bits = 0xFFF8000000000000
+            elif exponent == 0x7FF:
+                lane_bits = 0
+            elif exponent == 0 and not fraction:
+                lane_bits = sign | 0x7FF0000000000000
+            else:
+                value = struct.unpack(
+                    "<d", struct.pack("<Q", bits))[0]
+                lane_bits = struct.unpack(
+                    "<Q", struct.pack(
+                        "<d", 1.0 / (value ** 0.5)))[0]
+                if (lane_bits >> 52) & 0x7FF:
+                    lane_bits &= ~((1 << 36) - 1)
+            self.xmm[row.a[1]] = lane_bits | (
+                src1 & 0xFFFFFFFFFFFFFFFF0000000000000000)
+
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
