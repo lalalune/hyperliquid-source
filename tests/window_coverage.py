@@ -18,6 +18,8 @@ def unqualified(root, registry, rows, evidence=None):
 
     if not rows:
         raise AssertionError("no rows to compare")
+    if len({row["id"] for row in rows}) != len(rows):
+        raise AssertionError("duplicate row ids to compare")
     pinned = {**registry["evidence_sha256"], **(evidence or {})}
     used = {}
 
@@ -44,6 +46,6 @@ def unqualified(root, registry, rows, evidence=None):
         # load_coverage reports extent-mismatch rows separately from windows,
         # each with relocation_qualified False; they are still requested rows.
         found = coverage["windows"] + coverage.get("extent_mismatches", [])
-    if {w["id"] for w in found} != {w["id"] for w in rows}:
+    if len(found) != len(rows) or {w["id"] for w in found} != {w["id"] for w in rows}:
         raise AssertionError("coverage does not list the requested rows")
     return sorted(w["id"] for w in found if not w["relocation_qualified"])
