@@ -303,10 +303,10 @@ def main() -> None:
     records_path = HERE / "records.json"
     if args.generate:
         rec = generate_records(args.target)
-        records_path.write_text(json.dumps(rec, indent=2) + "\n")
+        records_path.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
     packet = json.loads(records_path.read_text())
     report = verify_packet(args.target, packet)
-    print(json.dumps(report, indent=2))
+    print(json.dumps(report, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
