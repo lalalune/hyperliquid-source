@@ -11,16 +11,16 @@ folder = Path(__file__).resolve().parent
 p = runpy.run_path(str(folder.parent/'optional-tail/predicates.py'))
 md, check, data = p['md'], p['require'], p['data']
 node = p['base']['NODE']
-print(p['base']['SHA'], p['cs'].__version__)
+print(p['base']['SHA'], p['cs'].__version__, flush=True)
 frames = sp.check_output(['readelf','-wf',node],text=True)
 for pair in ['5378220..000000000537aa59','4e079e0..0000000004e07b6f','4e55ff0..0000000004e56693']:
     line, = [s for s in frames.splitlines() if 'pc=000000000'+pair in s]
-    print(line)
+    print(line, flush=True)
 start,end = 0x4e079e0,0x4e07b6f
 site = 0x5379d4e
 call = next(md.disasm(bytes(data[site-4096:site-4096+5]),site))
 check(call.mnemonic=='call' and call.operands[0].imm==start)
-print(hex(site),call.bytes.hex(),call.mnemonic,call.op_str)
+print(hex(site),call.bytes.hex(),call.mnemonic,call.op_str, flush=True)
 obj = Path(sys.argv[1])
 raw = obj.with_suffix('.raw')
 sp.run(['objcopy','--dump-section',f'.text.headers={raw}',obj],check=True)
@@ -29,7 +29,7 @@ raw.unlink()
 rel = sp.check_output(['readelf','-Wr',obj],text=True)
 line, = [s for s in rel.splitlines() if ' compare - 4' in s]
 check('R_X86_64_GOTPCREL' in line and int(line.split()[0],16)==0x1b0)
-print(line)
+print(line, flush=True)
 target = bytes(data[start-4096:end-4096])
 mask = 2**64-1
 aliases = dict(esi='rsi',ecx='rcx',r11b='r11',r9b='r9',eax='rax',edi='rdi',edx='rdx',dil='rdi',ebx='rbx',
@@ -39,7 +39,7 @@ def decode(blob,base,show=False):
     code = {}
     for i in md.disasm(blob,base):
         if show:
-            print(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
+            print(f'{i.address:#x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
         args = []
         for x in i.operands:
             if x.type == 1:
@@ -131,9 +131,9 @@ def evaluate(code,pc,inputs,reply,seen,entry=123):
 
 t,s = decode(target,start,True),decode(source,0)
 print('lengths target/source',len(target),len(source),'equal bytes at same offset',
-      sum(a==b for a,b in zip(target,source)),'full equal',target==source)
+      sum(a==b for a,b in zip(target,source)),'full equal',target==source, flush=True)
 for blob in (target,source):
-    print(hashlib.sha256(blob).hexdigest())
+    print(hashlib.sha256(blob).hexdigest(), flush=True)
 seen,compiled = set(),set()
 rows = bytearray()
 high = 1<<63
@@ -154,9 +154,9 @@ for inputs in cases:
         counts[(out[0],out[9]) if out else 'early'] += 1
         rows.extend(struct.pack('<26Q3BQ',*inputs,*(out or (0,)*18),reply,result,bool(out),entry))
 for code,visited in [(t,seen),(s,compiled)]:
-    print('visited',len(visited),'of',len(code))
+    print('visited',len(visited),'of',len(code), flush=True)
     check(code.keys()==visited)
-print(counts)
+print(counts, flush=True)
 p['check'](folder,'tag95_headers',rows)
 for va,bit in [(0x4e079e8,1),(0x4e07a40,1),(0x4e07a68,1),(0x4e07b0a,1),
                (0x4e07b55,8),(0x4e07b62,1)]:
@@ -169,7 +169,7 @@ for va,bit in [(0x4e079e8,1),(0x4e07a40,1),(0x4e07a68,1),(0x4e07b0a,1),
                 continue
         except (ValueError,KeyError):
             pass
-        print('detected',hex(va),'xor',bit,inputs)
+        print('detected',hex(va),'xor',bit,inputs, flush=True)
         break
     else:
         raise ValueError(hex(va))
