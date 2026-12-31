@@ -205,10 +205,10 @@ if __name__ == '__main__':
     im, units = image(), Units(args.directory, 'ip-admission')
     if args.prior:
         result = prior(im, units)
-        files = {'prior.json': json.dumps(result, indent=2)+'\n'}
+        files = {'prior.json': json.dumps(result, indent=2, sort_keys=True)+'\n'}
     else:
         result, raw = run(im, units)
-        files = {'records.json': json.dumps(result, indent=2)+'\n', 'rebuilt.hex': raw}
+        files = {'records.json': json.dumps(result, indent=2, sort_keys=True)+'\n', 'rebuilt.hex': raw}
     for name, contents in files.items():
         if args.write:
             (HERE/name).write_text(contents)
