@@ -7,6 +7,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -467,7 +487,7 @@ def selected_functions(data, secs):
     index_map = {e['start']: e for e in index}
     result = []
     for role, start, end in FUNCTIONS:
-        choices = by_start.get(start, [])
+        choices = _get_strict(by_start, start, [])
         if len(choices) != 1 or choices[0]['end'] != end:
             raise ValueError('selected FDE mismatch')
         f = choices[0]
@@ -1001,7 +1021,7 @@ def json_output(value):
 def tsv_output(rows, columns):
     text = ['\t'.join(columns)]
     for row in rows:
-        values = [str(row.get(col, '')) for col in columns]
+        values = [str(_get_strict(row, col, '')) for col in columns]
         if any('\t' in x or '\n' in x for x in values):
             raise ValueError('invalid TSV field')
         text.append('\t'.join(values))
