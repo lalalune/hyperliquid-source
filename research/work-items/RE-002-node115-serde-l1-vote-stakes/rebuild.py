@@ -223,7 +223,7 @@ if __name__ == "__main__":
     p.add_argument("--write", action="store_true")
     args = p.parse_args()
     code, row = replay(args.root.resolve(), args.build.resolve())
-    for name, data in [("bodies.bin", code), ("records.json", (json.dumps(row, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", code), ("records.json", (json.dumps(row, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         check((HERE/name).read_bytes() == data, name+" drift")
