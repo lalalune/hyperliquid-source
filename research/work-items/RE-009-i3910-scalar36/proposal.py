@@ -41,5 +41,5 @@ def rows():
 
 
 if __name__ == "__main__":
-    json.dump(rows(), sys.stdout, indent=2)
+    json.dump(rows(), sys.stdout, indent=2, sort_keys=True)
     print()
