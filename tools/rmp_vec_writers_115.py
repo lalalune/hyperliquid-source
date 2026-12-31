@@ -268,6 +268,10 @@ class Writer:
 
 
 def model_marker(env, mem, marker, payload):
+    # Marker/payload arrive in byte registers: only the low
+    # 8 bits reach the range tests and the pushed byte.
+    marker &= 0xff
+    payload &= 0xff
     w = Writer(env, mem)
     if K["marker_lo"] <= marker <= K["marker_hi"]:
         byte = marker
@@ -320,6 +324,9 @@ def model_map_len(env, mem, out, length):
 
 
 def model_uint(env, mem, out, value):
+    # The value is a u64 register: read its low 64 bits, as
+    # model_map_len already reads its length at 32 bits.
+    value &= M64
     w = Writer(env, mem)
     if value < K["uint_pos_limit"]:
         if not w.push(value):
@@ -347,6 +354,9 @@ def model_uint(env, mem, out, value):
 
 def model_str(env, mem, src, length):
     """Returns (rax, rdx): 2/0 success, 0 marker failure, 1 data failure."""
+    # The length is a u64 register: mask before the header,
+    # room check and memcpy so all three see the same length.
+    length &= M64
     w = Writer(env, mem)
     low = length & 0xffffffff
     if low < K["str_fix_limit"]:
