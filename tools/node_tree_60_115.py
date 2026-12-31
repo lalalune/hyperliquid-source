@@ -193,6 +193,8 @@ def copy_tree(head, link):
     head = _null_to_none(head)
     if head is None:
         raise ValueError("null copy source")
+    if link is head:
+        raise ValueError("copy link must not alias the source head")
     order = []
     seen = set()
     # Explicit stack, not recursion on the child link: copying a
