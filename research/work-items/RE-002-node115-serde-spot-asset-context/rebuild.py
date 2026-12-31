@@ -284,7 +284,7 @@ def generate(base, objects):
                 "shifted FDE")
     print("Rejected 596 flips, 13 missing fields and 2 shifted starts. Detected 13 changed destinations.")
     report = dict(target_sha256=TARGET, source_sha256=digest(body), records=[record])
-    return {"comparison.json": (json.dumps(report, separators=(",", ":")) + "\n").encode(), "bodies.bin": body}
+    return {"comparison.json": (json.dumps(report, separators=(",", ":"), sort_keys=True) + "\n").encode(), "bodies.bin": body}
 
 
 def main():
