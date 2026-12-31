@@ -279,7 +279,7 @@ def run():
                         body_sha256=sha(result)), evidence=PACKET+"/README.md", relocations=None))
         bodies += result
         unplaced += raw
-    files = {"windows.json": (json.dumps(report, indent=2)+"\n").encode(),
+    files = {"windows.json": (json.dumps(report, indent=2, sort_keys=True)+"\n").encode(),
              "bodies.bin": bodies, "unplaced.bin": unplaced}
     for name, value in files.items():
         if args.write:
