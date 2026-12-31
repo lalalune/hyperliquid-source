@@ -396,14 +396,14 @@ def run_generate() -> None:
         },
         "records": records,
     }
-    (HERE / "records.json").write_text(json.dumps(rec_doc, indent=2) + "\n")
+    (HERE / "records.json").write_text(json.dumps(rec_doc, indent=2, sort_keys=True) + "\n")
 
     shard_doc = {
         "schema_version": 1,
         "target": "node115",
         "windows": shard_windows,
     }
-    (ROOT / SHARD_REL).write_text(json.dumps(shard_doc, indent=2) + "\n")
+    (ROOT / SHARD_REL).write_text(json.dumps(shard_doc, indent=2, sort_keys=True) + "\n")
 
     bw_path = ROOT / "research/byte-windows.json"
     bw = json.loads(bw_path.read_text())
@@ -417,7 +417,7 @@ def run_generate() -> None:
         "research/work-items/RE-008-node115-agy-consensus-b3/records.json",
     ):
         ev[rel] = sha256_bytes((ROOT / rel).read_bytes())
-    bw_path.write_text(json.dumps(bw, separators=(",", ":"), ensure_ascii=True) + "\n")
+    bw_path.write_text(json.dumps(bw, separators=(",", ":"), ensure_ascii=True, sort_keys=True) + "\n")
     print("GENERATED:", rec_doc["summary"])
 
 
