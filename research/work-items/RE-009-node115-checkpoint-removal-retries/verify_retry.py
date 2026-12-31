@@ -105,7 +105,7 @@ def main():
     report = dict(target_sha256=SHA256, inventory=inventory, rejected=len(controls))
     path = HERE / "records.json"
     if sys.argv[1:] == ["--write"]:
-        path.write_text(json.dumps(report, indent=2)+"\n")
+        path.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
     require(json.loads(path.read_text()) == report, "inventory")
     print(SHA256, "Capstone", capstone.__version__)
     print(len(FDE), "complete FDEs,", sum(x["instructions"] for x in inventory), "instructions")
