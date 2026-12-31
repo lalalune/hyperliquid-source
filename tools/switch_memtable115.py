@@ -122,6 +122,24 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
 START = 0x5E8A890
@@ -1017,7 +1035,7 @@ def switch_memtable(db, cfd, context, oracle, *, fail_at=None,
     if recycle_log_number != 0:
         assert db["log_recycle_files"] and \
             db["log_recycle_files"][0] == recycle_log_number
-        db["log_recycle_files"].pop(0)
+        _pop_strict(db["log_recycle_files"], 0)
         effects.append("pop_front log_recycle_files_")
 
     # Error path: delete new_mem/new_log, reset the
