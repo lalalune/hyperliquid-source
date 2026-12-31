@@ -212,7 +212,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     report = extract(args.binary.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8', newline="\n")
     print('verified node115 EVM JSON bytes writer: 0x-prefixed lowercase hex through JSON string escaping; error paths remain partial')
 
 
