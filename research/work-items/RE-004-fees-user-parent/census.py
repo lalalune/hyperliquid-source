@@ -177,7 +177,7 @@ def main():
     assert lib['place'](DAY, src, day['relocations']) == img.read(DAY, 750)
     print('separate builds placed: 0x419fe50 1314 and 0x3c1b380 750')
     doc = dict(target_sha256=target.SHA256, records=[row], helpers=helpers, control=control)
-    for name, body in [('bodies.bin', data), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, body in [('bodies.bin', data), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(body)
         assert (HERE/name).read_bytes() == body
