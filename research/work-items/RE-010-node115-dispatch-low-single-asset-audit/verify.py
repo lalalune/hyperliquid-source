@@ -19,6 +19,15 @@ FIELDS = [(53, 9, 0x64e5b38), (174, 4, 0x5242f10), (221, 4, 0x51d20f0),
           (277, 4, 0x5242f10), (285, 4, 0x63f0a50), (291, 9, 0x64df4c0)]
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def extract(elf):
     rel = elf.get_section_by_name('.rela.text')
     syms = elf.get_section(rel['sh_link'])
@@ -133,7 +142,7 @@ def main():
             first,second=list(pool.map(lambda _:build(),range(2)))
         v.check(first==second,'two-build mismatch')
         print('Two fresh empty-CARGO_HOME offline builds agree in both allocator modes.')
-    else: first=json.loads((HERE/'records.json').read_text())['builds']
+    else: first=json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_220_0034)['builds']
     result=analyze(first)
     inputs=[HERE/x for x in ['main.rs','Cargo.toml','Cargo.lock','verify.py']]
     inputs += [BASE] + list((HERE.parent/'RE-010-node115-dispatch-low-asset-scopes/lib').glob('*.rs'))
