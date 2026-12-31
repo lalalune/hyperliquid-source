@@ -52,6 +52,9 @@ at 0x5d61e2a. The caller's body beyond that branch is not pinned
 here; consumer_branch() reproduces only the branch.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 MASK64 = (1 << 64) - 1
 THRESHOLD = 0x7FFF
 SHIFT = 8
@@ -68,6 +71,15 @@ def _exact_int(value, name):
 
 
 def _is_null_pair(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # 0x5d532ea tests the full range-pointer qword (test %r9,%r9):
     # an exact integer whose low 64 bits are zero is null, as None.
     return value is None or (type(value) is int and not value & MASK64)
