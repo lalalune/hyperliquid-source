@@ -16,6 +16,26 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -261,11 +281,11 @@ class Caller(Machine):
 
     def call(self, target, where):
         if where == SITE_KERNEL:
-            self.kernel_args = (self.get(cpu.RSI, 64) - RSP0, self.get(cpu.RDX, 32), self.get(cpu.RCX, 8),
-                                self.get(cpu.R8, 8), self.get(cpu.R9, 8))
+            self.kernel_args = (_get_strict(self, cpu.RSI, 64) - RSP0, _get_strict(self, cpu.RDX, 32), _get_strict(self, cpu.RCX, 8),
+                                _get_strict(self, cpu.R8, 8), _get_strict(self, cpu.R9, 8))
             return super().call(target, where)
         c = self.case
-        g = lambda r: self.get(r, 64)  # noqa: E731
+        g = lambda r: _get_strict(self, r, 64)  # noqa: E731
         if where == SITE_READ:
             self.trace.append(("read", g(cpu.RDI) - RSP0, g(cpu.RSI), g(cpu.RDX)))
             wr(self, g(cpu.RDI), struct.pack("<I", c["tag"]) + c["blob"])
@@ -468,7 +488,7 @@ def caller_case(rng, index):
 
 
 def tag_name(t):
-    return {OK_TAG: "ok", ERR_TAG: "err"}.get(t, "tag%#x" % t)
+    return _get_strict({OK_TAG: "ok", ERR_TAG: "err"}, t, "tag%#x" % t)
 
 
 def program_extents(image, data):
@@ -619,7 +639,7 @@ def write_evidence(out, image, data):
                     summary["kernel_mismatch"] += 1
                 if got is None:
                     summary["kernel_refused"] += 1
-                per_class[kind] = per_class.get(kind, 0) + 1
+                per_class[kind] = _get_strict(per_class, kind, 0) + 1
                 if i % 11 == 0:
                     row = ("refused", "", "", "") if got is None else ("ok", "%#010x" % got[0], got[1], got[2])
                     kf.write("\t".join(map(str, (kind,) + args + row)) + "\n")
