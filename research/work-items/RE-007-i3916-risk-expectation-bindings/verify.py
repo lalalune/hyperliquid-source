@@ -144,7 +144,7 @@ def main():
     source, edges = build()
     require((source, edges) == build(), 'two clean builds differ')
     print('unplaced compiler body:', source.hex())
-    print('compiler relocation:', json.dumps(edges))
+    print('compiler relocation:', json.dumps(edges, sort_keys=True))
     rows = []
     literal = target.read(LITERAL_VA, len(LITERAL), '.rodata')
     for pin in pins:
@@ -176,7 +176,7 @@ def main():
     record = dict(target_sha256=SHA, component='risk', symbol=SYMBOL,
                   compiler=rust, source_kind='independently authored diagnostic formatter',
                   windows=rows, new_windows=0, gate_changes=False)
-    payload = (json.dumps(record, indent=2)+'\n').encode()
+    payload = (json.dumps(record, indent=2, sort_keys=True)+'\n').encode()
     for name, blob in [('body.bin', source), ('records.json', payload)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(blob)
