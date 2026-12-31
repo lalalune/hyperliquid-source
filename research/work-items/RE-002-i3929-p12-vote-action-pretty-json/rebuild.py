@@ -142,13 +142,13 @@ def register(image, stored):
         if free and not base.own(record['symbol']):
             added.append(window(index, record, image, parents[record['start']]))
     shard['windows'] += added
-    path.write_text(json.dumps(shard, separators=(',', ':')) + '\n')
+    path.write_text(json.dumps(shard, separators=(',', ':'), sort_keys=True) + '\n')
     index = json.loads(index_path.read_text())
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     for name in ('bodies.bin', 'records.json'):
         index['evidence_sha256'][f'{REL}/{name}'] = digest((HERE / name).read_bytes())
-    index_path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
+    index_path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     return len(added), sum(w['end'] - w['start'] for w in added)
 
 
@@ -163,9 +163,9 @@ def main():
         args.build.mkdir(parents=True, exist_ok=True)
         merged, log = find(image, args.build.resolve())
         for line in log:
-            print(json.dumps(line))
+            print(json.dumps(line, sort_keys=True))
         found, data = base.records(image, merged, b'')
-        text = json.dumps(dict(target_sha256=base.SHA, records=found), separators=(',', ':')) + '\n'
+        text = json.dumps(dict(target_sha256=base.SHA, records=found), separators=(',', ':'), sort_keys=True) + '\n'
         if args.write:
             document.write_text(text)
             bodies.write_bytes(data)
@@ -173,7 +173,7 @@ def main():
             require(document.read_text() == text and bodies.read_bytes() == data, 'build differs from stored result')
             print('build equals the stored result')
     stored = json.loads(document.read_text())['records']
-    print(json.dumps(base.measure(image, stored, bodies.read_bytes())))
+    print(json.dumps(base.measure(image, stored, bodies.read_bytes()), sort_keys=True))
     if args.write:
         print('registered functions, bytes:', *register(image, stored))
 
