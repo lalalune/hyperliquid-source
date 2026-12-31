@@ -233,7 +233,7 @@ def main():
         print(va, size, size-4*count, size, count)
     print('0x5616340 same unplaced bytes as Debug, 5 error messages and Formatter::pad verified')
     print('rejected 326 code mutations, 11 shifted references, 8 wrong lengths and 5 changed pointers')
-    raw = (json.dumps(dict(sha256=sha, collector=a, inspect_err=x), separators=(',', ':'))+'\n').encode()
+    raw = (json.dumps(dict(sha256=sha, collector=a, inspect_err=x), separators=(',', ':'), sort_keys=True)+'\n').encode()
     path = Path(__file__).with_name('evidence.json')
     if args.write:
         path.write_bytes(raw)
