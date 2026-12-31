@@ -172,7 +172,7 @@ def main():
                 relocations=[{k: r[k] for k in ("offset", "width", "type", "addend")} | {"target": dest[r["symbol"]]} for r in rel]))
             bodies += code
     rec = dict(target_sha256=TSHA, compiler="rustc 1.95.0 (59807616e 2026-04-14)", records=records)
-    blobs = {"bodies.bin": bodies, "records.json": (json.dumps(rec, indent=1) + "\n").encode()}
+    blobs = {"bodies.bin": bodies, "records.json": (json.dumps(rec, indent=1, sort_keys=True) + "\n").encode()}
     for name, b in blobs.items():
         if write:
             (HERE / name).write_bytes(b)
