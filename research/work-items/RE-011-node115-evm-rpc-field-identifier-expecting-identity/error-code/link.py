@@ -71,7 +71,7 @@ with TemporaryDirectory(dir="work") as first, TemporaryDirectory(dir="work") as 
     assert bodies == build(second)
 assert len(bodies) == 25
 print(json.dumps(dict(raw_before=21, raw_after=25, total=25, masks=[],
-                      fdes=1, builds=2, sha256=sha(bodies))))
+                      fdes=1, builds=2, sha256=sha(bodies)), sort_keys=True))
 output = packet / "linked.bin"
 if output.exists():
     assert bodies == output.read_bytes()
