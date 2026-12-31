@@ -200,7 +200,7 @@ def main():
                     bytes_by_record=[32, 60, 40], placed_equal_bytes=132, rejected_byte_flips=rejected)
     for key, value in [("node", target), ("standalone", solo), ("with_caller", current)]:
         evidence.setdefault(key, {}).update(cie=value[0].hex(), fde=value[1].hex(), lsda=value[2].hex())
-    print(json.dumps(evidence, indent=2))
+    print(json.dumps(evidence, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
