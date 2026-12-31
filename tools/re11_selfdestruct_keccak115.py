@@ -23,6 +23,23 @@ import pathlib
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import re11_transient_storage115 as base  # noqa: E402
@@ -243,7 +260,7 @@ def callee_of(image, va):
 def site_tables(image, start, sites, msgs):
     roles, msg = {}, {}
     for off, role in sites.items():
-        roles.setdefault(role, set()).add(callee_of(image, start + off))
+        _setdefault_strict(roles, role, set()).add(callee_of(image, start + off))
     for name, off in msgs.items():
         va = start + off
         form = decode(image.code(va, 16), va)
@@ -358,7 +375,7 @@ def sd_case(s, i, copy):
         ents[c["tgt"]] = {"bal": rand_bal(s), "flags": s.pick(flagpool) | (s.below(1 << 24) << 8)}
     for _ in range(s.below(3)):
         a = rand_addr(s)
-        ents.setdefault(a, {"bal": rand_bal(s), "flags": s.pick(flagpool)})
+        _setdefault_strict(ents, a, {"bal": rand_bal(s), "flags": s.pick(flagpool)})
     drop = s.below(100)
     if drop < 3:
         ents.pop(c["self"], None) if c["tgt"] != c["self"] or drop < 2 else None
@@ -1074,7 +1091,7 @@ def control_cases(image, kinds):
     """The first CTL_CASES cases of each label with the machine result (computed once, unmutated)."""
     out = {}
     for label, c in case_stream():
-        out.setdefault(label, [])
+        _setdefault_strict(out, label, [])
         if len(out[label]) < CTL_CASES:
             out[label].append((c, KS[c["copy"]]))
     return out
