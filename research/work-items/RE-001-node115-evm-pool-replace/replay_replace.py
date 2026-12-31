@@ -158,7 +158,7 @@ def run():
     if "--register" in sys.argv:
         upsert_windows([window],shard=FP,evidence=pins)
         path = Path(FP)
-        path.write_text(json.dumps(json.loads(path.read_text()),indent=2)+"\n")
+        path.write_text(json.dumps(json.loads(path.read_text()),indent=2, sort_keys=True)+"\n")
     else:
         assert window in json.loads(Path(FP).read_bytes())["windows"]
         assert pins.items() <= registry["evidence_sha256"].items()
