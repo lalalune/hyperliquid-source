@@ -77,7 +77,7 @@ if __name__ == '__main__':
           ' unplaced code and relocation shape of the full-book cleanup only.')
     result = dict(target_sha256=SHA, prior_source_sha256=PRIOR_SHA,
                   records_sha256=digest(data), variants=result)
-    report = (json.dumps(result, indent=2)+'\n').encode()
+    report = (json.dumps(result, indent=2, sort_keys=True)+'\n').encode()
     out = HERE/'features.json'
     if args.write:
         out.write_bytes(report)
