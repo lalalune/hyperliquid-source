@@ -62,6 +62,12 @@ def gate(record):
     if link_value is None:
         raise ValueError("gate dereferences record + 0x08 with no guard")
     own64 = _s32(_exact_int(record["value"], "value")) % (1 << 64)
+    # MASK64 is the linked record's +0x10 qword width: rebound
+    # to a byte mask, a link value of 0x100 compared equal to
+    # an own value of 0 and took the flag-compare arm the
+    # two-stage gate never reaches for unequal qwords.
+    if type(globals().get("MASK64")) is not int or globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("predicate gate mask constant is not the qword mask")
     if own64 != (_exact_int(link_value, "link_value") & MASK64):
         return 1
     return flag_compare(record)
