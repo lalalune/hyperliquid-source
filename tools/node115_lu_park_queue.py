@@ -54,6 +54,26 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-park-queue")
@@ -1604,7 +1624,7 @@ def _validate_records(rec):
     _exact_keys(rec, list(EXPECTED_RECORDS), "records")
     if rec != EXPECTED_RECORDS:
         for key in EXPECTED_RECORDS:
-            if rec.get(key) != EXPECTED_RECORDS[key]:
+            if _get_strict(rec, key) != EXPECTED_RECORDS[key]:
                 raise ValueError("records.json %s is not exact" % key)
         raise ValueError("records.json is not exact")
     return rec
@@ -1754,12 +1774,12 @@ def main():
         if len(relmap) != EXPECT_RELA:
             raise ValueError("rela.dyn entry count is not exact")
         for slot, target in GOT_ADDENDS.items():
-            if relmap.get(slot) != format(target, "x"):
+            if _get_strict(relmap, slot) != format(target, "x"):
                 raise ValueError("GOT slot %#x does not name %#x"
                                  % (slot, target))
         imports = _got_imports(data)
         for slot, symbol in GOT_IMPORTS.items():
-            if imports.get(slot) != symbol:
+            if _get_strict(imports, slot) != symbol:
                 raise ValueError("GOT slot %#x is not the %s import"
                                  % (slot, symbol))
         text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
