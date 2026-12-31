@@ -13,6 +13,17 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-014-node115-field-adapter-byte-arm'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -133,7 +144,7 @@ def byte_arm(flag_set,indent_al,byte):
         # the flag is clear, exactly as the call itself is skipped.
         if type(indent_al) is not int:
             raise ValueError('byte-arm indent_al must be an exact int')
-        if indent_al&0xff!=0:
+        if _exact_mask(indent_al, 0xff)!=0:
             return {'indent_call':True,'flag_written':False,'flag_value':None,
                     'outcome':'early_return_al_1'}
     # The compare is cmp esi,0x0a (83 fe 0a at 0x1686bb7), a dword
