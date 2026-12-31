@@ -156,7 +156,7 @@ def census(build):
                helpers=helpers, gaps=gaps, no_lower_bound=dict(symbol=name, raw=s.data().hex(),
                fields=[r[:4] for r in relocs(e, s.name)]),
                sources={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in files})
-    return (json.dumps(doc, indent=2) + "\n").encode(), body
+    return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode(), body
 
 
 ROOTS = {COLLECT: LABEL}
