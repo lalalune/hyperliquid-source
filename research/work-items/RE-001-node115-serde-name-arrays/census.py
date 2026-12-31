@@ -163,7 +163,7 @@ def main():
                 (HERE / name).write_text(text)
             own_require((HERE / name).read_text() == text, f'{name} differs from the scan')
     totals = check(image, dict(fdes), *load())
-    print('functions {}, sites {}, arrays {}, distinct lists {}'.format(*totals))
+    print('functions {}, sites {}, arrays {}, distinct lists {}'.format(*totals), flush=True)
 
 
 if __name__ == '__main__':
