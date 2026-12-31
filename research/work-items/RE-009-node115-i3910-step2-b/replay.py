@@ -97,7 +97,7 @@ def main():
     record = len(sys.argv)>1
 
     def save(name, data):
-        blob = data if isinstance(data,bytes) else (json.dumps(data,indent=2)+'\n').encode()
+        blob = data if isinstance(data,bytes) else (json.dumps(data,indent=2, sort_keys=True)+'\n').encode()
         if record:
             with (WORK/name).open('wb') as out:
                 out.write(blob)
