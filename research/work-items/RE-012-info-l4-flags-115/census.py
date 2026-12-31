@@ -114,7 +114,7 @@ def census(build):
     output = dict(target_sha256=q["SHA"], records=[r],
                   inputs={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in inputs})
     print("One match among", len(spans), "FDEs, 118 flips and 3 wrong destinations rejected")
-    return (json.dumps(output, indent=2)+"\n").encode(), raw
+    return (json.dumps(output, indent=2, sort_keys=True)+"\n").encode(), raw
 
 
 def build_delta(records, bodies_sha, census_sha):
