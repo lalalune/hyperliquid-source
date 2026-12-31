@@ -140,9 +140,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         other = BALANCE if a == VOTE else VOTE
         for idx, replacement in [(3, SLOTS[other]), (6, EXPECTED[other][6])]:
@@ -153,7 +153,7 @@ def compare(t, target, frames, directory):
             try:
                 resolve(t, a, wrong, rel)
             except AssertionError:
-                print('rejected sibling target', hex(replacement), 'at', hex(a+pos))
+                print('rejected sibling target', hex(replacement), 'at', hex(a+pos), flush=True)
             else:
                 raise AssertionError('accepted sibling binding')
         for r in rel:
@@ -199,7 +199,7 @@ def edges(t, target):
         (0x3cbebb0, 0x3cbec88, 0x388f670),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for a in CASES:
         for off, op, arg in [
             (0x58, 'shl', 'rcx, 5'),
@@ -211,7 +211,7 @@ def edges(t, target):
             (0x22d, 'je', hex(a + 0x249)),
         ]:
             assert any(p == a+off and i == op and operand == arg for p, _, i, operand in ins(a)), hex(a+off)
-            print(hex(a+off), op, arg)
+            print(hex(a+off), op, arg, flush=True)
     assert any((p, i, arg) == (0x43bbe4c, 'mov', 'r9d, 0x20') for p, _, i, arg in ins(0x43bbe20))
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
@@ -223,7 +223,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -235,7 +235,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
