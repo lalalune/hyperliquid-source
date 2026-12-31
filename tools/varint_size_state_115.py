@@ -1,5 +1,27 @@
 from pathlib import Path
 import sys,hashlib,json,struct
+
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 import decimal_scaled_u64 as cpu
 TARGET=ROOT/'artifacts/node/115/hl-node';SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -86,15 +108,15 @@ def evaluate(image,which,value,count,flag=0):
  for _ in range(64):
   if m.pc==b-6:
    lea=image.data[image.file_offset(b-13):image.file_offset(b-13)+7]
-   if lea[:3]!=bytes.fromhex('488d3d') or m.get(cpu.RDI,64)!=b-6+struct.unpack_from('<i',lea,3)[0]:raise ValueError('overflow boundary Location')
+   if lea[:3]!=bytes.fromhex('488d3d') or _get_strict(m, cpu.RDI, 64)!=b-6+struct.unpack_from('<i',lea,3)[0]:raise ValueError('overflow boundary Location')
    if m.load(OUT,8)!=0x55:raise ValueError('error output changed')
    return f'P\t{m.load(m.counter,8)}',m.seen
   if not a<=m.pc<b:raise ValueError('escaped owner')
   try:m.step()
   except cpu.Done as end:
-   if end.how!='ret' or m.get(cpu.RSP,64)!=cpu.STACK+136:raise ValueError('return path')
+   if end.how!='ret' or _get_strict(m, cpu.RSP, 64)!=cpu.STACK+136:raise ValueError('return path')
    expected=0x1234 if abi=='direct-rdx' else OUT
-   if m.get(cpu.RAX,64)!=expected:raise ValueError('return register qualification')
+   if _get_strict(m, cpu.RAX, 64)!=expected:raise ValueError('return register qualification')
    if m.load(OUT,8)!=8:raise ValueError('success output qualification')
    return f'O\t{m.load(m.counter,8)}',m.seen
  raise ValueError('step bound')
@@ -116,5 +138,5 @@ if __name__=='__main__':
     result,_=evaluate(image,which,value,count);assert result==model(value,count),(which,value,count,result)
  print('five node115 physical ABI paths: marker precommit and overflow projection PASS')
  for a,b,width,abi in SITES:
-  va=b-13;op=data[image.file_offset(va):image.file_offset(va)+7];assert op[:3]==bytes.fromhex('488d3d');location=va+7+struct.unpack_from('<i',op,3)[0];raw,n,line,col=struct.unpack_from('<QQII',data,image.file_offset(location));ptr=image.slots.get(location,raw)
+  va=b-13;op=data[image.file_offset(va):image.file_offset(va)+7];assert op[:3]==bytes.fromhex('488d3d');location=va+7+struct.unpack_from('<i',op,3)[0];raw,n,line,col=struct.unpack_from('<QQII',data,image.file_offset(location));ptr=_get_strict(image.slots, location, raw)
   print(json.dumps({'owner':hex(a),'end':hex(b),'abi':abi,'location':hex(location),'relative_addend':hex(ptr),'path':data[image.file_offset(ptr):image.file_offset(ptr)+n].decode(),'line':line,'column':col}))
