@@ -132,8 +132,8 @@ def write():
     unwind = unwind_table(starts, b.size)
     (HERE / 'unwind.tsv').write_text(I.text(UNWIND, unwind))
     out = numbers(unwind, data, calls, fields, M.extras(found, data))
-    (HERE / 'measure.json').write_text(json.dumps(out, indent=2) + '\n')
-    print(json.dumps(out, indent=2))
+    (HERE / 'measure.json').write_text(json.dumps(out, indent=2, sort_keys=True) + '\n')
+    print(json.dumps(out, indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
