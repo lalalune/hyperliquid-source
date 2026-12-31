@@ -33,6 +33,9 @@ def read(packet, name):
 class StartupEndHeight(unittest.TestCase):
     def test_manifests(self):
         for packet in (SCAN, HELPERS):
+            import pathlib
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-startup-end-height-rebuild/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'build.sh', 'compiled.json', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/base/Cargo.toml', 'probe/base/src/dirs.rs', 'probe/base/src/fu.rs', 'probe/base/src/lib.rs', 'probe/base/src/lu.rs', 'probe/base/src/sat.rs', 'probe/hl/Cargo.toml', 'probe/hl/src/main.rs', 'probe/node/Cargo.toml', 'probe/node/src/lib.rs', 'probe/node/src/startup.rs', 'records.json', 'verify.py'])
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-startup-end-height-helpers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'compiled.json', 'rebuild.py', 'rebuilt.bin', 'records.json'])
             for line in (packet / 'MANIFEST.sha256').read_text().splitlines():
                 expected, name = line.split(None, 1)
                 self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), expected, name)
