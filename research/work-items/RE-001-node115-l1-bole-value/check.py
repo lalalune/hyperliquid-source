@@ -271,7 +271,7 @@ def main(left,right):
     doc = dict(target=dict(path='artifacts/node/115/hl-node',sha256=v.TARGET),
                windows=windows,records=records,valuation=miss,helpers=helpers,members=members,callers=calls)
     save('bodies.bin',body)
-    save('windows.json',(json.dumps(doc,indent=1)+'\n').encode())
+    save('windows.json',(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode())
 
 
 if __name__=='__main__':
