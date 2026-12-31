@@ -339,7 +339,7 @@ def main(argv=None):
         records, bodies = compare(build(), node, fde, json.loads((HERE / 'spec.json').read_text()))
         if args.write:
             (HERE / 'bodies.bin').write_bytes(bodies)
-            (HERE / 'records.json').write_text(json.dumps(dict(node_sha256=SHA, records=records), indent=1) + '\n')
+            (HERE / 'records.json').write_text(json.dumps(dict(node_sha256=SHA, records=records), indent=1, sort_keys=True) + '\n')
         require((HERE / 'bodies.bin').read_bytes() == bodies, 'committed bodies.bin')
         require(json.loads((HERE / 'records.json').read_text())['records'] == records, 'committed records.json')
         print('rebuilt: %d functions equal the committed bodies' % len(records))
