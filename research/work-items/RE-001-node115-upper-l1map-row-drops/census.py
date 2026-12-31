@@ -25,4 +25,4 @@ for s, e in fd:
     calls = sum(1 for m, o in txt if m == "call" and not o.startswith("qword"))
     key = (e - s, size, calls, "reg" if s in reg else "free", "U" if s >= mid else "L")
     c[key] += 1; ex.setdefault(key, hex(s))
-for k, n in sorted(c.items()): print(n, k, ex[k])
+for k, n in sorted(c.items()): print(n, k, ex[k], flush=True)
