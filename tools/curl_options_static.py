@@ -12,6 +12,26 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-012-node115-curl-options'
@@ -79,7 +99,7 @@ def analyze(data):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
     for slot,row in spec['bindings'].items():
-        if rels.get(int(slot,16))!=(row['info'],int(row['addend'],16)):
+        if _get_strict(rels, int(slot,16))!=(row['info'],int(row['addend'],16)):
             raise ValueError('curl code/source/format relocation changed')
     for address,raw in spec['format_objects'].items():
         if read(data,int(address,16),len(bytes.fromhex(raw)))[1]!=bytes.fromhex(raw):
