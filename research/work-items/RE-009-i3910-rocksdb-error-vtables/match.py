@@ -129,7 +129,7 @@ def write(directory):
             blob += f.pop("body")
     (HERE / "bodies.bin").write_bytes(blob)
     doc = dict(target_sha256=SHA, bodies_sha256=digest(blob), tables=walk.tables, records=walk.functions)
-    (HERE / "comparison.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "comparison.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
 
 def verify():
@@ -194,7 +194,7 @@ def tables(directory):
                   relocations=[dict(r, offset=r["offset"] + t["source_offset"]) for t in rows for r in t["relocations"]])
     (HERE / "tables.bin").write_bytes(blob)
     (HERE / "tables.json").write_text(json.dumps(dict(target_sha256=SHA, tables_sha256=digest(blob), tables=rows,
-                                                       window=window), indent=1) + "\n")
+                                                       window=window), indent=1, sort_keys=True) + "\n")
     for r in rows:
         print("table", r["start"], r["size"], "B raw_equal", r["raw_equal"], len(r["relocations"]), "RELATIVE slots")
     print("window", window["start"], window["size"], "B raw_equal", window["raw_equal"], len(window["relocations"]), "RELATIVE slots")
@@ -224,14 +224,14 @@ def data():
         boundary_basis="Six complete relocatable input sections reached from From<rocksdb::Error> for anyhow::Error, contiguous in #115",
         evidence=REL + "/tables.json",
         relocations=dict(path=REL + "/tables.json", pointer=["window", "relocations"]))]
-    (ROOT / DATA_SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(",", ":")) + "\n")
+    (ROOT / DATA_SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(",", ":"), sort_keys=True) + "\n")
     path = ROOT / "research/data-windows.json"
     reg = json.loads(path.read_text())
     if DATA_SHARD not in reg["shards"]:
         reg["shards"].append(DATA_SHARD)
     for name in ("tables.bin", "tables.json"):
         reg["evidence_sha256"][REL + "/" + name] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(reg, indent=2) + "\n")
+    path.write_text(json.dumps(reg, indent=2, sort_keys=True) + "\n")
     for x in windows:
         print("data window", hex(x["address"]), x["size"], "B", len(w["relocations"]), "RELATIVE slots", x["label"])
 
@@ -263,14 +263,14 @@ def register():
             boundary_basis="Complete .eh_frame FDE equal to the rebuilt symbol size; reached through the ErrorVTable walk",
             evidence=REL + "/comparison.json",
             relocations=dict(path=REL + "/comparison.json", pointer=["records", i, "relocations"])))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(",", ":")) + "\n")
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(",", ":"), sort_keys=True) + "\n")
     path = ROOT / "research/byte-windows.json"
     reg = json.loads(path.read_text())
     if SHARD not in reg["shards"]:
         reg["shards"].append(SHARD)
     for name in ("bodies.bin", "comparison.json"):
         reg["evidence_sha256"][REL + "/" + name] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
+    path.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     for w in windows:
         print("registered", hex(w["start"]), w["end"] - w["start"], "B", w["dependency"], w["label"][:90])
     print("registered", len(windows), "windows", sum(w["end"] - w["start"] for w in windows), "B")
