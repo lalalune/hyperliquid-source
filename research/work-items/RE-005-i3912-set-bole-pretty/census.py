@@ -206,7 +206,7 @@ def main():
         require(not accepted(bad), 'mutation')
     print('Rejected both extent changes and every one-bit-per-byte mutation.')
     print('27/40 direct sites qualified. Only the SetBole body is registered.')
-    data = (json.dumps(dict(target_sha256=lib['SHA'], records=[row]), indent=2)+'\n').encode()
+    data = (json.dumps(dict(target_sha256=lib['SHA'], records=[row]), indent=2, sort_keys=True)+'\n').encode()
     body, proof = HERE/'bodies.bin', HERE/'census.json'
     for file, blob in [(body, code), (proof, data)]:
         if args.record:
