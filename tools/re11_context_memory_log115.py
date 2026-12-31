@@ -1694,11 +1694,11 @@ def rd_generate(out):
     ctl = rd_controls(image, cases)
     (out / "context-reads-negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "context-reads-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "context-reads-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True, allow_nan=False) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": len(classes),
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "context-reads-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "context-reads-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -2500,7 +2500,7 @@ def mr_generate(out):
                     "not_activated": MR_R_NOT_ACTIVE, "underflow": MR_R_UNDERFLOW},
         "mcopy_spec_gate": MR_MCOPY_GATE, "keccak_rate": MR_RATE,
     }
-    (out / "memory-range-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
+    (out / "memory-range-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True, allow_nan=False) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
     (out / "memory-range-negative-controls.tsv").write_text("\n".join(ctl_lines) + "\n")
     summary = {
@@ -2513,7 +2513,7 @@ def mr_generate(out):
         "outcome_classes": len(classes),
         "panic_sites_reached": sorted(f"{p:#x}" for p in {r[1]["panic"] for r in rows if r[1]["panic"] is not None}),
     }
-    (out / "memory-range-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "memory-range-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -3295,11 +3295,11 @@ def lg_generate(out):
     ctl = lg_controls(image, cases)
     (out / "log-emit-negative-controls.tsv").write_text(
         "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
-    (out / "log-emit-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "log-emit-constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True, allow_nan=False) + "\n")
     summary = {"binary_sha256": SHA256, "cases": len(rows), "mismatches": bad,
                "covered_instructions_before_landing_pads": covered, "outcome_classes": len(classes),
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "log-emit-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "log-emit-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -3350,7 +3350,7 @@ def generate(out, full=False):
                 summary["full_listings"][path.name] = pin
     summary.update({"cases": totals[0], "mismatches": totals[1],
                     "negative_controls": {"total": totals[2], "detected": totals[3]}})
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -3364,7 +3364,7 @@ def main(argv=None):
     except ToolError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(json.dumps({k: summary[k] for k in ("cases", "mismatches", "negative_controls")}, sort_keys=True))
+    print(json.dumps({k: summary[k] for k in ("cases", "mismatches", "negative_controls")}, sort_keys=True, allow_nan=False))
     bad = summary["mismatches"] or summary["negative_controls"]["detected"] != summary["negative_controls"]["total"]
     return 1 if bad else 0
 
