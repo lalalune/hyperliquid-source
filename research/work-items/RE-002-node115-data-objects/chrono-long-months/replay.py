@@ -114,7 +114,7 @@ class Comparison:
         (directory/"linked.hex").write_text(self.data.hex()+"\n")
         print(json.dumps(dict(node115=SHA, builds=2, **info, traces=self.traces,
                               windows=self.windows, unique_bytes=len(self.data),
-                              rejected_flips=2*len(self.windows), wrong_rela=wrong.hex()), indent=2))
+                              rejected_flips=2*len(self.windows), wrong_rela=wrong.hex()), indent=2, sort_keys=True))
 
 
 def main():
