@@ -210,7 +210,7 @@ def main(out):
                       body_length=len(code), raw_equal_bodies=sum(x['raw_equal']==len(code) for x in rows),
                       baseline_padding=sum(x['prior']=='padding' for x in rows),
                       placed_equal=sum(x['current']=='equal' for x in rows),
-                      lsda_raw_equal=sum(x['lsda_plus_align']==obj['lsda_section'] for x in rows))), indent=2))
+                      lsda_raw_equal=sum(x['lsda_plus_align']==obj['lsda_section'] for x in rows))), indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
