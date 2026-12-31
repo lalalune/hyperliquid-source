@@ -12,7 +12,7 @@ base = runpy.run_path(str(here.parent/'inline-fields/replay.py'))
 require = base['require']
 data = bytearray(Path(base['NODE']).read_bytes())
 require(hashlib.sha256(data).hexdigest() == base['SHA'])
-print('RE-010 #3914 Linux x86-64 #115', base['SHA'], 'capstone', cs.__version__)
+print('RE-010 #3914 Linux x86-64 #115', base['SHA'], 'capstone', cs.__version__, flush=True)
 log, _, routes = base['extract'](data)
 require(log == (here.parent/'inline-fields/target.txt').read_text())
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
@@ -30,7 +30,7 @@ def walk(tag, show=False):
         seen.add(pc)
         i = next(md.disasm(bytes(data[pc-4096:pc-4096+15]), pc, count=1))
         if show:
-            print(f'{pc:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}')
+            print(f'{pc:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}', flush=True)
         pc += i.size
         op = i.operands
         name = i.reg_name
@@ -72,7 +72,7 @@ def walk(tag, show=False):
                 jump = next(md.disasm(bytes(data[pc-4096:pc-4096+5]), pc))
                 require(jump.mnemonic == 'jmp' and jump.operands[0].imm == base['FAIL'])
                 if show:
-                    print(f'{pc:x} {jump.bytes.hex()} {jump.mnemonic} {jump.op_str}')
+                    print(f'{pc:x} {jump.bytes.hex()} {jump.mnemonic} {jump.op_str}', flush=True)
                 pc = op[0].imm
         else:
             require(i.mnemonic == 'jmp')
@@ -84,10 +84,10 @@ def walk(tag, show=False):
 
 fixtures = []
 for tag in (54, 62):
-    print('raw tag', tag)
+    print('raw tag', tag, flush=True)
     calls, reads, mask = walk(tag, True)
     print('bcmp sites and pointers', [(hex(a), hex(b)) for a, b in calls],
-          'guard offsets and widths', reads, 'tail mask', hex(mask))
+          'guard offsets and widths', reads, 'tail mask', hex(mask), flush=True)
     fixtures.append((tag, mask))
 for tag, va in [(54, 0x5379618), (54, 0x537963d), (54, 0x537965c),
                 (54, 0x5379687), (62, 0x537958b), (62, 0x53799a7)]:
@@ -95,7 +95,7 @@ for tag, va in [(54, 0x5379618), (54, 0x537963d), (54, 0x537965c),
     try:
         walk(tag)
     except (ValueError, KeyError, StopIteration):
-        print('rejected xor 1 VA', hex(va))
+        print('rejected xor 1 VA', hex(va), flush=True)
     else:
         raise ValueError(hex(va))
     data[va-4096] ^= 1
