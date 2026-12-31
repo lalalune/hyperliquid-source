@@ -665,7 +665,7 @@ def generate(out_dir):
     detected = sum(1 for _, d in controls if d)
     measure = {"cases": stats["cases"], "negative_controls": len(controls), "negative_detected": detected,
                "copies": len(COPIES), "cases_per_copy": CASES_PER_COPY, "probe_cases": PROBE_CASES}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return measure
 
 
@@ -673,7 +673,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
-    print(json.dumps(generate(args.out), sort_keys=True))
+    print(json.dumps(generate(args.out), sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
