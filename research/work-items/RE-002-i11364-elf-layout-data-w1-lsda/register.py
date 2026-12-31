@@ -192,7 +192,7 @@ def build(layout, windows, rows, taken, labels=None):
                         for (packet, va, blob, start, parsed), _ in kept]
     files = {'lsda.bin': b''.join(r[2] for r, _ in kept),
              'records.tsv': ('\n'.join(lines) + '\n').encode(),
-             'summary.json': (json.dumps(summary, indent=1) + '\n').encode()}
+             'summary.json': (json.dumps(summary, indent=1, sort_keys=True) + '\n').encode()}
     return files, R.compact(dict(data_windows=entries))
 
 
@@ -202,7 +202,7 @@ def index_doc():
         doc['shards'].append(SHARD)
     for name in ('records.tsv', 'lsda.bin'):
         doc['evidence_sha256'][f'{PACKET}/{name}'] = sha((HERE / name).read_bytes())
-    return json.dumps(doc, indent=2) + '\n'
+    return json.dumps(doc, indent=2, sort_keys=True) + '\n'
 
 
 def self_test(layout, windows, rows):
