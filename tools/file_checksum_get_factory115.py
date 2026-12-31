@@ -167,14 +167,17 @@ def unique_sections(data):
 
 
 def file_offset(secs, va, size):
-    for sec in secs.values():
-        if not (sec.get('flags', 2) & 2):
-            continue
-        start, end = sec['address'], sec['address'] + sec['size']
-        if start <= va and va + size <= end:
-            if sec['type'] == 8:  # SHT_NOBITS has no bytes to read.
-                raise ValueError(f'NOBITS section at {va:#x}')
-            return sec['offset'] + (va - start)
+    # Exactly one file-backed mapping: overlapping allocated sections
+    # covering the same VA made the returned offset order-dependent
+    # (cf. abci_state_export115.file_offset / curl_options_static.read).
+    candidates = [sec for sec in secs.values()
+                  if sec.get('flags', 2) & 2 and sec['type'] != 8
+                  and sec['address'] <= va
+                  and va + size <= sec['address'] + sec['size']]
+    if len(candidates) != 1:
+        raise ValueError(f'address {va:#x} is not uniquely file-backed')
+    sec = candidates[0]
+    return sec['offset'] + (va - sec['address'])
     raise ValueError(f'address {va:#x} outside mapped sections')
 
 
