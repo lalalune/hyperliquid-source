@@ -158,6 +158,11 @@ def model(words, key, count, block):
 
 
 def inspect(data):
+    # The capture is exact bytes (or the mmap generate() passes):
+    # a str/list crashed raw inside hashlib instead of getting
+    # the ValueError a digest mismatch gets.
+    if type(data) not in (bytes, mmap.mmap):
+        raise ValueError('capture must be exact bytes')
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 digest mismatch')
     secs = sections(data)
