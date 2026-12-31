@@ -51,18 +51,28 @@ def _effective(record):
     # int buffer to that many NUL bytes (bytes(2) == b"\x00\x00",
     # a false exact match for a NUL key) and raise TypeError for
     # a str/None buffer instead of this refusal.
-    if type(buffer) not in (bytes, bytearray, memoryview) or (
-            type(buffer) is memoryview and buffer.itemsize != 1):
+    if type(buffer) not in (bytes, bytearray, memoryview):
         raise ValueError("record buffer must be bytes-like")
-    # A strided view is not the contiguous data-pointer target:
-    # bytes() would compact every other byte into a record the
-    # routine never held, spelling a false exact match. A
-    # multi-dimensional (or 0-d) view is C-contiguous yet
-    # flattens through bytes() the same way, spelling a record
-    # nobody stored flat.
-    if type(buffer) is memoryview and (buffer.ndim != 1
-                                       or not buffer.c_contiguous):
-        raise ValueError("record buffer must be contiguous")
+    if type(buffer) is memoryview:
+        try:
+            # A strided view is not the contiguous data-pointer
+            # target: bytes() would compact every other byte
+            # into a record the routine never held, spelling a
+            # false exact match. A multi-dimensional (or 0-d)
+            # view is C-contiguous yet flattens through bytes()
+            # the same way, spelling a record nobody stored flat.
+            bad_item = buffer.itemsize != 1
+            bad_shape = buffer.ndim != 1 or not buffer.c_contiguous
+        except ValueError:
+            # A released view raises ValueError from the probes
+            # above; refuse it with the same static refusal as
+            # any other malformed buffer instead of leaking it.
+            raise ValueError(
+                "record buffer must be contiguous") from None
+        if bad_item:
+            raise ValueError("record buffer must be bytes-like")
+        if bad_shape:
+            raise ValueError("record buffer must be contiguous")
     data = bytes(buffer)
     if type(length) is not int:
         raise ValueError("record length outside buffer")
