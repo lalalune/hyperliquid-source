@@ -59,7 +59,7 @@ class EvmReth115Json22eb100Test(unittest.TestCase):
         self.assertEqual(qualify.compare(self.image, START, obj)["unmasked_unequal_offsets"], [0])
 
     def test_wrong_literal_rejected(self):
-        obj = json.loads(json.dumps(self.obj))
+        obj = json.loads(json.dumps(self.obj, sort_keys=True))
         row = next(x for x in obj["relocations"] if x.get("data") == b"Reth115".hex())
         row["data"] = b"Reth116".hex()
         self.assertEqual(qualify.compare(self.image, START, obj)["data_literals_unequal"], 1)
