@@ -62,8 +62,8 @@ def main():
     co=caller['file_offset']; call=bytes.fromhex(caller['hex'])
     require(b[co:co+len(call)]==call,'collector call bytes')
     require(call[0]==0xe8 and caller['va']+5+int.from_bytes(call[1:],'little',signed=True)==a,'collector call destination')
-    print('target',rec['target_sha256'],'FDE',hex(a),hex(z),'instructions',len(ins))
-    print('internal-tree operand controls rejected:',len(pins))
+    print('target',rec['target_sha256'],'FDE',hex(a),hex(z),'instructions',len(ins), flush=True)
+    print('internal-tree operand controls rejected:',len(pins), flush=True)
     bodies=[]
     with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as tmp:
         tmp=Path(tmp)
@@ -75,12 +75,12 @@ def main():
             out=ELFFile(io.BytesIO(obj.read_bytes())); sec=out.get_section_by_name('.text.next_row'); body=sec.data();bodies.append(body)
             require(body==bytes.fromhex((P/'candidate.hex').read_text()),'candidate body changed: review comparison')
             require(len(body)==437,'candidate extent changed: review comparison')
-            print('build',build,'target_extent',len(raw),'source_extent',len(body),'raw_equal',body==raw,'source_sha256',hashlib.sha256(body).hexdigest())
+            print('build',build,'target_extent',len(raw),'source_extent',len(body),'raw_equal',body==raw,'source_sha256',hashlib.sha256(body).hexdigest(), flush=True)
             require(body!=raw,'unexpected identity; review before credit')
             for opt in ['0','3']:
                 exe=d/('tests'+opt)
                 run(['rustc','+1.95.0','--test','-C','opt-level='+opt,str(src),'-o',str(exe)])
-                print(run([str(exe)]).strip())
+                print(run([str(exe)]).strip(), flush=True)
         require(bodies[0]==bodies[1],'two-build code mismatch')
         # A wrong traversal direction must fail the same synthetic boundary tests.
         bad=tmp/'mutant.rs'; bad.write_text((P/'probe.rs').read_text().replace('Range::Tree(rows) => rows.next(),','Range::Tree(rows) => rows.next_back(),'))
@@ -88,6 +88,6 @@ def main():
         run(['rustc','+1.95.0','--test','-C','opt-level=3',str(bad),'-o',str(exe)])
         res=subprocess.run([str(exe)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         require(res.returncode!=0 and 'tree_internal_successors_and_range_end ... FAILED' in res.stdout,'semantic mutation escaped')
-        print('reverse-tree semantic control: rejected')
-    print('PASS: static obligations and typed synthetic tests; complete byte comparison is EXTENT MISMATCH, no masks or equivalence claim')
+        print('reverse-tree semantic control: rejected', flush=True)
+    print('PASS: static obligations and typed synthetic tests; complete byte comparison is EXTENT MISMATCH, no masks or equivalence claim', flush=True)
 if __name__=='__main__': main()
