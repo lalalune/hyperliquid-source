@@ -117,7 +117,7 @@ def main():
         xrefs.append({"caller":hex(start),"callee":hex(wanted),"sites":found})
     doc={"target_sha256":m.SHA256,"coordinate_system":"ELF linked virtual address","windows":rows,"bounded_caller_xrefs":xrefs,"unwind_import":{"plt":"0x63f0a50","slot":hex(slot),"symbol":imports[slot]}}
     if args.write:
-        (P/"records.json").write_text(json.dumps(doc,indent=2)+"\n")
+        (P/"records.json").write_text(json.dumps(doc,indent=2, sort_keys=True)+"\n")
         (P/"observations.asm").write_text("\n".join(asm)+"\n")
     else:m.need(doc==old,"record reproduction")
     start=0x41d4eb0;end=ext[start];body,rels=built["event-triple"]
