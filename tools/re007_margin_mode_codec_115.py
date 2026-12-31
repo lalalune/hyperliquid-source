@@ -31,6 +31,23 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _setattr_strict(obj, name, value):
+    """setattr(obj, name, value) refusing an empty attribute name.
+
+    A computed name that silently collapsed to "" (e.g. an empty key
+    from a decoded mapping) never identifies a real field:
+    setattr(obj, "", value) succeeds and stores the value under the
+    unreachable "" key, so the intended field keeps its default and
+    the data loss surfaces far from where the name was produced.
+    Reject an empty str name; every other call delegates unchanged,
+    including the TypeError for a non-str name.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("setattr name is empty; refusing unreachable attribute on %r" % (obj,))
+    setattr(obj, name, value)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -156,7 +173,7 @@ class Insn:
 
     def __init__(self, **kw):
         for k in self.__slots__:
-            setattr(self, k, kw.get(k))
+            _setattr_strict(self, k, kw.get(k))
 
 
 JCC8 = {0x74: 'je', 0x75: 'jne', 0x72: 'jb', 0x73: 'jae', 0x76: 'jbe', 0x77: 'ja', 0x7e: 'jle', 0x7f: 'jg',
