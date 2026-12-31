@@ -70,6 +70,8 @@ def _windows_from_records(doc: dict) -> list[dict]:
 
 class StorageBTreeSetDebugWave1Test(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-btreeset-debug-wave1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'btreeset_debug.rs', 'offline.log', 'rebuild.py', 'records.json'])
         manifest = PACKET / "MANIFEST.sha256"
         entries = verify_packets.parse_manifest(manifest)
         self.assertGreaterEqual(len(entries), 6)
