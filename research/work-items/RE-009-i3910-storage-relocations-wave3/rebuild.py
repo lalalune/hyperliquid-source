@@ -437,7 +437,7 @@ def main() -> None:
 
     if args.init_inputs:
         inputs_doc = discover_inputs(ctx, reg)
-        INPUTS_PATH.write_text(json.dumps(inputs_doc, indent=2) + "\n", encoding="utf-8")
+        INPUTS_PATH.write_text(json.dumps(inputs_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     else:
         inputs_doc = json.loads(INPUTS_PATH.read_text(encoding="utf-8"))
 
@@ -633,7 +633,7 @@ def main() -> None:
 
     if args.rebuild:
         PLACED_PATH.write_bytes(placed_blob)
-        COMPARISON_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        COMPARISON_PATH.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         write_manifest()
     else:
         if PLACED_PATH.read_bytes() != placed_blob:
