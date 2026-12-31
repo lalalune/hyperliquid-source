@@ -131,6 +131,6 @@ def main():
         # selected ELF object hashes and raw comparisons remain mandatory.
         expected.pop('archive_sha256'); actual.pop('archive_sha256')
         assert expected==actual, 'measurements differ'
-    for r in output: print(r['name'], 'FDE normalized:',r['fde']['normalized_equal'],'CIE normalized:',r['cie']['normalized_equal'],'LSDA raw:',r['lsda']['comparison']['raw_equal'] if r['lsda'] else 'absent')
-    print('Single-byte and truncation controls rejected:',controls)
+    for r in output: print(r['name'], 'FDE normalized:',r['fde']['normalized_equal'],'CIE normalized:',r['cie']['normalized_equal'],'LSDA raw:',r['lsda']['comparison']['raw_equal'] if r['lsda'] else 'absent', flush=True)
+    print('Single-byte and truncation controls rejected:',controls, flush=True)
 if __name__=='__main__': main()
