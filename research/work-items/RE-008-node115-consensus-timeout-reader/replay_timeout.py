@@ -182,7 +182,7 @@ def main():
         finally:
             t.relative[slot] ^= 1
     print("Six helper slot and one Location pointer mutations rejected")
-    data = (json.dumps(result, indent=2)+"\n").encode()
+    data = (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()
     path = HERE/"records.json"
     if args.write and not path.exists():
         path.write_bytes(data)
