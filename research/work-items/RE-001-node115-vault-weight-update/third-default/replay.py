@@ -19,7 +19,7 @@ for rows, va, slot, dest in [(caller, 0x44a95da, 0x64e6498, 0x369a210),
     size = 7 if rows[va][0] == "lea" else 6
     assert va + size + int.from_bytes(image.get(va+size-4, 4), "little", signed=True) == slot
     assert b["rel"][slot][:2] == (8, dest)
-    print(hex(va), hex(slot), hex(dest))
+    print(hex(va), hex(slot), hex(dest), flush=True)
 assert image.get(0x64fb8e8, 4) == (3).to_bytes(4, "little")
 assert lookup[0x369a365] == ("cmovne", "rax, r15")
 
@@ -42,13 +42,13 @@ def build(reverse=False):
         symbol, = [r.split() for r in read("-s").splitlines()
                    if "ThirdValue" in r and " FUNC " in r
                    and (r.endswith("7Default7default") or "Default$GT$7default17h" in r)]
-        print(" ".join(symbol))
+        print(" ".join(symbol), flush=True)
         section = ".text."+symbol[-1]
         assert int(symbol[1], 16) == 0 and int(symbol[2]) == len(target)
         assert ".rela"+section not in read("-S")
         sp.run(["objcopy", "--dump-section", section+"=body", "weights.o"], cwd=root, check=True)
         body = (root/"body").read_bytes()
-        print("reverse", reverse, body.hex(), hashlib.sha256(body).hexdigest())
+        print("reverse", reverse, body.hex(), hashlib.sha256(body).hexdigest(), flush=True)
         return body
 
 
@@ -56,9 +56,9 @@ for _ in range(2):
     assert build() == target
 negative = build(True)
 assert negative != target
-print("reordered differences", sum(x != y for x, y in zip(target, negative)))
+print("reordered differences", sum(x != y for x, y in zip(target, negative)), flush=True)
 for i in range(len(target)):
     corrupt = bytearray(target)
     corrupt[i] ^= 1
     assert corrupt != target
-print("49/49 bytes twice, 49/49 one-bit controls rejected")
+print("49/49 bytes twice, 49/49 one-bit controls rejected", flush=True)
