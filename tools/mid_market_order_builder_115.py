@@ -2442,7 +2442,7 @@ def render(evidence):
                    "asset_decimals": "%#x" % ASSET_DECIMALS, "time": "%#x" % TIME_FIELD},
         "worked_examples": worked_examples(),
     }
-    files["evidence.json"] = json.dumps(document, indent=2, sort_keys=True) + "\n"
+    files["evidence.json"] = json.dumps(document, indent=2, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
