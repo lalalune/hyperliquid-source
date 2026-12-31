@@ -421,7 +421,7 @@ def main() -> int:
     live = compute_audit(ROOT, ctx=ctx)
     rec_path = HERE / "records.json"
     if args.write:
-        rec_path.write_text(json.dumps(live, indent=2) + "\n", encoding="utf-8")
+        rec_path.write_text(json.dumps(live, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"WROTE {rec_path}")
         return 0
 
