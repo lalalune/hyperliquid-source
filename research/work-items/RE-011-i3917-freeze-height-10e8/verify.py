@@ -281,7 +281,7 @@ def main() -> None:
     )
     for path, content in [
         (HERE / "bodies.bin", bytes(objects)),
-        (HERE / "records.json", (json.dumps(report, indent=1) + "\n").encode()),
+        (HERE / "records.json", (json.dumps(report, indent=1, sort_keys=True) + "\n").encode()),
     ]:
         if args.write:
             path.write_bytes(content)
