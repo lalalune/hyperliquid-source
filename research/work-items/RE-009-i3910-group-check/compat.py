@@ -99,7 +99,7 @@ def main():
                   caller_positions=calls)
     path = pathlib.Path(__file__).with_name('comparison.json')
     if len(sys.argv)>1:
-        pathlib.Path(sys.argv[1]).write_text(json.dumps(result,indent=2)+'\n')
+        pathlib.Path(sys.argv[1]).write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else:
         assert result==json.loads(path.read_bytes())
     for k,v in result.items():
