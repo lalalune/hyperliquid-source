@@ -175,7 +175,7 @@ def main():
             demand((HERE / name).read_bytes() == content, 'regeneration mismatch: ' + name)
     print(json.dumps({'matches': True, 'bodies': [(b['start'], b['byte_count'], b['instruction_count'])
                                                 for b in record['bodies']],
-                      'mutations_rejected': len(mutations), 'finite_controls': record['finite_controls']}))
+                      'mutations_rejected': len(mutations), 'finite_controls': record['finite_controls']}, sort_keys=True))
 
 
 if __name__ == '__main__':
