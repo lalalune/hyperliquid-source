@@ -72,6 +72,9 @@ CALLERS = MappingProxyType({0x199ce60: (0x1b45512, 0x1b4587b),
 def bind(data, fdes):
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
+    starts = {f.get('start') for f in fdes if type(f) is dict}
+    if not set(EXCHANGE_VISITORS + (LOCUS_VISITOR,)) <= starts:
+        raise ValueError('visitor FDE missing from fdes')
     for va, expect in FIXED.items():
         if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
