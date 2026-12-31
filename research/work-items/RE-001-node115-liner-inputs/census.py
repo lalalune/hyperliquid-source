@@ -232,7 +232,7 @@ def main():
               'fields',len(rec['bindings']),'callers',len(rec['callers']) if 'callers' in rec else 'from rotating writer','fixed CFI',f['same_fixed'],
               'LSDA',len(f['lsda_hex'])//2)
     print('Rejected truncation, extension and one mutation per byte. Lifetime control differs at',doc['changes'])
-    for p,data in [('bodies.bin',blob),('census.json',(json.dumps(doc,indent=2)+'\n').encode())]:
+    for p,data in [('bodies.bin',blob),('census.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:]==['--write']:
             (HERE/p).write_bytes(data)
         else:
