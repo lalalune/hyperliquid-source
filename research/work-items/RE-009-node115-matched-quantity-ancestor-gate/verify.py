@@ -28,9 +28,11 @@ def read(va, size):
 
 row_pattern = re.compile(r"^\s*([a-f0-9]+):\t([a-f0-9 ]+)\s+\t")
 rows = {}
+row_lines_225_0304 = 0
 for line in Path(__file__).with_name("windows.txt").read_text().splitlines():
     match = row_pattern.match(line)
     if match:
+        row_lines_225_0304 += 1
         rows[int(match[1], 16)] = bytes.fromhex(match[2])
 
 targets = {
@@ -49,7 +51,7 @@ def check(reader):
         assert site + len(ins) + int.from_bytes(ins[-width:], "little", signed=True) == target
 
 
-assert len(rows) >= 45
+assert row_lines_225_0304 == len(rows) == 55
 check(read)
 controls = (0x35B0301, 0x35B0324, 0x35B034A, 0x35B0358, 0x35B0392, 0x35B03B9)
 for bad in controls:
