@@ -317,7 +317,7 @@ def report(t):
                source_body=body.hex(), comparison=metrics, shifts=shifts,
                target_copies=native_rows, object_copies=object_rows)
     doc["drops"], doc["control"] = check_drops(t)
-    return (json.dumps(doc, indent=2)+"\n").encode()
+    return (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
 
 
 if __name__ == "__main__":
