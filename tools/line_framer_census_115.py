@@ -42,6 +42,24 @@ from elf_index import sections
 from fde_extents import fde_extents
 from freeze_snapshot_115 import fixed, read_va, rip_target, text
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-line-framer-census-115'
@@ -174,7 +192,7 @@ def index_calls(base, code, *, byte_scan=False):
         if i + 5 <= len(code):
             target = base + i + 5 + struct.unpack_from('<i', code, i + 1)[0]
             if _candidate(target, 'call target', byte_scan):
-                calls.setdefault(target, []).append(base + i)
+                _setdefault_strict(calls, target, []).append(base + i)
     return calls
 
 
@@ -186,7 +204,7 @@ def index_leas(base, code, *, byte_scan=False):
         if i + 7 <= len(code):
             target = base + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
             if _candidate(target, 'lea target', byte_scan):
-                leas.setdefault(target, []).append(base + i)
+                _setdefault_strict(leas, target, []).append(base + i)
     return leas
 
 
@@ -313,7 +331,7 @@ def name_functions(data, leas, find):
             for site in _site_list(sites, 'name lea'):
                 f = find(site)
                 if f is not None:
-                    out.setdefault(name, set()).add(_frame_shape(f, 'name frame')[0])
+                    _setdefault_strict(out, name, set()).add(_frame_shape(f, 'name frame')[0])
     return out
 
 
