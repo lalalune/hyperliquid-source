@@ -713,7 +713,7 @@ def generate(target, outdir):
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'records.json').write_text(
-        json.dumps(payload, indent=1, sort_keys=True) + '\n')
+        json.dumps(payload, indent=1, sort_keys=True, allow_nan=False) + '\n')
     (out / 'frames.txt').write_text(
         '\n'.join(frames_for(target)) + '\n')
     for name, (a, b) in EXCERPTS.items():
@@ -733,7 +733,7 @@ def verify():
             '%s.objdump.txt' % n for n in EXCERPTS]
         ok = all(comparable_export(Path(tmp) / n)
                  == comparable_export(PACKET / n) for n in names)
-    print(json.dumps({'matches': bool(ok and payload)}))
+    print(json.dumps({'matches': bool(ok and payload)}, allow_nan=False))
     return 0 if ok else 1
 
 
