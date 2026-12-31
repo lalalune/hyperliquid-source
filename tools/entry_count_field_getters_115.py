@@ -46,7 +46,7 @@ def _signed64(value):
     return value - (1 << 64) if value & SIGN64 else value
 
 
-def _exact_dict(value, name, allowed):
+def _exact_dict(value, name, allowed, required=None):
     # The model takes plain dicts: a list or string record
     # crashed raw on its field read, a dict subclass can lie
     # through __getitem__ about the member, sub-object or
@@ -56,6 +56,14 @@ def _exact_dict(value, name, allowed):
             type(key) is not str for key in value) or not (
             set(value) <= allowed):
         raise ValueError("%s must be an exact dict" % name)
+    # A missing documented field crashed with a raw KeyError on
+    # the field read, unlike every other malformed shape here.
+    # Require the fields the getter reads; the guarded getter's
+    # sentinel arm still needs no field30 (see its call site).
+    if required is None:
+        required = allowed
+    if not required <= set(value):
+        raise ValueError("%s is missing a documented field" % name)
     return value
 
 
@@ -114,9 +122,12 @@ def guarded_field_getter(obj):
     """
     # Native cmp %rdx,%rax compares the full qwords, so both sides are
     # read at 64-bit width like every other field in this run.
-    _exact_dict(obj, "obj", {"ptr", "sentinel", "field30"})
+    _exact_dict(obj, "obj", {"ptr", "sentinel", "field30"},
+                required={"ptr", "sentinel"})
     if _wrap64(obj["ptr"]) == _wrap64(obj["sentinel"]):
         return 1, 0
+    if "field30" not in obj:
+        raise ValueError("obj is missing a documented field")
     return 1, _wrap64(obj["field30"])
 
 
