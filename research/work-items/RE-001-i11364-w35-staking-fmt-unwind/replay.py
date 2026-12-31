@@ -147,5 +147,5 @@ def main():
     else:
         check(not sys.argv[1:], 'usage: replay.py [--write]')
         check(json.loads(path.read_text()) == result, 'fresh results equal committed measurements')
-    print(json.dumps(result['summary'],sort_keys=True))
+    print(json.dumps(result['summary'],sort_keys=True), flush=True)
 if __name__ == '__main__': main()
