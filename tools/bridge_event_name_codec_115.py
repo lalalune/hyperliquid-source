@@ -34,6 +34,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -134,7 +154,7 @@ class Insn:
 
     def __init__(self, **kw):
         for k in self.__slots__:
-            setattr(self, k, kw.get(k))
+            setattr(self, k, _get_strict(kw, k))
 
 
 JCC8 = {0x74: 'je', 0x75: 'jne', 0x72: 'jb', 0x73: 'jae', 0x76: 'jbe', 0x77: 'ja', 0x7e: 'jle', 0x7f: 'jg',
@@ -465,11 +485,11 @@ class Machine:
             m = (1 << (8 * size)) - 1
             if op in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test'):
                 if ins.ext == 'imm':
-                    a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
-                    a, b, dst = self.regs[ins.reg] & m, self.get(ins.rm, size), ('reg', ins.reg)
+                    a, b, dst = self.regs[ins.reg] & m, _get_strict(self, ins.rm, size), ('reg', ins.reg)
                 else:
-                    a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), self.regs[ins.reg] & m, ins.rm
                 top = 1 << (8 * size - 1)
                 if op == 'add':
                     r = a + b
@@ -488,23 +508,23 @@ class Machine:
                     self.put(dst, r, size)
             elif op == 'cbw':
                 src = size // 2
-                self.put(('reg', 0), u64(sx(self.get(('reg', 0), src), 8 * src)), size)
+                self.put(('reg', 0), u64(sx(_get_strict(self, ('reg', 0), src), 8 * src)), size)
             elif op == 'cwd':
-                sign = self.get(('reg', 0), size) >> (8 * size - 1)
+                sign = _get_strict(self, ('reg', 0), size) >> (8 * size - 1)
                 self.put(('reg', 2), -1 if sign else 0, size)
             elif op == 'xchg':
                 # Read both sides before writing either, so a
                 # register swapped with itself (or 90h) is a no-op;
                 # put() gives 32-bit zero-extension and 8/16-bit
                 # upper-bit preservation on both destinations.
-                a, b = self.get(ins.rm, size), self.regs[ins.reg] & m
+                a, b = _get_strict(self, ins.rm, size), self.regs[ins.reg] & m
                 self.put(ins.rm, b, size)
                 self.put(('reg', ins.reg), a, size)
             elif op == 'mov':
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)
                 elif ins.ext == 'to_reg':
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
                 else:
                     self.put(ins.rm, self.regs[ins.reg], size)
             elif op == 'movimm':
@@ -512,11 +532,11 @@ class Machine:
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
-                self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                self.regs[ins.reg] = u64(sx(_get_strict(self, ins.rm, 4), 32))
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 1), size)
             elif op == 'movzx16':
-                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 2), size)
             elif op == 'movdqa_load':
                 if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
                     raise Reject('unaligned movdqa load at 0x%x' % pc)
@@ -529,7 +549,7 @@ class Machine:
                 else:
                     self.store(self.ea(ins.rm), self.xmm[ins.reg], 16)
             elif op == 'movd':
-                self.xmm[ins.reg] = self.get(ins.rm, ins.size)
+                self.xmm[ins.reg] = _get_strict(self, ins.rm, ins.size)
             elif op == 'pcmpeqb':
                 a, b = self.xmm[ins.reg], self.xget(ins.rm)
                 r = 0
@@ -543,7 +563,7 @@ class Machine:
                 v = self.xmm[ins.rm[1]]
                 self.regs[ins.reg] = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))
             elif op in ('inc', 'dec'):
-                a = self.get(ins.rm, size)
+                a = _get_strict(self, ins.rm, size)
                 r = (a + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.sf = bool(r >> (8 * size - 1))
@@ -562,7 +582,7 @@ class Machine:
             elif op == 'jmp':
                 nxt = ins.target
             elif op == 'jmpind':
-                nxt = self.get(ins.rm, 8)
+                nxt = _get_strict(self, ins.rm, 8)
             elif op == 'push':
                 value = self.regs[ins.reg]  # push sp: pre-decrement value
                 self.regs[4] -= size
@@ -703,7 +723,7 @@ def wrong_casefold(text, names):
 def wrong_swap(text, names):
     """Swaps the two withdrawal names that share length 19."""
     t = recon_classify(text, names)
-    return {2: 3, 3: 2}.get(t, t)
+    return _get_strict({2: 3, 3: 2}, t, t)
 
 
 def wrong_alphabetical(text, names):
@@ -888,7 +908,7 @@ def build(data):
     stubs, roles = {}, {}
 
     def bind(key, role, fn):
-        if roles.get(key, role) != role:
+        if _get_strict(roles, key, role) != role:
             raise Reject('callee %s has two roles' % (key,))
         roles[key] = role
         stubs[key] = fn
@@ -1010,7 +1030,7 @@ def build(data):
             vis_total += 1
             vis_ok += same
             key = (va, len(m.trace), got[0] + ('+free' if got[3] else ''))
-            path_counts[key] = path_counts.get(key, 0) + 1
+            path_counts[key] = _get_strict(path_counts, key, 0) + 1
             owned_frees += got[3]
             for name, fn in neg_vis.items():
                 neg_counts[name] += got != recon_visitor(kind, form, text, fn, NAMES)
