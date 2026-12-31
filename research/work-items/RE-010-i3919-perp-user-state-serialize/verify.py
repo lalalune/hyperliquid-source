@@ -215,11 +215,11 @@ def main():
                         "direct_callers": [hex(c) for c in found], "caller_windows": owners})
         code += body
     if args.discover:
-        (HERE / "operands.json").write_text(json.dumps(table, indent=2) + "\n")
+        (HERE / "operands.json").write_text(json.dumps(table, indent=2, sort_keys=True) + "\n")
         return
     print("two builds agree;", len(records), "records,", sum(r["end"] - r["start"] for r in records), "bytes")
     proof = {"target_sha256": TARGET, "rustc": "1.95.0", "records": records}
-    for name, data in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", code.hex())):
+    for name, data in (("bindings.json", json.dumps(proof, indent=2, sort_keys=True)), ("rebuilt.hex", code.hex())):
         if args.save:
             (HERE / name).write_text(data + "\n")
         require((HERE / name).read_text() == data + "\n", "archive differs: " + name)
