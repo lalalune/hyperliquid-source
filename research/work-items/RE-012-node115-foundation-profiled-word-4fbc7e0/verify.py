@@ -210,7 +210,7 @@ def main():
         require(sorted(record["operand_pairs"]) == sorted(set(record["target_destinations"])), "pair keys")
     require(record["non_relocation_difference_offsets"] == [], "non-relocation bytes differ")
     doc = {"records": [record]}
-    text = json.dumps(doc, indent=1) + chr(10)
+    text = json.dumps(doc, indent=1, sort_keys=True) + chr(10)
     if args.write:
         (PACKET / BODY).write_bytes(body)
         (PACKET / "records.json").write_text(text)
@@ -219,7 +219,7 @@ def main():
                       "raw_differing_bytes": record["raw_differing_bytes"],
                       "non_relocation_differences": len(record["non_relocation_difference_offsets"]),
                       "relocations": len(record["relocations"]), "distinct_destinations": len(record["operand_pairs"]),
-                      "lsda_call_sites": len(record["lsda"]["call_sites"]), "model_lsda_equal": record["model_lsda_equal"]}))
+                      "lsda_call_sites": len(record["lsda"]["call_sites"]), "model_lsda_equal": record["model_lsda_equal"]}, sort_keys=True))
 
 
 if __name__ == "__main__":
