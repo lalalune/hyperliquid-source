@@ -31,6 +31,24 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import RELATIVE, TARGET, direct_calls, fixed, frame, read_va
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 PACKET = ROOT / 'research/work-items/RE-008-move-token-callers-115'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
@@ -205,7 +223,7 @@ def bind(data, fdes):
     totals = Counter(r['class'] for r in rows)
     by_fn = {}
     for r in rows:
-        by_fn.setdefault(r['function'], Counter())[r['class']] += 1
+        _setdefault_strict(by_fn, r['function'], Counter())[r['class']] += 1
     return {
         'target': RELATIVE,
         'sha256': SHA256,
