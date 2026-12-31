@@ -39,6 +39,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -78,8 +98,8 @@ def _pinned(name, expected):
     # #115 digest: dropped/rebound, a real arm spelled
     # invalid-type, an out-of-range index spelled a
     # variant, or another image authenticated.
-    if type(globals().get(name)) is not type(expected) or \
-            globals().get(name) != expected:
+    if type(_get_strict(globals(), name)) is not type(expected) or \
+            _get_strict(globals(), name) != expected:
         raise ValueError("%s constant is not the pinned value" % name)
 
 
@@ -126,7 +146,7 @@ class Recorder:
         return SENT['invalid_type']
 
     def drop(self, m, args):
-        which = {IN_BASE: 'c1', IN_BASE + 0x20: 'c2'}.get(args[0])
+        which = _get_strict({IN_BASE: 'c1', IN_BASE + 0x20: 'c2'}, args[0])
         if which is None:
             raise Reject('drop of an unknown object 0x%x' % args[0])
         self.events.append(('drop', which, m.load(args[0], 1)))
@@ -328,7 +348,7 @@ def recon(case, family, it_pool, flaws=frozenset()):
     _pinned('NICHE_TAG', 0x16)
     pool = ev.VARIANT_POOLS[family - 1]
     events = []
-    arm = ARMS.get(case.tag)
+    arm = _get_strict(ARMS, case.tag)
     if 'int16_as_int8' in flaws and case.tag in (2, 3):
         arm = 'int8'
     drop_c1_done = False
@@ -524,7 +544,7 @@ def build(data, sample_rows=4100, control_stride=23):
             raise Reject('unexpected jump table sizes in 0x%x' % entry)
         top = tables[0]
         for tag, target in enumerate(top[2], 1):
-            table_rows.append(('0x%x' % entry, '0x%x' % top[0], tag, '0x%x' % target, ARMS.get(tag, 'invalid_type')))
+            table_rows.append(('0x%x' % entry, '0x%x' % top[0], tag, '0x%x' % target, _get_strict(ARMS, tag, 'invalid_type')))
         for tab in tables[1:]:
             for value, target in enumerate(tab[2]):
                 table_rows.append(('0x%x' % entry, '0x%x' % tab[0], value, '0x%x' % target, 'index'))
@@ -539,7 +559,7 @@ def build(data, sample_rows=4100, control_stride=23):
             total += 1
             ok += same
             key = ('0x%x' % entry, case.arm, got[0] if got[0] == 'ok' else got[1])
-            lo, hi, n = path_counts.get(key, (steps, steps, 0))
+            lo, hi, n = _get_strict(path_counts, key, (steps, steps, 0))
             path_counts[key] = (min(lo, steps), max(hi, steps), n + 1)
             if i % stride == 0 or not same:
                 case_rows.append(('0x%x' % entry, case.label(), '%s:%s' % got, event_text(events), steps,
