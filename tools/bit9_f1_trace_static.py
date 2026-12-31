@@ -1053,6 +1053,8 @@ def main(argv=None):
     parser.add_argument("--output", type=Path,
                         default=ROOT / "work/bit9-f1-trace-check")
     args = parser.parse_args(argv)
+    if not args.output.parts:
+        parser.error('--output must not be empty')
     records = generate(args.binary, args.output)
     summary = records["summary"]
     print(f"f1_sequences={summary['f1_sequences']} "
