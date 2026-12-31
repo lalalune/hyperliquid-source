@@ -143,7 +143,7 @@ def enumerate_vtables(data):
             f.write(f"{cls}\t{slot}\t0x{addr:x}\n")
     print(f"vtables: {len(real)} real (+{len(vtables) - len(real)} "
           f"false positives excluded), {len(windows)} distinct windows, "
-          f"{len(rows)} tail rows", file=sys.stderr)
+          f"{len(rows)} tail rows", file=sys.stderr, flush=True)
     return set(windows)
 
 
@@ -252,7 +252,7 @@ def dispatch_census(data, windows):
             f.write(f"{slot}\t0x{off:x}\t0x{va:x}\t0x{fde:x}\t{kind}\t%{reg}\t"
                     f"{core}\t{ev}\n")
     print(f"dispatch: {raw} verified sites, {len(kept)} kept "
-          f"iterator-consumer sites", file=sys.stderr)
+          f"iterator-consumer sites", file=sys.stderr, flush=True)
 
 
 def export_relocations(data, ptrs):
@@ -275,7 +275,7 @@ def export_relocations(data, ptrs):
                 count += 1
     (HERE / "relocations.txt").write_text("".join(lines))
     print(f"relocations: {count} entries for {len(ptrs)} vtables",
-          file=sys.stderr)
+          file=sys.stderr, flush=True)
 
 
 def main():
