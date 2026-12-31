@@ -12,6 +12,28 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-table-method'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -117,7 +139,7 @@ def table_binding(data):
         slot=TABLE+spec['offset']
         _,raw=read(data,slot,8)
         file_value=struct.unpack('<Q',raw)[0]
-        entries=by_offset.get(slot,[])
+        entries=_get_strict(by_offset, slot, [])
         if spec['relocation'] is None:
             if entries:
                 raise ValueError('table binding changed')
@@ -148,7 +170,7 @@ def table_binding(data):
 
 def memcpy_binding(data):
     by_offset=relocations(data)
-    entries=by_offset.get(MEMCPY_SLOT,[])
+    entries=_get_strict(by_offset, MEMCPY_SLOT, [])
     if len(entries)!=1 or entries[0][0]!=MEMCPY_RELOCATION[0] or \
        entries[0][1]!=MEMCPY_RELOCATION[1] or entries[0][2]!=0:
         raise ValueError('memcpy binding changed')
