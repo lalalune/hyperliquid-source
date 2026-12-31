@@ -15,13 +15,13 @@ edge(0x5cfc527,0x5cf89c0)
 edge(0x5cfc52c,0x64e02e8)
 slot(0x64e02e8,0x5c9b050)
 site = window(0x5cfc50e,0x24)
-print("report site",site.hex())
+print("report site",site.hex(), flush=True)
 assert site == bytes.fromhex("488d35b616c5fa488d7c240fba7d000000e8ec1cffff4889c7e894c4ffff" "ff15b63d7e00")
 msg = 0x5cfc515+struct.unpack_from("<i",site,3)[0]
 tag = struct.unpack_from("<I",site,13)[0]
 assert msg == 0x94dbcb and tag & 1 and tag>>1 == 62
 literal = window(msg,tag>>1)
-print(hex(msg),tag,literal.hex())
+print(hex(msg),tag,literal.hex(), flush=True)
 assert literal == b"fatal runtime error: thread result panicked on drop, aborting\n"
 fmt = h["body"](0x1680500,0x16806c0,"std")
 assert fmt[17:35] == bytes.fromhex("4889cb4989d54989fef6c3010f8568010000")
@@ -33,7 +33,7 @@ for addr,dst in [(0x64df6f0,0x1680500),(0x64df6b8,0x1680e80),(0x64df4c0,0x1680ca
     slot(addr,dst)
 zero = window(0x94d44a,28)
 assert zero == b"failed to write whole buffer"
-print("zero",zero.hex(),window(0x64c6428,24).hex())
+print("zero",zero.hex(),window(0x64c6428,24).hex(), flush=True)
 assert struct.unpack("<QQ",window(0x64c6430,16)) == (28,23)
 
 def refs(section):
@@ -43,23 +43,23 @@ def refs(section):
         sym = symbols.get_symbol(r["r_info_sym"])
         sub = obj.get_section(sym["st_shndx"]) if isinstance(sym["st_shndx"],int) else None
         name = sym.name or sub.name
-        print(section.name,r["r_offset"],r["r_info_type"],name,r["r_addend"])
+        print(section.name,r["r_offset"],r["r_info_type"],name,r["r_addend"], flush=True)
         assert sym["st_value"]==0
         yield r["r_offset"],r["r_info_type"],name,r["r_addend"],sub
 
 def compare(section,a,b,key,spec):
     target = h["body"](a,b,key)
     raw = section.data()
-    print("object",section.name,len(raw),raw.hex(),"target",len(target),target.hex())
+    print("object",section.name,len(raw),raw.hex(),"target",len(target),target.hex(), flush=True)
     placed = bytearray(raw)
     children = {}
     for (off,kind,name,add,sub),(pos,k,fragment,dest) in zip(refs(section),spec,strict=True):
         assert (off,kind,add)==(pos,k,-4) and fragment in name
         struct.pack_into("<i",placed,off,dest-a-off-4)
-        print(hex(a+off),hex(dest))
+        print(hex(a+off),hex(dest), flush=True)
         children[dest] = sub
     controls(placed,target)
-    print("raw",sum(x==y for x,y in zip(raw,target)),"placed",len(target),"masks 0")
+    print("raw",sum(x==y for x,y in zip(raw,target)),"placed",len(target),"masks 0", flush=True)
     return children
 
 report = obj.get_section_by_name(".text.report")
@@ -74,7 +74,7 @@ f = h["target"].get_section_by_name(".eh_frame")["sh_addr"]+0x72cc1c+17
 assert window(f-1,1)==b"\x04" and f+struct.unpack("<i",window(f,4))[0]==0x403cb0
 lsda = obj.get_section_by_name(".gcc_except_table.report").data()
 assert len(lsda)==36
-print("LSDA",lsda.hex())
+print("LSDA",lsda.hex(), flush=True)
 controls(lsda,window(0x403cb0,36))
 location = parts[0x64c6618]
 (off,k,name,add,path), = refs(location)
@@ -82,7 +82,7 @@ assert (off,k,add)==(0,1,0)
 slot(0x64c6618,0x43870c)
 for addr,raw in [(0x94d6f8,parts[0x94d6f8].data()),(0x64c6618,location.data()),
                  (0x43870c,path.data()[:73]),(table,parts[table].data())]:
-    print(hex(addr),len(raw),raw.hex())
+    print(hex(addr),len(raw),raw.hex(), flush=True)
     controls(raw,window(addr,len(raw)))
 assert len(parts[table].data())==48 and len(location.data())==24
 methods = {}
@@ -99,7 +99,7 @@ for a,b,key in [(0x5cf3090,0x5cf3183,"rust-vendor-w5-rust-std"),
                 (0x5cf17c0,0x5cf1934,"rust-vendor-w5-rust-core")]:
     body = h["body"](a,b,key)
     candidate = methods[a].data()
-    print("extent mismatch",hex(a),len(candidate),candidate.hex(),len(body),body.hex())
+    print("extent mismatch",hex(a),len(candidate),candidate.hex(),len(body),body.hex(), flush=True)
     assert len(candidate)!=len(body)
     list(refs(methods[a]))
 for va,reg,dest in [(0x5cf30b6,"rbp",0x64dffc0),(0x5cf30bd,"r13",0x64dffc8)]:
@@ -117,4 +117,4 @@ with tempfile.TemporaryDirectory() as tmp:
     exe = Path(tmp)/"tests"
     subprocess.run(["rustc","--edition=2021","--test","writer.rs","-o",exe],cwd=root,check=True)
     assert "1 passed; 0 failed" in subprocess.check_output([exe],text=True)
-print("183 partial paths and empty case passed")
+print("183 partial paths and empty case passed", flush=True)
