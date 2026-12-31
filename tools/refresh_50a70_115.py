@@ -220,6 +220,8 @@ def refresh(dest, source, hooks):
             if _exact(source.counter, "counter", MASK32) == 0:
                 new_ptr = hooks.refresh(source.field_1100)
                 old = source.ptr_field
+                if not _is_null_qword(old) and (new_ptr is old or (type(new_ptr) is str and new_ptr == old)):
+                    raise ValueError("refresh returned the old pointer")
                 source.ptr_field = new_ptr
         except BaseException:
             # The LSDA pad tears the temporaries down and exits
