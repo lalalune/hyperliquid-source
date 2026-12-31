@@ -651,6 +651,16 @@ def select_route(key: bytes, enabled: bool, scaled: list[dict], iterator: list[d
     for record in scaled + iterator:
         if type(record) is not dict or type(record.get('key_hex')) is not str:
             raise ValueError('route record key_hex must be exact text')
+        # A key_hex that is not 20 bytes of hex can never
+        # match a route key: on the disabled/private-false
+        # arms fromhex was never reached, so the malformed
+        # record silently routed to registry instead.
+        try:
+            decoded = bytes.fromhex(record['key_hex'])
+        except ValueError:
+            raise ValueError('route record key_hex must be hex') from None
+        if len(decoded) != 20:
+            raise ValueError('route record key_hex must be 20 bytes')
     for record in iterator:
         if type(record.get('private_index_accepted')) is not bool:
             raise ValueError('private_index_accepted must be an exact bool')
