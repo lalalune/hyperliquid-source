@@ -136,6 +136,15 @@ TARGETS = [
 ]
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
@@ -415,7 +424,7 @@ def do_generate():
 
 
 def do_verify(rebuild: bool = False):
-    rec = json.loads((HERE / "records.json").read_text())
+    rec = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     blob = (HERE / "bodies.bin").read_bytes()
     assert sha(blob) == rec["bodies_sha256"], "bodies.bin sha256 mismatch"
     lock_txt = (HERE / "harness/Cargo.lock").read_text()
