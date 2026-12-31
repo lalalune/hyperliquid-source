@@ -538,6 +538,11 @@ def is_periodic(n, c):
     if (type(c['magic']) is not int or type(c['rotated_bits']) is not int
             or type(c['threshold_exclusive']) is not int):
         raise ValueError('periodic constants must be exact int')
+    # rotated_bits is the pinned u64 rotate amount (4): a
+    # value outside 0..63 made the shift formula crash raw
+    # (negative shift) or silently compute a non-rotate.
+    if not 0 <= c['rotated_bits'] < 64:
+        raise ValueError('periodic rotated_bits must be a u64 rotate amount')
     x = (n * c['magic']) & MASK64
     k = c['rotated_bits']
     rotated = ((x >> k) | ((x << (64 - k)) & MASK64)) & MASK64
