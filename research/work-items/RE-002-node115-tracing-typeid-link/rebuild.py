@@ -212,7 +212,7 @@ def rebuild(args, tmp):
                   source_type_id_sha256=digest(e.raw[data]), target_type_id_sha256=digest(e.ro[dest-e.rb:dest-e.rb+16]),
                   code_sha256=digest(code), text_sha256=digest(full), start=VA, stop=VA+len(full))
     return {"linked-code.bin": code, "linked-text.bin": full, "witnesses.tsv": tsv,
-            "linked-comparison.json": (json.dumps(report, indent=2)+"\n").encode()}
+            "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
