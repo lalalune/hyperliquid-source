@@ -46,6 +46,15 @@ CHAINS = (
 )
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -211,7 +220,7 @@ def collect():
 
 if __name__ == "__main__":
     observed = collect()
-    require(observed == json.loads((HERE / "records.json").read_text()), "packet drift")
+    require(observed == json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_225_0304), "packet drift")
     print("PASS #115 static spot registration")
     print(f"{len(observed['frames'])} FDEs, {observed['anchors']} instructions checked, "
           f"{observed['relative_slots']} RELATIVE slots, {len(observed['tables'])} tables")
