@@ -49,6 +49,26 @@ The creator lambdas:
 Environment limits: no cargo/rustc on this VM; the model is the
 deterministic Python layer, verified against the raw binary.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 # --- pinned addresses -------------------------------------------------
 
@@ -374,7 +394,7 @@ class ObjectRegistry:
         vector, unlock."""
         self.mutex_locked = True
         try:
-            vec = self.entries.get(name)
+            vec = _get_strict(self.entries, name)
             if vec is None:
                 vec = GrowableVector()
                 self.entries[name] = vec
@@ -385,7 +405,7 @@ class ObjectRegistry:
 
     def find_factory(self, name):
         """Return the entry vector for a map key (empty when absent)."""
-        vec = self.entries.get(name)
+        vec = _get_strict(self.entries, name)
         return list(vec) if vec is not None else []
 
     def lookup_block_cipher(self, name):
