@@ -230,8 +230,9 @@ def release(cell, events, fail=None):
     if _exact(_field(cell, "state"), 32, "state") == RELEASED_STATE:
         events.append(("noop",))
         return "noop"
-    if _field(cell, "refcount") is not None:
-        _exact(_field(cell, "refcount"), 64, "refcount")
+    if _field(cell, "refcount") is None:
+        raise ValueError('null +0x08 refcount pointer')
+    _exact(_field(cell, "refcount"), 64, "refcount")
     if _exact(_field(cell, "callback_table"), 64,
               "callback_table") != 0:
         _exact(_field(cell, "callback_data"), 64, "callback_data")
