@@ -23,6 +23,28 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as cpu  # noqa: E402
@@ -242,26 +264,26 @@ class Recorder(Machine):
         """Imported memcpy (GOT slot 0x64df508) is modelled as a byte copy; every other step is the shared evaluator."""
         pc, img = self.pc, self.image
         if pc == MEMSET_MARK:  # the imported memset, entered by call or by tail jump: fill, then return
-            dst, byte, n = self.get(cpu.RDI, 64), self.get(cpu.RSI, 64) & 0xff, self.get(cpu.RDX, 64)
+            dst, byte, n = _get_strict(self, cpu.RDI, 64), _get_strict(self, cpu.RSI, 64) & 0xff, _get_strict(self, cpu.RDX, 64)
             if n > 4096:
                 raise cpu.ToolError("memset length out of range")
             for i in range(n):
                 self.mem[dst + i] = byte
-            sp = self.get(cpu.RSP, 64)
+            sp = _get_strict(self, cpu.RSP, 64)
             self.clobber()
             self.set_reg(cpu.RAX, dst)
             self.pc = self.load(sp, 8)
             self.set_reg(cpu.RSP, sp + 8)
-            self.targets[MEMSET_SLOT] = self.targets.get(MEMSET_SLOT, 0) + 1
+            self.targets[MEMSET_SLOT] = _get_strict(self.targets, MEMSET_SLOT, 0) + 1
             return
         if img.text_va <= pc < img.text_va + img.text_size:
             off = img.file_offset(pc)
             i = off + (1 if 0x40 <= img.data[off] <= 0x4f else 0)
             if img.data[i] == 0xff and img.data[i + 1] >> 6 == 3 and (img.data[i + 1] >> 3) & 7 in (2, 4):
                 reg = (img.data[i + 1] & 7) | ((img.data[off] & 1) << 3 if i != off else 0)
-                if self.get(reg, 64) == MEMSET_MARK:  # call or jmp through a register that holds the imported memset
+                if _get_strict(self, reg, 64) == MEMSET_MARK:  # call or jmp through a register that holds the imported memset
                     if (img.data[i + 1] >> 3) & 7 == 2:
-                        sp = self.get(cpu.RSP, 64) - 8
+                        sp = _get_strict(self, cpu.RSP, 64) - 8
                         self.set_reg(cpu.RSP, sp)
                         self.store(sp, 8, pc + i + 2 - off)
                     self.pc = MEMSET_MARK
@@ -270,7 +292,7 @@ class Recorder(Machine):
                 self.pc = MEMSET_MARK  # tail jump to the imported memset
                 return
             if img.data[off:off + 2] == b"\xff\x15" and pc + 6 + struct.unpack_from("<i", img.data, off + 2)[0] == MEMCPY_SLOT:
-                dst, src, n = self.get(cpu.RDI, 64), self.get(cpu.RSI, 64), self.get(cpu.RDX, 64)
+                dst, src, n = _get_strict(self, cpu.RDI, 64), _get_strict(self, cpu.RSI, 64), _get_strict(self, cpu.RDX, 64)
                 if n > 4096:
                     raise cpu.ToolError("memcpy length out of range")
                 if any(src + i not in self.mem for i in range(n)):
@@ -281,7 +303,7 @@ class Recorder(Machine):
                 self.clobber()
                 self.set_reg(cpu.RAX, dst)
                 self.pc = pc + 6
-                self.targets[MEMCPY_SLOT] = self.targets.get(MEMCPY_SLOT, 0) + 1
+                self.targets[MEMCPY_SLOT] = _get_strict(self.targets, MEMCPY_SLOT, 0) + 1
                 return
         super().step()
 
@@ -301,11 +323,11 @@ class Recorder(Machine):
         self.flags = [None, None, None, None, None]
 
     def call(self, target, where):
-        g = lambda r: self.get(r, 64)  # noqa: E731
+        g = lambda r: _get_strict(self, r, 64)  # noqa: E731
         if target == MEMSET_MARK:
             super().call(target, where)
             return
-        self.targets[target] = self.targets.get(target, 0) + 1
+        self.targets[target] = _get_strict(self.targets, target, 0) + 1
         if target == PANIC:
             raise cpu.Done("panic", g(cpu.RDI))
         if target == UDIV128:
@@ -345,7 +367,7 @@ def run(m, entry, steps=400000):
 
 
 def decode_location(image, va):
-    file_ptr = image.slots.get(va)
+    file_ptr = _get_strict(image.slots, va)
     if file_ptr is None:
         raise cpu.ToolError("%#x is not a relocated Location" % va)
     length = struct.unpack_from("<Q", image.data, image.file_offset(va + 8))[0]
@@ -381,10 +403,10 @@ def execute(image, case):
         done = run(m, SCALER)
         if done.how == "panic":
             raise cpu.ToolError("scaler panicked")
-        flag = m.get(cpu.RAX, 64) & 0xff
+        flag = _get_strict(m, cpu.RAX, 64) & 0xff
         value = m.read_mem(VAL, 32)
         if flag:
-            return ("ok", 1, m.get(cpu.RDX, 64), value), m.trace, m.targets
+            return ("ok", 1, _get_strict(m, cpu.RDX, 64), value), m.trace, m.targets
         return ("ok", 0, None, value), m.trace, m.targets
     if kind not in ("muldiv", "percent"):
         raise ValueError("unknown case kind")
@@ -404,7 +426,7 @@ def execute(image, case):
         done = run(m, PERCENT)
     if done.how == "panic":
         return ("panic", panic_name(image, done.where)), m.trace, m.targets
-    return ("ok", m.get(cpu.RAX, 64) & 0xff if kind == "percent" else m.get(cpu.RAX, 64), m.get(cpu.RDX, 64)), m.trace, m.targets
+    return ("ok", _get_strict(m, cpu.RAX, 64) & 0xff if kind == "percent" else _get_strict(m, cpu.RAX, 64), _get_strict(m, cpu.RDX, 64)), m.trace, m.targets
 
 
 # ---------------------------------------------------------------------------
@@ -905,9 +927,9 @@ def main(argv=None):
         ok, got, tg = compare(image, case)
         mismatches += not ok
         key = case["kind"] + ":" + (got[1] if got[0] == "panic" else "ok%d" % got[1])
-        counts[key] = counts.get(key, 0) + 1
+        counts[key] = _get_strict(counts, key, 0) + 1
         for t, c in tg.items():
-            targets[(case["kind"], t)] = targets.get((case["kind"], t), 0) + c
+            targets[(case["kind"], t)] = _get_strict(targets, (case["kind"], t), 0) + c
         if i % SAMPLE_EVERY == 0:
             if case["kind"] == "scaler":
                 params = "exp=%d,value=%d" % (case["exp"], case["value"])
