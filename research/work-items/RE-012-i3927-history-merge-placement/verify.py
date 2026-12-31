@@ -143,7 +143,7 @@ def main():
     code, record = compare(True)
     for path, data in ((HERE/"placed.bin", code), (HERE/"records.json", record), (SHARD, windows(record))):
         if isinstance(data, dict):
-            data = (json.dumps(data, indent=2)+"\n").encode()
+            data = (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name)
