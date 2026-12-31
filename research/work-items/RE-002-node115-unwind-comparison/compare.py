@@ -141,7 +141,7 @@ class Ledger:
             row.update(cfa=frame['cfa'].hex(), lsda=(frame['lsda'] or b'').hex(), sites=frame['sites'])
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.with_suffix('.disagreements').open('a') as out:
-            out.write(json.dumps(row) + '\n')
+            out.write(json.dumps(row, sort_keys=True) + '\n')
 
     def merge(self, path):
         """Add the rows of another ledger, for builds that ran elsewhere."""
@@ -411,7 +411,7 @@ def report(ledger):
     (HERE / 'open.tsv').write_text('\n'.join(left) + '\n')
     out = dict(target_sha256=unwind.SHA256, rustc='1.95.0 (59807616e 2026-04-14)', header=header(ledger.target), prior=others, open=reasons,
                **summarise(ledger.target, plain, ledger.windows))
-    (HERE / 'summary.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'summary.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
     return out
 
 
@@ -501,38 +501,38 @@ def main():
     args = ap.parse_args()
     target = unwind.load_target()
     if args.header:
-        print(json.dumps(header(target), indent=1))
+        print(json.dumps(header(target), indent=1, sort_keys=True))
     if args.build or args.rustc or args.objects or args.sysroot or args.report:
         ledger, began = Ledger(target), time.time()
         done = {h['name'] for h in ledger.harnesses}
         if args.sysroot:
             for row in sysroot(ledger):
-                print(json.dumps(row), flush=True)
-            print('padding rule', json.dumps(padding_rule()))
+                print(json.dumps(row, sort_keys=True), flush=True)
+            print('padding rule', json.dumps(padding_rule(), sort_keys=True))
             ledger.save()
         if args.objects:
-            print(json.dumps(ledger.add_objects(args.objects[0], objects(Path(args.objects[1])))))
+            print(json.dumps(ledger.add_objects(args.objects[0], objects(Path(args.objects[1]))), sort_keys=True))
             ledger.save()
         for crate in args.build or []:
             if str(crate.resolve().relative_to(ROOT)) in done or time.time() - began > args.limit:
                 continue
-            print(json.dumps(build(ledger, crate, args.jobs)), flush=True)
+            print(json.dumps(build(ledger, crate, args.jobs), sort_keys=True), flush=True)
             ledger.save()
         if args.rustc:
             files = [Path(line) for line in args.rustc.read_text().split() if line not in done]
             for i, row in enumerate(rustc(ledger, files, args.jobs)):
-                print(json.dumps(row), flush=True)
+                print(json.dumps(row, sort_keys=True), flush=True)
                 if i % 100 == 99:
                     ledger.save()
             ledger.save()
         for path in args.merge:
             print('merged', path.name, ledger.merge(path)[0], 'harnesses')
         if args.report:
-            print(json.dumps(report(ledger), indent=1))
+            print(json.dumps(report(ledger), indent=1, sort_keys=True))
     if args.check:
         live, rows, dropped = check(target)
         print(f'{rows} windows rechecked, {dropped} no longer registered as compared')
-        print(json.dumps(live, indent=1))
+        print(json.dumps(live, indent=1, sort_keys=True))
 
 
 if __name__ == '__main__':
