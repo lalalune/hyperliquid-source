@@ -39,7 +39,12 @@ def paths(image):
     def insn(va):
         start, end = image.fde(va)
         if start not in ops:
-            ops[start] = {r.va: r for r in x.decode_range(image, start, end)}
+            rows = {}
+            for r in x.decode_range(image, start, end):
+                require(start <= r.va < end, f"decoded row outside FDE {r.va:#x}")
+                require(r.va not in rows, f"duplicate decoded row {r.va:#x}")
+                rows[r.va] = r
+            ops[start] = rows
         return ops[start][va]
 
     def operand(va, op, reg, value):
