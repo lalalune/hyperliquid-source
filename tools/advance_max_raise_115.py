@@ -23,6 +23,11 @@ def _u64(value, label):
     if type(value) is not int:
         raise ValueError("%s is not an unsigned 64-bit value: %r"
                          % (label, value))
+    # MASK64 is the leaves' qword width: rebound to a byte
+    # mask, the comparison and store truncated both operands
+    # (value 0x100 read as 0) instead of raising at qword width.
+    if type(globals().get("MASK64")) is not int or globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("advance/max mask constant is not the qword mask")
     return value & MASK64
 
 
