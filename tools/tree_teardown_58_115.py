@@ -121,11 +121,15 @@ def _destroy_chain(head, events, seen):
     # its child chain; the next sibling is entered only after the
     # finish frame, preserving the observable post-order.
     stack = [("chain", head)]
+    seen_nested = set()
     while stack:
         kind, node = stack.pop()
         if kind == "finish":
             name, nested = node
             if not _is_null_pointer(nested, "nested"):
+                if id(nested) in seen_nested:
+                    raise ValueError("nested tree is shared across nodes")
+                seen_nested.add(id(nested))
                 events.append(("nested", name))
             events.append(("delete", name, _NODE_SIZE))
             continue
