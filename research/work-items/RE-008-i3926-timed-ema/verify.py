@@ -78,7 +78,7 @@ def build(control=None):
         for path in vendors:
             manifest = manifest.replace(prefix + "../../../src/" + path, prefix + "vendor/" + Path(path).name)
         if part == ".":
-            manifest = manifest.replace("[workspace]", "[workspace]\nexclude = " + json.dumps(exclude))
+            manifest = manifest.replace("[workspace]", "[workspace]\nexclude = " + json.dumps(exclude, sort_keys=True))
         (dest / "Cargo.toml").write_text(manifest)
     shutil.copyfile(HERE / "Cargo.lock", out / "Cargo.lock")
     if control:
@@ -336,7 +336,7 @@ def main():
             source_controls(target)
     if args.write:
         binary.write_bytes(code)
-        records.write_text(json.dumps(doc, indent=2) + "\n")
+        records.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
     if args.rebuild:
         need(code == binary.read_bytes() and doc == json.loads(records.read_text()), "fresh objects differ")
 
