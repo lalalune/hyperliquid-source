@@ -574,6 +574,11 @@ def project_span(source, destination, length, position, width):
             'invalid copy projection')
     require(source <= position and position + width <= source + length,
             'field not fully contained in copy')
+    # Offsets are u64: a copy whose source or destination
+    # span crosses 2^64 projected a field address outside
+    # the address space instead of being refused.
+    require(source + length <= 1 << 64 and destination + length <= 1 << 64,
+            'copy projection outside u64 address space')
     return destination + position - source
 
 
