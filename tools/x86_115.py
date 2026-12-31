@@ -508,7 +508,7 @@ def decode(read, va):
         vex_v = ~p1 >> 3 & 15
         vex_l, vex_pp = 0, p1 & 3
         evex_mask = p2 & 7
-        if evex_ext != 0 or p2 >> 5 & 3 != 1 or not p2 & 7 or p2 >> 4 & 1 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+        if evex_ext != 0 or p2 >> 5 & 3 != 1 or not p2 & 7 or p2 >> 4 & 1 or not p2 >> 3 & 1 or not p0 >> 4 & 1 or not p1 & 4:
             raise EvidenceError("unsupported EVEX form at %#x" % va)
         rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
         opcode = window[pos]

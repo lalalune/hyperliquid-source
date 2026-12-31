@@ -150,3 +150,9 @@ class Evex256mpsadbwmaskTests(unittest.TestCase):
                 xmm3=(lanes(1, *([13] * (2 * n)))) & ((1 << 128) - 1))
         got = m.zmm[1] if 1 == 2 else m.ymm[1] if 1 == 1 else m.xmm[1]
         self.assertEqual(got, zeroed_lanes(lanes(2, *([12] * n)), 2, n))
+
+    def test_evex_reserved_bit_clear_rejected(self):
+        raw = evexb_mask(evex(3, 2, 0, 2, 0x42, 1, 3, imm=0, ll=1), 1)
+        raw[2] &= ~4
+        with self.assertRaises(x86_115.EvidenceError):
+            x86_115.decode(window(raw), 0)
