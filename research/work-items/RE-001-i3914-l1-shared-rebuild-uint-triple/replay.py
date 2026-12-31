@@ -135,5 +135,5 @@ def main():
             run(['rustc','--edition=2021','--test',str(src),'-o',str(exe)])
             checked=subprocess.run([str(exe)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
             need(checked.returncode==101 and b'FAILED' in checked.stdout,'compiled semantic mutant rejected')
-    print(json.dumps(result['comparison'],sort_keys=True));print('4 Rust tests x 2 profiles; 8 evidence controls; 4 compiled semantic mutants PASS')
+    print(json.dumps(result['comparison'],sort_keys=True), flush=True);print('4 Rust tests x 2 profiles; 8 evidence controls; 4 compiled semantic mutants PASS', flush=True)
 if __name__=='__main__':main()
