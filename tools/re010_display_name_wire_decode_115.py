@@ -213,7 +213,7 @@ def generate(binary, out):
     data = binary.read_bytes()
     summary, edges, functions, windows, data, secs = extract(data)
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2, allow_nan=False) + '\n')
     write_tsv(out / 'edges.tsv', ['edge', 'from', 'to', 'observation'], edges)
     write_tsv(out / 'functions.tsv', ['role', 'start_va', 'end_va', 'fde_extent_bytes', 'body_sha256'], functions)
     win_rows = []
@@ -233,7 +233,7 @@ def main():
     ap.add_argument('--binary', type=Path, default=BINARY)
     ap.add_argument('--out', type=Path, default=ROOT / 'research/work-items/RE-010-display-name-wire-decode-115')
     args = ap.parse_args()
-    print(json.dumps(generate(args.binary, args.out), indent=2))
+    print(json.dumps(generate(args.binary, args.out), indent=2, allow_nan=False))
 
 
 if __name__ == '__main__':
