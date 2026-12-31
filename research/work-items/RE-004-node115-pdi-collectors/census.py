@@ -209,7 +209,7 @@ def main(out, generate):
                           equal_positions=sum(a == b for a, b in zip(raw, target))))
     doc = dict(before=plain, node_sha256=Q["SHA"], slots=SLOTS, location=loc, external=D["external_edges"](node),
                records=records)
-    for file, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for file, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if generate:
             (HERE/file).write_bytes(data)
         check((HERE/file).read_bytes() == data, "stale "+file)
