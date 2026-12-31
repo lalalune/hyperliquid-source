@@ -425,7 +425,9 @@ def parse_lsda(data, secs, fde):
         raise ValueError('LSDA pointer must be an exact address')
     if fde['lsda'] is None:
         return []
-    matches = [s for s in secs if s['name'] == '.gcc_except_table' and s['type'] != 8]
+    # SHF_ALLOC only: a non-allocated .gcc_except_table is not mapped
+    # at its sh_addr (cf. the flags & 2 gate in mapping() below).
+    matches = [s for s in secs if s['name'] == '.gcc_except_table' and s['type'] != 8 and s.get('flags', 2) & 2]
     if len(matches) != 1:
         raise ValueError('missing exception section')
     sec = matches[0]
