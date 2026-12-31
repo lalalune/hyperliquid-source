@@ -34,4 +34,4 @@ def capture(directory):
         callers.append([link.read(pointer,length).decode(),line,col])
     return dict(first=hex(start), pair=hex(end), bytes=raw.hex(), methods=methods, callers=callers)
 
-print(json.dumps({name:capture(Path(name)) for name in sys.argv[2:]},indent=2))
+print(json.dumps({name:capture(Path(name)) for name in sys.argv[2:]},indent=2, sort_keys=True))
