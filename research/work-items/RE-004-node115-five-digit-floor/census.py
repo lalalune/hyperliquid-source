@@ -126,7 +126,7 @@ if __name__ == "__main__":
     parser.add_argument("--generate", action="store_true")
     args = parser.parse_args()
     code, doc = census()
-    for name, payload in (("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, payload in (("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         path = HERE / name
         if args.generate:
             path.write_bytes(payload)
