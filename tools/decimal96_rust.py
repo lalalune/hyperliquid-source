@@ -7,6 +7,25 @@ from pathlib import Path
 import subprocess
 import decimal96 as native
 
+
+def _exists_strict(value):
+    """value.exists() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").exists() is True for the current
+    directory, so an empty output directory is treated as the
+    current directory itself: guards either refuse it with a
+    misleading already-exists / must-be-new error naming the
+    wrong problem, or, where an existing directory is allowed,
+    proceed to read or write the current directory instead of
+    failing where the empty path was supplied. Reject a path
+    with no parts; every other call delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.exists()
+
+
 ROOT, COMPONENT, PACKET = native.ROOT, native.COMPONENT, native.PACKET
 CRATE = 'node115_decimal96_normalize'
 DRIVER = r'''extern crate node115_decimal96_normalize;
@@ -53,7 +72,7 @@ def build(args):
     static = native.validate(args.binary)
     expected = (COMPONENT/'target-vectors.tsv').read_bytes()
     source = COMPONENT/'lib.rs'
-    native.need(not args.output.exists(), 'output must be a new directory')
+    native.need(not _exists_strict(args.output), 'output must be a new directory')
     version = subprocess.check_output([str(args.rustc), '-vV'], text=True, timeout=30)
     native.need(version.startswith('rustc 1.95.0 '), 'this packet pins research compiler Rust1.95.0')
     before = {p.name: native.digest(p.read_bytes()) for p in (source, args.rustc, args.linker, Path(__file__))}
