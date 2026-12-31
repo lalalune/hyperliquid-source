@@ -296,7 +296,7 @@ def main():
                               "instructions": len(body), "not_executed": [hex(va) for va in body if va not in rig.seen]}
     result = {"target_sha256": x.SHA256, "bodies": bodies, "controls": controls,
               "rows": {str(ROWS.relative_to(ROOT)): {"count": len(lines), "sha256": hashlib.sha256(table.encode()).hexdigest()}}}
-    shown = json.dumps(result, indent=1) + "\n"
+    shown = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if write:
         ROWS.write_text(table)
         RESULT.write_text(shown)
