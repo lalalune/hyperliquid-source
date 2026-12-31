@@ -60,6 +60,15 @@ TARGETS = [
 ]
 
 
+def _strict_object_pairs_226_0334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(cond: bool, msg: str) -> None:
     if not cond:
         raise SystemExit(f"FAIL: {msg}")
@@ -380,7 +389,7 @@ def do_write(hl_raw: bytes, hl_secs: dict[str, dict], fde_starts: set[int]) -> N
 
 
 def do_check(hl_raw: bytes, hl_secs: dict[str, dict], fde_starts: set[int], rebuild: bool) -> None:
-    rec_doc = json.loads((HERE / "records.json").read_text())
+    rec_doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_226_0334)
     unlinked_all = (HERE / "unlinked.bin").read_bytes()
     placed_all = (HERE / "bodies.bin").read_bytes()
     check(sha256_bytes(unlinked_all) == rec_doc["unlinked_sha256"], "unlinked.bin sha256 mismatch")
