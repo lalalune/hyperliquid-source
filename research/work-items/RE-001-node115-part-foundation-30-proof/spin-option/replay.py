@@ -11,7 +11,7 @@ from verify import SHA, TARGET, MASK, ELFFile, dest, show, read, MD, imported, c
 
 def load():
     assert hashlib.sha256(TARGET.read_bytes()).hexdigest() == SHA
-    print("RE-001 #3906 #115", SHA, cs.__version__, elftools.__version__)
+    print("RE-001 #3906 #115", SHA, cs.__version__, elftools.__version__, flush=True)
     with TARGET.open("rb") as f:
         elf = ELFFile(f)
         code = pair.body(elf, 0x3864d8, 0x6349be0, 0x4f9c)
@@ -35,7 +35,7 @@ def load():
         key = read(elf, ".rodata", 0x43242d, code[0x634a367].operands[1].imm)
         assert key == b"mutex_max_spin"
         assert code[0x634b7c9].op_str == "qword ptr [rcx], rax"
-        print("key", key.hex(), "initial", read(elf, ".data", 0x64ffc98, 8).hex())
+        print("key", key.hex(), "initial", read(elf, ".data", 0x64ffc98, 8).hex(), flush=True)
         return code
 
 
@@ -155,7 +155,7 @@ if __name__ == "__main__":
     samples += [str(n).encode() for n in [-2**64, -2**63, 2**63-1, 2**63, 2**64-1]]
     samples += [p + bytes([b]) + b"1" for p in (b"", b"0", b"0x", b"-", b"1") for b in range(256)]
     for raw in samples[:17]:
-        print(raw.hex(), convert(c, raw), trace(c, 600, raw))
+        print(raw.hex(), convert(c, raw), trace(c, 600, raw), flush=True)
     for pc, op in [(0x634aee9, "74"), (0x634aef6, "0f85"), (0x634b7b5, "0f8e"),
                    (0x63be852, "73"), (0x63be8e5, "b90a000000")]:
         i = c[pc]
@@ -164,6 +164,6 @@ if __name__ == "__main__":
         assert changed.size == i.size
         alt = {**c, pc: changed}
         witness = next(r for r in samples if trace(alt, 600, r) != trace(c, 600, r))
-        print("rejected", hex(pc), changed.bytes.hex(), witness.hex() or "empty")
+        print("rejected", hex(pc), changed.bytes.hex(), witness.hex() or "empty", flush=True)
     pair.probe(HERE/"probe.rs", {f"{n} {r.hex()}": trace(c, n, r)
                                 for n in [600, -1, 0] for r in samples})
