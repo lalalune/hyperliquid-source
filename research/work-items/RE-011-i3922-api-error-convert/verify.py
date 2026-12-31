@@ -165,7 +165,7 @@ def main():
                got={hex(k): hex(v) for k, v in got.items()}, records=[row])
     if args.write:
         blob.write_bytes(body)
-        records.write_text(json.dumps(doc, indent=2) + "\n")
+        records.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
     require(doc == json.loads(records.read_text()) and body == blob.read_bytes(), "packet drift")
     print(f"PASS {START:#x}..{END:#x} {len(body)} B raw={result['raw_equal_bytes']} "
           f"non-reloc diffs=0 relocations={len(rels)} destinations={len(mapping)}")
