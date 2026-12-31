@@ -128,7 +128,15 @@ def canonical_export(raw):
     if type(raw) is not bytes:
         raise ValueError('Export input must be exact bytes')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
-    return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
+    # splitlines() also breaks on VT/FF/NEL inside a line,
+    # respelling one instruction line as two, and empty
+    # input gained a newline nobody exported.
+    if not raw:
+        return b''
+    lines = raw.split(b'\n')
+    if lines[-1] == b'':
+        lines.pop()
+    return b'\n'.join(line.rstrip() for line in lines) + b'\n'
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
