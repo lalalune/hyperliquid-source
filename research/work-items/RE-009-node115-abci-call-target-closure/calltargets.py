@@ -113,8 +113,8 @@ def main():
                'unregistered_called_from_a_compared_window': {'targets': len(hit), 'bytes': sum(r['size'] for r in hit)},
                'unregistered_largest': [[r['target_va'], r['size'], r['owners_owner']]
                                         for r in sorted(unreg, key=lambda r: -r['size'])[:15]]}
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
-    print(json.dumps({k: summary[k] for k in ('counted_functions', 'distinct_targets', 'by_class', 'unregistered_by_inventory_set', 'unregistered_called_from_a_compared_window')}))
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    print(json.dumps({k: summary[k] for k in ('counted_functions', 'distinct_targets', 'by_class', 'unregistered_by_inventory_set', 'unregistered_called_from_a_compared_window')}, sort_keys=True))
 
 
 if __name__ == '__main__':
