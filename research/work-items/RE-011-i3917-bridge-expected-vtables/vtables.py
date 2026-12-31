@@ -199,8 +199,8 @@ def main():
         r['ours_sha256'] = sha(blob[r['source_offset']:r['source_offset'] + 32])
     records = {'target_sha256': ownership.SHA, 'issue': 3917, 'ours_elf_sha256': sha((HERE / 'ours.elf').read_bytes()),
                'ours_slots': names, 'vtables': rows}
-    text = json.dumps(records, indent=1) + '\n'
-    doc = json.dumps(shard(rows), indent=1) + '\n'
+    text = json.dumps(records, indent=1, sort_keys=True) + '\n'
+    doc = json.dumps(shard(rows), indent=1, sort_keys=True) + '\n'
     if args.write:
         (HERE / 'records.json').write_text(text)
         (HERE / 'vtables.bin').write_bytes(blob)
