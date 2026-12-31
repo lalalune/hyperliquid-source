@@ -318,7 +318,7 @@ def main() -> int:
     payload["summary"]["negative_controls"] = ncs
 
     if args.write_records:
-        RECORDS_JSON.write_text(json.dumps(payload, indent=2) + "\n")
+        RECORDS_JSON.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
         print(f"Wrote {RECORDS_JSON}")
         return 0
 
