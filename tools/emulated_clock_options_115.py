@@ -75,7 +75,7 @@ def parse_bool(text):
         return True
     if type(text) is str and text in ("false", "0"):
         return False
-    raise ValueError(f"not a bool spelling: {text!r}")
+    raise ValueError("not a bool spelling")
 
 
 def format_bool(flag):
