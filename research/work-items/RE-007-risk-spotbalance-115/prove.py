@@ -319,7 +319,7 @@ def main():
                vectors_sha256=elf.sha(stream))
     for filename, binary in [('placed.bin', placed), ('frames.bin', fde),
                              ('messages.bin', messages),
-                             ('records.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+                             ('records.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/filename).write_bytes(binary)
         need((HERE/filename).read_bytes() == binary, 'drift ' + filename)
