@@ -20,6 +20,23 @@ import struct
 import sys
 import types
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET = ROOT / "artifacts" / "node" / "115" / "hl-node"
@@ -1732,7 +1749,7 @@ def caller_rows(image):
         if gate is None:
             continue
         extent = image.fde_of(va)
-        starts = swept.setdefault(extent, {insn.va for insn in sweep(image, *extent)})
+        starts = _setdefault_strict(swept, extent, {insn.va for insn in sweep(image, *extent)})
         if va in starts:
             rows.append([hex(gate), kind, hex(va), hex(extent[0])])
     return rows, {hex(slot): hex(gate) for slot, gate in sorted(slots.items())}
