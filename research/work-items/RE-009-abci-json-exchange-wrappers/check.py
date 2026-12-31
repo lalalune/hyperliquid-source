@@ -221,7 +221,7 @@ if __name__ == "__main__":
     require(first == build(), "nonreproducible symbols, bodies or relocations")
     blob, doc = verify(target, first)
     print("two builds, opcode and operand mutations, nested writer swaps and 70/73 common offsets and both aux null stores passed")
-    for name, raw in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, raw in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(raw)
         require(raw == (HERE / name).read_bytes(), name)
