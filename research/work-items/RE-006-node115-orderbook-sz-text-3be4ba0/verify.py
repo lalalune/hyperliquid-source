@@ -289,7 +289,7 @@ def main():
     if args.write:
         bodies = rebuild()
         (PACKET / 'body.bin').write_bytes(b''.join(b for b, _ in bodies))
-        (PACKET / 'records.json').write_text(json.dumps(build_records(image, bodies), indent=2) + '\n')
+        (PACKET / 'records.json').write_text(json.dumps(build_records(image, bodies), indent=2, sort_keys=True) + '\n')
     recorded = json.loads((PACKET / 'records.json').read_text())
     bodies = load(recorded)
     if args.rebuild:
