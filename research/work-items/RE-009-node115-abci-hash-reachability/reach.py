@@ -148,7 +148,7 @@ def build():
         c, dep, label = reg.get(st, ('', '', ''))
         if c and c != 'abci' and not dep:
             leads.append('\t'.join([hex(st), hex(a['extent'][st]), c, label[:160]]))
-    return tsv, json.dumps(summary, indent=1) + '\n', '\n'.join(leads) + '\n'
+    return tsv, json.dumps(summary, indent=1, sort_keys=True) + '\n', '\n'.join(leads) + '\n'
 
 
 def controls():
