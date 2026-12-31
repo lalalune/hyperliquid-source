@@ -384,6 +384,11 @@ def named_section(secs, name):
     matches = [s for s in secs if s['name'] == name]
     require(len(matches) == 1 and matches[0]['type'] != 8,
             'missing, duplicate or NOBITS section: ' + name)
+    # Name -> ELF type identity (cf. elf_index section identity table).
+    expected = {'.text': 1, '.eh_frame': 1, '.eh_frame_hdr': 1,
+                '.rela.dyn': 4, '.dynsym': 11, '.dynstr': 3}.get(name)
+    require(expected is None or matches[0]['type'] == expected,
+            'section has wrong ELF type: ' + name)
     return matches[0]
 
 
