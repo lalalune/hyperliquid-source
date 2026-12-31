@@ -659,7 +659,7 @@ def collect(image):
         'windows.tsv': csv_bytes(['owner', 'role', 'va', 'file_offset', 'length', 'bytes'], windows),
         'device-probes.tsv': csv_bytes(['case', 'candidate_bytes', 'length', 'matches'], cases),
         'route-probes.tsv': csv_bytes(['case', 'regular', 'timestamp_tag', 'read_word', 'path_word', 'write_result', 'abstract_route'], routes),
-        'summary.json': (json.dumps({'target_sha256': TARGET, 'function_count': len(funcs), 'fde_bytes': sum(row[3] for row in funcs), 'selected_conditional_branches': len(branches), 'selected_transfers': len(transfers), 'instruction_witnesses': len(witnesses), 'rip_references': len(references), 'relocations': len(relocs), 'literal_slices': len(literals), 'name_descriptors': len(names), 'label_descriptors': len(labels), 'source_locations': len(locations), 'template_tokens': len(template), 'lsda_tables': len(exception_headers), 'lsda_call_sites': len(exceptions), 'windows': len(windows), 'device_probes': len(cases), 'route_probes': len(routes), 'limitations': 'Selected static observations; not complete CFG, runtime execution, implementation, or component equivalence.'}, indent=2, sort_keys=True) + '\n').encode(),
+        'summary.json': (json.dumps({'target_sha256': TARGET, 'function_count': len(funcs), 'fde_bytes': sum(row[3] for row in funcs), 'selected_conditional_branches': len(branches), 'selected_transfers': len(transfers), 'instruction_witnesses': len(witnesses), 'rip_references': len(references), 'relocations': len(relocs), 'literal_slices': len(literals), 'name_descriptors': len(names), 'label_descriptors': len(labels), 'source_locations': len(locations), 'template_tokens': len(template), 'lsda_tables': len(exception_headers), 'lsda_call_sites': len(exceptions), 'windows': len(windows), 'device_probes': len(cases), 'route_probes': len(routes), 'limitations': 'Selected static observations; not complete CFG, runtime execution, implementation, or component equivalence.'}, indent=2, sort_keys=True, allow_nan=False) + '\n').encode(),
     }
 
 
@@ -723,7 +723,7 @@ def main():
     image = Image(BINARY.read_bytes())
     if args.compare_94:
         comparison = compare_historical(image, args.compare_94.read_bytes())
-        print(json.dumps(comparison, sort_keys=True))
+        print(json.dumps(comparison, sort_keys=True, allow_nan=False))
     generate(image, args.out)
     return 0
 
