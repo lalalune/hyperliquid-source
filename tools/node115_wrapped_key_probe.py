@@ -512,7 +512,7 @@ def generate(binary=TARGET, out=PACKET):
         demand(handle.seek(0, 2) == 105896032, 'node #115 size/SHA-256 mismatch')
         with mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
             result = records(data)
-    payloads = {'records.json': json.dumps(result, indent=2, sort_keys=True) + '\n',
+    payloads = {'records.json': json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n',
                 'instructions.txt': render_walk(result), 'README.md': render_readme(result)}
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -723,7 +723,7 @@ def main():
     parser.add_argument('--out', type=Path, default=PACKET)
     args = parser.parse_args()
     result = generate(args.binary, args.out)
-    print(json.dumps(result['counts'], sort_keys=True))
+    print(json.dumps(result['counts'], sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
