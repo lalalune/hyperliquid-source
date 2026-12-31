@@ -546,7 +546,7 @@ def analyze(data: bytes) -> dict:
 
 
 def canonical(payload: dict) -> str:
-    return json.dumps(payload, indent=1, sort_keys=True) + "\n"
+    return json.dumps(payload, indent=1, sort_keys=True, allow_nan=False) + "\n"
 
 
 def main(argv):
