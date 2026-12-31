@@ -172,7 +172,7 @@ def main():
     require(len(body) == 488 and not matches(image.read(START, END-START), default), 'cold threshold control')
     print('default rejected', len(body), bp.digest(body))
     payload = json.dumps(dict(target_sha256=rep.readers.SHA, records=[record],
-                              default=default), indent=2)+'\n'
+                              default=default), indent=2, sort_keys=True)+'\n'
     if args.write:
         report.write_text(payload)
         binary.write_bytes(bytes.fromhex(a['body']))
