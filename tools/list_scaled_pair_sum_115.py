@@ -116,7 +116,11 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
         # the callee, then reload node->next AFTER pair_total returns
         # to match 0x5f130ca (`call 5f09a50`) followed by 0x5f130cf
         # (`mov (%rbx),%rbx`).
-        payload = _field(node, "payload", "list node")
+        # The payload is the node's +0x10 qword: a bool/str/
+        # float spelling was forwarded to the callee as if it
+        # were that qword, and a wide spelling kept bits the
+        # register never held.
+        payload = _exact_qword(_field(node, "payload", "list node"), "payload")
         _field(node, "next_node", "list node")
         if not callable(pair_total):
             raise ValueError("callee is not callable")
