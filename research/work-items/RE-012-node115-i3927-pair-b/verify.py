@@ -332,7 +332,7 @@ def run(m, roots):
     return {'unlinked.bin': raw, 'placed.bin': data, 'records.json': (json.dumps(dict(
         target_sha256=SHA, builds={k: b[3] for k, b in builds.items()}, baseline_mismatches=misses,
         windows=windows, objects=objects, inventory=inventory, controls=controls,
-        unique_bytes=len(data), raw_equal=equal_bytes(raw, data), placed_sha256=sha(data)), indent=1)+'\n').encode()}
+        unique_bytes=len(data), raw_equal=equal_bytes(raw, data), placed_sha256=sha(data)), indent=1, sort_keys=True)+'\n').encode()}
 
 
 if __name__ == '__main__':
