@@ -8,10 +8,24 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-012-i11360-signed-request-json-w1"
 
 
+EXPECTED_MANIFEST_ENTRIES = (
+    'README.md',
+    'controls.json',
+    'fdes.tsv',
+    'vectors.tsv',
+    'verify.py',
+)
+
+
 class TestSignedRequestJson115(unittest.TestCase):
     def test_manifest_sha256(self):
         manifest = PACKET / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text().splitlines() if ln.strip()]
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in lines),
+            sorted(EXPECTED_MANIFEST_ENTRIES),
+            "manifest entries mismatch",
+        )
         self.assertGreaterEqual(len(lines), 5)
         for line in lines:
             expected, rel = line.split(None, 1)
