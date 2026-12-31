@@ -281,7 +281,7 @@ def validate(binary):
     need(isinstance(binary, Path), 'binary must be a Path')
     data = binary.read_bytes()
     record = analyze(data)
-    need(record == json.loads((PACKET/'records.json').read_text()), 'frozen native records differ')
+    need(record == json.loads((PACKET/'records.json').read_text(encoding="utf-8")), 'frozen native records differ')
     expected = fixture(data)
     need(expected == (COMPONENT/'target-vectors.tsv').read_bytes(), 'frozen vectors differ')
     return {'status': 'PASS', 'target_sha256': SHA, 'cases': len(expected.splitlines()),
