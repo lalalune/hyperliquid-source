@@ -146,7 +146,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     doc, blob = check(args.root)
     ev, src = str(P/'comparison.json'), str(P/'bodies.bin')
-    files = {ev: (json.dumps(doc, indent=2)+'\n').encode(), src: blob}
+    files = {ev: (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode(), src: blob}
     rec, = doc['records']
     if args.register:
         key = 'node115-residual-perp-visitor-38a3b90'
