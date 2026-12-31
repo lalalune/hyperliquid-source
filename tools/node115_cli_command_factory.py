@@ -202,6 +202,8 @@ def main():
     parser.add_argument('--artifact', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     spec = json.loads((PACKET / 'spec.json').read_text(encoding='utf8'))
     record = collect(args.artifact.read_bytes(), spec)
     args.out.mkdir(parents=True, exist_ok=True)
