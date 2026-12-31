@@ -165,7 +165,7 @@ def run(folder, write):
                             target_body_sha256=sha(t)))
         bodies.extend(b)
     report = dict(target_sha256=SHA, records=records, builder_unwind=unwind, controls=controls)
-    for name, raw in [("bodies.bin", bodies), ("census.json", (json.dumps(report, indent=2)+"\n").encode())]:
+    for name, raw in [("bodies.bin", bodies), ("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/name).write_bytes(raw)
         check((HERE/name).read_bytes() == raw, name)
