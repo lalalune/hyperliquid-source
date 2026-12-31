@@ -201,12 +201,12 @@ def main():
         BIN.write_bytes(blob)
         DOC.write_bytes(record)
     check(blob == BIN.read_bytes() and record == DOC.read_bytes(), "stale replay")
-    print("RE-001 #115", DIGEST, "two identical comparisons")
+    print("RE-001 #115", DIGEST, "two identical comparisons", flush=True)
     windows = []
     for i,r in enumerate(rows):
         a = r["start"]
         print(hex(a), r["writer"], r["raw_equal_bytes"], "/ 7646 raw,", r["equal_non_relocation_bytes"],
-              "outside 302 fields, checked 128 strings, table of 114 and", r["matching_calls"], "/ 172 direct transfers by body")
+              "outside 302 fields, checked 128 strings, table of 114 and", r["matching_calls"], "/ 172 direct transfers by body", flush=True)
         windows.append(dict(id=f"node115-vote-global-json-{a:x}", component="action-wire", target="node115",
             start=a, end=r["end"], label="VoteGlobalAction Serialize, serde_json "+r["writer"],
             source_kind="Rust 1.95.0 ThinLTO action serializer",
@@ -215,7 +215,7 @@ def main():
             source=dict(path=str(BIN.relative_to(ROOT)), encoding="binary", offset=r["source_offset"],
                         length=7646, body_sha256=r["source_body_sha256"]),
             relocations=dict(path=str(DOC.relative_to(ROOT)), pointer=["records",i,"relocations"])))
-    print("Rejected truncations, flipped opcodes and 302 redirected operands")
+    print("Rejected truncations, flipped opcodes and 302 redirected operands", flush=True)
     if not args.record:
         registry = load()
         pins = {str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in (BIN,DOC)}
