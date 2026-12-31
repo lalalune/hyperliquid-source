@@ -272,7 +272,7 @@ def verify(objects, control):
     result = dict(target=dict(path=level.TARGET, sha256=v.SHA), flags=FLAGS,
                   inputs={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in INPUTS},
                   objects=objects, control=control, records=records, windows=windows)
-    return {'windows.json': (json.dumps(result, indent=2) + '\n').encode(), 'bodies.bin': blob}
+    return {'windows.json': (json.dumps(result, indent=2, sort_keys=True) + '\n').encode(), 'bodies.bin': blob}
 
 
 def main():
