@@ -894,7 +894,7 @@ def stage_check(repo_root: Path, placed_blob: bytes, comp_bytes: bytes, delta: d
     work_dir = repo_root / "work"
     work_dir.mkdir(exist_ok=True)
     with tempfile.NamedTemporaryFile("w", suffix=".json", dir=work_dir, delete=True) as tf:
-        json.dump(bw, tf)
+        json.dump(bw, tf, sort_keys=True)
         tf.flush()
         rel_tmp = str(Path(tf.name).relative_to(repo_root))
         return byte_progress.load_coverage(repo_root, rel_tmp, components)
@@ -919,22 +919,22 @@ def main() -> int:
     args = ap.parse_args()
 
     placed_blob, comparison, delta = build_packet(REPO_ROOT)
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     if args.write:
         (PACKET_DIR / "placed.bin").write_bytes(placed_blob)
         (PACKET_DIR / "comparison.json").write_bytes(comp_bytes)
         cov = stage_check(REPO_ROOT, placed_blob, comp_bytes, delta)
         write_manifest(PACKET_DIR)
-        print("SUMMARY:", json.dumps(comparison["summary"]))
-        print("NEG:", json.dumps(comparison["negative_controls"]))
-        print("STAGED node-runtime:", json.dumps(cov["components"]["node-runtime"]))
+        print("SUMMARY:", json.dumps(comparison["summary"], sort_keys=True))
+        print("NEG:", json.dumps(comparison["negative_controls"], sort_keys=True))
+        print("STAGED node-runtime:", json.dumps(cov["components"]["node-runtime"], sort_keys=True))
         return 0
 
     _require(placed_blob == (PACKET_DIR / "placed.bin").read_bytes(), "placed.bin drift")
     _require(comp_bytes == (PACKET_DIR / "comparison.json").read_bytes(), "comparison.json drift")
     stage_check(REPO_ROOT, placed_blob, comp_bytes, delta)
-    print(json.dumps(comparison["summary"], indent=2))
+    print(json.dumps(comparison["summary"], indent=2, sort_keys=True))
     return 0
 
 
