@@ -18,13 +18,20 @@ VARIANTS = (
     ('noballast4', dict(cargo=['--features', 'byhand'])),              # `write_str` in another unit than the list writer
     ('plain16', dict(units=16, cargo=[])),                             # neither device
 )
+BUFFER = (
+    ('nohand', dict(cargo=['--features', 'ballast,strext,growext'])),   # no second user of `UnknownLengthCompound::from`
+    ('nostrext', dict(cargo=['--features', 'ballast,byhand,growext'])), # the vector text writer has one caller
+    ('nogrow', dict(cargo=['--features', 'ballast,byhand,strext'])),    # every `reserve` caller has byte elements
+    ('noballast', dict(cargo=['--features', 'byhand,strext,growext'])), # no ballast
+    ('plain16', dict(units=16, cargo=[])),                              # no device
+)
 
 if __name__ == '__main__':
     node = v.Node()
     for case in list(v.DOC['cases']):
         base = copy.deepcopy(v.DOC['builds'][case['build']])
         want = node.extent(int(case['address'], 16))
-        for name, change in VARIANTS:
+        for name, change in (BUFFER if case['build'] == 'pairs-buffer' else VARIANTS):
             name = f"{case['build']}-{name}"
             v.DOC['builds'][name] = {**base, **change}
             built = v.rebuild(name)
