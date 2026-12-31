@@ -47,7 +47,7 @@ class HomeNodeGate(unittest.TestCase):
     def test_relocation_qualified_match(self):
         compiled = json.loads((PACKET / 'compiled.json').read_text())
         document = REBUILD.document(compiled)
-        self.assertEqual(json.dumps(document, indent=1) + chr(10), (PACKET / 'comparison.json').read_text())
+        self.assertEqual(json.dumps(document, indent=1, sort_keys=True) + chr(10), (PACKET / 'comparison.json').read_text())
         c = document['comparison']
         self.assertTrue(c['relocation_qualified'])
         self.assertEqual((c['bytes'], c['relocation_bytes'], c['equal_non_relocation_bytes']), (665, 64, 601))
