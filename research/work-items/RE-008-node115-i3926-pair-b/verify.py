@@ -288,4 +288,4 @@ def verify():
                              bit_zero_rejections=sum(len(t) for _, _, t in spans.values())))
 
 
-print(json.dumps(verify(), indent=2))
+print(json.dumps(verify(), indent=2, sort_keys=True))
