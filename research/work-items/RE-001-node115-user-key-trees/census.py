@@ -314,12 +314,12 @@ if __name__ == "__main__":
         if args.generate:
             path.write_bytes(payload)
         check(path.read_bytes() == payload, "stale " + name)
-    print("RE-001 #115", DIGEST, "two identical builds per probe")
+    print("RE-001 #115", DIGEST, "two identical builds per probe", flush=True)
     for r in results+helpers:
         print(hex(r["start"]), r["raw_equal_bytes"], "/", r["bytes"], "raw equal,",
               len(r["relocations"]), "relocations, non-relocation differences",
-              r["non_relocation_difference_offsets"])
-    print("opcode, short symbol, omitted inner iterator (302 bytes) and 12 redirect controls passed")
+              r["non_relocation_difference_offsets"], flush=True)
+    print("opcode, short symbol, omitted inner iterator (302 bytes) and 12 redirect controls passed", flush=True)
     if args.register:
         from register_census_delta import register
         register(HERE)
