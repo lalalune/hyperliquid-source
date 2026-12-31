@@ -10,6 +10,7 @@ PACKET_DIR = (
     / "work-items"
     / "RE-009-node115-storage-abci-jemalloc-thinlto-byte-matches"
 )
+EXPECTED_MANIFEST_ENTRIES = ('README.md', 'bodies.bin', 'records.json', 'verify.py')
 
 
 class TestStorageAbciJemallocThinlto115(unittest.TestCase):
@@ -27,6 +28,10 @@ class TestStorageAbciJemallocThinlto115(unittest.TestCase):
         self.assertIn("4/4 negative controls rejected", res.stdout)
 
     def test_manifest_sha256(self) -> None:
+        manifest = (PACKET_DIR / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in manifest if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         res = subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
             cwd=PACKET_DIR,
