@@ -558,7 +558,7 @@ class IdentityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ins._parse_json(b'{"a":1,"a":1}', "records", exact=True)
         self.assertEqual(
-            json.loads(json.dumps(rec))["total_strict_instrs"],
+            json.loads(json.dumps(rec, sort_keys=True))["total_strict_instrs"],
             30)
 
 
