@@ -411,7 +411,7 @@ def main() -> int:
     packet_dir = Path(__file__).resolve().parent
     repo_root = packet_dir.parents[2]
     placed_bin, comparison = build_packet(repo_root, packet_dir)
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     nc = comparison["negative_controls"]
     assert nc["reloc_shift_plus_8_rejected"] == nc["reloc_shift_plus_8_total"]
