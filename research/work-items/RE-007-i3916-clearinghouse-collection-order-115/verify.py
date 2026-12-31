@@ -284,7 +284,7 @@ def main():
                 print(f"  {name}")
     print("the oracle key comes back in this order:")
     for key in sorted(ORACLE,key=rank):
-        print("  "+cd.pack(key).hex()+"  "+json.dumps(dict(key)))
+        print("  "+cd.pack(key).hex()+"  "+json.dumps(dict(key), sort_keys=True))
     print("control: other hasher keys, same bytes; other fill of record words +0 and +8, same bytes")
     for row in result["mutations"]:
         print(f"mutation {row['at']} {row['instruction']}; `{row['found_with']}` then gives: {row['then']}; "
