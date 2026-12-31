@@ -355,7 +355,7 @@ def generate(data, dest):
     aggregate = case_aggregate(rows)
     created_count = sum(1 for _, created in rows if created)
 
-    with (dest / 'windows.tsv').open('w', encoding='utf-8') as handle:
+    with (dest / 'windows.tsv').open('w', encoding='utf-8', newline="\n") as handle:
         handle.write('label\tstart\tend\tbytes\tsha256\n')
         for label, start, end in WINDOWS:
             handle.write(f"{label}\t{start:#x}\t{end:#x}\t{end - start}"
@@ -365,7 +365,7 @@ def generate(data, dest):
     # full 2400-case run is summarised in result.json by its aggregate
     # digest.
     sample = rows[:64]
-    with (dest / 'cases.tsv').open('w', encoding='utf-8') as handle:
+    with (dest / 'cases.tsv').open('w', encoding='utf-8', newline="\n") as handle:
         handle.write('idx\tname_len\tname_hex\tcreated\n')
         for idx, (name, created) in enumerate(sample):
             handle.write(f"{idx}\t{len(name)}\t{name.hex()}\t"
@@ -434,7 +434,7 @@ def generate(data, dest):
                   'aggregate_sha256': aggregate},
     }
     (dest / 'result.json').write_text(json.dumps(result, indent=2) + '\n',
-                                      encoding='utf-8')
+                                      encoding='utf-8', newline="\n")
 
     records = {
         'target_digest': DIGEST,
@@ -514,7 +514,7 @@ def generate(data, dest):
         ],
     }
     (dest / 'records.json').write_text(json.dumps(records, indent=2) + '\n',
-                                       encoding='utf-8')
+                                       encoding='utf-8', newline="\n")
     return result
 
 
