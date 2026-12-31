@@ -33,6 +33,24 @@ import pathlib
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1941,7 +1959,7 @@ def controls(image, cases, sites):
     rows = []
     by_body = {}
     for c in cases:
-        by_body.setdefault(c["body"], []).append(c)
+        _setdefault_strict(by_body, c["body"], []).append(c)
     for mut in MODEL_MUTANTS:
         _, bad, _ = evaluate(image, cases, frozenset([mut]), stop_on_first=True)
         rows.append({"control": f"model:{mut}", "detected": bool(bad),
@@ -2062,7 +2080,7 @@ def generate(out, scale=1.0):
 
     by = {}
     for c, got, _ in results:
-        d = by.setdefault(f"{c['body']:#x}", {"cases": 0, "ok": 0, "error": 0, "panic": 0, "flag_one": 0,
+        d = _setdefault_strict(by, f"{c['body']:#x}", {"cases": 0, "ok": 0, "error": 0, "panic": 0, "flag_one": 0,
                                               "flag_zero": 0, "flag_other": 0})
         d["cases"] += 1
         if got["panic"] is not None:
