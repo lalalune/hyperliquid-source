@@ -21,6 +21,9 @@ key vs end key vs timestamp key) is open in #3900 and stays open
 here: the model carries the Slice, it does not name it.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 NULL_STUB = "null_stub_0x5eba930"
 
 MASK64 = (1 << 64) - 1
@@ -150,6 +153,15 @@ class FragmentedTombstoneIterator:
 
 
 def _is_null_qword(value):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque pointer token: False, 0.0 and
+    # Decimal(0) hash/compare as the null qword yet read as a
+    # live pointer (cf. sibling_driver_115._is_null_qword and
+    # two_flag_lazy_init_115._is_null_ptr). Refuse them.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     # 0x5f3d51b / 0x5f3d5cd / 0x5f4016d / 0x5f40180 test 64-bit pointers against 0.
     return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
 
