@@ -356,6 +356,13 @@ class Histogram:
         """
         if type(self) is not Histogram:
             raise ValueError("merge target must be an exact Histogram")
+        # Merging a histogram into itself read both sides from
+        # the same fields and doubled count/sum/buckets: the
+        # binary merges under the histogram mutex, where a
+        # self-merge can never be a plain doubling. Refuse it
+        # before any field moves.
+        if other is self:
+            raise ValueError("cannot merge a histogram into itself")
         if type(other) is not Histogram:
             # The name-mismatch arm still returns False, but a
             # duck-typed/subclass spelling that merely answers
