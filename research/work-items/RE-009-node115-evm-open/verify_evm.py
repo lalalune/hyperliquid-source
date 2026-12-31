@@ -271,10 +271,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.control:
         report = control(args.binary)
-        outputs = {"control.json": json.dumps(report, indent=2)+"\n"}
+        outputs = {"control.json": json.dumps(report, indent=2, sort_keys=True)+"\n"}
     else:
         report, text = verify(args.binary)
-        outputs = {"records.json": json.dumps(report, indent=2)+"\n", "rebuilt.hex": text}
+        outputs = {"records.json": json.dumps(report, indent=2, sort_keys=True)+"\n", "rebuilt.hex": text}
     for filename, value in outputs.items():
         path = HERE/filename
         if args.write:
