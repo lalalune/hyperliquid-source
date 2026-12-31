@@ -158,4 +158,4 @@ if sys.argv[1:] == ['--record']:
 else:
     assert not sys.argv[1:]
     assert result == json.loads((HERE/'observations.json').read_text())
-print(json.dumps(result,indent=2))
+print(json.dumps(result,indent=2), flush=True)
