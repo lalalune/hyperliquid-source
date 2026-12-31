@@ -213,8 +213,8 @@ def register_storage():
     for row in rows:
         doc['windows'].remove(row)
         storage['windows'].append(row)
-    shard.write_text(json.dumps(storage, separators=(',', ':'))+'\n')
-    index.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False)+'\n')
+    shard.write_text(json.dumps(storage, separators=(',', ':'), sort_keys=True)+'\n')
+    index.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False, sort_keys=True)+'\n')
 
 
 if __name__ == '__main__':
@@ -237,7 +237,7 @@ if __name__ == '__main__':
         record['source_offset'] = len(blob)
         doc['records'].append(record)
         blob += placed
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', blob)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', blob)]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
