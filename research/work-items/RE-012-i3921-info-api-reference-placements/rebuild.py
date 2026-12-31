@@ -994,7 +994,7 @@ def write_outputs(res: dict, delta_path: Path | None) -> None:
     linked_path = PACKET_DIR / "linked-code.bin"
     comp_path = PACKET_DIR / "linked-comparison.json"
     linked_path.write_bytes(res["linked_blob"])
-    comp_bytes = (json.dumps(res["comparison"], indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(res["comparison"], indent=2, sort_keys=True) + "\n").encode("utf-8")
     comp_path.write_bytes(comp_bytes)
 
     if delta_path is not None:
@@ -1012,7 +1012,7 @@ def write_outputs(res: dict, delta_path: Path | None) -> None:
             },
             "windows": res["delta_windows"],
         }
-        delta_path.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        delta_path.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def verify_staged_coverage(res: dict) -> dict:
@@ -1032,7 +1032,7 @@ def verify_staged_coverage(res: dict) -> dict:
     scratch_dir = REPO_ROOT / "work" / "i3921"
     scratch_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=scratch_dir, prefix="staged-bw-", suffix=".json", delete=False) as tf:
-        tf.write(json.dumps(staged).encode("utf-8"))
+        tf.write(json.dumps(staged, sort_keys=True).encode("utf-8"))
         staged_path = Path(tf.name)
     try:
         rel_staged = staged_path.relative_to(REPO_ROOT).as_posix()
@@ -1052,7 +1052,7 @@ def main() -> int:
 
     res = derive_and_place()
     s = res["comparison"]["summary"]
-    print(json.dumps(s, indent=2))
+    print(json.dumps(s, indent=2, sort_keys=True))
 
     if args.write:
         write_outputs(res, args.delta)
@@ -1068,7 +1068,7 @@ def main() -> int:
 
     if args.stage_check:
         info_cov = verify_staged_coverage(res)
-        print("STAGED byte_progress info-api:", json.dumps(info_cov, indent=2))
+        print("STAGED byte_progress info-api:", json.dumps(info_cov, indent=2, sort_keys=True))
         if info_cov["raw_equal_windows"] < s["raw_equal_windows_after"]:
             raise AssertionError("Staged raw_equal_windows below packet count")
         if info_cov["raw_equal_bytes"] < s["raw_equal_bytes_after"]:
