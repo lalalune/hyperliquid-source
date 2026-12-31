@@ -63,10 +63,10 @@ for opcode in [b'\xe8',b'\xe9']:
         if any(i.address==pc and i.mnemonic in ['call','jmp'] for i in decoded):
             incoming.append({'source':hex(pc),'function':hex(start),'destination':hex(dest)})
 assert [r['source'] for r in incoming if r['destination']==hex(a)]==['0x293a782']
-print('target',SHA,'FDE and complete leaf CFG verified; xrefs',json.dumps(incoming,sort_keys=True))
+print('target',SHA,'FDE and complete leaf CFG verified; xrefs',json.dumps(incoming,sort_keys=True), flush=True)
 version=run('rustc','--version').strip()
 assert version.startswith('rustc 1.95.0 (59807616e '), version
-print(version, 'capstone',capstone.__version__)
+print(version, 'capstone',capstone.__version__, flush=True)
 with tempfile.TemporaryDirectory(dir=ROOT/'work' if (ROOT/'work').is_dir() else ROOT) as tmp:
     tmp=Path(tmp);objects=[]
     for n in ['a','b']:
@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory(dir=ROOT/'work' if (ROOT/'work').is_dir() else 
     helper=syms.get_symbol(rels[1]['r_info_sym'])
     helper_section=obj.get_section(helper['st_shndx'])
     assert 'L1Map' in helper_section.name and 'PartialEq' in helper_section.name
-    print('helper gap: candidate map comparator', len(helper_section.data()), 'bytes; target map comparator 425 bytes; no helper equivalence claimed')
+    print('helper gap: candidate map comparator', len(helper_section.data()), 'bytes; target map comparator 425 bytes; no helper equivalence claimed', flush=True)
     masks=set(range(0x29,0x2d))|set(range(0x52,0x56))
     def equal(x,y):return len(x)==len(y) and all(x[k]==y[k] for k in range(len(x)) if k not in masks)
     assert equal(actual,target)
@@ -96,11 +96,11 @@ with tempfile.TemporaryDirectory(dir=ROOT/'work' if (ROOT/'work').is_dir() else 
     for off,expected,nextpc in [(0x29,0x64df9f8,a+0x2d),(0x52,0x2e3b250,a+0x56)]:
         bad=bytearray(target);bad[off]^=1
         assert nextpc+struct.unpack_from('<i',bad,off)[0]!=expected
-    print('object body',actual.hex())
-    print('comparison: complete 119-byte extent; 111 unmasked bytes equal; two verified relocation fields')
-    print('controls:',rejected,'nonrelocation byte mutations, truncation, 2 destination mutations rejected')
-    print(run('objdump','-dr','-Mintel','-j','.text.named_map_slice_eq',tmp/'a.o'))
+    print('object body',actual.hex(), flush=True)
+    print('comparison: complete 119-byte extent; 111 unmasked bytes equal; two verified relocation fields', flush=True)
+    print('controls:',rejected,'nonrelocation byte mutations, truncation, 2 destination mutations rejected', flush=True)
+    print(run('objdump','-dr','-Mintel','-j','.text.named_map_slice_eq',tmp/'a.o'), flush=True)
     test=tmp/'tests'
     run('rustc','--edition=2024','--test','-C','opt-level=3',P/'candidate.rs','-o',test)
-    print(run(test,'--nocapture'))
-print('PASS; original type/source owner unresolved; no target code executed')
+    print(run(test,'--nocapture'), flush=True)
+print('PASS; original type/source owner unresolved; no target code executed', flush=True)
