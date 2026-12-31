@@ -37,8 +37,8 @@ def main() -> int:
         json.loads(records.read_bytes()) == proof and bodies.read_bytes() == base.image_of(proof["models"]),
         "packet drift",
     )
-    print(HERE.name, base.SHA, "builds", len(args.builds))
-    print("compiled", len(compiled), "used", len(proof["models"]), "visitors", proof["visitors"])
+    print(HERE.name, base.SHA, "builds", len(args.builds), flush=True)
+    print("compiled", len(compiled), "used", len(proof["models"]), "visitors", proof["visitors"], flush=True)
     for name in ("records", "support"):
         rows = proof[name]
         size = sum(r["end"] - r["start"] for r in rows)
@@ -47,9 +47,9 @@ def main() -> int:
             "outside", sum(r["outside"] for r in rows),
             "raw_equal", sum(r["raw_equal"] for r in rows),
             "ambiguous", sum(r["fits"] > 1 for r in rows),
-        )
+        flush=True)
     for kind, n in collections.Counter(r["role"] for r in proof["records"]).most_common():
-        print(f"  {kind}: {n} matched, {len(proof['unmatched'].get(kind, ()))} reached open")
+        print(f"  {kind}: {n} matched, {len(proof['unmatched'].get(kind, ()))} reached open", flush=True)
     return 0
 
 
