@@ -250,6 +250,8 @@ def main(argv=None):
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--binary', type=Path, default=TARGET)
     args = parser.parse_args(argv)
+    if not args.out.parts:
+        parser.error('--out must not be empty')
     report = extract(args.binary.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
