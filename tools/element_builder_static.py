@@ -39,6 +39,26 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -1234,10 +1254,10 @@ def _decode(data, secs, start, end):
 def _check_pins(rows, pins, what):
     if rows != pins:
         for address in sorted(set(rows) | set(pins)):
-            if rows.get(address) != pins.get(address):
+            if _get_strict(rows, address) != _get_strict(pins, address):
                 raise AssertionError(
                     f'{what} instruction at {address:#x} differs: '
-                    f'{rows.get(address)!r} != {pins.get(address)!r}')
+                    f'{_get_strict(rows, address)!r} != {_get_strict(pins, address)!r}')
         raise AssertionError(f'{what} instructions differ')
     return rows
 
@@ -1347,7 +1367,7 @@ def _base_mnem(mnem):
 def _reg_of(tok):
     tok = tok.strip()
     if tok.startswith('%'):
-        return _REG64.get(tok[1:])
+        return _get_strict(_REG64, tok[1:])
     return None
 
 
@@ -1358,8 +1378,8 @@ def _parse_mem(tok):
     disp = int(match.group(1), 16) if match.group(1) else 0
     if disp < 0:
         disp = None
-    return disp, _REG64.get(match.group(2)), \
-        (_REG64.get(match.group(3)) if match.group(3) else None)
+    return disp, _get_strict(_REG64, match.group(2)), \
+        (_get_strict(_REG64, match.group(3)) if match.group(3) else None)
 
 
 def _split_ops(text):
@@ -1421,9 +1441,9 @@ def _census_body(data, secs, start, end):
                 if basereg not in (None, 'rsp'):
                     t = set()
                     if basereg:
-                        t |= taint.get(basereg, set())
+                        t |= _get_strict(taint, basereg, set())
                     if idxreg:
-                        t |= taint.get(idxreg, set())
+                        t |= _get_strict(taint, idxreg, set())
                     if disp in _EIGHT:
                         out['stores_eight_nonstack'] += 1
                     if disp in _NODEFIELD:
@@ -1446,9 +1466,9 @@ def _census_body(data, secs, start, end):
                 if op.startswith('*') and '(%rip)' in op:
                     dispv = int(re.search(
                         r'(-?0x[0-9a-f]+)\(%rip\)', op).group(1), 16)
-                    target_slot = _SLOTS.get(a + len(raw) + dispv)
+                    target_slot = _get_strict(_SLOTS, a + len(raw) + dispv)
                 elif op.startswith('*%'):
-                    target_slot = slot_loaded.get(_reg_of(op[1:]))
+                    target_slot = _get_strict(slot_loaded, _reg_of(op[1:]))
             if target_slot is not None:
                 size = None
                 if target_slot in ('alloc', 'memcpy', 'memmove', 'dealloc'):
@@ -1508,19 +1528,19 @@ def _census_body(data, secs, start, end):
                     newt = set()
                     if bm in ('mov', 'movabs') and len(ops) == 2:
                         src = _reg_of(ops[0])
-                        newt = set(taint.get(src, set())) if src else set()
+                        newt = set(_get_strict(taint, src, set())) if src else set()
                     elif bm == 'lea' and len(ops) == 2:
                         pm = _parse_mem(ops[0])
                         if pm:
                             _d, b1, b2 = pm
                             for b in (b1, b2):
                                 if b:
-                                    newt |= taint.get(b, set())
+                                    newt |= _get_strict(taint, b, set())
                     elif bm in ('add', 'sub') and len(ops) == 2:
                         src = _reg_of(ops[0])
-                        newt = set(taint.get(dst, set()))
+                        newt = set(_get_strict(taint, dst, set()))
                         if src:
-                            newt |= taint.get(src, set())
+                            newt |= _get_strict(taint, src, set())
                     taint[dst] = newt
             continue
         if ops and bm not in ('cmp', 'test', 'jmp', 'je', 'jne', 'ja',
