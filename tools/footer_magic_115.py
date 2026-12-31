@@ -112,6 +112,14 @@ def build_footer(format_version, checksum_type, table_magic,
     handles = (_encode_handle_pair(metaindex_handle, "metaindex_handle")
                + _encode_handle_pair(index_handle, "index_handle"))
     if format_version == 0:
+        # The substitutions are pinned .rodata behaviour: a
+        # rebound table wrote a foreign magic into the 48-byte
+        # footer (or skipped the legacy substitution) while
+        # the build still reported the pinned format.
+        if globals().get("SUBSTITUTIONS") != {
+                BLOCK_CURRENT: BLOCK_LEGACY,
+                PAIR2_CURRENT: PAIR2_WRITTEN}:
+            raise ValueError("legacy substitutions are not the pinned table")
         magic = SUBSTITUTIONS.get(table_magic, table_magic)
         if len(handles) > 40:
             raise ValueError("handle encodings exceed the 40-byte region")
