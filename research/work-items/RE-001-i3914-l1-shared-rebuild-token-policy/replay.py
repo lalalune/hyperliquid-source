@@ -109,5 +109,5 @@ def main():
         need(not sys.argv[1:],'no arguments required')
         need(record==json.loads((P/'records.json').read_text()),'record replay')
         need(dis==(P/'observations.asm').read_text(),'disassembly replay')
-    print(json.dumps(record['comparison'],sort_keys=True));print('Five negative controls rejected; complete FDEs and caller CFG checked.')
+    print(json.dumps(record['comparison'],sort_keys=True), flush=True);print('Five negative controls rejected; complete FDEs and caller CFG checked.', flush=True)
 if __name__=='__main__':main()
