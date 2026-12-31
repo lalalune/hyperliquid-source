@@ -67,10 +67,10 @@ if __name__ == '__main__':
     actual = subprocess.check_output(['work/vrprobe'],input=b''.join(inputs))
     target = b''.join(expected)
     for name,data in [('inputs',b''.join(inputs)),('static',target),('Rust',actual)]:
-        print(name,len(inputs),len(data),hashlib.sha256(data).hexdigest())
+        print(name,len(inputs),len(data),hashlib.sha256(data).hexdigest(), flush=True)
     assert actual == target
     for va,old,new in [(0x3edbb09,120,112),(0x3edbb69,57,58)]:
         assert cpu.Machine(image).read_code(va,1)==bytes([old])
         changed = sum(x!=y for x,y in zip(expected,analyze(inputs,{va:new}),strict=True))
         assert changed
-        print(hex(va),old,'->',new,changed,'changed')
+        print(hex(va),old,'->',new,changed,'changed', flush=True)
