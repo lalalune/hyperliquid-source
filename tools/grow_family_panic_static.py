@@ -73,6 +73,26 @@ from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
 from foundation_millis import decode_export, require
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -84,13 +104,13 @@ CAPTURED_EXECUTION_VALUE = 'I_AUTHORIZE_CAPTURED_NODE_EXECUTION'
 
 def captured_execution_available():
     """Whether this process has explicit opt-in on the target host ABI."""
-    return (os.environ.get(CAPTURED_EXECUTION_ENV) == CAPTURED_EXECUTION_VALUE
+    return (_get_strict(os.environ, CAPTURED_EXECUTION_ENV) == CAPTURED_EXECUTION_VALUE
             and sys.platform == 'linux'
             and platform.machine().lower() in ('x86_64', 'amd64'))
 
 
 def _require_captured_execution_opt_in():
-    if os.environ.get(CAPTURED_EXECUTION_ENV) != CAPTURED_EXECUTION_VALUE:
+    if _get_strict(os.environ, CAPTURED_EXECUTION_ENV) != CAPTURED_EXECUTION_VALUE:
         raise PermissionError(
             'captured node code execution is disabled; separate authorization '
             f'is required before setting {CAPTURED_EXECUTION_ENV}='
@@ -454,7 +474,7 @@ def _reader(secs, data):
     def read(va, count):
         for name in ('.text', '.eh_frame', '.rodata', '.gcc_except_table',
                      '.data.rel.ro', '.data'):
-            section = secs.get(name)
+            section = _get_strict(secs, name)
             if section is None:
                 continue
             start = section['address']
