@@ -3074,6 +3074,8 @@ def main(argv=None):
     ap.add_argument("--layer", action="append", choices=[label for label, _ in LAYERS],
                     help="regenerate only these layers (no merged summary.json)")
     args = ap.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        ap.error('--out must not be empty')
     try:
         summary = generate(args.out, args.layer)
     except ToolError as exc:
