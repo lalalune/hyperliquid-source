@@ -237,7 +237,7 @@ class PacketTests(unittest.TestCase):
             cases = json.loads((dst / "cases.json").read_text(encoding="utf-8"))
             cases["cases"][0]["frozen_remainder_hex"] = "00000000000000000000000000000001"
             (dst / "cases.json").write_text(
-                json.dumps(cases, indent=2) + "\n", encoding="utf-8"
+                json.dumps(cases, indent=2, sort_keys=True) + "\n", encoding="utf-8"
             )
             rewrite_manifest(dst)
             result = self.run_verifier(dst)
