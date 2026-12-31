@@ -115,11 +115,11 @@ def main():
         'source_inputs':{str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in inputs},
         'records':records,'callers':callers,'negative_build':controls,'boundary_cases':672,
         'raw_equal_bodies':0,'relocation_equal_bodies':2,'full_identity':False}
-    outputs={'comparison.json':(json.dumps(report,indent=2)+'\n').encode(),'compiler.bin':archive,
+    outputs={'comparison.json':(json.dumps(report,indent=2, sort_keys=True)+'\n').encode(),'compiler.bin':archive,
         'original-edges.txt':('\n'.join(raw)+'\n').encode()}
     for name,b in outputs.items():
         (out/name).write_bytes(b)
         if '--write' in sys.argv:(HERE/name).write_bytes(b)
         else:assert (HERE/name).read_bytes()==b,name
-    print(json.dumps({'complete_bodies':2,'bytes':len(archive),'same_build_typed_edge':True,'boundary_cases':672,'full_identity':False}))
+    print(json.dumps({'complete_bodies':2,'bytes':len(archive),'same_build_typed_edge':True,'boundary_cases':672,'full_identity':False}, sort_keys=True))
 if __name__=='__main__':main()
