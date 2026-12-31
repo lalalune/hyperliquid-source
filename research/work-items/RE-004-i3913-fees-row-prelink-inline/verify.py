@@ -23,6 +23,15 @@ OPEN = {'plain': 0x28b6790, 'iter': 0x3c1c2d0}
 BASE = HERE.relative_to(ROOT).as_posix()
 
 
+def _strict_object_pairs_226_0334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def objects(run):
     # hexrow.objects uses its module global WORK. Point it at this build.
     hexrow['objects'].__globals__['WORK'] = ROOT / 'work/fees-row-prelink'
@@ -219,7 +228,7 @@ def main():
                    sequence=sequence(img, fs, tools[2]))
         (HERE/'records.json').write_text(json.dumps(doc, indent=1) + '\n')
         (HERE/'bodies.bin').write_bytes(doc_bodies)
-    doc = json.loads((HERE/'records.json').read_text())
+    doc = json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_226_0334)
     assert doc['target_sha256'] == target.SHA256
     replay(doc, (HERE/'bodies.bin').read_bytes(), img, fs, tools[2])
     seq = sequence(img, fs, tools[2])
