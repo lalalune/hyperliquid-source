@@ -106,8 +106,8 @@ def measure():
 
 if __name__ == "__main__":
     data = measure()
-    lines = "".join(json.dumps(row, separators=(",", ":"))+"\n" for row in data.pop("events"))
-    records = (json.dumps(data, indent=2)+"\n").encode()
+    lines = "".join(json.dumps(row, separators=(",", ":"), sort_keys=True)+"\n" for row in data.pop("events"))
+    records = (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()
     for name, blob in (("events.jsonl", lines.encode()), ("sites.json", records)):
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(blob)
