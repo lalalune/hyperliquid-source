@@ -16,6 +16,26 @@ records were changed back, 0 otherwise. Read-only.
 """
 import argparse, json, subprocess, sys
 from pathlib import PurePosixPath, PureWindowsPath
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 REG = "research/byte-windows.json"
 DATA_REG = "research/data-windows.json"
@@ -170,7 +190,7 @@ def merge_loss(base, parents, merged):
             removed_elsewhere = wid in base and any(wid not in q for q in others)
             if wid not in merged and not removed_elsewhere:
                 lost.add(wid)
-            if wid in base and w != base[wid] and merged.get(wid) == base[wid]:
+            if wid in base and w != base[wid] and _get_strict(merged, wid) == base[wid]:
                 reverted.add(wid)
     return sorted(lost), sorted(reverted)
 
@@ -192,7 +212,7 @@ def file_loss(base, parents, merged):
         for path in set(pf) | set(base):
             if path in GENERATED or path.startswith(GENERATED_PREFIXES):
                 continue
-            if pf.get(path) != base.get(path) and merged.get(path) == base.get(path):
+            if _get_strict(pf, path) != _get_strict(base, path) and _get_strict(merged, path) == _get_strict(base, path):
                 lost.add(path)
     return sorted(lost)
 
