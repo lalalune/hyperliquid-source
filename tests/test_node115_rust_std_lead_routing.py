@@ -6,10 +6,15 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-rust-std-lead-routing'
+EXPECTED_MANIFEST_ENTRIES = ('./README.md', './leads.tsv', './offline.log', './route.py', './routes.tsv', './totals.py', './vtable.py')
 
 
 class RustStdLeadRouting(unittest.TestCase):
     def test_manifest(self):
+        manifest = (PACKET / 'MANIFEST.sha256').read_text(encoding="utf-8").splitlines()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in manifest if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split(None, 1)
             data = (PACKET / name).read_bytes()
