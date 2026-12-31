@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3926-output-filter-2317b10",
+      "component": "consensus",
+      "target": "node115",
+      "start": 36797200,
+      "end": 36797870,
+      "label": "Stable outgoing message filtering by stake round",
+      "boundary_basis": "Full node FDE and complete Rust Vec::retain symbol, equal CIE, CFA and exception metadata",
+      "target_body_sha256": "239bd793cc932017ea663f8f56e7b76458082e81c7ce4aed4e017a5e6b286f70",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-output-filter/linked.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 670,
+        "body_sha256": "239bd793cc932017ea663f8f56e7b76458082e81c7ce4aed4e017a5e6b286f70"
+      },
+      "source_kind": "Rust object with target-assisted call and data placement",
+      "evidence": "research/work-items/RE-008-i3926-output-filter/records.json",
+      "relocations": null,
+      "unwind": {
+        "result": "equal",
+        "record": "8e6bab9973d164f5",
+        "fde_bytes": 80,
+        "lsda_bytes": 44,
+        "evidence": "research/work-items/RE-008-i3926-output-filter/compiler.json",
+        "harness": "research/work-items/RE-008-i3926-output-filter/build.py",
+        "symbol": "alloc::vec::Vec<T,A>::retain (filter::Message)"
+      },
+      "prior_candidate": {
+        "id": "node115-i3926-output-filter-2317b10",
+        "component": "consensus",
+        "target": "node115",
+        "start": 36797200,
+        "end": 36797870,
+        "label": "Stable outgoing message filtering by stake round",
+        "boundary_basis": "Full node FDE and complete Rust Vec::retain symbol, equal CIE, CFA and exception metadata",
+        "target_body_sha256": "239bd793cc932017ea663f8f56e7b76458082e81c7ce4aed4e017a5e6b286f70",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-output-filter/object.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 670,
+          "body_sha256": "28269daf075bc81d782cdb5578b7e7a09d3836588d54ac804410545f202fc1fd"
+        },
+        "source_kind": "Rust 1.95.0 post-ThinLTO compiler object",
+        "evidence": "research/work-items/RE-008-i3926-output-filter/compiler.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-output-filter/compiler.json",
+          "pointer": [
+            "fields"
+          ]
+        },
+        "unwind": {
+          "result": "equal",
+          "record": "8e6bab9973d164f5",
+          "fde_bytes": 80,
+          "lsda_bytes": 44,
+          "evidence": "research/work-items/RE-008-i3926-output-filter/compiler.json",
+          "harness": "research/work-items/RE-008-i3926-output-filter/build.py",
+          "symbol": "alloc::vec::Vec<T,A>::retain (filter::Message)"
+        }
+      }
+    }
+  ]
+}

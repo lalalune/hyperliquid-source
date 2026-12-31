@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3926-listener-loop-2af8be0",
+      "component": "consensus",
+      "target": "node115",
+      "label": "Consensus frame loop with metered queue and in-process stream",
+      "start": 45059040,
+      "end": 45063177,
+      "target_body_sha256": "f934e72e86a9044763bded66ebe7cbc9bc3adc3a1a53830f4c5bab0d805a5ceb",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-listener-loop/object.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 8328,
+        "body_sha256": "f88d12120b34702b7b04cd82b1074759eeebda0c00c05186d2f3ab5c24514b26"
+      },
+      "source_kind": "Rust 1.95.0 Stream<Input> specialization of the net-utils serve future",
+      "boundary_basis": "Whole compiler symbol and node FDE",
+      "evidence": "research/work-items/RE-008-i3926-listener-loop/records.json",
+      "comparison_mode": "extent-mismatch",
+      "relocations": null
+    }
+  ]
+}

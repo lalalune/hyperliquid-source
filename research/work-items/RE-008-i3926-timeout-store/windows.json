@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3926-timeout-store-2e08b90",
+      "component": "consensus",
+      "target": "node115",
+      "label": "Receive a timeout and update the two signer maps",
+      "start": 48270224,
+      "end": 48273618,
+      "target_body_sha256": "2665b267fcb10eac681105f8d7374f011ed3e575672b16ae3b3ffa89d8cfa71a",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-timeout-store/object.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 3090,
+        "body_sha256": "d4d64925777f381dee12a5da39a1589b2ebd1e584a18fd84c1c55db63d89c7d7"
+      },
+      "source_kind": "Rust 1.95.0 complete timeout handler with scripted admission and quorum decisions",
+      "boundary_basis": "Whole compiler symbol and node FDE",
+      "evidence": "research/work-items/RE-008-i3926-timeout-store/records.json",
+      "comparison_mode": "extent-mismatch",
+      "relocations": null
+    }
+  ]
+}

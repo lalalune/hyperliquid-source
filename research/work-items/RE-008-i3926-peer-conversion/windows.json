@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3926-peer-conversion-4fae2f0",
+      "component": "consensus",
+      "target": "node115",
+      "start": 83550960,
+      "end": 83552880,
+      "label": "Convert linked consensus payloads to owned transaction rows",
+      "boundary_basis": "Full Rust symbol and node FDE, equal unwind and exception records",
+      "target_body_sha256": "464c4b7110ea3a8e3d1ea34f2958221d36cbf7dda5d214585faa4dbc964d7d8b",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-peer-conversion/linked.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1920,
+        "body_sha256": "464c4b7110ea3a8e3d1ea34f2958221d36cbf7dda5d214585faa4dbc964d7d8b"
+      },
+      "source_kind": "Rust with target-assisted placement",
+      "evidence": "research/work-items/RE-008-i3926-peer-conversion/compiler.json",
+      "relocations": null,
+      "unwind": {
+        "result": "equal",
+        "record": "57bee9acd538a475",
+        "fde_bytes": 84,
+        "lsda_bytes": 121,
+        "evidence": "research/work-items/RE-008-i3926-peer-conversion/compiler.json",
+        "harness": "research/work-items/RE-008-i3926-peer-conversion/build.py",
+        "symbol": "probe::convert"
+      },
+      "prior_candidate": {
+        "id": "node115-i3926-peer-conversion-4fae2f0",
+        "component": "consensus",
+        "target": "node115",
+        "start": 83550960,
+        "end": 83552880,
+        "label": "Convert linked consensus payloads to owned transaction rows",
+        "boundary_basis": "Full Rust symbol and node FDE, equal unwind and exception records",
+        "target_body_sha256": "464c4b7110ea3a8e3d1ea34f2958221d36cbf7dda5d214585faa4dbc964d7d8b",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-peer-conversion/object.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1920,
+          "body_sha256": "e83c36a67231d41c722f5006767e61a24382fba28b16636e9924e901f18908ba"
+        },
+        "source_kind": "Rust 1.95.0 post-ThinLTO object",
+        "evidence": "research/work-items/RE-008-i3926-peer-conversion/compiler.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-peer-conversion/compiler.json",
+          "pointer": [
+            "fields"
+          ]
+        },
+        "unwind": {
+          "result": "equal",
+          "record": "57bee9acd538a475",
+          "fde_bytes": 84,
+          "lsda_bytes": 121,
+          "evidence": "research/work-items/RE-008-i3926-peer-conversion/compiler.json",
+          "harness": "research/work-items/RE-008-i3926-peer-conversion/build.py",
+          "symbol": "probe::convert"
+        }
+      }
+    }
+  ]
+}

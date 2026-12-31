@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3926-commit-pair-4faffd0",
+      "component": "consensus",
+      "target": "node115",
+      "start": 83558352,
+      "end": 83559365,
+      "label": "Assemble a committed block with optional successor and owned transaction rows",
+      "boundary_basis": "Full FDE and Rust assembly function. Machine code agrees after placement. Four exception landing pads differ.",
+      "target_body_sha256": "b4332350a7f6aac0aa9262cfb768c8488b42d3fe59ab6fa0419d910d4f9392f6",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-commit-pair/linked.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1013,
+        "body_sha256": "b4332350a7f6aac0aa9262cfb768c8488b42d3fe59ab6fa0419d910d4f9392f6"
+      },
+      "source_kind": "Rust with target-assisted placement",
+      "evidence": "research/work-items/RE-008-i3926-commit-pair/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3926-commit-pair-4faffd0",
+        "component": "consensus",
+        "target": "node115",
+        "start": 83558352,
+        "end": 83559365,
+        "label": "Assemble a committed block with optional successor and owned transaction rows",
+        "boundary_basis": "Full FDE and Rust assembly function. Machine code agrees after placement. Four exception landing pads differ.",
+        "target_body_sha256": "b4332350a7f6aac0aa9262cfb768c8488b42d3fe59ab6fa0419d910d4f9392f6",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-commit-pair/object.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1013,
+          "body_sha256": "19f648488fcb2799e6c70800be50be23884d3959c41bf7e2f6ee4e9aae414fc6"
+        },
+        "source_kind": "Rust 1.95.0 post-ThinLTO object",
+        "evidence": "research/work-items/RE-008-i3926-commit-pair/compiler.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-commit-pair/compiler.json",
+          "pointer": [
+            "fields"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3926-updater-launch-5a7e360",
+      "component": "consensus",
+      "target": "node115",
+      "start": 94888800,
+      "end": 94889273,
+      "label": "Launch the node IP updater task",
+      "boundary_basis": "Full Rust symbol and node FDE, equal unwind and exception records",
+      "target_body_sha256": "684cca941044e43ca38964b2d68973438477176bbf8ddcc4824ab42d028f4d55",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-updater-launch/linked.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 473,
+        "body_sha256": "684cca941044e43ca38964b2d68973438477176bbf8ddcc4824ab42d028f4d55"
+      },
+      "source_kind": "Rust with target-assisted placement",
+      "evidence": "research/work-items/RE-008-i3926-updater-launch/compiler.json",
+      "relocations": null,
+      "unwind": {
+        "result": "equal",
+        "record": "e9c62801a0d0514b",
+        "fde_bytes": 60,
+        "lsda_bytes": 61,
+        "evidence": "research/work-items/RE-008-i3926-updater-launch/compiler.json",
+        "harness": "research/work-items/RE-008-i3926-updater-launch/build.py",
+        "symbol": "node::server::start_updater"
+      },
+      "prior_candidate": {
+        "id": "node115-i3926-updater-launch-5a7e360",
+        "component": "consensus",
+        "target": "node115",
+        "start": 94888800,
+        "end": 94889273,
+        "label": "Launch the node IP updater task",
+        "boundary_basis": "Full Rust symbol and node FDE, equal unwind and exception records",
+        "target_body_sha256": "684cca941044e43ca38964b2d68973438477176bbf8ddcc4824ab42d028f4d55",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-updater-launch/object.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 473,
+          "body_sha256": "6795396407d7cf591fc0b3e303725e9afc3f9dfe1766720835d32638089ab9ec"
+        },
+        "source_kind": "Rust 1.95.0 post-ThinLTO object",
+        "evidence": "research/work-items/RE-008-i3926-updater-launch/compiler.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-updater-launch/compiler.json",
+          "pointer": [
+            "fields"
+          ]
+        },
+        "unwind": {
+          "result": "equal",
+          "record": "e9c62801a0d0514b",
+          "fde_bytes": 60,
+          "lsda_bytes": 61,
+          "evidence": "research/work-items/RE-008-i3926-updater-launch/compiler.json",
+          "harness": "research/work-items/RE-008-i3926-updater-launch/build.py",
+          "symbol": "node::server::start_updater"
+        }
+      }
+    }
+  ]
+}

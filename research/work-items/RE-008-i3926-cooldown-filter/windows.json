@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3926-cooldown-filter-237c6f0",
+      "component": "consensus",
+      "target": "node115",
+      "start": 37209840,
+      "end": 37211413,
+      "label": "Collect validator rows passing the cooldown predicate",
+      "boundary_basis": "Full Rust symbol and node FDE, equal unwind and exception records",
+      "target_body_sha256": "fd0e3f12dcec9091b7fcc1ec7f417d3d10a9e57abe68357b0b27c3c84577dce2",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-cooldown-filter/linked.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1573,
+        "body_sha256": "fd0e3f12dcec9091b7fcc1ec7f417d3d10a9e57abe68357b0b27c3c84577dce2"
+      },
+      "source_kind": "Rust with target-assisted placement",
+      "evidence": "research/work-items/RE-008-i3926-cooldown-filter/compiler.json",
+      "relocations": null,
+      "unwind": {
+        "result": "equal",
+        "record": "bc26a97dfaa63e3a",
+        "fde_bytes": 84,
+        "lsda_bytes": 65,
+        "evidence": "research/work-items/RE-008-i3926-cooldown-filter/compiler.json",
+        "harness": "research/work-items/RE-008-i3926-cooldown-filter/build.py",
+        "symbol": "alloc::vec::Vec::from_iter (SpecFromIterNested, cooldown filter)"
+      },
+      "prior_candidate": {
+        "id": "node115-i3926-cooldown-filter-237c6f0",
+        "component": "consensus",
+        "target": "node115",
+        "start": 37209840,
+        "end": 37211413,
+        "label": "Collect validator rows passing the cooldown predicate",
+        "boundary_basis": "Full Rust symbol and node FDE, equal unwind and exception records",
+        "target_body_sha256": "fd0e3f12dcec9091b7fcc1ec7f417d3d10a9e57abe68357b0b27c3c84577dce2",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-cooldown-filter/object.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1573,
+          "body_sha256": "73937578bae90fa0c64d6224bfd0a9d7c64b02f808b16c92a88dab9334bf7c62"
+        },
+        "source_kind": "Rust 1.95.0 post-ThinLTO object",
+        "evidence": "research/work-items/RE-008-i3926-cooldown-filter/compiler.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-cooldown-filter/compiler.json",
+          "pointer": [
+            "fields"
+          ]
+        },
+        "unwind": {
+          "result": "equal",
+          "record": "bc26a97dfaa63e3a",
+          "fde_bytes": 84,
+          "lsda_bytes": 65,
+          "evidence": "research/work-items/RE-008-i3926-cooldown-filter/compiler.json",
+          "harness": "research/work-items/RE-008-i3926-cooldown-filter/build.py",
+          "symbol": "alloc::vec::Vec::from_iter (SpecFromIterNested, cooldown filter)"
+        }
+      }
+    }
+  ]
+}

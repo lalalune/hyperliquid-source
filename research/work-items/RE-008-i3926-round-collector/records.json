@@ -1,0 +1,245 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 96102736,
+  "end": 96104007,
+  "source_length": 1270,
+  "source_sha256": "c6f6dd03e0a21e00e42be33744c03a02c5e3730278ffe2d4adae63ec78f5a489",
+  "target_body_sha256": "f9b5fc4759044107b38cdc61a54c87547f561f4feb1020fb2b2e5562284abd13",
+  "callers": [
+    {
+      "start": 81961920,
+      "end": 81962204,
+      "collector": 81962156,
+      "builder": 81962167
+    },
+    {
+      "start": 81968048,
+      "end": 81969495,
+      "collector": 81969041,
+      "builder": 81969059
+    }
+  ],
+  "object": {
+    "fields": [
+      {
+        "offset": 121,
+        "kind": 4,
+        "addend": -4,
+        "role": "Iterator$GT$4next"
+      },
+      {
+        "offset": 274,
+        "kind": 9,
+        "addend": -4,
+        "role": "12handle_error"
+      },
+      {
+        "offset": 288,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_malloc"
+      },
+      {
+        "offset": 419,
+        "kind": 4,
+        "addend": -4,
+        "role": "21do_reserve_and_handle"
+      },
+      {
+        "offset": 1188,
+        "kind": 2,
+        "addend": -4,
+        "role": "anon."
+      },
+      {
+        "offset": 1194,
+        "kind": 9,
+        "addend": -4,
+        "role": "13unwrap_failed"
+      },
+      {
+        "offset": 1203,
+        "kind": 2,
+        "addend": -4,
+        "role": "anon."
+      },
+      {
+        "offset": 1209,
+        "kind": 9,
+        "addend": -4,
+        "role": "13unwrap_failed"
+      },
+      {
+        "offset": 1225,
+        "kind": 9,
+        "addend": -4,
+        "role": "12handle_error"
+      },
+      {
+        "offset": 1256,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 1264,
+        "kind": 4,
+        "addend": -4,
+        "role": "_Unwind_Resume"
+      }
+    ],
+    "frame": {
+      "start": null,
+      "range": 1270,
+      "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f0386020374040e38410e30420e28420e20420e18420e10410e08410ea001000000000000",
+      "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "personality": "rust_eh_personality",
+      "lsda": "ffff011c0091030000910316cd0900a1090df40900b0090dcf0900bd09390000",
+      "types": [],
+      "sites": [
+        [
+          0,
+          401,
+          0,
+          0
+        ],
+        [
+          401,
+          22,
+          1229,
+          0
+        ],
+        [
+          1185,
+          13,
+          1268,
+          0
+        ],
+        [
+          1200,
+          13,
+          1231,
+          0
+        ],
+        [
+          1213,
+          57,
+          0,
+          0
+        ]
+      ],
+      "filters": {}
+    }
+  },
+  "target_sites": [
+    [
+      0,
+      398,
+      0,
+      0
+    ],
+    [
+      398,
+      22,
+      1230,
+      0
+    ],
+    [
+      1186,
+      13,
+      1269,
+      0
+    ],
+    [
+      1201,
+      13,
+      1232,
+      0
+    ],
+    [
+      1214,
+      57,
+      0,
+      0
+    ]
+  ],
+  "bindings": [
+    [
+      121,
+      121,
+      4,
+      "Iterator$GT$4next",
+      85152928
+    ],
+    [
+      274,
+      277,
+      9,
+      "12handle_error",
+      105772184
+    ],
+    [
+      288,
+      291,
+      9,
+      "_rjem_malloc",
+      105772160
+    ],
+    [
+      419,
+      416,
+      4,
+      "21do_reserve_and_handle",
+      93731344
+    ],
+    [
+      1188,
+      1189,
+      2,
+      "anon.",
+      105527064
+    ],
+    [
+      1194,
+      1195,
+      9,
+      "13unwrap_failed",
+      105773104
+    ],
+    [
+      1203,
+      1204,
+      2,
+      "anon.",
+      105521256
+    ],
+    [
+      1209,
+      1210,
+      9,
+      "13unwrap_failed",
+      105773104
+    ],
+    [
+      1225,
+      1226,
+      9,
+      "12handle_error",
+      105772184
+    ],
+    [
+      1256,
+      1257,
+      9,
+      "_rjem_sdallocx",
+      105772192
+    ],
+    [
+      1264,
+      1265,
+      4,
+      "_Unwind_Resume",
+      104794704
+    ]
+  ]
+}
