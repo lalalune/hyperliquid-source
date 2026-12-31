@@ -13,6 +13,15 @@ INV = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(INV)
 
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def verify(t, rows):
     for r in rows:
         start, end = int(r['start'], 16), int(r['end'], 16)
@@ -43,7 +52,7 @@ def verify(t, rows):
 
 def main():
     t = INV.Target()
-    rows = json.loads((HERE/'records.json').read_text())['functions']
+    rows = json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_222_0134)['functions']
     verify(t, rows)
     for r in INV.load():
         if r['start_va'] in ('0x446c200', '0x3c0c8b0'):
