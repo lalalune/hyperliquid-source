@@ -104,6 +104,18 @@ def make_string(data, capacity=None, sso=None):
         raise ValueError("sso must be an exact bool")
     if capacity is not None:
         capacity = _exact(capacity, "capacity")
+    # The representation invariants the concat paths read:
+    # an SSO string holds at most SSO_CAPACITY bytes inline,
+    # and a heap string's capacity covers its size. Building
+    # either impossible shape (or a heap string with the
+    # capacity omitted, stored as 0) spelled a string whose
+    # capacity() no allocation could have.
+    if sso and len(data) > SSO_CAPACITY:
+        raise ValueError("sso string over SSO capacity")
+    if not sso and capacity is None:
+        capacity = len(data)
+    if not sso and (capacity & ((1 << 64) - 1)) < len(data):
+        raise ValueError("heap capacity below string size")
     return {"bytes": data,
             "capacity": (capacity or 0) & ((1 << 64) - 1), "sso": sso}
 
