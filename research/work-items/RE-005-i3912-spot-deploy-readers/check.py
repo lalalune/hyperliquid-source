@@ -142,7 +142,7 @@ if __name__ == '__main__':
     js, binary = HERE / 'census.json', HERE / 'bodies.bin'
     if a.build:
         doc, pool = compare(a.build)
-        text = json.dumps(doc, separators=(',', ':')) + '\n'
+        text = json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n'
         if a.write:
             js.write_text(text)
             binary.write_bytes(pool)
