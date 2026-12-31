@@ -57,7 +57,7 @@ class GossipCacheDirectStoreCensusTests(unittest.TestCase):
         self.assertEqual(row["target_body_sha256"], group["fde_sha256"])
 
     def test_site_omission_is_detected(self):
-        mutated = json.loads(json.dumps(self.records))
+        mutated = json.loads(json.dumps(self.records, sort_keys=True))
         mutated["sites"].pop()
         with self.assertRaisesRegex(ValueError, "regenerated record differs"):
             SCAN.verify_records(mutated, self.expected)
