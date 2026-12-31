@@ -102,7 +102,7 @@ def compare(t, target, frames, directory):
                 assert a not in rows
                 rows[a] = obj, fn
     assert tables == ['DQCPGOE']
-    print('compiled and target tags', tables[0])
+    print('compiled and target tags', tables[0], flush=True)
     assert rows.keys() == CASES.keys()
     pool, windows = bytearray(), []
     for a, (key, model, wire, method, caller, site, *_) in CASES.items():
@@ -159,9 +159,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         # Swap pair reader and collector, then confuse normal and panic cleanup.
         for idx, other in [(1, 0x3f76870), (5, 0x3cc5650), (3, 0x36d25d0), (10, 0x3da4490)]:
@@ -173,7 +173,7 @@ def compare(t, target, frames, directory):
             try:
                 resolve(t, a, wrong, rel)
             except AssertionError:
-                print('rejected wrong destination', hex(other), 'at', hex(a+pos))
+                print('rejected wrong destination', hex(other), 'at', hex(a+pos), flush=True)
             else:
                 raise AssertionError('accepted incorrect reader or collector')
         for r in rel:
@@ -217,7 +217,7 @@ def edges(t, target):
         (0x3da4490, 0x3da44de, 0x3d92d40),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for a, off, op, arg in [
         (START, 0x70, 'imul', 'rdi, rbx, 0x130'),
         (START, 0xb6, 'movabs', 'rax, 0x8000000000000001'),
@@ -230,12 +230,12 @@ def edges(t, target):
         (0x3da4490, 0x7c, 'je', '0x3da44bf'),
     ]:
         assert any(p == a+off and i == op and operand == arg for p, _, i, operand in ins(a)), hex(a+off)
-        print(hex(a+off), op, arg)
+        print(hex(a+off), op, arg, flush=True)
     md.detail = True
     inst, = [i for i in md.disasm(target.body(0x3fb9c00), 0x3fb9c00) if i.address == 0x3fb9ce6]
     assert inst.mnemonic == 'lea' and 'rip' in inst.op_str
     assert inst.address + inst.size + inst.disp == 0x6492b88
-    print(hex(inst.address), 'loads tag table', hex(0x6492b88))
+    print(hex(inst.address), 'loads tag table', hex(0x6492b88), flush=True)
     for a, site, text in [
         (0x402d190, 0x402dd66, b'struct ValidatorL1VoteTracker with 4 elements'),
         (0x4050b60, 0x40518f6, b'struct ActionTracker with 4 elements'),
@@ -244,7 +244,7 @@ def edges(t, target):
         assert inst.mnemonic == 'lea' and 'rip' in inst.op_str
         dest = t.rel[inst.address + inst.size + inst.disp]
         assert t.read(dest, len(text)) == text
-        print(hex(site), hex(dest), text.decode())
+        print(hex(site), hex(dest), text.decode(), flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -255,7 +255,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -267,7 +267,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
