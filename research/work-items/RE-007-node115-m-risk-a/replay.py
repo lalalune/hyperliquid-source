@@ -104,5 +104,5 @@ records = dict(binary_sha256=digest, records=[dict(start=start,end=end,relocatio
 print("body", sha(built))
 for file,data in [("bodies.bin",built),("records.json",records),("candidate.json",row)]:
     if isinstance(data,dict):
-        data = (json.dumps(data,indent=2)+"\n").encode()
+        data = (json.dumps(data,indent=2, sort_keys=True)+"\n").encode()
     assert (packet/file).read_bytes() == data
