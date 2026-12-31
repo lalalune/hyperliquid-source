@@ -217,6 +217,8 @@ def main():
     p.add_argument('--target', type=Path, default=TARGET)
     p.add_argument('--out', type=Path, required=True)
     args = p.parse_args()
+    if args.out is not None and not args.out.parts:
+        p.error('--out must not be empty')
     generate(args.target, args.out)
 
 
