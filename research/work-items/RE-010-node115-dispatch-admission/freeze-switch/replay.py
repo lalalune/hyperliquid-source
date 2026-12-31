@@ -115,7 +115,7 @@ def run():
                 source='compiler.hex',relocations=rel,target_fields=operands,
                 target_table_hex=table.hex(),target_jumps=v.TABLES[TABLE],
                 rust_jumps=jumps,mutations_rejected=controls)
-    (Q/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+    (Q/'comparison.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     (Q/'compiler.hex').write_text(body.hex()+'\n')
     print('953 ->',len(body),'target',len(target),'raw unequal; controls',len(controls))
     return target,body,rel,operands
