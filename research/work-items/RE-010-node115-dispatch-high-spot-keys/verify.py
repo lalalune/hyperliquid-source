@@ -189,7 +189,7 @@ def main():
           record['equal_non_relocation_bytes'], '/', record['non_relocation_bytes'])
     record['rejected_mutations'] = controls(record, source, target)
     print('Rejected mutations:', record['rejected_mutations'])
-    text = json.dumps(record, indent=2) + '\n'
+    text = json.dumps(record, indent=2, sort_keys=True) + '\n'
     if args.write:
         path.write_text(text)
         body_path.write_text(source.hex() + '\n')
