@@ -159,10 +159,10 @@ def main():
                 first[body] = k
     doc['intermediates'] = [[n, list(c), v] for (n, c), v in sorted(middle.items())]
     print(len(middle), 'intermediate crates')
-    lines = ',\n'.join(json.dumps(k) + ':' + json.dumps(v, sort_keys=True, separators=(',', ':')) for k, v in out.items())
-    (HERE / 'manifests.json').write_text('{"absent":' + json.dumps(absent) + ',\n"neighbours":' + json.dumps(near)
+    lines = ',\n'.join(json.dumps(k, sort_keys=True) + ':' + json.dumps(v, sort_keys=True, separators=(',', ':')) for k, v in out.items())
+    (HERE / 'manifests.json').write_text('{"absent":' + json.dumps(absent, sort_keys=True) + ',\n"neighbours":' + json.dumps(near, sort_keys=True)
                                          + ',\n"intermediates":'
-                                         + json.dumps(doc['intermediates']) + ',\n"manifests":{\n' + lines + '\n}}\n')
+                                         + json.dumps(doc['intermediates'], sort_keys=True) + ',\n"manifests":{\n' + lines + '\n}}\n')
     print(len(out), 'manifests,', len(absent), 'absent:', ' '.join(absent))
 
 
