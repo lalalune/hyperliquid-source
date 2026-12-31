@@ -561,19 +561,19 @@ def main() -> None:
         comp, placed_bytes = run_placement(prior_entries, foundation_by_id, bin_data, secs, elf)
         neg = run_negative_controls(comp, placed_bytes, bin_data, secs)
         PREVIOUS_PATH.write_text(
-            json.dumps({"packet_id": PACKET_ID, "target_sha256": EXPECTED_SHA256, "entries": prior_entries}, indent=2)
+            json.dumps({"packet_id": PACKET_ID, "target_sha256": EXPECTED_SHA256, "entries": prior_entries}, indent=2, sort_keys=True)
             + "\n",
             encoding="utf-8",
         )
         PLACED_PATH.write_bytes(placed_bytes)
-        COMPARISON_PATH.write_text(json.dumps(comp, indent=2) + "\n", encoding="utf-8")
+        COMPARISON_PATH.write_text(json.dumps(comp, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         write_manifest()
         if args.check:
             verify_all(args.registry)
-        print(json.dumps({"mode": "rebuild", "summary": comp["summary"], "negative_controls": neg}, indent=2))
+        print(json.dumps({"mode": "rebuild", "summary": comp["summary"], "negative_controls": neg}, indent=2, sort_keys=True))
         return
 
-    print(json.dumps({"mode": "check", **verify_all(args.registry)}, indent=2))
+    print(json.dumps({"mode": "check", **verify_all(args.registry)}, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
