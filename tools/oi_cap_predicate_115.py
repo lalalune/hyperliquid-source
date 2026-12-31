@@ -19,6 +19,23 @@ import re
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1940,7 +1957,7 @@ class Harness:
         self.relative = relative
         table = {SLOT_BOUNDS: self.on_bounds, SLOT_UNWRAP: self.on_unwrap, SLOT_MUL: self.on_mul, SLOT_ADD: self.on_add}
         for slot in table:
-            relative.setdefault(slot, slot)
+            _setdefault_strict(relative, slot, slot)
         machine.memory.statics.update(relative)
         machine.slots = {relative[slot]: hook for slot, hook in table.items()}
         self.real = RealExcept()
@@ -2386,7 +2403,7 @@ def analyse(image, full=True):
         if expected != outcome:
             mismatches.append("%d %s: machine %r, spec %r" % (index, label_for(w), outcome, expected))
         for va in machine.seen:
-            slot = reached.setdefault(va, [])
+            slot = _setdefault_strict(reached, va, [])
             if len(slot) < MUTANT_CASES:
                 slot.append(index)
         seen |= machine.seen
