@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-007-i3920-register-asset-request2-json-readers-115"
+EXPECTED_MANIFEST_ENTRIES = ("Cargo.lock", "Cargo.toml", "README.md", "bodies.bin", "offline.log", "records.json", "src/capture.rs", "src/first.rs", "src/main.rs", "src/second.rs", "src/stand_ins.rs", "verify.py")
 SHARD = ROOT / "research/byte-windows/re-007-i3920-register-asset-request2-json-readers.json"
 
 spec = importlib.util.spec_from_file_location("register_asset_request2_json", PKT / "verify.py")
@@ -24,6 +25,9 @@ class RegisterAssetRequest2JsonReaders(unittest.TestCase):
 
     def test_manifest_and_lock(self):
         lines = (PKT / "MANIFEST.sha256").read_text().splitlines()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in lines if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         self.assertEqual(len(lines), 12)
         for line in lines:
             digest, name = line.split("  ", 1)
