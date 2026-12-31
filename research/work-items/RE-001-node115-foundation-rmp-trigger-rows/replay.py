@@ -41,7 +41,7 @@ def edges(t, target):
                               (caller, caller+0x135), (a, None)]
         for (base, site), (dest, _) in zip(path, path[1:]):
             assert (site, 5, 'call', hex(dest)) in ins(base)
-        print(hex(a), market, kind, 'calls via', [hex(site) for _, site in path[:-1]])
+        print(hex(a), market, kind, 'calls via', [hex(site) for _, site in path[:-1]], flush=True)
         grow = 0x43bc670 if stride == 208 else 0x43bc130
         assert (grow+0x2c, 6, 'mov', 'r9d, '+hex(stride)) in ins(grow)
         assert (a+0x1a, 7, 'cmp', 'r15d, '+hex(1048576 // stride)) in ins(a)
@@ -54,7 +54,7 @@ def edges(t, target):
         dest = site + 7 + struct.unpack('<i', t.read(site+3, 4))[0]
         value = t.rel.get(dest, dest)
         assert t.read(value, len(text)) == text
-        print(hex(site), hex(value), text.decode())
+        print(hex(site), hex(value), text.decode(), flush=True)
     for offset, op in [(0x13ca, 'cmp'), (0x1427, 'movaps'), (0x3759, 'cmp')]:
         assert any(p == 0x2fd7260+offset and m == op and '[rsp + 0x220]' in args
                    for p, _, m, args in ins(0x2fd7260))
@@ -162,7 +162,7 @@ def compare(t, target, frames, directory):
                             helper_checks=helpers, exception_table=unwind(t, f, obj, fn),
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
-        print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'], helpers)
+        print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'], helpers, flush=True)
         other, = [b for b, (_, label, *_) in ROWS.items() if b != a and kind == label]
         assert rows[other][1][1] == body
         assert not census.byte_progress.compare(body, t.read(a+1, len(body)), rel)['relocation_qualified']
@@ -193,7 +193,7 @@ if __name__ == '__main__':
     if args.plain:
         directory, = args.dirs
         t = census.Target()
-        print('node115', digest(t.raw))
+        print('node115', digest(t.raw), flush=True)
         md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
         rows = extract(directory)[0]
         for a, (_, kind, *_) in ROWS.items():
@@ -207,12 +207,12 @@ if __name__ == '__main__':
             result = census.byte_progress.compare(fn[1], code, census.rows_for(fn))
             assert not result['relocation_qualified']
             print(hex(a), 'plain', stride-8, 'expected', stride, 'differences',
-                  result['non_relocation_difference_offsets'][:8])
+                  result['non_relocation_difference_offsets'][:8], flush=True)
         sys.exit(0)
     assert len(args.dirs) == 2
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -224,7 +224,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode, twin and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode, twin and binding controls', flush=True)
