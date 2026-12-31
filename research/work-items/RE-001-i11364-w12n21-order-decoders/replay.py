@@ -124,5 +124,5 @@ def main():
     require(stable(results[0])==stable(results[1]), 'absolute-path replay differs outside crate disambiguators')
     (work/'result.json').write_text(json.dumps(stable(results[0]),indent=2)+'\n')
     (work/'symbols.json').write_text(json.dumps([[{'start':r['start'],'symbol':r['symbol']} for r in result['records']] for result in results],indent=2)+'\n')
-    print('PASS: two isolated source builds, byte/FDE/LSDA comparisons and corruption controls; diagnostic crate hashes normalized')
+    print('PASS: two isolated source builds, byte/FDE/LSDA comparisons and corruption controls; diagnostic crate hashes normalized', flush=True)
 if __name__=='__main__': main()
