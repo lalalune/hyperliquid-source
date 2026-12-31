@@ -42,4 +42,4 @@ for dep, path in shards.items():
     expected = [w for w in delta['windows'] if w.get('dependency') == dep]
     assert [w for w in json.loads(path.read_bytes())['windows'] if ours(w)] == expected
 assert delta['evidence_sha256'].items() <= reg['evidence_sha256'].items()
-print('Three foundation lookups, two rust-alloc searches and both evidence hashes verified')
+print('Three foundation lookups, two rust-alloc searches and both evidence hashes verified', flush=True)
