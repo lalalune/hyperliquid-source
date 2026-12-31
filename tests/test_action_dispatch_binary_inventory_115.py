@@ -37,6 +37,8 @@ class ActionDispatchBinaryInventory115Test(unittest.TestCase):
         cls.owned = [r for r in cls.rows if counted(r)]
 
     def test_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-action-dispatch-binary-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'calls.tsv', 'checks.py', 'data.tsv', 'decisions.tsv', 'features.py', 'inventory.py', 'inventory.tsv', 'leads.tsv', 'light.py', 'measure.json', 'measure.py', 'moves.tsv', 'offline.log', 'open.tsv', 'rebuild.py', 'scan.py', 'summary.json', 'undecided.tsv', 'unwind.tsv', 'weak.tsv'])
         listed = set()
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
