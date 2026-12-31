@@ -28,9 +28,9 @@ def main(argv):
     first, second = got
     for k, s in (("only_" + first, got[first] - got[second]), ("only_" + second, got[second] - got[first])):
         doc[k] = {"functions": len(s), "bytes": sum(size[a] for a in s), "at": [hex(a) for a in sorted(s)]}
-    print(json.dumps({k: {i: v for i, v in x.items() if i != "at"} for k, x in doc.items()}, indent=1))
+    print(json.dumps({k: {i: v for i, v in x.items() if i != "at"} for k, x in doc.items()}, indent=1, sort_keys=True))
     if "--write" in argv:
-        (HERE / "code.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (HERE / "code.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
