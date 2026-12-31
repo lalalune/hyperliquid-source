@@ -44,7 +44,7 @@ def original(path):
                 f"active candidate for {row['id']}")
         old.append(prior)
     result = document | {"windows": old}
-    canonical = (json.dumps(result, indent=2)+"\n").encode()
+    canonical = (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()
     require(digest(canonical) == SHARDS[path.name], "historical shard digest")
     return result
 
@@ -67,7 +67,7 @@ def main():
         for module in (vectors, root):
             original_shard = original(module.SHARD)
             module.SHARD = Path(scratch) / module.SHARD.name
-            module.SHARD.write_text(json.dumps(original_shard, indent=2)+"\n")
+            module.SHARD.write_text(json.dumps(original_shard, indent=2, sort_keys=True)+"\n")
             print("Reconstructed", module.SHARD.name, digest(module.SHARD.read_bytes()))
         sys.argv = [str(root.BASE)]
         vectors.main()
