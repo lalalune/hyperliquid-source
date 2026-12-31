@@ -27,4 +27,4 @@ for w in delta["windows"]:
     require(shard in reg["shards"], "shard")
     rows = [r for r in json.loads((ROOT/shard).read_bytes())["windows"] if r["id"].startswith(WINDOW_PREFIX)]
     require(rows == [w], "row")
-    print(w["dependency"], hex(w["start"]), w["end"]-w["start"], "bytes")
+    print(w["dependency"], hex(w["start"]), w["end"]-w["start"], "bytes", flush=True)
