@@ -187,8 +187,8 @@ def main():
                   bindings=[dict(symbol=s, target=destination(target, o)) for o,_,_,s in relas],
                   got_pointee=CONVERT)
     print("object", body.hex(), "\ntarget", target.hex())
-    print(json.dumps(record, indent=2))
-    for name, content in [("reader.bin", body), ("records.json", (json.dumps(record, indent=2)+"\n").encode())]:
+    print(json.dumps(record, indent=2, sort_keys=True))
+    for name, content in [("reader.bin", body), ("records.json", (json.dumps(record, indent=2, sort_keys=True)+"\n").encode())]:
         if "--write" in sys.argv:
             (HERE / name).write_bytes(content)
         # Crate hashes in v0 symbols depend on the checkout path.
