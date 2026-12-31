@@ -20,6 +20,23 @@ import pathlib
 import struct
 import sys
 
+
+def _iterdir_strict(path):
+    """path.iterdir() refusing an empty/collapsed directory path.
+
+    A computed directory that silently collapsed to "" becomes
+    Path("") == Path("."), so iterdir() quietly lists the current
+    working directory instead of the intended output/packet
+    directory: entries from the wrong directory are then judged,
+    compared, or even unlinked as if they were the output's own.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("iterdir path is empty/collapsed to '.'; refusing to list the current directory")
+    return path.iterdir()
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2654,7 +2671,7 @@ def generate(out_dir):
     (out / "measure.json").write_text(json.dumps({"cases": cases, "negative_controls": len(controls), "negative_detected": len(detected),
                                                    "equivalent": len(missed)}, indent=1, sort_keys=True) + "\n")
     manifest = []
-    for path in sorted(out.iterdir()):
+    for path in sorted(_iterdir_strict(out)):
         if path.name in ("MANIFEST.sha256", "README.md"):
             continue
         manifest.append("%s  %s\n" % (hashlib.sha256(path.read_bytes()).hexdigest(), path.name))
