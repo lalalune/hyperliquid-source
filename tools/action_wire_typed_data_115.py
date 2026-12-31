@@ -36,6 +36,26 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _exact_rshift(value, shift):
+    # -16 >> 2 is -4 (sign-extended) and True >> 0 is 1, so
+    # a negative or bool field reads as a shifted unsigned
+    # value it does not spell. Evidence values are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0 or type(shift) is not int or shift < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value >> shift
+
+def _exact_lshift(value, shift):
+    # -1 << 4 is -16 and True << 4 is 16, so a negative or
+    # bool field reads as a shifted unsigned value it does
+    # not spell. Evidence values are exact non-negative
+    # integers.
+    if type(value) is not int or value < 0 or type(shift) is not int or shift < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value << shift
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -198,7 +218,7 @@ class Image:
 # ----------------------------------------------------------------------------- machine
 
 def _fill_byte(seed, addr):
-    return ((addr * 2654435761 + seed * 40503 + (addr >> 7)) >> 3) & 0xff
+    return ((addr * 2654435761 + seed * 40503 + (_exact_rshift(addr, 7))) >> 3) & 0xff
 
 
 class Machine:
