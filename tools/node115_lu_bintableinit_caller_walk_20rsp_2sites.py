@@ -13,6 +13,26 @@ import re
 import struct
 import sys
 from bisect import bisect_right
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SLUG = "RE-001-node115-lu-bintableinit-caller-2sites-walk-20rsp"
@@ -1107,17 +1127,17 @@ def main(argv=()):
                 va = t_addr + pos
                 i = bisect.bisect_right(starts, va) - 1
                 if i >= 0 and fdes[i][0] <= va < fdes[i][1]:
-                    cnt[fdes[i]] = cnt.get(fdes[i], 0) + 1
+                    cnt[fdes[i]] = _get_strict(cnt, fdes[i], 0) + 1
         pos += 1
     check("raw-e8 total", sum(cnt.values()) == 108,
           str(sum(cnt.values())))
     tiers = {}
     for v in cnt.values():
-        tiers[v] = tiers.get(v, 0) + 1
+        tiers[v] = _get_strict(tiers, v, 0) + 1
     check("raw-e8 tiers",
           tiers == {1: 17, 2: 12, 4: 8, 5: 1, 6: 2, 8: 1, 10: 1},
           str(tiers))
-    check("raw-e8 this FDE", cnt.get(WINDOW) == 2, str(cnt.get(WINDOW)))
+    check("raw-e8 this FDE", _get_strict(cnt, WINDOW) == 2, str(_get_strict(cnt, WINDOW)))
 
     # Disjointness: range-only collector.  An unreadable or malformed
     # prior record counts as skipped instead of being silently
