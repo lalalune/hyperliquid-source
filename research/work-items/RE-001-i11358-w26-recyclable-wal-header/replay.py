@@ -142,5 +142,5 @@ report={'target_sha256':sha(binary),'cases':len(cases),'matched':len(cases),'bas
 if (P/'measurements.json').exists():
     saved=json.loads((P/'measurements.json').read_text())
     for key in ['target_sha256','cases','matched','baseline','ranges','linked_dependency_windows','reference_prefix_sha256','source_sha256','mutant_mismatches','input_stream_sha256','reference_output_sha256','rust_output_sha256','case_results_sha256']: assert report[key]==saved[key],key
-print((W/'comparison.txt').read_text(),end='')
-print('mutant mismatches:',json.dumps(mutant_results,sort_keys=True))
+print((W/'comparison.txt').read_text(),end='', flush=True)
+print('mutant mismatches:',json.dumps(mutant_results,sort_keys=True), flush=True)
