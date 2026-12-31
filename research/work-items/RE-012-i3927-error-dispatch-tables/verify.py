@@ -196,7 +196,7 @@ def main():
     rec = dict(target_sha256=SHA256, tables=rows, controls=controls,
                validator=validator(image, dyn), cli_drop=cli_drop(image, builds))
     for file, doc in [(path, builds), (HERE/"tables.bin", blob), (HERE/"records.json", rec), (SHARD, shard)]:
-        raw = doc if isinstance(doc, bytes) else (json.dumps(doc, indent=2)+"\n").encode()
+        raw = doc if isinstance(doc, bytes) else (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
         if args.write:
             file.write_bytes(raw)
         require(file.read_bytes() == raw, file.name)
