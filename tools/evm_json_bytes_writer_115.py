@@ -53,6 +53,23 @@ SLOT_TARGETS = {
 }
 
 
+
+def _section_219_0004(rows, name, optional=False, predicate=None):
+    # One name, one section: a next() first-match lookup silently
+    # took the first section when the ELF carried two with the
+    # same name, so which bytes were read was decided by table
+    # order. Refuse duplicates (unique_sections siblings on the
+    # same pinned binary already require this).
+    matches = [row for row in rows if row['name'] == name
+               and (predicate is None or predicate(row))]
+    if len(matches) > 1:
+        raise ValueError('duplicate section name: ' + name)
+    if not matches:
+        if optional:
+            return None
+        raise ValueError('missing section: ' + name)
+    return matches[0]
+
 def require(condition, message):
     if type(condition) is not bool or type(message) is not str:
         raise ValueError('require requires exact bool condition and str message')
@@ -140,8 +157,8 @@ def extract(data, *, expected_digest=TARGET_SHA256):
         require(len(data) == TARGET_SIZE and digest == expected_digest,
                 f'target size/SHA-256 mismatch: size={len(data)}, sha256={digest}')
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text' and s['type'] != 8)
-    rodata = next(s for s in secs if s['name'] == '.rodata' and s['type'] != 8)
+    text = _section_219_0004(secs, '.text', predicate=lambda s: s['type'] != 8)
+    rodata = _section_219_0004(secs, '.rodata', predicate=lambda s: s['type'] != 8)
     fdes = {row['start']: row['end'] for _, rows in [eh_frame_records(data, secs)] for row in rows}
     for start, end in EXPECTED_FDES.items():
         require(fdes.get(start) == end,
