@@ -247,10 +247,10 @@ def generate(data, out):
         raise ValueError('verify.py must already exist in output directory')
     files = {'records.json': json.dumps(record, indent=2) + '\n', 'README.md': render(record)}
     for name, content in files.items():
-        (out / name).write_text(content, encoding='utf-8')
+        (out / name).write_text(content, encoding='utf-8', newline="\n")
     names = ['README.md', 'records.json', 'verify.py']
     manifest = ''.join('%s  %s\n' % (hashlib.sha256((out / n).read_bytes()).hexdigest(), n) for n in names)
-    (out / 'MANIFEST.sha256').write_text(manifest, encoding='ascii')
+    (out / 'MANIFEST.sha256').write_text(manifest, encoding='ascii', newline="\n")
     return record
 
 
@@ -258,7 +258,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
-    with TARGET.open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
+    with TARGET.open('rb', newline="\n") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = generate(data, args.out)
     print('Bound %#x: %d bytes, %d instructions, %d callees, %d direct rel32 candidates' %
           (START, record['window']['size'], len(record['instructions']), len(record['callees']),
