@@ -145,7 +145,7 @@ def main():
                   got=slots(target), callers=caller(target),
                   companions=[companion(target, pick(objects, t, n), t, a, n) for t, a, n in COMPANIONS],
                   records=records)
-    for name, text in (("records.json", json.dumps(result, indent=2)), ("rebuilt.hex", code.hex())):
+    for name, text in (("records.json", json.dumps(result, indent=2, sort_keys=True)), ("rebuilt.hex", code.hex())):
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_text(text+"\n")
         check((HERE / name).read_text() == text+"\n", name)
