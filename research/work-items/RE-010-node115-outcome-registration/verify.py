@@ -499,7 +499,7 @@ def run(image, copy, sc, patches=None, seen=None, reached=None):
     if reached is not None:
         reached |= m.real.reached
     return json.dumps(dict({k: v for k, v in sc.items() if k == "name" or k == "votes" or v != BASE.get(k)}, steps=steps),
-                      separators=(",", ":"))
+                      separators=(",", ":"), sort_keys=True)
 
 
 def copies(image):
