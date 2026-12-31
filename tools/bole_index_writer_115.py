@@ -18,6 +18,24 @@ import pathlib
 import struct
 import sys
 
+
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -922,7 +940,7 @@ class Machine:
         elif op == "pushi":
             self.push(self.get(row.a, width), width)
         elif op == "pop":
-            value = self.pop(width)
+            value = _pop_strict(self, width)
             if width == 2:
                 self.regs[row.a[1]] = (self.regs[row.a[1]] & ~MASK[2]) | value
             else:
@@ -2111,7 +2129,7 @@ def run_mutants(image, rows, sample, reached):
             continue
         base = image.offset(va)
         machine.patches = {va + at: image.blob[base + at] ^ xor}
-        machine.cache.pop(va, None)
+        _pop_strict(machine.cache, va, None)
         failed = None
         wanted = set(indices)
         for index in [item for item in first_kill if item in wanted] + indices:
@@ -2123,7 +2141,7 @@ def run_mutants(image, rows, sample, reached):
                 del first_kill[40:]
                 break
         machine.patches = {}
-        machine.cache.pop(va, None)
+        _pop_strict(machine.cache, va, None)
         results.append({"va": va, "kind": kind, "result": "killed" if failed else "survived", "by": sample[index]["label"] if failed else ""})
     return results
 
@@ -2171,7 +2189,7 @@ def corruption_controls(image):
 
     def unhooked_log():
         harness = Harness(image)
-        harness.machine.slots.pop(0x7000010, None)
+        _pop_strict(harness.machine.slots, 0x7000010, None)
         return compare(harness, [case for case in hand_cases() if case["label"] == "pending add saturates"][0])
 
     def tiny_step_limit():
