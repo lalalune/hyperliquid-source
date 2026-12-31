@@ -116,7 +116,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as d:
         doc = replay(node, Path(d)/'one')
         require(doc == replay(node, Path(d)/'two'), 'growth drift')
-    raw = json.dumps(doc, indent=1)+'\n'
+    raw = json.dumps(doc, indent=1, sort_keys=True)+'\n'
     path = HERE/'growth.json'
     if args.write:
         path.write_text(raw)
