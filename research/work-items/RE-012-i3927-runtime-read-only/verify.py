@@ -244,7 +244,7 @@ def main():
         entries = objects(image, compile_probe(Path(d)))
     doc, data, shard = measure(image, entries, audit)
     for path, item in [(HERE / "records.json", doc), (HERE / "objects.bin", data), (SHARD, shard)]:
-        raw = item if isinstance(item, bytes) else (json.dumps(item, indent=2)+"\n").encode()
+        raw = item if isinstance(item, bytes) else (json.dumps(item, indent=2, sort_keys=True)+"\n").encode()
         if args.write:
             path.write_bytes(raw)
         require(path.read_bytes() == raw, path.name)
