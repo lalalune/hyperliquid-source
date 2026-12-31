@@ -237,7 +237,7 @@ def render(result):
     # str, None or a dict subclass rendered as JSON nobody bound.
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    return (json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
