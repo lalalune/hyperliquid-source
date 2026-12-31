@@ -85,11 +85,18 @@ KEY_LEA = (0x448afff, 0x7d13c1, b'M')
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('read_va requires exact bytes data and exact positive int va/size')
-    hits = [s for s in sections(data)
+    rows = sections(data)
+    if type(rows) is not list or any(type(s) is not dict or any(
+            type(s.get(k)) is not int or not 0 <= s[k] < (1 << 64)
+            for k in ('type', 'address', 'size', 'offset')) for s in rows):
+        raise ValueError('read_va requires exact section rows with u64 fields')
+    hits = [s for s in rows
             if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = hits[0]['offset'] + va - hits[0]['address']
+    if off < 0 or off + size > len(data):
+        raise ValueError(f'mapping at {va:#x} is outside the file')
     return data[off:off + size]
 
 
