@@ -468,7 +468,7 @@ def comparable_report(data, verbose):
         print("Fresh report", sha(data))
         for sym in seen.values():
             print("  path-sensitive", sym)
-    return (json.dumps(report, indent=2) + "\n").encode()
+    return (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
 
 
 def main(path, write):
@@ -495,7 +495,7 @@ def main(path, write):
                   relocations=[dict(r, symbol=printable(r["symbol"])) for r in fields]))
     print("Two matching builds. Two selected FDEs, 1501/1616 raw, 1492/1492 outside 31 fields.")
     assert sum(r["comparison"]["raw_equal_bytes"] for r in records) == 1501
-    for n, data in (("records.json", (json.dumps(report,indent=2)+"\n").encode()),
+    for n, data in (("records.json", (json.dumps(report,indent=2, sort_keys=True)+"\n").encode()),
                     ("bodies.bin", bodies), ("helpers.bin", helpers)):
         if write:
             (HERE/n).write_bytes(data)
