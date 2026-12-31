@@ -33,6 +33,8 @@ def require(condition, message):
 
 
 def digest(data):
+    if type(data) is not bytes:
+        raise ValueError('digest requires exact bytes data')
     return hashlib.sha256(data).hexdigest()
 
 
