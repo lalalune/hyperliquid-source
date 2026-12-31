@@ -178,7 +178,7 @@ def run(write):
           and destination(decoy, other, 8) == 0x2cdb600
           and not compare(body, decoy, relocs, other, SITES), "wrong sender accepted")
     print("rejected 0x2a95480 despite matching non-relocation bytes, Tx -> 0x2cdb600")
-    report = json.dumps(dict(target_sha256=SHA, records=records), indent=2)+"\n"
+    report = json.dumps(dict(target_sha256=SHA, records=records), indent=2, sort_keys=True)+"\n"
     for p, raw in [(HERE/"bodies.bin",body), (HERE/"census.json",report.encode())]:
         if write:
             p.write_bytes(raw)
