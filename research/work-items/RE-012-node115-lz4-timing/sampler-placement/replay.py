@@ -103,5 +103,5 @@ def compare(obj):
 a,b=map(build,sys.argv[1:])
 result,blob=compare(a)
 assert (result,blob)==compare(b)
-(here/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+(here/'results.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
 (here/'placed.hex').write_text(blob.hex()+'\n')
