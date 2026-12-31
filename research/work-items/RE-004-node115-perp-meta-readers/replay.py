@@ -43,7 +43,7 @@ def shard(path):
                         'body_sha256': w['body_sha256']},
              'relocations': {'path': rel + '/census.json', 'pointer': ['windows', i, 'relocations']}} for i, w in enumerate(doc['windows'])]
     old = [w for w in json.loads(path.read_text())['windows'] if not w['id'].startswith(plan['prefix'])] if path.exists() else []
-    path.write_text(json.dumps({'schema_version': 1, 'windows': sorted(old + rows, key=lambda w: w['start'])}, separators=(',', ':')) + '\n')
+    path.write_text(json.dumps({'schema_version': 1, 'windows': sorted(old + rows, key=lambda w: w['start'])}, separators=(',', ':'), sort_keys=True) + '\n')
 
 
 def main(argv):
