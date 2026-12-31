@@ -183,4 +183,4 @@ print("rejected per method: displaced literal reference and shifted literal")
 (out/"tables.bin").write_bytes(blob)
 for filename, payload in [("records", dict(sha256=identity, tables=rows)),
                           ("candidates", dict(schema_version=1, windows=[], data_windows=candidates))]:
-    (out/(filename+".json")).write_text(json.dumps(payload, indent=2)+"\n")
+    (out/(filename+".json")).write_text(json.dumps(payload, indent=2, sort_keys=True)+"\n")
