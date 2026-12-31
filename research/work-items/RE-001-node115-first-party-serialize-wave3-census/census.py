@@ -477,8 +477,8 @@ def generate(deps_dir: Path) -> None:
         },
         "records": records,
     }
-    (HERE / "records.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(json.dumps(out["summary"], indent=1))
+    (HERE / "records.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+    print(json.dumps(out["summary"], indent=1, sort_keys=True))
     print(
         f"GENERATED: {out['summary']['total_windows']} windows, "
         f"{out['summary']['total_bytes']:,} B across {out['summary']['components_matched']} components"
