@@ -18,6 +18,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -375,7 +395,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1425,7 +1445,7 @@ def static_evidence(image):
         elif kind == "register":
             role = "memcpy (r15 = [.got 0x64df508])"
         else:
-            role = {PREP_A: "prep-a", PREP_B: "prep-b", PREP_C: "prep-c"}.get(target, "landing-pad drop")
+            role = _get_strict({PREP_A: "prep-a", PREP_B: "prep-b", PREP_C: "prep-c"}, target, "landing-pad drop")
             if target not in (PREP_A, PREP_B, PREP_C) + PAD_DROPS + (0x63f0a50,):
                 fail(f"unexpected direct call target {target:#x}")
             if target == 0x63f0a50:
@@ -1532,7 +1552,7 @@ def generate(out):
     for i, c, want, got, ok in rows:
         dealloc = "yes" if any(x[0] == "dealloc" for x in got.get("calls", [])) else "no"
         oc = c["mode"] + "/dealloc-" + dealloc if "error" not in got else c["mode"] + "/error"
-        classes[oc] = classes.get(oc, 0) + 1
+        classes[oc] = _get_strict(classes, oc, 0) + 1
         digest = hashlib.sha256(got["out"]).hexdigest()[:16] if "out" in got else got.get("error", "-")
         lines.append(f"{i}\t{c['mode']}\t{c['cap']:#x}\t{c['ptr']:#x}\t{c['h']:#x}\t{dealloc}\t"
                      f"{len(got.get('calls', []))}\t{digest}\t{'yes' if ok else 'NO'}")
