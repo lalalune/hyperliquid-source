@@ -213,7 +213,7 @@ def main():
     doc = dict(target_sha256=SHA,helpers=helpers,records=[record],
                sources={s:sha((HERE/s).read_bytes()) for s in ("producer.rs","main.rs")},
                locks={h:sha((BASE/h/"Cargo.lock").read_bytes()) for h in LOCKS.values()})
-    for name,content in [("bodies.bin",first[0]),("census.json",json.dumps(doc,indent=2,default=bytes.hex).encode()+b"\n")]:
+    for name,content in [("bodies.bin",first[0]),("census.json",json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True).encode()+b"\n")]:
         p = HERE/name
         if args.write:
             p.write_bytes(content)
