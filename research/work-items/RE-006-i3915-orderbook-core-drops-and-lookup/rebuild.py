@@ -462,7 +462,7 @@ def build_packet(target_dir: Path, delta_path: Path | None) -> tuple[list[dict],
         },
         "records": records,
     }
-    RECORDS_JSON.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    RECORDS_JSON.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     records_sha = sha256_file(RECORDS_JSON)
 
     if delta_path is not None:
@@ -505,7 +505,7 @@ def build_packet(target_dir: Path, delta_path: Path | None) -> tuple[list[dict],
             "windows": windows,
         }
         delta_path.parent.mkdir(parents=True, exist_ok=True)
-        delta_path.write_text(json.dumps(delta_obj, indent=2) + "\n", encoding="utf-8")
+        delta_path.write_text(json.dumps(delta_obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     return records, bodies, rustc_ver
 
@@ -590,7 +590,7 @@ def verify_committed(check_staged_registry: bool = False) -> dict:
             )
         staged = REPO_ROOT / "work" / "i3915" / "staged-b1-byte-windows.json"
         staged.parent.mkdir(parents=True, exist_ok=True)
-        staged.write_text(json.dumps(bw), encoding="utf-8")
+        staged.write_text(json.dumps(bw, sort_keys=True), encoding="utf-8")
         try:
             cov = byte_progress.load_coverage(
                 REPO_ROOT,
@@ -638,11 +638,11 @@ def main() -> int:
         f"{s['relocation_bytes']:,} B, {s['equal_non_relocation_bytes']:,}/{s['non_relocation_bytes']:,} non-reloc equal)"
     )
     if "staged_orderbook_coverage" in doc:
-        print(f"STAGED ORDERBOOK COVERAGE: {json.dumps(doc['staged_orderbook_coverage'])}")
+        print(f"STAGED ORDERBOOK COVERAGE: {json.dumps(doc['staged_orderbook_coverage'], sort_keys=True)}")
     if args.self_test:
         bodies = BODIES_BIN.read_bytes()
         ctrl = run_negative_controls(doc["records"], bodies)
-        print(f"SELF-TEST PASS: {json.dumps(ctrl)}")
+        print(f"SELF-TEST PASS: {json.dumps(ctrl, sort_keys=True)}")
     return 0
 
 
