@@ -41,6 +41,26 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import SHA256, RELATIVE, TARGET, fixed, read_va, relative_relocations, rip_target, text
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-shared-counter-steps-115'
 
@@ -124,8 +144,8 @@ def _pinned(name, expected):
     # frames: dropped, the report claimed the fill and
     # runner-to-wrapper chains with no relocation/frame
     # evidence; deleted, they crashed raw.
-    if type(globals().get(name)) is not type(expected) or \
-            globals().get(name) != expected:
+    if type(_get_strict(globals(), name)) is not type(expected) or \
+            _get_strict(globals(), name) != expected:
         raise ValueError("%s constant is not the pinned value" % name)
 
 
@@ -134,7 +154,7 @@ def _pinned_keys(name, keys):
     # but dropping a table returned the full counter
     # report with that evidence missing (empty callers
     # beside the runner-to-wrapper claim).
-    value = globals().get(name)
+    value = _get_strict(globals(), name)
     if type(value) is not dict or set(value) != keys:
         raise ValueError("%s constant is not the pinned value" % name)
 
@@ -200,7 +220,7 @@ def bind(data, fdes):
             raise ValueError(f'reference at {va:#x} changed')
     rel = relative_relocations(data)
     for slot, target in RELOCS.items():
-        if rel.get(slot) != target:
+        if _get_strict(rel, slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
     census = call_census(data, CHAINS)
     for target, sites in CHAINS.items():
