@@ -213,7 +213,7 @@ def main():
     body, records = measure(source)
     if args.write:
         (HERE / 'body.bin').write_bytes(body)
-        (HERE / 'records.json').write_text(json.dumps(records, separators=(',', ':')) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(records, separators=(',', ':'), sort_keys=True) + '\n')
         return
     check((body, records) == ((HERE / 'body.bin').read_bytes(), json.loads((HERE / 'records.json').read_text())),
           'committed evidence differs')
