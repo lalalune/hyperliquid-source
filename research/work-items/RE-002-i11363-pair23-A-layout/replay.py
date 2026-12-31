@@ -154,10 +154,10 @@ def run(node, emit):
     save('layout.bin',payload,emit)
     save('proof.json',encoded(proof),emit)
     save('candidate.json',encoded(candidate),emit)
-    print(NAME, 'node115', DIGEST)
-    print('two writers agree, raw-equal',len(payload),'bytes in',len(rows),'ranges, no masks')
-    print('PLT/RELA/GOT.PLT triples 278, controls',len(controls))
-    print('candidate only:',len(windows),'objects,',sum(x['size'] for x in windows),'bytes')
+    print(NAME, 'node115', DIGEST, flush=True)
+    print('two writers agree, raw-equal',len(payload),'bytes in',len(rows),'ranges, no masks', flush=True)
+    print('PLT/RELA/GOT.PLT triples 278, controls',len(controls), flush=True)
+    print('candidate only:',len(windows),'objects,',sum(x['size'] for x in windows),'bytes', flush=True)
 
 
 if __name__=='__main__':
