@@ -266,7 +266,7 @@ def main():
               len(h['object_fields']), 'bindings,', h['compiled'], 'low-bit changes rejected')
     print('Six RELATIVE slots, memcpy GLOB_DAT, _Unwind_Resume JUMP_SLOT, four CIEs, six frame programs and two LSDAs checked')
     doc = dict(target_sha256=target.SHA256, records=records, helpers=helpers, slots=SLOTS)
-    for name, content in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin',data)]:
+    for name, content in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin',data)]:
         if sys.argv[1:] == ['--write']:
             (HERE / name).write_bytes(content)
         assert (HERE / name).read_bytes() == content
