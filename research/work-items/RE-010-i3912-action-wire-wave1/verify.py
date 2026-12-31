@@ -494,7 +494,7 @@ def main() -> int:
 
     if args.write:
         bodies_path.write_bytes(body_a)
-        records_path.write_text(json.dumps(records_doc, indent=2) + "\n", encoding="utf-8")
+        records_path.write_text(json.dumps(records_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         log_lines = [
             f"packet=RE-010-i3912-action-wire-wave1",
             f"target_sha256={TARGET_SHA256}",
