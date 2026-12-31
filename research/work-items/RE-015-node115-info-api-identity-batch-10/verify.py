@@ -78,6 +78,15 @@ CONSTANTS = {0x450170: 16, 0x451210: 16, 0x458D50: 8, 0x459010: 8}
 JUMPS, WEIGHTS, REQUESTS = 0x616438, 0x618238, 55
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Object:
     """Sections and relocations of one relocatable ELF file."""
 
@@ -321,7 +330,7 @@ def main():
         doc, body = generate(node, args.target_dir)
         (HERE / "bodies.bin").write_bytes(body)
         (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_223_0204)
     body = (HERE / "bodies.bin").read_bytes()
     check(doc, body, node)
     if args.rebuild:
