@@ -311,7 +311,7 @@ def main():
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     report, pending, profiles, _ = review()
-    for name, text in [('review.json', json.dumps(report, indent=2) + '\n'), ('remaining.tsv', pending),
+    for name, text in [('review.json', json.dumps(report, indent=2, sort_keys=True) + '\n'), ('remaining.tsv', pending),
                        ('profiles.tsv', profiles)]:
         if args.write:
             (HERE / name).write_text(text)
