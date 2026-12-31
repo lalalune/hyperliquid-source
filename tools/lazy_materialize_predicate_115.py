@@ -127,6 +127,15 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
                       MASK64)
     if p78 != 0:
         return 0
+    # The flag and five copy destinations are plain str
+    # fields: a pre-existing str-subclass key hash/eq-matches
+    # the name, so the store lands in that slot and the
+    # documented field stays spelled by a key that is not the
+    # field name. Refuse before the attempt, while the
+    # element can still be repaired and retried.
+    for _dst in (FLAG_FIELD,) + tuple(dst for _src, dst in COPY_FIELDS):
+        if any(key == _dst and type(key) is not str for key in elt):
+            raise ValueError("destination key is not an exact str: %s" % _dst)
     if not callable(oracle):
         raise ValueError("oracle is not callable")
     raw = oracle(obj, elt)
