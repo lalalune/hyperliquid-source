@@ -21,6 +21,24 @@ import pathlib
 import struct
 import sys
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1713,7 +1731,7 @@ def arm_table(image):
                 handler = r.a[4]
                 break
         arms.append(dict(index=index, start=start, key=key, handler=handler, rows=rows))
-        skeleton.setdefault(key, []).append(index)
+        _setdefault_strict(skeleton, key, []).append(index)
     names = {}
     for key, members in skeleton.items():
         firsts = [i for i in members if i in SHAPE_FIRST]
@@ -2238,7 +2256,7 @@ def generate(out_dir):
 
     shapes = {}
     for arm in arms:
-        shapes.setdefault(arm["shape"], []).append(arm["index"])
+        _setdefault_strict(shapes, arm["shape"], []).append(arm["index"])
     with (out_dir / "arms.tsv").open("w", newline="\n") as fh:
         fh.write("index\ttag\tarm\tshape\thandler\n")
         for arm in arms:
