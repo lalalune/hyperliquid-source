@@ -13,7 +13,7 @@ from byte_progress import digest, require, compare
 
 
 def encode(x):
-    return (json.dumps(x, separators=(',', ':'))+'\n').encode()
+    return (json.dumps(x, separators=(',', ':'), sort_keys=True)+'\n').encode()
 
 
 def archive():
