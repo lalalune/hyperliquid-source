@@ -190,7 +190,7 @@ def generate(base,objects):
     require([r["index"] for r in rows if r["changed"]]==[436,442,443,445,446], "changed set")
     result = dict(target_sha256=TARGET,records=rows,callers=callers)
     print("node #115",TARGET,"5 symbol corrections, 4 controls, zero byte changes")
-    return {"comparison.json":(json.dumps(result,separators=(",",":"))+"\n").encode()}
+    return {"comparison.json":(json.dumps(result,separators=(",",":"), sort_keys=True)+"\n").encode()}
 
 
 def main():
