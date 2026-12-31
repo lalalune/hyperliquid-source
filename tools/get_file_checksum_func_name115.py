@@ -244,14 +244,14 @@ _NAME_LENS = [0, 1, 2, 3, 4, 8, 16, 32, 64, 128]
 
 
 def _pattern(kind, n):
-    if kind == 0:
+    if (type(kind) is int and kind == 0):
         return "a" * n
-    if kind == 1:
+    if (type(kind) is int and kind == 1):
         return ("0123456789abcdef" * ((n + 15) // 16))[:n]
-    if kind == 2:
+    if (type(kind) is int and kind == 2):
         return "".join(chr(33 + (i * 37 + 11) % 94)
                        for i in range(n))
-    if kind == 3:
+    if (type(kind) is int and kind == 3):
         return ("FileChecksum" * ((n + 11) // 12))[:n]
     return ("Ab9_" * ((n + 3) // 4))[:n]
 
