@@ -16,6 +16,16 @@ import random
 import struct
 import sys
 
+
+def _exact_str(value):
+    # str(b'abc') is the repr "b'abc'", so a bytes field
+    # reads as text it does not spell instead of refusing
+    # like any other non-text field.
+    if type(value) in (bytes, bytearray, memoryview):
+        raise TypeError('text field is not exact text')
+    return str(value)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -210,7 +220,7 @@ def field_text(f):
         if index is not None:
             s += f'+{REGS[index]}*{scale}'
         return s + f'{disp:+#x}]'
-    return str(f)
+    return _exact_str(f)
 
 
 def modrm(img, p, rex):
