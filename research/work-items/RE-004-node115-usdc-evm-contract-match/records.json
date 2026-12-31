@@ -1,0 +1,825 @@
+{
+  "target": "node115",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (x86_64-unknown-linux-gnu)",
+  "profile": {
+    "opt_level": 3,
+    "overflow_checks": true,
+    "lto": "thin",
+    "l1_codegen_units": 256,
+    "rustflags": "-C linker=true -C save-temps"
+  },
+  "bodies_sha256": "3250a8e277e759ea289ac212cb3a55a5b3502012ce613e13a8c84bcac31dd582",
+  "models": [
+    {
+      "id": "node115-fp-orderbook-p03-usdc-evm-contract-55c86c0",
+      "address": "0x55c86c0",
+      "end": "0x55c8c5f",
+      "component": "assets",
+      "label": "Assets: set or unset the USDC EVM contract of spot token 0 on full Exchange layout (totals +0x14d8, locked +0x4dd8; zero-address unset with hold check, in-use scan over 0x158-byte tokens, system-address total moved through three apply_delta calls, locked i64::MAX) (0x55c86c0, l1/src/spot_meta.rs)",
+      "symbol": "^_ZN2l19spot_meta4Exch21set_usdc_evm_contract17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+      "compiled_symbol": "_ZN2l19spot_meta4Exch21set_usdc_evm_contract17h2e25c433bb3dd798E",
+      "bytes": 1439,
+      "raw_equal": 1341,
+      "relocation_bytes": 112,
+      "non_relocation_bytes": 1327,
+      "equal_non_relocation_bytes": 1327,
+      "source_offset": 0,
+      "source_length": 1439,
+      "source_body_sha256": "a2f39f44d08ff3e39a819c0b38360b21e07fbd10ba7fcced7f7be78f16cc100b",
+      "target_body_sha256": "99c6e0e1272c473a81be8a235bbb3f1465313e0c81500b3c5c95118733551658",
+      "unwind": {
+        "verdict": "equal",
+        "checks": [
+          "code outside relocation fields True",
+          "range equal",
+          "cfa equal",
+          "cie equal",
+          "personality equal",
+          "lsda equal",
+          "types equal",
+          "result equal"
+        ]
+      },
+      "fields": [
+        {
+          "offset": 46,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI5_0",
+          "target": "0x450f20",
+          "referent_kind": "rodata-constant"
+        },
+        {
+          "offset": 177,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.8327f39d902f007110007b7d4f6d12ac.3",
+          "target": "0x64768d8",
+          "referent_kind": "panic-location",
+          "location": "l1/src/spot_meta.rs:119:33"
+        },
+        {
+          "offset": 183,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "slot": "0x64df830",
+          "target": "0x1680c10"
+        },
+        {
+          "offset": 225,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN2l19spot_meta15hold_fits_total17h9402587765ab6afdE",
+          "slot": "0x64e64a0",
+          "target": "0x3bf4fa0"
+        },
+        {
+          "offset": 279,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hb01c3f85adda5535E.llvm.4722884373188530288",
+          "target": "0x4ef4560"
+        },
+        {
+          "offset": 333,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h18426a77acbd6950E.llvm.14177292033774965880",
+          "target": "0x4eff000"
+        },
+        {
+          "offset": 487,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.8327f39d902f007110007b7d4f6d12ac.1",
+          "target": "0x7bc2d5",
+          "referent_kind": "rodata-string",
+          "text": "Address is already used as EVM contract"
+        },
+        {
+          "offset": 526,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.8327f39d902f007110007b7d4f6d12ac.5",
+          "target": "0x92a240",
+          "referent_kind": "rodata-string",
+          "text": "must unset usdc evm contract first"
+        },
+        {
+          "offset": 555,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.8327f39d902f007110007b7d4f6d12ac.0",
+          "target": "0x92a21f",
+          "referent_kind": "rodata-string",
+          "text": "unable to unset usdc evm contract"
+        },
+        {
+          "offset": 611,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h9e9c6bc736a5a056E",
+          "target": "0x4716cc0"
+        },
+        {
+          "offset": 617,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".data._ZN2l19spot_meta10EMPTY_USER17hc45ef78214d605d3E",
+          "target": "0x64fd9a8"
+        },
+        {
+          "offset": 645,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN2l19spot_meta10EMPTY_USER17hc45ef78214d605d3E",
+          "target": "0x64fd958"
+        },
+        {
+          "offset": 853,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h19ae0af1d36fd30dE",
+          "target": "0x582c250"
+        },
+        {
+          "offset": 881,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11apply_delta17h271c3ba869011b68E",
+          "target": "0x3bfa910"
+        },
+        {
+          "offset": 910,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11ring_search17hc88ee1fd1557a56aE",
+          "target": "0x45584b0"
+        },
+        {
+          "offset": 1076,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hb01c3f85adda5535E.llvm.4722884373188530288",
+          "target": "0x4ef4560"
+        },
+        {
+          "offset": 1128,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h18426a77acbd6950E.llvm.14177292033774965880",
+          "target": "0x4eff000"
+        },
+        {
+          "offset": 1202,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h19ae0af1d36fd30dE",
+          "target": "0x582c250"
+        },
+        {
+          "offset": 1247,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11apply_delta17h271c3ba869011b68E",
+          "target": "0x3bfa910"
+        },
+        {
+          "offset": 1288,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11apply_delta17h271c3ba869011b68E",
+          "target": "0x3bfa910"
+        },
+        {
+          "offset": 1319,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11apply_delta17h271c3ba869011b68E",
+          "target": "0x3bfa910"
+        },
+        {
+          "offset": 1359,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN2l19spot_meta10EMPTY_USER17hc45ef78214d605d3E",
+          "target": "0x64fd958"
+        },
+        {
+          "offset": 1381,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".data._ZN2l19spot_meta10EMPTY_USER17hc45ef78214d605d3E",
+          "target": "0x64fd9a8"
+        },
+        {
+          "offset": 1388,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.8327f39d902f007110007b7d4f6d12ac.7",
+          "target": "0x6476b20",
+          "referent_kind": "vtable"
+        },
+        {
+          "offset": 1395,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.8327f39d902f007110007b7d4f6d12ac.9",
+          "target": "0x6476b48",
+          "referent_kind": "panic-location",
+          "location": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20"
+        },
+        {
+          "offset": 1414,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "slot": "0x64df9f0",
+          "target": "0x5c87d50"
+        },
+        {
+          "offset": 1429,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.8327f39d902f007110007b7d4f6d12ac.4",
+          "target": "0x64768f0",
+          "referent_kind": "panic-location",
+          "location": "l1/src/spot_meta.rs:125:37"
+        },
+        {
+          "offset": 1435,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "slot": "0x64df830",
+          "target": "0x1680c10"
+        }
+      ]
+    },
+    {
+      "id": "node115-re004-usdc-evm-contract-55c8120",
+      "address": "0x55c8120",
+      "end": "0x55c86bf",
+      "component": "assets",
+      "label": "Assets: set or unset the USDC EVM contract of spot token 0 on compact Exchange layout (totals +0x968, locked +0x4268; exact twin of 0x55c86c0) (0x55c8120, l1/src/spot_meta.rs)",
+      "symbol": "^_ZN2l19spot_meta11ExchCompact29set_usdc_evm_contract_compact17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+      "compiled_symbol": "_ZN2l19spot_meta11ExchCompact29set_usdc_evm_contract_compact17h6822d35375cd832aE",
+      "bytes": 1439,
+      "raw_equal": 1341,
+      "relocation_bytes": 112,
+      "non_relocation_bytes": 1327,
+      "equal_non_relocation_bytes": 1327,
+      "source_offset": 1439,
+      "source_length": 1439,
+      "source_body_sha256": "0c7d0a35f21a36e6d787b1915007988b7426c722a558dbf585681f4b987535cd",
+      "target_body_sha256": "55559ac7f29456a98903b302f79aa1ed7dcd53f779a4c068848d100a4aaf7e59",
+      "unwind": {
+        "verdict": "equal",
+        "checks": [
+          "code outside relocation fields True",
+          "range equal",
+          "cfa equal",
+          "cie equal",
+          "personality equal",
+          "lsda equal",
+          "types equal",
+          "result equal"
+        ]
+      },
+      "fields": [
+        {
+          "offset": 46,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI0_0",
+          "target": "0x450f20",
+          "referent_kind": "rodata-constant"
+        },
+        {
+          "offset": 177,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.8327f39d902f007110007b7d4f6d12ac.3",
+          "target": "0x64768d8",
+          "referent_kind": "panic-location",
+          "location": "l1/src/spot_meta.rs:119:33"
+        },
+        {
+          "offset": 183,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "slot": "0x64df830",
+          "target": "0x1680c10"
+        },
+        {
+          "offset": 225,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN2l19spot_meta15hold_fits_total17h9402587765ab6afdE",
+          "slot": "0x64e64a0",
+          "target": "0x3bf4fa0"
+        },
+        {
+          "offset": 279,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hb01c3f85adda5535E.llvm.4722884373188530288",
+          "target": "0x4ef4560"
+        },
+        {
+          "offset": 333,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h18426a77acbd6950E.llvm.14177292033774965880",
+          "target": "0x4eff000"
+        },
+        {
+          "offset": 487,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.8327f39d902f007110007b7d4f6d12ac.1",
+          "target": "0x7bc2d5",
+          "referent_kind": "rodata-string",
+          "text": "Address is already used as EVM contract"
+        },
+        {
+          "offset": 526,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.8327f39d902f007110007b7d4f6d12ac.5",
+          "target": "0x92a240",
+          "referent_kind": "rodata-string",
+          "text": "must unset usdc evm contract first"
+        },
+        {
+          "offset": 555,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.8327f39d902f007110007b7d4f6d12ac.0",
+          "target": "0x92a21f",
+          "referent_kind": "rodata-string",
+          "text": "unable to unset usdc evm contract"
+        },
+        {
+          "offset": 611,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h9e9c6bc736a5a056E",
+          "target": "0x4716cc0"
+        },
+        {
+          "offset": 617,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".data._ZN2l19spot_meta10EMPTY_USER17hc45ef78214d605d3E",
+          "target": "0x64fd9a8"
+        },
+        {
+          "offset": 645,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN2l19spot_meta10EMPTY_USER17hc45ef78214d605d3E",
+          "target": "0x64fd958"
+        },
+        {
+          "offset": 853,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h19ae0af1d36fd30dE",
+          "target": "0x582c250"
+        },
+        {
+          "offset": 881,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11apply_delta17h271c3ba869011b68E",
+          "target": "0x3bfa910"
+        },
+        {
+          "offset": 910,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11ring_search17hc88ee1fd1557a56aE",
+          "target": "0x45584b0"
+        },
+        {
+          "offset": 1076,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hb01c3f85adda5535E.llvm.4722884373188530288",
+          "target": "0x4ef4560"
+        },
+        {
+          "offset": 1128,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h18426a77acbd6950E.llvm.14177292033774965880",
+          "target": "0x4eff000"
+        },
+        {
+          "offset": 1202,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h19ae0af1d36fd30dE",
+          "target": "0x582c250"
+        },
+        {
+          "offset": 1247,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11apply_delta17h271c3ba869011b68E",
+          "target": "0x3bfa910"
+        },
+        {
+          "offset": 1288,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11apply_delta17h271c3ba869011b68E",
+          "target": "0x3bfa910"
+        },
+        {
+          "offset": 1319,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11apply_delta17h271c3ba869011b68E",
+          "target": "0x3bfa910"
+        },
+        {
+          "offset": 1359,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN2l19spot_meta10EMPTY_USER17hc45ef78214d605d3E",
+          "target": "0x64fd958"
+        },
+        {
+          "offset": 1381,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".data._ZN2l19spot_meta10EMPTY_USER17hc45ef78214d605d3E",
+          "target": "0x64fd9a8"
+        },
+        {
+          "offset": 1388,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.8327f39d902f007110007b7d4f6d12ac.7",
+          "target": "0x6476b20",
+          "referent_kind": "vtable"
+        },
+        {
+          "offset": 1395,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.8327f39d902f007110007b7d4f6d12ac.9",
+          "target": "0x6476b48",
+          "referent_kind": "panic-location",
+          "location": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20"
+        },
+        {
+          "offset": 1414,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "slot": "0x64df9f0",
+          "target": "0x5c87d50"
+        },
+        {
+          "offset": 1429,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.8327f39d902f007110007b7d4f6d12ac.4",
+          "target": "0x64768f0",
+          "referent_kind": "panic-location",
+          "location": "l1/src/spot_meta.rs:125:37"
+        },
+        {
+          "offset": 1435,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "slot": "0x64df830",
+          "target": "0x1680c10"
+        }
+      ]
+    },
+    {
+      "id": "node115-re004-usdc-evm-contract-2c552f0",
+      "address": "0x2c552f0",
+      "end": "0x2c5588f",
+      "component": "assets",
+      "label": "Assets: set or unset the USDC EVM contract of spot token 0 on compact Exchange layout (totals +0x968, locked +0x4268; exact twin of 0x55c8120 / 0x55c86c0) (0x2c552f0, l1/src/spot_meta.rs)",
+      "symbol": "^_ZN2l19spot_meta11ExchCompact29set_usdc_evm_contract_compact17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+      "compiled_symbol": "_ZN2l19spot_meta11ExchCompact29set_usdc_evm_contract_compact17h6822d35375cd832aE",
+      "bytes": 1439,
+      "raw_equal": 1331,
+      "relocation_bytes": 112,
+      "non_relocation_bytes": 1327,
+      "equal_non_relocation_bytes": 1327,
+      "source_offset": 1439,
+      "source_length": 1439,
+      "source_body_sha256": "0c7d0a35f21a36e6d787b1915007988b7426c722a558dbf585681f4b987535cd",
+      "target_body_sha256": "e56d537609d087ca927ade12095aa1aa085f3550caf38caa9e233ee2f97e735f",
+      "unwind": {
+        "verdict": "equal",
+        "checks": [
+          "code outside relocation fields True",
+          "range equal",
+          "cfa equal",
+          "cie equal",
+          "personality equal",
+          "lsda equal",
+          "types equal",
+          "result equal"
+        ]
+      },
+      "fields": [
+        {
+          "offset": 46,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI0_0",
+          "target": "0x450f20",
+          "referent_kind": "rodata-constant"
+        },
+        {
+          "offset": 177,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.8327f39d902f007110007b7d4f6d12ac.3",
+          "target": "0x64768d8",
+          "referent_kind": "panic-location",
+          "location": "l1/src/spot_meta.rs:119:33"
+        },
+        {
+          "offset": 183,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "slot": "0x64df830",
+          "target": "0x1680c10"
+        },
+        {
+          "offset": 225,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN2l19spot_meta15hold_fits_total17h9402587765ab6afdE",
+          "slot": "0x64e64a0",
+          "target": "0x3bf4fa0"
+        },
+        {
+          "offset": 279,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hb01c3f85adda5535E.llvm.4722884373188530288",
+          "target": "0x2b6e540"
+        },
+        {
+          "offset": 333,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h18426a77acbd6950E.llvm.14177292033774965880",
+          "target": "0x26fe6d0"
+        },
+        {
+          "offset": 487,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.8327f39d902f007110007b7d4f6d12ac.1",
+          "target": "0x7bc2d5",
+          "referent_kind": "rodata-string",
+          "text": "Address is already used as EVM contract"
+        },
+        {
+          "offset": 526,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.8327f39d902f007110007b7d4f6d12ac.5",
+          "target": "0x60e626",
+          "referent_kind": "rodata-string",
+          "text": "must unset usdc evm contract first"
+        },
+        {
+          "offset": 555,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.8327f39d902f007110007b7d4f6d12ac.0",
+          "target": "0x60e605",
+          "referent_kind": "rodata-string",
+          "text": "unable to unset usdc evm contract"
+        },
+        {
+          "offset": 611,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h9e9c6bc736a5a056E",
+          "target": "0x4716cc0"
+        },
+        {
+          "offset": 617,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".data._ZN2l19spot_meta10EMPTY_USER17hc45ef78214d605d3E",
+          "target": "0x64fd9a8"
+        },
+        {
+          "offset": 645,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN2l19spot_meta10EMPTY_USER17hc45ef78214d605d3E",
+          "target": "0x64fd958"
+        },
+        {
+          "offset": 853,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h19ae0af1d36fd30dE",
+          "target": "0x26f6bd0"
+        },
+        {
+          "offset": 881,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11apply_delta17h271c3ba869011b68E",
+          "target": "0x3bfa910"
+        },
+        {
+          "offset": 910,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11ring_search17hc88ee1fd1557a56aE",
+          "target": "0x45584b0"
+        },
+        {
+          "offset": 1076,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hb01c3f85adda5535E.llvm.4722884373188530288",
+          "target": "0x2b6e540"
+        },
+        {
+          "offset": 1128,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h18426a77acbd6950E.llvm.14177292033774965880",
+          "target": "0x26fe6d0"
+        },
+        {
+          "offset": 1202,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h19ae0af1d36fd30dE",
+          "target": "0x26f6bd0"
+        },
+        {
+          "offset": 1247,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11apply_delta17h271c3ba869011b68E",
+          "target": "0x3bfa910"
+        },
+        {
+          "offset": 1288,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11apply_delta17h271c3ba869011b68E",
+          "target": "0x3bfa910"
+        },
+        {
+          "offset": 1319,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN2l19spot_meta11apply_delta17h271c3ba869011b68E",
+          "target": "0x3bfa910"
+        },
+        {
+          "offset": 1359,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data._ZN2l19spot_meta10EMPTY_USER17hc45ef78214d605d3E",
+          "target": "0x64fd958"
+        },
+        {
+          "offset": 1381,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".data._ZN2l19spot_meta10EMPTY_USER17hc45ef78214d605d3E",
+          "target": "0x64fd9a8"
+        },
+        {
+          "offset": 1388,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.8327f39d902f007110007b7d4f6d12ac.7",
+          "target": "0x6476b20",
+          "referent_kind": "vtable"
+        },
+        {
+          "offset": 1395,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.8327f39d902f007110007b7d4f6d12ac.9",
+          "target": "0x6476b48",
+          "referent_kind": "panic-location",
+          "location": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20"
+        },
+        {
+          "offset": 1414,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "slot": "0x64df9f0",
+          "target": "0x5c87d50"
+        },
+        {
+          "offset": 1429,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.8327f39d902f007110007b7d4f6d12ac.4",
+          "target": "0x64768f0",
+          "referent_kind": "panic-location",
+          "location": "l1/src/spot_meta.rs:125:37"
+        },
+        {
+          "offset": 1435,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "slot": "0x64df830",
+          "target": "0x1680c10"
+        }
+      ]
+    }
+  ],
+  "referents": {
+    "RawTable::find": {
+      "node_address": "0x4eff000",
+      "node_bytes": 316,
+      "built_bytes": 316,
+      "non_reloc_diffs": 0,
+      "basis": "equal-body",
+      "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h18426a77acbd6950E.llvm.14177292033774965880"
+    },
+    "IndexMap::hash": {
+      "node_address": "0x4ef4560",
+      "node_bytes": 363,
+      "built_bytes": 355,
+      "non_reloc_diffs": -1,
+      "basis": "different-body",
+      "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hb01c3f85adda5535E.llvm.4722884373188530288"
+    },
+    "IndexMap::get": {
+      "node_address": "0x4716cc0",
+      "node_bytes": 205,
+      "built_bytes": 213,
+      "non_reloc_diffs": -1,
+      "basis": "different-body",
+      "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h6e434f7dfcabd386E"
+    },
+    "Entry::or_default": {
+      "node_address": "0x582c250",
+      "node_bytes": 164,
+      "built_bytes": 164,
+      "non_reloc_diffs": 27,
+      "basis": "different-body",
+      "symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h19ae0af1d36fd30dE"
+    },
+    "l1::spot_meta::apply_delta": {
+      "node_address": "0x3bfa910",
+      "node_bytes": 761,
+      "built_bytes": 35,
+      "non_reloc_diffs": -1,
+      "basis": "stand-in",
+      "symbol": "_ZN2l19spot_meta11apply_delta17h271c3ba869011b68E"
+    },
+    "l1::spot_meta::hold_fits_total": {
+      "node_address": "0x3bf4fa0",
+      "node_bytes": 378,
+      "built_bytes": 36,
+      "non_reloc_diffs": -1,
+      "basis": "stand-in",
+      "symbol": "_ZN2l19spot_meta15hold_fits_total17h9402587765ab6afdE"
+    },
+    "l1::spot_meta::ring_search": {
+      "node_address": "0x45584b0",
+      "node_bytes": 289,
+      "built_bytes": 5,
+      "non_reloc_diffs": -1,
+      "basis": "stand-in",
+      "symbol": "_ZN2l19spot_meta11ring_search17hc88ee1fd1557a56aE"
+    },
+    "core::option::unwrap_failed": {
+      "node_address": "0x1680c10",
+      "got_slot": "0x64df830",
+      "basis": "sysroot"
+    },
+    "std::sys::sync::once::futex::Once::call": {
+      "node_address": "0x5c87d50",
+      "got_slot": "0x64df9f0",
+      "basis": "sysroot"
+    }
+  }
+}

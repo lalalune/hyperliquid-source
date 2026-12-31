@@ -45,7 +45,11 @@ class UsdcEvmContract115(unittest.TestCase):
         self.assertIn("built 1450 frame 0x98", log)
         self.assertIn(rec["source_body_sha256"], log)
         windows = {w["id"]: w for w in byte_progress.load_registry(REPO)["windows"]}
-        w = windows[WID]
+        live = windows[WID]
+        self.assertEqual((live["start"], live["end"], live["component"]), (START, END, "assets"))
+        w = live
+        while "comparison_mode" not in w and "prior_candidate" in w:
+            w = w["prior_candidate"]
         self.assertEqual((w["start"], w["end"], w["comparison_mode"], w["component"]), (START, END, "extent-mismatch", "assets"))
         self.assertIn("unmatched same-extent candidate", w["label"])
         self.assertEqual((w["source"]["length"], w["source"]["body_sha256"]), (len(body), rec["source_body_sha256"]))
