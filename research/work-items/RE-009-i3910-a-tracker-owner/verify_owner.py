@@ -164,7 +164,7 @@ def main():
         check(not SHARD.exists(), "shard exists")
         subprocess.run(["python3", "tools/byte_window_overlaps.py"], cwd=ROOT, check=True)
         for file, value in [(archive, report), (SHARD, shard(report))]:
-            file.write_text(json.dumps(value, indent=2) + "\n")
+            file.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
         blob.write_text(raw.hex() + "\n")
     else:
         saved = json.loads(archive.read_bytes())
