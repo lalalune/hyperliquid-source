@@ -126,7 +126,7 @@ for a,(name,body,fields) in first.items():
                         source="compiler.hex",offset=len(blob),source_length=size,source_sha256=sha(body),
                         dependency="rust-core",label=name,raw_match=body==t,fields=fields,comparison=result))
     blob += body
-for file,text in [("compiler.hex",blob.hex()),("records.json",json.dumps(records,indent=2))]:
+for file,text in [("compiler.hex",blob.hex()),("records.json",json.dumps(records,indent=2, sort_keys=True))]:
     if "--record" in sys.argv:
         (q/file).write_text(text+"\n")
     require((q/file).read_text()==text+"\n", "record drift")
