@@ -194,7 +194,7 @@ def main():
                     'test_evm_i3918_remaining_relocations_115.py'], cwd=ROOT, check=True)
     print(json.dumps({'target_sha256': mod.TARGET_SHA256,
                       'focus': {k: v for k, v in result.items() if k != 'rows'},
-                      'historical_summary': comparison['summary']}, indent=2))
+                      'historical_summary': comparison['summary']}, indent=2), flush=True)
 
 
 if __name__ == '__main__':
