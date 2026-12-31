@@ -1174,6 +1174,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
     args = ap.parse_args()
+    if not Path(args.out).parts:
+        ap.error('--out must not be empty')
     img = load()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
