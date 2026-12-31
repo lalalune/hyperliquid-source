@@ -78,6 +78,19 @@ import struct
 import sys
 from pathlib import Path
 
+
+import hashlib as _hashlib
+
+def _exact_hashlib_new(name, value, *args, **kwargs):
+    # hashlib.sha256(bytearray/memoryview) digests a mutable
+    # respelling of the evidence bytes, so a buffer that can
+    # change under the reader reads as the exact bytes it
+    # does not spell. Evidence digests are over exact bytes.
+    if type(value) is not bytes:
+        raise TypeError('digest input is not exact bytes')
+    return _hashlib.new(name, value, *args, **kwargs)
+
+
 ROOT = Path(os.path.abspath(__file__)).parent.parent
 REPO = ROOT
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
@@ -863,7 +876,7 @@ def _require(cond, msg):
 
 
 def sha256(b):
-    return hashlib.sha256(b).hexdigest()
+    return _exact_hashlib_new('sha256', b).hexdigest()
 
 
 def text_bytes(data, va_start, va_end):
