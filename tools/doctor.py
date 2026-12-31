@@ -9,6 +9,33 @@ import subprocess
 import sys
 
 
+def _exact_splitlines(value):
+    # str.splitlines() also breaks on CR, CRLF, VT, FF and
+    # Unicode line separators, so a respelled line ending
+    # reads as lines it does not spell. Evidence lines end
+    # with LF only; anything else refuses.
+    if type(value) is str:
+        if any(c in value for c in '\r\v\f\x1c\x1d\x1e\x85\u2028\u2029'):
+            raise ValueError('line ending is not exact LF')
+        if not value:
+            return []
+        parts = value.split('\n')
+        if value.endswith('\n'):
+            parts.pop()
+        return parts
+    if type(value) is bytes:
+        if any(c in value for c in (b'\r', b'\v', b'\f')):
+            raise ValueError('line ending is not exact LF')
+        if not value:
+            return []
+        parts = value.split(b'\n')
+        if value.endswith(b'\n'):
+            parts.pop()
+        return parts
+    raise TypeError('splitlines needs exact str/bytes')
+
+
+
 # One identity table for every discovered tool. A probe used to accept any
 # program that exited 0 (a silent shim, an unrelated binary renamed to
 # `git`, LLVM objdump mentioning "GNU", GNU readelf answering for objdump),
@@ -54,7 +81,7 @@ _JAVA_PICKED_UP = re.compile(
 
 
 def _identity_lines(name, text):
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    lines = [line.strip() for line in _exact_splitlines(text) if line.strip()]
     if name == 'java':
         while lines and _JAVA_PICKED_UP.match(lines[0]):
             lines.pop(0)
