@@ -282,7 +282,7 @@ def main():
               "raw equal, all byte changes rejected")
     for row in report["excluded"]:
         print(hex(row["start"]), len(row["code"])//2, "against", row["size"], "excluded")
-    for path, body in [("records.json", json.dumps(report, indent=2)+"\n"), ("rebuilt.hex", text)]:
+    for path, body in [("records.json", json.dumps(report, indent=2, sort_keys=True)+"\n"), ("rebuilt.hex", text)]:
         if args.write:
             (HERE/path).write_text(body)
         require((HERE/path).read_text() == body, path)
