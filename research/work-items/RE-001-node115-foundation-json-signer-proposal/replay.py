@@ -138,7 +138,7 @@ def compare(t, target, frames, directory):
         assert all(helpers[hex(x)]['qualified'] for x in checks)
         if a == SIGN_MAP:
             assert helpers['0x421a240']['qualified'] and helpers['0x3f4c5c0']['qualified']
-        print('cleanup', hex(EXPECTED[a][first]), hex(EXPECTED[a][wrong_index]))
+        print('cleanup', hex(EXPECTED[a][first]), hex(EXPECTED[a][wrong_index]), flush=True)
         symbol, = census.demangle([fn[0]])
         f, = [f for f in frames if f['start'] == a]
         assert f['end'] == a + len(body)
@@ -151,9 +151,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         pos = rel[first]['offset']
         for idx in (wrong_index, 14 if a == PROPOSALS else first + 7):
@@ -163,7 +163,7 @@ def compare(t, target, frames, directory):
             try:
                 resolve(t, a, wrong, rel)
             except AssertionError:
-                print('rejected alternate drop', hex(EXPECTED[a][idx]), 'at', hex(a+pos))
+                print('rejected alternate drop', hex(EXPECTED[a][idx]), 'at', hex(a+pos), flush=True)
             else:
                 raise AssertionError('accepted incorrect cleanup')
         for r in rel:
@@ -205,7 +205,7 @@ def edges(t, target):
         (0x3764c00, 0x3765010, 0x3d95770),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for base, site, text in [
         (0x3fe72a0, 0x3fe7744, b'user_to_multi_sig_signers'),
         (0x4084aa0, 0x40850ee, b'authorizedUsers'),
@@ -220,7 +220,7 @@ def edges(t, target):
         addr = site + 7 + struct.unpack('<i', t.read(site+3, 4))[0]
         value = t.rel.get(addr, addr)
         assert t.read(value, len(text)) == text, hex(site)
-        print(hex(site), hex(value), text.decode())
+        print(hex(site), hex(value), text.decode(), flush=True)
     for a, site, op, arg in [
         (SIGN_MAP, 0x373a4c5, 'imul', 'rcx, rbx, 0x38'),
         (SIGN_MAP, 0x373a519, 'je', '0x373a611'),
@@ -234,7 +234,7 @@ def edges(t, target):
         (0x43bc8a0, 0x43bc8cc, 'mov', 'r9d, 0xa0'),
     ]:
         assert any(p == site and i == op and operand == arg for p, _, i, operand in ins(a)), hex(site)
-        print(hex(site), op, arg)
+        print(hex(site), op, arg, flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -245,7 +245,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -257,7 +257,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
