@@ -160,7 +160,7 @@ def build_records():
         toml = neg / 'Cargo.toml'
         rel = 'path = "../../../../src/node115-base/vendor/chrono-0.4.38"'
         require(toml.read_text().count(rel) == 1, 'chrono path dependency')
-        toml.write_text(toml.read_text().replace(rel, 'path = ' + json.dumps(str(ROOT / 'src/node115-base/vendor/chrono-0.4.38'))))
+        toml.write_text(toml.read_text().replace(rel, 'path = ' + json.dumps(str(ROOT / 'src/node115-base/vendor/chrono-0.4.38'), sort_keys=True)))
         main = neg / 'src/main.rs'
         text = main.read_text()
         for a, b in NEGATIVE:
@@ -236,7 +236,7 @@ def main():
                   toolchain='rustc 1.95.0, opt-level=3, overflow-checks, lto=thin, codegen objects via -C save-temps',
                   crates='serde 1.0.229, rmp-serde 1.3.0, tikv-jemallocator 0.6.0, chrono 0.4.38 (vendored path) (harness/Cargo.lock)',
                   negative_control=negative, records=records)
-    out = json.dumps(report, indent=2) + '\n'
+    out = json.dumps(report, indent=2, sort_keys=True) + '\n'
     if mode == ['--write']:
         (HERE / 'rebuilt.hex').write_text(body.hex() + '\n')
         (HERE / 'records.json').write_text(out)
