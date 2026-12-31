@@ -83,13 +83,23 @@ def screen(items):
                      if x["rule"] == "own-location" and x["owner"].startswith("component:"))
     missing = rows(items / "RE-001-node115-identity-gate-scopes/missing.tsv")
     listed = rows(items / "RE-012-i3911-transport-binary-inventory/transport.tsv")
-    selected = {int(x["start"], 16): int(x["bytes"]) for x in listed
-                if x["counted"] == "yes" and "NodeIp" in x["evidence"]}
+    check(len({a[0] for a in anchors}) == len(anchors)
+          and all(a[1] > a[0] for a in anchors), "duplicate anchor")
+    selected = {}
+
+    def add(addr, size):
+        check(size > 0 and addr not in selected, "duplicate NodeIp row")
+        selected[addr] = size
+
+    for x in listed:
+        if x["counted"] == "yes" and "NodeIp" in x["evidence"]:
+            add(int(x["start"], 16), int(x["bytes"]))
     count = len(selected)
     for x in missing:
         if x["component"] == "transport" and "NodeIp" in x["why"]:
-            selected[int(x["address"], 16)] = int(x["bytes"])
-    selected.update({0x4773b90: 862, 0x4783f20: 518})
+            add(int(x["address"], 16), int(x["bytes"]))
+    add(0x4773b90, 862)
+    add(0x4783f20, 518)
     nearby = []
     for addr, size in sorted(selected.items()):
         idx = bisect.bisect_left(anchors, (addr,))
@@ -97,7 +107,8 @@ def screen(items):
             continue
         before, after = anchors[idx-1], anchors[idx]
         gap = after[0]-before[1]-size
-        if before[2] == after[2] and 0 <= gap <= 20000:
+        if (before[2] == after[2] and before[1] <= addr
+                and addr + size <= after[0] and 0 <= gap <= 20000):
             nearby.append([hex(addr), before[2], hex(before[0]), hex(after[0]), gap])
     return dict(own_location_anchors=len(anchors), counted_NodeIp=count,
                 additional_NodeIp=len(selected)-count-2, brackets=nearby)
