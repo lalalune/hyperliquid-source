@@ -89,6 +89,11 @@ def element_visit_reset(obj, visit):
     # zeroed 0x00 would be gone, yet success was reported.
     # Re-check the exact offsets before the reset store.
     _check_exact_offsets(obj)
+    # A visit may also rewrite the begin value itself: the
+    # routine never writes +0x08 and stores the original begin
+    # at +0x10 so the range is empty, so restore begin too or
+    # success is reported over a still-non-empty range.
+    obj[0x08] = begin
     obj[0x10] = begin
     return visited
 
