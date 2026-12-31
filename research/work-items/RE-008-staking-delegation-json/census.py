@@ -214,7 +214,7 @@ def main():
         for ref in r["references"]:
             if ref.get("qualified") is False:
                 print("  gap", ref["destination"], ref["compiled_size"], "/", ref["native_size"])
-    doc = json.dumps(dict(target_sha256=state.SHA, records=rows), indent=2) + "\n"
+    doc = json.dumps(dict(target_sha256=state.SHA, records=rows), indent=2, sort_keys=True) + "\n"
     for name, content in (("bodies.bin", bodies), ("census.json", doc.encode())):
         if args.write:
             (HERE/name).write_bytes(content)
