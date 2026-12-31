@@ -138,7 +138,7 @@ def summarize(rows):
 def main():
     rows = build()
     summary = summarize(rows)
-    print(json.dumps(summary, indent=1))
+    print(json.dumps(summary, indent=1, sort_keys=True))
     if '--write' in sys.argv:
         with (PKT / 'referents.tsv').open('w') as f:
             f.write('\t'.join(rows[0]) + '\n')
@@ -148,7 +148,7 @@ def main():
             f.write('\t'.join(build.reverse[0]) + '\n')
             for r in build.reverse:
                 f.write('\t'.join(str(v) for v in r.values()) + '\n')
-        (PKT / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
+        (PKT / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
 
 
 if __name__ == '__main__':
