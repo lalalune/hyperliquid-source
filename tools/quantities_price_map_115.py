@@ -2433,7 +2433,7 @@ def build(out, counts, sample):
     summary = dict(cases=total, negative_controls=len(found), negative_detected=detected, equivalent=len(found) - detected - unexplained,
                    unexplained=unexplained)
     with open(out / "measure.json", "w", encoding="utf-8", newline="\n") as handle:
-        json.dump(summary, handle, indent=1, sort_keys=True)
+        json.dump(summary, handle, indent=1, sort_keys=True, allow_nan=False)
         handle.write("\n")
     return summary
 
@@ -2462,7 +2462,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)
     summary = build(args.out, COUNTS, SAMPLE)
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     return 1 if summary["unexplained"] else 0
 
 
