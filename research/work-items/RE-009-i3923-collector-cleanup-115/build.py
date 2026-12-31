@@ -16,7 +16,9 @@ def clean(name):
 def extract(obj, sec, offset, size):
     fields = []
     for at, (kind, sym, add) in sorted(obj.relocations(sec).items()):
-        if offset <= at < offset + size:
+        if at < offset + size and at + 4 > offset:
+            if kind not in (2, 4, 9) or at < offset or at + 4 > offset + size:
+                raise ValueError("relocation crosses function extent")
             label, _, section, _, _ = obj.syms[sym]
             fields.append([at-offset, kind, add, clean(obj.text(label) or obj.section_name(section))])
     frame = obj.frame(sec, offset)
@@ -45,6 +47,8 @@ def compile_case(root, units):
                         definitions.setdefault(clean(name), []).append((obj, sec, offset, size))
 
         def fetch(name):
+            if name not in definitions:
+                raise ValueError("missing function " + name)
             versions = [extract(*f) for f in definitions[name]]
             if not versions or any(x != versions[0] for x in versions):
                 raise ValueError("ambiguous function " + name)
