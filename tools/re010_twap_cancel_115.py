@@ -327,7 +327,11 @@ def file_offset(secs, va, size, data_length):
     # (size=True reads one byte) the caller never named as ints.
     demand(type(va) is int and type(size) is int and va >= 0 and size > 0,
            'invalid VA interval')
-    matches = [s for s in secs if s['type'] != 8 and s['address'] <= va
+    # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+    # debug) is not mapped at its sh_addr, so resolving a VA
+    # through it fabricates bytes for unmapped memory (cf.
+    # the flags & 2 gate in sibling VA-mapping helpers).
+    matches = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2 and s['address'] <= va
                and va + size <= s['address'] + s['size']]
     demand(len(matches) == 1, 'VA interval is absent, ambiguous, or NOBITS')
     sec = matches[0]
