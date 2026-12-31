@@ -130,12 +130,12 @@ def serialize_map(entries, prefix="", delimiter="; ",
             entry.get("flags", _MISSING),
             entry.get("type", _MISSING),
             opts_plus04, opts_plus28,
-            entry.get("rec_d9_bit0", False),
-            entry.get("rec_d9_bit7", False))
+            entry.get("rec_d9_bit0", _MISSING),
+            entry.get("rec_d9_bit7", _MISSING))
         if outcome == SKIP:
             continue
         # The serializer Status code is one byte: 256 reads as OK.
-        error = _exact(entry.get("serialize_error", 0),
+        error = _exact(entry.get("serialize_error", _MISSING),
                        "serialize status") & 0xFF
         if error != 0:
             return error, out
