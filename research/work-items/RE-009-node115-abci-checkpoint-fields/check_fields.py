@@ -305,8 +305,8 @@ def run(out, save=False):
                children=list(children.values()), controls=controls(t, out/'first', objects))
     file = HERE/'records.json'
     shard = ROOT/'research/byte-windows/abci-checkpoint-fields.json'
-    outputs = [(HERE/'bodies.bin', blob), (file, (json.dumps(doc, indent=2)+'\n').encode()),
-               (shard, (json.dumps(registration(records), indent=2)+'\n').encode())]
+    outputs = [(HERE/'bodies.bin', blob), (file, (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()),
+               (shard, (json.dumps(registration(records), indent=2, sort_keys=True)+'\n').encode())]
     for path, content in outputs:
         if save:
             path.write_bytes(content)
