@@ -294,6 +294,56 @@ fn a_token_moves_between_spot_balances_and_survives_a_restart() {
     }
 }
 
+/// RE-010-i11358-spot-perp-fee. Spot is one wei short of the
+/// principal plus fee. The main DEX must cover the entire fee.
+#[test]
+fn a_signed_spot_send_uses_the_full_perpetual_fee_or_nothing() {
+    use hl_node::quote_tokens::QuoteTokenState;
+    use hl_node::trades::{TradeTerms, Trading};
+    use node115_base::bucket_guard::BucketGuard;
+
+    const TO: Address = [8; 20];
+    let body = spot_send(&TO, "USDC", "1");
+    let user = signer(&signed(&body, NOW));
+    for (label, cash, result, spot, dst, cents) in [
+        ("fee-short", 999_999, rejected(0x105), 199_999_999, None, [0, 0]),
+        ("fee-exact", 1_000_000, APPLIED, 99_999_999, Some(100_000_000), [-200, 100]),
+    ] {
+        let dir = Dir::new(label);
+        let mut node = dir.start();
+        let terms = TradeTerms {
+            fee_rates: [0.0; 2],
+            quote_price: 1.0,
+            fee_shares: Vec::new(),
+            fee_remainder: [9; 20],
+            max_withdraw_leverage: 10,
+        };
+        node.perps_mut().trading = Some(Trading::new(terms, BucketGuard::new(1_000), BucketGuard::new(0)));
+        node.set_quote_tokens(Some(QuoteTokenState { status: [(0, 0)].into(), ..Default::default() }));
+        node.credit_spot_user_balance(user, 0, 199_999_999).unwrap();
+        node.perps_mut().balances.insert(user, cash);
+        assert_eq!(run(&mut node, &body, NOW).unwrap(), result, "{label}");
+        let check = |node: &mut NodeEngine| {
+            let remaining = if result == APPLIED { 0 } else { cash };
+            assert_eq!(balances(node, &user), (Some(spot), Some(remaining)), "{label}");
+            assert_eq!(balances(node, &TO), (dst, None), "{label}");
+            assert_eq!([user, TO].map(|u| node.cum_ledger_cents(&u)), cents.map(Some), "{label}");
+            assert_eq!(node.charged_weight(&user), 1);
+        };
+        check(&mut node);
+        let root = node.abci_state_root();
+        node.persist_checkpoint().unwrap();
+        drop(node);
+        let mut node = dir.open();
+        assert_eq!(node.abci_state_root(), root);
+        check(&mut node);
+        // Even a refused payment used the nonce. Replaying it cannot
+        // move either balance or take a second fee.
+        assert_eq!(run(&mut node, &body, NOW).unwrap(), rejected(0xcd));
+        check(&mut node);
+    }
+}
+
 /// RE-004-i3908-quote-token-status: once the engine knows `quote_token_to_status`, a
 /// `spotSend` to a new account pays its fee as #115's `0x2bfc4e0`/`0x2bfbe20` do (one whole
 /// USDC from the sender), an empty map answers `0x105`, and the map survives a restart.

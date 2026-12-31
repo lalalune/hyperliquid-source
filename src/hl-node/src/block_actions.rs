@@ -1942,7 +1942,7 @@ impl Planned {
                 result.map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::SpotSend(request) => {
-                let dex = state.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+                let fees = spot_send::PerpFees::new(state.venue, state.vaults)?;
                 let Staking { spot, native_token, .. } = &mut state.staking;
                 let unpaid = state.l1_validators.unpaid.contains(&signer);
                 // Without a known quote_token_to_status a fee for a new account refuses the block.
@@ -1952,17 +1952,17 @@ impl Planned {
                 let native_price = native_price(*native_token, state.claims, in_pair(state.deployment.as_ref(), state.books));
                 let mainnet = state.chain == ChainName::Mainnet;
                 let mut route = Route { state: state.l1_to_evm.as_mut(), multi_sig: Some(state.multi_sig), mainnet, native_price };
-                let paid = spot_send::send(&dex.clearinghouse, spot, &mut moves, state.token_ids, state.vaults, tokens, (signer, unpaid), &request, &mut route)?;
+                let paid = spot_send::send(fees, spot, &mut moves, state.token_ids, tokens, (signer, unpaid), &request, &mut route)?;
                 if paid == Ok(true) {
                     state.l1_validators.unpaid.remove(&signer);
                 }
                 paid.map_or_else(ActionResult::Rejected, |_| ActionResult::Applied)
             }
             Step::SubAccountSpotSend(request) => {
-                let dex = state.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+                let fees = spot_send::PerpFees::new(state.venue, state.vaults)?;
                 let Staking { spot, native_token, .. } = &mut state.staking;
                 let unpaid = |user: &Address| state.l1_validators.unpaid.contains(user);
-                let tables = (&*state.token_ids, &*state.vaults, &*state.sub_accounts);
+                let tables = (&*state.token_ids, &*state.sub_accounts);
                 // As for `spotSend`: a sender with the unpaid mark pays the fee for a
                 // new account from a quote token, and paying it clears the sender's mark.
                 let quote = state.quote_tokens.as_ref().map(|q| &q.status);
@@ -1970,7 +1970,7 @@ impl Planned {
                 let native_price = native_price(*native_token, state.claims, in_pair(state.deployment.as_ref(), state.books));
                 let mainnet = state.chain == ChainName::Mainnet;
                 let mut route = Route { state: state.l1_to_evm.as_mut(), multi_sig: Some(state.multi_sig), mainnet, native_price };
-                let paid = spot_send::sub_account_send(&dex.clearinghouse, spot, &mut moves, tables, (*native_token, quote, market), unpaid, signer, &request, &mut route)?;
+                let paid = spot_send::sub_account_send(fees, spot, &mut moves, tables, (*native_token, quote, market), unpaid, signer, &request, &mut route)?;
                 if paid == Ok(true) {
                     let from = if request.is_deposit { signer } else { request.account };
                     state.l1_validators.unpaid.remove(&from);

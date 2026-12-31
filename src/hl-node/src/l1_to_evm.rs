@@ -11,7 +11,6 @@ use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 use evm::gas::{ActionFeeError, ActionFeeParent, action_gas_charge, limit_action_fee};
 use evm::system_transactions::{Erc20Transfer, NativeTransfer, TransferData};
 use evm::u256::U256;
-use exchange::orchestrator::PerpDexClearinghouse;
 use node115_base::bucket_guard::BucketGuard;
 
 use crate::cum_ledger::{Move, Moves};
@@ -277,7 +276,7 @@ fn to_wei(units: u64, extra: i8) -> Option<U256> {
 /// The path of `0x2bfd360` for the EVM. The outer error refuses the block, and the inner one is a
 /// #115 tag, which leaves everything as it was. `Ok(Ok(true))` clears the sender's unpaid mark.
 pub(crate) fn transfer(
-    house: &PerpDexClearinghouse,
+    fees: spot_send::PerpFees<'_>,
     spot: &mut SpotClearinghouse,
     moves: &mut Moves,
     (native_token, quote): (Option<usize>, Option<&QuoteTokens>),
@@ -338,7 +337,7 @@ pub(crate) fn transfer(
             Err(ActionFeeError::PriceOverflow) => return Err("#115 panics: the gas price overflows".into()),
         };
         let price = || route.native_price.ok_or("the price of the native token is not known");
-        let fee = usd::activation_fee(house, spot, (user, unpaid), system);
+        let fee = usd::activation_fee(fees.house, spot, (user, unpaid), system);
         let activation = if fee == 0 {
             0
         } else {
@@ -374,7 +373,7 @@ pub(crate) fn transfer(
             };
             // The amount leaves the balance of the sender, not of another payer.
             let sent = if payer == user { amount } else { 0 };
-            match spot_send::pay_fee(house, spot, quote, payer, (token, sent), usd)? {
+            match spot_send::pay_fee(fees, spot, quote, (user, payer), (token, sent), usd)? {
                 Ok((token, wei)) => moves.push(Move::Spot { user: payer, token, wei, debit: true }),
                 Err(tag) => return Ok(Err(tag)),
             }
@@ -555,7 +554,6 @@ mod tests {
     fn transfers_to_the_evm_follow_0x2bfd360() {
         let states: BTreeMap<&str, Vec<&str>> =
             STATES.lines().skip(1).map(|line| line.split('\t').collect::<Vec<_>>()).map(|f| (f[0], f)).collect();
-        let house = PerpDexClearinghouse::default();
         let mut counts = BTreeMap::<&str, usize>::new();
         for line in CASES.lines().skip(1) {
             let f: Vec<&str> = line.split('\t').collect();
@@ -572,12 +570,15 @@ mod tests {
             let system = if native == Some(token) { usd::NATIVE_SYSTEM } else { usd::prefixed(0x20, token as u64) };
             let mut moves = Vec::new();
             let mut route = Route { state: Some(&mut state), multi_sig: Some(&multi_sig), mainnet, native_price: Some(price) };
+            let fees = spot_send::PerpFees {
+                house: &mut Default::default(), vaults: &Default::default(), aggregate: &mut 0,
+            };
             let got = if to == system {
                 let request = ToEvm { user, unpaid: is_unpaid, payer, system, token, amount, data: data(f[5]) };
-                transfer(&house, &mut spot, &mut moves, (native, Some(&quote)), &mut route, request)
+                transfer(fees, &mut spot, &mut moves, (native, Some(&quote)), &mut route, request)
             } else {
                 let tokens = (native, Some(&quote), None);
-                spot_send::settle(&house, &mut spot, &mut moves, &Default::default(), tokens, (user, is_unpaid), to, token, amount, &mut route)
+                spot_send::settle(fees, &mut spot, &mut moves, tokens, (user, is_unpaid), to, token, amount, &mut route)
             };
 
             if let Some(tag) = f[7].strip_prefix("0x") {
@@ -636,6 +637,66 @@ mod tests {
         }
         assert_eq!(counts, [("free account", 7), ("queued", 399), ("refused", 768), ("within the L1", 160)].into());
     }
+
+    /// Selection sees the payer. The class transfer uses the original sender.
+    #[test]
+    fn queue_fee_keeps_the_transfer_even_if_the_other_payer_cannot_pay() {
+        use exchange::orchestrator::PerpDexClearinghouse;
+
+        let cases = include_str!("../../../research/work-items/RE-010-i11358-spot-perp-fee/queue.tsv");
+        let fixture: Vec<_> = STATES.lines().find(|l| l.starts_with("hype_none_quote_poor\t")).unwrap().split('\t').collect();
+        let (user, other, system) = ([0x51; 20], [0x52; 20], usd::prefixed(0x20, 0));
+        let mut counts = [0; 3];
+        for line in cases.lines().skip(1) {
+            let f: Vec<_> = line.split('\t').collect();
+            let Case { mut spot, mut state, native, quote, mainnet, price, multi_sig, .. } = state(&fixture);
+            let payer = list(f[2], ',').next().map(address);
+            let mut house = PerpDexClearinghouse::default();
+            for (who, base) in [(user, f[0]), (other, f[1])] {
+                house.funding.accounts.entry(who).or_default().cross_balance = base.parse().unwrap();
+            }
+            let mut net = 9_000_000;
+            let fees = spot_send::PerpFees { house: &mut house, vaults: &Default::default(), aggregate: &mut net };
+            let mut route = Route { state: Some(&mut state), multi_sig: Some(&multi_sig), mainnet, native_price: Some(price) };
+            let request = ToEvm { user, unpaid: false, payer, system, token: 0, amount: 400_000_000, data: None };
+            let before = spot.clone();
+            let mut moves = Vec::new();
+            let got = transfer(fees, &mut spot, &mut moves, (native, Some(&quote)), &mut route, request);
+            let (index, want) = match f[3] {
+                "ok" => (0, Ok(true)),
+                "0x105" => (1, Err(0x105)),
+                "0x34" => (2, Err(0x34)),
+                _ => panic!("{line}"),
+            };
+            counts[index] += 1;
+            assert_eq!(got, Ok(want), "{line}");
+            for (who, balance) in [(user, f[4]), (other, f[5])] {
+                assert_eq!(house.funding.accounts[&who].cross_balance.to_string(), balance, "{line}");
+            }
+            assert_eq!(net.to_string(), f[6], "{line}");
+            for (who, changes) in [(Some(user), f[7]), (Some(system), f[8]), (payer, f[9])] {
+                if let Some(who) = who {
+                    assert_eq!(rows(&spot, who), after(rows(&before, who), changes), "{line}");
+                }
+            }
+            let collected = spot.token_fees_collected.iter().map(|(t, v)| format!("{t}={v}")).collect::<Vec<_>>();
+            assert_eq!(collected, list(f[10], ',').collect::<Vec<_>>(), "{line}");
+            assert_eq!(state.remaining, remaining(f[11]), "{line}");
+            assert!(state.native.is_empty(), "{line}");
+            if f[12] == "-" {
+                assert!(state.erc20.is_empty() && moves.is_empty(), "{line}");
+            } else {
+                let row: Vec<_> = f[12].split(':').collect();
+                let expected = Erc20Transfer {
+                    token: row[1].parse().unwrap(), wei: wei(row[2]), system_address: address(row[3]),
+                    contract: address(row[4]), user: address(row[5]), data: None,
+                };
+                assert_eq!(state.erc20, [expected], "{line}");
+            }
+        }
+        assert_eq!(counts, [6, 5, 1]);
+    }
+
 
     /// Every row of the packet: `0x2c71eb0` run from its entry until it leaves the EVM.
     #[test]

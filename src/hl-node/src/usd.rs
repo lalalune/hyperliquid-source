@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use action_wire::Address;
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
-use exchange::action_dispatch::account_preparation::{Dex, Ledgers};
+use exchange::action_dispatch::account_preparation::{Book, Dex, Direction, Ledgers};
 use exchange::action_dispatch::accounts::AccountState;
 use exchange::action_dispatch::aliases::{AliasTable, Overrides};
 use exchange::action_dispatch::checks::{DexState, SpotState, TradingState};
@@ -226,17 +226,57 @@ pub(crate) fn handled<'a, R>(
     context: &HandlerContext,
     then: impl FnOnce(&mut Admission<'_>, HandlerResult<HandlerCall<'a>>) -> Result<R, DispatchError>,
 ) -> Result<R, DispatchError> {
+    with_gate(accounts, &mut state, selector, |gate| {
+        let no_lookup = |address, _: &[u8]| Err(DispatchError::InvalidReference(address as usize));
+        let result = gate.handle(action, user, context, no_lookup, |call| call)?;
+        then(gate, result)
+    })
+}
+
+fn with_gate<R>(
+    accounts: &mut AccountState,
+    state: &mut TradingState,
+    selector: &SelectorState,
+    run: impl FnOnce(&mut Admission<'_>) -> R,
+) -> R {
     let mut gate = Admission {
         overrides: Overrides::Tree(&BTreeMap::new()),
         aliases: AliasTable { rows: &[], controls: &[], buckets: &[], seeds: [0; 2] },
         restricted: &BTreeSet::new(),
         selector,
-        state: &mut state,
+        state,
         accounts,
     };
-    let no_lookup = |address, _: &[u8]| Err(DispatchError::InvalidReference(address as usize));
-    let result = gate.handle(action, user, context, no_lookup, |call| call)?;
-    then(&mut gate, result)
+    run(&mut gate)
+}
+
+/// A kind-2 fee calls the class-transfer leg directly (0x2bfdf48 and
+/// 0x2bff869). There is no second action admission or cumLedger movement.
+pub(crate) fn fund_spot_fee(
+    fees: crate::spot_send::PerpFees<'_>,
+    spot: &mut SpotClearinghouse,
+    ledger: Context,
+    user: Address,
+    token: usize,
+    debit: u64,
+) -> Result<Result<(), u16>, String> {
+    let mut accounts = AccountState { weight_ledger: Some(ledger), ..Default::default() };
+    if let Some(vault) = fees.vaults.get(&user) {
+        // Only membership and +0xb7 are read by 0x2a830a3.
+        accounts.vaults.rows.entry(user).or_default().borrow_lend_enabled = vault.borrow_lend_enabled;
+    }
+    accounts.vaults.aggregate = *fees.aggregate;
+    // As in class_transfer, only the secondary counter uses this price.
+    accounts.vaults.price = Some(0.0);
+    accounts.rewards.spot = std::mem::take(spot);
+    let mut book = Ledgers { dexes: vec![Dex { index: 0, token }], ..Default::default() };
+    let result = with_gate(&mut accounts, &mut TradingState::default(), &SelectorState::default(), |gate| {
+        book.transfer(gate, user, 0, Direction::ToSpot, debit)
+    });
+    *spot = accounts.rewards.spot;
+    *fees.aggregate = accounts.vaults.aggregate;
+    put_back(fees.house, accounts.weight_ledger);
+    tagged(result)
 }
 
 /// The fields of a `usdSend`.
