@@ -57,7 +57,7 @@ def main(write):
             continue
         raise ValueError('changed target accepted')
     print('26 operands checked, 26 changed destinations rejected')
-    for name, data in [('placed.bin', placed), ('relocations.json', (json.dumps(relocs, indent=1)+'\n').encode())]:
+    for name, data in [('placed.bin', placed), ('relocations.json', (json.dumps(relocs, indent=1, sort_keys=True)+'\n').encode())]:
         if write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
