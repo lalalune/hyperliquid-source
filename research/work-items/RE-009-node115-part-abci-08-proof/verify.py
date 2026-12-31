@@ -154,7 +154,7 @@ def literal(k, v):
         return "None" if v is None else f"Some({v})"
     if k in ("time", "prev_time"):
         return "Timestamp{packed_date:%d,seconds:%d,nanos:%d}" % tuple(v)
-    return json.dumps(v)
+    return json.dumps(v, sort_keys=True)
 
 
 src = Path("src/node115-context-encoder/src/lib.rs").resolve()
