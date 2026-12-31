@@ -128,28 +128,28 @@ if __name__=='__main__':
     temp = Path(sys.argv[1])
     code=decode(target)
     for pc,i in code.items():
-        print(f'{pc:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
+        print(f'{pc:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip(), flush=True)
     rows=list(cases())
     blob=b''.join(struct.pack('<12Q',*a,*b)+c for a,b,c in rows)
     actual=sp.check_output([temp/'fixtures'],input=blob)
-    print('fixtures',sha(blob),'results',sha(actual))
+    print('fixtures',sha(blob),'results',sha(actual), flush=True)
     seen=set()
     expected=[project(code,*row,seen) for row in rows]
     got=[list(map(int,line.split())) for line in actual.splitlines()]
     assert len(got)==len(rows)
     for j,(x,y) in enumerate(zip(expected,got)):
         assert x==y,(j,x,y)
-    print('PASS',len(rows),Counter(hex(x[0]) for x in got),'visited',len(seen),'of',len(code),'missing',*[hex(x) for x in code if x not in seen])
+    print('PASS',len(rows),Counter(hex(x[0]) for x in got),'visited',len(seen),'of',len(code),'missing',*[hex(x) for x in code if x not in seen], flush=True)
     for site in (0x51dccca,0x51dccea,0x51dcdeb,0x51dcf4b,0x51dce79,0x51dce89,0x51dcbf2):
         raw=bytearray(target)
         pos=site-start+code[site].size-1
         raw[pos]^=1
         alt=decode(raw)
         j=next(j for j,row in enumerate(rows) if project(alt,*row,set())!=got[j])
-        print('detected',hex(start+pos),'case',j)
+        print('detected',hex(start+pos),'case',j, flush=True)
     obj=(temp/'body').read_bytes()
     print(json.dumps(dict(label='tag95_drain::step',va=hex(start),file_offset=hex(start-4096),
         target_sha256=sha(data),source_sha256=sha(Path('src/node115-slice20-equal/tag95_drain.rs').read_bytes()),
         target_size=len(target),target_body_sha256=sha(target),compiler_size=len(obj),compiler_sha256=sha(obj),
-        raw_equal=obj==target,masks=[],cases=len(rows),visited=len(seen),instructions=len(code))))
-    print('compiler hex',obj.hex())
+        raw_equal=obj==target,masks=[],cases=len(rows),visited=len(seen),instructions=len(code))), flush=True)
+    print('compiler hex',obj.hex(), flush=True)
