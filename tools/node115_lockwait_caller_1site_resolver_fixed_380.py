@@ -2049,7 +2049,7 @@ def main(argv=()):
     candidates = [path for path in candidates
                   if os.path.realpath(path) != os.path.realpath(own)]
     for path in candidates:
-        with open(path) as source:
+        with open(path, newline="\n") as source:
             collect_ranges(json.load(source), priors, pskipped)
     check("pinned public prior corpus", prior_corpus.is_verified(ROOT),
           str(len(priors)))
