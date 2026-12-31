@@ -120,7 +120,7 @@ def main():
     for other, rows in record['layout_differences'].items():
         print('differs from', other, 'only at', rows)
     print('Rejected mutations:', controls(record, source, target))
-    text = json.dumps(record, indent=2) + chr(10)
+    text = json.dumps(record, indent=2, sort_keys=True) + chr(10)
     if args.write:
         path.write_text(text)
         body_path.write_text(source.hex() + chr(10))
