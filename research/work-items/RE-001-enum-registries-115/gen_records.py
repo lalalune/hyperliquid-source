@@ -257,7 +257,7 @@ def main():
         ],
     }
     with open(HERE / "records.json", "w") as f:
-        json.dump(records, f, indent=2)
+        json.dump(records, f, indent=2, sort_keys=True)
         f.write("\n")
     print(f"registries: {len(registries)}, pairs: "
           f"{sum(len(e['entries']) for e in registries.values())}")
