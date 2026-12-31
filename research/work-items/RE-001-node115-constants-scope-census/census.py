@@ -119,7 +119,7 @@ def main():
                if (w["start"], w["end"]) in keep or w["component"] == "constants"
                or any(w["start"] < lo_ + sz and w["end"] > lo_ for _, lo_, sz in anchors)]
         SUBSET.write_text(json.dumps({"note": "node 115 windows used by census.py/scope.py, taken from the live registry at --write time",
-                                      "windows": sorted(sub, key=lambda w: (w["start"], w["id"]))}, indent=0) + "\n")
+                                      "windows": sorted(sub, key=lambda w: (w["start"], w["id"]))}, indent=0, sort_keys=True) + "\n")
         reg = registry(False)
     for w in reg:
         by_extent[(w["start"], w["end"])].append(w)
@@ -138,12 +138,12 @@ def main():
                        "registered_bytes": sum(r["bytes"] for r in rows if r["registered"]),
                        "by_registered_component": dict(sorted(comp.items()))},
            "rows": rows}
-    blob = (json.dumps(out, indent=1) + "\n").encode()
+    blob = (json.dumps(out, indent=1, sort_keys=True) + "\n").encode()
     if "--write" in sys.argv:
         (HERE / "census.json").write_bytes(blob)
     elif (HERE / "census.json").read_bytes() != blob:
         sys.exit("census.json mismatch")
-    print(json.dumps(out["summary"]), "anchors", len(anchors), "candidates", len(cand), "fdes", len(hit_fdes))
+    print(json.dumps(out["summary"], sort_keys=True), "anchors", len(anchors), "candidates", len(cand), "fdes", len(hit_fdes))
 
 
 if __name__ == "__main__":
