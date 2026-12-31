@@ -299,7 +299,7 @@ def main() -> int:
             "records": [rec],
             "negative_controls": neg,
         }
-        (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     if args.check:
         pinned_bin = (PACKET_DIR / "bodies.bin").read_bytes()
