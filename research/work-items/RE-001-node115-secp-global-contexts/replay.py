@@ -79,7 +79,7 @@ def run(out):
     plt = elf.get_section_by_name(".rela.plt")
     assert [elf.get_section(plt["sh_link"]).get_symbol(r["r_info_sym"]).name
             for r in plt.iter_relocations() if r["r_offset"] == slot] == ["_Unwind_Resume"]
-    print("Linux x86-64 #115", prior.SHA)
+    print("Linux x86-64 #115", prior.SHA, flush=True)
     built = build(out)
     blob, rows = bytearray(), []
     for version, (a, lsda, vt, state, msg, slots, functions) in CASES.items():
@@ -161,8 +161,8 @@ def run(out):
             fields.append(dict(entry, symbol=name, destination=d))
         assert len(fields) == 24
         metrics = check(a, raw, fields, table, body, exception)
-        print(version, hex(a), hex(a+312), hex(vt), hex(state), table.hex(), sha(raw))
-        print(metrics)
+        print(version, hex(a), hex(a+312), hex(vt), hex(state), table.hex(), sha(raw), flush=True)
+        print(metrics, flush=True)
         for off, reason in [(0, "instruction"), (None, "extent"), (-1, "exception table")] + [
                 (field["offset"], "destination") for field in fields]:
             bad, bad_table = bytearray(body), bytearray(exception)
@@ -178,7 +178,7 @@ def run(out):
                 assert str(e) == reason
             else:
                 raise AssertionError(("mutation accepted", off))
-        print("rejected opcode, short extent, LSDA and all 24 destination mutations")
+        print("rejected opcode, short extent, LSDA and all 24 destination mutations", flush=True)
         rows.append(dict(start=a, end=a+312, version=version, vtable=vt, shim=a+320, context=state,
                          lsda=lsda, exception_table=exception.hex(), source_offset=len(blob),
                          target_body_sha256=sha(body), source_body_sha256=sha(raw), symbol=sym.name,
@@ -194,7 +194,7 @@ def run(out):
             assert str(e) == "destination"
         else:
             raise AssertionError("swapped versions accepted")
-    print("both cross-version substitutions rejected")
+    print("both cross-version substitutions rejected", flush=True)
     return blob, dict(target_sha256=prior.SHA, records=rows)
 def main():
     mode, out = sys.argv[1:]
