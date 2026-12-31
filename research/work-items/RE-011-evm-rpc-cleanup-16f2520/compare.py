@@ -162,7 +162,7 @@ def main():
                     check(n == 985 and n != index[DROP]["end"]-DROP, "control")
             data = build(root,True,16)
             doc = measure(image,data)
-            encoded = (json.dumps(doc,indent=2)+"\n").encode()
+            encoded = (json.dumps(doc,indent=2, sort_keys=True)+"\n").encode()
             if run == 0:
                 first = encoded
             else:
