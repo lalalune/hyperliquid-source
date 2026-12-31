@@ -32,6 +32,26 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -186,11 +206,11 @@ class Machine(B.Machine):
             m = (1 << (8 * size)) - 1
             if op in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test'):
                 if ins.ext == 'imm':
-                    a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
-                    a, b, dst = self.regs[ins.reg] & m, self.get(ins.rm, size), ('reg', ins.reg)
+                    a, b, dst = self.regs[ins.reg] & m, _get_strict(self, ins.rm, size), ('reg', ins.reg)
                 else:
-                    a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), self.regs[ins.reg] & m, ins.rm
                 top = 1 << (8 * size - 1)
                 if op == 'add':
                     r = a + b
@@ -208,7 +228,7 @@ class Machine(B.Machine):
                     self.setflags(r, size)
                     self.put(dst, r, size)
             elif op == 'imul3':
-                full = sx(self.get(ins.rm, size), 8 * size) * ins.imm
+                full = sx(_get_strict(self, ins.rm, size), 8 * size) * ins.imm
                 r = full & m
                 # IMUL CF=OF=1 iff the full product does not fit the
                 # truncated sign-extended result; cmovb/setb read CF.
@@ -217,7 +237,7 @@ class Machine(B.Machine):
             elif op in ('cmovae', 'cmovb'):
                 take = (not self.cf) if op == 'cmovae' else self.cf
                 if take:
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
                 elif size == 4:
                     self.put(('reg', ins.reg), self.regs[ins.reg], 4)
             elif op in ('setne', 'setb', 'setbe', 'seta'):
@@ -240,7 +260,7 @@ class Machine(B.Machine):
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)
                 elif ins.ext == 'to_reg':
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
                 else:
                     self.put(ins.rm, self.regs[ins.reg], size)
             elif op == 'movimm':
@@ -249,20 +269,20 @@ class Machine(B.Machine):
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
                 if size == 8:
-                    self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                    self.regs[ins.reg] = u64(sx(_get_strict(self, ins.rm, 4), 32))
                 else:
                     # 66h/32-bit movsxd writes only the low size bytes
                     # (32-bit form zero-extends via put, 16-bit preserves).
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 1), size)
             elif op == 'movzx16':
-                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 2), size)
             elif op == 'cbw':
                 src = size // 2
-                self.put(('reg', 0), B.u64(B.sx(self.get(('reg', 0), src), 8 * src)), size)
+                self.put(('reg', 0), B.u64(B.sx(_get_strict(self, ('reg', 0), src), 8 * src)), size)
             elif op == 'cwd':
-                sign = self.get(('reg', 0), size) >> (8 * size - 1)
+                sign = _get_strict(self, ('reg', 0), size) >> (8 * size - 1)
                 self.put(('reg', 2), -1 if sign else 0, size)
             elif op == 'movups_load':
                 self.xmm[ins.reg] = self.xget(ins.rm)
@@ -281,7 +301,7 @@ class Machine(B.Machine):
                 else:
                     self.store(self.ea(ins.rm), self.xmm[ins.reg], 16)
             elif op in ('inc', 'dec'):
-                a = self.get(ins.rm, size)
+                a = _get_strict(self, ins.rm, size)
                 r = (a + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.sf = bool(r >> (8 * size - 1))
@@ -976,11 +996,11 @@ def build(data):
         per_copy[copy][1] += match
         stop = ev_e[-1][0] if ev_e else '-'
         pkey = (copy, flag if flag in (0, 1) else 2, stop, 'fail' if sh is not None else 'ok')
-        path_counts[pkey] = path_counts.get(pkey, 0) + 1
+        path_counts[pkey] = _get_strict(path_counts, pkey, 0) + 1
         if sh is not None:
-            role_fail[stop] = role_fail.get(stop, 0) + 1
+            role_fail[stop] = _get_strict(role_fail, stop, 0) + 1
         cls = ring[0] if not ring[0].startswith('rand') else 'random'
-        ring_classes[cls] = ring_classes.get(cls, 0) + 1
+        ring_classes[cls] = _get_strict(ring_classes, cls, 0) + 1
         if idx % SAMPLE_EVERY == 0:
             sampled.append((idx, '0x%x' % copy, flag, ring[0], k, '-' if sh is None else sh, steps,
                             len(ev_e), stop, hexs(out_e), 'match' if match else 'MISMATCH'))
