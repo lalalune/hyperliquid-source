@@ -242,8 +242,8 @@ def main():
     if args.write:
         raw, doc, shard = assemble(node, windows, first)
         (HERE / "bodies.bin").write_bytes(raw)
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-        SHARD.write_text(json.dumps(shard, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+        SHARD.write_text(json.dumps(shard, indent=1, sort_keys=True) + "\n")
     bodies = stored()
     if args.rebuild:
         # Symbol hashes follow the checkout path; code, tables and field layout do not.
