@@ -14,6 +14,26 @@ import struct
 
 from elf_index import unwind_index
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / 'artifacts/node/115/hl-node'
@@ -431,7 +451,7 @@ def branch(data, secs, site, condition=None, target=None):
         displacement = struct.unpack('<i', at(data, secs, site + 2, 4))[0]
     else:
         raise ValueError('selected site is not a supported conditional branch')
-    kind = JCC.get(opcode)
+    kind = _get_strict(JCC, opcode)
     if kind is None or (condition is not None and kind != condition):
         raise ValueError('selected conditional branch has an unexpected condition')
     dest = site + length + displacement
@@ -463,7 +483,7 @@ def call(data, secs, relocations, site, expected=None):
     elif op == b'\xff\x15':
         raw = at(data, secs, site, 6)
         slot = site + 6 + struct.unpack('<i', raw[2:])[0]
-        record = relocations.get(slot)
+        record = _get_strict(relocations, slot)
         if record is None or record[0] != 8:
             raise ValueError('RIP-slot call lacks a unique R_X86_64_RELATIVE record')
         kind, dest = 'relative_slot', record[1]
