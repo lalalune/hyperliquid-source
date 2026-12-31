@@ -29,7 +29,7 @@ def load(name):
 def content(words):
     out = []
     for w in words:
-        out.append(json.dumps(bytes.fromhex(w["bytes"]).decode()) if "bytes" in w else str(w.get("value", w.get("role"))))
+        out.append(json.dumps(bytes.fromhex(w["bytes"]).decode(), sort_keys=True) if "bytes" in w else str(w.get("value", w.get("role"))))
     return ", ".join(out)
 
 
