@@ -2536,7 +2536,7 @@ def as_json(value):
 
 
 def comparison_bytes(value):
-    return json.dumps(value, default=as_json, sort_keys=True, separators=(",", ":")).encode("ascii")
+    return json.dumps(value, default=as_json, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("ascii")
 
 
 def timer_cases():
@@ -2653,12 +2653,12 @@ def generate(out):
         if kind == "select":
             categories[(kind, hex(observed[0]))] += 1
             if case["poll_first"] in (0, 1, 2, 127, 255) and case["poll_second"] in (0, 1, 2, 127, 255):
-                examples.append((kind, json.dumps(case, sort_keys=True), hex(observed[0]),
+                examples.append((kind, json.dumps(case, sort_keys=True, allow_nan=False), hex(observed[0]),
                                  hex(observed[1]), repr(observed[2:])))
         elif kind == "predicate":
             categories[(kind, str(observed[0]))] += 1
             if case["first_size"] == 0 and case["second_size"] == 0:
-                examples.append((kind, json.dumps(case, sort_keys=True), str(observed[0]), "", repr(observed[1])))
+                examples.append((kind, json.dumps(case, sort_keys=True, allow_nan=False), str(observed[0]), "", repr(observed[1])))
         elif kind == "timeout":
             categories[(kind, observed[0])] += 1
             if counts[kind] % 31 == 0 and case["representation"] != "tree_bad":
@@ -2749,10 +2749,10 @@ def generate(out):
                     reached_handler_rows=len(handler_seen),
                     categories=[dict(entry=k[0], outcome=k[1], count=v) for k, v in sorted(categories.items())],
                     comparison_sha256=results_digest.hexdigest())
-    (out / "evidence.json").write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (out / "evidence.json").write_text(json.dumps(evidence, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     measure = dict(cases=sum(counts.values()), negative_controls=len(mutations),
                    negative_detected=sum(row[5] for row in mutations), equivalent=0)
-    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     (out / "rust-model.rs.txt").write_text(RUST_MODEL, encoding="utf-8")
     return dict(counts=dict(counts), measure=measure, digest=results_digest.hexdigest(),
                 reached_handler=len(handler_seen))
@@ -2966,7 +2966,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
-    print(json.dumps(generate(args.out), sort_keys=True))
+    print(json.dumps(generate(args.out), sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
