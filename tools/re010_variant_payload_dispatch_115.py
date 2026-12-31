@@ -37,6 +37,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -548,7 +568,7 @@ class Machine:
         for _ in range(STEP_LIMIT):
             if not self.f.start <= pc < self.f.end:
                 raise Fault(f'left function at {pc:#x}')
-            ins = self.cache.get(pc)
+            ins = _get_strict(self.cache, pc)
             if ins is None:
                 raise Fault(f'jump into the middle of an instruction at {pc:#x}')
             self.trace.append(pc)
@@ -944,7 +964,7 @@ def reconstructed(spec, row, case, variant=None):
             dst = c[1]
             nbytes = OUT_SIZE if dst == 'out' else frame - int(dst[3:], 16)
             bufs2[k] = stub_bytes(seed, k, c[0], nbytes, knob)
-        first = bufs2.get(1)
+        first = _get_strict(bufs2, 1)
         if key == '*' or (first is not None and head_matches(first, key)):
             return apply(out, segs, bufs2, err, variant), tuple(calls + rec), bytes(des)
     raise ValueError('no rule matched')
