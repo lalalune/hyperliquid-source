@@ -325,7 +325,7 @@ def main():
                               evidence=PATH+'/README.md', relocations=None))
     raw += before
     placed += after
-    files = {'windows.json': (json.dumps(doc, indent=2)+'\n').encode(),
+    files = {'windows.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode(),
              'bodies.bin': placed, 'unplaced.bin': raw}
     for name, contents in files.items():
         path = HERE/name
