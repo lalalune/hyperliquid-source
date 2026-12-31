@@ -92,7 +92,7 @@ def main():
            'bytes_total': sum(w['end'] - w['start'] for w in windows),
            'raw_equal_bytes': sum(w['raw_equal_bytes'] for w in windows), 'unique_bodies': len(windows),
            'not_selected': {}, 'windows': windows}
-    text = json.dumps(doc, separators=(',', ':')) + '\n'
+    text = json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n'
     for name, data in (('census.json', text.encode()), ('bodies.bin', bytes(pool))):
         if write:
             (HERE / name).write_bytes(data)
