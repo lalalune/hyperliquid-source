@@ -66,7 +66,7 @@ def generate():
         })
         print(f"{va:#x} {size} bytes, {result['raw_equal_bytes']} raw equal, "
               f"{result['non_relocation_bytes']} equal outside relocations, changed first byte rejected")
-    return (json.dumps({"target_sha256": SHA, "records": records}, indent=2) + "\n").encode()
+    return (json.dumps({"target_sha256": SHA, "records": records}, indent=2, sort_keys=True) + "\n").encode()
 
 
 if __name__ == "__main__":
