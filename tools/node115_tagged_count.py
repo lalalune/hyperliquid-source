@@ -22,10 +22,10 @@ def verify(data=None):
     data = TARGET.read_bytes() if data is None else data
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('Node #115 digest mismatch')
-    record = json.loads((PACKET / 'records.json').read_text())
+    record = json.loads((PACKET / 'records.json').read_text(encoding="utf-8"))
     if record['target_sha256'] != SHA:
         raise ValueError('Record target changed')
-    body = bytes.fromhex((PACKET / 'body.hex').read_text())
+    body = bytes.fromhex((PACKET / 'body.hex').read_text(encoding="utf-8"))
     if len(body) != 69 or hashlib.sha256(body).hexdigest() != record['body_sha256']:
         raise ValueError('Body reference changed')
     _, fdes = eh_frame_records(data)
@@ -61,7 +61,7 @@ def build(output):
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
     rustc = subprocess.check_output(['rustup', 'which', '--toolchain', '1.95.0', 'rustc'], text=True).strip()
-    original = (SOURCE / 'lib.rs').read_text()
+    original = (SOURCE / 'lib.rs').read_text(encoding="utf-8")
     variants = [('original', original),
                 ('full-width-one', original.replace('tag as u32 == 1', 'tag == 1')),
                 ('wrapping-subtraction', original.replace('left.saturating_sub(right)', 'left.wrapping_sub(right)'))]
