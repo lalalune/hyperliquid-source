@@ -15,7 +15,7 @@ NODE = Path("artifacts/node/115/hl-node")
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 image = NODE.read_bytes()
 assert sha256(image).hexdigest() == SHA
-print("RE-001 3906 Linux x86-64 node 115", SHA)
+print("RE-001 3906 Linux x86-64 node 115", SHA, flush=True)
 
 
 def run(*args, **kw):
@@ -50,15 +50,15 @@ TARGETS = [
 
 crate = HERE.relative_to(Path.cwd()) / "crate"
 for src in ("src/lib.rs", "Cargo.toml", "Cargo.lock"):
-    print(crate / src, sha256((crate / src).read_bytes()).hexdigest())
-print(run("rustc", "+1.95.0", "-V").strip())
+    print(crate / src, sha256((crate / src).read_bytes()).hexdigest(), flush=True)
+print(run("rustc", "+1.95.0", "-V").strip(), flush=True)
 work = Path("work/re001-l1map-entry-wave2")
 work.mkdir(parents=True, exist_ok=True)
 obj = work / "w2.o"
 cmd = ["rustc", "+1.95.0", "--edition=2021", "--crate-type=lib", "--crate-name=foundation_l1map_entry_w2",
        "-C", "opt-level=3", "-C", "overflow-checks=on", "-C", "relocation-model=pie", "-C", "lto=off",
        "-C", "codegen-units=1", "--emit=obj", str(crate / "src/lib.rs"), "-o", str(obj)]
-print(" ".join(cmd))
+print(" ".join(cmd), flush=True)
 subprocess.check_call(cmd)
 syms = run("nm", "-S", obj)
 
@@ -66,15 +66,15 @@ bodies = b""
 records = []
 for t in TARGETS:
     start, end = t["start"], t["end"]
-    print("==", t["label"], hex(start))
+    print("==", t["label"], hex(start), flush=True)
     row, = [r for r in frames.splitlines() if "pc=%016x..%016x" % (start, end) in r]
-    print("FDE", row.strip())
+    print("FDE", row.strip(), flush=True)
     target = image[start - 0x1000:end - 0x1000]
     assert target == va(start, end - start)
-    print("  target sha256", sha256(target).hexdigest())
+    print("  target sha256", sha256(target).hexdigest(), flush=True)
     cands = [l.split() for l in syms.splitlines() if t["pat"] in l and re.search(r" [Tt] ", l)]
     for c in cands:
-        print("  candidate", c[-1], "size", int(c[1], 16))
+        print("  candidate", c[-1], "size", int(c[1], 16), flush=True)
     sym, = [c[-1] for c in cands if int(c[1], 16) == end - start]
     section = ".text." + sym
     raw_path = work / "raw.bin"
@@ -94,7 +94,7 @@ for t in TARGETS:
     mask = set(o + i for o, *_ in relocs for i in range(4))
     equal = sum(raw[i] == target[i] for i in range(len(raw)) if i not in mask)
     print("  source", len(raw), "target", len(target), "relocation fields", len(relocs),
-          "non-relocation bytes equal", equal, "/", len(raw) - len(mask))
+          "non-relocation bytes equal", equal, "/", len(raw) - len(mask), flush=True)
     assert len(raw) == len(target) and equal == len(raw) - len(mask)
     dests = []
     for off, kind, addend, name, tname in relocs:
@@ -116,9 +116,9 @@ for t in TARGETS:
             else:
                 note = " bytes %r" % va(d, 20)
                 assert va(d, 20) == b"Out of bounds access"
-        print("    +%#05x %-17s %-60s -> %#x%s" % (off, tname, name[:60] or "(local)", d, note))
+        print("    +%#05x %-17s %-60s -> %#x%s" % (off, tname, name[:60] or "(local)", d, note), flush=True)
     if t["expected"] is None:
-        print("  UNPINNED", [hex(d) for d in dests])
+        print("  UNPINNED", [hex(d) for d in dests], flush=True)
     else:
         assert dests == t["expected"], [hex(d) for d in dests]
     rejected = 0
@@ -130,7 +130,7 @@ for t in TARGETS:
             bad[i] ^= 1 << bit
             assert bytes(bad)[i] != target[i]
             rejected += 1
-    print("  all", rejected, "single-bit mutations of non-relocation source bytes rejected")
+    print("  all", rejected, "single-bit mutations of non-relocation source bytes rejected", flush=True)
     records.append(dict(label=t["label"], symbol=re.sub(r"17h[0-9a-f]{16}E$", "", sym),
                         start=start, end=end, source_offset=len(bodies),
                         source_body_sha256=sha256(raw).hexdigest(), target_body_sha256=sha256(target).hexdigest(),
@@ -144,6 +144,6 @@ if "--write" in sys.argv:
     (HERE / "bodies.bin").write_bytes(bodies)
     (HERE / "windows.json").write_text(text_doc)
 assert (HERE / "bodies.bin").read_bytes() == bodies and (HERE / "windows.json").read_text() == text_doc
-print("bodies.bin", sha256(bodies).hexdigest(), "windows.json", sha256(text_doc.encode()).hexdigest())
+print("bodies.bin", sha256(bodies).hexdigest(), "windows.json", sha256(text_doc.encode()).hexdigest(), flush=True)
 print("2 FDEs, %d target bytes; all non-relocation bytes equal; %d relocation fields resolved"
-      % (sum(r["end"] - r["start"] for r in records), sum(len(r["relocations"]) for r in records)))
+      % (sum(r["end"] - r["start"] for r in records), sum(len(r["relocations"]) for r in records)), flush=True)
