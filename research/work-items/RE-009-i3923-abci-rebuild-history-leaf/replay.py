@@ -104,6 +104,6 @@ def main():
         assert 'every_size_and_position_with_unsigned_boundaries ... FAILED' in rejected.stdout
         print(f'PASS negative control: {name} mutant rejected by insertion oracle',flush=True)
     run(['cargo','test','--offline','--locked','--manifest-path','src/node115-raw-history-retention/Cargo.toml','-j2'])
-    print(json.dumps({'target_sha256':TARGET,'two_build_rlib_sha256':hashes[0], 'valid_insertions':234,'ELF_mutation_controls':5,'ranges':observed['ranges']},indent=2))
+    print(json.dumps({'target_sha256':TARGET,'two_build_rlib_sha256':hashes[0], 'valid_insertions':234,'ELF_mutation_controls':5,'ranges':observed['ranges']},indent=2, sort_keys=True))
     print('PASS: static target bindings, deterministic Rust builds, leaf cases and retention tests; no target execution')
 if __name__=='__main__': main()
