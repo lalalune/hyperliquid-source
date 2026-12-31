@@ -1380,7 +1380,7 @@ def generate(data, dest, count=CASE_COUNT, seed=CASE_SEED):
         raise ValueError(f'packet destination is not a directory: {dest}')
     dest.mkdir(parents=True, exist_ok=True)
     for name, text in contents.items():
-        (dest / name).write_text(text, encoding='utf-8')
+        (dest / name).write_text(text, encoding='utf-8', newline="\n")
     return result
 
 
