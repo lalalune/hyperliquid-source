@@ -54,6 +54,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SLUG = "RE-001-node115-lu-completion-callers"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1520,7 +1540,7 @@ def _validate_records(rec):
     _exact_keys(rec, list(EXPECTED_RECORDS), "records")
     if rec != EXPECTED_RECORDS:
         for key in EXPECTED_RECORDS:
-            if rec.get(key) != EXPECTED_RECORDS[key]:
+            if _get_strict(rec, key) != EXPECTED_RECORDS[key]:
                 raise ValueError("records.json %s is not exact" % key)
         raise ValueError("records.json is not exact")
     for key, start, end, sha, total, body_n, tail_n, first_ret in (
@@ -1650,7 +1670,7 @@ def _check_packet(packet):
                  "%s int3 count is not exact" % name)
         by_addr = {int(row[0], 16): row[2] for row in rows}
         for addr, mnemonic in globals()[sites_key]:
-            _require(by_addr.get(addr) == mnemonic,
+            _require(_get_strict(by_addr, addr) == mnemonic,
                      "%s key site is not exact at %#x" % (name, addr))
         calls, jumps, rets = _parse_body(lines, claimed, lo, hi)
         _require(calls == list(CALL_SITES[name]),
@@ -1840,9 +1860,9 @@ def check_fde(blob, packet_dir, hex_name, objdump_name, start, end,
         fail(f"{label} objdump does not start at FDE start")
     by_addr = {a: field.split()[0] for a, field, _ in instrs}
     for addr, prefix in key_sites:
-        if by_addr.get(addr, "") != prefix:
+        if _get_strict(by_addr, addr, "") != prefix:
             fail(f"{label} key site {addr:#x} mnemonic "
-                 f"{by_addr.get(addr)} != {prefix}")
+                 f"{_get_strict(by_addr, addr)} != {prefix}")
     return instrs
 
 
@@ -1916,7 +1936,7 @@ def _check_fde_extents(fde_map, pinned):
     for name, start, end, stop, padding in (
             ("acquire", ACQUIRE_START, 0x4FAC7DB, ACQUIRE_END, ACQUIRE_INT3),
             ("cellres", CELLRES_START, 0x4DA6D6C, CELLRES_END, CELLRES_INT3)):
-        if fde_map.get(start) != end:
+        if _get_strict(fde_map, start) != end:
             fail(f"{name} FDE bounds in .eh_frame mismatch")
         if min((va for va in fde_map if va > start), default=None) != stop:
             fail(f"{name} next FDE start mismatch")
@@ -2036,7 +2056,7 @@ def verify(root, packet_dir, binary_path):
             fail("unexpected GOT relocation addend for "
                  "completion/cell-resolver")
         for slot, want in GOT_ADDENDS.items():
-            _info, addend = rows.get(slot, (None, None))
+            _info, addend = _get_strict(rows, slot, (None, None))
             if addend != want:
                 fail("GOT %#x addend mismatch: %r" % (slot, addend))
         # Shared panic identity: message, Location struct and
@@ -2049,7 +2069,7 @@ def verify(root, packet_dir, binary_path):
                                  "panic Location")
         _q0, ln, line_no, col_no = struct.unpack_from(
             "<QQII", image, loc_off)
-        _info, addend = rows.get(0x649CC08, (None, None))
+        _info, addend = _get_strict(rows, 0x649CC08, (None, None))
         if addend != 0x4402CD or (ln, line_no, col_no) != (24, 64, 17):
             fail("panic Location fields mismatch")
         str_off = _mapped_offset(sections, 0x4402CD, 24, 0,
