@@ -207,7 +207,7 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--binary', type=Path, default=TARGET)
     args = p.parse_args()
-    with args.binary.open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
+    with args.binary.open('rb', newline="\n") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = collect(data)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'records.json').write_bytes(render(record))
@@ -221,7 +221,7 @@ def main():
     names = ('README.md', 'records.json', 'verify.py')
     manifest = ''.join(hashlib.sha256((args.out / name).read_bytes()).hexdigest()
                        + '  ' + name + '\n' for name in names)
-    (args.out / 'MANIFEST.sha256').write_text(manifest)
+    (args.out / 'MANIFEST.sha256').write_text(manifest, newline="\n")
     print('Authenticated #115; regenerated packet')
 
 
