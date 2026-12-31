@@ -15,6 +15,28 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import evm_amount_scale as eng  # noqa: E402
@@ -262,7 +284,7 @@ class Decoder:
                 if sub == 0:
                     return done('test', [rm, ('i', imm)], pos)
                 pos -= 1 if op == 0xf6 else 2 if size == 2 else 4
-                mn = {2: 'not', 3: 'neg', 4: 'mul', 5: 'imul1', 6: 'div', 7: 'idiv'}.get(sub)
+                mn = _get_strict({2: 'not', 3: 'neg', 4: 'mul', 5: 'imul1', 6: 'div', 7: 'idiv'}, sub)
                 require(mn is not None, 'group 3 form')
                 if size == 1 and rm[0] == 'r':
                     reg8(rm[1], 1)
@@ -282,7 +304,7 @@ class Decoder:
                 count = ('i', 1)
             else:
                 count = ('r', 1, 1)
-            mn = {4: 'shl', 5: 'shr', 7: 'sar'}.get(reg & 7)
+            mn = _get_strict({4: 'shl', 5: 'shr', 7: 'sar'}, reg & 7)
             require(mn is not None, 'shift form')
             return done(mn, [rm, count], pos)
         if op == 0x8f:
@@ -1301,7 +1323,7 @@ def build(binary, out):
     for t in templates.values():
         for p in t['pieces']:
             key = 'literal' if p[0] == 'lit' else ('default-arg' if p[1] == 0xc0 else 'spec-%02x' % p[1])
-            kinds[key] = kinds.get(key, 0) + 1
+            kinds[key] = _get_strict(kinds, key, 0) + 1
     arm_rows = []
     table = jump_table(binary)
     for tag in range(0, MAX_TAG + 1):
