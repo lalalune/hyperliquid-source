@@ -11,6 +11,24 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+def _iter_unpack_strict(fmt, data, section):
+    """struct.iter_unpack over a section slice, refusing truncation.
+
+    data[offset:offset + size] silently returns fewer bytes when the
+    file is truncated; when the shortfall is a multiple of the entry
+    size, iter_unpack then silently yields fewer relocation entries
+    instead of failing where the truncation happened. Reject a slice
+    whose length differs from the declared section size; an intact
+    section delegates to struct.iter_unpack unchanged.
+    """
+    blob = data[section["offset"]:section["offset"] + section["size"]]
+    if len(blob) != section["size"]:
+        raise ValueError(
+            "relocation section is truncated: slice has %d of %d declared bytes"
+            % (len(blob), section["size"]))
+    return struct.iter_unpack(fmt, blob)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-017-node115-replay-timer-delay-pointer'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -130,7 +148,7 @@ def verify(data, authenticate=True):
         raise ValueError('flat-map handoff no longer preserves the context pointer')
 
     rela = next(s for s in secs if s['name'] == '.rela.dyn')
-    relocs = list(struct.iter_unpack('<QQq', data[rela['offset']:rela['offset'] + rela['size']]))
+    relocs = list(_iter_unpack_strict('<QQq', data, rela))
 
     def relocation_at(slot):
         matches = [dict(slot=offset, info=info, addend=addend)
