@@ -474,7 +474,7 @@ def tsv(rows):
 
 
 def json_bytes(value):
-    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode()
+    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + '\n').encode()
 
 
 def to_signed32(x):
