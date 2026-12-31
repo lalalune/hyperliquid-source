@@ -205,7 +205,7 @@ def main():
         row.update(start=row['target']['start'], end=row['target']['end'],
                    source_offset=row['offset'], source_body_sha256=row['source_sha256'])
     report = dict(sha256=SHA, edges=edges, records=records, controls=bad)
-    for name, data in [('census.json', (json.dumps(report, indent=1)+'\n').encode()), ('bodies.bin', blob)]:
+    for name, data in [('census.json', (json.dumps(report, indent=1, sort_keys=True)+'\n').encode()), ('bodies.bin', blob)]:
         if args.write:
             (HERE/name).write_bytes(data)
         else:
