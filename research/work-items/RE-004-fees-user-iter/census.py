@@ -226,7 +226,7 @@ def main():
     print('rejected seven dispatch, four unwind and two dynamic mutations')
     doc = dict(target_sha256=target.SHA256, records=[records.pop(v) for v in SIZES],
                helpers=records, control_hex=src.hex(), control_fields=fields)
-    for filename, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin',sources)]:
+    for filename, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin',sources)]:
         path = HERE/filename
         if sys.argv[1:] == ['--write']:
             path.write_bytes(data)
