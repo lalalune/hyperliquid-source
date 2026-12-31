@@ -38,13 +38,13 @@ def target():
     assert caller.mnemonic=='call' and caller.address+caller.size+caller.disp==slot
     rels={r['r_offset']:r['r_addend'] for r in e.get_section_by_name('.rela.dyn').iter_relocations() if r['r_info_type']==8}
     assert rels[slot]==A
-    print('node115',digest,'FDE',hex(addr),header.hex(),hex(A),hex(B))
-    print('xref',hex(caller.address),caller.bytes.hex(),hex(slot),'RELATIVE',hex(A))
+    print('node115',digest,'FDE',hex(addr),header.hex(),hex(A),hex(B), flush=True)
+    print('xref',hex(caller.address),caller.bytes.hex(),hex(slot),'RELATIVE',hex(A), flush=True)
     data=read(e,A,B-A)
     for i in decode(data,A):
         if i.mnemonic=='call':
             dest=i.operands[0].imm if i.operands[0].type==cs.CS_OP_IMM else rels[i.address+i.size+i.disp]
-            print(hex(i.address),i.bytes.hex(),hex(dest))
+            print(hex(i.address),i.bytes.hex(),hex(dest), flush=True)
         if i.mnemonic=='divsd':
             assert i.address+i.size+i.disp==0x459380 and read(e,0x459380,8)==struct.pack('<d',10000)
     return data
@@ -58,7 +58,7 @@ def compare(t,b,name):
         for j,k in enumerate(right):
             dp.append(old[j]+1 if i.bytes==k.bytes else max(old[j+1],dp[-1]))
     print(name,len(b),sha(b),'insns',len(right),'calls',sum(i.mnemonic=='call' for i in right),
-          'same offset bytes',sum(a==c for a,c in zip(t,b)),'exact instruction LCS',dp[-1])
+          'same offset bytes',sum(a==c for a,c in zip(t,b)),'exact instruction LCS',dp[-1], flush=True)
 
 def facts(data):
     ins=decode(data)
@@ -98,18 +98,18 @@ def run(tmp):
             s=syms.get_symbol(r['r_info_sym'])
             if 'advance' in s.name: calls.append(r['r_offset'])
             if mode=='candidate':
-                print('rel',hex(r['r_offset']),r['r_info_type'],r['r_addend'],s.name or e.get_section(s['st_shndx']).name)
+                print('rel',hex(r['r_offset']),r['r_info_type'],r['r_addend'],s.name or e.get_section(s['st_shndx']).name, flush=True)
         assert len(calls)==(2 if mode=='candidate' else 0)
     for label,data in [('target',t),('candidate',b)]:
-        print(label,'offset:raw')
-        print(' '.join(f'{i.address:x}:{i.bytes.hex()}' for i in facts(data)))
+        print(label,'offset:raw', flush=True)
+        print(' '.join(f'{i.address:x}:{i.bytes.hex()}' for i in facts(data)), flush=True)
     for i in list(facts(b))[:7]:
         bad=bytearray(b)
         bad[i.address+(i.imm_offset or i.disp_offset)]^=1
         try: list(facts(bytes(bad)))
         except AssertionError: continue
         raise AssertionError('undetected corruption')
-    print('7/7 object operand bit flips rejected')
+    print('7/7 object operand bit flips rejected', flush=True)
     for name,digest in [('src/node115-base/src/l1_map.rs','92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2'),('src/vaults/tests/vault_modify_115.tsv','a40ed7e2db811ba3ec9dbe174c5ea4615170787d300b57039daa3a5beca3620a')]:
         assert sha(Path(name).read_bytes())==digest
     source=(P/'modify.rs').read_text()
@@ -126,10 +126,10 @@ def run(tmp):
         res=subprocess.run([exe,'cases::','--test-threads=1','--nocapture'],capture_output=True,text=True)
         if mode=='original':
             assert res.returncode==0 and '2 passed' in res.stdout,(res.stdout,res.stderr)
-            print(next(l for l in res.stdout.splitlines() if '148 target' in l),'layout OK')
+            print(next(l for l in res.stdout.splitlines() if '148 target' in l),'layout OK', flush=True)
         else:
             assert res.returncode==101 and 'assertion `left == right` failed' in res.stderr,res.stderr
-            print('commission >=1000 mutant rejected',res.stderr.split('failed: ')[1].splitlines()[0])
+            print('commission >=1000 mutant rejected',res.stderr.split('failed: ')[1].splitlines()[0], flush=True)
 
 if __name__=='__main__':
     assert __debug__
