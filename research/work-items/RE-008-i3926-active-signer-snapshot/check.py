@@ -227,7 +227,7 @@ def run(here, targets, extra, component='consensus', shard='research/byte-window
         pool += body
         records.append(record)
     extra(node, builds)
-    data = (json.dumps(dict(target_sha256=SHA, records=records), indent=1) + '\n').encode()
+    data = (json.dumps(dict(target_sha256=SHA, records=records), indent=1, sort_keys=True) + '\n').encode()
     for name, content in (('bodies.bin', pool), ('records.json', data)):
         if '--record' in sys.argv:
             (ROOT / here / name).write_bytes(content)
