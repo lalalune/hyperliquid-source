@@ -425,7 +425,7 @@ def stored(doc, raw, helpers):
 
 
 def encoded(obj):
-    return (json.dumps(obj, separators=(",", ":")) + "\n").encode()
+    return (json.dumps(obj, separators=(",", ":"), sort_keys=True) + "\n").encode()
 
 
 def verify(build, write):
