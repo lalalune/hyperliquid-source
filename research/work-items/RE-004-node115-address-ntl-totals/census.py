@@ -317,7 +317,7 @@ def generate(deps_dir: Path):
         'relocations': relocations,
         'comparisons': comparisons,
     }
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=2) + '\n', encoding='utf-8')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     print(f'Generated {len(windows)} windows ({bytes_total} B, raw_equal={raw_total} B, '
           f'unique_bodies={len(body_offsets)}, bodies.bin={len(bodies_bytes)} B)')
     return doc, bodies_bytes
@@ -341,7 +341,7 @@ def write_delta(delta_path: Path):
         'windows': doc['windows'],
     }
     delta_path.parent.mkdir(parents=True, exist_ok=True)
-    delta_path.write_text(json.dumps(delta, indent=2) + '\n', encoding='utf-8')
+    delta_path.write_text(json.dumps(delta, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     print(f'Wrote delta with {len(delta["windows"])} windows to {delta_path}')
 
 
