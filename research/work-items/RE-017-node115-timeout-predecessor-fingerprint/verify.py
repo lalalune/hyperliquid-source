@@ -90,7 +90,7 @@ def test(scratch, probe, oracle):
         require(response["link_matches"] and response["expected_identity"] == 45
                 and response["previous_variant_zero"] == expected.hex()
                 and response["observed_predecessor"] == independent.hex(), f"wrong {label} projection")
-        print(f"{label} wire_sha256={hashlib.sha256(oracle.wire(body)).hexdigest()} {json.dumps(response)}")
+        print(f"{label} wire_sha256={hashlib.sha256(oracle.wire(body)).hexdigest()} {json.dumps(response, sort_keys=True)}")
         wrong = run(oracle.wire(body), next_wire(incorrect_round + 1, independent))
         require(not wrong["link_matches"] and wrong["expected_predecessor"] == wrong["observed_predecessor"]
                 and wrong["observed_identity"] == incorrect_round + 1, "used quorum round as timeout successor")
