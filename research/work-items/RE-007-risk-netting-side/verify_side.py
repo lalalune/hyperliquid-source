@@ -159,7 +159,7 @@ def main(write):
                 records=[dict(start=A,end=A+len(raw),source_length=len(body),symbol=name,
                               target_body_sha256=elf.sha(raw),source_body_sha256=elf.sha(body),
                               associations=pairs,overflow=edges,slots=SLOTS)])
-    for n,v in [("records.json",(json.dumps(data,indent=2)+"\n").encode()),("bodies.bin",body)]:
+    for n,v in [("records.json",(json.dumps(data,indent=2, sort_keys=True)+"\n").encode()),("bodies.bin",body)]:
         if write:
             (P/n).write_bytes(v)
         need((P/n).read_bytes()==v,"replay")
