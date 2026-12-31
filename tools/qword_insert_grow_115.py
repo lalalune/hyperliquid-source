@@ -159,6 +159,8 @@ def append_group_element(groups, capacities, index, value, refcounts):
     if index < 0 or index >= len(groups) or index >= len(capacities):
         raise QwordInsertGrowError("group index outside the entry array")
     elements = _exact_shape(groups[index], list, "group elements")
+    if any(g is elements for j, g in enumerate(groups) if j != index):
+        raise QwordInsertGrowError("group element list is aliased")
     # Capacity and the appended value pointer are qwords: a
     # wide-zero capacity reads as 0 (grow arm), and the refcount
     # key is the masked value pointer, not its wide spelling.
