@@ -62,7 +62,7 @@ def frames(path, bounds):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     def read(a, n):
@@ -136,14 +136,14 @@ def run(out):
                             assert dest + off + 4 + struct.unpack("<i", read(dest+off, 4))[0] == callee
                     field.update(helper_size=m, helper_offsets=sites, helper_differences=differences,
                                  helper_source_sha256=sha(code.data()), helper_target_sha256=sha(read(dest, m)))
-                    print(hex(dest), m, "helper differences outside fields", differences)
+                    print(hex(dest), m, "helper differences outside fields", differences, flush=True)
             fields.append(field)
         metrics = check(a, raw, fields, b"", native, b"")
         cfi = target_frames[a, a+n]
         local_frames = frames(path, {(0, n)})
         assert len(cfi) > 1 and local_frames and all(rows_ == cfi for _, rows_ in local_frames)
         print(hex(a), n, sink, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"],
-              "fixed", len(cfi)-1, "CFI rows")
+              "fixed", len(cfi)-1, "CFI rows", flush=True)
         for i in range(n+1):
             bad = bytearray(native)
             if i == n:
@@ -160,7 +160,7 @@ def run(out):
                          source_body_sha256=sha(raw), target_body_sha256=sha(native), comparison=metrics,
                          source_offset=len(blob), edges=edges, cfi=cfi, sink=sink))
         blob += raw
-    print("1239 negatives rejected, no helper credit")
+    print("1239 negatives rejected, no helper credit", flush=True)
     return blob, dict(target_sha256=prior.SHA, records=rows)
 
 
