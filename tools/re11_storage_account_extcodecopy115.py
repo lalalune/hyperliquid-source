@@ -37,6 +37,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_range(value):
+    # range(negative) is silently empty, so a negative count
+    # reads as zero iterations instead of refusing like any
+    # other out-of-range count. Counts are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('count is not an exact non-negative integer')
+    return range(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -3589,7 +3600,7 @@ def ec_all_cases(per_copy=EC_PER_COPY):
     out = []
     for copy in (0, 1):
         st = Stream(f"re11-extcodecopy-115/{copy}")
-        out += [ec_make_case(st, copy, k) for k in range(per_copy)]
+        out += [ec_make_case(st, copy, k) for k in _exact_range(per_copy)]
     return out
 
 
