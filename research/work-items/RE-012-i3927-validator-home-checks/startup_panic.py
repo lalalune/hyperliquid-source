@@ -118,7 +118,7 @@ def main():
         else:
             raise ValueError(f"insensitive {at:#x}")
         record["controls"].append(dict(va=hex(at), what=what, rejected=error))
-    print(json.dumps(record, indent=1))
+    print(json.dumps(record, indent=1, sort_keys=True))
 
 
 if __name__ == "__main__":
