@@ -130,7 +130,7 @@ def scan(image):
                              target_body_sha256=base.sha(image.read(va, size))))
     doc = dict(target_sha256=base.SHA256, functions=len(counted), reached=len(near), covered=seen['covered'],
                shared=seen['shared'], left=sorted(left), records=rows)
-    (HERE / 'target.json').write_text(json.dumps(doc, indent=1, ensure_ascii=False) + '\n')
+    (HERE / 'target.json').write_text(json.dumps(doc, indent=1, ensure_ascii=False, sort_keys=True) + '\n')
     print('%d functions reach %d addresses with a lea: %d have a data window, %d have other users too, %d without a text or a length, '
           '%d literals are left' % (len(counted), len(near), seen['covered'], seen['shared'], len(left), len(rows)))
 
@@ -146,7 +146,7 @@ def probe(rows):
         if first[r['text']] != r['address'][2:]:
             continue
         out += ['#[unsafe(no_mangle)]', "pub fn l_%s() -> &'static str {" % r['address'][2:],
-                '    %s' % json.dumps(r['text'], ensure_ascii=False), '}', '']
+                '    %s' % json.dumps(r['text'], ensure_ascii=False, sort_keys=True), '}', '']
     return '\n'.join(out)
 
 
@@ -188,7 +188,7 @@ def build(directory):
         kinds[step] += 1
     (HERE / 'probe.bin').write_bytes(blob)
     doc = dict(target_sha256=base.SHA256, probe_sha256=base.sha(blob), records=rows)
-    (HERE / 'records.json').write_text(json.dumps(doc, indent=1, ensure_ascii=False) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(doc, indent=1, ensure_ascii=False, sort_keys=True) + '\n')
     print(len(rows), 'literals compiled,', len(blob), 'B; size of the mergeable element:', dict(sorted(kinds.items())))
 
 
@@ -236,7 +236,7 @@ def register():
         va = int(r['address'], 16)
         windows.append(dict(
             id='node115-node-runtime-literal-%x' % va, target='node115', component='node-runtime',
-            label='text %s (%#x)' % (json.dumps(r['text'], ensure_ascii=False), va), section='.rodata', address=va, size=r['size'],
+            label='text %s (%#x)' % (json.dumps(r['text'], ensure_ascii=False, sort_keys=True), va), section='.rodata', address=va, size=r['size'],
             target_body_sha256=r['target_body_sha256'],
             source=dict(path=REL + '/probe.bin', encoding='binary', offset=r['source_offset'], length=r['size'],
                         body_sha256=r['source_body_sha256']),
@@ -244,14 +244,14 @@ def register():
             boundary_basis='Starts where a lea of a node-runtime function points; the size is an immediate beside it, and the next object or a zero byte follows',
             evidence=REL + '/records.json', relocations=None))
     (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows),
-                                         separators=(',', ':'), ensure_ascii=False) + '\n')
+                                         separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     path = ROOT / 'research/data-windows.json'
     index = json.loads(path.read_text())
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     for name in ('probe.bin', 'records.json'):
         index['evidence_sha256'][REL + '/' + name] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    path.write_text(json.dumps(index, indent=2) + '\n')
+    path.write_text(json.dumps(index, indent=2, sort_keys=True) + '\n')
     print('registered', len(windows), 'data windows', sum(w['size'] for w in windows), 'B')
 
 
