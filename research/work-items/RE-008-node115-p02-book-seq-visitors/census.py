@@ -52,7 +52,7 @@ def write(objdir):
         w["texts"] = TEXTS[w["start"], w["body_sha256"]]
         # The PerpMarket and SpotMarket instances compile to one body; which market a copy serves is not checked here.
         w["symbol"] = re.sub(r"alt_state_decode::book::(Perp|Spot)Market", "M", w["symbol"])
-    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 def verify(objdir=None):
