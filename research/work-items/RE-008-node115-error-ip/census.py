@@ -142,7 +142,7 @@ def run(folder, write):
         else:
             f.check(len(sec.data()) == 368 and literal == b"Ip", mode)
     census = dict(target_sha256=f.SHA, records=records)
-    for name, blob in [("bodies.bin", raw), ("census.json", (json.dumps(census, indent=2)+"\n").encode())]:
+    for name, blob in [("bodies.bin", raw), ("census.json", (json.dumps(census, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/name).write_bytes(blob)
         f.check((HERE/name).read_bytes() == blob, name)
