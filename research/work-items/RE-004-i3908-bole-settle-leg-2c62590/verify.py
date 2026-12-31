@@ -30,6 +30,15 @@ BINDINGS = {
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Elf:
     def __init__(self, data):
         self.d = data
@@ -192,7 +201,7 @@ def records(node, body, relocs, table):
 
 
 def committed():
-    doc = json.loads((HERE / 'records.json').read_text())
+    doc = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_225_0304)
     keep = ('offset', 'kind', 'width', 'addend', 'symbol')
     rel = [{k: r[k] for k in keep} for r in doc['compiled']['relocations']]
     return doc, ((HERE / 'body.bin').read_bytes(), rel, bytes.fromhex(doc['compiled']['exception_table_hex']))
