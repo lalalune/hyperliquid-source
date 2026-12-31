@@ -294,7 +294,7 @@ def main():
         controls[key] = diff
     doc = dict(target_sha256=c.TARGET, records=records, direct_candidates=refs, slots=slots,
                cursor_two_cgus=control, cross_layout=controls, callees=[im.exact_fde(x) for x in (0x230af10, 0x230e2d0, 0x24432e0, 0x23125c0)])
-    for name, data in (("bodies.bin", bodies), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, data in (("bodies.bin", bodies), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if args.save:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "archive "+name)
