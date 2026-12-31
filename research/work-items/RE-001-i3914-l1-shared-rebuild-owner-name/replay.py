@@ -100,7 +100,7 @@ def main():
             'build':builds[0],'probe_mismatches':probe,
             'comparison':m.bp.compare(source,native,rels),'wrapper_status':'extent-mismatch:344 vs 343'}
     if record:
-        (P/'records.json').write_text(json.dumps(result,indent=2)+'\n')
+        (P/'records.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
         (P/'observations.asm').write_text('\n'.join(assembly)+'\n')
     else:
         assert result==json.loads((P/'records.json').read_text())
