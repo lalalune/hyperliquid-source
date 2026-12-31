@@ -970,7 +970,7 @@ def generate(out):
                          f"in the harness and the matching pop restores it, so the register number is unobservable\n")
     measure = {"cases": total, "negative_controls": len(ctl), "negative_detected": detected, "equivalent": len(equivalent),
                "mismatches": bad, "handlers": len(rows)}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return measure
 
 
@@ -986,7 +986,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
-    print(json.dumps(generate(args.out), sort_keys=True))
+    print(json.dumps(generate(args.out), sort_keys=True, allow_nan=False))
     return 0
 
 
