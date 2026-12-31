@@ -12,6 +12,24 @@ import sys
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
 
+
+def _setdefault_strict(value, key, *args):
+    """mapping .setdefault(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails:
+    {"a": 1}.setdefault("", 0) inserts a bogus "" entry and returns
+    the default, indistinguishable from a legitimately new key, so
+    the value the caller meant to seed under a real key is lost
+    under "" and surfaces far downstream. Reject an empty
+    str/bytes key; every other call delegates unchanged, including
+    the optional default.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("setdefault key is empty; refusing silent bogus entry on %r" % (value,))
+    return value.setdefault(key, *args)
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105896032
@@ -450,10 +468,10 @@ def selected_fdes(data, secs, index, all_fdes):
             raise ValueError('invalid FDE records')
     by_start = {}
     for fde in all_fdes:
-        by_start.setdefault(fde['start'], []).append(fde)
+        _setdefault_strict(by_start, fde['start'], []).append(fde)
     header = {}
     for row in index:
-        header.setdefault(row['start'], []).append(row)
+        _setdefault_strict(header, row['start'], []).append(row)
     selected = []
     for label, start, end, digest in FDE_PINS:
         matches = by_start.get(start, [])
