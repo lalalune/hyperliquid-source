@@ -422,7 +422,7 @@ def main() -> None:
     if args.generate:
         (HERE / "placed.bin").write_bytes(placed_bytes)
         (HERE / "rejected.bin").write_bytes(rejected_bytes)
-        comp_text = json.dumps(comparison, indent=2) + "\n"
+        comp_text = json.dumps(comparison, indent=2, sort_keys=True) + "\n"
         (HERE / "comparison.json").write_text(comp_text, encoding="utf-8")
         delta = build_delta(
             comparison["records"],
@@ -431,7 +431,7 @@ def main() -> None:
             digest(comp_text.encode("utf-8")),
         )
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"Generated placed.bin, rejected.bin, comparison.json, and {args.delta_out}")
 
     if args.staged_check:
@@ -449,13 +449,13 @@ def main() -> None:
         staged_dir.mkdir(parents=True, exist_ok=True)
         staged = staged_dir / "_staged_b3_byte_windows.json"
         try:
-            staged.write_text(json.dumps(reg), encoding="utf-8")
+            staged.write_text(json.dumps(reg, sort_keys=True), encoding="utf-8")
             cov = byte_progress.load_coverage(ROOT, staged.relative_to(ROOT).as_posix(), components)
         finally:
             if staged.exists():
                 staged.unlink()
         cons = cov["components"]["consensus"]
-        print("STAGED CONSENSUS COVERAGE:", json.dumps(cons))
+        print("STAGED CONSENSUS COVERAGE:", json.dumps(cons, sort_keys=True))
 
     if args.self_test or not args.generate:
         saved_placed = (HERE / "placed.bin").read_bytes()
