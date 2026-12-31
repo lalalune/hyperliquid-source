@@ -95,7 +95,7 @@ def frames(path, bounds):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     def read(a, n):
@@ -131,7 +131,7 @@ def run(out):
         rows.append(item)
     assert helpers[hex(QTY)][0] != helpers[hex(CLOID)][0]
     for a, (name, local, linked) in helpers.items():
-        print(a, CALL[int(a, 16)], local, "local vs", linked, "linked")
+        print(a, CALL[int(a, 16)], local, "local vs", linked, "linked", flush=True)
     return blob, dict(target_sha256=prior.SHA, records=rows, helpers=helpers)
 
 
@@ -176,7 +176,7 @@ def compare_one(a, tag, dests, edges, flag_pos, fdes, ledger, read, out, helpers
         table_bytes = exception.data()
         assert len(table_bytes) == 28
         linked_table = read(fde["lsda"], 28)
-        print(hex(a), "LSDA", hex(fde["lsda"]), table_bytes.hex())
+        print(hex(a), "LSDA", hex(fde["lsda"]), table_bytes.hex(), flush=True)
     else:
         assert exception is None
     fields = []
@@ -209,7 +209,7 @@ def compare_one(a, tag, dests, edges, flag_pos, fdes, ledger, read, out, helpers
             assert offsets == [dest+w-a for w in struct.unpack("<5i", read(dest, 20))]
             assert set(offsets) <= {i.address-a for i in prior.insns(native, a)}
             assert len(set(offsets)) == 5
-            print("order jump table offsets", offsets)
+            print("order jump table offsets", offsets, flush=True)
             field.update(section=table.name, case_offsets=offsets)
         elif dest == UNWIND:
             assert k == 4 and ref.name == "_Unwind_Resume"
@@ -243,17 +243,17 @@ def compare_one(a, tag, dests, edges, flag_pos, fdes, ledger, read, out, helpers
                 field["literal"] = literal.decode()
         fields.append(field)
     metrics = check(a, raw, fields, table_bytes, native, linked_table)
-    print(hex(a), n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"], "fixed")
+    print(hex(a), n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"], "fixed", flush=True)
     cfi = frames_by_span[a, a+n]
     local_frames = frames(path, {(0, n)})
     assert len(cfi) > 1 and local_frames and all(rows == cfi for _, rows in local_frames)
-    print(len(cfi)-1, "equal CFI rows")
+    print(len(cfi)-1, "equal CFI rows", flush=True)
     diff = []
     if flag_pos:
         owned, other = variants[27][3:]
         assert [r["r_offset"] for r in other.iter_relocations()] == [f["offset"] for f in fields]
         diff = [i for i in range(n) if raw[i] != owned[i]]
-        print("owned flag differences", diff)
+        print("owned flag differences", diff, flush=True)
         assert len(diff) == 4 and all((raw[i], owned[i]) == (11, 27) for i in diff)
     negatives = n+1+bool(flag_pos)
     for i in range(negatives):
@@ -280,7 +280,7 @@ def compare_one(a, tag, dests, edges, flag_pos, fdes, ledger, read, out, helpers
             assert str(e) == "exception table"
         else:
             raise AssertionError("accepted LSDA mutation")
-    print(negatives+len(linked_table), "negatives rejected")
+    print(negatives+len(linked_table), "negatives rejected", flush=True)
     item = dict(start=a, end=a+n, fde=fde["fde"], symbol=sym.name, relocations=fields,
                 source_body_sha256=sha(raw), target_body_sha256=sha(native), comparison=metrics,
                 edges=edges, cfi=cfi, owned_differences=diff, lsda=fde["lsda"], lsda_hex=table_bytes.hex())
