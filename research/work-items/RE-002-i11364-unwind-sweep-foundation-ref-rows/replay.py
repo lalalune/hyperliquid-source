@@ -94,5 +94,5 @@ if __name__ == '__main__':
         if args.write:
             file.write_bytes(data)
         require(file.read_bytes() == data, file.name)
-    print('Linux x86-64 node #115', uc.SHA256)
-    print('0x2cfddf0, 5 GOT and 4 direct calls, 780 bytes equal, exact unwind', sha256(placed).hexdigest())
+    print('Linux x86-64 node #115', uc.SHA256, flush=True)
+    print('0x2cfddf0, 5 GOT and 4 direct calls, 780 bytes equal, exact unwind', sha256(placed).hexdigest(), flush=True)
