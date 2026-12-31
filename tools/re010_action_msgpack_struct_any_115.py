@@ -606,6 +606,11 @@ class Machine:
         return r
 
     def cond(self, cc):
+        if cc in (0, 1, 12, 13, 14, 15) and self.flags['o'] is None:
+            # OF is undefined after a rotate with masked count greater
+            # than 1 (Intel SDM); a condition reading it must halt
+            # instead of consuming an invented/stale value.
+            raise Fault("overflow flag read after an instruction that leaves OF undefined")
         f = self.flags
         v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
@@ -639,6 +644,8 @@ class Machine:
                 self.flags['c'] = r & 1
                 if cnt == 1:
                     self.flags['o'] = (r >> (w - 1) & 1) ^ self.flags['c']
+                else:
+                    self.flags['o'] = None  # OF undefined for count > 1 (Intel SDM)
             self.put(ins.a, w, r, nxt)
         elif op == 'bswap':
             v = self.get(ins.a, 32, nxt)
