@@ -11,6 +11,15 @@ for name,want in {"elf_index.py":"f142a7c03b0c2aee07d547cf93b0f6ef4b330b43ec6190
 from elf_index import sections
 from fde_extents import eh_frame_records
 TARGET_SHA="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok,message):
     if not ok: raise ValueError(message)
 def parse_gnu(text):
@@ -116,7 +125,7 @@ def main():
     args=ap.parse_args()
     data=args.target.read_bytes()
     require(hashlib.sha256(data).hexdigest()==TARGET_SHA,"target SHA256")
-    record=json.loads((PACKET/"records.json").read_text(encoding="utf-8"))
+    record=json.loads((PACKET/"records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_221_0104)
     require(record["targetSha256"]==TARGET_SHA,"record target")
     claims=json.loads((PACKET/"claims.json").read_text(encoding="utf-8"))
     gnu={k:(PACKET/k).read_text(encoding="utf-8") for b in record["bodies"] for k in [b["gnu"],b["rawGNU"]]}
