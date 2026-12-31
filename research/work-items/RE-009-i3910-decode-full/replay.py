@@ -114,7 +114,7 @@ def main():
     results = {"object.bin": body, "linked.bin": raw, "visitor.bin": visitor,
                "changes.tsv": changes.encode(), "history.tsv": disputed.encode()}
     for key, data in [("records.json", rows), ("link.json", meta), ("unwind.json", unwind)]:
-        results[key] = (json.dumps(data, indent=2) + "\n").encode()
+        results[key] = (json.dumps(data, indent=2, sort_keys=True) + "\n").encode()
     if args.write:
         for name, data in results.items():
             (HERE / name).write_bytes(data)
