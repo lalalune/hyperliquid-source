@@ -210,7 +210,7 @@ def prove():
         if copy == 'timed':
             print('timed target call', observed[29:34].hex())
             print('timed source_sha256', sha(code), 'target_sha256', sha(observed))
-            print('relocations', json.dumps([rel]))
+            print('relocations', json.dumps([rel], sort_keys=True))
             for label, corrupt in [('recording destination', placed(code, guard, 0x55774c0, rel)),
                                    ('inverted condition', bytearray(observed))]:
                 if label == 'inverted condition':
