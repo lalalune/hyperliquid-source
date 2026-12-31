@@ -34,6 +34,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -413,7 +433,7 @@ def analyze(data):
     sites = census(data, secs, extents)
     kinds = {}
     for s in sites:
-        kinds[s['kind']] = kinds.get(s['kind'], 0) + 1
+        kinds[s['kind']] = _get_strict(kinds, s['kind'], 0) + 1
     assert kinds == {'call': 100}, f'census kinds: {kinds}'
     site_vas = sorted(s['va'] for s in sites)
     assert [int(k, 16) for k in sorted(
@@ -430,7 +450,7 @@ def analyze(data):
         rows = []
         for s in sorted(bodies[lo], key=lambda x: x['va']):
             ctx = SITE_CONTEXT[hex(s['va'])]
-            ctx_counts[ctx] = ctx_counts.get(ctx, 0) + 1
+            ctx_counts[ctx] = _get_strict(ctx_counts, ctx, 0) + 1
             rows.append({'site': hex(s['va']), 'context': ctx})
         rec['sites'] = rows
         rec['ensure_blocks_in_body'] = cell_refs_in_body(
