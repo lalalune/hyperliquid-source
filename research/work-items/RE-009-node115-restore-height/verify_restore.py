@@ -218,7 +218,7 @@ def main():
     fdes, observations = trace(image)
     records, bodies, digest = rebuild(image, args.directory)
     result = dict(target_sha256=SHA256, inventory=fdes, facts=observations, records=records, fixture_sha256=digest)
-    for name, data in [("records.json", json.dumps(result, indent=2)+"\n"), ("rebuilt.hex", bodies)]:
+    for name, data in [("records.json", json.dumps(result, indent=2, sort_keys=True)+"\n"), ("rebuilt.hex", bodies)]:
         if args.write:
             (HERE/name).write_text(data)
         require((HERE/name).read_text() == data, name)
