@@ -584,7 +584,7 @@ def write_outputs(output, records):
     output.mkdir(parents=True, exist_ok=True)
     for name, value in records.items():
         if name.endswith('.json'):
-            (output / name).write_text(json.dumps(value, indent=2, ensure_ascii=True) + '\n', encoding='ascii')
+            (output / name).write_text(json.dumps(value, indent=2, ensure_ascii=True) + '\n', encoding='ascii', newline="\n")
         else:
             if not value:
                 fail('empty evidence table')
