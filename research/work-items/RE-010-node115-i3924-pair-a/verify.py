@@ -244,7 +244,7 @@ def main():
     print("support (no credit)",support)
     print("two builds agree; control 807 vs 823; 793/823 raw; 787/787 outside 9 fields; FDE program equal; LSDA 40/40")
     print("rejected 823 bit flips, truncation, extension, valid FDE call swap")
-    outputs = {"records.json":json.dumps(record,indent=2)+"\n",
+    outputs = {"records.json":json.dumps(record,indent=2, sort_keys=True)+"\n",
                "target.tsv":"".join(f"{a:#x}\t{x.bytes.hex()}\t{x.mnemonic} {x.op_str}\n" for a,x in ins.items())}
     for name,data in outputs.items():
         if sys.argv[1:]==["--record"]:
