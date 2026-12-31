@@ -457,11 +457,11 @@ def run_offline_controls(doc: dict, src: bytes, relocs: list, has_lsda: bool, cf
     must_fail("unexpected_lsda", lambda: verify_offline(doc, src, relocs, True, cfa_ops))
     must_fail("corrupted_cfa", lambda: verify_offline(doc, src, relocs, has_lsda, cfa_ops[:-1]))
 
-    bad_doc = json.loads(json.dumps(doc))
+    bad_doc = json.loads(json.dumps(doc, sort_keys=True))
     bad_doc["comparison"]["equal_non_relocation_bytes"] -= 1
     must_fail("tampered_equal_count", lambda: verify_offline(bad_doc, src, relocs, has_lsda, cfa_ops))
 
-    bad_doc2 = json.loads(json.dumps(doc))
+    bad_doc2 = json.loads(json.dumps(doc, sort_keys=True))
     bad_doc2["comparison"]["non_relocation_difference_offsets"] = [16]
     must_fail("tampered_diff_offsets", lambda: verify_offline(bad_doc2, src, relocs, has_lsda, cfa_ops))
 
@@ -613,7 +613,7 @@ def verify(rebuild: bool = False, controls: bool = False, write: bool = False, q
             "no_lsda": True,
             "registered_in_byte_windows": False,
         }
-        (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        (HERE / "evidence.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     rejected = run_controls(tb, src, relocs, has_lsda, cfa_ops, rela_map) if controls else 0
     total_callers = len(direct_calls) + len(tail_jmps)
