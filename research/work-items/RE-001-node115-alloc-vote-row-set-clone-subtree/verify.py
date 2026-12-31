@@ -181,7 +181,7 @@ def main():
         nb, nr = records_from_build(img, log)
         if a.write:
             hexf.write_text(nb.hex() + "\n")
-            recf.write_text(json.dumps({"records": nr}, indent=1) + "\n")
+            recf.write_text(json.dumps({"records": nr}, indent=1, sort_keys=True) + "\n")
             total = sum(r["source_length"] for r in nr)
             raw = sum(r["raw_equal_bytes"] for r in nr)
             log.append("functions %d, bytes %d, raw-equal %d, non-relocation diffs 0" % (len(nr), total, raw))
