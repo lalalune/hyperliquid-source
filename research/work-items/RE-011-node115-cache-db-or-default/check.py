@@ -64,8 +64,8 @@ def register(rows):
     if SHARD not in reg["shards"]:
         reg["shards"].append(SHARD)
     if not Path(SHARD).exists():
-        Path(SHARD).write_text(json.dumps(dict(schema_version=1, windows=[]), indent=1) + "\n")
-    reg_path.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+        Path(SHARD).write_text(json.dumps(dict(schema_version=1, windows=[]), indent=1, sort_keys=True) + "\n")
+    reg_path.write_text(json.dumps(reg, separators=(",", ":"), sort_keys=True) + "\n")
     base.registry.upsert_windows(windows, shard=SHARD,
                                  evidence={p: digest(Path(p).read_bytes()) for p in (source, proof)})
 
