@@ -34,6 +34,15 @@ SEGMENTS = [(0x1772F80, 0x1775DD0), (0x1775DD0, 0x1777FB0), (0x1777FB0, 0x1778AD
 SHARED = [0x1774BF0, 0x1774C60, 0x1774C80, 0x17785B0]
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def key(sym: str) -> str:
     return re.sub(r"17h[0-9a-f]{16}E(\.llvm\.[0-9]+)?$", "", sym)
 
@@ -122,7 +131,7 @@ def check_positional(pos) -> dict:
 
 
 def check_committed(rec=None):
-    rec = rec or json.loads((HERE / "records.json").read_text())
+    rec = rec or json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_221_0104)
     res = evaluate(rec["rows"])
     assert res == rec["summary"], "summary differs from re-derivation"
     res = dict(res, **check_positional(rec["positional"]))
