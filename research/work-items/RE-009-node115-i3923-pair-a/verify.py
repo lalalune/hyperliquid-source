@@ -198,7 +198,7 @@ def placed_shard(writers):
                                   'all eleven PC32 and PLT32 fields placed.')
         del row['relocations']
         rows[i] = row
-    return (json.dumps(doc, indent=1) + '\n').encode()
+    return (json.dumps(doc, indent=1, sort_keys=True) + '\n').encode()
 
 
 def check_registry(registry, shard):
