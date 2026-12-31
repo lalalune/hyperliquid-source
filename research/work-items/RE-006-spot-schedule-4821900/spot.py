@@ -168,7 +168,7 @@ def run(args):
                  source=dict(path=REL+'/bodies.bin', encoding='binary', offset=0, body_sha256=sha(out)),
                  evidence=REL+'/windows.json', relocations=None)
     data = dict(target=dict(path='artifacts/node/115/hl-node', sha256=SHA), windows=[entry])
-    for name, content in [('bodies.bin', out), ('windows.json', (json.dumps(data, indent=2)+'\n').encode())]:
+    for name, content in [('bodies.bin', out), ('windows.json', (json.dumps(data, indent=2, sort_keys=True)+'\n').encode())]:
         if args.generate:
             (HERE/name).write_bytes(content)
         equal((HERE/name).read_bytes(), content)
