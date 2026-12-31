@@ -463,10 +463,10 @@ def main():
                     "records": records,
                 },
                 indent=2,
-            ) + "\n"
+             sort_keys=True) + "\n"
         )
         shard_path = ROOT / SHARD_REL
-        shard_path.write_text(json.dumps({"schema_version": 1, "windows": windows}, indent=1) + "\n")
+        shard_path.write_text(json.dumps({"schema_version": 1, "windows": windows}, indent=1, sort_keys=True) + "\n")
 
         # Update research/byte-windows.json preserving exact compact single-line format
         reg = json.loads(REGISTRY_PATH.read_text())
@@ -474,7 +474,7 @@ def main():
             reg["shards"].append(SHARD_REL)
         reg["evidence_sha256"][f"research/work-items/{HERE.name}/bodies.bin"] = sha256_bytes(BODIES_PATH.read_bytes())
         reg["evidence_sha256"][f"research/work-items/{HERE.name}/records.json"] = sha256_bytes(RECORDS_PATH.read_bytes())
-        REGISTRY_PATH.write_text(json.dumps(reg, ensure_ascii=False, separators=(",", ":")) + "\n")
+        REGISTRY_PATH.write_text(json.dumps(reg, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n")
         print(f"WROTE {len(records)} windows ({len(archive)} B), rejected {total_flips} fixed-byte flips")
 
     if args.check:
