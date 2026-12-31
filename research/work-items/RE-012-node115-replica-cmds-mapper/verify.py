@@ -155,7 +155,7 @@ def main():
     document = build(target_data, model)
     document['controls_rejected'] = controls(target_data, model)
     require(document['controls_rejected'] == 4, 'a control was not rejected')
-    text = json.dumps(document, indent=1) + '\n'
+    text = json.dumps(document, indent=1, sort_keys=True) + '\n'
     if args.write:
         (PACKET / 'model.bin').write_bytes(model)
         (PACKET / 'records.json').write_text(text)
@@ -168,7 +168,7 @@ def main():
                       'multiset_equal': c['target_multiset_equal'], 'residual_hunks': len(c['residual_hunks']),
                       'stack_masked_equal_instructions': c['stack_masked_equal_instructions'],
                       'stack_masked_hunks': len(c['stack_masked_hunks']),
-                      'controls_rejected': document['controls_rejected']}))
+                      'controls_rejected': document['controls_rejected']}, sort_keys=True))
 
 
 if __name__ == '__main__':
