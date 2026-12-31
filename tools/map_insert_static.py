@@ -263,8 +263,10 @@ def direct_call_census(data, targets):
     text = next(s for s in secs if s['name'] == '.text')
     raw = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
+    if len(raw) != text['size']:
+        raise ValueError('.text section is truncated')
     found = {t: [] for t in targets}
-    for i in range(len(raw) - 5):
+    for i in range(len(raw) - 4):
         if raw[i] == 0xe8:
             disp = struct.unpack_from('<i', raw, i + 1)[0]
             tgt = base + i + 5 + disp
