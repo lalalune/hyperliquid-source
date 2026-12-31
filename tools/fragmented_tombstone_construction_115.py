@@ -387,6 +387,8 @@ def truncated_split_by_snapshot(inner_map, truncated_fields):
     by contract) and insert it into the outer snapshot -> truncated
     map. This model records the wrapping and the key order, not the
     wrapper ctor's internals."""
+    if type(inner_map) is not dict or type(truncated_fields) is not dict:
+        raise ValueError("truncated split requires exact dict inner_map/truncated_fields")
     result = {}
     for snapshot in sorted(inner_map):
         result[snapshot] = {
