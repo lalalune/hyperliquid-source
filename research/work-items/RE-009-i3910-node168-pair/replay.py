@@ -398,7 +398,7 @@ def main(write=False):
                   rejected_inputs=neg, disjoint_record_calls=pairs, alternative_roots=roots,
                   records=records, unwind_checks=metadata)
     for name, blob in (("placed.bin", code),
-                       ("comparison.json", json.dumps(report, indent=2).encode() + b"\n")):
+                       ("comparison.json", json.dumps(report, indent=2, sort_keys=True).encode() + b"\n")):
         path = HERE / name
         if write:
             path.write_bytes(blob)
