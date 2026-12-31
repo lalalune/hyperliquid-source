@@ -120,6 +120,8 @@ class GroupVector:
                 type(existing) is not OptionGroup
                 for existing in self.groups):
             raise ValueError("groups must be a list of OptionGroup")
+        if len({id(existing) for existing in self.groups}) != len(self.groups):
+            raise ValueError("groups must be distinct OptionGroup records")
         return self.groups
 
     @property
