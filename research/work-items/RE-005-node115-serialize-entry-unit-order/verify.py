@@ -299,11 +299,11 @@ def main() -> None:
         got['identical_bodies'] = scan(node)
     if args.generate:
         records.update(got)
-        records_path.write_text(json.dumps(records, indent=1) + '\n')
+        records_path.write_text(json.dumps(records, indent=1, sort_keys=True) + '\n')
         print(f'wrote {records_path.relative_to(ROOT)}')
         return
     for k, v in got.items():
-        require(records.get(k) == v, f'{k}: differs from records.json:\n{json.dumps(v)[:3000]}')
+        require(records.get(k) == v, f'{k}: differs from records.json:\n{json.dumps(v, sort_keys=True)[:3000]}')
     print('RE-005 serialize_entry unit order: static checks pass'
           + ''.join(f', {k} re-derived' for k in got if k != 'static'))
 
