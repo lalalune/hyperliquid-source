@@ -1182,10 +1182,10 @@ def generate(binary, out_dir, env_count=6600, argv_count=2400):
         'undetected_controls': undetected,
         'battery_agreement_with_spec': base_ok == len(cases),
     }
-    write(out_dir, 'summary.json', json.dumps(summary, indent=2, sort_keys=True) + '\n')
+    write(out_dir, 'summary.json', json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n')
     measure = {'cases': cases_total, 'negative_controls': stats['negative_controls'],
                'negative_detected': stats['negative_detected'], 'mismatches': stats['mismatches']}
-    write(out_dir, 'measure.json', json.dumps(measure, indent=2, sort_keys=True) + '\n')
+    write(out_dir, 'measure.json', json.dumps(measure, indent=2, sort_keys=True, allow_nan=False) + '\n')
     return summary, measure
 
 
@@ -1231,7 +1231,7 @@ def main():
     parser.add_argument('--binary', default=os.path.join(ROOT, 'artifacts', 'node', '115', 'hl-node'))
     args = parser.parse_args()
     summary, measure = generate(args.binary, args.out)
-    print(json.dumps(measure, sort_keys=True))
+    print(json.dumps(measure, sort_keys=True, allow_nan=False))
     return 0 if measure['mismatches'] == 0 and measure['negative_detected'] == measure['negative_controls'] else 1
 
 
