@@ -242,7 +242,7 @@ def check_records():
         fail("records census slots mismatch")
     if records["task_id"] != "RE-001":
         fail("records task id mismatch")
-    text = json.dumps(records)
+    text = json.dumps(records, sort_keys=True)
     if "endbr64" in text or "mov " in text:
         fail("records.json must not carry per-instruction detail")
 
