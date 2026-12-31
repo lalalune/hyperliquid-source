@@ -42,6 +42,6 @@ def audit(objdump):
   if rip(site)!=slot or rels[slot]!=target:raise ValueError('helper binding mismatch')
   helpers.append(dict(site=hex(site),slot=hex(slot),target=hex(target),closed=False))
  report=dict(target_sha256=native.SHA,owners=owners,parser_call=dict(site=hex(call.address),target=hex(parser.LEAF),stub=False),source_location=dict(va='0x63fe480',path='base/src/u.rs',line=line,column=column),bindings=bindings,unclosed_helpers=helpers,captured_process_executed=False,whole_caller_equivalence=False)
- (native.PACKET/'owners.capstone.tsv').write_text(''.join(exports));(native.PACKET/'owners.gnu.txt').write_text(''.join(gnu));(native.PACKET/'audit.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
+ (native.PACKET/'owners.capstone.tsv').write_text(''.join(exports));(native.PACKET/'owners.gnu.txt').write_text(''.join(gnu));(native.PACKET/'audit.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n');print(json.dumps(report, sort_keys=True))
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--objdump',type=Path,required=True);a=p.parse_args();audit(a.objdump.resolve())
