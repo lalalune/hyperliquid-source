@@ -178,7 +178,7 @@ def sweep(image,base):
                           stops=sum(1 for v in result.values() if v and v.startswith("stops")),
                           unchanged=sorted(a for a,v in result.items() if v is None))
         print(hex(f),{k:v for k,v in rows[hex(f)].items() if k!="unchanged"},flush=True)
-    (HERE/"records.json").write_text(json.dumps(dict(sweep=rows),indent=1)+"\n")
+    (HERE/"records.json").write_text(json.dumps(dict(sweep=rows),indent=1, sort_keys=True)+"\n")
 
 
 def main():
