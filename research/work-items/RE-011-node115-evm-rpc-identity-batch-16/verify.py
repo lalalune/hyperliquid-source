@@ -56,6 +56,15 @@ CONTROLS = (
 )
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def dependencies():
     cache = ROOT / "work/regdeps-jobs/tikv_jemallocator"
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "-q", "--manifest-path",
@@ -212,7 +221,7 @@ def main():
             diffs = len(compare(body, tgt, crels)["non_relocation_difference_offsets"]) if len(body) == SIZE else None
             check(diffs != 0, f"control {name} also matches")
             print(f"CONTROL {name}: {len(body)} B, non-relocation differences {diffs}: rejected")
-    doc = json.loads((PACKET / "records.json").read_text())
+    doc = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     bodies = (PACKET / "bodies.bin").read_bytes()
     cmp = validate(raw, secs, fdes, doc, bodies)
     n = negative_controls(raw, secs, fdes, doc, bodies) if args.self_test else 0
