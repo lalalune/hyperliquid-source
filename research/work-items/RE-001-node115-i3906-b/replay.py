@@ -80,7 +80,7 @@ def edges(code, reloc):
 
 binary = target.read_bytes()
 check(sha256(binary).hexdigest() == digest, 'target digest')
-print('node115', digest)
+print('node115', digest, flush=True)
 with target.open('rb') as f:
     elf = ELFFile(f)
     text = elf.get_section_by_name('.text')
@@ -111,7 +111,7 @@ with open('work/index/node-115-fde.tsv') as rows:
         body = binary[a-bias:a-bias+length]
         bodies[a] = sha256(body).hexdigest()
         code.update(decode(body, a))
-        print(f'FDE {a:x}..{a+length:x} {p:x}', bodies[a])
+        print(f'FDE {a:x}..{a+length:x} {p:x}', bodies[a], flush=True)
 check(set(bodies) == starts, 'missing FDE')
 registered = set()
 for path in ['dep-rust-alloc-01.json', 'fp-foundation.json', '../byte-windows.json']:
@@ -119,20 +119,20 @@ for path in ['dep-rust-alloc-01.json', 'fp-foundation.json', '../byte-windows.js
         if w['start'] in bodies:
             check(w['target_body_sha256'] == bodies[w['start']], w['id'])
             registered.add(w['start'])
-            print('registered', w['id'])
+            print('registered', w['id'], flush=True)
             if w['start'] == 0x521b4d0:
                 src = w['source']
                 off = src['offset']
                 witness = Path(src['path']).read_bytes()[off:off+968]
                 check(sha256(witness).hexdigest() == bodies[w['start']], 'linked helper')
-                print('prior linked clone_subtree raw 968/968')
+                print('prior linked clone_subtree raw 968/968', flush=True)
 
 edges(code, reloc)
 check({0x521b4d0, 0x5242510, 0x4f1c5a0, 0x5a3be70, 0x15d6730} <= registered, 'prior rows')
 for lo, hi in [(0x5a7e39b, 0x5a7e3f9), (0x5a7eba2, 0x5a7ec68), (0x5a7ee01, 0x5a7ee25)]:
     for pc, i in code.items():
         if lo <= pc < hi:
-            print(f'{pc:x}', i.bytes.hex(), asm(i))
+            print(f'{pc:x}', i.bytes.hex(), asm(i), flush=True)
 
 
 def search(ins, n, query):
@@ -194,7 +194,7 @@ for pc in (0x2af26f0, 0x5a7e3b8, 0x5a7e3f4, 0x5a7ee05):
     try:
         edges(mutate(pc, -1 if pc != 0x5a7ee05 else -4, 1), reloc)
     except ValueError as error:
-        print(f'rejected {pc:x}', error)
+        print(f'rejected {pc:x}', error, flush=True)
     else:
         raise ValueError('control escaped')
 
@@ -206,14 +206,14 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
         elf = ELFFile(f)
         clone, = [s for s in elf.iter_sections() if s.name.startswith('.text.') and
                   'clone_subtree' in s.name]
-        print('standalone clone_subtree', clone.data_size, 'target 968')
+        print('standalone clone_subtree', clone.data_size, 'target 968', flush=True)
         for name in ['capture', 'member']:
             data = elf.get_section_by_name('.text.'+name).data()
             ops = decode(data, 0)
             for pc, i in ops.items():
                 if i.mnemonic == 'call' or '0xe6' in i.op_str or '0xe8' in i.op_str or (
                         name == 'capture' and pc <= 0x23) or '0x14' in i.op_str:
-                    print(name, hex(pc), asm(i))
+                    print(name, hex(pc), asm(i), flush=True)
             if name == 'member':
                 check(any(i.disp == 0xe6 for i in ops.values()) and
                       any(i.disp == 0xe8 for i in ops.values()), 'member layout')
@@ -230,5 +230,5 @@ for label, ins in [('poll', code), ('memcmp19', mutate(0x5a7ebe9, 1, 7)),
         paths.add(path)
         if got != answer:
             failures.append((n, q, answer, got))
-    print(label, len(rows), 'paths', len(paths), 'mismatches', len(failures), failures[:2])
+    print(label, len(rows), 'paths', len(paths), 'mismatches', len(failures), failures[:2], flush=True)
     check(bool(failures) == (label != 'poll') and len(rows) == 542, label)
