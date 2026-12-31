@@ -225,7 +225,7 @@ result = dict(target_sha256=DIGEST, rust_sha256=sha(source.read_bytes()), flags=
               controls=dict(cast_raw_hex=alt.hex(), cast_source_sha256=sha(cast.read_bytes()),
                             cast_diffs=diffs, rejected_bits=len(target)*8,
                             rejected_swaps=["map to array", "r to b"]))
-output = json.dumps(result, indent=2)+"\n"
+output = json.dumps(result, indent=2, sort_keys=True)+"\n"
 if sys.argv[1:] == ["--write"]:
     (P/"records.json").write_text(output)
 else:
