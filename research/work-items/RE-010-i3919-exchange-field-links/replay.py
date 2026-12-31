@@ -252,7 +252,7 @@ if __name__ == '__main__':
     require(args.directories[0].resolve() != args.directories[1].resolve(), 'use independent builds')
     doc, output = run(args.directories[0])
     require((doc, output) == run(args.directories[1]), 'two builds differ')
-    for file, data in [('comparison.json', (json.dumps(doc, separators=(',', ':'))+'\n').encode()),
+    for file, data in [('comparison.json', (json.dumps(doc, separators=(',', ':'), sort_keys=True)+'\n').encode()),
                        ('placed.bin', output)]:
         if args.write:
             (HERE / file).write_bytes(data)
