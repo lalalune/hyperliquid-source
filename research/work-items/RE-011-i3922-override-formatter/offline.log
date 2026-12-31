@@ -1,0 +1,16 @@
+3.12.3 5.0.7
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+compiled literals 55 panic bytes /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs 2916 14
+0x2a098b0 5129 write 0x2a0a6d5 panic 0x2a0aa91 pad 0x2a0abe7 stack 0x410 cold fixed 22/23, differing offset +25
+0x2a07040 10343 write 0x2a077fb panic 0x2a091e0 pad 0x2a097c8 stack 0x590 cold fixed 22/23, differing offset +25
+local String writer 0x2b7bd40 raw 100 / 108 fixed 100 unwind equal f28aa69d2b593e0ac12b45f3336f8f29df0387ef8e2b44016f194fbd61ddeb2d
+thin String writer 0x2b7bd40 raw 100 / 108 fixed 100 unwind equal f28aa69d2b593e0ac12b45f3336f8f29df0387ef8e2b44016f194fbd61ddeb2d
+thin reserve 0x231e050 raw 130 / 142 fixed 130 unwind equal c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8
+thin formatter 0x2b7ba60 raw 21 / 25 fixed 21 unwind equal 1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326
+local Debug/reserve 21/127, thin 25/142; system allocator finish_grow: 382 vs 233
+jemalloc String writer 0x2b7bd40 raw 100 / 108 fixed 100 unwind equal f28aa69d2b593e0ac12b45f3336f8f29df0387ef8e2b44016f194fbd61ddeb2d
+jemalloc Debug 0x2b7ba60 raw 21 / 25 fixed 21 unwind equal 1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326
+jemalloc reserve 0x231e050 raw 130 / 142 fixed 130 unwind equal c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8
+jemalloc grow 0x231dc90 raw 217 / 233 fixed 217 unwind equal 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778
+12 crossed allocator calls rejected
+rejected reversed messages, 92 text changes, 78 block changes and two displaced pads
