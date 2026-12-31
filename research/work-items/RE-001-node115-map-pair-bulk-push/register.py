@@ -20,4 +20,4 @@ if rows:
     for path, contents in ((shard, doc), (index, registry)):
         style = {'indent': 2} if path == index and pretty else {'separators': (',', ':')}
         path.write_text(json.dumps(contents, **style) + '\n')
-print(len(rows), 'windows in', SHARD)
+print(len(rows), 'windows in', SHARD, flush=True)
