@@ -211,7 +211,7 @@ if __name__ == "__main__":
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     code, report = census(args.folder)
-    for filename, content in [("bodies.bin", code), ("census.json", (json.dumps(report, indent=2)+"\n").encode())]:
+    for filename, content in [("bodies.bin", code), ("census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE/filename
         if args.write:
             path.write_bytes(content)
