@@ -313,7 +313,7 @@ def _json_value(value, seen=()):
 
 
 def _render_json(value):
-    return json.dumps(_json_value(value), indent=2) + "\n"
+    return json.dumps(_json_value(value), indent=2, allow_nan=False) + "\n"
 
 
 def _write_atomic(path, text):
@@ -920,7 +920,7 @@ class Tracker:
         event = {"site": hx(site), "kind": kind,
                  "word": value[0] if value else None}
         event.update(kw)
-        key = json.dumps(event, sort_keys=True)
+        key = json.dumps(event, sort_keys=True, allow_nan=False)
         if key not in self._seen_events:
             self._seen_events.add(key)
             self.events.append(event)
@@ -1458,7 +1458,7 @@ def track_fde(insns, fde):
     events = sorted(
         tracker.events,
         key=lambda e: (int(e["site"], 16), e["kind"], e["word"] or "",
-                       json.dumps(e, sort_keys=True)))
+                       json.dumps(e, sort_keys=True, allow_nan=False)))
     loads = sorted(tracker.loads,
                    key=lambda load: (int(load["site"], 16), load["word"]))
     record = {
