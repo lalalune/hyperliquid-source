@@ -995,7 +995,7 @@ def type3_list_model(records, limit_enabled, limit):
 
 def json_output(value):
     _require_fields('json')
-    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('ascii')
+    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + '\n').encode('ascii')
 
 
 def tsv_output(rows, columns):
