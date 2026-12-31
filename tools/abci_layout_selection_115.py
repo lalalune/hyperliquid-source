@@ -165,6 +165,12 @@ def relative_relocations(data):
             raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', blob):
             if info & 0xffffffff == 8:
+                # One slot has one R_X86_64_RELATIVE target: a
+                # second entry for the same va silently replaced
+                # the first, so bind() judged whichever addend
+                # happened to come last in the section.
+                if va in rel:
+                    raise ValueError(f'duplicate relative relocation at {va:#x}')
                 rel[va] = addend
     return rel
 
