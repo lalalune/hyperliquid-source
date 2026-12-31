@@ -112,6 +112,8 @@ def _transfer_arm_reads(subtract_target, collection, payload, aggregate):
     target = _exact_int(subtract_target[0], "subtract target")
     dest_name = "vector" if count > INLINE_CAPACITY else "inline"
     dest = _exact_list(_require(collection, dest_name), dest_name)
+    if dest_name == "inline" and len(dest) >= 8:
+        raise ValueError("inline buffer already holds eight payloads")
     _callable(aggregate, "aggregate")
     amount = _exact_int(aggregate(payload), "aggregate return")
     return count, target, dest, amount
