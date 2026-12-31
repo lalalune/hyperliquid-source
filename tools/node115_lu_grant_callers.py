@@ -100,10 +100,13 @@ def parse_sections(data):
 
 
 def va_to_off(by_name, va):
-    for (addr, offset, size, _stype) in by_name.values():
-        if addr <= va < addr + size:
-            return offset + (va - addr)
-    raise ValueError("VA %#x not in any section" % va)
+    if type(va) is not int:
+        raise ValueError("VA must be an exact int")
+    hits = [offset + (va - addr) for (addr, offset, size, _stype)
+            in by_name.values() if addr <= va < addr + size]
+    if len(hits) != 1:
+        raise ValueError("VA %#x not in exactly one section" % va)
+    return hits[0]
 
 
 def census(data, by_name):
