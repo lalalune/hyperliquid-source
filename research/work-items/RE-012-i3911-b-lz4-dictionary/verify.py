@@ -94,4 +94,4 @@ if __name__ == '__main__':
     args = parser.parse_args()
     record = dict(target_sha256=support['SHA'], target=native(), rebuilt=rebuilt(args.binary),
                   credited_bytes=0)
-    print(json.dumps(record, indent=2))
+    print(json.dumps(record, indent=2, sort_keys=True))
