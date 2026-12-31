@@ -152,7 +152,7 @@ def collect():
             if name=='positive':
                 ranks=sorted(line for line in proc.stdout.splitlines() if line.startswith('rank cases='))
                 assert len(ranks)==2
-                print('\n'.join(ranks))
+                print('\n'.join(ranks), flush=True)
             test_results.append(dict(variant=name,exit_code=proc.returncode))
     return dict(target_sha256=SHA,rows=rows,build=builds[0],fresh_builds=2,negative_context=negative,tests=test_results,rank_results=ranks)
 
@@ -160,5 +160,5 @@ def main():
     verify_manifest()
     result=collect()
     assert result==json.loads((P/'observations.json').read_text())
-    print(json.dumps(dict(status='pass',functions=2,raw_equal=751,bytes=751,byte_controls=751,extent_controls=4,interior_controls=2,fresh_builds=2,compiled_mutants_rejected=2)))
+    print(json.dumps(dict(status='pass',functions=2,raw_equal=751,bytes=751,byte_controls=751,extent_controls=4,interior_controls=2,fresh_builds=2,compiled_mutants_rejected=2)), flush=True)
 if __name__=='__main__': main()
