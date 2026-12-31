@@ -169,8 +169,12 @@ class Image:
                 or not 0 <= va <= U64 or not 0 <= size <= U64 + 1 \
                 or va + size > U64 + 1:
             raise ValueError('file offset requires exact int va and size')
+        # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+        # debug) is not mapped at its sh_addr, so resolving a VA
+        # through it fabricates bytes for unmapped memory (cf.
+        # the flags & 2 gate in sibling VA-mapping helpers).
         for s in self.secs:
-            if s['address'] <= va and va + size <= s['address'] + s['size']:
+            if s.get('flags', 2) & 2 and s['address'] <= va and va + size <= s['address'] + s['size']:
                 return s['offset'] + va - s['address']
         raise DecodeError('unmapped va %#x' % va)
 
