@@ -141,7 +141,7 @@ def main(argv=None):
     record, placed, body, rel = run()
     twin = place(body, rel, TWINS[1])
     require(record["rebuilt"]["placed_equal"], "placed body differs")
-    text = json.dumps(record, indent=1) + "\n"
+    text = json.dumps(record, indent=1, sort_keys=True) + "\n"
     if args.write:
         (HERE / "records.json").write_text(text)
         (HERE / "rebuilt.hex").write_text(placed.hex() + "\n")
@@ -151,7 +151,7 @@ def main(argv=None):
         require(bytes.fromhex((HERE / "rebuilt.hex").read_text()) == placed, "rebuilt.hex is stale")
         require(bytes.fromhex((HERE / "rebuilt-283cbf0.hex").read_text()) == twin, "twin hex is stale")
     print(json.dumps(dict(placed_equal=True, size=SIZE, raw_equal_unplaced=record["rebuilt"]["raw_equal_unplaced"],
-                          control=record["control_without_memcpyopt_first"])))
+                          control=record["control_without_memcpyopt_first"]), sort_keys=True))
 
 
 if __name__ == "__main__":
