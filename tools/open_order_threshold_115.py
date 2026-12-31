@@ -25,6 +25,31 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _exact_hex(value):
+    # hex(-255) is '-0xff' and hex(True) is '0x1', so a
+    # negative or bool field reads as an unsigned address
+    # spelling it does not hold. Addresses are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('address is not an exact non-negative integer')
+    return hex(value)
+
+def _exact_bin(value):
+    # bin(-1) is '-0b1' and bin(True) is '0b1', so a
+    # negative or bool field reads as an unsigned spelling.
+    if type(value) is not int or value < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return bin(value)
+
+def _exact_oct(value):
+    # oct(-1) is '-0o1' and oct(True) is '0o1', so a
+    # negative or bool field reads as an unsigned spelling.
+    if type(value) is not int or value < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return oct(value)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 
@@ -1478,7 +1503,7 @@ def map_shape(entries, key):
 def head_name(head):
     if type(head) not in (int, str):
         raise ValueError('head_name requires exact int/str head')
-    return head if head == 'panic' else {HEAD_PASS: 'pass', HEAD_REJECT: 'reject'}.get(head, hex(head))
+    return head if head == 'panic' else {HEAD_PASS: 'pass', HEAD_REJECT: 'reject'}.get(head, _exact_hex(head))
 
 
 def sweep(ctx, vector_rows):
