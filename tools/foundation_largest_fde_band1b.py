@@ -23,6 +23,26 @@ import re
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TARGET_REL = Path('artifacts') / 'node' / '115' / 'hl-node'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -306,7 +326,7 @@ def _validate_section(blob, section, name):
     assert type(align) is int and align > 0 and not align & (align - 1), \
         name + ' alignment is not a power of two'
     for field in ('addr', 'offset', 'size'):
-        _exact_int(section.get(field), name + ' ' + field)
+        _exact_int(_get_strict(section, field), name + ' ' + field)
     assert section['size'] > 0, name + ' is empty'
     assert section['addr'] > 0, name + ' has a null address'
     assert (section['addr'] - section['offset']) % 4096 == 0, \
@@ -653,7 +673,7 @@ def corruption_controls(blob, facts, context):
     for fde in fdes:
         assert type(fde) is dict, 'FDE is not a record'
         for key in ('start', 'end', 'range'):
-            _exact_int(fde.get(key), 'FDE ' + key)
+            _exact_int(_get_strict(fde, key), 'FDE ' + key)
         assert fde['end'] - fde['start'] == fde['range'] > 0, 'FDE extent mismatch'
     clipped = [f for f in fdes if BAND_LO <= f['start'] < CHOSEN_START and f['range'] > 0]
     assert len(clipped) != BAND_FDE_COUNT, 'band-boundary control failed'
