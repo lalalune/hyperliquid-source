@@ -221,7 +221,7 @@ def analyze(args):
                   methods={name: {k: m[1] for k, m in values.items()} for name, values in sources.items()},
                   peers=peers, excluded=excluded)
     print("9 FDEs, 45/45 raw bytes, 7 paired tables")
-    return {"bodies.bin": bytes(bodies), "records.json": (json.dumps(report, indent=2)+"\n").encode()}
+    return {"bodies.bin": bytes(bodies), "records.json": (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
