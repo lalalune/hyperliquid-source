@@ -74,12 +74,12 @@ assert len(got)==len(rows)
 for j,row in enumerate(rows):
     x=result(row,code)
     assert x==got[j],(j,x,got[j])
-print('loop PASS',len(rows),Counter(hex(x[0]) for x in got),'release triples',sum(len(x)//3 for x in got),'visited',len(seen))
-print('fixtures',sha(blob),'result',sha(actual))
+print('loop PASS',len(rows),Counter(hex(x[0]) for x in got),'release triples',sum(len(x)//3 for x in got),'visited',len(seen), flush=True)
+print('fixtures',sha(blob),'result',sha(actual), flush=True)
 for site in [0x51dccca,0x51dccea,0x51dcdeb,0x51dcf4b]:
     raw=bytearray(step['target'])
     pos=site-step['start']+code[site].size-1
     raw[pos]^=1
     alt=step['decode'](raw)
     j=next(j for j,row in enumerate(rows) if result(row,alt)!=got[j])
-    print('joined mutation detected',hex(step['start']+pos),j)
+    print('joined mutation detected',hex(step['start']+pos),j, flush=True)
