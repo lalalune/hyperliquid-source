@@ -204,6 +204,8 @@ def checked_records(data):
 
 
 def generate(binary, out):
+    if type(binary) not in (Path, type(Path())) or type(out) not in (Path, type(Path())):
+        raise ValueError('generate requires exact Path binary and out')
     _require_fields('PACKET')
     with binary.open('rb') as file, mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = checked_records(data)
