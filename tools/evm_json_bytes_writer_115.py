@@ -6,6 +6,26 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -144,8 +164,8 @@ def extract(data, *, expected_digest=TARGET_SHA256):
     rodata = next(s for s in secs if s['name'] == '.rodata' and s['type'] != 8)
     fdes = {row['start']: row['end'] for _, rows in [eh_frame_records(data, secs)] for row in rows}
     for start, end in EXPECTED_FDES.items():
-        require(fdes.get(start) == end,
-                f'FDE mismatch at {start:#x}: observed {fdes.get(start)!r}, expected {end:#x}')
+        require(_get_strict(fdes, start) == end,
+                f'FDE mismatch at {start:#x}: observed {_get_strict(fdes, start)!r}, expected {end:#x}')
     instructions = {}
     for va, expected in TEXT_WITNESSES.items():
         raw = read_at(data, text, va, len(bytes.fromhex(expected)))
