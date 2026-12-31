@@ -1769,7 +1769,7 @@ def site_rows(image, ext):
 def digest(obs):
     o = trim(obs)
     o["records"] = [r.hex() for r in o["records"]]
-    return hashlib.sha256(json.dumps(o, sort_keys=True, default=str).encode()).hexdigest()
+    return hashlib.sha256(json.dumps(o, sort_keys=True, default=str, allow_nan=False).encode()).hexdigest()
 
 
 def tag(x):
@@ -1978,10 +1978,10 @@ def generate(out):
     summary = {"binary_sha256": SHA256, "cases": N_LOG + N_RESIZE, "mismatches": bad,
                "covered_instructions": covered, "outcome_classes": classes,
                "negative_controls": {"total": len(rows), "detected": detected, "undetected": len(undetected)}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     measure = {"cases": N_LOG + N_RESIZE, "negative_controls": len(rows), "negative_detected": detected, "equivalent": 0,
                "mismatches": bad}
-    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -2002,7 +2002,7 @@ def main(argv=None):
     except ToolError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(json.dumps({k: v for k, v in summary.items() if k != "covered_instructions"}, sort_keys=True))
+    print(json.dumps({k: v for k, v in summary.items() if k != "covered_instructions"}, sort_keys=True, allow_nan=False))
     nc = summary["negative_controls"]
     return 1 if summary["mismatches"] or nc["undetected"] else 0
 
