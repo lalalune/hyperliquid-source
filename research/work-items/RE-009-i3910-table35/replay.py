@@ -10,7 +10,7 @@ PACKET = Path("research/work-items/RE-009-i3910-table35")
 
 
 def encoded(data):
-    return (json.dumps(data, indent=2) + "\n").encode()
+    return (json.dumps(data, indent=2, sort_keys=True) + "\n").encode()
 
 
 def place(a, body, fields, values):
