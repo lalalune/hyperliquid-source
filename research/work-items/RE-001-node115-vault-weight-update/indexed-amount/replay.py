@@ -13,7 +13,7 @@ with tempfile.TemporaryFile(mode="w+") as prior:
     with redirect_stdout(prior):
         third = runpy.run_path(str(here.parent/"extra-total/replay.py"))
     prior.seek(0)
-    print("extra-total", prior.read().splitlines()[-2:])
+    print("extra-total", prior.read().splitlines()[-2:], flush=True)
 base = probes["base"]
 loop = 0x3beb980
 assert base["rel"][v.SLOT_BASE][:2] == (8, loop)
@@ -63,7 +63,7 @@ h.machine.real |= {loop}
 h.machine.memory.put_bytes(v.KEYBUF, bytes(i*13 for i in range(20)))
 for (k, l), want in zip(v.HASH_WORDS.values(), (0xcd1540e9780c6b65, 0x51e1193b4da2a90d), strict=True):
     result = h.machine.run(v.HASHER, {v.RDI: k, v.RSI: l, v.RDX: v.KEYBUF})
-    print("hash", hex(k), hex(l), hex(result))
+    print("hash", hex(k), hex(l), hex(result), flush=True)
     assert result == want
 inputs, expected = [], []
 top, hi, scale = 2**64-1, 2**63-1, 10**14
@@ -95,9 +95,9 @@ for seed in range(64):
             expected.append(f"{v.signed(outcome[1])} {events}")
             group = (hit1, hit2, mode & 1, events)
             if not counts[group]:
-                print(key.hex(), n, k, group, start, held, x, y, expected[-1], log)
+                print(key.hex(), n, k, group, start, held, x, y, expected[-1], log, flush=True)
             counts[group] += 1
-print(sorted(counts.items()))
+print(sorted(counts.items()), flush=True)
 for level in (0, 3):
     probes["build"](here/"probe.rs", inputs, expected, level)
 for mutation in [("block[23] = 20;", "block[23] = 19;"),
