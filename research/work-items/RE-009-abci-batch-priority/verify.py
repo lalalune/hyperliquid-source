@@ -438,7 +438,7 @@ if __name__ == '__main__':
         if not args.deps:
             fold.runner.dependencies(root / 'deps')
         body, result = replay(t, root, (args.deps or root / 'deps/release/deps').resolve())
-    raw = (json.dumps(result, indent=2, default=bytes.hex) + '\n').encode()
+    raw = (json.dumps(result, indent=2, default=bytes.hex, sort_keys=True) + '\n').encode()
     for filename, data in [('bodies.bin', body), ('census.json', raw)]:
         path = HERE / filename
         if args.write:
