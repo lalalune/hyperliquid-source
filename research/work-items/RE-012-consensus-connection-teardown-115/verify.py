@@ -291,7 +291,7 @@ def main():
         "literal_facts": len(records["literals"]),
         "controls_rejected": f"{len(rejected)}/{len(records['controls'])}",
         "rejections": rejected,
-    }, indent=2))
+    }, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
