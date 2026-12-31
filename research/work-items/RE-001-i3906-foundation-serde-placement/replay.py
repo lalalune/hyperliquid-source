@@ -65,14 +65,14 @@ def compare(rows):
             check(not extra and int(checked['destination'], 16) == field['target_va'], 'destination')
             counts[field['kind']] += 1
         print(hex(a), sum(x == y for x, y in zip(body, target)), '->', len(body),
-              'fields', len(fields), sha256(placed).hexdigest())
+              'fields', len(fields), sha256(placed).hexdigest(), flush=True)
         result.extend(placed)
-    print('RELA counts', sorted(counts.items()))
+    print('RELA counts', sorted(counts.items()), flush=True)
     return bytes(result)
 
 
 if __name__ == '__main__':
-    print('node #115', AUDIT['TARGET_SHA256'])
+    print('node #115', AUDIT['TARGET_SHA256'], flush=True)
     output = compare(inputs())
     check(output == (HERE / 'placed.bin').read_bytes(), 'placed output')
-    print('PASS', len(output), 'placed bytes', sha256(output).hexdigest())
+    print('PASS', len(output), 'placed bytes', sha256(output).hexdigest(), flush=True)
