@@ -733,11 +733,11 @@ def render(data):
         'branches.tsv': tsv(branches, branch_cols, address_columns(branch_cols)),
         'literals.tsv': tsv(literals, lit_cols, address_columns(lit_cols)),
         'format-widths.tsv': tsv(widths, width_cols, address_columns(width_cols)),
-        'delayed-projection.json': (json.dumps(projection, sort_keys=True, indent=2) + '\n').encode(),
-        'failure.json': (json.dumps(failures, sort_keys=True, indent=2) + '\n').encode(),
-        'status-paths.json': (json.dumps(status_facts, sort_keys=True, indent=2) + '\n').encode(),
+        'delayed-projection.json': (json.dumps(projection, sort_keys=True, indent=2, allow_nan=False) + '\n').encode(),
+        'failure.json': (json.dumps(failures, sort_keys=True, indent=2, allow_nan=False) + '\n').encode(),
+        'status-paths.json': (json.dumps(status_facts, sort_keys=True, indent=2, allow_nan=False) + '\n').encode(),
         'order-statuses.tsv': tsv(status_rows, status_cols, address_columns(status_cols)),
-        'summary.json': (json.dumps(summary, sort_keys=True, indent=2) + '\n').encode(),
+        'summary.json': (json.dumps(summary, sort_keys=True, indent=2, allow_nan=False) + '\n').encode(),
     }
 
 
