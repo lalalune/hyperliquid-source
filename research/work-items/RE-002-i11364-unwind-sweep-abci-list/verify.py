@@ -91,7 +91,7 @@ def extract():
                     result = verdict(target, start, row)[0]
                     if start not in found or result == 'equal':
                         found[start] = result, row
-    (HERE / 'compiled.jsonl').write_text(''.join(json.dumps(found[s][1], separators=(',', ':')) + '\n' for s in sorted(found)))
+    (HERE / 'compiled.jsonl').write_text(''.join(json.dumps(found[s][1], separators=(',', ':'), sort_keys=True) + '\n' for s in sorted(found)))
     print('kept', len(found), '| left', ' '.join(f'{s:#x}' for s in sorted(asked()) if s not in found))
 
 
