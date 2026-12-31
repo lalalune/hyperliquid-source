@@ -81,7 +81,7 @@ def encode(c, entry, seed, decided, named, wrap, force):
 
 def replay(path):
     image = x.load_image(expected=SHA)
-    print("node #115", SHA)
+    print("node #115", SHA, flush=True)
     expected = (HERE / "encoded.txt").read_bytes()
     if path:
         require(Path(path).read_bytes() == expected, "Rust oracle")
@@ -97,7 +97,7 @@ def replay(path):
             coverage.update(c.seen & c.real)
             runs += 1
             count += len(raw)
-    print(runs, "writes", count, "bytes", len(coverage), "helper entries")
+    print(runs, "writes", count, "bytes", len(coverage), "helper entries", flush=True)
     require(coverage == c.real, f"coverage {c.real - coverage}")
     for site, old, new in [(0x41c2618, 0x92, 0x91), (0x41c263b, 0x92, 0x91)]:
         require(image.blob[image.offset(site)] == old, "header")
@@ -107,7 +107,7 @@ def replay(path):
             args = (VEC[0], 3, 1, 1, 1, force)
             changes.append(encode(altered, *args) != encode(c, *args))
         require(changes == ([False, False, True] if site == 0x41c2618 else [True, True, False]), "byte mode")
-        print(hex(site), "output changed by byte mode", changes)
+        print(hex(site), "output changed by byte mode", changes, flush=True)
 
 
 if __name__ == "__main__":
