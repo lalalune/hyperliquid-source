@@ -371,7 +371,7 @@ def run_rebuild_and_mutation_control(img: NodeImage, write: bool = False) -> Non
         if write:
             (HERE / "rebuilt.bin").write_bytes(reb1)
             (HERE / "placed.bin").write_bytes(pla1)
-            (HERE / "records.json").write_text(json.dumps(doc1, indent=2) + "\n")
+            (HERE / "records.json").write_text(json.dumps(doc1, indent=2, sort_keys=True) + "\n")
 
         # Deterministic double-build check
         c2 = build_harness(HERE / "harness", tdp / "t2", empty_home)
