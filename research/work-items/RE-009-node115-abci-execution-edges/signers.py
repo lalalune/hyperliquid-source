@@ -148,7 +148,7 @@ def audit(out, write):
                          source=source, symbol=name, source_sha256=sha(body), source_length=len(body),
                          status=status, relocations=relocs, comparison=comparison))
     data = dict(target_sha256=sha(t.data), paths=paths, rejected=rows)
-    for name, blob in [("signers.json", (json.dumps(data, indent=2)+"\n").encode()),
+    for name, blob in [("signers.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()),
                        ("lookups.bin", raw)]:
         file = HERE / name
         if write:
