@@ -236,7 +236,8 @@ def holders(data):
 
 
 def callers(data):
-    text = [s for s in sections(data) if s['name'] == '.text' and s['type'] != 8]
+    # SHT_PROGBITS only: a wrong-type .text is not the code section.
+    text = [s for s in sections(data) if s['name'] == '.text' and s['type'] == 1]
     if len(text) != 1:
         raise ValueError('expected one .text section')
     sec = text[0]
