@@ -149,7 +149,7 @@ def main():
         records.append(record)
         bodies += code
     doc = dict(target_sha256=v.TARGET_SHA256,record_calls=calls,records=records)
-    files = {'records.json':(json.dumps(doc,indent=1)+'\n').encode(),'bodies.bin':bodies}
+    files = {'records.json':(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode(),'bodies.bin':bodies}
     for name,content in files.items():
         if args.write:
             (HERE/name).write_bytes(content)
