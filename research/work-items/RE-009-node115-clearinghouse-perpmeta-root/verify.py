@@ -91,7 +91,7 @@ def fixtures(folder, rustc, tmp):
             cls.insert(0, [0, [[0, [[slot, leaf(raw)] for slot, raw in parts]]]])
         nodes = [[0, [[0, [[2, leaf(struct.pack("<Q", height))]]], [1, cls]]]]
         return write("raw.json", json.dumps({"height": height, "exchange_abci_hash": nodes,
-                                             "abci_digest": tree.digest(helper, tree.decode_tree(nodes))}).encode())
+                                             "abci_digest": tree.digest(helper, tree.decode_tree(nodes))}, sort_keys=True).encode())
 
     rows = [{"pdi": 7, "collateralToken": 8000, "collateralTokenName": "例A"},
             {"pdi": 2, "collateralToken": 0, "collateralTokenName": ""}]
