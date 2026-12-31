@@ -154,5 +154,5 @@ def main():
     else:
         check(result==json.loads((HERE/'results.json').read_text()),'result drift')
         check('\n'.join(rows)+'\n'==(HERE/'vectors.txt').read_text(),'vector drift')
-    print(f'PASS: {len(rows)} Rust/target comparisons, two optimization levels; {len(controls)} corruption controls; candidate remains unmatched')
+    print(f'PASS: {len(rows)} Rust/target comparisons, two optimization levels; {len(controls)} corruption controls; candidate remains unmatched', flush=True)
 if __name__=='__main__': main()
