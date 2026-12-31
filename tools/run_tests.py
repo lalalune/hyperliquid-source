@@ -24,7 +24,7 @@ def _is_test_name(name):
     # VALID_MODULE admits uppercase stems, but fnmatch.fnmatch applies
     # os.path.normcase, so 'test*.py' silently omits Test_*.py on POSIX
     # while including it on Windows. Match the stem case explicitly.
-    return bool(VALID_MODULE.match(name)
+    return bool(type(name) is str and VALID_MODULE.fullmatch(name)
                 and fnmatch.fnmatchcase(name, '[Tt][Ee][Ss][Tt]*.py'))
 
 
