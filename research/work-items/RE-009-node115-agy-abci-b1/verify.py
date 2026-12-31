@@ -402,17 +402,17 @@ def main():
                     "records": records,
                 },
                 indent=2,
-            ) + "\n"
+             sort_keys=True) + "\n"
         )
         shard_path = ROOT / SHARD_REL
-        shard_path.write_text(json.dumps({"schema_version": 1, "windows": windows}, indent=1) + "\n")
+        shard_path.write_text(json.dumps({"schema_version": 1, "windows": windows}, indent=1, sort_keys=True) + "\n")
 
         reg = json.loads(REGISTRY_PATH.read_text())
         if SHARD_REL not in reg["shards"]:
             reg["shards"].append(SHARD_REL)
         reg["evidence_sha256"][f"research/work-items/{HERE.name}/bodies.bin"] = sha256_bytes(bytes(archive))
         reg["evidence_sha256"][f"research/work-items/{HERE.name}/records.json"] = sha256_bytes(RECORDS_PATH.read_bytes())
-        REGISTRY_PATH.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=True) + "\n")
+        REGISTRY_PATH.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=True, sort_keys=True) + "\n")
         print(f"WROTE {len(TARGETS)} windows ({len(archive)} B), {total_flips} fixed-byte flips verified")
 
     if args.check or args.rebuild:
@@ -448,7 +448,7 @@ def main():
             sub_reg = dict(full_reg)
             sub_reg["shards"] = [SHARD_REL]
             sub_reg["windows"] = []
-            tmp_reg.write_text(json.dumps(sub_reg))
+            tmp_reg.write_text(json.dumps(sub_reg, sort_keys=True))
             comps_doc = json.loads((ROOT / "research/components.json").read_text())
             comps = comps_doc["components"] if isinstance(comps_doc, dict) else comps_doc
             cov = load_coverage(ROOT, tmp_reg, comps)
