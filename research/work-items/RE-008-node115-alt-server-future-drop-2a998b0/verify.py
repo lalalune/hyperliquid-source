@@ -37,6 +37,15 @@ CONTROL = ("drop(at::<Joined, 0x430>(p));",
            "{ let _c: At<Inner, 0x7b0> = at(p); let _b: At<Inner, 0x5f0> = at(p); let _a: At<Inner, 0x430> = at(p); }")
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def build(edit=None):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         tmp = Path(tmp)
@@ -118,7 +127,7 @@ def main():
                 (HERE / name).write_text(text + "\n")
             check((HERE / name).read_text() == text + "\n", name)
         print("two fresh offline builds agree; the source control differs")
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     flips = self_test(target, doc, bytes.fromhex((HERE / "rebuilt.hex").read_text()))
     c = doc["records"][0]["comparison"]
     print(f"PASS {START:#x} {c['bytes']} bytes, {c['raw_equal_bytes']} raw-equal, {len(doc['records'][0]['relocations'])} fields, "
