@@ -18,6 +18,15 @@ FIELDS = dict(root=(0x233b840, 'hash'), bloom=(0x233b900, 'filter'),
 LEAVES = dict(hash=0x298c640, filter=0x298a920, optional=0x2967a00)
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def compare(node, obj):
     import csv
     ends = {r['start']: r['end'] for r in dispatch.eh_frame_records(node)[1]}
@@ -95,7 +104,7 @@ def main():
             print('rejected', new, reason)
         else:
             raise ValueError('control passed')
-    check(report == json.loads((HERE / 'records.json').read_text()), 'records changed')
+    check(report == json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_224_0234), 'records changed')
     check(bodies == (HERE / 'bodies.bin').read_bytes(), 'object bytes changed')
     print('rebuild matches records and unmodified object bodies')
 
