@@ -780,7 +780,7 @@ def get_fork_prefixes(data, sec):
 
 
 def json_bytes(value):
-    return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
+    return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True, allow_nan=False) + '\n').encode('ascii')
 
 
 def tsv_bytes(rows, columns):
