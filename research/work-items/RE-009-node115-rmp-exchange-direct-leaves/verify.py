@@ -117,7 +117,7 @@ def controls(folder, rustc, tmp):
         tree = kit["tree"]
         digest = hash_input(b"stale") if wrong_digest else tree.digest(helper, tree.decode_tree(raw))
         return save(name, json.dumps({"height": height, "abci_digest": digest,
-                                      "exchange_abci_hash": raw}).encode())
+                                      "exchange_abci_hash": raw}, sort_keys=True).encode())
 
     prune = bytes.fromhex("0807060504030201")
     rmp = checkpoint("native.rmp", fields)
