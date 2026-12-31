@@ -722,7 +722,7 @@ def main() -> None:
 
     records, rows = build_inventory()
     if args.generate:
-        RECORDS_PATH.write_text(json.dumps(records, indent=2) + "\n")
+        RECORDS_PATH.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
         _write_tsv(INVENTORY_TSV_PATH, rows)
         print(f"Generated {RECORDS_PATH.name} and {INVENTORY_TSV_PATH.name} ({len(rows)} rows)")
         return
