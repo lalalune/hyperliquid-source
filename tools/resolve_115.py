@@ -57,6 +57,13 @@ def _exact_int(value, field):
 
 
 def _field(record, name, what):
+    # Only an exact dict is the documented record: a dict
+    # subclass can lie through __getitem__/__iter__ about the
+    # fields it spells (cf. hourly_line_framing_115 and
+    # slow_abci_block_sender_115 _exact_field, and the
+    # _exact_dict helpers in sibling models).
+    if type(record) is not dict:
+        raise ValueError('record must be an exact dict')
     # Only an exact str key is the stored field: a str-subclass
     # key hash-equals the documented name, so record[name]
     # spelled the subobject/default from a field nobody stored
