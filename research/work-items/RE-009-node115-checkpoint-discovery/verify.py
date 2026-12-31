@@ -12,12 +12,21 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+def _strict_object_pairs_222_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
 
 def verify():
-    packet = json.loads((HERE / 'records.json').read_text())
+    packet = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_222_0134)
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
     require(len(data) == 105896032 and hashlib.sha256(data).hexdigest() == packet['sha256'], 'target identity')
     secs = sections(data)
