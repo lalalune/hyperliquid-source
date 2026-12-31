@@ -1128,7 +1128,7 @@ def derive(imported, serde):
             'evidence': {
                 'positions': len(pos),
                 'descriptors': examples[name]['count'],
-                'positions_sha256': sha(json.dumps(pos).encode()),
+                'positions_sha256': sha(json.dumps(pos, sort_keys=True).encode()),
                 'example': examples[name]['example'],
                 'binary_witness': bin_witnesses.get(name),
             },
