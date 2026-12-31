@@ -49,6 +49,26 @@ Pinned behavior, reproduced exactly:
   the entry (in particular it does not look at the entry's
   lock byte); locking stays with the caller.
 """
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 M31 = 0x7FFFFFFF
 U32 = 0xFFFFFFFF
@@ -67,8 +87,8 @@ def _pinned(name, expected):
     # entry address all compute at the wrong width; deleted,
     # they crashed raw. Checked only where each is read (the
     # fast path never reads M31, as it never reads the seed).
-    if type(globals().get(name)) is not int or \
-            globals().get(name) != expected:
+    if type(_get_strict(globals(), name)) is not int or \
+            _get_strict(globals(), name) != expected:
         raise ValueError("%s constant is not the pinned width" % name)
 
 
