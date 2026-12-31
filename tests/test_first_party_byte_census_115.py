@@ -231,7 +231,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
             residual = row['non_relocation_difference_offsets']
             self.assertEqual((row['bytes'], row['raw_equal_bytes'], len(residual)), (size, equal, count))
             self.assertEqual(residual, comparison['non_relocation_difference_offsets'])
-            self.assertEqual(byte_progress.digest(json.dumps(residual).encode()), pin)
+            self.assertEqual(byte_progress.digest(json.dumps(residual, sort_keys=True).encode()), pin)
         # Partial comparisons that their own packets registered later, each with the
         # residual its evidence records: #11389 BookFlags JSON copy (one differing byte),
         # #3916 oracle special-duration (unmatched, no relocation masks), #3916
@@ -302,7 +302,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
             residual = row['non_relocation_difference_offsets']
             self.assertEqual((row['raw_equal_bytes'], row['relocation_bytes'], len(residual)),
                              (raw, fields, count))
-            self.assertEqual(byte_progress.digest(json.dumps(residual).encode()), digest)
+            self.assertEqual(byte_progress.digest(json.dumps(residual, sort_keys=True).encode()), digest)
         # Every census, rebuilt and map-census window pinned above must stay relocation-qualified.
         census_ev = 'research/work-items/RE-001-node115-first-party-byte-census/'
         for r in fp_rows:
