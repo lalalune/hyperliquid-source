@@ -163,7 +163,7 @@ def main():
     check(other != body and len(other) == SIZE, "208-byte control")
     doc = dict(target_sha256=NODE, source_sha256=sha(src.encode()), flags=FLAGS, records=rows,
                drift_slots=drift, control_208_differs=[i for i, (x, y) in enumerate(zip(body, other)) if x != y])
-    for path, buf in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2) + "\n").encode())]:
+    for path, buf in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / path).write_bytes(buf)
         check((HERE / path).read_bytes() == buf, path)
