@@ -294,10 +294,10 @@ def main():
                       'build at the candidate versions are not covered.',
                       'Relocation fields are masked, not resolved. No first-party component credit.']}
     # Compact separators: about 57k relocation rows make an indented record several MB larger.
-    (HERE / 'census.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, separators=(',', ':'), sort_keys=True) + '\n')
     total = sum(s['bytes'] for s in summary.values())
     print(len(records), 'windows', total, 'bytes across', len(summary), 'crates')
-    print(json.dumps(dict(list(out['summary'].items())[:25]), indent=0))
+    print(json.dumps(dict(list(out['summary'].items())[:25]), indent=0, sort_keys=True))
 
 
 if __name__ == '__main__':
