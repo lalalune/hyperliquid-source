@@ -2046,7 +2046,7 @@ def main():
         except ValueError as exc:
             result["ok"] = False
             result["failures"].append(str(exc))
-    print(json.dumps(result, indent=2, sort_keys=True))
+    print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     return 0 if result["ok"] else 1
 
 
