@@ -100,6 +100,13 @@ class Image:
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, pos)
             if info & 0xffffffff == 8:
+                # One slot, one binding: a second credited .rela.dyn
+                # entry for this slot silently overwrote the first
+                # here, so conflicting relocation evidence passed
+                # as a single target. Refuse duplicates (cf. the
+                # duplicate-slot guard in checkpoint_lifecycle_static).
+                if where in self.relative:
+                    raise ValueError('duplicate relocation slot: %#x' % where)
                 self.relative[where] = addend & M64
         self.text = next(s for s in self.secs if s["name"] == ".text")
 
