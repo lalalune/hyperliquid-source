@@ -1133,6 +1133,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--out', required=True)
     args = ap.parse_args()
+    if not Path(args.out).parts:
+        ap.error('--out must not be empty')
     s = generate(args.out)
     for f in s['functions']:
         print(f"{f['enum']} {f['kind']} {f['start']}: {f['cases']} cases, {f['mismatches']} mismatches, "
