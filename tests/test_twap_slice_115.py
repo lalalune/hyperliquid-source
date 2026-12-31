@@ -183,6 +183,8 @@ class TwapSlice115(unittest.TestCase):
         self.assertIn('"cases": %d' % expected, first["measure.json"])
 
     def test_committed_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-twap-slice-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'cases.tsv', 'controls.tsv', 'copies.tsv', 'copy_differences.tsv', 'evidence.json', 'measure.json', 'mutants.tsv', 'outcomes.tsv', 'variants.tsv'])
         manifest = FOLDER / "MANIFEST.sha256"
         self.assertTrue(manifest.exists())
         for line in manifest.read_text().splitlines():
