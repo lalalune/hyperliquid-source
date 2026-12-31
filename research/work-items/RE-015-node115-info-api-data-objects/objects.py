@@ -164,4 +164,4 @@ report = dict(target=dict(path='artifacts/node/115/hl-node', sha256=SHA),
               by_kind={k: dict(objects=v[0], bytes=v[1], equal=v[2], exclusive_bytes=v[3], unequal_bytes_all_code_users_registered=v[4]) for k, v in sorted(by_kind.items(), key=lambda kv: -kv[1][1])},
               unregistered_code_users=[dict(fde=a, size=s, unequal_object_bytes=b) for (a, s), b in uncmp.most_common()],
               objects=rows)
-print(json.dumps(report, indent=1))
+print(json.dumps(report, indent=1, sort_keys=True))
