@@ -73,13 +73,13 @@ def run(out):
         off, = elf.address_offsets(va, size)
         return image[off:off+size]
 
-    print("Linux x86-64 #115", prior.SHA)
+    print("Linux x86-64 #115", prior.SHA, flush=True)
     refs = {REF: [0x5bd8238], VALUE: [0x5bdc7b2, 0x5bdc809, 0x5bdc844, 0x5bdc9cf, 0x5bdca02]}
     for a, parent, end in [(REF, 0x5bd7df0, 0x5bd84d3), (VALUE, 0x5bdbf30, 0x5bdcfbf)]:
         assert fdes[parent]["end"] == end
         assert [i.address for i in prior.insns(read(parent, end-parent), parent)
                 if i.mnemonic == "lea" and "rip" in i.op_str and prior.target(i) == a] == refs[a]
-        print("formatter reference", hex(parent), [hex(ip) for ip in refs[a]])
+        print("formatter reference", hex(parent), [hex(ip) for ip in refs[a]], flush=True)
     built, shared = objects(out)
     blob, rows = bytearray(), []
     for a, end in ENDS.items():
@@ -128,8 +128,8 @@ def run(out):
                 assert int(ins[j].op_str, 16) == (GENERAL if a == REF else SHORT)
                 moves = [i for i in ins[j-2:j] if i.mnemonic == "mov" and i.op_str.startswith("esi, ")]
                 assert len(moves) == 1 and int(moves[0].op_str[5:], 0) == length
-        print(hex(a), hex(end), sym.name, sha(raw))
-        print(metrics)
+        print(hex(a), hex(end), sym.name, sha(raw), flush=True)
+        print(metrics, flush=True)
         for off, reason in [(0, "instruction"), (None, "extent")] + [
                 (field["offset"], "destination") for field in fields]:
             bad = bytearray(body)
@@ -143,7 +143,7 @@ def run(out):
                 assert str(e) == reason
             else:
                 raise AssertionError(("mutation accepted", off))
-        print("rejected opcode, short extent and", len(fields), "displacements")
+        print("rejected opcode, short extent and", len(fields), "displacements", flush=True)
         rows.append(dict(start=a, end=end, source_offset=len(blob), symbol=sym.name,
                          target_body_sha256=sha(body), source_body_sha256=sha(raw),
                          comparison=metrics, relocations=fields))
