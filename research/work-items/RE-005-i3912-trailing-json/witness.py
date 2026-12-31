@@ -139,4 +139,4 @@ class Witness(c.Image):
 
 
 if __name__ == "__main__":
-    print(json.dumps(predict(Witness())[1], indent=2))
+    print(json.dumps(predict(Witness())[1], indent=2, sort_keys=True))
