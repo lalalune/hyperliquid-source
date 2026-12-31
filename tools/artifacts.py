@@ -73,7 +73,7 @@ def canonical_manifest_path(relative):
     would not touch the file the manifest pins. The returned path's
     POSIX spelling is the entry string itself.
     """
-    if not isinstance(relative, str) or not relative:
+    if not type(relative) is str or not relative:
         raise ValueError(f'Invalid manifest path: {relative!r}')
     if '\\' in relative or ':' in relative or any(
             ch in '<>"|?*' or ord(ch) < 0x20 or ord(ch) == 0x7f
@@ -103,7 +103,7 @@ def manifest_path_key(relative):
 
 
 def _relative_artifact_path(relative):
-    if not isinstance(relative, str) or not relative:
+    if not type(relative) is str or not relative:
         raise ValueError(f'Invalid artifact path: {relative!r}')
     try:
         return canonical_manifest_path(relative)
