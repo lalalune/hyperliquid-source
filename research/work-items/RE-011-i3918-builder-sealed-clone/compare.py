@@ -247,7 +247,7 @@ def main():
                 baseline=dict(source="external-header", codegen_units=1, size=len(probe[1]),
                               sha256=sha(probe[1]), raw=probe[1].hex(), relocations=probe[2]),
                 source_sha256={p: sha((HERE / p).read_bytes()) for p in filenames})
-    for name, data in [("objects.bin", blob), ("records.json", (json.dumps(info, indent=2)+"\n").encode())]:
+    for name, data in [("objects.bin", blob), ("records.json", (json.dumps(info, indent=2, sort_keys=True)+"\n").encode())]:
         if args.record:
             (HERE / name).write_bytes(data)
         check((HERE / name).read_bytes() == data, "stale " + name)
