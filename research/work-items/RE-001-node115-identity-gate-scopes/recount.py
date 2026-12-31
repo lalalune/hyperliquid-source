@@ -190,7 +190,7 @@ def main():
     with (HERE / 'candidates.tsv').open() as f:
         candidates = list(csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
     missing, other, summary = recount(Commit(rev), candidates)
-    made = {'missing.tsv': text(MISSING, missing), 'other-owner.tsv': text(OTHER, other), 'summary.json': json.dumps(summary, indent=1) + '\n'}
+    made = {'missing.tsv': text(MISSING, missing), 'other-owner.tsv': text(OTHER, other), 'summary.json': json.dumps(summary, indent=1, sort_keys=True) + '\n'}
     for name, data in made.items():
         if a.write:
             (HERE / name).write_text(data)
