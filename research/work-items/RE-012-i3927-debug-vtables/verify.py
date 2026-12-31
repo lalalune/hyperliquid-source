@@ -275,7 +275,7 @@ def main():
     doc = dict(target_sha256=SHA256, sources=sources, parents=parents, methods=methods,
                tables=tables, controls=rejected)
     for path, data in [(HERE/"records.json", doc), (HERE/"vtables.bin", blob), (SHARD, shard)]:
-        raw = data if isinstance(data, bytes) else (json.dumps(data, indent=2)+"\n").encode()
+        raw = data if isinstance(data, bytes) else (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()
         if args.write:
             path.write_bytes(raw)
         require(path.read_bytes() == raw, path.name)
