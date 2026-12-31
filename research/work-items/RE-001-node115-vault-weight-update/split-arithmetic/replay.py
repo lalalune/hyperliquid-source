@@ -7,7 +7,7 @@ import vault_split_body115 as s
 here = Path(__file__).resolve().parent
 image = s.F.load_image()
 assert image.exact_fde(s.ENTRY) == (s.ENTRY,s.ENTRY_END)
-print(s.SHA256, *map(hex,image.exact_fde(s.ENTRY)))
+print(s.SHA256, *map(hex,image.exact_fde(s.ENTRY)), flush=True)
 baseline = sys.argv[1:] == ['baseline']
 h = s.Harness(image)
 corrupt = {}
@@ -60,9 +60,9 @@ for row in rows:
     inputs.append(' '.join(map(str,row))+'\n')
     expected.append(f"{status} {end} {units} {slot} [{','.join(events)}]")
     if set(events)-counts.keys():
-        print(row,expected[-1])
+        print(row,expected[-1], flush=True)
     counts.update(events)
-print(counts, Counter(x.split()[0] for x in expected))
+print(counts, Counter(x.split()[0] for x in expected), flush=True)
 for profile in ('debug','release'):
     lib = Path('work/vault')/profile
     with tempfile.TemporaryDirectory() as tmp:
@@ -72,14 +72,14 @@ for profile in ('debug','release'):
                         '--extern',f'vaults={lib}/libvaults.rlib','-o',exe],check=True)
         out = subprocess.check_output([exe],input=''.join(inputs),text=True)
         differences = [i for i,(x,y) in enumerate(zip(out.splitlines(),expected,strict=True)) if x!=y]
-        print(profile,len(rows),len(differences),'differences',hashlib.sha256(out.encode()).hexdigest())
+        print(profile,len(rows),len(differences),'differences',hashlib.sha256(out.encode()).hexdigest(), flush=True)
         if differences:
             i = differences[0]
-            print(rows[i],expected[i],out.splitlines()[i])
+            print(rows[i],expected[i],out.splitlines()[i], flush=True)
 
         assert len(differences)==(699 if baseline else 0)
 if not baseline:
     for name,va in sorted(s.EVENT_SITES.items(),key=lambda x:x[1]):
-        print(hex(va),hex(locations[va]),sites[name],counts[sites[name]])
+        print(hex(va),hex(locations[va]),sites[name],counts[sites[name]], flush=True)
     assert len(changed)==len(corrupt)
-    print('mutated call traces',changed)
+    print('mutated call traces',changed, flush=True)
