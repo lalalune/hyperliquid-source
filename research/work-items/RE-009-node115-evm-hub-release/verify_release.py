@@ -175,7 +175,7 @@ def main():
         c = row["comparison"]
         print(hex(row["start"]), row["source_size"], row["end"]-row["start"],
               (c["raw_equal_bytes"], "raw equal, all byte changes rejected") if c else "excluded")
-    for path, body in [("records.json", json.dumps(report, indent=2)+"\n"), ("rebuilt.hex", text)]:
+    for path, body in [("records.json", json.dumps(report, indent=2, sort_keys=True)+"\n"), ("rebuilt.hex", text)]:
         if args.write:
             (HERE/path).write_text(body)
         require((HERE/path).read_text() == body, path)
