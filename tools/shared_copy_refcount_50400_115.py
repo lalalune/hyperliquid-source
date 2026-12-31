@@ -1,3 +1,14 @@
+
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
 """Python model of node #115 routine 0x5d50400 (RE-001 shared copy).
 
 The routine takes a destination pointer in rdi and a source pointer in
@@ -73,7 +84,7 @@ def _check_record(name, value):
 def _byte(value):
     if type(value) is not int:
         raise ValueError("byte_68 must be an integer byte 0..255")
-    return value & 0xFF
+    return _exact_mask(value, 0xFF)
 
 
 def _count(value):
