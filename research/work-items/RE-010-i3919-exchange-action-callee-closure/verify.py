@@ -126,7 +126,7 @@ def main(save):
     result=dict(target_sha256=SHA,registry_commit=BASE,capstone=capstone.__version__,rows=rows)
     text='\n'.join(assembly)+'\n'
     if save:
-        (HERE/'records.json').write_text(json.dumps(result,indent=2)+'\n')
+        (HERE/'records.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
         (HERE/'disassembly.txt').write_text(text)
     require(json.loads((HERE/'records.json').read_text())==result,'record drift')
     require((HERE/'disassembly.txt').read_text()==text,'disassembly drift')
