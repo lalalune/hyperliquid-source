@@ -603,7 +603,7 @@ def format_operands(args):
 
 
 def encoded_records(record):
-    return (json.dumps(record, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    return (json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
 
 
 def collect(binary=TARGET):
@@ -629,7 +629,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     record = generate(args.binary, args.out)
-    print(json.dumps({'target_sha256': SHA, **record['metrics']}, sort_keys=True))
+    print(json.dumps({'target_sha256': SHA, **record['metrics']}, sort_keys=True, allow_nan=False))
 
 
 if __name__ == '__main__':
