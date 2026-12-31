@@ -885,9 +885,9 @@ def render(img, rows, targets, start, end, cases, bad, ctl):
                    template_interpreter_slot=hex(gp), template_interpreter_target=hex(img.q(gp)),
                    cases=cases, mismatches=bad, variants_per_tag=VARIANTS,
                    negative_controls=len(ctl), negative_detected=sum(1 for c in ctl if c[3]))
-    files['summary.json'] = json.dumps(summary, indent=1, sort_keys=True) + '\n'
+    files['summary.json'] = json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + '\n'
     files['measure.json'] = json.dumps(dict(cases=cases, negative_controls=len(ctl),
-                                            negative_detected=sum(1 for c in ctl if c[3])), sort_keys=True) + '\n'
+                                            negative_detected=sum(1 for c in ctl if c[3])), sort_keys=True, allow_nan=False) + '\n'
     return files
 
 
