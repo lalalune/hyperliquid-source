@@ -15,7 +15,7 @@ with contextlib.redirect_stdout(log):
 assert log.getvalue() == (prev / "offline.txt").read_text()
 stage = trailer["stage"]
 spawn = trailer["spawn"]
-print(stage["ctx"]["digest"], "trailer replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
+print(stage["ctx"]["digest"], "trailer replay", hashlib.sha256(log.getvalue().encode()).hexdigest(), flush=True)
 record, edge, slot, compare, panic, resume = (
     trailer[k] for k in ("record", "edge", "slot", "compare", "panic", "resume"))
 
@@ -27,7 +27,7 @@ def probe(folder, name):
         subprocess.run(["rustc", "--edition=2021", "--test", name+".rs", "-o", test],
                        cwd=folder, check=True)
         assert "1 passed; 0 failed" in subprocess.check_output([test], text=True)
-        print(name, "synthetic tests passed")
+        print(name, "synthetic tests passed", flush=True)
     return elf
 
 
