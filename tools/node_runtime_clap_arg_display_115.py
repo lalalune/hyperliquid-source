@@ -18,6 +18,32 @@ import pathlib
 import struct
 import sys
 
+def _reset_strict(stack, heap, fresh, used):
+    """Memory.reset slice-assignments, refusing silent clamping.
+
+    Slicing clamps instead of failing: heap[:used] =
+    memoryview(fresh[1])[:used] with used beyond the heap silently
+    resets the whole heap, a negative used silently resets all but
+    the tail, and when a fresh image length differs from its target
+    the bytearray slice assignment silently resizes heap/stack
+    (stack[:] = fresh[0] included). Validate every length before
+    mutating anything; an in-range reset delegates to the original
+    assignments unchanged.
+    """
+    if isinstance(used, bool) or not isinstance(used, int):
+        raise ValueError("heap reset used must be an int, got %r" % (used,))
+    if not 0 <= used <= len(heap) or used > len(fresh[1]):
+        raise ValueError(
+            "heap reset used=%d outside [0, %d] for heap/fresh image"
+            % (used, min(len(heap), len(fresh[1]))))
+    if len(fresh[0]) != len(stack):
+        raise ValueError(
+            "stack reset image has %d bytes for a %d-byte stack"
+            % (len(fresh[0]), len(stack)))
+    stack[:] = fresh[0]
+    heap[:used] = memoryview(fresh[1])[:used]
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -739,8 +765,7 @@ class Memory:
     def reset(self, used=HEAP_SIZE):
         _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         """Refill the stack and the first `used` heap bytes; the rest must still be untouched."""
-        self.stack[:] = self.fresh[0]
-        self.heap[:used] = memoryview(self.fresh[1])[:used]
+        _reset_strict(self.stack, self.heap, self.fresh, used)
 
     def locate(self, addr, count):
         _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
