@@ -79,6 +79,12 @@ def _exact_memory(memory):
                                        for key in memory):
         raise ValueError("memory must be an exact dict with exact "
                          "int address keys")
+    # Addresses are qwords and every read masks to 64 bits:
+    # a negative or wider-than-qword key named a slot no
+    # read could ever reach, silently shadowing the qword
+    # address it aliased.
+    if any(not 0 <= key <= MASK64 for key in memory):
+        raise ValueError("memory address keys must be qword addresses")
     return memory
 
 
