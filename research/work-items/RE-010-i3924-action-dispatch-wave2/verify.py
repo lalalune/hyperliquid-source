@@ -414,7 +414,7 @@ def main() -> int:
 
     if args.write:
         (PACKET_DIR / "bodies.bin").write_bytes(built_body)
-        (PACKET_DIR / "records.json").write_text(json.dumps(payload, indent=2) + "\n")
+        (PACKET_DIR / "records.json").write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
         (PACKET_DIR / "offline.log").write_text("\n".join(log_lines) + "\n")
         manifest_files = [
             "README.md",
