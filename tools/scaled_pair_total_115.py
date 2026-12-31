@@ -100,6 +100,8 @@ def pair_total(first, second, arg1, arg2):
     # leaks into the (scaled, clamped) pair. Subobject.call
     # already reads its contribution exactly; refuse inputs
     # that are not the modelled subobjects.
+    if first is second:
+        raise ValueError("subobject is aliased across both slots")
     for sub in (first, second):
         if type(sub) is not Subobject:
             raise ValueError("subobject is not an exact modelled subobject")
