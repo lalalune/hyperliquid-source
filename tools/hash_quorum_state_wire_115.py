@@ -1593,7 +1593,7 @@ def main(argv=None):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for name in sorted(files):
-        (out / name).write_text(files[name], encoding='utf-8')
+        (out / name).write_text(files[name], encoding='utf-8', newline="\n")
     s = result['summary']
     print('cases %d mismatches %d negative controls detected %d/%d' % (
         s['cases'], s['mismatches'], s['negative_detected'], s['negative_controls']))
