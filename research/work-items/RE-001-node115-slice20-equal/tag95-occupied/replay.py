@@ -7,11 +7,11 @@ node = Path('artifacts/node/115/hl-node')
 data = node.read_bytes()
 digest = hashlib.sha256(data).hexdigest()
 assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-print(digest, sys.version, cs.__version__)
+print(digest, sys.version, cs.__version__, flush=True)
 frames = sp.check_output(['readelf','-wf',node],text=True).splitlines()
 for a,b in [(0x5378220,0x537aa59),(0x4dca560,0x4dca721),(0x4da5820,0x4da5946)]:
     line, = [s for s in frames if f'pc={a:016x}..{b:016x}' in s]
-    print(line)
+    print(line, flush=True)
 md=cs.Cs(cs.CS_ARCH_X86,cs.CS_MODE_64)
 md.detail=True
 code={}
@@ -20,7 +20,7 @@ for a,b in [(0x537831d,0x537832a),(0x5378356,0x537835e),(0x5378541,0x53785b0),
             (0x4dca560,0x4dca5dc),(0x4dca669,0x4dca6e2),(0x4da5820,0x4da5847),
             (0x4da58b9,0x4da58c5),(0x4da58ee,0x4da591f)]:
     for i in md.disasm(data[a-4096:b-4096],a):
-        print(hex(i.address),i.bytes.hex(),i.mnemonic+(' '+i.op_str if i.op_str else ''))
+        print(hex(i.address),i.bytes.hex(),i.mnemonic+(' '+i.op_str if i.op_str else ''), flush=True)
         code[i.address]=i
     assert i.address+i.size==b
 H=1<<63
@@ -107,6 +107,6 @@ for j,(m,r) in enumerate(zip(cases,rust)):
             except KeyError as e:
                 assert e.args==(0x4da592d,)
                 bad+=1
-    print(j,r)
+    print(j,r, flush=True)
 assert bad==120
-print('read',len(cases),'occupied',hits,'bounds failures after jb->jbe',bad)
+print('read',len(cases),'occupied',hits,'bounds failures after jb->jbe',bad, flush=True)
