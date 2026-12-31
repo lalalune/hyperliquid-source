@@ -183,7 +183,7 @@ def main():
         doc = {'schema_version': 1, 'target_sha256': SHA256, 'start': hex(START), 'end': hex(END),
                'toolchain': TOOLCHAIN, 'body_sha256': sha(body), 'relocations': rels, 'result': inspect(data, body, rels)}
         (HERE / 'body.bin').write_bytes(body)
-        (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
     body, doc = (HERE / 'body.bin').read_bytes(), json.loads((HERE / 'records.json').read_text())
     if doc['body_sha256'] != sha(body) or doc['result'] != inspect(data, body, doc['relocations']):
         raise SystemExit('FAIL: records differ')
