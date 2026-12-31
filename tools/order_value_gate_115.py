@@ -1856,8 +1856,8 @@ def generate(data):
                "negative_detected": detected + len(result["damaged"]),
                "mutants_surviving": len(result["survivors"])}
     return {
-        "evidence.json": json.dumps(summary, indent=1, sort_keys=True) + "\n",
-        "measure.json": json.dumps(measure, indent=1, sort_keys=True) + "\n",
+        "evidence.json": json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n",
+        "measure.json": json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n",
         "calls.tsv": tsv(TABLE["calls.tsv"], sites),
         "layouts.tsv": tsv(TABLE["layouts.tsv"], layouts),
         "copy-diff.tsv": tsv(TABLE["copy-diff.tsv"], result["diff"]),
