@@ -221,8 +221,12 @@ class Image:
         # (size=True reads one byte) the caller never named as ints.
         require(type(va) is int and type(size) is int and va >= 0 and size > 0,
                 'invalid range')
+        # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+        # debug) is not mapped at its sh_addr, so resolving a VA
+        # through it fabricates bytes for unmapped memory (cf.
+        # the flags & 2 gate in sibling VA-mapping helpers).
         candidates = [s for s in self.secs if s['type'] != 8 and s['size'] and
-                      s['address'] <= va and va + size <= s['address'] + s['size'] and
+                      s.get('flags', 2) & 2 and s['address'] <= va and va + size <= s['address'] + s['size'] and
                       (not executable or s['flags'] & 4)]
         require(len(candidates) == 1, 'unmapped or ambiguous file-backed range')
         s = candidates[0]
