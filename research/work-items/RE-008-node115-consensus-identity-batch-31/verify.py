@@ -490,7 +490,7 @@ def record_packet(reuse_target: Path | None = None) -> dict:
         "total_relocations": sum(len(r["relocations"]) for r in records),
         "records": records,
     }
-    RECORDS_PATH.write_text(json.dumps(summary, indent=2) + chr(10), encoding="utf-8")
+    RECORDS_PATH.write_text(json.dumps(summary, indent=2, sort_keys=True) + chr(10), encoding="utf-8")
     return summary
 
 
@@ -506,7 +506,7 @@ def main() -> None:
         s = record_packet(reuse_target=args.reuse_target)
         print(f"RECORDED: {s['window_count']} windows, {s['total_bytes']} B ({s['raw_equal_bytes']} raw-equal, {s['total_relocations']} relocs, {s['unique_bodies']} unique bodies)")
     res = verify_stored(rebuild=args.rebuild, reuse_target=args.reuse_target, check_mutation=args.check_mutation)
-    print(json.dumps(res, indent=2))
+    print(json.dumps(res, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
