@@ -194,7 +194,7 @@ if __name__ == "__main__":
     body, rows = builds[0]
     doc = dict(target_sha256=DIGEST, compiler=compiler, build=BUILD, source_sha256=sha((ROOT / SOURCE).read_bytes()), builds=2,
                records=rows)
-    for name, payload in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, payload in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE / name
         if args.generate:
             path.write_bytes(payload)
