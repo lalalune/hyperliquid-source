@@ -722,7 +722,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def json_text(value):
     _refuse_surrogate_text(value)
-    return json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n'
+    return json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + '\n'
 
 
 def collect(data):
