@@ -14,6 +14,23 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _iterdir_strict(path):
+    """path.iterdir() refusing an empty/collapsed directory path.
+
+    A computed directory that silently collapsed to "" becomes
+    Path("") == Path("."), so iterdir() quietly lists the current
+    working directory instead of the intended output/packet
+    directory: entries from the wrong directory are then judged,
+    compared, or even unlinked as if they were the output's own.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("iterdir path is empty/collapsed to '.'; refusing to list the current directory")
+    return path.iterdir()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index
@@ -1608,7 +1625,7 @@ def read_packet(directory):
     directory = Path(directory)
     require(directory.is_dir() and not directory.is_symlink(),
             'packet directory does not exist')
-    entries = {entry.name: entry for entry in directory.iterdir()}
+    entries = {entry.name: entry for entry in _iterdir_strict(directory)}
     declared = set(_PACKET_HEADERS) | set(_PACKET_JSON)
     # A committed packet also carries README.md + MANIFEST.sha256; the
     # pair is either both present (and the manifest digests are checked)
