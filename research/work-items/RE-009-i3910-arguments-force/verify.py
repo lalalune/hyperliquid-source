@@ -46,7 +46,7 @@ def save(name, text):
 
 def comparable(value):
     """Preserve the stored graph and all fixed bytes in a differently placed active link."""
-    result = json.loads(json.dumps(value))
+    result = json.loads(json.dumps(value, sort_keys=True))
     gate = result['gate']
     # source.shared_gate follows these addresses in the fresh ELF. Only
     # the active link's absolute addresses may move with the build root.
@@ -68,7 +68,7 @@ def check_placement_control():
     original = json.loads((HERE / 'compiler.json').read_bytes())
     expected = comparable(original)
     for mutation in ('fixed byte', 'field', 'edge offset'):
-        record = json.loads(json.dumps(original))
+        record = json.loads(json.dumps(original, sort_keys=True))
         gate = record['gate']
         row = gate['bodies'][hex(source.GETTER)]
         if mutation == 'fixed byte':
