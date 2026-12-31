@@ -67,6 +67,20 @@ LIMITATIONS = ('An island is the non-fill bytes between int3 runs in one FDE gap
                'attributed to a library or component.')
 
 
+
+def _sections_by_name_219_0004(rows):
+    # One name, one section: building this map by dict comprehension
+    # silently kept the last section when the ELF carried two with
+    # the same name, so which bytes a lookup read was decided by
+    # table order. Refuse duplicates (unique_sections siblings on
+    # the same pinned binary already require this).
+    out = {}
+    for row in rows:
+        if row['name'] in out:
+            raise ValueError('duplicate section name: ' + row['name'])
+        out[row['name']] = row
+    return out
+
 def objdump_version(objdump):
     """The validated GNU objdump banner line; anything else attests nothing."""
     proc = subprocess.run([objdump, '--version'], capture_output=True, text=True, errors='replace')
@@ -451,7 +465,7 @@ def analyze(binary, objdump='objdump'):
     data = binary.read_bytes()
     secs = sections(data)
     fde_summary, ordered, gaps = fde_extents(data)
-    by_name = {s['name']: s for s in secs}
+    by_name = _sections_by_name_219_0004(secs)
     classes, islands = [], []
     for gap in gaps:
         if gap['int3_only']:
