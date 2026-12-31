@@ -13,6 +13,17 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _exact_range(value):
+    # range(negative) is silently empty, so a negative count
+    # reads as zero iterations instead of refusing like any
+    # other out-of-range count. Counts are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('count is not an exact non-negative integer')
+    return range(value)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 
@@ -116,7 +127,7 @@ class Image:
 # are XOR constants and ('input', offset) is an uninterpreted byte. OR is kept as
 # a separate tuple of expressions, because OR==0 requires every child==0.
 def constant(value, width):
-    return tuple(frozenset([value >> (8 * i) & 255]) - {0} for i in range(width))
+    return tuple(frozenset([value >> (8 * i) & 255]) - {0} for i in _exact_range(width))
 
 
 def numeric(value):
