@@ -18,6 +18,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -320,7 +340,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -973,7 +993,7 @@ def run_admit(m, ctx, records, rev, floor_off, cap_on, cap, cost_words):
     try:
         steps = m.run(ADMIT, limit=20000)
     except Boundary as exc:
-        which = {v: k for k, v in PANIC_ARGS.items()}.get(exc.regs[7], f"unknown:{exc.regs[7]:#x}")
+        which = _get_strict({v: k for k, v in PANIC_ARGS.items()}, exc.regs[7], f"unknown:{exc.regs[7]:#x}")
         return {"stop": "panic", "panic": which, "via": exc.kind, "args": calls[0] if calls else None}, m.steps
     _check_abi(m, sp)
     if len(calls) != 1:
@@ -1321,10 +1341,10 @@ def static_evidence(image, fdes):
         "panic_location_args": {k: f"{v:#x}" for k, v in PANIC_ARGS.items()},
         "compare_immediates": cmp_imms,
         "boundaries": {
-            "gas_cap": 1 << 24 if imm_at.get(0x2b92d3a) == 0x1000000 else None,
-            "initcode": imm_at.get(0x2b92f8d),
-            "initcode_rev14": imm_at.get(0x2b92f8d, 0) + (1 << imm_at.get(0x2b92f8a, 0)),
-            "floor_revision_gt": imm_at.get(0x2b93127),
+            "gas_cap": 1 << 24 if _get_strict(imm_at, 0x2b92d3a) == 0x1000000 else None,
+            "initcode": _get_strict(imm_at, 0x2b92f8d),
+            "initcode_rev14": _get_strict(imm_at, 0x2b92f8d, 0) + (1 << _get_strict(imm_at, 0x2b92f8a, 0)),
+            "floor_revision_gt": _get_strict(imm_at, 0x2b93127),
         },
     }
     if None in consts["boundaries"].values():
@@ -1356,7 +1376,7 @@ def evaluate(image, override=None, mut=frozenset(), consts=None, stop_on_first=F
             vbad += 1
             if stop_on_first:
                 return {"bad": 1}
-        tags[f"{exp['tag']:#x}"] = tags.get(f"{exp['tag']:#x}", 0) + 1
+        tags[f"{exp['tag']:#x}"] = _get_strict(tags, f"{exp['tag']:#x}", 0) + 1
         vrows.append(f"v{i}\t{group}\t{_fmt_ctx(ctx)}\t{''.join(f'{r:02x}' for r in recs)}\t{exp['tag']:#x}\t"
                      f"{exp['kind']}\t{','.join(f'{k}={v:x}' for k, v in sorted(exp.get('fields', {}).items()))}\t"
                      f"{steps}\t{'match' if ok else 'MISMATCH'}")
@@ -1373,7 +1393,7 @@ def evaluate(image, override=None, mut=frozenset(), consts=None, stop_on_first=F
             if stop_on_first:
                 return {"bad": 1}
         key = exp["panic"] if exp["stop"] == "panic" else f"{exp['words'][0]:#x}"
-        astops[key] = astops.get(key, 0) + 1
+        astops[key] = _get_strict(astops, key, 0) + 1
         res = ",".join(f"{w:x}" for w in exp["words"]) if exp["stop"] == "return" else exp["panic"]
         arows.append(f"a{i}\t{group}\t{_fmt_ctx(tx)}\t{recs.hex() if len(recs) <= 0x90 else ''}\t{rev}\t{floor_off}\t"
                      f"{cap_on}\t{cap:x}\t{','.join(f'{w:x}' for w in words)}\t{res}\t{steps}\t"
@@ -1395,7 +1415,7 @@ def evaluate(image, override=None, mut=frozenset(), consts=None, stop_on_first=F
         else:
             key = f"{exp['words'][0]:#x}"
             res = ",".join(f"{w:x}" for w in exp["words"])
-        pstops[key] = pstops.get(key, 0) + 1
+        pstops[key] = _get_strict(pstops, key, 0) + 1
         sched_txt = ",".join(f"{off:x}={sched[off]:x}" for off in SCHED_FIELDS if sched[off] != MODE13_SCHEDULE[off])
         prows.append(f"p{i}\t{group}\t{_fmt_ctx(tx)}\t{recs.hex() if len(recs) <= 0x90 else ''}\t"
                      f"{hashlib.sha256(data).hexdigest()[:16]}:{len(data)}:{data.count(0)}\t{sched_txt or 'mode13'}\t"
@@ -1440,7 +1460,7 @@ def generate(out):
     data = BINARY.read_bytes()
     image = Image(data)
     fdes = fde_rows(image, {VALIDATE, ADMIT, COST})
-    if image.relative.get(SLOTS["cost_callee"]) != COST:
+    if _get_strict(image.relative, SLOTS["cost_callee"]) != COST:
         fail("cost callee slot does not relocate to the cost calculation")
     consts, listing = static_evidence(image, fdes)
     result = evaluate(image, consts=consts)
