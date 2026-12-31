@@ -28,6 +28,8 @@ class TestRocksdbProfilesAndApplyBlockLifecycle115(unittest.TestCase):
         self.assertIn("4/4 negative controls rejected", res.stdout)
 
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-node115-rocksdb-profiles-and-apply-block-lifecycle/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'records.json', 'verify.py'])
         res = subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
             cwd=PACKET_DIR,
