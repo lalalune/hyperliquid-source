@@ -37,7 +37,7 @@ checks = [0]
 
 def check(cond, label, detail=""):
     checks[0] += 1
-    print(("PASS " if cond else "FAIL ") + label + ((" -- " + str(detail)) if detail and not cond else ""))
+    print(("PASS " if cond else "FAIL ") + label + ((" -- " + str(detail)) if detail and not cond else ""), flush=True)
     if not cond:
         failures.append(label)
 
@@ -125,9 +125,9 @@ def main():
           "5 entries take a custom parse path", custom)
 
     if failures:
-        print("census: %d checks, %d failures" % (checks[0], len(failures)))
+        print("census: %d checks, %d failures" % (checks[0], len(failures)), flush=True)
     else:
-        print("census: ALL CHECKS PASSED (%d checks)" % checks[0])
+        print("census: ALL CHECKS PASSED (%d checks)" % checks[0], flush=True)
     return 1 if failures else 0
 
 
