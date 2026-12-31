@@ -163,7 +163,7 @@ def rebuild(args, tmp):
             sum(r["wrong_memset_mismatch_bytes"] > 0 for r in records) >= 2, "controls failed")
     report = dict(target_sha256=TARGET, crate_sha256=CRATE, witness=anchor["id"], parameter_table=table,
                   constants=literals, alternate_lc1=alternate_lc1, imports=imports, records=records)
-    return {"linked-code.bin": bytes(code), "linked-comparison.json": (json.dumps(report, indent=2) + "\n").encode()}
+    return {"linked-code.bin": bytes(code), "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()}
 
 
 def main():
