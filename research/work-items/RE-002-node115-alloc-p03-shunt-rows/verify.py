@@ -191,7 +191,7 @@ def compare(objdir, write):
     if write:
         (HERE / "bodies.bin").write_bytes(mine)
         census = {"target_sha256": NODE_SHA, "windows": [rec]}
-        (HERE / "census.json").write_text(json.dumps(census, indent=1) + "\n")
+        (HERE / "census.json").write_text(json.dumps(census, indent=1, sort_keys=True) + "\n")
         win = {
             "id": WID, "label": LABEL, "component": "foundation", "dependency": "rust-alloc", "target": "node115",
             "start": START, "end": START + SIZE, "target_body_sha256": sha(target),
@@ -203,7 +203,7 @@ def compare(objdir, write):
             "evidence": REL + "/census.json",
             "relocations": {"path": REL + "/census.json", "pointer": ["windows", 0, "relocations"]},
         }
-        SHARD.write_text(json.dumps({"schema_version": 1, "windows": [win]}, indent=1) + "\n")
+        SHARD.write_text(json.dumps({"schema_version": 1, "windows": [win]}, indent=1, sort_keys=True) + "\n")
     return rec
 
 
