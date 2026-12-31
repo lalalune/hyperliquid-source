@@ -2482,6 +2482,8 @@ def main(argv=None):
     parser.add_argument("--out", required=True, help="output folder")
     parser.add_argument("--quick", action="store_true", help="skip the mutation pass (development only)")
     options = parser.parse_args(argv)
+    if not pathlib.Path(options.out).parts:
+        parser.error('--out must not be empty')
     files = render(analyse(load_image(), full=not options.quick))
     write_outputs(options.out, files)
     for name in sorted(files):
