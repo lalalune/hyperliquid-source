@@ -520,8 +520,24 @@ def serialize_section(map_name, values):
     lexicographic key order: the maps are std::map<std::string,
     OptionTypeInfo> and the serializer (0x6099ce0) iterates the map.
     """
+    # A stored key the map does not know (a typo, a renamed
+    # option) was silently dropped from the rendered section,
+    # while parse_section rejects unknown keys outright: the
+    # round trip lost the value with no signal. Refuse unknown
+    # top-level and nested keys before rendering anything.
+    entries = map_entries(map_name)
+    known = {e["name"] for e in entries}
+    if type(values) is not dict or not set(values) <= known:
+        raise ValueError(f"unknown option in {map_name}: "
+                         f"{sorted(set(values) - known) if type(values) is dict else values!r}")
+    for entry in entries:
+        if "sub_map" in entry and isinstance(values.get(entry["name"]), dict):
+            sub_known = {s["name"] for s in map_entries(entry["sub_map"])}
+            if not set(values[entry["name"]]) <= sub_known:
+                raise ValueError(f"unknown nested option in {entry['name']}: "
+                                 f"{sorted(set(values[entry['name']]) - sub_known)}")
     lines = []
-    for entry in sorted(map_entries(map_name), key=lambda e: e["name"]):
+    for entry in sorted(entries, key=lambda e: e["name"]):
         name = entry["name"]
         if entry["verification"] == VERIFICATION_IGNORED:
             continue
