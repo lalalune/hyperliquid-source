@@ -115,7 +115,7 @@ if __name__ == '__main__':
     result.update(counts=counts, controls=controls(run,ops), checksums={
         name:hashlib.sha256((HERE/name).read_bytes()).hexdigest()
         for name in ('decisions.tsv','frames.tsv')})
-    data = (json.dumps(result,indent=2) + '\n').encode()
+    data = (json.dumps(result,indent=2, sort_keys=True) + '\n').encode()
     path = HERE/'records.json'
     if write:
         path.write_bytes(data)
