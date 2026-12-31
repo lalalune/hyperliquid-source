@@ -991,7 +991,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         "records": records,
     }
 
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
     delta = {
         "schema_version": 1,
         "issue": 3915,
@@ -1015,7 +1015,7 @@ def main() -> None:
     args = ap.parse_args()
 
     placed, rejected, comp, delta = run_placement(REPO_ROOT, args.registry)
-    comp_bytes = (json.dumps(comp, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comp, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     s = comp["summary"]
     print(
@@ -1033,7 +1033,7 @@ def main() -> None:
 
     if args.delta_out:
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     if args.check:
         for name, expected in (
