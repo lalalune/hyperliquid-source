@@ -1587,6 +1587,8 @@ def main(argv=None):
     ap.add_argument('--out', required=True, help='output folder for the generated evidence')
     ap.add_argument('--binary', default=str(TARGET))
     args = ap.parse_args(argv)
+    if not Path(args.out).parts:
+        ap.error('--out must not be empty')
     data = Path(args.binary).read_bytes()
     result = build(data)
     files = render(result)
