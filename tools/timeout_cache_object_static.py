@@ -23,6 +23,20 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _ascii_lower(text):
+    """Lowercase only ASCII A-Z, not Unicode case folds.
+
+    Bare str.lower() folds the Kelvin sign U+212A to ASCII 'k', so a
+    register operand spelled '%p\u212aru' silently canonicalises to
+    the real register 'pkru'. Non-ASCII characters now survive
+    unchanged and fail strict register validation downstream.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).translate(bytes.maketrans(
+            b"ABCDEFGHIJKLMNOPQRSTUVWXYZ", b"abcdefghijklmnopqrstuvwxyz"))
+    return text.translate(str.maketrans(
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"))
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -346,10 +360,10 @@ def rela_map():
                 continue
             kind = parts[2]
             if kind == 'R_X86_64_RELATIVE':
-                out[off] = ('relative', parts[-1].lower())
+                out[off] = ('relative', _ascii_lower(parts[-1]))
             elif kind == 'R_X86_64_GLOB_DAT' and len(parts) >= 5:
                 out[off] = ('glob_dat',
-                            parts[4].split('@')[0].lower())
+                            _ascii_lower(parts[4].split('@')[0]))
     return out
 
 
