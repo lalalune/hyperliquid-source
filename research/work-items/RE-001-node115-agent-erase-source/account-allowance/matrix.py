@@ -32,4 +32,4 @@ def extra():
 
 if __name__=='__main__':
     for row in extra():
-        print(json.dumps(row))
+        print(json.dumps(row, sort_keys=True))
