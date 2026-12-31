@@ -173,7 +173,7 @@ def main():
                   relocations=masks, operands=ops, destinations=c.FIELDS, rejected=rejected,
                   xrefs=chain, slots=slots, unwind=frames, twin=dict(start=twin, destinations=dests),
                   plain=dict(source_hex=negative.hex(), differences=diff))
-    data = json.dumps(dict(target_sha256=c.TARGET, records=[record]), indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=c.TARGET, records=[record]), indent=2, sort_keys=True) + "\n"
     for path, raw in [(HERE / "census.json", data.encode()), (HERE / "bodies.bin", body)]:
         if args.save:
             path.write_bytes(raw)
