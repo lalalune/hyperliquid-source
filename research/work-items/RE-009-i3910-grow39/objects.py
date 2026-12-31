@@ -222,5 +222,5 @@ def capture(archive):
 
 if __name__=="__main__":
     output = capture(Path(sys.argv[1]))
-    Path(sys.argv[2]).write_text(json.dumps(output,indent=2)+"\n")
+    Path(sys.argv[2]).write_text(json.dumps(output,indent=2, sort_keys=True)+"\n")
 
