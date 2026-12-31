@@ -49,8 +49,12 @@ def _validate_record(record):
             raise ValueError(f'Migration record {field} must be an exact str')
     if record['target_sha256'] != SHA:
         raise ValueError('Migration record target_sha256 changed')
-    if type(record.get('raw_equal')) is not bool:
-        raise ValueError('Migration record raw_equal must be an exact bool')
+    if record.get('raw_equal') is not True:
+        # The migration claim is raw equality with the frozen
+        # corpus: a record spelling raw_equal false was
+        # type-checked, then verified and returned as if the
+        # projection had matched.
+        raise ValueError('Migration record raw_equal must be True')
     if type(record.get('normalization_masks')) is not list or record['normalization_masks']:
         raise ValueError('Migration record normalization_masks must be an exact empty list')
 
