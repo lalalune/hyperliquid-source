@@ -194,7 +194,7 @@ if __name__ == '__main__':
     print('node115', key.state.SHA)
     body, doc = run(t, args.dirs[0])
     assert (body, doc) == run(t, args.dirs[1])
-    for name, blob in [('bodies.bin', body), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
+    for name, blob in [('bodies.bin', body), ('census.json', json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(blob)
         assert (HERE / name).read_bytes() == blob
