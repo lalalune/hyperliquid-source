@@ -489,7 +489,15 @@ def rebuild_and_report(rep, allocator, thread_seed, comparator):
                 index.insert(key, comparator)
                 count += 1
             node = None
+        seen_nodes = set()
         while not _is_null_qword(node):
+            # A bucket chain that cycles back on itself (the
+            # self-linked head above is the sub-index spelling,
+            # a longer cycle is corruption) walked forever,
+            # re-inserting the same entries without bound.
+            if id(node) in seen_nodes:
+                raise ValueError("bucket chain cycles")
+            seen_nodes.add(id(node))
             index.insert(node.key, comparator)
             count += 1
             node = node.next
