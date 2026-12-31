@@ -203,6 +203,8 @@ class Status:
 
 def put_varint32(value):
     """RocksDB PutVarint32: little-endian base-128."""
+    if type(value) is int and value < 0:
+        raise ValueError("varint32 of negative value")
     value = _exact(value, 0xFFFFFFFF, "varint32 value")
     out = bytearray()
     while value >= 0x80:
