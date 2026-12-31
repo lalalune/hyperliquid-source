@@ -445,12 +445,15 @@ def insert(node, bound, upper, source_bound, entries):
         return node
     first_key, _first_value = entries[0]
     first_seq, _first_suffix = parse_delimited_key(first_key, bound)
-    node.fields["bound"] = first_seq
     if first_seq > _qword(upper):
+        node.fields["bound"] = first_seq
         node.fields["flag"] = 0
         node.released = True
         return node
-    node.fields["flag"] = 1
+    # Build the replacement map before touching the node: a
+    # malformed later entry used to raise after bound/flag were
+    # already overwritten, leaving the node neither at its old
+    # snapshot nor at the new one.
     local = {}
     for key_view, value_view in entries:
         seq, suffix = parse_delimited_key(key_view, bound)
@@ -467,6 +470,8 @@ def insert(node, bound, upper, source_bound, entries):
         # node's value on duplicate keys (std::map::operator[]).
         lower_bound_position(list(local), suffix)
         local[suffix] = sequence
+    node.fields["bound"] = first_seq
+    node.fields["flag"] = 1
     node.entries = local
     node.released = True
     return node
