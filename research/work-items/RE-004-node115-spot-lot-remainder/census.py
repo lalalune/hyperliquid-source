@@ -255,7 +255,7 @@ def main(out, generate):
     check(len(bad) != len(body) or not prior["compare"](bad, body, rec["relocations"])["relocation_qualified"],
           "wrong key accepted")
     doc = dict(target=DIGEST, records=[rec], uncredited_helpers=helpers, wrong_key=dict(length=len(bad), raw=bad.hex()))
-    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if generate:
             (HERE/name).write_bytes(data)
         check((HERE/name).read_bytes() == data, "stale " + name)
