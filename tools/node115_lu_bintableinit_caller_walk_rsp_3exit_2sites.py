@@ -283,13 +283,26 @@ def addr_of(line):
 
 
 def mnemonic_of(line):
-    return _insn_line(line)[1]
+    # objdump prints prefix words before the mnemonic (repz ret,
+    # lock add, rep movsb, bnd jmp, notrack jmp); the real
+    # mnemonic follows them.
+    mnemonic, operands = _insn_line(line)[1], _insn_line(line)[2]
+    while mnemonic in ("rep", "repe", "repne", "repz", "repnz",
+                       "bnd", "notrack", "lock") and operands:
+        mnemonic, _, operands = operands.partition(" ")
+        operands = operands.strip()
+    return mnemonic
 
 
 def operands_of(line):
     # Strip the trailing "# target <symbol>" annotation from operands:
     # it is annotation, not part of the last operand.
-    return _insn_line(line)[2].split(" #", 1)[0].strip()
+    mnemonic, operands = _insn_line(line)[1], _insn_line(line)[2]
+    while mnemonic in ("rep", "repe", "repne", "repz", "repnz",
+                       "bnd", "notrack", "lock") and operands:
+        mnemonic, _, operands = operands.partition(" ")
+        operands = operands.strip()
+    return operands.split(" #", 1)[0].strip()
 
 
 def _elf_sections(data):
