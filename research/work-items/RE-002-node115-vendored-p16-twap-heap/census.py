@@ -100,7 +100,7 @@ def register():
             owner = {plan.get("owners", {}).get(r.split("<")[0]) for r in recs} - {None}
             if owner:
                 w["component"] = owner.pop()
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 base.occupied = occupied
