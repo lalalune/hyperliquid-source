@@ -314,6 +314,19 @@ def decode(code, va):
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
+    elif op == 0x62:  # EVEX prefix: vgf2p8mulb-xmm-evex-cf-s-54g4
+        v, w_, x = code[p], code[p + 1], code[p + 2]; p += 3
+        rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+               | (1 if not v & 0x20 else 0))
+        form["rex"] = rex
+        form["em"] = v & 3
+        form["ew"] = (w_ >> 7) & 1
+        form["vvvv"] = (~(w_ >> 3)) & 15
+        form["evl"] = (x >> 5) & 3
+        form["eop"] = code[p]; p += 1
+        if (form["eop"] != 207 or form["em"] != 2 or (w_ & 3) != 1 or form["ew"] != 0 or form["evl"] != 0 or x & 0x1f != 8):
+            fail(f"unsupported EVEX form {form['eop']:#x} at {va:#x}")
+        p = modrm(p)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -1009,6 +1022,24 @@ class Machine:
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op == 0x62:  # vgf2p8mulb-xmm-evex-cf-s-54g4
+            rm = f["rm"]
+            b = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            a = self.xmm[f["vvvv"]]
+            acc = self.xmm[f["reg"]]
+            def _mul(x, y):
+                r_ = 0
+                while y:
+                    if y & 1: r_ ^= x
+                    x = ((x << 1) ^ 0x11b) & 255 if x & 128 else x << 1
+                    y >>= 1
+                return r_
+            r = int.from_bytes(bytes(_mul(_x, _y) for _x, _y in zip(a.to_bytes(16, "little"), b.to_bytes(16, "little"))), "little")
+            self.xmm[f["reg"]] = r
+            if hasattr(self, "ymm"):
+                self.ymm[f["reg"]] = r
+            if hasattr(self, "zmm"):
+                self.zmm[f["reg"]] = r
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
