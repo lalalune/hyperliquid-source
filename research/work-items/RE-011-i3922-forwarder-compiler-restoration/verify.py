@@ -135,7 +135,7 @@ def run(found=None, record=False):
                             raw_equal_bytes=sum(r['raw_equal_bytes'] for r in rows),
                             non_relocation_differences=0, new_fdes=0))
     if record:
-        (PACKET / 'records.json').write_text(json.dumps(out, indent=2) + '\n')
+        (PACKET / 'records.json').write_text(json.dumps(out, indent=2, sort_keys=True) + '\n')
     else:
         require(out == saved, 'records differ from rebuilt evidence')
     print('PASS: compiler bodies, symbol/destination bijections, body/destination corruption controls; no placed bytes credited')
