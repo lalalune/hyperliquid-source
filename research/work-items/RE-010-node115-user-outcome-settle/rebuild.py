@@ -267,8 +267,8 @@ def register(image, stored):
         if len(kept) != len(copies['windows']):
             print('replaced copy entries in', path.relative_to(ROOT), len(copies['windows']) - len(kept))
             copies['windows'] = kept
-            path.write_text(json.dumps(copies, separators=(',', ':'), ensure_ascii=False) + '\n')
-    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+            path.write_text(json.dumps(copies, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
+    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     return len(added), sum(w['end'] - w['start'] for w in added)
 
 
@@ -284,7 +284,7 @@ def main():
         stored, data = store(search(image, compiled))
         print('compiled functions', len(compiled), 'matched FDEs', len(stored))
         if args.write:
-            document.write_text(json.dumps(dict(target_sha256=SHA, records=stored), indent=1) + '\n')
+            document.write_text(json.dumps(dict(target_sha256=SHA, records=stored), indent=1, sort_keys=True) + '\n')
             bodies.write_bytes(data)
         else:
             old = json.loads(document.read_text())['records']
@@ -294,7 +294,7 @@ def main():
     stored = json.loads(document.read_text())['records']
     global APPLY
     APPLY = next(n for r in stored for n, _ in r['callees'] if 'apply' in n)
-    print(json.dumps(measure(image, stored, bodies.read_bytes())))
+    print(json.dumps(measure(image, stored, bodies.read_bytes()), sort_keys=True))
     if args.write:
         print('registered functions, bytes:', *register(image, stored))
 
