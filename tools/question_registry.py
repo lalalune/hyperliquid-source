@@ -1122,7 +1122,7 @@ def render_question_catalogue(root=ROOT):
                "## Reservation protocol", "",
                "The pilot defines task scope and dependencies; it does not grant reservations. A maintainer must designate one coordinator before claims become active. Only that coordinator may serialize grants and update the linked GitHub issue. Each grant records the question ID and definition revision, owner, reservation revision, UTC grant and expiry, progress handoff, and superseded reservation. Expired or superseded grants require a new coordinator decision. If the coordinator or ownership lookup is unavailable, the view says **unknown**; absence of an assignment is not treated as proof of no work.", "",
                "Overlapping binary ranges remain eligible for explicitly independent verification. Contradictory evidence is linked for review; it does not silently overwrite an accepted finding.", ""])
-    return json.dumps(generated, indent=2) + "\n", "\n".join(md)
+    return json.dumps(generated, indent=2, allow_nan=False) + "\n", "\n".join(md)
 
 
 def main():
