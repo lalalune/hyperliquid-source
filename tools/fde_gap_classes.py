@@ -537,7 +537,7 @@ def write(prefix, summary, classes, refs):
                              r['container'], *(str(r[k]).lower() for k in
                                                ('validated', 'target_is_instruction_start', 'target_is_endbr64')),
                              text])
-    prefix.with_name(prefix.name + '-gap-classes.json').write_text(json.dumps(summary, indent=2) + '\n')
+    prefix.with_name(prefix.name + '-gap-classes.json').write_text(json.dumps(summary, indent=2, allow_nan=False) + '\n')
 
 
 def main():
@@ -555,7 +555,7 @@ def main():
         raise ValueError('Classified gap count differs from the FDE decoder')
     summary = report(data, fde_summary, classes, islands, refs, objdump_version(args.objdump))
     write(args.output_dir / f'node-{args.release}', summary, classes, refs)
-    print(json.dumps({k: v for k, v in summary.items() if k != 'islands'}, indent=2))
+    print(json.dumps({k: v for k, v in summary.items() if k != 'islands'}, indent=2, allow_nan=False))
 
 
 if __name__ == '__main__':
