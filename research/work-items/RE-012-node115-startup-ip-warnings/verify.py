@@ -402,7 +402,7 @@ def derive(image, only=None, write=False):
     facts = derive_static(image)
     cases = replay(image, only)
     if write:
-        CASES.write_text(''.join(json.dumps(c, separators=(',', ':')) + '\n' for c in cases))
+        CASES.write_text(''.join(json.dumps(c, separators=(',', ':'), sort_keys=True) + '\n' for c in cases))
     stored = [json.loads(row) for row in CASES.read_text().splitlines()]
     if only is not None:
         stored = [c for c in stored if c['case'] in only]
@@ -448,7 +448,7 @@ def controls(image):
 def main():
     image = x.load_image()
     facts = derive(image, write='--write' in sys.argv)
-    print(json.dumps(facts, indent=1))
+    print(json.dumps(facts, indent=1, sort_keys=True))
     rejected = 0
     for name, patches, check in controls(image):
         try:
