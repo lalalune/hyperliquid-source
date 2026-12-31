@@ -140,7 +140,7 @@ def census(build):
     sources += [BASE / "census.py", HERE.parent / "RE-015-node115-info-api-identity-batch-11/harness/myinner/src/error.rs"]
     doc = dict(target_sha256=Q["SHA"], records=records, excluded_helpers=helpers,
                sources={str(p.relative_to(Q["ROOT"])): sha(p.read_bytes()) for p in sources})
-    return json.dumps(doc, indent=2) + "\n", bytes(blob)
+    return json.dumps(doc, indent=2, sort_keys=True) + "\n", bytes(blob)
 
 
 def build_delta(records, bodies_sha, census_sha):
