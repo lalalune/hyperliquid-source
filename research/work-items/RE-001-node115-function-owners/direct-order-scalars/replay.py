@@ -20,7 +20,7 @@ def compare(part, va, size, plan):
     obj, sec, name = a.function(part)
     raw = sec.data()
     assert len(raw) == size
-    print('source', name, a.sha(raw), raw.hex())
+    print('source', name, a.sha(raw), raw.hex(), flush=True)
     a.trace(a.body(va, size))
     fixed = set(range(size))
     placed = bytearray(raw)
@@ -32,14 +32,14 @@ def compare(part, va, size, plan):
         assert names[dest] in label
         assert (off, typ, add) == (offset, 9 if dest == 0x64df508 else 4, -4)
         assert raw[off:off+4] == bytes(4)
-        print(off, typ, label, hex(dest))
+        print(off, typ, label, hex(dest), flush=True)
         fixed.difference_update(range(off, off+4))
         struct.pack_into('<i', placed, off, dest-va-off-4)
     target = a.image[va-4096:va-4096+size]
     assert placed == target
     hits = [s for s, f in a.frames.items() if f['end']-s == size and
             all(raw[i] == a.image[s-4096+i] for i in fixed)]
-    print('fixed candidates', len(hits), 'selected', hex(va))
+    print('fixed candidates', len(hits), 'selected', hex(va), flush=True)
     assert va in hits
     if va in (stamp, flag):
         assert hits == [va]
@@ -47,7 +47,7 @@ def compare(part, va, size, plan):
         bad = placed.copy()
         bad[i] ^= 1
         assert bad != target
-    print('raw', sum(x == y for x,y in zip(raw, target)), 'placed', size, 'rejected', size)
+    print('raw', sum(x == y for x,y in zip(raw, target)), 'placed', size, 'rejected', size, flush=True)
     return raw
 
 
@@ -73,10 +73,10 @@ assert args[0].op_str == 'rdx, qword ptr [r14 + 0x78]'
 code = compare('5stamp17', stamp, 248, [(99, uint), (174, reserve), (225, reserve)])
 for dest in [uint, reserve]:
     a.body(dest)
-print('local write_uint size', a.function('10write_uint')[1].data_size)
-print('initial flag size', a.function('4flag17')[1].data_size)
+print('local write_uint size', a.function('10write_uint')[1].data_size, flush=True)
+print('initial flag size', a.function('4flag17')[1].data_size, flush=True)
 load(sys.argv[2])
 bad = a.function('5stamp17')[1].data()
 diff = [i for i, (x, y) in enumerate(zip(code, bad, strict=True)) if x != y]
-print('timestamx differences', diff)
+print('timestamx differences', diff, flush=True)
 assert diff == [76] and code[76] == ord('p') and bad[76] == ord('x')
