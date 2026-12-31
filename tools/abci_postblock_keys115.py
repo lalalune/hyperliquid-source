@@ -568,6 +568,8 @@ def lsda_rows(data, secs, fde, label):
     if fde['lsda'] is None:
         return []
     sec = named_section(secs, '.gcc_except_table')
+    # SHF_ALLOC only: a non-allocated section is not mapped at sh_addr.
+    require(sec.get('flags', 2) & 2, 'exception table is not allocated')
     loc = fde['lsda']
     require(sec['address'] <= loc < sec['address'] + sec['size'], 'LSDA outside section')
     pos = file_offset(data, secs, loc, 2)
