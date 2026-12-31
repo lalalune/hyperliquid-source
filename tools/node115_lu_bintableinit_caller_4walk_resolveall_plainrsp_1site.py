@@ -682,7 +682,7 @@ def _priors_fingerprint(root, cand):
             fp.append([os.path.relpath(d, os.path.dirname(root)),
                        hashlib.sha256(raw).hexdigest()])
         except Exception:
-            pass
+            raise
     return fp
 
 
@@ -1214,7 +1214,7 @@ def main(argv=()):
             with open(d, "rb") as f:
                 collect_ranges(_parse_json(f.read(), "nextnode records"), nn_ranges, nn_skipped)
         except Exception:
-            pass
+            raise
     check("survey exclusion overlaps #214 claim",
           any(0x63ADF40 < b and a < 0x63AE252 for a, b in nn_ranges),
           str(nn_ranges[:5]))
@@ -1288,7 +1288,7 @@ def main(argv=()):
         if SLUG in out.stdout.split():
             slug_hit = True
     except Exception:
-        pass
+        raise
     if not slug_hit:
         for d in prior_corpus.paths(ROOT, SLUG):
             dnorm = os.path.normpath(d)
@@ -1303,7 +1303,7 @@ def main(argv=()):
                 if (START, END) in ranges2:
                     same_window = True
             except Exception:
-                pass
+                raise
             if not same_window:
                 slug_hit = True
     check("slug unique", not slug_hit)
