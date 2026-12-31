@@ -352,7 +352,7 @@ def main() -> int:
 
     payload = build_payload()
     if args.write_records:
-        RECORDS_JSON.write_text(json.dumps(payload, indent=2) + "\n")
+        RECORDS_JSON.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
         print(f"Wrote {RECORDS_JSON} ({payload['summary']['total_fdes']} FDEs, {payload['summary']['total_bytes']} B)")
         return 0
 
