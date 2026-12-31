@@ -26,6 +26,8 @@ class PlainSerdeJson(unittest.TestCase):
         cls.records = json.loads((PACKET / "records.json").read_text())["functions"]
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3917-bridge-plain-serde-json/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'bodies.bin', 'build.sh', 'cases.json', 'compiled.json', 'harness/Cargo.lock', 'harness/Cargo.toml.in', 'harness/base/Cargo.toml', 'harness/base/src/lib.rs', 'harness/src/lib.rs', 'harness/src/main.rs', 'harness/src/types.rs', 'harness/src/users.rs', 'library.py', 'library.sha256', 'link.sh', 'offline.log', 'placed.bin', 'rebuild.py', 'records.json', 'shards.txt'])
         rows = dict(line.split("  ")[::-1] for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual(set(rows), files - {"MANIFEST.sha256"})
