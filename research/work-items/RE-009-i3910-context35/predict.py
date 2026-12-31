@@ -219,4 +219,4 @@ if __name__ == "__main__":
     print("PASS two masked projections", res["target"])
     for key, r in res["plans"].items():
         print(key, r["sha256"], {k: hex(x) for k, x in r["choices"].items()})
-    Path(sys.argv[2]).write_text(json.dumps(res, indent=2)+"\n")
+    Path(sys.argv[2]).write_text(json.dumps(res, indent=2, sort_keys=True)+"\n")
