@@ -3266,7 +3266,7 @@ def generate(output):
         "reached_instructions": sum(row.va in reached for body in bodies.values() for row in body[2]),
         "case_stream_sha256": stream_digest.hexdigest(),
     }
-    (output / "measure.json").write_text(json.dumps(metrics, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (output / "measure.json").write_text(json.dumps(metrics, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     if detected_count != control_count:
         raise EvidenceError("one or more created negative controls were not detected")
     return metrics
@@ -3276,7 +3276,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
     arguments = parser.parse_args()
-    print(json.dumps(generate(arguments.out), sort_keys=True))
+    print(json.dumps(generate(arguments.out), sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
