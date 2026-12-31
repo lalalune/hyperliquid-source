@@ -40,7 +40,7 @@ def decode(offset):
     assert elf[p] == 1
     size, p = uleb(p+1)
     limit = p + size
-    print('LSDA', hex(base), elf[base:limit].hex())
+    print('LSDA', hex(base), elf[base:limit].hex(), flush=True)
     last = start
     while p < limit:
         lo, p = uleb(p)
@@ -53,7 +53,7 @@ def decode(offset):
         if pad:
             pad += start
             assert start <= pad < end and pad in ins
-        print(hex(lo), hex(last), hex(pad), action)
+        print(hex(lo), hex(last), hex(pad), action, flush=True)
         for a in range(lo, last):
             if a in ins and ins[a].mnemonic == 'call':
                 assert a + ins[a].size <= last
@@ -69,7 +69,7 @@ for a, b in [(0x273bc6d, 0x273bd19), (0x14cb790, 0x14cb802),
              (0x24af400, 0x24af464), (0x247ccf0, 0x247cd3b)]:
     show(a, b)
 for a, route in sorted(routes.items()):
-    print('call', hex(a), hex(route[0]), route[1])
+    print('call', hex(a), hex(route[0]), route[1], flush=True)
 
 
 def bind(table):
@@ -184,13 +184,13 @@ for capacity in (*range(10), 63, 64):
             for failure in range(-1, length):
                 assert walk(capacity, head, length, failure) == expected
                 cases += 1
-print('deque cases', cases)
+print('deque cases', cases, flush=True)
 for a, b in [(0x273bc87, 0x273bca1), (0x24fbf1d, 0x24fbf3d),
              (0x273bd06, 0x273bc6d), (0x247ccfe, 0x273bc95)]:
     try:
         bind({**routes, a: routes[b]})
     except AssertionError:
-        print('rejected LSDA substitution', hex(a), hex(b))
+        print('rejected LSDA substitution', hex(a), hex(b), flush=True)
     else:
         raise AssertionError(a)
 for a in (0x24fbf85, 0x24fbf65, 0x24af416):
@@ -198,5 +198,5 @@ for a in (0x24fbf85, 0x24fbf65, 0x24af416):
     changed = bytes(old.bytes[:-1])+b'\x48'
     ins[a] = next(lib['md'].disasm(changed, a))
     assert any(walk(8, 4, 8, j) != walk(8, 4, 8, -1) for j in range(8))
-    print('detected stride change', hex(a), old.bytes.hex(), changed.hex())
+    print('detected stride change', hex(a), old.bytes.hex(), changed.hex(), flush=True)
     ins[a] = old
