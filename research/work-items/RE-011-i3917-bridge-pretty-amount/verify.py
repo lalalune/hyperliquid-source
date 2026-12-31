@@ -95,7 +95,7 @@ def main():
     result = check(row, prior, image, target)
     doc = dict(target=SHA, start=hex(VA), compiled=row, result=result)
     if args.write:
-        path.write_text(json.dumps(doc, indent=2) + '\n')
+        path.write_text(json.dumps(doc, indent=2, sort_keys=True) + '\n')
     expected = json.loads(path.read_text())
     need(stable(row) == stable(expected['compiled']), 'objects changed')
     need(dict(doc, compiled=expected['compiled']) == expected, 'record changed')
