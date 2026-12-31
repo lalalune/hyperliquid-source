@@ -297,7 +297,7 @@ def main():
     im=p.Image();result=collect(im);result['controls_rejected']=controls(im,result)
     result['tools']={'python':sys.version.split()[0],'capstone':p.cs.__version__}
     result['prior_reader_sha256']=p.sha(PRIOR.read_bytes())
-    encoded=json.dumps(result,indent=2)+'\n'
+    encoded=json.dumps(result,indent=2, sort_keys=True)+'\n'
     if args.write:(HERE/'records.json').write_text(encoded)
     else:check(json.loads((HERE/'records.json').read_text())==result,'exact replay')
     print('PASS: 10 dispatch tables / 42 entries; 20 terminal helper, Location and LSDA bindings')
