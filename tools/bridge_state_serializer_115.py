@@ -354,6 +354,8 @@ KNOBS = dict(DEFAULT_KNOBS)
 def ring_words(w160, w168, w170, w178):
     if type(w160) is not int or type(w168) is not int or type(w170) is not int or type(w178) is not int:
         raise ValueError('ring_words requires exact int words')
+    if not all(0 <= w <= MASK for w in (w160, w168, w170, w178)):
+        raise ValueError('ring_words requires u64 state words')
     """The nine word slice descriptor the body builds at rsp for the ring member."""
     k = KNOBS
     if w160 == k['niche']:
