@@ -92,7 +92,7 @@ def compare(t, target, frames, directory):
                    for f in fs]
         wrong, = choices
         assert len(wrong[1]) != len(target.body(a))
-        print('wrong key', other, model, len(wrong[1]), 'expected', len(target.body(a)))
+        print('wrong key', other, model, len(wrong[1]), 'expected', len(target.body(a)), flush=True)
     pool, windows = bytearray(), []
     for a, (key, model, wire, method, caller, site, *_) in CASES.items():
         obj, fn = rows[a]
@@ -160,9 +160,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         other = REPORT if a == STATE else STATE
         for idx, replacement in [(2, EXPECTED[other][2]), (3, SLOTS[other]), (5, EXPECTED[other][5])]:
@@ -173,7 +173,7 @@ def compare(t, target, frames, directory):
             try:
                 resolve(t, a, wrong, rel)
             except AssertionError:
-                print('rejected sibling target', hex(replacement), 'at', hex(a+pos))
+                print('rejected sibling target', hex(replacement), 'at', hex(a+pos), flush=True)
             else:
                 raise AssertionError('accepted sibling binding')
         for r in rel:
@@ -213,7 +213,7 @@ def edges(t, target):
         (0x3f4b520, 0x3f4b5b0, 0x40b14f0),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for parent, site, text in [
         (0x410d5f0, 0x410dd9e, 'struct CValidatorState with 3 elements'),
         (0x410d5f0, 0x410de28, 'register_time'),
@@ -228,7 +228,7 @@ def edges(t, target):
         ref = site + i.size + i.disp
         data = t.rel.get(ref, ref)
         assert t.read(data, len(text)) == text.encode()
-        print(hex(site), hex(data), text)
+        print(hex(site), hex(data), text, flush=True)
     for a, off, op, arg in [
         (STATE, 0xda, 'jne', '0x373ad00'),
         (STATE, 0xf2, 'je', '0x373ad68'),
@@ -242,7 +242,7 @@ def edges(t, target):
         (0x43bd400, 0x2c, 'mov', 'r9d, 0x38'),
     ]:
         assert any(p == a+off and i == op and operand == arg for p, _, i, operand in ins(a)), hex(a+off)
-        print(hex(a+off), op, arg)
+        print(hex(a+off), op, arg, flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -253,7 +253,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -265,7 +265,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
