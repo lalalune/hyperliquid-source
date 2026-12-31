@@ -234,7 +234,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(SHA256, "Capstone", cs.__version__)
     result, raw = rebuild(load_image(), args.directory)
-    for name, text in [("records.json", json.dumps(result, indent=2)+"\n"), ("rebuilt.hex", raw)]:
+    for name, text in [("records.json", json.dumps(result, indent=2, sort_keys=True)+"\n"), ("rebuilt.hex", raw)]:
         path = HERE/name
         if args.write:
             path.write_text(text)
