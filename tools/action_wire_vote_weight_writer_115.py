@@ -1294,9 +1294,9 @@ def render(result):
                                  'final_length_or_rsi', 'verdict'), result['samples']),
         'coverage.tsv': tsv(('family', 'role', 'entry', 'instructions', 'executed'), result['coverage']),
         'negative-controls.tsv': tsv(('family', 'kind', 'control', 'differing_cases', 'cases'), result['negatives']),
-        'summary.json': json.dumps(s, indent=2, sort_keys=True) + '\n',
+        'summary.json': json.dumps(s, indent=2, sort_keys=True, allow_nan=False) + '\n',
         'measure.json': json.dumps(dict(cases=s['cases'], negative_controls=s['negative_controls'],
-                                        negative_detected=s['negative_detected']), indent=2, sort_keys=True) + '\n',
+                                        negative_detected=s['negative_detected']), indent=2, sort_keys=True, allow_nan=False) + '\n',
     }
 
 
@@ -1314,7 +1314,7 @@ def main(argv=None):
     s = result['summary']
     if not s['reconstruction_matches_all'] or not s['all_negative_controls_caught']:
         print('reconstruction or negative controls failed', file=sys.stderr)
-        print(json.dumps(s, indent=1, sort_keys=True), file=sys.stderr)
+        print(json.dumps(s, indent=1, sort_keys=True, allow_nan=False), file=sys.stderr)
         return 1
     out = Path(args.out)
     if not out.is_absolute():
