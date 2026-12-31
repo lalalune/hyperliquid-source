@@ -148,7 +148,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     doc, blob = check(args.first, args.repeat)
     ev, src = str(P/'comparison.json'), str(P/'bodies.bin')
-    files = {ev: (json.dumps(doc, indent=2)+'\n').encode(), src: blob}
+    files = {ev: (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode(), src: blob}
     if args.register:
         windows = []
         prior = BP.load_registry(Path.cwd())['windows']
