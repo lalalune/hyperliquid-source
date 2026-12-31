@@ -473,7 +473,7 @@ def verify(rebuild: bool = False, controls: bool = False, write: bool = False, q
             "rodata_cst16_equal": True,
             "registered_in_byte_windows": True,
         }
-        (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        (HERE / "evidence.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     rejected = run_controls(tb, src, relocs, lsda_hex, rodata_hex, secs, data, rela_map) if controls else 0
 
