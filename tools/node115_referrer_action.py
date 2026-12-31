@@ -382,7 +382,8 @@ def validate_functions(data, secs):
         fde = by_start[start]
         if fde['fde'] != by_index[start]['fde'] or fde['end'] <= start:
             raise ValueError('FDE/header mismatch')
-        text = [s for s in secs if s['name'] == '.text' and s['type'] != 8]
+        # SHF_ALLOC only: a non-allocated .text is not mapped at sh_addr.
+        text = [s for s in secs if s['name'] == '.text' and s['type'] != 8 and s.get('flags', 2) & 2]
         if len(text) != 1 or not (text[0]['address'] <= start < fde['end']
                                   <= text[0]['address'] + text[0]['size']):
             raise ValueError('Selected FDE outside file-backed text')
