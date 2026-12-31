@@ -66,24 +66,24 @@ def fixture_set():
     return cases
 
 def main():
-    print('target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    print('target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', flush=True)
     for cmd in [['rustc','+1.95.0','--version'],['g++','--version'],['objdump','--version'],['python3','--version']]:
-        print(run(cmd,text=True).splitlines()[0])
-    print('pyelftools',elftools.__version__,'capstone',capstone.__version__)
+        print(run(cmd,text=True).splitlines()[0], flush=True)
+    print('pyelftools',elftools.__version__,'capstone',capstone.__version__, flush=True)
     artifact=(R/'artifacts/node/115/hl-node').read_bytes()
     target=validate_target(artifact)
     bad=bytearray(artifact); bad[json.loads((P/'target.json').read_text())['file_offset']] ^= 1
     for name,data in [('target-byte-flip',bad),('truncated-target',artifact[:-1])]:
         try: validate_target(data)
-        except AssertionError as error: print('negative control',name,': rejected;',error)
+        except AssertionError as error: print('negative control',name,': rejected;',error, flush=True)
         else: raise AssertionError('target corruption accepted')
-    print('authenticated ELF, 285-byte FDE/body, four literals and BlobFileReader caller: PASS')
+    print('authenticated ELF, 285-byte FDE/body, four literals and BlobFileReader caller: PASS', flush=True)
     source_inputs=json.loads((P/'source-inputs.json').read_text())
     for name,digest in source_inputs.items(): require(sha((R/name).read_bytes())==digest,'source '+name)
-    print('source input hashes:',len(source_inputs),'PASS')
+    print('source input hashes:',len(source_inputs),'PASS', flush=True)
     cases=fixture_set()
     payload=''.join(' '.join(map(str,initial))+' '+(b.hex() or '-')+'\n' for initial,b,_ in cases).encode()
-    print('fixture input sha256',sha(payload))
+    print('fixture input sha256',sha(payload), flush=True)
     (P/'.scratch').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=P/'.scratch') as temp:
         t=Path(temp)
@@ -101,7 +101,7 @@ def main():
             run(['rustc','+1.95.0','--edition=2021','-C','opt-level=2','-C','debuginfo=0','--remap-path-prefix',str(R)+'=/repo',src,'-o',out])
         build(P/'candidate.rs',t/'candidate-a');build(P/'candidate.rs',t/'candidate-b')
         require((t/'candidate-a').read_bytes()==(t/'candidate-b').read_bytes(),'two-build binary identity')
-        print('two Rust builds byte-identical:',sha((t/'candidate-a').read_bytes()))
+        print('two Rust builds byte-identical:',sha((t/'candidate-a').read_bytes()), flush=True)
         expected=run([t/'reference'],input=payload)
         actual=run([t/'candidate-a'],input=payload)
         require(actual==expected,'reference/Rust semantic comparison')
@@ -109,14 +109,14 @@ def main():
         from collections import Counter
         counts=Counter(group for _,_,group in cases)
         statuses=Counter(line.split('|')[1] for line in lines)
-        print('comparison groups',json.dumps(dict(counts),sort_keys=True))
-        print('status counts',json.dumps(dict(statuses),sort_keys=True))
+        print('comparison groups',json.dumps(dict(counts),sort_keys=True), flush=True)
+        print('status counts',json.dumps(dict(statuses),sort_keys=True), flush=True)
         # Retain full raw streams locally; concise durable comparison output is replay.log.
         for name,data in [('fixtures.txt',payload),('reference.txt',expected),('rust.txt',actual)]:
             (P/'.scratch'/name).write_bytes(data)
-        print('reference output sha256',sha(expected))
-        print('Rust output sha256',sha(actual))
-        print('all status/message/post-state comparisons:',len(cases),'PASS')
+        print('reference output sha256',sha(expected), flush=True)
+        print('Rust output sha256',sha(actual), flush=True)
+        print('all status/message/post-state comparisons:',len(cases),'PASS', flush=True)
         # Explicit anchors prevent a successful comparison alone hiding a harness mistake.
         def one(b):
             payload=('9 8 7 1 6 5 '+(b.hex() or '-')+'\n').encode()
@@ -126,7 +126,7 @@ def main():
         require(one(b'')=='2 9 8 7 1 6 5|Corruption: Error while decoding blob log header: Unexpected blob file header size','short preserves state')
         require(one(struct.pack('<IIIBBQQ',0,2,42,0,255,99,3))=='2 2 42 7 1 6 5|Corruption: Error while decoding blob log header: Magic number mismatch','partial writes / precedence')
         require(one(struct.pack('<IIIBBQQ',0x248f37,1,42,254,255,99,3))=='0 1 42 255 0 99 3|OK','unknown codec / flags / reversed range accepted')
-        print('three independently specified boundary/state anchors: PASS')
+        print('three independently specified boundary/state anchors: PASS', flush=True)
         src=(P/'candidate.rs').read_text()
         mutations={
             'accept-trailing-byte':('bytes.len() != 30','bytes.len() < 30'),
@@ -141,14 +141,14 @@ def main():
             got=run([t/name],input=payload)
             mismatches=sum(a!=b for a,b in zip(got.splitlines(),expected.splitlines()))
             require(mismatches>0,'mutation undetected '+name)
-            print('negative control',name,': rejected;',mismatches,'mismatches')
+            print('negative control',name,': rejected;',mismatches,'mismatches', flush=True)
         # Complete compiled Rust function extent, with no masks or truncation.
         with (t/'candidate-a').open('rb') as f:
             e=ELFFile(f); sym=next(s for s in e.get_section_by_name('.symtab').iter_symbols() if s.name=='decode')
             sec=e.get_section(sym['st_shndx']); off=sym['st_value']-sec['sh_addr']
             body=sec.data()[off:off+sym['st_size']]
-        print('compiled Rust decode length',len(body),'sha256',sha(body))
-        print('target complete body length',len(target),'sha256',sha(target))
-        print('raw-equal',body==target,'normalization masks: none; C++ ABI/helper closure not reconstructed')
-    print('PASS: only locally compiled test executables ran; target ELF was parsed statically')
+        print('compiled Rust decode length',len(body),'sha256',sha(body), flush=True)
+        print('target complete body length',len(target),'sha256',sha(target), flush=True)
+        print('raw-equal',body==target,'normalization masks: none; C++ ABI/helper closure not reconstructed', flush=True)
+    print('PASS: only locally compiled test executables ran; target ELF was parsed statically', flush=True)
 if __name__=='__main__': main()
