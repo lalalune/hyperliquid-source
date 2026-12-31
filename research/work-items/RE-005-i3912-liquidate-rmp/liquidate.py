@@ -181,7 +181,7 @@ if __name__ == '__main__':
     if args.control:
         sys.exit(0)
     rows, linked, unlinked = result
-    doc = json.dumps(dict(target_sha256=R.SHA, records=rows), separators=(',', ':')) + '\n'
+    doc = json.dumps(dict(target_sha256=R.SHA, records=rows), separators=(',', ':'), sort_keys=True) + '\n'
     files = {'comparison.json': doc.encode(), 'bodies.bin': linked, 'unlinked.bin': unlinked}
     for file, data in files.items():
         if args.write:
