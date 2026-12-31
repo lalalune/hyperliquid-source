@@ -441,7 +441,7 @@ def _output_report(out):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='node #115 RE-015 literal inventory')
+    parser = argparse.ArgumentParser(description='node #115 RE-015 literal inventory', allow_abbrev=False)
     parser.add_argument('--output', default='', help='directory for a derived report')
     args = parser.parse_args(argv)
     derived = derive()
