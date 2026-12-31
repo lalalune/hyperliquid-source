@@ -32,6 +32,15 @@ RIP_RE = re.compile(r"\[rip([+-]0x[0-9a-f]+)\](?:\s*#\s*([0-9a-f]+))?")
 BRANCH_RE = re.compile(r"^(call|j[a-z]+)\s+([0-9a-f]+)\b")
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, msg):
     if not ok:
         raise ValueError(msg)
@@ -351,7 +360,7 @@ def main():
         (PACKET / "bodies.bin").write_bytes(blob)
         (PACKET / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
 
-    stored = json.loads((PACKET / "records.json").read_text())["records"]
+    stored = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_221_0104)["records"]
     require(len(stored) == len(records), "record count mismatch")
     for old, new in zip(stored, records):
         for k, v in new.items():
