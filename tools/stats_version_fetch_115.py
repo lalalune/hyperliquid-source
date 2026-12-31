@@ -35,6 +35,28 @@ subcode at +0x01, builder-arg byte at +0x02, message pointer at
 """
 from types import MappingProxyType
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 FORMAT_VERSION_KEY = b"__persistent_stats_format_version__"
 COMPATIBLE_VERSION_KEY = b"__persistent_stats_compatible_version__"
 NOT_FOUND_PREFIX = b"Persistent stats version key "
@@ -209,7 +231,7 @@ def parse_u64(text):
     if negative:
         value = (-value) & MAX_U64
     if i < len(text):
-        shift = _SUFFIX_SHIFT.get(text[i:i + 1])
+        shift = _get_strict(_SUFFIX_SHIFT, text[i:i + 1])
         if shift is not None:
             value = (value << shift) & MAX_U64
     return value
