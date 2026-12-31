@@ -17,6 +17,26 @@ Status codes follow RocksDB: kOk 0, kNotFound 1, kInvalidArgument 4.
 import numbers
 
 from options_string_parser_115 import parse
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 OK = 0
 NOT_FOUND = 1
@@ -134,7 +154,7 @@ def apply_loop(parsed, type_info, options_base_first_byte, arg5, overflow):
     for key, value in parsed.items():
         _exact_str(key, "option key")
         _exact_dict(type_info, "type info")
-        record = type_info.get(key)
+        record = _get_strict(type_info, key)
         if record is not None:
             _exact_dict(record, "type record")
             verification = record.get("verification", 0)
