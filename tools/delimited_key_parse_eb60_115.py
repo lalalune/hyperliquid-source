@@ -68,6 +68,11 @@ def _parse_prefix_number(prefix):
     # strtoull reads a NUL-terminated copy; bytes after a NUL do not
     # affect the digit scan, but the suffix check below reads the
     # original string at the consumed index.
+    # _WHITESPACE is strtoull's ASCII whitespace set: rebound
+    # to include a letter, that letter was skipped as leading
+    # whitespace and a non-numeric prefix parsed as a sequence.
+    if globals().get("_WHITESPACE") != " \t\n\v\f\r":
+        raise ValueError("prefix whitespace table is not the pinned set")
     cstr = prefix.split("\x00", 1)[0]
     i = 0
     while i < len(cstr) and cstr[i] in _WHITESPACE:
