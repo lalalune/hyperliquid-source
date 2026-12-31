@@ -157,7 +157,7 @@ def main():
     doc = dict(target_sha256=base["NODE"],source_sha256=sha(src.encode()),flags=base["FLAGS"]+FLAGS,
                sites=sites,records=[row],ring=ring,helpers=gaps,location=loc,derive=control)
     for name,data in [("bodies.bin",bytes.fromhex(row["raw"])),
-                      ("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
+                      ("census.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE/name).write_bytes(data)
         check((HERE/name).read_bytes() == data,name)
