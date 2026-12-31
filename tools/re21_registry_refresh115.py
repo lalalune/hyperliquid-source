@@ -17,6 +17,31 @@ import struct
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
 
+
+def _exact_hex(value):
+    # hex(-255) is '-0xff' and hex(True) is '0x1', so a
+    # negative or bool field reads as an unsigned address
+    # spelling it does not hold. Addresses are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('address is not an exact non-negative integer')
+    return hex(value)
+
+def _exact_bin(value):
+    # bin(-1) is '-0b1' and bin(True) is '0b1', so a
+    # negative or bool field reads as an unsigned spelling.
+    if type(value) is not int or value < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return bin(value)
+
+def _exact_oct(value):
+    # oct(-1) is '-0o1' and oct(True) is '0o1', so a
+    # negative or bool field reads as an unsigned spelling.
+    if type(value) is not int or value < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return oct(value)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -223,7 +248,7 @@ class Image:
 def hx(n):
     if type(n) is not int:
         raise ValueError('hx requires exact int n')
-    return hex(n)
+    return _exact_hex(n)
 
 
 def signed_byte(n):
