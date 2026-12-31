@@ -39,6 +39,26 @@ Usage: python3 -m tools.cfoptions_maps_115
 
 import math
 import re
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 if __package__:
     from . import optiontypeinfo_maps_115 as option
@@ -203,8 +223,8 @@ def _pinned(name, expected):
     # VERIFICATION_IGNORED the accepted-and-ignored
     # verification kind: rebound, another global was
     # spelled a map or normal entries spelled ignored.
-    if type(globals().get(name)) is not type(expected) or \
-            globals().get(name) != expected:
+    if type(_get_strict(globals(), name)) is not type(expected) or \
+            _get_strict(globals(), name) != expected:
         raise ValueError("%s constant is not the pinned value" % name)
 
 
@@ -212,7 +232,7 @@ def _pinned_keys(name, keys):
     # ENTRIES/NAMED_ENUMS entries are the initializer
     # facts: dropping the table spelled a real option
     # unknown or a named enum unparseable.
-    value = globals().get(name)
+    value = _get_strict(globals(), name)
     if type(value) is not dict or set(value) != keys:
         raise ValueError("%s constant is not the pinned value" % name)
 
@@ -355,13 +375,13 @@ def lookup(map_name, key):
     miss (0x60ba1a4..0x60ba1ac).
     """
     _pinned_tables()
-    entry = ENTRIES.get((map_name, key))
+    entry = _get_strict(ENTRIES, (map_name, key))
     if entry is not None or type(key) is not str:
         return entry
     dot = key.find(".")
     if dot <= 0:
         return None
-    entry = ENTRIES.get((map_name, key[:dot]))
+    entry = _get_strict(ENTRIES, (map_name, key[:dot]))
     if entry is None or entry["type"] not in (19, 21, 22):
         return None
     return entry
@@ -458,7 +478,7 @@ def _parse_lines(map_name, lines, i, values, ignored):
             continue
         if line.startswith("[") and line.endswith("]"):
             section = line[1:-1].strip()
-            nested = ENTRIES.get((map_name, section))
+            nested = _get_strict(ENTRIES, (map_name, section))
             if nested is None or "sub_map" not in nested:
                 return i
             values.setdefault(section, {})
@@ -526,7 +546,7 @@ def serialize_section(map_name, values):
         if entry["verification"] == VERIFICATION_IGNORED:
             continue
         if "sub_map" in entry:
-            nested = values.get(name)
+            nested = _get_strict(values, name)
             if not nested:
                 continue
             lines.append(f"[{name}]")
