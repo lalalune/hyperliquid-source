@@ -181,7 +181,7 @@ def main():
     controls = VT["controls"](rows, dyn)
     record = dict(target_sha256=SHA256, pairs=pairs, readers=readers, tables=rows, controls=controls)
     for name, payload in [(path, obj), (HERE/"records.json", record), (HERE/"tables.bin", blob), (SHARD, shard)]:
-        raw = payload if isinstance(payload, bytes) else (json.dumps(payload, indent=2)+"\n").encode()
+        raw = payload if isinstance(payload, bytes) else (json.dumps(payload, indent=2, sort_keys=True)+"\n").encode()
         if args.write:
             name.write_bytes(raw)
         require(name.read_bytes() == raw, name.name)
