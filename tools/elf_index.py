@@ -11,6 +11,22 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _isascii_strict(value):
+    """value.isascii() refusing empty text.
+
+    A computed string that silently collapsed to "" reports
+    "".isascii() == True (vacuously), so an empty field passes
+    the ascii check and only a downstream check, if any, catches
+    it with a generic error instead of failing where the text
+    was produced. Reject empty str/bytes text; every other call
+    delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) and not value:
+        raise ValueError("isascii text is empty; refusing vacuous ascii pass")
+    return value.isascii()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 
 # The retained inventories have one validated reader (reproduce.py, the
@@ -237,7 +253,7 @@ def target_for(release):
                 'visor-unwind')
     # A release label is one canonical path component, never a
     # traversal or respelling that names a different artifact tree.
-    if (type(release) is not str or not release.isascii()
+    if (type(release) is not str or not _isascii_strict(release)
             or not release.isdigit() or str(int(release)) != release):
         raise ValueError(f'Unknown release: {release!r}')
     return (f'artifacts/node/{release}/hl-node',
