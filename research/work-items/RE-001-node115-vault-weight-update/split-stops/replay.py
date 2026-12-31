@@ -12,7 +12,7 @@ builds.__globals__['here'] = here
 image = s.F.load_image()
 assert s.SHA256 == weight['v'].SHA256
 assert image.exact_fde(s.ENTRY) == (s.ENTRY,s.ENTRY_END)
-print('split', *map(hex,image.exact_fde(s.ENTRY)))
+print('split', *map(hex,image.exact_fde(s.ENTRY)), flush=True)
 temp = s.HEAP_BASE+0x52000
 
 
@@ -90,7 +90,7 @@ if __name__ == '__main__':
     starts = [-8000000,4000000,0]
     for start,shape,fault in product(starts,range(2),range(4)):
         raw = inner.outcome(inner.setup(start & s.M64,702,shape,fault,1))
-        print(start,shape,fault,raw)
+        print(start,shape,fault,raw, flush=True)
         table[start,shape,fault] = raw.split(' ',2)[2]
     cases = list(product(starts,range(2),[0,1,5],
                          [(0,0),(1,0),(2,0),(3,0),(0,1),(0,2),(0,3)],
@@ -104,13 +104,13 @@ if __name__ == '__main__':
         expected.append(out)
         debit = [x[-1] for x in u.log if x[0]=='debit']
         counts[out.split()[0],tuple(debit)] += 1
-    print(counts)
+    print(counts, flush=True)
     for i in (4,16,20,24,72,168):
-        print(args[i],expected[i])
+        print(args[i],expected[i], flush=True)
     builds([' '.join(map(str,row))+'\n' for row in args],expected)
     for pc,old,new in [(0x44ada2a,0x8e,0x8f),(0x44afc86,0xd8,0xd0)]:
         assert image.blob[image.offset(pc)] == old
         bad = JoinedSplit({pc:new})
         changes = sum(bad.one(*row)!=want for row,want in zip(args,expected,strict=True))
-        print(hex(pc),old,new,changes,'changed')
+        print(hex(pc),old,new,changes,'changed', flush=True)
         assert changes
