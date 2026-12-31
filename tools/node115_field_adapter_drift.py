@@ -37,6 +37,8 @@ class EvidenceError(ValueError):
 
 
 def need(condition, message):
+    if type(condition) is not bool or type(message) is not str:
+        raise EvidenceError('need requires exact bool condition and str message')
     if not condition:
         raise EvidenceError(message)
 
