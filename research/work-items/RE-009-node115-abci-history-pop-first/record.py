@@ -150,7 +150,7 @@ def audit(out, write):
     for row in records[0]["controls"]:
         print("rejected:", row["control"], row["body_bytes"])
     result = dict(target_sha256=sha(target.data), records=records)
-    for name, data in (("bodies.bin", blob), ("compiled.json", (json.dumps(result, indent=1) + "\n").encode())):
+    for name, data in (("bodies.bin", blob), ("compiled.json", (json.dumps(result, indent=1, sort_keys=True) + "\n").encode())):
         if write:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, name)
