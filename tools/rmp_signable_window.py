@@ -381,7 +381,7 @@ def controls(blob, table):
     print("CONTROLS rejected=3")
 
 
-def flatten(node, prefix, out):
+def flatten(node, prefix, out, _active=()):
     if type(node) is not dict:
         _fail("flatten node must be an exact dict")
     if type(prefix) is not tuple or any(type(k) is not str or not k
@@ -389,13 +389,15 @@ def flatten(node, prefix, out):
         _fail("flatten prefix must be exact string keys")
     if type(out) is not list:
         _fail("flatten out sink must be an exact list")
+    if id(node) in _active:
+        _fail("flatten node is cyclic")
     for key in node:
         _text(key, "flatten key")
     for key in sorted(node):
         value = node[key]
         path = prefix + (key,)
         if type(value) is dict:
-            flatten(value, path, out)
+            flatten(value, path, out, _active + (id(node),))
         elif type(value) in (str, int):
             out.append((path, value))
         else:
