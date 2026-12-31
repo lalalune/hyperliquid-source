@@ -674,7 +674,7 @@ def generate(data, out_dir):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + '\n')
     secs = sections(data)
     fdes = _fde_index(data)
     (out_dir / 'frames.txt').write_text(_frames(fdes))
@@ -692,7 +692,7 @@ def _verify():
     committed = {p.name: p.read_bytes() for p in PACKET_DIR.iterdir()
                  if p.name != 'README.md' and p.name != 'MANIFEST.sha256'}
     ok = generated == committed
-    print(json.dumps({'matches': ok, 'packet': 'RE-006-node115-gate-callee'}))
+    print(json.dumps({'matches': ok, 'packet': 'RE-006-node115-gate-callee'}, allow_nan=False))
     return 0 if ok else 1
 
 
