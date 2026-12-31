@@ -36,5 +36,5 @@ def run():
     return result
 if __name__ == '__main__':
     result=run()
-    (probe.HERE/'allocator-placement.json').write_text(json.dumps(result,indent=2)+'\n')
-    print(json.dumps(result['comparison'],indent=2))
+    (probe.HERE/'allocator-placement.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
+    print(json.dumps(result['comparison'],indent=2, sort_keys=True))
