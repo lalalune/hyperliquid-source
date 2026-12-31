@@ -733,9 +733,9 @@ def render(result):
     summary = dict(cases=result['total'], mismatches=result['mismatches'], distinct_inputs=result['cases'],
                    negative_controls=len(result['controls']), negative_detected=detected,
                    paths=len(result['paths']))
-    files['summary.json'] = json.dumps(summary, indent=1, sort_keys=True) + '\n'
+    files['summary.json'] = json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + '\n'
     files['measure.json'] = json.dumps(dict(cases=summary['cases'], negative_controls=summary['negative_controls'],
-                                            negative_detected=detected), indent=1, sort_keys=True) + '\n'
+                                            negative_detected=detected), indent=1, sort_keys=True, allow_nan=False) + '\n'
     return files, summary
 
 
@@ -752,7 +752,7 @@ def main(argv=None):
         return 1
     files, summary = render(result)
     if summary['mismatches'] or summary['negative_detected'] != summary['negative_controls']:
-        print(json.dumps(summary, indent=1, sort_keys=True), file=sys.stderr)
+        print(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False), file=sys.stderr)
         return 1
     out = Path(args.out)
     if not out.is_absolute():
@@ -760,7 +760,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (out / name).write_text(text, encoding='ascii', newline='\n')
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     return 0
 
 
