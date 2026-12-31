@@ -86,7 +86,7 @@ def build(expected):
 def main():
     im=load_image(); result=dict(target_sha256=SHA256,observation=audit(im),
         rejected_mutations=controls(im),build=build(vectors(im)),registered_windows=0)
-    raw=json.dumps(result,indent=2)+'\n'
+    raw=json.dumps(result,indent=2, sort_keys=True)+'\n'
     if '--record' in sys.argv: (HERE/'records.json').write_text(raw)
     require(json.loads(raw)==json.loads((HERE/'records.json').read_text()),'record drift')
     print(raw)
