@@ -64,7 +64,11 @@ def model(spec, discriminant):
     # raw on the range/xor instead of raising the model's error.
     if type(discriminant) is not int or not 0 <= discriminant <= 0xff:
         raise ValueError('discriminant is a single byte')
+    if type(spec) is not dict or type(spec.get('parameters')) is not dict:
+        raise ValueError('spec must carry a parameters record')
     p = spec['parameters']
+    if any(type(p.get(k)) is not int for k in ('length_factor','xor_immediate','length_base','zero_pointer','nonzero_pointer')) or not 0 <= p['xor_immediate'] <= 0xff or p['length_factor'] < 0 or p['length_base'] < 0 or p['zero_pointer'] < 0 or p['nonzero_pointer'] < 0:
+        raise ValueError('spec parameters are not the pinned leaf record')
     length = p['length_factor'] * (discriminant ^ p['xor_immediate']) + p['length_base']
     pointer = p['zero_pointer'] if discriminant == 0 else p['nonzero_pointer']
     return pointer, length
