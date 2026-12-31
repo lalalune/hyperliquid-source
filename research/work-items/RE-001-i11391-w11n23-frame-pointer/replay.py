@@ -125,6 +125,6 @@ for r in result['builds']:
 assembly='\n'.join(line.rstrip() for line in lines)+'\n'
 if '--write' in sys.argv: (P/'disassembly.tsv').write_text(assembly)
 else: assert (P/'disassembly.tsv').read_text()==assembly
-print('PASS: arithmetic boundary tests (3); target digest, four complete FDEs, four caller builds, six structural comparisons, repeated builds and seven control cases; holdout predicts no forced frame')
+print('PASS: arithmetic boundary tests (3); target digest, four complete FDEs, four caller builds, six structural comparisons, repeated builds and seven control cases; holdout predicts no forced frame', flush=True)
 for r in result['builds'][::2]:
-    print(r['mode'],{n:(x['length'],x['target_raw_equal']) for n,x in r['functions'].items()})
+    print(r['mode'],{n:(x['length'],x['target_raw_equal']) for n,x in r['functions'].items()}, flush=True)
