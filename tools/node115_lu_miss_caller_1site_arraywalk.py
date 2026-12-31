@@ -46,6 +46,26 @@ import re
 import struct
 import subprocess
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -875,8 +895,8 @@ def main(argv=()):
     check("call target multiset exact", dict(tgt) == expect,
           str(dict(tgt)))
     check("distinct call targets 21", len(tgt) == 21, str(len(tgt)))
-    check("no bti sites", tgt.get(0x63D9880, 0) == 0,
-          str(tgt.get(0x63D9880, 0)))
+    check("no bti sites", _get_strict(tgt, 0x63D9880, 0) == 0,
+          str(_get_strict(tgt, 0x63D9880, 0)))
     check("lu-miss sites 1",
           sorted(a for a, t in ct if t == 0x63D9700) == [0x635F30B],
           str([hex(a) for a, t in ct if t == 0x63D9700]))
@@ -884,29 +904,29 @@ def main(argv=()):
           sorted(a for a, t in ct if t == 0x634EBB0) ==
           [0x635EC8D, 0x635EF3E, 0x635F24D],
           str([hex(a) for a, t in ct if t == 0x634EBB0]))
-    check("no lock-wait sites", tgt.get(0x63BF680, 0) == 0,
-          str(tgt.get(0x63BF680, 0)))
-    check("no 0x63be4d0 helper sites", tgt.get(0x63BE4D0, 0) == 0,
-          str(tgt.get(0x63BE4D0, 0)))
-    check("no 0x63bd6c0 helper sites", tgt.get(0x63BD6C0, 0) == 0,
-          str(tgt.get(0x63BD6C0, 0)))
+    check("no lock-wait sites", _get_strict(tgt, 0x63BF680, 0) == 0,
+          str(_get_strict(tgt, 0x63BF680, 0)))
+    check("no 0x63be4d0 helper sites", _get_strict(tgt, 0x63BE4D0, 0) == 0,
+          str(_get_strict(tgt, 0x63BE4D0, 0)))
+    check("no 0x63bd6c0 helper sites", _get_strict(tgt, 0x63BD6C0, 0) == 0,
+          str(_get_strict(tgt, 0x63BD6C0, 0)))
     check("#317 window called once at 0x635e799",
           sorted(a for a, t in ct if t == 0x63577F0) == [0x635E799],
           str([hex(a) for a, t in ct if t == 0x63577F0]))
-    check("#314 window not called", tgt.get(0x63495B0, 0) == 0,
-          str(tgt.get(0x63495B0, 0)))
-    check("#315 window not called", tgt.get(0x6353A70, 0) == 0,
-          str(tgt.get(0x6353A70, 0)))
-    check("#316 window not called", tgt.get(0x6355900, 0) == 0,
-          str(tgt.get(0x6355900, 0)))
-    check("#318 window not called", tgt.get(0x635A7A0, 0) == 0,
-          str(tgt.get(0x635A7A0, 0)))
-    check("#319 window not called", tgt.get(0x635C6D0, 0) == 0,
-          str(tgt.get(0x635C6D0, 0)))
-    check("#313 window not called", tgt.get(0x63C2F00, 0) == 0,
-          str(tgt.get(0x63C2F00, 0)))
-    check("#298 window not called", tgt.get(0x6362F90, 0) == 0,
-          str(tgt.get(0x6362F90, 0)))
+    check("#314 window not called", _get_strict(tgt, 0x63495B0, 0) == 0,
+          str(_get_strict(tgt, 0x63495B0, 0)))
+    check("#315 window not called", _get_strict(tgt, 0x6353A70, 0) == 0,
+          str(_get_strict(tgt, 0x6353A70, 0)))
+    check("#316 window not called", _get_strict(tgt, 0x6355900, 0) == 0,
+          str(_get_strict(tgt, 0x6355900, 0)))
+    check("#318 window not called", _get_strict(tgt, 0x635A7A0, 0) == 0,
+          str(_get_strict(tgt, 0x635A7A0, 0)))
+    check("#319 window not called", _get_strict(tgt, 0x635C6D0, 0) == 0,
+          str(_get_strict(tgt, 0x635C6D0, 0)))
+    check("#313 window not called", _get_strict(tgt, 0x63C2F00, 0) == 0,
+          str(_get_strict(tgt, 0x63C2F00, 0)))
+    check("#298 window not called", _get_strict(tgt, 0x6362F90, 0) == 0,
+          str(_get_strict(tgt, 0x6362F90, 0)))
     check("memset plt 15 exact list",
           sorted(a for a, t in ct if t == 0x63F0A90) ==
           [0x635E97A, 0x635E9AD, 0x635E9E0, 0x635EA13, 0x635EA46,
@@ -1255,7 +1275,7 @@ def main(argv=()):
             if x in seen:
                 continue
             seen.add(x)
-            stack.extend(succ.get(x, ()))
+            stack.extend(_get_strict(succ, x, ()))
         return False
 
     miss_site = 0x635F30B
@@ -1378,42 +1398,42 @@ def main(argv=()):
     check("#317 call result null-tested and stored",
           "test" in by_addr[0x635E79E] and "%rax,%rax" in by_addr[0x635E79E] and
           "mov" in by_addr[0x635E7A8] and "%rax,(%r11,%r15,8)" in by_addr[0x635E7A8])
-    check("memcpy plt called 1 time", tgt.get(0x63F0A60, 0) == 1,
-          str(tgt.get(0x63F0A60, 0)))
-    check("memset plt called 15 times", tgt.get(0x63F0A90, 0) == 15,
-          str(tgt.get(0x63F0A90, 0)))
-    check("sched_getcpu plt called 1 time", tgt.get(0x63F1AD0, 0) == 1,
-          str(tgt.get(0x63F1AD0, 0)))
-    check("abort plt called 1 time", tgt.get(0x63F0BF0, 0) == 1,
-          str(tgt.get(0x63F0BF0, 0)))
-    check("stack_chk_fail plt called 1 time", tgt.get(0x63F0D70, 0) == 1,
-          str(tgt.get(0x63F0D70, 0)))
-    check("0x63eec80 called 1 time", tgt.get(0x63EEC80, 0) == 1,
-          str(tgt.get(0x63EEC80, 0)))
-    check("0x63ed8b0 called 1 time", tgt.get(0x63ED8B0, 0) == 1,
-          str(tgt.get(0x63ED8B0, 0)))
-    check("0x63bf5b6 called 1 time", tgt.get(0x63BF5B6, 0) == 1,
-          str(tgt.get(0x63BF5B6, 0)))
-    check("0x63ec4c0 called 1 time", tgt.get(0x63EC4C0, 0) == 1,
-          str(tgt.get(0x63EC4C0, 0)))
-    check("0x6360ed0 called 1 time", tgt.get(0x6360ED0, 0) == 1,
-          str(tgt.get(0x6360ED0, 0)))
-    check("0x6362910 called 1 time", tgt.get(0x6362910, 0) == 1,
-          str(tgt.get(0x6362910, 0)))
-    check("0x6364400 called 1 time", tgt.get(0x6364400, 0) == 1,
-          str(tgt.get(0x6364400, 0)))
-    check("0x6364410 called 1 time", tgt.get(0x6364410, 0) == 1,
-          str(tgt.get(0x6364410, 0)))
-    check("0x6364420 called 1 time", tgt.get(0x6364420, 0) == 1,
-          str(tgt.get(0x6364420, 0)))
-    check("0x6352fc0 called 1 time", tgt.get(0x6352FC0, 0) == 1,
-          str(tgt.get(0x6352FC0, 0)))
-    check("0x63edf10 called 2 times", tgt.get(0x63EDF10, 0) == 2,
-          str(tgt.get(0x63EDF10, 0)))
-    check("0x63be540 called 1 time", tgt.get(0x63BE540, 0) == 1,
-          str(tgt.get(0x63BE540, 0)))
-    check("0x63ef8e0 called 1 time", tgt.get(0x63EF8E0, 0) == 1,
-          str(tgt.get(0x63EF8E0, 0)))
+    check("memcpy plt called 1 time", _get_strict(tgt, 0x63F0A60, 0) == 1,
+          str(_get_strict(tgt, 0x63F0A60, 0)))
+    check("memset plt called 15 times", _get_strict(tgt, 0x63F0A90, 0) == 15,
+          str(_get_strict(tgt, 0x63F0A90, 0)))
+    check("sched_getcpu plt called 1 time", _get_strict(tgt, 0x63F1AD0, 0) == 1,
+          str(_get_strict(tgt, 0x63F1AD0, 0)))
+    check("abort plt called 1 time", _get_strict(tgt, 0x63F0BF0, 0) == 1,
+          str(_get_strict(tgt, 0x63F0BF0, 0)))
+    check("stack_chk_fail plt called 1 time", _get_strict(tgt, 0x63F0D70, 0) == 1,
+          str(_get_strict(tgt, 0x63F0D70, 0)))
+    check("0x63eec80 called 1 time", _get_strict(tgt, 0x63EEC80, 0) == 1,
+          str(_get_strict(tgt, 0x63EEC80, 0)))
+    check("0x63ed8b0 called 1 time", _get_strict(tgt, 0x63ED8B0, 0) == 1,
+          str(_get_strict(tgt, 0x63ED8B0, 0)))
+    check("0x63bf5b6 called 1 time", _get_strict(tgt, 0x63BF5B6, 0) == 1,
+          str(_get_strict(tgt, 0x63BF5B6, 0)))
+    check("0x63ec4c0 called 1 time", _get_strict(tgt, 0x63EC4C0, 0) == 1,
+          str(_get_strict(tgt, 0x63EC4C0, 0)))
+    check("0x6360ed0 called 1 time", _get_strict(tgt, 0x6360ED0, 0) == 1,
+          str(_get_strict(tgt, 0x6360ED0, 0)))
+    check("0x6362910 called 1 time", _get_strict(tgt, 0x6362910, 0) == 1,
+          str(_get_strict(tgt, 0x6362910, 0)))
+    check("0x6364400 called 1 time", _get_strict(tgt, 0x6364400, 0) == 1,
+          str(_get_strict(tgt, 0x6364400, 0)))
+    check("0x6364410 called 1 time", _get_strict(tgt, 0x6364410, 0) == 1,
+          str(_get_strict(tgt, 0x6364410, 0)))
+    check("0x6364420 called 1 time", _get_strict(tgt, 0x6364420, 0) == 1,
+          str(_get_strict(tgt, 0x6364420, 0)))
+    check("0x6352fc0 called 1 time", _get_strict(tgt, 0x6352FC0, 0) == 1,
+          str(_get_strict(tgt, 0x6352FC0, 0)))
+    check("0x63edf10 called 2 times", _get_strict(tgt, 0x63EDF10, 0) == 2,
+          str(_get_strict(tgt, 0x63EDF10, 0)))
+    check("0x63be540 called 1 time", _get_strict(tgt, 0x63BE540, 0) == 1,
+          str(_get_strict(tgt, 0x63BE540, 0)))
+    check("0x63ef8e0 called 1 time", _get_strict(tgt, 0x63EF8E0, 0) == 1,
+          str(_get_strict(tgt, 0x63EF8E0, 0)))
 
     # Exit: single ret, rax = r15 (element count).
     check("epilogue canary load 0x98 rsp",
@@ -1483,47 +1503,47 @@ def main(argv=()):
             k = bisect.bisect_right(starts, va) - 1
             if k >= 0 and fdes[k][0] <= va < fdes[k][1]:
                 if tgtv == 0x63D9700:
-                    counts[fdes[k][0]] = counts.get(fdes[k][0], 0) + 1
+                    counts[fdes[k][0]] = _get_strict(counts, fdes[k][0], 0) + 1
                 if tgtv == 0x63D9880:
-                    bti_counts[fdes[k][0]] = bti_counts.get(fdes[k][0], 0) + 1
+                    bti_counts[fdes[k][0]] = _get_strict(bti_counts, fdes[k][0], 0) + 1
                 if tgtv == 0x634EBB0:
-                    sh_counts[fdes[k][0]] = sh_counts.get(fdes[k][0], 0) + 1
+                    sh_counts[fdes[k][0]] = _get_strict(sh_counts, fdes[k][0], 0) + 1
         pos = tbytes.find(b"\xe8", pos + 1)
     tiers = {}
     for v in counts.values():
-        tiers[v] = tiers.get(v, 0) + 1
+        tiers[v] = _get_strict(tiers, v, 0) + 1
     check("raw-e8 lu-miss total 168", sum(counts.values()) == 168,
           str(sum(counts.values())))
     check("raw-e8 lu-miss tiers",
           tiers == {1: 18, 2: 14, 3: 1, 4: 11, 5: 1, 6: 2, 7: 1, 8: 1, 10: 3, 13: 1},
           str(tiers))
     check("raw-e8 lu-miss FDEs 53", len(counts) == 53, str(len(counts)))
-    check("this FDE raw lu-miss 1", counts.get(START, 0) == 1,
-          str(counts.get(START, 0)))
+    check("this FDE raw lu-miss 1", _get_strict(counts, START, 0) == 1,
+          str(_get_strict(counts, START, 0)))
     bti_tiers = {}
     for v in bti_counts.values():
-        bti_tiers[v] = bti_tiers.get(v, 0) + 1
+        bti_tiers[v] = _get_strict(bti_tiers, v, 0) + 1
     check("raw-e8 bti total 108", sum(bti_counts.values()) == 108,
           str(sum(bti_counts.values())))
     check("raw-e8 bti tiers",
           bti_tiers == {1: 17, 2: 12, 4: 8, 5: 1, 6: 2, 8: 1, 10: 1},
           str(bti_tiers))
     check("raw-e8 bti FDEs 42", len(bti_counts) == 42, str(len(bti_counts)))
-    check("this FDE raw bti 0", bti_counts.get(START, 0) == 0,
-          str(bti_counts.get(START, 0)))
+    check("this FDE raw bti 0", _get_strict(bti_counts, START, 0) == 0,
+          str(_get_strict(bti_counts, START, 0)))
     check("this FDE raw second-handler 3",
-          sh_counts.get(START, 0) == 3, str(sh_counts.get(START, 0)))
+          _get_strict(sh_counts, START, 0) == 3, str(_get_strict(sh_counts, START, 0)))
     check("raw-e8 second-handler total 64", sum(sh_counts.values()) == 64,
           str(sum(sh_counts.values())))
     check("raw-e8 second-handler FDEs 28", len(sh_counts) == 28,
           str(len(sh_counts)))
-    check("next candidate raw lu-miss 2", counts.get(0x63C9650, 0) == 2,
-          str(counts.get(0x63C9650, 0)))
-    check("next candidate raw bti 0", bti_counts.get(0x63C9650, 0) == 0,
-          str(bti_counts.get(0x63C9650, 0)))
+    check("next candidate raw lu-miss 2", _get_strict(counts, 0x63C9650, 0) == 2,
+          str(_get_strict(counts, 0x63C9650, 0)))
+    check("next candidate raw bti 0", _get_strict(bti_counts, 0x63C9650, 0) == 0,
+          str(_get_strict(bti_counts, 0x63C9650, 0)))
     check("next candidate raw second-handler 0",
-          sh_counts.get(0x63C9650, 0) == 0,
-          str(sh_counts.get(0x63C9650, 0)))
+          _get_strict(sh_counts, 0x63C9650, 0) == 0,
+          str(_get_strict(sh_counts, 0x63C9650, 0)))
 
     # lu-miss frontier survey consistency (records.json)
     survey = rec.get("survey", {})
