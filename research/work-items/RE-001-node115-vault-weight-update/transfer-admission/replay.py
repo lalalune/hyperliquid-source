@@ -15,10 +15,10 @@ for name in ('cond_a','cond_b','ratio'):
     base['window'](va,end,va,end)
 image = m.Image(base['data'])
 lay, machine = m.Layout(image), m.machine(image)
-print(lay.k,lay.ovf)
+print(lay.k,lay.ovf, flush=True)
 for slot, role in m.SLOTS.items():
     if role in ('cond_a','cond_b','ratio','avail','debit','ovf'):
-        print(role,hex(slot),base['rel'][slot])
+        print(role,hex(slot),base['rel'][slot], flush=True)
 rng = random.Random(3925)
 hi, mask = 2**63-1,2**64-1
 leader, user = bytes([7])*20,bytes([8])*20
@@ -77,9 +77,9 @@ for i in range(3072):
     expected.append(output+' '+trace)
     group = ('ok' if output.startswith('ok') else output,'C' in trace,'T' in trace)
     if not counts[group]:
-        print(i,fields,expected[-1])
+        print(i,fields,expected[-1], flush=True)
     counts[group]+=1
-print(sorted(counts.items()))
+print(sorted(counts.items()), flush=True)
 def build(source, inputs, expected, level, mutation=None):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -94,7 +94,7 @@ def build(source, inputs, expected, level, mutation=None):
         sp.run(flags + [source, "--extern", "weights=libweights.rlib", "-o", "probe"], cwd=root, check=True)
         out = sp.check_output([root/"probe"], input="".join(inputs), text=True)
         diff = sum(a != b for a, b in zip(out.splitlines(), expected, strict=True))
-        print(level, mutation, len(expected), "differences", diff, hashlib.sha256(out.encode()).hexdigest())
+        print(level, mutation, len(expected), "differences", diff, hashlib.sha256(out.encode()).hexdigest(), flush=True)
         assert bool(diff) == bool(mutation)
 
 
