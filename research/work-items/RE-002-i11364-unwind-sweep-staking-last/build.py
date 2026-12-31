@@ -178,8 +178,8 @@ def make(base):
     results = {'target_sha256': sha(target.data), 'records': len(records), 'bytes': len(blob), 'pointer_slots': 0,
                'equal_texts_not_registered': [{'address': a, 'size': len(d), 'function': r['reached_by']['function'], 'equal': equal(target, a, d)} for a, (r, d) in sorted(texts.items())]}
     doc = {'target_sha256': results['target_sha256'], 'data_sha256': sha(blob), 'records': records}
-    line = lambda x: json.dumps(x, separators=(',', ':')) + '\n'  # noqa: E731
-    return {'compiled.jsonl': ''.join(map(line, kept)).encode(), 'records.json': line(doc).encode(), 'data.bin': blob, 'results.json': (json.dumps(results, indent=1) + '\n').encode()}
+    line = lambda x: json.dumps(x, separators=(',', ':'), sort_keys=True) + '\n'  # noqa: E731
+    return {'compiled.jsonl': ''.join(map(line, kept)).encode(), 'records.json': line(doc).encode(), 'data.bin': blob, 'results.json': (json.dumps(results, indent=1, sort_keys=True) + '\n').encode()}
 
 
 def equal(target, address, data):
