@@ -90,7 +90,7 @@ def probe(directory, tmp):
                 content = None if group == ".bss" else digest(obj.data(i))
                 inputs.append([unit, name, size, alignment, content, obj.relocations(i)])
                 break
-    fingerprint = digest(json.dumps(inputs, separators=(",", ":")).encode())
+    fingerprint = digest(json.dumps(inputs, separators=(",", ":"), sort_keys=True).encode())
     return linked, objects, groups, merged, fingerprint
 
 
@@ -385,8 +385,8 @@ def rebuild(args, tmp):
                                    body_bytes=total, alignment_bytes=len(whole)-total, sha256=digest(whole)),
                   sections=areas, merge_classes=fragments, fixups=dict(sorted(counts.items())),
                   helper_witnesses=report, unresolved=[])
-    header = json.dumps(result, indent=2)[:-2]
-    body = ",\n".join(json.dumps(r, separators=(",", ":")) for r in records)
+    header = json.dumps(result, indent=2, sort_keys=True)[:-2]
+    body = ",\n".join(json.dumps(r, separators=(",", ":"), sort_keys=True) for r in records)
     manifest = (header + ',\n  "records": [\n' + body + '\n  ]\n}\n').encode()
     print(len(records), "additional FDEs,", len(image), "code bytes,", len(whole), "contiguous bytes")
     print(digest(whole), "complete text including alignment")
