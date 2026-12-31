@@ -158,7 +158,7 @@ def census(build):
     doc = dict(target_sha256=q["SHA"], records=[row], route=route(node), controls=controls,
                helpers=helpers, constants=data, relative=slots,
                sources={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in files})
-    return (json.dumps(doc, indent=2) + "\n").encode(), body
+    return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode(), body
 
 
 ROOTS = {READ: LABEL}
