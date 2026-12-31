@@ -225,6 +225,8 @@ def transition(env, helper, arg, events, *, on_drop=None):
         # never read the value leave it unread.
         if type(env.value) is not float:
             raise ValueError("value must be an exact binary64 float")
+        if env.value != 0.0 and not callable(helper):
+            raise ValueError("helper is not callable")
         env.copy = env.value
         events.append("copy +0x0 -> +0x8")
         if env.value == 0.0:
@@ -236,6 +238,8 @@ def transition(env, helper, arg, events, *, on_drop=None):
         events.append("store +0x0 -> +0x10; tag := 0")
         return _helper_arm(env, helper, arg, events, on_drop)
     if state == 3:
+        if not callable(helper):
+            raise ValueError("helper is not callable")
         return _helper_arm(env, helper, arg, events, on_drop)
     if state == 1:
         return _guard_unwind(events, GUARD_COMPLETION,
