@@ -48,6 +48,7 @@ def _validate_state():
     expected = globals()['EXPECTED']
     if type(expected) is not MappingProxyType or not expected:
         raise ValueError('EXPECTED must be a non-empty read-only census')
+    seen_sites = set()
     for target, sites in expected.items():
         if type(target) is not int or not 0 < target <= 0xFFFFFFFFFFFFFFFF:
             raise ValueError(f'EXPECTED target {target!r} is not a qword address')
@@ -59,6 +60,9 @@ def _validate_state():
                 raise ValueError(f'EXPECTED[{target:#x}] site {site!r} is not a qword address')
             if site <= previous:
                 raise ValueError(f'EXPECTED[{target:#x}] call sites must be strictly increasing')
+            if site in seen_sites:
+                raise ValueError(f"EXPECTED call site {site:#x} is censused under two targets")
+            seen_sites.add(site)
             previous = site
     for name in ('sections', 'eh_frame_records'):
         if not callable(globals()[name]):
