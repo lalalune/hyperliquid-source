@@ -25,6 +25,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -806,11 +826,11 @@ def generate(out):
             for c, want_ev, wjs, ev, ok in res:
                 total += 1
                 oc = rev_class(c, ev, wjs)
-                classes[oc] = classes.get(oc, 0) + 1
+                classes[oc] = _get_strict(classes, oc, 0) + 1
                 if c["idx"] % 2 == 0:
                     kinds = {}
                     for e in ev:
-                        kinds[e[0]] = kinds.get(e[0], 0) + 1
+                        kinds[e[0]] = _get_strict(kinds, e[0], 0) + 1
                     rev_lines.append("\t".join(map(str, [
                         c["idx"], f"{copy:#x}", c["nlogs"], c["jlen"], c["jcap"],
                         f"{c['ck'][0]}/{c['ck'][1]}", f"{wtag(c['ck'][2])}vs{wtag(c['water'])}", wtag(c["depth"]),
@@ -825,7 +845,7 @@ def generate(out):
         for c, kind, want_ev, ev, ok, pred in res:
             total += 1
             oc = write_class(c, kind, ev, pred)
-            classes[oc] = classes.get(oc, 0) + 1
+            classes[oc] = _get_strict(classes, oc, 0) + 1
             if c["idx"] % 2 == 0:
                 evs = ",".join(f"{e[0]}" + (f"@{e[2]}/{e[3]}" if e[0] == "grow" else "") for e in ev) or "-"
                 fin = "-" if pred is None else f"slot={pred['idx']},jlen={pred['jlen']},cap={pred['jcap']},count={wtag(pred['count'])}"
@@ -843,7 +863,7 @@ def generate(out):
             if f is None:
                 lines.append(f"{start:#x}\t{va:#x}\t1\tcc\tpadding\t0")
                 continue
-            run = va in seen.get(start, ())
+            run = va in _get_strict(seen, start, ())
             hit += run
             tot += 1
             lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
