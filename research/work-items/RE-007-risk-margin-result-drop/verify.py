@@ -211,7 +211,7 @@ def main():
     record = dict(target_sha256=tier['SHA'], start=VA, end=VA+SIZE, parent=PARENT, pads=pads,
                   target_body_sha256=sha(node), source_body_sha256=sha(body), symbol=name,
                   relocations=rows, dispatch=entries, comparison=stats, cfi=rules, io_object_size=size)
-    for file, data in [('drop.bin', body), ('records.json', (json.dumps({hex(VA): record}, indent=2)+'\n').encode())]:
+    for file, data in [('drop.bin', body), ('records.json', (json.dumps({hex(VA): record}, indent=2, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/file).write_bytes(data)
         require((HERE/file).read_bytes() == data, file)
