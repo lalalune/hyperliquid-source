@@ -208,7 +208,7 @@ def main():
     if {'--rebuild', '--write'} & set(sys.argv):
         rows = rebuild()
         if '--write' in sys.argv:
-            path.write_text(json.dumps(rows, indent=1) + '\n')
+            path.write_text(json.dumps(rows, indent=1, sort_keys=True) + '\n')
         require(json.loads(path.read_text()) == rows, 'rebuilt tables differ from records.json')
         print('rebuilt tables equal records.json')
     rows, image = json.loads(path.read_text()), data.Image()
