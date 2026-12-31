@@ -12,7 +12,7 @@ from elftools.elf.elffile import ELFFile
 here = Path(__file__).resolve().parent
 lib = run_path(str(here.parent / 'i11358-referrer-storage/replay.py'))
 elf, frame, bodies, show, slots = (lib[k] for k in 'elf frame bodies show slots'.split())
-print(lib['digest'])
+print(lib['digest'], flush=True)
 for f in (0x46a788, 0x677bc, 0x465c94):
     frame(0xca6ed8 + f)
 
@@ -23,7 +23,7 @@ for name, addr in [('dep-rust-alloc-02', step), ('dep-rust-core-02', value),
     rec, = [r for r in records if r['start'] == addr]
     data = elf[addr-4096:rec['end']-4096]
     assert sha256(data).hexdigest() == rec['target_body_sha256']
-    print(hex(addr), rec['target_body_sha256'])
+    print(hex(addr), rec['target_body_sha256'], flush=True)
     if addr == step:
         src = rec['source']
         offset = src['offset']
@@ -36,11 +36,11 @@ rela = target.get_section_by_name('.rela.plt')
 jump, = [r for r in rela.iter_relocations() if r['r_offset'] == 0x64ee178]
 assert jump['r_info_type'] == 7
 assert target.get_section(rela['sh_link']).get_symbol(jump['r_info_sym']).name == '_Unwind_Resume'
-print('PLT', plt.hex(), '64ee178 _Unwind_Resume; GOT 64df4c0 -> 1680cab')
+print('PLT', plt.hex(), '64ee178 _Unwind_Resume; GOT 64df4c0 -> 1680cab', flush=True)
 
 version = check_output(['rustc', '+1.95.0', '-Vv'], text=True)
 assert '59807616e1fa2540724bfbac14d7976d7e4a3860' in version
-print(version.strip())
+print(version.strip(), flush=True)
 
 
 def compile_pair(threshold):
@@ -96,13 +96,13 @@ for a, expected in [(parent, [step, value, step, guard, 0x63f0a50, 0x64df4c0]),
     name, data, fields = pair[a]
     original = bodies[a]
     assert len(data) == len(original) != len(negative[a][1])
-    print(name, sha256(data).hexdigest(), data.hex())
+    print(name, sha256(data).hexdigest(), data.hex(), flush=True)
     show(a, a+len(data))
     placed, links = place(a, data, fields)
     assert links == expected and placed == original
     for j, field in enumerate(fields):
-        print(*field, hex(links[j]))
+        print(*field, hex(links[j]), flush=True)
         assert place(a, data, fields, j)[0] != original
     print(hex(a), 'raw', sum(x == y for x,y in zip(data,original)), 'stable',
           len(data)-4*len(fields), 'placed', len(data), 'corruptions rejected',
-          len(fields), 'threshold100 extent', len(negative[a][1]))
+          len(fields), 'threshold100 extent', len(negative[a][1]), flush=True)
