@@ -39,6 +39,15 @@ NAMES = {
 }
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def edges(read, relative):
     found = {}
     for op, sites in [
@@ -129,7 +138,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rebuild", action="store_true")
     args = parser.parse_args()
-    saved = json.loads((HERE / "records.json").read_text())
+    saved = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     verify(saved, *V["target"](), build() if args.rebuild else None)
     print(saved["compiler"], "ThinLTO", saved["target"])
     print("HeartbeatSnapshot, FDEs", len(saved["fdes"]), "external slots", saved["external_slots"])
