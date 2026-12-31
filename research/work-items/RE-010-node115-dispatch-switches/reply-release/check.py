@@ -100,7 +100,7 @@ def main():
         require(call == body[field-1:field]+struct.pack('<i',dest+r['addend']-(pc+1)), 'call')
         print(name,hex(pc),call.hex(),'router bytes',len(body),'target',length)
         report[name] = dict(pc=hex(pc),call=call.hex(),relocation=r,size=len(body),target=length)
-    (HERE/'results.json').write_text(json.dumps(report,indent=2)+'\n')
+    (HERE/'results.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n')
 
 
 if __name__ == '__main__':
