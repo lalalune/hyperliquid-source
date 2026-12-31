@@ -240,7 +240,7 @@ def main():
     for label, ok in ctl:
         print("control:", label, "rejected" if ok else "ACCEPTED")
     out = HERE / "measurements.json"
-    text = json.dumps(dict(target_sha256=SHA, functions=rows), indent=1) + "\n"
+    text = json.dumps(dict(target_sha256=SHA, functions=rows), indent=1, sort_keys=True) + "\n"
     if args.write:
         out.write_text(text)
     require(out.read_text() == text, "measurements.json is not reproduced")
