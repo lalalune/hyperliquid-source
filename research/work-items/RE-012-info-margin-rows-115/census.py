@@ -215,7 +215,7 @@ def census(build):
               sum(len(r.get("relocations", r.get("fields"))) for r in group), "fields",
               sum(r["placed_equal"] for r in group), "placed")
     print("Exact CFI and LSDA call sites. Rejected wrong divisor, adapter, opcode and edge controls.")
-    return (json.dumps(doc, indent=2) + "\n").encode(), bytes(blob)
+    return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode(), bytes(blob)
 
 
 def build_delta(records, bodies_sha, census_sha):
