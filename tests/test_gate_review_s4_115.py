@@ -4,10 +4,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / 'research/work-items/RE-001-node115-gate-review-s4'
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "offline.log", "review.json", "review.py", "run.sh")
 
 
 class GateReviewS4(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / 'MANIFEST.sha256').read_text().splitlines() if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         for line in (PKT / 'MANIFEST.sha256').read_text().splitlines():
             h, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / name.strip()).read_bytes()).hexdigest(), h, name)
