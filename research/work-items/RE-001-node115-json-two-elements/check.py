@@ -176,7 +176,7 @@ if __name__ == "__main__":
     for va, r in zip(CASES, ledger, strict=True):
         assert r[:4] == [hex(va),hex(va+238),"238",""] and not r[-1]
     doc.update(target_sha256=u.SHA256, amount=verify_amount())
-    report = (json.dumps(doc, indent=1, default=bytes.hex)+"\n").encode()
+    report = (json.dumps(doc, indent=1, default=bytes.hex, sort_keys=True)+"\n").encode()
     print("Linux x86-64 #115",u.SHA256)
     for path, blob in [(P/"bodies.bin", code), (P/"comparison.json", report)]:
         if "--write" in sys.argv:
