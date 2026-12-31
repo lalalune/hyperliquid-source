@@ -155,7 +155,7 @@ def main():
             results.append(match(node, target, Path(tmp).resolve()))
     first, second = results
     require(first == second, "second build")
-    raw = json.dumps(first, indent=2) + "\n"
+    raw = json.dumps(first, indent=2, sort_keys=True) + "\n"
     out = HERE / "placement.json"
     if sys.argv[1:] == ["--write"]:
         out.write_text(raw)
