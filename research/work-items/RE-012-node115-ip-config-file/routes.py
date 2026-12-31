@@ -231,7 +231,7 @@ if __name__ == '__main__':
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     result, raw = run(args.directory)
-    for name, contents in [('records.json', json.dumps(result, indent=2)+'\n'), ('rebuilt.hex', raw)]:
+    for name, contents in [('records.json', json.dumps(result, indent=2, sort_keys=True)+'\n'), ('rebuilt.hex', raw)]:
         if args.write:
             (HERE / name).write_text(contents)
         else:
