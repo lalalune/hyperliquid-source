@@ -122,7 +122,7 @@ def main():
         sources={str(p.relative_to(ROOT)):digest(p.read_bytes()) for p in files},
         rustc=subprocess.check_output(['rustc','+1.95.0','--version'],text=True).strip(),result=records[0])
     asm='\n'.join(f'{i.address:08x} {i.bytes.hex():30s} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n'
-    encoded=json.dumps(record,indent=2)+'\n'
+    encoded=json.dumps(record,indent=2, sort_keys=True)+'\n'
     if os.environ.get('CAPTURE_REMOVE_ROUTE')=='1':
         (HERE/'records.json').write_text(encoded);(HERE/'observations.asm').write_text(asm)
     saved=json.loads((HERE/'records.json').read_text())
@@ -134,5 +134,5 @@ def main():
     (work/'latest-records.json').write_text(encoded)
     print(json.dumps(dict(status='PASS',target=SHA,helper=hex(START),bytes=669,non_relocation_equal=661,
         resolved_direct_calls=2,builds=2,rust_tests=4,rejected_controls=records[0]['controls'],
-        leaf_diagnostic_equal=1870,leaf_unclosed_fields=len(leaf_rows),prior_dependencies='unchanged')))
+        leaf_diagnostic_equal=1870,leaf_unclosed_fields=len(leaf_rows),prior_dependencies='unchanged'), sort_keys=True))
 if __name__=='__main__':main()
