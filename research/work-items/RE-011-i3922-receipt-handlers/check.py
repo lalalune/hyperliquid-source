@@ -115,7 +115,7 @@ def sha(data):
 
 
 def normalized(value):
-    return json.loads(json.dumps(value, default=bytes.hex))
+    return json.loads(json.dumps(value, default=bytes.hex, sort_keys=True))
 
 
 def frame(record):
@@ -574,7 +574,7 @@ def main():
     blob, result = verify(image, source, controls)
     check(blob == published, "independent build differs from registered compiler images")
     if args.write:
-        (HERE / "records.json").write_text(json.dumps(result, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     check(json.loads((HERE / "records.json").read_bytes()) == result, "committed evidence changed")
     print("PASS two complete receipt poll comparisons, 9567 bytes.")
 
