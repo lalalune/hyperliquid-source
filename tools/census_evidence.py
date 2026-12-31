@@ -1,3 +1,16 @@
+
+
+from pathlib import Path as _ExactPath
+
+def _exact_path(value):
+    # Path('a//b'), Path('a/./b') and Path('a/b/') all read
+    # as Path('a/b'), so a respelled path reads as a path it
+    # does not spell instead of refusing like any other
+    # malformed evidence path. Evidence paths are exact.
+    if type(value) is not str or not value or str(_ExactPath(value)) != value:
+        raise ValueError('path is not an exact path spelling')
+    return _ExactPath(value)
+
 """Identify packet records that describe only disassembly of the target ELF."""
 
 # Both exports have an instruction listing and a digest of the target. Exact
@@ -93,7 +106,7 @@ def _contained(root, relative, what):
     from pathlib import Path
 
     path = Path(_canonical_path(relative, what))
-    root = Path(root).resolve()
+    root = _exact_path(root).resolve()
     candidate = root / path
     resolved = candidate.resolve()
     if resolved == root or not resolved.is_relative_to(root):
