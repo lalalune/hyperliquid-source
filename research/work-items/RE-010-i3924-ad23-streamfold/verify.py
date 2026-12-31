@@ -101,7 +101,7 @@ def sha(data):
 
 
 def encode(obj):
-    return (json.dumps(obj, default=bytes.hex, indent=2) + "\n").encode()
+    return (json.dumps(obj, default=bytes.hex, indent=2, sort_keys=True) + "\n").encode()
 
 
 def pinned():
