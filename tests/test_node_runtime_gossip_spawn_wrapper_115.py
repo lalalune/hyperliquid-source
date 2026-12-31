@@ -30,7 +30,7 @@ class GossipSpawnWrapper(unittest.TestCase):
     def test_relocation_qualified_match(self):
         compiled = json.loads((PACKET / 'compiled.json').read_text())
         document = REBUILD.document(compiled)
-        self.assertEqual(json.dumps(document, indent=1) + chr(10), (PACKET / 'comparison.json').read_text())
+        self.assertEqual(json.dumps(document, indent=1, sort_keys=True) + chr(10), (PACKET / 'comparison.json').read_text())
         comparison = document['comparison']
         self.assertTrue(comparison['relocation_qualified'])
         self.assertEqual(comparison['bytes'], 653)
@@ -44,7 +44,7 @@ class GossipSpawnWrapper(unittest.TestCase):
         model = (PACKET / 'model.bin').read_bytes()
         document = VERIFY.build(target, model)
         document['controls_rejected'] = VERIFY.controls(target, model)
-        self.assertEqual(json.dumps(document, indent=1) + chr(10), (PACKET / 'records.json').read_text())
+        self.assertEqual(json.dumps(document, indent=1, sort_keys=True) + chr(10), (PACKET / 'records.json').read_text())
         comparison = document['comparison']
         self.assertEqual(comparison['aligned_equal_instructions'], 130)
         self.assertEqual(comparison['target_instructions'], comparison['model_instructions'])
