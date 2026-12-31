@@ -95,5 +95,5 @@ for label in ["first","repeat"]:
 assert [b["source_sha256"] for b in bodies[:1]] == [b["source_sha256"] for b in bodies[1:]]
 report = dict(bodies=bodies,cases=len(cases),counts=counts,dropped_delegations=dropped_count,
               output_sha256=sha(data.encode()),controls=len(pins))
-(out/"comparison.json").write_text(json.dumps(report,indent=2)+"\n")
+(out/"comparison.json").write_text(json.dumps(report,indent=2, sort_keys=True)+"\n")
 print(report)
