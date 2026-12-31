@@ -1131,10 +1131,10 @@ def render(result):
     if mutations:
         summary["mutations"] = {"total": len(mutations), "killed": killed, "survived": len(mutations) - killed,
                                 "injected_only": sum(1 for row in mutations if row[3] == "injected callee answers only")}
-    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True) + "\n"
+    files["evidence.json"] = json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n"
     controls = len(result["variants"]) + len(result["structural"]) + killed
     files["measure.json"] = json.dumps({"cases": len(result["cases"]) + result["vector_count"], "negative_controls": controls,
-                                        "negative_detected": variants_detected + structural_detected + killed}, indent=1, sort_keys=True) + "\n"
+                                        "negative_detected": variants_detected + structural_detected + killed}, indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
@@ -1149,7 +1149,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (args.out / name).write_text(text, encoding="ascii", newline="\n")
-    print(json.dumps({"files": sorted(files)}))
+    print(json.dumps({"files": sorted(files)}, allow_nan=False))
     return 0
 
 
