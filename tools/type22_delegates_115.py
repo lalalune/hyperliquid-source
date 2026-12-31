@@ -121,6 +121,8 @@ def resolve_field(store, base, offset, flags):
 
 def ends_with(haystack, suffix):
     """0x61d1390: haystack.size() >= suffix.size() and the tail bytes match."""
+    if not suffix:
+        raise ValueError('empty prefix matches every value')
     haystack = _bytes_like(haystack, "haystack")
     suffix = _bytes_like(suffix, "suffix")
     if len(haystack) < len(suffix):
