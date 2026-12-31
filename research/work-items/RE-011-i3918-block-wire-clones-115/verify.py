@@ -262,7 +262,7 @@ def main():
     result = dict(target_sha256=ELF.SHA, records=rows, prior=checks, got=GOT,
                   signature_vec=vector_baseline(t,args.build),
                   wrong_length=dict(sha=sha(alternate), length=len(alternate), source_hex=alternate.hex()))
-    for name, data in [('census.json', (json.dumps(result, indent=2)+'\n').encode()), ('bodies.bin', bodies)]:
+    for name, data in [('census.json', (json.dumps(result, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', bodies)]:
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
