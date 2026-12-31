@@ -189,7 +189,7 @@ def main():
                literals=literals, visitor_size=length, call_sites=sites)
     doc = dict(packet=HERE.name, component="evm-rpc", target_sha256=SHA, lock_sha256=LOCK, records=[row])
     if args.write:
-        packet.write_text(json.dumps(doc, indent=2) + "\n")
+        packet.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
         blob.write_bytes(body)
     require(doc == json.loads(packet.read_bytes()) and blob.read_bytes() == body, "packet drift")
     print(f"visitor {length} vs {fdes[0x1707920]['end'] - 0x1707920} B, no visitor credit")
