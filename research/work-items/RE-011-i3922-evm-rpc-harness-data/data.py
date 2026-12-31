@@ -276,14 +276,14 @@ def main():
     parts = [(ROOT / "research/work-items" / r["packet"] / "objects.bin").read_bytes()
              [r["object_offset"]:r["object_offset"] + r["size"]] for r in rows]
     (HERE / "compiled.bin").write_bytes(b"".join(parts))
-    (HERE / "records.json").write_text(json.dumps(dict(records=rows), indent=0) + "\n")
+    (HERE / "records.json").write_text(json.dumps(dict(records=rows), indent=0, sort_keys=True) + "\n")
     shards, pos = dict(fp=[], dep=[]), 0
     for i, (r, body) in enumerate(zip(rows, parts)):
         shards["dep" if r["dependency"] else "fp"].append(window(node, r, i, pos, body))
         pos += r["size"]
     for k, path in SHARDS.items():
         out = dict(schema_version=1, windows=[], data_windows=shards[k])
-        (ROOT / path).write_text(json.dumps(out, indent=1) + "\n")
+        (ROOT / path).write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
