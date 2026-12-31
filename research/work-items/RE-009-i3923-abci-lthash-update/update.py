@@ -120,7 +120,7 @@ def main():
                 object_sha256=sha(obj), original_sha256=sha(prior), record=row)
     if args.measure:
         return
-    files = {"records.json": (json.dumps(data, indent=2)+"\n").encode(), "body.bin": body}
+    files = {"records.json": (json.dumps(data, indent=2, sort_keys=True)+"\n").encode(), "body.bin": body}
     pins = {str((HERE/k).relative_to(ROOT)): sha(v) for k, v in files.items()}
     evidence, code = pins
     window = dict(id="node115-fp-abci-lthash-update-3c287d0", component="abci", target="node115",
