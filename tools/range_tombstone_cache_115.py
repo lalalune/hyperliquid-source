@@ -1,3 +1,14 @@
+
+
+def _exact_mask(value, mask):
+    # -1 & 0xff is 255 and True & 0xff is 1, so a negative
+    # or bool field wraps through the mask into the unsigned
+    # range instead of refusing like any other out-of-range
+    # field. Evidence values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(mask) is not int or mask < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value & mask
+
 """Python model of RE-001 range-tombstone cache (node #115).
 
 Models the behaviour pinned by research/work-items/
@@ -104,7 +115,7 @@ def cpuid_logical_count(max_leaf, leaf1_ebx):
         raise ValueError("cpuid results must be exact ints")
     # max_leaf is cpuid leaf 0's eax: a dword, so spellings that
     # wrap to 0 at 32 bits take the no-leaf arm.
-    if max_leaf & 0xFFFFFFFF == 0:
+    if _exact_mask(max_leaf, 0xFFFFFFFF) == 0:
         return -1
     return (leaf1_ebx >> 24) & 0xFF
 
