@@ -137,3 +137,17 @@ class Evex256dpbf16bcastTests(unittest.TestCase):
                 xmm2=(lanes(2, *([0x3F80, 0x3F80] * n))) & ((1 << 128) - 1))
         got = m.zmm[1] if 1 == 2 else m.ymm[1] if 1 == 1 else m.xmm[1]
         self.assertEqual(got, singles(*([4.5] * n)))
+
+    def test_broadcast_dword_at_heap_end(self):
+        n = 32 // 4
+        machine = x86_115.Machine(None)
+        end = HEAP + x86_115.HEAP_SIZE
+        machine.regs[0] = end - 4
+        machine.memory.write(end - 4, 4, lanes(2, 0x3F80, 0x4000))
+        machine.kregs = [0, 0]
+        machine.ymm = {1: singles(*([1.0] * n)), 2: lanes(2, *([0x4000, 0x4040] * n))}
+        machine.zmm = dict(machine.ymm)
+        machine.xmm[1] = machine.ymm[1] & ((1 << 128) - 1)
+        machine.xmm[2] = machine.ymm[2] & ((1 << 128) - 1)
+        machine.step(x86_115.decode(window(evexb(2, 2, 0, 2, 0x52, 1, ll=1)), 0))
+        self.assertEqual(machine.ymm[1], singles(*([9.0] * n)))
