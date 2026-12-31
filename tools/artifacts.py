@@ -240,7 +240,14 @@ def signature_pairs(manifest):
     manifest that records no signatures at all is an incomplete record and
     fails closed.
     """
-    paths = {item['path'] for item in manifest['files']}
+    if type(manifest) is not dict or type(manifest.get('files')) is not list \
+            or any(type(item) is not dict or type(item.get('path')) is not str
+                   for item in manifest['files']):
+        raise ValueError('Invalid artifact manifest')
+    paths = [item['path'] for item in manifest['files']]
+    if len(set(paths)) != len(paths):
+        raise ValueError('Duplicate path in artifact manifest')
+    paths = set(paths)
     pairs = sorted((path[:-4], path) for path in paths
                    if path.endswith('.asc') and path != KEY)
     for binary, signature in pairs:
