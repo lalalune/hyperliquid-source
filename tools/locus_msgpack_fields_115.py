@@ -234,8 +234,8 @@ def leas(data):
 def relocations(data):
     if type(data) is not bytes:
         raise ValueError('relocations requires exact bytes data')
-    secs = [s for s in sections(data) if s['name'] == '.rela.dyn' and s['type'] == 4]
-    if len(secs) != 1 or secs[0]['size'] % 24:
+    secs = [s for s in sections(data) if type(s) is dict and s.get('name') == '.rela.dyn' and s.get('type') == 4]
+    if len(secs) != 1 or type(secs[0].get('offset')) is not int or type(secs[0].get('size')) is not int or secs[0]['offset'] < 0 or secs[0]['size'] < 0 or secs[0]['size'] % 24 or secs[0]['offset'] + secs[0]['size'] > len(data):
         raise ValueError('unsupported dynamic relocation section')
     body = data[secs[0]['offset']:secs[0]['offset'] + secs[0]['size']]
     found = {}
