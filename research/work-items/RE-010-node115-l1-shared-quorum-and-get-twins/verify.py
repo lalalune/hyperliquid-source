@@ -140,6 +140,15 @@ WINDOWS = [
 ]
 
 
+def _strict_object_pairs_226_0334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def read_va(blob: bytes, secs: list[dict], va: int, n: int) -> bytes:
     hits = [
         s for s in secs
@@ -339,7 +348,7 @@ def verify_all(write_outputs: bool, run_self_test: bool) -> None:
         else:
             stored_bodies = (HERE / "bodies.bin").read_bytes()
             require(stored_bodies == bytes(bodies), "stored bodies.bin differs from rebuilt probe bodies")
-            stored_rec = json.loads((HERE / "records.json").read_text())
+            stored_rec = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_226_0334)
             require(stored_rec["total_bytes"] == total_bytes, "stored records.json total_bytes mismatch")
             require(stored_rec["total_non_reloc_bytes"] == total_non_reloc, "stored records.json non-reloc mismatch")
 
