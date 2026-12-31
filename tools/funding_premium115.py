@@ -378,6 +378,19 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 2 and window[pos + 1] & 3 == 1
+            and window[pos + 1] >> 7 == 1 and window[pos + 1] & 0x04 == 0
+            and window[pos + 2] == 0x9f):
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(vector=True)
+        return finish("vfnmsub132sd", ("x", reg), rm,
+                      w=16, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1203,6 +1216,58 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "vfnmsub132sd":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            bits = 128
+            mask = (1 << bits) - 1
+            dst_old = (ymm[row.a[1]] if bits == 256 else self.xmm[row.a[1]]) & mask
+            src1 = (ymm[row.cc] if bits == 256 else self.xmm[row.cc]) & mask
+            if row.b[0] == "x":
+                src2 = (ymm[row.b[1]] if bits == 256 else self.xmm[row.b[1]]) & mask
+            else:
+                src2 = self.memory.read(self.address(row.b),
+                                        8) & mask
+            size = 8
+            lane_mask = (1 << (8 * size)) - 1
+            fmt = "<f" if size == 4 else "<d"
+            code = "<I" if size == 4 else "<Q"
+            result = (dst_old & ~((1 << (8 * size)) - 1))
+            for index in range(1):
+                shift = 8 * size * index
+                a_bits = ((dst_old >> shift) & lane_mask)
+                b_bits = ((src2 >> shift) & lane_mask)
+                c_bits = ((src1 >> shift) & lane_mask)
+                a = struct.unpack(fmt, struct.pack(code, a_bits))[0]
+                b = struct.unpack(fmt, struct.pack(code, b_bits))[0]
+                c = struct.unpack(fmt, struct.pack(code, c_bits))[0]
+                nan_bits = None
+                for cand in (a_bits, b_bits, c_bits):
+                    exp = ((cand >> (8 * size - 9)) & 0xFF) if size == 4 else ((cand >> 52) & 0x7FF)
+                    frac = cand & ((1 << (23 if size == 4 else 52)) - 1)
+                    if exp == (0xFF if size == 4 else 0x7FF) and frac:
+                        nan_bits = cand | (1 << (22 if size == 4 else 51))
+                        break
+                if nan_bits is not None:
+                    lane_bits = nan_bits
+                else:
+                    c_sign = -1
+                    value = -1 * a * b + c_sign * c
+                    if value != value:
+                        lane_bits = 0xFFC00000 if size == 4 else 0xFFF8000000000000
+                    else:
+                        try:
+                            lane_bits = struct.unpack(
+                                code, struct.pack(fmt, value))[0]
+                        except OverflowError:
+                            lane_bits = ((0xFF800000 if value < 0 else 0x7F800000)
+                                         if size == 4 else
+                                         (0xFFF0000000000000 if value < 0
+                                          else 0x7FF0000000000000))
+                result = (result & ~(lane_mask << shift)) | (lane_bits << shift)
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            ymm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
