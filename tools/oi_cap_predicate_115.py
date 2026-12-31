@@ -2568,7 +2568,7 @@ def render(image, state):
     if any(type(row) is not dict or type(row.get("va")) is not int or type(row.get("kind")) is not str or type(row.get("result")) is not str for row in state["results"]):
         raise ValueError("render requires an exact analysis state")
     evidence, sites = evidence_for(image, state)
-    files = {"evidence.json": (json.dumps(evidence, indent=2, sort_keys=True) + "\n").replace("\x40", "[at]")}
+    files = {"evidence.json": (json.dumps(evidence, indent=2, sort_keys=True, allow_nan=False) + "\n").replace("\x40", "[at]")}
     lines = ["target\tsite\tcall\tcaller_fde\tcaller_fde_end"] + ["%#x\t%#x\t%s\t%#x\t%#x" % row for row in sites]
     files["call_sites.tsv"] = "\n".join(lines) + "\n"
     files["cases.tsv"] = "\n".join(["index\tlabel\toutcome"] + state["samples"]) + "\n"
@@ -2578,7 +2578,7 @@ def render(image, state):
     files["controls.tsv"] = "\n".join(lines) + "\n"
     tally = evidence["mutations"]
     files["measure.json"] = json.dumps({"cases": state["cases"], "negative_controls": len(state["controls"]), "negative_detected": sum(1 for _, ok in state["controls"] if ok),
-                                        "mutants_killed": tally["killed"], "mutants_survived": tally["survived"], "mutants_unreached": tally["unreached"]}, indent=2, sort_keys=True) + "\n"
+                                        "mutants_killed": tally["killed"], "mutants_survived": tally["survived"], "mutants_unreached": tally["unreached"]}, indent=2, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
