@@ -1,0 +1,110 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3919-exchange-convert-multisig-sim-2c77bb0",
+   "label": "Exchange<SimAux>::convert_to_multi_sig_user: check user & signer existence, reject vault/sub-account/self signers, dispatch remove_user or register_user (0x2c77bb0, perp_dexs +0x7c0) [stand-in callees: MultiSigTracker::remove_user, MultiSigTracker::register_user]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 46627760,
+   "end": 46630451,
+   "target_body_sha256": "e84e20919461b1127a4ac639c9fd4cedaa752e7efabf7b1ac7fc617364056f23",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2691,
+    "body_sha256": "0405f423a9e79d1e79e5c3cc0d72ce45d168ef8d1dc31e3c62bc78edc3572a26"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness, release profile, overflow checks, ThinLTO, codegen-units=8, unplaced object",
+   "boundary_basis": "Complete #115 FDE (2,691 B), equal CFA program and 9-site LSDA (7c829e0bfbaf965b), all 24 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "7c829e0bfbaf965b",
+    "fde_bytes": 84,
+    "lsda_bytes": 65,
+    "evidence": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/harness/Cargo.toml"
+   }
+  },
+  {
+   "id": "node115-i3919-exchange-convert-multisig-live-5610500",
+   "label": "Exchange<LiveAux>::convert_to_multi_sig_user: check user & signer existence, reject vault/sub-account/self signers, dispatch remove_user or register_user (0x5610500, perp_dexs +0x1330) [stand-in callees: MultiSigTracker::remove_user, MultiSigTracker::register_user]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 90244352,
+   "end": 90247043,
+   "target_body_sha256": "77a9eda7c97681b2a296b761991eccec8063c57b7850eec38c397e0d7421e6c4",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 2691,
+    "length": 2691,
+    "body_sha256": "dd91bffc06b8974aa4522fc616c9215e14cfe7afd0fde16c3b405223211c389a"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness, release profile, overflow checks, ThinLTO, codegen-units=8, unplaced object",
+   "boundary_basis": "Complete #115 FDE (2,691 B), matching CFA program and 9-site LSDA (last-FDE 4-byte DW_CFA_nop padding, 0def49125f9faf7e), all 24 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "padding",
+    "record": "0def49125f9faf7e",
+    "fde_bytes": 84,
+    "lsda_bytes": 65,
+    "evidence": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/harness/Cargo.toml"
+   }
+  },
+  {
+   "id": "node115-i3919-exchange-convert-multisig-sim-5610f90",
+   "label": "Exchange<SimAux>::convert_to_multi_sig_user: check user & signer existence, reject vault/sub-account/self signers, dispatch remove_user or register_user (0x5610f90, perp_dexs +0x7c0) [stand-in callees: MultiSigTracker::remove_user, MultiSigTracker::register_user]",
+   "component": "exchange",
+   "target": "node115",
+   "start": 90247056,
+   "end": 90249747,
+   "target_body_sha256": "9d4d16ad1624c15a1af98e0270ee0c5f70a6898d216f79bf92bc231c72c0dcad",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2691,
+    "body_sha256": "0405f423a9e79d1e79e5c3cc0d72ce45d168ef8d1dc31e3c62bc78edc3572a26"
+   },
+   "source_kind": "Independent Rust 1.95.0 offline harness, release profile, overflow checks, ThinLTO, codegen-units=8, unplaced object",
+   "boundary_basis": "Complete #115 FDE (2,691 B), equal CFA program and 9-site LSDA (7c829e0bfbaf965b), all 24 relocation fields bound",
+   "evidence": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "7c829e0bfbaf965b",
+    "fde_bytes": 84,
+    "lsda_bytes": 65,
+    "evidence": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/harness/Cargo.toml"
+   }
+  }
+ ]
+}
