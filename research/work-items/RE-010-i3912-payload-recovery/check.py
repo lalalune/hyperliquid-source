@@ -338,7 +338,7 @@ def run():
                rejected=dict(source_sha256=sha(alternate.encode()), object_sha256=sha(other),
                              count=len(rejected), body_hex=rejected[0].hex()),
                replay_sha256=sha(output), bindings=bindings, data=shared, records=rows)
-    return {"records.json": json.dumps(doc, indent=2)+"\n", "rebuilt.hex": raw.hex()+"\n"}
+    return {"records.json": json.dumps(doc, indent=2, sort_keys=True)+"\n", "rebuilt.hex": raw.hex()+"\n"}
 
 
 if __name__ == "__main__":
