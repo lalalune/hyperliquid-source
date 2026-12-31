@@ -32,13 +32,13 @@ def main():
             removed += [(shard_rel, w) for w in shard["windows"] if w["id"] in drop]
             if not dry:
                 shard["windows"] = keep
-                path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+                path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
     keep = [w for w in index.get("windows", []) if w["id"] not in drop]
     if len(keep) != len(index.get("windows", [])):
         removed += [("research/byte-windows.json", w) for w in index["windows"] if w["id"] in drop]
         if not dry:
             index["windows"] = keep
-            REG.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+            REG.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     for where, w in removed:
         v = verdicts[w["id"]]
         print("retire", w["id"], w["end"] - w["start"], "from", where, "ref", v["reference"], json.dumps(v["sites"], sort_keys=True))
@@ -57,7 +57,7 @@ def main():
           "retired total", len(retired["retired"]), "bytes", sum(r["bytes"] for r in retired["retired"]))
     if not dry:
         retired["retired"].sort(key=lambda r: r["id"])
-        ret_path.write_text(json.dumps(retired, indent=1) + "\n")
+        ret_path.write_text(json.dumps(retired, indent=1, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
