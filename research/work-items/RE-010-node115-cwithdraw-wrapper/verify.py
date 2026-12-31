@@ -132,7 +132,7 @@ def audit(left, right):
     record = dict(sha256=ad.SHA256, builds=[result], baseline=prior, sources=HASHES,
                   controls=len(body), flags=FLAGS, capstone=capstone.__version__,
                   rustc=subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).splitlines())
-    return {'records.json': json.dumps(record, indent=2)+'\n', 'rebuilt.hex': body.hex()+'\n'}
+    return {'records.json': json.dumps(record, indent=2, sort_keys=True)+'\n', 'rebuilt.hex': body.hex()+'\n'}
 
 
 if __name__ == '__main__':
