@@ -56,7 +56,7 @@ def main(root):
         for lane in LANES if mode == "realloc" else ("slot",):
             objs, funcs = extract(root / mode, lane)
             bridge = function(objs, funcs, "bridge", True)
-            check_capture(json.loads(json.dumps(bridge)), compiler["rows"][lane]["bridge"])
+            check_capture(json.loads(json.dumps(bridge, sort_keys=True)), compiler["rows"][lane]["bridge"])
             _, helpers = extract(root / mode, lane, "libbatch.librecord.record.")
             ref = only(r for r in bridge["fields"] if r["role"] == "grow")
             require(ref["kind"] == 9 and ref["addend"] == -4, "growth GOT reference")
