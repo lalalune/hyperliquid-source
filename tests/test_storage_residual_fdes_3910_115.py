@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-009-i3910-storage-residual-fdes"
+EXPECTED_MANIFEST_ENTRIES = ("README.md", "offline.log", "residual.json", "residual.py")
 sys.path.insert(0, str(ROOT / "tools"))
 import verify_packets  # noqa: E402
 
@@ -27,6 +28,7 @@ class StorageResidual115Tests(unittest.TestCase):
 
     def test_manifest(self):
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
+        self.assertEqual(sorted(rel for _, rel in entries), sorted(EXPECTED_MANIFEST_ENTRIES))
         self.assertEqual(len(entries), 4)
         for digest, rel in entries:
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
