@@ -74,7 +74,7 @@ class ActionDeserializers(unittest.TestCase):
         total = packet.measure(self.image, self.records, self.data)
         self.assertEqual(total['functions'], len(self.records))
         self.assertGreater(total['checked_operands'], 10_000)
-        self.assertEqual(json.loads(json.dumps(packet.pack(self.records))), self.document)
+        self.assertEqual(json.loads(json.dumps(packet.pack(self.records), sort_keys=True)), self.document)
 
     def test_changed_code_and_bounds_are_rejected(self):
         for record in self.records[::50]:
