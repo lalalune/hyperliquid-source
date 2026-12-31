@@ -240,7 +240,7 @@ def main() -> None:
     ap.add_argument('--write', action='store_true')
     args = ap.parse_args()
     blob, doc, lines = build_all(X.load_image())
-    out = {'rebuilt.hex': blob.hex() + '\n', 'records.json': json.dumps(doc, indent=1) + '\n',
+    out = {'rebuilt.hex': blob.hex() + '\n', 'records.json': json.dumps(doc, indent=1, sort_keys=True) + '\n',
            'offline.log': '\n'.join(lines) + '\n'}
     for name, text in out.items():
         if args.write:
