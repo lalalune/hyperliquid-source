@@ -215,8 +215,8 @@ def collect(data, output):
               'bindings': bindings, 'exported_bytes': sum(row['bytes'] for row in rows),
               'exported_instructions': sum(row['instructions'] for row in rows),
               'implementation_bytes': 0, 'requested_gates': []}
-    (output / 'records.json').write_text(json.dumps(record, indent=2) + '\n')
-    (output / 'tool-versions.json').write_text(json.dumps(versions, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
+    (output / 'tool-versions.json').write_text(json.dumps(versions, indent=2, sort_keys=True) + '\n')
     return record
 
 
@@ -230,4 +230,4 @@ if __name__ == '__main__':
         require(record == json.loads((PACKET / 'records.json').read_text()), 'retained record changed')
     print(json.dumps({'exported_bytes': record['exported_bytes'],
                       'exported_instructions': record['exported_instructions'],
-                      'captured_target_executed': False, 'record_check': args.check}))
+                      'captured_target_executed': False, 'record_check': args.check}, sort_keys=True))
