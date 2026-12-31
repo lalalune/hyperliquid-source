@@ -15,6 +15,8 @@ NODE = ROOT / "artifacts/node/115/hl-node"
 
 class VaultsDepositSharesNarrowTests(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3925-vaults-deposit-shares-narrow/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/base/Cargo.toml', 'harness/base/src/lib.rs', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/bin/src/vault.rs', 'harness/bin/src/vault/l1_map.rs', 'narrow.py', 'offline.log'])
         entries = [l.split(None, 1) for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
         self.assertEqual(len(entries), 11)
         for digest, rel in entries:
