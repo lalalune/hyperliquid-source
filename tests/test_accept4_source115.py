@@ -50,7 +50,7 @@ class LicensedInputs(unittest.TestCase):
                 replacement.addfile(item, io.BytesIO(raw) if raw is not None else None)
         self.assertTrue(changed)
         raw = dest.getvalue(); entry.update(bytes=len(raw), sha256=a.sha(raw), base64=base64.b64encode(raw).decode())
-        packed = gzip.compress(json.dumps(doc).encode(), mtime=0)
+        packed = gzip.compress(json.dumps(doc, sort_keys=True).encode(), mtime=0)
         provenance['licensed_inputs_archive'].update(bytes=len(packed), sha256=a.sha(packed))
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory); (path / 'licensed-build-inputs.json.gz').write_bytes(packed)
