@@ -16,7 +16,7 @@ assert log.getvalue() == (prior / "comparison.txt").read_text()
 display = cursor["prev"]["old"]
 read, frames, sha, cs, crate = (display[k] for k in ("read", "frames", "sha", "cs", "crate"))
 source = crate / "examples/storage_frame.rs"
-print("prior replay PASS", sha(display["raw"]), "source", sha(source.read_bytes()))
+print("prior replay PASS", sha(display["raw"]), "source", sha(source.read_bytes()), flush=True)
 ops = {}
 for start, spans in {
     0x3151e90: [(0x3152383, 0x31523f6), (0x31524a6, 0x31524ab), (0x31525e5, 0x3152604)],
@@ -26,13 +26,13 @@ for start, spans in {
 }.items():
     frame = frames[start]
     body = read(start, frame["end"] - start)
-    print("FDE", hex(frame["fde"]), hex(start), hex(frame["end"]), sha(body))
+    print("FDE", hex(frame["fde"]), hex(start), hex(frame["end"]), sha(body), flush=True)
     ins = {i.address: i for i in cs.disasm(body, start)}
     for a, b in spans:
         while a < b:
             i = ins[a]
             ops[a] = i
-            print(hex(a), i.bytes.hex(), i.mnemonic, i.op_str)
+            print(hex(a), i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
             a += i.size
         assert a == b
 
@@ -50,12 +50,12 @@ def routes(data):
 
 dest = [0x3d48292]*2 + [0x3d482cd]*3 + [0x3d482b6]*2
 assert routes(raw) == dest
-print(hex(table), raw.hex(), list(map(hex, dest)))
+print(hex(table), raw.hex(), list(map(hex, dest)), flush=True)
 for j in range(len(raw)):
     changed = bytearray(raw)
     changed[j] ^= 1
     assert routes(changed) != dest
-print("changed table bytes rejected", len(raw))
+print("changed table bytes rejected", len(raw), flush=True)
 
 # Recover the expected text from the earlier target descriptors and the
 # cursor corpus, then combine with Python's independent full-frame encoding.
@@ -88,17 +88,17 @@ for n in (31, 32, 33):
         reason = cursor["expected"](payload).encode()
         cases[buf] = b"1|" + reason if n == 32 else b"2|4|" + reason + b": " + base64.b64encode(buf)
 fixture = "".join(x.hex()+"\n" for x in cases).encode()
-print("fixture", len(cases), sha(fixture))
+print("fixture", len(cases), sha(fixture), flush=True)
 for tag in (b"1|", b"2|4|", b"outside"):
-    print(tag, sum(v.startswith(tag) for v in cases.values()))
+    print(tag, sum(v.startswith(tag) for v in cases.values()), flush=True)
 for flags in ([], ["--release"]):
     result = subprocess.check_output(["cargo", "+1.95.0", "run", "--offline", "--locked",
         "--quiet", "--manifest-path", crate/"Cargo.toml", "--example", source.stem, *flags], input=fixture)
     for (buf, expected), actual in zip(cases.items(), result.splitlines(), strict=True):
         assert expected == actual, (buf[:12], expected[:120], actual[:120])
-    print(flags, len(cases), sha(result))
+    print(flags, len(cases), sha(result), flush=True)
 for buf in (b"", b"\xda\xff", b"\xa2x", b"\xa1x", b"\xa1\xff", b"\xd9 "+b"\xff"*32):
-    print(buf.hex(), cases[buf])
+    print(buf.hex(), cases[buf], flush=True)
 
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     root = Path(tmp)
@@ -116,4 +116,4 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
         lines = subprocess.check_output([exe], input=fixture).splitlines()
         count = sum(x != y for x, y in zip(lines, cases.values(), strict=True))
         assert count
-        print(a, b, "mismatches", count)
+        print(a, b, "mismatches", count, flush=True)
