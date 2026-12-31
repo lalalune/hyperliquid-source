@@ -127,7 +127,7 @@ if __name__=="__main__":
     out=select(Path(sys.argv[1]))
     filename=P/"objects.json"
     if sys.argv[2:]==["--record"]:
-        filename.write_text(json.dumps(out,indent=2)+"\n")
+        filename.write_text(json.dumps(out,indent=2, sort_keys=True)+"\n")
     frozen=json.loads(filename.read_bytes())
     verify(frozen)
     require(normalized(out)==normalized(frozen),"changed compiled function, data, frame or edge")
