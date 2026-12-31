@@ -305,7 +305,7 @@ if __name__ == "__main__":
                                                     c["non_relocation_bytes"])) if c else "extent mismatch",
                   len(rec["edges"]), "bindings")
     print("two builds agree, borrowed-IP control on both builds, 1042 flips, 40 row redirects, 0 new windows")
-    doc = json.dumps(dict(target_sha256=SHA256, paths=rows), indent=1)+"\n"
+    doc = json.dumps(dict(target_sha256=SHA256, paths=rows), indent=1, sort_keys=True)+"\n"
     path = HERE/"records.json"
     if args.write:
         path.write_text(doc)
