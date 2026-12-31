@@ -101,18 +101,21 @@ def place(model, roles):
 
 
 def report(image, three, four):
+    check(set(three) == set(four) == {"join", "collector", "helpers"}, "model keys")
     join = reference(image, JOIN)
     check(not compare(four["join"], join) and len(join) == 224, "live join")
     call, = [i for i in decode(join) if i.address == 0x7e]
-    check(destination(call, JOIN) == COLLECT and any(
-        o == 0x7f and k == 4 and "16in_place_collect" in n for o, k, _, n in four["join"]["fields"]),
-        "join target")
+    check(destination(call, JOIN) == COLLECT and sum(
+        o == 0x7f and k == 4 and "16in_place_collect" in n
+        for o, k, _, n in four["join"]["fields"]) == 1, "join target")
     compiled = four["collector"]
     roles, calls = bind_calls(image, compiled)
     traces = [collector.trace(b) for b in [reference(image, COLLECT), raw(compiled)]]
     check([r[1:] for r in traces[0]["stores"]] == [r[1:] for r in traces[1]["stores"]], "row store order")
     row, = [n for n, addr in roles.items() if addr == ROW]
     cleanup, = [n for n, addr in roles.items() if addr == CLEANUP]
+    check(set(four["helpers"]) == {row, cleanup}
+          and set(three["helpers"]) == {cleanup}, "helper set")
     check(not compare(four["helpers"][row], reference(image, ROW)), "row drop")
     check(any(k == 4 and n == cleanup for _, k, _, n in three["collector"]["fields"]), "cleanup symbol")
     model = three["helpers"][cleanup]
