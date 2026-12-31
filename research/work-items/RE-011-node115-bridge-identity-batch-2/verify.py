@@ -149,12 +149,12 @@ def main():
                   placements=rows, comparison=result, shifts_rejected=len(rows),
                   restoration_sha256=digest(restored))
     for name, value in [("placed.bin", linked),
-                        ("records.json", (json.dumps(report, indent=2) + "\n").encode())]:
+                        ("records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode())]:
         path = HERE / name
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, name + " drift")
-    print(json.dumps(report, indent=2))
+    print(json.dumps(report, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
