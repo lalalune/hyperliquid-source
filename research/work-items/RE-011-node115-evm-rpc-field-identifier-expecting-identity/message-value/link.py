@@ -71,8 +71,8 @@ with TemporaryDirectory(dir="work") as first, TemporaryDirectory(dir="work") as 
     assert bodies == build(second)
 assert len(bodies) == 25
 print(json.dumps(dict(raw_before=21, raw_after=25, total=25, masks=[],
-                      fdes=1, builds=2, sha256=sha(bodies))))
+                      fdes=1, builds=2, sha256=sha(bodies)), sort_keys=True))
 candidate = dict(target=sha(data), label="MessageVisitor::expecting", dependency="shared serialization (inferred)",
                  address=hex(addresses[0]), size=len(bodies), offset=0, source_sha256=sha(source.read_bytes()),
                  compiler_hex=bodies.hex(), body_sha256=sha(bodies), raw_equal=True, masks=[])
-print(json.dumps(candidate))
+print(json.dumps(candidate, sort_keys=True))
