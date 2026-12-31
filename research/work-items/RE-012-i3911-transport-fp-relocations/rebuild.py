@@ -735,8 +735,8 @@ def main() -> int:
 
     if args.generate:
         (HERE / "placed.bin").write_bytes(placed_bin)
-        (HERE / "previous.json").write_text(json.dumps(prev_entries, indent=2) + "\n", encoding="utf-8")
-        (HERE / "comparison.json").write_text(json.dumps(comp_doc, indent=2) + "\n", encoding="utf-8")
+        (HERE / "previous.json").write_text(json.dumps(prev_entries, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        (HERE / "comparison.json").write_text(json.dumps(comp_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         delta = {
             "evidence_sha256": {
                 f"{PACKET_REL}/placed.bin": sha256_bytes(placed_bin),
@@ -745,7 +745,7 @@ def main() -> int:
             "windows": delta_windows,
         }
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(
             f"GENERATED: {summary['windows']} windows ({summary['total_bytes']} B), "
             f"{summary['relocations_placed']} relocs placed -> {summary['raw_equal_windows']} raw-equal "
