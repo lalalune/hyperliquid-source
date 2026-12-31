@@ -122,6 +122,17 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _exact_modulo(value, divisor):
+    # -1 % 256 is 255 and True % 256 is 1, so a negative or
+    # bool field wraps into the unsigned range instead of
+    # refusing like any other out-of-range field. Evidence
+    # values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(divisor) is not int or divisor <= 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value % divisor
+
+
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 )
@@ -563,7 +574,7 @@ def _bounds_combo(i):
         (b"lo", b""),
         (b"", b"hi"),
         (b"lo", b"hi"),
-    ][i % 4]
+    ][_exact_modulo(i, 4)]
 
 
 def _gen_iterator_seek_for_prev(rng):
