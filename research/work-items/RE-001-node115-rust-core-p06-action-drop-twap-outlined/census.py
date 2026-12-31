@@ -55,7 +55,7 @@ def register():
     for w in shard["windows"]:
         w["label"] = ("drop glue of a first-party type (drop_in_place::<node115_alt_trading_action_deserialize::Action>,"
                       " TwapOrder details drop out of line) (0x%x)" % w["start"])
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 def objects(objdir, crate):
