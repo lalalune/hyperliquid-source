@@ -22,6 +22,23 @@ the pointer value the window divides in hash mode; linear matching
 uses object identity, as the window compares pointers.
 """
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 MASK = (1 << 64) - 1
 
 
@@ -57,7 +74,7 @@ def _attr(record, name, label):
     # A modelled record whose slot was deleted after construction
     # crashes the scan with a raw AttributeError mid-walk; refuse
     # it like the foreign/subclass spellings above.
-    value = getattr(record, name, _MISSING)
+    value = _getattr_strict(record, name, _MISSING)
     if value is _MISSING:
         raise ValueError("%s is missing slot %r" % (label, name))
     return value
