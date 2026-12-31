@@ -33,7 +33,7 @@ def main():
         print(hex(r['start']), hex(end), r['compiled'], 'vs', end-r['start'],
               len(r['fields']), 'RELA', r.get('raw_equal','unmatched'))
     result = dict(target_sha256=perp.target.SHA256, records=rows[:1], helpers=rows[1:], xrefs=xrefs)
-    for name, blob in [('bodies.bin', bodies), ('census.json', (json.dumps(result,indent=2)+'\n').encode())]:
+    for name, blob in [('bodies.bin', bodies), ('census.json', (json.dumps(result,indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(blob)
         assert (HERE/name).read_bytes() == blob, name
