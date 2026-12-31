@@ -19,6 +19,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
                       "RE-001-node115-lu-resolver")
+EXPECTED_MANIFEST_ENTRIES = ('../../../tests/test_node115_lu_resolver.py', '../../../tests/test_node115_lu_resolver_identity.py', '../../../tools/node115_lu_resolver.py', 'EVIDENCE.md', 'README.md', 'records.json', 'resolver.hex', 'resolver.objdump.txt')
 BINARY = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
 VERIFIER = os.path.join(ROOT, "tools", "node115_lu_resolver.py")
 
@@ -100,6 +101,9 @@ class ResolverTests(unittest.TestCase):
 
     def test_manifest_agreement(self):
         manifest = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*") for line in manifest if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES))
         self.assertEqual(len(manifest), 8)
         for line in manifest:
             digest, path = line.split(None, 1)
