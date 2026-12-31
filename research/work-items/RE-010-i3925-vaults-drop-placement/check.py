@@ -294,7 +294,7 @@ def main():
     print('49 fields, 2198 byte flips, wrong roles, shifts and truncations checked')
     doc = dict(target_sha256=v.TARGET_SHA256, predictions=dest, labels=labels,
                dependencies=dependencies, constructor_unwind=control, records=records)
-    files = {'placed.bin': blob, 'records.json': (json.dumps(doc, indent=1)+'\n').encode()}
+    files = {'placed.bin': blob, 'records.json': (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()}
     for key, value in files.items():
         if args.write:
             (HERE/key).write_bytes(value)
