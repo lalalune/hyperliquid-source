@@ -46,6 +46,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -831,7 +851,7 @@ def slot_census(data):
     entries = rela_entries(data)
     records = {}
     for name, (slot, rtype, addend) in SLOT_TABLE.items():
-        got = entries.get(slot)
+        got = _get_strict(entries, slot)
         check(got is not None and got[0] == rtype and
               got[1] == 0 and got[2] == addend,
               f'slot {slot:#x} relocation mismatch')
@@ -839,14 +859,14 @@ def slot_census(data):
                          'relocation': 'R_X86_64_JUMP_SLOT',
                          'callee': hex(addend)}
     for name, (slot, rtype, addend) in DYN_SLOTS.items():
-        got = entries.get(slot)
+        got = _get_strict(entries, slot)
         check(got is not None and got[0] == rtype and
               got[2] == addend,
               f'dyn slot {slot:#x} relocation mismatch')
         records[name] = {'slot': hex(slot),
                          'relocation': 'R_X86_64_JUMP_SLOT',
                          'addend': hex(addend)}
-    got = entries.get(COPY_SLOT)
+    got = _get_strict(entries, COPY_SLOT)
     check(got is not None and got[0] == 6 and got[2] == 0,
           'copy slot relocation mismatch')
     symbol = dynsym_name(data, got[1])
