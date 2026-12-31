@@ -482,6 +482,8 @@ class WriteBatch:
         self._rep()
         if type(self.records) is not list:
             raise ValueError("records must be the exact record list")
+        if self.count() == 0xFFFFFFFF:
+            raise ValueError("batch record count wraps the dword")
         default, with_cf = RECORD_TYPES[op]
         type_byte = with_cf if cf_id != 0 else default
         record = bytearray()
