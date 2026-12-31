@@ -69,6 +69,13 @@ def _exact_dict(value, name):
 
 
 def _field(record, name):
+    # Only an exact dict is the documented record: a dict
+    # subclass can lie through __getitem__/__iter__ about the
+    # fields it spells (cf. hourly_line_framing_115 and
+    # slow_abci_block_sender_115 _exact_field, and the
+    # _exact_dict helpers in sibling models).
+    if type(record) is not dict:
+        raise ValueError('record must be an exact dict')
     # A str-subclass key hash/eq-matches the documented field name, so
     # plain subscript would read flag/inner/callback fields from a
     # field stored under a key that is not the field name. Only an
