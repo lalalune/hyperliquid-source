@@ -378,6 +378,23 @@ FIELD_MAP=[
   'mechanism':'0x5cae0a7..0x5cae0b4 ORs the bit into B bit 2',
   'value_bits_from_xcr0':False},
 ]
+
+def _section_219_0004(rows, name, optional=False, predicate=None):
+    # One name, one section: a next() first-match lookup silently
+    # took the first section when the ELF carried two with the
+    # same name, so which bytes were read was decided by table
+    # order. Refuse duplicates (unique_sections siblings on the
+    # same pinned binary already require this).
+    matches = [row for row in rows if row['name'] == name
+               and (predicate is None or predicate(row))]
+    if len(matches) > 1:
+        raise ValueError('duplicate section name: ' + name)
+    if not matches:
+        if optional:
+            return None
+        raise ValueError('missing section: ' + name)
+    return matches[0]
+
 def _shared(bit,src_bit,src):
     return {'cache_word':'C0','bit':bit,'a_bit':bit,
             'driver':f'{src}, gated by xcr0 bits 17,18 both set (shared block 0x5cae274)',
@@ -479,14 +496,14 @@ def trace(data):
 
 
 def call_census(data):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_section_219_0004(sections(data), '.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
     while index!=-1:
         if base+index+5+struct.unpack_from('<i',body,index+1)[0]==LEAF:
             sites.append(base+index)
         index=body.find(b'\xe8',index+1)
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_section_219_0004(sections(data), '.rela.dyn')
     rela_hits=0
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         if v==LEAF:
