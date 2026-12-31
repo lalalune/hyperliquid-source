@@ -265,6 +265,6 @@ def main():
     mutated=tag_paths(node,0x2973fb9)
     assert mutated!=doc['rows'][1]['response_tag_paths'],'accepted binary tag corruption'
     controls.append('changed binary response-tag immediate')
-    print(json.dumps({'counts':doc['counts'],'controls_rejected':controls,'result':'PASS'},indent=2))
+    print(json.dumps({'counts':doc['counts'],'controls_rejected':controls,'result':'PASS'},indent=2), flush=True)
 
 if __name__=='__main__':main()
