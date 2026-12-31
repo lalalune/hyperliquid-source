@@ -129,7 +129,15 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
         return 0
     if not callable(oracle):
         raise ValueError("oracle is not callable")
-    raw = oracle(obj, elt)
+    try:
+        raw = oracle(obj, elt)
+    except BaseException:
+        # The attempt already happened, exactly as on the
+        # malformed-return arm below: mark the element
+        # attempted before the oracle's exception escapes,
+        # or a later call retries the same element.
+        elt[FLAG_FIELD] = 1
+        raise
     # The oracle writes a status byte plus a result pointer: only
     # an exact (status, result) tuple models that pair. A list
     # aliases it, a two-byte bytes unpacks to byte values and a
