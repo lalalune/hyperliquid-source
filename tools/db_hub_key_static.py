@@ -157,8 +157,8 @@ def generate(target, output):
         decode_export(raw, START, END, reader(data)[1](START, END - START)[1])
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
-    (output / '1692ca0.objdump.txt').write_text('\n'.join(line.rstrip() for line in raw.splitlines()) + '\n')
+    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n', newline="\n")
+    (output / '1692ca0.objdump.txt').write_text('\n'.join(line.rstrip() for line in raw.splitlines()) + '\n', newline="\n")
     return report
 
 
