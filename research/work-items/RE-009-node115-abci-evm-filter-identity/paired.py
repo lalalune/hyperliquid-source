@@ -236,7 +236,7 @@ if __name__=="__main__":
         build(out/project,project)
         bodies,result = audit(target,out/project,out,live=project=="duration")
         for path,data in [(HERE/(prefix+".bin"),bodies),
-                          (HERE/(prefix+".json"),(json.dumps(result,indent=2)+"\n").encode())]:
+                          (HERE/(prefix+".json"),(json.dumps(result,indent=2, sort_keys=True)+"\n").encode())]:
             if args.write and not path.exists():
                 path.write_bytes(data)
             require(path.read_bytes()==data,str(path))
