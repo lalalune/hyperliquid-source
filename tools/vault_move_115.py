@@ -27,6 +27,28 @@ import pathlib
 import struct
 import sys
 
+
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -424,7 +446,7 @@ class Machine:
 
     def fetch(self, va):
         _require_fields(self, "image", "override", "cache", "regs", "xmm", "zf", "sf", "cf", "pf", "regions", "stubs", "words", "steps", "writes", "stops")
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1461,7 +1483,7 @@ class TraceMachine(Machine):
         return self.hits.keys()
 
     def step(self, va):
-        self.hits[va] = self.hits.get(va, 0) + 1
+        self.hits[va] = _get_strict(self.hits, va, 0) + 1
         self.cur.add(va)
         return super().step(va)
 
@@ -1749,8 +1771,8 @@ def addr_at(m, at):
 
 
 def tag_ptr(c, v):
-    return {CTX_AT: "ctx", VAULT_AT: "vault", VAULT_AT + 0x8c: "vault.addr", VAULT_AT + 0x50: "vault.map",
-            AUX_AT: "aux"}.get(v, v)
+    return _get_strict({CTX_AT: "ctx", VAULT_AT: "vault", VAULT_AT + 0x8c: "vault.addr", VAULT_AT + 0x50: "vault.map",
+            AUX_AT: "aux"}, v, v)
 
 
 def value_of(c, addr):
@@ -1961,7 +1983,7 @@ def model(c, lay, mut=frozenset()):
 
     def find(k):
         """Map lookup by 20-byte key; the ring variant goes through the ring_find callee first."""
-        return c["entries"].get(k)
+        return _get_strict(c["entries"], k)
 
     gate_mode = (mode == 1 if "mode-low32-gate" not in mut else (mode & M32) == 1) and ne
     gate_pol = (c["pol"] == 0 if "pol-eq-one" not in mut else c["pol"] != 1) and ne
@@ -2558,10 +2580,10 @@ def run_controls(image, lay, reached, owner_hits, helper_hits):
         old = image.read(at, 1)[0]
         override = {at: old ^ x}
         if func == "owner":
-            ids = owner_hits.get(va, [])
+            ids = _get_strict(owner_hits, va, [])
             r = evaluate(image, lay, (gen_case(k, lay) for k in ids), override=override, stop_on_first=True)
         else:
-            ids = helper_hits.get(va, [])
+            ids = _get_strict(helper_hits, va, [])
             r = eval_helpers(image, lay, [HELPER_CASES[i] for i in ids], override=override, stop_on_first=True)
         w = f"none of {len(ids)} executing cases"
         if r["bad"]:
@@ -2612,7 +2634,7 @@ def callee_rows(image, lay):
         elif f["op"] == 0xff and f["reg"] & 7 == 2 and f["rm"][0] == "m" and f["rm"][1] == "rip":
             slot = (va + f["len"] + f["rm"][4]) & M64
             t = image.word(slot)
-            role = SLOTS.get(slot, "?")
+            role = _get_strict(SLOTS, slot, "?")
             how = "real" if role in HELPERS else "stub"
             rows.append((va, f"slot {slot:#x}", t, role, how))
         elif f["op"] == 0xff and f["reg"] & 7 == 2:
@@ -2650,7 +2672,7 @@ def generate(out, scale=1.0):
                 lst.append(c["k"])
         m.cur = set()
         oc = outcome(want)
-        counts[oc] = counts.get(oc, 0) + 1
+        counts[oc] = _get_strict(counts, oc, 0) + 1
         digest.update(f"{c['k']}/{oc}/{want['bal']}/{want['out'].hex()}\n".encode())
         if c["k"] % 6 == 0:
             sample.append((c, want, got["steps"], oc))
@@ -2677,7 +2699,7 @@ def generate(out, scale=1.0):
         rows.append(f"{name}\t{ROLE[name]}\t{a:#x}\t{e:#x}\t{e - a}\t{len(insns)}\t{ex}\t"
                     f"{'case-driven real bytes' if name == 'owner' else 'real bytes, also called by the owner'}")
         for v, f in insns:
-            ins.append(f"{name}\t{v:#x}\t{f['len']}\t{image.read(v, f['len']).hex()}\t{m.hits.get(v, 0)}")
+            ins.append(f"{name}\t{v:#x}\t{f['len']}\t{image.read(v, f['len']).hex()}\t{_get_strict(m.hits, v, 0)}")
             if v not in reached:
                 unr.append(f"{name}\t{v:#x}\t{f['len']}\t{image.read(v, f['len']).hex()}")
     w("bodies.tsv", rows)
