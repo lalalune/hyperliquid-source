@@ -142,14 +142,21 @@ def consumer_trace(data):
 def call_census(data):
     if type(data) not in (bytes,bytearray):
         raise ValueError('call census requires exact image bytes')
-    text=next(s for s in sections(data) if s['name']=='.text')
+    def one(name):
+        rows=[s for s in sections(data) if type(s) is dict and s.get('name')==name]
+        if len(rows)!=1 or type(rows[0].get('offset')) is not int or type(rows[0].get('size')) is not int or type(rows[0].get('address',0)) is not int or rows[0]['offset']<0 or rows[0]['size']<0 or rows[0]['offset']+rows[0]['size']>len(data):
+            raise ValueError(f'expected one in-bounds {name} section')
+        return rows[0]
+    text=one('.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
     while index!=-1:
-        if base+index+5+struct.unpack_from('<i',body,index+1)[0]==LEAF:
+        if index+5<=len(body) and base+index+5+struct.unpack_from('<i',body,index+1)[0]==LEAF:
             sites.append(base+index)
         index=body.find(b'\xe8',index+1)
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=one('.rela.dyn')
+    if sec['size']%24:
+        raise ValueError('.rela.dyn is not whole RELA records')
     rela_hits=0
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         if v==LEAF:
