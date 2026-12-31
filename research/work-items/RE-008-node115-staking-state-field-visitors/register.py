@@ -38,7 +38,7 @@ def main():
             "relocations": {"path": windows_path, "pointer": ["records", index, "relocations"]},
         })
     registry["windows"] = kept
-    registry_file.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False) + "\n")
+    registry_file.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 
     components_file = ROOT / "research/components.json"
     text = components_file.read_text()
@@ -47,7 +47,7 @@ def main():
     staking = next(row for row in rows if row["id"] == "staking")
     if CRATE not in staking["implementation_paths"]:
         staking["implementation_paths"].append(CRATE)
-        components_file.write_text(json.dumps(components, indent=2, ensure_ascii=False) + "\n")
+        components_file.write_text(json.dumps(components, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
     print(f"registered {len(document['records'])} staking windows from {PACKET}")
 
 
