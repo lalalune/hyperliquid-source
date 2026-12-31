@@ -26,6 +26,23 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import fde_extents  # noqa: E402
@@ -108,11 +125,11 @@ def _check_spec(sp):
     if sp.classify not in CLASSIFY_MODES:
         raise ValueError('spec classify %r is not modelled' % (sp.classify,))
     for name in SPEC_CODES:
-        _check_int(getattr(sp, name), 'spec ' + name, 0, 255)
+        _check_int(_getattr_strict(sp, name), 'spec ' + name, 0, 255)
     _check_int(sp.colon, 'spec colon', 0, 255)
     _check_int(sp.expected, 'spec expected')
     for name in SPEC_FLAGS:
-        if type(getattr(sp, name)) is not bool:
+        if type(_getattr_strict(sp, name)) is not bool:
             raise ValueError('spec %s must be a bool' % name)
     if sp.ws_everything_below is not None:
         _check_int(sp.ws_everything_below, 'spec ws_everything_below', 0, 255)
