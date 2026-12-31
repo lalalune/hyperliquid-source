@@ -198,6 +198,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 def _require_fields(*names):
@@ -1076,7 +1096,7 @@ def _bindings_rows():
         add(f"bind-reloc-{n:02d}", "reloc_target",
             {"start": hex(start), "offset": o, "kind": rel["kind"]},
             {"target": hex(target),
-             "name": pinned.get(target, "UNKNOWN")})
+             "name": _get_strict(pinned, target, "UNKNOWN")})
     # Caller census (1 row).
     add("bind-caller-readrecord-1", "caller_site",
         {"target": "0x5f02b40"},
@@ -1157,7 +1177,7 @@ def _bindings_rows():
             {"recyclable": recyclable,
              "header_size": K_REC_HEADER_SIZE if recyclable
              else K_HEADER_SIZE,
-             "name": RECORD_TYPE_NAMES.get(t, "unknown")})
+             "name": _get_strict(RECORD_TYPE_NAMES, t, "unknown")})
     # Stride-1 windows over the first 100 bytes of the FDE:
     # 100 sixteen-byte + 100 eight-byte + 50 four-byte + 32
     # single-byte rows.
@@ -1251,7 +1271,7 @@ def _replay_binding(case, param, expected):
         got = {"recyclable": recyclable,
                "header_size": K_REC_HEADER_SIZE if recyclable
                else K_HEADER_SIZE,
-               "name": RECORD_TYPE_NAMES.get(param["type"], "unknown")}
+               "name": _get_strict(RECORD_TYPE_NAMES, param["type"], "unknown")}
         return got == expected, got
     if scenario == "bytes_window":
         start = int(param["start"], 16)
