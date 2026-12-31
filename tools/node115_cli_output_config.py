@@ -127,7 +127,12 @@ def instructions(image, start, end):
 
 
 def row(i):
-    return {'va': hex(i.address), 'bytes': bytes(i.bytes).hex(),
+    if type(getattr(i, 'address', None)) is not int or i.address < 0 \
+            or type(getattr(i, 'bytes', None)) is not bytes or not i.bytes \
+            or type(getattr(i, 'mnemonic', None)) is not str or not i.mnemonic \
+            or type(getattr(i, 'op_str', None)) is not str:
+        raise ValueError('row requires exact non-negative address, non-empty bytes, mnemonic and operands')
+    return {'va': hex(i.address), 'bytes': i.bytes.hex(),
             'mnemonic': i.mnemonic, 'operands': i.op_str}
 
 
