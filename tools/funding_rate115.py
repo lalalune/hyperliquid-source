@@ -1755,7 +1755,7 @@ class Arena:
 
 def split_tree(sorted_items, height, chunks):
     """Shape for a B-tree of the given height: list of (separator items, child shapes) built from the chunk plan."""
-    if height == 0:
+    if (type(height) is int and height == 0):
         return sorted_items, None
     parts = max(2, min(len(sorted_items) + 1, chunks.pop(0) if chunks else 3))
     size = max(1, (len(sorted_items) - (parts - 1)) // parts)
