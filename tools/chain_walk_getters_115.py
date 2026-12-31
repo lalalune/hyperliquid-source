@@ -105,6 +105,12 @@ def run_getter(outer, slot_offset, out):
     # exact offset keeps its KeyError from the sentinel table.
     if type(slot_offset) is not int:
         raise ValueError("slot_offset must be an exact integer")
+    # The walk length and sentinel table are pinned: a
+    # rebound MAX_NODES invoked an earlier node than the
+    # five-node walk resolves to, and a rebound SENTINELS
+    # changed which slot counts as the default.
+    if MAX_NODES != 5 or dict(SENTINELS) != {0x70: 0x5D2EFC0, 0x78: 0x5D2EF10, 0x98: 0x5D2F070}:
+        raise ValueError("pinned chain walk constants changed")
     sentinel = SENTINELS[slot_offset]
     node = head_value(outer)
     if _is_null_ptr(node):
