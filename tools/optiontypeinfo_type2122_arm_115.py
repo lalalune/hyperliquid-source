@@ -71,6 +71,15 @@ def _dword(value, name):
 def _text(value, name):
     if type(value) is not str:
         raise ValueError("%s must be exact text" % name)
+    # A lone surrogate is an exact str but has no UTF-8
+    # encoding, so it would be stored/compared as a name or
+    # value with no byte spelling (cf. the sibling _text
+    # helpers in filter_policy_registrations_115,
+    # map_serializer_7630_115 and options_string_parser_115).
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("%s must be exact text" % name)
     return value
 
 
