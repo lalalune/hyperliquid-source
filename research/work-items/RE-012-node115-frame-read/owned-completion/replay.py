@@ -62,7 +62,7 @@ assert first==build()
 print('two builds',first,flush=True)
 subprocess.run([out/'check','--test-threads=1'],check=True)
 (here/'results.json').write_text(json.dumps(dict(target=place['SHA'],bodies=rows,spans=spans,
-    sources={s:sha(Path(s).read_bytes()) for s in sources},comparison='static anchors only'),indent=2)+'\n')
+    sources={s:sha(Path(s).read_bytes()) for s in sources},comparison='static anchors only'),indent=2, sort_keys=True)+'\n')
 original=Path(sources[-1]).read_text()
 for old,new,test in [
         ('>= node115_tcp_frame_plan::CHUNK_BYTES','> node115_tcp_frame_plan::CHUNK_BYTES',
