@@ -358,7 +358,7 @@ def main():
     img, folder = Image(), a.write or a.build
     if folder:
         made = generate(img, folder)
-        texts = [json.dumps(x, indent=1) + "\n" for x in (made[2], made[3], proposal(made[2]["records"][0]))]
+        texts = [json.dumps(x, indent=1, sort_keys=True) + "\n" for x in (made[2], made[3], proposal(made[2]["records"][0]))]
         names = ("records.json", "unwind.json", "registry-proposal.json")
         if a.write:
             for name, raw in zip(("rebuilt.bin", "placed.bin") + names, list(made[:2]) + [t.encode() for t in texts]):
