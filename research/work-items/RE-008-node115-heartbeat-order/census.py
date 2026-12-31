@@ -201,7 +201,7 @@ def run(write):
                   relocations=rel, comparison=stats, unwind=unwind, helpers=helpers, controls=controls)
     report = dict(target_sha256=SHA, records=[record])
     for path, content in [(HERE/"bodies.bin", body),
-                          (HERE/"census.json", (json.dumps(report, indent=2)+"\n").encode())]:
+                          (HERE/"census.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             path.write_bytes(content)
         check(path.read_bytes() == content, path.name)
