@@ -189,6 +189,8 @@ def _rip(body,base,va,insn_len,disp_at):
     # insn_len=True silently moves the computed target.
     if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(insn_len) is not int or type(disp_at) is not int:
         raise ValueError('_rip requires exact body (bytes/bytearray) and int base/va/insn_len/disp_at')
+    if insn_len<=0 or not base<=disp_at<=base+len(body)-4:
+        raise ValueError('_rip displacement must lie inside the body')
     return va+insn_len+struct.unpack_from('<i',body,disp_at-base)[0]
 
 
