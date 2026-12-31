@@ -160,7 +160,7 @@ def audit(out, write):
     print("Rejected opcode mutations and swapped iterator placements, checked changed destinations.")
     report = dict(target_sha256=sha(t.data), records=records, rejected_callers=rejected)
     for name, data in (("bodies.bin", raw), ("placed.bin", placed), ("rejected.bin", negatives),
-                       ("compiled.json", (json.dumps(report, indent=2)+"\n").encode())):
+                       ("compiled.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())):
         file = HERE / name
         if write:
             file.write_bytes(data)
