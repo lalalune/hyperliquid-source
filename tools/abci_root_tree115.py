@@ -16,6 +16,22 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _isascii_strict(value):
+    """value.isascii() refusing empty text.
+
+    A computed string that silently collapsed to "" reports
+    "".isascii() == True (vacuously), so an empty field passes
+    the ascii check and only a downstream check, if any, catches
+    it with a generic error instead of failing where the text
+    was produced. Reject empty str/bytes text; every other call
+    delegates unchanged.
+    """
+    if isinstance(value, (str, bytes)) and not value:
+        raise ValueError("isascii text is empty; refusing vacuous ascii pass")
+    return value.isascii()
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
@@ -1679,7 +1695,7 @@ def _read_tsv_packet(raw, name):
 
 def _decimal(cell, what):
     _require_fields('_U64', '_int')
-    if type(cell) is not str or not cell.isascii() or not cell.isdigit() \
+    if type(cell) is not str or not _isascii_strict(cell) or not cell.isdigit() \
             or len(cell) > 1 and cell[0] == '0':
         raise ValueError(what + ' must be a canonical decimal int')
     return _int(int(cell), 0, _U64, what)
