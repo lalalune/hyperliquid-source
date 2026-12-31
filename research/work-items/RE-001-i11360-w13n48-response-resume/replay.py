@@ -135,6 +135,6 @@ def main():
         (P/'inputs.json').write_text(json.dumps(inputs,indent=2)+'\n')
         (P/'results.json').write_text(json.dumps(result,indent=2)+'\n')
     else: assert result==json.loads((P/'results.json').read_text())
-    print(f'{len(cases)} sequences, {len(actual)} polls; Rust O0/O3 and target agree; {len(controls)} controls detected')
-    print('Target ELF read only; encode, inner poll, drop and deallocation are explicit hooks; parent + gate instructions interpreted')
+    print(f'{len(cases)} sequences, {len(actual)} polls; Rust O0/O3 and target agree; {len(controls)} controls detected', flush=True)
+    print('Target ELF read only; encode, inner poll, drop and deallocation are explicit hooks; parent + gate instructions interpreted', flush=True)
 if __name__=='__main__': main()
