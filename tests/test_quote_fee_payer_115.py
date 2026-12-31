@@ -13,8 +13,35 @@ PACKET = ROOT / "research/work-items/RE-004-node115-quote-fee-payer"
 SHARD = ROOT / "research/byte-windows/assets-p02.json"
 
 
+EXPECTED_MANIFEST_ENTRIES = (
+    'README.md',
+    'bodies.bin',
+    'harness/jemalloc.rs',
+    'harness/l1/src/amounts.rs',
+    'harness/l1/src/error.rs',
+    'harness/l1/src/fee.rs',
+    'harness/l1/src/l1_map.rs',
+    'harness/l1/src/ledger.rs',
+    'harness/l1/src/lib.rs',
+    'harness/l1/src/quote.rs',
+    'harness/l1/src/spot_meta.rs',
+    'harness/top.rs',
+    'offline.log',
+    'rebuild_match.py',
+    'records.json',
+    'verify.py',
+)
+
+
 class QuoteFeePayerTest(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
+        self.assertEqual(
+            sorted(line.split(None, 1)[1].strip().lstrip("*")
+                   for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
+                   if line.strip()),
+            sorted(EXPECTED_MANIFEST_ENTRIES),
+            "manifest entries mismatch",
+        )
         rows = [line.split(None, 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
