@@ -156,6 +156,6 @@ def main():
     result=dict(target_sha256=EXPECT['target_sha256'],compiler=version,two_builds_equal=True,corruption_controls=controls,results=results)
     saved=PACKET/'results.json'
     if saved.exists():require(json.loads(saved.read_text())==result,'saved results reproduce')
-    print(json.dumps(result,indent=2))
+    print(json.dumps(result,indent=2), flush=True)
 
 if __name__=='__main__':main()
