@@ -166,7 +166,7 @@ def register(report):
     pretty = reg.SHARD.read_text().startswith('{\n  "schema_version"')
     reg.register(report)
     if pretty:
-        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2)+'\n')
+        reg.SHARD.write_text(json.dumps(json.loads(reg.SHARD.read_text()), indent=2, sort_keys=True)+'\n')
 
 
 if __name__ == '__main__':
