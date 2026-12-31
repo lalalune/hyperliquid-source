@@ -192,7 +192,7 @@ def main():
           sum(len(r.get("strings", [])) for r in rows), "strings",
           sum(len(r.get("slots", [])) for r in rows), "code pointers")
     path = THIS / "data.json"
-    raw = (json.dumps(doc, indent=2)+"\n").encode()
+    raw = (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
     if args.write:
         path.write_bytes(raw)
     check(path.read_bytes() == raw, "data.json")
