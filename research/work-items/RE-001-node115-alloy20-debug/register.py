@@ -29,4 +29,4 @@ for row in delta["windows"]:
     require(path in reg["shards"], "shard")
     items = json.loads((ROOT/path).read_bytes())["windows"]
     require([w for w in items if w["id"].startswith(WINDOW_PREFIX)] == [row], "row")
-    print(hex(row["start"]), row["dependency"], row["end"]-row["start"])
+    print(hex(row["start"]), row["dependency"], row["end"]-row["start"], flush=True)
