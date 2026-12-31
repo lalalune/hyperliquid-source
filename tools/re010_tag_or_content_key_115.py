@@ -1509,6 +1509,8 @@ def main():
     ap.add_argument('--out', required=True, help='directory for the generated evidence files')
     ap.add_argument('--binary', default=str(BINARY))
     a = ap.parse_args()
+    if not Path(a.out).parts:
+        ap.error('--out must not be empty')
     s = generate(a.out, Path(a.binary).read_bytes())
     print(json.dumps({'cases': s['cases'], 'copies': s['copies'], 'mutants': s['mutants']}, sort_keys=True))
     total = s['mutants']['model'] + s['mutants']['image']
