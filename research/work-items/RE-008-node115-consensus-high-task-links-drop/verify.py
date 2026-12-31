@@ -15,6 +15,15 @@ reader = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(reader)
 START, END = 0x5a5ba50, 0x5a5bacb
 OUT = ROOT / 'work/consensus-high-task-links'
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def digest(data): return hashlib.sha256(data).hexdigest()
 def extract(data):
     return reader.function_and_relocations(data, (b'drop_in_place$LT$task_links_drop..TaskLinks$GT$',))
@@ -70,5 +79,5 @@ if __name__=='__main__':
     if '--write' in sys.argv:
         (HERE/'records.json').write_text(json.dumps(record,indent=2)+'\n')
     else:
-        assert record==json.loads((HERE/'records.json').read_text()),'record drift'
+        assert record==json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_223_0204),'record drift'
     print(json.dumps(record['comparison'],indent=2))
