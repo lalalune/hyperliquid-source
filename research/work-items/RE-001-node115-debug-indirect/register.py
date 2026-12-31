@@ -26,6 +26,6 @@ for dep in ("rust-alloc", "rust-core"):
         path.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
     actual = [w for w in shard["windows"] if w["id"].startswith(WINDOW_PREFIX)]
     require(len(rows) == 2 and sorted(actual, key=lambda w: w["start"]) == rows, "registration")
-    print(dep, len(rows), "windows")
+    print(dep, len(rows), "windows", flush=True)
 if sys.argv[1:]:
     index.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
