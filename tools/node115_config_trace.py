@@ -1110,6 +1110,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out', type=Path, required=True)
     args = ap.parse_args()
+    if args.out is not None and not args.out.parts:
+        ap.error('--out must not be empty')
     blob = (ROOT/'artifacts/node/115/hl-node').read_bytes()
     image = Image(blob)
     record = collect(image)
