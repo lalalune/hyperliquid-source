@@ -380,7 +380,7 @@ def main() -> int:
     blob, doc = build_all(img)
     if args.write:
         (HERE / "placed.bin").write_bytes(blob)
-        (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
         print(f"WROTE {doc["summary"]["windows"]} windows ({len(blob)} B, {doc["summary"]["relocations"]} relocations, {doc["summary"]["gottpoff_ie_le_relaxations"]} gottpoff-ie-le)")
 
     if args.check or args.self_test:
