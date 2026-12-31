@@ -39,6 +39,15 @@ CONTROLS = [("literal None as second decoder", ["neg_other_none"], (0x51eb190,))
 BITS = [(0, 0), (0x0d, 3), (0x20, 1), (0x48, 5), (0x70, 7), (0x90, 2), (0xc0, 4), (0xf0, 6)]
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Obj(fp.Obj):
     def operand(self, code, sym, add):
         """In a mergeable constant section a field addresses one entry, not the rest of the section."""
@@ -154,7 +163,7 @@ def rebuild(t, write=False):
     if write:
         (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
         (HERE / "bodies.bin").write_bytes(outs[0][1])
-    old = json.loads((HERE / "records.json").read_text())
+    old = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     for recs, blob in outs:
         fp.check(fp.stable(document(recs, blob)) == fp.stable(old), "rebuild differs from the committed records")
         fp.check(blob == (HERE / "bodies.bin").read_bytes(), "rebuild differs from bodies.bin")
