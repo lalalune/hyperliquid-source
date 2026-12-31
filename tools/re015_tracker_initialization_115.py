@@ -720,6 +720,8 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--compare-94', type=Path)
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     image = Image(BINARY.read_bytes())
     if args.compare_94:
         comparison = compare_historical(image, args.compare_94.read_bytes())
