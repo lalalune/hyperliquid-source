@@ -30,6 +30,8 @@ import verify_packets as vp  # noqa: E402
 
 class TestEvmRelocationsRawEqual115(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3918-evm-relocations-raw-equal/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'comparison.json', 'offline.log', 'placed.bin', 'previous.json', 'rebuild.py'])
         manifest = PACKET_DIR / "MANIFEST.sha256"
         rows = vp.parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 6)
