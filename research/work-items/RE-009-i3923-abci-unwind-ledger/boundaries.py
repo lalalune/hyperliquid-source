@@ -116,7 +116,7 @@ def main():
         records += history(target, work)
         records += collect(target, EDGES, [work / "depth.o", *sorted(work.glob("boundary.boundary.*.rcgu.o"))])
     records.sort(key=lambda r: r["start"])
-    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2, sort_keys=True) + "\n"
     if args.stdout:
         print(data, end="")
     else:
