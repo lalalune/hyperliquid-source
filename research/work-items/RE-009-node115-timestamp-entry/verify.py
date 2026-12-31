@@ -25,6 +25,15 @@ path = suffix.path
 import unwind_compare_115 as unwind
 
 
+def _strict_object_pairs_224_0234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def frame(image, va):
     row = image.frame(va)
     require(row and row['range'] == SIZE, 'missing complete unwind record')
@@ -115,7 +124,7 @@ def main():
         result, body = analyze(leaf.Image(first), node)
     result['unwind'] = verify_frame(first, result['records'][0]['source_va'])
     if not args.write:
-        old = json.loads((HERE / 'records.json').read_bytes())
+        old = json.loads((HERE / 'records.json').read_bytes(), object_pairs_hook=_strict_object_pairs_224_0234)
         require(old['unwind'] == json.loads(json.dumps(result['unwind'])), 'changed unwind')
     leaf.replay(HERE, result, body, node, args.write)
 
