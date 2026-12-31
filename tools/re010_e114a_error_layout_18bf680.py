@@ -154,7 +154,7 @@ def main():
     parser.add_argument('--out', type=Path)
     args = parser.parse_args()
     result = extract(args.target.read_bytes())
-    rendered = json.dumps(result, indent=2, sort_keys=True) + '\n'
+    rendered = json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n'
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(rendered, encoding='utf-8')
