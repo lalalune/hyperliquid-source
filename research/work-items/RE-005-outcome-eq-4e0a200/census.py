@@ -192,7 +192,7 @@ def main():
         doc['records'].append(row)
     require(len(set(r['sha256'] for r in doc['records'])) == 2, 'distinct instances')
     print('Stable 00/ff per instance. Rejected sibling placements, field and endpoint flips and +/-1 lengths.')
-    for name, data in [('census.json', (json.dumps(doc, indent=1)+'\n').encode()), ('bodies.bin', output)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()), ('bodies.bin', output)]:
         path = HERE/name
         if args.write:
             path.write_bytes(data)
@@ -237,7 +237,7 @@ def register(records):
         for name in ('census.py', 'census.json', 'bodies.bin'):
             (folder/name).symlink_to(HERE/name)
         path = scratch/'research/byte-windows.json'
-        path.write_text(json.dumps(dict(shard, evidence_sha256={})))
+        path.write_text(json.dumps(dict(shard, evidence_sha256={}), sort_keys=True))
         previous = register_census_delta.ROOT
         try:
             register_census_delta.ROOT = scratch
@@ -246,7 +246,7 @@ def register(records):
             register_census_delta.ROOT = previous
         result = json.loads(path.read_bytes())
     shard['windows'] = result['windows']
-    L.SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False)+'\n')
+    L.SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False, sort_keys=True)+'\n')
     pins = json.loads(L.INDEX.read_bytes())['evidence_sha256']
     L.replace_windows(ROOT, {}, {**pins, **result['evidence_sha256']})
 
