@@ -8,13 +8,13 @@ import subprocess
 folder = Path(__file__).resolve().parent
 p = runpy.run_path(str(folder.parent/'optional-tail/predicates.py'))
 b, md, check = p['data'], p['md'], p['require']
-print(p['base']['SHA'], p['cs'].__version__)
+print(p['base']['SHA'], p['cs'].__version__, flush=True)
 frames = subprocess.check_output(['readelf','-wf',p['base']['NODE']],text=True)
 for pair in ['5378220..000000000537aa59','4e079e0..0000000004e07b6f']:
     line, = [s for s in frames.splitlines() if 'pc=000000000'+pair in s]
-    print(line)
+    print(line, flush=True)
 check(p['routes'][95] == 0x537933a)
-print('95', b[0x922254:0x922258].hex(), hex(p['routes'][95]))
+print('95', b[0x922254:0x922258].hex(), hex(p['routes'][95]), flush=True)
 def decode():
     code = {}
     for start,end in [(0x537933a,0x53793a5),(0x5379d24,0x5379d60),(0x53793fa,0x5379416)]:
@@ -31,9 +31,9 @@ def decode():
 code, targets = decode()
 for k,v in enumerate(targets):
     off = 0x922334+4*k
-    print(k,hex(off),b[off:off+4].hex(),hex(v))
+    print(k,hex(off),b[off:off+4].hex(),hex(v), flush=True)
 for va,i in code.items():
-    print(hex(va),i.bytes.hex(),i.mnemonic,i.op_str)
+    print(hex(va),i.bytes.hex(),i.mnemonic,i.op_str, flush=True)
 seen = set()
 def decide(a,b,reply):
     regs = {'r13':-8,'rsp':32-16}
@@ -103,7 +103,7 @@ for x,y in product(words,repeat=2):
             other[j] ^= 128
         rows.extend(a+other+bytes([reply,*decide(a,other,reply)]))
 check(seen == code.keys())
-print('visited',len(seen),'of',len(code))
+print('visited',len(seen),'of',len(code), flush=True)
 p['check'](folder,'tag95',rows)
 for off in [0x922334,0x922348,0x5379384-4096,0x5379359-4096,0x5379d4f-4096,0x5379d39-4096]:
     b[off] ^= 1
@@ -111,7 +111,7 @@ for off in [0x922334,0x922348,0x5379384-4096,0x5379359-4096,0x5379d4f-4096,0x537
         alt,_ = decode()
         check([(v.mnemonic,v.op_str) for v in alt.values()] == [(v.mnemonic,v.op_str) for v in code.values()])
     except (ValueError,KeyError):
-        print('rejected file offset xor 1',hex(off))
+        print('rejected file offset xor 1',hex(off), flush=True)
     else:
         raise ValueError(off)
     finally:
