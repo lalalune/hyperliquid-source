@@ -785,7 +785,7 @@ def generate(binary, output):
             (output / f'{role}.objdump.txt').write_bytes(
                 asm.encode('utf-8'))
     (output / 'records.json').write_text(
-        json.dumps(payload, indent=1, sort_keys=True) + '\n')
+        json.dumps(payload, indent=1, sort_keys=True, allow_nan=False) + '\n')
     return payload
 
 
