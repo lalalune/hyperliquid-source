@@ -111,7 +111,7 @@ def main():
                 if got!=want:detected=True;break
             except (AssertionError,x.Halt,x.EvidenceError):detected=True;break
         assert detected,name
-        print('REJECTED',name,hex(addr))
+        print('REJECTED',name,hex(addr), flush=True)
     print(json.dumps(dict(cases=len(cases),mismatches=0,controls=len(controls),
-                         interpreted_instructions=len(visited),trace_sha256=sha(raw.encode())),sort_keys=True))
+                         interpreted_instructions=len(visited),trace_sha256=sha(raw.encode())),sort_keys=True), flush=True)
 if __name__=='__main__':main()
