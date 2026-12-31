@@ -89,7 +89,7 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
         census = json.loads((PACKET / "census.json").read_text(encoding="utf-8"))
         registered = census["registered_window_census"]
         other = {"start": 0x1000, "end": 0x1010}
-        index = json.dumps({"windows": [other] * registered["main_windows"]}).encode()
+        index = json.dumps({"windows": [other] * registered["main_windows"]}, sort_keys=True).encode()
         shards = [[] for _ in range(registered["shard_files"] - 1)] + [[other] * registered["shard_windows"]]
         verify.verify_window_snapshot(census, index, shards)
         shards[-1][0] = {"start": 0x36AEC00, "end": 0x36AEC10}
@@ -105,10 +105,10 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             shard.parent.mkdir(parents=True)
             (root / "research/byte-windows.json").write_text('{"windows": []}', encoding="utf-8")
             for start, end in ((0x36AEC00, 0x36AEF60), (0x36AEF00, 0x36AF000)):
-                shard.write_text(json.dumps({"windows": [{"id": "x", "start": start, "end": end}]}), encoding="utf-8")
+                shard.write_text(json.dumps({"windows": [{"id": "x", "start": start, "end": end}]}, sort_keys=True), encoding="utf-8")
                 with self.assertRaisesRegex(verify.VerificationError, "contradicts the FDE"):
                     verify.verify_live_windows(root)
-            shard.write_text(json.dumps({"windows": [{"id": "x", "start": 0x36AEC00, "end": 0x36AEF61}]}),
+            shard.write_text(json.dumps({"windows": [{"id": "x", "start": 0x36AEC00, "end": 0x36AEF61}]}, sort_keys=True),
                              encoding="utf-8")
             self.assertEqual(verify.verify_live_windows(root), (2, 1))
 
@@ -155,8 +155,8 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             shards.mkdir(parents=True)
             main = [{"start": start - 16, "end": start}, {"start": start - 16, "end": start + 1}]
             shard = [{"start": end, "end": end + 16}, {"start": end - 1, "end": end + 16}]
-            (shards.parent / "byte-windows.json").write_text(json.dumps({"windows": main}), encoding="utf-8")
-            (shards / "shard.json").write_text(json.dumps({"windows": shard}), encoding="utf-8")
+            (shards.parent / "byte-windows.json").write_text(json.dumps({"windows": main}, sort_keys=True), encoding="utf-8")
+            (shards / "shard.json").write_text(json.dumps({"windows": shard}, sort_keys=True), encoding="utf-8")
             self.assertEqual(registry_overlaps(Path(tmp)), (4, [
                 ("byte-windows.json", start - 16, start + 1), ("shard.json", end - 1, end + 16)]))
 
@@ -213,7 +213,7 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             path = packet / "census.json"
             census = json.loads(path.read_text(encoding="utf-8"))
             census["progress_census"]["re010_rows_0x36aec00"] = 1
-            path.write_text(json.dumps(census, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(census, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "zero rows naming 0x36aec00"):
                 verify.verify_packet(packet, None)
@@ -224,7 +224,7 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             path = packet / "census.json"
             census = json.loads(path.read_text(encoding="utf-8"))
             census["work_item_census"]["dirs_with_dedicated_36aec00_packet"] = 1
-            path.write_text(json.dumps(census, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(census, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "dedicated-packet count must be zero"):
                 verify.verify_packet(packet, None)
@@ -235,7 +235,7 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             path = packet / "census.json"
             census = json.loads(path.read_text(encoding="utf-8"))
             census["registered_window_census"]["registered_window_for_36aec00"] = True
-            path.write_text(json.dumps(census, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(census, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "registered-window data mismatch"):
                 verify.verify_packet(packet, None)
@@ -246,7 +246,7 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             path = packet / "census.json"
             census = json.loads(path.read_text(encoding="utf-8"))
             census["overlap_checks"]["open_prs_overlapping_this_packet"] = 1
-            path.write_text(json.dumps(census, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(census, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "overlap with open PRs"):
                 verify.verify_packet(packet, None)
@@ -257,7 +257,7 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             path = packet / "cases.json"
             cases = json.loads(path.read_text(encoding="utf-8"))
             cases["cases"][0]["status"] = "passed"
-            path.write_text(json.dumps(cases, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(cases, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "not_run"):
                 verify.verify_packet(packet, None)
@@ -268,7 +268,7 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             path = packet / "records.json"
             records = json.loads(path.read_text(encoding="utf-8"))
             records["records"][0]["outputs"] = ["fabricated"]
-            path.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "prohibited outputs"):
                 verify.verify_packet(packet, None)
@@ -279,7 +279,7 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             path = packet / "plan.json"
             plan = json.loads(path.read_text(encoding="utf-8"))
             plan["authorization"]["target_execution"] = "authorized"
-            path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(plan, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "not_authorized"):
                 verify.verify_packet(packet, None)
@@ -290,7 +290,7 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             path = packet / "plan.json"
             plan = json.loads(path.read_text(encoding="utf-8"))
             plan["function_boundary"]["size_bytes"] = 866
-            path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(plan, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "FDE size/hash mismatch"):
                 verify.verify_packet(packet, None)
@@ -301,7 +301,7 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             path = packet / "records.json"
             records = json.loads(path.read_text(encoding="utf-8"))
             records["static_observations"]["success_arms"][0]["shape"] = "invented"
-            path.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "records success arm table mismatch"):
                 verify.verify_packet(packet, None)
@@ -312,7 +312,7 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             path = packet / "records.json"
             records = json.loads(path.read_text(encoding="utf-8"))
             records["target"]["expected_sha256"] = "0" * 64
-            path.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "records target digest mismatch"):
                 verify.verify_packet(packet, None)
