@@ -520,6 +520,11 @@ def construct_fragmented_range_tombstones(owner, build_cache, fn_registry):
     iterator = build_iterator(owner.fields, rep_iterator="rep_iter")
     trace.append("build_iterator")
     new_cache = build_cache(iterator)
+    # The ctor contract returns a FRESH cache: handing back the
+    # old cache itself installed it as the new one and then ran
+    # the old-cache teardown on the just-installed object.
+    if new_cache is owner.cache:
+        raise ValueError("build_cache returned the old cache")
     trace.append("build_cache")
     # 0x5f0a53b..0x5f0a548 destroys the temp iterator and
     # 0x5f0a54b..0x5f0a55d frees the scratch array before 0x5f0a562..0x5f0a569
