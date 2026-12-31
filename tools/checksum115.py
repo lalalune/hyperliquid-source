@@ -59,6 +59,23 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _getattr_strict(value, name, *args):
+    """getattr(value, name[, default]) refusing an empty computed name.
+
+    A computed attribute name that silently collapsed to "" never
+    identifies a real attribute: getattr(obj, "", default) returns
+    the default, indistinguishable from a legitimately missing
+    attribute, so a stripped field name or empty marker is masked
+    as "absent" and surfaces far downstream. Reject an empty str
+    name; every other call delegates unchanged, including the
+    optional default.
+    """
+    if isinstance(name, str) and not name:
+        raise ValueError("getattr name is empty; refusing silent default on %r" % (value,))
+    return getattr(value, name, *args)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 
@@ -526,7 +543,7 @@ class XXH32State:
         if type(self.large_len) is not bool:
             raise ValueError('xxh32 large_len must be a bool')
         for name in ('v1', 'v2', 'v3', 'v4'):
-            _u32v(getattr(self, name), f'xxh32 {name}')
+            _u32v(_getattr_strict(self, name), f'xxh32 {name}')
         if type(self.mem) is not bytearray or len(self.mem) != 16:
             raise ValueError('xxh32 mem must be a 16-byte bytearray')
         _int(self.memsize, 'xxh32 memsize', 0, 15)
@@ -667,7 +684,7 @@ class XXH64State:
         _u64v(self.seed, 'xxh64 seed')
         _u64v(self.total_len, 'xxh64 total_len')
         for name in ('v1', 'v2', 'v3', 'v4'):
-            _u64v(getattr(self, name), f'xxh64 {name}')
+            _u64v(_getattr_strict(self, name), f'xxh64 {name}')
         if type(self.mem) is not bytearray or len(self.mem) != 32:
             raise ValueError('xxh64 mem must be a 32-byte bytearray')
         _int(self.memsize, 'xxh64 memsize', 0, 31)
