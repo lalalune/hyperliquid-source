@@ -177,6 +177,8 @@ class RecordVector:
         # Capacity is the vector-triple qword, re-read exactly so a
         # mutated bool/float spelling refuses before anything appends.
         self.capacity = _exact(self.capacity, "capacity")
+        if self.capacity > MAX_SIZE or self.capacity < len(self.items):
+            raise ValueError("capacity outside the vector triple")
         value = Record(key, a, b)
         if len(self.items) < self.capacity:
             self.items.append(value)
