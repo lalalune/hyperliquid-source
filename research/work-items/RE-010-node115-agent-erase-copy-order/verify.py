@@ -104,7 +104,7 @@ def main():
                 out.mkdir(exist_ok=True)
                 (out / (label + ".bin")).write_bytes(body)
                 (out / (label + ".json")).write_text(
-                    json.dumps(dict(links=links, comparison=comparison), indent=2) + "\n")
+                    json.dumps(dict(links=links, comparison=comparison), indent=2, sort_keys=True) + "\n")
     delta = p.compare(live["local"], live["direct"], rows)
     p.require(delta["non_relocation_difference_offsets"] == DIFF, "unrelated code changed")
     for i in range(BEGIN, END):
@@ -115,7 +115,7 @@ def main():
     report = dict(target_sha256=p.SHA, target_body_sha256=p.digest(target), fde=fde,
                   target_copy_hex=target[BEGIN:END].hex(),
                   controls=END - BEGIN, variants=results)
-    payload = json.dumps(report, indent=2) + "\n"
+    payload = json.dumps(report, indent=2, sort_keys=True) + "\n"
     path = HERE / "records.json"
     if args.write:
         path.write_text(payload)
