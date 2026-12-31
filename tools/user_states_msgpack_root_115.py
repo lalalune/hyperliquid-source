@@ -317,7 +317,7 @@ def render(result):
     # JSON-serializable value rendered a packet nobody bound.
     if type(result) is not dict:
         raise ValueError('render needs the exact dict bind() returns')
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    return (json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
