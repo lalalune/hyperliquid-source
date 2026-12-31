@@ -204,7 +204,7 @@ def main():
     require(writer.probe(image) == json.loads((PREVIOUS/"records.json").read_bytes())["writer_cases"],
             "parent cases")
     print(HERE.name, SHA)
-    for name, text in (("rebuilt.hex", body.hex()+"\n"), ("records.json", json.dumps(evidence, indent=2)+"\n")):
+    for name, text in (("rebuilt.hex", body.hex()+"\n"), ("records.json", json.dumps(evidence, indent=2, sort_keys=True)+"\n")):
         path = HERE/name
         if sys.argv[1:] == ["--write"]:
             path.write_text(text)
