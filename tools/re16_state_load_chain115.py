@@ -28,6 +28,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -127,12 +147,12 @@ def make_case(s, idx):
     if mode in ("err-b0", "err-both0"):
         c["b"][0] = 0
     c["err"] = rnd(s)
-    c["rax"] = {"ok-lookup2": 2, "ok-lookupmax": M64}.get(mode, 1 if mode.startswith("err") else 0)
+    c["rax"] = _get_strict({"ok-lookup2": 2, "ok-lookupmax": M64}, mode, 1 if mode.startswith("err") else 0)
     c["once"] = (1 + s.below(0xffffffff)) if mode in ("ok-once", "err-once") else 0
     c["allocfail"] = mode == "ok-allocfail"
     inb = bytearray(c["in"])
     inb[0x28:0x30] = (r15 ^ (1 << s.below(64)) if mode == "ok-assertfail" else r15).to_bytes(8, "little")
-    sat = {"ok-sat": M64 - (idx // len(CMODES)) % 2}.get(mode)
+    sat = _get_strict({"ok-sat": M64 - (idx // len(CMODES)) % 2}, mode)
     if sat is not None:
         inb[0x18:0x20] = sat.to_bytes(8, "little")
     c["in"] = bytes(inb)
@@ -396,7 +416,7 @@ def evaluate(image, drops, cases, override=None, mut=frozenset(), stop_on_first=
         n += 1
         bad += not ok
         key = c["cmode"] + "/" + ("error" if "error" in got else (got["term"][0] if got["term"] else "returned"))
-        classes[key] = classes.get(key, 0) + 1
+        classes[key] = _get_strict(classes, key, 0) + 1
         if keep is not None:
             keep(i, c, got, ok)
         if stop_on_first and not ok:
@@ -461,7 +481,7 @@ def static_evidence(image):
         for va, kind, target in mat.call_sites(decoded, lo, hi):
             tgt = target
             if kind == "got":
-                tgt = image.relative.get(target)
+                tgt = _get_strict(image.relative, target)
             region = "landing-pad" if va >= land else "normal"
             if kind == "direct" and target == mat.UNWIND_RESUME:
                 role = "_Unwind_Resume"
@@ -487,7 +507,7 @@ def static_evidence(image):
     slots = {}
     for name, slot, target in (("loader", SLOT_LOADER, LOADER), ("boundary", SLOT_BOUNDARY, BOUNDARY),
                                ("builder", SLOT_BUILDER, BUILDER), ("materializer", SLOT_BODY, BODY)):
-        if image.relative.get(slot) != target:
+        if _get_strict(image.relative, slot) != target:
             fail(f"slot {slot:#x} no longer points at {target:#x}")
         slots[name] = {"slot": f"{slot:#x}", "addend": f"{target:#x}",
                        "call_sites": [f"{v:#x}" for v in slot_users(image, slot)],
@@ -601,7 +621,7 @@ def generate(out):
         "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
     flow = ["mode\tstep\tevent"]
     for mode in dict.fromkeys(CMODES):
-        for k, ev_ in enumerate(first_trace.get(mode, [])):
+        for k, ev_ in enumerate(_get_strict(first_trace, mode, [])):
             flow.append(f"{mode}\t{k}\t{ev_}")
     (out / "flow.tsv").write_text("\n".join(flow) + "\n")
     (out / "calls.tsv").write_text(
