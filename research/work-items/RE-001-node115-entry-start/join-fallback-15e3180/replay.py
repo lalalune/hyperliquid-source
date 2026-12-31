@@ -16,7 +16,7 @@ log = io.StringIO()
 with contextlib.redirect_stdout(log):
     ctx = runpy.run_path(str(prev/"replay.py"))
 assert log.getvalue() == (prev/"offline.txt").read_text()
-print(ctx["ctx"]["digest"], "spawn replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
+print(ctx["ctx"]["digest"], "spawn replay", hashlib.sha256(log.getvalue().encode()).hexdigest(), flush=True)
 record, sequence, edge, slot, ins = (ctx[k] for k in ("record","sequence","edge","slot","ins"))
 record(0x15d6ef0,0x15d6fc4,"fp-foundation-scheduled")
 record(0x15ca9e0,0x15cac2a,"i3929-p01tc")
@@ -49,7 +49,7 @@ for a,b in [(0x146fa10,0x146dd90),(0x15e4ea0,0x15dc090)]:
 mask = (1<<64)-1
 pending,done = [ins[x].operands[1].imm & mask for x in (0x1478541,0x147855f)]
 assert (pending,done)==(mask-26,mask-8)
-print("decoded AND masks",hex(pending),hex(done))
+print("decoded AND masks",hex(pending),hex(done), flush=True)
 with tempfile.TemporaryDirectory() as tmp:
     out = Path(tmp)/"join.o"
     cmd = ["rustc","--edition=2021","--crate-type=lib","-O","--emit=obj","join.rs","-o",out]
@@ -57,12 +57,12 @@ with tempfile.TemporaryDirectory() as tmp:
     obj = out.read_bytes()
     subprocess.run(cmd,cwd=root,check=True)
     assert out.read_bytes()==obj
-    print("two builds",hashlib.sha256(obj).hexdigest())
+    print("two builds",hashlib.sha256(obj).hexdigest(), flush=True)
     test = Path(tmp)/"test"
     subprocess.run(["rustc","--edition=2021","--test","join.rs","-o",test],cwd=root,check=True)
     result = subprocess.check_output([test],text=True)
     assert "2 passed; 0 failed" in result
-    print("160 interest states and missing-interest panic passed")
+    print("160 interest states and missing-interest panic passed", flush=True)
 elf = ELFFile(io.BytesIO(obj))
 raw = elf.get_section_by_name(".text.fallback").data()
 rel = elf.get_section_by_name(".rela.text.fallback")
@@ -74,16 +74,16 @@ assert (r["r_offset"],r["r_info_type"],r["r_addend"])==(1,4,-4)
 def place(dest):
     return raw[:1]+struct.pack("<i",dest-0x15e3185)
 assert len(raw)==5 and place(0x1478530)==shim and place(0x146fa10)!=shim
-print("PLT32 +1 -4",slow.name,raw.hex(),shim.hex(),"raw",sum(x==y for x,y in zip(raw,shim)),"placed 5/5 masks 0")
+print("PLT32 +1 -4",slow.name,raw.hex(),shim.hex(),"raw",sum(x==y for x,y in zip(raw,shim)),"placed 5/5 masks 0", flush=True)
 fast = elf.get_section_by_name(".text.detach").data()
 site = ctx["window"](0x15d6f37,15)
 assert fast[:15]==site
-print("detach",fast.hex(),"CAS prefix",site.hex(),"15/15")
+print("detach",fast.hex(),"CAS prefix",site.hex(),"15/15", flush=True)
 for pos in [1,6,10,14]:
     bad = bytearray(fast[:15])
     bad[pos] ^= 1
     assert bad != site
-print("wrong destination, desired, expected, lock and operand controls rejected")
+print("wrong destination, desired, expected, lock and operand controls rejected", flush=True)
 
 # Compare decoded control flow and effective destinations, without treating
 # either captured function as compiler output.
@@ -111,6 +111,6 @@ a,b = signature(left),signature(right)
 assert a.keys()==b.keys()
 diff = [(k,a[k],b[k]) for k in a if a[k]!=b[k]]
 assert [k for k,_,_ in diff]==[31,115,171]
-print("paired 209-byte targets",len(a),"instructions each, same relative LSDA rows",len(rows[0]))
+print("paired 209-byte targets",len(a),"instructions each, same relative LSDA rows",len(rows[0]), flush=True)
 for row in diff:
-    print("distinct call",*row)
+    print("distinct call",*row, flush=True)
