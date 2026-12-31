@@ -283,7 +283,7 @@ def main():
         print("fixture", *RUSTC, "<src>/{tables,vectors}.rs <locked deps> --cfg replay -o <exe>")
         fixtures(src, RUSTC, deps)
     result = dict(target_sha256=elf.TARGET_SHA256, records=records)
-    for name, blob in [("body.bin", code), ("records.json", (json.dumps(result, indent=2)+"\n").encode())]:
+    for name, blob in [("body.bin", code), ("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE / name).write_bytes(blob)
         need((HERE / name).read_bytes() == blob, f"{name} drift")
