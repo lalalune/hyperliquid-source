@@ -133,7 +133,7 @@ def uleb(buf, i):
         raise ValueError('uleb requires exact bytes buf and int i')
     val = shift = 0
     while True:
-        if i >= len(buf):
+        if i < 0 or i >= len(buf):
             raise EvidenceError('truncated ULEB128')
         b = buf[i]
         i += 1
