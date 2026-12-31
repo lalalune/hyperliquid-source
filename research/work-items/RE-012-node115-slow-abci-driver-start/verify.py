@@ -38,6 +38,15 @@ ABORT, RESUME = ("panic_in_cleanup", GOTPCREL, 0x64df4c0), ("_Unwind_Resume", PL
 SLOW = "Arc$LT$T$C$A$GT$9drop_slow"
 
 
+def _strict_object_pairs_220_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def slow(address, slot):
     return f"slow_{address:x}", GOTPCREL, slot
 
@@ -148,7 +157,7 @@ def main():
                 (HERE / name).write_text(text + "\n")
             check((HERE / name).read_text() == text + "\n", name)
         print("two fresh offline builds agree; the source control is rejected")
-    doc = json.loads((HERE / "records.json").read_text())
+    doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_220_0034)
     flips = self_test(target, doc, bytes.fromhex((HERE / "rebuilt.hex").read_text()))
     for r in doc["records"]:
         c = r["comparison"]
