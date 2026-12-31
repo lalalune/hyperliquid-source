@@ -5,7 +5,7 @@ from capstone import CS_OP_REG, CS_OP_IMM, CS_OP_MEM
 
 lib = run_path(str(Path(__file__).resolve().parents[1]/'i11358-referrer-storage/replay.py'))
 frame, bodies, ins, show, slots = (lib[k] for k in 'frame bodies ins show slots'.split())
-print(lib['digest'])
+print(lib['digest'], flush=True)
 for f in (0x1111660, 0xd0e694, 0x110cb6c):
     frame(f)
 for start, body in bodies.items():
@@ -209,13 +209,13 @@ for shape in [(), (0,), (1,), (11,), (1,5), (5,10), (10,5), (7,(5,11,6,8,10,7,9,
     for k in positions:
         result = verify(shape, k)
         if shape == (1,5) and k in (4,5):
-            print('boundary',k,result)
-    print(shape, 'rows',count,'nodes',len(events)-count,'cases',len(positions)+1)
+            print('boundary',k,result, flush=True)
+    print(shape, 'rows',count,'nodes',len(events)-count,'cases',len(positions)+1, flush=True)
     total += len(positions)+1
-print('cases',total,'instructions reached',len(seen),'of',len(code))
+print('cases',total,'instructions reached',len(seen),'of',len(code), flush=True)
 for entry, data in bodies.items():
     pcs = {p for p in code if entry <= p < entry+len(data)}
-    print(hex(entry), len(pcs & seen), 'of', len(pcs), 'unvisited', *(hex(p) for p in sorted(pcs-seen)))
+    print(hex(entry), len(pcs & seen), 'of', len(pcs), 'unvisited', *(hex(p) for p in sorted(pcs-seen)), flush=True)
 
 for va, j, replacement in [(0x2441d23,3,0x50),(0x2441ed0,4,0x4e),(0x2441dba,1,0x50),
                            (0x2441cdb,2,0xc0),(0x2433170,5,0x30),(0x247ccf0,5,0x30),
@@ -228,6 +228,6 @@ for va, j, replacement in [(0x2441d23,3,0x50),(0x2441ed0,4,0x4e),(0x2441dba,1,0x
     try:
         verify((1,5,5), 4, {**code, va:decode(modified)})
     except AssertionError as error:
-        print('rejected',hex(va),data.hex(),modified.mnemonic,modified.op_str,str(error) or "event mismatch")
+        print('rejected',hex(va),data.hex(),modified.mnemonic,modified.op_str,str(error) or "event mismatch", flush=True)
     else:
         raise AssertionError(hex(va))
