@@ -168,7 +168,7 @@ def main(argv=None):
         else:
             require(path.read_text() == text, "stale body %s" % path.name)
         out.append(r)
-    doc = json.dumps(dict(node_sha256=digest(image.blob), packets=PACKETS, records=out), indent=1) + "\n"
+    doc = json.dumps(dict(node_sha256=digest(image.blob), packets=PACKETS, records=out), indent=1, sort_keys=True) + "\n"
     if args.write:
         (HERE / "relocations.json").write_text(doc)
     else:
@@ -187,10 +187,10 @@ def main(argv=None):
                 w["boundary_basis"] = w["boundary_basis"].split(";")[0] + (
                     "; unplaced rebuilt body with %d declared relocation fields (destinations decoded from the "
                     "target, not compared)" % len(r["relocations"]))
-        SHARD.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+        SHARD.write_text(json.dumps(data, separators=(",", ":"), sort_keys=True) + "\n")
     print(json.dumps(dict(windows=len(out), bytes=sum(r["end"] - r["start"] for r in out),
                           raw_equal=sum(r["raw_equal_bytes"] for r in out),
-                          relocation=sum(r["relocation_bytes"] for r in out))))
+                          relocation=sum(r["relocation_bytes"] for r in out)), sort_keys=True))
     for r in out:
         print("%s %#x %d/%d raw, %d reloc fields" % (r["packet"], r["start"], r["raw_equal_bytes"],
                                                      r["end"] - r["start"], len(r["relocations"])))
