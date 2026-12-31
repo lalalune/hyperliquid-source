@@ -284,7 +284,7 @@ if __name__ == "__main__":
         print(row["start"], row["end"], row["raw"], row["outside"], len(row["fields"]),
               "placed" if row["placed"] else "outside only", row["compiler"])
     print("map initializer 276, default caller 718, corruptions rejected", result["rejected"])
-    for name, data in (("bodies.bin", blob), ("records.json", (json.dumps(result, indent=2)+"\n").encode())):
+    for name, data in (("bodies.bin", blob), ("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode())):
         if args.write:
             (HERE/name).write_bytes(data)
         assert data == (HERE/name).read_bytes()
