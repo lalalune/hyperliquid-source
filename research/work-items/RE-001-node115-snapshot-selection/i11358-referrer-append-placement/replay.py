@@ -12,7 +12,7 @@ root = Path(__file__).resolve().parents[1]
 with redirect_stdout(StringIO()):
     u = run_path(str(root/'i11358-referrer-unwind-ownership/replay.py'))
 lib, ins = u['lib'], u['ins']
-print(lib['digest'],lib['cs'].__version__)
+print(lib['digest'],lib['cs'].__version__, flush=True)
 u['decode'](0x402ff8)
 start = 0x1cde9f0
 target = lib['bodies'][start]
@@ -24,7 +24,7 @@ source = (ref/'bodies.bin').read_bytes()[off:off+record['bytes']]
 for body,key in [(source,'source'),(target,'target')]:
     digest = sha256(body).hexdigest()
     assert digest == record[key+'_body_sha256']
-    print(key,digest)
+    print(key,digest, flush=True)
 assert len(source) == len(target) == 3308
 elf = lib['elf']
 binary = ELFFile(BytesIO(elf))
@@ -39,7 +39,7 @@ for section in ('.rela.dyn','.rela.plt'):
 plt = 0x63f0a50
 stub, = lib['md'].disasm(elf[plt-4096:plt-4096+6],plt)
 assert stub.mnemonic == 'jmp' and imports[plt+6+stub.disp] == '_Unwind_Resume'
-print('resume',stub.bytes.hex(),hex(plt+6+stub.disp))
+print('resume',stub.bytes.hex(),hex(plt+6+stub.disp), flush=True)
 direct = {'BTreeMap':0x2474870,'_ZN86_$LT$alloc..vec..into_iter..IntoIter':0x282b7e0,'dedup_sorted_iter':0x1c58ed0,
           'bulkpush_lib..Choice$GT$17h':0x1c5e2e0,'_Unwind_Resume':plt}
 got = {'_rjem_sdallocx':0x635de30,'_rjem_malloc':0x6355830,
@@ -50,25 +50,25 @@ alternates = {}
 for idx,message in [(0,b'len > 0'),(6,b'old_left_len >= count'),(3,b'idx < CAPACITY')]:
     raw = b'assertion failed: '+message
     candidates = [m.start() for m in re.finditer(re.escape(raw),elf)]
-    print('literal candidates',idx,list(map(hex,candidates)))
+    print('literal candidates',idx,list(map(hex,candidates)), flush=True)
     a = {0:0x5cd6a8,6:0x5cd888}.get(idx,candidates[0])
     assert a in candidates
     if idx == 3:
         assert len(candidates) == 1
     data[idx] = a
     alternates[a] = set(candidates)-{a}
-    print('assertion',idx,hex(a),raw.hex(),raw)
+    print('assertion',idx,hex(a),raw.hex(),raw, flush=True)
 path = b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs'
 for idx,line,col in [(2,367,9),(7,1538,13),(4,698,9),(5,240,77)]:
     raw = pack('<QQII',0,len(path),line,col)
     candidates = [a for a,v in slots.items() if elf[v:v+len(path)] == path
           and elf[a-8192:a-8192+24] == raw]
-    print("location candidates",idx,list(map(hex,candidates)))
+    print("location candidates",idx,list(map(hex,candidates)), flush=True)
     a = {2:0x641fa70,7:0x641fbd8,4:0x641fae8,5:0x641fb00}[idx]
     assert a in candidates
     data[idx] = a
     alternates[a] = set(candidates)-{a}
-    print('location',idx,hex(a),raw.hex(),hex(slots[a]),path.decode(),line,col)
+    print('location',idx,hex(a),raw.hex(),hex(slots[a]),path.decode(),line,col, flush=True)
 
 
 def resolve(f):
@@ -101,12 +101,12 @@ for f in record['relocations']:
     assert not fields.intersection(range(n,n+4))
     fields.update(range(n,n+4))
     print(hex(start+n),f['kind'],hex(dest),slots.get(dest,imports.get(dest,'-')),
-          encoded.hex(),target[n:n+4].hex(),f['symbol'][-36:])
+          encoded.hex(),target[n:n+4].hex(),f['symbol'][-36:], flush=True)
 assert len(fields) == 156
-print('rejected equal-content aliases',sum(map(len,alternates.values())))
+print('rejected equal-content aliases',sum(map(len,alternates.values())), flush=True)
 for name,body in [('original',source),('placed',placed)]:
     diff = [i for i,(x,y) in enumerate(zip(body,target,strict=True)) if x != y]
-    print(name,len(body)-len(diff),sha256(body).hexdigest(),diff)
+    print(name,len(body)-len(diff),sha256(body).hexdigest(),diff, flush=True)
     assert len(diff) == (150 if name == 'original' else 0)
 for f in record['relocations']:
     n = f['offset']
@@ -114,7 +114,7 @@ for f in record['relocations']:
     bad[n] ^= 1
     assert bad != target and all(x == y or i in fields
                                  for i,(x,y) in enumerate(zip(bad,target,strict=True)))
-print('masked-only false positives',len(record['relocations']))
+print('masked-only false positives',len(record['relocations']), flush=True)
 for a,b in [(0x1cdef07,0x1cdef3e),(0x1cdef5c,0x1cdef70),(0x1cdef90,0x1cdefa4),
             (0x1cdf006,0x1cdf018),(0x1cdf1ec,0x1cdf23a),
             (0x1cdf572,0x1cdf604),(0x1cdf686,0x1cdf6dc)]:
@@ -128,7 +128,7 @@ for branch,block,call,pad in [
         (0x1cdf1f7,0x1cdf572,0x1cdf585,0),
         (0x1cdf234,0x1cdf59d,0x1cdf5b0,0)]:
     assert ins[branch].operands[0].imm == block and u['routes'][call] == (pad,0)
-    print('edge',hex(branch),hex(block),hex(call),hex(lib['destination'](ins[call])),hex(pad))
+    print('edge',hex(branch),hex(block),hex(call),hex(lib['destination'](ins[call])),hex(pad), flush=True)
 
 # Follow each nonzero cold pad through calls assumed to return.
 def cleanup(pc):
@@ -170,4 +170,4 @@ for pad,expected in [(0x1cdf698,['ud2']),(0x1cdf6da,['ud2']),
                                  ('0x1c58ed0','[rsp + 0xf0]'),'resume'])]:
     actual = cleanup(pad)
     assert actual == expected
-    print('pad',hex(pad),actual)
+    print('pad',hex(pad),actual, flush=True)
