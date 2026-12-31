@@ -10,13 +10,22 @@ from elftools.elf.elffile import ELFFile
 from elftools.dwarf.callframe import FDE
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
 
 
 def verify(target):
-    packet = json.loads(Path(__file__).with_name('records.json').read_text())
+    packet = json.loads(Path(__file__).with_name('records.json').read_text(), object_pairs_hook=_strict_object_pairs_221_0104)
     data = target.read_bytes()
     def check_target(candidate):
         require(len(candidate) == packet['target_size'], 'wrong target size')
