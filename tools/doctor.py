@@ -9,6 +9,24 @@ import subprocess
 import sys
 
 
+def _pop_strict(value, key, *args):
+    """mapping/sequence .pop(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" never fails when a
+    default is supplied: {"a": 1}.pop("", 0) returns 0 and removes
+    nothing, indistinguishable from a legitimately absent key, so
+    the entry the caller meant to remove stays behind and the
+    defect surfaces far downstream. Reject an empty str/bytes key;
+    every other call (non-empty key, integer sequence index, other
+    non-text keys, and the optional default) delegates unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError("pop key is empty; refusing silent default removal on %r" % (value,))
+    return value.pop(key, *args)
+
+
+
+
 # One identity table for every discovered tool. A probe used to accept any
 # program that exited 0 (a silent shim, an unrelated binary renamed to
 # `git`, LLVM objdump mentioning "GNU", GNU readelf answering for objdump),
@@ -57,7 +75,7 @@ def _identity_lines(name, text):
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if name == 'java':
         while lines and _JAVA_PICKED_UP.match(lines[0]):
-            lines.pop(0)
+            _pop_strict(lines, 0)
     return lines
 
 
