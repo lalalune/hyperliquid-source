@@ -199,8 +199,8 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
 
     shard_dir.mkdir(parents=True, exist_ok=True)
     for filename, payload in planned:
-        (shard_dir / filename).write_text(payload, encoding='utf-8')
-    (root / registry_rel).write_text(index_payload, encoding='utf-8')
+        (shard_dir / filename).write_text(payload, encoding='utf-8', newline="\n")
+    (root / registry_rel).write_text(index_payload, encoding='utf-8', newline="\n")
     # Remove stale shard files no longer referenced, after the index no
     # longer points at them.
     for stale in stale_files:
