@@ -1822,6 +1822,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True)
     args = ap.parse_args(argv)
+    if not Path(args.out).parts:
+        ap.error('--out must not be empty')
     data = (ROOT / BINARY).read_bytes()
     measure, evidence = generate(data, args.out)
     print(json.dumps(measure, sort_keys=True))
