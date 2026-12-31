@@ -40,7 +40,7 @@ def symbols(out, pattern, folder="obj"):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -95,8 +95,8 @@ def run(out):
     assert target_tree == linked[244875:244875+552]
     layout(target_tree)
     obj, sym, child, helper = candidates[8]
-    print(hex(a), "caller", hex(CALLER), [hex(c) for c in callers], "tree", hex(tree))
-    print("next local miss", len(helper), "vs", len(target_tree), "Wave 20 linked match", sha(target_tree))
+    print(hex(a), "caller", hex(CALLER), [hex(c) for c in callers], "tree", hex(tree), flush=True)
+    print("next local miss", len(helper), "vs", len(target_tree), "Wave 20 linked match", sha(target_tree), flush=True)
     sec = obj.get_section(sym["st_shndx"])
     raw = sec.data()
     assert sym["st_value"] == 0 and sym["st_size"] == len(raw) == end-a
@@ -126,7 +126,7 @@ def run(out):
     native = read(a, end-a)
     exception = read(lsda, len(table)) if lsda else b""
     metrics = check(a, raw, fields, table, native, exception)
-    print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table))
+    print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table), flush=True)
     cases = [(0, "instruction"), (None, "extent")] + [(-1, "exception table")] * bool(lsda)
     cases.extend((r["offset"], "destination") for r in fields)
     for pos, reason in cases:
@@ -143,7 +143,7 @@ def run(out):
             assert str(e) == reason
         else:
             raise AssertionError("accepted corruption")
-    print("rejected", len(cases), "mutations")
+    print("rejected", len(cases), "mutations", flush=True)
     other, control, sibling, _ = candidates[12]
     bad = other.get_section(control["st_shndx"]).data()
     assert sibling == child and len(bad) == len(raw) == control["st_size"]
@@ -155,7 +155,7 @@ def run(out):
         assert str(error) == "instruction"
     else:
         raise AssertionError("accepted adjacent field")
-    print("adjacent field rejected", [hex(i) for i in diff], sha(bad))
+    print("adjacent field rejected", [hex(i) for i in diff], sha(bad), flush=True)
     rows = [dict(start=a, end=end, fde=fde["fde"], source_offset=0, symbol=sym.name,
                  target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics,
                  relocations=fields, lsda_va=lsda, lsda=table.hex(), caller=CALLER, calls=callers,
