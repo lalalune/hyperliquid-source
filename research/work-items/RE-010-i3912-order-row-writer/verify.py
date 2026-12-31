@@ -75,7 +75,7 @@ def rebuild(node, write):
         rec = judge(node, objs, got)
         if write:
             (HERE / "bodies.bin").write_bytes(got[0])
-            (HERE / "records.json").write_text(json.dumps(dict(target="node115", target_sha256=lib.SHA, records=[rec]), indent=1) + "\n")
+            (HERE / "records.json").write_text(json.dumps(dict(target="node115", target_sha256=lib.SHA, records=[rec]), indent=1, sort_keys=True) + "\n")
         assert (HERE / "bodies.bin").read_bytes() == got[0] and json.loads((HERE / "records.json").read_text())["records"] == [rec]
         print(f"REBUILD: two equal builds; {START:#x} {rec['fixed_bytes']}/{rec['fixed_bytes']} fixed bytes, {len(got[1])} destinations, CFI and LSDA equal; "
               f"{len(CALLEES)} direct callees equal")
