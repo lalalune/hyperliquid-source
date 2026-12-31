@@ -31,6 +31,26 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -294,7 +314,7 @@ class Rig:
             rows, droles, _ = self.roles_for(entry)
             pools = {}
             for k, r in enumerate(rows):
-                role = droles.get(r.target) if r.op == 'call' else None
+                role = _get_strict(droles, r.target) if r.op == 'call' else None
                 if role in ('payload0', 'payload2'):
                     lea = [x for x in rows[max(0, k - 5):k] if x.op == 'lea' and x.reg == 2 and x.rm[5]]
                     if len(lea) != 1:
@@ -624,7 +644,7 @@ def build(data):
                 mismatches += 1
             kind = got[0][0] if got[0][0] != 'err' else 'err:' + str(got[0][1][0])
             key = (fam, flag, min(rem, 3), kind, tuple(got[3]) if got[3] is not None else None)
-            paths[key] = paths.get(key, 0) + 1
+            paths[key] = _get_strict(paths, key, 0) + 1
             if k % 29 == 0:
                 sample.append((fam, flag, rem, text, got[0], got[1], got[2], ok))
     # negative controls
