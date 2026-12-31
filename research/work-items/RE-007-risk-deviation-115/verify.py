@@ -574,7 +574,7 @@ def main():
             rec = dict(target_sha256=SHA, reference=BASE, sources=source, commands=COMMANDS,
                        fixtures=EXPECTED, evidence=extra, placement=blind, records=[r0], evaluator=r1)
             return {'placed.bin':placed, 'update.bin':updater, 'evaluate.bin':evaluator,
-                    'records.json':(json.dumps(rec, indent=2)+'\n').encode()}
+                    'records.json':(json.dumps(rec, indent=2, sort_keys=True)+'\n').encode()}
         artifacts = capture(funcs)
         import contextlib
         with contextlib.redirect_stdout(io.StringIO()):
