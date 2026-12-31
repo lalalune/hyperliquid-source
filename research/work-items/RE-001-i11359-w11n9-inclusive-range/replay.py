@@ -101,5 +101,5 @@ def main():
         print('strict mutant tests (expected failure):\n'+result.stdout, flush=True)
     print(json.dumps(dict(start=hex(START), end=hex(END), body_sha256=digest(target), source_symbol=name,
         comparison='two fresh builds raw-equal, whole FDE and STT_FUNC', masks=[], relocations=[],
-        controls='all single-byte flips, truncation, extension, wrong caller, compiled strict mutant rejected'), indent=2), flush=True)
+        controls='all single-byte flips, truncation, extension, wrong caller, compiled strict mutant rejected'), indent=2, sort_keys=True), flush=True)
 if __name__ == '__main__': main()
