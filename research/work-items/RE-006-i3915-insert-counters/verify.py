@@ -238,7 +238,7 @@ def main():
         bodies += placed
     report = dict(target=dict(path=NODE, sha256=SHA), windows=windows, comparisons=results,
                   destinations=dest)
-    files = {"windows.json": (json.dumps(report, indent=2)+"\n").encode(),
+    files = {"windows.json": (json.dumps(report, indent=2, sort_keys=True)+"\n").encode(),
              "bodies.bin": bodies, "unplaced.bin": objects}
     for name, content in files.items():
         path = HERE / name
@@ -257,7 +257,7 @@ def main():
 
             def serialize(doc, newline, asc):
                 if "shards" in doc:
-                    return json.dumps(doc, indent=2, ensure_ascii=asc) + ("\n" if newline else "")
+                    return json.dumps(doc, indent=2, ensure_ascii=asc, sort_keys=True) + ("\n" if newline else "")
                 return compact(doc, newline, asc)
 
             register.dump = serialize
