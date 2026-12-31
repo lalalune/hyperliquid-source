@@ -67,12 +67,14 @@ def _field70(obj):
         raise ValueError("obj must be an exact dict")
     if not any(type(key) is int and key == 0x70 for key in obj):
         raise ValueError("missing +0x70 field")
-    return _native(obj[0x70], MASK32, "field +0x70")
+    # The +0x70 field is a pinned dword: masking through the
+    # rebindable MASK32 global let a rebound constant zero it.
+    return _native(obj[0x70], (1 << 32) - 1, "field +0x70")
 
 
 def increment_field70(obj):
     """Apply the 0x5d8d0b0 leaf to obj; return the new +0x70 value."""
-    new_value = (_field70(obj) + 1) & MASK32
+    new_value = (_field70(obj) + 1) & ((1 << 32) - 1)
     obj[0x70] = new_value
     return new_value
 
