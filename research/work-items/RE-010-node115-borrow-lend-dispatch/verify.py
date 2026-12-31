@@ -366,7 +366,7 @@ def main(write):
     print(len(packet["controls"]), "operand mutations detected")
     rows = "".join("\t".join(map(str, row)) + "\n" for row in data)
     packet["vectors_sha256"] = digest(rows.encode())
-    for file, content in [("cases.tsv", rows), ("records.json", json.dumps(packet, indent=2)+"\n")]:
+    for file, content in [("cases.tsv", rows), ("records.json", json.dumps(packet, indent=2, sort_keys=True)+"\n")]:
         if write:
             (HERE / file).write_text(content)
         require((HERE / file).read_text() == content, file)
