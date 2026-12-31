@@ -424,7 +424,7 @@ def registry(records):
 
 
 def encode(value):
-    return (json.dumps(value, separators=(",", ":")) + "\n").encode()
+    return (json.dumps(value, separators=(",", ":"), sort_keys=True) + "\n").encode()
 
 
 def main():
