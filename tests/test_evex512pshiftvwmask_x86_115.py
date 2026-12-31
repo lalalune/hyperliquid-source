@@ -132,3 +132,9 @@ class Evex512pshiftvwmaskTests(unittest.TestCase):
                 xmm1=lanes(2, *([9] * 8)), xmm2=lanes(2, *([0xFF00] * 8)), xmm3=lanes(2, *([4] * 8)))
         got = m.zmm[1] if 2 == 2 else m.ymm[1] if 2 == 1 else m.xmm[1]
         self.assertEqual(got, lanes(2, *[0xFFF0] + [0] * (n - 1)))
+
+    def test_evex_fixed_bit_cleared_rejected(self):
+        raw = evex(2, 1, 1, 2, 0x12, 1, 3, mask=1, ll=2)
+        raw[2] &= ~4
+        with self.assertRaises(x86_115.EvidenceError):
+            run(raw)
