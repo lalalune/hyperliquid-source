@@ -94,6 +94,10 @@ _PRIMES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47,
 
 def next_prime_at_least(n):
     """First prime in the libstdc++ prime list >= n (0 when n < 2)."""
+    if type(n) is not int:
+        raise ValueError('next_prime_at_least requires an exact int bucket count')
+    if n < 2:
+        return 0
     for p in _PRIMES:
         if p >= n:
             return p
