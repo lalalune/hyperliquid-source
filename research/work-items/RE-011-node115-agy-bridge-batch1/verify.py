@@ -462,7 +462,7 @@ def do_rebuild(write_out: bool) -> None:
         blob, records = verify_against_node(hl, secs, fde_map, runs[0])
         if write_out:
             (PACKET / "bodies.bin").write_bytes(blob)
-            (PACKET / "records.json").write_text(json.dumps(records, indent=2) + "\n")
+            (PACKET / "records.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
             write_manifest()
             print(
                 f"WRITE PASS: 2 deterministic builds, 2 source-mutation controls, 3/3 Rust unit tests, "
