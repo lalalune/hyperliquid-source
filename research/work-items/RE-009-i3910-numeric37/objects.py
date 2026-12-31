@@ -201,4 +201,4 @@ def capture(archive):
 
 if __name__ == "__main__":
     result = capture([Path(s) for s in sys.argv[1:-1]])
-    Path(sys.argv[-1]).write_text(json.dumps(result, indent=2)+"\n")
+    Path(sys.argv[-1]).write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
