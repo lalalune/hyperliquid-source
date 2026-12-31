@@ -15,6 +15,15 @@ import unwind_compare_115 as uc
 START, END = 0x229b520, 0x229b755
 
 
+def _strict_object_pairs_219_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def require(ok, why):
     if not ok:
         raise ValueError(why)
@@ -187,5 +196,5 @@ def calculate(image):
 if __name__ == "__main__":
     linked, row = calculate(uc.load_target())
     require((HERE/"placed.bin").read_bytes() == linked, "placed body")
-    require(json.loads((HERE/"records.json").read_bytes()) == row, "report")
+    require(json.loads((HERE/"records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_219_0004) == row, "report")
     print("Token row: 17 predicted fields, 500 -> 565/565 raw equal")
