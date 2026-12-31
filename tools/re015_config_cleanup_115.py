@@ -14,6 +14,31 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _exact_hex(value):
+    # hex(-255) is '-0xff' and hex(True) is '0x1', so a
+    # negative or bool field reads as an unsigned address
+    # spelling it does not hold. Addresses are exact
+    # non-negative integers.
+    if type(value) is not int or value < 0:
+        raise ValueError('address is not an exact non-negative integer')
+    return hex(value)
+
+def _exact_bin(value):
+    # bin(-1) is '-0b1' and bin(True) is '0b1', so a
+    # negative or bool field reads as an unsigned spelling.
+    if type(value) is not int or value < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return bin(value)
+
+def _exact_oct(value):
+    # oct(-1) is '-0o1' and oct(True) is '0o1', so a
+    # negative or bool field reads as an unsigned spelling.
+    if type(value) is not int or value < 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return oct(value)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
@@ -557,7 +582,7 @@ def write_tsv(out, name, fields, rows):
 def hx(x):
     if type(x) not in (int, type(None)):
         raise ValueError('hx requires exact int/None x')
-    return '' if x is None else hex(x)
+    return '' if x is None else _exact_hex(x)
 
 
 def produce(image, out):
