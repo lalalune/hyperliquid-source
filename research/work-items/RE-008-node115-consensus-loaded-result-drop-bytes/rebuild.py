@@ -219,7 +219,7 @@ def build():
                      "RE-008-node115-consensus-identity-batch-16 plus one user line, anyhow 1.0.86 (src/node115-base/vendor), global allocator "
                      "SizedAlloc over tikv-jemallocator 0.6.0 symbols in node, -Wl,--emit-relocs link argument",
                records=records)
-    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
 
 def check():
