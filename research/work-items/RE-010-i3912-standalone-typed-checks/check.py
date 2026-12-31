@@ -225,7 +225,7 @@ def run():
     doc = dict(target_sha256=model.SHA256, compiler=compiler, rust=RUST+FLAGS, object_sha256=sha(obj),
                generated_rust_sha256=sha(text.encode()), replay_sha256=sha(output), records=records,
                alternate_object_sha256=sha(other), alternate_rust_sha256=sha(alternative.encode()))
-    return {"records.json": json.dumps(doc, indent=2)+"\n", "rebuilt.hex": code.hex()+"\n",
+    return {"records.json": json.dumps(doc, indent=2, sort_keys=True)+"\n", "rebuilt.hex": code.hex()+"\n",
             "alternate.hex": negatives.hex()+"\n"}
 
 
