@@ -81,5 +81,5 @@ def rows(part="all"):
 
 
 if __name__ == "__main__":
-    json.dump(rows(*sys.argv[1:]),sys.stdout,indent=2)
+    json.dump(rows(*sys.argv[1:]),sys.stdout,indent=2, sort_keys=True)
     print()
