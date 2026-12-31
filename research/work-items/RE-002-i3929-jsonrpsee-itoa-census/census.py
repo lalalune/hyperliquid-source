@@ -438,8 +438,8 @@ def generate(builds, log):
         "raw_equal_bytes": sum(r["raw_equal_bytes"] for r in records),
         "relocation_qualified_bytes": sum(r["bytes"] for r in records if r["relocation_qualified"]),
         "stats": dict(stats), "bodies_sha256": sha(bodies), "records": records}
-    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n")
-    print(json.dumps({k: v for k, v in doc.items() if k not in ("records", "builds", "selection")}), file=log)
+    (HERE / "census.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+    print(json.dumps({k: v for k, v in doc.items() if k not in ("records", "builds", "selection")}, sort_keys=True), file=log)
     deps = Counter()
     for r in records:
         deps[(r["dependency"], r["crate"], r["relocation_qualified"])] += r["bytes"]
