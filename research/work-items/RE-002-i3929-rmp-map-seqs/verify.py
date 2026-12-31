@@ -207,7 +207,7 @@ def register(records):
     document = json.loads(shard.read_text())
     keep = {row["id"] for row in rows}
     document["windows"] = [w for w in document["windows"] if not w["id"].startswith(PREFIX) or w["id"] in keep]
-    shard.write_text(json.dumps(document, separators=(",", ":")) + chr(10))
+    shard.write_text(json.dumps(document, separators=(",", ":"), sort_keys=True) + chr(10))
     replaced, added = registry.upsert_windows(rows, shard=SHARD, evidence=pins)
     print("registered:", len(rows), "windows,", sum(w["end"] - w["start"] for w in rows), "bytes;",
           len(records) - len(rows), "records already registered by other packets")
@@ -234,7 +234,7 @@ def main():
         if args.write:
             (HERE / "bodies.bin").write_bytes(data)
             (HERE / "records.json").write_text(
-                json.dumps(dict(target_sha256=R.SHA, records=records), separators=(",", ":")) + chr(10))
+                json.dumps(dict(target_sha256=R.SHA, records=records), separators=(",", ":"), sort_keys=True) + chr(10))
         else:
             old = {r["start"] for r in json.loads((HERE / "records.json").read_text())["records"]}
             new = {r["start"] for r in records}
