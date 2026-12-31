@@ -272,7 +272,7 @@ def main():
         print(totals)
         results = dict(target=SHA, rust=digest((HERE/"probe.rs").read_bytes()), flags=FLAGS,
                        object=objsha, parents=parents, rows=rows, totals=totals)
-        out = (json.dumps(results, indent=2)+"\n").encode()
+        out = (json.dumps(results, indent=2, sort_keys=True)+"\n").encode()
         (WORK/"records.json").write_bytes(out)
         if "--generate" not in sys.argv:
             require(out == (HERE/"records.json").read_bytes(), "records drift")
