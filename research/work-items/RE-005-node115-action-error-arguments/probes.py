@@ -203,7 +203,7 @@ def main():
         print(name, len(entries))
         text += ["", f"pub(super) fn {name.lower()}(selector: u8) -> Option<&'static str> {{", "    match selector {"]
         for key, value in entries.items():
-            text.append(f"        {key} => Some({json.dumps(value, ensure_ascii=False)}),")
+            text.append(f"        {key} => Some({json.dumps(value, ensure_ascii=False, sort_keys=True)}),")
         text += ["        _ => None,", "    }", "}"]
     for path, content in [(HERE / "rendered.tsv", "record_hex\tutf8_hex\n"+"\n".join(vectors)+"\n"),
                           (ROOT / "src/action-wire/src/error_display/nested.rs", "\n".join(text)+"\n")]:
