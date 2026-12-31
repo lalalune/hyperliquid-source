@@ -142,12 +142,20 @@ def rip_target(data, va, prefix, length):
 
 
 def relative_relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relative_relocations requires exact bytes data')
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
             continue
+        if type(sec.get('offset')) is not int or type(sec.get('size')) is not int \
+                or sec['offset'] < 0 or sec['size'] < 0 or sec['size'] % 24 \
+                or sec['offset'] + sec['size'] > len(data):
+            raise ValueError('relocation section must hold whole 24-byte entries inside the image')
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                if va in rel:
+                    raise ValueError(f'duplicate relative relocation for slot {va:#x}')
                 rel[va] = addend
     return rel
 
