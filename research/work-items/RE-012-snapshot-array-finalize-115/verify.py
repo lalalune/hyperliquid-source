@@ -4,6 +4,15 @@ import argparse,json,struct
 from pathlib import Path
 import collect as c
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def binding_check(im):
  sec=next(s for s in im.ss if s['name']=='.rela.dyn')
  c.require(sec['size']%24==0,'bad rela size')
@@ -17,7 +26,7 @@ def binding_check(im):
 def verify():
  raw=c.TARGET.read_bytes();im=c.Image(raw);record,exports=c.collect(raw,True)
  for name,text in exports.items():c.require(text==(c.PACKET/name).read_text(),'native export differs '+name)
- c.require(record==json.loads((c.PACKET/'records.json').read_text()),'retained record differs')
+ c.require(record==json.loads((c.PACKET/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_221_0104),'retained record differs')
  scope=c.obligations(im);rejected=[]
  for pin in scope['pins']+scope['data_pins']:
   a=int(pin['va'],16);n=len(bytes.fromhex(pin['bytes']));b=bytearray(raw);b[im.offset(a,n)+n-1]^=1
