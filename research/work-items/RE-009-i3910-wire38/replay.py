@@ -16,7 +16,7 @@ PACKET = WI/"RE-009-i3910-wire38"
 
 
 def serialize(x):
-    return (json.dumps(x, indent=2, ensure_ascii=False)+"\n").encode()
+    return (json.dumps(x, indent=2, ensure_ascii=False, sort_keys=True)+"\n").encode()
 
 
 def pins(name):
