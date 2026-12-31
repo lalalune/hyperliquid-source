@@ -15,6 +15,26 @@ import re
 import struct
 import subprocess
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = DEFAULT_ROOT
@@ -191,8 +211,8 @@ def main():
                 found[inv[tgt]]["E8" if byte == 0xE8 else "E9"].append(va_of(off))
     cen = rec["census"]
     for leaf, entry in cen["leaf_handler_direct_entries"].items():
-        dkey = {"experimental.hooks.install": "hooks.install",
-                "experimental.hooks.remove": "hooks.remove"}.get(leaf, leaf)
+        dkey = _get_strict({"experimental.hooks.install": "hooks.install",
+                "experimental.hooks.remove": "hooks.remove"}, leaf, leaf)
         check(f"{leaf} direct entries", found[dkey]["E8"] == [] and found[dkey]["E9"] == [],
               f"E8={found[dkey]['E8']} E9={found[dkey]['E9']}")
     tls = cen["tls_slow_callers"]
@@ -215,7 +235,7 @@ def main():
     for leaf, entry in cen["leaf_handler_direct_entries"].items():
         h = int(entry["handler"], 16)
         slot = int(entry["rela_slot"], 16)
-        got = rela_map.get(h, [])
+        got = _get_strict(rela_map, h, [])
         check(f"{leaf} rela slot", got == [slot], f"got {[hex(g) for g in got]} want [{hex(slot)}]")
 
     # disjointness vs all prior packets (merged tree + prior worktrees)
