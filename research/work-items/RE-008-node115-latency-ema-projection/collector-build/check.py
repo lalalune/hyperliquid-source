@@ -108,7 +108,7 @@ for addr, label, dep, actual, compiled, offset in [
         target_body_sha256=sha(actual), raw_equal=raw if dep else None, placed_equal=257 if dep else None,
         fields=[dict(offset=74, kind='R_X86_64_GOTPCREL', label='memcmp', destination=slot, addend=-4)] if dep else []))
 for name, value in [('compiler.hex', (batch+sort).hex()+'\n'),
-                    ('records.json', json.dumps(records, indent=2)+'\n')]:
+                    ('records.json', json.dumps(records, indent=2, sort_keys=True)+'\n')]:
     out = here/name
     if out.exists():
         assert out.read_text() == value
