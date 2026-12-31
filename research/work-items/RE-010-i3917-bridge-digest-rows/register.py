@@ -20,4 +20,4 @@ if __name__ == '__main__':
     doc['windows'].extend(rows)
     registry['windows'] = [r for r in registry['windows'] if not r['id'].startswith(WINDOW_PREFIX)]
     for path, data in [(shard, doc), (index, registry)]:
-        path.write_text(json.dumps(data, separators=(',', ':')) + '\n')
+        path.write_text(json.dumps(data, separators=(',', ':'), sort_keys=True) + '\n')
