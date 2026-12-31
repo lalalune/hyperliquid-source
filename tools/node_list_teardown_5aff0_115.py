@@ -75,7 +75,9 @@ def destroy(holder, events=None):
         # alias before the first event lands.
         raise ValueError("events must not alias the node list")
     for _node in holder["nodes"]:
-        events.append(("free", NODE_SIZE))
+        # Nodes are a pinned 0x10 bytes: reading the rebindable
+        # NODE_SIZE global let a rebound constant re-size the free.
+        events.append(("free", 0x10))
     events.append(("zero", span))
     if not holder["inline"]:
         events.append(("free_span", span))
