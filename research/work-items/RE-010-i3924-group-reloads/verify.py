@@ -24,6 +24,15 @@ SITES = {
 }
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def need(ok, why):
     if not ok:
         raise ValueError(why)
@@ -107,7 +116,7 @@ def report(objects, image):
 
 def stored():
     blob = (HERE/"objects.bin").read_bytes()
-    doc = json.loads((HERE/"records.json").read_bytes())
+    doc = json.loads((HERE/"records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_223_0204)
     objects = [(r["layout"], r["control"], (blob[r["offset"]:r["offset"]+SIZE],
                 r["source_fields"], r["object_frame"])) for r in doc["records"]]
     return blob, doc, objects
