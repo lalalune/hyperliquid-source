@@ -97,7 +97,7 @@ def reference_census(data):
     direct=[]
     for op in (b'\xe8',b'\xe9'):
         index=body.find(op)
-        while index!=-1:
+        while index!=-1 and index+5<=len(body):
             va=base+index
             if va+5+struct.unpack_from('<i',body,index+1)[0]==FORMATTER:
                 direct.append(va)
@@ -105,7 +105,7 @@ def reference_census(data):
     via_slot=[]
     for op in (b'\xff\x15',b'\xff\x25'):
         index=body.find(op)
-        while index!=-1:
+        while index!=-1 and index+6<=len(body):
             va=base+index
             if va+6+struct.unpack_from('<i',body,index+2)[0]==FORMATTER_SLOT:
                 via_slot.append(va)
@@ -120,6 +120,8 @@ def reference_census(data):
     for pat,modrm_off,length in pats:
         index=body.find(pat)
         while index!=-1:
+            if index+length>len(body):
+                index=body.find(pat,index+1);continue
             va=base+index
             if length==6 and index>0 and 0x40<=body[index-1]<=0x4f:
                 index=body.find(pat,index+1);continue
