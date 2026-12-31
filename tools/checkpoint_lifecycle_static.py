@@ -26,6 +26,8 @@ def mapping(data):
     secs = sections(data)
 
     def read(va, size):
+        if type(va) is not int or type(size) is not int or va < 0 or size < 0:
+            raise ValueError('read va/size must be exact non-negative ints')
         matches = [s for s in secs if s['type'] != 8 and
                    s['address'] <= va and va + size <= s['address'] + s['size']]
         if len(matches) != 1:
