@@ -130,6 +130,8 @@ def bind(data, fdes):
 
 
 def _exact_evidence(value, _active=()):
+    if len(_active) > 64:
+        raise ValueError('render requires exact evidence values')
     # Evidence is the plain JSON shape bind returns: exact dicts with
     # exact text keys, exact lists, and exact str/int/bool/None leaves.
     # Anything else (tuple, int key, float/NaN, bytes, subclass) would
