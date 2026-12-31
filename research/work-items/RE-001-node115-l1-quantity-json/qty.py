@@ -245,7 +245,7 @@ def main(paths):
     siblings(doc,buf)
     print('selected',len(buf),sum(x['raw_equal_bytes'] for x in doc['records']),
           sum(x['non_relocation_bytes'] for x in doc['records']))
-    for filename,b in [('bodies.bin',buf),('windows.json',(json.dumps(doc,indent=1)+'\n').encode())]:
+    for filename,b in [('bodies.bin',buf),('windows.json',(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/filename).write_bytes(b)
         assert (HERE/filename).read_bytes()==b
