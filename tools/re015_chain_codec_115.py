@@ -18,6 +18,26 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -105,7 +125,7 @@ class Insn:
 
     def __init__(self, **kw):
         for k in self.__slots__:
-            setattr(self, k, kw.get(k))
+            setattr(self, k, _get_strict(kw, k))
 
 
 def decode(image, va):
@@ -342,11 +362,11 @@ class Machine:
             m = (1 << (8 * size)) - 1
             if op in ('add', 'adc', 'sbb', 'sub', 'cmp', 'xor', 'or', 'and', 'test'):
                 if ins.ext == 'imm':
-                    a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
-                    a, b, dst = self.regs[ins.reg] & m, self.get(ins.rm, size), ('reg', ins.reg)
+                    a, b, dst = self.regs[ins.reg] & m, _get_strict(self, ins.rm, size), ('reg', ins.reg)
                 else:
-                    a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
+                    a, b, dst = _get_strict(self, ins.rm, size), self.regs[ins.reg] & m, ins.rm
                 if op == 'add':
                     r = a + b
                     self.setflags(r, size, r > m)
@@ -375,7 +395,7 @@ class Machine:
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)
                 elif ins.ext == 'to_reg':
-                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
+                    self.put(('reg', ins.reg), _get_strict(self, ins.rm, size), size)
                 else:
                     self.put(ins.rm, self.regs[ins.reg], size)
             elif op == 'movimm':
@@ -383,13 +403,13 @@ class Machine:
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
-                self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                self.regs[ins.reg] = u64(sx(_get_strict(self, ins.rm, 4), 32))
             elif op == 'movzx8':
-                self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 1), size)
             elif op == 'movzx16':
-                self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
+                self.put(('reg', ins.reg), _get_strict(self, ins.rm, 2), size)
             elif op == 'inc':
-                r = (self.get(ins.rm, size) + 1) & m
+                r = (_get_strict(self, ins.rm, size) + 1) & m
                 self.zf = r == 0
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja'):
@@ -400,7 +420,7 @@ class Machine:
             elif op == 'jmp':
                 nxt = ins.target
             elif op == 'jmpind':
-                nxt = self.get(ins.rm, 8)
+                nxt = _get_strict(self, ins.rm, 8)
             elif op == 'push':
                 value = self.regs[ins.reg]  # push rsp/sp stores pre-decrement value
                 self.regs[4] -= size
@@ -531,7 +551,7 @@ def wrong_casefold(text):
 
 def wrong_swap(text):
     t = recon_classify(text)
-    return {1: 2, 2: 1}.get(t, t)
+    return _get_strict({1: 2, 2: 1}, t, t)
 
 
 def wrong_first4(text):
@@ -753,7 +773,7 @@ def build(data):
             vis_total += 1
             vis_ok += same
             key = (va, len(m.trace), status)
-            path_counts[key] = path_counts.get(key, 0) + 1
+            path_counts[key] = _get_strict(path_counts, key, 0) + 1
             outcomes.append('%s:%s' % (status, '-' if value is None else '0x%x' % value))
             got_tag = None if status == 'err' else (value >> 8 if kind == 'visitor_tagged' else value)
             for k, item in neg_vis.items():
