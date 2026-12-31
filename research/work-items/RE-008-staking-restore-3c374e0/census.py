@@ -130,7 +130,7 @@ def main():
                alternate=alt, keys_control=other.hex())
     packet, body = HERE/"census.json", HERE/"bodies.bin"
     if sys.argv[1:] == ["--write"]:
-        packet.write_text(json.dumps(out, indent=2)+"\n")
+        packet.write_text(json.dumps(out, indent=2, sort_keys=True)+"\n")
         body.write_bytes(bytes.fromhex(primary["raw"]))
     check(json.loads(packet.read_text()) == out and body.read_bytes().hex() == primary["raw"], "saved")
     build_delta([primary], lib.sha(body.read_bytes()), lib.sha(packet.read_bytes()))
