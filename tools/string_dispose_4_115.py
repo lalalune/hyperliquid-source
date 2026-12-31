@@ -135,6 +135,7 @@ def dispose_record_strings(record):
     if type(fields) is not dict:
         raise ValueError("record must be an exact Record with an exact fields dict")
     plan = []
+    seen_pointers = set()
     for offset in FIELD_OFFSETS:
         if not _has_exact_offset(fields, offset):
             raise ValueError("missing string field %#x" % offset)
@@ -158,6 +159,16 @@ def dispose_record_strings(record):
             # stay unread, as the routine leaves them.
             raise ValueError("pointer must be exact UTF-8 text")
         capacity = _field(field, "capacity", "StringField")
+        # The four fields are distinct std::string objects, so
+        # two heap fields naming the same pointer token spell
+        # one allocation owned twice: the plan freed that
+        # buffer twice, a double delete no run of the routine
+        # produces. Refuse the repeated heap pointer during
+        # validation, before any free is reported; inline
+        # pointers stay unread and shareable.
+        if pointer in seen_pointers:
+            raise ValueError("heap string pointer freed twice")
+        seen_pointers.add(pointer)
         plan.append((pointer,
                      (_qword("capacity", capacity) + 1) & MASK64))
     return plan
