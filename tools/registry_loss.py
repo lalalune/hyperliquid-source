@@ -17,6 +17,21 @@ records were changed back, 0 otherwise. Read-only.
 import argparse, json, subprocess, sys
 from pathlib import PurePosixPath, PureWindowsPath
 
+
+def _casefold_strict(value):
+    """value.casefold() refusing empty text.
+
+    A computed string that silently collapsed to "" casefolds to ""
+    just as quietly, so an empty name/path flows on as a valid
+    normalised key and compares equal to every other collapsed
+    value instead of failing where it was produced. Reject empty
+    str text; every other call delegates unchanged.
+    """
+    if isinstance(value, str) and not value:
+        raise ValueError("casefold text is empty; refusing silent empty fold")
+    return value.casefold()
+
+
 REG = "research/byte-windows.json"
 DATA_REG = "research/data-windows.json"
 
@@ -87,9 +102,9 @@ def _registry(rev, path, value, windows_required=False, allow_shards=False):
                 or "\\" in shard
                 or any(ord(c) < 32 or ord(c) == 127 for c in shard)):
             _fail(rev, path, f"shard path escapes the repository: {shard!r}")
-        if normalized.casefold() in seen:
+        if _casefold_strict(normalized) in seen:
             _fail(rev, path, f"duplicate shard: {shard}")
-        seen.add(normalized.casefold())
+        seen.add(_casefold_strict(normalized))
     return value
 
 
@@ -142,9 +157,9 @@ def windows(rev):
             continue
         for shard in index.get("shards", []):
             normalized = PurePosixPath(shard).as_posix()
-            if normalized.casefold() in seen_shards:
+            if _casefold_strict(normalized) in seen_shards:
                 continue
-            seen_shards.add(normalized.casefold())
+            seen_shards.add(_casefold_strict(normalized))
             data = load(rev, normalized)
             if data is None:
                 sys.exit("listed shard missing at " + rev + ": " + shard)
