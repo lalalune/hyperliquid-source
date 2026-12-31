@@ -110,7 +110,7 @@ def main(root, write):
     data, info = HERE/"bodies.bin", HERE/"records.json"
     if write:
         data.write_bytes(code)
-        info.write_text(json.dumps({"records": [row]}, indent=2)+"\n")
+        info.write_text(json.dumps({"records": [row]}, indent=2, sort_keys=True)+"\n")
     need(data.read_bytes() == code and ema.stable(json.loads(info.read_bytes())["records"]) ==
          ema.stable([row]), "archive")
 
