@@ -79,7 +79,7 @@ def sha(data):
 
 
 def encoded(value):
-    return json.dumps(value, sort_keys=True, indent=2) + '\n'
+    return json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + '\n'
 
 
 def core(data, identity=True, body_hashes=True, _layout=None):
@@ -211,7 +211,7 @@ def main():
         path=PACKET/name
         if args.write:path.write_text(text)
         else:need(path.read_text()==text,'regeneration differs: '+name)
-    print(json.dumps({'bodies':len(record['bodies']),'bytes':record['primary_bytes'],'instructions':record['primary_instructions'],'callers':record['callers']}))
+    print(json.dumps({'bodies':len(record['bodies']),'bytes':record['primary_bytes'],'instructions':record['primary_instructions'],'callers':record['callers']}, allow_nan=False))
 
 
 if __name__=='__main__':main()
