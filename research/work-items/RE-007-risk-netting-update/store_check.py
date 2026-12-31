@@ -137,7 +137,7 @@ def compare_store(write):
                   references=fields)
     path = P / "store.json"
     blob = P / "store.bin"
-    text = json.dumps(result, indent=2) + "\n"
+    text = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if write:
         path.write_text(text)
         blob.write_bytes(code)
