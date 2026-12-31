@@ -57,6 +57,26 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SLUG = 'RE-001-node115-lu-opt-groups56-60-leaves'
 BIN_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -1461,7 +1481,7 @@ def _validate_records(rec):
     _exact_keys(rec, list(EXPECTED_RECORDS), "records")
     if rec != EXPECTED_RECORDS:
         for key in EXPECTED_RECORDS:
-            if rec.get(key) != EXPECTED_RECORDS[key]:
+            if _get_strict(rec, key) != EXPECTED_RECORDS[key]:
                 raise ValueError("records.json %s is not exact" % key)
         raise ValueError("records.json is not exact")
     return rec
@@ -1598,7 +1618,7 @@ def _e8_census(text, base_va, targets):
 
 
 def _env_path(name):
-    value = os.environ.get(name)
+    value = _get_strict(os.environ, name)
     if value is None or value == "":
         return None
     return _path(value, name)
@@ -1654,7 +1674,7 @@ def main():
         tot_b = 0
         tot_s = 0
         for name, node, s, e, kind, slot in LEAVES:
-            ex = by_name.get(name)
+            ex = _get_strict(by_name, name)
             ok = check(ex is not None, f'records has {name}') and ok
             if ex is None:
                 continue
@@ -1696,14 +1716,14 @@ def main():
             return _decode_text(data[start:end], "leaf name")
 
         for name, node, s, e, kind, slot in LEAVES:
-            name_entry = rela.get(node + 0x08)
+            name_entry = _get_strict(rela, node + 0x08)
             ok = check(name_entry is not None
                        and name_entry[0] == 8,
                        f'{name} name rela present') and ok
             if name_entry is not None and name_entry[0] == 8:
                 ok = check(name_at(name_entry[1]) == name,
                            f'{name} name resolves') and ok
-            handler_entry = rela.get(node + 0x20)
+            handler_entry = _get_strict(rela, node + 0x20)
             ok = check(handler_entry is not None
                        and handler_entry[0] == 8
                        and handler_entry[1] == s,
