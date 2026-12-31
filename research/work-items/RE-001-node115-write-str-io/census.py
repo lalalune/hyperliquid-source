@@ -89,7 +89,7 @@ def analyze(data):
                        source_body_sha256=sha(code), target_body_sha256=sha(raw), links=links,
                        target_cfa=target["cfa"].hex(), cfa=f["cfa"].hex(), cie=f["cie"].hex(), lsda=(f["lsda"] or b"").hex(),
                        comparison=metrics, relocations=masks)
-            print(hex(addr), n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"], "stable")
+            print(hex(addr), n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"], "stable", flush=True)
             if slot != 24:
                 family[hex(slot)] = row
                 continue
@@ -115,7 +115,7 @@ def analyze(data):
     require(left["source_hex"] == right["source_hex"] and
             left["links"][0]["destination"] != right["links"][0]["destination"], "writer swap")
     gaps = {hint: functions[sc][2] for hint, sc in children.items()}
-    print("child sizes in representative", gaps)
+    print("child sizes in representative", gaps, flush=True)
     return bytes.fromhex(left["source_hex"]), dict(target_sha256=SHA, object_sha256=sha(data),
         records=records, supporting=support, representative_child_sizes=gaps)
 
@@ -144,11 +144,11 @@ if __name__ == "__main__":
     first, second = (Path(p)/"file.o" for p in sys.argv[1:3])
     data = first.read_bytes()
     require(not first.samefile(second) and data == second.read_bytes(), "two separate builds")
-    print("node115", SHA, "identical object", sha(data))
+    print("node115", SHA, "identical object", sha(data), flush=True)
     body, doc = analyze(data)
     for name, payload in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         path = HERE/name
         if sys.argv[3:] == ["--write"]:
             path.write_bytes(payload)
         require(path.read_bytes() == payload, name)
-        print(sha(payload), name)
+        print(sha(payload), name, flush=True)
