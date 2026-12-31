@@ -229,7 +229,7 @@ def main():
                raw_diff=diff(raw), placed_diff=residual, relocations=rows, kind_destinations=dispatch,
                direct_calls=calls,
                object_cie=cie.hex(), object_fde=frame.hex(), cie=c.hex(), linked_fde=f.hex(), target_fde=target_fde.hex(), lsda=table.hex())
-    files = {'windows.json': (json.dumps(doc, indent=2)+'\n').encode(),
+    files = {'windows.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode(),
              'bodies.bin': placed, 'unplaced.bin': raw}
     for name, contents in files.items():
         path = HERE/name
