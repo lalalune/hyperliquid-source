@@ -196,7 +196,7 @@ def complete_coverage(target, records, spans, selected):
 
 
 def encode(obj):
-    return (json.dumps(obj, indent=2, ensure_ascii=False) + "\n").encode()
+    return (json.dumps(obj, indent=2, ensure_ascii=False, sort_keys=True) + "\n").encode()
 
 
 def outputs(selected):
