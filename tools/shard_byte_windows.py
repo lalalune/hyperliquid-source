@@ -196,6 +196,11 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
     index['shards'] = shard_paths
     index['windows'] = []
     index_payload = json.dumps(index, separators=(',', ':')) + '\n'
+    # The index is the compact (<1 MiB) half of the layout:
+    # oversize metadata must refuse in the plan, before any
+    # shard/index write, not be written past the cap.
+    _require(len(index_payload.encode('utf-8')) < 1024 * 1024,
+             'byte registry index exceeds the 1 MiB compact-index cap')
 
     shard_dir.mkdir(parents=True, exist_ok=True)
     for filename, payload in planned:
