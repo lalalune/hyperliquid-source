@@ -99,7 +99,7 @@ def main():
             built.append(object_body(d/'wrapper.o'))
         assert built[0]==built[1], 'absolute source-path drift'
         test=run(flags+['--test',str(P/'tests.rs'),'-o',str(scratch/'tests')],check=True)
-        tested=run([str(scratch/'tests'),'--test-threads=1'],check=True);print(tested.stdout.strip())
+        tested=run([str(scratch/'tests'),'--test-threads=1'],check=True);print(tested.stdout.strip(), flush=True)
         source=(P/'wrapper.rs').read_text()
         mutants={
           'level-boundary':('load(Ordering::Relaxed) < 2','load(Ordering::Relaxed) < 1'),
@@ -124,5 +124,5 @@ def main():
                     candidate_sha256=sha(candidate),candidate_hex=candidate.hex(),relocations=relocations,
                     target_sha256_body=sha(body),tools=dict(rustc=tool,capstone=__import__('capstone').__version__,pyelftools=__import__('elftools').__version__),
                     independent_build_paths_equal=True,lsda_callsites=callsites,target_byte_corruptions_rejected=len(body),source_mutants_rejected=controls)
-        print(json.dumps(report,indent=2))
+        print(json.dumps(report,indent=2), flush=True)
 if __name__=='__main__': main()
