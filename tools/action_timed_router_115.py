@@ -21,6 +21,23 @@ import pathlib
 import struct
 import sys
 
+
+def _iterdir_strict(path):
+    """path.iterdir() refusing an empty/collapsed directory path.
+
+    A computed directory that silently collapsed to "" becomes
+    Path("") == Path("."), so iterdir() quietly lists the current
+    working directory instead of the intended output/packet
+    directory: entries from the wrong directory are then judged,
+    compared, or even unlinked as if they were the output's own.
+    Reject a path that is empty or "." (the collapsed form);
+    every other path delegates unchanged.
+    """
+    if str(path) in ("", "."):
+        raise ValueError("iterdir path is empty/collapsed to '.'; refusing to list the current directory")
+    return path.iterdir()
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2363,7 +2380,7 @@ def main(argv=None):
     out = pathlib.Path(args.out)
     summary, _ = generate(out)
     if args.manifest:
-        names = sorted(p.name for p in out.iterdir() if p.name != "MANIFEST.sha256")
+        names = sorted(p.name for p in _iterdir_strict(out) if p.name != "MANIFEST.sha256")
         (out / "MANIFEST.sha256").write_text("".join("%s  %s\n" % (hashlib.sha256((out / n).read_bytes()).hexdigest(), n)
                                                     for n in names))
     print(json.dumps(summary, sort_keys=True))
