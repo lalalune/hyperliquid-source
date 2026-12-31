@@ -917,8 +917,8 @@ def render(result):
         'family-scan.tsv': tsv(('function', 'bytes', 'name_words', 'decoded_here'), [
             ('0x%x' % a, b, c, 'yes' if a in {x[0] for x in BODIES} else 'no') for a, b, c in result['scan']]),
         'range.tsv': tsv(('function', 'start', 'tag', 'word', 'reader_pos'), result['range']),
-        'summary.json': json.dumps(s, indent=2, sort_keys=True) + '\n',
-        'measure.json': json.dumps(measure, indent=2, sort_keys=True) + '\n',
+        'summary.json': json.dumps(s, indent=2, sort_keys=True, allow_nan=False) + '\n',
+        'measure.json': json.dumps(measure, indent=2, sort_keys=True, allow_nan=False) + '\n',
     }
 
 
@@ -937,7 +937,7 @@ def main(argv=None):
     s = result['summary']
     if not s['reconstruction_matches_all'] or s['negative_detected'] != s['negative_controls']:
         print('reconstruction or negative controls failed', file=sys.stderr)
-        print(json.dumps(s, indent=1, sort_keys=True), file=sys.stderr)
+        print(json.dumps(s, indent=1, sort_keys=True, allow_nan=False), file=sys.stderr)
         return 1
     out = Path(args.out)
     if not out.is_absolute():
