@@ -228,7 +228,7 @@ def rebuild(nat, write):
         require(rejected(verify_body, native, start, size, rows, body, refs), "source control matched")
         sizes[hex(start)] = len(body)
     result, code = report(nat, a, dict(edit=list(CONTROL), sizes=sizes))
-    for name, text in (("records.json", json.dumps(result, indent=1) + "\n"), ("rebuilt.hex", code.hex() + "\n")):
+    for name, text in (("records.json", json.dumps(result, indent=1, sort_keys=True) + "\n"), ("rebuilt.hex", code.hex() + "\n")):
         if write:
             (HERE / name).write_text(text)
         require((HERE / name).read_text() == text, f"{name} not reproduced")
