@@ -176,7 +176,7 @@ def shard(rep):
                          source_kind="GCC 13.3 libjemalloc_pic.a input sections placed by RE-002-node115-jemalloc-source-link (rust-lld probe link)",
                          boundary_basis="Part of the jemalloc %s output (placed input sections, compared byte for byte) that no earlier data window covers; every R_X86_64_64 field of the objects is R_X86_64_RELATIVE in #115 with the addend the source link computes" % w["section"],
                          evidence=REL(HERE / "records.json"), relocations=dict(path=REL(HERE / "records.json"), pointer=["windows", i, "relocations"])))
-    return (json.dumps(dict(schema_version=1, windows=[], data_windows=rows), indent=1) + "\n").encode()
+    return (json.dumps(dict(schema_version=1, windows=[], data_windows=rows), indent=1, sort_keys=True) + "\n").encode()
 
 
 def offline():
@@ -223,7 +223,7 @@ def main():
               len(w["inputs"]), len(w["relocations"]), dict(Counter(r["how"] for r in w["relocations"])), w["alignment_fill"]))
     print("uncovered runs with input bytes (windows): %d, %d B; zero alignment-fill runs between earlier windows (not registered): %d, %d B" % (
         len(rep["windows"]), sum(w["size"] for w in rep["windows"]), len(rep["alignment_fill_runs"]), sum(r["size"] for r in rep["alignment_fill_runs"])))
-    outs = {HERE / "compiled.bin": blob, HERE / "records.json": (json.dumps(rep, indent=1) + "\n").encode(), SHARD: shard(rep)}
+    outs = {HERE / "compiled.bin": blob, HERE / "records.json": (json.dumps(rep, indent=1, sort_keys=True) + "\n").encode(), SHARD: shard(rep)}
     for path, raw in outs.items():
         if a.write:
             path.write_bytes(raw)
