@@ -32,7 +32,7 @@ def symbols(out, pattern, folder="obj"):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -76,7 +76,7 @@ def run(out):
     assert drop_ops[0x5630042].op_str == "eax, 0xffffff10"
     assert prior.target(drop_ops[0x563004a]) == 0x56301ba
     assert drop_ops[0x56301bf].mnemonic == "ret"
-    print(hex(a), "call sites", [hex(c) for c in callers], "drop", hex(DROP))
+    print(hex(a), "call sites", [hex(c) for c in callers], "drop", hex(DROP), flush=True)
     sec = obj.get_section(sym["st_shndx"])
     raw = sec.data()
     assert sym["st_value"] == 0 and sym["st_size"] == len(raw) == end-a
@@ -107,7 +107,7 @@ def run(out):
     native = read(a, end-a)
     exception = read(lsda, len(table)) if lsda else b""
     metrics = check(a, raw, fields, table, native, exception)
-    print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table))
+    print(hex(a), hex(end), sha(raw), metrics, "LSDA", len(table), flush=True)
     cases = [(0, "instruction"), (None, "extent")] + [(-1, "exception table")] * bool(lsda)
     cases.extend((r["offset"], "destination") for r in fields)
     for pos, reason in cases:
@@ -124,9 +124,9 @@ def run(out):
             assert str(e) == reason
         else:
             raise AssertionError("accepted corruption")
-    print("rejected", len(cases), "mutations")
+    print("rejected", len(cases), "mutations", flush=True)
     assert fields[0]["symbol"] == fields[3]["symbol"]
-    print("stand-in error drop 233 vs 842, excluded")
+    print("stand-in error drop 233 vs 842, excluded", flush=True)
     other, control, _ = candidate("control")
     bad = other.get_section(control["st_shndx"]).data()
     assert len(bad) == len(raw) == control["st_size"]
@@ -137,14 +137,14 @@ def run(out):
         assert struct.unpack_from("<I", bad, pos)[0] == 10000
     for n in (9999, 10000, 10001, 2**64-1):
         assert (n < 10001) == (n <= 10000)
-        print(n, "target continues", n < 10001, "control continues", n < 10000)
+        print(n, "target continues", n < 10001, "control continues", n < 10000, flush=True)
     try:
         check(a, bad, fields, table, native, exception)
     except AssertionError as error:
         assert str(error) == "instruction"
     else:
         raise AssertionError("accepted lower limit")
-    print("lower limit rejected", [hex(i) for i in diff], sha(bad))
+    print("lower limit rejected", [hex(i) for i in diff], sha(bad), flush=True)
     rows = [dict(start=a, end=end, fde=fde["fde"], source_offset=0, symbol=sym.name,
                  target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics,
                  relocations=fields, lsda_va=lsda, lsda=table.hex(), parents=PARENTS, calls=callers,
