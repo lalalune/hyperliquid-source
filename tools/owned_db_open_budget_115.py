@@ -286,5 +286,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except (OSError, ValueError, struct.error) as error:
-        print(f"owned_db_open_budget_115: {error}", file=sys.stderr)
+        print(f"owned_db_open_budget_115: {error}", file=sys.stderr, flush=True)
         raise SystemExit(1)
