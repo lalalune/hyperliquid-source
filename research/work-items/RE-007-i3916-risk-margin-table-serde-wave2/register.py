@@ -71,9 +71,9 @@ def main() -> None:
 
     if isinstance(shard_data, dict):
         shard_data["windows"] = windows
-        SHARD.write_text(json.dumps(shard_data, indent=2) + "\n")
+        SHARD.write_text(json.dumps(shard_data, indent=2, sort_keys=True) + "\n")
     else:
-        SHARD.write_text(json.dumps(windows, indent=2) + "\n")
+        SHARD.write_text(json.dumps(windows, indent=2, sort_keys=True) + "\n")
     print(f"REGISTERED_OK: added {added} windows into {SHARD.relative_to(ROOT)}")
 
 
