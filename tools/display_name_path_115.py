@@ -17,6 +17,26 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -374,7 +394,7 @@ def relocations(image):
 
 
 def name_at(image, relocs, entry):
-    row = relocs.get(entry)
+    row = _get_strict(relocs, entry)
     if row is None or row[0] != 8 or row[1] != 0 or row[2] < 0:
         raise ValueError('name pointer lacks a relative relocation')
     pointer = row[2]
@@ -393,7 +413,7 @@ def frames(image):
     by_index = {row['start']: row for row in index}
     result = {}
     for role, va in FUNCTIONS:
-        found = by_start.get(va, [])
+        found = _get_strict(by_start, va, [])
         if len(found) != 1 or va not in by_index or found[0]['fde'] != by_index[va]['fde']:
             raise ValueError('selected function lacks a unique indexed FDE: ' + role)
         item = found[0]
