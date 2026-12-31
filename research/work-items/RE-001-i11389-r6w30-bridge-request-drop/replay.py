@@ -126,6 +126,6 @@ def main():
           'tests':test_log,'new_registered_windows':0,'full_scope_gate_changes':0}
         saved=PACKET/'results.json'
         if saved.exists(): require(json.loads(saved.read_text())==result,'saved results drift')
-        print(json.dumps(result,indent=2))
+        print(json.dumps(result,indent=2), flush=True)
 
 if __name__=='__main__':main()
