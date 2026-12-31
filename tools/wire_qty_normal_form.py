@@ -13,6 +13,23 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _is_dir_strict(value):
+    """value.is_dir() refusing an empty path.
+
+    A path that silently collapsed to "" becomes Path(".") (no
+    parts), and Path(".").is_dir() is True for the current
+    directory, so an empty packet/output directory passes the
+    existence check and the caller reads or writes the current
+    directory itself instead of failing where the empty path was
+    supplied. Reject a path with no parts; every other call
+    delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent current-directory target")
+    return value.is_dir()
+
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-wire-qty-normal-form'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -331,7 +348,7 @@ def analyze(data):
 def generate(binary,output):
     _require(isinstance(binary,Path) and isinstance(output,Path),
              'binary and output must be paths')
-    _require(not output.exists() or output.is_dir(),
+    _require(not output.exists() or _is_dir_strict(output),
              'output exists and is not a directory')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
