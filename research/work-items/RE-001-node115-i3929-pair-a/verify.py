@@ -326,8 +326,8 @@ entry.update(source=dict(path=str(packet/"placed.bin"), encoding="binary", offse
              evidence=str(packet/"records.json"), relocations=None, unwind=proof,
              prior_candidate=old)
 shard = dict(schema_version=1, windows=[entry])
-for name, data in [("records.json", (json.dumps(record, indent=2)+"\n").encode()), ("reader.bin", raw),
-                   ("placed.bin", linked), ("candidate.json", (json.dumps(shard, indent=2)+"\n").encode())]:
+for name, data in [("records.json", (json.dumps(record, indent=2, sort_keys=True)+"\n").encode()), ("reader.bin", raw),
+                   ("placed.bin", linked), ("candidate.json", (json.dumps(shard, indent=2, sort_keys=True)+"\n").encode())]:
     if sys.argv[1:]:
         (here/name).write_bytes(data)
     assert (here/name).read_bytes() == data, name
