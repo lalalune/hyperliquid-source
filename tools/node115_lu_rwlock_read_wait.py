@@ -60,6 +60,26 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 TOOL = Path(__file__).resolve()
 ROOT = TOOL.parents[1]
@@ -1450,7 +1470,7 @@ def _validate_tables():
         _int(line, "Location line", 1, _U64)
         _int(col, "Location col", 1, _U64)
         _text(path, "Location path")
-        if len(path) != length or GOT_ADDENDS.get(slot) != addend:
+        if len(path) != length or _get_strict(GOT_ADDENDS, slot) != addend:
             raise ValueError("LOCATION_RECORDS table is not exact")
     if (type(MANIFEST_NAMES) is not list or len(MANIFEST_NAMES) != 8
             or len(set(MANIFEST_NAMES)) != 8 or any(
@@ -1547,7 +1567,7 @@ def _validate_records(rec):
     _exact_keys(rec, list(EXPECTED_RECORDS), "records")
     if rec != EXPECTED_RECORDS:
         for key in EXPECTED_RECORDS:
-            if rec.get(key) != EXPECTED_RECORDS[key]:
+            if _get_strict(rec, key) != EXPECTED_RECORDS[key]:
                 raise ValueError("records.json %s is not exact" % key)
         raise ValueError("records.json is not exact")
     return rec
@@ -1627,7 +1647,7 @@ def _check_packet(packet, hex_path=None, records_path=None):
         for row in rows:
             if row[2] == "lock":
                 verb = row[3].split(" ", 1)[0]
-                lock_counts[verb] = lock_counts.get(verb, 0) + 1
+                lock_counts[verb] = _get_strict(lock_counts, verb, 0) + 1
         _require(lock_counts == {"cmpxchg": 4, "xadd": 5, "and": 1,
                                  "dec": 2},
                  "%s lock sites are not exact: %s" % (name, lock_counts))
@@ -1711,12 +1731,12 @@ def main():
         if len(relmap) != EXPECT_RELA:
             raise ValueError("rela.dyn entry count is not exact")
         for slot, target in GOT_ADDENDS.items():
-            if relmap.get(slot) != format(target, "x"):
+            if _get_strict(relmap, slot) != format(target, "x"):
                 raise ValueError("GOT slot %#x does not name %#x"
                                  % (slot, target))
         imports = _got_imports(data)
         for slot, symbol in GOT_IMPORTS.items():
-            if imports.get(slot) != symbol:
+            if _get_strict(imports, slot) != symbol:
                 raise ValueError("GOT slot %#x is not the %s import"
                                  % (slot, symbol))
         text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
