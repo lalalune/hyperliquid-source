@@ -207,7 +207,7 @@ def main():
             record['changed_instructions'] = controls(t, name, result)
             runs.append((body, record))
         require(runs[0] == runs[1], 'build drift')
-    for file, data in [('schedule.bin', body), ('schedule.json', (json.dumps(record, indent=1)+'\n').encode())]:
+    for file, data in [('schedule.bin', body), ('schedule.json', (json.dumps(record, indent=1, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/file).write_bytes(data)
         require((HERE/file).read_bytes() == data, file)
