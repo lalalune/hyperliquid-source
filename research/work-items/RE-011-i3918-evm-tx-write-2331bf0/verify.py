@@ -33,6 +33,15 @@ CALLS = dict(map=0x25e7670, array=0x25e7940, key=0x25e8750, chain=0x2967a00,
              authorizations=0x233bc40)
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def check(ok, message):
     if not ok:
         raise ValueError(message)
@@ -152,7 +161,7 @@ def main():
               r['raw_equal'], 'relocations', len(r['relocations']), 'non-reloc diffs 0')
     print('distinct destinations', len(report['bindings']))
     controls(node, src)
-    check(report == json.loads((HERE / 'records.json').read_text()), 'records changed')
+    check(report == json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_221_0104), 'records changed')
     check(bodies == (HERE / 'bodies.bin').read_bytes(), 'object bytes changed')
     print('rebuild matches records and unmodified object bodies')
 
