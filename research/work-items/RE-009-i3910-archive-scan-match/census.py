@@ -283,7 +283,7 @@ def main():
         raw = bytes.fromhex(body.read_text())
         obj = json.loads(record.read_text())["source"]
     placed, result = report(raw, obj)
-    for file, text in ((body, raw.hex()), (bound, placed.hex()), (record, json.dumps(result, indent=2))):
+    for file, text in ((body, raw.hex()), (bound, placed.hex()), (record, json.dumps(result, indent=2, sort_keys=True))):
         if args.record:
             file.write_text(text + "\n")
         require(file.read_text() == text + "\n", "retained result " + file.name)
