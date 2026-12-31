@@ -334,8 +334,8 @@ def main():
     shard = replay(native, doc, bodies)
     if args.half_limit:
         half_limit(native, args.half_limit, doc)
-    for path, data in ((records, (json.dumps(doc, indent=2) + "\n").encode()), (objects_file, bodies),
-                       (SHARD, (json.dumps(shard, indent=2) + "\n").encode())):
+    for path, data in ((records, (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()), (objects_file, bodies),
+                       (SHARD, (json.dumps(shard, indent=2, sort_keys=True) + "\n").encode())):
         if args.write:
             path.write_bytes(data)
         if path == SHARD:
