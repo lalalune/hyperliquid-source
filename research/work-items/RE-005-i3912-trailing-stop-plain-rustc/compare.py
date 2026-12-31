@@ -127,7 +127,7 @@ def bind(node, record, destinations):
 
 
 def frame_json(f):
-    return json.loads(json.dumps({k: f[k] for k in FIELDS}, default=lambda b: b.hex()))
+    return json.loads(json.dumps({k: f[k] for k in FIELDS}, default=lambda b: b.hex(), sort_keys=True))
 
 
 def verify(node, record, body):
@@ -166,7 +166,7 @@ def controls(node, record, body):
             count += 1
             return
         raise SystemExit('a control was accepted')
-    copy = lambda: json.loads(json.dumps(record))  # noqa: E731
+    copy = lambda: json.loads(json.dumps(record, sort_keys=True))  # noqa: E731
     masked = {r['offset'] + k for r in record['relocations'] for k in range(4)}
     target = node.read(record['start'], record['end'] - record['start'])
     for i in range(0, len(body)):
@@ -330,7 +330,7 @@ def main():
         data = b''.join(body for _, body in built)
         if args.write and not k:
             (HERE / 'body.bin').write_bytes(data)
-            (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=SHA, records=[r for r, _ in built]), indent=1) + '\n')
+            (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=SHA, records=[r for r, _ in built]), indent=1, sort_keys=True) + '\n')
         stored = json.loads((HERE / 'records.json').read_text())['records']
         require([r for r, _ in built] == stored and data == (HERE / 'body.bin').read_bytes(), f'build {k + 1} differs from the stored records')
         print(f'build {k + 1}: the same bodies and records')
