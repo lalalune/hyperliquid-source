@@ -109,7 +109,7 @@ def reproduce(image):
         "locations": {hex(a): image.location(a, image.relative()) for a in locs},
         "mutations": controls,
     }
-    return {"vectors.tsv": poll, "selector.tsv": selector, "summary.json": json.dumps(info, indent=2)+"\n"}
+    return {"vectors.tsv": poll, "selector.tsv": selector, "summary.json": json.dumps(info, indent=2, sort_keys=True)+"\n"}
 
 
 def main():
