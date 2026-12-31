@@ -25,6 +25,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -379,7 +399,7 @@ class Machine:
         fail(f"write outside writable regions at {at:#x}")
 
     def fetch(self, va):
-        form = self.cache.get(va)
+        form = _get_strict(self.cache, va)
         if form is None:
             code = bytearray(self.image.code(va, 16))
             for i in range(16):
@@ -1369,9 +1389,9 @@ def model(c, mut=frozenset()):
     else:
         ret = None
         out = w.sstore(a, c["key"], c["new"], c["skip"])
-    st = w.storage.get(a)
+    st = _get_strict(w.storage, a)
     return {"ret": ret, "out": out, "events": w.events, "journal": tuple(w.journal), "jcap": w.cap,
-            "status": w.status.get(a), "storage": canon_storage(st) if st is not None else None}
+            "status": _get_strict(w.status, a), "storage": canon_storage(st) if st is not None else None}
 
 
 # ---------------------------------------------------------------- harness
@@ -1601,8 +1621,8 @@ def compare(c, want, got):
         return False
     if c["fn"] == "sstore":
         o = want["out"]
-        full = {k: o.get(k, OUT_FILL) for k in range(0x61)}
-        gfull = {k: got["out"].get(k, OUT_FILL) for k in range(0x61)}
+        full = {k: _get_strict(o, k, OUT_FILL) for k in range(0x61)}
+        gfull = {k: _get_strict(got["out"], k, OUT_FILL) for k in range(0x61)}
         if full != gfull or not got["out_tail_ok"]:
             return False
     return got["regs_ok"] and got["rest_ok"]
@@ -1950,7 +1970,7 @@ def outcome(c, got):
         dl = got["ret"][0]
         head = ["warm", "cold", "skipped"][dl] if dl in (0, 1, 2) else f"dl{dl}"
     else:
-        r = got["out"].get(0x60, OUT_FILL)
+        r = _get_strict(got["out"], 0x60, OUT_FILL)
         head = "fail" if r == 2 else ("cold" if r == 1 else "warm")
     return f"{head}/j{tags or '-'}/{'+'.join(names) or '-'}"
 
@@ -1977,7 +1997,7 @@ def generate(out):
                    f"journal={len(got['journal'])}/{got['jcap']},status={got['status']},"
                    f"storage={hashlib.sha256(repr(st).encode()).hexdigest()[:12] if st else '-'}")
         ev = event_text(got.get("events", []))
-        classes[f"{fam}:{oc}"] = classes.get(f"{fam}:{oc}", 0) + 1
+        classes[f"{fam}:{oc}"] = _get_strict(classes, f"{fam}:{oc}", 0) + 1
         lines.append(f"{fam}\t{i}\t{inp}\t{oc}\t{ev}\t{res}\t{'yes' if ok else 'NO'}")
     (out / "cases.tsv").write_text("\n".join(lines) + "\n")
     (out / "outcome-classes.tsv").write_text(
