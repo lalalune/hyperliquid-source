@@ -26,7 +26,7 @@ def digest(body):
 def target():
     with open('artifacts/node/115/hl-node', 'rb') as f:
         check(hashlib.file_digest(f, 'sha256').hexdigest() == SHA, 'target')
-        print('RE-001 #3914 node #115', SHA)
+        print('RE-001 #3914 node #115', SHA, flush=True)
         elf = ELFFile(f)
         text = elf.get_section_by_name('.text')
         check(text['sh_addr'] - text['sh_offset'] == 4096, 'text mapping')
@@ -41,7 +41,7 @@ def target():
             check(f.read(8)[4:] == bytes(4), 'CIE')
             f.seek(va - 4096)
             body = f.read(size)
-            print('FDE', hex(off), record.hex(), hex(va), size, digest(body))
+            print('FDE', hex(off), record.hex(), hex(va), size, digest(body), flush=True)
             bodies.append(body)
         return bodies
 
@@ -63,7 +63,7 @@ def build(src, level):
             sections = [s for s in ELFFile(obj).iter_sections()
                         if s.name.startswith('.text.')]
             for s in sections:
-                print(s.name, len(s.data()), digest(s.data()))
+                print(s.name, len(s.data()), digest(s.data()), flush=True)
             return next(s.data() for s in sections if s.name == '.text.join')
 
 
@@ -80,7 +80,7 @@ def compare(body, obj):
         check(start in a and end in a and pos in b and pos+n in b, 'alignment')
         left = body[start-BASE:end-BASE]
         right = obj[pos:pos+n]
-        print(hex(start), hex(pos), n, left.hex(), right.hex(), left == right)
+        print(hex(start), hex(pos), n, left.hex(), right.hex(), left == right, flush=True)
         check(left == right, 'raw run')
     # Every non-padding instruction of the inline tree descent, including
     # both leaf misses, translated to the corresponding loop or hit block.
@@ -97,7 +97,7 @@ def compare(body, obj):
     before = scan(a, 0x369337a, 0x36933f7, edges)
     after = scan(b, 0x1db, 0x257, {i:i for i in edges.values()})
     check(before == after, 'tree descent')
-    print('tree instructions', len(before), 'equal after branch mapping and nop removal')
+    print('tree instructions', len(before), 'equal after branch mapping and nop removal', flush=True)
 
 
 body, tree, ring = target()
@@ -109,20 +109,20 @@ for data, va, pcs in [(body, BASE, None),
         pcs = [pc for pc, (m, _) in rows.items() if m == 'call']
         check([rows[p][1] for p in pcs[:3]] == ['0x37ccd60','0x455b7b0','0x4215360'], 'calls')
     for pc in pcs:
-        print(hex(pc), *rows[pc])
+        print(hex(pc), *rows[pc], flush=True)
 src = (HERE / 'probe.rs').read_text()
-print('opt 3')
+print('opt 3', flush=True)
 initial = build(src, '3')
-print('opt 2')
+print('opt 2', flush=True)
 obj = build(src, '2')
 check(build(src, '2') == obj, 'repeat')
 for label, code in [('opt3', initial), ('opt2', obj)]:
-    print(label, 'complete body equality', code == body)
-    print(label, 'runs present', [body[a-BASE:b-BASE] in code for a,b,p in runs])
+    print(label, 'complete body equality', code == body, flush=True)
+    print(label, 'runs present', [body[a-BASE:b-BASE] in code for a,b,p in runs], flush=True)
 compare(body, obj)
 for old, new, index in [('u64; 22','u64; 21',0), ('u64; 4','u64; 5',1),
                         ('Key = u64','Key = i64',2)]:
     bad = build(src.replace(old, new), '2')
     lo, hi, _ = runs[index]
     check(body[lo-BASE:hi-BASE] not in bad, new)
-    print(new, 'lost', hex(lo))
+    print(new, 'lost', hex(lo), flush=True)
