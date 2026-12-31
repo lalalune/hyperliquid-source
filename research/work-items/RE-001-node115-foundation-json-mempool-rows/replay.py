@@ -97,7 +97,7 @@ def compare(t, target, frames, directory):
     code = target.body(0x37725a0)
     seq = census.byte_progress.compare(other[1], code, census.rows_for(other))
     assert seq['relocation_qualified']
-    print('uncredited sequence', hex(0x37725a0), digest(other[1]), seq['raw_equal_bytes'], len(code))
+    print('uncredited sequence', hex(0x37725a0), digest(other[1]), seq['raw_equal_bytes'], len(code), flush=True)
     pool, windows = bytearray(), []
     for a, (key, model, wire, method, caller, site, *_) in CASES.items():
         obj, fn = rows[a]
@@ -150,9 +150,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         pos = rel[2]['offset']
         for idx in (1, 4):
@@ -162,7 +162,7 @@ def compare(t, target, frames, directory):
             try:
                 resolve(t, a, wrong, rel)
             except AssertionError:
-                print('rejected alternate reader', hex(EXPECTED[a][idx]), 'at', hex(a+pos))
+                print('rejected alternate reader', hex(EXPECTED[a][idx]), 'at', hex(a+pos), flush=True)
             else:
                 raise AssertionError('accepted incorrect reader')
         for r in rel:
@@ -203,7 +203,7 @@ def edges(t, target):
         (0x38afc60, 0x38afd90, 0x3d85960),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
 
     for site in (0x3d42c57, 0x3d42c7d):
         assert (site-6, 6, 'mov', 'r8d, 0x14') in ins(0x3d42be0)
@@ -211,13 +211,13 @@ def edges(t, target):
                    for p, l, op, arg in ins(0x3d42be0))
         slot = site + 6 + struct.unpack('<i', t.read(site+2, 4))[0]
         assert slot == 0x64e1e48 and t.rel[slot] == 0x167a9c0
-        print(hex(site), '20-byte key via', hex(slot), hex(t.rel[slot]))
+        print(hex(site), '20-byte key via', hex(slot), hex(t.rel[slot]), flush=True)
     site = 0x3f64a59
     assert any(p == site and l == 6 and op == 'call' and 'rip' in arg
                for p, l, op, arg in ins(0x3f64890))
     slot = site + 6 + struct.unpack('<i', t.read(site+2, 4))[0]
     assert slot == 0x64e22b8 and t.rel[slot] == 0x176d6c0
-    print(hex(site), 'calls through', hex(slot), hex(t.rel[slot]))
+    print(hex(site), 'calls through', hex(slot), hex(t.rel[slot]), flush=True)
     for base, site, text in [
         (0x4038740, 0x4038d6c, b'address_to_txs'),
         (0x4038740, 0x4039182, b'struct Mempool with 2 elements'),
@@ -228,7 +228,7 @@ def edges(t, target):
         assert any(p == site and op == 'lea' and 'rip' in arg for p, _, op, arg in ins(base))
         value = site + 7 + struct.unpack('<i', t.read(site+3, 4))[0]
         assert t.read(t.rel.get(value, value), len(text)) == text, hex(site)
-        print(hex(site), hex(t.rel.get(value, value)), text.decode())
+        print(hex(site), hex(t.rel.get(value, value)), text.decode(), flush=True)
     for a, site, op, arg in [
         (START, 0x375d2a0, 'cmp', 'rsi, 0x3a'),
         (START, 0x375d2a4, 'jne', '0x375d41d'),
@@ -239,7 +239,7 @@ def edges(t, target):
         (0x38afc60, 0x38afcc0, 'imul', 'rdi, r14, 0x160'),
     ]:
         assert any(p == site and i == op and operand == arg for p, _, i, operand in ins(a)), hex(site)
-        print(hex(site), op, arg)
+        print(hex(site), op, arg, flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -250,7 +250,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -262,7 +262,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
