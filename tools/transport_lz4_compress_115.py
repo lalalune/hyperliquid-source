@@ -2383,13 +2383,13 @@ def main(argv=None):
     explained = sum(1 for _, name, _ in equivalent if name in EQUIVALENT_REASON)
     summary.update(negative_controls=len(controls), negative_detected=detected, row_chain_sha256_16=CHAIN.hexdigest()[:16])
     with open(out / "summary.json", "w", newline="\n") as handle:
-        json.dump(summary, handle, indent=1, sort_keys=True)
+        json.dump(summary, handle, indent=1, sort_keys=True, allow_nan=False)
         handle.write("\n")
     with open(out / "measure.json", "w", newline="\n") as handle:
         json.dump({"cases": summary["cases"], "negative_controls": len(controls), "negative_detected": detected,
-                   "equivalent": explained}, handle, indent=1, sort_keys=True)
+                   "equivalent": explained}, handle, indent=1, sort_keys=True, allow_nan=False)
         handle.write("\n")
-    print(json.dumps(summary, sort_keys=True))
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
 
 
 EQUIVALENT_REASON = {
