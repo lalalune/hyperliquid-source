@@ -930,6 +930,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
     args = ap.parse_args(argv)
+    if not Path(args.out).parts:
+        ap.error('--out must not be empty')
     total, bad, controls, detected = generate(args.out)
     print('cases %d mismatches %d controls %d detected %d' % (total, bad, controls, detected))
     return 0 if bad == 0 and controls == detected else 1
