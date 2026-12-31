@@ -343,7 +343,7 @@ def controls(state, expected_doc, expected_disassembly):
 def main():
     doc, disassembly, state = build()
     if "--record" in sys.argv:
-        (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
         (HERE / "disassembly.txt").write_text(disassembly)
     else:
         require(doc == json.loads((HERE / "records.json").read_text()), "records drift")
@@ -352,7 +352,7 @@ def main():
     print(json.dumps({"verified": doc["metrics"], "key": doc["type_inference"]["generic_key"],
                       "value": doc["type_inference"]["generic_value"],
                       "caller_key": doc["caller_observation"]["key_literal"],
-                      "target_sha256": SHA, "captured_binary_executed": False}, indent=2))
+                      "target_sha256": SHA, "captured_binary_executed": False}, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
