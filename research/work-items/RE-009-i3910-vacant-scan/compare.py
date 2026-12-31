@@ -209,7 +209,7 @@ if __name__=="__main__":
     args=ap.parse_args()
     print("RE-009 #3910 Linux x86-64 node #115",SHA)
     records={name:check(args.build/name,name,case) for name,case in CASES.items()}
-    text=json.dumps(dict(node_sha256=SHA,records=records),indent=2)+"\n"
+    text=json.dumps(dict(node_sha256=SHA,records=records),indent=2, sort_keys=True)+"\n"
     path=HERE/"records.json"
     if args.write:
         path.write_text(text)
