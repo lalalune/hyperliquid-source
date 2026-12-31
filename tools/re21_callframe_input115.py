@@ -806,6 +806,8 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--legacy', type=Path, help='optional digest-checked node 94 for historical key cross-check')
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     data = verified_bytes(ROOT / TARGET, TARGET_SHA256)
     legacy_result = check_legacy(args.legacy, data) if args.legacy else None
     summary = generate(data, args.out)
