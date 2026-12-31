@@ -693,13 +693,13 @@ def main() -> None:
                     if comp1 != comp2 or bodies1 != bodies2:
                         raise RuntimeError("double-build nondeterminism detected")
             BODIES_PATH.write_bytes(bodies1)
-            COMPARISON_PATH.write_text(json.dumps(comp1, indent=2) + "\n", encoding="utf-8")
+            COMPARISON_PATH.write_text(json.dumps(comp1, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             write_manifest()
-            print(json.dumps({"mode": "build", "double_build": args.double_build, "summary": comp1["summary"], "negative_controls": neg}, indent=2))
+            print(json.dumps({"mode": "build", "double_build": args.double_build, "summary": comp1["summary"], "negative_controls": neg}, indent=2, sort_keys=True))
             return
 
     res = verify_pinned(ctx)
-    print(json.dumps({"mode": "verify", **res}, indent=2))
+    print(json.dumps({"mode": "verify", **res}, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
