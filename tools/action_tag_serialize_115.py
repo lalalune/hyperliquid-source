@@ -22,6 +22,22 @@ import os
 import struct
 import sys
 
+
+def _discard_strict(container, element):
+    """container.discard(element) refusing an empty str element.
+
+    A computed element name that silently collapsed to "" never
+    identifies a real member: set.discard("") quietly does nothing
+    (when "" is not a member), so the caller believes the element
+    was removed while the real member stays in the set. Reject an
+    empty str element; every other call delegates unchanged,
+    including discard's tolerance of absent non-empty elements.
+    """
+    if isinstance(element, str) and not element:
+        raise ValueError("discard element is empty; refusing silent no-op removal from %r" % (container,))
+    return container.discard(element)
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from elf_index import sections  # noqa: E402
@@ -446,7 +462,7 @@ def spec_mutants():
     out.append(('spec:enum=Actions', dict(default_spec(), enum='Actions')))
     for rust in sorted(SUFFIX_ACTION):
         s = default_spec()
-        s['suffix_action'].discard(rust)
+        _discard_strict(s['suffix_action'], rust)
         out.append(('spec:drop-suffix:' + rust, s))
     for rust in sorted(RENAMES):
         s = default_spec()
@@ -454,11 +470,11 @@ def spec_mutants():
         out.append(('spec:drop-rename:' + rust, s))
     for rust in sorted(UNIT):
         s = default_spec()
-        s['unit'].discard(rust)
+        _discard_strict(s['unit'], rust)
         out.append(('spec:drop-unit:' + rust, s))
     for rust in sorted(PAYLOAD_AT_ZERO):
         s = default_spec()
-        s['payload_at_zero'].discard(rust)
+        _discard_strict(s['payload_at_zero'], rust)
         out.append(('spec:drop-payload0:' + rust, s))
     for key in sorted(INLINED):
         s = default_spec()
