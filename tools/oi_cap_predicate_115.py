@@ -19,6 +19,18 @@ import re
 import struct
 import sys
 
+
+def _exact_get(value, key, *default):
+    # dict.get(key, default) silently substitutes the
+    # default for a missing field, so a record missing a
+    # field reads as a record holding the default instead
+    # of refusing like any other malformed record.
+    try:
+        return value[key]
+    except (KeyError, IndexError, TypeError) as exc:
+        raise ValueError('record is missing exact field %r' % (key,)) from exc
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -1769,7 +1781,7 @@ def threshold(value, bug=None):
 def lookup(table, key):
     if type(table) is not dict or type(key) is not int or not 0 <= key <= MASK[8]:
         raise ValueError('lookup requires exact dict table and exact int qword key')
-    return table.get(key)
+    return _exact_get(table, key)
 
 
 def spec_fold(w, pos, length, init, cache, bug=None):
