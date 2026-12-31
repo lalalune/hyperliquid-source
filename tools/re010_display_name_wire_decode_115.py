@@ -213,7 +213,7 @@ def generate(binary, out):
     data = binary.read_bytes()
     summary, edges, functions, windows, data, secs = extract(data)
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n', newline="\n")
     write_tsv(out / 'edges.tsv', ['edge', 'from', 'to', 'observation'], edges)
     write_tsv(out / 'functions.tsv', ['role', 'start_va', 'end_va', 'fde_extent_bytes', 'body_sha256'], functions)
     win_rows = []
@@ -224,7 +224,7 @@ def generate(binary, out):
     manifest = []
     for path in sorted(p for p in out.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256'):
         manifest.append(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}')
-    (out / 'MANIFEST.sha256').write_text('\n'.join(manifest) + '\n')
+    (out / 'MANIFEST.sha256').write_text('\n'.join(manifest) + '\n', newline="\n")
     return summary
 
 
