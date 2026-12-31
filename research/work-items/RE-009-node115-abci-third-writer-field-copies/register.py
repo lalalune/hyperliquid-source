@@ -20,9 +20,9 @@ for i, r in enumerate(recs):
     W.append(w)
 W.sort(key=lambda x: x["start"])
 raw = open(P).read()
-open(P, "w").write(json.dumps(d, indent=1, ensure_ascii=False) + "\n" if raw.startswith("{\n") else json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n")
+open(P, "w").write(json.dumps(d, indent=1, ensure_ascii=False, sort_keys=True) + "\n" if raw.startswith("{\n") else json.dumps(d, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 M = "research/byte-windows.json"
 m = json.load(open(M))
 m["evidence_sha256"][D + "/compiled.json"] = hashlib.sha256(open(D + "/compiled.json", "rb").read()).hexdigest()
-open(M, "w").write(json.dumps(m, separators=(",", ":"), ensure_ascii=False) + "\n")
+open(M, "w").write(json.dumps(m, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 print("ok", len(recs), "windows", sum(r["end"] - r["start"] for r in recs), "B")
