@@ -59,6 +59,26 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 SLUG = "RE-001-node115-lu-opt-hpa-sec-leaves"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1461,9 +1481,9 @@ def main():
         except ValueError:
             tile_ok = False
         check(tile_ok, "%s: objdump exhibit tiles handler exactly" % name)
-        check(fdes.get(s) == e["size"],
+        check(_get_strict(fdes, s) == e["size"],
               "%s: eh_frame size %s != %d" % (
-                  name, fdes.get(s), e["size"]))
+                  name, _get_strict(fdes, s), e["size"]))
         txt = "\n".join(lines)
         entry = [l for l in lines if INSN_RE.match(l) and
                  int(INSN_RE.match(l).group(1), 16) == s]
@@ -1525,9 +1545,9 @@ def main():
     for leaf in records["leaves"]:
         node = int(leaf["node"], 16)
         handler = int(leaf["handler"].split("..")[0], 16)
-        check(rela.get(node + 0x20) == handler,
+        check(_get_strict(rela, node + 0x20) == handler,
               "%s: node+0x20 addend != handler" % leaf["leaf"])
-        nameva = rela.get(node + 0x08)
+        nameva = _get_strict(rela, node + 0x08)
         try:
             name_ok = nameva is not None and cstr(nameva) == \
                 leaf["leaf"].split("/", 1)[1]
@@ -1535,7 +1555,7 @@ def main():
             name_ok = False
         check(name_ok, "%s: node+0x08 name mismatch" % leaf["leaf"])
         slot = 0x64de2e0 + leaf["opt_children_group"] * 40 + 32
-        check(rela.get(slot) == handler,
+        check(_get_strict(rela, slot) == handler,
               "%s: opt children group slot != handler" % leaf["leaf"])
         if prev_slot is not None:
             check(slot > prev_slot, "opt children slots out of order")
@@ -1558,7 +1578,7 @@ def main():
                         [EXHIBITS[n][0] for n in EXHIBIT_NAMES])
     for leaf in records["leaves"]:
         handler = int(leaf["handler"].split("..")[0], 16)
-        check(census.get(handler) == 0,
+        check(_get_strict(census, handler) == 0,
               "%s: direct E8 entry found" % leaf["leaf"])
 
     # 6. Disjointness against prior claimed ranges.
