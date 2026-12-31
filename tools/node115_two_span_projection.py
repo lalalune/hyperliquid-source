@@ -226,9 +226,9 @@ def produce(out, target=TARGET):
     out.mkdir(parents=True, exist_ok=True)
     files = {'README.md': readme(r), 'records.json': json.dumps(r, indent=2) + '\n', 'verify.py': VERIFY}
     for name, content in files.items():
-        (out / name).write_text(content, encoding='utf-8')
+        (out / name).write_text(content, encoding='utf-8', newline="\n")
     manifest = ''.join(hashlib.sha256(files[n].encode()).hexdigest() + '  ' + n + '\n' for n in files)
-    (out / 'MANIFEST.sha256').write_text(manifest, encoding='utf-8')
+    (out / 'MANIFEST.sha256').write_text(manifest, encoding='utf-8', newline="\n")
     return r
 
 
