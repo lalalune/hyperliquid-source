@@ -20,7 +20,7 @@ def reject(f):
  raise AssertionError('negative control accepted')
 def run(args):
  out=subprocess.check_output(args,text=True,stderr=subprocess.STDOUT)
- print(out,end='');return out
+ print(out,end='', flush=True);return out
 raw=(ROOT/'artifacts/node/115/hl-node').read_bytes()
 need(sha(raw)==SHA,'artifact digest')
 e=ELFFile(io.BytesIO(raw))
@@ -35,11 +35,11 @@ for r in expected['functions']:
  need(n==r['length'] and sha(at(a,n))==r['sha256'],'function body/FDE identity')
  need(f.offset==r['fde_offset'] and f.cie.offset==r['cie_offset'],'FDE/CIE identity')
  need(sha(at(e.get_section_by_name('.eh_frame')['sh_addr']+f.offset,f['length']+4))==r['fde_sha256'],'raw FDE')
- print('FUNCTION',json.dumps(r,sort_keys=True))
+ print('FUNCTION',json.dumps(r,sort_keys=True), flush=True)
 body=at(A,N)
 need(body.hex()==expected['body_hex'],'target body')
 ins=list(md.disasm(body,A));need(sum(x.size for x in ins)==N,'complete decode')
-for x in ins:print(f'{x.address:x}: {x.bytes.hex():24} {x.mnemonic} {x.op_str}'.rstrip())
+for x in ins:print(f'{x.address:x}: {x.bytes.hex():24} {x.mnemonic} {x.op_str}'.rstrip(), flush=True)
 def calls(b,rel):
  result={}
  for x in md.disasm(b,A):
@@ -47,11 +47,11 @@ def calls(b,rel):
    result[str(x.address-A)]=x.operands[0].imm if x.bytes[0]==0xe8 else rel[x.address+x.size+x.disp]
  return result
 need(calls(body,rr)==expected['calls'],'callee resolution')
-for off,dest in calls(body,rr).items(): print('CALL',off,hex(dest))
+for off,dest in calls(body,rr).items(): print('CALL',off,hex(dest), flush=True)
 loc=0x64bd6e0
 n,line,col=struct.unpack('<QII',at(loc+8,16));path=at(rr[loc],n).decode()
 need([path,line,col]==expected['panic_location'],'panic location')
-print('PANIC',path,line,col)
+print('PANIC',path,line,col, flush=True)
 # Validate the PLT identity using its decoded GOT slot and dynamic relocation.
 plt=next(md.disasm(at(0x63f0a50,6),0x63f0a50));slot=plt.address+plt.size+plt.disp
 rela=e.get_section_by_name('.rela.plt');sym=e.get_section(rela['sh_link'])
@@ -67,10 +67,10 @@ for x in ins:
  if x.bytes[0]==0xe8:b[x.address-A+1]^=1
  else:rel[x.address+x.size+x.disp]^=1
  reject(lambda:need(calls(b,rel)==expected['calls'],'call mutation'))
-print('CONTROLS: all body bit flips, truncation, extension and every call edge rejected')
+print('CONTROLS: all body bit flips, truncation, extension and every call edge rejected', flush=True)
 # A focused recorded coverage snapshot is evidence of the selection only, not a live credit claim.
 need(expected['coverage_selection']['overlaps']==[],'selection was uncovered')
-print('TOOLS',capstone.__version__,elftools.__version__)
+print('TOOLS',capstone.__version__,elftools.__version__, flush=True)
 run(['rustc','+1.95.0','-vV']);run(['objdump','--version'])
 with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as td:
  t=Path(td);src=t/'model.rs';src.write_text((P/'model.rs').read_text())
@@ -80,13 +80,13 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as td:
  need(objects[0]==objects[1],'two-build reproducibility')
  ce=ELFFile(io.BytesIO(objects[0]));s=next(s for s in ce.get_section_by_name('.symtab').iter_symbols() if s.name=='candidate')
  cb=ce.get_section(s['st_shndx']).data()[s['st_value']:s['st_value']+s['st_size']]
- print('COMPARISON',json.dumps({'target_bytes':N,'candidate_bytes':len(cb),'target_sha256':sha(body),'candidate_sha256':sha(cb),'raw_equal':body==cb,'normalization':[],'candidate_hex':cb.hex(),'positional_difference_offsets':[i for i,(a,b) in enumerate(zip(body,cb)) if a!=b]},sort_keys=True))
+ print('COMPARISON',json.dumps({'target_bytes':N,'candidate_bytes':len(cb),'target_sha256':sha(body),'candidate_sha256':sha(cb),'raw_equal':body==cb,'normalization':[],'candidate_hex':cb.hex(),'positional_difference_offsets':[i for i,(a,b) in enumerate(zip(body,cb)) if a!=b]},sort_keys=True), flush=True)
  run(['objdump','-dr','--disassemble=candidate',str(t/'model0.o')])
  def test(source,name):
   src.write_text(source);exe=t/name
   run(['rustc','+1.95.0','-O','--test',str(src),'-o',str(exe)])
   p=subprocess.run([str(exe),'--test-threads=1'],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-  print(name);print(p.stdout);return p.returncode
+  print(name, flush=True);print(p.stdout, flush=True);return p.returncode
  source=(P/'model.rs').read_text();need(test(source,'positive')==0,'Rust tests')
  mutants={
  'leaked_clone':source.replace('unsafe { reorder(slice, &mut handle); }','unsafe { reorder(slice, &mut handle); }\n        std::mem::forget(handle);'),
@@ -94,4 +94,4 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as td:
  'lost_allocation':source.replace('    items\n}', '    items.clone()\n}'),
  }
  for name,source in mutants.items():need(test(source,name)!=0,'source mutation accepted')
- print('PASS: static bindings; two identical objects; five positive tests; three rejected Rust mutants')
+ print('PASS: static bindings; two identical objects; five positive tests; three rejected Rust mutants', flush=True)
