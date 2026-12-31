@@ -174,7 +174,7 @@ def check_control(directory, image, row):
     code = image.read(start, image.fdes[start] - start)
     if start == VAULT:
         require(len(body) == sym["st_size"] == 342 and len(code) == 358, "member width")
-        print("narrower member", digest(body), len(body), "vs", len(code))
+        print("narrower member", digest(body), len(body), "vs", len(code), flush=True)
         return
     require(len(code) == len(body) == sym["st_size"], "negative extent")
     offsets = sorted(unit["relocs"][sec])
@@ -183,7 +183,7 @@ def check_control(directory, image, row):
     diffs = [i for i in range(len(body)) if i not in skip and body[i] != code[i]]
     require(diffs == [89, 101, 108], "token offsets")
     require(not model.same(dict(body=body.hex(), fields=row["relocations"]), code), "control")
-    print("moved set", digest(body), "unmasked differences", diffs)
+    print("moved set", digest(body), "unmasked differences", diffs, flush=True)
 
 
 def inspect(directory, image, frames):
@@ -215,13 +215,13 @@ def main():
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
-    print(model.SHA, "two builds", digest(body))
+    print(model.SHA, "two builds", digest(body), flush=True)
     for r in rows:
         print(hex(r["start"]), hex(r["end"]), "raw", r["raw_equal"], "/", r["end"]-r["start"],
-              "outside fields equal", r["outside"], "LSDA", r["unwind"].get("lsda_bytes"))
+              "outside fields equal", r["outside"], "LSDA", r["unwind"].get("lsda_bytes"), flush=True)
         for address, h in r["helpers"].items():
-            print(address, "helper extent", h["source_length"], "/", h["target_length"], "qualified" if "fields" in h else "open")
-    print("PASS contexts, operands, CFI, LSDA, every byte flipped, shift and both length controls")
+            print(address, "helper extent", h["source_length"], "/", h["target_length"], "qualified" if "fields" in h else "open", flush=True)
+    print("PASS contexts, operands, CFI, LSDA, every byte flipped, shift and both length controls", flush=True)
 
 
 if __name__ == "__main__":
