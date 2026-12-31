@@ -40,6 +40,22 @@ of an invocation leaves that invocation with no head copy to
 tear down.
 """
 
+
+def _discard_strict(container, element):
+    """container.discard(element) refusing an empty str element.
+
+    A computed element name that silently collapsed to "" never
+    identifies a real member: set.discard("") quietly does nothing
+    (when "" is not a member), so the caller believes the element
+    was removed while the real member stays in the set. Reject an
+    empty str element; every other call delegates unchanged,
+    including discard's tolerance of absent non-empty elements.
+    """
+    if isinstance(element, str) and not element:
+        raise ValueError("discard element is empty; refusing silent no-op removal from %r" % (container,))
+    return container.discard(element)
+
+
 MASK64 = (1 << 64) - 1
 
 def _exact(value, name):
@@ -184,7 +200,7 @@ def copy_list(head, nodes, link, alloc):
                 frames.pop()
                 if frame[5] != 0:
                     copies[frame[5]]["child"] = frame[2]
-                    active.discard(frame[6])
+                    _discard_strict(active, frame[6])
                 else:
                     head_copy = frame[2]
                 continue
@@ -223,7 +239,7 @@ def copy_list(head, nodes, link, alloc):
             if child != 0:
                 frames.append([child, set(), 0, 0, fresh, fresh, current])
             else:
-                active.discard(current)
+                _discard_strict(active, current)
     except BaseException as exc:
         # An allocator (or source check) raising
         # KeyboardInterrupt/SystemExit is not an allocation
