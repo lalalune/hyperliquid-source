@@ -255,7 +255,7 @@ def main():
     else:
         require(result == json.loads(dest.read_text()), 'measurement drift')
         require(evidence == json.loads(ep.read_text()), 'static evidence drift')
-    print(json.dumps(result['totals'], sort_keys=True))
+    print(json.dumps(result['totals'], sort_keys=True), flush=True)
 
 if __name__ == '__main__':
     main()
