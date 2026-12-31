@@ -228,6 +228,32 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+    def check(value, active=()):
+        if type(value) is str:
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires exact UTF-8 text') from None
+            return
+        if type(value) in (int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in active or len(active) > 100:
+                raise ValueError('render requires exact acyclic evidence')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active or len(active) > 100:
+                raise ValueError('render requires exact acyclic evidence')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(key)
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires exact evidence values')
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
