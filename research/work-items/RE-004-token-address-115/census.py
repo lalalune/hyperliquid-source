@@ -178,7 +178,7 @@ def main():
                   target_hex=target.hex(), placed_sha256=placed, relocations=rows,
                   support=support, masked_matches=twins, got=got, callers=callers, **metrics)
     data = dict(target_sha256=DIGEST, records=[record])
-    for file, payload in [("census.json", (json.dumps(data, indent=2)+"\n").encode()),
+    for file, payload in [("census.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()),
                           ("bodies.bin", body)]:
         if sys.argv[2:] == ["--generate"]:
             (HERE / file).write_bytes(payload)
