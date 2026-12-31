@@ -23,5 +23,5 @@ doc.update(windows_total=len(kept), bytes_total=sum(w["end"] - w["start"] for w 
            raw_equal_bytes=sum(w["raw_equal_bytes"] for w in kept), unique_bodies=len(where), windows=kept)
 doc["not_selected"]["left to another part list"] = len(drop)
 (HERE / "bodies.bin").write_bytes(new)
-(HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+(HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
 print("kept", len(kept), "windows", doc["bytes_total"], "bytes")
