@@ -10,7 +10,7 @@ with redirect_stdout(StringIO()):
     g = run_path(str(root/'i11358-referrer-tree-growth/replay.py'))
     u = run_path(str(root/'i11358-referrer-unwind-ownership/replay.py'))
 lib = u['lib']
-print(lib['digest'], lib['cs'].__version__)
+print(lib['digest'], lib['cs'].__version__, flush=True)
 for off in (0x402ff8, 0x40025c, 0x10a5b88-0xca6ed8):
     u['decode'](off)
 lib['frame'](0xca6ed8+0x5764c)
@@ -158,7 +158,7 @@ def check(tags,head,cap,fail,code):
         actual = trace(start,tags,head,cap,fail,code)
         suffix = [] if fail < 0 else ([('iterator',sp+320),('pending',pending)] if start == inline else [])+[('resume',token)]
         if tags == (H,0,3,H) and head == 17 and cap == 7 and code is program:
-            print(hex(start),fail,actual)
+            print(hex(start),fail,actual, flush=True)
         assert actual == want+suffix, (hex(start),actual,want,suffix)
     return want
 
@@ -172,8 +172,8 @@ for n in range(5):
                     events = check(tags,head,cap,fail,program)
                     counts[fail >= 0] += 1
                     if tags == (H,0,3,H) and head == 17 and cap == 7:
-                        print(tags,head,cap,fail,events)
-print('paired normal, single failure',counts)
+                        print(tags,head,cap,fail,events, flush=True)
+print('paired normal, single failure',counts, flush=True)
 for site in (0x1cded40,0x1cded5d,0x1cdf60c,0x1cdf641,0x1cdf627,0x1c5e3a5,
              0x230e5ce,0x230e5db,0x1c5e3bf,0x1c58ee2,0x1c58ef7):
     data = bytearray(ins[site].bytes)
@@ -183,6 +183,6 @@ for site in (0x1cded40,0x1cded5d,0x1cdf60c,0x1cdf641,0x1cdf627,0x1c5e3a5,
         check((H,0,3,H),17,7,0,dict(program) | {site:g['decode'](i)})
         check((H,0,3,H),17,7,-1,dict(program) | {site:g['decode'](i)})
     except (AssertionError,KeyError) as e:
-        print('rejected',hex(site),data.hex(),i.mnemonic,i.op_str,type(e).__name__)
+        print('rejected',hex(site),data.hex(),i.mnemonic,i.op_str,type(e).__name__, flush=True)
     else:
         raise AssertionError(hex(site))
