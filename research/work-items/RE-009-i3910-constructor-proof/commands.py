@@ -31,7 +31,7 @@ def capture(log, model, target, output):
         commands.append(command)
     assert tuple(x.split()[2] for x in commands) == NAMES
     assert not output.exists()
-    output.write_text(json.dumps(commands, indent=2)+"\n")
+    output.write_text(json.dumps(commands, indent=2, sort_keys=True)+"\n")
 
 
 def replay(model, target, out):
