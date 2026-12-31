@@ -384,7 +384,7 @@ def shard(doc, *, data):
 
 
 def encode(data):
-    return json.dumps(data, indent=2, default=bytes.hex).encode() + b"\n"
+    return json.dumps(data, indent=2, default=bytes.hex, sort_keys=True).encode() + b"\n"
 
 
 def dynamic_slots(t):
