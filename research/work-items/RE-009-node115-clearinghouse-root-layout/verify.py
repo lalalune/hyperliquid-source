@@ -186,7 +186,7 @@ def fixtures(folder, rustc, tmp):
         nodes = [[0, [[0, [[2, word(inner)]]], [1, children]]]]
         record = {"height": height, "abci_digest": tree.digest(helper, tree.decode_tree(nodes)),
                   "exchange_abci_hash": nodes}
-        return save(name, json.dumps(record).encode())
+        return save(name, json.dumps(record, sort_keys=True).encode())
 
     def run(source, reference):
         return compare(scalars, kit, helper, height, *source, *reference)
