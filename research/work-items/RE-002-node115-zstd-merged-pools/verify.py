@@ -21,6 +21,15 @@ SELF = "research/data-windows/dep-native-libraries-zstd-merged-pools.json"
 REL = lambda p: p.relative_to(ROOT).as_posix()
 
 
+def _strict_object_pairs_226_0334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def node_rodata():
     raw = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     require(digest(raw) == z.TARGET, "target digest")
@@ -120,7 +129,7 @@ def outputs(keep, already, nested, refs):
 
 def offline_check():
     data, base = node_rodata()
-    rep = json.loads((HERE / "records.json").read_text())
+    rep = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_226_0334)
     blob = (HERE / "pool.bin").read_bytes()
     require(digest(blob) == rep["pool_bin_sha256"], "pool.bin")
     taken = registered()
