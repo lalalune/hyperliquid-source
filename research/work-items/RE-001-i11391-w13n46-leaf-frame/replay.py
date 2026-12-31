@@ -122,7 +122,7 @@ def main():
         data=body(out,'tagged_payload')
         assert data.hex() == report['builds']['no']['results']['tagged_payload']['hex']
         report['borrowed_input_negative_control_hex']=data.hex()
-    print(json.dumps(report,indent=2))
+    print(json.dumps(report,indent=2), flush=True)
 
 if __name__ == '__main__':
     main()
