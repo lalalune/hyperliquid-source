@@ -189,9 +189,9 @@ def main():
     hexfile = HERE / "rebuilt.hex"
     if args.write:
         check(not SHARD.exists(), "shard exists")
-        archive.write_text(json.dumps(report, indent=2) + "\n")
+        archive.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
         hexfile.write_text(excerpts.hex() + "\n")
-        SHARD.write_text(json.dumps(shard(rows), indent=2) + "\n")
+        SHARD.write_text(json.dumps(shard(rows), indent=2, sort_keys=True) + "\n")
     else:
         saved = json.loads(archive.read_bytes())
         raw = bytes.fromhex(hexfile.read_text())
