@@ -44,11 +44,11 @@ class Wave20Consolidation115(unittest.TestCase):
             first = dict(id=self.mod.W20_PREFIX + 'a', target='node115', start=1, end=4,
                          target_body_sha256='1' * 64)
             last = dict(first, id=self.mod.W20_PREFIX + 'b', start=6, end=9)
-            a.write_text(json.dumps(dict(schema_version=1, windows=[baseline, first])))
-            b.write_text(json.dumps(dict(schema_version=1, windows=[{'id': 'untouched'}]), indent=2))
+            a.write_text(json.dumps(dict(schema_version=1, windows=[baseline, first]), sort_keys=True))
+            b.write_text(json.dumps(dict(schema_version=1, windows=[{'id': 'untouched'}]), indent=2, sort_keys=True))
             index = dict(schema_version=1, shards=[str(p.relative_to(root)) for p in (a, b)],
                          windows=[last, {'id': 'inline'}], evidence_sha256={'old': 'pin'})
-            path.write_text(json.dumps(index))
+            path.write_text(json.dumps(index, sort_keys=True))
             saved = [p.read_bytes() for p in (a, b, path)]
             merged = [dict(last, label='last'), dict(first, label='first')]
             for rows in ([], [first], [last, last], [dict(last, end=10)],
