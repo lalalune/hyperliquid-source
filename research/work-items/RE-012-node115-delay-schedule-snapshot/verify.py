@@ -163,7 +163,7 @@ def main():
     document = build(target_data, models)
     document['controls_rejected'] = controls(target_data, models)
     require(document['controls_rejected'] == 4, 'a control was not rejected')
-    text = json.dumps(document, indent=1) + chr(10)
+    text = json.dumps(document, indent=1, sort_keys=True) + chr(10)
     if args.write:
         for name, spec in FUNCS.items():
             (PACKET / spec[3]).write_bytes(models[name])
@@ -178,7 +178,7 @@ def main():
                          'aligned_equal_instructions': c['aligned_equal_instructions'],
                          'residual_hunks': len(c['residual_hunks'])}
     summary['controls_rejected'] = document['controls_rejected']
-    print(json.dumps(summary))
+    print(json.dumps(summary, sort_keys=True))
 
 
 if __name__ == '__main__':
