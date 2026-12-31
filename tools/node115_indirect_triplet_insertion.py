@@ -59,7 +59,7 @@ def digest(data):
 
 
 def json_bytes(value):
-    return (json.dumps(value, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    return (json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
 
 
 REGS = {
