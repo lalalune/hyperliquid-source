@@ -601,7 +601,7 @@ class Sink:
 
 
 def marker(key):
-    if isinstance(key, tuple):
+    if type(key) is tuple:
         return ('<%s>' % ':'.join('%x' % k for k in key)).encode()
     return ('<%x>' % key).encode()
 
