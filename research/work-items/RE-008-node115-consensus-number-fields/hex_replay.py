@@ -156,7 +156,7 @@ def main():
               buf == (HERE / "bodies.bin").read_bytes(), "numeric replay")
         done.update(r["start"] for r in numeric["records"])
         result, source = verify(target, registry, inv, done, compile_hex(dest, archive))
-    for name, data in [("hex.json", (json.dumps(result, indent=2)+"\n").encode()),
+    for name, data in [("hex.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()),
                        ("hex.bin", source)]:
         if args.write:
             (HERE / name).write_bytes(data)
