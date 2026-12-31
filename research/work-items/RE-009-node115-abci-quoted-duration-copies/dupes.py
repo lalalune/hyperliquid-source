@@ -109,7 +109,7 @@ def audit(write):
                             comparison=comparison, references=refs[start]))
     result = dict(target_sha256=sha(target.data), original=ORIGINAL, census=[hex(s) for s in census],
                   identical=[hex(s) for s in same], original_references=refs[start0], records=records)
-    data = (json.dumps(result, indent=2) + "\n").encode()
+    data = (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
     path = HERE / "compiled.json"
     if write:
         path.write_bytes(data)
