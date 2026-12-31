@@ -178,7 +178,7 @@ def main():
                   relocations=rows, target_body_sha256=digest(captured), source_body_sha256=digest(body),
                   comparison=result, rejected_mutations=rejected)
     verify_archive(HERE, body, captured, report, links, variant="identity", write=args.write)
-    print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]]))
+    print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]], sort_keys=True))
 
 
 if __name__ == "__main__":
