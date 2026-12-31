@@ -105,4 +105,4 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
     options = parser.parse_args()
-    print(json.dumps(extract(options.binary.read_bytes()), indent=2))
+    print(json.dumps(extract(options.binary.read_bytes()), indent=2, allow_nan=False))
