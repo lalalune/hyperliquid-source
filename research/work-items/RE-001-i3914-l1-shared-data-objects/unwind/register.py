@@ -63,7 +63,7 @@ def extract():
             for ident in {r['record'] for r in rows.values()}:
                 wanted[ident] = [s for s in wanted[ident] if s not in rows]
         print(folder.name, len(rows), ' '.join(hex(s) for s in sorted(rows)), flush=True)
-    print('left:', ' '.join(hex(s) for s in sorted(s for v in wanted.values() for s in v)))
+    print('left:', ' '.join(hex(s) for s in sorted(s for v in wanted.values() for s in v)), flush=True)
 
 
 def drop_registered():
@@ -71,7 +71,7 @@ def drop_registered():
     rows, _ = R.committed(layout, windows, refresh=True)
     gone = {r[3] for r in rows if R.overlaps(taken, r[1], r[1] + len(r[2]))}
     R.write(*R.outputs(layout, [r for r in rows if r[3] not in gone], R.Counter()))
-    print(len(gone), 'functions dropped', ' '.join(map(hex, sorted(gone))))
+    print(len(gone), 'functions dropped', ' '.join(map(hex, sorted(gone))), flush=True)
 
 
 if __name__ == '__main__':
