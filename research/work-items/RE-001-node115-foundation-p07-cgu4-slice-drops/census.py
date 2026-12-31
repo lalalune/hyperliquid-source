@@ -90,7 +90,7 @@ def register():
             how = "deserialize_tuple_struct" if "deserialize_tuple_struct" in w["label"] else "deserialize_struct"
             w["label"] = (f"serde_json 1.0.154 StrRead {how} inlining the derived visitor of harness record "
                           f"{' / '.join(recs)} (0x{w['start']:x})")
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 base.occupied = occupied
@@ -106,7 +106,7 @@ def register():
     for w in shard["windows"]:
         w["label"] = ("core (rustc 1.95.0) " + re.sub(r"::h[0-9a-f]{16}", "", w["label"]).replace("p05_json::", "")
                       + " [layout-equivalent harness types; ring rows of an L1Map, element owner not identified]")
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
