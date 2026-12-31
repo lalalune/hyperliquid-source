@@ -998,7 +998,7 @@ def generate(binary, output):
         else:
             (output / f'{role}.objdump.txt').write_text(
                 exports[role].replace(str(binary), '<authenticated-node115>'))
-    (output / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+    (output / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + '\n')
     return result
 
 
