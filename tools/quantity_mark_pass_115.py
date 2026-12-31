@@ -21,6 +21,26 @@ import random
 import struct
 import sys
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -151,14 +171,14 @@ def model(c, mut=()):
             return ev, ("panic", "key-add")
         if d["src"][0] == "btree":
             ev.append(("btree", key))
-            v = d["src"][1].get(key)
+            v = _get_strict(d["src"][1], key)
         else:
             ev.append(("ring", key))
-            v = dict((k, val) for k, val in d["src"][3]).get(key)
+            v = _get_strict(dict((k, val) for k, val in d["src"][3]), key)
         if v is None:
             continue
         ev.append(("find", v, c.keys))
-        mark = c.marks.get(v, 0)
+        mark = _get_strict(c.marks, v, 0)
         if mark == 0:
             continue
         scale = scale0
@@ -252,7 +272,7 @@ def callee_rows(image):
                 key = ("slot", row.a[4])
             else:
                 continue
-            first, count = seen.get(key, (row.va, 0))
+            first, count = _get_strict(seen, key, (row.va, 0))
             seen[key] = (first, count + 1)
         for (kind, target), (first, count) in sorted(seen.items(), key=lambda kv: kv[1][0]):
             rows.append("%s\t%#x\t%s\t%#x\t%d" % (name, first, kind, target, count))
@@ -333,7 +353,7 @@ class Harness:
         found = None
         for d in self.case.dexes:
             if d["src"][0] == "btree" and d["src"][2] == regs[cpu.RSI] and regs[cpu.RDX] == d["src"][3]:
-                found = d["src"][1].get(key)
+                found = _get_strict(d["src"][1], key)
         out = regs[cpu.RDI]
         if found is None:
             mem.write(out, 4, 1)
@@ -366,7 +386,7 @@ class Harness:
         self.expect(got == (self.case.keys[0], self.case.keys[1]), "hasher keys")
         v = regs[cpu.RSI]
         self.log.append(("find", v, self.case.keys))
-        regs[cpu.RAX] = self.case.marks.get(v, 0)
+        regs[cpu.RAX] = _get_strict(self.case.marks, v, 0)
 
     def on_round(self, machine):
         bits = machine.xmm[0] & cpu.MASK[8]
@@ -679,7 +699,7 @@ def main(argv=None):
         if diff:
             failures.append((c.seed, diff))
         want_log, want_out = model(c)
-        kinds[outcome_name(want_out)] = kinds.get(outcome_name(want_out), 0) + 1
+        kinds[outcome_name(want_out)] = _get_strict(kinds, outcome_name(want_out), 0) + 1
         shown = [r for r in want_log if not (c.real_kernel and r[0] == "kernel")]
         if c.seed % 2:
             lines.append("%d\t%s\t%d\t%s\t%s" % (c.seed, "real" if c.real_kernel else "stub", len(want_log), outcome_name(want_out),
