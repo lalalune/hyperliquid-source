@@ -98,7 +98,7 @@ def main():
             row = recover(ITEMS / name, variant, va, target, Path(tmp))
             records.append(row)
             print(hex(va), "reproduced", file=sys.stderr, flush=True)
-    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2, sort_keys=True) + "\n"
     if args.stdout:
         print(data, end="")
     else:
