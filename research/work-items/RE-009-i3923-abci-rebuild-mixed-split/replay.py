@@ -196,7 +196,7 @@ def run(out):
       'non_relocation_differences':dif,'relocation_qualified':False,'register_renaming_cfg_check':cfg,
       'bindings':links,'callers':callers,'controls':controls,
       'byte_mutations_rejected':len(body)-len(mask),'operand_mutations_detected':len(fields),'full_identity':False}
-    (out/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+    (out/'comparison.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     (out/'compiler.bin').write_bytes(body)
     lines=['ELF VA; complete FDE hash in comparison.json; selected original search and demotion instructions:']
     for i in t.disassemble(START,native):
