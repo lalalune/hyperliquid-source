@@ -11,6 +11,16 @@ import mmap
 from pathlib import Path
 import struct
 
+
+def _exact_from_bytes(value, *args, **kwargs):
+    # int.from_bytes(b'') is silently zero, so empty
+    # evidence reads as the value 0 it does not spell
+    # instead of refusing like any other truncated field.
+    if type(value) is not bytes or not value:
+        raise ValueError('integer field is not non-empty exact bytes')
+    return int.from_bytes(value, *args, **kwargs)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-five-significant-digits'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -66,10 +76,10 @@ PREFIXES = sorted(ENCODINGS, key=len, reverse=True)
 
 def immediate(raw, kind):
     if kind == 'zx32' or kind == 'u8' or kind == 'u64':
-        return int.from_bytes(raw, 'little')
+        return _exact_from_bytes(raw, 'little')
     if kind == 'sx32':
-        return int.from_bytes(raw, 'little', signed=True) & MASK
-    return int.from_bytes(raw, 'little', signed=True)
+        return _exact_from_bytes(raw, 'little', signed=True) & MASK
+    return _exact_from_bytes(raw, 'little', signed=True)
 
 
 def decode(body, base=START):
