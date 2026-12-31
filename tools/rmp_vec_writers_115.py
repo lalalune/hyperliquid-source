@@ -898,8 +898,8 @@ def main(argv=None):
         for kind, label, hit in equivalent))
     summary = {"cases": n, "mismatches": mismatches, "negative_controls": len(controls),
                "negative_detected": detected, "equivalent": len(equivalent), "per_function": counts}
-    (out / "measure.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
-    print(json.dumps(summary, sort_keys=True))
+    (out / "measure.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
+    print(json.dumps(summary, sort_keys=True, allow_nan=False))
     return 0 if mismatches == 0 else 1
 
 
