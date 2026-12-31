@@ -35,7 +35,7 @@ def digest(data):
 
 
 def plain(value):
-    return json.loads(json.dumps(value, default=bytes.hex))
+    return json.loads(json.dumps(value, default=bytes.hex, sort_keys=True))
 
 
 def frame(value):
@@ -210,14 +210,14 @@ def main():
     print("LSDA", rec["frame"]["lsda"])
     data = dict(node_sha256=SHA256, source=rec, controls=controls, results=results)
     files = {f"{start:x}.bin": value for start, value in placed.items()}
-    files["records.json"] = (json.dumps(data, indent=2)+"\n").encode()
+    files["records.json"] = (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()
     for name, value in files.items():
         if args.capture:
             (HERE / name).write_bytes(value)
         require((HERE / name).read_bytes() == value, name)
     registry = register(placed)
     if args.capture:
-        (HERE / "window.json").write_text(json.dumps(registry, indent=2)+"\n")
+        (HERE / "window.json").write_text(json.dumps(registry, indent=2, sort_keys=True)+"\n")
     else:
         require(json.loads(Path(SHARD).read_bytes()) == registry, "registry")
 
