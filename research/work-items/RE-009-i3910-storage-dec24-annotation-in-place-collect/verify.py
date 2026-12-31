@@ -35,6 +35,15 @@ CONTROLS = [("no company collects", ["no_company"], 4), ("16 codegen units", [],
 BITS = [(0, 0), (0x0d, 3), (0x20, 1), (0x48, 5), (0x70, 7), (0x90, 2), (0xc0, 4), (0x180, 6)]
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def rustc(tmp, *args):
     cmd = ["rustc", "+1.95.0", *fp.FLAGS, *map(str, args)]
     r = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True)
@@ -136,7 +145,7 @@ def rebuild(t, write=False):
     if write:
         (HERE / "records.json").write_text(json.dumps(document(*outs[0]), indent=1) + "\n")
         (HERE / "bodies.bin").write_bytes(outs[0][1])
-    old = json.loads((HERE / "records.json").read_text())
+    old = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_223_0204)
     for recs, blob in outs:
         fp.check(fp.stable(document(recs, blob)) == fp.stable(old), "rebuild differs from the committed records")
         fp.check(blob == (HERE / "bodies.bin").read_bytes(), "rebuild differs from bodies.bin")
