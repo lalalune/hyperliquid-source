@@ -83,7 +83,7 @@ def main():
         "source_body_sha256": base.digest(body), "target_body_sha256": base.digest(linked),
         "target_hex": linked.hex(), "relocations": masks, "bindings": bindings,
         "comparison": metrics, "corruptions_rejected": counts}]}
-    for name, data in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", body.hex())):
+    for name, data in (("bindings.json", json.dumps(proof, indent=2, sort_keys=True)), ("rebuilt.hex", body.hex())):
         if args.save:
             (HERE / name).write_text(data + "\n")
         base.require((HERE / name).read_text() == data + "\n", "archive differs: " + name)
