@@ -235,6 +235,26 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 
 def _require_fields(*names):
@@ -1759,7 +1779,7 @@ def _copy_map(data, secs):
         insn = m.group(1).strip()
         cm = re.match(r"call\s+([0-9a-f]+)", insn)
         if cm:
-            calls[cm.group(1)] = calls.get(cm.group(1), 0) + 1
+            calls[cm.group(1)] = _get_strict(calls, cm.group(1), 0) + 1
             continue
         # movdqu / movups 16-byte moves.
         mm = re.match(r"movdqu\s+(-?0x[0-9a-f]+)\(%rsi\),%xmm\d", insn)
@@ -1783,7 +1803,7 @@ def _copy_map(data, secs):
             r"mov(?:zbl|zwl|zbw|l|q)?\s+(-?0x[0-9a-f]+)\(%rsi\),%(r?\w+)",
             insn)
         if mm:
-            size = _REG_SIZE.get(mm.group(2), 8)
+            size = _get_strict(_REG_SIZE, mm.group(2), 8)
             if "movzb" in insn or "movzw" in insn:
                 size = 1 if "movzb" in insn else 2
             src_ranges.append((0x18 + _off(mm.group(1)), size))
@@ -1792,7 +1812,7 @@ def _copy_map(data, secs):
             r"mov(?:zbl|zwl|zbw|l|q)?\s+0x([0-9a-f]+)\(%rbp\),%(r?\w+)",
             insn)
         if mm:
-            size = _REG_SIZE.get(mm.group(2), 8)
+            size = _get_strict(_REG_SIZE, mm.group(2), 8)
             if "movzb" in insn or "movzw" in insn:
                 size = 1 if "movzb" in insn else 2
             src_ranges.append((int(mm.group(1), 16), size))
@@ -1802,13 +1822,13 @@ def _copy_map(data, secs):
             r"mov(?:b|l|q)?\s+%([a-z0-9]+),(-?0x[0-9a-f]+)\(%rdi\)", insn)
         if mm:
             dst_ranges.append((0x18 + _off(mm.group(2)),
-                               _REG_SIZE.get(mm.group(1), 8)))
+                               _get_strict(_REG_SIZE, mm.group(1), 8)))
             continue
         mm = re.match(
             r"mov(?:b|l|q)?\s+%([a-z0-9]+),0x([0-9a-f]+)\(%rbx\)", insn)
         if mm:
             dst_ranges.append((int(mm.group(2), 16),
-                               _REG_SIZE.get(mm.group(1), 8)))
+                               _get_strict(_REG_SIZE, mm.group(1), 8)))
             continue
     return {"src_ranges": src_ranges, "dst_ranges": dst_ranges,
             "calls": calls}
@@ -1879,9 +1899,9 @@ def live_engine_check():
     calls = cmap["calls"]
     want_calls = {"5d35c00": 9, "5d2e540": 3, "63f0dd0": 2,
                   "5d386a0": 1, "63f0ec0": 2}
-    call_ok = all(calls.get(k, 0) == v for k, v in want_calls.items())
+    call_ok = all(_get_strict(calls, k, 0) == v for k, v in want_calls.items())
     leg("engine_calls", call_ok,
-        "; ".join("%s=%d/%d" % (k, calls.get(k, 0), v)
+        "; ".join("%s=%d/%d" % (k, _get_strict(calls, k, 0), v)
                   for k, v in want_calls.items()))
     # Every scalar / raw-ptr / shared_ptr word is copied verbatim.
     missing = []
