@@ -153,7 +153,7 @@ def main():
     for k, v in callees.items():
         print("target callee", k, hex(v["start"]), v["id"])
     packet = dict(target_sha256=SHA, compiler=version, caller=CALLER, call_site=SITE, records=[row])
-    for name, data in [("records.json", (json.dumps(packet, indent=2) + "\n").encode()), ("bodies.bin", src)]:
+    for name, data in [("records.json", (json.dumps(packet, indent=2, sort_keys=True) + "\n").encode()), ("bodies.bin", src)]:
         path = HERE / name
         if args.write:
             path.write_bytes(data)
