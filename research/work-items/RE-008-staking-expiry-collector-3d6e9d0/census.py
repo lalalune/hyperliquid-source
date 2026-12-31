@@ -166,7 +166,7 @@ def main():
                slots={hex(k): hex(v) for k, v in SLOTS.items()})
     packet, body = HERE / "census.json", HERE / "bodies.bin"
     if sys.argv[1:] == ["--write"]:
-        packet.write_text(json.dumps(doc, indent=2)+"\n")
+        packet.write_text(json.dumps(doc, indent=2, sort_keys=True)+"\n")
         body.write_bytes(bytes.fromhex(r["raw"]))
     check(json.loads(packet.read_bytes()) == doc and body.read_bytes().hex() == r["raw"], "records")
     build_delta([r], sha(body.read_bytes()), sha(packet.read_bytes()))
