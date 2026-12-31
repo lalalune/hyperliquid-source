@@ -16,15 +16,15 @@ probe = b"""fn main() {
     std::hint::black_box(&std::fmt::Error as &dyn std::fmt::Debug);
 }
 """
-print(subprocess.check_output(['rustc','-Vv'],text=True).strip())
-print(probe.decode().strip())
+print(subprocess.check_output(['rustc','-Vv'],text=True).strip(), flush=True)
+print(probe.decode().strip(), flush=True)
 
 
 def build(link):
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         mode = '--emit=obj=q.o,link=q' if link else '--emit=obj=q.o'
         cmd = ['rustc','-O','-C','lto=fat',mode,'-']
-        print(' '.join(cmd))
+        print(' '.join(cmd), flush=True)
         subprocess.run(cmd,input=probe,cwd=tmp,check=True)
         obj = ELFFile(io.BytesIO((Path(tmp)/'q.o').read_bytes()))
     sym, = [s for s in obj.get_section_by_name('.symtab').iter_symbols()
@@ -32,12 +32,12 @@ def build(link):
     sec = obj.get_section(sym['st_shndx'])
     code = sec.data()
     assert sym['st_value']==0 and len(code)==sym['st_size']
-    print(sym.name,a.sha(code),code.hex())
+    print(sym.name,a.sha(code),code.hex(), flush=True)
     rels = list(a.relocations(obj,sec))
-    print('operands',[(k,t,b) for k,t,b,_ in rels])
+    print('operands',[(k,t,b) for k,t,b,_ in rels], flush=True)
     if not link:
         assert len(code)==21 and len(rels)==2
-        print('extent mismatch 21 vs 25')
+        print('extent mismatch 21 vs 25', flush=True)
         return
     (k,t,b,s), = rels
     assert (k,t,b)==(14,2,-4) and code[k:k+4]==bytes(4)
@@ -46,7 +46,7 @@ def build(link):
     entry, = [x for x in obj.iter_sections() if x.name.startswith('.text._ZN8rust_out4main17h')]
     (site,mode,addend,target), = a.relocations(obj,entry)
     assert (mode,addend)==(2,-4)
-    print('probe main PC32',site,'-> Debug table')
+    print('probe main PC32',site,'-> Debug table', flush=True)
     tables = []
     for tab in obj.iter_sections():
         if tab.name.startswith('.data.rel.ro.') and tab.data_size==32 and obj.get_section_by_name('.rela'+tab.name):
@@ -58,7 +58,7 @@ def build(link):
                     tables.append(tab.data())
     table, = tables
     assert table==struct.pack('<4Q',0,0,1,0)
-    print('vtable',table.hex(),'ABS64 +24',key.hex())
+    print('vtable',table.hex(),'ABS64 +24',key.hex(), flush=True)
     return code,table,key
 
 
@@ -72,7 +72,7 @@ def data(v,n):
             and s['p_vaddr']<=v and v+n<=s['p_vaddr']+s['p_filesz']]
     off = v-seg['p_vaddr']+seg['p_offset']
     raw = a.image[off:off+n]
-    print('data',hex(v),hex(off),raw.hex())
+    print('data',hex(v),hex(off),raw.hex(), flush=True)
     return raw
 
 
@@ -82,7 +82,7 @@ def compare(v,raw,out,target):
         bad = bytearray(out)
         bad[j] ^= 1
         assert bad!=target
-    print('placed',hex(v),sum(x==y for x,y in zip(raw,target)),len(out),a.sha(target))
+    print('placed',hex(v),sum(x==y for x,y in zip(raw,target)),len(out),a.sha(target), flush=True)
 
 
 def dis(v,n):
@@ -101,7 +101,7 @@ compare(debug,code,placed,data(debug,25))
 compare(literal,key,key,data(literal,5))
 assert data(0x7d9d2f,5)==key
 assert struct.pack('<i',0x7d9d2f-debug-18)!=placed[14:18]
-print('same Error bytes at twin destination rejected by PC32')
+print('same Error bytes at twin destination rejected by PC32', flush=True)
 
 got = {0x64df6f0:0x1680500,0x64df480:0x6355830,0x64df4a0:0x635de30,
        0x64df498:0x141e264,0x64df6a0:0x1680c30,0x64dfa00:0x167e9d0}
@@ -113,7 +113,7 @@ for r in a.elf.get_section_by_name('.rela.dyn').iter_relocations():
     if p in got or vt<=p<vt+32 or 0x6444200<=p<0x6444218 or 0x644a720<=p<0x644a750:
         assert (r['r_info_type'],r['r_info_sym'])==(8,0)
         found.append((p,r['r_addend']))
-        print('RELATIVE',hex(p),hex(r['r_addend']))
+        print('RELATIVE',hex(p),hex(r['r_addend']), flush=True)
 assert sorted(found)==sorted(bindings.items())
 for dest in set(bindings.values())-{debug,0x433a33}:
     a.body(dest)
@@ -122,12 +122,12 @@ compare(vt,table,table,disk)
 resolved = dict(found)
 assert table[:24]+struct.pack('<Q',debug)==disk[:24]+struct.pack('<Q',resolved[vt+24])
 assert resolved[vt+24]!=0x4592ab0
-print('vtable 32/32 raw, method +24 resolved at image base zero')
+print('vtable 32/32 raw, method +24 resolved at image base zero', flush=True)
 assert data(0x644a720,24)==struct.pack('<3Q',0,72,8)
 assert data(0x6444200,24)==struct.pack('<QQII',0,64,48,10)
 path = a.image[resolved[0x6444200]:resolved[0x6444200]+64]
 assert path.endswith(b'z_vendor/ruint/src/support/serde.rs')
-print('location',a.sha(path),'ruint/src/support/serde.rs:48:10')
+print('location',a.sha(path),'ruint/src/support/serde.rs:48:10', flush=True)
 assert data(0x6020c3,43)==b'called `Result::unwrap()` on an `Err` value'
 assert data(0x6021e2,6)==bytes.fromhex('c12000806000')
 fmt = dis(0x29fcce0,100)
@@ -140,7 +140,7 @@ assert plt[:2]==b'\xff\x25' and 0x63f0a56+struct.unpack_from('<i',plt,2)[0]==0x6
 rel = a.elf.get_section_by_name('.rela.plt')
 jump, = [r for r in rel.iter_relocations() if r['r_offset']==0x64ee178]
 assert jump['r_info_type']==7 and a.elf.get_section(rel['sh_link']).get_symbol(jump['r_info_sym']).name=='_Unwind_Resume'
-print('JUMP_SLOT _Unwind_Resume')
+print('JUMP_SLOT _Unwind_Resume', flush=True)
 
 v = 0x29fe9c0
 ins = dis(v,328)
@@ -148,7 +148,7 @@ r = prior['records'][v]
 off = r['source_offset']
 raw = prior['blob'][off:off+328]
 assert r['end']==v+328 and a.sha(raw)==r['source_body_sha256']
-print(r['symbol'],off,r['build'],a.sha(raw),raw.hex())
+print(r['symbol'],off,r['build'],a.sha(raw),raw.hex(), flush=True)
 out = bytearray(raw)
 plan = [0x29fcce0,0x644a720,0x6021e2,0x64df6f0,0x25e8750,0x64df480,
         0x25e8220,0x64df4a0,0x64df498,0x6020c3,vt,0x6444200,0x64df6a0,0x64df4a0,0x63f0a50]
@@ -167,7 +167,7 @@ for field,dest in zip(r['relocations'],plan,strict=True):
     assert (field['kind'],field['width'],field['addend'])==(kind,4,-4)
     assert raw[k:k+4]==bytes(4)
     struct.pack_into('<i',out,k,dest-v-k-4)
-    print('bind',hex(i.address),kind,hex(dest))
+    print('bind',hex(i.address),kind,hex(dest), flush=True)
 compare(v,raw,out,data(v,328))
 check(ins,0x29fea11,'jne','0x29feac8')
 assert ins[0x29feacf].op_str.startswith('rcx, [rip')
@@ -178,4 +178,4 @@ for field,dest in zip(r['relocations'],plan,strict=True):
     k = field['offset']
     struct.pack_into('<i',bad,k,dest+1-v-k-4)
     assert bad!=a.image[v-4096:v-4096+328]
-print('390 byte mutations and 15 shifted writer bindings rejected, alternate Debug method rejected')
+print('390 byte mutations and 15 shifted writer bindings rejected, alternate Debug method rejected', flush=True)
