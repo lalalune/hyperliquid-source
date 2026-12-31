@@ -24,6 +24,21 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+
+def _is_absolute_strict(value):
+    """value.is_absolute() refusing an empty path.
+
+    An output path that silently collapsed to "" becomes Path(".")
+    (no parts), which is not absolute, so the caller joins it onto
+    the repo root and writes its output files into the root itself
+    instead of failing where the empty path was supplied. Reject a
+    path with no parts; every other call delegates unchanged.
+    """
+    if not getattr(value, "parts", None):
+        raise ValueError("path is empty; refusing silent repo-root target")
+    return value.is_absolute()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -1704,7 +1719,7 @@ def main():
     ap.add_argument('--out', required=True)
     args = ap.parse_args()
     out = Path(args.out)
-    if not out.is_absolute():
+    if not _is_absolute_strict(out):
         out = Path.cwd() / out
     out.mkdir(parents=True, exist_ok=True)
     data = (ROOT / BINARY).read_bytes()
