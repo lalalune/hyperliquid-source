@@ -96,5 +96,5 @@ for name,before,after in mutants:
  artifacts[folder.name]={"sourceSha256":sha(path),"mismatches":int(m[2])}
 if sha(source)!=sourcehash or sha(driver)!=driverhash:raise ValueError("source changed during qualification")
 record={"referenceCommit":"05bc2de303c05525b71e7e257426e741bc66a390","sourceHeadInterpretation":"Reproduction bound to explicit source hashes; operator records exact committed head separately.","targetSha256":native["targetSha256"],"nativeBodySha256":native["bodySha256"],"sourceSha256":sourcehash,"driverSha256":driverhash,"frozenVectorsSha256":freeze["sha256"],"rowsPerOptimization":freeze["rows"],"rustcVersion":version,"results":results,"artifacts":artifacts,"linuxLibrarySha256":sha(linux),"linuxExecuted":False,"hostTestsExecuted":True,"capturedTargetExecuted":False,"runtimeTargetEquivalenceClaimed":False}
-(B/"rust-qualification.json").write_text(json.dumps(record,indent=2)+"\n",encoding="utf-8")
-print(json.dumps({"rowsPerOptimization":freeze["rows"],"sourceSha256":sourcehash,"mutants":{k:v for k,v in artifacts.items() if k.startswith("mutant")},"repeatHostAndLinuxLibrariesEqual":True,"capturedTargetExecuted":False}),flush=True)
+(B/"rust-qualification.json").write_text(json.dumps(record,indent=2, sort_keys=True)+"\n",encoding="utf-8")
+print(json.dumps({"rowsPerOptimization":freeze["rows"],"sourceSha256":sourcehash,"mutants":{k:v for k,v in artifacts.items() if k.startswith("mutant")},"repeatHostAndLinuxLibrariesEqual":True,"capturedTargetExecuted":False}, sort_keys=True),flush=True)
