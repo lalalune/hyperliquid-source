@@ -3,6 +3,17 @@ from pathlib import Path
 import hashlib,json,struct
 from evm_amount_scale import Image
 from fde_extents import eh_frame_records
+
+
+def _exact_modulo(value, divisor):
+    # -1 % 256 is 255 and True % 256 is 1, so a negative or
+    # bool field wraps into the unsigned range instead of
+    # refusing like any other out-of-range field. Evidence
+    # values are exact non-negative integers.
+    if type(value) is not int or value < 0 or type(divisor) is not int or divisor <= 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return value % divisor
+
 ROOT=Path(__file__).resolve().parents[1]
 TARGET=ROOT/'artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -26,7 +37,7 @@ def days_from_civil(year,month,day):
     """
     require(type(year) is int and type(month) is int and type(day) is int,'Integer date required')
     require(1<=month<=12 and 1<=day<=31,'Bounded calendar fields required')
-    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    leap = _exact_modulo(year, 4) == 0 and (_exact_modulo(year, 100) != 0 or _exact_modulo(year, 400) == 0)
     month_days = (31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
     require(day <= month_days[month - 1], 'Bounded calendar fields required')
     year-=int(month<=2);era=year//400;y=year-era*400
