@@ -100,7 +100,16 @@ def chunked_array_teardown(holder, chunk_size):
     except TypeError:
         raise ValueError("slots must be the ordered slot range")
     ops = []
+    seen_slots = set()
     for _slot in slot_iter:
+        # Each slot holds a distinct chunk pointer: the same
+        # non-null pointer in two slots was sized-deleted
+        # twice, a double-free the teardown never performs.
+        if type(_slot) is int:
+            ptr = _slot & MASK64
+            if ptr and ptr in seen_slots:
+                raise ValueError("chunk pointer aliases another slot")
+            seen_slots.add(ptr)
         ops.append(("free_chunk", chunk_size))
     # The tail reads +0x08 only after traversing the slot range.
     try:
