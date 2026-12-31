@@ -523,7 +523,7 @@ def verify_or_generate(generate: bool, check_manifest: bool) -> dict:
 
     if generate:
         (HERE / "bodies.bin").write_bytes(placed)
-        (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     else:
         committed_bodies = (HERE / "bodies.bin").read_bytes()
         require(committed_bodies == placed, "bodies.bin does not match deterministic rebuild")
