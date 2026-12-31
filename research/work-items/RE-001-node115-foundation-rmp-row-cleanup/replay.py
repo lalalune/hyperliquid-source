@@ -130,7 +130,7 @@ def compare(t, target, frames, directory):
         assert key not in value[1] and model in value[1]
         assert 'Vec<' in vector[1] and key in vector[1]
         assert EXPECTED[a][row[0]] == EXPECTED[a][again[0]] != EXPECTED[a][value[0]]
-        print('row/value/vector', *(hex(EXPECTED[a][idx]) for idx, _ in (row, value, vector)))
+        print('row/value/vector', *(hex(EXPECTED[a][idx]) for idx, _ in (row, value, vector)), flush=True)
         symbol, = census.demangle([fn[0]])
         f, = [f for f in frames if f['start'] == a]
         assert f['end'] == a + len(body)
@@ -143,9 +143,9 @@ def compare(t, target, frames, directory):
                             **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **result))
         pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         wrong = bytearray(code)
         pos = rel[row[0]]['offset']
@@ -154,7 +154,7 @@ def compare(t, target, frames, directory):
         try:
             resolve(t, a, wrong, rel)
         except AssertionError:
-            print('rejected value destructor in row loop', hex(a+pos))
+            print('rejected value destructor in row loop', hex(a+pos), flush=True)
         else:
             raise AssertionError('accepted incorrect cleanup')
         for r in rel:
@@ -187,7 +187,7 @@ def edges(t, target):
         (0x33194c0, 0x135, 0x372bc00), (0x318d340, 0x135, 0x373eb20),
     ]:
         assert (parent + off, 5, 'call', hex(child)) in ins(parent)
-        print(hex(parent+off), 'calls', hex(child))
+        print(hex(parent+off), 'calls', hex(child), flush=True)
     for parent, off, text in [
         (0x32b1830, 0xdbf, 'at'), (0x32b1830, 0x1057, 'ndo'), (0x32b1830, 0x10ce, 'vnm'),
         (0x32b1830, 0x11c2, 'a'), (0x32b1830, 0x1e73, 'sd'),
@@ -202,14 +202,14 @@ def edges(t, target):
         assert any(p == site and m == 'lea' and 'rip' in op for p, _, m, op in ins(parent))
         addr = site + 7 + struct.unpack('<i', t.read(site+3, 4))[0]
         assert t.read(addr, len(text)) == text.encode()
-        print(hex(site), hex(addr), text)
+        print(hex(site), hex(addr), text, flush=True)
     for a, (_, _, caller, stride, branch, skip, grow) in CASES.items():
         assert (caller+0x135, 5, 'call', hex(a)) in ins(caller)
         assert any(m == 'cmp' and op.endswith(', ' + hex((1 << 20) // stride))
                    for _, _, m, op in ins(a))
         assert any(p == a+branch and m == 'je' and op == hex(a+skip) for p, _, m, op in ins(a))
         assert any(m == 'mov' and op == 'r9d, ' + hex(stride) for _, _, m, op in ins(grow))
-        print(hex(caller+0x135), 'calls', hex(a), 'stride', stride, 'cap', (1 << 20) // stride)
+        print(hex(caller+0x135), 'calls', hex(a), 'stride', stride, 'cap', (1 << 20) // stride, flush=True)
     assert (0x372bcaa, 5, 'mov', 'ecx, 0xf') in ins(0x372bc00)
     assert (0x373ebd2, 5, 'mov', 'ecx, 0xa') in ins(0x373eb20)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
@@ -222,7 +222,7 @@ def edges(t, target):
         for start, disp in [(row, field+delta), (value, field)]:
             operand = register + ', qword ptr [rdi' + (f' + {disp:#x}' if disp else '') + ']'
             assert (start+offset, 4 if disp else 3, 'mov', operand) in ins(start)
-            print(hex(start+offset), 'mov', operand)
+            print(hex(start+offset), 'mov', operand, flush=True)
 
 
 def control(target, directory):
@@ -232,11 +232,11 @@ def control(target, directory):
     for a, (key, model, *_) in CASES.items():
         fn, = [f for f in visitors if key in f[0] and model in f[0]]
         body, code = fn[1], target.body(a)
-        print('without retained drops', hex(a), digest(body), len(body), len(code))
+        print('without retained drops', hex(a), digest(body), len(body), len(code), flush=True)
         if len(body) == len(code):
             r = census.byte_progress.compare(body, code, census.rows_for(fn))
             assert not r['relocation_qualified']
-            print('raw', r['raw_equal_bytes'], 'first offsets', r['non_relocation_difference_offsets'][:8])
+            print('raw', r['raw_equal_bytes'], 'first offsets', r['non_relocation_difference_offsets'][:8], flush=True)
         else:
             assert len(body) == len(code) + 16
 
@@ -249,7 +249,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     control(target, args.control)
     cies, frames = eh_frame_records(t.raw)
@@ -262,7 +262,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
