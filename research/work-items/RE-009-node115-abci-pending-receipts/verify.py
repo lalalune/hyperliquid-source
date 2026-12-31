@@ -275,7 +275,7 @@ def main(write):
                 census=census(node, records[0]), capacities=capacities(node), compiler=compiler, capstone=d.capstone.__version__,
                 stream_sources=stream.sources(), pending_source=d.digest(source().encode()),
                 drop_sources={p.name: d.digest(p.read_bytes()) for p in [OUTCOMES, OUTCOMES.with_name("alloc.rs")]})
-    for file, blob in [("compiled.json", (json.dumps(data, indent=2) + "\n").encode()),
+    for file, blob in [("compiled.json", (json.dumps(data, indent=2, sort_keys=True) + "\n").encode()),
                        ("body.bin", bytes.fromhex(records[0]["body"]))]:
         if write:
             (HERE / file).write_bytes(blob)
