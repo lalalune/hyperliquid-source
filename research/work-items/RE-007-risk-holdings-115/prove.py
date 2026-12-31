@@ -417,7 +417,7 @@ def main():
                   debit_stream_sha256=elf.sha(stream),
                   merge_stream_sha256=elf.sha(merge_stream))
     for name, raw in [('body.bin', bodies), ('frames.bin', frames), ('exceptions.bin', tables),
-                      ('records.json', (json.dumps(result, indent=2, default=bytes.hex)+'\n').encode())]:
+                      ('records.json', (json.dumps(result, indent=2, default=bytes.hex, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(raw)
         need((HERE/name).read_bytes() == raw, 'drift ' + name)
