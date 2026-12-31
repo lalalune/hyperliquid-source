@@ -377,8 +377,8 @@ def produce(builds, raw):
             text.extend(['one CGU drop, placed']+lines(other))
         rows.append(row)
         all_placed.extend(placed)
-    return {'records.json': (json.dumps(info,indent=2)+'\n').encode(),
-            'candidates.json': (json.dumps(dict(schema_version=1,windows=rows),indent=2)+'\n').encode(),
+    return {'records.json': (json.dumps(info,indent=2, sort_keys=True)+'\n').encode(),
+            'candidates.json': (json.dumps(dict(schema_version=1,windows=rows),indent=2, sort_keys=True)+'\n').encode(),
             'placed.bin': bytes(all_placed), 'disassembly.txt': ('\n'.join(text)+'\n').encode()}
 
 
@@ -386,7 +386,7 @@ def produce(builds, raw):
 def comparable(builds):
     # Cargo hashes the workspace path. Preserve CGU indices, symbol roles,
     # constant indices, relocation metadata, body hashes and all test results.
-    result = json.loads(json.dumps(builds))
+    result = json.loads(json.dumps(builds, sort_keys=True))
     for build in result.values():
         for item in build['functions'].values():
             assert re.fullmatch(r'[0-9a-f]{64}', item.pop('object_sha256'))
@@ -416,7 +416,7 @@ if __name__ == '__main__':
         raw = (src/'raw.bin').read_bytes()
         builds = json.loads((src/'compiled.json').read_text())
     artifacts = produce(builds,raw)
-    artifacts.update({'raw.bin':raw,'compiled.json':(json.dumps(builds,indent=2)+'\n').encode()})
+    artifacts.update({'raw.bin':raw,'compiled.json':(json.dumps(builds,indent=2, sort_keys=True)+'\n').encode()})
     for name, blob in artifacts.items():
         if '--record' in sys.argv:
             (P/name).write_bytes(blob)
