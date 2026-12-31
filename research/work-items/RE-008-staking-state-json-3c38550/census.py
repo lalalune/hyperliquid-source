@@ -232,7 +232,7 @@ def main():
                call_site=hex(SITE), caller_body=caller.hex(), helpers=helpers,
                slots={hex(k):hex(v) for k,v in SLOTS.items()}, same_size=len(peers), hits=hits,
                local=dict(raw=other.hex(), relocations=fields(alt)))
-    for path, data_bytes in [("bodies.bin",raw), ("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
+    for path, data_bytes in [("bodies.bin",raw), ("census.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[2:] == ["--write"]:
             (HERE/path).write_bytes(data_bytes)
         check((HERE/path).read_bytes() == data_bytes, path)
