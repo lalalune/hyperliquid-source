@@ -186,7 +186,7 @@ def main():
                        ("records.json", dict(target_sha256=census.SHA, records=[record])),
                        ("windows.json", dict(target=dict(sha256=census.SHA), windows=[window]))]:
         if isinstance(data, dict):
-            data = (json.dumps(data, indent=1)+"\n").encode()
+            data = (json.dumps(data, indent=1, sort_keys=True)+"\n").encode()
         if "--write" in sys.argv:
             (HERE/file).write_bytes(data)
         assert (HERE/file).read_bytes() == data
