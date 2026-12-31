@@ -262,7 +262,7 @@ def main():
         print({k:hex(v) for k,v in dest.items()})
         unplaced.extend(raw)
         linked.extend(placed)
-    files = {"records.json":(json.dumps(report,indent=2)+chr(10)).encode(),
+    files = {"records.json":(json.dumps(report,indent=2, sort_keys=True)+chr(10)).encode(),
              "raw.bin":unplaced,"placed.bin":linked}
     for name,b in files.items():
         if args.write:
