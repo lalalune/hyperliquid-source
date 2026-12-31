@@ -185,7 +185,7 @@ def main():
                   cie=cie.hex(), fde=fde.hex(), node_cie=tc.hex(), node_fde=tf.hex(),
                   control_size=len(negative[1]), control_sha=sha(negative[1]))
     output = HERE/'comparison.json'
-    data = (json.dumps(report, indent=2)+'\n').encode()
+    data = (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()
     if sys.argv[1:] == ['--write']:
         output.write_bytes(data)
     check(output.read_bytes() == data, 'replay')
