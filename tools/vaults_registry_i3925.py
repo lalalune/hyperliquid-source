@@ -39,7 +39,7 @@ def load(path=None):
 
 
 def _dump(obj):
-    return json.dumps(obj, separators=(",", ":"), allow_nan=False) + "\n"
+    return json.dumps(obj, separators=(",", ":"), allow_nan=False, sort_keys=True) + "\n"
 
 
 def _unique_object(pairs):
