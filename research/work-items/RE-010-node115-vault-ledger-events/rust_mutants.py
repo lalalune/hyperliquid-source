@@ -99,7 +99,7 @@ def main():
         path.write_text(text)
         rows.append({"mutant": label, "caught": code != 0 and not broken and bool(failed), "failed_tests": failed})
         print("%-60s %s %s" % (label, "caught" if rows[-1]["caught"] else "SURVIVED", ",".join(failed)))
-    (out / "mutants.json").write_text(json.dumps(rows, indent=1) + "\n")
+    (out / "mutants.json").write_text(json.dumps(rows, indent=1, sort_keys=True) + "\n")
     caught = sum(r["caught"] for r in rows)
     print("%d/%d mutants caught" % (caught, len(rows)))
     if caught != len(rows):
