@@ -39,6 +39,15 @@ GOTTPOFF, STEP = 22, 1 << 20
 READ = {37: 0x5cabde0, 400: 0x5cabde0, 846: 0x4335b10}
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Node:
     """#115 with the three windows overwritten by 0xCC."""
 
@@ -345,7 +354,7 @@ def main():
         (HERE / 'records.json').write_text(json.dumps(derived['windows'], indent=1) + '\n')
         (HERE / 'rule.json').write_text(json.dumps(rule, indent=1) + '\n')
         (HERE / 'placed.bin').write_bytes(b''.join(fill(r) for r in derived['windows']))
-    data = dict(json.loads((HERE / 'rule.json').read_text()), windows=json.loads((HERE / 'records.json').read_text()))
+    data = dict(json.loads((HERE / 'rule.json').read_text()), windows=json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_223_0204))
     check(target, data, derived)
     require((HERE / 'placed.bin').read_bytes() == b''.join(fill(r) for r in data['windows']), 'placed.bin')
     for row in data['windows']:
