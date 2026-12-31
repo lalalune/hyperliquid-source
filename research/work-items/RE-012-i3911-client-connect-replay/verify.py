@@ -53,6 +53,15 @@ TIMER = 0x138
 FD = 37
 
 
+def _strict_object_pairs_225_0304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def address_bytes(text):
     """SocketAddr: tag 0, octets +2, port +6; or tag 1 and a 28-byte V6 body only the boundaries read."""
     host, port = text.rsplit(":", 1)
@@ -356,7 +365,7 @@ def main():
     else:
         if (HERE / "vectors.tsv").read_text() != tsv:
             raise SystemExit("vectors.tsv differs from the replay")
-        retained = json.loads((HERE / "records.json").read_text())
+        retained = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_225_0304)
         if retained["cases"] != json.loads(json.dumps(records)):
             raise SystemExit("records.json cases differ from the replay")
         if controls and retained["controls"] != controls:
