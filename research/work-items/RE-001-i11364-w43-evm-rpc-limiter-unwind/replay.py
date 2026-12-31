@@ -206,7 +206,7 @@ def main():
         build_options=['--edition=2021','-O','-C overflow-checks=yes','-C codegen-units=1',
                        'support: --crate-type=rlib','lim: --extern support=libsupport.rlib --crate-name lim -C lto=thin -C save-temps'],
         inputs={str(p.relative_to(ROOT)):digest(p.read_bytes()) for p in inputs},records=rows)
-    output = json.dumps(doc,indent=2)+'\n'
+    output = json.dumps(doc,indent=2, sort_keys=True)+'\n'
     if args.write:
         (HERE/'measurements.json').write_text(output)
     else:
