@@ -67,6 +67,8 @@ def scalar_identity(layout,record,key):
                    or f['record_offset']<0 or f['input_offset']<0 or f['width']<=0
                    for f in layout['fields']):
         raise ValueError('scalar identity requires exact layout/record/key shapes')
+    if any(f['record_offset']+f['width']>len(record) or f['input_offset']+f['width']>len(key) for f in layout['fields']):
+        raise ValueError('scalar identity field outside record/key')
     return all(record[f['record_offset']:f['record_offset']+f['width']]
                ==key[f['input_offset']:f['input_offset']+f['width']] for f in layout['fields'])
 
