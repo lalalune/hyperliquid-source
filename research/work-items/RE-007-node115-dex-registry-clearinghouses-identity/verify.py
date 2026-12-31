@@ -33,6 +33,15 @@ sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
 
 
+def _strict_object_pairs_221_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -382,7 +391,7 @@ def main() -> int:
                    f"{totals['raw_equal_windows']} raw-equal windows, {len(doc['unmatched'])} unmatched; "
                    f"{rejected}/7 negative controls rejected")
         (PACKET / "validation.txt").write_text("\n".join(log) + "\n", encoding="utf-8")
-    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
+    doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_221_0104)
     bodies = (PACKET / "bodies.bin").read_bytes()
     totals = verify_records(doc, bodies, target)
     rejected = negative_controls(doc, bodies, target)
