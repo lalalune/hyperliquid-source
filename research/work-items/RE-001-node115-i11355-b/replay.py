@@ -17,13 +17,13 @@ from byte_progress import compare, load_registry
 
 assert SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 image = Image()
-print("RE-001 #11355 node115", SHA)
+print("RE-001 #11355 node115", SHA, flush=True)
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     obj = Path(tmp) / "event.o"
     args = ["rustc", "+1.95.0", "--edition=2024", "-O", str(packet / "event.rs")]
     subprocess.run(args + ["--test", "-o", tmp + "/test"], check=True)
     subprocess.run([tmp + "/test", "--quiet"], check=True, capture_output=True)
-    print("independent Rust guard/lane test passed")
+    print("independent Rust guard/lane test passed", flush=True)
     subprocess.run(args + ["--crate-type=lib", "--emit=obj", "-o", obj], check=True)
     with obj.open("rb") as f:
         elf = ELFFile(f)
@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
         assert len(body) == symbol["st_size"] == 32
         assert not any(s["sh_type"] in ("SHT_REL", "SHT_RELA") and s["sh_info"] == idx
                        for s in elf.iter_sections())
-print("compiled", body.hex())
+print("compiled", body.hex(), flush=True)
 targets = [0x2bdd230, 0x54a4470]
 assert sorted(s for s, e in image.frames.items() if e-s == 32 and image.read(s, 32) == body) == targets
 windows = [w for w in load_registry(Path.cwd())["windows"] if w["target"] == "node115"]
@@ -46,13 +46,13 @@ for s in targets:
     assert complete and not fields and end == s + 32
     assert not any(s <= slot < end for slot in image.rel)
     result = compare(body, raw, [])
-    print(hex(s), hex(end), raw.hex(), result)
+    print(hex(s), hex(end), raw.hex(), result, flush=True)
     assert result["raw_equal"]
     for i in range(len(raw)):
         corrupt = bytearray(raw)
         corrupt[i] ^= 1
         assert compare(body, corrupt, [])["non_relocation_difference_offsets"] == [i]
-    print("single-bit corruption rejected at all 32 byte positions")
+    print("single-bit corruption rejected at all 32 byte positions", flush=True)
     key = f"node115-i11355-b-withdraw-event-{s:x}"
     overlaps = [w for w in windows if w["start"] < end and w["end"] > s]
     assert all(w["id"] == key for w in overlaps)
@@ -94,10 +94,10 @@ for parent, site, target, callee, sink in [
     assert inner[callback.address-5].op_str == "rsi, [rsp + 0x40]"
     log = inner[callee+0x1e1]
     assert log.mnemonic == "call" and log.address + log.size + log.disp == sink
-    print("parent", hex(parent), "callback", hex(target), owners[callee]["id"])
+    print("parent", hex(parent), "callback", hex(target), owners[callee]["id"], flush=True)
     for i in (lea, store, call, load, callback, log):
-        print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str)
-    print("sink", hex(sink), "relative addend", hex(image.rel[sink]))
+        print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str, flush=True)
+    print("sink", hex(sink), "relative addend", hex(image.rel[sink]), flush=True)
 
 files = {"body.bin": body, "candidates.json": (json.dumps(
     {"schema_version": 1, "windows": rows}, indent=2) + "\n").encode()}
@@ -106,4 +106,4 @@ for name, data in files.items():
         (packet / name).write_bytes(data)
     else:
         assert (packet / name).read_bytes() == data
-print("PASS two full FDEs, 64/64 raw bytes, no masks")
+print("PASS two full FDEs, 64/64 raw bytes, no masks", flush=True)
