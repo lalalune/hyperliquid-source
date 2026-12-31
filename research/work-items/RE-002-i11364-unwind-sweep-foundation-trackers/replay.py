@@ -264,15 +264,15 @@ def main():
             require(compare(saved, image) == (summary, ledger), "saved comparison")
         else:
             require(path.read_bytes() == data.encode(), path.name)
-    print("Linux x86-64 node #115", uc.SHA256)
-    print("Recompiled objects" if args.objects else "Saved compiler records")
+    print("Linux x86-64 node #115", uc.SHA256, flush=True)
+    print("Recompiled objects" if args.objects else "Saved compiler records", flush=True)
     totals = []
     for a, n in SIZES.items():
         count = len(summary["placed"][hex(a)]["fields"])
         totals.append(count)
-        print(hex(a), n, "bytes, unwind equal,", count, "fields")
-    print(len(SIZES), "functions,", sum(SIZES.values()), "placed bytes,", sum(totals), "operands")
-    print("Both reader controls 885 vs 869 bytes. Six new Foundation unwind verdicts.")
+        print(hex(a), n, "bytes, unwind equal,", count, "fields", flush=True)
+    print(len(SIZES), "functions,", sum(SIZES.values()), "placed bytes,", sum(totals), "operands", flush=True)
+    print("Both reader controls 885 vs 869 bytes. Six new Foundation unwind verdicts.", flush=True)
 
 
 if __name__ == "__main__":
