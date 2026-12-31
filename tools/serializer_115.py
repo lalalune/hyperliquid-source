@@ -84,6 +84,26 @@ fits the 328-byte buffer, so no truncation is modelled.
 """
 
 import math
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 # --- addresses -----------------------------------------------------------
 
@@ -365,7 +385,7 @@ class EnumMap:
                              'names required')
         if type(key) is not int:
             raise ValueError('enum key must be an exact integer')
-        return entries.get(key)
+        return _get_strict(entries, key)
 
 
 # --- the serializer -------------------------------------------------------
@@ -410,7 +430,7 @@ def serialize(kind, value, enum_maps=None):
             enum_maps = {}
         if type(enum_maps) is not dict:
             raise ValueError('exact dict enum_maps required')
-        enum_map = enum_maps.get(ENUM_MAPS[kind])
+        enum_map = _get_strict(enum_maps, ENUM_MAPS[kind])
         if enum_map is None:
             return (False, None)
         if type(enum_map) is not EnumMap:
