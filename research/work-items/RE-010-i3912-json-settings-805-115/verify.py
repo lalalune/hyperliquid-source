@@ -101,7 +101,7 @@ def compare(node, image, doc):
         output.extend(placed)
         source.extend(code)
     return {'placed.bin': bytes(output), 'unlinked.bin': bytes(source),
-            'census.json': (json.dumps(dict(target_sha256=uc.SHA256, records=entries), indent=2)+'\n').encode()}
+            'census.json': (json.dumps(dict(target_sha256=uc.SHA256, records=entries), indent=2, sort_keys=True)+'\n').encode()}
 
 
 def main():
