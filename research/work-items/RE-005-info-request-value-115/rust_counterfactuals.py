@@ -33,5 +33,5 @@ for name,(old,new) in changes.items():
     assert detected,name
 assert hashlib.sha256((C/"src/lib.rs").read_bytes()).hexdigest()==sha
 (O/"results.json").write_text(json.dumps({"records":records,"productionSourceUnchanged":True,
-  "targetExecuted":False,"targetEmulated":False},indent=2)+"\n",encoding="utf-8",newline="\n")
+  "targetExecuted":False,"targetEmulated":False},indent=2, sort_keys=True)+"\n",encoding="utf-8",newline="\n")
 print("All four wrong own-Rust implementations compiled and failed the value comparison.")
