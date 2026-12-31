@@ -893,7 +893,7 @@ def main(argv):
         out.write_text(canonical(payload))
         print(f"wrote {out}")
     else:
-        require(out.read_text() == canonical(payload),
+        require(out.read_text(encoding="utf-8") == canonical(payload),
                 "records.json differs from the binary-derived "
                 "payload")
         print("records.json matches the binary-derived payload")
