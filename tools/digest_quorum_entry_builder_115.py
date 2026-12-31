@@ -36,6 +36,26 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import (RELATIVE, SHA256, TARGET, direct_calls, fixed, frame,
                                  read_va, relative_relocations)
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-digest-quorum-entry-builder-115'
 
@@ -123,7 +143,7 @@ def bind(data, fdes):
             raise ValueError(f'slot call at {site:#x} changed')
     for va in OK_TAG_CHECKS:
         fixed(data, va, '3da2010000')
-    if relative_relocations(data).get(DELAY_SLOT) != DELAY_FN:
+    if _get_strict(relative_relocations(data), DELAY_SLOT) != DELAY_FN:
         raise ValueError('delay slot relocation changed')
 
     builder_calls = direct_calls(data, BUILDER)
