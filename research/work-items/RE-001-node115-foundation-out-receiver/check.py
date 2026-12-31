@@ -60,7 +60,7 @@ def main():
         print("helper", name, hex(ref or dest), "source/target", len(src.body(q)), len(target.body(ref or dest)))
     binary, ev = HERE / "body.bin", HERE / "windows.json"
     result = dict(target_sha256=arc.SHA, windows=[rec])
-    files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: a}
+    files = {ev: (json.dumps(result, indent=2, sort_keys=True)+"\n").encode(), binary: a}
     row = dict(id="node115-foundation-out-receiver-5a572a0",
                label="out_recver counted UnboundedReceiver teardown, layout witness",
                component="foundation", dependency="rust-core", target="node115",
