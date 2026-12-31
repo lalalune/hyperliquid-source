@@ -80,8 +80,8 @@ def unwind(t, f, obj, fn):
         target_size = 4 + struct.unpack('<I', t.read(va, 4))[0]
         if offset == start:
             # Last FDE in a relocatable section may carry alignment DW_CFA_nop.
-            print('FDE sizes', size, target_size)
-            print(hex(va), "object", raw[offset:offset+size].hex(), "target", t.read(va,target_size).hex())
+            print('FDE sizes', size, target_size, flush=True)
+            print(hex(va), "object", raw[offset:offset+size].hex(), "target", t.read(va,target_size).hex(), flush=True)
             assert size - target_size == (4 if f['start'] == COLLECT else 0)
             assert raw[offset+target_size:offset+size] == bytes(size - target_size)
             fields = [*range(4), *fields]
@@ -145,13 +145,13 @@ def ablation(t, directory, variant):
         n = t.fde[a] - a
         assert len(body) == (length if a in (ROW, PANIC_ROW) else n)
         if n != len(body):
-            print(variant, hex(a), 'size', len(body), 'target', n)
+            print(variant, hex(a), 'size', len(body), 'target', n, flush=True)
             continue
         result = census.byte_progress.compare(body, t.read(a, n), census.rows_for(fn))
         mismatch = variant == 'windows' and a == COLLECT
         assert result['relocation_qualified'] == (not mismatch)
         print(variant, hex(a), len(body), result['raw_equal_bytes'],
-              'first differences outside fields', result['non_relocation_difference_offsets'][:6])
+              'first differences outside fields', result['non_relocation_difference_offsets'][:6], flush=True)
 
 
 def compare(t, target, frames, directory):
@@ -160,7 +160,7 @@ def compare(t, target, frames, directory):
     assert reference(rows[START], 13) == rows[ROW][1][0]
     assert rows[ROW][1][0] != rows[PANIC_ROW][1][0]
     assert reference(rows[COLLECT], 0) == reference(rows[COLLECT], 10) == rows[ROW][1][0]
-    print('distinct visitor drop symbols, collector shares normal drop')
+    print('distinct visitor drop symbols, collector shares normal drop', flush=True)
     origins = {START: (0x3c9ce80, 0x3c9d0b2), ROW: (START, 0x3732f30),
                PANIC_ROW: (START, 0x3732fe7), COLLECT: (START, 0x3732f82)}
     key, model = CASES[START][:2]
@@ -254,9 +254,9 @@ def compare(t, target, frames, directory):
         if a != COLLECT:
             pool.extend(body)
         print(hex(a), len(body), result['raw_equal_bytes'], result['equal_non_relocation_bytes'],
-              len(rel), constants)
+              len(rel), constants, flush=True)
         for dest, info in helpers.items():
-            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'))
+            print('helper', dest, info['compiled'], info['target'], info.get('qualified'), info.get('raw'), flush=True)
         # A valid but incorrect function entry is a stronger substitution than a bit flip.
         for idx, other in wrong_targets:
             assert other in t.fde
@@ -267,7 +267,7 @@ def compare(t, target, frames, directory):
             try:
                 resolve(t, a, wrong, rel)
             except AssertionError:
-                print('rejected wrong destination', hex(other), 'at', hex(a+pos))
+                print('rejected wrong destination', hex(other), 'at', hex(a+pos), flush=True)
             else:
                 raise AssertionError('accepted incorrect reader or collector')
         for r in rel:
@@ -315,7 +315,7 @@ def edges(t, target):
         (0x37a4740, 0x37a4945, 0x36df260),
     ]:
         assert (site, 5, 'call', hex(child)) in ins(parent), hex(site)
-        print(hex(parent), hex(site), 'calls', hex(child))
+        print(hex(parent), hex(site), 'calls', hex(child), flush=True)
     for a, off, op, arg in [
         (COLLECT, 0x26, 'cmp', 'r12, 2'),
         (COLLECT, 0xbd, 'cmp', 'r12, 0x40'),
@@ -334,14 +334,14 @@ def edges(t, target):
         (0x43bc670, 0x2c, 'mov', 'r9d, 0xd0'),
     ]:
         assert any(p == a+off and i == op and operand == arg for p, _, i, operand in ins(a)), hex(a+off)
-        print(hex(a+off), op, arg)
+        print(hex(a+off), op, arg, flush=True)
     md.detail = True
     inst, = [i for i in md.disasm(target.body(0x3feb630), 0x3feb630) if i.address == 0x3fec68f]
     assert inst.mnemonic == 'lea' and 'rip' in inst.op_str
     dest = t.rel[inst.address + inst.size + inst.disp]
     text = b'struct Vault with 13 elements'
     assert t.read(dest, len(text)) == text
-    print(hex(inst.address), hex(dest), text.decode())
+    print(hex(inst.address), hex(dest), text.decode(), flush=True)
     assert target.plt_import(RESUME) == '_Unwind_Resume'
 
 
@@ -354,13 +354,13 @@ if __name__ == '__main__':
     if args.ablation:
         assert len(args.dirs) == 1 and not args.write
         target = census.Target()
-        print('node115', digest(target.raw))
+        print('node115', digest(target.raw), flush=True)
         ablation(target, args.dirs[0], args.ablation)
         sys.exit(0)
     assert len(args.dirs) == 2
     assert args.dirs[0].resolve() != args.dirs[1].resolve()
     t, target = census.Target(), rebuild.Target()
-    print('node115', digest(t.raw))
+    print('node115', digest(t.raw), flush=True)
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
@@ -372,7 +372,7 @@ if __name__ == '__main__':
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
-        print(name, digest(data))
+        print(name, digest(data), flush=True)
     census.HERE = HERE
     census.verify()
-    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls')
+    print('verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls', flush=True)
