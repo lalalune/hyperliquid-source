@@ -505,7 +505,7 @@ def main() -> int:
     if args.write:
         (PACKET_DIR / "placed.bin").write_bytes(placed_raw)
         (PACKET_DIR / "rejected.bin").write_bytes(rejected_raw)
-        (PACKET_DIR / "comparison.json").write_text(json.dumps(comparison, indent=2) + "\n", encoding="utf-8")
+        (PACKET_DIR / "comparison.json").write_text(json.dumps(comparison, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     print(
         f"PASS: {s['upgraded_windows']}/{s['candidate_windows']} foundation windows upgraded "
