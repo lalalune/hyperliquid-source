@@ -182,6 +182,6 @@ if __name__ == '__main__':
         verify(data,doc)
         if sys.argv[1:] == ['--write']:
             binary.write_bytes(data)
-            report.write_text(json.dumps(doc,indent=1)+'\n')
+            report.write_text(json.dumps(doc,indent=1, sort_keys=True)+'\n')
         else:
             assert not sys.argv[1:] and binary.read_bytes()==data and json.loads(report.read_bytes())==doc
