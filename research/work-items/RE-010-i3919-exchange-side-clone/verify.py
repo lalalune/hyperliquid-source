@@ -564,7 +564,7 @@ def main():
         parent = doc["callers"][0x241a3c0 if stride == 296 else 0x2419810]
         exceptional = unwind(im, parent, hand, pair, stride == 296)
         doc["routes"].append(dict(pair=p, handoff=hand, exceptional=exceptional, comparisons=archives, stats=stats))
-    data = json.dumps(doc, indent=2)+"\n"
+    data = json.dumps(doc, indent=2, sort_keys=True)+"\n"
     archive = HERE/"records.json"
     if args.save:
         archive.write_text(data)
