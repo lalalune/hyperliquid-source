@@ -209,6 +209,15 @@ SELECTED = sorted(({d[3] for d in DESCRIPTORS.values()} - set(THUNKS))
                   | set(MAPS) | set(SEQUENCES) | {ZERO_WIDTH[0]} | {i[0] for i in INSTRUCTIONS})
 
 
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 class Image:
     def __init__(self):
         self.data = TARGET.read_bytes()
@@ -414,7 +423,7 @@ def main():
     if write:
         (HERE / "records.json").write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
         (HERE / "oracle.tsv").write_text(oracle)
-    assert json.loads((HERE / "records.json").read_text()) == records, "records.json differs"
+    assert json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_223_0204) == records, "records.json differs"
     assert (HERE / "oracle.tsv").read_text() == oracle, "oracle.tsv differs"
     n = check(img, records)
     # Control: the earlier vtg packet's unprefixed name leaf gives a different subtree.
