@@ -4,6 +4,15 @@ import copy, hashlib, importlib.util, json, shutil, subprocess
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[2]
+def _strict_object_pairs_223_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key in records.json: {key}")
+        obj[key] = value
+    return obj
+
+
 def module(name,path):
     s=importlib.util.spec_from_file_location(name,path); m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
 C=module('closure',HERE.parent/'RE-007-node115-risk-upper-cleanup-closure/verify.py')
@@ -16,7 +25,7 @@ def run(args):
     return p.stdout
 
 def main():
-    t=I.Target(); rows=json.loads((HERE/'records.json').read_text())['functions']
+    t=I.Target(); rows=json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_223_0204)['functions']
     C.verify(t,rows)
     r=next(r for r in I.load() if r['start_va']=='0x407a530')
     t.evidence(int(r['start_va'],16),r['status'],int(r['site'],16),int(r['ref'],16),int(r['text_va'],16),r['evidence'])
