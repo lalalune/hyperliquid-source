@@ -1,3 +1,18 @@
+
+
+def _exact_int_value(value):
+    # int(1.9) truncates to 1 and int(True) is 1, so an
+    # inexact or bool field reads as the integer it does
+    # not spell instead of refusing like any other
+    # malformed numeric field.
+    if type(value) in (bool, float):
+        raise TypeError('numeric field is not an exact integer')
+    if type(value) is str:
+        text = value[1:] if value[:1] in ('+', '-') else value
+        if not text or any(c not in '0123456789' for c in text):
+            raise ValueError('numeric text is not an exact decimal spelling')
+    return int(value)
+
 """Python model of the RE-001 flag-gated drain-and-wait routine 0x5d51ab0 (node #115).
 
 Models only the established control flow from
@@ -62,7 +77,7 @@ def _flag_byte(value):
     spelling reads at byte width (0x100 is the clear byte).
     """
     if type(value) is bool:
-        return int(value)
+        return _exact_int_value(value)
     if type(value) is not int:
         raise ValueError("flag must be an exact byte")
     return value & 0xFF
