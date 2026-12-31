@@ -34,6 +34,30 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _exact_split(value):
+    # str.split() with no separator collapses runs of any
+    # whitespace (tabs, double spaces, Unicode spaces), so a
+    # respelled field reads as tokens it does not spell.
+    # Evidence fields are single-space separated; anything
+    # else refuses.
+    if type(value) is str:
+        if not value:
+            return []
+        parts = value.split(' ')
+        if any(not p or any(c.isspace() for c in p) for p in parts):
+            raise ValueError('field is not exact single-space separated')
+        return parts
+    if type(value) is bytes:
+        if not value:
+            return []
+        parts = value.split(b' ')
+        if any(not p or any(chr(c).isspace() for c in p) for p in parts):
+            raise ValueError('field is not exact single-space separated')
+        return parts
+    raise TypeError('split needs exact str/bytes')
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT  # noqa: E402
@@ -110,7 +134,7 @@ def _norm(text):
         text.encode('utf-8')
     except UnicodeEncodeError:
         raise ValueError('_norm text must be UTF-8 text') from None
-    return ' '.join(text.split())
+    return ' '.join(_exact_split(text))
 
 
 def _pins(mapping):
