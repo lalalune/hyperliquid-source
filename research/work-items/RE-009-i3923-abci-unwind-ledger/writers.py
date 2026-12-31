@@ -173,7 +173,7 @@ if __name__ == "__main__":
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         records = rebuild(uc.load_target(), Path(tmp))
-    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2, sort_keys=True) + "\n"
     if args.stdout:
         print(data, end="")
     else:
