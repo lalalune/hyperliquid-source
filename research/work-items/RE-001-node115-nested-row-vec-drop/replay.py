@@ -31,7 +31,7 @@ def symbols(out, pattern, folder="obj"):
 def run(out):
     image = prior.NODE.read_bytes()
     assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-    print("Linux AMD64 node #115", prior.SHA)
+    print("Linux AMD64 node #115", prior.SHA, flush=True)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
     links = {a: t for a, k, t in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
@@ -81,7 +81,7 @@ def run(out):
     prior_tree = HERE.parent / "RE-002-node115-wave20-mono-link" / "linked-code.bin"
     helper = read(TREE, fdes[TREE]["end"]-TREE)
     assert len(helper) == 938 and prior_tree.read_bytes()[301144:302082] == helper
-    print("linked iterator", hex(TREE), sha(helper))
+    print("linked iterator", hex(TREE), sha(helper), flush=True)
     assert read(0x45a0ec, 4) == b"User"
     rows, blob = [], b""
     for a, lsda, parent, constructor, pair, tag in CASES:
@@ -115,8 +115,8 @@ def run(out):
         pair_comparison = check(pair, cs.data(), sub, b"", read(pair, 171), b"")
         tree = defs[fields[1]["symbol"]][1].data()
         assert len(tree) == len(helper) and tree != helper
-        print(hex(parent), hex(constructor), "->", hex(a), hex(a+308), sha(raw), metrics)
-        print(tag, hex(pair), pair_comparison, "local iterator differs", sha(tree))
+        print(hex(parent), hex(constructor), "->", hex(a), hex(a+308), sha(raw), metrics, flush=True)
+        print(tag, hex(pair), pair_comparison, "local iterator differs", sha(tree), flush=True)
         for i in range(337):
             bad, exc = bytearray(native), bytearray(exception)
             if i < 308:
@@ -147,7 +147,7 @@ def run(out):
             assert str(e) == "destination"
         else:
             raise AssertionError("accepted cross-binding")
-    print("674 mutations and both cross-bindings rejected")
+    print("674 mutations and both cross-bindings rejected", flush=True)
     return blob, dict(target_sha256=prior.SHA, records=rows)
 
 
