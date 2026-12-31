@@ -115,7 +115,7 @@ def main():
     else:
         print("PASS binary sha256")
 
-    rec = json.load(open(os.path.join(pdir, "records.json")))
+    rec = json.load(open(os.path.join(pdir, "records.json"), newline="\n"))
     ex_by_name = {}
     for e in rec["exhibits"]:
         ex_by_name[e["name"]] = e
@@ -137,7 +137,7 @@ def main():
              f"--stop-address={hex(end)}", bpath],
             capture_output=True, text=True).stdout
         fresh = [ln for ln in out.splitlines() if INSTR_RE.match(ln)]
-        stored = open(os.path.join(pdir, name + ".objdump.txt")).read()
+        stored = open(os.path.join(pdir, name + ".objdump.txt"), newline="\n").read()
         stored_lines = [ln for ln in stored.splitlines() if INSTR_RE.match(ln)]
         if fresh != stored_lines:
             fail(f"{name}.objdump.txt regeneration"); ok = False
@@ -239,7 +239,7 @@ def main():
         if PACKET in rp:
             continue
         try:
-            scan(json.load(open(rp)))
+            scan(json.load(open(rp, newline="\n")))
         except Exception:
             continue
     overlaps = []
@@ -253,7 +253,7 @@ def main():
         print(f"PASS disjointness vs merged tree {len(ranges)} unique claimed ranges, 0 overlaps")
 
     # MANIFEST entries.
-    man = open(os.path.join(pdir, "MANIFEST.sha256")).read().splitlines()
+    man = open(os.path.join(pdir, "MANIFEST.sha256"), newline="\n").read().splitlines()
     listed = [ln.split(" *", 1)[1] if " *" in ln else ln.split("  ", 1)[1]
               for ln in man if ln.strip()]
     import hashlib as hl
