@@ -1882,7 +1882,7 @@ def md_addmod_core(a, b, n, mut=frozenset()):
 
 def md_mulmod_core(a, b, n, mut=frozenset()):
     """0x43bfc80: the n slot becomes a * b mod n (n == 0 returns at once, leaving the zero word)."""
-    if n == 0:
+    if (type(n) is int and n == 0):
         return (a if "mulmod_zero_returns_a" in mut else 0)
     p = a * b
     if "mulmod_trunc" in mut:
