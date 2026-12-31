@@ -76,6 +76,8 @@ class GeneratedFiles(unittest.TestCase):
                 self.assertEqual((self.tmp / "out" / name).read_bytes(), (PACKET / name).read_bytes())
 
     def test_manifest_lists_every_file(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*").removeprefix("./") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/evm-l1-transfer-json-path-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'callees.tsv', 'cases-sample.tsv', 'controls.tsv', 'fields.tsv', 'functions.tsv', 'summary.json', 'unreached.tsv'])
         rows = {}
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
