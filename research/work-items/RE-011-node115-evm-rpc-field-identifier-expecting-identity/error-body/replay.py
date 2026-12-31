@@ -161,4 +161,4 @@ with TemporaryDirectory(dir='work') as tmp:
 import json
 print(json.dumps(dict(target=sha(b),address="0x16fe920",size=0x16ff3b2-0x16fe920,
                       source_sha256=sha((src/"error_body.rs").read_bytes()),raw_comparison=None,
-                      cases_per_build=len(expected)//2,builds=2,disagreements=0,mutation_differences=diff)))
+                      cases_per_build=len(expected)//2,builds=2,disagreements=0,mutation_differences=diff), sort_keys=True))
