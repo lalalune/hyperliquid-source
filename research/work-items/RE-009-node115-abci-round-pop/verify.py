@@ -194,7 +194,7 @@ def main(args, root):
     print(len(sites), "caller instructions. Repeat builds agree.")
     result = dict(target_sha256=d.SHA, records=rows, census=census, controls=controls, anchors=sites, or_default_miss=miss,
                   resume_slot=plt, sources={str(f.relative_to(Path.cwd())): d.digest(f.read_bytes()) for f in files})
-    for path, raw in [("compiled.json", (json.dumps(result, indent=2)+"\n").encode()),
+    for path, raw in [("compiled.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()),
                       ("body.bin", bytes.fromhex(rows[0]["body"]))]:
         if args.write:
             (HERE/path).write_bytes(raw)
