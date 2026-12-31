@@ -897,7 +897,7 @@ def generate(image, out):
         'constants': {key: hex(value) for key, value in sorted(c.items())},
         'sampling': '20 consecutive binary64 entries; table bounds are not established',
     }
-    (out / 'summary.json').write_text(json.dumps(metadata, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / 'summary.json').write_text(json.dumps(metadata, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
 
 
 def main():
