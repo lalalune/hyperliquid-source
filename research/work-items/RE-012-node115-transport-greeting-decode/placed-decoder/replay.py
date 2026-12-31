@@ -126,7 +126,7 @@ def main():
     require(a.resolve() != b.resolve(), "separate builds")
     row, placed = run(a, image)
     require((row, placed) == run(b, image), "build drift")
-    for name, data in [("placed.hex", placed.hex()), ("results.json", json.dumps(row, indent=2))]:
+    for name, data in [("placed.hex", placed.hex()), ("results.json", json.dumps(row, indent=2, sort_keys=True))]:
         path = HERE / name
         if path.exists():
             require(path.read_text() == data + "\n", name + " drift")
