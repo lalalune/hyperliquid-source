@@ -66,7 +66,7 @@ def sha(b):
 
 
 def encode(obj):
-    return (json.dumps(obj, indent=2, default=bytes.hex)+'\n').encode()
+    return (json.dumps(obj, indent=2, default=bytes.hex, sort_keys=True)+'\n').encode()
 
 
 def one(seq):
