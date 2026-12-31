@@ -14,7 +14,7 @@ image=m.Image(base['data'])
 lay,vm=m.Layout(image),m.machine(image)
 base['window'](0x44ae810,0x44af2e1,0x44ae810,0x44af2e1)
 assert base['rel'][0x64e7170][:2]==(8,0x447db40)
-print('scale',lay.k['scale'])
+print('scale',lay.k['scale'], flush=True)
 assert lay.k['scale']==1e6
 leader,user=bytes([7])*20,bytes([8])*20
 inputs,expected,counts=[],[],Counter()
@@ -60,9 +60,9 @@ for i in range(1024):
     expected.append(line)
     kind='panic' if panic else 'ok' if movements else hex(m.u(out,16,2))
     if not counts[kind]:
-        print(i,kind,inputs[-1].strip(),'=>',line)
+        print(i,kind,inputs[-1].strip(),'=>',line, flush=True)
     counts[kind]+=1
-print(counts,hashlib.sha256(('\n'.join(expected)+'\n').encode()).hexdigest())
+print(counts,hashlib.sha256(('\n'.join(expected)+'\n').encode()).hexdigest(), flush=True)
 assert len(counts)==7
 build=moves['build']
 for level in (0,3):
