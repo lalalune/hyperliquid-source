@@ -368,7 +368,7 @@ RECORDS = {
 def main():
     out = os.path.join(HERE, "records.json")
     with open(out, "w") as fh:
-        json.dump(RECORDS, fh, indent=1)
+        json.dump(RECORDS, fh, indent=1, sort_keys=True)
         fh.write("\n")
     print("wrote", out)
     return 0
