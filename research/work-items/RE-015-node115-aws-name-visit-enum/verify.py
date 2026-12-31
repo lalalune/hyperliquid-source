@@ -181,7 +181,7 @@ def build() -> None:
         blob += code
         out["fns"].append(d)
     (HERE / "ours.bin").write_bytes(blob)
-    (HERE / "ours.json").write_text(json.dumps(out, indent=1) + chr(10))
+    (HERE / "ours.json").write_text(json.dumps(out, indent=1, sort_keys=True) + chr(10))
     for d in out["fns"]:
         print("build: %s %s %d B sha256 %s relocations %d" % (d["key"], d["symbol"], d["size"], d["sha256"], len(d["relocations"])))
 
@@ -260,7 +260,7 @@ def main() -> None:
     if "--build" in sys.argv:
         build()
     rec = analyze()
-    text = json.dumps(rec, indent=1) + chr(10)
+    text = json.dumps(rec, indent=1, sort_keys=True) + chr(10)
     if "--check" in sys.argv:
         require((HERE / "records.json").read_text() == text, "records.json drift")
         print("check: records.json reproduces")
