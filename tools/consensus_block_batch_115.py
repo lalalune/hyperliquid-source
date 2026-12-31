@@ -357,6 +357,49 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x01 and window[pos + 1] == 0x7C and window[pos + 2] & 0x78 == 0x28 and window[pos + 2] & 7 and window[pos + 3] == 0x5A and window[pos + 4] >> 6 == 3:
+        # AVX512F/VL vcvtps2pd
+        # (F3 0F 5A W0), pp10,
+        # m-mmmm=01, masked
+        # register-source form,
+        # EVEX.256 (L'L=01): src
+        # is xmm (4 floats),
+        # dest is ymm16-31 (4
+        # doubles, 256-bit) via
+        # EVEX.R'=0 (inverted
+        # extension), writemask
+        # aaa=k1-k7 (4-bit),
+        # z merging or zeroing,
+        # b=0. Unary: src is r/m
+        # only, vvvv reserved
+        # =1111 and V'=1, so P1
+        # is exactly 0x7C (W0
+        # vvvv1111 U1 pp10) and
+        # P2 bit3 set. P0
+        # inverted R extends
+        # dest reg, inverted X/B
+        # extend src rm, reserved
+        # bits 0, m-mmmm 0F.
+        # Unmasked, dest 0-15,
+        # memory source, b=1,
+        # L'L!=01, W/vvvv/U/pp/mm
+        # or V'/opcode mismatch,
+        # legacy/REX before EVEX
+        # fall through. cc packs
+        # aaa | z << 3; width 32
+        # (256-bit ymm dest).
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("x", rm | evex_x | evex_b)
+        cc = aaa | z << 3
+        return finish("vcvtps2pd", ("x", reg | evex_r | 16), operand, 32, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -775,7 +818,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.k = [0] * 8
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -1473,6 +1517,51 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtps2pd":
+            # AVX512F/VL packed single-to-double conversion,
+            # masked register-source form dest above 15
+            # (row.cc packs aaa | z << 3, width 32, b=0,
+            # EVEX.256, unary src is r/m xmm, dest ymm).
+            # For each of the 4 double lanes with its
+            # 4-bit writemask bit set, dest lane is the
+            # corresponding source float converted to
+            # double precision exactly: +-0 and +-inf
+            # keep sign, subnormal floats become normal
+            # doubles, and a NaN source is quieted
+            # (quiet bit set, sign kept, payload shifted
+            # to the top bits). Clear mask bit merges
+            # old dest double lane, or zero ({z}); bits
+            # above 256 zeroed. Writemask, src and old
+            # dest read before dest write (alias
+            # allowed). Vector file widened to 32, low
+            # 128 synced zmm/xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            src = self.xmm[row.b[1]] & ((1 << 128) - 1)
+            old = self.zmm[row.a[1]] & ((1 << 256) - 1)
+            mask = self.k[row.cc & 7]
+            result = 0
+            for i in range(4):
+                if mask >> i & 1:
+                    raw = (src >> (32 * i)) & 0xFFFFFFFF
+                    x = struct.unpack("<f", raw.to_bytes(4, "little"))[0]
+                    if x != x:
+                        lane = (raw >> 31 << 63) | 0x7FF8000000000000 | ((raw & 0x3FFFFF) << 29)
+                    else:
+                        lane = int.from_bytes(struct.pack("<d", x), "little")
+                elif row.cc >> 3 & 1:
+                    lane = 0
+                else:
+                    lane = (old >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                result |= lane << (64 * i)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
