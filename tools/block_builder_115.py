@@ -147,7 +147,9 @@ def _exact_bytes(data, name):
     """Snapshot an exact contiguous byte buffer (a native Slice)."""
     if type(data) not in (bytes, bytearray, memoryview) or (
             type(data) is memoryview and (data.ndim != 1
-                                          or not data.c_contiguous)):
+                                          or not data.c_contiguous
+                                          or data.format not in (None, "B", "b")
+                                          or data.itemsize != 1)):
         raise TypeError(name + " must be exact bytes-like")
     return bytes(data)
 
