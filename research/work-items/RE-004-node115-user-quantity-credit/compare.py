@@ -282,7 +282,7 @@ def run():
                 metrics=dict(sizes=[len(original), len(raw)], hashes=[sha(original), sha(raw)],
                              instructions=[len(a.seen), len(b.seen)], cases=len(samples),
                              unique_call_sequences=len({tuple(t[0]) for t in traces}),
-                             traces_sha256=sha(json.dumps(traces).encode()),
+                             traces_sha256=sha(json.dumps(traces, sort_keys=True).encode()),
                              equal_positions=sum(i == j for i, j in zip(original, raw))))
     report = json.dumps(info, sort_keys=True, indent=2) + '\n'
     path = HERE / 'comparison.json'
