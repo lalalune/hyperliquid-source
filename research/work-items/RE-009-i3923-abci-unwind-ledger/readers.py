@@ -113,7 +113,7 @@ def state_writers(target, work):
     cargo = work / "cargo"
     cargo.mkdir()
     anyhow = ROOT / "src/node115-base/vendor/anyhow-1.0.86"
-    (cargo / "config.toml").write_text('[patch.crates-io]\nanyhow={path=' + json.dumps(str(anyhow)) + '}\n')
+    (cargo / "config.toml").write_text('[patch.crates-io]\nanyhow={path=' + json.dumps(str(anyhow), sort_keys=True) + '}\n')
     env = dict(os.environ, CARGO_HOME=str(cargo), CARGO_TARGET_DIR=str(work / "target"),
                CARGO_INCREMENTAL="0", RUSTFLAGS="-C save-temps --cap-lints allow")
     records = []
@@ -149,7 +149,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         records.extend(state_writers(target, Path(tmp)))
     records.sort(key=lambda r: r["start"])
-    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2, sort_keys=True) + "\n"
     if args.stdout:
         print(data, end="")
     else:
