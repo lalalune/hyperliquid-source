@@ -709,7 +709,7 @@ def generate(out_dir, n_cases=6400, pool=300):
             f.write("%s\t%#x\t%#x\t%#x\t%#x\t%#x\t%#x\n" % (which, h["start"], fde[h["start"]][1], h["loader"], h["prep"], h["cleanup"], h["init"]))
     summary = dict(cases=cases_total, mismatches=mismatches, negative_controls=len(kept), negative_detected=len(kept),
                    undetected_not_counted=len(undetected), cases_per_host=n_cases)
-    (out_dir / "measure.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out_dir / "measure.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
@@ -717,7 +717,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
-    print(json.dumps(generate(args.out), sort_keys=True))
+    print(json.dumps(generate(args.out), sort_keys=True, allow_nan=False))
 
 
 if __name__ == "__main__":
