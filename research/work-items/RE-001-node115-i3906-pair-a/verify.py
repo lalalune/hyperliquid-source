@@ -215,7 +215,7 @@ out = dict(target_sha256=digest, compiler=flags, builds=2, frames=frames, record
            caller=listing([parent[0x44dcef1], *collector.values()]),
            suffix19=dict(fold_hex=bad[fold][1].hex(), insert_hex=bad[insert][1].hex(),
                          insert_relocations=bad[insert][2], comparison=control))
-data = (json.dumps(out, indent=2)+"\n").encode()
+data = (json.dumps(out, indent=2, sort_keys=True)+"\n").encode()
 if sys.argv[1:] == ["--emit"]:
     (packet/"records.json").write_bytes(data)
 else:
