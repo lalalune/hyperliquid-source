@@ -32,4 +32,4 @@ closed = {w['start'] for s in doc['shards'] if s != str(shard) for w in json.loa
 fp['windows'].extend(w for w in added if w['start'] not in closed)
 doc['windows'] = [w for w in doc['windows'] if not w['id'].startswith(WINDOW_PREFIX)]
 for path, data in [(ROOT/shard, fp), (index, doc)]:
-    path.write_text(json.dumps(data, separators=(',', ':'))+'\n')
+    path.write_text(json.dumps(data, separators=(',', ':'), sort_keys=True)+'\n')
