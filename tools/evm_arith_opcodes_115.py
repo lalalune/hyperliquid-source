@@ -24,6 +24,26 @@ import json
 import pathlib
 import struct
 import sys
+def _get_strict(value, key, *args):
+    """mapping .get(key[, default]) refusing an empty computed key.
+
+    A computed key that silently collapsed to "" (a missing field
+    name, a stripped config entry, an empty marker) never fails:
+    {"a": 1}.get("") returns None and {"a": 1}.get("", 0) returns
+    the default, indistinguishable from a legitimately absent key,
+    so the defect surfaces far downstream as a missing value
+    instead of where the key was produced. Reject an empty
+    str/bytes key; every other call (non-empty key, non-text keys
+    such as int/None/tuple, and the optional default) delegates
+    unchanged.
+    """
+    if isinstance(key, (str, bytes)) and not key:
+        raise ValueError(
+            "get key is empty; refusing silent default lookup on %r"
+            % (value,))
+    return value.get(key, *args)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -404,12 +424,12 @@ def model(c, mut=frozenset()):
             or type(gas) is not int or not 0 <= gas <= M64
             or type(c["per_byte"]) is not int or not 0 <= c["per_byte"] <= M64):
         raise ValueError('model requires exact byte op/spec, matching u256 stack and u64 gas fields')
-    gate = GATE.get(op)
+    gate = _get_strict(GATE, op)
     if gate is not None:
         gate -= 1 if (op == 0x1e and "gate_clz_12" in mut) or (op != 0x1e and "gate_shift_4" in mut) else 0
         if spec < gate:
             return R_NOT_ACTIVATED, n, {}, gas
-    need = ARITY.get(op, 2)
+    need = _get_strict(ARITY, op, 2)
     if "underflow_iszero_2" in mut and op == 0x15:
         need = 2
     if n < need:
@@ -481,8 +501,8 @@ def operand(s, op, slot):
 
 
 def make_case(s, fam, op, i):
-    arity = ARITY.get(op, 2)
-    gate = GATE.get(op)
+    arity = _get_strict(ARITY, op, 2)
+    gate = _get_strict(GATE, op)
     spec = s.pick(SPECS)
     if gate is not None and s.below(2):
         spec = s.pick([gate - 1, gate, gate + 1])
@@ -509,7 +529,7 @@ PER_OP = 200
 
 def cases_for(fam, op):
     s = base.Stream(f"evm-arith-{fam}-{op:#x}")
-    return [make_case(s, fam, op, i) for i in range(COUNTS.get(op, PER_OP))]
+    return [make_case(s, fam, op, i) for i in range(_get_strict(COUNTS, op, PER_OP))]
 
 
 def groups():
@@ -520,7 +540,7 @@ def groups():
 
 # ---------------------------------------------------------------- handlers
 def handler_of(image, fam, op):
-    got = {image.relative.get(t + 8 * op) for t in TABLES[fam]}
+    got = {_get_strict(image.relative, t + 8 * op) for t in TABLES[fam]}
     if len(got) != 1 or None in got:
         fail(f"opcode tables of family {fam} disagree at slot {op:#x}: {got}")
     return got.pop()
@@ -743,7 +763,7 @@ def coverage(image, machine, decoded):
             funcs[spans[i]] = True
     out, missing = {}, []
     for lo, hi in sorted(funcs):
-        rows = decoded.get(lo)
+        rows = _get_strict(decoded, lo)
         if rows is None:
             try:
                 rows = base.sweep_padded(image, lo, hi)
@@ -788,7 +808,7 @@ def generate(out):
                 a = got["after"]
                 res = f"ret={got['ret'][1]:#x},n={got['n']},gas={got['gas']},top={wtag(base.u(a['stk'], 32 * (got['n'] - 1), 32)) if 0 < got['n'] <= c['n'] else '-'}"
             top = ",".join(wtag(w) for w in reversed(c["stack"][-3:])) or "-"
-            classes[oc] = classes.get(oc, 0) + 1
+            classes[oc] = _get_strict(classes, oc, 0) + 1
             lines.append(f"{case_id}\t{fam}\t{op:#x}\t{NAMES[op]}\t{c['spec']}\t{c['n']}\t{c['gas']}\t{c['per_byte']}\t{top}\t{oc}\t{res}\t{'yes' if ok else 'NO'}")
             case_id += 1
     total = case_id
@@ -799,7 +819,7 @@ def generate(out):
         i = info[h]
         slots = "+".join(f"{t + 8 * op:#x}" for t in TABLES[fam])
         hl.append("\t".join([fam, f"{op:#x}", NAMES[op], slots, f"{h:#x}", f"{i['hi']:#x}", str(i["hi"] - i["lo"]),
-                             str(ARITY.get(op, 2)), "-" if i["gate"] is None else str(i["gate"]),
+                             str(_get_strict(ARITY, op, 2)), "-" if i["gate"] is None else str(i["gate"]),
                              ",".join(f"{x:#x}" for x in i["codes"]) or "-",
                              "-" if i["arity_cmp"] is None else str(i["arity_cmp"]),
                              ",".join(f"{x:#x}" for x in i["calls"]) or "-", i["sha"]]))
