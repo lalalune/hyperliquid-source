@@ -218,7 +218,7 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     record, bodies = build(load_image(), args.target)
-    for name, text in (("records.json", json.dumps(record, indent=2)+"\n"), ("rebuilt.hex", bodies)):
+    for name, text in (("records.json", json.dumps(record, indent=2, sort_keys=True)+"\n"), ("rebuilt.hex", bodies)):
         if args.write:
             (HERE/name).write_text(text)
         require((HERE/name).read_text() == text, name)
