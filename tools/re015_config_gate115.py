@@ -1178,9 +1178,9 @@ def generate(im, out):
         for key in range(4):
             for size in (0, 7):
                 result, previous, operation = map_update_model(existing, key, size)
-                updates.append([json.dumps(existing, separators=(',', ':')), key, size,
+                updates.append([json.dumps(existing, separators=(',', ':'), allow_nan=False), key, size,
                                 operation, '' if previous is None else previous,
-                                json.dumps(result, separators=(',', ':'))])
+                                json.dumps(result, separators=(',', ':'), allow_nan=False)])
     write_tsv(out / 'map-update-cases.tsv', ['entries_before', 'key', 'value_length',
               'operation', 'prior_value_length', 'entries_after'], updates)
 
@@ -1204,7 +1204,7 @@ def generate(im, out):
     scenario_rows = []
     for label, tag, opt, values, ok in testcases:
         result = route_model(tag, opt, values, allocation_ok=ok, constants=constants)
-        scenario_rows.append([label, tag, opt, json.dumps(values, sort_keys=True, separators=(',', ':')),
+        scenario_rows.append([label, tag, opt, json.dumps(values, sort_keys=True, separators=(',', ':'), allow_nan=False),
                               int(ok), '' if result['key'] is None else result['key'], result['outcome'],
                               hx(result['first_word']), result['pointer'] if result['pointer'] is not None else '',
                               '' if result['flag'] is None else result['flag'], int(result['release'])])
@@ -1293,7 +1293,7 @@ def generate(im, out):
             'constructor_rbp_writers': [hex(v) for v in writers],
             'constructor_rbp_at_targets': {hex(k): v for k, v in outcomes.items()},
             'limitations': 'Static selected paths, not target execution, a complete CFG, helper closure, or equivalence.'}
-    (out / 'summary.json').write_text(json.dumps(data, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / 'summary.json').write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
     return data
 
 
@@ -1307,7 +1307,7 @@ def main():
     historical = compare_historical(args.compare_94) if args.compare_94 else None
     generate(im, args.out)
     if historical is not None:
-        print(json.dumps(historical, sort_keys=True, indent=2))
+        print(json.dumps(historical, sort_keys=True, indent=2, allow_nan=False))
     return 0
 
 
