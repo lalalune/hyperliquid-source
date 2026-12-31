@@ -87,6 +87,21 @@ concrete column-family names occur at runtime.
 """
 from types import MappingProxyType
 
+
+def _exact_int_value(value):
+    # int(1.9) truncates to 1 and int(True) is 1, so an
+    # inexact or bool field reads as the integer it does
+    # not spell instead of refusing like any other
+    # malformed numeric field.
+    if type(value) in (bool, float):
+        raise TypeError('numeric field is not an exact integer')
+    if type(value) is str:
+        text = value[1:] if value[:1] in ('+', '-') else value
+        if not text or any(c not in '0123456789' for c in text):
+            raise ValueError('numeric text is not an exact decimal spelling')
+    return int(value)
+
+
 OK = 0
 NOT_SUPPORTED = 3
 INVALID_ARGUMENT = 4
@@ -269,7 +284,7 @@ def hex_or_copy(data, hex_flag):
     verbatim; nonzero returns UPPERCASE hex, high nibble first."""
     data = _bytes(data, "hex data")
     if type(hex_flag) is bool:
-        hex_flag = int(hex_flag)
+        hex_flag = _exact_int_value(hex_flag)
     if _exact(hex_flag, "hex flag", 0xFF) == 0:
         return data
     out = []
