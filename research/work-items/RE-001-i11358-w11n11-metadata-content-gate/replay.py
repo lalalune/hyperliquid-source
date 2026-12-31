@@ -110,6 +110,6 @@ def main():
             need(test.returncode==(0 if label=='baseline' else 101),'unexpected test result '+label)
     report={'static_instructions':controls,'tests':logs,'rustc':run(['rustc','+1.95.0','--version']).stdout.strip()}
     if '--record' in sys.argv: (P/'test-results.json').write_text(json.dumps(report,indent=2)+'\n')
-    print(f'PASS: digest, FDE, schema, frozen static evidence; 8 Rust tests; {len(mutants)} rejected Rust mutants')
-    print('No target execution or emulation; helper contracts remain opaque.')
+    print(f'PASS: digest, FDE, schema, frozen static evidence; 8 Rust tests; {len(mutants)} rejected Rust mutants', flush=True)
+    print('No target execution or emulation; helper contracts remain opaque.', flush=True)
 if __name__=='__main__': main()
