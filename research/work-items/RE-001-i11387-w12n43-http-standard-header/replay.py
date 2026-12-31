@@ -86,7 +86,7 @@ def equivalent(ref_body, ref_strings, elf, addr, body, count):
 def rejected(name, fn):
     try: fn()
     except (ValueError, struct.error, UnicodeError):
-        print('REJECTED', name)
+        print('REJECTED', name, flush=True)
         return
     raise AssertionError('control unexpectedly accepted: '+name)
 
@@ -138,23 +138,23 @@ def main():
         check(r['index']==i and r['length']==len(ref[4][i]), 'string extent mismatch')
         check(int(r['address'],16)==ref[1]+struct.unpack_from('<i',ref[3],i*4)[0], 'string pointer mismatch')
     md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
-    print('target_sha256',SHA)
-    print('rustc',run(['rustc','--version']))
-    print('python',run(['python3','--version']))
-    print('binutils',run(['objdump','--version']).splitlines()[0])
+    print('target_sha256',SHA, flush=True)
+    print('rustc',run(['rustc','--version']), flush=True)
+    print('python',run(['python3','--version']), flush=True)
+    print('binutils',run(['objdump','--version']).splitlines()[0], flush=True)
     import elftools
-    print('capstone',capstone.__version__,'pyelftools',elftools.__version__)
-    print('complete_fde',hex(addr),fde['address_range'],'raw',body.hex())
-    for ins in md.disasm(body,addr): print(' '.join([hex(ins.address),ins.bytes.hex(),ins.mnemonic,ins.op_str]).rstrip())
-    print('length_table_sha256',sha(ref[2]),'offset_table_sha256',sha(ref[3]))
-    print('ordered_strings_sha256',sha(b'\0'.join(ref[4])))
+    print('capstone',capstone.__version__,'pyelftools',elftools.__version__, flush=True)
+    print('complete_fde',hex(addr),fde['address_range'],'raw',body.hex(), flush=True)
+    for ins in md.disasm(body,addr): print(' '.join([hex(ins.address),ins.bytes.hex(),ins.mnemonic,ins.op_str]).rstrip(), flush=True)
+    print('length_table_sha256',sha(ref[2]),'offset_table_sha256',sha(ref[3]), flush=True)
+    print('ordered_strings_sha256',sha(b'\0'.join(ref[4])), flush=True)
     # Validate each candidate E8 against instruction boundaries from its enclosing FDE.
     for call in record['candidate_direct_calls']:
         call=int(call,16); cf,_,_=e.fde(call); ca=cf['initial_location']
         decoded=list(md.disasm(e.read(ca,cf['address_range']),ca))
         matches=[ins for ins in decoded if ins.address==call]
         check(len(matches)==1 and matches[0].mnemonic=='call' and matches[0].op_str==hex(addr),'xref is not a direct call')
-        print('verified_incoming_call',hex(call),'enclosing_fde',hex(ca))
+        print('verified_incoming_call',hex(call),'enclosing_fde',hex(ca), flush=True)
     scratch=P/'.scratch'; scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='replay-',dir=scratch) as tmp:
         tmp=Path(tmp)
@@ -164,19 +164,19 @@ def main():
         run(flags+[str(P/'probe.rs'),'-o',str(probe)])
         pe=Elf(probe); pa,pn=pe.symbol('header_name'); pb=pe.read(pa,pn)
         result=equivalent(body,ref[4],pe,pa,pb,len(names))
-        print('candidate_complete_body',pn,pb.hex(),'raw_equal',pb==body)
-        print('normalization_byte_offsets',sorted(MASK))
-        print('PASS complete normalized leaf and all ordered table strings; no helper calls')
+        print('candidate_complete_body',pn,pb.hex(),'raw_equal',pb==body, flush=True)
+        print('normalization_byte_offsets',sorted(MASK), flush=True)
+        print('PASS complete normalized leaf and all ordered table strings; no helper calls', flush=True)
         testbin=tmp/'tests'
         run(['rustc','--edition=2021','-O','--test',str(P/'probe.rs'),'-o',str(testbin)])
-        print(run([str(testbin),'--test-threads=1']))
+        print(run([str(testbin),'--test-threads=1']), flush=True)
         for label, ns in [('uppercase_headers',[s.upper() for s in names]),
                           ('reversed_header_order',names[::-1]),
                           ('http_methods',['GET','HEAD','POST','PUT','DELETE','CONNECT','OPTIONS','TRACE','PATCH'])]:
             rs=tmp/(label+'.rs'); rs.write_text(alternate(ns)); out=tmp/label
             run(flags+[str(rs),'-o',str(out)])
             ae=Elf(out); aa,an=ae.symbol('header_name'); ab=ae.read(aa,an)
-            print('alternative',label,'extent',an,'raw',ab.hex())
+            print('alternative',label,'extent',an,'raw',ab.hex(), flush=True)
             rejected(label,lambda:equivalent(body,ref[4],ae,aa,ab,len(ns)))
         for i in range(len(pb)):
             if i not in MASK:
@@ -191,6 +191,6 @@ def main():
             rejected('RIP_displacement_'+str(i),lambda:equivalent(body,ref[4],pe,pa,damaged,len(names)))
         rejected('truncated_extent',lambda:equivalent(body,ref[4],pe,pa,pb[:-1],len(names)))
         rejected('wrong_target_digest',lambda:check(sha(e.raw)==('0'*64),'digest mismatch'))
-    print('PASS replay; static target inspection only; no version/gate/coverage claim')
+    print('PASS replay; static target inspection only; no version/gate/coverage claim', flush=True)
 
 if __name__=='__main__': main()
