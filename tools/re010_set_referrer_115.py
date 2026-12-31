@@ -906,7 +906,7 @@ def collect(data):
         'constants.tsv': table(constants_rows), 'literals.tsv': table(literal_rows),
         'name-precedence.tsv': table(precedence_rows),
         'payload-key-kinds.tsv': table(key_rows),
-        'summary.json': (json.dumps(summary, indent=2, sort_keys=True) + '\n').encode('utf-8'),
+        'summary.json': (json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + '\n').encode('utf-8'),
     }
     return outputs
 
