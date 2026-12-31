@@ -50,6 +50,23 @@ LIMITS=('Callee behaviour for the derived-byte-selected record only: the entry s
  'or reconstruction gate is claimed.')
 
 
+
+def _section_219_0004(rows, name, optional=False, predicate=None):
+    # One name, one section: a next() first-match lookup silently
+    # took the first section when the ELF carried two with the
+    # same name, so which bytes were read was decided by table
+    # order. Refuse duplicates (unique_sections siblings on the
+    # same pinned binary already require this).
+    matches = [row for row in rows if row['name'] == name
+               and (predicate is None or predicate(row))]
+    if len(matches) > 1:
+        raise ValueError('duplicate section name: ' + name)
+    if not matches:
+        if optional:
+            return None
+        raise ValueError('missing section: ' + name)
+    return matches[0]
+
 def read(data,va,n):
     matches=[s for s in sections(data) if s['type']!=8 and (s.get('flags', 2) & 2) and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
@@ -59,7 +76,7 @@ def read(data,va,n):
 
 
 def relocations(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_section_219_0004(sections(data), '.rela.dyn')
     by_offset={}
     callee_hits=[]
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
@@ -97,7 +114,7 @@ def record_variant(derived_byte):
 def address_as_data_count(data):
     """Occurrences of the callee VA as an 8-byte little-endian value outside
     the .rela.dyn byte range (relocation addends are counted separately)."""
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_section_219_0004(sections(data), '.rela.dyn')
     needle=struct.pack('<Q',CALLEE);count=0;index=data.find(needle)
     while index!=-1:
         if not (sec['offset']<=index<sec['offset']+sec['size']):
@@ -107,7 +124,7 @@ def address_as_data_count(data):
 
 
 def direct_call_sites(data):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_section_219_0004(sections(data), '.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
     while index!=-1:
