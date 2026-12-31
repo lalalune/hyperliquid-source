@@ -144,6 +144,9 @@ def advance_raw(state, n_bits):
 def _apply_operator(op, value):
     """Apply a GF(2)-linear advance operator (32 basis images) to a state."""
     value = _dword(value, "crc state")
+    if type(op) is not tuple or len(op) != 32 or any(type(v) is not int for v in op):
+        raise ValueError("operator must be an exact tuple of 32 basis images")
+    op = tuple(v & MASK32 for v in op)
     out = 0
     j = 0
     while value:
