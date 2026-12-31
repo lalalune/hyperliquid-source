@@ -193,8 +193,8 @@ def register_drops():
     check(str(shard.relative_to(ROOT)) in reg["shards"], "missing shard")
     doc = json.loads(shard.read_bytes())
     doc["windows"].extend(rows)
-    shard.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
-    root.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+    shard.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
+    root.write_text(json.dumps(reg, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
@@ -225,7 +225,7 @@ if __name__ == "__main__":
         print(hex(r["start"]), r["units"], "CGU", r["raw_equal_bytes"], "/", r["bytes"],
               "raw, non-relocation differences", r["non_relocation_difference_offsets"])
     print("Opcode, truncation and four redirect controls passed")
-    for name, payload in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, payload in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         path = HERE / name
         if args.generate:
             path.write_bytes(payload)
