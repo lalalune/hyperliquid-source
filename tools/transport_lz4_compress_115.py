@@ -642,6 +642,21 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0xC3 and not opsize and not rep and not repne:
+            reg, rm = modrm()
+            if rm[0] == "r":
+                raise EvidenceError("movnti register operand at %#x" % va)
+            return finish("movnti", rm, ("r", reg), width)
+        if two == 0xAE and opsize and not rep and not repne:
+            reg, rm = modrm()
+            if (reg & 7) not in (6, 7) or rm[0] == "r":
+                raise EvidenceError("unsupported 66 0fae group at %#x" % va)
+            return finish("clwb" if (reg & 7) == 6 else "clflushopt", rm, None, 1)
+        if two == 0xAE and not opsize and not rep and not repne:
+            reg, rm = modrm()
+            if (reg & 7) != 7 or rm[0] == "r":
+                raise EvidenceError("unsupported 0fae group at %#x" % va)
+            return finish("clflush", rm, None, 1)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1254,6 +1269,11 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("movnti", "clflush", "clflushopt", "clwb"):
+            if op == "movnti":
+                self.memory.write(self.address(row.a), row.width, self.regs[row.b[1]])
+            # Cache-line flush/writeback hints have no architectural
+            # register or memory effect in this offline model.
         else:
             self.step_vector(row, op)
         return row.next
