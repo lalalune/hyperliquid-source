@@ -81,7 +81,7 @@ def check_declared_source(report):
    if declared=='the qword cached at level +0x28':item['declared_prediction']=item['cached_level_word']
    elif origin.get('object')=='order' and origin.get('offset')=='0xf0':item['declared_prediction']=item['saved_order_word']
    else:raise ValueError('unsupported source attribution '+declared)
-  if any(x['actual_field0']!=x['declared_prediction'] for x in observations):raise ValueError('recorded ring field0 source contradicts original '+json.dumps(observations))
+  if any(x['actual_field0']!=x['declared_prediction'] for x in observations):raise ValueError('recorded ring field0 source contradicts original '+json.dumps(observations, sort_keys=True))
   return observations
  finally:im.close()
 if __name__=='__main__':
