@@ -235,7 +235,7 @@ def census(data):
 
 def check_manifest():
     manifest = os.path.join(PACKET_DIR, "MANIFEST.sha256")
-    with open(manifest, encoding="utf-8") as f:
+    with open(manifest, encoding="utf-8", newline="\n") as f:
         entries = []
         for line in f:
             line = line.strip()
@@ -262,12 +262,12 @@ def run_checks(data):
     for name, start, end, strict in EXCERPTS:
         raw = va_bytes(data, start, end - start)
         with open(os.path.join(PACKET_DIR, name + ".hex"),
-                  encoding="utf-8") as f:
+                  encoding="utf-8", newline="\n") as f:
             claimed = bytes.fromhex("".join(f.read().split()))
         if claimed != raw:
             failures.append("hex mismatch: %s" % name)
         with open(os.path.join(PACKET_DIR, name + ".objdump.txt"),
-                  encoding="utf-8") as f:
+                  encoding="utf-8", newline="\n") as f:
             shipped = f.read().splitlines()
         try:
             if exhibit_bytes(shipped, start) != raw:
