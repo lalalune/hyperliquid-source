@@ -13,7 +13,7 @@ PACKET = Path("research/work-items") / HERE.name
 
 
 def encoded(obj):
-    return (json.dumps(obj, indent=2, ensure_ascii=False)+"\n").encode()
+    return (json.dumps(obj, indent=2, ensure_ascii=False, sort_keys=True)+"\n").encode()
 
 
 def link(a, obj, targets):
