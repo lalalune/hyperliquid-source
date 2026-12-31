@@ -177,14 +177,14 @@ def main():
                'confirmed_bytes': sum(r['bytes'] for r in conf), 'false_negative': [hex(r['twin']) for r in false],
                'false_negative_bytes': sum(r['bytes'] for r in false), 'depth': equiv.DEPTH,
                'target_sha256': equiv.SHA}
-    print(json.dumps(summary))
+    print(json.dumps(summary, sort_keys=True))
     if '--json' in sys.argv:
         out = Path(sys.argv[sys.argv.index('--json') + 1])
         for r in rows:
             r['twin'] = hex(r['twin'])
             r['reference_start'] = hex(r['reference_start'])
             r['differing_fields'] = [[o, hex(x), hex(y), why] for o, x, y, why in r['differing_fields']]
-        out.write_text(json.dumps({'summary': summary, 'pairs': rows}, indent=1) + '\n')
+        out.write_text(json.dumps({'summary': summary, 'pairs': rows}, indent=1, sort_keys=True) + '\n')
     print('FAILURES', len(failures))
     return 1 if failures else 0
 
