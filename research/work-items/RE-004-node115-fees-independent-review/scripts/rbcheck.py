@@ -130,4 +130,4 @@ for i,r in sorted(R.items(),key=lambda z:int(z[1]['start'],16)):
         for b in bad[:12]: print('      ',*b)
     else: line.append('object only'); out.append(tuple(line)); print(*line)
 print(tot)
-json.dump(out,open('work/r/rbcheck.json','w'),indent=1,default=str)
+json.dump(out,open('work/r/rbcheck.json','w'),indent=1,default=str, sort_keys=True)
