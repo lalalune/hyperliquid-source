@@ -256,7 +256,7 @@ def controls(image, checked):
             normal = Replay(image, checked).trial(addr, case)
             mutant = Replay(image, checked, {va: limit+delta}).trial(addr, case)
             require(normal[1] != mutant[1] and normal[::2] == mutant[::2], (hex(va), delta))
-            print("mutation", hex(va), limit, limit+delta, "n", n, normal[1], mutant[1])
+            print("mutation", hex(va), limit, limit+delta, "n", n, normal[1], mutant[1], flush=True)
 
 
     # Redirect the value load to the key lane. Observe wrong data without
@@ -268,14 +268,14 @@ def controls(image, checked):
         mutant = Replay(image, checked, {va: 8}).trial(addr, case)
         require(normal[:2] == mutant[:2] and normal[2] != mutant[2] and
                 mutant[2] == [(k, k) for k, _ in normal[2]], hex(va))
-        print("mutation", hex(va), "value to key", len(normal[2]), "wrong values")
+        print("mutation", hex(va), "value to key", len(normal[2]), "wrong values", flush=True)
 
 
 def replay(output):
     image = x.load_image()
     checked = bindings(image)
     runner = Replay(image, checked)
-    print("node115", x.SHA256)
+    print("node115", x.SHA256, flush=True)
     inputs, observed, count = [], [], Counter()
     for c in cases():
         for op, entries in [("I", (INSERT,)), ("R", REMOVE)]:
@@ -297,15 +297,15 @@ def replay(output):
     for name, lines in (("input", inputs), ("observed", observed)):
         raw = ("\n".join(lines) + "\n").encode()
         (output / name).write_bytes(raw)
-        print(name, len(lines), "sha256", sha256(raw).hexdigest())
+        print(name, len(lines), "sha256", sha256(raw).hexdigest(), flush=True)
     for key, n in sorted(count.items()):
-        print(*key, n)
-    print("steps", runner.vm.steps, "distinct PCs", len(runner.vm.seen))
-    print("events", *sorted(runner.events.items()))
+        print(*key, n, flush=True)
+    print("steps", runner.vm.steps, "distinct PCs", len(runner.vm.seen), flush=True)
+    print("events", *sorted(runner.events.items()), flush=True)
     for start, size in sorted(FDE.items()):
         seen = sorted(pc for pc in runner.vm.seen if start <= pc < start + size)
         require(seen and seen[0] == start, ("unvisited helper", hex(start)))
-        print(hex(start), size, "visited instructions", len(seen))
+        print(hex(start), size, "visited instructions", len(seen), flush=True)
     controls(image, checked)
 
 
