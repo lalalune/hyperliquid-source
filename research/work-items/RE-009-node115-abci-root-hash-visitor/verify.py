@@ -256,7 +256,7 @@ def replay(packet, result, blob, node, write):
     records = packet / 'records.json'
     if write:
         binary.write_bytes(blob)
-        records.write_text(json.dumps(result, indent=2) + '\n')
+        records.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
     saved = binary.read_bytes()
     old = json.loads(records.read_bytes())
     require(old['target_sha256'] == SHA and len(saved) == len(blob), 'snapshot identity')
