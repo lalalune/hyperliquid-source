@@ -194,7 +194,7 @@ def run(folder, write):
                         comparison=stats, relocations=list(rows.values())))
     body += extra
     doc = dict(target="node115", sha256=SHA, records=records)
-    for filename, raw in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
+    for filename, raw in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)]:
         path = HERE/filename
         if write:
             path.write_bytes(raw)
