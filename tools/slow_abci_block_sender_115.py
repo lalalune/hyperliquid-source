@@ -159,13 +159,19 @@ def _exact_field(record, name):
 
 
 def extent(fdes, va):
+    if type(fdes) is not list or type(va) is not int or not 0 <= va < (1 << 64):
+        raise ValueError('extent requires exact list fdes and qword va')
+    hits = []
     for f in fdes:
         start = _exact_field(f, 'start')
-        if start <= va:
-            end = _exact_field(f, 'end')
-            if va < end:
-                return start, end
-    raise ValueError(f'{va:#x} has no FDE')
+        end = _exact_field(f, 'end')
+        if type(start) is not int or type(end) is not int or not 0 <= start < end <= (1 << 64):
+            raise ValueError('extent requires exact qword FDE extents')
+        if start <= va < end:
+            hits.append((start, end))
+    if len(hits) != 1:
+        raise ValueError(f'{va:#x} has no unique FDE')
+    return hits[0]
 
 
 def r13_disp8_reads(data, lo, hi, disp):
