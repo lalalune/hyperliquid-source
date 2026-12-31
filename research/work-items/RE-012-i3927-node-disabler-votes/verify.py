@@ -211,7 +211,7 @@ def main():
     record = dict(target=a.TARGET,votes=len(rows),statuses=statuses,streams=streams,arms=code,
                   census=readers,controls=controls(img))
     print(len(record["controls"]),"byte patches each change the result")
-    text = json.dumps(record,indent=1)+"\n"
+    text = json.dumps(record,indent=1, sort_keys=True)+"\n"
     path = HERE/"records.json"
     if args.save:
         path.write_text(text)
