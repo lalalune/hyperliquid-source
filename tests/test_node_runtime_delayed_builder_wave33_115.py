@@ -51,7 +51,7 @@ class NodeRuntimeDelayedBuilderWave33(unittest.TestCase):
         self.assertEqual([int(w["start"], 16) for w in withdrawn], [r["start"] for r in self.stored][::-1])
         for shard in json.loads((ROOT / "research/byte-windows.json").read_text())["shards"]:
             for w in json.loads((ROOT / shard).read_text())["windows"]:
-                self.assertNotIn("delayed-builder-wave33", json.dumps(w))
+                self.assertNotIn("delayed-builder-wave33", json.dumps(w, sort_keys=True))
 
 
 if __name__ == "__main__":
