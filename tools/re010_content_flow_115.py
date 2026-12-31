@@ -1676,6 +1676,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
+    if not Path(a.out).parts:
+        ap.error('--out must not be empty')
     s = generate(a.out)
     print(json.dumps(s, sort_keys=True))
     return 0 if s['mismatches'] == 0 and s['negative_controls'] == s['negative_detected'] else 1
