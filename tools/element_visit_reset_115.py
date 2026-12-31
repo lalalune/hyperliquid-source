@@ -60,6 +60,11 @@ def element_visit_reset(obj, visit):
     # without being it, so membership alone would let a non-offset
     # key alias the field the routine reads or stores.
     _check_exact_offsets(obj)
+    # STEP is the routine's 0x180 element stride: rebound,
+    # the walk visited pointers no element sits at (and the
+    # alignment check accepted ranges the loop cannot end on).
+    if type(globals().get("STEP")) is not int or globals().get("STEP") != 0x180:
+        raise ValueError("element step constant is not 0x180")
     begin = _exact_int(obj[0x08], "begin") & MASK64
     end = _exact_int(obj[0x10], "end") & MASK64
     # Validate before any write: an unaligned/inverted range raises
