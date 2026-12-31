@@ -103,7 +103,7 @@ def build():
     rustc = subprocess.run(['rustc', '-V'], capture_output=True, text=True).stdout.strip()
     meta = {'rustc': rustc, 'profile': 'release, opt-level 3, overflow-checks, ThinLTO, codegen-units 4, -C save-temps',
             'objects': len(objs), 'bodies': recs}
-    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1) + '\n')
+    (HERE / 'bodies.json').write_text(json.dumps(meta, indent=1, sort_keys=True) + '\n')
     print('objects', len(objs), 'bodies', len(recs), 'bytes', len(blob),
           'lengths', dict(Counter((r['kind'], r['length']) for r in recs)))
 
@@ -223,9 +223,9 @@ def match(register):
     out = {'schema_version': 1, 'work_item': 'RE-002', 'issue': 11389, 'target': ELF, 'target_sha256': SHA,
            'summary': summary, 'allowed_got_slots': {k: sorted(hex(x) for x in v) for k, v in sorted(allowed.items())},
            'records': records, 'rejected': rejected, 'captured_binary_executed': False}
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
     if register: write_registry(records, blob)
-    print(json.dumps(summary, indent=1))
+    print(json.dumps(summary, indent=1, sort_keys=True))
 
 
 def row_for(i, r, blob):
@@ -265,14 +265,14 @@ def write_registry(records, blob):
             new.append(row)
     if repl: replace_windows('.', repl, pins)
     if new:
-        Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': new}, separators=(',', ':'), ensure_ascii=False) + '\n')
+        Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': new}, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
         index = json.loads(Path('research/byte-windows.json').read_text())
         if SHARD not in index['shards']: index['shards'].append(SHARD)
         index['evidence_sha256'] = pins
-        Path('research/byte-windows.json').write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
+        Path('research/byte-windows.json').write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     elif not repl:
         index['evidence_sha256'] = pins
-        Path('research/byte-windows.json').write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
+        Path('research/byte-windows.json').write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     print('replaced', len(repl), 'new', len(new))
 
 
