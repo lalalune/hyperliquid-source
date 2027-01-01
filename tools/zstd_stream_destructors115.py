@@ -400,6 +400,8 @@ def generate_cases(seed=115):
     (D1-then-D1) or touches freed memory (D0-then-D1); a null ctx makes
     the free a no-op.
     """
+    if seed is not None and type(seed) is not int:
+        raise TypeError('field is not the exact type its default declares')
     rng = random.Random(seed)
     cases = []
 
