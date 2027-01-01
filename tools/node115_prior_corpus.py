@@ -3,6 +3,21 @@
 The snapshot replaces unavailable private worktree copies. It is a frozen
 comparison input set, not a whole-node coverage or ownership denominator.
 """
+
+
+def _strict_environ_get(name, default):
+    """Return the environment override, refusing a set-but-empty value.
+
+    os.environ.get(name, default) returns "" when the variable is set
+    but empty, so the declared default path is silently bypassed and
+    an empty path (the current directory for Path/open joins) is used
+    instead of either the override or the default.
+    """
+    value = os.environ.get(name)
+    if value == "":
+        raise ValueError("environment override %s is set but empty" % (name,))
+    return default if value is None else value
+
 import fnmatch
 import hashlib
 import json
@@ -54,7 +69,7 @@ def verify_files(root, entries):
 
 
 def _reference(root):
-    root = Path(os.environ.get("NODE115_PRIOR_ROOT", str(root))).resolve()
+    root = Path(_strict_environ_get("NODE115_PRIOR_ROOT", str(root))).resolve()
     manifest = root / MANIFEST
     try:
         raw = manifest.read_bytes()
