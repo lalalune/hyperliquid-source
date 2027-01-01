@@ -41,7 +41,7 @@ def main():
     proof = base.replay(models)
     if args.write:
         require(len({b.resolve() for b in args.builds}) == 2, "two builds required")
-        records.write_text(json.dumps(proof, separators=(",", ":")) + "\n")
+        records.write_text(json.dumps(proof, separators=(",", ":"), sort_keys=True) + "\n")
         body.write_bytes(bytes.fromhex(models[0]["body"]))
     require(json.loads(records.read_bytes()) == proof and body.read_bytes().hex() == models[0]["body"], "packet drift")
     r, = proof["records"]
