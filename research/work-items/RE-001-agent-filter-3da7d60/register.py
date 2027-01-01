@@ -10,6 +10,9 @@ from register_census_delta import register
 
 
 def main():
+    if len(sys.argv) != 1:
+        print("usage: register.py", file=sys.stderr)
+        raise SystemExit(2)
     index = ROOT / "research/byte-windows.json"
     shards = {
         0x4716520: ("research/byte-windows/dep-vendored-crates-06.json", "vendored-crates"),
