@@ -19,14 +19,14 @@ assert sha(node) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867
 print("node115", sha(node))
 lock = tomllib.loads((packet / "Cargo.lock").read_text())
 pin = next(p for p in lock["package"] if p["name"] == "rmp-serde")
-archive = next((Path.home()/".cargo/registry/cache").glob("*/rmp-serde-1.3.0.crate"))
+archive = next(sorted((Path.home()/".cargo/registry/cache").glob("*/rmp-serde-1.3.0.crate")))
 assert sha(archive.read_bytes()) == pin["checksum"]
 vendor = Path("src/node-runtime/vendor/rmp-serde-1.3.0")
 with tarfile.open(archive) as tar:
     files = {m.name.split("/", 1)[1]: tar.extractfile(m).read()
              for m in tar if m.isfile() and m.name.startswith("rmp-serde-1.3.0/src/")}
 assert files == {str(p.relative_to(vendor)): p.read_bytes()
-                 for p in (vendor/"src").rglob("*") if p.is_file()}
+                 for p in sorted((vendor/"src").rglob("*")) if p.is_file()}
 print("archive", pin["checksum"], "local src identical", len(files))
 subprocess.run(["cargo", "+1.95.0", "rustc", "--offline", "--locked", "--release",
                 "-j2", "--manifest-path", packet/"Cargo.toml", "--target-dir",
