@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -eu
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 d=$1
 python3 -B research/work-items/RE-001-foundation-kind-json/stage.py "$d/h"
 python3 - "$d/h/l/src/lib.rs" <<'PY'
