@@ -329,9 +329,9 @@ def register(delta, shard):
     if shard not in reg["shards"]:
         reg["shards"] = sorted(reg["shards"] + [shard]) if reg["shards"] == sorted(reg["shards"]) else reg["shards"] + [shard]
     owner = json.loads((ROOT/"research/byte-windows/harness-rematch-04.json").read_bytes())
-    (ROOT/shard).write_text(json.dumps(dict(owner, windows=rows), separators=(",", ":")) + "\n")
+    (ROOT/shard).write_text(json.dumps(dict(owner, windows=rows), separators=(",", ":"), sort_keys=True) + "\n")
     reg["evidence_sha256"].update(delta["evidence_sha256"])
-    index.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+    index.write_text(json.dumps(reg, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 def main(packet=HERE):
@@ -358,7 +358,7 @@ def main(packet=HERE):
     require(results[0] == results[1], "two builds")
     rows, body = results[0]
     doc = dict(target_sha256=SHA, records=rows)
-    text = (json.dumps(doc, indent=1) + "\n").encode()
+    text = (json.dumps(doc, indent=1, sort_keys=True) + "\n").encode()
     print("node115", SHA, "two builds identical")
     for r in rows:
         m = r["comparison"]
