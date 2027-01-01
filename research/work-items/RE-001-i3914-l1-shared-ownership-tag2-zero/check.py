@@ -139,13 +139,13 @@ def main():
       'slots':{hex(a):list(map(hex,p)) for a,p in SLOTS.items()},
       'reviewed_spans':[[hex(a),hex(b)] for a,b in SPANS],
       'observations_sha256':hashlib.sha256(excerpt.encode()).hexdigest(),
-      'cases_sha256':hashlib.sha256(json.dumps(cases).encode()).hexdigest(),
+      'cases_sha256':hashlib.sha256(json.dumps(cases, sort_keys=True).encode()).hexdigest(),
       'division_proof':{'multiplier':hex(reciprocal),'error':error,'max_n':(1<<62)-1,'no_carry':((1<<62)-1)*error < (1<<66)},
       'cases':len(cases),'division_cases':len(dividends),'visited_instructions':len(visited),
       'result_sha256':hashlib.sha256(('\n'.join(expected)+'\n').encode()).hexdigest(),
       'corruption_controls':rejected,'boundary_controls':2}
     if '--write' in sys.argv:
-        (P/'records.json').write_text(json.dumps(records,indent=2)+'\n')
+        (P/'records.json').write_text(json.dumps(records,indent=2, sort_keys=True)+'\n')
         (P/'observations.asm').write_text(excerpt)
     else:
         assert records==json.loads((P/'records.json').read_text())
