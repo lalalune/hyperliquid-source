@@ -1,5 +1,9 @@
 #!/bin/bash
 set -eu
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != --reuse ]; }; then
+    echo "usage: $0 <arg1> [--reuse]" >&2
+    exit 2
+fi
 p=$(dirname "$0")
 stream=research/work-items/RE-001-node115-foundation-stream-rows
 export LEVEL_PACKET="$PWD/research/work-items/RE-001-node115-foundation-spot-level-map"
