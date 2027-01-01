@@ -61,7 +61,7 @@ def build(args):
                         '-j3', '--manifest-path', args.source/manifest/'Cargo.toml',
                         '--target-dir', out, *extra], check=True)
     deps = root/'stage/release/deps'
-    allocator, = deps.glob('libtikv_jemallocator-*.rlib')
+    allocator, = sorted(deps.glob('libtikv_jemallocator-*.rlib'))
     cache = Path(os.environ.get('CARGO_HOME', Path.home()/'.cargo'))/'registry/cache'
     crate = next(p for p in sorted(cache.glob('*/scopeguard-1.2.0.crate'))
                  if digest(p.read_bytes()) == SCOPE)
@@ -95,7 +95,7 @@ def build(args):
 
 def extract(folder, n):
     matches = []
-    for obj in folder.glob('*.o'):
+    for obj in sorted(folder.glob('*.o')):
         elf = ELFFile(io.BytesIO(obj.read_bytes()))
         symbols = elf.get_section_by_name('.symtab')
         for sym in symbols.iter_symbols():
