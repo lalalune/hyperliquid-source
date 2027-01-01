@@ -679,7 +679,7 @@ def manifest_entries(packet):
     packet = Path(packet)
     return sorted(
         path.relative_to(packet).as_posix()
-        for path in packet.rglob("*")
+        for path in sorted(packet.rglob("*"))
         if path.is_file() and path.name != "MANIFEST.sha256" and "__pycache__" not in path.parts
     )
 
