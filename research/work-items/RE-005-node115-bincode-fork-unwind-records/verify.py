@@ -160,7 +160,7 @@ def compile_other_packets(target, dest, Object):
     name, idx = find(obj, WORD[1], WORD[2])
     rows.append(bind(obj, idx, name, WORD[0], target, "signing-bindings"))
     limbs = runpy.run_path(str(LIMBS_PY))
-    archive = next((Path.home() / ".cargo/registry/cache").glob("*/bincode-2.0.1.crate"))
+    archive = next(sorted((Path.home() / ".cargo/registry/cache").glob("*/bincode-2.0.1.crate")))
     (dest / "limbs").mkdir()
     limbs["prepare"](dest / "limbs", archive)
     for case in limbs["CASES"]:
