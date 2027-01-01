@@ -118,7 +118,7 @@ def main():
     code, row = inspect(a, frames, read)
     assert inspect(b, frames, read) == (code, row)
     doc = dict(target_sha256=base.SHA, records=[row], got=SLOTS)
-    for filename, data in [("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for filename, data in [("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[3:]:
             (HERE/filename).write_bytes(data)
         assert (HERE/filename).read_bytes() == data
