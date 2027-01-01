@@ -166,7 +166,7 @@ def main():
         rows.append(row)
         blob.extend(code)
     doc = dict(target_sha256=base.SHA, records=rows, got=GOT)
-    for name, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
