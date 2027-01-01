@@ -490,7 +490,7 @@ def main() -> None:
 
     if args.write:
         PLACED_PATH.write_bytes(blob1)
-        COMP_PATH.write_text(json.dumps(comp1, separators=(",", ":")) + "\n", encoding="utf-8")
+        COMP_PATH.write_text(json.dumps(comp1, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
     elif args.check:
         require(PLACED_PATH.is_file() and COMP_PATH.is_file(), "Committed outputs missing")
         require(PLACED_PATH.read_bytes() == blob1, "Rebuilt placed.bin differs from committed placed.bin")
