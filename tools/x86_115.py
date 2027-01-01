@@ -430,7 +430,7 @@ def decode(read, va):
     imm = None
     rip_at = None
 
-    def modrm(vector=False):
+    def modrm(vector=False, disp8_scale=1):
         nonlocal pos, rip_at
         mod_rm = window[pos]
         pos += 1
@@ -457,7 +457,9 @@ def decode(read, va):
             base = rm | ((rex & 1) << 3)
         disp = 0
         if mod == 1:
-            disp = struct.unpack_from("<b", window, pos)[0]
+            # EVEX disp8 is scaled by the tuple type (disp8_scale);
+            # legacy/VEX forms keep the raw signed byte.
+            disp = struct.unpack_from("<b", window, pos)[0] * disp8_scale
             pos += 1
         elif mod == 2 or rip:
             if rip:
@@ -508,13 +510,15 @@ def decode(read, va):
         vex_v = ~p1 >> 3 & 15
         vex_l, vex_pp = 0, p1 & 3
         evex_mask = p2 & 7
-        if evex_ext != 0 or p2 >> 5 & 3 != 1 or p2 & 7 or p2 >> 7 or not p2 >> 4 & 1 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+        if evex_ext != 0 or not p1 >> 2 & 1 or p2 >> 5 & 3 != 1 or p2 & 7 or p2 >> 7 or not p2 >> 4 & 1 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
             raise EvidenceError("unsupported EVEX form at %#x" % va)
         rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
         opcode = window[pos]
         pos += 1
         if vex_map == 2 and vex_pp == 1 and vex_v == 0 and opcode == 0xC4:
-            reg, rm = modrm(True)
+            # Broadcast tuple type: disp8 scales by the element size
+            # (m32bcst N=4 for VPCONFLICTD, m64bcst N=8 for VPCONFLICTQ).
+            reg, rm = modrm(True, 8 if vex_w else 4)
             if rm[0] == "x":
                 raise EvidenceError("broadcast form needs memory source at %#x" % va)
             value = 0
@@ -2039,11 +2043,10 @@ class Machine:
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
         elif op == "vevex256conflictbcast":
-            src2 = src_read(self, row.b, 32)
+            # A broadcast load touches only the m32/m64 element.
             size = 8 if row.target >> 10 & 1 else 4
-            lane = src2 & ((1 << (8 * size)) - 1)
+            lane = src_read(self, row.b, size)
             src2 = pack_lanes([lane] * (32 // size), size)
-            size = 8 if row.target >> 10 & 1 else 4
             src = lane_values(src2, size, 32)
             out = [sum((1 << j) for j in range(i) if src[j] == src[i])
                    for i in range(len(src))]

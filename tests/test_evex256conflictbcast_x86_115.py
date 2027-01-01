@@ -150,3 +150,36 @@ class Evex256conflictbcastTests(unittest.TestCase):
                 xmm3=(lanes(8, *([7] * n))) & ((1 << 128) - 1))
         got = m.zmm[1] if 1 == 2 else m.ymm[1] if 1 == 1 else m.xmm[1]
         self.assertEqual(got, lanes(8, *[(1 << i) - 1 for i in range(n)]))
+
+
+    def test_vpconflict_bcast_disp8_scaled_by_element(self):
+        # EVEX disp8 scales by the tuple type: encoded disp8=2 is
+        # [rax+8] for VPCONFLICTD (m32bcst, N=4) and [rax+16] for
+        # VPCONFLICTQ (m64bcst, N=8). ModRM 0x48 = mod 01, reg 1, [rax].
+        for w, disp in ((0, 8), (1, 16)):
+            raw = evexb(2, 1, w, 0, 0xC4, 1, ll=1)
+            raw[5] = 0x48
+            insn = x86_115.decode(window(raw + [2]), 0)
+            self.assertEqual(insn.b, ("m", 0, None, 1, disp, False))
+
+    def test_vpconflict_bcast_p1_fixed_bit_gated(self):
+        # EVEX P1 bit 2 is a fixed 1 bit; P1=0x79 (bit 2 clear) is an
+        # invalid EVEX encoding and must not decode.
+        raw = evexb(2, 1, 0, 0, 0xC4, 1, ll=1)
+        raw[2] = 0x79
+        with self.assertRaises(x86_115.EvidenceError):
+            x86_115.decode(window(raw), 0)
+
+    def test_vpconflict_bcast_reads_only_element(self):
+        # The broadcast load touches only m32/m64: an element flush
+        # against the end of the heap must step without reading past it.
+        for w, size in ((0, 4), (1, 8)):
+            machine = x86_115.Machine(None)
+            addr = HEAP + 0x400000 - size
+            machine.regs[0] = addr
+            machine.memory.write(addr, size, 7)
+            machine.step(x86_115.decode(
+                window(evexb(2, 1, w, 0, 0xC4, 1, ll=1)), 0))
+            n = 32 // size
+            self.assertEqual(machine.ymm[1],
+                             lanes(size, *[(1 << i) - 1 for i in range(n)]))
