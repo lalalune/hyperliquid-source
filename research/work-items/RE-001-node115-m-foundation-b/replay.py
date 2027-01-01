@@ -110,7 +110,7 @@ def check(out):
         evidence=path+'/records.json',relocations=dict(path=path+'/records.json',pointer=['relocations']))
     for name,content in [('table.bin',raw),('records.json',info),('candidate.json',dict(schema_version=1,windows=[],data_windows=[row]))]:
         if isinstance(content,dict):
-            content=(json.dumps(content,indent=2)+'\n').encode()
+            content=(json.dumps(content,indent=2, sort_keys=True)+'\n').encode()
         file=packet/name
         if file.exists(): assert file.read_bytes()==content
         else: file.write_bytes(content)
