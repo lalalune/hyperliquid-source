@@ -24,6 +24,8 @@ def build_delta(records,bodies_sha,census_sha):
              (0x4a06570,0x4a0818f,'UserFeeState','vendored-crates'),
              (0x48c18d0,0x48c2d2c,'FeeTrial','vendored-crates')]
     for i,((a,b,ty,owner),r) in enumerate(zip(cases,records,strict=True)):
+        if len(r['target_body_sha256']) != 64 or any(c not in '0123456789abcdef' for c in r['target_body_sha256']):
+            raise ValueError('malformed target sha256')
         if not (r['start']==a and r['end']==b and r['relocation_qualified'] and ty in r['symbol'] and 'any_inner' in r['symbol']):
             raise ValueError(ty)
         rows.append(dict(id=WINDOW_PREFIX+f'{a:x}',component='fees',dependency=owner,
