@@ -291,7 +291,7 @@ def main():
     require(one == two, "build drift")
     records, body, text = one
     doc = dict(target_sha256=SHA, text_sha256=text, records=records, peer=cross_check(records, body))
-    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, "record drift")
