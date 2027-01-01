@@ -276,7 +276,7 @@ def register(doc, blob, write):
     shard = dict(schema_version=1, windows=[], data_windows=rows)
     index = json.loads((ROOT / INDEX).read_bytes(), object_pairs_hook=unique_object)
     require(index["targets"]["node115"]["sha256"] == guards.SHA256, "target identity")
-    payloads = {"windows.json": stable(json.dumps(doc, indent=1) + "\n").encode(), "data.bin": bytes(blob)}
+    payloads = {"windows.json": stable(json.dumps(doc, indent=1, sort_keys=True) + "\n").encode(), "data.bin": bytes(blob)}
     if write:
         for w in load_registry(ROOT, INDEX)["data_windows"]:
             if w["evidence"] != REL + "/windows.json":
@@ -285,10 +285,10 @@ def register(doc, blob, write):
         for name, content in payloads.items():
             (HERE / name).write_bytes(content)
             index["evidence_sha256"][REL + "/" + name] = digest(content)
-        (ROOT / SHARD).write_text(json.dumps(shard, separators=(",", ":")) + "\n")
+        (ROOT / SHARD).write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n")
         if SHARD not in index["shards"]:
             index["shards"].append(SHARD)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + "\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2, sort_keys=True) + "\n")
     for name, content in payloads.items():
         require((HERE / name).read_bytes() == content and
                 index["evidence_sha256"][REL + "/" + name] == digest(content), name)
