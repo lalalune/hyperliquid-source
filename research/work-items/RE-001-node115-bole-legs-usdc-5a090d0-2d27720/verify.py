@@ -629,7 +629,7 @@ def verify(rebuild: bool = False, controls: bool = False, write_artifacts: bool 
                 "registered_in_byte_windows": False,
                 "controls_rejected_live": rejected,
             }
-            ev_path.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+            ev_path.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
         if not quiet:
             print(
