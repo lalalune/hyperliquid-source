@@ -23,6 +23,8 @@ WINDOWS = {
 
 def main():
     for name, (start, stop) in WINDOWS.items():
+        if int(name.split("_0x")[1].split(".")[0], 16) != start:
+            raise ValueError("excerpt name %s does not match start %#x" % (name, start))
         text = subprocess.check_output(
             ["objdump", "-d", f"--start-address={hex(start)}",
              f"--stop-address={hex(stop)}", str(BIN)], text=True)
