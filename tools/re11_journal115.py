@@ -382,6 +382,8 @@ def probe(mem, coff, nb, h, key, mut=frozenset()):
 
 def model_write(c, mem, coff, mut=frozenset()):
     """Pure model.  Returns (kind, events, predicted memories) with kind 'ret' or 'panic'."""
+    if type(c) is dict and 'items' in c and c['items'] is not None and type(c['items']) is not int:
+        raise TypeError('numeric field is not an exact integer')
     if c["items"] == 0 and "ignore_items" not in mut:
         return "panic", [], None
     h = addr_hash(c["key"], c["secret"] if "no_secret" not in mut else 0, c["seed"], mut)
