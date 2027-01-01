@@ -39,6 +39,8 @@ LOCATIONS = {
 def location(image, addr, suffix, line, col):
     length, ln, column = struct.unpack('<QII', image.read(addr+8, 16))
     path = image.read(image.relative[addr], length)
+    require(len(path) == length,
+            f'panic path short read: {len(path)} of {length} bytes')
     require(path.endswith(('/src/'+suffix).encode()) and (ln, column) == (line, col), 'panic location')
     return dict(path_length=length, path_digest=digest(path), filename=suffix, line=ln, column=column)
 
