@@ -186,7 +186,7 @@ def main():
     row = dict(start=START, end=END, source_offset=0, source_body_sha256=sha(raw),
                target_body_sha256=sha(target), relocations=fields, comparison=stats,
                destinations=[hex(d) for _, _, _, d in EDGES])
-    doc = json.dumps(dict(target_sha256=SHA, records=[row]), indent=2)+"\n"
+    doc = json.dumps(dict(target_sha256=SHA, records=[row]), indent=2, sort_keys=True)+"\n"
     for path, data in [(PACKET / "bodies.bin", raw), (PACKET / "census.json", doc.encode())]:
         if "--write" in sys.argv:
             path.write_bytes(data)
