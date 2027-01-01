@@ -69,7 +69,7 @@ for c,ms in vend.items():
     for n,(f,p) in ms.items():
         q=d/'src'/f; q.write_text(q.read_text()+PAD.replace('#[doc(hidden)]','#[doc(hidden)]\n#[allow(missing_docs, unreachable_pub, dead_code)]'))
         lib+=f'    pub use crate::{p}::__hlpad as {n};\n'.replace('crate::::','crate::')
-    for q in list((d/'src').rglob('*.rs')):
+    for q in list(sorted((d/'src').rglob('*.rs'))):
         t=q.read_text(); t=re.sub(r'(?m)^(\s*)(?:pub\(super\) )?mod (\w+);',r'\1pub(crate) mod \2;',t); q.write_text(t)
     for q in [d/'src/lib.rs',d/'src/header/mod.rs']:
         if q.exists(): t=q.read_text(); t=re.sub(r'(?m)^(\s*)mod (\w+);',r'\1pub(crate) mod \2;',t); q.write_text(t)
