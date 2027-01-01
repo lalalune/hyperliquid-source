@@ -52,6 +52,8 @@ def _payload(value):
 
 
 def _link(value):
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     # The root and the +0x18/+0x10 links are qword pointers tested at
     # full width (0x5d55ab3, 0x5d55ac9, 0x5d55d1c and their unrolled
     # copies): a zero qword, wide zero included, is the null link.
