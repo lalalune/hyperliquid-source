@@ -21,7 +21,7 @@ def build_delta(records, bodies_sha, census_sha):
         va, size, offset, fields, owner, label = plan
         if (r['start'],r['end'],r['source_offset']) != (va,va+size,offset):
             raise ValueError('wrong extent or source')
-        if not r['comparison']['relocation_qualified'] or len(r['relocations']) != fields:
+        if r['comparison']['relocation_qualified'] is not True or len(r['relocations']) != fields:
             raise ValueError('wrong comparison')
         profile = '16 CGUs, import limit 45, indexmap 2.7.1'
         windows.append(dict(
