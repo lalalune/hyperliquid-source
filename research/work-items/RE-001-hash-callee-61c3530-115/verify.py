@@ -66,6 +66,8 @@ def main():
         parts = line.split()
         if len(parts) == 2:
             manifest[parts[1]] = parts[0]
+        elif line.strip():
+            fail("malformed manifest line: %r" % line.strip())
     for name, want in manifest.items():
         got = hashlib.sha256(open(os.path.join(HERE, name), "rb").read()).hexdigest()
         if got != want:
