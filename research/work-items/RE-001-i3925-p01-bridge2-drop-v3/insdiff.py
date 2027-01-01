@@ -1,7 +1,17 @@
 """insdiff.py PACKET: instruction diff of the #115 extent against the saved extent-mismatch rebuild body."""
 import sys, json, subprocess, re, difflib, tempfile
+
+def _strict_object_pairs_263_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 pkt, = sys.argv[1:]
-doc = json.load(open(pkt + '/census.json')); w = doc['windows'][0]
+doc = json.load(open(pkt + '/census.json'), object_pairs_hook=_strict_object_pairs_263_2304); w = doc['windows'][0]
 body = open(pkt + '/bodies.bin','rb').read()[w['offset']:w['offset'] + w['source_length']]
 tmp = tempfile.NamedTemporaryFile(suffix='.bin'); tmp.write(body); tmp.flush()
 def norm(lines):
