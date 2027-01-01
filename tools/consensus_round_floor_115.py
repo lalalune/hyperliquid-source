@@ -362,6 +362,39 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x12 and window[pos + 1] == 0x7D and window[pos + 2] & 0x78 == 0x48 and window[pos + 2] & 7 and window[pos + 3] == 0x42 and window[pos + 4] >> 6 == 3:
+        # AVX512F vgetexpps (EVEX.512.66.0F38.W0
+        # 42 /r), masked register-source form,
+        # source zmm16-31, dest zmm0-15: dest in
+        # reg extended by inverted EVEX.R only
+        # (EVEX.R' set, so no +16), source in r/m
+        # low bits extended by inverted EVEX.X
+        # (clear, +16, hence above 15) and inverted
+        # EVEX.B (+8 when clear), m-mmmm=10
+        # (0F38), pp=01 (66), W=0, vvvv=1111, U=1,
+        # V' set, EVEX.512 (L'L=10), b=0,
+        # writemask aaa=k1-k7, z zeroing, mod==3
+        # (size 6): per dword lane (16 lanes), a
+        # set mask bit writes floor(log2(|src|))
+        # as float32 (zero gives -Inf, either Inf
+        # gives +Inf, NaN gives quieted NaN,
+        # subnormal gives its true normalised
+        # exponent), clear preserves dest, or
+        # zero with {z}. Source 0-15, dest above
+        # 15, memory form, aaa=0, b set, L'L!=10,
+        # W/U/vvvv/V'/pp/mm or opcode mismatch,
+        # legacy/REX before EVEX fall through.
+        # cc packs aaa | z << 3; width 16.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        cc = aaa | z << 3
+        return finish("vgetexpps", ("x", reg | evex_r), ("x", rm | evex_b | 16), 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -771,7 +804,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -865,7 +898,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1470,6 +1503,61 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vgetexpps":
+            # AVX512F packed single-precision exponent
+            # extract (EVEX.512.66.0F38.W0 42 /r),
+            # masked register-source form, source
+            # zmm16-31, dest zmm0-15 (row.cc packs
+            # aaa | z << 3, width 16, b=0, EVEX.512,
+            # vvvv=1111). For each of 16 float32
+            # lanes, a set mask bit writes
+            # floor(log2(|src|)) as float32: normal
+            # gives unbiased exponent, subnormal its
+            # true normalised exponent (down to
+            # -149), either zero gives -Inf, either
+            # Inf gives +Inf, NaN gives the quieted
+            # NaN with sign and payload preserved;
+            # clear preserves dest, or zero with {z}.
+            # Mask, dest and source read before dest
+            # write. Vector file widened to 32, low
+            # 128 synced to xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            def _getexp(v):
+                import struct as _st
+                e = v >> 23 & 0xFF
+                f = v & 0x007FFFFF
+                if e == 0xFF:
+                    return (v | 0x00400000) if f else 0x7F800000
+                if e == 0:
+                    if not f:
+                        return 0xFF800000
+                    exp = f.bit_length() - 1 - 149
+                else:
+                    exp = e - 127
+                return _st.unpack("<I", _st.pack("<f", float(exp)))[0]
+            old = _full(row.a[1]) & ((1 << 512) - 1)
+            src = _full(row.b[1]) & ((1 << 512) - 1)
+            mask = self.k[row.cc & 7]
+            result = 0
+            for lane in range(16):
+                if mask >> lane & 1:
+                    lane_val = _getexp((src >> (32 * lane)) & ((1 << 32) - 1))
+                elif row.cc >> 3 & 1:
+                    lane_val = 0
+                else:
+                    lane_val = (old >> (32 * lane)) & ((1 << 32) - 1)
+                result |= lane_val << (32 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
