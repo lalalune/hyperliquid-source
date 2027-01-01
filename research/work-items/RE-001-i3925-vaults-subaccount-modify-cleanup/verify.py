@@ -67,7 +67,7 @@ def err_sites(insns):
             continue
         base = match.group(1)
         near = " ".join(x[1].lower() for x in insns[max(0, i - 5):i + 6])
-        offsets = sorted(set(re.findall(r"ptr \[" + base + r"\+(0x[0-9a-f]+)\],", near)))
+        offsets = sorted(set(re.findall(r"ptr \[" + base + r"\+(0x[0-9a-f]+)\],", near)), key=lambda o: int(o, 16))
         out.append(offsets)
     return out
 
