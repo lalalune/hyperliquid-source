@@ -298,7 +298,7 @@ def main(root, write):
     row = dict(start=VA, end=VA+len(body), target="node115", sha256=elf.TARGET_SHA256,
                symbol=sym, relocations=elf.resolve(rel, raw, VA), source_body_sha256=elf.sha(body),
                target_body_sha256=elf.sha(raw), **stats)
-    record = (json.dumps({hex(VA): row, hex(drop): drop_row}, indent=2)+"\n").encode()
+    record = (json.dumps({hex(VA): row, hex(drop): drop_row}, indent=2, sort_keys=True)+"\n").encode()
     for filename, data_bytes in [("decoder.bin", body), ("records.json", record)]:
         if write:
             (HERE/filename).write_bytes(data_bytes)
