@@ -1,6 +1,25 @@
 """Digest-specific static cache update/storage-family observations for node115.
 No captured process, CPU interpreter, networking, or helper execution.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import hashlib
 import json
@@ -120,7 +139,7 @@ def observe(data):
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64); cs.detail = True
     exports = {}; all_rows = []
     for body in result['bodies']:
-        lo, hi = int(body['start'],16), int(body['end'],16)
+        lo, hi = _strict_int_base16(body['start']), _strict_int_base16(body['end'])
         rows = list(cs.disasm(data[image.file_offset(lo):image.file_offset(hi)], lo))
         need(sum(row.size for row in rows) == hi-lo and rows[-1].address+rows[-1].size == hi, 'complete Capstone extent')
         command = ['objdump', '-d', '-Mintel', '--insn-width=16', f'--start-address={lo}', f'--stop-address={hi}', str(TARGET.relative_to(ROOT))]
@@ -129,7 +148,7 @@ def observe(data):
         for line in text.splitlines():
             match = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)', line)
             if match:
-                gnu.append((int(match[1],16), bytes.fromhex(match[2])))
+                gnu.append((_strict_int_base16(match[1]), bytes.fromhex(match[2])))
         need(gnu == [(row.address, bytes(row.bytes)) for row in rows], 'GNU/Capstone boundary mismatch')
         exports[body['role']+'.objdump.txt'] = text
         body['instructions'] = len(rows); body['gnu_command'] = command; body['calls'] = []
