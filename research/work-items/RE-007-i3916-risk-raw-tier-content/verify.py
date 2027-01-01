@@ -241,7 +241,7 @@ def main():
                                  built_helper_size=edge[4])
                             for (o, k, va, r), edge in zip(SITES, edges)])
     print("object", body.hex(), "target", captured.hex())
-    encoded = (json.dumps(record, indent=2) + "\n").encode()
+    encoded = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode()
     print(encoded.decode())
     for name, contents in [("tier.bin", body), ("records.json", encoded)]:
         if "--write" in sys.argv:
