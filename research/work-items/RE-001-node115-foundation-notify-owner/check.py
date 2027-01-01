@@ -66,7 +66,7 @@ def main():
     controls(src, repeat, target, seen)
     binary, ev = HERE / "body.bin", HERE / "windows.json"
     result = dict(target_sha256=arc.SHA, windows=[rec])
-    files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: a}
+    files = {ev: (json.dumps(result, indent=2, sort_keys=True)+"\n").encode(), binary: a}
     row = dict(id="node115-foundation-notify-owner-5a8e8a0",
                label="out_recver shared callback and four tables, layout witness",
                component="foundation", dependency="rust-alloc", target="node115",
