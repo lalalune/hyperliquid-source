@@ -376,7 +376,7 @@ def main():
                 if run == 1:
                     print('Running separate synthetic Rust ownership tests', flush=True)
                     build.test(out)
-                print('Scratch bytes before cleanup', sum(p.stat().st_size for p in out.rglob('*') if p.is_file()))
+                print('Scratch bytes before cleanup', sum(p.stat().st_size for p in sorted(out.rglob('*')) if p.is_file()))
     files = {'records.json': json_bytes(current), 'placed.bin': bytes.fromhex(current['placed']),
              'candidate.json': json_bytes(candidate(current))}
     for name, buf in files.items():
