@@ -65,6 +65,8 @@ def main():
         rela_hits = []
         for off, size in [(0x6BE8, 0x163CC8), (0x16A8B0, 0x1A10)]:
             for i in range(off, off + size, 24):
+                if i + 24 > len(data):
+                    break
                 _, _, addend = struct.unpack_from("<QQq", data, i)
                 if addend == target:
                     rela_hits.append(hex(i))
