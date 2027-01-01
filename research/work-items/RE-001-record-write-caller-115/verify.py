@@ -223,6 +223,14 @@ def parse_excerpt(text):
             continue
         m = CONT_RE.match(line)
         if m and ins:
+            # A continuation line belongs to the previous instruction
+            # only if it starts exactly where that instruction's
+            # bytes so far end; merging one from another address
+            # fabricates instruction bytes that exist nowhere.
+            if int(m.group(1), 16) != ins[-1][0] + len(ins[-1][1]):
+                raise ValueError(
+                    "continuation at %#x does not follow %#x+%d"
+                    % (int(m.group(1), 16), ins[-1][0], len(ins[-1][1])))
             raw = m.group(2).replace(" ", "")
             ins[-1][1] += bytes.fromhex(raw)
             continue
