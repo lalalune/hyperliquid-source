@@ -91,7 +91,7 @@ def check(path):
     t = reader.Target()
     frames = unwind.Image(t.b,unwind.TARGET_NAMES)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        ledger = {int(row[0],16):row for row in csv.reader(f,delimiter="\t") if row[0].startswith("0x")}
+        ledger = {int(row[0],16):row for row in csv.reader(f,delimiter="\t", strict=True) if row[0].startswith("0x")}
     objs = [reader.Object(f.read_bytes()) for f in sorted((path/"release/deps").glob("*.rcgu.o"))
             if f.read_bytes()[:4]==b"\x7fELF"]
     funcs = [(o,n,b,rs) for o in objs for n,b,rs in o.functions() if "hashbrown" in n]
