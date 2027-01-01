@@ -150,6 +150,8 @@ def _field(obj, name, label):
     Only fields on the arm actually read go through here, so a
     deleted unread slot stays unread.
     """
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     try:
         state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
