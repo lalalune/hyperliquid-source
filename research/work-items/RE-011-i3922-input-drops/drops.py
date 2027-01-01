@@ -99,7 +99,7 @@ def compare(d, image, target, elf):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         extract.main(str(deps / "evm_rpc_api-*.rcgu.o"), tmp, addresses)
         nodes, blob = load(tmp)
-        graph = {p.name: digest(p.read_bytes()) for p in Path(tmp).glob("objects.*")}
+        graph = {p.name: digest(p.read_bytes()) for p in sorted(Path(tmp).glob("objects.*"))}
     links = {r["start"]: r for r in macro.rows(elf, nodes, blob, addresses)}
     require(set(links) == set(addresses), "incomplete graph")
     for a, offsets in [(RESULT, {70: PARAMS}), (VISITOR, {3389: PARAMS, 6085: BOXES[0],
