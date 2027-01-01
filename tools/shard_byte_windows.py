@@ -62,6 +62,8 @@ def _contained_dir(root, relative):
     deletes stale ``*.json`` files there, so it must never be the
     repository root itself.
     """
+    if root is not None and type(root) is not str:
+        raise TypeError('text field is not exact text')
     _require(bool(isinstance(relative, (str, Path)) and str(relative)
              and not Path(relative).is_absolute()),
              f'byte shard directory is not repo-relative: {relative!r}')
