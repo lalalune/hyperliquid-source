@@ -1994,7 +1994,7 @@ def main(argv=None):
                 arg.encode("utf-8")
         except UnicodeEncodeError:
             raise ToolError("main requires an exact argv list of strings")
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1], allow_abbrev=False)
     ap.add_argument("--out", required=True, type=pathlib.Path)
     args = ap.parse_args(argv)
     try:
