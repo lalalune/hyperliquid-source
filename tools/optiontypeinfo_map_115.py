@@ -288,6 +288,8 @@ def _name(value):
 
 
 def _offset(value, name="offset"):
+    if name is not None and type(name) is not str:
+        raise TypeError('field is not the exact type its default declares')
     # Struct offsets are read exactly; negative/wide spellings
     # never alias a real offset.
     if type(value) is not int or value < 0 or value >= (1 << 64):
