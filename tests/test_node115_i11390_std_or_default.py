@@ -32,6 +32,8 @@ class StdOrDefault115(unittest.TestCase):
         cls.starts = {w["start"]: w for w in cls.reg["windows"] if w["target"] == "node115"}
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-i11390-std-or-default/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'build.sh', 'check.py', 'offline.log', 'records.json'])
         for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
             h, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((HERE / name.strip()).read_bytes()).hexdigest(), h, name)
