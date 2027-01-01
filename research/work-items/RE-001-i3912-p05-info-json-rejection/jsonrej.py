@@ -74,7 +74,7 @@ def write(objdir):
                 "raw_equal_bytes": sum(w["raw_equal_bytes"] for w in windows), "unique_bodies": len(where),
                 "not_selected": skipped, "windows": windows}
     (HERE / "bodies.bin").write_bytes(pool)
-    (HERE / "census.json").write_text(json.dumps(document, separators=(",", ":")) + "\n")
+    (HERE / "census.json").write_text(json.dumps(document, separators=(",", ":"), sort_keys=True) + "\n")
     show(document)
 
 
@@ -101,12 +101,12 @@ def register():
                      "relocations": {"path": rel + "/census.json", "pointer": ["windows", i, "relocations"]}})
         if w["dependency"]:
             rows[-1]["dependency"] = w["dependency"]
-    (ROOT / shard).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n")
+    (ROOT / shard).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":"), sort_keys=True) + "\n")
     if shard not in index["shards"]:
         index["shards"] = sorted(index["shards"] + [shard])
     for name in ("bodies.bin", "census.json"):
         index["evidence_sha256"][f"{rel}/{name}"] = sha((HERE / name).read_bytes())
-    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    index_path.write_text(json.dumps(index, separators=(",", ":"), sort_keys=True) + "\n")
     print("registered", len(rows), "in", shard)
 
 
