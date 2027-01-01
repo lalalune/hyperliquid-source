@@ -52,7 +52,7 @@ class TwapHeapReaderTests(unittest.TestCase):
             self.assertTrue(edges is None or dict(edges).get(f["role"]) != replay.CALLS[f["role"]])
 
     def test_reject_other_callee(self):
-        wrong = json.loads(json.dumps(self.proof["models"]))
+        wrong = json.loads(json.dumps(self.proof["models"], sort_keys=True))
         replay.CALLS[next(iter(replay.CALLS))] += 16
         try:
             with self.assertRaisesRegex(ValueError, "call of"):
@@ -62,7 +62,7 @@ class TwapHeapReaderTests(unittest.TestCase):
 
     def test_shard(self):
         reg = load("p05_twap_heap_register", PACKET / "register.py")
-        self.assertEqual(reg.SHARD.read_text(), json.dumps(reg.windows(), indent=1) + "\n")
+        self.assertEqual(reg.SHARD.read_text(), json.dumps(reg.windows(), indent=1, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
