@@ -91,6 +91,8 @@ def check_manifest():
     seen = set()
     for line in lines:
         digest, name = line.split("  ", 1)
+        if name in seen:
+            fail("duplicate manifest entry for %s" % name)
         seen.add(name)
         actual = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
         if actual != digest:
