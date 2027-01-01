@@ -62,6 +62,22 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _exact_compare(value, other, op):
+    # True < 2 is True, so a bool flag passes an integer
+    # range check as the value 1 it does not spell instead
+    # of refusing like any other non-integer field.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    if op == 'Lt':
+        return value < other
+    if op == 'LtE':
+        return value <= other
+    if op == 'Gt':
+        return value > other
+    return value >= other
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
                       "RE-001-node115-lu-miss-caller-2site-ctypescan")
@@ -708,7 +724,7 @@ def _range_pair(lo, hi, what="range"):
 
 
 def _json_value(value, what, exact, seen, depth):
-    if depth > 100:
+    if _exact_compare(depth, 100, 'Gt'):
         raise ValueError("%s is nested too deeply" % what)
     if type(value) is dict:
         if id(value) in seen:
