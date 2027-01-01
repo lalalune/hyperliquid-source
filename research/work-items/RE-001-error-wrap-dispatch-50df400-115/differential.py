@@ -143,7 +143,12 @@ def window_backend(img):
 
 
 def wr64(img, base, addr, value):
-    img[addr - base:addr - base + 8] = \
+    off = addr - base
+    if not 0 <= off <= len(img) - 8:
+        raise ValueError(
+            f"wr64 address {addr:#x} outside {len(img)}-byte image "
+            f"at base {base:#x}")
+    img[off:off + 8] = \
         (value & 0xFFFFFFFFFFFFFFFF).to_bytes(8, "little")
 
 
