@@ -139,6 +139,6 @@ for build in ['build-second','build-replay']:
     results.append({'build':build,'symbol':s.name,'source_sha256':sha(raw),'target_sha256':sha(target),'source_hex':raw.hex(),'raw_equal_bytes':sum(a==b for a,b in zip(raw,target)),'relocations':rels,'complete_placed_equal':placed==target,'controls':{'source_byte_mutations':SIZE,'relocation_metadata_mutations':12,'binding_swaps':5,'start_shifts':2,'length_changes':2,'data_byte_mutations':79,'dynamic_binding_swaps':2}})
 check(results[0]['source_sha256']==results[1]['source_sha256'],'two-build identity')
 report={'target_sha256':DIGEST,'start':hex(START),'end':hex(START+SIZE),'binding_targets':{str(k):hex(v[1]) for k,v in BIND.items()},'helpers':helpers,'builds':results,'scope':'complete visitor body and direct data bindings; recursive helper and application ownership not claimed'}
-(P/'comparison.json').write_text(json.dumps(report,indent=2)+'\n')
-print(json.dumps(report,indent=2))
+(P/'comparison.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n')
+print(json.dumps(report,indent=2, sort_keys=True))
 print('PASS: two compiler builds, complete visitor, destination bindings, boolean boundaries and corruption controls')
