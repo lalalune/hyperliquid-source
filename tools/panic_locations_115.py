@@ -8,6 +8,25 @@ crate writes to <path> with its place_at_line marks applied, as build.py-style p
 tools/operand_audit_115.py, which compares the compiled operands but does not reach every Location. Run from the
 repository root.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import sys, struct, importlib.util, re, json, os
 sys.path.insert(0, 'tools'); import byte_progress
 spec = importlib.util.spec_from_file_location('fclamp', 'research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py')
@@ -21,7 +40,7 @@ def locs(s, n):
     for i in md.disasm(T.at(s, n), s):
         m = re.search(r'\[rip ([+-]) (0x[0-9a-f]+)\]', i.op_str)
         if not m: continue
-        dst = i.address + i.size + (int(m.group(2), 16) * (1 if m.group(1) == '+' else -1))
+        dst = i.address + i.size + (_strict_int_base16(m.group(2)) * (1 if m.group(1) == '+' else -1))
         p = T.rel.get(dst)
         if isinstance(p, int) and PATH.match(T.at(p, 200)):
             ln, l, c = struct.unpack('<QII', T.at(dst + 8, 16))
