@@ -288,6 +288,8 @@ def assemble_stream(parts):
 
 def assemble_stream_model(parts):
     """Independent model: plain concatenation."""
+    if parts is not None and type(parts) is not list:
+        raise TypeError('record is not a list of rows')
     out = b""
     for part in parts:
         out = out + part
