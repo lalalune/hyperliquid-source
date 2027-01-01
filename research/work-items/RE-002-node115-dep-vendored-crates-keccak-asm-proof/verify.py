@@ -12,6 +12,16 @@ import tempfile
 import capstone as cs
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     raise RuntimeError("assertions required")
 
@@ -37,7 +47,7 @@ def sha(data):
 
 
 def packet(name):
-    return json.loads((HERE.parent / ("RE-002-" + name)).read_text())
+    return json.loads((HERE.parent / ("RE-002-" + name)).read_text(), object_pairs_hook=_strict_object_pairs_262_2234)
 
 
 def sources():
@@ -49,7 +59,7 @@ def sources():
         assert sha(raw) == digest
         with tarfile.open(fileobj=io.BytesIO(raw)) as t:
             data = t.extractfile(archive.stem + "/src/state.rs").read()
-            rev = json.load(t.extractfile(archive.stem + "/.cargo_vcs_info.json"))["git"]["sha1"]
+            rev = json.load(t.extractfile(archive.stem + "/.cargo_vcs_info.json"), object_pairs_hook=_strict_object_pairs_262_2234)["git"]["sha1"]
         print(archive.stem, rev, sha(data))
         groups.setdefault(data, []).append(archive.stem)
     eligible = []
