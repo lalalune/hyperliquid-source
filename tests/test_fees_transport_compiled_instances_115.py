@@ -121,7 +121,7 @@ class CompiledInstances(unittest.TestCase):
 
     def test_manifest(self):
         listed = dict(reversed(line.split('  ', 1)) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines())
-        files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
+        files = {p.relative_to(PACKET).as_posix() for p in sorted(PACKET.rglob('*')) if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(set(listed), files - {'MANIFEST.sha256'})
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
