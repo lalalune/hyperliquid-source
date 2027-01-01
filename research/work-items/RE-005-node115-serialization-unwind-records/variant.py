@@ -123,11 +123,14 @@ def build_hook(v, out):
     base, dst = mirror(v)
     dump = out / v['name']
     try:
+        result = None
         for extra in (['--rebuild'], []):
-            subprocess.run([sys.executable, '-B', str(PACKET / 'hook.py'), str(dump), str(dst / v['script'])] + extra,
-                           cwd=dst, capture_output=True, text=True, timeout=1800)
+            result = subprocess.run([sys.executable, '-B', str(PACKET / 'hook.py'), str(dump), str(dst / v['script'])] + extra,
+                                    cwd=dst, capture_output=True, text=True, timeout=1800)
             if list(dump.glob('*.o')):
                 break
+        else:
+            raise SystemExit('hook.py produced no objects: ' + (result.stderr.strip() if result else ''))
     finally:
         shutil.rmtree(base)
     return [(p.stem, uc.Object(p.read_bytes())) for p in sorted(dump.glob('*.o'))]
@@ -146,11 +149,13 @@ def build_inplace(v, out):
         shutil.copy(PACKET / v['source'], path)
         for cwd, extra in ((path.parent, ['--rebuild']), (path.parent, []), (ITEMS / v['packet'], ['--rebuild']),
                            (ITEMS / v['packet'], []), (ROOT, ['--rebuild']), (ROOT, [])):
-            subprocess.run([sys.executable, '-B', str(PACKET / 'hook.py'), str(dump),
-                            str(ITEMS / v['packet'] / v['script'])] + extra,
-                           cwd=cwd, capture_output=True, text=True, timeout=1800)
+            result = subprocess.run([sys.executable, '-B', str(PACKET / 'hook.py'), str(dump),
+                                     str(ITEMS / v['packet'] / v['script'])] + extra,
+                                    cwd=cwd, capture_output=True, text=True, timeout=1800)
             if list(dump.glob('*.o')):
                 break
+        else:
+            raise SystemExit('hook.py produced no objects: ' + result.stderr.strip())
     finally:
         path.write_bytes(orig)
     if hashlib.sha256(path.read_bytes()).digest() != hashlib.sha256(orig).digest():
