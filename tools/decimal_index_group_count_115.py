@@ -129,6 +129,12 @@ def decimal_index_group_count(bound, groups, text):
     # no element range can spell, and the arithmetic shift below
     # would silently floor it onto an honest count (12 as 8,
     # 4 as the empty range, -10 as -16).
+    if diff < 0:
+        # An inverted range (end before begin) holds no
+        # elements: a whole-multiple negative span such as -24
+        # passed the multiple check below and formatted a
+        # negative element count for the group.
+        raise ValueError("group span is inverted")
     if diff % 8 != 0:
         raise ValueError(
             "group span is not a whole number of 8-byte elements")
