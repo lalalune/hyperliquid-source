@@ -218,7 +218,7 @@ def main():
                     E.compare("NOT MATCHED: PrettyFormatter copy %#x (%d B) vs candidate %d B" % (va, n, cn), E.rd(va, n), E.secbytes(syms[s][0], ".text." + s))
     if "--write" in sys.argv:
         (HERE / "bodies.bin").write_bytes(bodies)
-        (HERE / "records.json").write_text(json.dumps(dict(target_sha256=E.SHA, records=records), indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(dict(target_sha256=E.SHA, records=records), indent=1, sort_keys=True) + "\n")
     tot = sum(r["bytes"] for r in records)
     print("TOTAL %d functions, %d bytes, all equal outside relocations" % (len(records), tot))
 
