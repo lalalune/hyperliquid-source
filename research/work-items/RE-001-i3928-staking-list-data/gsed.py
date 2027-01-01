@@ -19,8 +19,53 @@ def parse(script):
         return where, bool(at[2]), at[3], at[4]
     if at[5]:
         return where, bool(at[2]), 'd', None
-    old, new, flags = re.split(r'(?<!\\)' + re.escape(at[6]), at[7])
-    return where, bool(at[2]), 's', (re.compile(pattern(old)), new.replace('\\' + at[6], at[6]), 'g' in flags)
+    fields, field, i = [], '', 0
+    while i < len(at[7]):
+        c = at[7][i]
+        if c == '\\' and i + 1 < len(at[7]):
+            field += at[7][i:i + 2]
+            i += 2
+        elif c == at[6]:
+            fields.append(field)
+            field = ''
+            i += 1
+        else:
+            field += c
+            i += 1
+    fields.append(field)
+    if len(fields) != 3:
+        raise SystemExit('sed form not known: ' + script)
+    old, new, flags = fields
+    regex = re.compile(pattern(old))
+    return where, bool(at[2]), 's', (regex, replacement(new, at[6], regex.groups, script), 'g' in flags)
+
+
+def replacement(new, delim, groups, script):
+    """An s/// replacement as parts: literal text and group numbers (0 for &)."""
+    parts, literal, i = [], '', 0
+    while i < len(new):
+        c = new[i]
+        if c == '&':
+            parts += [literal, 0]
+            literal = ''
+        elif c == '\\' and i + 1 < len(new) and new[i + 1] in '&\\' + delim:
+            literal += new[i + 1]
+            i += 1
+        elif c == '\\' and i + 1 < len(new) and new[i + 1].isdigit() and new[i + 1] != '0':
+            group = int(new[i + 1])
+            if group > groups:
+                raise SystemExit('sed form not known: ' + script)
+            parts += [literal, group]
+            literal = ''
+            i += 1
+        else:
+            literal += c
+        i += 1
+    return parts + [literal]
+
+
+def expand(parts, match):
+    return ''.join(part if isinstance(part, str) else match[part] or '' for part in parts)
 
 
 def run(scripts, text):
@@ -36,7 +81,7 @@ def run(scripts, text):
             if command == 'd':
                 dead = True
             elif command == 's':
-                line = extra[0].sub(lambda m: extra[1], line, count=0 if extra[2] else 1)
+                line = extra[0].sub(lambda m: expand(extra[1], m), line, count=0 if extra[2] else 1)
             else:
                 (before if command == 'i' else after).append(extra + '\n')
         out += before + ([] if dead else [line]) + after
