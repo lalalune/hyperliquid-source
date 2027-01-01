@@ -13,6 +13,25 @@ Byte reads only; never executes the node binary. Checks:
 Exit 0 only when every check passes.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import os
@@ -120,7 +139,7 @@ def collect_claimed(root):
                         and all(isinstance(x, str)
                                 and x.startswith("0x") for x in v)):
                     if not sk:
-                        out.append((int(v[0], 16), int(v[1], 16)))
+                        out.append((_strict_int_base16(v[0]), _strict_int_base16(v[1])))
                 else:
                     walk(v, out, sk)
         elif isinstance(obj, list):
