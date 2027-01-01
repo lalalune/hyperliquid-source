@@ -142,12 +142,12 @@ def controls(target):
     p[4] = ('0' if p[4][0] != '0' else '1') + p[4][1:]
     bad[1] = '\t'.join(p)
     cases.append(('row digest altered', bad, records))
-    br = [json.loads(json.dumps(r)) for r in records]
+    br = [json.loads(json.dumps(r, sort_keys=True)) for r in records]
     cfa = bytearray.fromhex(br[0]['compiled']['cfa'])
     cfa[1] ^= 1
     br[0]['compiled']['cfa'] = cfa.hex()
     cases.append(('compiled CFA program byte flipped', rows, br))
-    br = [json.loads(json.dumps(r)) for r in records]
+    br = [json.loads(json.dumps(r, sort_keys=True)) for r in records]
     br[0]['compiled']['range'] += 1
     cases.append(('compiled range off by one', rows, br))
     bad = list(rows)
