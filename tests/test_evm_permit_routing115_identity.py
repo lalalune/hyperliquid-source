@@ -89,7 +89,7 @@ class PacketControls(unittest.TestCase):
         for name, count in (('branches', 52), ('calls', 37),
                             ('states', 16), ('methods', 2)):
             with (PACKET / (name + '.tsv')).open(newline='') as f:
-                rows = list(csv.reader(f, delimiter='\t'))
+                rows = list(csv.reader(f, delimiter='\t', strict=True))
             self.assertEqual(len(rows) - 1, count, name)
             # The packet TSVs re-render byte-for-byte through the reader.
             rendered = subject.tsv(rows[0], rows[1:])
@@ -98,7 +98,7 @@ class PacketControls(unittest.TestCase):
 
     def test_packet_branches_calls_and_states_recompute(self):
         with (PACKET / 'branches.tsv').open(newline='') as f:
-            branches = list(csv.DictReader(f, delimiter='\t'))
+            branches = list(csv.DictReader(f, delimiter='\t', strict=True))
         self.assertEqual([row['label'] for row in branches],
                          [row[0] for row in subject.BRANCHES])
         for row in branches:
@@ -110,7 +110,7 @@ class PacketControls(unittest.TestCase):
                 (row['condition'], row['fallthrough_va'], row['target_va']),
                 row['label'])
         with (PACKET / 'calls.tsv').open(newline='') as f:
-            calls = list(csv.DictReader(f, delimiter='\t'))
+            calls = list(csv.DictReader(f, delimiter='\t', strict=True))
         self.assertEqual([row['label'] for row in calls],
                          [row[0] for row in subject.CALLS])
         for row in calls:
@@ -123,7 +123,7 @@ class PacketControls(unittest.TestCase):
         functions = {int(row['start_va'], 16): int(row['end_va_exclusive'], 16)
                      for row in self.record['functions']}
         with (PACKET / 'states.tsv').open(newline='') as f:
-            states = list(csv.DictReader(f, delimiter='\t'))
+            states = list(csv.DictReader(f, delimiter='\t', strict=True))
         for label, base, start, count in subject.TABLES:
             rows = [row for row in states if row['table'] == label]
             self.assertEqual(len(rows), count, label)
