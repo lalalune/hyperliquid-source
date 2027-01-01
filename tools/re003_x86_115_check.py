@@ -28,6 +28,16 @@ import struct
 import sys
 import types
 
+
+def _exact_len(value):
+    # len(text) and len(record) count characters and keys, so
+    # a respelled record reads as a row count it does not
+    # hold instead of refusing like any other non-record.
+    if type(value) in (str, bytes, bytearray, dict, set, frozenset):
+        raise TypeError('record is not a list of rows')
+    return len(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -317,9 +327,9 @@ def pick(cases, wanted):
     """At most `wanted` cases spread evenly over the generator order."""
     if type(wanted) is not int or wanted < 0:
         raise ValueError('pick requires exact nonnegative int wanted')
-    if len(cases) <= wanted:
-        return list(range(len(cases)))
-    return sorted({index * len(cases) // wanted for index in range(wanted)})
+    if _exact_len(cases) <= wanted:
+        return list(range(_exact_len(cases)))
+    return sorted({index * _exact_len(cases) // wanted for index in range(wanted)})
 
 
 def run_pass(module, image, adapter, count, chosen=None, limit=None, stop_at=None):
