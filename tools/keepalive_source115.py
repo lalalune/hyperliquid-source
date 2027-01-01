@@ -4,6 +4,25 @@
 Static parsing only: this does not execute or emulate captured instructions.
 The two caller FDEs are context exports, not whole-function reconstructions.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import hashlib
 import json
@@ -266,8 +285,8 @@ def inspect(data, authenticate=True, check_body_hashes=True):
             relocation_rows.append({'file_offset': at, 'where': hex(where), 'info': info, 'addend': addend,
                                     'raw_hex': data[at:at + 24].hex()})
     for slot in needed_slots:
-        hits = [r for r in relocation_rows if int(r['where'], 16) < slot + 8 and slot < int(r['where'], 16) + 8]
-        need(len(hits) == 1 and int(hits[0]['where'], 16) == slot, 'unique whole-slot relocation writer')
+        hits = [r for r in relocation_rows if _strict_int_base16(r['where']) < slot + 8 and slot < _strict_int_base16(r['where']) + 8]
+        need(len(hits) == 1 and _strict_int_base16(hits[0]['where']) == slot, 'unique whole-slot relocation writer')
         need(hits[0]['info'] & 0xffffffff == (6 if slot in IMPORTS.values() else 8), 'relocation kind')
         if slot in IMPORTS.values():
             need(hits[0]['addend'] == 0, 'GLOB_DAT addend')
@@ -306,7 +325,7 @@ def inspect(data, authenticate=True, check_body_hashes=True):
     need(im.read(level_word,8)==struct.pack('<Q',5), 'initial level word')
     need(not any(level_word-7<=slot<level_word+8 for slot in im.relocations), 'level word relocation overlap')
     for row in locations:
-        address=int(row['path_va'],16);length=len(bytes.fromhex(row.get('path_hex',''))) if 'path_hex' in row else len(row['path'].encode())
+        address=_strict_int_base16(row['path_va']);length=len(bytes.fromhex(row.get('path_hex',''))) if 'path_hex' in row else len(row['path'].encode())
         need(not any(address-7<=slot<address+length for slot in im.relocations), 'Location path relocation overlap')
     return {'target_sha256': TARGET_SHA, 'stages':stages,'calls_and_jumps':references,
             'initial_level':{'slot':hex(level_slot),'target':hex(level_word),'raw_hex':im.read(level_word,8).hex(),'binding':im.relocations[level_slot],'runtime_constant_claimed':False},
