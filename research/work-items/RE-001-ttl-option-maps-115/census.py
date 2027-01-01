@@ -142,6 +142,8 @@ def sections(data: bytes):
 
 def cstr(data: bytes, va: int) -> bytes:
     # .rodata maps file offset == vaddr in this binary.
+    if not 0 <= va < len(data):
+        raise ValueError('cstr address %d outside the capture' % va)
     return data[va:va + 200].split(b"\x00")[0]
 
 
