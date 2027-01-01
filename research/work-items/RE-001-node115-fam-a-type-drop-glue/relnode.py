@@ -31,8 +31,11 @@ class Node:
             if m: self.alloc[w["start"]] = m.group(1)
 
     def at(self, va, n):
+        if n < 0: return None
         i = bisect.bisect_right(self.rng, (va, 1 << 62, 0, 0)) - 1
-        if i < 0 or n < 0 or va + n > self.rng[i][1]: return None
+        while i >= 0 and va + n > self.rng[i][1]:
+            i -= 1
+        if i < 0: return None
         a, _, o, t = self.rng[i]
         return b"\0" * n if t == 8 else self.d[o + va - a:o + va - a + n]
 
