@@ -105,7 +105,7 @@ def check(folder):
 if __name__ == "__main__":
     assert __debug__ and sys.argv[2:] in ([], ["--register"], ["--write"])
     doc, blob = check(Path(sys.argv[1]))
-    files = {HERE/"comparison.json": (json.dumps(doc, indent=2)+"\n").encode(), HERE/"bodies.bin": blob}
+    files = {HERE/"comparison.json": (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode(), HERE/"bodies.bin": blob}
     for path, data in files.items():
         if sys.argv[2:]:
             path.write_bytes(data)
