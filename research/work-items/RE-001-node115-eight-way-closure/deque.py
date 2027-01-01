@@ -49,7 +49,7 @@ if __name__=='__main__':
     result = probe()
     path = HERE/'deque.json'
     if sys.argv[1:]==['--write']:
-        path.write_text(json.dumps(result,indent=2)+'\n')
+        path.write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else:
         assert result==json.loads(path.read_bytes())
     print('0x24e8860: 536 bytes, no equal extent. 0x24e82a0: 530 bytes, CGU3 positive control passed')
