@@ -13,6 +13,16 @@ import capstone as cs
 import elftools
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     sys.exit("assertions required")
 HERE = Path(__file__).resolve().parent
@@ -200,7 +210,7 @@ if __name__ == "__main__":
         index = {int(r["start_va"], 16): tuple(int(r[k], 16) for k in ("end_va", "fde_va", "cie_va"))
                  for r in csv.DictReader(f, delimiter="\t") if r["section"] == ".text"}
     with open("research/catalogue/byte-coverage.json") as f:
-        windows = {r["start"]: r for r in json.load(f)["windows"] if r["target"] == "node115"}
+        windows = {r["start"]: r for r in json.load(f, object_pairs_hook=_strict_object_pairs_262_2234)["windows"] if r["target"] == "node115"}
     if "--scope" in sys.argv:
         scope()
     with tempfile.TemporaryDirectory(dir="work") as tmp:
