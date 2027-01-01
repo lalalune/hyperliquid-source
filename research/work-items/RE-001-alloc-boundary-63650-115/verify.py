@@ -365,7 +365,10 @@ def check_relocations():
     for line in text.splitlines():
         fields = line.split()
         if len(fields) >= 4 and fields[2] == "R_X86_64_RELATIVE":
-            found[fields[0].lstrip("0").lower()] = fields[-1].lower()
+            slot = fields[0].lstrip("0").lower()
+            if slot in found:
+                fail("duplicate RELATIVE slot %s" % slot)
+            found[slot] = fields[-1].lower()
             if fields[-1] == "5963650":
                 fail("RELATIVE addend names the routine: %s" % line)
     for slot, addend in EXPECTED_SLOTS.items():
