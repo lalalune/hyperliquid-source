@@ -23,7 +23,7 @@ class MapReaderOperands(unittest.TestCase):
         del cls.image
 
     def test_manifest(self):
-        files = {f.name: sha256(f.read_bytes()).hexdigest() for f in HERE.iterdir()
+        files = {f.name: sha256(f.read_bytes()).hexdigest() for f in sorted(HERE.iterdir())
                  if f.is_file() and f.name != 'MANIFEST.sha256'}
         listed = (HERE / 'MANIFEST.sha256').read_text().splitlines()
         self.assertEqual(listed, sorted(f'{h}  {name}' for name, h in files.items()))
