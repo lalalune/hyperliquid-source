@@ -38,8 +38,13 @@ def window(record, index):
 def main():
     records = json.loads((ROOT / PACKET / 'records.json').read_text())['records']
     registered = vreg.load()['windows']
-    todo = [window(r, i) for i, r in enumerate(records)
-            if not any(w['id'] != r['id'] and w['start'] < r['end'] and r['start'] < w['end'] for w in registered)]
+    todo = []
+    for i, r in enumerate(records):
+        if any(w['id'] != r['id'] and w['start'] < r['end'] and r['start'] < w['end'] for w in registered):
+            continue
+        if any(w['start'] < r['end'] and r['start'] < w['end'] for w in todo):
+            continue
+        todo.append(window(r, i))
     evidence = {PACKET + '/' + n: hashlib.sha256((ROOT / PACKET / n).read_bytes()).hexdigest()
                 for n in ('records.json', 'bodies.bin')}
     replaced, added = vreg.upsert_windows(todo, evidence=evidence)
