@@ -12,7 +12,8 @@ def placed(name):
     out = []
     for line in (HERE / name).read_text().splitlines():
         if m := re.match(r'//@(\d+)$', line):
-            assert len(out) < int(m[1]), (name, line)
+            if int(m[1]) <= len(out):
+                raise ValueError(f'{name}: bad line marker {line!r}')
             out += [''] * (int(m[1]) - 1 - len(out))
         else: out.append(line)
     return '\n'.join(out) + '\n'
