@@ -91,7 +91,7 @@ def archive(repo, scratch, commit, names, include=()):
             path = Path(member.name)
             require(not path.is_absolute() and ".." not in path.parts and
                     (member.isfile() or member.isdir()), "unexpected Git archive member")
-        source.extractall(scratch)
+        source.extractall(scratch, filter='data')
 
 
 def build(repo, scratch):
