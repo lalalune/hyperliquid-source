@@ -194,6 +194,8 @@ def _decimal_digit_count(n):
     with +5/+6/+7 for a final quotient of <=999999 / <=9999999 /
     <=99999999.
     """
+    if n is not None and type(n) is not int:
+        raise TypeError('numeric field is not an exact integer')
     if n <= 9:
         return 1
     if n <= 99:
