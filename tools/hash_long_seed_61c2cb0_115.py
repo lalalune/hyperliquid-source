@@ -189,6 +189,8 @@ def _exact(value, name, mask=(1 << 64) - 1):
 
 
 def _bytes_like(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Exact buffer types only, as in the sibling merge model: a
     # bytes/bytearray subclass can spell different bytes through
     # __getitem__/__len__ than the buffer handed in, so the stripe
