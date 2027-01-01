@@ -173,7 +173,7 @@ def setup(ws):
     shutil.copytree(hyper, ws / "hyper-fork", ignore=ignore)
     shutil.copytree(tls, ws / "hyper-tls-fork", ignore=ignore)
     for d in (ws / "hyper-fork", ws / "hyper-tls-fork"):
-        for f in d.rglob("*"):
+        for f in sorted(d.rglob("*")):
             f.chmod(f.stat().st_mode | 0o200)
     run = subprocess.run(["patch", "-s", "-p1", "-i", str(ws / "hyper-fork.patch")], cwd=ws / "hyper-fork",
                          capture_output=True, text=True)
