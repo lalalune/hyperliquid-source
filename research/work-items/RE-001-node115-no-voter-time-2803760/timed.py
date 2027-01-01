@@ -91,7 +91,7 @@ def run(args):
                relocations=bound, unwind=eh)
     doc = dict(target_sha256=c.SHA, crate='map_rows', windows_total=1, bytes_total=len(target),
                raw_equal_bytes=result['raw_equal_bytes'], unique_bodies=1, windows=[row])
-    for file, data in [('bodies.bin', fn[1]), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for file, data in [('bodies.bin', fn[1]), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE / file).write_bytes(data)
         else:
