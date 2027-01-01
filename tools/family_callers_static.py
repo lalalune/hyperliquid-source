@@ -329,8 +329,8 @@ def generate(data, out_dir):
 def _verify():
     with tempfile.TemporaryDirectory() as tmp:
         generate((ROOT / 'artifacts/node/115/hl-node').read_bytes(), tmp)
-        generated = {p.name: p.read_bytes() for p in Path(tmp).iterdir()}
-    committed = {p.name: p.read_bytes() for p in PACKET_DIR.iterdir()
+        generated = {p.name: p.read_bytes() for p in sorted(Path(tmp).iterdir())}
+    committed = {p.name: p.read_bytes() for p in sorted(PACKET_DIR.iterdir())
                  if p.name != 'README.md' and p.name != 'MANIFEST.sha256'}
     ok = generated == committed
     print(json.dumps({'matches': ok,
