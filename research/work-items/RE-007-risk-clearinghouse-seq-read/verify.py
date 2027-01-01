@@ -268,7 +268,7 @@ def main():
             memcpy_slot=0x64df508 if size == 157 else None,
             target_body_sha256=sha(node), source_body_sha256=sha(body), symbol=name,
             relocations=rels, comparison=result, cfi=rules)
-    save('records.json', (json.dumps(records, indent=2)+'\n').encode())
+    save('records.json', (json.dumps(records, indent=2, sort_keys=True)+'\n').encode())
 
 
 if __name__ == '__main__':
