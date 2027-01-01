@@ -111,5 +111,5 @@ if "--write" in sys.argv:
                         "start": start, "end": end, "symbol": re.sub(r"17h[0-9a-f]{16}E$", "", name), "source_offset": 0,
                         "source_body_sha256": hashlib.sha256(code).hexdigest(), "target_body_sha256": hashlib.sha256(target).hexdigest(),
                         "relocations": rows}]}
-    open(os.path.join(HERE, "records.json"), "w").write(json.dumps(doc, indent=1) + chr(10))
+    open(os.path.join(HERE, "records.json"), "w").write(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
     print("wrote bodies.bin and records.json", hashlib.sha256(code).hexdigest())
