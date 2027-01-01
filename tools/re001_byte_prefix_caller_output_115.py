@@ -39,6 +39,8 @@ COMMON_COPY = {
 
 
 def _pinned(name, expected):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # TARGET_SHA256/HELPER/FDE are the pinned digest,
     # byte-prefix helper entry and caller FDE: rebound,
     # the digest gate spelled another binary as the
