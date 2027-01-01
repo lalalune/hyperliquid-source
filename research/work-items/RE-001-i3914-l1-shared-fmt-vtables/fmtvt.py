@@ -174,8 +174,8 @@ def main():
     rows, skipped, blob = compute()
     records = dict(target_sha256=SHA, issue=3914, probe_o_sha256=sha((HERE / 'probe.o').read_bytes()),
                    probe_sha256=sha(blob), vtables=rows, skipped=skipped)
-    text = json.dumps(records, indent=1) + NL
-    doc = json.dumps(shard(rows), separators=(',', ':')) + NL
+    text = json.dumps(records, indent=1, sort_keys=True) + NL
+    doc = json.dumps(shard(rows), separators=(',', ':'), sort_keys=True) + NL
     if args.write:
         (HERE / 'records.json').write_text(text)
         (HERE / 'probe.bin').write_bytes(blob)
@@ -186,7 +186,7 @@ def main():
             reg['shards'].append(SHARD)
         for name in ('probe.bin', 'records.json'):
             reg['evidence_sha256'][REL + '/' + name] = sha((HERE / name).read_bytes())
-        path.write_text(json.dumps(reg, indent=2) + NL)
+        path.write_text(json.dumps(reg, indent=2, sort_keys=True) + NL)
     if (HERE / 'records.json').read_text() != text or (HERE / 'probe.bin').read_bytes() != blob:
         raise ValueError('records.json or probe.bin differs from the recomputation')
     if (ROOT / SHARD).read_text() != doc:
