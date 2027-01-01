@@ -106,6 +106,18 @@ Assumptions recorded explicitly:
 
 import inspect
 
+
+def _exact_shift_amount(value, amount, op):
+    # 1 << True is 2, so a bool flag reads as the shift
+    # count it does not spell instead of refusing like any
+    # other non-integer count.
+    if type(amount) is bool:
+        raise TypeError('shift count is not an exact integer')
+    if op == 'LShift':
+        return value << amount
+    return value >> amount
+
+
 MASK64 = (1 << 64) - 1
 
 # Native bad_array_new_length trip point for the element byte span.
@@ -126,7 +138,7 @@ def _exact(value, bits, name):
     wide values wrap to the field width."""
     if type(value) is not int:
         raise ValueError(f"{name} must be an exact {bits}-bit integer")
-    return value & ((1 << bits) - 1)
+    return value & ((_exact_shift_amount(1, bits, 'LShift')) - 1)
 
 
 def _signed64(value, name):
