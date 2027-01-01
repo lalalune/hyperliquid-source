@@ -31,7 +31,8 @@ def object_bytes(build):
         obj = unwind.Object(data)
         if any("OnceCell" in name and "10initialize17" in name
                for names, _, _, _ in obj.functions() for name in names):
-            candidates.append(data)
+            if data not in candidates:
+                candidates.append(data)
     hit, = candidates
     return hit
 
