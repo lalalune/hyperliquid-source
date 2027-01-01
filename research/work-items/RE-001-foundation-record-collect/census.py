@@ -27,6 +27,8 @@ def build_delta(records, bodies_sha, census_sha):
     for i, (a, row) in enumerate(zip(CASES, records, strict=True)):
         n, stride = CASES[a][:2]
         assert row['comparison']['relocation_qualified'] and (row['start'], row['end']) == (a, a+n)
+        if row.get('source_offset', 0) < 0:
+            raise ValueError('negative source_offset: %r' % (row.get('source_offset'),))
         windows.append(dict(id=WINDOW_PREFIX + format(a, 'x'),
             label=f'alloc Vec::from_iter of VecDeque::IntoIter, {stride}-byte layout witness ({a:#x})',
             component='foundation', dependency='rust-alloc', target='node115', start=a, end=a+n,
