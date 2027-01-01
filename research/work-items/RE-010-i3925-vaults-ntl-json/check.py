@@ -97,7 +97,7 @@ def object_table(out,k,obj):
     assert ref("ntl",1091) == ref("seq",152) == table
     template = ref("fmt",37)
     seen = []
-    for p in (out/k/"objects").glob("*.o"):
+    for p in sorted((out/k/"objects").glob("*.o")):
         elf = ELFFile(io.BytesIO(p.read_bytes()))
         tab = elf.get_section_by_name(".symtab")
         for s in tab.iter_symbols():
@@ -149,7 +149,7 @@ def frames(a,parts):
 def read_frames(out,model,name):
     body = bytes.fromhex(model['body'])
     found = []
-    for path in (out/model['kind']/'objects').glob('*.o'):
+    for path in sorted((out/model['kind']/'objects').glob('*.o')):
         raw = path.read_bytes()
         if body not in raw:
             continue
