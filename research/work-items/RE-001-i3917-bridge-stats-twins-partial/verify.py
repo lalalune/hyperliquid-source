@@ -37,6 +37,7 @@ def loader(image):
     def read(va, n):
         for vaddr, off, filesz in loads:
             if vaddr <= va < vaddr + filesz:
+                require(n >= 0 and va + n <= vaddr + filesz, "read past load segment")
                 return image[off + va - vaddr: off + va - vaddr + n]
         raise ValueError(hex(va))
     rel = secs[".rela.dyn"]
