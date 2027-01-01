@@ -115,14 +115,14 @@ if __name__ == '__main__':
     im = features.scan.Image()
     if sys.argv[1:2] == ['--write']:
         rows = build(sys.argv[2])
-        (HERE / 'tables.json').write_text(json.dumps(rows, indent=1) + '\n')
+        (HERE / 'tables.json').write_text(json.dumps(rows, indent=1, sort_keys=True) + '\n')
     elif sys.argv[1:] != ['--check']:
         raise SystemExit(__doc__)
     rows, ends = json.loads((HERE / 'tables.json').read_text()), extents()
     bad = compare(im, ends, rows)
     print('%d vtables, %d slots, %d bytes; differences: %s' % (len(rows), sum(len(r['slots']) for r in rows), sum(r['size'] for r in rows), bad or 'none'))
     print('%d slots of %#x point at %d different names of a request' % (len(names(im)), NAMES, len(set(names(im)))))
-    changed = json.loads(json.dumps(rows))
+    changed = json.loads(json.dumps(rows, sort_keys=True))
     changed[0]['slots'].reverse()
     if len(compare(im, ends, changed)) < 3 or len(names(im, NAMES + 8)) > 10:
         raise SystemExit('control failed')
