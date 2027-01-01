@@ -38,7 +38,7 @@ def build(d,negative=False):
     cmd=['rustc','--edition=2021','--crate-name','map','--crate-type=cdylib','-Copt-level=3','-Coverflow-checks=yes','-Cllvm-args=--inline-threshold=300','-Cllvm-args=--tail-dup-size=0','-Clto=thin','-Csave-temps','--extern','http='+str(d/'libhttp.rlib'),'-Ldependency='+str(d),str(P/'model.rs'),'-o',str(d/'probe.so')]
     if negative:cmd+=['--cfg','negative']
     r=subprocess.run(cmd,capture_output=True,text=True);(d/'model.log').write_text(r.stdout+r.stderr);require(r.returncode==0,r.stderr)
-    objects=list(d.glob('probe.map*.o'));require(len(objects)==1,'single post-LTO model object')
+    objects=list(sorted(d.glob('probe.map*.o')));require(len(objects)==1,'single post-LTO model object')
     elf=ELFFile(io.BytesIO(objects[0].read_bytes()));ss=elf.get_section_by_name('.symtab');out={}
     for s in ss.iter_symbols():
         name=label(s.name)
@@ -101,7 +101,7 @@ def main():
     pos=build(tmp/'a');again=build(tmp/'b');neg=build(tmp/'negative',True);require(pos==again,'fresh object determinism')
     report=dict(target_sha256=SHA,rustc=version,capstone=capstone_version,pyelftools=elftools.__version__,model_sha256=sha((P/'model.rs').read_bytes()),two_builds_equal=True,compiler=pos,negative=neg,functions=[],sources={})
     for name,(path,entry,edition) in SOURCES.items():
-        files=sorted(p for p in (ROOT/path).rglob('*') if p.is_file() and (p.suffix=='.rs' or p.name.startswith('LICENSE') or p.name=='Cargo.toml'))
+        files=sorted(p for p in sorted((ROOT/path).rglob('*')) if p.is_file() and (p.suffix=='.rs' or p.name.startswith('LICENSE') or p.name=='Cargo.toml'))
         manifest=''.join(f'{sha(p.read_bytes())}  {p.relative_to(ROOT/path)}\n' for p in files)
         report['sources'][name]=dict(path=str(path),edition=edition,file_count=len(files),source_tree_sha256=sha(manifest.encode()),entry_sha256=sha((ROOT/path/entry).read_bytes()))
     mutations=masked=0
