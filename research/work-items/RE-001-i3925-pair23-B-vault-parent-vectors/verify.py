@@ -67,8 +67,10 @@ def depositors(mem, vault, entries, kind):
     elif kind == "empty":
         require(not entries, "empty map")
         header(mem, vault + 0x50, 2**63, 0, 0, 0)
-    else:
+    elif kind in ("wrapped", "ring"):
         head = 3 if kind == "wrapped" else 1
+    else:
+        require(False, "unknown map kind")
         header(mem, vault + 0x50, 4, ptr, head, len(entries))
         for i in range(len(entries)):
             key = ptr + ((head+i) % 4)*72
