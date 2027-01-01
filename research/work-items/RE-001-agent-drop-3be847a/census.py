@@ -17,7 +17,8 @@ START, SIZE = m.START, m.SIZE
 
 
 def build_delta(records, bodies_sha, census_sha):
-    r, = records
+    require(len(records) == 1, 'record count')
+    r = records[0]
     require(r['comparison']['relocation_qualified'] and len(r['relocations']) == 31
             and bodies_sha == r['source_hash'] and r['text_sha256'] == trees.IMPLICIT, 'unverified caller')
     base = HERE.relative_to(ROOT).as_posix()
