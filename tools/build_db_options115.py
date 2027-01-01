@@ -126,6 +126,25 @@ modelled as exactly the source size (the libstdc++ fresh-target
 behaviour) and recorded as a model choice, not a binary-pinned
 fact.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import random
@@ -773,7 +792,7 @@ def _va_to_off(bin_path, va):
     for line in out.splitlines():
         p = line.split()
         if p and p[0] == "LOAD":
-            v, o, f = int(p[2], 16), int(p[1], 16), int(p[4], 16)
+            v, o, f = _strict_int_base16(p[2]), _strict_int_base16(p[1]), _strict_int_base16(p[4])
             if v <= va < v + f:
                 return o + (va - v)
     raise ValueError(hex(va))
@@ -811,20 +830,20 @@ def reparse_copy_map(bin_path):
         if not m:
             return None
         return ("imm" if m.group(2) == "rbp" else "mut",
-                int(m.group(1), 16) if m.group(1) else 0)
+                _strict_int_base16(m.group(1)) if m.group(1) else 0)
 
     for mnemonic, ops in insns:
         if mnemonic == "movdqu":
             m = re.match(r"0x([0-9a-f]+)\(%rbp\),%xmm0$", ops)
             if m:
-                pending["xmm0"] = ("imm", int(m.group(1), 16), 16)
+                pending["xmm0"] = ("imm", _strict_int_base16(m.group(1)), 16)
             continue
         if mnemonic == "movups" and ops.startswith("%xmm0,"):
             m = re.match(r"%xmm0,0x([0-9a-f]+)\(%rbx\)$", ops)
             if m and pending.get("xmm0"):
                 src, soff, _w = pending.pop("xmm0")
-                found.add((int(m.group(1), 16), src, soff, 8))
-                found.add((int(m.group(1), 16) + 8, src, soff + 8, 8))
+                found.add((_strict_int_base16(m.group(1)), src, soff, 8))
+                found.add((_strict_int_base16(m.group(1)) + 8, src, soff + 8, 8))
             continue
         if mnemonic == "movzbl":
             m = re.match(r"(\S+),%eax$", ops)
@@ -838,7 +857,7 @@ def reparse_copy_map(bin_path):
             # destination (out+0x28 and out+0x230).
             m = re.match(r"(?:0x([0-9a-f]+))?\(%rbx\),%rdi$", ops)
             if m:
-                pending["rdi_dst"] = int(m.group(1), 16) \
+                pending["rdi_dst"] = _strict_int_base16(m.group(1)) \
                     if m.group(1) else 0
             continue
         if mnemonic == "call":
@@ -849,7 +868,7 @@ def reparse_copy_map(bin_path):
             # for sst_file_manager (+0x28) and
             # file_checksum_gen_factory (+0x230).
             m = re.match(r"([0-9a-f]+)\s", ops)
-            if m and int(m.group(1), 16) == 0x60BCDE0 and \
+            if m and _strict_int_base16(m.group(1)) == 0x60BCDE0 and \
                     "rsi" in pending and "rdi_dst" in pending:
                 src, soff, _w = pending["rsi"]
                 found.add((pending["rdi_dst"], src, soff, 8))
@@ -880,7 +899,7 @@ def reparse_copy_map(bin_path):
             reg = m.group(1)
             if reg in pending:
                 src, soff, width = pending.pop(reg)
-                dst = int(m.group(2), 16) if m.group(2) else 0
+                dst = _strict_int_base16(m.group(2)) if m.group(2) else 0
                 found.add((dst, src, soff, width))
             continue
     return found
