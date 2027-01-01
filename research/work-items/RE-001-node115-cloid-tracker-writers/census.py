@@ -53,7 +53,10 @@ def frame(data, name, target):
 
 
 def fields(rels):
-    return [dict(offset=q, width=4, kind=k, addend=a) for q,k,a,_ in rels]
+    rows = [dict(offset=q, width=4, kind=k, addend=a) for q,k,a,_ in rels]
+    if len({r['offset'] for r in rows}) != len(rows):
+        raise ValueError('duplicate relocation offset')
+    return rows
 
 
 MAP, ARRAY, TEXT, RESERVE = 0x57ce100, 0x57ceba0, 0x57cf860, 0x5963a10
