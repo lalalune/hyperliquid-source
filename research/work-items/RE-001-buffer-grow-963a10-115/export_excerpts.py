@@ -29,7 +29,7 @@ def excerpt(start, end):
     # Normalize the objdump header to the bare binary name so the
     # committed excerpt carries no machine-specific home-directory
     # path; verify.py applies the same normalization before comparing.
-    return text.replace(str(BIN), BIN.name)
+    return text.replace(str(BIN), BIN.name, 1)
 
 
 def main():
