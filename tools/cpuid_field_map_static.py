@@ -1504,7 +1504,7 @@ def generate(binary, output):
 
 if __name__ == "__main__":
     import argparse
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument("--binary", type=Path, default=TARGET)
     p.add_argument("--output", type=Path, default=ROOT / "work/cpuid-field-map115")
     args = p.parse_args()
