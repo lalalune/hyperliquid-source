@@ -115,7 +115,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
                     "-Cllvm-args=-rotation-max-header-size=2", "-Csave-temps", "-Clinker=true","-Ctarget-cpu=znver3",
                     "--out-dir", str(p), str(p / "probe.rs")], check=True)
     funcs = {}
-    for obj in p.glob("probe.probe.*rcgu.o"):
+    for obj in sorted(p.glob("probe.probe.*rcgu.o")):
         for k,(b,r) in {**extract(obj,"5build"), **extract(obj,"5plain")}.items():
             if len(b) in (32, 37):
                 funcs[k]=b,r
