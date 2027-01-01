@@ -55,7 +55,7 @@ class ArtifactTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             a.fetch_one(self.root, self.item)
         self.assertFalse((self.root / self.item['path']).exists())
-        self.assertFalse(list(self.root.rglob('*.part')))
+        self.assertFalse(list(sorted(self.root.rglob('*.part'))))
 
     def test_valid_download_and_existing_file_no_network(self):
         source = self.root / 'source'
@@ -187,7 +187,7 @@ class ArtifactTests(unittest.TestCase):
         for name in ('bin/url', 'bin/http', 'bin/read'):
             self.assertIn(name, str(caught.exception))
         a.check(self.root / 'bin/last', items[-1])
-        self.assertFalse(list(self.root.rglob('*.part')))
+        self.assertFalse(list(sorted(self.root.rglob('*.part'))))
 
     def test_lfs_pointer_is_named_and_not_overwritten(self):
         p = self.root / self.item['path']
@@ -276,7 +276,7 @@ class ArtifactTests(unittest.TestCase):
         self.signature_manifest = {
             'signing_fingerprint': 'A' * 40,
             'files': [{'path': p.relative_to(self.root).as_posix()}
-                      for p in (self.root / 'artifacts').rglob('*') if p.is_file()],
+                      for p in sorted((self.root / 'artifacts').rglob('*')) if p.is_file()],
         }
 
     def _fake_gpg(self, extra=''):
