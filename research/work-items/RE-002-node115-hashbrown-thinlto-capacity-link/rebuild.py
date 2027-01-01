@@ -194,7 +194,7 @@ def reserve(p, v, labels, marker, facts):
     cap = {p.starts[bisect_right(p.starts, site)-1] for site in labels[marker]}
     options = sorted(q for q in cap if q not in p.rows and 390 <= p.frames[q]-q <= 480 and
                      p.imports["_rjem_mallocx"] in {dst for j, dst in p.inspect(q)[1]})
-    nearest = min(options, key=lambda q: abs(q-v))
+    nearest = min(options, key=lambda q: (abs(q-v), q))
     facts["reserve"] = dict(slot=slot, uses=calls, hashes=sorted(hashes), options=options)
     hashed, = hashes
     (j, writer), = p.inspect(hashed)[0]
@@ -208,7 +208,7 @@ def reserve(p, v, labels, marker, facts):
         if len(calls) == 1 and calls[0][0] == j and p.frames[calls[0][1]]-calls[0][1] == 471:
             peers.append(q)
     facts["reserve"].update(copies=sorted(peers), writer=writer, offset=j)
-    return nearest, min(peers, key=lambda q: abs(q-v))
+    return nearest, min(peers, key=lambda q: (abs(q-v), q))
 
 
 def table(p, code, v, links, options, controls):
@@ -266,7 +266,7 @@ def compare(args):
                     x, y = p.resolve(obj, s)
                     raw = x.get_section(y["st_shndx"]).data()
                     choices = J["compatible"](p, raw, [(u, h, b, 4) for u, h, b, _ in fields(x, y)])
-                    dst = min(choices, key=lambda q: abs(q-v))
+                    dst = min(choices, key=lambda q: (abs(q-v), q))
                     support = dict(compiler=digest(raw), size=len(raw), options=choices)
                     if len(code) == 1266:
                         support["nearest"] = dst
@@ -299,7 +299,7 @@ def compare(args):
                         empty = choices
                         control, = {p.slots[q] for q in choices}
                         require(facts.setdefault("control", control) == control, "all 62 controls agree")
-                        dst = min(choices, key=lambda q: abs(q-marker))
+                        dst = min(choices, key=lambda q: (abs(q-marker), q))
                         f = F["field"](ref, "empty", dst, dict(marker=marker, control=p.slots[dst]))
                         f["basis"] = "nearest"
                     elif sec.name == ".rodata.cst16":
