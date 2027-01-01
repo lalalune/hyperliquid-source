@@ -192,7 +192,7 @@ def main():
     print(hex(START),len(blob),'bytes',rec['raw_equal'],'raw equal, 241 fixed, 15 fields')
     print('Two builds agree. Fixed CFI and 20 LSDA bytes agree. Copy control',len(ctrl))
     print('Rejected one flip per byte and both length mutations.')
-    for name,data in [('bodies.bin',blob),('census.json',(json.dumps(doc,indent=2)+'\n').encode())]:
+    for name,data in [('bodies.bin',blob),('census.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:]==['--write']:
             (HERE/name).write_bytes(data)
         else:
