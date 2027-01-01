@@ -36,6 +36,8 @@ def location_anchors(data, secs):
     rela = next(s for s in secs if s["name"] == ".rela.dyn")
     drr = next(s for s in secs if s["name"] == ".data.rel.ro")
     out = []
+    if rela["size"] % 24:
+        raise ValueError("partial relocation entry")
     for i in range(rela["size"] // 24):
         off, info, add = struct.unpack_from("<QQq", data, rela["offset"] + 24 * i)
         if info & 0xffffffff != 8 or not drr["address"] <= off < drr["address"] + drr["size"]:
