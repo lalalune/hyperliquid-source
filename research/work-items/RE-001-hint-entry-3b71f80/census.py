@@ -43,7 +43,10 @@ def checked(t, addr, pair):
 
 
 def child(funcs, row, dest):
-    symbol, = {n for a, n in zip(row["destinations"], row["names"], strict=True) if a == dest}
+    matches = [n for a, n in zip(row["destinations"], row["names"], strict=True) if a == dest]
+    if len(matches) != 1:
+        raise ValueError('duplicate destination row')
+    symbol, = matches
     pair, = funcs[symbol]
     return pair
 
