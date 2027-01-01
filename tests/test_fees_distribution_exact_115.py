@@ -82,7 +82,7 @@ class Distribution(unittest.TestCase):
         self.assertNotIn('registry+', lock)
         for name in ('base', 'l1', 'fees'):
             self.assertIn('#![forbid(unsafe_code)]', (PACKET / f'harness/{name}/src/lib.rs').read_text())
-        for path in (PACKET / 'harness').rglob('*.rs'):
+        for path in sorted((PACKET / 'harness').rglob('*.rs')):
             self.assertNotIn('include_bytes!', path.read_text())
 
 
