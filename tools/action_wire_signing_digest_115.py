@@ -2379,7 +2379,7 @@ def detect_mutants(rig, labels, specs, image):
     inverted = []
     for case in cases_for(flag, 4):
         record, strings, values, chain_id, chain_idx = case
-        inverted.append((record, strings, [(1 - v) if isinstance(v, int) and v in (0, 1) else v for v in values], chain_id, chain_idx))
+        inverted.append((record, strings, [(1 - v) if (isinstance(v, int) and not isinstance(v, bool)) and v in (0, 1) else v for v in values], chain_id, chain_idx))
     rows.append(("bool-inverted", flag["name"], any(not case_matches(rig, flag, labels, c)[0] for c in inverted)))
     rotated = dict(enum, enums=dict((k, v[1:] + v[:1]) for k, v in enum["enums"].items()))
     rows.append(("selector-labels-rotated", enum["name"], wrong_spec_found(rig, rotated, enum, labels)))
