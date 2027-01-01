@@ -172,7 +172,7 @@ def disassembly_sites():
             raise SystemExit("objdump failed on segment %#x" % vaddr)
     for entry in sites.values():
         for lst in entry:
-            lst.sort()
+            lst[:] = sorted(set(lst))
     return sites
 
 
