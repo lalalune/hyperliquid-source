@@ -209,7 +209,7 @@ def main():
     info.update(target_sha256=x.SHA256,windows=len(records),bytes=len(raw),controls=len(mutations),
                 field_bytes=sum(4*len(r['relocations']) for r in records),boundaries=len(edge),entered=len(entered))
     packet=dict(**info,records=records,**proof,fdes=fdes,edits=mutations,limits=edge,other_helpers=other)
-    for name,data in [('records.json',json.dumps(packet,indent=2)+'\n'),('rebuilt.hex',raw.hex()+'\n'),
+    for name,data in [('records.json',json.dumps(packet,indent=2, sort_keys=True)+'\n'),('rebuilt.hex',raw.hex()+'\n'),
                       ('cases.tsv',tsv)]:
         if args.write:
             (HERE/name).write_text(data)
