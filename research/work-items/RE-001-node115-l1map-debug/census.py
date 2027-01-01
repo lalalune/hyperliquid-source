@@ -196,6 +196,8 @@ def build_delta(records, bodies_sha, census_sha):
             source_kind="rustc 1.95.0 ThinLTO object", toolchain_condition=CONDITION,
             boundary_basis="Full ELF FDE and complete compiler FUNC with matching entry xref and DebugMap bindings",
             evidence=ev, relocations=dict(path=ev, pointer=["records", i, "relocations"])))
+    for w in windows:
+        if w["dependency"] is None: w.pop("dependency")
     return dict(windows=windows, evidence_sha256={bodies: bodies_sha, ev: census_sha})
 
 
