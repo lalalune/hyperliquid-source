@@ -53,9 +53,9 @@ fde = Path("work/index/node-115-fde.tsv").read_bytes()
 check(sha(elf) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "release")
 check(sha(fde) == "bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566447", "index")
 ends = {int(r["start_va"], 16): int(r["end_va"], 16)
-        for r in csv.DictReader(fde.decode().splitlines(), delimiter="\t") if r["section"] == ".text"}
+        for r in csv.DictReader(fde.decode().splitlines(), delimiter="\t", strict=True) if r["section"] == ".text"}
 symbols = {int(k, 16): v for k, v in csv.reader(
-    (here / "symbols.tsv").read_text().splitlines(), delimiter="\t")}
+    (here / "symbols.tsv").read_text().splitlines(), delimiter="\t", strict=True)}
 check(len(symbols) == 16 and len(set(symbols.values())) == 11, "cohort")
 lo, hi = min(symbols), ends[max(symbols)]
 outside = [s for s, end in ends.items() if end <= lo or s >= hi]
