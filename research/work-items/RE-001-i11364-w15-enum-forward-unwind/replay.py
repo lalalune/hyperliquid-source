@@ -142,7 +142,7 @@ def main():
                         hits.append(row)
                 require(len(hits) == 1, f'{key}: expected one compiled function, got {len(hits)}')
                 rows += hits
-                print(hex(start), key, json.dumps(hits[0]['comparison']), flush=True)
+                print(hex(start), key, json.dumps(hits[0]['comparison'], sort_keys=True), flush=True)
     controls = dict(range=0, program=0, cie=0, cross_program=0)
     for row in rows:
         require(success(row['comparison']), row['start'] + ': unwind mismatch')
@@ -162,8 +162,8 @@ def main():
                   controls_rejected=controls, total_windows=len(rows), code_bytes=sum(r['size'] for r in rows))
     output = HERE / 'measurements.json'
     if a.write:
-        output.write_text(json.dumps(result, indent=2) + '\n')
-        (HERE / 'versions.json').write_text(json.dumps(versions, indent=2) + '\n')
+        output.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+        (HERE / 'versions.json').write_text(json.dumps(versions, indent=2, sort_keys=True) + '\n')
     else:
         require(json.loads(output.read_text()) == result, 'replay equals committed measurements')
     print('PASS', len(rows), 'windows;', result['code_bytes'], 'code bytes;', controls)
