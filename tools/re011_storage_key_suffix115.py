@@ -116,7 +116,7 @@ def verify_vectors(text: str) -> int:
     _require_fields('HEX_FIELD', 'PREFIX_HEX', 'EXPECTED_VECTOR_COUNT')
     if type(text) is not str:
         raise ValueError('verify_vectors requires exact str text')
-    reader = csv.DictReader(io.StringIO(text), delimiter="\t")
+    reader = csv.DictReader(io.StringIO(text), delimiter="\t", strict=True)
     required = {
         "case",
         "address_hex",
