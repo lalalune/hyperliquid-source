@@ -63,8 +63,12 @@ def build_delta(records, bodies_sha, census_sha):
     packet = "research/work-items/" + HERE.name + "/"
     src, doc = packet + "bodies.bin", packet + "census.json"
     windows = []
+    seen = set()
     for i, row in enumerate(records):
         start = row["start"]
+        if start in seen:
+            raise ValueError('duplicate window start %#x' % start)
+        seen.add(start)
         windows.append(dict(
             id=WINDOW_PREFIX + f"{start:x}", target="node115", component="foundation",
             dependency="rust-alloc", label=f"{row['symbol']} (representative layout, {start:#x})",
