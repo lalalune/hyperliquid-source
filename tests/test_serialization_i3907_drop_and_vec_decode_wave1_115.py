@@ -125,7 +125,7 @@ class SerializationDropAndVecDecodeWave1Test(unittest.TestCase):
             with tempfile.NamedTemporaryFile(
                 mode="w", suffix=".json", dir=staged_dir, delete=True, encoding="utf-8"
             ) as tmp:
-                json.dump(ser_bw, tmp)
+                json.dump(ser_bw, tmp, sort_keys=True)
                 tmp.flush()
                 cov = byte_progress.load_coverage(ROOT, str(Path(tmp.name).relative_to(ROOT)), comps)
         else:
@@ -150,7 +150,7 @@ class SerializationDropAndVecDecodeWave1Test(unittest.TestCase):
             with tempfile.NamedTemporaryFile(
                 mode="w", suffix=".json", dir=staged_dir, delete=True, encoding="utf-8"
             ) as tmp:
-                json.dump(ser_bw, tmp)
+                json.dump(ser_bw, tmp, sort_keys=True)
                 tmp.flush()
                 cov = byte_progress.load_coverage(ROOT, str(Path(tmp.name).relative_to(ROOT)), comps)
 
