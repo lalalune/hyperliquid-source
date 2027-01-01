@@ -17,6 +17,25 @@ preserved.
 The target binary is never executed, copied or emulated.
 '''
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import os
@@ -687,14 +706,14 @@ def analyse(path=TARGET):
     if not (text['va'] <= fde['entry'] and fde['end'] <= text['va'] + text['size']):
         raise ValueError('selected FDE extent is not inside .text')
     lpstart = record['header']['lpstart_value']
-    if lpstart is not None and int(lpstart, 16) != fde['entry']:
+    if lpstart is not None and _strict_int_base16(lpstart) != fde['entry']:
         raise ValueError('selected LSDA LPStart is not the FDE entry')
     previous_end = None
     for site in record['call_sites']:
         if previous_end is not None and site['start_offset'] != previous_end:
             raise ValueError('selected call-site table is not contiguous')
         previous_end = site['start_offset'] + site['byte_length']
-        landing = int(site['landing_pad'], 16)
+        landing = _strict_int_base16(site['landing_pad'])
         if landing and landing >= fde['range']:
             raise ValueError('selected landing pad is outside the FDE extent')
     if previous_end != fde['range']:
