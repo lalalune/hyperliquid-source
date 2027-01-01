@@ -50,6 +50,21 @@ main() fails closed when the binary is absent instead of dying
 with a traceback. Importing this module mutates nothing and
 reads nothing.
 """
+
+
+def _strict_expanduser(path):
+    """Expand a leading ~, refusing a path expanduser leaves unexpanded.
+
+    os.path.expanduser silently returns the path unchanged when HOME is
+    unset or the named user is unknown, so a literal "~" component is
+    then joined/globbed as a relative directory named "~" and the home
+    tree is silently never searched.
+    """
+    expanded = os.path.expanduser(path)
+    if expanded.startswith("~"):
+        raise ValueError("home path was not expanded: %r" % (path,))
+    return expanded
+
 import glob
 import hashlib
 import json
@@ -1573,7 +1588,7 @@ def main():
         paths = glob.glob(os.path.join(
             repo, "research", "work-items", "*", "records.json"))
         paths += glob.glob(os.path.join(
-            os.path.expanduser("~"), "workspace", "hl-wt-calls*",
+            _strict_expanduser("~"), "workspace", "hl-wt-calls*",
             "research", "work-items", "*", "records.json"))
     priors = []
     seen_dirs = set()
