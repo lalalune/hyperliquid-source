@@ -317,7 +317,7 @@ def parse_family_symbol(sym: str):
 
 def min_required_anchors(expected_strings: list[str]) -> int:
     # Require >= 2 distinct variant/field strings (100% for 2-item families, >= 2 for all larger families)
-    return min(len(expected_strings), 2)
+    return min(len(set(expected_strings)), 2)
 
 
 def generate(deps_dir: Path) -> None:
