@@ -74,7 +74,10 @@ def rel32(raw, start, offset):
 
 
 def frame_at(data, pos):
-    return data[pos:pos + 4 + struct.unpack_from("<I", data, pos)[0]]
+    end = pos + 4 + struct.unpack_from("<I", data, pos)[0]
+    if end > len(data):
+        raise ValueError("truncated frame")
+    return data[pos:end]
 
 
 def destination(raw, start, off, expected):
