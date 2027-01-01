@@ -407,7 +407,7 @@ def main() -> None:
     args = ap.parse_args()
     if args.generate:
         rec = generate_records()
-        (HERE / "records.json").write_text(json.dumps(rec, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
         print(
             f"Generated {rec['summary']['window_count']} windows "
             f"({rec['summary']['total_bytes']} B, {rec['summary']['raw_equal_bytes']} raw-equal)"
