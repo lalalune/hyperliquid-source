@@ -45,6 +45,9 @@ def run(args, **kw):
 
 
 def main():
+    if len(sys.argv) != 1:
+        print("usage: verify.py", file=sys.stderr)
+        raise SystemExit(2)
     records = json.load(open(os.path.join(HERE, "records.json")))
     digest = records["artifact"]["sha256"]
 
