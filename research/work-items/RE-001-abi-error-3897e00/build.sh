@@ -1,5 +1,9 @@
 #!/bin/bash
 set -eu
+if [ "$#" -ne 2 ]; then
+    echo "usage: $0 SRC OUT" >&2
+    exit 2
+fi
 packet=$(dirname "$0")
 for side in a b; do
     dir="$2/$side"
