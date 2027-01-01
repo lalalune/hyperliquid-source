@@ -365,5 +365,5 @@ records = {
   ],
 }
 
-PACKET.joinpath("records.json").write_text(json.dumps(records) + "\n")
+PACKET.joinpath("records.json").write_text(json.dumps(records, sort_keys=True) + "\n")
 print("wrote records.json (%d bytes)" % PACKET.joinpath("records.json").stat().st_size)
