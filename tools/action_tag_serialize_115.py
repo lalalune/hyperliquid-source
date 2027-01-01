@@ -663,7 +663,7 @@ def build(root):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     ap.add_argument('--out', required=True)
     args = ap.parse_args(argv)
     files, ok = build(ROOT)
