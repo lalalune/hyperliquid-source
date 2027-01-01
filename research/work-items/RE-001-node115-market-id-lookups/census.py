@@ -184,7 +184,7 @@ if __name__ == "__main__":
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     blob, doc = check()
-    for name, data in [("bodies.bin",blob), ("census.json",(json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin",blob), ("census.json",(json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE / name
         if args.write:
             path.write_bytes(data)
