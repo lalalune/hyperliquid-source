@@ -78,12 +78,12 @@ def inspect(im, md):
 def sources(directory):
     deps = directory/"release/deps"
     binary = deps.parent/"evm-hub-release"
-    stem, = [p.name for p in deps.glob("evm_hub_release-*") if p.samefile(binary)]
+    stem, = [p.name for p in sorted(deps.glob("evm_hub_release-*")) if p.samefile(binary)]
     live = {s.split()[-1]: int(s.split()[1], 16)
             for s in subprocess.check_output(["nm", "-S", "--defined-only", binary],
                                              text=True).splitlines() if len(s.split()) == 4}
     selected = {}
-    for path in deps.glob(stem+".evm_hub_release.*.rcgu.o"):
+    for path in sorted(deps.glob(stem+".evm_hub_release.*.rcgu.o")):
         obj = Object(path.read_bytes())
         for sec, (name, code, _) in obj.functions.items():
             if live.get(name) != len(code) or "drop_in_place" not in name:
