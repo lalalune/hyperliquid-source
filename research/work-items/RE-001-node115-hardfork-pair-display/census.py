@@ -40,7 +40,7 @@ def analyze(data):
     t = Target()
     im = unwind.Image(t.b, unwind.TARGET_NAMES)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        row, = (r for r in csv.reader(f, delimiter="\t") if r[0] == hex(PAIR))
+        row, = (r for r in csv.reader(f, delimiter="\t", strict=True) if r[0] == hex(PAIR))
     require(row[1:4] == ["0x4d9be7b", "75", ""] and not row[-1], "residual")
     slots = {NUMBER: 0x1689420, WRITE: 0x1680500, NESTED: ROUND}
     for slot, addr in slots.items():
