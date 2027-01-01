@@ -18,7 +18,7 @@ def main():
     graph = closure.Graph(t.raw, "--cache" in sys.argv)
     raw = (PRIOR/"members.tsv").read_bytes()
     assert sha(raw) == json.loads((PRIOR/"inventory.json").read_bytes())["members_sha256"]
-    header,*old = csv.reader(raw.decode().splitlines(),delimiter="\t")
+    header,*old = csv.reader(raw.decode().splitlines(),delimiter="\t", strict=True)
     before = {r[0]:r for r in old}
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         prior.HERE,prior.REV = Path(tmp),REV
