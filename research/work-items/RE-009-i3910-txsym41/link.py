@@ -103,7 +103,7 @@ def capture(data, pie):
 
 def read_rows(path):
     with path.open() as f:
-        rows = list(csv.reader(f,delimiter='\t'))[1:]
+        rows = list(csv.reader(f,delimiter='\t', strict=True))[1:]
     require(len(rows)==COUNT and [int(row[0]) for row in rows]==list(range(COUNT)),'trial range')
     return [tuple(row[1:]) for row in rows]
 
