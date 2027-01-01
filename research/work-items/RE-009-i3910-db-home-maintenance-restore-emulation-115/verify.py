@@ -556,7 +556,7 @@ class Harness:
                 self.format_write_str(fmt_ptr, "None")
             else:
                 s = self.read_rust_string(ptr)
-                self.format_write_str(fmt_ptr, "Some(%s)" % json.dumps(s))
+                self.format_write_str(fmt_ptr, "Some(%s)" % json.dumps(s, sort_keys=True))
             return
         if fmt_fn == 0x41CAE90:  # Chrono DelayedFormat
             self.format_write_str(fmt_ptr, "2026-01-01T00:00:00.000Z")
@@ -1264,7 +1264,7 @@ def model_case(case: dict) -> dict:
         warn = (
             "2026-01-01T00:00:00.000Z WARN >>> node @@ "
             "pruning old evm state checkpoints: n_keep=%d, first=Some(%s), last=Some(%s)\n\n"
-            % (int(case["keep"]), json.dumps(tail[0]), json.dumps(tail[-1]))
+            % (int(case["keep"]), json.dumps(tail[0], sort_keys=True), json.dumps(tail[-1], sort_keys=True))
         )
         live = set(case["dirs"])
         drop_ok = set(case["drop_after_ok"])
