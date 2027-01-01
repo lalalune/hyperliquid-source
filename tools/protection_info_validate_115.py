@@ -99,6 +99,8 @@ def parse_length_prefix(buf, pos):
     multi-byte path delegates to the unsigned-LEB128 decoding the
     neighbouring packets establish for callee 0x61bd4f0.
     """
+    if buf is not None and type(buf) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     if type(pos) is not int or pos < 0:
         return None
     buf = _exact_buffer(buf)
