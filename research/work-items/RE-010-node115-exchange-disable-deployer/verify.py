@@ -75,7 +75,7 @@ def verify_full_constants(image) -> None:
 
 def build(name: str, *flags: str):
     out = WORK / name
-    for old in (out / "release/deps").glob("exchange_disable_deployer-*"):
+    for old in sorted((out / "release/deps").glob("exchange_disable_deployer-*")):
         old.unlink()
     subprocess.run(
         [
