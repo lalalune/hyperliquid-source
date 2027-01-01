@@ -217,7 +217,7 @@ def generate(root, objects, cc):
             report.update(selection=meta, witnesses=used, allocator_helpers=helpers, wrapper_sha256=digest(wrapper))
         report["records"] = records
         files[label + "-code.bin"] = bytes(archive)
-        files[label + "-comparison.json"] = (json.dumps(report, indent=2) + "\n").encode()
+        files[label + "-comparison.json"] = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
     return files
 
 
