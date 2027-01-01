@@ -358,10 +358,10 @@ if __name__ == '__main__':
     linked = check(doc, blob)
     if args.write:
         assert args.build
-        js.write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+        js.write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
         binary.write_bytes(blob)
         code.write_bytes(linked)
     assert json.loads(js.read_text()) == doc and binary.read_bytes() == blob and code.read_bytes() == linked
     if args.build:
         candidates = [candidate(doc['rows']['visitor'])]
-        (args.build / 'candidate.json').write_text(json.dumps(dict(schema_version=1, windows=candidates)) + '\n')
+        (args.build / 'candidate.json').write_text(json.dumps(dict(schema_version=1, windows=candidates), sort_keys=True) + '\n')
