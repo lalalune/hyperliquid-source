@@ -56,7 +56,7 @@ def register():
         w["label"] = (f"node115-base read_from_file::<LtHashes> (expand, is_file, .rmp/JSON dispatch) instance called only from the "
                       f"EVM state loader 0x38c2690 (0x{w['start']:x}) [LtHashes is a layout stand-in: three (u64, u64, [u8; 2048]) rows]")
         w["source_kind"] = "first-party clean-room rebuild"
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 base.occupied = occupied
