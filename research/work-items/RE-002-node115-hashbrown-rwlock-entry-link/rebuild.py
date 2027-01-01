@@ -92,7 +92,7 @@ def compare(args):
     facts["inputs"] = STAMPS
     body = (path / "bodies.bin").read_bytes()
     rows = json.loads((path / "records.json").read_bytes())["records"]
-    files = sorted(f for f in args.build.glob("*.rcgu.o") if f.name.startswith(("rwlock_delay_entry_115-", "parking_lot-")))
+    files = sorted(f for f in sorted(args.build.glob("*.rcgu.o")) if f.name.startswith(("rwlock_delay_entry_115-", "parking_lot-")))
     p.symbols, _ = T["objects"](files)
     compiled = {}
     for r in rows:
