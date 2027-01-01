@@ -209,7 +209,7 @@ def generate(root, objects, prior, image):
                   peers=peers, callers=chosen, users=users, parents=parents, shared=common,
                   sysroot_sha256=digest(earlier))
     return {"source-code.bin": sources, "linked-code.bin": outputs,
-            "linked-comparison.json": (json.dumps(report, indent=2)+"\n").encode()}
+            "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()}
 
 
 def main():
