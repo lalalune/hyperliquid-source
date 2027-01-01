@@ -179,7 +179,7 @@ def main():
     print(hex(a), 'same body, different cleanup call, excluded')
     doc = dict(target_sha256=SHA, records=rows,
                excluded=dict(start=a, end=a+n, target_sha256=digest(target), relocations=edges, **twin))
-    for path, data in [(HERE/'records.json', (json.dumps(doc, indent=1)+'\n').encode()), (HERE/'bodies.bin', code)]:
+    for path, data in [(HERE/'records.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()), (HERE/'bodies.bin', code)]:
         if sys.argv[1:] == ['--write']:
             path.write_bytes(data)
         else:
