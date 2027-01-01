@@ -143,7 +143,7 @@ def main():
       instructions=len(ins),tools=dict(capstone=capstone.__version__))
     excerpt='va\tbytes\tmnemonic\toperands\n'+'\n'.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str}'.rstrip() for i in ins.values() if i.address>=0x24e5f1d or i.address in [0x24e5d69,0x24e5d6c,0x24e5e0c,0x24e5e85,0x24e5e89,0x24e5e9e])+'\n'
     if '--write' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(HERE/'cleanup.tsv').write_text(excerpt)
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n');(HERE/'cleanup.tsv').write_text(excerpt)
     else:
         assert json.loads((HERE/'observations.json').read_text())==result
         assert (HERE/'cleanup.tsv').read_text()==excerpt
