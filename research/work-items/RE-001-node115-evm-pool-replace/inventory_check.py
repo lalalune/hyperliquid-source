@@ -15,7 +15,7 @@ def reconcile(t, g):
     raw = subprocess.check_output(["git", "show", REV + ":research/catalogue/byte-coverage.json"])
     catalog = json.loads(raw)
     assert catalog["targets"]["node115"]["sha256"] == base.SHA
-    header, *old = csv.reader((PREV / "members.tsv").read_text().splitlines(), delimiter="\t")
+    header, *old = csv.reader((PREV / "members.tsv").read_text().splitlines(), delimiter="\t", strict=True)
     previous = {int(r[0], 16): r for r in old}
     assert len(previous) == len(old) == 3634
     choices = json.loads((pool.OWNERS / "records.json").read_bytes())
@@ -112,7 +112,7 @@ def inventory(t, g):
     assert row == record["inventory"]["updated"]
     prior = (PREV / "members.tsv").read_bytes()
     assert sha(prior) == record["inventory"]["prior_sha256"]
-    old = {int(r[0], 16): r for r in list(csv.reader(prior.decode().splitlines(), delimiter="\t"))[1:]}
+    old = {int(r[0], 16): r for r in list(csv.reader(prior.decode().splitlines(), delimiter="\t", strict=True))[1:]}
     changes = []
     for a in sorted(old.keys() | by_address.keys()):
         before, after = old.get(a), by_address.get(a)
