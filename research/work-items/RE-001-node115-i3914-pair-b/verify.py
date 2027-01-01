@@ -303,7 +303,7 @@ def main():
                    fde_placed_equal=metrics["fde_bytes"], cie_placed_equal=32)
     print(json.dumps(metrics, sort_keys=True))
     packet = dict(target_sha256=SHA, builds=builds, metrics=metrics, windows=rows, joins=joins)
-    data = json.dumps(packet, indent=1) + "\n"
+    data = json.dumps(packet, indent=1, sort_keys=True) + "\n"
     path = HERE / "records.json"
     if opt.write:
         path.write_text(data)
