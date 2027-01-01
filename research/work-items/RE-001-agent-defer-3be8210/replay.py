@@ -61,7 +61,9 @@ def spans(target, body, doc):
 
 def control(node, path):
     img = m.Image(path)
-    fn, = [s for s in img.elf.get_section_by_name('.symtab').iter_symbols() if '8maintain17' in s.name]
+    candidates = [s for s in img.elf.get_section_by_name('.symtab').iter_symbols() if '8maintain17' in s.name]
+    require(len(candidates) == 1, 'control symbol')
+    fn = candidates[0]
     require(fn['st_size'] == m.SIZE, 'control size')
     y = fn['st_value']
     buf = img.read(y, m.SIZE)
