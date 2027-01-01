@@ -111,7 +111,7 @@ def edges(folder, out):
     cmd = ["rustc", "+1.95.0", "--edition=2024", "-Copt-level=3", "-Coverflow-checks=yes",
            "-Ccodegen-units=1", "-Clto=off", "-L", f"dependency={deps}"]
     for lib, crate in (("anyhow", "anyhow"), ("tikv_jemallocator", "jem_abi")):
-        path, = deps.glob(f"lib{crate}-*.rlib")
+        path, = sorted(deps.glob(f"lib{crate}-*.rlib"))
         cmd.extend(["--extern", f"{lib}={path}"])
     bridge = out / "libedges.rlib"
     subprocess.run([*cmd, "--crate-type=rlib", "--crate-name", "bridge", "-Cembed-bitcode=yes",
@@ -141,7 +141,7 @@ def reducer(folder, out):
              "-Csymbol-mangling-version=v0", "-Csave-temps"]
     subprocess.run([*flags, "--crate-type=rlib", "--crate-name=tikv_jemallocator",
                     "-Cembed-bitcode=yes", "-o", out / "libjem.rlib", jem], check=True)
-    blake, = deps.glob("libblake3-*.rlib")
+    blake, = sorted(deps.glob("libblake3-*.rlib"))
     args = [*flags, "-L", f"dependency={deps}", "-L", f"dependency={out}",
             "--extern", f"blake3={blake}", "--extern", f"tikv_jemallocator={out}/libjem.rlib"]
     src = (folder / "producer.rs").read_text()
