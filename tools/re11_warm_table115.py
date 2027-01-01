@@ -1696,7 +1696,7 @@ def sweep_padded(image, lo, hi):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     try:
