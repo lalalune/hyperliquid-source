@@ -157,7 +157,13 @@ class GroupVector:
         # nothing.
         _require_fields('MAX_SIZE', 'OptionGroup', '_exact', '_field')
         group = OptionGroup(name, base_offset, map_addr, map_entries)
-        self._check_groups()
+        groups = self._check_groups()
+        # The name identifies a group in this registry (the ctor
+        # registers two distinctly named groups): a second group
+        # under an existing name left two records one name
+        # cannot tell apart. Refuse before growth or append.
+        if any(_field(existing, "name") == name for existing in groups):
+            raise ValueError("option group name already registered")
         capacity = _exact(_field(self, "capacity"), 64, "capacity")
         if capacity > MAX_SIZE:
             raise ValueError("capacity above MAX_SIZE: vector triple broken")
