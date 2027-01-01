@@ -104,7 +104,7 @@ def check(packet):
             count["texts: " + state] += 1
             if state.isupper():
                 print("%#x+%s %r: %s" % (row["start"], ",+".join(map(str, at)), text, ", ".join(sorted(need - known))))
-    print(packet.name, json.dumps(dict(sorted(count.items()))))
+    print(packet.name, json.dumps(dict(sorted(count.items())), sort_keys=True))
 
 
 if __name__ == "__main__":
