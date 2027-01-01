@@ -171,7 +171,7 @@ def census(build):
     doc = dict(target_sha256=Q["SHA"], records=records, unregistered_helpers=helpers,
                external=external_edges(node), tags_sha256=sha(TAGS.read_bytes()), reader_sha256=sha(READER.read_bytes()),
                sources={s: sha((HERE/s).read_bytes()) for s in ("Cargo.lock", "Cargo.toml", "src/main.rs")})
-    return json.dumps(doc, indent=2) + "\n", bytes(blob)
+    return json.dumps(doc, indent=2, sort_keys=True) + "\n", bytes(blob)
 
 
 def build_delta(records, bodies_sha, census_sha):
