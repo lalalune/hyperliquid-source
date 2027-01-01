@@ -70,6 +70,8 @@ MASK64 = 0xFFFFFFFFFFFFFFFF
 
 
 def _is_null_qword(value):
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     # 0x5ff30cd / 0x5ff311e / 0x5ff68d4 / 0x5ff6b3d test 64-bit pointer
     # registers against 0; treat exact ints wrapping to 0 as null like None.
     return value is None or (type(value) is int and (value & MASK64) == 0)
