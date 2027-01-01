@@ -167,7 +167,7 @@ def main():
         for mask, edge in zip(row['relocations'], row['edges'], strict=True):
             print(mask['offset'], hex(edge['destination']), hex(edge['resolved']) if 'resolved' in edge
                   else c.R.short(edge['symbol']) if 'symbol' in edge else edge.get('target_line', 'digit pairs'))
-    for key, content in [('ipv4.bin', raw), ('ipv4.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for key, content in [('ipv4.bin', raw), ('ipv4.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         path = HERE/key
         if args.write:
             path.write_bytes(content)
