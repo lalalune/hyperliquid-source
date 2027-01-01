@@ -199,7 +199,7 @@ def render(record):
     if type(record) is not dict:
         raise ValueError('record must be an exact dict')
     _exact_evidence(record)
-    return (json.dumps(record, indent=2) + '\n').encode()
+    return (json.dumps(record, indent=2, sort_keys=True) + '\n').encode()
 
 
 def main():
