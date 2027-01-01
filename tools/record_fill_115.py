@@ -9,6 +9,17 @@ The second argument passes the edit to the observer for testing.
 
 from collections.abc import Mapping, MutableMapping
 
+
+def _exact_index(container, index):
+    # rows[True] is rows[1] and rows[-1] is the last row, so
+    # a bool or negative index reads as the row it does not
+    # spell instead of refusing like any other out-of-range
+    # index. Indexes are exact non-negative integers.
+    if type(index) is not int or index < 0:
+        raise ValueError('index is not an exact non-negative integer')
+    return container[index]
+
+
 MASK8 = (1 << 8) - 1
 MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
@@ -23,7 +34,7 @@ def _exact_int(value, name):
 def _read_field(mapping, offset, name):
     # A Mapping may implement membership by fetching the value.
     try:
-        value = mapping[offset]
+        value = _exact_index(mapping, offset)
     except KeyError:
         raise ValueError("%s is missing field %#x" % (name, offset)) from None
     return _exact_int(value, "%s field %#x" % (name, offset))
