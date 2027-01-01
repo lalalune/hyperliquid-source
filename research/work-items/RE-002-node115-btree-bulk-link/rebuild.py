@@ -334,7 +334,7 @@ def generate(directory, root, deps, overlay, cc):
         else:
             report["witness_report_sha256"] = digest(outputs["linked-comparison.json"])
         outputs[mode + "-code.bin"] = bytes(archive)
-        outputs[mode + "-comparison.json"] = (json.dumps(report, indent=2) + "\n").encode()
+        outputs[mode + "-comparison.json"] = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
     return outputs
 
 
