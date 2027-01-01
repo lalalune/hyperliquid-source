@@ -499,11 +499,11 @@ class IdentityTest(unittest.TestCase):
             bad_range = os.path.join(tmp, "bad-range-records.json")
             missing = os.path.join(tmp, "missing-records.json")
             with open(good, "w", encoding="utf-8") as fh:
-                json.dump({"exhibits": [{"range": "0x1000..0x2000"}]}, fh)
+                json.dump({"exhibits": [{"range": "0x1000..0x2000"}]}, fh, sort_keys=True)
             with open(bad_json, "w", encoding="utf-8") as fh:
                 fh.write('{"exhibits":}')
             with open(bad_range, "w", encoding="utf-8") as fh:
-                json.dump({"exhibits": [{"range": "garbage"}]}, fh)
+                json.dump({"exhibits": [{"range": "garbage"}]}, fh, sort_keys=True)
             priors, skipped = ins.scan_priors(
                 [good, bad_json, bad_range, missing])
             self.assertEqual(priors, [(0x1000, 0x2000)])
