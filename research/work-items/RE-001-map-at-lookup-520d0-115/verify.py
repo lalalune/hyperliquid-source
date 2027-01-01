@@ -152,7 +152,7 @@ def main():
         print(f"relocations for {target:#x}: {len(hits)}, as recorded")
     # 7. records.json is semantic-only
     records = json.loads((PACKET / "records.json").read_text())
-    blob = json.dumps(records)
+    blob = json.dumps(records, sort_keys=True)
     for banned in ("mnemonic", "instruction", "opcode"):
         if banned in blob:
             fail(f"records.json contains banned token: {banned}")
