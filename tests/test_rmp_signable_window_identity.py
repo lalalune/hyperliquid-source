@@ -160,7 +160,7 @@ class IdentityTest(unittest.TestCase):
     def _evidence(self, tmp, payload):
         path = Path(tmp) / "evidence.json"
         path.write_text(payload if isinstance(payload, str)
-                        else json.dumps(payload), encoding="utf-8")
+                        else json.dumps(payload, sort_keys=True), encoding="utf-8")
         return path
 
     def test_compare_evidence_positive(self):
