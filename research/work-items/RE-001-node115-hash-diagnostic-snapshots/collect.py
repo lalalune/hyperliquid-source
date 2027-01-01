@@ -49,6 +49,8 @@ def require(condition, message):
 
 
 def read(data, address, size):
+    if size <= 0:
+        raise ValueError('zero-size read')
     matches = [s for s in sections(data) if s['type'] != 8
                and s['address'] <= address <= address + size <= s['address'] + s['size']]
     require(len(matches) == 1, 'ambiguous or absent file mapping')
