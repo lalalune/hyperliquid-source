@@ -97,7 +97,7 @@ def run_build_sh(ledger, prior, owners, max_scripts=0, timeout=3600):
     done = {h['name'] for h in ledger.harnesses if h['functions'] > 0}
     counts = base.discover_open_packets(ledger, prior, owners)
     scripts = []
-    for pkt, cnt in counts.most_common():
+    for pkt, cnt in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
         script = ROOT / 'research/work-items' / pkt / 'build.sh'
         rel = str(script.relative_to(ROOT))
         if pkt != '-' and script.is_file() and rel not in done:
@@ -219,7 +219,7 @@ def run_jem_shim(ledger, prior, owners):
     work.mkdir(parents=True, exist_ok=True)
     same, compare.SAME = compare.SAME, ('equal',)
     try:
-        for pkt, cnt in counts.most_common():
+        for pkt, cnt in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
             d = ROOT / 'research/work-items' / pkt
             script = d / 'rebuild.py'
             if pkt == '-' or not (d / 'jem_shim.rs').is_file() or not script.is_file():
@@ -386,7 +386,7 @@ def main():
         if args.open:
             counts = base.discover_open_packets(ledger, prior, owners)
             print(sum(counts.values()), 'open node-runtime windows')
-            for pkt, n in counts.most_common():
+            for pkt, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
                 print(n, pkt)
         if args.rustc_open:
             base.run_rustc_open(ledger, prior, owners, args.jobs, args.max_files)
