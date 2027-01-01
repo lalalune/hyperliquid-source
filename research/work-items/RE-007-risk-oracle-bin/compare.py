@@ -183,7 +183,7 @@ def main():
     for idx, vt in [(3, 0x64b1b90), (4, 0x64b1550)]:
         need(DEST[idx]+43+struct.unpack("<i", t.read(DEST[idx]+39, 4))[0] == vt, "map expectation")
     payload = dict(target="node115", sha256=elf.TARGET_SHA256, records=records)
-    for name, blob in [("bodies.bin", body), ("records.json", (json.dumps(payload, indent=2)+"\n").encode())]:
+    for name, blob in [("bodies.bin", body), ("records.json", (json.dumps(payload, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(blob)
         need((HERE/name).read_bytes() == blob, name)
