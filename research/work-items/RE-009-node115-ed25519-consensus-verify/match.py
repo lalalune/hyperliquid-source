@@ -207,7 +207,7 @@ def main():
         found = select(a.generate, data)
         open(BIN, "wb").write(b"".join(f[1] for f in found))
         with open(OUT, "w") as f:
-            json.dump({"target_sha256": sha(data), "records": build_records(found, data)}, f, indent=1)
+            json.dump({"target_sha256": sha(data), "records": build_records(found, data)}, f, indent=1, sort_keys=True)
             f.write("\n")
     doc, blob = json.load(open(OUT)), open(BIN, "rb").read()
     if a.object:
