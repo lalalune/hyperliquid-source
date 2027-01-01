@@ -21,6 +21,8 @@ def objects(directory):
                 defs[s.name] = obj, s
         if 'driver.blocking.' in path.name:
             for fn in obj.funcs:
+                if fn[0] in funcs:
+                    raise ValueError(f"duplicate driver function {fn[0]} in {path.name}")
                 funcs[fn[0]] = obj, fn
     return funcs, defs
 
