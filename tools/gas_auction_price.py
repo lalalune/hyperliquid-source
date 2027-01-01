@@ -778,6 +778,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            raise Halt("overflow flag read after a rotate/shift that leaves OF undefined")
         if code in (10, 11) and self.pf is None:
             raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
@@ -1039,6 +1041,8 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                elif count > 1:
+                    self.of = None
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -1146,6 +1150,8 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != self.cf
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result & (SIGN[width] >> 1))
+                elif count > 1:
+                    self.of = None
             self.put(row.a, width, result)
         elif op == "bsf":
             # BSF defines ZF (set iff the source is zero); a zero source
