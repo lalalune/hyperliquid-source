@@ -169,7 +169,7 @@ class TreeKeySearchTests(unittest.TestCase):
     def test_packet_verifier_rejects_hash_change(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
-            for path in PACKET.iterdir():
+            for path in sorted(PACKET.iterdir()):
                 shutil.copyfile(path, out / path.name)
             (out / 'records.json').write_text('{}\n')
             self.assertNotEqual(subprocess.run([sys.executable, str(out / 'verify.py')], capture_output=True).returncode, 0)
