@@ -41,7 +41,7 @@ def main(wanted):
                              env=dict(os.environ, JOBS='4', CARGO_BUILD_JOBS='4', CARGO_NET_OFFLINE='true'))
         # a recipe that stops at its final link (undefined allocator symbols) has written its objects before
         print(tag, 'status', run.returncode, f'{time.time() - start:.0f}s', flush=True)
-        paths = sorted({p for pattern in objects.split(',') for p in out.glob(pattern) if p.is_dir()})
+        paths = sorted({p for pattern in objects.split(',') for p in sorted(out.glob(pattern)) if p.is_dir()})
         for path in paths:
             part = [p for p in path.relative_to(out).parts if p not in ('o', 'release', 'deps', rerun.build.TRIPLE)]
             name = tag if len(paths) == 1 else '.'.join([tag, *part])
