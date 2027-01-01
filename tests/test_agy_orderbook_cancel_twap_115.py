@@ -29,7 +29,7 @@ class TestAgyOrderbookCancelTwap115(unittest.TestCase):
         lock = (PKT / "harness/Cargo.lock").read_text()
         self.assertNotIn("registry+", lock)
         self.assertNotIn("source = ", lock)
-        for rs in (PKT / "harness").rglob("*.rs"):
+        for rs in sorted((PKT / "harness").rglob("*.rs")):
             self.assertIn("#![forbid(unsafe_code)]", rs.read_text(), str(rs))
         r = subprocess.run(
             [sys.executable, "-B", str(PKT / "verify.py"), "--self-test"],
