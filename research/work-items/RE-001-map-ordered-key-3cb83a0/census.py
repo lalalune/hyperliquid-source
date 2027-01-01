@@ -198,7 +198,7 @@ def main():
     require(inspect(args.builds[1], image, frames) == (body, rows), "build drift")
     print("PASS same-size tuple rejected, twin with differing calls excluded")
     doc = dict(target_sha256=model.SHA, records=rows)
-    for name, data in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
+    for name, data in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
