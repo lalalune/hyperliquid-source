@@ -202,7 +202,7 @@ def compare(t, target, frames, directory):
     assert completion_keys[0] == completion_keys[1]
     doc = dict(target_sha256=c.SHA, windows_total=2, bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in rows), windows=rows)
-    return pool, json.dumps(doc, indent=2).encode()+b'\n'
+    return pool, json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n'
 
 
 def negative(target, directory):
