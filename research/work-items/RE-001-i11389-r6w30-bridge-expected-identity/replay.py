@@ -165,12 +165,12 @@ def main():
         'normalized_instruction_matches':len(rows),'data_identity_mismatches':len(rows),
         'error_paths_checked':sum(len(r['error_paths']) for r in rows),'negative_controls_rejected':len(controls),
         'resolved_vtable_reference_occurrences':36, 'unique_vtables_resolved':3, 'new_registered_windows':0},'controls':controls,'records':rows}
-    encoded=json.dumps(result,indent=2)+'\n'
+    encoded=json.dumps(result,indent=2, sort_keys=True)+'\n'
     if (PACKET/'results.json').exists():
         require(json.loads((PACKET/'results.json').read_text())==result,'saved result drift')
     else:
         (PACKET/'results.json').write_text(encoded)
-    print(json.dumps(result['summary'],indent=2))
+    print(json.dumps(result['summary'],indent=2, sort_keys=True))
 
 
 if __name__=='__main__':
