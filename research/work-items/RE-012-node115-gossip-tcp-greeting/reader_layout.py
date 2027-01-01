@@ -58,7 +58,7 @@ if __name__ == "__main__":
     record = dict(target_sha256=SHA256, primitive_sha256=digest(PRIMITIVE.read_bytes()),
                   native_hex=raw.hex(), source_hex=code.hex(), comparison=result, relocations=masks)
     path = HERE / "reader-layout.json"
-    content = json.dumps(record, indent=2)+"\n"
+    content = json.dumps(record, indent=2, sort_keys=True)+"\n"
     if args.write:
         path.write_text(content)
     require(path.read_text() == content, "layout result drift")
