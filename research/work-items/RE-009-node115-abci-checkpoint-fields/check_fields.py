@@ -111,7 +111,7 @@ def fields(paths, variant=''):
 def build(root):
     release = root/'target/release'
     # cargo test in the same tree also saves test-harness codegen units.
-    exe, = [x for x in (release/'deps').glob('app-????????????????')
+    exe, = [x for x in sorted((release/'deps').glob('app-????????????????'))
             if x.samefile(release/'app') or x.read_bytes() == (release/'app').read_bytes()]
     paths = sorted(exe.parent.glob(exe.name+'.*.rcgu.o'))
     result = fields(paths)
