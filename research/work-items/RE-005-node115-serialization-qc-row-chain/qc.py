@@ -228,7 +228,7 @@ def main():
         rec, blob = capture(t, slots, jem)
         check((rec, blob) == capture(t, slots, jem), 'repeat')
     report(t, rec, blob)
-    for name, b in [('bodies.bin', blob), ('records.json', (json.dumps(rec, indent=1)+'\n').encode())]:
+    for name, b in [('bodies.bin', blob), ('records.json', (json.dumps(rec, indent=1, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(b)
         check((HERE/name).read_bytes() == b, 'drift')
