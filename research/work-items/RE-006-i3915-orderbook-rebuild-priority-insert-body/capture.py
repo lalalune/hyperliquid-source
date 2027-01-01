@@ -35,5 +35,5 @@ for q in [Path('research/byte-windows.json'),*Path('research/byte-windows').glob
   if s<end and z>a:windows.append(w)
 seed=json.load(open('research/catalogue/seed-candidates.json'))
 record={'artifact_sha256':digest,'start':hex(a),'end':hex(end),'length':len(body),'sha256':hashlib.sha256(body).hexdigest(),'fde':{'start':hex(fde[0]['initial_location']),'length':fde[0]['address_range']},'instructions':len(ins),'branches':branches,'calls':calls,'callers':callers,'overlapping_windows':windows,'seed_catalogue_summary':str(seed)[:500]}
-(p/'target.json').write_text(json.dumps(record,indent=2)+'\n')
+(p/'target.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
 print('target',len(body),'instructions',len(ins),'callers',callers,'overlaps',len(windows))
