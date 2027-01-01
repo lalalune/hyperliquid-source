@@ -209,7 +209,7 @@ def compare(t, target, frames, path):
     doc = dict(target_sha256=c.SHA, task_table=TABLE, slot_identities=slots, windows_total=2,
                bytes_total=len(result), raw_equal_bytes=row['raw_equal_bytes'] + read['raw_equal_bytes'],
                windows=[read, row])
-    return result, json.dumps(doc, indent=2).encode()+b'\n'
+    return result, json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n'
 
 
 def main():
