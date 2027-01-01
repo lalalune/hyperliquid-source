@@ -231,7 +231,7 @@ def main():
         check(size != 336, 'single-unit control')
         doc['one_cgu_option_bytes'] = size
     controls(doc, im, fdes)
-    result = json.dumps(doc, indent=2)+'\n'
+    result = json.dumps(doc, indent=2, sort_keys=True)+'\n'
     out = HERE/'comparison.json'
     if '--write' in sys.argv:
         out.write_text(result)
