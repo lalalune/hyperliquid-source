@@ -101,7 +101,7 @@ def main():
         for mode in MODES:
             records[mode] = prior["collect"](args.objects / mode / "x86_64-unknown-linux-gnu/release/deps")
         # Compare the in-memory type tuples with their archived JSON representation.
-        records = json.loads(json.dumps(records))
+        records = json.loads(json.dumps(records, sort_keys=True))
     else:
         records = json.loads((HERE / "records.json").read_text())
     require(records["target_sha256"] == uc.SHA256, "node digest")
