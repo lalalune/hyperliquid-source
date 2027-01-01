@@ -77,6 +77,8 @@ MASK64 = (1 << 64) - 1
 
 
 def _is_null_qword(value):
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
