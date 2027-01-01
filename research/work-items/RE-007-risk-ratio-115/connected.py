@@ -98,7 +98,7 @@ def main():
     sink = records("RE-001-node115-overflow-event-identity", "windows.json")[SINK]
     insert = records("RE-001-node115-foundation-l1map-insert-inlined", "records.json")[INSERT]
     jemalloc = records("RE-002-node115-jemalloc-source-link", "linked-comparison.json")
-    archive, = (W/"real-deps/release/build").glob("tikv-jemalloc-sys-*/out/lib/libjemalloc_pic.a")
+    archive, = sorted((W/"real-deps/release/build").glob("tikv-jemalloc-sys-*/out/lib/libjemalloc_pic.a"))
     native_obj = ELFFile(io.BytesIO(subprocess.check_output(["ar", "p", archive, "jemalloc.pic.o"])))
     # Only the observer role and source positions change in the alternate build.
     r.HERE = (W/"real").resolve()
@@ -109,7 +109,7 @@ def main():
         print(name)
         build = r.load_build(directory, name)
         funcs, linked, _, syms = build
-        for obj in directory.glob(name+".node115_overflow_event.*.rcgu.o"):
+        for obj in sorted(directory.glob(name+".node115_overflow_event.*.rcgu.o")):
             for symbol, (body, fields) in elf.functions(obj.read_bytes()).items():
                 need(symbol not in funcs, "duplicate event symbol")
                 funcs[symbol] = body, fields, obj
