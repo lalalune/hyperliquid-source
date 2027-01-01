@@ -88,7 +88,7 @@ def main():
              candidate=dict(size=len(body),sha256=m.sha(body),hex=body.hex(),relocations=rels,status='extent-mismatch',target_size=602),
              flatten_state=dict(front_flag=0,back_flag=0,base_offset=112,current_offset=120,capacity_offset=128,end_offset=136,word_size=32))
     if args.write:
-        (P/'records.json').write_text(json.dumps(doc,indent=2)+'\n');(P/'observations.asm').write_text('\n'.join(asm)+'\n')
+        (P/'records.json').write_text(json.dumps(doc,indent=2, sort_keys=True)+'\n');(P/'observations.asm').write_text('\n'.join(asm)+'\n')
     else:m.need(doc==old,'deterministic record replay')
     # Structural controls test the interpretation, independently of whole-ELF hash.
     for at,new in [(0x169e45c,b'\x04'),(0x169e465,b'\x01'),(0x169c08c,b'\x10'),(0x44e6b4e,b'\x03')]:
