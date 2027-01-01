@@ -29,7 +29,7 @@ class AltDec24AddressCollections(unittest.TestCase):
         self.assertEqual(live, verify.shard(record))
 
     def test_no_registry_dependency(self):
-        for lock in (PACKET / "harness").rglob("Cargo.lock"):
+        for lock in sorted((PACKET / "harness").rglob("Cargo.lock")):
             self.assertNotIn("registry+", lock.read_text())
 
 
