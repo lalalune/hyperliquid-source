@@ -523,6 +523,8 @@ def null_creator_with_message(record, name, raw_slot, message_slot):
 
 def unguarded_creator(record, name, raw_slot, message_slot):
     """A creator that returns a raw pointer without storing it in the slot."""
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     return ("OrphanPolicy", name)
 
 
