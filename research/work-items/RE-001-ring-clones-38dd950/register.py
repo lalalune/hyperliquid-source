@@ -20,5 +20,5 @@ for dependency, name, count in [("rust-core", "core-l1map-ring-folds", 5), ("rus
     for row in rows:
         shard["windows"].append(row)
         doc["windows"].remove(row)
-    target.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
-index.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    target.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n")
+index.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
