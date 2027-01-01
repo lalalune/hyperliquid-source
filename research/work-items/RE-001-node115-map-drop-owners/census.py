@@ -14,6 +14,7 @@ OWNERS = {'rust-alloc':'dep-rust-alloc-02'}
 
 
 def build_delta(records, bodies_sha, census_sha):
+    if not bodies_sha or not census_sha: raise ValueError('empty evidence sha')
     body, doc = D+'bodies.bin', D+'census.json'
     windows = []
     for i,(r,va) in enumerate(zip(records,(0x247b8b0,0x5249c70),strict=True)):
