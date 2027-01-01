@@ -41,7 +41,7 @@ def canonical_candidates(rows):
             for r in row['relocations']
         ]
         canonical.append(json.dumps(item, sort_keys=True, separators=(',', ':')))
-    return sorted(canonical)
+    return sorted(set(canonical))
 
 def facts(image, body, end=END):
     require(image.exact_fde(START)==(START,end), 'extent')
