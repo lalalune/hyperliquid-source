@@ -397,7 +397,7 @@ def main():
     model = (ROOT/'work/fees-user-json/a/model.rs').read_bytes()
     assert model == (ROOT/'work/fees-user-json/b/model.rs').read_bytes()
     doc = dict(target_sha256=target.SHA256, source_sha256=pretty.sha(model), records=rows, helpers=helpers)
-    for filename, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', bodies)]:
+    for filename, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', bodies)]:
         path = HERE/filename
         if sys.argv[1:] == ['--write']:
             path.write_bytes(data)
