@@ -98,7 +98,7 @@ for r in J['focused_catalogue_records']:
     if r.get('target_body_sha256'):
         require(sha(at(r['start'],r['end']-r['start']))==r['target_body_sha256'],'focused catalogue target identity')
 print('target',SHA,'complete FDE',hex(A),N,'helper FDE identities',len(J['records'])-1)
-print('LSDA offset/length/landing/action:',json.dumps(rows))
+print('LSDA offset/length/landing/action:',json.dumps(rows, sort_keys=True))
 print('controls: 3392 single-bit corruptions, two extent changes,',mutated_calls,'call operand changes and seven GOT changes rejected')
 print('Python',sys.version.split()[0],'Capstone',capstone.__version__,'pyelftools',elftools.__version__)
 print(run(['rustc','+1.95.0','-vV']).strip());print(run(['objdump','--version']).splitlines()[0])
