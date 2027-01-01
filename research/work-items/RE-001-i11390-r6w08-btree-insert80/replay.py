@@ -152,10 +152,10 @@ def main():
     layout={'values':{'offset':0,'stride':80,'count':11},'parent':{'offset':880,'width':8},'keys':{'offset':888,'stride':20,'count':11},'parent_index':{'offset':1108,'width':2},'length':{'offset':1110,'width':2},'leaf_size':1112,'edges':{'offset':1112,'stride':8,'count':12},'internal_size':1208,'allocation_alignment':8,'type_identity':'unresolved; nominal types and key alignment not identified'}
     dep_hashes={p.name:sha(p.read_bytes()) for p in sorted(args.deps.glob('*.rlib')) if any(k in p.name for k in ('tikv_jemalloc','liblibc-'))} if args.rebuild or args.record else json.loads((HERE/'measurements.json').read_bytes())['dependencies']
     result={'task':'RE-001 #11390 under #3929','target_sha256':DIGEST,'source_sha256':sha(source.read_bytes()),'layout':layout,'targets':target,'direct_callers':callers,'cleanup_helpers':cleanup,'twin_comparison':twin,'candidate_count':len(candidates),'candidates':candidates,'object_inputs':object_inputs,'source_archive_sha256':sha(archived),'dependencies':dep_hashes,'controls':{'opcode_mutation_rejected':True,'shifted_entry_rejected':True,'length_displacement_mutation_rejected':True},'scope':'full two-FDE native layout inspection and full compiler extents; no byte placement, no helper/data/unwind equivalence credit'}
-    outputs={'measurements.json':(json.dumps(result,indent=2)+'\n').encode(),'raw-layout.txt':('\n'.join(evidence)+'\n').encode(),'compiler-bodies.bin':bytes(archived)}
+    outputs={'measurements.json':(json.dumps(result,indent=2, sort_keys=True)+'\n').encode(),'raw-layout.txt':('\n'.join(evidence)+'\n').encode(),'compiler-bodies.bin':bytes(archived)}
     for name,data in outputs.items():
         (args.out/name).write_bytes(data)
         if args.record:(HERE/name).write_bytes(data)
         else:assert (HERE/name).read_bytes()==data, f'replay differs: {name}'
-    print(json.dumps({'targets':len(target),'bytes':10250,'candidates':len(candidates),'lengths':sorted(set(r['length'] for r in candidates)),'twins':{k:v for k,v in twin.items() if k!='fields'},'direct_callers':len(callers),'controls':'passed','replay':'recorded' if args.record else 'identical'},indent=2))
+    print(json.dumps({'targets':len(target),'bytes':10250,'candidates':len(candidates),'lengths':sorted(set(r['length'] for r in candidates)),'twins':{k:v for k,v in twin.items() if k!='fields'},'direct_callers':len(callers),'controls':'passed','replay':'recorded' if args.record else 'identical'},indent=2, sort_keys=True))
 if __name__=='__main__':main()
