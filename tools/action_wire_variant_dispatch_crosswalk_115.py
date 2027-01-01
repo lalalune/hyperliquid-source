@@ -1,5 +1,26 @@
 #!/usr/bin/env python3
 """Verify the #115 Action serializer-tag to method-dispatch crosswalk."""
+
+
+def _strict_dict_rows(handle, **kwargs):
+    """Read TSV/CSV dict rows, refusing malformed row shapes.
+
+    Plain csv.DictReader parks surplus fields under the None key,
+    pads missing fields with None, and lets a duplicated header
+    column silently overwrite the first column's values, so a
+    malformed evidence row is accepted instead of refused.
+    """
+    reader = csv.DictReader(handle, **kwargs)
+    if reader.fieldnames is None:
+        raise ValueError("dict rows require a header row")
+    if len(set(reader.fieldnames)) != len(reader.fieldnames):
+        raise ValueError("duplicate dict-row header column")
+    rows = list(reader)
+    for row in rows:
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError("malformed dict-row field count")
+    return rows
+
 from pathlib import Path
 import csv
 import hashlib
@@ -94,7 +115,7 @@ def read_variants(path=VARIANTS):
     except UnicodeEncodeError:
         raise EvidenceError("read_variants requires an exact path")
     with Path(path).open(newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
+        return _strict_dict_rows(handle, delimiter="\t")
 
 
 def target_for_index(image, table_base, index):
