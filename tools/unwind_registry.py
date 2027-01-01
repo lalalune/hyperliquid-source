@@ -20,6 +20,17 @@ from pathlib import Path
 import re
 import sys
 
+
+def _exact_path(value):
+    # Path('a//b'), Path('./a/b') and Path('a/b/') all
+    # normalise to 'a/b', so a respelled path reads as
+    # the canonical path field it does not spell instead
+    # of refusing like any other non-canonical field.
+    if type(value) is str and str(Path(value)) != value:
+        raise ValueError('path text is not a canonical spelling')
+    return Path(value)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import unwind_compare_115 as uc  # noqa: E402
@@ -157,7 +168,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     """Import and merge all committed #11364 unwind ledgers, returning start_va -> validated unwind dict.
 
     exclude: repo-relative sweep results.tsv paths to leave out (a sweep computing its own prior)."""
-    root = Path(root)
+    root = _exact_path(root)
     # exclude names files, not spellings: a sweep excluding its
     # own results.tsv by a ./, ../, absolute or symlinked spelling
     # must still be left out, or it imports its own prior as
