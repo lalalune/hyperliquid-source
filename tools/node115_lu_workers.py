@@ -11,6 +11,19 @@ when objdump is GNU; the output says when it was not.
 Exit 0 on success, 1 on any failure. No pipes are involved.
 """
 
+
+def _strict_removeprefix(value, prefix):
+    if not value.startswith(prefix):
+        raise ValueError("value is missing its declared prefix %r" % (prefix,))
+    return value[len(prefix):]
+
+
+def _strict_removesuffix(value, suffix):
+    if not value.endswith(suffix):
+        raise ValueError("value is missing its declared suffix %r" % (suffix,))
+    return value[:-len(suffix)] if suffix else value
+
+
 import hashlib
 import os
 import re
@@ -158,7 +171,7 @@ def exhibit_bytes(lines, start):
     shown = b""
     for line in lines:
         addr, row = line.split("\t")[:2]
-        if int(addr.strip().removesuffix(":"), 16) != start + len(shown):
+        if int(_strict_removesuffix(addr.strip(), ":"), 16) != start + len(shown):
             raise ValueError("row does not follow the previous one: %r" % line)
         shown += bytes.fromhex(row)
     return shown
