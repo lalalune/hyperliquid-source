@@ -57,7 +57,8 @@ def main():
         qwords.append(hit)
         index = hit + 1
     relative = [line for line in relocations.splitlines()
-                if ("%x" % TARGET) in line and "RELATIVE" in line]
+                if len(line.split()) >= 3 and line.split()[2] == "R_X86_64_RELATIVE"
+                and line.split()[-1] == "%x" % TARGET]
     calls = sorted(found["call"])
     print("routine %#x: direct calls: %s"
           % (TARGET, ["%#x" % site for site in calls]))
