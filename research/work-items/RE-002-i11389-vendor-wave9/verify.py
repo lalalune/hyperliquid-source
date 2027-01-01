@@ -219,7 +219,7 @@ def parse_obj_funcs(obj_path: Path) -> list[dict[str, Any]]:
 def build_bin(manifest_path: Path, target_dir: Path, bin_name: str, cgu: int, cargo_home: Path) -> list[dict[str, Any]]:
     deps_dir = target_dir / "release" / "deps"
     if deps_dir.is_dir():
-        for p in deps_dir.glob(f"{bin_name}-*"):
+        for p in sorted(deps_dir.glob(f"{bin_name}-*")):
             if p.is_file():
                 p.unlink()
     env = dict(os.environ)
@@ -415,7 +415,7 @@ def canonical_relocs(rels: list[dict[str, Any]]) -> list[tuple[int, int, int, in
 def write_manifest() -> None:
     files = sorted(
         p.relative_to(HERE).as_posix()
-        for p in HERE.rglob("*")
+        for p in sorted(HERE.rglob("*"))
         if p.is_file()
         and p.name != "MANIFEST.sha256"
         and "__pycache__" not in p.parts
