@@ -13,7 +13,7 @@ class PermitFollowupTests(unittest.TestCase):
  def test_exact_regeneration(self):
   with tempfile.TemporaryDirectory() as d:
    out=Path(d)/'new';subject.generate(out)
-   for p in out.iterdir():self.assertEqual(p.read_bytes(),(PACKET/p.name).read_bytes())
+   for p in sorted(out.iterdir()):self.assertEqual(p.read_bytes(),(PACKET/p.name).read_bytes())
  def test_actual_operand_and_call_displacement_damage(self):
   for va,message in [(x,'operand changed') for x,_ in subject.ANCHORS]+[(0x477106f,'call changed')]:
    off=subject.read(bytes(self.data),va,1)[0];old=self.data[off];self.data[off]^=1
