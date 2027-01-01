@@ -411,7 +411,7 @@ def main():
     print('rejected', len(bodies)*8, 'bit changes,', counts, 'destination shifts,', 2*len(rows), 'length changes')
     doc = dict(target_sha256=target.SHA256, source_sha256=pretty.sha((PREV/'probe.rs').read_bytes()),
                records=rows, data=data, location_control=drift, excluded_cleanup=cleanups)
-    for name, payload in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', bodies)]:
+    for name, payload in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', bodies)]:
         path = HERE/name
         if sys.argv[1:] == ['--write']:
             path.write_bytes(payload)
