@@ -39,7 +39,7 @@ POOL = {0x459010: struct.pack("<d", float("inf")), 0x459608: struct.pack("<d", 3
 
 def objects(build):
     result = {}
-    for path in (build / "release/deps").glob("timing-*.timing.*.rcgu.o"):
+    for path in sorted((build / "release/deps").glob("timing-*.timing.*.rcgu.o")):
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in elf.get_section_by_name(".symtab").iter_symbols():
             if sym["st_info"]["type"] != "STT_FUNC" or not sym["st_size"]:
