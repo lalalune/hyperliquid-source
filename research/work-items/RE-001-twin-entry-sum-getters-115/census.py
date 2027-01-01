@@ -29,6 +29,8 @@ def elf_sections(data):
     table = data[names[4]:names[4] + names[5]]
     out = []
     for name, typ, flags, addr, off, size in raw:
+        if name >= len(table):
+            raise ValueError("section name offset past the string table")
         end = table.find(b"\0", name)
         out.append(dict(name=table[name:end].decode(), type=typ, flags=flags,
                         address=addr, offset=off, size=size))
