@@ -22,6 +22,16 @@ from #3575 in this packet.
 
 import math
 
+
+def _exact_sub(value, other):
+    # True - 1 is 0, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field. Integer fields are exact.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value - other
+
+
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 # Shard-store layout (established by the re-shipped ctor 0x6071a00
@@ -54,7 +64,7 @@ def _exact(value, name, mask=MASK64):
 
 def _signed(value, name, bits=32):
     value = _exact(value, name, (1 << bits) - 1)
-    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+    return value - (1 << bits) if value >= (1 << (_exact_sub(bits, 1))) else value
 
 
 def _bytes(value, name):
