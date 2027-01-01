@@ -12,6 +12,16 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _exact_add(value, other):
+    # True + 1 is 2, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field. Integer fields are exact.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value + other
+
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-out-buffer-owner'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -194,7 +204,7 @@ def _pin(body,base,va,hexbytes,what):
 
 
 def _call_target(body,base,va):
-    return va+5+struct.unpack_from('<i',body,va-base+1)[0]
+    return _exact_add(va, 5)+struct.unpack_from('<i',body,va-base+1)[0]
 
 
 def _rip_target(body,base,va,insn_len,disp_at):
