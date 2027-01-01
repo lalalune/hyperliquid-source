@@ -94,8 +94,8 @@ class TestActionDispatchLogicByteMatches115(unittest.TestCase):
                 digest,
                 msg=f"digest mismatch {rel}",
             )
-        self.assertFalse(list(PACKET_DIR.rglob("__pycache__")))
-        self.assertFalse(list(PACKET_DIR.rglob("*.pyc")))
+        self.assertFalse(list(sorted(PACKET_DIR.rglob("__pycache__"))))
+        self.assertFalse(list(sorted(PACKET_DIR.rglob("*.pyc"))))
 
 
 if __name__ == "__main__":
