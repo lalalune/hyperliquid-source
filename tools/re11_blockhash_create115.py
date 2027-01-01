@@ -2674,7 +2674,7 @@ def generate(out, full=False, workers=2):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1], allow_abbrev=False)
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--full", action="store_true", help="keep every case row instead of the committed sample")
     ap.add_argument("--workers", type=int, default=2, help="processes for the two families (1 = serial)")
