@@ -2155,7 +2155,7 @@ def call_text(rec):
             parts.append(f"S+{a[1]:#x}")
         elif isinstance(a, tuple) and a[0] in ("copy", "stack"):
             parts.append("stack:" + a[1].hex())
-        elif isinstance(a, int):
+        elif (isinstance(a, int) and not isinstance(a, bool)):
             parts.append(f"{a:#x}")
         else:
             parts.append(str(a))
