@@ -595,7 +595,7 @@ def main():
     result = evaluate()
     report(result)
     filename = HERE / "comparison.json"
-    data = json.dumps(result, separators=(",", ":")) + "\n"
+    data = json.dumps(result, separators=(",", ":"), sort_keys=True) + "\n"
     if options.write:
         filename.write_text(data)
     require(filename.read_text() == data, "comparison drift")
@@ -634,7 +634,7 @@ def main():
             require([w["id"], w["target_body_sha256"], w["source"]["body_sha256"]] == pin["active"][hex(s)],
                     f"prior at {s:#x} no longer matches pin")
         registry = candidates(result, prior)
-        options.candidate.write_text(json.dumps(registry, indent=2) + "\n")
+        options.candidate.write_text(json.dumps(registry, indent=2, sort_keys=True) + "\n")
         print(digest(options.candidate.read_bytes()), options.candidate.name)
 
 
