@@ -96,9 +96,9 @@ def collect(args):
     assert any("ptr91drop_in_place$LT$futures_channel..oneshot..Receiver$LT$http..header..map..HeaderMap" in s
                for s in exe.names[w])
     release = path.parent
-    base, = [p.name for p in (release/"deps").glob("hl_body_probe-????????????????")
+    base, = [p.name for p in sorted((release/"deps").glob("hl_body_probe-????????????????"))
              if vt.digest(p.read_bytes())==exe.sha]
-    objects = vt.objects((release/"deps").glob(base+".*.rcgu.o"),names.get)
+    objects = vt.objects(sorted((release/"deps").glob(base+".*.rcgu.o")),names.get)
     assert len(objects)==3
     by = {}
     for obj,raw in objects:
