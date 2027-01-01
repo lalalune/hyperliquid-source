@@ -101,8 +101,8 @@ window = dict(id="node115-foundation-row-project-44dcd90", target="node115", com
               target_body_sha256=sha(target), evidence=path, boundary_basis="readelf FDE and complete project symbol",
               source=dict(path=str(here / "body.bin"), encoding="binary", offset=0, length=len(raw),
                           body_sha256=sha(raw)), relocations=dict(path=path, pointer=["relocations"]))
-outputs = {"body.bin": raw, "records.json": (json.dumps(record, indent=2)+"\n").encode(),
-           "proposal.json": (json.dumps(dict(schema_version=1, windows=[window]), indent=2)+"\n").encode()}
+outputs = {"body.bin": raw, "records.json": (json.dumps(record, indent=2, sort_keys=True)+"\n").encode(),
+           "proposal.json": (json.dumps(dict(schema_version=1, windows=[window]), indent=2, sort_keys=True)+"\n").encode()}
 for name, data in outputs.items():
     if sys.argv[1:] == ["--emit"]:
         (here / name).write_bytes(data)
