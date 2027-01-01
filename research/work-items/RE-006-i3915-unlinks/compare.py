@@ -189,7 +189,7 @@ def read_objects(folder):
 
 
 def cargo_source_hashes():
-    files = list(HERE.glob('*.rs')) + [HERE/'Cargo.toml', HERE/'Cargo.lock',
+    files = list(sorted(HERE.glob('*.rs'))) + [HERE/'Cargo.toml', HERE/'Cargo.lock',
         ROOT/'src/node115-base/src/l1_map.rs', ROOT/'tools/x86_115.py',
         ROOT/'tools/grow_family_panic_static.py', ROOT/'tools/fde_extents.py',
         HERE.parent/'RE-010-node115-spot-whole-call/spot_replay.py',
