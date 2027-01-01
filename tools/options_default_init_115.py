@@ -212,6 +212,8 @@ TABLE_VTABLE = 0x64D39B8
 
 
 def _exact_offset(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Offsets/sizes are native field addresses: bool/float
     # spellings never alias the exact offset.
     if type(value) is not int or value < 0 or value >= (1 << 64):
