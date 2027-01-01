@@ -298,7 +298,7 @@ def rela_refs(data, targets):
             for (typ, _sym, add) in entries:
                 if add == va:
                     hits.append({'slot': hex(off), 'type': typ})
-        out[role] = sorted(hits, key=lambda h: h['slot'])
+        out[role] = sorted(hits, key=lambda h: int(h['slot'], 16))
     return out
 
 
