@@ -306,7 +306,7 @@ def main(root, write):
     print("source", alt.hex())
     report = dict(target="node115", sha256=elf.TARGET_SHA256, records=records, children=helpers, data=data,
                   negative=dict(symbol=ndup, bytes=len(alt), sha256=elf.sha(alt), fields=fields))
-    for name, data in [("bodies.bin", payload), ("records.json", (json.dumps(report, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", payload), ("records.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE/name
         if write:
             path.write_bytes(data)
