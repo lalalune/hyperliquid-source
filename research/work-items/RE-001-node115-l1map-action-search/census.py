@@ -172,7 +172,7 @@ def main():
                 "control")
         controls[name] = dict(body=alt[1].hex(), operands=alt[2], changed=changed)
     doc = dict(target_sha256=c.TARGET, records=[record], links=refs, alternatives=alternatives, controls=controls)
-    for path, data in [(HERE/"bodies.bin", func[1]), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, data in [(HERE/"bodies.bin", func[1]), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--save"]:
             path.write_bytes(data)
         require(path.read_bytes() == data, "archive "+path.name)
