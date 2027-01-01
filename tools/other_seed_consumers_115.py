@@ -149,6 +149,8 @@ def seed_init(pthread_self_bytes):
     that is 0. The derivations below take the current seed word as
     their input; this helper documents where it comes from.
     """
+    if pthread_self_bytes is not None and type(pthread_self_bytes) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     pthread_self_bytes = _bytes(pthread_self_bytes, "pthread_self bytes")
     if len(pthread_self_bytes) != 8:
         raise ValueError("pthread_self is one qword (8 bytes)")
