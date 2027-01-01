@@ -73,7 +73,7 @@ def build():
 
 def collect(root):
     results = {}
-    for f in (root / "out" / TARGET / "release/deps").glob("checkpool-*.checkpool.*.rcgu.o"):
+    for f in sorted((root / "out" / TARGET / "release/deps").glob("checkpool-*.checkpool.*.rcgu.o")):
         obj = Object(f.read_bytes())
         for names, sec, offset, size in obj.functions():
             if not any("StackJob" in n and "job..Job$GT$7execute" in n for n in names):
