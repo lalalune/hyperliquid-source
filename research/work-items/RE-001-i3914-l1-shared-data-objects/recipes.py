@@ -50,7 +50,7 @@ fn zz_tail_unwind(f: fn(&[u64])) {
 def tail(out, harness, files):
     copy = Path(out) / 'a/h'          # as deep as a harness in a packet, for its relative dependency paths
     shutil.copytree(HERE.parent / harness, copy)
-    for place in files:
+    for place in dict.fromkeys(files):
         name, _, module = place.rstrip('!').partition('@')
         added = TAIL.replace('#[inline', '#[no_mangle]\n#[inline') if place.endswith('!') else TAIL
         text = (copy / name).read_text()
