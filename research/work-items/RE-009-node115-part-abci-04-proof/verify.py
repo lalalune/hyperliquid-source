@@ -185,7 +185,7 @@ def main():
         subprocess.run(common + ["-Clto=thin", "-Csave-temps=yes", "--emit=obj",
                                   "--out-dir", out], check=True)
         objects = []
-        for path in out.glob("layout.layout.*.rcgu.o"):
+        for path in sorted(out.glob("layout.layout.*.rcgu.o")):
             with path.open("rb") as stream:
                 obj = ELFFile(stream)
                 if obj.get_section_by_name(".text.drain"):
