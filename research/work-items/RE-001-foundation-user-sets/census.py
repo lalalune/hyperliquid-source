@@ -257,7 +257,7 @@ def main(first, second):
         print(hex(site), raw.hex(), hex(dest), expected)
     body = fn[1]+signs[1]
     doc = dict(target_sha256=v.SHA, records=[record, sign_record])
-    for name, b in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
+    for name, b in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)]:
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
