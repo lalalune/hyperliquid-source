@@ -18,6 +18,16 @@ import struct
 import subprocess
 import sys
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -105,7 +115,7 @@ def main():
 
     # FDE re-parse for both windows (.eh_frame file offset == VA in
     # the first PT_LOAD, so the pcrel key is off + 8 + initial_location)
-    rec = json.load(open(os.path.join(HERE, "records.json")))
+    rec = json.load(open(os.path.join(HERE, "records.json")), object_pairs_hook=_strict_object_pairs_262_2234)
     EH_OFF, EH_SIZE = 0xCA6ED8, 0x77137C
     found = {}
     off, end = EH_OFF, EH_OFF + EH_SIZE
