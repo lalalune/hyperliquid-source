@@ -49,6 +49,8 @@ def main():
                 break
             if in_block:
                 block.append(line)
+        if not block:
+            raise ValueError("frame prefix not found: %s" % prefix)
         blocks.extend(block)
         blocks.append("")
     with open(os.path.join(HERE, "frames.txt"), "w") as fh:
