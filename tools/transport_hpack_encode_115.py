@@ -2118,7 +2118,7 @@ def build(out):
     measure = {"cases": summary["cases"], "negative_controls": len(controls), "negative_detected": len(detected), "equivalent": len(equivalent),
                "unexplained_survivors": [("%s %s %#x" % (row[0], row[1], row[2])) for row in unexplained],
                "steps": summary["steps"], "expected_digest": summary["digest"]}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return measure
 
 
