@@ -274,7 +274,7 @@ def replay(rebuild):
                                 evidence=REL+'/windows.json', relocations=None))
             blob.extend(placed)
     doc = dict(target=dict(path=TARGET, sha256=v.SHA), windows=windows, objects=results)
-    return {'bodies.bin': blob, 'windows.json': (json.dumps(doc, indent=2)+'\n').encode()}
+    return {'bodies.bin': blob, 'windows.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()}
 
 
 if __name__ == '__main__':
