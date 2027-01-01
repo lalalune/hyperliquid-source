@@ -109,7 +109,7 @@ def main():
         p = os.path.join(pkt, "records.json")
         d = json.load(open(p))
         d["exhibits"][0]["strict_instructions"] += 1
-        json.dump(d, open(p, "w"))
+        json.dump(d, open(p, "w"), sort_keys=True)
     tmp, _ = build_temp_layout(strict_change)
     r = run_verifier({"HL266_ROOT": tmp, "HL266_BINARY": BINARY})
     test("tamper strict-count fails verifier", r.returncode != 0)
@@ -121,7 +121,7 @@ def main():
         d = os.path.join(root, "fake-prior")
         os.makedirs(d)
         json.dump({"exhibits": [{"name": "fake", "range": "0x6370480..0x6370490"}]},
-                  open(os.path.join(d, "records.json"), "w"))
+                  open(os.path.join(d, "records.json"), "w"), sort_keys=True)
         return root
     prior = make_overlap_root()
     r = run_verifier({"HL266_PRIOR_ROOTS": prior})
