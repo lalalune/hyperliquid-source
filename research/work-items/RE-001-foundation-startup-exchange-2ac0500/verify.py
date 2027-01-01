@@ -147,7 +147,7 @@ def compare(t, frames, directory):
                   **{k: frame[k] for k in ('cie', 'fde', 'lsda')})
     doc = dict(target_sha256=c.SHA, windows_total=1, bytes_total=len(body),
                raw_equal_bytes=stats['raw_equal_bytes'], windows=[record])
-    return body, json.dumps(doc, indent=2).encode()+b'\n'
+    return body, json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n'
 
 
 def callers(t):
