@@ -595,6 +595,8 @@ def search_layout(data, secs):
 
 
 def tsv(columns, rows):
+    if columns is not None and type(columns) is not list:
+        raise TypeError('record is not a list of rows')
     out = io.StringIO(newline='')
     writer = csv.DictWriter(out, columns, delimiter='\t', lineterminator='\n', extrasaction='raise')
     writer.writeheader()
