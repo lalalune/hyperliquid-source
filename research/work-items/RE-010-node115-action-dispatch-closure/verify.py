@@ -106,7 +106,7 @@ def classify_l1_path(src_path: str, components: list[dict]) -> str:
     norm = "l1/" + src_path[len("l1/src/") :]
     for comp in components:
         for pat in comp["patterns"]:
-            if fnmatch.fnmatch(norm, pat):
+            if fnmatch.fnmatchcase(norm, pat):
                 return comp["id"]
     return "UNCLASSIFIED"
 
