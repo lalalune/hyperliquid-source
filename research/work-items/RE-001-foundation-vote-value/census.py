@@ -222,7 +222,7 @@ def main():
                     for r in trees.get_section_by_name(".rela"+sec.name).iter_relocations()]
             assert all(r["kind"] in (2, 9) and r["addend"] == -4 for r in rels)
             print(rels, compare(sec.data(), target, rels))
-    info = json.dumps(dict(target_sha256=SHA, records=records), indent=2)+"\n"
+    info = json.dumps(dict(target_sha256=SHA, records=records), indent=2, sort_keys=True)+"\n"
     for filename, data in [("census.json", info.encode()), ("bodies.bin", bodies)]:
         if "--write" in sys.argv:
             (PACKET/filename).write_bytes(data)
