@@ -140,7 +140,7 @@ def main():
  excerpt=''.join(f'{i.address:#x} {i.bytes.hex():24} {i.mnemonic} {i.op_str}'.rstrip()+'\n' for i in ins.values() if any(a<=i.address<b for a,b in SPANS))
  records={'target_sha256':DIGEST,'bodies':bodies,'slots':{hex(k):list(map(hex,v)) for k,v in SLOTS.items()},'cases':len(cases),'fixture_sha256':hashlib.sha256(fixtures.encode()).hexdigest(),'result_sha256':hashlib.sha256(('\n'.join(expected)+'\n').encode()).hexdigest(),'visited_reduction_instructions':len(visited),'corruption_controls':killed,'behavioral_mutations':behavioral,'fde_boundary_controls':6,'observations_sha256':hashlib.sha256(excerpt.encode()).hexdigest()}
  if '--write' in sys.argv:
-  (P/'records.json').write_text(json.dumps(records,indent=2)+'\n');(P/'observations.asm').write_text(excerpt)
+  (P/'records.json').write_text(json.dumps(records,indent=2, sort_keys=True)+'\n');(P/'observations.asm').write_text(excerpt)
  else:
   assert json.loads((P/'records.json').read_text())==records;assert (P/'observations.asm').read_text()==excerpt
  print(json.dumps(records|{'result':'PASS','rustc':rustc,'capstone':capstone.__version__},sort_keys=True))
