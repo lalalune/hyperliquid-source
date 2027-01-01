@@ -75,7 +75,7 @@ def build(src, target_dir):
     deps = target_dir / "release/deps"
     args = ["rustc", "+1.95.0", *wrapped.FLAGS, "-Awarnings", "-L", f"dependency={deps}"]
     for name in wrapped.CRATES:
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         args += ["--extern", f"{name}={lib}"]
     with tempfile.TemporaryDirectory(dir=target_dir) as tmp:
         for name in SOURCES:
@@ -84,7 +84,7 @@ def build(src, target_dir):
         if run.returncode:
             first = next(l for l in run.stderr.splitlines() if l.startswith("error"))
             return None, first
-        objects = [d.Object(p.read_bytes()) for p in Path(tmp).glob("probe.probe.*.rcgu.o")]
+        objects = [d.Object(p.read_bytes()) for p in sorted(Path(tmp).glob("probe.probe.*.rcgu.o"))]
         (obj, func), = [(o, f) for o in objects for f in o.functions if f[0].startswith(SYMBOL)]
         body = obj.data[".text." + func[0]]
         require(func[2] == 0 and func[3] == len(body), "FUNC")
