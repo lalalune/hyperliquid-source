@@ -97,7 +97,7 @@ def main():
             three['controls'](t, row, b)
             print('rejected', len(b), 'bit flips, truncation, changed CFA, extent and LSDA')
     print('unwind', h.frame['verify_records'](report, t))
-    for name, content in [('split.json', (json.dumps(report, indent=2)+'\n').encode()), ('split.bin', blob)]:
+    for name, content in [('split.json', (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()), ('split.bin', blob)]:
         if args.write:
             (HERE/name).write_bytes(content)
         check((HERE/name).read_bytes() == content, name+' drift')
