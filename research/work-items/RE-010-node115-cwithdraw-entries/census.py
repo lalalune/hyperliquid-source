@@ -77,7 +77,7 @@ def build(deps, recording):
         flags = ["--cfg", "recording"] if recording else []
         subprocess.run(["rustc", "+1.95.0", *deps, "withdraw.rs", *prior.FLAGS, *flags],
                        cwd=folder, check=True)
-        objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in Path(folder).glob("probe.probe.*.rcgu.o")]
+        objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(Path(folder).glob("probe.probe.*.rcgu.o"))]
     (obj, symbol), = [(o, s) for o in objects for s in o.get_section_by_name(".symtab").iter_symbols()
                       if s["st_info"]["type"] == "STT_FUNC"
                       and re.fullmatch(r"_ZN5probe8withdraw17h[0-9a-f]{16}E", s.name)]
