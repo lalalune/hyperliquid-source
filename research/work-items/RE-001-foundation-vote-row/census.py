@@ -30,6 +30,8 @@ def sha(data):
 
 
 def signed(data, off):
+    if off < 0:
+        raise ValueError('negative signed offset: %r' % (off,))
     return struct.unpack_from("<i", data, off)[0]
 
 
