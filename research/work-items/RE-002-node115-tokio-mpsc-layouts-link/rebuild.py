@@ -164,7 +164,7 @@ def rebuild(args):
     report = dict(target_sha256=TARGET, census_sha256=CENSUS, records=records, templates=templates,
                   trials=trials, source_sha256=digest(source), code_bytes=len(packed), code_sha256=digest(packed))
     return {"unlinked-code.bin": source, "linked-code.bin": packed,
-            "linked-comparison.json": (json.dumps(report, separators=(",", ":"))+"\n").encode()}
+            "linked-comparison.json": (json.dumps(report, separators=(",", ":"), sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
