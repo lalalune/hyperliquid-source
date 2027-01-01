@@ -132,6 +132,8 @@ def _pair(data, data_off, sec_first, sec_second=None):
 
 
 def _avalanche(x):
+    if type(x) is bool:
+        raise TypeError('numeric field is not an exact integer')
     _require_fields('MASK', 'PRIME64_3')
     x &= MASK
     x ^= x >> 37
