@@ -126,8 +126,8 @@ def main():
                "foundation_owned_unregistered_functions_in_any_data_rel_ro_slot": open_owned,
                "first_party_foundation_windows_referenced_from_data_rel_ro": len(fp_refd),
                "of_those_outside_listed_vtables": sorted(hex(a) for a in fp_refd - in_slot)}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-    print(json.dumps({k: (v if not isinstance(v, dict) else len(v)) for k, v in summary.items()}))
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    print(json.dumps({k: (v if not isinstance(v, dict) else len(v)) for k, v in summary.items()}, sort_keys=True))
 
 
 if __name__ == "__main__":
