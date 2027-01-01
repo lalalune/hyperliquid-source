@@ -369,6 +369,20 @@ def run_case(m, image, case, sites, mut=frozenset()):
 
 
 def panic_matches(res, want, sites):
+    if type(sites) is list:
+        _seen_keys = set()
+        for _pair in sites:
+            try:
+                _pair_key = _pair[0]
+            except Exception:
+                continue
+            try:
+                _dup_key = _pair_key in _seen_keys
+            except Exception:
+                continue
+            if _dup_key:
+                raise ValueError('duplicate key in record pairs')
+            _seen_keys.add(_pair_key)
     if "panic" not in res or not isinstance(want, Panic):
         return False
     loc = {n: l for n, _, _, l in sites}[want.site]
