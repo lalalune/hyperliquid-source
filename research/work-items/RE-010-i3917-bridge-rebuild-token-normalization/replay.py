@@ -145,6 +145,6 @@ def main():
     assert len(bodies)==2
     assert '\n'.join(fresh)+'\n' == (HERE/'fresh.hex').read_text()
     summary={'target_sha256':PIN,'target_extents':[f['end']-f['start'] for f in rec['functions']], 'static_integrity_controls':controls,'fixtures':len(cases),'fixture_sha256':sha(inputs.encode()),'expected_sha256':sha(('\n'.join(expected)+'\n').encode()),'source_mutants_rejected':killed,'two_fresh_objects_equal':True,'object_sha256':sha(obj),'compiled_helpers':bodies,'raw_identity':'not claimed; semantic enum and error ABI differ; no relocation normalization applied','rustc':run(['rustc','--version']).strip()}
-    (WORK/'results.json').write_text(json.dumps(summary,indent=2)+'\n')
-    print(json.dumps(summary,indent=2))
+    (WORK/'results.json').write_text(json.dumps(summary,indent=2, sort_keys=True)+'\n')
+    print(json.dumps(summary,indent=2, sort_keys=True))
 if __name__=='__main__':main()
