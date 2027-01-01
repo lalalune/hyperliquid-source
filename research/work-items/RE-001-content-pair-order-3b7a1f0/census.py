@@ -176,7 +176,7 @@ def main():
         row["source_offset"] = len(blob)
         blob += src
         rows.append(row)
-    doc = json.dumps(dict(target_sha256=pair.SHA, records=rows), indent=2).encode()+b"\n"
+    doc = json.dumps(dict(target_sha256=pair.SHA, records=rows), indent=2, sort_keys=True).encode()+b"\n"
     for file, raw in [("bodies.bin", blob), ("census.json", doc)]:
         if sys.argv[3:] == ["--write"]:
             (HERE/file).write_bytes(raw)
