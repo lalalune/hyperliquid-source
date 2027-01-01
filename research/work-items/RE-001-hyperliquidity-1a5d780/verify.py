@@ -60,7 +60,7 @@ def date(t, addr, raw):
 
 
 def clock(t, root):
-    [path] = (root/'calendar/release/deps').glob('node115_base-*.o')
+    [path] = sorted((root/'calendar/release/deps').glob('node115_base-*.o'))
     [base] = [f for f in c.Obj(path).funcs if 'unix_millis' in f[0]
               and c.demangle([f[0]])[0].split('::h')[0] == 'node115_base::time::unix_millis']
     [probe] = [f for f in c.Obj(root/'guard.o').funcs if f[0] == 'timestamp_millis']
