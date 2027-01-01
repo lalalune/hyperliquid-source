@@ -216,7 +216,7 @@ def main():
     need(t.blob.count(primary[:44]) == 1, "prefix multiplicity")
     payload = dict(target="node115", sha256=elf.TARGET_SHA256, records=records)
     for file, blob in [("bodies.bin", primary),
-                       ("records.json", (json.dumps(payload, indent=2)+"\n").encode())]:
+                       ("records.json", (json.dumps(payload, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/file).write_bytes(blob)
         need((HERE/file).read_bytes() == blob, file)
