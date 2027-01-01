@@ -223,7 +223,7 @@ def main():
         print('Rejected all 18 changed kinds and 18 changed linked operands per build')
         if args.write:
             archive.write_bytes(data)
-            path.write_text(json.dumps(doc, indent=2)+'\n')
+            path.write_text(json.dumps(doc, indent=2, sort_keys=True)+'\n')
         require(data == archive.read_bytes() and doc == json.loads(path.read_text()), 'rebuild drift')
     replay(node, archive.read_bytes(), json.loads(path.read_text()))
     print('PASS two FDEs, 18 node operand mutations and 749 instruction mutations')
