@@ -228,6 +228,8 @@ def demangle(names):
 
 
 def objects(objdir, crate):
+    if any(c in crate for c in "*?["):
+        raise ValueError("crate name must not contain glob metacharacters")
     out = []
     for d in str(objdir).split(','):
         for pat in (
