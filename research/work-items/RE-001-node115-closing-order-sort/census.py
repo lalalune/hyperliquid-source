@@ -54,7 +54,7 @@ class Builds:
         if key not in self.groups:
             index = defaultdict(list)
             for p in sorted(path.parent.glob(key[1] + ".*.o")):
-                if not p.read_bytes().startswith(b"\x7fELF"):
+                if not p.is_file() or not p.read_bytes().startswith(b"\x7fELF"):
                     continue
                 o = self.object(p)
                 for at, kind, shndx, value, size in o.syms:
