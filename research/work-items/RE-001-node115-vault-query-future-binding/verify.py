@@ -165,12 +165,12 @@ def controls(data):
 def main():
     data = TARGET.read_bytes()
     result = observe(data)
-    (PACKET / 'state-table.json').write_text(json.dumps(result['state_table'], indent=2) + '\n')
+    (PACKET / 'state-table.json').write_text(json.dumps(result['state_table'], indent=2, sort_keys=True) + '\n')
     if '--controls' in sys.argv:
         result['controls'] = controls(data)
         require(len(result['controls']) == 6, 'control count')
-        (PACKET / 'controls.json').write_text(json.dumps(result['controls'], indent=2) + '\n')
-    (PACKET / 'verification.json').write_text(json.dumps(result, indent=2) + '\n')
+        (PACKET / 'controls.json').write_text(json.dumps(result['controls'], indent=2, sort_keys=True) + '\n')
+    (PACKET / 'verification.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
     print('PASS: target digest, FDEs, vtables, state table, caller envelope and controls')
 
 
