@@ -56,7 +56,7 @@ def build():
     with tempfile.TemporaryDirectory(dir=WORK) as tmp:
         compiled = census.build(tmp)
         matches = []
-        for path in Path(tmp).glob('main.book.*.rcgu.o'):
+        for path in sorted(Path(tmp).glob('main.book.*.rcgu.o')):
             obj = Object(path.read_bytes())
             if any('cancel_t58e0280' in name for names, *_ in obj.functions() for name in names):
                 matches.append(obj)
