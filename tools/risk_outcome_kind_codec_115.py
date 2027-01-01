@@ -28,6 +28,20 @@ must be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def _strict_chr(code):
+    """Return the printable ASCII character for code, refusing controls.
+
+    chr() silently produces tab/newline/other control characters (and
+    non-ASCII code points) for byte immediates, which then corrupt the
+    tab-separated literal/name table the character is recorded in
+    instead of being refused where the literal is known.
+    """
+    if not isinstance(code, int) or isinstance(code, bool) or not 0x20 <= code <= 0x7E:
+        raise ValueError("literal character code is not printable ASCII: %r" % (code,))
+    return chr(code)
+
 import argparse
 import hashlib
 import json
@@ -1171,7 +1185,7 @@ def build(data):
             if r.op == 'cmp' and r.ext == 'imm' and r.rm[0] == 'reg' and r.rm[1] == 2:
                 lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'length_gate', '%d' % r.imm))
             elif r.op == 'cmp' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 1:
-                lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'byte+%d' % r.rm[4], chr(r.imm)))
+                lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'byte+%d' % r.rm[4], _strict_chr(r.imm)))
             elif r.op == 'movimm' and r.size == 8:
                 lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'movabs_imm64', r.imm.to_bytes(8, 'little').decode('ascii')))
             elif r.op == 'pcmpeqb' and r.rm[0] == 'mem':
