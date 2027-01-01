@@ -156,8 +156,8 @@ out = dict(schema_version=1, windows=selected)
 if len(set(candidates)) != 26 or len(records) != 10:
     raise ValueError("unexpected cohort")
 if sys.argv[1:] == ["--emit"]:
-    (here / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
-    shard.write_text(json.dumps(out, separators=(",", ":")) + "\n")
+    (here / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
+    shard.write_text(json.dumps(out, separators=(",", ":"), sort_keys=True) + "\n")
 else:
     if json.loads((here / "records.json").read_text()) != doc or json.loads(shard.read_text()) != out:
         raise ValueError("stale records or shard")
