@@ -26,7 +26,7 @@ while pending:
         elif q.is_file() and q.is_relative_to(R/'src'): extras.add(q)
 # Rust source uses a sibling module outside the Cargo dependency graph.
 # Follow explicit #[path] files too, without importing other evidence packets.
-scans=list(extras)+[f for d in dirs for f in d.rglob('*.rs') if 'target' not in f.relative_to(d).parts[:-1]]
+scans=list(extras)+[f for d in dirs for f in sorted(d.rglob('*.rs')) if 'target' not in f.relative_to(d).parts[:-1]]
 seen=set()
 while scans:
     f=scans.pop()
