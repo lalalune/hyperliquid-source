@@ -37,6 +37,8 @@ def _exact_dict(value, name, keys=()):
 
 
 def _s32(value):
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
