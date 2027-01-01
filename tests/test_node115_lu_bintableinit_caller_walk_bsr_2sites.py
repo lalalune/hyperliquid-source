@@ -102,7 +102,7 @@ def main():
     orig_records = read_bytes(p["records"])
     rec = json.loads(orig_records.decode())
     rec["exhibits"][0]["strict"] = 337
-    write_bytes(p["records"], json.dumps(rec).encode())
+    write_bytes(p["records"], json.dumps(rec, sort_keys=True).encode())
     code, _ = run_verifier(wt)
     check("strict-count change tamper fails", code != 0)
     # revert must restore BYTES, not a json.dump rewrite (MANIFEST hash)
@@ -116,7 +116,7 @@ def main():
     p = packet_paths(wt)
     rec = json.loads(read_bytes(p["records"]).decode())
     rec["exhibits"][0]["bin_table_init_sites"] = ["0x63edb88", "0x63edc66"]
-    write_bytes(p["records"], json.dumps(rec).encode())
+    write_bytes(p["records"], json.dumps(rec, sort_keys=True).encode())
     code, _ = run_verifier(wt)
     check("call-site change tamper fails", code != 0)
     shutil.rmtree(wt)
@@ -132,7 +132,7 @@ def main():
         "bin_table_init_sites": [], "lu_miss_sites": [], "bsr": 0,
         "lock_sub": 0, "lock_add": 0, "ret_sites": [], "tail_jump_exits": [],
     })
-    write_bytes(p["records"], json.dumps(rec).encode())
+    write_bytes(p["records"], json.dumps(rec, sort_keys=True).encode())
     code, _ = run_verifier(wt)
     check("injected partial overlap tamper fails", code != 0)
     shutil.rmtree(wt)
