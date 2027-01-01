@@ -56,6 +56,7 @@ WINDOWS = [
 
 
 def main():
+    (PACKET / "excerpts").mkdir(parents=True, exist_ok=True)
     for name, start, stop in WINDOWS:
         text = subprocess.run(
             ["objdump", "-d", "--start-address=%#x" % start,
