@@ -99,4 +99,4 @@ with tempfile.TemporaryDirectory(prefix='adapter-replay-',dir=ROOT/'work' if (RO
             resource.setrlimit(resource.RLIMIT_CORE,(0,0))
         r=subprocess.run([str(exe),'--test-threads=1'],capture_output=True,preexec_fn=no_core,env={**os.environ,'RUST_BACKTRACE':'0'})
         assert r.returncode!=0;mutation_count+=1
-print(json.dumps({'target_sha256':R['target_sha256'],'fde_and_body_checks':len(functions),'direct_call_edges':len(found),'location_edges':len(R['locations']),'target_byte_corruption_controls':controls,'rust_model_cases':180,'rust_mutants_rejected':mutation_count,'two_builds_identical':True,'comparison_masks':[],'comparisons':comparisons,'captured_binary_executed':False},indent=2))
+print(json.dumps({'target_sha256':R['target_sha256'],'fde_and_body_checks':len(functions),'direct_call_edges':len(found),'location_edges':len(R['locations']),'target_byte_corruption_controls':controls,'rust_model_cases':180,'rust_mutants_rejected':mutation_count,'two_builds_identical':True,'comparison_masks':[],'comparisons':comparisons,'captured_binary_executed':False},indent=2, sort_keys=True))
