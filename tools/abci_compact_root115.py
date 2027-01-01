@@ -1144,6 +1144,8 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--historical', type=Path, help='optional separately authenticated node 94 capture')
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
     verify_digest(data)
     if args.historical is not None:
