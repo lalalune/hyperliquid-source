@@ -31,7 +31,7 @@ class Packet(unittest.TestCase):
                     self.assertFalse(check.compare(bad, want, w['relocations'])['relocation_qualified'], hex(k))
 
     def test_wrong_destination_is_rejected(self):
-        doc = json.loads(json.dumps(self.doc))
+        doc = json.loads(json.dumps(self.doc, sort_keys=True))
         doc['windows'][0]['relocations'][0]['reached'] = '0x0'
         with self.assertRaises(AssertionError):
             check.verify(self.target, doc, self.bodies)
