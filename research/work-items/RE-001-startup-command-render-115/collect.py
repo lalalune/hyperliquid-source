@@ -41,6 +41,7 @@ def native_rows(text,join_lock=False):
    address=int(match[1],16);raw=bytes.fromhex(match[2])
    if join_lock and rows and rows[-1][1]==b'\xf0' and rows[-1][0]+1==address:rows[-1]=(rows[-1][0],b'\xf0'+raw)
    else:rows.append((address,raw))
+ if join_lock and rows and rows[-1][1]==b'\xf0':raise ValueError('orphan lock prefix row')
  return rows
 
 def imports(im):
