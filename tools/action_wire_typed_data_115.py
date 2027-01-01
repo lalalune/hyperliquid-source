@@ -1076,7 +1076,7 @@ def main(argv=None):
                 arg.encode("utf-8")
         except UnicodeEncodeError:
             raise Reject("main requires an exact argv list of strings")
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument('--out', required=True)
     ap.add_argument('--binary', default=str(TARGET))
     args = ap.parse_args(argv)
