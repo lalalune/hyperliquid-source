@@ -284,7 +284,7 @@ def main():
             blob += code
     print('two builds agree', len(rows), 'windows', sum(r['raw_equal'] for r in rows),
           '/', len(blob), 'raw, fields', sum(len(r['relocations']) for r in rows))
-    doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2)+'\n'
+    doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2, sort_keys=True)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
