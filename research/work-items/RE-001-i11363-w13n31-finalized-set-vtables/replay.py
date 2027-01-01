@@ -182,8 +182,8 @@ def main():
             'build':first,'rows':rows,'comparisons':placed,'negative_controls':controls(rows,first),
             'fresh_builds_equal':True,'no_target_execution':True}
     record=PACKET/'observations.json'
-    if '--record' in sys.argv:record.write_text(json.dumps(result,indent=2)+'\n')
+    if '--record' in sys.argv:record.write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else:check(result==json.loads(record.read_text()))
     print(json.dumps({'complete_vtables':len(rows),'method_copies_rechecked':len(rows),
-        'corruption_controls_rejected':result['negative_controls'],'fresh_builds_equal':True}))
+        'corruption_controls_rejected':result['negative_controls'],'fresh_builds_equal':True}, sort_keys=True))
 if __name__=='__main__':main()
