@@ -1145,7 +1145,7 @@ def main() -> int:
     if args.rebuild:
         rec, bodies = build_records(data)
         BODIES_PATH.write_bytes(bodies)
-        RECORDS_PATH.write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     else:
         rec = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
         bodies = BODIES_PATH.read_bytes()
