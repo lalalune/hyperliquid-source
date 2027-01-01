@@ -41,6 +41,7 @@ def build_delta(records, bodies_sha, census_sha):
     rows = []
     for j,r in enumerate(records):
         addr = hex(r['start'])
+        assert r['family'], "empty family"
         rows.append(dict(id=WINDOW_PREFIX+addr[2:], component='abci', target='node115',
                     label=f"Checkpoint {r['family']} removal with LtHash subtraction ({addr})",
                     start=r['start'], end=r['end'], target_body_sha256=r['target_body_sha256'],
