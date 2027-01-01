@@ -209,6 +209,8 @@ def index_at(data, m, site):
 
 
 def spell_bytes(data, sites):
+    if data is not None and type(data) is not dict:
+        raise TypeError('record is not an exact dict')
     if type(sites) is not list:
         raise ValueError('spell_bytes requires exact list sites')
     out = b''
