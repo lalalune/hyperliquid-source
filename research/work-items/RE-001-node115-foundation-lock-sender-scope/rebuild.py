@@ -261,13 +261,13 @@ def main():
         if "--no-compile" not in sys.argv:
             subprocess.run(["bash", str(HERE/"build.sh"), str(directory)], cwd=ROOT, check=True)
     report, code = run(directory)
-    text = json.dumps(report, indent=1)+"\n"
+    text = json.dumps(report, indent=1, sort_keys=True)+"\n"
     if "--write" in sys.argv:
         (HERE/"records.json").write_text(text)
         (HERE/"body.bin").write_bytes(code)
     elif text != (HERE/"records.json").read_text() or code != (HERE/"body.bin").read_bytes():
         raise ValueError("The packet is stale")
-    print(json.dumps(report["totals"]))
+    print(json.dumps(report["totals"], sort_keys=True))
 
 
 if __name__ == "__main__":
