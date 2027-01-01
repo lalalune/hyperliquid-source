@@ -1023,6 +1023,8 @@ def main(argv=None):
     parser.add_argument('--out', type=Path, required=True, help='directory for deterministic evidence')
     parser.add_argument('--historical', type=Path, help='optional separately authenticated node-94 ELF')
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     data = TARGET.read_bytes()
     files = collect(data)
     old_result = compare_historical(args.historical.read_bytes(), data) if args.historical else None
