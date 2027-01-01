@@ -168,8 +168,8 @@ def main():
     rows, refused, blob, rebuilt = build(img)
     records = dict(target_sha256=ownership.SHA, issue=3906, ours_elf_sha256=sha((HERE / 'ours.elf').read_bytes()),
                    rebuilt=rebuilt, refused=refused, vtables=rows)
-    text = json.dumps(records, indent=1) + '\n'
-    doc = json.dumps(shard(rows), indent=1) + '\n'
+    text = json.dumps(records, indent=1, sort_keys=True) + '\n'
+    doc = json.dumps(shard(rows), indent=1, sort_keys=True) + '\n'
     if args.write:
         (HERE / 'records.json').write_text(text)
         (HERE / 'vtables.bin').write_bytes(blob)
