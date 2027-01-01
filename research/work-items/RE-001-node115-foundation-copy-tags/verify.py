@@ -120,8 +120,8 @@ def main():
         e = tally.setdefault(r['verdict'], [0, 0]); e[0] += 1; e[1] += r['size']
     summary = {'target_sha256': SHA, 'copies_examined': len(rows),
                'verdicts': {k: {'windows': v[0], 'bytes': v[1]} for k, v in sorted(tally.items())}}
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
-    print(json.dumps(summary))
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    print(json.dumps(summary, sort_keys=True))
     if apply and tag:
         touched = set()
         lines = []
@@ -131,9 +131,9 @@ def main():
             lines.append('%s\t%s\t%s\n' % (w['id'], hex(w['start']), dep))
         for p in sorted(touched):
             if p == 'research/byte-windows.json':
-                (ROOT / p).write_text(json.dumps(docs[p], indent=2) + '\n')
+                (ROOT / p).write_text(json.dumps(docs[p], indent=2, sort_keys=True) + '\n')
             else:
-                (ROOT / p).write_text(json.dumps(docs[p], separators=(',', ':')) + '\n')
+                (ROOT / p).write_text(json.dumps(docs[p], separators=(',', ':'), sort_keys=True) + '\n')
         (PACKET / 'tagged.tsv').write_text('window_id\tstart_va\tdependency\n' + ''.join(lines))
         print('tagged', len(tag), 'windows in', sorted(touched))
 
