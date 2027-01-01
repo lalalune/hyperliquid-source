@@ -171,7 +171,7 @@ def inventory(t,g):
         finally:
             sys.argv.pop()
         with (Path(tmp)/"members.tsv").open() as f:
-            header,*rows = csv.reader(f,delimiter="\t")
+            header,*rows = csv.reader(f,delimiter="\t", strict=True)
     byaddr = {int(r[0],16):r for r in rows}
     assert len(rows) == len(byaddr) and not {FILTER,ITER,GUARD,NEXT,ENTRY,REMOVE,OWNED} & byaddr.keys()
     assert byaddr[PRUNE][1:4] == ["0x42119cd","evm","open"]
