@@ -207,6 +207,7 @@ def measure():
 
 
 def build_delta(records, bodies_sha, census_sha):
+    if len({r["start"] for r in records}) != len(records): raise ValueError("duplicate start")
     bodies, ev = str(HERE / "bodies.bin"), str(HERE / "census.json")
     windows = []
     for i, r in enumerate(records):
