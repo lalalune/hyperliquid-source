@@ -57,7 +57,7 @@ def register():
         w["label"] = ("core (rustc 1.95.0) drop_in_place of the EVM route writer slot holding the rolling record writer"
                       " (stand-in enum: Open(Writer) plus two empty forms; Writer from RE-012-node115-node-runtime-rejection-task)"
                       " (0x%x)" % w["start"])
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 base.occupied = occupied
