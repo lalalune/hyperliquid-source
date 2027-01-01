@@ -28,6 +28,8 @@ def _exact(value, name):
 
 
 def _dword(value, name="dword field"):
+    if name is not None and type(name) is not str:
+        raise TypeError('field is not the exact type its default declares')
     # The node holds type/verification/flags at +0xd0/+0xd4/+0xd8.
     # ConfigOptions+0x28 is also a dword (0x6097ef8).
     return _exact(value, name) & 0xFFFFFFFF
