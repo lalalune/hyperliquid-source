@@ -69,6 +69,25 @@ research/work-items/RE-005-node115-extended-error-slots/.
 
 from __future__ import annotations
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import re
@@ -336,7 +355,7 @@ def analyze(data: bytes) -> dict:
         require(tid["const_value"] == TYPEID_VALUE,
                 f"type_id constant value mismatch at {hx(base)}")
         desc = parse_description_body(data, fdes, slots[0x40])
-        desc_addrs.append(int(desc["str_va"], 16))
+        desc_addrs.append(_strict_int_base16(desc["str_va"]))
         prov = parse_provide_body(data, fdes, slots[0x50])
         vtables.append({
             "base": hx(base),
@@ -453,18 +472,18 @@ def export_bodies(records: dict) -> dict[str, tuple[int, int]]:
     files: dict[str, tuple[int, int]] = {}
     tid = first["type_id"]
     files["slot_38_type_id.objdump.txt"] = (
-        int(tid["body"], 16), tid["extent"])
+        _strict_int_base16(tid["body"]), tid["extent"])
     desc = first["description"]
     files["slot_40_description.objdump.txt"] = (
-        int(desc["body"], 16), desc["extent"])
+        _strict_int_base16(desc["body"]), desc["extent"])
     prov = first["provide"]
     files["slot_50_provide.objdump.txt"] = (
-        int(prov["body"], 16), prov["extent"])
+        _strict_int_base16(prov["body"]), prov["extent"])
     files["forwarder_30_source.objdump.txt"] = (FWD_SOURCE, FWD_BYTES)
     files["forwarder_48_cause.objdump.txt"] = (FWD_CAUSE, FWD_BYTES)
     disc = records["discriminator"]
     files["wrapper_discriminator.objdump.txt"] = (
-        int(disc["shared_body"], 16), disc["shared_extent"])
+        _strict_int_base16(disc["shared_body"]), disc["shared_extent"])
     return files
 
 
