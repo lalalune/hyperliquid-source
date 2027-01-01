@@ -71,6 +71,8 @@ def _is_null_pointer(value, name):
     A bool is not a pointer spelling and is refused. Opaque
     non-integer tokens are non-null pointers, unchanged.
     """
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     if value is None:
         return True
     if isinstance(value, bool):
