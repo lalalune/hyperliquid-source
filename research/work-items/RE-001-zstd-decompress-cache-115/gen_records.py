@@ -64,9 +64,11 @@ def fde_table():
 
 
 def containing(fdes, va):
-    for s, e, off, cie in fdes:
-        if s <= va < e:
-            return (hex(s), hex(e))
+    hits = [(s, e) for s, e, off, cie in fdes if s <= va < e]
+    if len(hits) > 1:
+        raise ValueError("overlapping FDEs contain %#x" % va)
+    if hits:
+        return (hex(hits[0][0]), hex(hits[0][1]))
     return (None, None)
 
 
