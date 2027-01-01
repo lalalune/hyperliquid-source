@@ -89,7 +89,7 @@ def build(va, out):
         pattern = 'release/deps/map_probe-*.foundation_map_replay-*.rcgu.o'
     subprocess.run(cmd, cwd=SOURCES[va], env=env, check=True)
     results = []
-    for file in out.glob(pattern):
+    for file in sorted(out.glob(pattern)):
         with file.open('rb') as stream:
             results.extend(read_object(v.ELFFile(stream), va))
     result, = results
@@ -99,7 +99,7 @@ def build(va, out):
             if kind != 2:
                 continue
             records = []
-            for file in out.glob(pattern):
+            for file in sorted(out.glob(pattern)):
                 with file.open('rb') as stream:
                     elf = v.ELFFile(stream)
                     for sym in elf.get_section_by_name('.symtab').get_symbol_by_name(name) or []:
