@@ -2394,7 +2394,7 @@ def build(out):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Regenerate the BLAKE2 F precompile evidence for node #115.")
+    parser = argparse.ArgumentParser(description="Regenerate the BLAKE2 F precompile evidence for node #115.", allow_abbrev=False)
     parser.add_argument("--out", required=True, help="evidence folder to regenerate")
     args = parser.parse_args()
     print(json.dumps(build(args.out), sort_keys=True))
