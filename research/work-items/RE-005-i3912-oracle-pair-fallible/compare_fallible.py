@@ -127,7 +127,7 @@ def main(args):
         return
     rows, unlinked, linked = result
     doc = dict(target_sha256=R.SHA, records=rows)
-    files = {'comparison.json': (json.dumps(doc, indent=1)+'\n').encode(),
+    files = {'comparison.json': (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode(),
              'unlinked.bin': unlinked, 'bodies.bin': linked}
     for f, data in files.items():
         if args.write:
