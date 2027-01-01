@@ -922,7 +922,7 @@ PINNED = {'path': 'artifacts/node/115/hl-node', 'sha256': SHA256, 'size': SIZE}
 def claim_problems(image):
     """problems_in() on a corrupted image with the target identity pinned, so
     only a claim check can reject it."""
-    r = json.loads(json.dumps(derive(image, False)))
+    r = json.loads(json.dumps(derive(image, False), sort_keys=True))
     r['target'] = dict(PINNED)
     return problems_in(r)
 
@@ -975,16 +975,16 @@ def controls(data, rec):
             ('pair-check payload r13d -> r12d', 'pair', {0x2c4471a: 0x60}, 'pair payload 0x2c440c0'),
             ('loop payload [rsp+0x200] -> [rsp+0x2e0]', 'loop', {0x28d58df: 0xe0, 0x28d58e0: 0x02},
              'loop payload 0x28cd7a0')):
-        alt = {'emulation': json.loads(json.dumps(emulate(patch, (part,))))}
+        alt = {'emulation': json.loads(json.dumps(emulate(patch, (part,)), sort_keys=True))}
         expect(name, emulation_problems(alt), needle)
     # Rust binding: a changed emulated query result, a changed batch payload and a changed guard immediate.
-    alt = json.loads(json.dumps(rec))
+    alt = json.loads(json.dumps(rec, sort_keys=True))
     alt['emulation']['query'][0]['resolved'] = ['map entry', 0, 50]
     expect('emulated query result changed', rust_problems(alt), 'Rust vector block differs')
-    alt = json.loads(json.dumps(rec))
+    alt = json.loads(json.dumps(rec, sort_keys=True))
     alt['emulation']['pair'][0]['payload'] = 51
     expect('emulated pair-check payload changed', rust_problems(alt), 'Rust vector block differs')
-    alt = json.loads(json.dumps(rec))
+    alt = json.loads(json.dumps(rec, sort_keys=True))
     g = next(a for a in alt['anchors'] if a['claim'] == 'G')
     g['asm'] = g['asm'].replace('0x32', '0x33')
     expect('guard immediate changed', rust_problems(alt), 'FIRST_CUSTOM_TABLE_ID not bound')
@@ -1062,13 +1062,13 @@ def main():
     data = TARGET.read_bytes()
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA256:
         sys.exit('target identity mismatch')
-    rec = json.loads(json.dumps(derive(data)))
+    rec = json.loads(json.dumps(derive(data), sort_keys=True))
     if sys.argv[1:] == ['--rust']:
         sys.stdout.write(rust_block(rec))
         return
     path = HERE / 'records.json'
     if sys.argv[1:] == ['--write']:
-        path.write_text(json.dumps(rec, indent=1) + '\n')
+        path.write_text(json.dumps(rec, indent=1, sort_keys=True) + '\n')
     stored = json.loads(path.read_text())
     probs = problems_in(rec) + emulation_problems(rec) + rust_problems(rec)
     if stored != rec:
@@ -1080,7 +1080,7 @@ def main():
     print(json.dumps({'problems': probs, 'anchors': len(rec['anchors']),
                       'sites': len(rec['census']['sites']),
                       'emulated': {k: len(v) for k, v in rec['emulation'].items()},
-                      'controls_rejected': f'{sum(ok for _, ok in ctl)}/{len(ctl)}'}, indent=1))
+                      'controls_rejected': f'{sum(ok for _, ok in ctl)}/{len(ctl)}'}, indent=1, sort_keys=True))
     sys.exit(1 if probs else 0)
 
 
