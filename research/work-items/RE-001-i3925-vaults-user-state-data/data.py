@@ -182,7 +182,7 @@ def controls(node, rows, data):
     for at in range(len(data)):
         bad = bytearray(data)
         bad[at] ^= 1
-        new = json.loads(json.dumps(rows))
+        new = json.loads(json.dumps(rows, sort_keys=True))
         for r in new:  # with adapted digests, so that only the comparison with the node can notice it
             r['sha256'] = sha(bad[r['offset']:r['offset'] + r['size']])
         try:
@@ -193,7 +193,7 @@ def controls(node, rows, data):
     print(f'CONTROL one bit flipped in each of {len(data)} bytes: rejected')
 
     def edit(k, change):
-        new = json.loads(json.dumps(rows))
+        new = json.loads(json.dumps(rows, sort_keys=True))
         change(new[k])
         return new
 
@@ -220,8 +220,8 @@ def main():
         doc = dict(target_sha256=SHA, objects=rows)
         if a.write:
             (HERE / 'compiled.bin').write_bytes(data)
-            (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
-            (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=shard(rows)), separators=(',', ':')) + '\n')
+            (HERE / 'records.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
+            (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=shard(rows)), separators=(',', ':'), sort_keys=True) + '\n')
         need(data == (HERE / 'compiled.bin').read_bytes() and doc == json.loads((HERE / 'records.json').read_text()), 'the rebuild differs')
         print(f'BUILD PASS: {len(rows)} objects compiled again')
     rows, data = json.loads((HERE / 'records.json').read_text())['objects'], (HERE / 'compiled.bin').read_bytes()
