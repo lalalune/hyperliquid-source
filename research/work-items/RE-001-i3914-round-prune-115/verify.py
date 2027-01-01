@@ -34,7 +34,7 @@ def compare(target, body, fields, frame, control):
     linked = target.frame(START)
     for key in (*uc.FIELDS, "sites"):
         value = linked[key]
-        expected = value.hex() if isinstance(value, bytes) else json.loads(json.dumps(value))
+        expected = value.hex() if isinstance(value, bytes) else json.loads(json.dumps(value, sort_keys=True))
         require(frame[key] == expected, "unwind " + key)
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     decoder.detail = True
