@@ -1,5 +1,6 @@
 import hashlib
 import json
+import shutil
 import struct
 from pathlib import Path
 import sys
@@ -45,6 +46,10 @@ class BuildModeArgSelectionTest(unittest.TestCase):
         cls.payload = analyze(cls.data)
         cls.regen_dir = Path(tempfile.mkdtemp())
         generate(TARGET, cls.regen_dir)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(getattr(cls, 'regen_dir', ''), ignore_errors=True)
 
     def test_records_match_artifact(self):
         self.assertEqual(self.payload, self.retained)
