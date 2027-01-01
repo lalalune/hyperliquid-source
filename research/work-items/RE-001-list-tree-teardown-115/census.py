@@ -59,6 +59,8 @@ def main():
         index = hit + 1
     relative = [line for line in relocations.splitlines()
                 if ("%x" % TARGET) in line and "RELATIVE" in line]
+    if len(found["call"]) != 4 or found["jmp"] or qwords or relative:
+        raise AssertionError("census mismatch vs recorded expectation")
     calls = sorted(found["call"])
     print("routine %#x: direct calls: %s"
           % (TARGET, ["%#x" % site for site in calls]))
