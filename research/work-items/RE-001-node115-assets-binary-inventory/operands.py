@@ -43,8 +43,8 @@ if __name__ == '__main__':
     table = make(I.features.Binary())
     if sys.argv[1:] == ['--write']:
         (I.HERE / 'operands.tsv').write_text(I.text(COLUMNS, table))
-        (I.HERE / 'operands.json').write_text(json.dumps(total(table), indent=2) + '\n')
-        print(json.dumps(total(table), indent=2)[:900])
+        (I.HERE / 'operands.json').write_text(json.dumps(total(table), indent=2, sort_keys=True) + '\n')
+        print(json.dumps(total(table), indent=2, sort_keys=True)[:900])
     elif sys.argv[1:] == ['--check']:
         import checks
         checks.need(I.text(COLUMNS, table) == (I.HERE / 'operands.tsv').read_text(), 'operands.tsv: %d owned functions joined with the operand audit' % len(table))
