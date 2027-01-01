@@ -192,6 +192,8 @@ def main(argv=None):
     p.add_argument('--binary', type=Path, default=TARGET)
     p.add_argument('--out', type=Path, default=ROOT/'research/work-items/link-staking-action-decode-115')
     a = p.parse_args(argv)
+    if a.out is not None and not a.out.parts:
+        p.error('--out must not be empty')
     print(json.dumps(generate(a.binary, a.out), indent=2))
 
 if __name__ == '__main__':
