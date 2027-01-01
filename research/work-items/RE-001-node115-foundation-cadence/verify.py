@@ -162,7 +162,7 @@ if __name__ == "__main__":
         finally:
             image.blob[pos] ^= 1
     print("Rejected 12 corruptions of constants, code, state and call destinations.")
-    for filename, content in [("records.json", json.dumps(doc, indent=2) + "\n"),
+    for filename, content in [("records.json", json.dumps(doc, indent=2, sort_keys=True) + "\n"),
                               ("rebuilt.hex", code.hex() + "\n")]:
         path = HERE / filename
         if args.save:
