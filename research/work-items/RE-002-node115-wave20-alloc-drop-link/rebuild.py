@@ -131,7 +131,7 @@ def generate(root, deps, cc):
                   bytes=len(code), raw_equal_before=sum(r["before_raw_equal_bytes"] for r in records),
                   skipped=skipped, failures=failures, witnesses=witnesses, records=records)
     return {"linked-code.bin": bytes(code),
-            "linked-comparison.json": (json.dumps(report, indent=2) + "\n").encode()}
+            "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()}
 
 
 def main():
