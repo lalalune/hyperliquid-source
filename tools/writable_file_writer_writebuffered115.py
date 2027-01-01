@@ -197,6 +197,29 @@ environment is still owed upstream.
 """
 
 
+def _strict_os_write(fd, data, offset=None):
+    """Write all of data to fd, looping over partial writes.
+
+    os.write/os.pwrite may write fewer bytes than requested and
+    return the count actually written; ignoring that return value
+    silently truncates the real-file mirror while the tracked
+    length still advances by the full amount.
+    """
+    import os as _os
+    view = memoryview(data)
+    written = 0
+    while written < len(view):
+        if offset is None:
+            count = _os.write(fd, view[written:])
+        else:
+            count = _os.pwrite(fd, view[written:], offset + written)
+        if count <= 0:
+            raise OSError("os write made no progress")
+        written += count
+    return written
+
+
+
 import hashlib
 import json
 import random
@@ -2287,7 +2310,7 @@ def live_engine_check():
                         status=None):
             s = super().file_append(data, io_options, checksum, status)
             if s.is_ok():
-                os.write(self.fd, data)
+                _strict_os_write(self.fd, data)
                 self.real_len += len(data)
             self._check_real()
             return s
@@ -2297,7 +2320,7 @@ def live_engine_check():
             s = super().positioned_append(data, offset, io_options,
                                           checksum, status)
             if s.is_ok():
-                os.pwrite(self.fd, data, offset)
+                _strict_os_write(self.fd, data, offset)
                 self.real_len = max(self.real_len, offset + len(data))
             self._check_real()
             return s
