@@ -168,7 +168,7 @@ def first_build(meta, image):
     document = {'target_sha256': equiv.SHA, 'registry_revision': data['registry_revision'], 'all_predictions_sha256': frozen,
                 'libraries': {k: v for k, v in sorted(data['libraries'].items()) if k in used}, 'records': records}
     (HERE / 'placed.bin').write_bytes(blob)
-    (HERE / 'records.json').write_text(json.dumps(document, separators=(',', ':')) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(document, separators=(',', ':'), sort_keys=True) + '\n')
 
 
 def restore(record, linked):
