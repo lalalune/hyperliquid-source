@@ -265,7 +265,7 @@ def main():
         check(f"MANIFEST {rel}", got == want)
     listed = set(man) | {"MANIFEST.sha256"}
     actual = set()
-    for fn in os.listdir(PACKET):
+    for fn in sorted(os.listdir(PACKET)):
         actual.add(fn)
     actual.add("../../../tools/node115_leaf_write_next.py")
     actual.add("../../../tests/test_node115_leaf_write_next.py")
