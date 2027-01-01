@@ -252,6 +252,8 @@ def section_named(sec, name):
 
 
 def file_offset(sec, va, length, executable=False):
+    if executable is not None and type(executable) is not bool:
+        raise TypeError('flag field is not an exact bool')
     if type(va) is not int or type(length) is not int or va < 0 or length <= 0:
         raise ValueError('invalid address or length')
     matches = [s for s in sec if s['type'] != 8 and
