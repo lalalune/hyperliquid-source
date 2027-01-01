@@ -119,7 +119,7 @@ def shard(records):
         if "dependency" in r:
             w["dependency"]=r["dependency"]
         windows.append(w)
-    return (json.dumps(dict(schema_version=1,windows=windows),indent=2)+"\n").encode()
+    return (json.dumps(dict(schema_version=1,windows=windows),indent=2, sort_keys=True)+"\n").encode()
 
 
 def build(d, boundary):
@@ -204,7 +204,7 @@ def replay(im, code, scratch):
             return state
 
     def digest(v):
-        return sha(json.dumps(v,separators=(',',':')).encode())
+        return sha(json.dumps(v,separators=(',',':'), sort_keys=True).encode())
 
     def scenario(w):
         calls=[]
@@ -441,7 +441,7 @@ def main():
              control=dict(size=len(normal[1]),sha256=sha(normal[1]),object_bytes=normal[1].hex(),
                           relocations=normal[2]))
     doc=dict(records=[rec],target=TARGET,bindings=BINDINGS,helpers=helpers,scratch_edits=edits)
-    files={PACK:(json.dumps(doc,indent=2)+"\n").encode(),HERE/"tracker.bin":raw,SHARD:shard([rec])}
+    files={PACK:(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode(),HERE/"tracker.bin":raw,SHARD:shard([rec])}
     for path,data in files.items():
         if args.write:
             path.write_bytes(data)
