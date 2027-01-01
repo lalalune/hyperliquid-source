@@ -112,7 +112,7 @@ def build(source):
                         "-Cllvm-args=-inline-instr-cost=7", "-Csave-temps", "probe.rs"], check=True, cwd=tmp)
         funcs = {}
 
-        for obj in path.glob("probe.probe.*.rcgu.o"):
+        for obj in sorted(path.glob("probe.probe.*.rcgu.o")):
             funcs.update(extract(obj,"search_tree"))
         return funcs
 
