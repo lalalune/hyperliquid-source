@@ -720,6 +720,8 @@ def tree_destroy(mem, node, trace, _seen=None):
     sibling chain, recursively destroy its +0x18 child subtree,
     free the node with size 0x28, and advance to the next
     sibling. A null node destroys nothing."""
+    if node is not None and type(node) is not int:
+        raise TypeError('numeric field is not an exact integer')
     if _seen is None:
         _check_memory(mem)
         _seen = set()
