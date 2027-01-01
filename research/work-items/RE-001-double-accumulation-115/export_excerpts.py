@@ -30,6 +30,8 @@ def main():
              "--start-address=%#x" % start, "--stop-address=%#x" % stop,
              "work/hl-node-115.bin"],
             capture_output=True, text=True, check=True)
+        if not proc.stdout.strip():
+            raise ValueError("empty excerpt: " + name)
         with open(os.path.join(outdir, name), "w") as f:
             f.write(proc.stdout)
         print("wrote", name)
