@@ -310,7 +310,7 @@ def main(argv: list[str] | None = None) -> int:
                     }
                 ],
             }
-            (HERE / "records.json").write_text(json.dumps(rec, indent=2) + "\n")
+            (HERE / "records.json").write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
     else:
         ours = (HERE / "bodies.bin").read_bytes()
 
