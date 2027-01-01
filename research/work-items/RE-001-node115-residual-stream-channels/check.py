@@ -211,7 +211,7 @@ def check(root):
     lib['check_unwind_slots'](elf, data, relative)
     path = P.parent/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
     with path.open() as f:
-        ledger = {r[0]: r for r in csv.reader(f, delimiter='\t')}
+        ledger = {r[0]: r for r in csv.reader(f, delimiter='\t', strict=True)}
     for a in CASES:
         row = ledger[hex(a)]
         assert not row[-1] and (int(row[1], 16), int(row[3], 16)) == (frames[a]['end'], frames[a]['lsda'])
