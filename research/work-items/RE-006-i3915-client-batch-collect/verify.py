@@ -45,7 +45,7 @@ def build():
         subprocess.run(["cargo", "+1.95.0", "rustc", "--offline", "--locked", "--release",
                         "--lib", "--target-dir", tmp, "--", "-Csave-temps", "-Crelocation-model=pie"],
                        cwd=HERE, check=True)
-        for obj in Path(tmp).glob("release/deps/batch-*.batch*.rcgu.o"):
+        for obj in sorted(Path(tmp).glob("release/deps/batch-*.batch*.rcgu.o")):
             elf = ELFFile(io.BytesIO(obj.read_bytes()))
             for rel in elf.iter_sections():
                 if not rel.name.startswith(".rela.text."):
