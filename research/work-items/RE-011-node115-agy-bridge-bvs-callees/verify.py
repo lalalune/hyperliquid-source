@@ -192,7 +192,7 @@ def build_harness(harness_dir: Path, target_dir: Path, cargo_home: Path, root: P
         stderr=subprocess.PIPE,
         text=True,
     )
-    objs = sorted(Path(p) for p in glob.glob(str(target_dir / "release/deps/bvs_probe*.mid*.rcgu.o")))
+    objs = sorted(Path(p) for p in sorted(glob.glob(str(target_dir / "release/deps/bvs_probe*.mid*.rcgu.o"))))
     check(bool(objs), "no compiled mid rcgu objects found")
     return objs
 
