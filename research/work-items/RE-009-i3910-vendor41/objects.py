@@ -18,7 +18,7 @@ sys.path.pop(0)
 
 def data(archive):
     if archive.is_dir():
-        for mode in sorted(q.name for q in archive.glob("cgu*")):
+        for mode in sorted(q.name for q in sorted(archive.glob("cgu*"))):
             for path in sorted((archive/mode).glob("*.o")):
                 yield str(path.relative_to(archive)), path.read_bytes()
     else:
