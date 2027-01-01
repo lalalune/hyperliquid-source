@@ -46,14 +46,14 @@ def sources(tmp):
         'hyper-0.14.29': 'f361cde2f109281a220d4307746cdfd5ee3f410da58a70377762396775634b33',
     }
     for name, digest in archives.items():
-        archive = next(cache.glob(f'index.crates.io-*/{name}.crate'))
+        archive = next(sorted(cache.glob(f'index.crates.io-*/{name}.crate')))
         assert sha(archive.read_bytes()) == digest
         with tarfile.open(archive) as t:
             if name in (PIN, OLD):
                 files = {f.name.split('/', 1)[1]: t.extractfile(f).read()
                          for f in t if f.isfile() and f.name.startswith(name + '/src/')}
                 assert files == {str(p.relative_to(V / name)): p.read_bytes()
-                                 for p in (V / name / 'src').rglob('*') if p.is_file()}
+                                 for p in sorted((V / name / 'src').rglob('*')) if p.is_file()}
                 assert (V / name / 'Cargo.toml').read_bytes() == t.extractfile(name + '/Cargo.toml').read()
             elif name == NEW:
                 t.extractall(tmp, filter='data')
