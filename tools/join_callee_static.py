@@ -36,6 +36,25 @@ flip fails the specific check); generate() authenticates first and
 regenerates records.json, frames.txt and the callee full-body export
 byte-for-byte.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import re
@@ -137,7 +156,7 @@ def _decode(data, secs, start, end):
     for line in out.splitlines():
         match = _LINE_RE.match(line)
         if match:
-            rows[int(match.group(1), 16)] = (match.group(2).replace(' ', ''),
+            rows[_strict_int_base16(match.group(1))] = (match.group(2).replace(' ', ''),
                                              match.group(3).strip())
     return rows
 
@@ -229,7 +248,7 @@ def analyze(data):
         parts = rows[address][1].split()
         if parts and parts[0].startswith('j') and len(parts) == 2 \
                 and parts[1].startswith('0x'):
-            if not (start <= int(parts[1], 16) < end):
+            if not (start <= _strict_int_base16(parts[1]) < end):
                 raise AssertionError(
                     f'callee branch at {address:#x} leaves the body')
     if rows[0x36A0D8B][1] != 'mov    %rdi,%rbx':
@@ -239,7 +258,7 @@ def analyze(data):
     for address in sorted(rows):
         text = rows[address][1]
         for match in _MEM_RE.finditer(text):
-            offset = int(match.group(1), 16)
+            offset = _strict_int_base16(match.group(1))
             if ',' in text and match.start() > text.rfind(','):
                 stores.append((address, offset))
             else:
@@ -273,7 +292,7 @@ def analyze(data):
     for address in sorted(rows):
         match = re.match(r'movabs\s+\$0x([0-9a-f]+),', rows[address][1])
         if match:
-            movabs.setdefault(int(match.group(1), 16), []).append(address)
+            movabs.setdefault(_strict_int_base16(match.group(1)), []).append(address)
     if movabs != MOVABS:
         raise AssertionError(f'callee movabs census differs: {movabs!r}')
 
@@ -442,7 +461,7 @@ def _frames(data):
         if ' FDE ' not in line:
             continue
         match = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
-        if match and (int(match.group(1), 16), int(match.group(2), 16)) in retained:
+        if match and (_strict_int_base16(match.group(1)), _strict_int_base16(match.group(2))) in retained:
             lines.append(line)
     if len(lines) != len(retained):
         raise AssertionError(f'frames cover {len(lines)} of {len(retained)} FDEs')
