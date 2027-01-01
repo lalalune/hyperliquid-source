@@ -60,6 +60,8 @@ def location(objects, unit, ref, dest, image):
     require(rel["r_info_type"] == 1, "path relocation")
     path = unit["symbols"][rel["r_info_sym"]]
     off = path["st_value"] + rel["r_addend"]
+    if off < 0:
+        raise ValueError('negative Location path offset %d' % off)
     src = objects.data(unit, path["st_shndx"])[off:off+95]
     line, col = {0x646ebc0: (600, 48), 0x646ec38: (198, 39)}[dest]
     require(src == image.read(image.relative[dest], 95) and src.endswith(b"/btree/navigate.rs")
