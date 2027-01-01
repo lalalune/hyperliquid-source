@@ -46,7 +46,7 @@ if __name__=='__main__':
   print(run(['cargo','test','--offline','--locked','--manifest-path','src/node115-hip3-disabled-record/Cargo.toml','--target-dir',str(target)]+flags,env))
   run(['cargo','build','--offline','--locked','--manifest-path','src/node115-hip3-disabled-record/Cargo.toml','--target-dir',str(target)]+flags,env)
   d=target/f'candidate-{profile}';d.mkdir(exist_ok=True)
-  wrapper='pub use node115_hip3_disabled_record::DisabledState;\n#[path='+json.dumps(str(P/'candidate.rs'))+'] pub mod fallible;\n'
+  wrapper='pub use node115_hip3_disabled_record::DisabledState;\n#[path='+json.dumps(str(P/'candidate.rs'), sort_keys=True)+'] pub mod fallible;\n'
   (d/'lib.rs').write_text(wrapper)
   lib=d/'librecord_fallible.rlib'
   run(['rustc','--edition=2024','--crate-type=rlib','--crate-name=record_fallible',str(d/'lib.rs'),'--extern',f'node115_hip3_disabled_record={target/profile}/libnode115_hip3_disabled_record.rlib','-L',f'dependency={target/profile}/deps','-C',f'opt-level={0 if profile=="debug" else 3}','-o',str(lib)],env)
