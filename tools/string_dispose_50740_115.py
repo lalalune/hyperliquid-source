@@ -43,6 +43,8 @@ def _field(obj, name, label):
     gets. Only the field actually read is checked, so the
     capacity/pointer of an inline string stay unread.
     """
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Only an exact str key is the documented field: a
     # str-subclass key hash-equal to the field name was found by
     # attribute lookup, so the model read a key that is not the
