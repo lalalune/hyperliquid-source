@@ -66,6 +66,8 @@ def compile_keys(out):
 
 def lookup(node, site, length):
     offset = site - 4096 + length - 4
+    if length < 4 or offset < 0 or offset + 4 > len(node):
+        raise ValueError('lookup out of range')
     return site + length + struct.unpack_from("<i", node, offset)[0]
 
 
