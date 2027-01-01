@@ -271,12 +271,12 @@ def main():
         require(args.out.resolve() != HERE.resolve() or summary == retained,
                 "preserve historical verification provenance; use --write --out with a separate directory")
         args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / "verification.json").write_text(json.dumps(summary, indent=2) + "\n")
+        (args.out / "verification.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
         write_manifest(args.out)
     else:
         verify_manifest()
         summary.update(compare_retained(summary, retained))
-    print(json.dumps(summary, indent=2))
+    print(json.dumps(summary, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
