@@ -22,7 +22,7 @@ class TrailingStopPlainRustc(unittest.TestCase):
 
     def test_manifest(self):
         lines = [line.split("  ", 1) for line in (P / "MANIFEST.sha256").read_text().splitlines()]
-        self.assertEqual({n for _, n in lines}, {f.name for f in P.iterdir() if f.is_file()} - {"MANIFEST.sha256"})
+        self.assertEqual({n for _, n in lines}, {f.name for f in sorted(P.iterdir()) if f.is_file()} - {"MANIFEST.sha256"})
         for digest, name in lines:
             self.assertEqual(sha256((P / name).read_bytes()).hexdigest(), digest, name)
 
