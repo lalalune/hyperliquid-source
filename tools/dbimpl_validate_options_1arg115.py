@@ -286,6 +286,8 @@ class StackCheckFailed(Exception):
 
 def _state_id(message):
     """Deterministic heap id for a Status state_ buffer."""
+    if message is not None and type(message) is not str:
+        raise TypeError('text field is not exact text')
     _require_fields('hashlib')
     return "state:" + hashlib.sha256(message.encode()).hexdigest()[:16]
 
