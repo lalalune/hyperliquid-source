@@ -320,7 +320,7 @@ if __name__ == "__main__":
     with ledger.open() as stream:
         next(stream)
         members = {int(start, 16): int(end, 16) for start, end, _, _, _, attr
-                   in csv.reader(stream, delimiter="\t") if attr == ""}
+                   in csv.reader(stream, delimiter="\t", strict=True) if attr == ""}
     require(all(members[a] == t.fde[a] for a in SPECS), "empty S3 attribution")
     require(not (args.first/"release").samefile(args.second/"release"), "different targets")
     rows = analyze(args.first, t, image)
