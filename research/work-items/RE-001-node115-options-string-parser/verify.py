@@ -207,7 +207,7 @@ def derive():
     outcomes = {}
     for code, message, _ in target.values():
         outcomes[message or "ok"] = outcomes.get(message or "ok", 0) + 1
-    digest = hashlib.sha256(json.dumps([[t, *target[t], trims[t]] for t in texts]).encode()).hexdigest()
+    digest = hashlib.sha256(json.dumps([[t, *target[t], trims[t]] for t in texts], sort_keys=True).encode()).hexdigest()
     code = {hex(at): hashlib.sha256(image.blob[image.offset(at):image.offset(at) + image.exact_fde(at)[1] - at]).hexdigest() for at in REAL}
     return {
         "target_sha256": x.SHA256, "bodies_sha256": code, "inputs": len(texts), "outcomes": dict(sorted(outcomes.items())),
@@ -236,10 +236,10 @@ def main():
     result = derive()
     path = PACKET / "verification.json"
     if parser.parse_args().write:
-        path.write_text(json.dumps(result, indent=1) + "\n")
+        path.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
     elif json.loads(path.read_text()) != result:
         raise SystemExit("verification.json differs from the re-derived result")
-    print(json.dumps({key: value for key, value in result.items() if key != "examples"}, indent=1))
+    print(json.dumps({key: value for key, value in result.items() if key != "examples"}, indent=1, sort_keys=True))
     if any(result["model_disagreements"].values()) or result["trim"]["disagreements"]:
         raise SystemExit("a model disagrees with the target")
 
