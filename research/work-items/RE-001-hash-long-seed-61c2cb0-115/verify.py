@@ -117,6 +117,8 @@ def parse_excerpt(text):
         if not mnemonic and instructions and address == instructions[-1][0] + len(instructions[-1][1]):
             instructions[-1] = (instructions[-1][0], instructions[-1][1] + raw)
         else:
+            if instructions and address < instructions[-1][0] + len(instructions[-1][1]):
+                fail('excerpt address %#x overlaps previous instruction' % address)
             instructions.append((address, raw))
     return instructions
 
