@@ -82,6 +82,7 @@ def year_start(y):
 
 def packed_date(ce_day):
     """chrono 0.4 NaiveDate (year << 13 | ordinal << 4 | flags) for a proleptic-Gregorian CE day number."""
+    require(MIN_DAY <= ce_day <= MAX_DAY, 'day outside chrono range')
     cycle, rem = divmod(ce_day + 365, 146097)
     y = max(k for k in range(400) if year_start(k) <= rem)
     leap = y % 4 == 0 and (y % 100 != 0 or y == 0)
