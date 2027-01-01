@@ -58,7 +58,7 @@ def extract():
             row.pop('symbol')
             rows.setdefault(start, {'start': row.pop('start'), 'build': folder.name, **row})
         print(folder.name, len(found), ' '.join(hex(s) for s in sorted(found)), flush=True)
-    (HERE / 'compiled.jsonl').write_text(''.join(json.dumps(rows[s], separators=(',', ':')) + '\n' for s in sorted(rows)))
+    (HERE / 'compiled.jsonl').write_text(''.join(json.dumps(rows[s], separators=(',', ':'), sort_keys=True) + '\n' for s in sorted(rows)))
     print('left:', ' '.join(hex(s) for s, _ in wanted() if s not in rows))
 
 
