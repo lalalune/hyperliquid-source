@@ -16,6 +16,17 @@ import sys
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _exact_index(container, index):
+    # rows[True] is rows[1] and rows[-1] is the last row, so
+    # a bool or negative index reads as the row it does not
+    # spell instead of refusing like any other out-of-range
+    # index. Indexes are exact non-negative integers.
+    if type(index) is not int or index < 0:
+        raise ValueError('index is not an exact non-negative integer')
+    return container[index]
+
+
 ROOT = Path(__file__).resolve().parent.parent
 BINARY = ROOT / 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -766,7 +777,7 @@ def _uleb(blob, pos, end):
     while True:
         if pos >= end or pos - start >= 10:
             raise ValueError('truncated or oversized ULEB128')
-        byte = blob[pos]
+        byte = _exact_index(blob, pos)
         pos += 1
         result |= (byte & 0x7f) << shift
         shift += 7
