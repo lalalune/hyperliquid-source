@@ -203,7 +203,7 @@ assert first == compare("second")
 doc = dict(target_sha256=SHA, start=VA, end=VA+120, target=native.hex(), frames=frames,
            relative=dyn, direct_hits=hits, caller=caller.hex(), prior_id=row["id"], prior=measure(prior), **first)
 path = P / "records.json"
-out = json.dumps(doc, indent=2) + "\n"
+out = json.dumps(doc, indent=2, sort_keys=True) + "\n"
 if sys.argv[1:] == ["--write"]:
     path.write_text(out)
 assert path.read_text() == out
