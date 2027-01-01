@@ -89,7 +89,7 @@ def identity(data):
 def decode_lines(text):
     rows=[]
     for line in text.splitlines():
-        m=re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)',line)
+        m=re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}(?:\s+|$))+)$',line.strip())
         if m:
             rows.append((int(m[1],16),bytes.fromhex(m[2])))
     return rows
