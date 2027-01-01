@@ -56,7 +56,7 @@ def register():
     for w in shard["windows"]:
         w["label"] = ("alloy-consensus 2.1.1 (vendored) drop_in_place::<Signed<EthereumTypedTransaction<TxEip4844>>>:"
                       " arms Legacy/2930/1559/4844/7702, then the OnceLock<B256> hash Drop (0x%x)" % w["start"])
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 base.occupied = occupied
