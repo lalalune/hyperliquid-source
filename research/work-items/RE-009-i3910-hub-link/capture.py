@@ -36,7 +36,7 @@ def build(out, deps):
         run(["cargo", "+1.95.0", "build", "--offline", "--locked", "--release", "-j1",
              "--manifest-path", str(ROOT / LOCKED), "--target-dir", "build"])
         deps = out / "build/release/deps"
-    jem, = deps.resolve().glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.resolve().glob("libtikv_jemallocator-*.rlib"))
     shutil.copyfile(ROOT / HARNESS, out / "lib.rs")
     shutil.copyfile(HERE / "probe.rs", out / "probe.rs")
     run(FLAGS + ["--crate-type=rlib", "--crate-name=hl_resid_btmap", "lib.rs",
