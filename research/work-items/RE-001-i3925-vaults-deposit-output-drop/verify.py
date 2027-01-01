@@ -181,7 +181,7 @@ def main():
         rec = record(data, *built)
         (HERE / "bodies.bin").write_bytes(built[1])
         (HERE / "records.json").write_text(json.dumps({"packet": REL, "target_sha256": V.TARGET_SHA256,
-                                                       "records": [rec]}, indent=1) + "\n")
+                                                       "records": [rec]}, indent=1, sort_keys=True) + "\n")
     doc = json.loads((HERE / "records.json").read_text())
     blob = (HERE / "bodies.bin").read_bytes()
     rec, = doc["records"]
