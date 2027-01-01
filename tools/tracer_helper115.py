@@ -135,6 +135,8 @@ class Trace:
 
 def _to_int32(value):
     """Wrap an accumulated value to a signed 32-bit C++ int."""
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
     value &= 0xFFFFFFFF
     return value - 0x100000000 if value >= 0x80000000 else value
 
