@@ -262,7 +262,7 @@ def main():
     require(not args.write or args.builds, 'regeneration requires fresh builds')
     obj = compiler(args.builds) if args.builds else json.loads((HERE/'compiler.json').read_bytes())
     result = analyze(audit.Image(alt.NODE.read_bytes()), obj)
-    files = {'compiler.json': json.dumps(obj, indent=2), 'comparison.json': json.dumps(result, indent=2),
+    files = {'compiler.json': json.dumps(obj, indent=2, sort_keys=True), 'comparison.json': json.dumps(result, indent=2, sort_keys=True),
              'payload.hex': obj['payload']['body'], 'tagged.hex': obj['tagged']['body']}
     for name, contents in files.items():
         if args.write:
