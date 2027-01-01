@@ -25,9 +25,9 @@ if '--write' in sys.argv:
     assert added == delta['windows'] and str(shard) in reg['shards']
     doc = json.loads(shard.read_bytes())
     doc['windows'].extend(added)
-    shard.write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    shard.write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
     reg['windows'] = [w for w in reg['windows'] if not ours(w)]
-    index.write_text(json.dumps(reg, separators=(',', ':')) + '\n')
+    index.write_text(json.dumps(reg, separators=(',', ':'), sort_keys=True) + '\n')
 
 reg = json.loads(index.read_bytes())
 assert not any(ours(w) for w in reg['windows']) and str(shard) in reg['shards']
