@@ -60,6 +60,8 @@ EXPECTED_ADDEND = 0x5D4D490
 def main():
     data = BINARY.read_bytes()
     off, base, size = EXEC
+    if len(data) < off + size:
+        raise ValueError('truncated binary: shorter than the executable segment')
     seg = data[off:off + size]
     for target, label in TARGETS.items():
         calls, jmps = [], []
