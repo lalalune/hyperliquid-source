@@ -213,7 +213,7 @@ def main():
     doc = extract(args.objects) if args.objects else json.loads(path.read_bytes())
     report = compare(doc, uc.load_target())
     for file, value in ((path, doc), (HERE/"comparison.json", report)):
-        text = json.dumps(value, indent=2)+"\n"
+        text = json.dumps(value, indent=2, sort_keys=True)+"\n"
         if args.write:
             file.write_text(text)
         require(file.read_text() == text, file.name)
