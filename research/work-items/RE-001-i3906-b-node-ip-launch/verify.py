@@ -23,7 +23,11 @@ def at(image,address,size):
 
 def relocations(image):
     sec=next(s for s in sections(image) if s['name']=='.rela.dyn')
-    return {a:addend for a,info,addend in struct.iter_unpack('<QQq',image[sec['offset']:sec['offset']+sec['size']]) if info&0xffffffff==8}
+    out={}
+    for a,info,addend in struct.iter_unpack('<QQq',image[sec['offset']:sec['offset']+sec['size']]):
+        if info&0xffffffff==8:
+            require(a not in out,'duplicate RELATIVE slot '+hex(a));out[a]=addend
+    return out
 
 def analyze(image):
     fdes={f['start']:f for f in eh_frame_records(image)[1]}
