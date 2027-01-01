@@ -127,7 +127,12 @@ def unwind(obj, fn, t, frame):
 
 
 def fields(fn):
-    return [dict(offset=x, width=4, kind=k, addend=d) for x, k, _, d in fn[2]]
+    out = []
+    for x, k, _, d in fn[2]:
+        if x < 0:
+            raise ValueError('negative field offset: %r' % (x,))
+        out.append(dict(offset=x, width=4, kind=k, addend=d))
+    return out
 
 
 def main(root):
