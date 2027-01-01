@@ -27,6 +27,8 @@ FUNCS = {
 
 def main() -> None:
     for name, (start, stop) in FUNCS.items():
+        if int(name.split("-")[1], 16) != start:
+            raise ValueError('excerpt name ' + name + ' does not match start ' + hex(start))
         out = subprocess.check_output(
             ["objdump", "-d",
              f"--start-address={start:#x}", f"--stop-address={stop:#x}",
