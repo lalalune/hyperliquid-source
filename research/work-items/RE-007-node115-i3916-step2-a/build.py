@@ -62,7 +62,7 @@ def build(out):
             dest = out / name
             dest.mkdir()
             release = stage / 'target/release'
-            objs = list((release / 'deps').glob('recon-*.recon.*-cgu.*.rcgu.o'))
+            objs = list(sorted((release / 'deps').glob('recon-*.recon.*-cgu.*.rcgu.o')))
             assert len(objs) == 4
             for obj in objs:
                 shutil.copyfile(obj, dest / obj.name)
