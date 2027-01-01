@@ -41,10 +41,10 @@ def compare_native(text, expected):
 
 def verify_manifest():
     manifest = json.loads((PACKET / 'MANIFEST.json').read_text(encoding='utf-8'))
-    common.require(not any(p.is_symlink() for p in PACKET.rglob('*')),
+    common.require(not any(p.is_symlink() for p in sorted(PACKET.rglob('*'))),
                    'packet symlink')
     expected = set(manifest['files'])
-    actual = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob('*')
+    actual = {p.relative_to(PACKET).as_posix() for p in sorted(PACKET.rglob('*'))
               if p.is_file() and p.name != 'MANIFEST.sha256'}
     common.require(expected == actual and len(expected) == len(manifest['files']),
                    'closed packet inventory')
