@@ -111,7 +111,7 @@ def compare(t, frame, directory):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('dirs', type=Path, nargs=2)
     ap.add_argument('--write', action='store_true')
     args = ap.parse_args()
