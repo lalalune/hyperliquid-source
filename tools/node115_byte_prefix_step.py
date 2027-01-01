@@ -67,6 +67,8 @@ def decode(body):
 
 
 def direct_refs(data, text):
+    if data is not None and type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     lo, hi = text['offset'], text['offset'] + text['size']
     result = []
     for op in (b'\xe8', b'\xe9'):
