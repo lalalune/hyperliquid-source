@@ -33,6 +33,8 @@ def digest(data):
 def build_delta(records, bodies_sha, census_sha):
     item = str(ITEMS/HERE.name)
     evidence, source = item+'/census.json', item+'/bodies.bin'
+    if len(records) != 1:
+        raise ValueError("expected exactly one LtHash record, got %r" % (len(records),))
     r = records[0]
     assert r['start'] == INNER and r['end'] == INNER+405
     window = dict(id=WINDOW_PREFIX+'36c5b50', component='abci', target='node115',
