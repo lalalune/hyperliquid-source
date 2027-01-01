@@ -258,7 +258,7 @@ def generate(base,objects,alternate):
     print("1.0.154 read.rs:597:9, 1.0.152 and both native callers read.rs:570:9. Same unlinked body.")
     print("6 call sites, 2 expected tables, 66 branch labels, 10 source positions.")
     print("Rejected 2632 bytes, 72 omitted fields, 72 changed destinations, 66 branches and 4 shifts.")
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),
             "bodies.bin":raw}
 
 
