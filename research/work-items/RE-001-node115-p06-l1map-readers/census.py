@@ -53,7 +53,7 @@ def keep(old_path):
     print("kept", len(old), "bytes; bodies.bin now", len(new), "bytes")
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument("--write", metavar="OBJDIR")
     p.add_argument("--keep", metavar="OLD_BODIES")
     p.add_argument("--register", action="store_true")
