@@ -186,7 +186,7 @@ pub fn encode_compact(action: &Action) -> Result<Vec<u8>, rmp_serde::encode::Err
                   inputs={str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in
                           [PREV/"action_serialize.rs",PREV/"arms.tsv",PREV/"verify.py",
                            HARNESS/"Cargo.lock",HARNESS/"Cargo.toml"]})
-    for name,data in [("compiled.bin",raw+other),("comparison.json",(json.dumps(result,indent=2)+"\n").encode())]:
+    for name,data in [("compiled.bin",raw+other),("comparison.json",(json.dumps(result,indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes()==data,name)
