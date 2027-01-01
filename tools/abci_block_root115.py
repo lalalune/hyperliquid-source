@@ -356,6 +356,8 @@ class Image:
 
 def check_extent_overlaps(selected, all_fdes):
     """Reject any other unwind extent overlapping a selected unwind extent."""
+    if all_fdes is not None and type(all_fdes) is not bool:
+        raise TypeError('flag field is not an exact bool')
     for chosen in selected:
         matches = [f for f in all_fdes
                    if f['start'] < chosen['end'] and chosen['start'] < f['end']]
