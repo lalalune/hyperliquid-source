@@ -84,4 +84,4 @@ if __name__=='__main__':
     print(own.SHA,hex(DROP),'16 CGUs',doc['drop']['raw_equal_bytes'],doc['drop']['equal_non_relocation_bytes'])
     print('4 CGUs unmatched offsets',neg['non_relocation_difference_offsets'])
     print('QuestionSpec 16 CGUs 1149 vs 1258')
-    save('tree.json',(json.dumps(doc,indent=2)+'\n').encode())
+    save('tree.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode())
