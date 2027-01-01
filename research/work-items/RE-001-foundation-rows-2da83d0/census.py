@@ -227,7 +227,7 @@ def main():
     assert body == other
     print('two builds agree, native U256 text identical but LSDA differs and short sort 277 vs 323')
     doc = dict(target_sha256=SHA, records=[row], native_control=control)
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', body)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', body)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
