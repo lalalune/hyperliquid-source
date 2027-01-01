@@ -171,7 +171,7 @@ def compare(t, target, frames, directory):
         print('shared', hex(dest), label(left))
     doc = dict(target_sha256=census.SHA, windows_total=len(windows), bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows), windows=windows)
-    return bytes(pool), json.dumps(doc, indent=2).encode() + b'\n'
+    return bytes(pool), json.dumps(doc, indent=2, sort_keys=True).encode() + b'\n'
 
 
 def check_keys(target, directory, control=False):
