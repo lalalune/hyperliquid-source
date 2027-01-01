@@ -1,5 +1,9 @@
 #!/bin/bash
 set -eu
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != negative ]; }; then
+    echo "usage: $0 <arg1> [negative]" >&2
+    exit 2
+fi
 p=$(dirname "$0")
 for mode in tag vectors; do
     dir=$1/$mode
