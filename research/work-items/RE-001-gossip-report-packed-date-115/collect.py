@@ -44,8 +44,9 @@ def native_rows(text,join_lock=False):
  return rows
 
 def imports(im):
- rel=next(s for s in im.ss if s['name']=='.rela.dyn')
- syms=next(s for s in im.ss if s['name']=='.dynsym');strings=next(s for s in im.ss if s['name']=='.dynstr')
+ rel=next((s for s in im.ss if s['name']=='.rela.dyn'),None)
+ syms=next((s for s in im.ss if s['name']=='.dynsym'),None);strings=next((s for s in im.ss if s['name']=='.dynstr'),None)
+ require(rel is not None and syms is not None and strings is not None,'missing ELF section')
  require(syms['size']%24==0 and rel['size']%24==0,'truncated symbols or relocations');found={}
  for o in range(rel['offset'],rel['offset']+rel['size'],24):
   a,info,add=struct.unpack_from('<QQq',im.b,o)
