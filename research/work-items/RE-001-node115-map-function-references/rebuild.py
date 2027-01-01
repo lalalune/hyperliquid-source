@@ -204,7 +204,7 @@ def check_archives(folder, image, docs):
                 new["prior_id"] = old["prior_id"]
 
         def names(doc):
-            return re.findall(r'17h[0-9a-f]{16}E(?:\.llvm\.\d+)?', json.dumps(doc))
+            return re.findall(r'17h[0-9a-f]{16}E(?:\.llvm\.\d+)?', json.dumps(doc, sort_keys=True))
 
         for old, new in zip(names(original), names(fresh), strict=True):
             if old != new:
