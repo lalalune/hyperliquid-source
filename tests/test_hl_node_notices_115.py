@@ -52,17 +52,17 @@ class HlNodeNotices(unittest.TestCase):
         packages = (out / 'PACKAGES').read_text().split()
         self.assertTrue(packages)
         for package in packages:
-            files = [p for p in (out / Path(package).name).rglob('*') if p.is_file()]
+            files = [p for p in sorted((out / Path(package).name).rglob('*')) if p.is_file()]
             self.assertTrue(files, package)
             for path in files:
                 source = ROOT / package / path.relative_to(out / Path(package).name)
                 self.assertEqual(path.read_bytes(), source.read_bytes())
-        self.assertTrue(list(out.glob('secp256k1-sys-*/depend/secp256k1/COPYING')))
+        self.assertTrue(list(sorted(out.glob('secp256k1-sys-*/depend/secp256k1/COPYING'))))
         self.assertEqual((out / 'LICENSE').read_bytes(), (ROOT / 'LICENSE').read_bytes())
 
         # Third-party packages the linker received from the Rust toolchain.
         rust = out / 'rust'
-        std = ''.join(p.read_text() for p in rust.glob('*.html'))
+        std = ''.join(p.read_text() for p in sorted(rust.glob('*.html')))
         for name in (PACKET / 'linked-std-packages.txt').read_text().split():
             if name == 'addr2line':
                 continue
@@ -83,7 +83,7 @@ class HlNodeNotices(unittest.TestCase):
         shipped = {}
         without_sources = {}
         for package in linked:
-            files = [p for p in (out / Path(package).name).rglob('*') if p.is_file()]
+            files = [p for p in sorted((out / Path(package).name).rglob('*')) if p.is_file()]
             read = {p: words(p.read_text(errors='replace')) for p in files}
             shipped[package] = ' '.join(read.values())
             without_sources[package] = ' '.join(t for p, t in read.items() if p.suffix not in ('.c', '.cc', '.h'))
