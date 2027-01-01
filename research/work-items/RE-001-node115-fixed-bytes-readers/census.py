@@ -301,6 +301,7 @@ def build_delta(records, bodies_sha, census_sha):
     src, ev = ((PACKET/x).relative_to(ROOT).as_posix() for x in ("bodies.bin", "census.json"))
     windows = []
     for i, r in enumerate(records):
+        require(r["end"] > r["start"], "empty extent")
         w = dict(id=prefix() + f"{r['start']:x}", target="node115", component=r["component"])
         if r["dependency"]:
             w["dependency"] = r["dependency"]
