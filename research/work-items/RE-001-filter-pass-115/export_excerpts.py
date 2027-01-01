@@ -26,7 +26,8 @@ def main():
             ["objdump", "-d",
              "--start-address=%#x" % start, "--stop-address=%#x" % stop,
              "work/hl-node-115.bin"],
-            capture_output=True, text=True, check=True)
+            capture_output=True, text=True, check=True,
+            cwd=os.path.abspath(os.path.join(HERE, "..", "..", "..")))
         with open(os.path.join(outdir, name), "w") as f:
             f.write(proc.stdout)
         print("wrote", name)
