@@ -229,7 +229,7 @@ def self_test():
     expect_reject('duplicate JSON key', lambda: loads(b'{"a": 1, "a": 2}'))
 
     def gate_flip():
-        comps = json.loads(json.dumps(progress['components']))
+        comps = json.loads(json.dumps(progress['components'], sort_keys=True))
         next(iter(comps.values()))['gates']['identity'] ^= True
         changed = measure({**progress, 'components': comps}, coverage, target)
         require(changed['gates_true'] == base['gates_true'], 'flipped gate changes the count')
