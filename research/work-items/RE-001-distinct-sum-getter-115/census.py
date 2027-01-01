@@ -65,8 +65,8 @@ def main():
         rela_hits = []
         for off, size in [(0x6BE8, 0x163CC8), (0x16A8B0, 0x1A10)]:
             for i in range(off, off + size, 24):
-                _, _, addend = struct.unpack_from("<QQq", data, i)
-                if addend == target:
+                _, info, addend = struct.unpack_from("<QQq", data, i)
+                if addend == target and (info & 0xFFFFFFFF) == 8:
                     rela_hits.append(hex(i))
         result[hex(target)] = {
             "direct_calls": scan_branch(text, 0xE8, target),
