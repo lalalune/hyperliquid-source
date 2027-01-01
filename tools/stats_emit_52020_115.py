@@ -65,6 +65,8 @@ class TempString:
 
 
 def _is_null_field(value):
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     # The +0x548 slot is a qword pointer: a plain integer 0 (or
     # 2**64 wrapping to it) is the null that returns at once,
     # exactly like None. Opaque tokens stay live.
