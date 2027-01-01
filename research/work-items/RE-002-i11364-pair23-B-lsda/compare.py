@@ -108,7 +108,7 @@ def compare(build, original, image):
 def baseline(root, wave, key):
     deps = root / f"w{wave}/x86_64-unknown-linux-gnu/release/deps"
     crate = f"node_runtime_wave{wave}_harness"
-    objs = [u.Object(p.read_bytes()) for p in deps.glob(f"{crate}-*.{crate}.*.rcgu.o")
+    objs = [u.Object(p.read_bytes()) for p in sorted(deps.glob(f"{crate}-*.{crate}.*.rcgu.o"))
             if SYMBOLS[key] in p.read_bytes()]
     hits = [obj for obj in objs if any(SYMBOLS[key] in n.encode()
                                       for names, *_ in obj.functions() for n in names)]
