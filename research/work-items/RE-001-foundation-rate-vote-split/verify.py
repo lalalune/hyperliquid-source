@@ -296,7 +296,7 @@ def stable_export(data):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--builds', nargs=4, type=Path)
     parser.add_argument('--rows', type=Path)
     parser.add_argument('--write', action='store_true')
