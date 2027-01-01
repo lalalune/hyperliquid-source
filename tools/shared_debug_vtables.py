@@ -62,6 +62,25 @@ research/work-items/RE-005-node115-shared-debug-vtables/.
 
 from __future__ import annotations
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import re
@@ -661,14 +680,14 @@ def analyze(data: bytes) -> dict:
         for s in sites:
             kind_totals[s["kind"]] = kind_totals.get(s["kind"], 0) + 1
             if s["kind"] == "panic":
-                wmsg, wfile, wline = EXPECTED_PANICS[int(s["site"], 16)]
+                wmsg, wfile, wline = EXPECTED_PANICS[_strict_int_base16(s["site"])]
                 require(s["message"] == wmsg
                         and s["location"] == {"file": wfile,
                                               "line": wline},
                         f"panic args at {s['site']} drifted")
             if s["kind"] == "field_accessor":
                 require(s["field_offset"]
-                        == EXPECTED_FIELD_OFFSETS[int(s["site"], 16)],
+                        == EXPECTED_FIELD_OFFSETS[_strict_int_base16(s["site"])],
                         f"field offset at {s['site']} drifted")
         if drop not in drop_records:
             dlen2 = fdes[drop]["bytes"]
@@ -813,7 +832,7 @@ def objdump(data: bytes, start: int, size: int) -> bytes:
 def export_bodies(data: bytes, records: dict) -> dict[str, tuple[int, int]]:
     out: dict[str, tuple[int, int]] = {}
     for d in records["drops"]:
-        start = int(d["start"], 16)
+        start = _strict_int_base16(d["start"])
         out[f"drop_{start:x}"] = (start, d["bytes"])
     out["method_stub"] = (METHOD_STUB, 6)
     out["method_body"] = (METHOD_BODY, records["method"]["body_bytes"])
