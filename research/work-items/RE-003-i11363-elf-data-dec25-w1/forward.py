@@ -207,7 +207,7 @@ class Build:
                     if not self.static(o, s, base): continue
                     rows = []
                     for at, c in slots:
-                        by = sorted(c, key=lambda x: abs(x - a))
+                        by = sorted(c, key=lambda x: (abs(x - a), x))
                         d1, d2 = abs(by[0] - a), abs(by[1] - a) if len(by) > 1 else 1 << 40
                         if d1 > 4096 or d2 < 16 * max(d1, 1): rows = None; break
                         rows.append((base + at, by[0], a, field, d1, d2, len(addrs)))
