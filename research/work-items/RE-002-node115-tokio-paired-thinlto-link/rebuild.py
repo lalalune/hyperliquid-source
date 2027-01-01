@@ -79,7 +79,7 @@ def rebuild(args):
         rec["previous"] = dict(index=index, placed=placed, sha256=digest(seen),
                                equal_bytes=sum(a == b for a, b in zip(image, seen)))
     require(sum(r["previous"]["index"] is not None for r in report["records"]) == 7, "predecessors")
-    images["linked-comparison.json"] = (json.dumps(report, separators=(",", ":"))+"\n").encode()
+    images["linked-comparison.json"] = (json.dumps(report, separators=(",", ":"), sort_keys=True)+"\n").encode()
     return images
 
 
