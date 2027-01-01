@@ -38,6 +38,9 @@ def normalize(text):
 
 
 def main():
+    lo, hi = FDE_RANGES[0].split("..")
+    if (int(lo, 16), int(hi, 16)) != (int(ROUTINES[0][1], 16), int(ROUTINES[0][2], 16)):
+        raise ValueError("routine FDE does not match routine window")
     outdir = sys.argv[1] if len(sys.argv) > 1 else HERE
     for name, start, stop in ROUTINES:
         out = subprocess.run(
