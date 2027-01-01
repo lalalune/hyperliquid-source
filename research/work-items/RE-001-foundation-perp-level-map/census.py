@@ -29,6 +29,8 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 def edges(json_map, side):
+    if side not in (0, 1):
+        raise ValueError('unknown side: %r' % (side,))
     if not json_map:
         return l.destinations(l.MAP, (0x1b31cf0, 0x1b28c80)[side], side)
     reader = (0x1dbc350, 0x1dbb2f0)[side]
