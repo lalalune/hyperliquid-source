@@ -524,7 +524,7 @@ def main() -> int:
     blob_path = PACKET_DIR / "placed.bin"
     if args.write:
         blob_path.write_bytes(blob1)
-        comp_path.write_text(json.dumps(comp1, indent=2) + "\n", encoding="utf-8")
+        comp_path.write_text(json.dumps(comp1, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if args.check:
         if blob_path.read_bytes() != blob1:
             raise RuntimeError("placed.bin mismatch against rebuild")
