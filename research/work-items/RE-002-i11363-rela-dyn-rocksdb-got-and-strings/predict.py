@@ -289,10 +289,10 @@ def main():
         summary["windows"] = len(windows)
         (HERE / "relocations.tsv").write_text(tsv)
         (HERE / "rela.bin").write_bytes(blob)
-        (HERE / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+        (HERE / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
         shard_doc = {"schema_version": 1, "windows": [], "data_windows": windows}
-        (ROOT / SHARD).write_text(json.dumps(shard_doc, indent=2) + "\n")
-        print(json.dumps(summary, indent=2))
+        (ROOT / SHARD).write_text(json.dumps(shard_doc, indent=2, sort_keys=True) + "\n")
+        print(json.dumps(summary, indent=2, sort_keys=True))
     elif args.check:
         check(node)
     elif args.self_test:
