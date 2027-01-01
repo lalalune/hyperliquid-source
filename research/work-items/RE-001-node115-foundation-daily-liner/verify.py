@@ -255,7 +255,7 @@ if __name__ == "__main__":
     print(len(report["rechecked"]), "supporting bodies rechecked, no additional credit")
     if args.controls:
         controls(image, funcs)
-    for filename, content in [("records.json", json.dumps(report, indent=2)+"\n"),
+    for filename, content in [("records.json", json.dumps(report, indent=2, sort_keys=True)+"\n"),
                               ("rebuilt.hex", body.hex()+"\n")]:
         path = HERE / filename
         if args.save:
