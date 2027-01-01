@@ -362,7 +362,7 @@ def generate(deps_dir: Path):
         },
         "external_witnesses": ext_checks,
     }
-    (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    (HERE / "evidence.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
         f"Generated {HERE.name}: {res['bytes']} B exact extent, "
         f"{res['raw_equal_bytes']}/{res['bytes']} raw-equal, "
