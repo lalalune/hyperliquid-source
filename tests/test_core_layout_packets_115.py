@@ -13,7 +13,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ITEMS / "RE-002-i3929-core-sort-layouts
 from byte_progress import compare, load_registry
 import layout_match
 
-PACKETS = sorted(p.parent for p in ITEMS.glob("RE-002-i3929-core-*/packet.json"))
+PACKETS = sorted(p.parent for p in sorted(ITEMS.glob("RE-002-i3929-core-*/packet.json")))
 
 
 class CoreLayoutPackets(unittest.TestCase):
