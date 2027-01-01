@@ -44,7 +44,7 @@ class RmpWriteSint(unittest.TestCase):
             Path(d, "bodies.bin").write_bytes(body)
             doc = json.loads(Path(d, "census.json").read_text())
             doc["windows"][0]["body_sha256"] = hashlib.sha256(body).hexdigest()
-            Path(d, "census.json").write_text(json.dumps(doc))
+            Path(d, "census.json").write_text(json.dumps(doc, sort_keys=True))
             p = verify(d)
             self.assertNotEqual(p.returncode, 0)
             self.assertIn("AssertionError", p.stderr)
