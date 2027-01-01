@@ -32,7 +32,7 @@ for off,(_,name,slot,addr) in refs[finish].items():
     print(name,hex(slot),hex(start),hex(end),sha(at(im,start,end-start)))
 
 def extract(folder):
-    (path,)=folder.glob("main.main.*.o")
+    (path,)=sorted(folder.glob("main.main.*.o"))
     obj=Object(path.read_bytes())
     (scan,)=[s for s in obj.functions if '9discovery4scan17' in s]
     (edge,)=[e for e in obj.edges(scan) if '8grow_one17' in e[3][0]]
