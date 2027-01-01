@@ -253,7 +253,7 @@ if __name__ == "__main__":
     parser.add_argument("--save", action="store_true")
     args = parser.parse_args()
     doc, code = verify(load_image(), args.directory)
-    for filename, content in [("records.json", (json.dumps(doc, indent=2)+"\n").encode()),
+    for filename, content in [("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()),
                               ("bodies.bin", code),
                               ("table.bin", bytes.fromhex(doc["bindings"][13]["cleanup"]["source_hex"]))]:
         path = HERE / filename
