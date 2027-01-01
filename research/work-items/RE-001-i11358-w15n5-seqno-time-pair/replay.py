@@ -100,7 +100,7 @@ def main():
         require(len(rows)==len(cases),'output cardinality')
         for n,(_,expected) in enumerate(gold): require(rows[n]==expected,'golden '+str(n))
         print('Offline cases:',len(cases),'output sha256:',digest(reference.encode()))
-        print('Golden outcomes:',json.dumps(rows[:len(gold)]))
+        print('Golden outcomes:',json.dumps(rows[:len(gold)], sort_keys=True))
         # Real compiled negative controls, not a bypassed comparator.
         source=(P/'candidate.rs').read_text()
         mutants={
