@@ -335,6 +335,8 @@ def _hexbytes(value, what):
 
 
 def _data(value, what='data', exact=False):
+    if type(exact) is not bool:
+        raise TypeError('flag field is not an exact boolean')
     if exact:
         if type(value) is not bytes:
             raise ValueError('expected exact bytes %s' % what)
