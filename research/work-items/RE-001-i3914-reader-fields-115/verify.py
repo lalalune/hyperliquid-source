@@ -103,6 +103,7 @@ def history():
     seen = defaultdict(dict)
     with lzma.open(AUDIT/'findings.tsv.xz', 'rt') as f:
         for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+            require(int(r['field']) not in seen[r['window']], 'duplicate history field')
             seen[r['window']][int(r['field'])] = r['class']
     return seen
 
