@@ -339,7 +339,7 @@ def main(folder, write):
     extra = support(folder / "single", md, fdes, read, ptr, image)
     result = dict(support=extra, target_sha256=c.DIGEST, records=records, relative_bindings=bindings,
                   locations=descriptors, source_differences=diff)
-    for file, payload in [("records.json", (json.dumps(result, indent=2)+"\n").encode()), ("bodies.bin", raw)]:
+    for file, payload in [("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", raw)]:
         if write:
             (HERE / file).write_bytes(payload)
         assert (HERE / file).read_bytes() == payload
