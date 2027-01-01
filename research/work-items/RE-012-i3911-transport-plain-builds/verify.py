@@ -117,7 +117,7 @@ def archive(path):
 
 
 def collect(name, folder, again=False):
-    paths = sorted(p for p in Path(folder).rglob('*.o') if 'no-opt' not in p.name)
+    paths = sorted(p for p in sorted(Path(folder).rglob('*.o')) if 'no-opt' not in p.name)
     objects = [Elf(b) for b in (p.read_bytes() for p in paths) if b[:4] == b'\x7fELF' and struct.unpack_from('<HH', b, 16) == (1, 62)]
     wanted = {s[0] for e in objects for s in e.symbols(2) if s[0] and not s[2]}
     lib = Path(subprocess.run(['rustc', '+1.95.0', '--print', 'sysroot'], capture_output=True, text=True, check=True).stdout.strip())
