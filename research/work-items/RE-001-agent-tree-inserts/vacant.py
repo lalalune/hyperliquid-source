@@ -159,7 +159,7 @@ def main():
     for gap in a["unmatched"]:
         print(hex(gap["start"]), gap["target_size"], "target", gap["compiled_size"], "linked",
               gap.get("raw", "unaligned"), "raw")
-    data = (json.dumps(a, indent=2)+"\n").encode()
+    data = (json.dumps(a, indent=2, sort_keys=True)+"\n").encode()
     out = trees.HERE / "vacant.json"
     if args.write:
         out.write_bytes(data)
