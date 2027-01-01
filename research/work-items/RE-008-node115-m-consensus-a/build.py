@@ -11,7 +11,7 @@ def deps(out,p):
     for pkg in tomllib.loads((p/"Cargo.lock").read_text())["package"]:
         if "source" in pkg:
             name=pkg["name"]+"-"+pkg["version"]
-            path=next(Path("src").glob("*/vendor/"+name)).resolve()
+            path=next(sorted(Path("src").glob("*/vendor/"+name))).resolve()
             with config.open("a") as f: print(pkg["name"],'= { path = "'+str(path)+'" }',file=f)
     subprocess.run(["cargo","+1.95.0","update","--offline","-p","tikv-jemallocator"],cwd=p,check=True)
     subprocess.run(["cargo","+1.95.0","build","--offline","--locked","--release","--workspace","--target-dir",target,"-j2"],cwd=p,check=True)
