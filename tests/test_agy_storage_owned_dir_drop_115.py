@@ -52,7 +52,7 @@ class AgyStorageOwnedDirDrop115Test(unittest.TestCase):
                     "windows": [],
                     "shards": ["research/byte-windows/agy-storage-owned-dir-drop.json"],
                 }
-                json.dump(mini, tf)
+                json.dump(mini, tf, sort_keys=True)
                 tmp_rel = Path(tf.name).relative_to(ROOT).as_posix()
             try:
                 comps = json.loads((ROOT / "research/components.json").read_text())["components"]
