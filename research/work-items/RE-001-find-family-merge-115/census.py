@@ -112,13 +112,18 @@ def load_fdes(binary):
 def main():
     fdes = load_fdes(BINARY)
     starts = [s for s, _ in fdes]
+    max_ends = []
+    for _, e in fdes:
+        max_ends.append(max(e, max_ends[-1]) if max_ends else e)
 
     def enclosing(addr):
         i = bisect.bisect_right(starts, addr) - 1
-        if i < 0:
-            return None
-        s, e = fdes[i]
-        return (s, e) if s <= addr < e else None
+        while i >= 0 and max_ends[i] > addr:
+            s, e = fdes[i]
+            if s <= addr < e:
+                return (s, e)
+            i -= 1
+        return None
 
     out = subprocess.run(
         ["objdump", "-d", "--no-show-raw-insn", str(BINARY)],
