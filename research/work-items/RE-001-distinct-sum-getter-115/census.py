@@ -64,6 +64,8 @@ def main():
             start = j + 1
         rela_hits = []
         for off, size in [(0x6BE8, 0x163CC8), (0x16A8B0, 0x1A10)]:
+            if size % 24 or off + size > len(data):
+                raise ValueError("rela extent")
             for i in range(off, off + size, 24):
                 _, _, addend = struct.unpack_from("<QQq", data, i)
                 if addend == target:
