@@ -60,6 +60,8 @@ def _exact_entry(entry):
 
 
 def _exact_dict(value, what, allowed):
+    if allowed is not None and type(allowed) is not set:
+        raise TypeError('record is not an exact set')
     if type(value) is not dict or any(
             type(key) is not str for key in value) or not (
             set(value) <= allowed):
