@@ -113,7 +113,7 @@ base=dict(label="withdrawal_stake",target_sha256=digest,va=hex(va),
           compiler_offset=0,target_offset=0)
 print(json.dumps(dict(base,size=len(target_body),compiler_size=len(body),
       target_body_sha256=sha(target_body),compiler_sha256=sha(body),
-      raw_equal=body==target_body,compiler_hex=body.hex())))
+      raw_equal=body==target_body,compiler_hex=body.hex()), sort_keys=True))
 assert len(target_body)==374
 assert len(body)!=len(target_body)
 length=0x4351e23-va
@@ -124,4 +124,4 @@ corrupt[-1]^=1
 assert corrupt!=target_body[:length]
 print(json.dumps(dict(base,label="withdrawal_stake iterator dispatch prefix",
       size=length,compiler_size=length,raw_equal=True,compiler_hex=body[:length].hex(),
-      compiler_sha256=sha(body[:length]),corruption_rejected=True)))
+      compiler_sha256=sha(body[:length]),corruption_rejected=True), sort_keys=True))
