@@ -173,7 +173,7 @@ def main():
     import capstone, elftools
     versions.update(capstone=capstone.__version__,pyelftools=elftools.__version__)
     report={'tools':versions,'target':SHA,'start':hex(START),'end':hex(END),'builds':results,'helper_validation':helpers,'byte_controls':1090,'relocation_controls':13,'boundary_controls':2,'masks':[]}
-    (out/'comparison.json').write_text(json.dumps(report,indent=2)+'\n')
+    (out/'comparison.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n')
     lines=['Target SHA256 '+SHA, 'Coordinates: unrebased ELF virtual addresses; PT_LOAD maps file offsets.', 'FDE '+json.dumps(fdes[START],sort_keys=True), 'body_sha256 '+sha(body)]
     offsets={b['offset'] for b in record['bindings']}
     for i in instructions:
