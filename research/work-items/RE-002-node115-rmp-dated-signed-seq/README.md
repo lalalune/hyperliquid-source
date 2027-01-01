@@ -81,7 +81,7 @@ The callees with another body are tied to the node only by their place in the ca
 - `Time`: only its place as first tuple element (`+0x0`, second element at `+0x10`) and the shared element writer `0x41cfae0` reach this function.
 - The configuration type argument of the serializer leaves no trace in this function; the matched instance is the one of `rmp_serde::to_vec`.
 - `WireHolder`, the extra `(Time, u64)` list and the unit count select a build with the node's inlining decisions. They are not claims about the node's types or build.
-- Still uncovered in `0x4129000..0x41d6000`: `0x4129620`, `0x413a030`, `0x416c890`, `0x41c1700`.
+- Still uncovered in `0x4129000..0x41d6000` on this base: `0x4129620`, `0x413a030`, `0x416c890`, `0x41c1700`, and `0x417d5a0`, which is pending in PR #135341.
 
 ## Reproduce
 
