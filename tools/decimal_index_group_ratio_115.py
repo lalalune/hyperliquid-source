@@ -46,6 +46,8 @@ def _exact_int(name, value):
     it displays) is not such a field value, so reject it instead of
     silently computing with the spelling.
     """
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     if type(value) is not int:
         raise ValueError("%s must be an exact int" % name)
     return value
