@@ -35,7 +35,7 @@ def build(source, flags=FLAGS):
         folder = Path(td)
         (folder / "enc.rs").write_text(source)
         subprocess.run(["rustc", "+1.95.0", *flags, "enc.rs"], cwd=folder, check=True)
-        for obj in folder.glob("*.o"):
+        for obj in sorted(folder.glob("*.o")):
             with obj.open("rb") as f:
                 elf = ELFFile(f)
                 section = elf.get_section_by_name(".text." + NAME)
