@@ -94,7 +94,7 @@ def build():
     (HERE / "bodies.bin").write_bytes(blob)
     rustc = subprocess.run(["rustc", "+1.95.0", "-V"], capture_output=True, text=True).stdout.strip()
     meta = {"rustc": rustc, "profile": "release, opt-level 3, overflow-checks, ThinLTO, codegen-units 1, -C save-temps", "bodies": recs}
-    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1) + "\n")
+    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")
     print("bodies", len(recs), "bytes", len(blob))
 
 
@@ -151,7 +151,7 @@ def match(register):
                "layouts": len({(r["kind"], r["field_offset"], r["element_size"]) for r in records}), "compiled_layouts": len(bodies), "rejected_on_destination": len(rejected)}
     out = {"schema_version": 1, "work_item": "RE-001", "target": ELF, "target_sha256": SHA, "canonical": CANON,
            "summary": summary, "records": records, "rejected": rejected, "captured_binary_executed": False}
-    (HERE / "windows.json").write_text(json.dumps(out, indent=1) + "\n")
+    (HERE / "windows.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
     if register:
         ev = str(HERE / "windows.json"); ws = []
         for i, r in enumerate(records):
@@ -167,12 +167,12 @@ def match(register):
                        "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
                        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same element size",
                        "evidence": ev, "relocations": {"path": ev, "pointer": ["records", i, "relocations"]}})
-        Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False) + "\n")
+        Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
         if SHARD not in reg["shards"]: reg["shards"].append(SHARD)
         reg["evidence_sha256"][ev] = hashlib.sha256((HERE / "windows.json").read_bytes()).hexdigest()
         reg["evidence_sha256"][str(HERE / "bodies.bin")] = hashlib.sha256(blob).hexdigest()
-        Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
-    print(json.dumps(summary, indent=1))
+        Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
+    print(json.dumps(summary, indent=1, sort_keys=True))
 
 
 if "--generate" in sys.argv: generate()
