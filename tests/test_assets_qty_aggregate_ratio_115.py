@@ -93,7 +93,7 @@ class AssetsQtyAggregateRatioTest(unittest.TestCase):
             off = next(k for k in range(w['end'] - w['start']) if k not in masked)
             bad = bytearray(self.bodies)
             bad[w['source']['offset'] + off] ^= 0xff
-            doc = json.loads(json.dumps(self.doc))
+            doc = json.loads(json.dumps(self.doc, sort_keys=True))
             doc['summary']['bodies_bin_sha256'] = self.census.sha(bytes(bad))
             for x in doc['windows']:
                 if x['source']['offset'] == w['source']['offset']:
@@ -109,7 +109,7 @@ class AssetsQtyAggregateRatioTest(unittest.TestCase):
         self.assertEqual(got, [(0x22f0280, 0x22f046a, 7), (0x5afb3b0, 0x5afb59a, 7)])
 
     def test_shifted_fde_bounds_fail(self):
-        doc = json.loads(json.dumps(self.doc))
+        doc = json.loads(json.dumps(self.doc, sort_keys=True))
         doc['windows'][0]['start'] += 1
         with self.assertRaises(ValueError):
             self.census.verify(doc=doc, bodies=self.bodies, quiet=True)
@@ -133,7 +133,7 @@ class AssetsQtyAggregateRatioTest(unittest.TestCase):
             reg_path = Path(td) / 'byte-windows.json'
 
             def replay():
-                reg_path.write_text(json.dumps(staged), encoding='utf-8')
+                reg_path.write_text(json.dumps(staged, sort_keys=True), encoding='utf-8')
                 return byte_progress.load_coverage(ROOT, reg_path.relative_to(ROOT).as_posix(), components)
 
             historical = replay()['windows']
