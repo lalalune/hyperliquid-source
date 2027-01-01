@@ -119,6 +119,8 @@ def data(t, objects, obj, sym, dest):
 
 
 def visitor(objects, codec):
+    if codec not in ("MessagePack", "Content JSON", "Content MessagePack", "JSON"):
+        raise ValueError('unknown codec: %r' % (codec,))
     words = ["Unvalidated", "Coin", "Option", "MapVisitor", "visit_map",
              "rmp_serde" if "MessagePack" in codec else "serde_json",
              "MapDeserializer" if "Content" in codec else "MapAccess"]
