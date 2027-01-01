@@ -277,7 +277,7 @@ def main():
                writer=result, prior_caller=parent, focused_fdes=list(frames.values()),
                registry={hex(k): v["id"] for k, v in windows.items()}, dynamic_slots=slots,
                bounded_xrefs=xrefs, unique_text_matches=[writer], controls_rejected=tests)
-    for out, content in [(path, json.dumps(doc, indent=2) + "\n"),
+    for out, content in [(path, json.dumps(doc, indent=2, sort_keys=True) + "\n"),
                          (P / "target.asm", "\n".join(asm) + "\n")]:
         if args.write:
             out.write_text(content)
