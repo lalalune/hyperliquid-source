@@ -13,6 +13,7 @@ class View:
    if addr and addr<=va<addr+n:return off+va-addr
   raise ValueError(hex(va))
  def read(self,va,n):
+  if n<0 or not any(addr and addr<=va and va+n<=addr+sz for addr,off,sz in self.sections.values()):raise ValueError('read crosses section end %#x+%#x'%(va,n))
   p=self.offset(va);return self.b[p:p+n]
  def fde(self,va):
   addr,off,n=self.sections['.eh_frame_hdr'];count=struct.unpack_from('<I',self.b,off+8)[0];lo=0;hi=count
