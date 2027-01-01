@@ -162,5 +162,5 @@ def main():
         'facts':facts,'calls':calls,'local_cfg_edges':branches,
         'producer_slot':relocation(0x64e74f0),
         'instruction_corruptions_rejected':len(facts),
-        'scope':'Static instruction pins and local CFG; no execution or emulation; no code identity claim.'},indent=2))
+        'scope':'Static instruction pins and local CFG; no execution or emulation; no code identity claim.'},indent=2, sort_keys=True))
 if __name__=='__main__':main()
