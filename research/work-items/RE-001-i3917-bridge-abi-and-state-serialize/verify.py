@@ -41,6 +41,9 @@ def parse_obj(path: Path):
             'idx': i, 'name_off': sh_name, 'type': sh_type, 'flags': sh_flags,
             'offset': sh_offset, 'size': sh_size, 'info': sh_info, 'entsize': sh_entsize,
         })
+    for s in shs:
+        if s['type'] != 8 and s['offset'] + s['size'] > len(d):
+            raise ValueError('truncated section')
     st = shs[e_shstrndx]
     strtab = d[st['offset']:st['offset'] + st['size']]
     for s in shs:
