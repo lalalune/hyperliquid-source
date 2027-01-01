@@ -119,7 +119,7 @@ class AccountReports(unittest.TestCase):
         with self.assertRaises(ValueError):
             v.place(self.writer, o.WRITER, other["fields"])
         report = paths.compare(self.writer, other["fields"], other["application"])
-        self.assertEqual(json.loads(json.dumps(report)), other)
+        self.assertEqual(json.loads(json.dumps(report, sort_keys=True)), other)
         for key, n, jumps, opens in (("application", 799, 103, 2), ("node", 789, 105, 4)):
             x = other[key]
             self.assertEqual((x["instructions"], len(x["branches"]), x["paths"]), (n, jumps, 31))
