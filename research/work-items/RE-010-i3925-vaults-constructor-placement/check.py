@@ -117,7 +117,7 @@ def main():
     record = dict(target_sha256=v.TARGET_SHA256, start=ctor, end=ctor+1253, symbol=name,
                   source_sha256=v.sha(body), placed_sha256=v.sha(code), before=before, after=len(code),
                   fields=fields, choices=choices, predictions=dest, frame=fdes[ctor], unwind=unwind)
-    for key, value in [('records.json', (json.dumps(record, indent=1)+'\n').encode()), ('placed.bin', code)]:
+    for key, value in [('records.json', (json.dumps(record, indent=1, sort_keys=True)+'\n').encode()), ('placed.bin', code)]:
         if args.write:
             (HERE/key).write_bytes(value)
         assert (HERE/key).read_bytes() == value
