@@ -174,8 +174,8 @@ def main():
                    cross_tab=[dict(cfa_bases=k[0], saved_rbp=k[1], fdes=v) for k, v in sorted(cross.items())],
                    projection_matches=len(gnu), corruption_controls=corruption, samples=samples,
                    raw={p.name:dict(bytes=p.stat().st_size, sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in sorted(native.iterdir()) if p.is_file()})
-    (output / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
-    print(json.dumps({k:v for k,v in summary.items() if k not in ('samples', 'raw')}, indent=2))
+    (output / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')
+    print(json.dumps({k:v for k,v in summary.items() if k not in ('samples', 'raw')}, indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
