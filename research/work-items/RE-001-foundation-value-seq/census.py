@@ -75,6 +75,8 @@ CASES.update({v: d[2] for v, d in OUTER.items()})
 
 
 def model_type(start):
+    if start not in READERS and start not in DROPS and start not in OUTER:
+        raise ValueError('unknown model_type start: %#x' % start)
     reader = DROPS[start][3] if start in DROPS else start
     if start in OUTER:
         reader = OUTER[start][3]
