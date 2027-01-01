@@ -86,11 +86,12 @@ def scan_lea(data: bytes, target: int) -> list[int]:
         i = seg.find(b"\x8d", i)
         if i < 0:
             break
-        if i >= 1 and seg[i - 1] in (0x48, 0x49, 0x4C, 0x4D) and i + 7 <= len(seg):
+        rex = i >= 1 and seg[i - 1] in (0x48, 0x49, 0x4C, 0x4D)
+        if i + 6 <= len(seg):
             if seg[i + 1] & 0xC7 == 0x05:  # mod=00, rm=101 RIP-relative
                 rel = struct.unpack_from("<i", seg, i + 2)[0]
-                site = TEXT_VA + i - 1
-                if site + 7 + rel == target:
+                site = TEXT_VA + i - (1 if rex else 0)
+                if site + (7 if rex else 6) + rel == target:
                     hits.append(site)
         i += 1
     return hits
