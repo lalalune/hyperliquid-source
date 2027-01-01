@@ -88,6 +88,8 @@ def _encode_handle_pair(handle, name):
     type on the target's two-qword BlockHandle. This preserves support
     for bytes, dict keys, named tuples and generators.
     """
+    if type(handle) in (str, bytes, bytearray, dict, set, frozenset):
+        raise TypeError('record is not an exact pair of fields')
     try:
         offset, size = handle
     except (TypeError, ValueError) as exc:
