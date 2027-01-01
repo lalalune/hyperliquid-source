@@ -244,7 +244,7 @@ def main():
               f"{len(obj.unwind(name))} bytes of unwind instructions equal, {rejected} bit flips rejected")
         for r in rows:
             print(f"  +{r['offset']:#05x} -> {r['target_destination']:#x} {r['check']}")
-    inputs = sorted(p for p in (HERE / 'harness').rglob('*') if p.is_file())
+    inputs = sorted(p for p in sorted((HERE / 'harness').rglob('*')) if p.is_file())
     doc = json.dumps(dict(node_sha256=SHA, builds={n: f'RUSTFLAGS="{FLAGS}" ' + ' '.join(CARGO + BUILD + w) for n, w in BUILDS.items()}, records=records,
                           inputs={p.relative_to(HERE / 'harness').as_posix(): sha(p.read_bytes()) for p in inputs}),
                      indent=1).encode() + b'\n'
