@@ -23,6 +23,8 @@ def _pointer(name, value):
     sized-delete length); a qword pointer field holds an exact
     integer, as the buffer-inner sibling model (0x5d58ed0) reads it.
     """
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     if type(value) is not int:
         raise ValueError("%s must be a qword pointer" % name)
     return value & MASK64
