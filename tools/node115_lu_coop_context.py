@@ -1732,7 +1732,7 @@ def main():
                 fail(f"Location 0x{slot_va:x} file mismatch")
             end = data.find(b"\0", fptr)
             if end < 0 or not data[fptr:end].decode(
-                    errors="replace").endswith(suffix):
+                    errors="strict").endswith(suffix):
                 fail(f"Location 0x{slot_va:x} file mismatch")
 
         # Census byte-scans over .text, exact site lists.
