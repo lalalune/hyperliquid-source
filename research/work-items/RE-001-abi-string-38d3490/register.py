@@ -10,6 +10,9 @@ from register_census_delta import register
 
 
 def main():
+    if len(sys.argv) != 1:
+        print("usage: register.py", file=sys.stderr)
+        raise SystemExit(2)
     index = ROOT / 'research/byte-windows.json'
     shard = 'research/byte-windows/fp-l1-shared.json'
     before = json.loads(index.read_text())
