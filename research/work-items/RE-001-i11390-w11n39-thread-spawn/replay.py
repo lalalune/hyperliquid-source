@@ -150,4 +150,4 @@ report=dict(task='RE-001 #11390 #3929',target_sha256=SHA,base='d448906aa8ddf1433
  two_build_identical=True,comparison=comparison,semantic_mutation_tests=semantic_controls,
  instructions=[f'{x.address:#x} {x.bytes.hex()} {x.mnemonic} {x.op_str}' for x in ins],
  limits=['No target or builder execution','No whole-function byte equality','Opaque handle words and capture','Builder body and concrete closure types not reconstructed','No numerical credit or gate changes'])
-print(json.dumps(report,indent=2))
+print(json.dumps(report,indent=2, sort_keys=True))
