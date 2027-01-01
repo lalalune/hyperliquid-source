@@ -35,7 +35,7 @@ class NodeConfigWatcherTests(unittest.TestCase):
         self.assertEqual(verify.as_recorded(self.computed, self.rec), self.rec)
         # Only a name the record lacked may be new; a changed name or referent still differs.
         for key in ('label', 'ref'):
-            changed = json.loads(json.dumps(self.computed))
+            changed = json.loads(json.dumps(self.computed, sort_keys=True))
             row = next(r for r in changed['refs'] if r.get('label') and r['ref'] == '0x26a3270')
             row[key] = 'other'
             self.assertNotEqual(verify.as_recorded(changed, self.rec), self.rec)
