@@ -13,6 +13,25 @@ them (grand_a path), and the seven FDEs that hold the twelve
 indirect call sites into the grand_b_caller FDE (grand_b path),
 without executing the captured code.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import bisect
 import hashlib
@@ -394,7 +413,7 @@ def rip_relative_refs(data, target):
                                       'kind': 'mov' if op == b'\x8b' else 'lea',
                                       'encoding': pat.hex()})
                     idx = blob.find(pat, idx + 1)
-    return sorted(found, key=lambda r: int(r['site'], 16))
+    return sorted(found, key=lambda r: _strict_int_base16(r['site']))
 
 
 def raw_occurrences(data, va):
@@ -504,7 +523,7 @@ def analyze(data):
         raise ValueError('grand_b_caller slot site set mismatch')
     for site, role in slot_sites.items():
         start, end = OWNERS[role]
-        if not (start <= int(site, 16) < end):
+        if not (start <= _strict_int_base16(site) < end):
             raise ValueError(f'slot site {site} is not inside {role}')
     # Raw VA occurrences: each wrapper start occurs exactly once in
     # the file, as a stored qword; ga_a3 and ga_a5 occur nowhere as
@@ -921,7 +940,7 @@ def generate(binary, output):
     eh = next(s for s in sections(data) if s['name'] == '.eh_frame')
 
     def record(line):
-        off, size = int(line.split()[0], 16), int(line.split()[1], 16)
+        off, size = _strict_int_base16(line.split()[0]), _strict_int_base16(line.split()[1])
         raw = data[eh['offset'] + off:eh['offset'] + off + size + 4]
         return {'va': hex(eh['address'] + off), 'bytes_hex': raw.hex()}
 
