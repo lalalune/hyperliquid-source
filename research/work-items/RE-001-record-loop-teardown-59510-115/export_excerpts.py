@@ -36,6 +36,8 @@ def normalize(text):
 
 
 def main():
+    if len(sys.argv) > 2:
+        raise ValueError("usage: export_excerpts.py [outdir]")
     outdir = sys.argv[1] if len(sys.argv) > 1 else HERE
     out = subprocess.run(
         ["objdump", "-d", "--start-address=0x5d59510",
