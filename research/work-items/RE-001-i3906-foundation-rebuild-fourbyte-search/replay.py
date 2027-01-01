@@ -19,6 +19,8 @@ def digest(data): return hashlib.sha256(data).hexdigest()
 def verify_manifest():
     for line in (P/'MANIFEST.sha256').read_text().splitlines():
         h, name = line.split('  ', 1)
+        if Path(name).name != name:
+            raise ValueError('manifest entry outside packet: ' + name)
         assert digest((P/name).read_bytes()) == h, name
 
 def exact(code, target):
