@@ -41,7 +41,7 @@ def main():
         root = Path(tmp)
         index = root/'research/byte-windows.json'
         index.parent.mkdir()
-        index.write_text(json.dumps(dict(windows=reg['windows'],evidence_sha256={})))
+        index.write_text(json.dumps(dict(windows=reg['windows'],evidence_sha256={}), sort_keys=True))
         census.ROOT = root
         packet = root/'delta'
         packet.mkdir()
@@ -61,7 +61,7 @@ def main():
     if SHARD not in json.loads((ROOT/'research/byte-windows.json').read_bytes())['shards']:
         raise ValueError(SHARD)
     shard['windows'].extend(entries)
-    path.write_text(json.dumps(shard,separators=(',',':'))+'\n')
+    path.write_text(json.dumps(shard,separators=(',',':'), sort_keys=True)+'\n')
     replace_windows(ROOT,{},reg['evidence_sha256']|pins)
 
 
