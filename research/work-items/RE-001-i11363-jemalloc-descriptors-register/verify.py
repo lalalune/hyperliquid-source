@@ -64,7 +64,7 @@ def run_controls(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> list[
     # Control 1: flip non-relocation byte in first descriptor
     bad_comp = bytearray(compiled_bytes)
     bad_comp[0] ^= 0x01
-    bad_doc = json.loads(json.dumps(doc))
+    bad_doc = json.loads(json.dumps(doc, sort_keys=True))
     bad_doc["compiled_bin_sha256"] = hashlib.sha256(bytes(bad_comp)).hexdigest()
     bad_doc["records"][0]["sha256"] = hashlib.sha256(bytes(bad_comp[:bad_doc["records"][0]["size"]])).hexdigest()
     try:
@@ -74,7 +74,7 @@ def run_controls(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> list[
         out.append(f"control-1 flipped descriptor byte: rejected ({e})")
 
     # Control 2: drop one R_X86_64_RELATIVE relocation
-    bad_doc = json.loads(json.dumps(doc))
+    bad_doc = json.loads(json.dumps(doc, sort_keys=True))
     bad_doc["records"][0]["relocations"].pop()
     try:
         verify_all(target_bytes, compiled_bytes, bad_doc)
@@ -83,7 +83,7 @@ def run_controls(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> list[
         out.append(f"control-2 dropped relocation: rejected ({e})")
 
     # Control 3: corrupt one relocation addend
-    bad_doc = json.loads(json.dumps(doc))
+    bad_doc = json.loads(json.dumps(doc, sort_keys=True))
     bad_doc["records"][0]["relocations"][0]["addend"] += 8
     try:
         verify_all(target_bytes, compiled_bytes, bad_doc)
