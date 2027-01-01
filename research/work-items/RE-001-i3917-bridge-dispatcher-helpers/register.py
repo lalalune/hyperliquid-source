@@ -35,12 +35,12 @@ def main():
     assert len(old) == 1 and (old[0]["start"], old[0]["end"]) == (START, END)
     assert old[0]["source"]["body_sha256"] == sha("bodies.bin"), "lineage/body changed"
     shard["windows"] = [window if w["id"] == WID else w for w in shard["windows"]]
-    shard_path.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
+    shard_path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n")
     index_path = ROOT / "research/byte-windows.json"
     index = json.loads(index_path.read_text())
     for name in ("records.json", "bodies.bin"):
         index["evidence_sha256"][REL + "/" + name] = sha(name)
-    index_path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
+    index_path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
