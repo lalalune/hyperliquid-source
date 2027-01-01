@@ -276,6 +276,9 @@ def produce(path=IMAGE):
 
 
 def main():
+    if len(sys.argv) != 1:
+        print('usage: owned_db_open_budget_115.py', file=sys.stderr)
+        return 2
     record = produce()
     json.dump(record, sys.stdout, indent=2)
     sys.stdout.write("\n")
