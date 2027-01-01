@@ -161,7 +161,7 @@ def main():
     report = dict(target_sha256=SHA, source_sha256=sha((CRATE / "src/lib.rs").read_bytes()),
                   lock_sha256=sha((CRATE / "Cargo.lock").read_bytes()),
                   overflow_handler=hex(relative(SLOT)), records=records)
-    for filename, text in [("records.json", json.dumps(report, indent=2)), ("rebuilt.hex", rebuilt.hex())]:
+    for filename, text in [("records.json", json.dumps(report, indent=2, sort_keys=True)), ("rebuilt.hex", rebuilt.hex())]:
         path = HERE / filename
         if sys.argv[1:] == ["--write"]:
             path.write_text(text + "\n")
