@@ -6,6 +6,10 @@ constants, strings, panic locations and pointer tables with what #115 loads. Run
 A window passes when any byte-equal compiled function also has equal operand content.
 """
 import sys, os, importlib.util, collections, struct
+
+
+def _strict_walk_onerror(error):
+    raise error
 sys.path.insert(0, "tools")
 import byte_progress
 spec = importlib.util.spec_from_file_location("fclamp", "research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py")
@@ -88,7 +92,7 @@ for w in wins:
     want[w["end"] - w["start"]].append(w)
 objs = []
 for d in sys.argv[2:]:
-    for root, dirs, files in os.walk(d):
+    for root, dirs, files in os.walk(d, onerror=_strict_walk_onerror):
         objs += [os.path.join(root, f) for f in files if f.endswith(".o")]
 found = dict()
 for f in sorted(set(objs)):
