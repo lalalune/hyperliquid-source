@@ -37,6 +37,8 @@ def normalize(text):
 
 def main():
     outdir = sys.argv[1] if len(sys.argv) > 1 else HERE
+    if not SITES:
+        raise ValueError("no caller sites configured")
     out = subprocess.run(
         ["objdump", "-d", "--start-address=0x5d593f0",
          "--stop-address=0x5d594dd", "work/hl-node-115.bin"],
