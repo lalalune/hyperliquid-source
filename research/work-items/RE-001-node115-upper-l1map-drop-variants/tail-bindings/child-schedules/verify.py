@@ -181,7 +181,7 @@ def replay():
               ",".join(str(r["offset"]) for r in rel))
 
     # These are concatenations of object code with every relocation still zero.
-    files = {"records.json": (json.dumps(records, indent=2) + "\n").encode()}
+    files = {"records.json": (json.dumps(records, indent=2, sort_keys=True) + "\n").encode()}
     for n in [1, 2]:
         blob = bytes(bundles[n])
         check(sha(blob) == BUNDLES[n], f"CGU {n} compiler bytes")
