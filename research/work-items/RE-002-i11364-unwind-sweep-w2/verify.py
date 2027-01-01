@@ -126,7 +126,7 @@ def run_rustc_open(ledger, prior, owners, jobs, max_files=0):
         d = ROOT / "research/work-items" / pkt
         if pkt == "-" or not d.is_dir():
             continue
-        cargo_dirs = [str(c.parent) for c in d.rglob("Cargo.toml")]
+        cargo_dirs = [str(c.parent) for c in sorted(d.rglob("Cargo.toml"))]
         for rs in sorted(d.rglob("*.rs")):
             s = str(rs)
             if any(s.startswith(cd + "/") for cd in cargo_dirs):
@@ -158,7 +158,7 @@ def run_rustc_open(ledger, prior, owners, jobs, max_files=0):
                     added_total += row["new_windows"]
                     eq_total += row["new_equal"]
                 # Clean chunk .o files
-                for of in Path(folder).glob("*.o"):
+                for of in sorted(Path(folder).glob("*.o")):
                     of.unlink()
                 ledger.save()
                 print(f"  rustc progress: {min(base + 200, len(candidates))}/{len(candidates)} "
@@ -196,11 +196,11 @@ def build_crate_once(ledger, crate, jobs):
     res = ledger.add_objects(name, objs, note, time.time() - began)
     for pattern in ("*.o", "*.bc"):
         if (out / compare.TRIPLE).exists():
-            for path in (out / compare.TRIPLE).rglob(pattern):
+            for path in sorted((out / compare.TRIPLE).rglob(pattern)):
                 path.unlink()
-    for manifest in crate.rglob("Cargo.toml"):
+    for manifest in sorted(crate.rglob("Cargo.toml")):
         pkg = re.search(r"^\[package\][^\[]*?^name\s*=\s*\"([^\"]+)\"", manifest.read_text(errors="replace"), re.M | re.S)
-        for folder in out.rglob(f".fingerprint/{pkg[1]}-*") if pkg else ():
+        for folder in sorted(out.rglob(f".fingerprint/{pkg[1]}-*")) if pkg else ():
             shutil.rmtree(folder, ignore_errors=True)
     return res
 
@@ -248,7 +248,7 @@ def run_cargo_open(ledger, prior, owners, jobs, max_crates=0, min_open=1, retry_
 def run_src_crates(ledger, jobs):
     """Compile top-level src/ crates offline and ingest their objects."""
     done = {h["name"] for h in ledger.harnesses}
-    crates = sorted(p.parent for p in (ROOT / "src").glob("*/Cargo.toml"))
+    crates = sorted(p.parent for p in sorted((ROOT / "src").glob("*/Cargo.toml")))
     crates = [c for c in crates if str(c.relative_to(ROOT)) not in done]
     print(f"src-crates: {len(crates)} crates under src/", flush=True)
     WORK.mkdir(parents=True, exist_ok=True)
