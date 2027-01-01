@@ -1,5 +1,9 @@
 #!/bin/bash
 set -eu
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 mkdir -p "$1"
 cp "$(dirname "$0")/probe.rs" "$1/"
 cd "$1"
