@@ -26,6 +26,25 @@ the FDE extent is a recorded readelf value and is not re-derived by this checker
 """
 from __future__ import annotations
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import argparse
 import hashlib
 import json
@@ -135,7 +154,7 @@ def as_int(value):
         return value
     require(type(value) is str and bool(_HEX_INT.match(value)),
             "recorded address %r is not canonical 0x hex" % (value,))
-    return int(value, 16)
+    return _strict_int_base16(value)
 
 
 def hex_bytes(value, name="recorded bytes"):
