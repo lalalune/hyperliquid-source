@@ -96,14 +96,14 @@ def paths(root, pattern="*/records.json"):
     overlays = tuple(local_base.glob("*/records.json")) if local_base.exists() else ()
     if pattern.endswith("records.json"):
         result = {str(p) for p in found
-                  if fnmatch.fnmatch(p.parent.name + "/records.json", pattern)}
+                  if fnmatch.fnmatchcase(p.parent.name + "/records.json", pattern)}
         result.update(str(p) for p in overlays
-                      if fnmatch.fnmatch(p.relative_to(local_base).as_posix(), pattern))
+                      if fnmatch.fnmatchcase(p.relative_to(local_base).as_posix(), pattern))
         return sorted(result)
     result = {str(p.parent) for p in found
-              if fnmatch.fnmatch(p.parent.name, pattern)}
+              if fnmatch.fnmatchcase(p.parent.name, pattern)}
     result.update(str(p.parent) for p in overlays
-                  if fnmatch.fnmatch(p.parent.relative_to(local_base).as_posix(), pattern))
+                  if fnmatch.fnmatchcase(p.parent.relative_to(local_base).as_posix(), pattern))
     return sorted(result)
 
 
