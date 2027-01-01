@@ -261,8 +261,8 @@ def main():
     records = HERE/"records.json"
     doc = rebuild(args.objects, image) if args.objects else json.loads(records.read_bytes())
     summary, ledger = compare(doc, image)
-    for path, data in ((records, json.dumps(doc, indent=2)+"\n"),
-                       (HERE/"placements.json", json.dumps(summary, indent=2)+"\n"),
+    for path, data in ((records, json.dumps(doc, indent=2, sort_keys=True)+"\n"),
+                       (HERE/"placements.json", json.dumps(summary, indent=2, sort_keys=True)+"\n"),
                        (HERE/"results.tsv", ledger)):
         if args.write:
             path.write_bytes(data.encode())
