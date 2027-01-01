@@ -208,7 +208,7 @@ def main():
             doc = {'schema_version': 1, 'packet': HERE.name, 'rustc': '1.95.0',
                    'target': {'path': 'artifacts/node/115/hl-node', 'sha256': hsa.NODE_SHA},
                    'records': [record], 'observations': observations(target)}
-            (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
+            (HERE / 'records.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
         else:
             assert (HERE / 'body.bin').read_bytes() == code, 'rebuild differs'
     doc = json.loads((HERE / 'records.json').read_text())
