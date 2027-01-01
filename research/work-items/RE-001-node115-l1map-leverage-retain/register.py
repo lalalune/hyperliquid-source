@@ -20,7 +20,7 @@ def ours(row):
 
 
 def save(path, doc):
-    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 if "--write" in sys.argv:
