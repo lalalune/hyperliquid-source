@@ -30,7 +30,7 @@ def stage(directory):
     shutil.copyfile(HERE / 'fixture.rs', src / 'fixture.rs')
     shutil.copyfile(BOOK / 'src/main.rs', src / 'book.rs')
     shutil.copyfile(ASSETS / 'product.rs', src / 'product.rs')
-    previous = (ASSETS / 'spot_meta.rs').read_text()
+    previous = (ASSETS / 'spot_meta.rs').read_text(encoding="utf-8")
     # Keep the reported Location at 119:33. The explicit length test is
     # the reconstruction change. Indexing occurs only on the valid branch.
     current = replace_once(previous, '''#[inline]
@@ -38,7 +38,7 @@ pub fn token<T>(token_infos: &Vec<T>, i: usize) -> &T {
         token_infos.get(i)     .unwrap()''', '''#[inline(always)]
 pub fn token<T>(v: &Vec<T>, i: usize) -> &T {
     (i < v.len()).then(||&v[i]).unwrap()''')
-    (src / 'spot_meta.rs').write_text(current)
+    (src / 'spot_meta.rs').write_text(current, encoding="utf-8")
     return src
 
 
@@ -53,9 +53,9 @@ def dependencies(directory):
     for source in (RESERVE / 'hashbrown-0.15.2', VENDOR / 'indexmap-2.10.0', VENDOR / 'equivalent-1.0.2'):
         shutil.copytree(source, vendor / source.name)
     prefix = '../node115-risk-spot-hold-release/vendor'
-    manifest = replace_once((BOOK / 'Cargo.toml').read_text(), prefix + '/hashbrown-0.15.4',
+    manifest = replace_once((BOOK / 'Cargo.toml').read_text(encoding="utf-8"), prefix + '/hashbrown-0.15.4',
                             'vendor/hashbrown-0.15.2').replace(prefix, 'vendor')
-    (cargo / 'Cargo.toml').write_text(manifest)
+    (cargo / 'Cargo.toml').write_text(manifest, encoding="utf-8")
     shutil.copyfile(BOOK / 'Cargo.lock', cargo / 'Cargo.lock')
     flags = [f'--remap-path-prefix=vendor/hashbrown-0.15.2={TARGET_VENDOR}/hashbrown-0.15.2',
              f'--remap-path-prefix=vendor/indexmap-2.10.0={TARGET_VENDOR}/indexmap']
@@ -64,8 +64,8 @@ def dependencies(directory):
     cmd = ['cargo', '+1.95.0', '--offline', '--quiet']
     subprocess.run([*cmd, 'update', '-p', 'hashbrown', '--precise', '0.15.2'],
                    cwd=cargo, env=env, check=True)
-    assert (cargo / 'Cargo.lock').read_text() == replace_once(
-        (BOOK / 'Cargo.lock').read_text(), 'version = "0.15.4"', 'version = "0.15.2"')
+    assert (cargo / 'Cargo.lock').read_text(encoding="utf-8") == replace_once(
+        (BOOK / 'Cargo.lock').read_text(encoding="utf-8"), 'version = "0.15.4"', 'version = "0.15.2"')
     subprocess.run([*cmd, 'build', '-j1', '--locked', '--release', '-p', 'indexmap'],
                    cwd=cargo, env=env, check=True)
     deps = cargo / 'target/release/deps'
