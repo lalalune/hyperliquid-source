@@ -380,6 +380,8 @@ def serialize(kind, value, enum_maps=None):
     or a missing key behaves like the binary's empty .bss map:
     the kind reports 0, i.e. (False, None).
     """
+    if value is not None and type(value) is not float:
+        raise TypeError('numeric field is not an exact float')
     # enum_maps is read only on the enum kinds below: scalar and
     # unhandled kinds leave it unread, like the value on an
     # unhandled kind, instead of refusing a malformed maps
