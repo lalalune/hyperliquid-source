@@ -34,7 +34,7 @@ class CheckpointLifecycleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             subject.generate(subject.TARGET, output)
-            for path in output.iterdir():
+            for path in sorted(output.iterdir()):
                 self.assertEqual(path.read_bytes(), (subject.PACKET / path.name).read_bytes(), path.name)
 
     def test_cp_arguments_are_real_read_operands(self):
