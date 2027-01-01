@@ -162,7 +162,7 @@ def _collect_sources(fde_map: dict[int, int]):
         base = ROOT / p_rel
         if not base.exists():
             continue
-        for f in base.rglob("*.rs"):
+        for f in sorted(base.rglob("*.rs")):
             if "/vendor/" in f.as_posix() or "/target/" in f.as_posix():
                 continue
             rel_f = f.relative_to(ROOT).as_posix()
