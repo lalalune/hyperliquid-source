@@ -539,7 +539,7 @@ def validate_reservations(data, known_question_ids, now=None):
             if not isinstance(grant[key], str) or not grant[key].strip():
                 raise ValueError(f"{qid}: {key} must be a non-empty string")
         rev = grant["reservation_revision"]
-        if not isinstance(rev, int) or isinstance(rev, bool) or rev < 1:
+        if not (isinstance(rev, int) and not isinstance(rev, bool)) or isinstance(rev, bool) or rev < 1:
             raise ValueError(f"{qid}: reservation_revision must be a positive integer")
         granted_dt = parse_utc(grant["granted_at"], f"{qid}.granted_at")
         expires_dt = parse_utc(grant["expires_at"], f"{qid}.expires_at")
@@ -548,7 +548,7 @@ def validate_reservations(data, known_question_ids, now=None):
         if not isinstance(grant["handoff_url"], str) or not GITHUB_WORK_REF.fullmatch(grant["handoff_url"]):
             raise ValueError(f"{qid}: invalid handoff_url")
         sup = grant["supersedes"]
-        if sup is not None and (not isinstance(sup, int) or isinstance(sup, bool) or sup < 1 or sup >= rev):
+        if sup is not None and (not (isinstance(sup, int) and not isinstance(sup, bool)) or isinstance(sup, bool) or sup < 1 or sup >= rev):
             raise ValueError(f"{qid}: supersedes must be null or an earlier reservation_revision")
         prior_work = grant["prior_work"]
         if (not isinstance(prior_work, list)
