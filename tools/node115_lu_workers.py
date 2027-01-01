@@ -11,6 +11,28 @@ when objdump is GNU; the output says when it was not.
 Exit 0 on success, 1 on any failure. No pipes are involved.
 """
 
+
+def _strict_manifest_path(base, rel):
+    """Resolve a MANIFEST entry under base, refusing escapes from the repo.
+
+    os.path.join silently discards base for an absolute entry, and
+    normpath(join(base, rel)) happily collapses ".." components past
+    the packet and the repo root, so a MANIFEST line naming an
+    absolute path or ../../../../etc/passwd hash-verifies that outside
+    file instead of a packet/repo file. Entries may reach the repo
+    root three parents above the packet (../../../tools/..., the
+    recorded manifest shape) but no further, and never be absolute.
+    """
+    if os.path.isabs(rel):
+        raise ValueError("MANIFEST entry is absolute: %r" % (rel,))
+    base_abs = os.path.abspath(base)
+    root = os.path.normpath(os.path.join(base_abs, "..", "..", ".."))
+    full = os.path.normpath(os.path.join(base_abs, rel))
+    if os.path.commonpath([full, root]) != root:
+        raise ValueError("MANIFEST entry escapes the repo: %r" % (rel,))
+    return full
+
+
 import hashlib
 import os
 import re
@@ -244,7 +266,7 @@ def check_manifest():
             digest, path = line.split(None, 1)
             entries.append((digest, path))
     for digest, path in entries:
-        full = os.path.normpath(os.path.join(PACKET_DIR, path))
+        full = _strict_manifest_path(PACKET_DIR, path)
         with open(full, "rb") as f:
             actual = hashlib.sha256(f.read()).hexdigest()
         if actual != digest:
