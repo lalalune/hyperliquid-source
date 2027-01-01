@@ -45,7 +45,7 @@ class NativeEvidenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             out=Path(directory)
             self.assertEqual(collector.collect(self.data,out),json.loads((PACKET/'records.json').read_text()))
-            for n in ['frames.txt','relocations.txt','records.json',*[x.name for x in PACKET.glob('*.objdump.txt')]]:
+            for n in ['frames.txt','relocations.txt','records.json',*[x.name for x in sorted(PACKET.glob('*.objdump.txt'))]]:
                 self.assertEqual((out/n).read_bytes(),(PACKET/n).read_bytes(),n)
 
 if __name__=='__main__':
