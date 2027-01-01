@@ -34,6 +34,8 @@ TARGETS = (0x60D4F70,)
 
 
 def scan_branch(text, opcode, target):
+    if opcode not in (0xE8, 0xE9):
+        raise ValueError('unknown branch opcode: %#x' % opcode)
     hits = []
     start = 0
     while True:
