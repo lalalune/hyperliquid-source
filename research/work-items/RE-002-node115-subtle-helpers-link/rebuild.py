@@ -208,7 +208,7 @@ def rebuild(args, tmp):
     runs, text = align(e, rows, data, tmp)
     e.report.update(records=rows, runs=runs, code_bytes=len(data), code_sha256=digest(data), text_sha256=digest(text))
     return {"linked-code.bin": data, "linked-text.bin": text,
-            "linked-comparison.json": (json.dumps(e.report, separators=(",", ":"))+"\n").encode()}
+            "linked-comparison.json": (json.dumps(e.report, separators=(",", ":"), sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
