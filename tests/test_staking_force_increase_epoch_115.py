@@ -25,7 +25,7 @@ class ForceIncreaseEpoch(unittest.TestCase):
             digest, name = line.split(maxsplit=1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
             names.add(name)
-        files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
+        files = {str(p.relative_to(PACKET)) for p in sorted(PACKET.rglob('*')) if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(names, files - {'MANIFEST.sha256'})
 
     def test_window(self):
