@@ -37,6 +37,8 @@ TARGETS = (0x5EEB6C0, 0x5EEB6E0, 0x5EEB700, 0x5EEB720,
 
 
 def scan_branch(text, opcode, target):
+    if not (TEXT_VMA <= target < TEXT_VMA + TEXT_SIZE):
+        raise ValueError('scan target outside .text: %#x' % target)
     hits = []
     start = 0
     while True:
