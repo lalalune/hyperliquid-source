@@ -191,7 +191,7 @@ def compare(t, cies, frames, directory):
     print(len(windows), 'FDEs', total, 'bytes', raw, 'raw', total-4*fields, 'stable', fields, 'fields')
     doc = dict(target_sha256=c.SHA, windows_total=len(windows), bytes_total=total,
                raw_equal_bytes=raw, windows=windows, uncredited_helpers=helpers)
-    return bytes(pool), json.dumps(doc, indent=2).encode()+b'\n'
+    return bytes(pool), json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n'
 
 
 def main():
