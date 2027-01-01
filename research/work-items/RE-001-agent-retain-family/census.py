@@ -119,6 +119,7 @@ def inner(node, probe, fn, start, rels, syms, edges):
 
 
 def layout(start):
+    require(start in PATHS, "retain path")
     short = start == 0x3ed33f0
     loop = PATHS[start][1]
     sites = {(off - (11 if off <= 0xb7 else 16) if short else off): (val or loop)
