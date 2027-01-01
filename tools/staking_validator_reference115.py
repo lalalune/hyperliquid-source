@@ -348,6 +348,36 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x12 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x78 == 0x00 and window[pos + 2] & 7 and window[pos + 3] == 0x8D and window[pos + 4] >> 6 == 3:
+        # AVX512VBMI/VL vpermb masked (EVEX.128.66.0F38.W0
+        # 8D /r), register-source form, BOTH sources
+        # xmm16-31, destination xmm0-15, writemask
+        # k1-k7 merging and zeroing: dest in reg low
+        # bits extended by inverted EVEX.R (+8 when
+        # clear) with EVEX.R' set (no +16, hence
+        # 0-15), index source in EVEX.vvvv (inverted
+        # low 4 bits) extended by inverted V' (P3
+        # bit 3 clear, +16, hence above 15), table
+        # source in r/m low bits extended by inverted
+        # EVEX.X (clear, +16, hence above 15) and
+        # inverted EVEX.B (+8 when clear), m-mmmm=10,
+        # pp=66, W=0, U=1, EVEX.128 (L'L=00), b=0,
+        # aaa=k1-k7, z merging/zeroing, mod == 3, no
+        # imm8 (size 6), reserved P1 bits 0. Either
+        # source 0-15, dest above 15, memory form,
+        # aaa=0, b set, L'L!=00, W/U/pp/mm or opcode
+        # mismatch, legacy/REX before EVEX fall
+        # through. Width 16 (bytes), cc packs index
+        # source | aaa << 5 | z << 8.
+        src1 = ((~window[pos + 1] >> 3) & 0xF) | 16
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        cc = src1 | ((window[pos + 2] & 7) << 5) | ((window[pos + 2] >> 7) << 8)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        return finish("vpermb", ("x", reg | evex_r), ("x", rm | evex_b | 16), 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -746,7 +776,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -840,7 +870,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1482,6 +1512,45 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpermb":
+            # AVX512VBMI/VL packed byte permute masked
+            # (EVEX.128.66.0F38.W0 8D /r), register
+            # source form both sources xmm16-31,
+            # destination xmm0-15 (width 16 bytes,
+            # writemask k1-k7 in cc bits 5-7, z in
+            # cc bit 8, b=0, EVEX.128, index source
+            # in cc low 5 bits from EVEX.vvvv/V',
+            # table source in r/m). Dest byte i
+            # (i in 0..15) is table[index[i] & 15]
+            # when writemask bit i is set; when clear
+            # it is zeroed if z else merged from the
+            # old destination byte. Sources and old
+            # dest read before dest write, upper bits
+            # above 128 zeroed. Vector file widened
+            # to 32, k file present.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            index = self.xmm[row.cc & 31] & ((1 << 128) - 1)
+            table = self.xmm[row.b[1]] & ((1 << 128) - 1)
+            old = self.xmm[row.a[1]] & ((1 << 128) - 1)
+            mask = self.k[(row.cc >> 5) & 7]
+            result = 0
+            for i in range(16):
+                if (mask >> i) & 1:
+                    byte_val = (table >> (8 * (((index >> (8 * i)) & 0xFF) & 15))) & 0xFF
+                elif row.cc & 0x100:
+                    byte_val = 0
+                else:
+                    byte_val = (old >> (8 * i)) & 0xFF
+                result |= byte_val << (8 * i)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
