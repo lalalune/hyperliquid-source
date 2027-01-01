@@ -217,7 +217,7 @@ def main(first, second):
                             cfi=cfi, lsda=lsda, comparison=stats))
         bodies += code
     assert len({r["source_body_sha256"] for r in records}) == len(CASES)
-    info = json.dumps(dict(target_sha256=v.SHA, records=records, witnesses=list(witnesses.values())), indent=2)+"\n"
+    info = json.dumps(dict(target_sha256=v.SHA, records=records, witnesses=list(witnesses.values())), indent=2, sort_keys=True)+"\n"
     for name, b in [("census.json", info.encode()), ("bodies.bin", bodies)]:
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
