@@ -393,7 +393,7 @@ def decode(read, va):
         # b=0, writemask aaa=k1-k7, z merging or
         # zeroing, mod==3, imm8 (size 7): imm
         # bit0 selects source qword for lane0,
-        # bit4 for lane1; set mask bit per qword
+        # bit1 for lane1; set mask bit per qword
         # takes selected qword, clear bit keeps
         # old dest (zero with {z}). Source 0-15,
         # dest above 15, memory form, aaa=0, b
@@ -1488,7 +1488,7 @@ class Machine:
             # z << 3 | imm8 << 4, width 8, b=0,
             # EVEX.128, source r/m above 15). For
             # each of 2 qword lanes, imm bit0 (lane0)
-            # / bit4 (lane1) selects source qword;
+            # / bit1 (lane1) selects source qword;
             # set mask bit takes it, clear bit keeps
             # old dest, or zero with {z}. Bits above
             # 128 zeroed. Writemask, source and old
@@ -1512,7 +1512,7 @@ class Machine:
             result = 0
             for lane in range(2):
                 if mask >> lane & 1:
-                    sel = (imm8 >> (4 * lane)) & 1
+                    sel = (imm8 >> lane) & 1
                     lane_val = (src >> (64 * sel)) & 0xFFFFFFFFFFFFFFFF
                 elif row.cc >> 3 & 1:
                     lane_val = 0
