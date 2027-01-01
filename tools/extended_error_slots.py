@@ -77,6 +77,17 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _exact_index(container, index):
+    # rows[True] is rows[1] and rows[-1] is the last row, so
+    # a bool or negative index reads as the row it does not
+    # spell instead of refusing like any other out-of-range
+    # index. Indexes are exact non-negative integers.
+    if type(index) is not int or index < 0:
+        raise ValueError('index is not an exact non-negative integer')
+    return container[index]
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
@@ -173,7 +184,7 @@ def body_map(data: bytes) -> dict[int, dict]:
 
 def cell(rel: dict, data: bytes, va: int) -> int:
     if va in rel:
-        return rel[va]
+        return _exact_index(rel, va)
     return struct.unpack("<Q", read(data, va, 8))[0]
 
 
