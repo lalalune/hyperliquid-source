@@ -1,0 +1,41 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--bin",
+    "dated",
+    "--features",
+    "direct,f64s,ballast,sink,keyr,byhand,bt,kref"
+   ],
+   "target": "dated",
+   "units": 8
+  }
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_5dated(\\.llvm\\.\\d+)?$": "0x3d50270",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtCs[0-9A-Za-z]+_5dated4PerpINtNtBb_3vec3VecdEENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB15_(\\.llvm\\.\\d+)?$": "0x37c4880",
+  "^_RINvXs1q_NtNtCs[0-9A-Za-z]+_10serde_core3ser5implsTRNtCs[0-9A-Za-z]+_5dated4PerpRINtNtCs[0-9A-Za-z]+_5alloc3vec3VecdEENtB9_9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerIB1g_hEEEBP_(\\.llvm\\.\\d+)?$": "0x41c1700",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_5TupleQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple17serialize_elementRNtCs[0-9A-Za-z]+_5dated4PerpEB2P_(\\.llvm\\.\\d+)?$": "0x41d16b0",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_5dated(\\.llvm\\.\\d+)?$": "0x3d517e0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs[0-9A-Za-z]+_5dated(\\.llvm\\.\\d+)?$": "0x43bd550",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_5dated(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_5dated(\\.llvm\\.\\d+)?$": "0x41acea0",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_5dated(\\.llvm\\.\\d+)?$": "0x41d3f60",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x416c890",
+   "build": "main",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtCs[0-9A-Za-z]+_16rmp_dated_signed8RingIterNtCs[0-9A-Za-z]+_5dated4PerpINtNtCs[0-9A-Za-z]+_5alloc3vec3VecdEEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde::Serializer>::collect_seq::<RingIter<Perp, Vec<f64>>>, the sequence writer called by FundingTracker::serialize (0x44da080) [RingIter = two-slice ring or tree iterator of the ordered map; Perp = derived newtype over usize]"
+  }
+ ]
+}
