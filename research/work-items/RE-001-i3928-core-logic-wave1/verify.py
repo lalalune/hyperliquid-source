@@ -574,7 +574,7 @@ def write_packet(cargo_target_dir: Path, delta_path: Path | None) -> None:
     bodies_path = PACKET_DIR / "bodies.bin"
     records_path = PACKET_DIR / "records.json"
     bodies_path.write_bytes(bodies_bytes)
-    records_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    records_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     if delta_path is not None:
         delta = {
@@ -609,7 +609,7 @@ def write_packet(cargo_target_dir: Path, delta_path: Path | None) -> None:
             ],
         }
         delta_path.parent.mkdir(parents=True, exist_ok=True)
-        delta_path.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        delta_path.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def self_test(rebuild: bool, cargo_target_dir: Path) -> None:
