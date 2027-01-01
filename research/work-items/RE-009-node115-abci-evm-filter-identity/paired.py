@@ -83,8 +83,8 @@ def build(out, project):
 
 
 def select(out, checkpoint):
-    path, = out.glob("values.values.*.rcgu.o")
-    imported, = out.glob("values.core-*.rcgu.o")
+    path, = sorted(out.glob("values.values.*.rcgu.o"))
+    imported, = sorted(out.glob("values.core-*.rcgu.o"))
     obj = Object(path.read_bytes())
     core = Object(imported.read_bytes())
     funcs = [obj.function(s) for s in obj.named if s.startswith("_")
@@ -116,8 +116,8 @@ def select(out, checkpoint):
 
 
 def select_live(out, checkpoint):
-    obj, = out.glob("duration.duration.*.rcgu.o")
-    imported, = out.glob("duration.core-*.rcgu.o")
+    obj, = sorted(out.glob("duration.duration.*.rcgu.o"))
+    imported, = sorted(out.glob("duration.core-*.rcgu.o"))
     local = Object(obj.read_bytes())
     core = Object(imported.read_bytes())
 
