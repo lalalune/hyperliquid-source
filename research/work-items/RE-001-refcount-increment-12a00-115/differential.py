@@ -85,7 +85,7 @@ def run_case(routine_bytes, image, count, reg_values, rng):
         uc.reg_write(reg, value)
     uc.reg_write(UC_X86_REG_RDI, obj_addr)
     uc.reg_write(UC_X86_REG_RSP, stack_top)
-    uc.emu_start(ROUTINE, SENTINEL)
+    uc.emu_start(ROUTINE, SENTINEL, timeout=1000000, count=1000)
     actual = uc.mem_read(OBJ_BASE, OBJ_PAGE)
     if bytes(actual) != bytes(expected):
         diff = [i for i in range(OBJ_PAGE)
