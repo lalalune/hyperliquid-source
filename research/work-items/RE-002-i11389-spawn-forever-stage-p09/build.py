@@ -61,7 +61,7 @@ def obj_functions(b, pattern):
                         sym = syms[inf // 2**32]
                         rels.append({'offset': off - value, 'kind': inf % 2**32, 'width': 4, 'addend': add,
                                      'symbol': sym[0] or names[sym[2]]})
-        out[nm] = (body, sorted(rels, key=lambda x: x['offset']))
+        out[nm] = (body, sorted(rels, key=lambda x: (x['offset'], repr(sorted(x.items())))))
     return out
 
 
