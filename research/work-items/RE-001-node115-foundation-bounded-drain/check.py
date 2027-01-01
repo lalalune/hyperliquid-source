@@ -140,7 +140,7 @@ def main():
     plain_pop(plain, target)
     helpers(src, target, seen)
     result = dict(target_sha256=arc.SHA, windows=records)
-    files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: bytes(bodies)}
+    files = {ev: (json.dumps(result, indent=2, sort_keys=True)+"\n").encode(), binary: bytes(bodies)}
     pins = {str(k): arc.digest(v) for k, v in files.items()}
     registry = arc.load()
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
