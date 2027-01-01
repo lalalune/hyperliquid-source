@@ -254,13 +254,16 @@ def authenticate_anchors(
 
 
 def parse_va(val) -> int | None:
+    if isinstance(val, bool):
+        return None
     if isinstance(val, int):
-        return val
+        return val if val >= 0 else None
     if isinstance(val, str):
         try:
-            return int(val, 16)
+            parsed = int(val, 16)
         except ValueError:
             return None
+        return parsed if parsed >= 0 else None
     return None
 
 
