@@ -20,6 +20,8 @@ TARGETS = {"getter_a": 0x5EEC290, "getter_b": 0x5EEC300, "leaf": 0x5DD3570}
 def elf_sections(data):
     shoff = struct.unpack_from("<Q", data, 40)[0]
     entsize, count, names_index = struct.unpack_from("<HHH", data, 58)
+    if count and entsize < 64:
+        raise ValueError('e_shentsize smaller than a section header')
     raw = []
     for i in range(count):
         name, typ, flags, addr, off, size, link, info, align, entry = struct.unpack_from(
