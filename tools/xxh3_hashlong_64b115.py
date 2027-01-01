@@ -229,7 +229,13 @@ def _init_custom_secret(seed):
 def _hashlong_64b(data, secret):
     """The shared hashLong body: blocks, remaining stripes, last stripe,
     one merge. Lengths > 240 only. Returns the 64-bit hash."""
+    if type(secret) not in (bytes, bytearray) or len(secret) < 192:
+        raise ValueError("secret must hold the 192-byte hashLong span")
     data = _checked_data(data)
+    n = len(data)
+    if n <= 240:
+        raise ValueError("len out of scope >240")
+    acc = list(INIT_ACC)
     n = len(data)
     if n <= 240:
         raise ValueError("len out of scope >240")
