@@ -490,6 +490,8 @@ REFS = (1, 2, 5, 1000, 7, 300, 1 << 20, 1, 2, 5, M64 >> 1, M64 - 1, M64, 0)
 
 
 def rand_account(s, kind):
+    if kind is not None and type(kind) is not int:
+        raise TypeError('numeric field is not an exact integer')
     h = {0: bytes(32), 1: None, 2: None, 3: None}[kind] if kind < 1 else None
     return h
 
