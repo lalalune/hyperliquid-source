@@ -534,7 +534,7 @@ def generate(base, directory, image):
                   reference_groups=groups, witnesses=evidence, aliases={},
                   placement_evidence=proof)
     return {"source-code.bin": sources, "linked-code.bin": linked,
-            "linked-comparison.json": (json.dumps(report, separators=(",", ":"))+"\n").encode()}
+            "linked-comparison.json": (json.dumps(report, separators=(",", ":"), sort_keys=True)+"\n").encode()}
 
 
 def main():
