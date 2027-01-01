@@ -595,7 +595,7 @@ def write_outputs(output, records):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args()
     data = TARGET.read_bytes()
