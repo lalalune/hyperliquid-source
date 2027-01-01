@@ -436,7 +436,7 @@ def generate():
     (HERE / 'rejections.json').write_text(json.dumps(
         {'note': 'bucket FDEs structurally matched (relocation-qualified) by a compiled template but NOT admitted; '
                  '[start, end, reason, template_hits_in_all_text_fdes, template_symbol]',
-         'rows': rejected}, separators=(',', ':')) + '\n')
+         'rows': rejected}, separators=(',', ':'), sort_keys=True) + '\n')
     emit(data, text, loc_by_va, templates, rows, versions, reasons, reason_bytes, len(per_fde),
          sum(bucket[s] - s for s in per_fde))
 
@@ -518,8 +518,8 @@ def emit(data, text, loc_by_va, templates, rows, versions, reasons, reason_bytes
         'records': records,
         'templates': {k: template_syms[k] for k in sorted(template_syms)},
     }
-    (HERE / 'windows.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
-    print(json.dumps(doc['summary'], indent=1))
+    (HERE / 'windows.json').write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
+    print(json.dumps(doc['summary'], indent=1, sort_keys=True))
 
 
 def summarize(records, reasons=None, reason_bytes=None, cand_fdes=None, cand_bytes=None):
