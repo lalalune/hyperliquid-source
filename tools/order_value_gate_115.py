@@ -638,6 +638,12 @@ class Machine:
             fail(f"condition {code} at {self.pc:#x} is not modelled")
         if code in (10, 11) and self.flags[4] is None:
             return None  # PF undefined (mul / symbolic shift): jp/jnp unknown
+        if code in (0, 1, 12, 13, 14, 15) and self.flags[3] is None:
+            # OF is undefined after a shift with masked count greater
+            # than 1 (Intel SDM) and is poisoned to None by shift();
+            # a condition reading it (jo/jno/jl/jge/jle/jg) is unknown
+            # instead of consuming None via the sf != of comparison.
+            return None
         return COND[code](self.flags)
 
     def immediate(self, insn, size):
