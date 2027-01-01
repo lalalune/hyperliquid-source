@@ -17,7 +17,11 @@ def build_delta(records,bodies_sha,census_sha):
     directory=Path('research/work-items')/HERE.name
     src,ev=[str(directory/p) for p in ('bodies.bin','census.json')]
     windows=[]
+    _prev=0
     for i,(a,r) in enumerate(zip(LABELS,records,strict=True)):
+        if r["source_offset"] < _prev:
+            raise ValueError("overlapping source window")
+        _prev=r["source_offset"]+(r["end"]-a)
         assert a==r['start']
         windows.append(dict(id=WINDOW_PREFIX+f'{a:x}',component='foundation',target='node115',
             label=f'base read_from_file, {LABELS[a]} layout probe ({a:#x})',start=a,end=r['end'],
