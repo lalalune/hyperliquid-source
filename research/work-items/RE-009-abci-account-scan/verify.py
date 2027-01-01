@@ -44,7 +44,7 @@ def build(root, control=False):
     subprocess.run([*RUST,'-Crelocation-model=pie','--crate-type=staticlib','--extern','up=libup.rlib',
                     '-Csave-temps','-Clto=thin','-Ccodegen-units=1','-Cllvm-args=-inline-threshold=150',
                     'scan.rs'],cwd=root,check=True)
-    objs = [prior.read_object(p) for p in root.glob('scan.scan.*rcgu.o')]
+    objs = [prior.read_object(p) for p in sorted(root.glob('scan.scan.*rcgu.o'))]
     fs = {u[1]:u for u in prior.functions(objs)}
     scan = fs['member']
     edge, = scan[3]
