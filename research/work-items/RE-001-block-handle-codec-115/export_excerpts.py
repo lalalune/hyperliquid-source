@@ -32,11 +32,14 @@ WINDOWS = [
 
 
 def main():
+    texts = []
     for name, start, stop in WINDOWS:
         text = subprocess.run(
             ["objdump", "-d", "--start-address=%#x" % start,
              "--stop-address=%#x" % stop, "work/hl-node-115.bin"],
             capture_output=True, text=True, check=True, cwd=ROOT).stdout
+        texts.append((name, text))
+    for name, text in texts:
         (PACKET / name).write_text(text)
         print("wrote %s (%d bytes)" % (name, len(text)))
 
