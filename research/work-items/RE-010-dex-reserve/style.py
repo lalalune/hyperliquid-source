@@ -31,7 +31,7 @@ def measure(base, deps, node, frames, relative, objects, joint=None):
     require(src.count('fn main() {')==1,'driver')
     amended = src.replace('fn main() {','fn main() {std::hint::black_box(std::env::var_os::<&str> as *const ());')
     (out/'caps.rs').write_text(amended)
-    jem, = deps[0].glob('libtikv_jemallocator-*.rlib')
+    jem, = sorted(deps[0].glob('libtikv_jemallocator-*.rlib'))
     flags = ['rustc','+1.95.0','--edition=2024','-Awarnings','-Copt-level=3','-Coverflow-checks=yes',
              '-Ccodegen-units=16','-Clto=thin','-Csave-temps','--extern','support='+str(base/'libsupport-cap.rlib'),
              '--extern','tikv_jemallocator='+str(jem)]
