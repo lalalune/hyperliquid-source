@@ -148,7 +148,7 @@ def build(binary, rustc, output, controls=False):
     output.mkdir(parents=True)
     (output/'inputs.txt').write_bytes(expected['inputs'])
     (output/'policy-inputs.txt').write_bytes(expected['policy_inputs'])
-    (output/'driver.rs').write_text(DRIVER)
+    (output/'driver.rs').write_text(DRIVER, encoding="utf-8")
     (output/'expected.tsv').write_bytes(expected['fixture'])
     calls = []
 
@@ -210,7 +210,7 @@ def build(binary, rustc, output, controls=False):
             folder = output/('source-'+name)
             folder.mkdir()
             path = folder/'lib.rs'
-            path.write_text(source.replace(old, new))
+            path.write_text(source.replace(old, new), encoding="utf-8")
             (folder/'target-vectors.tsv').write_bytes(expected['fixture'])
             result, flags, built = compile_and_compare('mutant-'+name, path, 0)
             need(not result['matches'] and result['mismatches'] > 0 and result['output_lines'] == expected['count'],
@@ -231,7 +231,7 @@ def build(binary, rustc, output, controls=False):
               'target_controls': target_controls(binary) if controls else [], 'commands': calls,
               'captured_program_executed_or_emulated': False,
               'limits': 'Pure scalar/observed-word projection only; no original type, ABI, formatter, runtime or byte equivalence.'}
-    (output/'RESULT.json').write_text(json.dumps(result, indent=2)+'\n')
+    (output/'RESULT.json').write_text(json.dumps(result, indent=2)+'\n', encoding="utf-8")
     return result
 
 
