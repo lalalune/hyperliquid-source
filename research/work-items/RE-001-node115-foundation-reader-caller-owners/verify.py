@@ -104,7 +104,7 @@ def main():
             roles[r["start"]] = (pk, d["models"][r["model"]]["role"])
     owners = {}
     with (ROOT / "research/work-items/RE-001-node115-function-owners/type-owners.tsv").open() as fh:
-        for v in types_before(csv.reader(fh, delimiter="\t"))[1:]:
+        for v in types_before(csv.reader(fh, delimiter="\t", strict=True))[1:]:
             owners[v[0]] = (v[1], v[2])
     reg = json.loads((ROOT / "research/byte-windows.json").read_text())
     shards = {p: json.loads((ROOT / p).read_text()) for p in reg["shards"]}
