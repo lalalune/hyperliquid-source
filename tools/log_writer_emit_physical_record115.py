@@ -993,7 +993,7 @@ def main(argv=None):
     if args.live_check:
         result = live_check()
         print(json.dumps(result, indent=1, default=str))
-        ok = all(v is True or isinstance(v, (int, list))
+        ok = all(v is True or (isinstance(v, (int, list)) and not isinstance(v, bool))
                  for v in result.values()
                  if isinstance(v, bool))
         return 0 if ok else 1
