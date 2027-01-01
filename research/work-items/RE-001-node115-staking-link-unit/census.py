@@ -74,7 +74,7 @@ def check(path):
     t = reader.Target()
     image = unwind.Image(t.b, unwind.TARGET_NAMES)
     with (ITEMS / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        row, = [r for r in csv.reader(f, delimiter="\t") if r[0] == hex(START)]
+        row, = [r for r in csv.reader(f, delimiter="\t", strict=True) if r[0] == hex(START)]
     require(row[1:4] == [hex(END), str(END-START), ""] and not row[-1], "ledger")
     require(t.fde[START] == END and t.fde[PARENT] == 0x2f3ca9b, "FDEs")
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
