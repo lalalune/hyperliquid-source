@@ -185,6 +185,7 @@ def parse_obj_functions(obj: bytes) -> dict[str, tuple[bytes, list[tuple[int, in
     by_name = {n: (i, f) for i, n, f in shdrs}
     _, sym_f = by_name[".symtab"]
     _, str_f = by_name[".strtab"]
+    require(sym_f[5] % 24 == 0, 'truncated .symtab entry')
     sym_data = obj[sym_f[4] : sym_f[4] + sym_f[5]]
     str_data = obj[str_f[4] : str_f[4] + str_f[5]]
     syms = []
