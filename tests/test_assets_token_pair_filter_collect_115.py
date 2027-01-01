@@ -81,7 +81,7 @@ class AssetsTokenPairFilterCollectTest(unittest.TestCase):
             off = next(k for k in range(w['end'] - w['start']) if k not in masked)
             bad = bytearray(self.bodies)
             bad[w['source']['offset'] + off] ^= 0xff
-            doc = json.loads(json.dumps(self.doc))
+            doc = json.loads(json.dumps(self.doc, sort_keys=True))
             doc['summary']['bodies_bin_sha256'] = self.census.sha(bytes(bad))
             for x in doc['windows']:
                 if x['source']['offset'] == w['source']['offset']:
@@ -96,7 +96,7 @@ class AssetsTokenPairFilterCollectTest(unittest.TestCase):
         self.assertEqual(got, [(0x5b85800, 0x5b859f5, 9)])
 
     def test_shifted_fde_bounds_fail(self):
-        doc = json.loads(json.dumps(self.doc))
+        doc = json.loads(json.dumps(self.doc, sort_keys=True))
         doc['windows'][0]['start'] += 1
         with self.assertRaises(ValueError):
             self.census.verify(doc=doc, bodies=self.bodies, quiet=True)
@@ -118,7 +118,7 @@ class AssetsTokenPairFilterCollectTest(unittest.TestCase):
         staged['windows'] = wins
         with tempfile.TemporaryDirectory(prefix='re004-tokpair-stage-', dir=ROOT / 'work') as td:
             reg_path = Path(td) / 'byte-windows.json'
-            reg_path.write_text(json.dumps(staged), encoding='utf-8')
+            reg_path.write_text(json.dumps(staged, sort_keys=True), encoding='utf-8')
             cov = byte_progress.load_coverage(ROOT, reg_path.relative_to(ROOT).as_posix(), components)
         by_id = {w['id']: w for w in cov['windows']}
         for w in self.doc['windows']:
