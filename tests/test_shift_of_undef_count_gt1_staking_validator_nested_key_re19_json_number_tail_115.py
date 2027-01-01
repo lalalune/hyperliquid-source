@@ -33,6 +33,10 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
                 with self.assertRaises(module.Halt, msg=(op, code)):
                     machine.condition(code)
             self.assertIn(machine.condition(4), (True, False), op)
+            # pushf packs OF, so it must halt cleanly too instead of
+            # crashing on int(None).
+            with self.assertRaises(module.Halt, msg=(op, "pushf")):
+                machine.step(module.Insn(0x1003, 1, "pushf", width=8))
             # Count 1 and masked 65 -> 1: OF defined (a bool, not None).
             for count in (1, 65):
                 machine = module.Machine(None)
