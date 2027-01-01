@@ -241,7 +241,7 @@ def replay(objects):
     inputs['slots.rs'] = sha((HERE/'slots.rs').read_bytes())
     doc = dict(target=dict(path=level.TARGET, sha256=v.SHA), inputs=inputs, objects=objects,
                records=records, windows=windows)
-    return {'windows.json': (json.dumps(doc, indent=2)+'\n').encode(), 'bodies.bin': blob}
+    return {'windows.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode(), 'bodies.bin': blob}
 
 
 if __name__ == '__main__':
