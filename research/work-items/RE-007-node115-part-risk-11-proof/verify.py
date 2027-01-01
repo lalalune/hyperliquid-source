@@ -14,6 +14,16 @@ from capstone.x86 import X86_REG_RIP
 from elftools.elf.elffile import ELFFile
 from elftools.elf.descriptions import describe_reloc_type
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     raise RuntimeError("assertions required")
 packet = Path(__file__).resolve().parent.relative_to(Path.cwd())
@@ -30,7 +40,7 @@ M = (1 << 64) - 1
 B, A, H, I = 0x38b5300, 0x38b54b0, 0x4524e40, 0x3cded00
 starts = {A: 0x38b5592, B: 0x38b53e3}
 code = {}
-rows = {r["start"]: r for r in json.load(open("research/catalogue/byte-coverage.json"))["windows"]
+rows = {r["start"]: r for r in json.load(open("research/catalogue/byte-coverage.json"), object_pairs_hook=_strict_object_pairs_262_2234)["windows"]
         if r["start"] in (A, B, H, I)}
 
 with target.open("rb") as f:
