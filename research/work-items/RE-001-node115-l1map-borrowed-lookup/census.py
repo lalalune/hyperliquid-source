@@ -45,6 +45,7 @@ nested.MATCHES.update({a: (n, 0, []) for a, n in [
 def build_delta(records, bodies_sha, census_sha):
     delta = nested.build_delta(records, bodies_sha, census_sha)
     for w, row in zip(delta['windows'], records, strict=True):
+        if not row['method'].strip(): raise ValueError('empty method')
         w['label'] = row['method'] + ' (layout witness)'
         if row['start'] in (TEXT, PAIR):
             w.update(dependency='rust-alloc', source_kind='sysroot-crate rebuild')
