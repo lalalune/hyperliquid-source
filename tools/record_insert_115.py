@@ -709,6 +709,8 @@ def map_find_or_insert(owner, data, length):
     doubles the bucket count when the load would exceed
     one element per bucket (libstdc++ _Prime_rehash_policy
     with max load factor 1.0, cited not re-derived)."""
+    if data is not None and type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     table = owner.setdefault(
         "map", {"buckets": [[] for _ in range(8)], "count": 0})
     buckets = table["buckets"]
