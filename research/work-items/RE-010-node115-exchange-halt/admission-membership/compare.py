@@ -38,7 +38,7 @@ for variant in ("default", "compact"):
         key = "RELOCATION RECORDS FOR ["+label+"]:"
         relocations = [line.split() for line in rel.split(key)[1].split("\n\n")[0].splitlines()[2:]] if key in rel else []
         filename = variant+"-"+name+".hex"
-        (o.root/filename).write_text(raw.hex()+"\n")
+        (o.root/filename).write_text(raw.hex()+"\n", encoding="utf-8")
         equal = raw == target
         matching = sum(a == b for a,b in zip(raw,target)) if len(raw) == len(target) else None
         dependency = name != "subdep_contains"
@@ -56,4 +56,4 @@ for variant in ("default", "compact"):
                    attribution="rust-alloc" if dependency else "dex-registry")
         records.append(row)
         print(name, len(raw), len(target), matching, equal, relocations)
-(o.root/"bodies.json").write_text(json.dumps(records, indent=2)+"\n")
+(o.root/"bodies.json").write_text(json.dumps(records, indent=2)+"\n", encoding="utf-8")
