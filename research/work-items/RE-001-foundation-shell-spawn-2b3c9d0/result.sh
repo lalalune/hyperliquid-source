@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Reuse the two locked dependencies built by build.sh.
 set -eu
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 root=$1
 p=research/work-items/RE-001-node115-foundation-blocking-handoff
 CARGO_TARGET_DIR="$root/anylib" cargo +1.95.0 build --release --locked --offline -j4 \
