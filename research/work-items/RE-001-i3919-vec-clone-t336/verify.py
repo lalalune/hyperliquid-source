@@ -34,7 +34,7 @@ TABLE = json.loads((HERE / "operands.json").read_text())
 
 
 def norm(symbol):
-    if "anon." in symbol:
+    if symbol.startswith("anon.") or ".Lanon." in symbol:
         return "anon"
     return re.sub(r"17h[0-9a-f]{16}E.*$", "", symbol)
 
