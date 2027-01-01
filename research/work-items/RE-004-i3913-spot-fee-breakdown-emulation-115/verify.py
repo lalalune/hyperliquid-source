@@ -1984,7 +1984,7 @@ def run_rust_mutants():
         tmp_src = tmp / "src"
         tmp_src.mkdir()
         # Symlink all sibling crates in src/ except node115-fees, which we copy (excluding target/).
-        for entry in (ROOT / "src").iterdir():
+        for entry in sorted((ROOT / "src").iterdir()):
             if entry.name == "node115-fees":
                 continue
             (tmp_src / entry.name).symlink_to(entry)
