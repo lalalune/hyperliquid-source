@@ -163,7 +163,7 @@ def _collect_sources(fde_map: dict[int, int]):
         p = ROOT / p_rel
         if not p.exists():
             raise ValueError(f"missing registered consensus implementation_path: {p_rel}")
-        for f in p.rglob("*.rs"):
+        for f in sorted(p.rglob("*.rs")):
             if "/vendor/" in f.as_posix() or "/target/" in f.as_posix():
                 continue
             rel_f = f.relative_to(ROOT).as_posix()
