@@ -62,8 +62,12 @@ def confirmed(data, seg_offset, seg_vaddr, site, kind, target):
         if int(match.group(1), 16) != site:
             continue
         mnemonic = (match.group(3) or "").strip()
-        return (mnemonic.startswith(want_op)
-                and ("%x" % target) in mnemonic)
+        # Substring matching accepted a longer address that merely
+        # starts with the target hex (call 5d4f9700 for target
+        # 5d4f970), confirming a call to a different routine.
+        parts = mnemonic.split()
+        return (len(parts) >= 2 and parts[0] == want_op
+                and parts[1].split("<")[0] == "%x" % target)
     return False
 
 
