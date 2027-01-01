@@ -188,5 +188,5 @@ if __name__=='__main__':
         print(hex(row['start']),row['bytes'],row['raw_equal_bytes'],row['non_relocation_bytes'],
               len(row['relocations']),len(row.get('bindings',[])))
     print('controls',[(k,v['length']) for k,v in doc['controls'].items()])
-    save('comparison.json',(json.dumps(doc,indent=2)+'\n').encode())
+    save('comparison.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode())
     save('bodies.bin',bytes.fromhex(doc['records'][0]['source_hex']))
