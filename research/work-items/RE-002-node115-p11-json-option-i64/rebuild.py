@@ -89,7 +89,7 @@ def read_object(path):
             if value <= at < value + size:
                 fields.append(dict(offset=at - value, width=4, kind=info & 0xffffffff, addend=addend,
                                    refers=referent(info >> 32, addend)))
-        out.append((name, part(section)[value:value + size], sorted(fields, key=lambda f: f['offset'])))
+        out.append((name, part(section)[value:value + size], sorted(fields, key=lambda f: (f['offset'], f['width'], f['kind'], f['addend'], str(f['symbol'])))))
     return out
 
 
