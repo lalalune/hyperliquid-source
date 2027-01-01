@@ -78,7 +78,7 @@ def replay(folder, im, rel):
     def spelling(symbol):
         return re.sub(r'(?:17h[0-9a-f]{16}E)?(?:\.llvm\.[0-9]+)?$', '', symbol)
 
-    current = json.loads(json.dumps(rows))
+    current = json.loads(json.dumps(rows, sort_keys=True))
     changes = []
     for before, after in zip(frozen, current, strict=True):
         for x, y in [(before, after), *zip(before['edges'], after['edges'], strict=True)]:
@@ -173,7 +173,7 @@ def main():
     assert rows == replay(b, im, rel)
     for r in rows:
         print(hex(r['start']), hex(r['end']), r['comparison']['raw_equal_bytes'], len(r['edges']))
-    data = (json.dumps(dict(target_sha256=R.SHA, records=rows), indent=2)+'\n').encode()
+    data = (json.dumps(dict(target_sha256=R.SHA, records=rows), indent=2, sort_keys=True)+'\n').encode()
     file = HERE/'comparison.json'
     if sys.argv[3:] == ['--write']:
         file.write_bytes(data)
