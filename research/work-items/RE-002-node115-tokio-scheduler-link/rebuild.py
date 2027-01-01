@@ -328,7 +328,7 @@ def rebuild(args, tmp):
     e.report.update(records=records, helpers=e.helpers, runs=runs, code_bytes=len(image),
                     code_sha256=digest(image), text_sha256=digest(text))
     return {"linked-code.bin": image, "linked-text.bin": text,
-            "linked-comparison.json": (json.dumps(e.report, separators=(",", ":"))+"\n").encode()}
+            "linked-comparison.json": (json.dumps(e.report, separators=(",", ":"), sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
