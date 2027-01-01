@@ -203,7 +203,7 @@ def main():
     print('callee copies in target:', rep['callee_target_copies'])
     print('unlinked raw difference offsets:', rep['unlinked_difference_offsets'])
     if a.write:
-        rec_path.write_text(json.dumps(rep, indent=1) + '\n')
+        rec_path.write_text(json.dumps(rep, indent=1, sort_keys=True) + '\n')
         blob_path.write_bytes(new_blob)
         print('WROTE records.json bodies.bin')
     else:
