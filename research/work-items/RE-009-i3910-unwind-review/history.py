@@ -24,12 +24,12 @@ SPECIAL = [
 
 
 def load(packet, name="results.tsv"):
-    return csv.DictReader(io.StringIO(read(WI / packet / name).decode()), delimiter="\t")
+    return csv.DictReader(io.StringIO(read(WI / packet / name).decode()), delimiter="\t", strict=True)
 
 
 def earlier(frames, counts):
     providers = {r["id"]: r["name"] for r in load(BULK, "harnesses.tsv")}
-    symbols = dict(csv.reader(io.StringIO(read(WI / BULK / "symbols.tsv").decode()), delimiter="\t"))
+    symbols = dict(csv.reader(io.StringIO(read(WI / BULK / "symbols.tsv").decode()), delimiter="\t", strict=True))
     hits = defaultdict(list)
     primary = {}
     for packet in COMMON + SPECIAL:
