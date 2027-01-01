@@ -15,7 +15,7 @@ part = part[part.index(b'--- a/src/node115-alt-trading-action-serialize/src/payl
 tree = base/'tree'
 shutil.copytree(package, tree/package, ignore=shutil.ignore_patterns('target'))
 shutil.copytree(harness, tree/harness, ignore=shutil.ignore_patterns('target'))
-for src in Path('src').iterdir():
+for src in sorted(Path('src').iterdir()):
     if src.is_dir() and src != package:
         (tree/src).symlink_to(src.resolve())
 itoa = Path('research/work-items/RE-012-node115-tuple-line-writers')
