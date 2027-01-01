@@ -21,6 +21,25 @@ so counterfactual byte flips surface as the specific failed check.
 generate() authenticates the artifact first, then regenerates records.json,
 frames.txt and the runner-up's full-body disassembly export byte-for-byte.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import re
@@ -1059,7 +1078,7 @@ def _decode(sections_, data, start, end):
     for line in out.splitlines():
         m = _LINE.match(line)
         if m:
-            rows[int(m.group(1), 16)] = (m.group(2).replace(' ', ''), m.group(3).strip())
+            rows[_strict_int_base16(m.group(1))] = (m.group(2).replace(' ', ''), m.group(3).strip())
     return rows
 
 
@@ -1077,7 +1096,7 @@ def _check_calls(rows, calls, what):
         row = rows.get(addr)
         if row is None or not row[1].startswith('call'):
             raise PacketError(f'{what}: retained call missing at {addr:#x}')
-        if int(row[1].split()[-1], 16) != target:
+        if _strict_int_base16(row[1].split()[-1]) != target:
             raise PacketError(f'{what}: retained call target mismatch at {addr:#x}')
 
 
@@ -1141,7 +1160,7 @@ def _consumption_on_hit(rows, flag_addr, goal, flag_form):
     m = re.match(r'^(j\w+)\s+(0x[0-9a-f]+)$', rows[jcc][1])
     if not m:
         raise PacketError(f'no conditional jump after the flag test at {flag_addr:#x}')
-    mnemonic, target = m.group(1), int(m.group(2), 16)
+    mnemonic, target = m.group(1), _strict_int_base16(m.group(2))
     fall = addrs[addrs.index(jcc) + 1]
 
     def reaches(start, goal_):
@@ -1185,7 +1204,7 @@ def analyze(data):
         if text.startswith('call'):
             raise PacketError(f'runnerup body is not call-free: call at {addr:#x}')
         m = re.match(r'^(?:jmp|j\w+)\s+(0x[0-9a-f]+)$', text)
-        if m and not (RUNNERUP_START <= int(m.group(1), 16) < RUNNERUP_END):
+        if m and not (RUNNERUP_START <= _strict_int_base16(m.group(1)) < RUNNERUP_END):
             raise PacketError(f'runnerup body branches outside itself at {addr:#x}')
 
     # --- caller boundaries
@@ -1271,7 +1290,7 @@ def analyze(data):
     for name, win in sorted(WINDOWS.items()):
         if name.startswith('site_'):
             continue
-        caller = int(name.split('_')[1], 16)
+        caller = _strict_int_base16(name.split('_')[1])
         rows = caller_rows[caller]
         ws, we = win['range']
         if not (BOUNDARIES[caller][0][0] <= ws and we <= BOUNDARIES[caller][0][1]):
@@ -1306,7 +1325,7 @@ def analyze(data):
     h_classes = Counter()
     h_units = 0
     for key, per_read in sorted(HEIGHT_READS.items()):
-        caller = int(key.split('|')[0], 16)
+        caller = _strict_int_base16(key.split('|')[0])
         rows = caller_rows[caller]
         if per_read:
             h_units += 1
@@ -1439,7 +1458,7 @@ def _frames(data):
     for line in out.splitlines():
         m = re.match(r'^([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+FDE\s+cie=[0-9a-f]+\s+pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
         if m:
-            pc = (int(m.group(4), 16), int(m.group(5), 16))
+            pc = (_strict_int_base16(m.group(4)), _strict_int_base16(m.group(5)))
             if pc in ranges:
                 kept.append(line.replace(path, '<authenticated-node115>'))
     return ('\n'.join(kept) + '\n').encode()
