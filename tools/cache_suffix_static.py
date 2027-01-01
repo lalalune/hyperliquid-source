@@ -54,6 +54,8 @@ def suffix_layout(body):
 
 def matches_selector(constants,key):
     """Algebraic equality condition of the observed length + 8/2-byte tests."""
+    if key is not None and type(key) is not str:
+        raise TypeError('text field is not exact text')
     # Only the exact ten-byte key matches: a bytearray spelling of
     # b'abci_state' slices equal to the prefix and used to match,
     # and float length/tail_xor constants (10.0, 0x6574.0) compared
