@@ -16,6 +16,17 @@ import os
 import struct
 import sys
 
+
+def _exact_percent(fmt, value):
+    # '%02x' % True is '01', so a bool flag renders as the
+    # integer field it does not spell instead of refusing
+    # like any other non-integer field.
+    values = value if type(value) is tuple else (value,)
+    if any(type(item) is bool for item in values):
+        raise TypeError('numeric field is not an exact integer')
+    return fmt % value
+
+
 TARGET_RELATIVE = os.path.join("artifacts", "node", "115", "hl-node")
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TARGET_SIZE = 105896032
@@ -201,7 +212,7 @@ def read_elf_sections(data):
 
 def single_section(sections, name):
     found = sections.get(name, [])
-    need(len(found) == 1, "expected exactly one %s section, found %d" % (name, len(found)))
+    need(len(found) == 1, _exact_percent("expected exactly one %s section, found %d", (name, len(found))))
     return found[0]
 
 
