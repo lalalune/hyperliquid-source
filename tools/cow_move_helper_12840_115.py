@@ -151,6 +151,8 @@ def _addr(mem, addr, width, label="address"):
 
 
 def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
+    if mask is not None and type(mask) is not int:
+        raise TypeError('field is not the exact type its default declares')
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value & mask
