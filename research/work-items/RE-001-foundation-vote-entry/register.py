@@ -21,11 +21,11 @@ with tempfile.TemporaryDirectory(dir="work") as scratch:
     scratch = Path(scratch)
     (scratch / shard.parent).mkdir(parents=True)
     subset = dict(schema_version=1, windows=rows)
-    (scratch / index).write_text(json.dumps(subset))
+    (scratch / index).write_text(json.dumps(subset, sort_keys=True))
     assert shard_registry(scratch)["shards"] == [str(shard)]
     # Preserve dependency-tagged rows that predate the current grouping rules.
     current = json.loads(shard.read_text())
     current["windows"].extend(json.loads((scratch / shard).read_text())["windows"])
-    shard.write_text(json.dumps(current, separators=(",", ":")) + "\n")
+    shard.write_text(json.dumps(current, separators=(",", ":"), sort_keys=True) + "\n")
 registry["windows"] = [w for w in registry["windows"] if not w["id"].startswith(WINDOW_PREFIX)]
-index.write_text(json.dumps(registry, separators=(",", ":")) + "\n")
+index.write_text(json.dumps(registry, separators=(",", ":"), sort_keys=True) + "\n")
