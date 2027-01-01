@@ -163,7 +163,7 @@ def compare_body(compiled: bytes, target: bytes, relocs: list[dict]) -> tuple[in
     for r in relocs:
         off = int(r["offset"])
         sz = int(r.get("width", 4))
-        require(0 <= off and off + sz <= len(compiled), "Relocation out of bounds")
+        require(0 <= off and 0 < sz and off + sz <= len(compiled), "Relocation out of bounds")
         for b in range(off, off + sz):
             masked.add(b)
     non_reloc_diffs = [i for i in range(len(compiled)) if compiled[i] != target[i] and i not in masked]
