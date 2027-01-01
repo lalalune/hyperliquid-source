@@ -1117,7 +1117,7 @@ def check_history(data, current=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--old-elf', type=Path, help='optional historical ELF for separately authenticated comparison')
     args = parser.parse_args(argv)
