@@ -169,6 +169,7 @@ UNLIMITED_OWNERS = ()   # read from the target in facts()
 
 
 def limit_of(bonus, variant=None):
+    require(bonus >= 0, 'negative bonus')
     if variant == "limit_bonus_plus_3":
         return min(bonus + 3, M64)
     return min(2 * bonus + 3, M64)
