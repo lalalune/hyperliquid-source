@@ -101,6 +101,8 @@ def insert_grow(elements, index, value, old_begin_null=True):
 
     Returns (new_elements, new_capacity_elements, freed_old_buffer).
     """
+    if elements is not None and type(elements) is not list:
+        raise TypeError('record is not a list of rows')
     # The old buffer is the element list: a dict spells its
     # keys as the elements, bytes spell their byte values, a
     # set spells an unordered range, and a generator died raw
