@@ -52,7 +52,7 @@ class H2Framing115(unittest.TestCase):
   with tempfile.TemporaryDirectory()as tmp:
    p=Path(tmp)/'bad.gz'
    for d in mutations:
-    p.write_bytes(gzip.compress(json.dumps(d).encode()))
+    p.write_bytes(gzip.compress(json.dumps(d).encode(), mtime=0))
     with self.assertRaises(ValueError):v.archive(p)
  def test_identity_precedes_decoding(self):
   data=bytearray(self.data);data[-1]^=1
