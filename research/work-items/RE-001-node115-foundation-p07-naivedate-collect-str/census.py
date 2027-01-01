@@ -100,7 +100,7 @@ def attribute():
             w["component"], w["dependency"] = o["component"], None
         print(hex(w["start"]), sorted(recs), "owner", o and (o["type"], o["component"], o["owner_class"]),
               "->", w["component"], w["dependency"])
-    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 plain_register = base.register
@@ -117,7 +117,7 @@ def register():
         w["label"] = ("chrono 0.4.38 <NaiveDate as Serialize>::serialize for &mut serde_json::Serializer<&mut Vec<u8>> "
                       "(CompactFormatter), serde_json collect_str inlined: quote, fmt::write of the Debug form through the "
                       f"Adapter, quote, io::Error drop on the error path (0x{w['start']:x})")
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 base.occupied = occupied
