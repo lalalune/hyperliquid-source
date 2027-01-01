@@ -23,6 +23,25 @@ reproduce the #2598 result exactly.  Every string or file offset
 resolves through the section table (.rodata identity-mapped,
 .text delta 0x1000, .data.rel.ro delta 0x2000).
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import bisect
 import hashlib
 import json
@@ -221,7 +240,7 @@ def analyze(data):
         total_sites += len(sites)
 
     for name, known in KNOWN_CALLERS.items():
-        got = {int(s, 16): n for s, n in
+        got = {_strict_int_base16(s): n for s, n in
                censuses[name]['by_caller'].items()}
         if got != known:
             raise PacketError(
@@ -296,7 +315,7 @@ def analyze(data):
 def _all_ranges(records):
     out = []
     for body in records['bodies'].values():
-        out.append((int(body['start'], 16), int(body['end'], 16)))
+        out.append((_strict_int_base16(body['start']), _strict_int_base16(body['end'])))
     return sorted(set(out))
 
 
@@ -320,7 +339,7 @@ def generate(data, out_dir):
     for name, body in records['bodies'].items():
         if not body['exported']:
             continue
-        start, end = int(body['start'], 16), int(body['end'], 16)
+        start, end = _strict_int_base16(body['start']), _strict_int_base16(body['end'])
         fname = f'{name}_full_body_{start:x}_{end:x}_objdump.txt'
         (out_dir / fname).write_text(_body_export(data, start, end))
     return records
