@@ -161,7 +161,7 @@ def main():
     body = bytes.fromhex(result["compiled_hex"])
     path = HERE / "records.json"
     if args.write:
-        path.write_text(json.dumps(result, indent=2) + "\n")
+        path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
         (HERE / "body.bin").write_bytes(body)
     else:
         require((HERE / "body.bin").read_bytes() == body, "compiled body drift")
