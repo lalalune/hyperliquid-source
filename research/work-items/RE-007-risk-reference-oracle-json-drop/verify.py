@@ -169,7 +169,7 @@ def main(root, write):
     row = dict(start=DROP, end=DROP+544, target="node115", sha256=elf.TARGET_SHA256,
                symbol=name, relocations=elf.resolve(rel, raw, DROP), source_body_sha256=elf.sha(code),
                target_body_sha256=elf.sha(raw), **metrics)
-    record = (json.dumps({hex(DROP): row}, indent=2)+"\n").encode()
+    record = (json.dumps({hex(DROP): row}, indent=2, sort_keys=True)+"\n").encode()
     for filename, data in [("drop.bin", code), ("records.json", record)]:
         if write:
             (HERE/filename).write_bytes(data)
