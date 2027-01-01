@@ -156,14 +156,14 @@ def main():
                                rodata_bytes=sum(r["size"] for r in rows if r["section"] == ".rodata"),
                                relro_bytes=sum(r["size"] for r in rows if r["section"] == ".data.rel.ro")),
                   controls=controls(image, rows, blob), windows=rows)
-    text = json.dumps(report, indent=1) + "\n"
+    text = json.dumps(report, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
         (HERE / "windows.json").write_text(text)
         (HERE / "data.bin").write_bytes(blob)
     need((HERE / "windows.json").read_text() == text, "windows.json differs from committed output")
     need((HERE / "data.bin").read_bytes() == blob, "data.bin differs from committed output")
-    print("PASS", json.dumps(report["summary"]))
-    print("controls rejected", json.dumps(report["controls"]))
+    print("PASS", json.dumps(report["summary"], sort_keys=True))
+    print("controls rejected", json.dumps(report["controls"], sort_keys=True))
     for r in rows:
         print(r["start"], r["end"], r["size"], r["section"], r["dependency"] or "serialization",
               len(r["sections"]), "sections", len(r["relocations"]), "relative slots")
