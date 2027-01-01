@@ -3,6 +3,10 @@ from pathlib import Path
 import subprocess
 import sys
 
+if len(sys.argv) < 2 or (sys.argv[1] == "--stage" and len(sys.argv) != 3) or (sys.argv[1].startswith("--") and sys.argv[1] != "--stage"):
+    print(f"usage: {sys.argv[0]} (--stage <arg1> | <dir>...)", file=sys.stderr)
+    raise SystemExit(2)
+
 import census as c
 
 v = c.v
