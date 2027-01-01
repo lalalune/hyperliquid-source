@@ -300,7 +300,11 @@ def prefix():
 def build_delta(records, bodies_sha, census_sha):
     src, ev = ((PACKET/x).relative_to(ROOT).as_posix() for x in ("bodies.bin", "census.json"))
     windows = []
+    _seen = set()
     for i, r in enumerate(records):
+        if r["start"] in _seen:
+            raise ValueError("duplicate window")
+        _seen.add(r["start"])
         w = dict(id=prefix() + f"{r['start']:x}", target="node115", component=r["component"])
         if r["dependency"]:
             w["dependency"] = r["dependency"]
