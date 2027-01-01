@@ -132,7 +132,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(SHA256, "Capstone", cs.__version__)
     report, rebuilt_hex = check(args.directory)
-    for name, data in [("records.json", json.dumps(report, indent=2)+"\n"),
+    for name, data in [("records.json", json.dumps(report, indent=2, sort_keys=True)+"\n"),
                        ("rebuilt.hex", rebuilt_hex)]:
         if args.write:
             (HERE / name).write_text(data)
