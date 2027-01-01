@@ -94,7 +94,7 @@ def inspect():
     assert bp.digest(data) == h.SHA256
     image = unwind.Image(data, unwind.TARGET_NAMES)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as src:
-        row, = [r for r in csv.reader(src, delimiter="\t") if r[0] == hex(VA)]
+        row, = [r for r in csv.reader(src, delimiter="\t", strict=True) if r[0] == hex(VA)]
         assert row[1:4] == [hex(VA+302), "302", "0x2858dc"] and not row[-1]
     caller = 0x2d69d40
     code = image.body(caller, image.frame(caller)["range"])
