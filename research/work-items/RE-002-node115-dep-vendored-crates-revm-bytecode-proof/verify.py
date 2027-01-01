@@ -44,7 +44,7 @@ def archives(old, new):
         lines = files["src/legacy/analysis.rs"].splitlines()
         if version == "41.0.0":
             assert files == {str(p.relative_to(crate)): p.read_bytes()
-                             for p in crate.rglob("*") if p.is_file()}
+                             for p in sorted(crate.rglob("*")) if p.is_file()}
             assert original[:28] == lines[:28] and original[30:] == lines[32:]
             print("local tree identical", len(files), "files")
         else:
@@ -70,7 +70,7 @@ overflow-checks=true
         dest = d / "deps" / name
         shutil.copytree(vendor / name, dest)
         hashes = {str(p.relative_to(dest)): sha(p.read_bytes())
-                  for p in dest.rglob("*") if p.is_file()}
+                  for p in sorted(dest.rglob("*")) if p.is_file()}
         (dest / ".cargo-checksum.json").write_text(json.dumps(dict(files=hashes, package=None)))
     subprocess.run(["cargo", "+1.95.0", "--config", 'source.crates-io.replace-with="local"',
                     "--config", 'source.local.directory="deps"', "build", "--release",
