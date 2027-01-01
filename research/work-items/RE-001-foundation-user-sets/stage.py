@@ -3,6 +3,10 @@ from pathlib import Path
 import subprocess
 import sys
 
+if len(sys.argv) != 2:
+    print(f"usage: {sys.argv[0]} <arg1>", file=sys.stderr)
+    raise SystemExit(2)
+
 h = Path(sys.argv[1])
 subprocess.run([sys.executable, "-B", "research/work-items/RE-001-foundation-kind-json/stage.py", h],
                check=True)
