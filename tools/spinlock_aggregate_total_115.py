@@ -155,6 +155,8 @@ def spin_acquire(lock, on_pause=None, on_yield=None):
 
 
 def _host_field(host, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('key field is not exact text')
     try:
         return host[name]
     except KeyError:
