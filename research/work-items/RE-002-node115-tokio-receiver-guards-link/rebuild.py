@@ -194,7 +194,7 @@ def rebuild(args):
     report = dict(target_sha256=TARGET, proof=proof, records=records, trials=trials, alternatives=alternatives,
                   options_sha256=digest(original), code_bytes=len(packed), code_sha256=digest(packed))
     return {"guard-options.bin": original, "linked-code.bin": packed,
-            "linked-comparison.json": (json.dumps(report, separators=(",", ":"))+"\n").encode()}
+            "linked-comparison.json": (json.dumps(report, separators=(",", ":"), sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
