@@ -612,7 +612,7 @@ def model_lookup(key, direct, controls, buckets, map_seed, process_word, *, entr
 def input_decision(payload, gas):
     if type(payload) not in (bytes, bytearray) or type(gas) is not int:
         raise ValueError('input_decision requires exact bytes/bytearray payload and exact int gas')
-    if not isinstance(gas, int) or not 0 <= gas <= MASK64:
+    if not (isinstance(gas, int) and not isinstance(gas, bool)) or not 0 <= gas <= MASK64:
         raise ValueError('gas must be an unsigned 64-bit integer')
     if len(payload) != 213:
         return {'result': 'length-error', 'word': hex(0x8000000000000002)}
@@ -643,7 +643,7 @@ def frame_status(decision, gas):
     if type(decision) is not dict or type(gas) is not int:
         raise ValueError('frame_status requires exact dict decision and exact int gas')
     """Model only the four observed adapter results under normal returns."""
-    if not isinstance(gas, int) or not 0 <= gas <= MASK64:
+    if not (isinstance(gas, int) and not isinstance(gas, bool)) or not 0 <= gas <= MASK64:
         raise ValueError('invalid synthetic gas')
     kind = _exact_field(decision, 'result')
     if kind == 'gas-error':
@@ -658,7 +658,7 @@ def frame_status(decision, gas):
 def saturating_decrement(value):
     if type(value) is not int:
         raise ValueError('saturating_decrement requires exact int value')
-    if not isinstance(value, int) or not 0 <= value <= MASK64:
+    if not (isinstance(value, int) and not isinstance(value, bool)) or not 0 <= value <= MASK64:
         raise ValueError('counter must be an unsigned 64-bit integer')
     return max(0, value - 1)
 
