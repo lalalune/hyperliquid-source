@@ -41,6 +41,8 @@ def exec_segment(data):
     """Return (file offset, vaddr, file size) of the R E LOAD segment."""
     e_phoff = struct.unpack_from("<Q", data, 0x20)[0]
     e_phentsize, e_phnum = struct.unpack_from("<HH", data, 0x36)
+    if e_phnum == 0xFFFF:
+        raise ValueError('extended program header count (PN_XNUM) is not supported by this census')
     for i in range(e_phnum):
         off = e_phoff + i * e_phentsize
         (p_type, p_flags, p_offset, p_vaddr, _p_paddr, p_filesz,
