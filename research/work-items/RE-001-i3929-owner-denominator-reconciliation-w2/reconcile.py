@@ -67,7 +67,7 @@ def crate_of_sysroot_ordered(path: str, owners_labels) -> str | None:
     Keeps drop_in_place glue in core and non-sysroot impls with their defining crate.
     """
     path = path.strip()
-    if "drop_in_place" in path.split("<")[0]:
+    if re.search(r"(?:^|::)drop_in_place(?:::|$)", path.split("<")[0]):
         return "core"
     if path.startswith("<"):
         a, b, _ = owners_labels.split_as(path)
