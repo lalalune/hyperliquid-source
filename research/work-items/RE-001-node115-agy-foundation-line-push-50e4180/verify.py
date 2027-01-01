@@ -379,7 +379,7 @@ def run_rebuild_checks(node: NodeImage, expected_rebuilt: bytes, expected_record
     lock_txt = (HERE / "harness/Cargo.lock").read_text()
     if "registry+" in lock_txt or "source = " in lock_txt:
         raise ValueError("Cargo.lock contains external registry/source entries")
-    for rs in (HERE / "harness").rglob("*.rs"):
+    for rs in sorted((HERE / "harness").rglob("*.rs")):
         txt = rs.read_text()
         for banned in ("asm!", "global_asm!", "include_bytes!", "unsafe "):
             if banned in txt:
