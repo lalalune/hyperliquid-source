@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Run from repository root. The source depth preserves the locked path dependencies.
 set -eu
+if [ "$#" -ne 2 ]; then
+    echo "usage: $0 <arg1> <arg2>" >&2
+    exit 2
+fi
 p=$(dirname "$0")
 mkdir -p work/iter22
 src=$(mktemp -d work/iter22/ip-XXXXXXXX)
