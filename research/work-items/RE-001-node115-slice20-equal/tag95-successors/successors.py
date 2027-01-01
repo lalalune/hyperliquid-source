@@ -45,6 +45,8 @@ def edges(i):
     after = i.address+i.size
     if not i.mnemonic.startswith('j'):
         return [after]
+    if not i.operands or i.operands[0].type != 2:
+        return [] if i.mnemonic == 'jmp' else [after]
     dest = i.operands[0].imm
     return [dest] if i.mnemonic == 'jmp' else [dest,after]
 
