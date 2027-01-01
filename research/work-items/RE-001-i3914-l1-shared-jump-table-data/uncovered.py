@@ -4,6 +4,16 @@ within 8 instructions) that no node115 data window covers. Run from the reposito
 import json,glob,io,re,sys
 from elftools.elf.elffile import ELFFile
 import capstone
+
+def _strict_object_pairs_263_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 data=open('artifacts/node/115/hl-node','rb').read()
 elf=ELFFile(io.BytesIO(data))
 segs=[(s['p_vaddr'],s['p_offset'],s['p_filesz']) for s in elf.iter_segments() if s['p_type']=='PT_LOAD']
@@ -13,11 +23,11 @@ def rd(va,n):
 ro=elf.get_section_by_name('.rodata'); ra,rb=ro['sh_addr'],ro['sh_addr']+ro['sh_size']
 wins=[]
 for f in glob.glob('research/byte-windows/*.json'):
-    for w in json.load(open(f)).get('windows',[]):
+    for w in json.load(open(f), object_pairs_hook=_strict_object_pairs_263_2304).get('windows',[]):
         if w.get('target')=='node115': wins.append((w['start'],w['end'],w.get('component'),w['id']))
 dw=[]
 for f in glob.glob('research/data-windows/*.json'):
-    for w in json.load(open(f)).get('data_windows',[]):
+    for w in json.load(open(f), object_pairs_hook=_strict_object_pairs_263_2304).get('data_windows',[]):
         if w.get('target','node115')=='node115' and 'address' in w: dw.append((w['address'],w['address']+w['size'],w['id']))
 def covered(a):
     return [i for s,e,i in dw if s<=a<e]
