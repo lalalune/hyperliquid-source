@@ -128,7 +128,7 @@ if __name__=='__main__':
     require(hashlib.sha256(data).hexdigest()==SHA,'target SHA-256')
     result=inspect(data)
     if '--record' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else:
         require(result==json.loads((HERE/'observations.json').read_text()),'record replay')
     # Focused structural controls bypass digest gate deliberately. Each alters one
