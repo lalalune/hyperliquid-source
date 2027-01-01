@@ -508,7 +508,7 @@ def analyze(data):
             'event_element_bytes': ['0x2c8', '0x2b8'],
             'same_resolved_targets': [
                 hx(kind) for _offset, _length, kind in DIFF_SITES
-                if isinstance(kind, int)
+                if (isinstance(kind, int) and not isinstance(kind, bool))
             ],
         },
         'slots': bindings,
