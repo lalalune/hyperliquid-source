@@ -14,7 +14,10 @@ LOCS = {0x647a820: (2489, 9), 0x647a910: (169, 43),
 
 
 def dest(t, a, x):
-    return a+x+4+int.from_bytes(t.read(a+x, 4), 'little', signed=True)
+    raw = t.read(a+x, 4)
+    if len(raw) != 4:
+        raise ValueError(f'short disp32 read at {a+x:#x}')
+    return a+x+4+int.from_bytes(raw, 'little', signed=True)
 
 
 def drop_pair(objs):
