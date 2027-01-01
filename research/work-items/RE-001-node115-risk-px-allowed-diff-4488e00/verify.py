@@ -471,7 +471,7 @@ def check_cleanliness():
     lock = (HARNESS / "Cargo.lock").read_text(encoding="utf-8")
     if "source =" in lock:
         raise ValueError("External crate source found in Cargo.lock")
-    for toml in HARNESS.rglob("Cargo.toml"):
+    for toml in sorted(HARNESS.rglob("Cargo.toml")):
         if "llvm-args" in toml.read_text(encoding="utf-8"):
             raise ValueError(f"Forbidden llvm-args in {toml}")
 
