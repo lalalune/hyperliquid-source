@@ -228,7 +228,7 @@ def run():
                                target_hex=helper.hex(), bindings=links),
                   witnesses=[img.frames[a] for a in [SIB, ELEMENT, writer, reserve_va, dests[432]]],
                   writer_calls={k:hex(v) for k,v in edges.items()})
-    return json.dumps(result, indent=2) + "\n"
+    return json.dumps(result, indent=2, sort_keys=True) + "\n"
 
 
 if __name__ == "__main__":
