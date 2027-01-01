@@ -493,7 +493,7 @@ def generate(build_dir: Path) -> None:
     doc.update(derive(build_dir, node))
     compact_bodies(doc)
     doc['sweep'] = sweep_summary()
-    (PACKET / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (PACKET / 'records.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
     print(f'wrote {PACKET / "records.json"}')
 
 
