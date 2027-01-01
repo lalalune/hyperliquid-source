@@ -130,7 +130,7 @@ for pc, name in [(0x5cef289, "epoll_ctl@GLIBC_2.3.2"), (0x5cef29e, "__errno_loca
     print(hex(pc), "GLOB_DAT", hex(got), name)
 
 libc = vendor / "libc-0.2.191"
-files = sorted(f for f in libc.rglob("*") if f.is_file())
+files = sorted(f for f in sorted(libc.rglob("*")) if f.is_file())
 tree = sha(b"".join(str(f.relative_to(libc)).encode()+b"\0"+sha256(f.read_bytes()).digest()
                     for f in files))
 assert tree == "0f2e651c4767cd795ff32c62bce8ce3c6b2c2395df82ae43c441309859c4a067"
@@ -162,8 +162,8 @@ def build(out):
     libs = release / "deps"
     args = []
     for name in ("libc", "mio", "tokio"):
-        path, = libs.glob(f"lib{name}-*.rlib")
-        fp, = (release / ".fingerprint").glob(f"{name}-*/lib-{name}.json")
+        path, = sorted(libs.glob(f"lib{name}-*.rlib"))
+        fp, = sorted((release / ".fingerprint").glob(f"{name}-*/lib-{name}.json"))
         features = json.loads(json.loads(fp.read_bytes())["features"])
         if name == "mio":
             assert features == ["net", "os-ext", "os-poll"]
@@ -190,7 +190,7 @@ def build(out):
     rows = [tuple(map(int, line.split())) for line in run(out / "oracle").splitlines()]
     assert len(rows) == 15
     # Controlled feature contrast, no alternate dependency graph.
-    cfg, = (release / "build").glob("libc-*/output")
+    cfg, = sorted((release / "build").glob("libc-*/output"))
     flags = [l for l in cfg.read_text().splitlines() if l.startswith("cargo:rustc-cfg=")]
     assert flags == ["cargo:rustc-cfg=linux_time_bits64"]
     rust = ["rustc", "+1.95.0", "--edition=2021", "-Cpanic=abort", "-O",
