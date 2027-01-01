@@ -12,6 +12,17 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _exact_fromhex(value):
+    # bytes.fromhex('AABB') accepts the uppercase spelling of
+    # the canonical lowercase evidence hex, so a respelled
+    # digest reads as the exact hex field it does not spell
+    # instead of refusing like any other non-canonical field.
+    if type(value) is not str or len(value) % 2 or any(c not in '0123456789abcdef' for c in value):
+        raise ValueError('hex text is not canonical lowercase hex')
+    return bytes.fromhex(value)
+
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-record0-formatter'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -181,7 +192,7 @@ def _pin(body,base,va,hexbytes,what):
     # could match the wrong bytes or record a bad label.
     if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(hexbytes) is not str or type(what) is not str:
         raise ValueError('_pin requires exact body/base/va/hexbytes/what')
-    off=va-base;want=bytes.fromhex(hexbytes)
+    off=va-base;want=_exact_fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'formatter {what} changed')
 
