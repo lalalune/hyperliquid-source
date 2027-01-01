@@ -14,6 +14,19 @@ decimal payloads; conditions and immediates of the root are then mutated to show
 No disassembler text is parsed and the binary is never executed. Standard library plus the shared repository parsers.
 """
 
+
+def _strict_ljust(value, width, fill=b" "):
+    """Pad value to exactly width, refusing over-width values.
+
+    bytes.ljust pads short values but returns a value already
+    longer than width unchanged, so a fixed-width field silently
+    overflows and shifts every following field in the layout.
+    """
+    if len(value) > width:
+        raise ValueError("value exceeds fixed field width")
+    return value.ljust(width, fill)
+
+
 import argparse
 import json
 import bisect
@@ -2077,7 +2090,7 @@ class Harness:
             at = ROWS + number * ROW_SIZE
             layout.word(at + 8, NAMES + number * 8)
             layout.word(at + 0x10, len(name))
-            memory.put_bytes(NAMES + number * 8, bytes(name).ljust(8, b"\0"))
+            memory.put_bytes(NAMES + number * 8, _strict_ljust(bytes(name), 8, b"\0"))
             memory.put_bytes(at + 0x1D, bytes((decimals,)))
         self.first_container = first + 0x148
         memory.put_bytes(TAIL, bytes(case["tail"]))
