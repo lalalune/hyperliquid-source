@@ -41,4 +41,4 @@ def verify():
  c.require(accepted==[7,8,9],'component tag set')
  return {'target_sha256':c.SHA,'retained_records_equal':True,'instruction_data_corruptions_rejected':rejected,'relocation_addend_corruptions_rejected':binding_rejected,'identity_controls_rejected':2,'classification_algebra_values':256,'eligible_component_tags':accepted,'full_fdes':len(record['owners']),'exported_bytes':sum(o['length'] for o in record['owners']),'exported_instructions':sum(o['instructions'] for o in record['owners']),'captured_code_executed_or_emulated':False,'rust_implementation_or_native_runtime_equivalence_claimed':False}
 if __name__=='__main__':
- a=argparse.ArgumentParser();a.add_argument('--out',type=Path,required=True);o=a.parse_args().out;c.require(not o.exists(),'output must be fresh');r=verify();o.write_text(c.dump(r));print(c.dump(r))
+ a=argparse.ArgumentParser(allow_abbrev=False);a.add_argument('--out',type=Path,required=True);o=a.parse_args().out;c.require(not o.exists(),'output must be fresh');r=verify();o.write_text(c.dump(r));print(c.dump(r))
