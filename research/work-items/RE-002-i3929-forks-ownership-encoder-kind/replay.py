@@ -207,7 +207,7 @@ def main():
         numeric=calls[0];hs,he=im.exact_fde(numeric);hb=read(im,hs,he-hs)
         pc=compare(pos,target,address,im,numeric);hc=compare(helper,hb,numeric,im)
         lc=compare(label,target,address,im,numeric)
-        require(pc['accepted'] and hc['accepted'],'positive complete-body comparison '+json.dumps([pc,hc]))
+        require(pc['accepted'] and hc['accepted'],'positive complete-body comparison '+json.dumps([pc,hc], sort_keys=True))
         require(masked_equal(label,target) and not lc['accepted'],'same code wrong label control')
         require(not masked_equal(signed_helper,hb),'signed numeric control')
         # Check full ABI header and the callback relocation (32-byte Debug vtable).
@@ -283,7 +283,7 @@ def main():
     report['controls']=dict(unmasked_mutations_rejected=mutated,literal_mutations_rejected=data_mutated,
         wrong_callee_rejected=2,extent_mutations_rejected=8,
         wrong_label_rejected=2,signed_numeric_rejected=2,swapped_owners_rejected=len(SITES))
-    encoded=json.dumps(report,indent=2)+'\n'
+    encoded=json.dumps(report,indent=2, sort_keys=True)+'\n'
     (temp/'observations.json').write_text(encoded)
     if '--record' in sys.argv:(PACKET/'observations.json').write_text(encoded)
     else:require(json.loads((PACKET/'observations.json').read_text())==report,'recorded observations mismatch')
