@@ -47,6 +47,25 @@ checked exactly.  Importing this module mutates nothing and reads
 nothing.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import os
@@ -877,7 +896,7 @@ def _insn_line(line):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % line)
-    addr = _va(int(addr_text, 16), "instruction address")
+    addr = _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % line)
     return addr, mnemonic, operands or ""
@@ -909,7 +928,7 @@ def _parse_line(l):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % l)
-    _va(int(addr_text, 16), "instruction address")
+    _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % l)
     return addr_text, byte_text, mnemonic, operands or ""
@@ -931,7 +950,7 @@ def _strict_tuples(lines):
             continue
         cont = _CONT_RE.match(line)
         if cont:
-            addr = _va(int(cont.group(1), 16), "continuation address")
+            addr = _va(_strict_int_base16(cont.group(1)), "continuation address")
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
@@ -941,7 +960,7 @@ def _strict_tuples(lines):
             expect = addr + nbytes
             continue
         parsed = _parse_line(line)
-        addr = int(parsed[0], 16)
+        addr = _strict_int_base16(parsed[0])
         if expect is not None and addr != expect and not (
                 prev_shown == 7 and expect < addr <= expect + 8):
             raise ValueError("instruction addresses do not tile: %r" % line)
@@ -1321,7 +1340,7 @@ def _instruction_addrs(lines):
             raise ValueError("objdump exhibit line is not an "
                              "instruction: %r" % (line,))
         seen_insn = True
-        out.append(int(parsed[0], 16))
+        out.append(_strict_int_base16(parsed[0]))
     if not out:
         raise ValueError("objdump exhibit has no instruction")
     return out
@@ -1397,9 +1416,9 @@ def _exhibit_tuples(lines, start, stop, claimed):
             if not strict:
                 raise ValueError("continuation has no instruction")
             addr_text, byte_text, mnemonic, operands = strict[-1]
-            addr = int(addr_text, 16)
+            addr = _strict_int_base16(addr_text)
             shown = byte_text.split(" ")
-            cont_addr = int(cont.group(1), 16)
+            cont_addr = _strict_int_base16(cont.group(1))
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical")
             if cont_addr != addr + len(shown):
@@ -1416,7 +1435,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
     expect = start
     rows = []
     for i, (addr_text, byte_text, mn, op) in enumerate(strict):
-        addr = int(addr_text, 16)
+        addr = _strict_int_base16(addr_text)
         if addr != expect and not (
                 rows and len(rows[-1][1].split(" ")) == 7
                 and expect < addr <= expect + 8):
@@ -1426,7 +1445,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
             # Previous column was truncated at seven bytes; expand
             # it to the full instruction, verified against the hex.
             p_addr, _p_bytes, p_mn, p_op = rows[-1]
-            full = claimed[int(p_addr, 16) - start:addr - start]
+            full = claimed[_strict_int_base16(p_addr) - start:addr - start]
             if len(full) > 15:
                 raise ValueError("instruction overlong at %s" % p_addr)
             rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
@@ -1445,7 +1464,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
         raise ValueError("objdump exhibit does not tile its range")
     if expect != stop:
         p_addr, _p_bytes, p_mn, p_op = rows[-1]
-        full = claimed[int(p_addr, 16) - start:stop - start]
+        full = claimed[_strict_int_base16(p_addr) - start:stop - start]
         rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
                     p_mn, p_op)
     return rows
@@ -1491,7 +1510,7 @@ def _parse_body(lines, claimed=None, start=None, end=None):
             r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *"
             r"\t\(bad\)\Z", line)
         if bad:
-            addr = int(bad.group(1), 16)
+            addr = _strict_int_base16(bad.group(1))
             if not start <= addr < end or (
                     prev_addr is not None and addr <= prev_addr):
                 raise ValueError("objdump (bad) line is not exact: %r"
@@ -1514,7 +1533,7 @@ def _parse_body(lines, claimed=None, start=None, end=None):
         if cont:
             if expect is None:
                 raise ValueError("continuation has no instruction")
-            cont_addr = int(cont.group(1), 16)
+            cont_addr = _strict_int_base16(cont.group(1))
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical")
             cont_bytes = bytes.fromhex(
@@ -1533,7 +1552,7 @@ def _parse_body(lines, claimed=None, start=None, end=None):
             raise ValueError("objdump line is not an instruction: %r"
                              % (line,))
         addr_text, byte_text, mnemonic, operands = parsed
-        addr = int(addr_text, 16)
+        addr = _strict_int_base16(addr_text)
         if not start <= addr < end:
             raise ValueError("objdump instruction outside the FDE: %r"
                              % (line,))
@@ -1556,13 +1575,13 @@ def _parse_body(lines, claimed=None, start=None, end=None):
                         "direct call byte column is not E8 rel32: %r"
                         % (line,))
                 rel = struct.unpack("<i", shown[1:5])[0]
-                if addr + 5 + rel != int(target_text, 16):
+                if addr + 5 + rel != _strict_int_base16(target_text):
                     raise ValueError(
                         "direct call rel32 != operand target: %r"
                         % (line,))
         elif re.fullmatch(r"j\w+", mnemonic) and re.fullmatch(
                 r"[0-9a-f]+", target_text):
-            target = int(target_text, 16)
+            target = _strict_int_base16(target_text)
             if shown[0] in (0xE8, 0xE9) and len(shown) >= 5:
                 rel = struct.unpack("<i", shown[1:5])[0]
                 if addr + 5 + rel != target:
@@ -1896,9 +1915,9 @@ def _check_packet(packet):
             if match:
                 shown = bytes.fromhex(byte_text.replace(" ", ""))
                 _require(len(shown) >= 4
-                         and int(addr_text, 16) + len(shown)
+                         and _strict_int_base16(addr_text) + len(shown)
                          + struct.unpack("<i", shown[-4:])[0]
-                         == int(match.group(1), 16),
+                         == _strict_int_base16(match.group(1)),
                          "%s comment target is not exact at %s"
                          % (name, addr_text))
         all_lines[name] = lines
@@ -2339,7 +2358,7 @@ def _regen_rows(binary_path, start, stop):
                                  "instruction: %r" % (ln,))
             addr, byte_text, mnemonic = lines[-1]
             cont_bytes = ln.split("\t")[1].strip()
-            if int(cont.group(1), 16) != addr + len(
+            if _strict_int_base16(cont.group(1)) != addr + len(
                     byte_text.split(" ")):
                 raise ValueError("objdump continuation does not "
                                  "tile: %r" % (ln,))
@@ -2351,7 +2370,7 @@ def _regen_rows(binary_path, start, stop):
             raise ValueError("objdump line is not an instruction: "
                              "%r" % (ln,))
         addr_text, byte_text, mnemonic, operands = parsed
-        addr = int(addr_text, 16)
+        addr = _strict_int_base16(addr_text)
         if not start <= addr < stop:
             raise ValueError("objdump instruction outside the "
                              "range: %r" % (ln,))
@@ -2407,7 +2426,7 @@ def verify(data=None):
                         'caller_context': 'caller.hex',
                         'guard_context': 'guard.hex'}
         for owner in record['owners']:
-            start, end = int(owner['start'], 16), int(owner['end'], 16)
+            start, end = _strict_int_base16(owner['start']), _strict_int_base16(owner['end'])
             body = _hex_exhibit(
                 _read_file(packet / hex_for_role[owner['role']],
                            hex_for_role[owner['role']]),
@@ -2416,13 +2435,13 @@ def verify(data=None):
             if fde is None or fde['end'] != end:
                 raise ValueError(
                     f"Exact FDE changed for {owner['role']}")
-            if fde['fde'] != int(owner['frames']['fde']['va'], 16):
+            if fde['fde'] != _strict_int_base16(owner['frames']['fde']['va']):
                 raise ValueError(
                     f"FDE record VA changed for {owner['role']}")
-            if fde['cie'] != int(owner['frames']['cie']['va'], 16):
+            if fde['cie'] != _strict_int_base16(owner['frames']['cie']['va']):
                 raise ValueError(
                     f"CIE record VA changed for {owner['role']}")
-            if fde['lsda'] != int(owner['frames']['lsda'], 16):
+            if fde['lsda'] != _strict_int_base16(owner['frames']['lsda']):
                 raise ValueError(
                     f"LSDA changed for {owner['role']}")
             if fde['bytes'].hex() != owner['frames']['fde'][
@@ -2439,7 +2458,7 @@ def verify(data=None):
                 raise ValueError(
                     f"Body reference changed for {owner['role']}")
             off = _va_to_offset(data, secs, start)
-            if off != int(owner['file_offset'], 16):
+            if off != _strict_int_base16(owner['file_offset']):
                 raise ValueError(
                     f"Body file offset changed for {owner['role']}")
             if data[off:off + len(body)] != body:
@@ -2448,9 +2467,9 @@ def verify(data=None):
 
         # Dispatch tables: raw bytes and resolved targets.
         for table in record['dispatch_tables']:
-            base = int(table['base'], 16)
+            base = _strict_int_base16(table['base'])
             off = _va_to_offset(data, secs, base)
-            if off != int(table['file_offset'], 16):
+            if off != _strict_int_base16(table['file_offset']):
                 raise ValueError(
                     f"Dispatch table offset changed at "
                     f"{table['base']}")
@@ -2462,8 +2481,7 @@ def verify(data=None):
             for entry in table['entries']:
                 value = struct.unpack_from(
                     '<i', raw, entry['index'] * 4)[0]
-                if value != entry['offset'] or base + value != int(
-                        entry['target'], 16):
+                if value != entry['offset'] or base + value != _strict_int_base16(entry['target']):
                     raise ValueError(
                         f"Dispatch table entry changed at "
                         f"{table['base']}[{entry['index']}]")
@@ -2471,15 +2489,15 @@ def verify(data=None):
         # Location records via RELATIVE addends.
         rel = _rela_relative(data, secs)
         for rec in record['location_records']:
-            slot = int(rec['slot'], 16)
-            if rel.get(slot) != int(rec['rela_addend'], 16):
+            slot = _strict_int_base16(rec['slot'])
+            if rel.get(slot) != _strict_int_base16(rec['rela_addend']):
                 raise ValueError(
                     f"Location relocation changed for {rec['slot']}")
             if _read_cstr(data, secs, rel[slot]) != rec['string']:
                 raise ValueError(
                     f"Location string changed for {rec['slot']}")
             off = _va_to_offset(data, secs, slot)
-            if off != int(rec['file_offset'], 16):
+            if off != _strict_int_base16(rec['file_offset']):
                 raise ValueError(
                     f"Location offset changed for {rec['slot']}")
             length, packed = struct.unpack_from('<QQ', data, off + 8)
@@ -2494,18 +2512,17 @@ def verify(data=None):
 
         # Skeleton family: FDE extents, lu-site pattern, call counts.
         family = record['skeleton_family']
-        wanted = [int(m['start'], 16) for m in family]
+        wanted = [_strict_int_base16(m['start']) for m in family]
         sites_by_target = _e8_sites(data, secs, wanted)
         counts = {va: len(s) for va, s in sites_by_target.items()}
         for member in family:
-            start, end = int(member['start'], 16), int(
-                member['end'], 16)
+            start, end = _strict_int_base16(member['start']), _strict_int_base16(member['end'])
             fde = _fde_at(fdes, start)
             if fde is None or fde['end'] != end:
                 raise ValueError(
                     f"Family FDE changed for {member['start']}")
-            if fde['fde'] != int(member['fde_va'], 16) or fde[
-                    'lsda'] != int(member['lsda_va'], 16):
+            if fde['fde'] != _strict_int_base16(member['fde_va']) or fde[
+                    'lsda'] != _strict_int_base16(member['lsda_va']):
                 raise ValueError(
                     f"Family frame record changed for "
                     f"{member['start']}")
@@ -2527,7 +2544,7 @@ def verify(data=None):
                 raise ValueError(
                     f"Family lu-site pattern changed for "
                     f"{member['start']}")
-            if lu_sites != [int(s, 16) for s in member['lu_sites']]:
+            if lu_sites != [_strict_int_base16(s) for s in member['lu_sites']]:
                 raise ValueError(
                     f"Family lu sites changed for {member['start']}")
         if tuple(sites_by_target[CONVERSION_START]) != \
@@ -2576,7 +2593,7 @@ def verify(data=None):
         for name, (lo, hi, _nb, _strict) in EXHIBITS.items():
             role = "conversion" if name == "conversion" \
                 else "caller_context"
-            stored = [(int(a, 16), b.split(),
+            stored = [(_strict_int_base16(a), b.split(),
                        (mn + (" " + op if op else "")))
                       for a, b, mn, op in _exhibit_tuples(
                           stored_lines[name], lo, hi, pinned[role])]
