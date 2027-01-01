@@ -322,7 +322,7 @@ def main():
                             relocations=rel, **result))
         bodies.extend(body)
     data = dict(work_item=HERE.name, target="node115", sha256=uw.SHA256, records=records)
-    for name, blob in [("bodies.bin", bodies), ("records.json", (json.dumps(data, indent=2)+"\n").encode())]:
+    for name, blob in [("bodies.bin", bodies), ("records.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(blob)
         need((HERE/name).read_bytes() == blob, name)
