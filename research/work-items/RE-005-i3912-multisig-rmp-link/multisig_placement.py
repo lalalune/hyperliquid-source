@@ -261,7 +261,7 @@ def analyze(image):
 
 
 def render(result):
-    return json.dumps(result, indent=2)+'\n'
+    return json.dumps(result, indent=2, sort_keys=True)+'\n'
 
 
 if __name__ == '__main__':
