@@ -102,7 +102,7 @@ def build(tmp):
     subprocess.run(["cargo", "+1.95.0", "rustc", "-q", "-j4", "--offline", "--locked", "--release",
                     "--lib", "--target-dir", str(tmp), "--", *FLAGS], check=True, cwd=HERE, env=env)
     objects, places = {}, {}
-    for path in (tmp / "release/deps").glob("bridge_statistics_prune.bridge_statistics_prune.*.rcgu.o"):
+    for path in sorted((tmp / "release/deps").glob("bridge_statistics_prune.bridge_statistics_prune.*.rcgu.o")):
         raw = path.read_bytes()
         if raw[:4] != b"\x7fELF":
             continue
