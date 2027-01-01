@@ -98,7 +98,7 @@ def run(directory):
     ledger = HERE.parent / "RE-001-node115-fde-residual-ledger-s3/residual.tsv"
     with ledger.open() as f:
         bounds = {int(a, 16): int(b, 16) for a, b, _, _, _, owner in
-                  list(csv.reader(f, delimiter="\t"))[1:] if not owner}
+                  list(csv.reader(f, delimiter="\t", strict=True))[1:] if not owner}
     records, blob, controls = [], bytearray(), []
     with prior.NODE.open("rb") as f:
         elf = ELFFile(f)
