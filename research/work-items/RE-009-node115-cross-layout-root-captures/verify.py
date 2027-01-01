@@ -75,7 +75,7 @@ def main():
     verify_boundaries(data)
     rows = capture_layouts(data)
     with TABLE.open(newline="") as handle:
-        reader = csv.reader(handle, delimiter="\t")
+        reader = csv.reader(handle, delimiter="\t", strict=True)
         assert next(reader) == [
             "pointer", "slot", "compact_offset", "expanded_offset", "delta", "descriptor",
         ]
