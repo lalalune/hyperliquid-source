@@ -169,7 +169,7 @@ def main():
                boundary_basis="Complete .text FDE, matched caller, CFI and LSDA",
                evidence=str(ev), relocations=dict(path=str(ev), pointer=["insert", "relocations"]))
     result = dict(target_sha256=arc.SHA, insert=rec, caller_control=context, caller_offset=len(a))
-    files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: a+wrapper}
+    files = {ev: (json.dumps(result, indent=2, sort_keys=True)+"\n").encode(), binary: a+wrapper}
     pins = {str(k): arc.digest(v) for k, v in files.items()}
     registry = arc.load()
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
