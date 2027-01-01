@@ -144,7 +144,7 @@ def build_delta(records,bodies_sha,census_sha):
     for i,r in enumerate(records):
         a = r["start"]
         role = "Box<U256>" if r["drop"] else ("&U256" if r["descriptor"] else "&Range<usize>")
-        require(r["comparison"]["relocation_qualified"] and r["source_body_sha256"] == bodies_sha, "body")
+        require(r["comparison"]["relocation_qualified"] and r["source_body_sha256"] == bodies_sha and r["end"] - r["start"] == 8, "body")
         windows.append(dict(id=WINDOW_PREFIX+format(a,"x"), component="foundation",
             dependency="rust-alloc" if r["drop"] else "rust-core", target="node115",
             start=a,end=r["end"],label=f"Debug for {role} layout ({a:#x})",
