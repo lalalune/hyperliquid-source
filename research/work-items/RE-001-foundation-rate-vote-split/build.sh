@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Run from the repository root. Save the post-ThinLTO objects before linking.
 set -euo pipefail
+if [ "$#" -lt 2 ] || [ "$#" -gt 3 ] || { [ "$#" -eq 3 ] && [ "$3" != selected ] && [ "$3" != control ] && [ "$3" != direct ] && [ "$3" != tests ]; }; then
+    echo "usage: $0 <arg1> <arg2> [selected|control|direct|tests]" >&2
+    exit 2
+fi
 p=research/work-items/RE-001-foundation-rate-vote-split
 d=$1/occurrences/release/deps
 h=$1/base/release/deps
