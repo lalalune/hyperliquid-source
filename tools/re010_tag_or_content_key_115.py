@@ -1497,7 +1497,7 @@ def generate(out_dir, data=None):
     for mt in IMAGE_MUTANTS:
         n = run_mutant(img, anchor, mt, mbase)
         killed += bool(n)
-        lines.append('\t'.join(['image', '%s %s' % (hx(mt[0]) if isinstance(mt[0], int) else mt[0], mt[3]), str(n)]))
+        lines.append('\t'.join(['image', '%s %s' % (hx(mt[0]) if (isinstance(mt[0], int) and not isinstance(mt[0], bool)) else mt[0], mt[3]), str(n)]))
     (out_dir / 'mutants.tsv').write_text('\n'.join(lines) + '\n')
     summary['mutants'] = {'model': len(MODEL_VARIANTS), 'image': len(IMAGE_MUTANTS), 'killed': killed}
     (out_dir / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
