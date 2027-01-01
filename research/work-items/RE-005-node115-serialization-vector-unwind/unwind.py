@@ -201,7 +201,7 @@ def main():
     for row in rec['local']:
         print('local', row['start'], row['size'], [f['offset'] for f in row['fields']])
     print('rejected both vector CFA and LSDA mutations')
-    b = (json.dumps(rec, indent=1)+'\n').encode()
+    b = (json.dumps(rec, indent=1, sort_keys=True)+'\n').encode()
     path = HERE/'records.json'
     if args.write:
         path.write_bytes(b)
