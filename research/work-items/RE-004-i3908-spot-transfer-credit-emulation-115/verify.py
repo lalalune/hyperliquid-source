@@ -2079,7 +2079,7 @@ def run_rust_mutants():
         tmp = pathlib.Path(tmpdir)
         tmp_src = tmp / "src"
         tmp_src.mkdir()
-        for entry in (ROOT / "src").iterdir():
+        for entry in sorted((ROOT / "src").iterdir()):
             if entry.name == "node115-assets":
                 continue
             (tmp_src / entry.name).symlink_to(entry)
