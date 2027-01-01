@@ -236,7 +236,10 @@ def fp_lane_value(bits, size):
 
 def fp_lane_bits(value, size):
     if size == 4:
-        return struct.unpack("<I", struct.pack("<f", value))[0]
+        try:
+            return struct.unpack("<I", struct.pack("<f", value))[0]
+        except OverflowError:
+            return 0xFF800000 if value < 0 else 0x7F800000
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -518,7 +521,7 @@ def decode(read, va):
             if rm[0] == "x":
                 raise EvidenceError("broadcast form needs memory source at %#x" % va)
             value = 0
-            return finish("vevex256fpbcastarithmask", ("x", reg), rm, 32, cc=vex_v,
+            return finish("vevex256fpbcastarithmask", ("x", reg), rm, 4 << vex_pp, cc=vex_v,
                           target=opcode | vex_pp << 8 | vex_w << 10 | value << 16 | evex_mask << 24 | p2 >> 7 << 27)
         raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
@@ -2040,8 +2043,8 @@ class Machine:
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
         elif op == "vevex256fpbcastarithmask":
             src1 = vec_read(self, row.cc, 32)
-            src2 = src_read(self, row.b, 32)
             size = 8 if row.target >> 10 & 1 else 4
+            src2 = src_read(self, row.b, size)
             lane = src2 & ((1 << (8 * size)) - 1)
             src2 = pack_lanes([lane] * (32 // size), size)
             opcode = row.target & 0xFF
@@ -2049,10 +2052,23 @@ class Machine:
             out = []
             for a in lane_values(src1, size, 32):
                 x = fp_lane_value(a, size)
-                value = {0x58: x + y, 0x59: x * y, 0x5C: x - y,
-                         0x5D: min(x, y),
-                         0x5E: x / y if y else (math.copysign(math.inf, x * y) if x else math.nan),
-                         0x5F: max(x, y)}[opcode]
+                if opcode == 0x58:
+                    value = x + y
+                elif opcode == 0x59:
+                    value = x * y
+                elif opcode == 0x5C:
+                    value = x - y
+                elif opcode == 0x5D:
+                    value = x if x < y else y
+                elif opcode == 0x5E:
+                    if y:
+                        value = x / y
+                    elif x == 0 or x != x:
+                        value = math.nan
+                    else:
+                        value = math.copysign(math.inf, math.copysign(1.0, x) * math.copysign(1.0, y))
+                else:
+                    value = x if x > y else y
                 out.append(fp_lane_bits(value, size))
             masked_merge(self, row.a[1], 32, pack_lanes(out, size), row.target >> 24 & 7, size, row.target >> 27 & 1)
         else:

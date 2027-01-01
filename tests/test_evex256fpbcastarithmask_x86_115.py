@@ -148,3 +148,46 @@ class Evex256fpbcastarithmaskTests(unittest.TestCase):
                 xmm2=(doubles(*([2.0] * n))) & ((1 << 128) - 1))
         got = m.zmm[1] if 1 == 2 else m.ymm[1] if 1 == 1 else m.xmm[1]
         self.assertEqual(got, zeroed_lanes(doubles(*([1.5] * n)), 8, n))
+
+    def test_broadcast_ps_at_heap_end(self):
+        n = 32 // 4
+        machine = x86_115.Machine(None)
+        end = HEAP + x86_115.HEAP_SIZE
+        machine.regs[0] = end - 4
+        machine.memory.write(end - 4, 4, f32(10.0))
+        machine.kregs = [0, (1 << n) - 1]
+        machine.ymm = {1: 0, 2: singles(*([1.0] * n))}
+        raw = evexb_mask(evexb(1, 0, 0, 2, 0x58, 1, ll=1), 1)
+        machine.step(x86_115.decode(window(raw), 0))
+        self.assertEqual(machine.ymm[1], singles(*([11.0] * n)))
+
+    def test_vminps_nan_broadcast_returns_second_operand(self):
+        n = 32 // 4
+        m = run(evexb_mask(evexb(1, 0, 0, 2, 0x5D, 1, ll=1), 1),
+                mem=lanes(4, 0x7FC00000), kregs=[0, (1 << n) - 1],
+                ymm={1: 0, 2: singles(*([1.0] * n))})
+        for i in range(n):
+            bits = (m.ymm[1] >> (32 * i)) & 0xFFFFFFFF
+            self.assertEqual(bits & 0x7F800000, 0x7F800000)
+            self.assertNotEqual(bits & 0x007FFFFF, 0)
+
+    def test_vminps_signed_zero_broadcast_wins(self):
+        n = 32 // 4
+        m = run(evexb_mask(evexb(1, 0, 0, 2, 0x5D, 1, ll=1), 1),
+                mem=lanes(4, 0x80000000), kregs=[0, (1 << n) - 1],
+                ymm={1: 0, 2: singles(*([0.0] * n))})
+        self.assertEqual(m.ymm[1], lanes(4, *([0x80000000] * n)))
+
+    def test_vdivps_neg_inf_over_pos_zero(self):
+        n = 32 // 4
+        m = run(evexb_mask(evexb(1, 0, 0, 2, 0x5E, 1, ll=1), 1),
+                mem=singles(0.0), kregs=[0, (1 << n) - 1],
+                ymm={1: 0, 2: singles(*([float("-inf")] * n))})
+        self.assertEqual(m.ymm[1], singles(*([float("-inf")] * n)))
+
+    def test_vaddps_overflow_yields_inf(self):
+        n = 32 // 4
+        m = run(evexb_mask(evexb(1, 0, 0, 2, 0x58, 1, ll=1), 1),
+                mem=singles(3.0e38), kregs=[0, (1 << n) - 1],
+                ymm={1: 0, 2: singles(*([3.0e38] * n))})
+        self.assertEqual(m.ymm[1], singles(*([float("inf")] * n)))
