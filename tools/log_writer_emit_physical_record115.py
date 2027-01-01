@@ -113,6 +113,25 @@ IOOptions it builds, its delegation to 0x604c7b0). Its full body
 reconstruction is an open unknown and a natural follow-up.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import random
@@ -574,7 +593,7 @@ def _va_to_off(va):
     for line in out.splitlines():
         p = line.split()
         if p and p[0] == "LOAD":
-            v, o, f = int(p[2], 16), int(p[1], 16), int(p[4], 16)
+            v, o, f = _strict_int_base16(p[2]), _strict_int_base16(p[1]), _strict_int_base16(p[4])
             if v <= va < v + f:
                 return o + (va - v)
     raise ValueError(hex(va))
@@ -591,7 +610,7 @@ def _load_fdes():
         for line in out.splitlines():
             m = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
             if m:
-                fdes[int(m.group(1), 16)] = int(m.group(2), 16)
+                fdes[_strict_int_base16(m.group(1))] = _strict_int_base16(m.group(2))
         _FDES_CACHE = fdes
     return _FDES_CACHE
 
@@ -611,18 +630,18 @@ def _check_binding(p):
     data = _read_binary()
     by_start = {r["start"]: r for r in _read_census()}
     if check == "body_hash":
-        start, end = int(p["start"], 16), int(p["end"], 16)
+        start, end = _strict_int_base16(p["start"]), _strict_int_base16(p["end"])
         body = data[_va_to_off(start):_va_to_off(end)]
         return {"sha256": hashlib.sha256(body).hexdigest()}
     if check == "source_hash":
-        start, end = int(p["start"], 16), int(p["end"], 16)
+        start, end = _strict_int_base16(p["start"]), _strict_int_base16(p["end"])
         body = bytearray(data[_va_to_off(start):_va_to_off(end)])
         for rel in by_start[start]["relocations"]:
             o, w = rel["offset"], rel["width"]
             body[o:o + w] = b"\x00" * w
         return {"sha256": hashlib.sha256(bytes(body)).hexdigest()}
     if check == "reloc_target":
-        start = int(p["start"], 16)
+        start = _strict_int_base16(p["start"])
         rel = by_start[start]["relocations"][p["reloc_index"]]
         site = start + rel["offset"] - 1
         # reloc offset points at the rel32 field; the instruction
@@ -630,7 +649,7 @@ def _check_binding(p):
         target = _rel32_target(data, site)
         return {"target": hex(target), "kind": rel["kind"]}
     if check == "call_site":
-        site = int(p["site"], 16)
+        site = _strict_int_base16(p["site"])
         return {"target": hex(_rel32_target(data, site)),
                 "opcode": hex(data[_va_to_off(site)])}
     if check == "gate":
@@ -653,7 +672,7 @@ def _check_binding(p):
         return {"offset": offs[p["field"]]}
     if check == "fde_range":
         fdes = _load_fdes()
-        start = int(p["start"], 16)
+        start = _strict_int_base16(p["start"])
         return {"start": hex(start), "end": hex(fdes[start]),
                 "size": fdes[start] - start}
     if check == "combine_identity":
