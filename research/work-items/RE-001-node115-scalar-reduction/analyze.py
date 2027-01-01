@@ -359,9 +359,9 @@ def main():
               'order':hex(ORDER),'bodies':records,'xrefs':xrefs,'models':models,'proofs':proofs,'controls':controls,
               'oracle':{'cases':len(cases),'sha256':sha(corpus)}}
     args.output.mkdir(parents=True,exist_ok=True)
-    (args.output/'records.json').write_text(json.dumps(result,indent=2)+'\n')
+    (args.output/'records.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     (args.output/'boundaries.tsv').write_bytes(corpus)
-    print(json.dumps({'proofs':len(proofs),'controls':len(controls),'oracle_cases':len(cases)}))
+    print(json.dumps({'proofs':len(proofs),'controls':len(controls),'oracle_cases':len(cases)}, sort_keys=True))
 
 
 if __name__=='__main__':
