@@ -89,7 +89,7 @@ def main():
         assert w["target_body_sha256"] == arc.digest(target.body(dest))
         print("already registered", hex(dest), w["id"], "source/target", len(src.body(pc)), len(target.body(dest)))
     result = dict(target_sha256=arc.SHA, windows=records)
-    files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: bytes(bodies)}
+    files = {ev: (json.dumps(result, indent=2, sort_keys=True)+"\n").encode(), binary: bytes(bodies)}
     overlaps = [w for w in valid if any(w["start"] < r["end"] and w["end"] > r["start"] for r in rows)]
     pins = {str(k): arc.digest(v) for k, v in files.items()}
     if "--register" in sys.argv:
