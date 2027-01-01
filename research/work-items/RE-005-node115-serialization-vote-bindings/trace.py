@@ -227,7 +227,7 @@ def main():
           ('size', 'raw_equal_bytes', 'non_relocation_bytes')), sum(len(r['relocations']) for r in rec['rows']))
     print('rejected substitutions, bit flips at every byte, truncations and frame mutations')
     print('predicted', len(blob), 'bytes', sha(blob))
-    for name, content in [('records.json', (json.dumps(rec, indent=2)+'\n').encode()), ('placed.bin', blob)]:
+    for name, content in [('records.json', (json.dumps(rec, indent=2, sort_keys=True)+'\n').encode()), ('placed.bin', blob)]:
         if args.write:
             (HERE/name).write_bytes(content)
         check((HERE/name).read_bytes() == content, 'drift '+name)
