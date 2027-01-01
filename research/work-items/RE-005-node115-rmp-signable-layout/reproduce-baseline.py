@@ -65,6 +65,6 @@ report = {"target_sha256": layout.TARGET_SHA256, "captured_execution": False,
           "undetected_semantic_mutations": sum(not c["rejected"] for c in controls),
           "constructor_native_equality_continues": True,
           "producer_sentinel_label": list(k for k in result["writer"] if "sentinel" in k)}
-print(json.dumps(report, indent=2))
+print(json.dumps(report, indent=2, sort_keys=True))
 raise SystemExit(1 if report["mismatched_cases"] or report["undetected_semantic_mutations"] else 0)
 
