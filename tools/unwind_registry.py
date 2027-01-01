@@ -12,6 +12,25 @@ Provides:
 
 Static parsing only; the captured node binary is never executed.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 from collections import Counter
 import hashlib
@@ -182,7 +201,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     if bulk_path.is_file() and bulk_path.resolve() not in excluded:
         for line in bulk_path.read_text().splitlines()[1:]:
             parts = line.split("\t")
-            va = int(parts[0], 16)
+            va = _strict_int_base16(parts[0])
             fde_b, lsda_b = frame_sizes(target.frame(va))
             put(va, {"result": parts[1], "record": parts[2], "fde_bytes": fde_b, "lsda_bytes": lsda_b,
                      "evidence": BULK_RESULTS})
@@ -192,7 +211,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     if bv_path.is_file() and bv_path.resolve() not in excluded:
         for line in bv_path.read_text().splitlines()[1:]:
             parts = line.split("\t")
-            va = int(parts[0], 16)
+            va = _strict_int_base16(parts[0])
             fde_b, lsda_b = frame_sizes(target.frame(va))
             put(va, {"result": parts[3], "record": parts[4], "fde_bytes": fde_b, "lsda_bytes": lsda_b,
                      "evidence": BV_RESULTS, "harness": parts[7], "symbol": parts[8]})
@@ -202,7 +221,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     if n7_path.is_file() and n7_path.resolve() not in excluded:
         for line in n7_path.read_text().splitlines()[1:]:
             parts = line.split("\t")
-            va = int(parts[0], 16)
+            va = _strict_int_base16(parts[0])
             put(va, {"result": parts[3], "record": parts[4], "fde_bytes": int(parts[6]), "lsda_bytes": int(parts[7]),
                      "evidence": NATIVE7_RESULTS, "harness": parts[8], "symbol": parts[9]})
 
@@ -213,7 +232,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
         for w in doc.get("windows", []):
             status = w.get("status", "")
             if status.startswith("settled"):
-                va = int(w["start"], 16)
+                va = _strict_int_base16(w["start"])
                 fr = target.frame(va)
                 fde_b, lsda_b = frame_sizes(fr)
                 put(va, {"result": "equal", "record": frame_digest(fr), "fde_bytes": fde_b, "lsda_bytes": lsda_b,
@@ -232,7 +251,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
                     continue
                 res, crec = parts[i_res], parts[i_crec]
                 if res in VALID_RESULTS and HEX16.match(crec):
-                    va = int(parts[i_st], 16)
+                    va = _strict_int_base16(parts[i_st])
                     if va in target.fdes:
                         fde_b, lsda_b = frame_sizes(target.frame(va))
                         put(va, {"result": res, "record": crec, "fde_bytes": fde_b, "lsda_bytes": lsda_b,
@@ -252,7 +271,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
         idx_rec = hdr.index("record")
         for line in lines[1:]:
             parts = line.split("\t")
-            va = int(parts[idx_start], 16)
+            va = _strict_int_base16(parts[idx_start])
             if va not in target.fdes:
                 continue
             fde_b, lsda_b = frame_sizes(target.frame(va))
@@ -268,7 +287,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
             i_st, i_res, i_rec = hdr.index("start"), hdr.index("result"), hdr.index("record")
             for line in lines[1:]:
                 parts = line.split("\t")
-                va = int(parts[i_st], 16)
+                va = _strict_int_base16(parts[i_st])
                 if va not in target.fdes:
                     continue
                 fde_b, lsda_b = frame_sizes(target.frame(va))
@@ -284,7 +303,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
                 changed = json.loads(line[len(prefix):])
                 for hex_va, pair in changed.items():
                     if isinstance(pair, list) and len(pair) == 2 and pair[1] == "equal":
-                        va = int(hex_va, 16)
+                        va = _strict_int_base16(hex_va)
                         if va in target.fdes:
                             fr = target.frame(va)
                             fde_b, lsda_b = frame_sizes(fr)
@@ -310,7 +329,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
             res = parts[i_res]
             if res not in VALID_RESULTS:
                 continue
-            va = int(parts[i_st], 16)
+            va = _strict_int_base16(parts[i_st])
             if va not in target.fdes:
                 continue
             fr = target.frame(va)
@@ -342,7 +361,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
             parts = line.split("\t")
             if len(parts) <= max(i_sec, i_bytes, i_fn) or parts[i_sec] != ".eh_frame":
                 continue
-            va = int(parts[i_fn], 16)
+            va = _strict_int_base16(parts[i_fn])
             if va not in target.fdes:
                 continue
             fr = target.frame(va)
@@ -359,7 +378,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
             continue
         if kind == "json":
             doc = json.loads(p.read_text())
-            vas = [int(r[col], 16) for r in doc.get("records", [])
+            vas = [_strict_int_base16(r[col]) for r in doc.get("records", [])
                    if isinstance(r.get("equal"), dict) and len(r["equal"]) == 3
                    and all(v is True for v in r["equal"].values())]
         else:
@@ -368,7 +387,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
                 continue
             hdr = lines[0]
             rows_d = [dict(zip(hdr, r)) for r in lines[1:]]
-            vas = [int(r[col], 16) for r in rows_d if want is None or r.get(want[0]) == want[1]]
+            vas = [_strict_int_base16(r[col]) for r in rows_d if want is None or r.get(want[0]) == want[1]]
         for va in vas:
             if va not in target.fdes:
                 continue
