@@ -129,7 +129,7 @@ def analyze(lib, tmp):
     print(len(units), "merge units,", len(pool), "bytes,", digest(pool))
     print(sum(map(len, refs.values())), "references from",
           len({s[0] for group in refs.values() for s in group}), "consumers")
-    return rows, (json.dumps(report, indent=2)+"\n").encode(), bytes(pool)
+    return rows, (json.dumps(report, indent=2, sort_keys=True)+"\n").encode(), bytes(pool)
 
 
 if __name__ == "__main__":
@@ -145,12 +145,12 @@ if __name__ == "__main__":
     if args.register:
         (ROOT / REPORT).write_bytes(report)
         (ROOT / POOL).write_bytes(pool)
-        (ROOT / SHARD).write_text(json.dumps(shard, indent=2)+"\n")
+        (ROOT / SHARD).write_text(json.dumps(shard, indent=2, sort_keys=True)+"\n")
         index["evidence_sha256"].update({REPORT:digest(report), POOL:digest(pool),
                                         TABLE:digest((ROOT / TABLE).read_bytes())})
         if SHARD not in index.setdefault("shards", []):
             index["shards"].append(SHARD)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2)+"\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2, sort_keys=True)+"\n")
     require((ROOT / REPORT).read_bytes() == report and (ROOT / POOL).read_bytes() == pool
             and bp.load_registry(ROOT, SHARD) == shard and SHARD in index["shards"], "drift")
     components = json.loads((ROOT / "research/components.json").read_bytes())["components"]
