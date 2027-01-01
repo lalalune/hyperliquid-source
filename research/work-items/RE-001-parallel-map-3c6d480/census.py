@@ -220,7 +220,7 @@ def main():
                              fields=[[r["r_offset"], r["r_info_type"], r["r_addend"]] for r in rels]))
     assert controls[0] == controls[1]
     doc = dict(target_sha256=base.SHA, records=rows, got=GOT, plain=controls[0])
-    for name, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
