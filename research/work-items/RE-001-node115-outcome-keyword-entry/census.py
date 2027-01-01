@@ -150,7 +150,7 @@ if __name__ == "__main__":
     require(not first.samefile(second) and files and files == read_objects(second), "repeat")
     print("node115", SHA, len(files), "identical objects")
     body, doc = analyze(files)
-    for name, payload in [("bodies.bin",body),("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
+    for name, payload in [("bodies.bin",body),("census.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE/name
         if sys.argv[3:] == ["--write"]:
             path.write_bytes(payload)
