@@ -28,6 +28,21 @@ Usage: python3 tools/node115_value_leaves_bin.py [worktree-root]
 Exit 0 on PASS, 1 on any FAIL. Scan roots for check 7 can be overridden
 with the HL261_SCAN_ROOTS environment variable (colon-separated) for tests.
 """
+
+
+def _strict_expanduser(path):
+    """Expand a leading ~, refusing a path expanduser leaves unexpanded.
+
+    os.path.expanduser silently returns the path unchanged when HOME is
+    unset or the named user is unknown, so a literal "~" component is
+    then joined/globbed as a relative directory named "~" and the home
+    tree is silently never searched.
+    """
+    expanded = os.path.expanduser(path)
+    if expanded.startswith("~"):
+        raise ValueError("home path was not expanded: %r" % (path,))
+    return expanded
+
 import glob
 import hashlib
 import json
@@ -257,7 +272,7 @@ def main():
     else:
         scan_dirs = [os.path.join(root, "research/work-items")]
         scan_dirs += glob.glob(
-            os.path.expanduser("~/workspace/hl-wt-calls*-115/research/work-items"))
+            _strict_expanduser("~/workspace/hl-wt-calls*-115/research/work-items"))
     prior = set()
     for d in scan_dirs:
         for rf in glob.glob(os.path.join(d, "*/records.json")):
