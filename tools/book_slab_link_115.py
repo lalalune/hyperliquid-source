@@ -2624,7 +2624,7 @@ def run_all(image, per_copy=PER_COPY, byte_controls=True):
 def write_outputs(image, results, out):
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    for old in out.iterdir():
+    for old in sorted(out.iterdir()):
         if old.is_file() and old.name not in ("README.md", "MANIFEST.sha256"):
             old.unlink()
 
