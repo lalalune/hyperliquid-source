@@ -46,6 +46,7 @@ def scan(path="work/hl-node-115.bin"):
     tails = {t: [] for t in TARGETS}
     for op, dest in ((0xE8, calls), (0xE9, tails)):
         pos = np.flatnonzero(text == op)
+        pos = pos[pos + 5 <= len(text)]
         if len(pos) == 0:
             continue
         idx = (pos[:, None] + np.arange(1, 5)).ravel()
