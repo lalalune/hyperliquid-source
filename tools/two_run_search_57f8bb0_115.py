@@ -77,6 +77,8 @@ class _LazyKeys:
 
 def _search_from_zero(keys, length, key):
     """Search physical indices [0, length); the phase-1 loop."""
+    if key is not None and type(key) is not float:
+        raise TypeError('numeric field is not an exact float')
     lo = 0
     size = length
     if size != 1:
