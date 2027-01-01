@@ -534,7 +534,7 @@ def main() -> int:
     tsv_path = HERE / "per-component.tsv"
 
     if args.generate:
-        json_path.write_text(json.dumps(live, indent=2) + "\n", encoding="utf-8")
+        json_path.write_text(json.dumps(live, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         write_tsv(live["per_component"], tsv_path)
         fp = live["fde_global_partition"]
         sr = live["sysroot_ordering_fix_i11362"]
