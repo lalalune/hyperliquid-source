@@ -61,7 +61,8 @@ def main() -> None:
         assert spot in helper, f"helper excerpt missing: {label} ({spot})"
     assert host.count("call   6099ce0") == 2, "host must call RegisterOptions twice"
 
-    callers = (HERE / "callers.tsv").read_text().splitlines()[1:]
+    callers = [ln for ln in (HERE / "callers.tsv").read_text().splitlines()[1:]
+               if ln.strip()]
     assert len(callers) == 37, f"expected 37 caller rows, got {len(callers)}"
 
     records = {
