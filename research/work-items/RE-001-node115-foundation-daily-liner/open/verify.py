@@ -267,7 +267,7 @@ def main():
     doc["context"] = context(im)
     doc["behavior"] = exercise(im, sites)
     doc["paired"] = paired(im, secs, fdes)
-    for path, data in [(records, (json.dumps(doc, indent=2)+"\n").encode()), (archive, raw)]:
+    for path, data in [(records, (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), (archive, raw)]:
         if args.write:
             path.write_bytes(data)
         else:
