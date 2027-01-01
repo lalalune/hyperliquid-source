@@ -147,8 +147,8 @@ if __name__ == "__main__":
     require(not args.write or args.objects, "writing requires objects")
     doc = rebuild(args.objects) if args.objects else json.loads((HERE/"records.json").read_bytes())
     ledger, sites = compare(doc, uc.load_target())
-    for name, text in [("records.json", json.dumps(doc, indent=2)+"\n"), ("results.tsv", ledger),
-                       ("cleanup.json", json.dumps(sites, indent=2)+"\n")]:
+    for name, text in [("records.json", json.dumps(doc, indent=2, sort_keys=True)+"\n"), ("results.tsv", ledger),
+                       ("cleanup.json", json.dumps(sites, indent=2, sort_keys=True)+"\n")]:
         if args.write:
             (HERE/name).write_text(text)
         require((HERE/name).read_text() == text, name)
