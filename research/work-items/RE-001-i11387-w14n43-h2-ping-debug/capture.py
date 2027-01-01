@@ -14,7 +14,7 @@ for a in [0x17a6930,0x17aad90]:
  selected.append({k:r[k] for k in ['id','label','start','end','target_body_sha256','evidence','source_kind']})
 overlap=[r['id'] for r in rows if r['start']<0x17a46a8 and r['end']>0x17a46a0]
 assert not overlap
-(P/'focused-inputs.json').write_text(json.dumps({'records':selected,'new_target_registry_overlaps':overlap},indent=2)+'\n')
+(P/'focused-inputs.json').write_text(json.dumps({'records':selected,'new_target_registry_overlaps':overlap},indent=2, sort_keys=True)+'\n')
 obs={'target_sha256':sha(E.raw),'functions':[]}
 for a in [0x17a46a0,0x17a6930,0x17aad90,0x17a4570]:
  f,pos,raw=E.fde(a);assert f['initial_location']==a
@@ -25,5 +25,5 @@ for a in [0x641b588,0x641b530]:
  words=[rels.get(a+i,struct.unpack('<Q',E.read(a+i,8))[0]) for i in range(0,32,8)]
  obs['vtables'].append({'address':a,'words':words})
 obs['strings']=[{'address':a,'value':E.read(a,n).decode()} for a,n in [(0x459e88,4),(0x49ae4f,7),(0x46eadc,1),(0x46e84e,1)]]
-(P/'target.json').write_text(json.dumps(obs,indent=2)+'\n')
+(P/'target.json').write_text(json.dumps(obs,indent=2, sort_keys=True)+'\n')
 print('captured new callback',hex(0x17a46a0),'and focused owner/helper evidence; overlaps',overlap)
