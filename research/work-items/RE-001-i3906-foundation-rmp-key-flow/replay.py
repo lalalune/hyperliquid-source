@@ -18,7 +18,7 @@ READERS = (
 
 def frame(record):
     return json.loads(json.dumps({k: record[k] for k in (*unwind.FIELDS, "sites", "filters")},
-                                 default=bytes.hex))
+                                 default=bytes.hex, sort_keys=True))
 
 
 def extract(build):
