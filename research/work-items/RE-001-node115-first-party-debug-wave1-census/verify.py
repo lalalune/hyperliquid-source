@@ -7887,7 +7887,7 @@ def main() -> int:
     live, live_bodies = build_records(rebuild=args.rebuild)
     if args.write:
         BODIES_PATH.write_bytes(live_bodies)
-        WINDOWS_PATH.write_text(json.dumps(live, indent=2) + "\n", encoding="utf-8")
+        WINDOWS_PATH.write_text(json.dumps(live, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(
             f"WROTE {WINDOWS_PATH} & {BODIES_PATH} ({len(live_bodies)} B deduplicated across "
             f"{live['unique_bodies']} unique bodies): windows={live['summary']['windows']}, "
