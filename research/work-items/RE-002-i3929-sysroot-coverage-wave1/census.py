@@ -477,7 +477,7 @@ def generate(deps_dir: Path):
         },
         "records": records,
     }
-    census_bytes = (json.dumps(doc, indent=2) + "\n").encode()
+    census_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()
     (HERE / "census.json").write_bytes(census_bytes)
     print(
         f"Generated {len(records)} pure-sysroot FDEs ({total_bytes:,} B, "
