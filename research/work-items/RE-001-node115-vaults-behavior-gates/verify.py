@@ -1860,7 +1860,7 @@ def main():
         tables[path], info = section(image, name, start, end, header, rows_fn, controls, path, unwind_start, extra)
         result["sections"][name] = info
 
-    text = json.dumps(result, indent=1) + "\n"
+    text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if write:
         for table_path, table in tables.items():
             table_path.write_text(table)
