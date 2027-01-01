@@ -130,10 +130,10 @@ def build(node, t, source, control=False):
         (p/"allocator.rs").write_text(u.lt.PROBE.read_text().split("use std::io::")[0])
         sp.run(CARGO.split(), cwd=p, check=True)
         deps = Path("target/release/deps")
-        lib, = (p/deps).glob("libblake3-*.rlib")
+        lib, = sorted((p/deps).glob("libblake3-*.rlib"))
         cmd = CMD.format(lib=deps/lib.name, deps=deps)
         sp.run(cmd.split(), cwd=p, check=True)
-        paths = list(p.glob("linked.linked*.rcgu.o")) + list(p.glob("linked.blake3*.rcgu.o"))
+        paths = list(sorted(p.glob("linked.linked*.rcgu.o"))) + list(sorted(p.glob("linked.blake3*.rcgu.o")))
         funcs = h.functions(paths, "", strict=False)
         if control:
             fn, = [f for f in funcs if f.name == "change"]
