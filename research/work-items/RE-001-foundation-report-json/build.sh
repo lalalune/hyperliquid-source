@@ -1,4 +1,8 @@
 set -euo pipefail
+if [ "$#" -ne 2 ]; then
+    echo "usage: $0 <arg1> <arg2>" >&2
+    exit 2
+fi
 h=work/s18pb
 deps="$2"/x86_64-unknown-linux-gnu/release/deps
 out=work/report-build-$1
