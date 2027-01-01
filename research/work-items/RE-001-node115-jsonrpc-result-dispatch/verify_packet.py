@@ -2143,7 +2143,7 @@ def main():
     result['controls']+=handler_pair['controls'];result['handler_pair']=handler_pair
     require((result['regions'],result['region_bytes'],result['native_instruction_rows'])==(14,9846,2241),'fourteen unique ranges')
     result['limits']='Fourteen digest-bound native ranges. Two handlers swap argument words or pass fixed pointer/scalar35/descriptor operands to further callees. Scalar meaning/message boundary and Source Location layout remain unproved/inferred; no nonreturn/global B proof follows from FDE endpoints. Callee/continuation, source ABI/ownership, copied tails, exceptions/signals and runtime equivalence remain open.'
-    print(json.dumps(result,indent=2))
+    print(json.dumps(result,indent=2, sort_keys=True))
 
 
 if __name__=='__main__':main()
