@@ -64,7 +64,7 @@ def record(dirs):
     (HERE / "bodies.bin").write_bytes(blob)
     doc = {"target_sha256": TARGET, "bodies_sha256": sha(blob), "records": rows}
     doc["totals"] = check(doc, blob, img)
-    (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "census.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     windows = [{"id": r["id"], "label": "core (rustc-1.95.0-sysroot) %s for %s (%#x)" % (r["function"], r["elements"], r["start"]),
         "component": "foundation", "dependency": "rust-core", "target": "node115", "start": r["start"], "end": r["end"],
         "target_body_sha256": r["target_body_sha256"],
@@ -73,7 +73,7 @@ def record(dirs):
         "source_kind": "rustc 1.95.0 ThinLTO build of a layout stand-in row and the sysroot sort",
         "boundary_basis": "Complete node 115 .text FDE and complete post-ThinLTO compiler function", "evidence": NAME + "/census.json",
         "relocations": {"path": NAME + "/census.json", "pointer": ["records", i, "relocations"]}} for i, r in enumerate(rows)]
-    SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":")) + "\n")
+    SHARD.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":"), sort_keys=True) + "\n")
     print("recorded", doc["totals"])
 
 def check(doc, blob, img=None):
