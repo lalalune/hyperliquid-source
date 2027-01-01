@@ -28,6 +28,17 @@ The error strings carry their db_ttl_impl.cc source lines, e.g.
 
 import struct
 
+
+def _exact_percent(fmt, value):
+    # '%02x' % True is '01', so a bool flag renders as the
+    # integer field it does not spell instead of refusing
+    # like any other non-integer field.
+    values = value if type(value) is tuple else (value,)
+    if any(type(item) is bool for item in values):
+        raise TypeError('numeric field is not an exact integer')
+    return fmt % value
+
+
 TS_LEN = 4
 SOURCE_FILE = "utilities/ttl/db_ttl_impl.cc"
 
@@ -83,7 +94,7 @@ class Logger:
 
 
 def _err(line, text):
-    return "[%s:%d] Error: %s" % (SOURCE_FILE, line, text)
+    return _exact_percent("[%s:%d] Error: %s", (SOURCE_FILE, line, text))
 
 
 def strip_timestamp(value):
