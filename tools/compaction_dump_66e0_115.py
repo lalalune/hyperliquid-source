@@ -1,3 +1,14 @@
+
+
+def _exact_percent(fmt, value):
+    # '%02x' % True is '01', so a bool flag renders as the
+    # integer field it does not spell instead of refusing
+    # like any other non-integer field.
+    values = value if type(value) is tuple else (value,)
+    if any(type(item) is bool for item in values):
+        raise TypeError('numeric field is not an exact integer')
+    return fmt % value
+
 #!/usr/bin/env python3
 """Model of the node #115 compaction-stats dump routine 0x5ef66e0.
 
@@ -416,8 +427,7 @@ def addfile_count_line(kind, cum, prev):
     (formats 0x964030, 0x95cf78, 0x9590d0):
     "AddFile(<kind>): cumulative %lu, interval %lu\\n".  The interval
     is a u64 subtraction, so it wraps when cum < prev."""
-    return ("AddFile(%s): cumulative %d, interval %d\n"
-            % (kind, u64(cum), u64(cum - prev)))
+    return (_exact_percent("AddFile(%s): cumulative %d, interval %d\n", (kind, u64(cum), u64(cum - prev))))
 
 
 def compaction_lines(write_total, read_total, secs_total, uptime_total,
