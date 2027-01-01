@@ -287,7 +287,7 @@ def main():
     print("Two clean builds agree", digest(body), result["comparison"])
     controls(body, target, result["relocations"])
     result.update(target_sha256=digest(data), start=START, end=END, compiler=compiler, flags=FLAGS, id=ID)
-    records = (json.dumps(result, indent=2) + "\n").encode()
+    records = (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
     registry = bp.load_registry(ROOT)
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
                 and w["start"] < END and START < w["end"]]
