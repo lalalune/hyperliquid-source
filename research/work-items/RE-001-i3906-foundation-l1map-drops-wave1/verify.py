@@ -109,6 +109,8 @@ def parse_elf_sections(data: bytes) -> dict[str, tuple[int, int, int, int, int, 
 
     def cstr(off: int) -> str:
         end = data.find(b"\x00", off)
+        if end < 0:
+            raise RuntimeError('unterminated section name in shstrtab')
         return data[off:end].decode("utf-8", "replace")
 
     out: dict[str, tuple[int, int, int, int, int, int]] = {}
