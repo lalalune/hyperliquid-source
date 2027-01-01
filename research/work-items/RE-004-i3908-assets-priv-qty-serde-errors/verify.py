@@ -351,7 +351,7 @@ def main() -> int:
     live_doc, live_bodies = build_records()
     if args.write:
         BODIES_PATH.write_bytes(live_bodies)
-        RECORDS_PATH.write_text(json.dumps(live_doc, indent=2) + "\n")
+        RECORDS_PATH.write_text(json.dumps(live_doc, indent=2, sort_keys=True) + "\n")
 
     committed_doc = json.loads(RECORDS_PATH.read_text())
     committed_bodies = BODIES_PATH.read_bytes()
