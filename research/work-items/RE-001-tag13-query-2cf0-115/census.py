@@ -89,7 +89,8 @@ def main():
         capture_output=True, text=True, check=True).stdout
     for target in TARGETS:
         hits = [ln for ln in relocations.splitlines()
-                if ("%x" % target) in ln and "RELATIVE" in ln]
+                if re.search(r"(?<![0-9a-f])%x(?![0-9a-f])" % target, ln)
+                and "RELATIVE" in ln]
         print("RELATIVE records mentioning 0x%x: %d" % (target, len(hits)))
     global_reloc = [ln for ln in relocations.splitlines()
                     if ("%x" % EXPECTED_GLOBAL) in ln
