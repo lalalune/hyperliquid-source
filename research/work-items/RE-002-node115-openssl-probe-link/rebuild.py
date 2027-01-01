@@ -421,7 +421,7 @@ def rebuild(args, tmp):
                   swaps=e.report["swaps"], records=rows, previously_covered=existing, runs=runs,
                   code_bytes=len(data), code_sha256=digest(data), text_sha256=digest(text))
     return {"linked-code.bin": data, "linked-text.bin": text, "jump-table.bin": table,
-            "linked-comparison.json": (json.dumps(report, indent=2)+"\n").encode()}
+            "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
