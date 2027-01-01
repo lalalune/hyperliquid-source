@@ -274,7 +274,7 @@ def check_records():
         fail("records unlock calls mismatch")
     if records["census"]["callers_rows"] != 832:
         fail("records callers rows mismatch")
-    text = json.dumps(records)
+    text = json.dumps(records, sort_keys=True)
     if "endbr64" in text or "mov " in text:
         fail("records.json must not carry per-instruction detail")
 
