@@ -33,6 +33,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_bound(value):
+    # rows[:-1] drops the last row and rows[:True] keeps one
+    # row, so a negative or bool bound reads as a span it
+    # does not spell instead of refusing like any other
+    # out-of-range bound.
+    if type(value) is not int or value < 0:
+        raise ValueError('bound is not an exact non-negative integer')
+    return value
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1114,7 +1125,7 @@ def put(buf, off, size, value):
 def u(buf, off, size):
     if type(buf) not in (bytes, bytearray) or type(off) is not int or type(size) is not int:
         raise ValueError('u requires exact bytes/bytearray buf and exact int off/size')
-    return int.from_bytes(buf[off:off + size], "little")
+    return int.from_bytes(buf[_exact_bound(off):off + size], "little")
 
 
 # ---------------------------------------------------------------- target constants
