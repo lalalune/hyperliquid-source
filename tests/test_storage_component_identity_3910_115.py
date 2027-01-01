@@ -147,7 +147,7 @@ class StorageIdentity(unittest.TestCase):
             self.assertNotIn(path, files)
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, name)
             files.add(path)
-        self.assertEqual(files, {p for p in HERE.rglob('*') if p.is_file()
+        self.assertEqual(files, {p for p in sorted(HERE.rglob('*')) if p.is_file()
                                  and '__pycache__' not in p.parts and p != HERE / 'MANIFEST.sha256'})
         # This command rebuilds the graph and the compiler review from the
         # authenticated ELF, checks both tables, then joins them by field.
