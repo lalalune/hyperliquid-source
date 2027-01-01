@@ -238,7 +238,7 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument('--out', type=Path, default=PACKET)
     p.add_argument('--check', action='store_true')
     a = p.parse_args(argv)
