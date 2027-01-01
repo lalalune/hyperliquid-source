@@ -137,7 +137,7 @@ def locate_ghidra():
     if legacy:
         candidates.append(Path(legacy))
     discovered = []
-    for directory in (Path.home() / '.local/share/rea-tools').glob('ghidra_*_PUBLIC'):
+    for directory in sorted((Path.home() / '.local/share/rea-tools').glob('ghidra_*_PUBLIC')):
         key = _ghidra_version_key(directory)
         if key is not None:
             discovered.append((key, directory))
