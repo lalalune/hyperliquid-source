@@ -120,6 +120,8 @@ def extract_target_window(tdata: bytes, text_va: int, text_off: int, start: int,
         raise ValueError(f"Invalid range {start:#x}..{end:#x}")
     lo = text_off + (start - text_va)
     hi = text_off + (end - text_va)
+    if lo < text_off or hi > len(tdata):
+        raise ValueError(f"Window {start:#x}..{end:#x} outside .text")
     return tdata[lo:hi]
 
 
