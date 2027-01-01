@@ -189,7 +189,7 @@ def main():
         one, two, control = builds()
         if one != two:
             raise ValueError("two builds differ")
-        text = json.dumps(documents(target, one), indent=1) + "\n"
+        text = json.dumps(documents(target, one), indent=1, sort_keys=True) + "\n"
         if args.generate:
             (HERE / "bodies.bin").write_bytes(one["body"])
             (HERE / "windows.json").write_text(text)
