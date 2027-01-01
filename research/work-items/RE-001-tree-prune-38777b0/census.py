@@ -31,6 +31,8 @@ def node(kind):
 
 
 def removal(kind, operation):
+    if operation not in ("remove_kv_tracking", "remove_leaf_kv"):
+        raise ValueError('unknown removal operation: ' + operation)
     return f"<{NODE}Handle<{node(kind)}, {NODE}marker::KV>>::{operation}::<{NEXT}, {ALLOC}>"
 
 
