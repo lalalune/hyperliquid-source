@@ -120,7 +120,7 @@ record=dict(start=v,end=v+len(code),fde=hex(t.fdes[v]['fde']),target_body_sha256
             source_body_sha256=sha(code),symbol=symbol,comparison=positive,relocations=fields,
             bindings=links,frame=target,source_frame=frame,peers=len(peers),source_offset=0)
 doc=dict(target_sha256=a.SHA,records=[record],control=negative,incoming=incoming,support=list(support.values()))
-for file,data in [('bodies.bin',code),('census.json',json.dumps(doc,indent=2,default=bytes.hex).encode()+b'\n')]:
+for file,data in [('bodies.bin',code),('census.json',json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True).encode()+b'\n')]:
     if sys.argv[2:]:
         (here/file).write_bytes(data)
     assert (here/file).read_bytes()==data
