@@ -228,7 +228,7 @@ def generate(binary, output):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument('--binary', type=Path, default=TARGET)
     ap.add_argument('--output', type=Path, default=ROOT / 'work/error-str-select115')
     args = ap.parse_args()
