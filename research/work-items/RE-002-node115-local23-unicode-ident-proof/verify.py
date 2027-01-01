@@ -250,7 +250,7 @@ def check(image, deps):
         return all(b[i] == x for i, x in enumerate(raw) if not (112 <= i < 116 or 134 <= i < 138))
     hits = [a for a, (n, _) in fdes.items() if n == len(raw) and matches(a)]
     print("visit_str candidates", *map(hex, hits))
-    assert len(hits) == 4 and min(hits, key=lambda a: abs(a-CHAIN)) == VISIT
+    assert len(hits) == 4 and min(hits, key=lambda a: (abs(a-CHAIN), a)) == VISIT
     visit_refs = references(VISIT)
     assert set(visit_refs.values()) == {0x64b0908, 0x4effa40}
     assert "unknown_variant" in catalogue[0x4effa40]["label"]
