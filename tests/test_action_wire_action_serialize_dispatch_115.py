@@ -18,7 +18,7 @@ class ActionSerializeDispatch115Tests(unittest.TestCase):
         rows = [line.split('  ', 1) for line in
                 (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines() if line.strip()]
         self.assertEqual({rel for _, rel in rows},
-                         {p.name for p in PACKET.iterdir() if p.name != 'MANIFEST.sha256'})
+                         {p.name for p in sorted(PACKET.iterdir()) if p.name != 'MANIFEST.sha256'})
         for want, rel in rows:
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
         self.assertIn('#![forbid(unsafe_code)]', (PACKET / 'action_serialize.rs').read_text(encoding='utf-8'))
