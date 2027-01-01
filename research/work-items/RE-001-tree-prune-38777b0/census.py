@@ -60,6 +60,8 @@ BINDINGS = {
 
 def context(image):
     owner, pc = 0x3ce9c80, 0x3ce9ea6
+    if owner not in image.fdes:
+        raise ValueError('no FDE for caller owner %#x' % owner)
     raw = image.read(pc-6, 18, ".text")
     require(pc+12 <= image.fdes[owner] and raw == bytes.fromhex("4c89f74c89fee8") +
             struct.pack("<i", ROOT-pc-5) + bytes.fromhex("807c24700075ee"), "caller loop")
