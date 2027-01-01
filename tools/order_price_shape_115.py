@@ -369,6 +369,41 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x03 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] & 0xF7 == 0x40 and window[pos + 3] == 0x44 and window[pos + 4] >> 6 == 3:
+        # EVEX.512.66.0F3A.WIG 44 /r ib vpclmulqdq,
+        # register-source form, dest zmm16-31 via
+        # P0 bit4 (EVEX.R') clear. W is ignored
+        # (WIG; GNU as emits W0, both W values
+        # decode), pp=01, U=1, m-mmmm=11, L'L=10,
+        # b=0. This instruction has NO writemask:
+        # aaa must be 000 and z must be 0 (GNU as
+        # rejects masking), so masked/zeroing forms
+        # fall through. Per 128-bit lane, the qword
+        # selected from src1 (EVEX.vvvv/V') by
+        # imm8[0] (0 low, 1 high) is carry-less
+        # multiplied by the qword selected from
+        # src2 (r/m, mod=3, inverted X/B extend to
+        # zmm0-31) by imm8[4], giving the 128-bit
+        # lane result; other imm8 bits ignored.
+        # imm8 follows ModRM (size 7). P0 inverted
+        # R extends dest reg, reserved bit 0.
+        # Dest 0-15 (P0 bit4 set), memory source,
+        # b=1, L'L!=10, U/pp/mm or opcode mismatch,
+        # legacy/REX before EVEX fall through.
+        # cc packs src1 << 4 | imm8 << 9; width 64.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1] >> 3) & 0xF) | (0 if window[pos + 2] & 0x08 else 16)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        imm8 = window[pos]
+        pos += 1
+        operand = ("x", rm | evex_x | evex_b)
+        cc = src1 << 4 | imm8 << 9
+        return finish("vpclmulqdq", ("x", reg | evex_r | 16), operand, 64, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -785,7 +820,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -879,7 +914,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1443,6 +1478,53 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpclmulqdq":
+            # EVEX.512.66.0F3A.WIG 44 /r ib packed
+            # carry-less multiplication of selected
+            # quadwords, register-source form dest
+            # above 15 (row.cc packs src1 << 4 |
+            # imm8 << 9, width 64, b=0, EVEX.512,
+            # no writemask aaa=000/z=0, src1 in
+            # EVEX.vvvv/V', src2 r/m zmm, dest
+            # zmm16-31). For each of the four
+            # 128-bit lanes, a is the src1 qword
+            # selected by imm8[0] and b the src2
+            # qword selected by imm8[4] (0 low,
+            # 1 high; other imm8 bits ignored);
+            # the lane result is the 128-bit
+            # carry-less (GF(2) polynomial) product
+            # of a and b. Bits above 512 zeroed.
+            # Sources read before dest write (alias
+            # allowed). Vector file widened to 32,
+            # low 128 synced to xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            def _clmul(a, b):
+                out = 0
+                while b:
+                    if b & 1:
+                        out ^= a
+                    a <<= 1
+                    b >>= 1
+                return out & ((1 << 128) - 1)
+            src1 = _full(row.cc >> 4 & 0x1F)
+            src2 = _full(row.b[1])
+            imm8 = row.cc >> 9 & 0xFF
+            result = 0
+            for lane in range(4):
+                a = (src1 >> (128 * lane + (64 if imm8 & 1 else 0))) & 0xFFFFFFFFFFFFFFFF
+                b = (src2 >> (128 * lane + (64 if imm8 & 0x10 else 0))) & 0xFFFFFFFFFFFFFFFF
+                result |= _clmul(a, b) << (128 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
