@@ -104,7 +104,7 @@ def check(root, copied):
     text = elf.get_section_by_name('.text')
     assert text['sh_addr']-text['sh_offset'] == 4096
     with (P.parent/'RE-001-node115-fde-residual-ledger-s3/residual.tsv').open() as f:
-        row, = [r for r in csv.reader(f, delimiter='\t') if r[0] == hex(va)]
+        row, = [r for r in csv.reader(f, delimiter='\t', strict=True) if r[0] == hex(va)]
         assert row[1] == hex(end) and row[-1] == ''
     frames = {x['start']: x for x in LIB['eh_frame_records'](data)[1]}
     frame = frames[va]
