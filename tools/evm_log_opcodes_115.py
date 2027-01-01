@@ -1773,7 +1773,7 @@ def digest(obs):
 
 
 def tag(x):
-    return x if isinstance(x, str) else (STATUS_NAMES.get(x, f"{x:#x}") if isinstance(x, int) else f"{x[0]}@{x[1]:#x}")
+    return x if isinstance(x, str) else (STATUS_NAMES.get(x, f"{x:#x}") if (isinstance(x, int) and not isinstance(x, bool)) else f"{x[0]}@{x[1]:#x}")
 
 
 def evaluate(image, ext, tm, sh, log_rows, resize_rows):
