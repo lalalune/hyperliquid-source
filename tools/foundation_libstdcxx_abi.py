@@ -555,7 +555,7 @@ def print_summary(derived):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Derive node #115 dynamic symbol-version requirements.")
+    parser = argparse.ArgumentParser(description="Derive node #115 dynamic symbol-version requirements.", allow_abbrev=False)
     parser.add_argument("--target", default=None, help="path to the pinned hl-node capture")
     parser.add_argument("--packet", default=None, help="packet directory holding evidence.json")
     parser.add_argument("--format", choices=("json", "text"), default="json")
