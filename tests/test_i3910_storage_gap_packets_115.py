@@ -17,7 +17,7 @@ class StorageGapPackets(unittest.TestCase):
     def test_manifests_cover_packets(self):
         for packet in (ENTRY, DATA):
             rows = dict(line.split("  ", 1)[::-1] for line in (packet / "MANIFEST.sha256").read_text().splitlines())
-            files = {str(p.relative_to(packet)) for p in packet.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+            files = {str(p.relative_to(packet)) for p in sorted(packet.rglob("*")) if p.is_file() and "__pycache__" not in p.parts}
             self.assertEqual({n.removeprefix("./") for n in rows}, files - {"MANIFEST.sha256"})
             for name, digest in rows.items():
                 self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
