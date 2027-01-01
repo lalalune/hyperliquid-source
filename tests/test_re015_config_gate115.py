@@ -404,7 +404,7 @@ class GateEvidenceTests(unittest.TestCase):
             self.assertEqual(first, second)
             self.assertEqual(sorted(p.name for p in left.iterdir()),
                              sorted(p.name for p in right.iterdir()))
-            for file in left.iterdir():
+            for file in sorted(left.iterdir()):
                 self.assertEqual(file.read_bytes(), (right / file.name).read_bytes(), file.name)
             self.assertEqual(first['selected_fdes'], 19)
             self.assertEqual(first['field_probe_cases'], 418)
