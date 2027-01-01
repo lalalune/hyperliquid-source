@@ -47,7 +47,7 @@ def main():
     if args.write:
         windows = [w for w in live_before if any(w['start'] < int(r['end'],16)
                     and int(r['start'],16) < w['end'] for r in rows)]
-        (HERE / 'registry-snapshot.json').write_text(json.dumps(windows, indent=2)+'\n')
+        (HERE / 'registry-snapshot.json').write_text(json.dumps(windows, indent=2, sort_keys=True)+'\n')
     windows = json.loads((HERE / 'registry-snapshot.json').read_text())
     records, controls = [], 0
     for r in rows:
@@ -81,7 +81,7 @@ def main():
              scope='upper-half body/derive/decoder rows of historical owner ledger; incomplete candidate set',
              counts=dict(counts),negative_controls=controls,records=records,new_byte_credit=0)
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(doc,indent=2)+'\n')
+        (HERE/'records.json').write_text(json.dumps(doc,indent=2, sort_keys=True)+'\n')
     assert doc == json.loads((HERE/'records.json').read_text())
     print('Node #115',V['SHA'])
     print('Candidate FDEs',len(records),'counts',dict(counts),'negative controls',controls)
