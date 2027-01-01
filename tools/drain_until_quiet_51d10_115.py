@@ -45,6 +45,8 @@ UINT32_MAX = 2 ** 32 - 1
 
 
 def _pending(value, limit, label):
+    if limit is not None and type(limit) is not int:
+        raise TypeError('numeric field is not an exact integer')
     # The pending fields are a qword (+0x1430) and a dword (+0x143c):
     # read at native width, so 2**64 is qword 0 and -1 is all-ones.
     if type(value) is not int:
