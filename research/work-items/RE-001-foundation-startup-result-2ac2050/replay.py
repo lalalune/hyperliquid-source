@@ -319,7 +319,7 @@ def compare(t, frames, directory):
         print(mode, 'empty pointer', alignment, ptr.hex())
     doc = dict(target_sha256=c.SHA, windows_total=2, bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows), windows=windows)
-    return bytes(pool), json.dumps(doc, indent=2).encode()+b'\n'
+    return bytes(pool), json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n'
 
 
 def main():
