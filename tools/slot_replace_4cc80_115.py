@@ -57,6 +57,8 @@ def _exact_qword(value, name):
 
 def _is_null_pointer(value, name):
     """True for a null pointer spelling: None or a qword zero."""
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     if value is None:
         return True
     if type(value) is int:
