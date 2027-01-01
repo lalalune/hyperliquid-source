@@ -381,7 +381,7 @@ def main():
     blob, rows, helpers = first
     for r in rows:
         print('two builds agree', hex(r['start']), r['raw_equal'], '/', r['source_length'], 'raw')
-    doc = json.dumps(dict(target_sha256=SHA, records=rows, helpers=helpers), indent=2)+'\n'
+    doc = json.dumps(dict(target_sha256=SHA, records=rows, helpers=helpers), indent=2, sort_keys=True)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
