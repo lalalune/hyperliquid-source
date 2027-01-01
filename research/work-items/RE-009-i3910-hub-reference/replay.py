@@ -214,7 +214,7 @@ def path_ids():
                                               refs.raw_equal, refs.raw_equal.closure, refs.rules))
     for name in (*PCS, "db-hub-ownership"):
         root = ROOT / "research/work-items" / ("RE-009-node115-" + name)
-        sources.extend(p for p in root.rglob("*") if p.suffix in (".rs", ".sh", ".toml", ".lock"))
+        sources.extend(p for p in sorted(root.rglob("*")) if p.suffix in (".rs", ".sh", ".toml", ".lock"))
     # record.log binds the historical name and digest. Read its frozen
     # content even after the live review grew from 97 to 126 profiles.
     return {str((OLD / "records.json" if file == sources[0] else file).resolve().relative_to(ROOT.resolve())): sha(file.read_bytes())
