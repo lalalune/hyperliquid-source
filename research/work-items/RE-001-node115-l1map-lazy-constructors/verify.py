@@ -160,7 +160,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     report, code = verify(args.object)
     for path, data in [(HERE / "rebuilt.bin", code),
-                       (HERE / "comparison.json", (json.dumps(report, indent=2) + "\n").encode())]:
+                       (HERE / "comparison.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode())]:
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, f"replay drift in {path.name}")
