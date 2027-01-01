@@ -36,7 +36,7 @@ def save():
     record = dict(method='Complete tools/run_tests.py inventory and test_command dispatch, sixteen isolated processes; captured-instruction test classes require explicit opt-in and remain skipped.',
                   discovered_modules=len(files), completed_modules=len(results),
                   reported_tests=sum(r['tests'] for r in results), skips=sum(r['skips'] for r in results),
-                  failed_modules=[r['module'] for r in results if r['returncode']],
+                  failed_modules=sorted(r['module'] for r in results if r['returncode']),
                   seconds=round(time.monotonic()-started, 3),
                   results=sorted(results,key=lambda r:r['module']))
     (output / 'results.json').write_text(json.dumps(record,indent=2)+'\n')
