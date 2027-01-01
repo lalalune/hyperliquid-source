@@ -30,8 +30,8 @@ class TestRiskRelocationsWave1115(unittest.TestCase):
             self.assertEqual(actual, expected_digest, f"Digest mismatch for {rel}")
         doc = json.loads((PACKET / "comparison.json").read_text(encoding="utf-8"))
         self.assertEqual(doc["target"]["sha256"], TARGET_SHA256)
-        self.assertNotIn("python_version", json.dumps(doc))
-        self.assertNotIn("capstone_version", json.dumps(doc))
+        self.assertNotIn("python_version", json.dumps(doc, sort_keys=True))
+        self.assertNotIn("capstone_version", json.dumps(doc, sort_keys=True))
 
     def test_rebuild_check_and_negative_controls_under_dash_O(self) -> None:
         proc = subprocess.run(
@@ -113,7 +113,7 @@ class TestRiskRelocationsWave1115(unittest.TestCase):
         work_dir.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=work_dir) as td:
             p = Path(td) / "staged.json"
-            p.write_text(json.dumps(staged_reg), encoding="utf-8")
+            p.write_text(json.dumps(staged_reg, sort_keys=True), encoding="utf-8")
             cov = bp.load_coverage(ROOT, p.relative_to(ROOT).as_posix(), comps)
         cc = cov["components"]["risk"] if "components" in cov else cov["by_component"]["risk"]
         self.assertEqual(cc["bytes"], 29583)
