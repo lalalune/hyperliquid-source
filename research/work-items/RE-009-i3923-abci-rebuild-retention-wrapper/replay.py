@@ -164,7 +164,7 @@ def run(out):
         'totals':{'source_bodies':1,'source_bytes':1868,'target_instances':2,'relocations_per_instance':len(fields),
                   'non_relocation_bytes_per_instance':len(body)-len(fields)*4,'placed_equal_bytes_per_instance':1868,
                   'new_helper_byte_credit':0,'full_link_identity':False}}
-    (out/'comparison.json').write_text(json.dumps(report,indent=2)+'\n')
+    (out/'comparison.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n')
     (out/'compiler.bin').write_bytes(body);(out/'wrapper-negative.bin').write_bytes(negative)
     (out/'target.txt').write_text('\n'.join(line.rstrip() for line in transcript)+'\n')
     return report
