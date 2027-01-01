@@ -272,7 +272,7 @@ def run_case(rig, case):
     m = rig.memory
     data = m.bytes_at(DEST, case['len']).hex() if case['len'] else '-'
     return [case['name'], str(case['len']), word(case['has']), word(case['fd']),
-            json.dumps(case['script'], separators=(',', ':')), '%#x' % rax,
+            json.dumps(case['script'], separators=(',', ':'), sort_keys=True), '%#x' % rax,
             word(m.statics[HAS]), word(m.statics[FD]), data, ' '.join(rig.events)]
 
 
@@ -362,7 +362,7 @@ def main():
         need((P / 'verification.json').read_text() == text, 'verification.json drift')
     print(json.dumps({'cases': len(rows), 'executed': len(addresses & seen), 'instructions': len(insns),
                       'statuses': {k: len(v) for k, v in result['statuses'].items()},
-                      'controls': {k: v['rows_changed'] for k, v in controls.items()}}))
+                      'controls': {k: v['rows_changed'] for k, v in controls.items()}}, sort_keys=True))
 
 
 if __name__ == '__main__':
