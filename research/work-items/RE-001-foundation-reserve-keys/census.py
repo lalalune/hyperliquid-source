@@ -52,6 +52,8 @@ def matches(dest, name):
         return name == EXTERNAL[dest]
     if dest in LOCS:
         return name.startswith('anon.')
+    if dest not in ROLES:
+        return False
     return name.startswith('_R') and all(part in name for part in ROLES[dest])
 
 
