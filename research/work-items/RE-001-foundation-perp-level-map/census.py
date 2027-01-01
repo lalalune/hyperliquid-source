@@ -116,7 +116,7 @@ def main(first, second):
                       relocations=fields, unwind=unwind, comparison=stats)
     l.helpers(t, deps, symbols)
     doc = dict(target_sha256=c.SHA, records=[record])
-    for name, data in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
+    for name, data in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)]:
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
