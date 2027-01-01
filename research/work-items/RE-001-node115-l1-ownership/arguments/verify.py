@@ -147,7 +147,7 @@ def main():
     doc = dict(sha256=own.SHA, caller=hex(display.ENTRY), records=rows, mask_hits=matrix,
                remaining=[hex(a) for a in sorted(opened.keys()-uses.keys())])
     out = HERE/'comparison.json'
-    raw = json.dumps(doc, indent=2)+'\n'
+    raw = json.dumps(doc, indent=2, sort_keys=True)+'\n'
     if '--write' in sys.argv:
         out.write_text(raw)
     check(raw == out.read_text(), 'snapshot')
