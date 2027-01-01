@@ -122,16 +122,16 @@ def build_workspace(ws_rel, slot_id, jobs):
     if (tdir / TRIPLE).exists():
         blobs = list(W3.compare.objects(tdir / TRIPLE))
         for pat in ("*.o", "*.bc"):
-            for p in (tdir / TRIPLE).rglob(pat):
+            for p in sorted((tdir / TRIPLE).rglob(pat)):
                 try:
                     p.unlink()
                 except OSError:
                     pass
     # Clear workspace member fingerprints so later workspaces with identical member names (l, b, u, m) rebuild cleanly
-    for manifest in ws_dir.rglob("Cargo.toml"):
+    for manifest in sorted(ws_dir.rglob("Cargo.toml")):
         m = re.search(r"^\[package\][^\[]*?^name\s*=\s*\"([^\"]+)\"", manifest.read_text(errors="replace"), re.M | re.S)
         if m:
-            for fp in tdir.rglob(f".fingerprint/{m.group(1)}-*"):
+            for fp in sorted(tdir.rglob(f".fingerprint/{m.group(1)}-*")):
                 shutil.rmtree(fp, ignore_errors=True)
     if dir_size(tdir) > CAP_BYTES:
         shutil.rmtree(tdir, ignore_errors=True)
@@ -145,12 +145,12 @@ def run(target, limit, max_workspaces, workers, jobs, harvest_data):
     DATA_OUT.mkdir(parents=True, exist_ok=True)
 
     found = set()
-    for p in OUT.glob("*.json"):
+    for p in sorted(OUT.glob("*.json")):
         found |= {r["start"] for r in json.loads(p.read_text())["records"]}
 
     data_node = data_match.Node() if harvest_data else None
     data_found_addrs = set()
-    for p in DATA_OUT.glob("*.json"):
+    for p in sorted(DATA_OUT.glob("*.json")):
         for rec in json.loads(p.read_text())["found"]:
             data_found_addrs.add((rec[0], len(bytes.fromhex(rec[2]))))
 
