@@ -263,7 +263,7 @@ def replay(image, exports):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--capture", type=Path, help="write one compiler export to stdout")
     parser.add_argument("--builds", type=Path, nargs=2, help="check two independent build.sh outputs")
     parser.add_argument("--output", type=Path, help="write replay to a fresh directory")
