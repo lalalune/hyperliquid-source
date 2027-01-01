@@ -49,6 +49,8 @@ def i32(b, offset):
 
 def build_delta(records, bodies_sha, census_sha):
     info, body = (str(PACKET / name) for name in ("census.json", "bodies.bin"))
+    if len(records) != 1:
+        raise ValueError('expected exactly one record: %r' % (len(records),))
     row = records[0]
     assert row["start"] == ROOT_DROP and row["end"] == ROOT_DROP + 342
     window = dict(id=WINDOW_PREFIX + "1c5e710", start=ROOT_DROP, end=row["end"],
