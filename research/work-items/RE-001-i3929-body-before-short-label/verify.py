@@ -62,6 +62,7 @@ shift = sec[".text"]["offset"] - sec[".text"]["address"]
 
 
 def data(s):
+    check(s in ends and ends[s] > s, "inverted FDE range")
     return elf[s+shift:ends[s]+shift]
 
 
