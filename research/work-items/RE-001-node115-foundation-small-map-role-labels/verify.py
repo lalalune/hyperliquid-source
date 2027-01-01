@@ -50,10 +50,10 @@ def main():
         for w in shard["windows"]:
             if w["id"] in new:
                 w["label"] = new[w["id"]]
-        SHARD.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
+        SHARD.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n")
         for w, lab in dup_rows:
             w["label"] = lab
-        DUPS.write_text(json.dumps(dups, separators=(",", ":")) + "\n")
+        DUPS.write_text(json.dumps(dups, separators=(",", ":"), sort_keys=True) + "\n")
     cols = ["window_id", "start", "size", "role", "model", "label"]
     with (out / "review.tsv").open("w", newline="") as fh:
         wr = csv.DictWriter(fh, cols, delimiter="\t", lineterminator="\n")
@@ -68,8 +68,8 @@ def main():
     summary = {"windows": len(rows), "bytes": sum(r["size"] for r in rows),
                "by_role": dict(sorted(roles.items(), key=lambda kv: -kv[1][0])),
                "duplicate_labels": sorted(w["id"] for w, _ in dup_rows)}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-    print(json.dumps(summary))
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    print(json.dumps(summary, sort_keys=True))
 
 
 if __name__ == "__main__":
