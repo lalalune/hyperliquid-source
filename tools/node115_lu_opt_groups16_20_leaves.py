@@ -7,6 +7,25 @@ location: tools/ -> parent.parent). HL266_BINARY overrides the binary path
 (used by the temp-copy test). HL266_PRIOR_ROOTS (colon-separated) overrides
 the prior-record roots used by the disjointness check.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import glob
 import hashlib
 import json
@@ -84,7 +103,7 @@ def objdump_lines(start, end):
     for line in r.stdout.splitlines():
         m = ADDR_RE.match(line)
         if m:
-            out.append((int(m.group(1), 16), m.group(3), line))
+            out.append((_strict_int_base16(m.group(1)), m.group(3), line))
     return out
 
 
@@ -103,7 +122,7 @@ def parse_sections():
         parts = line.split()
         if len(parts) >= 6 and parts[0].startswith("["):
             try:
-                secs[parts[1]] = (int(parts[3], 16), int(parts[4], 16), int(parts[5], 16))
+                secs[parts[1]] = (_strict_int_base16(parts[3]), _strict_int_base16(parts[4]), _strict_int_base16(parts[5]))
             except ValueError:
                 pass
     return secs
@@ -141,7 +160,7 @@ def parse_rela_dyn():
     for line in r.stdout.splitlines():
         m = re.match(r"\s*([0-9a-f]+)\s+([0-9a-f]+)\s+R_X86_64_RELATIVE\s+([0-9a-f]+)", line)
         if m:
-            rel[int(m.group(1), 16)] = int(m.group(3), 16)
+            rel[_strict_int_base16(m.group(1))] = _strict_int_base16(m.group(3))
     return rel
 
 
@@ -153,7 +172,7 @@ def _range_num(x):
     # bools (True -> 1), so a malformed records range could become a
     # plausible range and pass the disjointness check unchecked.
     if type(x) is str:
-        return int(x, 16)
+        return _strict_int_base16(x)
     if type(x) is int:
         return x
     raise ValueError("range bound requires exact int or hex str")
@@ -163,7 +182,7 @@ def parse_range_value(v):
     """Return (start, end) ints from a range value, or None."""
     if isinstance(v, str) and ".." in v:
         a, b = v.split("..")
-        return (int(a, 16), int(b, 16))
+        return (_strict_int_base16(a), _strict_int_base16(b))
     if isinstance(v, list) and len(v) == 2:
         return (_range_num(v[0]), _range_num(v[1]))
     return None
@@ -363,11 +382,11 @@ def main():
             if mn == "call":
                 tgt = re.findall(r"\b([0-9a-f]{7,})\b", parts[-1])
                 if tgt:
-                    calls.append(int(tgt[-1], 16))
+                    calls.append(_strict_int_base16(tgt[-1]))
             elif mn.startswith("j"):
                 tgt = re.findall(r"\b([0-9a-f]{7,})\b", parts[-1])
                 if tgt:
-                    t = int(tgt[-1], 16)
+                    t = _strict_int_base16(tgt[-1])
                     if not (s <= t < e):
                         bad_jumps.append((hex(a), mn, hex(t)))
         if bad_jumps:
