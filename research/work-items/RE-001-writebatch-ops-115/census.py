@@ -89,7 +89,7 @@ def exec_segments(data):
         off = e_phoff + i * e_phentsize
         (p_type, p_flags, p_offset, p_vaddr, _p_paddr, p_filesz,
          _p_memsz, _p_align) = struct.unpack_from("<IIQQQQQQ", data, off)
-        if p_type == 1 and p_flags & 1:
+        if p_type == 1 and p_flags & 5 == 5:
             out.append((p_offset, p_vaddr, p_filesz))
     if not out:
         raise SystemExit("no executable LOAD segment")
