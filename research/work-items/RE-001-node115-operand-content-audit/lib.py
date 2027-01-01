@@ -128,7 +128,7 @@ def show(d):
     k = d[0]
     if k == 'bytes':
         t = printable(bytes.fromhex(d[1]))
-        return json.dumps(t, ensure_ascii=False) if t else 'hex:' + d[1][:96] + ('...' if len(d[1]) > 96 else '')
+        return json.dumps(t, ensure_ascii=False, sort_keys=True) if t else 'hex:' + d[1][:96] + ('...' if len(d[1]) > 96 else '')
     if k == 'table':
         return 'jump table %d: %s' % (len(d[1]), ','.join(map(str, d[1][:8])))
     if k == 'fn':
