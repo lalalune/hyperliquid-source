@@ -50,7 +50,7 @@ class TemplatesStemTests(unittest.TestCase):
                 run=lambda *a, **k: types.SimpleNamespace(returncode=0),
                 check_output=fake_check_output)
             ns["compile_crate"](root, "1.0.155")
-            kept = sorted(p.name for p in (root / "v155/objects").glob("*.o"))
+            kept = sorted(p.name for p in sorted((root / "v155/objects").glob("*.o")))
             self.assertEqual(kept, ["hl_node115_sjb_bin-fresh.serde_json.rcgu.o"])
 
 
