@@ -13,6 +13,6 @@ for command in (["rustc", "+1.95.0", "--version"], ["python3", "-B", f"{ITEM}/co
     log.append(subprocess.run(command, check=True, text=True, stdout=subprocess.PIPE,
                               stderr=subprocess.DEVNULL).stdout.rstrip())
 (ITEM / "offline.log").write_text("\n".join(log) + "\n")
-files = sorted(p for p in ITEM.rglob("*") if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts)
+files = sorted(p for p in sorted(ITEM.rglob("*")) if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts)
 (ITEM / "MANIFEST.sha256").write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(ITEM).as_posix()}\n"
                                               for p in files))
