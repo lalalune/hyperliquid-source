@@ -57,7 +57,7 @@ def main(build):
         a, b = [capture(node, directory, mode == "option") for directory in links]
         assert a == b
         results[mode] = a
-    print(json.dumps(results, indent=2))
+    print(json.dumps(results, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
