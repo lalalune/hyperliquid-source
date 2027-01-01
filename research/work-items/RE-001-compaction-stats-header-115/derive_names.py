@@ -92,7 +92,7 @@ def derive_pairs():
 
 def main():
     out = {"pair_table": derive_pairs()}
-    print(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(out, indent=1, ensure_ascii=False, sort_keys=True))
 
 
 if __name__ == "__main__":
