@@ -226,6 +226,9 @@ def inspect(root, name, frames, read, dynamic):
 
 
 def main():
+    if len(sys.argv) != 1:
+        print("usage: verify.py", file=sys.stderr)
+        raise SystemExit(2)
     assert __debug__
     image = Path("artifacts/node/115/hl-node").read_bytes()
     assert pair.sha(image) == pair.SHA
