@@ -25,6 +25,16 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _exact_add(value, other):
+    # True + 1 is 2, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field. Integer fields are exact.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value + other
+
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-rmp-signable-chain-top'
 TARGET_SIZE = 105_896_032
@@ -150,7 +160,7 @@ def _branch_target(body, base, va, insn_len, disp_at):
 
 def _branch_target8(body, base, va):
     disp = struct.unpack_from('<b', body, va - base + 1)[0]
-    return va + 2 + disp
+    return _exact_add(va, 2) + disp
 
 
 def tag_byte(tag):
