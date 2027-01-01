@@ -18,6 +18,8 @@ MASK32 = (1 << 32) - 1
 
 
 def _s32(value):
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
     value &= MASK32
     return value - (1 << 32) if value >= (1 << 31) else value
 
