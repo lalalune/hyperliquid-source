@@ -228,7 +228,7 @@ def main():
                   toolchain='rustc 1.95.0, opt-level=3, overflow-checks, lto=thin, codegen objects via -C save-temps',
                   crates='serde 1.0.229, rmp-serde 1.3.0, tikv-jemallocator 0.6.0 (harness/Cargo.lock)',
                   negative_control=negative, records=records)
-    out = json.dumps(report, indent=2) + '\n'
+    out = json.dumps(report, indent=2, sort_keys=True) + '\n'
     if mode == ['--write']:
         (HERE / 'rebuilt.hex').write_text(body.hex() + '\n')
         (HERE / 'records.json').write_text(out)
