@@ -583,7 +583,7 @@ def main():
                                follower_elements=followers, outcomes=dict(sorted(counts.items())),
                                file=VECTORS.relative_to(ROOT).as_posix(), file_sha256=digest(data)),
                   coverage=coverage, mutation_controls=caught)
-    out = (json.dumps(record, indent=1) + "\n").encode()
+    out = (json.dumps(record, indent=1, sort_keys=True) + "\n").encode()
     for path, blob in ((HERE / "records.json", out), (VECTORS, data)):
         if write:
             path.write_bytes(blob)
