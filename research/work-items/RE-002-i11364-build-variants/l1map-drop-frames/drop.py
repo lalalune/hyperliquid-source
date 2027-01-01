@@ -121,7 +121,7 @@ def main():
                        if off <= x < off+size]
                 print('object', num, path, sec, off, size, digest(body), int(ok), result,
                       cie.hex(), obj.section(i)[pos:end].hex(), lsda.hex() or '-',
-                      json.dumps(rel,separators=(',',':')))
+                      json.dumps(rel,separators=(',',':'), sort_keys=True))
                 if not ok:
                     counts['rejected_candidates'] += 1
                     continue
