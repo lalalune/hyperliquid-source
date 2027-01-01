@@ -447,7 +447,7 @@ def main():
         blob += body
     doc = dict(target_sha256=SHA, build=BUILD, records=recs, harness_sha256=dict(
         (str(p.relative_to(HERE)), sha(p.read_bytes())) for p in sorted((HERE / 'harness').rglob('*')) if p.is_file()))
-    for name, data in (('records.json', (json.dumps(doc, indent=1) + '\n').encode()), ('bodies.bin', blob)):
+    for name, data in (('records.json', (json.dumps(doc, indent=1, sort_keys=True) + '\n').encode()), ('bodies.bin', blob)):
         if '--write' in args:
             (HERE / name).write_bytes(data)
         elif not bad:
