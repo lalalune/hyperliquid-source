@@ -76,12 +76,12 @@ def objects(files, markers):
 
 
 def build(deps):
-    lib, = deps.glob("libtikv_jemallocator-*.rlib")
+    lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         out = Path(tmp)
         subprocess.run(["rustc", "+1.95.0", *FLAGS, "-Ldependency=" + str(deps),
                         "--extern", "tikv_jemallocator=" + str(lib), str(SOURCE)], cwd=out, check=True)
-        vecs = objects(out.glob("probe.probe.*.rcgu.o"), ["8try_fold", "SpecFromIter"])
+        vecs = objects(sorted(out.glob("probe.probe.*.rcgu.o")), ["8try_fold", "SpecFromIter"])
         # Adapt the existing four-word collection probe in a scratch copy only.
         probe = out / "probe"
         shutil.copytree(SETS / "probe", probe, ignore=shutil.ignore_patterns("target"))
@@ -96,7 +96,7 @@ def build(deps):
                         "--locked", "--manifest-path", str(probe / "Cargo.toml"), "-p", "sets",
                         "--bin", "sets", "--target-dir", str(out), "--", "-Csave-temps",
                         "-Ccodegen-units=5"], env=env, cwd=ROOT, check=True)
-        sets = objects(out.glob("release/deps/sets-*.sets.*.rcgu.o"), ["8BTreeSet"])
+        sets = objects(sorted(out.glob("release/deps/sets-*.sets.*.rcgu.o")), ["8BTreeSet"])
         return vecs, {n: f for n, f in sets.items() if "9from_iter" in n}
 
 
