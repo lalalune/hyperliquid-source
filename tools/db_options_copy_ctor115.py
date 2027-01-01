@@ -1918,7 +1918,7 @@ def main(argv=None):
                              or any(type(arg) is not str for arg in argv)):
         raise ValueError('argv must be exact text arguments')
     import argparse
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--gen-cases", action="store_true")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--live", action="store_true")
