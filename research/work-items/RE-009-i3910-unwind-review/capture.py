@@ -24,7 +24,7 @@ def objects(folder):
     if str(folder) == "sysroot":
         root = subprocess.check_output(["rustc", "+1.95.0", "--print", "target-libdir"], text=True)
         for crate in ["core", "alloc", "proc_macro", "std"]:
-            lib, = Path(root.strip()).glob(f"lib{crate}-*.rlib")
+            lib, = sorted(Path(root.strip()).glob(f"lib{crate}-*.rlib"))
             yield from archive(lib)
         return
     if folder.is_file():
