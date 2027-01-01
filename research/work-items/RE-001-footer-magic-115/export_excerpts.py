@@ -57,6 +57,10 @@ def main():
         m = re.search(r"pc=0*([0-9a-f]+)\.\.0*([0-9a-f]+)", line)
         if m and "FDE cie=" in line and int(m.group(1), 16) in FDE_STARTS:
             lines.append(line)
+    found = {int(re.search(r"pc=0*([0-9a-f]+)", line).group(1), 16) for line in lines}
+    missing = [hex(s) for s in FDE_STARTS if s not in found]
+    if missing:
+        raise ValueError("FDE starts not found in frames dump: " + ", ".join(missing))
     (HERE / "frames.txt").write_text("\n".join(lines) + "\n")
     print(f"wrote frames.txt ({len(lines)} lines)")
 
