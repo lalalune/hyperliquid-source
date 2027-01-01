@@ -225,7 +225,7 @@ def demangle(names):
 
 def objects(objdir, crate):
     out = []
-    for d in str(objdir).split(','):
+    for d in dict.fromkeys(str(objdir).split(',')):
         for pat in (
             f'{d}/*.{crate}-*.rcgu.o.rcgu.o',
             f'{d}/*.serde_json-*.rcgu.o.rcgu.o',
