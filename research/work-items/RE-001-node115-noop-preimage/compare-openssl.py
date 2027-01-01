@@ -20,4 +20,4 @@ for line in path.read_text().splitlines():
 if count != 64 or lengths != {20, 29, 40, 49}:
     raise ValueError("unexpected comparison denominator")
 print(json.dumps({"independent_reference": version, "matching_digests": count,
-                  "input_lengths": sorted(lengths), "target_execution": False}, indent=2))
+                  "input_lengths": sorted(lengths), "target_execution": False}, indent=2, sort_keys=True))
