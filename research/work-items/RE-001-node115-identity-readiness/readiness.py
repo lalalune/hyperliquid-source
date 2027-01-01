@@ -80,7 +80,7 @@ def main():
             sha = saved["progress_json_sha256"]
             progress = {"components": {r["component"]: {"gates": r["gates"],
                         "total_function_windows": r["total_function_windows"]} for r in saved["components"]}}
-    out = (json.dumps(build(progress, sha), indent=1) + "\n").encode()
+    out = (json.dumps(build(progress, sha), indent=1, sort_keys=True) + "\n").encode()
     if a.write:
         path.write_bytes(out)
         print("written")
