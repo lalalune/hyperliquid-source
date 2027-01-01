@@ -36,6 +36,8 @@ def _data(data):
 
 
 def _qword(name,value):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Native address/length fields: exact integers only (bool and
     # int subclasses refused), inside the qword address space, so a
     # negative length cannot slice almost the whole image and a
