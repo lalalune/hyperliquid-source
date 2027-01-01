@@ -22,7 +22,7 @@ def build_delta(records, bodies_sha, census_sha):
     for i, (r, va) in enumerate(zip(records, (0x29ed6a0, 0x457c3f0, 0x56359d0, 0x5635bb0), strict=True)):
         hub = va == 0x457c3f0
         n = 121 if hub else 827 if va == 0x5635bb0 else 465
-        if r['start'] != va or r['end'] != va+n or not r['comparison']['relocation_qualified']:
+        if r['start'] != va or r['end'] != va+n or r['comparison']['relocation_qualified'] is not True:
             raise ValueError("record extent or comparison")
         label = "Arc::drop_slow over database hub" if hub else "drop_in_place of ABCI three-table record"
         if va == 0x5635bb0:
