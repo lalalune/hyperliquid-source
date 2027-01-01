@@ -113,6 +113,8 @@ def find_rel32_sites(data: bytes, secs: dict, target_va: int, opcode: bytes) -> 
 
 def find_rela_dyn_refs(data: bytes, secs: dict, target_va: int) -> list:
     rela = secs[".rela.dyn"]
+    if rela["size"] % 24 or rela["offset"] < 0 or rela["offset"] + rela["size"] > len(data):
+        raise ValueError('truncated .rela.dyn section')
     slots = []
     for o in range(rela["offset"], rela["offset"] + rela["size"], 24):
         r_offset, r_info, r_addend = struct.unpack_from("<QQq", data, o)
