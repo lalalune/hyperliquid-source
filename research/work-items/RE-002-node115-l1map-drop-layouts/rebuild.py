@@ -23,7 +23,7 @@ def build(out):
                     "--offline", "--release", "--target-dir", out, "-p", "tikv-jemallocator"],
                    cwd=ROOT, check=True)
     deps = out / "release/deps"
-    jem = only(deps.glob("libtikv_jemallocator-*.rlib"))
+    jem = only(sorted(deps.glob("libtikv_jemallocator-*.rlib")))
     for units in (2, 16):
         target = out / f"cg{units}"
         target.mkdir()
