@@ -106,7 +106,7 @@ def generate(root, deps, cc):
                   raw_equal_before=sum(r["before_raw_equal_bytes"] for r in records), guards=guards,
                   records=records)
     return {"finite-code.bin": bytes(archive),
-            "finite-comparison.json": (json.dumps(report, indent=2) + "\n").encode()}
+            "finite-comparison.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()}
 
 
 def main():
