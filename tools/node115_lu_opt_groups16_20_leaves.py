@@ -7,6 +7,28 @@ location: tools/ -> parent.parent). HL266_BINARY overrides the binary path
 (used by the temp-copy test). HL266_PRIOR_ROOTS (colon-separated) overrides
 the prior-record roots used by the disjointness check.
 """
+
+
+def _strict_manifest_path(base, rel):
+    """Resolve a MANIFEST entry under base, refusing escapes from the repo.
+
+    os.path.join silently discards base for an absolute entry, and
+    normpath(join(base, rel)) happily collapses ".." components past
+    the packet and the repo root, so a MANIFEST line naming an
+    absolute path or ../../../../etc/passwd hash-verifies that outside
+    file instead of a packet/repo file. Entries may reach the repo
+    root three parents above the packet (../../../tools/..., the
+    recorded manifest shape) but no further, and never be absolute.
+    """
+    if os.path.isabs(rel):
+        raise ValueError("MANIFEST entry is absolute: %r" % (rel,))
+    base_abs = os.path.abspath(base)
+    root = os.path.normpath(os.path.join(base_abs, "..", "..", ".."))
+    full = os.path.normpath(os.path.join(base_abs, rel))
+    if os.path.commonpath([full, root]) != root:
+        raise ValueError("MANIFEST entry escapes the repo: %r" % (rel,))
+    return full
+
 import glob
 import hashlib
 import json
@@ -466,7 +488,7 @@ def main():
             fail("bad MANIFEST line: %r" % line)
             continue
         want_hash, relpath = parts[0], parts[1].strip()
-        fpath = os.path.normpath(os.path.join(PACKET_DIR, relpath))
+        fpath = _strict_manifest_path(PACKET_DIR, relpath)
         if not os.path.isfile(fpath):
             fail("MANIFEST missing file %s" % relpath)
             continue
