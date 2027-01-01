@@ -95,8 +95,10 @@ def same(left, right):
 
 
 def tls(image):
-    segment, = [p for p in image.elf.iter_segments() if p['p_type'] == 'PT_TLS']
-    require(segment['p_memsz'] % segment['p_align'] == 0, 'TLS alignment')
+    hits = [p for p in image.elf.iter_segments() if p['p_type'] == 'PT_TLS']
+    require(len(hits) == 1, 'exactly one PT_TLS segment')
+    segment = hits[0]
+    require(segment['p_align'] > 0 and segment['p_memsz'] % segment['p_align'] == 0, 'TLS alignment')
     return segment['p_memsz']
 
 
