@@ -43,7 +43,7 @@ def main():
         new = sorted(set(work.iterdir()) - before_w) + sorted(
             d for d in set(scratch.iterdir()) - before_t if d.resolve() != ledger)
         dirs = [str(d) for d in new if d.is_dir()]
-        count = sum(1 for d in dirs for _ in Path(d).rglob('*.o'))
+        count = sum(1 for d in dirs for _ in sorted(Path(d).rglob('*.o')))
         shown = [str(d).replace(str(scratch), 'TMPDIR') for d in new]
         print(f'== {packet} {script_name} exit {rc} {int(time.time() - began)}s new {shown} objects {count}', flush=True)
         if count:
