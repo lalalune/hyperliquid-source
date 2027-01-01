@@ -190,3 +190,11 @@ class Rex2sseaddrpmulTests(unittest.TestCase):
         m = run_egpr([102, 213, 144, 245, 8], regs={16: HEAP},
                      xmm={1: lanes(2, 3, 4)}, mem=lanes(2, 5, 6))
         self.assertEqual(m.xmm[1] & 0xFFFFFFFF, 39)
+
+    def test_rex2_r4_sse_destination_rejected(self):
+        # R4 extends a GPR reg field under APX; it does not create
+        # xmm16-xmm31 for a legacy SSE destination, so an encoding
+        # with R4 set must be rejected (B4 addressing still works,
+        # as covered by the R4=0 tests above).
+        with self.assertRaises(x86_115.EvidenceError):
+            x86_115.decode(window([102, 213, 208, 213, 8]), 0)
