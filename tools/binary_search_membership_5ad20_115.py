@@ -133,6 +133,8 @@ def lower_bound(records, key):
 
 def present(records, key):
     """True when the range holds a record equal to key."""
+    if key is not None and type(key) is not float:
+        raise TypeError('numeric field is not an exact float')
     index = lower_bound(records, key)
     if index >= len(records):
         return False
