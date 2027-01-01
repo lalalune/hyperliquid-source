@@ -89,7 +89,7 @@ def run(root):
                symbol='L1Map membership, 20-byte key and 32-byte value layout')
     doc = dict(target_sha256=c.SHA, crate='membership', windows_total=1, bytes_total=226,
                raw_equal_bytes=row['raw_equal_bytes'], unique_bodies=1, windows=[row])
-    return {'bodies.bin': main[1], 'census.json': (json.dumps(doc, indent=2)+'\n').encode()}
+    return {'bodies.bin': main[1], 'census.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()}
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('root', type=Path)
