@@ -108,7 +108,7 @@ def register(s, name, key, expected, context):
 
 def stable(label):
     label = re.sub(r"17h[0-9a-f]{16}E", "E", label)
-    label = re.sub(r"\.llvm\.[0-9]+$", "", label)
+    label = re.sub(r"(?:\.llvm\.[0-9]+)+$", "", label)
     return re.sub(r"^anon\.[0-9a-f]{32}\.", "anon.", label)
 
 
