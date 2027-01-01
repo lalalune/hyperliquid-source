@@ -27,9 +27,13 @@ def objects(label):
         obj = base.Obj(path)
         hashes[path.name] = sha(path.read_bytes())
         for f in obj.funcs:
+            if f[0] in funcs:
+                raise ValueError(f'duplicate function {f[0]} in {path.name}')
             funcs[f[0]] = obj, f
         for s in obj.st.iter_symbols():
             if s.name and isinstance(s["st_shndx"], int):
+                if s.name in data:
+                    raise ValueError(f'duplicate data symbol {s.name} in {path.name}')
                 data[s.name] = obj, s
     return hashes, funcs, data
 
