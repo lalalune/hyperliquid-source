@@ -2043,7 +2043,7 @@ def main(argv=None):
             if type(arg) is not str:
                 raise Reject('argv entry is not an exact str: %r' % (arg,))
         argv = list(argv)
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0], allow_abbrev=False)
     ap.add_argument('--out', required=True)
     ap.add_argument('--binary', default=str(TARGET))
     args = ap.parse_args(argv)
