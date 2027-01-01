@@ -83,7 +83,7 @@ def main():
     assert n_ok == s['windows'] and raw == s['raw_equal_bytes'] and sum(r['end'] - r['start'] for r in doc['records']) == s['bytes']
     print(json.dumps({'records_verified': n_ok, 'bytes': s['bytes'], 'raw_equal_bytes': raw,
                       'layout_control_rejections': n_layout_rejects, 'mutation_rejections': n_mut,
-                      'replaced_candidates_still_partial': sum(1 for r in doc['records'] if r['replaces'])}))
+                      'replaced_candidates_still_partial': sum(1 for r in doc['records'] if r['replaces'])}, sort_keys=True))
 
 
 if __name__ == '__main__':
