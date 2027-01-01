@@ -26,11 +26,18 @@ WINDOWS = [('main.txt', 99547296, 99548489), ('cleanup.txt', 99547220, 99547293)
 
 
 def main():
+    # Generate every excerpt before writing any of them: writing as
+    # we went meant an objdump failure part-way left the packet a
+    # mix of fresh and stale excerpts that no longer matched either
+    # binary state.
+    outputs = []
     for name, start, stop in WINDOWS:
         text = subprocess.run(
             ["objdump", "-d", "--start-address=%#x" % start,
              "--stop-address=%#x" % stop, "work/hl-node-115.bin"],
             capture_output=True, text=True, check=True, cwd=ROOT).stdout
+        outputs.append((name, text))
+    for name, text in outputs:
         (PACKET / name).write_text(text)
         print("wrote %s (%d bytes)" % (name, len(text)))
 
