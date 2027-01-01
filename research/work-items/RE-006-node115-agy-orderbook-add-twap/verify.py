@@ -318,7 +318,7 @@ def check_committed(img: NodeImage) -> tuple[bytes, bytes, dict]:
 
     lock_txt = (HERE / "harness/Cargo.lock").read_text()
     check("registry+" not in lock_txt and "source = " not in lock_txt, "Cargo.lock must have zero registry dependencies")
-    for rs in (HERE / "harness").rglob("*.rs"):
+    for rs in sorted((HERE / "harness").rglob("*.rs")):
         txt = rs.read_text()
         check("#![forbid(unsafe_code)]" in txt, f"missing #![forbid(unsafe_code)] in {rs}")
         check("asm!" not in txt and "include_bytes!" not in txt, f"forbidden macro in {rs}")
