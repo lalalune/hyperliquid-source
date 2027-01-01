@@ -218,7 +218,7 @@ if __name__ == "__main__":
         doc, blob = collect(args.objects)
         check(doc, blob)
         if args.write:
-            meta.write_text(json.dumps(doc, indent=2) + "\n")
+            meta.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
             data.write_bytes(blob)
         assert json.loads(meta.read_text()) == doc and data.read_bytes() == blob
     else:
