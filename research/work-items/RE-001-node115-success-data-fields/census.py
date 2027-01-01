@@ -184,6 +184,7 @@ def build_delta(records,bodies_sha,census_sha):
     windows = []
     for i,r in enumerate(records):
         va,end = r["start"],r["end"]
+        if r["source_offset"] < 0: raise ValueError("negative source offset")
         windows.append(dict(id=WINDOW_PREFIX+format(va,"x"),target="node115",
             component="action-dispatch",dependency="vendored-crates",
             start=va,end=end,label=f"rmp-serde SerializeStruct data field for {TARGETS[va][0]} ({hex(va)})",
