@@ -52,6 +52,8 @@ def _exact_int(value, name):
 
 
 def _require(mapping, field):
+    if mapping is not None and type(mapping) is not dict:
+        raise TypeError('record is not an exact dict')
     # A str-subclass key hash/eq-matches the documented field name,
     # so ``field in mapping`` plus subscript would read the field
     # from a key that is not the field name. Only an exact str key
