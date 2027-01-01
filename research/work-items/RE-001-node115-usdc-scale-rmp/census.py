@@ -128,6 +128,7 @@ def check(path, control):
 def build_delta(records, bodies_sha, census_sha):
     ev, src = REL + "/census.json", REL + "/bodies.bin"
     r, = records
+    if not census_sha: raise ValueError("empty census sha")
     w = dict(id=WINDOW_PREFIX+"46a6b50", target="node115", component="assets",
              start=START,end=END,label="USDC notional scale MessagePack serializer (f64, unsigned zero)",
              source_kind="Rust 1.95.0 ThinLTO, serde 1.0.229 and rmp-serde 1.3.0",
