@@ -113,6 +113,13 @@ def evaluate(machine, argument, schedule=None):
 
 
 def expected_step(parameters, word, schedule):
+    if type(word) is not int or not 0 <= word <= (1 << 64) - 1:
+        raise ValueError("word must be an exact u64 int")
+    if type(schedule) not in (list, tuple) or any(
+            entry is not None and (type(entry) is not int
+                                   or not 0 <= entry <= (1 << 64) - 1)
+            for entry in schedule):
+        raise ValueError("schedule entries must be None or exact u64 ints")
     attempts = []
     current = word
     while True:
