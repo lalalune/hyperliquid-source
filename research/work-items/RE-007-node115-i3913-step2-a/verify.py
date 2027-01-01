@@ -381,7 +381,7 @@ def main():
         'distribution.rs', 'report.rs', 'build.sh', 'inputs.txt')}
     import traces
     results["behavior"] = traces.check(img, ref.Fdes(img), placed, W/"fixtures", OLD, SITE)
-    encoded = (json.dumps(results, indent=2)+'\n').encode()
+    encoded = (json.dumps(results, indent=2, sort_keys=True)+'\n').encode()
     (W/'records.json').write_bytes(encoded)
     print('records.json', sha(encoded))
     assert portable(json.loads(encoded)) == portable(json.loads((P/'records.json').read_bytes()))
