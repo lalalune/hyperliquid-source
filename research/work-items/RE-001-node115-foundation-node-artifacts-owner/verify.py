@@ -129,8 +129,8 @@ def main():
             wr.writerow({k: r.get(k, "") for k in cols})
     summary = {"target_sha256": tro.SHA, "candidates": len(rows), "owner": TARGET,
                "verdicts": {k: {"windows": v[0], "bytes": v[1]} for k, v in sorted(size.items())}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-    print(json.dumps(summary))
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    print(json.dumps(summary, sort_keys=True))
     if "--apply" in sys.argv:
         touched, moved, table = set(), [], []
         for (p, i), w in todo:
@@ -140,7 +140,7 @@ def main():
             touched.add(p)
             moved.append("%s\t%s\t%s\n" % (w["id"], hex(w["start"]), TARGET))
         for p in sorted(touched):
-            (ROOT / p).write_text(json.dumps(shards[p], separators=(",", ":")) + "\n")
+            (ROOT / p).write_text(json.dumps(shards[p], separators=(",", ":"), sort_keys=True) + "\n")
         if moved:
             with (ROOT / "research/work-items/RE-001-node115-function-owners/moved-windows.tsv").open("a") as fh:
                 fh.write("".join(table))
