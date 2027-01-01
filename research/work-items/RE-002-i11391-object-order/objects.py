@@ -208,7 +208,7 @@ def main(argv):
         ks = sorted(set(n.values()))
         ix = {k: i for i, k in enumerate(ks)}
         (HERE / "names.json").write_text(json.dumps(
-            {"keys": ks, "functions": {hex(a): ix[k] for a, k in sorted(n.items())}}, separators=(",", ":")) + "\n")
+            {"keys": ks, "functions": {hex(a): ix[k] for a, k in sorted(n.items())}}, separators=(",", ":"), sort_keys=True) + "\n")
     raw = json.loads((HERE / "names.json").read_text())
     doc = census(b, {int(a, 16): raw["keys"][i] for a, i in raw["functions"].items()})
     if "--write" in argv:
