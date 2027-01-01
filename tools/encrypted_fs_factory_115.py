@@ -75,6 +75,8 @@ MASK64 = (1 << 64) - 1
 def _is_null_pointer(value):
     """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
     opaque non-integer tokens stay live."""
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
