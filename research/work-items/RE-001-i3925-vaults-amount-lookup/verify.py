@@ -219,7 +219,7 @@ def main():
                       for w in registry.load()["windows"]), "occupied interval")
         print("pre-registration overlaps 0, interval free")
         BODY.write_text(body.hex() + "\n")
-        RECORD.write_text(json.dumps(result, indent=2) + "\n")
+        RECORD.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
         pins = {str(f.relative_to(ROOT)): sha(f.read_bytes()) for f in [BODY, RECORD]}
         check(registry.upsert_windows([window], evidence=pins) == (0, 1), "registration")
     check(portable(json.loads(RECORD.read_text())) == portable(result)
