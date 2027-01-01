@@ -180,7 +180,7 @@ def run(root):
                helpers=helpers, relocations=rel)
     doc = dict(target_sha256=c.SHA, crate='map_rows', windows_total=1, bytes_total=len(code),
                raw_equal_bytes=row['raw_equal_bytes'], unique_bodies=1, windows=[row])
-    return {'bodies.bin': f[1], 'census.json': (json.dumps(doc, indent=2)+'\n').encode()}
+    return {'bodies.bin': f[1], 'census.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()}
 
 
 if __name__ == '__main__':
