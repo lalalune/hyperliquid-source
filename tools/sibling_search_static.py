@@ -2194,6 +2194,9 @@ def main(argv):
         print('usage: sibling_search_static.py generate <output-dir>', file=sys.stderr)
         return 2
     artifact = ROOT / 'artifacts/node/115/hl-node'
+    if not Path(argv[2]).parts:
+        print('<out-dir> must not be empty', file=sys.stderr)
+        return 2
     generate(artifact.read_bytes(), argv[2])
     return 0
 
