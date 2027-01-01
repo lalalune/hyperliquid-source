@@ -565,7 +565,7 @@ def generate(base, directory, image, waves):
                   raw_equal_before=totals["compiler_raw_equal_bytes"], records=output,
                   reference_groups=references, placement_evidence=proof)
     return {"source-code.bin": raw_archive, "linked-code.bin": linked,
-            "linked-comparison.json": (json.dumps(report, separators=(",", ":"))+"\n").encode()}
+            "linked-comparison.json": (json.dumps(report, separators=(",", ":"), sort_keys=True)+"\n").encode()}
 
 
 def check_registry(path, report):
