@@ -448,8 +448,8 @@ RECORDS = {
 
 def main() -> None:
     (HERE / "records.json").write_text(
-        json.dumps(RECORDS, indent=2) + "\n")
-    print(f"wrote records.json ({len(json.dumps(RECORDS))} bytes)")
+        json.dumps(RECORDS, indent=2, sort_keys=True) + "\n")
+    print(f"wrote records.json ({len(json.dumps(RECORDS, sort_keys=True))} bytes)")
 
 
 if __name__ == "__main__":
