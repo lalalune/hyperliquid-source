@@ -232,7 +232,7 @@ def build(job):
 
 def rebuild():
     """{build: functions}; every build is made twice."""
-    for lock in (HERE / 'harness').rglob('Cargo.lock'):
+    for lock in sorted((HERE / 'harness').rglob('Cargo.lock')):
         need('registry+' not in lock.read_text(), 'registry dependency')
     (ROOT / 'work').mkdir(exist_ok=True)
     jobs = [(name, k) for name in CASES['builds'] for k in range(2)]
