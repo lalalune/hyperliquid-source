@@ -133,7 +133,7 @@ def main():
     result.update(node=old.NODE, slots=slots, lock=sha(MANIFEST.with_name('Cargo.lock').read_bytes()),
                   sources=[sha(t) for t in sources()])
     output = HERE/'edges.json'
-    encoded = (json.dumps(result, indent=2)+'\n').encode()
+    encoded = (json.dumps(result, indent=2, sort_keys=True)+'\n').encode()
     if sys.argv[1:] == ['--write']:
         output.write_bytes(encoded)
     check(output.read_bytes() == encoded, 'saved evidence')
