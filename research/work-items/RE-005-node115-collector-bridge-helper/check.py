@@ -97,7 +97,7 @@ def main():
     if "--write" in sys.argv:
         (HERE / "bodies.bin").write_bytes(bytes(BODIES))
         import json
-        (HERE / "records.json").write_text(json.dumps(dict(target=str(ELF.relative_to(ROOT)), sha256=SHA, source="bodies.bin", records=RECORDS), indent=1) + chr(10))
+        (HERE / "records.json").write_text(json.dumps(dict(target=str(ELF.relative_to(ROOT)), sha256=SHA, source="bodies.bin", records=RECORDS), indent=1, sort_keys=True) + chr(10))
 
 
 def build(d, g, blob, sg, variant, targets):
