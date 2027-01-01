@@ -62,7 +62,7 @@ def objects(objdir, crate):
     """probe.sh links with rustc directly, so the post-ThinLTO objects are named <bin>.<crate>.<crate>.<hash>-cgu.NN."""
     out = []
     for d in str(objdir).split(','):
-        out.extend(sorted(base.glob.glob(f'{d}/*.{crate}.{crate}.*.rcgu.o.rcgu.o')))
+        out.extend(sorted(base.glob.glob(f'{d}/*.{base.glob.escape(crate)}.{base.glob.escape(crate)}.*.rcgu.o.rcgu.o')))
     return [Path(p) for p in out]
 
 
