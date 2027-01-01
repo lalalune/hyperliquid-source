@@ -389,7 +389,14 @@ def reads_reg(mnemonic, ops, reg):
         return False
     if mnemonic in ('mov', 'movzx', 'movsx', 'movq', 'movdqa', 'movdqu',
                     'movups', 'movaps', 'lea'):
-        return len(opl) >= 2 and reg in expr_regs(opl[1])
+        if len(opl) < 2:
+            return False
+        if reg in expr_regs(opl[1]):
+            return True
+        # A store destination is memory: its base/index registers are
+        # read to form the address, unlike a register destination.
+        return mnemonic != 'lea' and ('ptr' in opl[0].lower()
+               or '[' in opl[0]) and reg in expr_regs(opl[0])
     if mnemonic in ('call', 'ret') or mnemonic.startswith('j'):
         return False
     if mnemonic == 'push':
