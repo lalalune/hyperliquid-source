@@ -77,6 +77,8 @@ def write(objdir):
 
 
 def verify(doc, blob, objdir=None):
+    if sorted(w['start'] for w in doc['records']) != sorted(TARGETS):
+        raise ValueError('census records do not cover each target exactly once')
     t = c.base.Target()
     for w in doc['records']:
         a, e = w['start'], w['end']
