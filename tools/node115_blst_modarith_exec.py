@@ -726,7 +726,7 @@ def fmt_ins(ins):
             parts.append(fmt_op(o))
         elif isinstance(o, bool):
             parts.append('L' if o else 'R')
-        elif isinstance(o, int):
+        elif (isinstance(o, int) and not isinstance(o, bool)):
             parts.append('%x' % o)
         else:
             parts.append(str(o))
