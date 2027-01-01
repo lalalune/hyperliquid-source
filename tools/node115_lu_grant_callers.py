@@ -23,6 +23,25 @@ indirect call resolving to a non-grant GOT slot).
 Usage: python3 tools/node115_lu_grant_callers.py [binary-path]
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import struct
@@ -213,7 +232,7 @@ def verify(data=None):
     # the 26 caller ranges bound the mov esi,1 search below, so take them
     # from .eh_frame and not from records.json alone
     fde_ends = record["census"]["fde_ends"]
-    callers = {(int(s, 16), int(fde_ends[s], 16)) for s in record["census"]["caller_fdes"]}
+    callers = {(_strict_int_base16(s), _strict_int_base16(fde_ends[s])) for s in record["census"]["caller_fdes"]}
     if len(callers) != 26:
         raise ValueError("caller FDE count changed: %d" % len(callers))
     missing = callers - {(f["start"], f["end"]) for f in eh_frame_records(data)[1]}
@@ -225,16 +244,16 @@ def verify(data=None):
     if len(rec_sites) != 66:
         raise ValueError("site count changed: %d" % len(rec_sites))
     for entry in rec_sites:
-        site = int(entry["site"], 16)
+        site = _strict_int_base16(entry["site"])
         if not any(start <= site < end for start, end in callers):
             raise ValueError("site outside the caller FDEs: %s" % entry["site"])
-        xor_addr = int(entry["xor_addr"], 16)
+        xor_addr = _strict_int_base16(entry["xor_addr"])
         # the xor directly precedes every call; the one jmp has its own
         if xor_addr != (0x4FB53DD if site == 0x4FB53E8 else site - 2):
             raise ValueError("site xor misplaced: %s" % entry["site"])
         if data[TEXT_OFF(xor_addr):TEXT_OFF(xor_addr) + 2] != bytes.fromhex("31f6"):
             raise ValueError("site xor changed: %s" % entry["site"])
-        w = int(entry["rdi_writer"], 16)
+        w = _strict_int_base16(entry["rdi_writer"])
         want = bytes.fromhex(entry["rdi_writer_bytes"])
         if data[TEXT_OFF(w):TEXT_OFF(w) + len(want)] != want:
             raise ValueError("rdi writer changed: %s" % entry["site"])
@@ -245,7 +264,7 @@ def verify(data=None):
     e8, got, got_calls, got_jmps, site_set = census(data, by_name)
     if e8 != 0 or got != 66 or got_calls != 65 or got_jmps != 1:
         raise ValueError("GOT census changed: e8=%d got=%d calls=%d jmps=%d" % (e8, got, got_calls, got_jmps))
-    if site_set != set(int(e["site"], 16) for e in rec_sites):
+    if site_set != set(_strict_int_base16(e["site"]) for e in rec_sites):
         raise ValueError("GOT site set changed vs records.json")
 
     # 58-site mov esi,1 census inside the 26 caller FDE ranges
@@ -262,12 +281,12 @@ def verify(data=None):
     rec_mov = record["mov_esi_1_census"]["sites"]
     if len(mov_sites) != 58 or len(rec_mov) != 58:
         raise ValueError("mov esi,1 count changed: scan=%d records=%d" % (len(mov_sites), len(rec_mov)))
-    if set(mov_sites) != set(int(e["mov_site"], 16) for e in rec_mov):
+    if set(mov_sites) != set(_strict_int_base16(e["mov_site"]) for e in rec_mov):
         raise ValueError("mov esi,1 site set changed vs records.json")
     resolutions = record["mov_esi_1_census"]["got_resolutions"]
     for entry in rec_mov:
-        nxt = int(entry["next_addr"], 16)
-        got_slot = int(entry["next_got"], 16)
+        nxt = _strict_int_base16(entry["next_addr"])
+        got_slot = _strict_int_base16(entry["next_got"])
         if got_slot == GRANT_SLOT:
             raise ValueError("mov esi,1 feeds grant slot: %s" % entry["mov_site"])
         raw = data[TEXT_OFF(nxt):TEXT_OFF(nxt) + 6]
@@ -276,7 +295,7 @@ def verify(data=None):
         (disp,) = struct.unpack_from("<i", raw, 2)
         if nxt + 6 + disp != got_slot:
             raise ValueError("mov esi,1 next GOT changed: %s" % entry["mov_site"])
-        if rela.get(got_slot) != int(resolutions[entry["next_got"]], 16):
+        if rela.get(got_slot) != _strict_int_base16(resolutions[entry["next_got"]]):
             raise ValueError("mov esi,1 GOT resolution changed: %s" % entry["next_got"])
 
     return {
