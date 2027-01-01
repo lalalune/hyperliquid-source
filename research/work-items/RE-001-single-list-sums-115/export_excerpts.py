@@ -23,6 +23,10 @@ def main():
     repo = os.path.abspath(os.path.join(
         os.path.dirname(__file__), "..", "..", ".."))
     here = os.path.dirname(os.path.abspath(__file__))
+    _spans = sorted(WINDOWS.values())
+    for (_s1, _e1), (_s2, _e2) in zip(_spans, _spans[1:]):
+        if _s2 < _e1:
+            raise ValueError("overlapping excerpt windows: %#x..%#x and %#x..%#x" % (_s1, _e1, _s2, _e2))
     for name, (start, stop) in WINDOWS.items():
         # Canonical relative path: objdump prints the path it was
         # given in its header line.
