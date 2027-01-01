@@ -117,6 +117,8 @@ def build_delta(records, bodies_sha, census_sha):
     src = (HERE/"bodies.bin").relative_to(ROOT).as_posix()
     ev = (HERE/"census.json").relative_to(ROOT).as_posix()
     require(r["start"] == A and r["comparison"]["relocation_qualified"], "record")
+    if r["end"] <= A:
+        raise ValueError("reversed interval")
     w = dict(id=WINDOW_PREFIX+f"{A:x}", target="node115", component="foundation",
              dependency="vendored-crates", source_kind="published-crate rebuild",
              label=f"http 1.3.1 AnyClone for IpAddr {r['source_symbol']} ({A:#x})",
