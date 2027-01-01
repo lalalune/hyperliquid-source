@@ -1232,7 +1232,7 @@ def main() -> int:
 
     reg_path = REPO_ROOT / "research/byte-windows.json"
     placed_raw, rejected_raw, comparison, delta = run_placement(REPO_ROOT, reg_path)
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
     comp_sha = sha256_bytes(comp_bytes)
     delta["evidence_sha256"][f"{PACKET_REL}/comparison.json"] = comp_sha
 
@@ -1247,7 +1247,7 @@ def main() -> int:
 
     if args.write_delta is not None:
         args.write_delta.parent.mkdir(parents=True, exist_ok=True)
-        args.write_delta.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.write_delta.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     if args.check:
         for fn, expected in [
