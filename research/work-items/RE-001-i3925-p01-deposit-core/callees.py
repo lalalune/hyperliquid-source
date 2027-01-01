@@ -3,6 +3,16 @@ registry window, if any, that covers each target. Run from the repository root."
 import bisect, json, re, subprocess
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_263_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 BIN = "artifacts/node/115/hl-node"
 START, END = 0x44AE810, 0x44AF2E1
 elf = ELFFile(open(BIN, "rb"))
@@ -15,9 +25,9 @@ for sec in elf.iter_sections():
             elif r["r_info_type"] == 6:
                 got[r["r_offset"]] = elf.get_section(sec["sh_link"]).get_symbol(r["r_info_sym"]).name
 windows = []
-index = json.load(open("research/byte-windows.json"))
+index = json.load(open("research/byte-windows.json"), object_pairs_hook=_strict_object_pairs_263_2304)
 for path in ["research/byte-windows.json"] + index.get("shards", []):
-    for w in json.load(open(path)).get("windows", []):
+    for w in json.load(open(path), object_pairs_hook=_strict_object_pairs_263_2304).get("windows", []):
         if w.get("target") == "node115":
             windows.append((w["start"], w["end"], w["id"]))
 windows.sort()
