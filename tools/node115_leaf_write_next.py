@@ -270,7 +270,7 @@ def main():
     actual.add("../../../tools/node115_leaf_write_next.py")
     actual.add("../../../tests/test_node115_leaf_write_next.py")
     check("MANIFEST coverage", actual == listed,
-          f"unlisted={actual - listed} missing={listed - actual}")
+          f"unlisted={sorted(actual - listed)} missing={sorted(listed - actual)}")
 
     print(f"{'ALL CHECKS PASSED' if ok else 'FAILURES PRESENT'} "
           f"({npass} PASS)")
