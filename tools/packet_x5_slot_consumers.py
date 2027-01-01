@@ -31,6 +31,18 @@ import numpy as np
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 
+
+def _exact_percent(fmt, value):
+    # '%02x' % -1 is '-1' and '%02x' % True is '01', so a
+    # negative or bool field renders as the unsigned field
+    # it does not spell instead of refusing like any other
+    # out-of-range field.
+    values = value if type(value) is tuple else (value,)
+    if any(type(item) is bool or (type(item) is int and item < 0) for item in values):
+        raise ValueError('numeric field is not an exact non-negative integer')
+    return fmt % value
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
@@ -57,7 +69,7 @@ def hx(value):
     # '0x1'), recording a malformed address in the evidence.
     if type(value) is not int:
         raise ValueError('hx requires exact int value')
-    return '0x%x' % value
+    return _exact_percent('0x%x', value)
 
 
 def load_segments(data):
