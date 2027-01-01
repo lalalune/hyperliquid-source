@@ -53,6 +53,8 @@ def rebuild():
 
 def fde_size(data, va):
     rec = [r for r in V.fde_extents(data)[1] if r["start"] == va]
+    if len(rec) > 1:
+        raise ValueError("duplicate FDE records for %#x" % va)
     return rec[0]["end"] - rec[0]["start"] if rec else None
 
 
