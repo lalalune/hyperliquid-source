@@ -19,7 +19,7 @@ def objects(path):
 
 
 def select(objs, word):
-    [pair] = [(o, f) for o in objs for f in o.funcs if word in f[0]
+    [pair] = [(o, f) for o in objs for f in o.funcs if f"{len(word)}{word}" in f[0]
               and 'AgentTracker' in f[0] and len(f[1]) > 2000]
     return pair
 
