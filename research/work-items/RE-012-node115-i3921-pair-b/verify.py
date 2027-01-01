@@ -269,7 +269,7 @@ def main():
         print("data registry", count, "rows, zero overlaps")
     candidates = dict(schema_version=1, windows=[], data_windows=rows)
     for name, result in (("linked.bin",raw), ("records.json",rec), ("candidates.json",candidates)):
-        data = result if isinstance(result,bytes) else (json.dumps(result,indent=2)+"\n").encode()
+        data = result if isinstance(result,bytes) else (json.dumps(result,indent=2, sort_keys=True)+"\n").encode()
         if opts.record:
             (P/name).write_bytes(data)
         need((P/name).read_bytes() == data, "replay drift "+name)
