@@ -91,7 +91,7 @@ def main():
     bp.require(state == {'usize'}, f'Hip3State integer readers {state}')
     result = dict(work_item=HERE.name, target_sha256=b4.SHA, readers=texts, hip3_state_integer_reader='usize',
                   hip3_limits=[dict(field=f, element_call=c, expecting=k) for f, (c, k) in zip(FIELDS, order)])
-    data = json.dumps(result, indent=1) + '\n'
+    data = json.dumps(result, indent=1, sort_keys=True) + '\n'
     if '--write' in sys.argv: (HERE / 'records.json').write_text(data)
     else: bp.require((HERE / 'records.json').read_text() == data, 'stale records.json')
     for row in result['hip3_limits']: print(row['field'], row['element_call'], row['expecting'])
