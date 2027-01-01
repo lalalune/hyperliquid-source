@@ -44,7 +44,9 @@ def check_data(t, defs, obj, sym, dest):
     assert k == 1
     j, start, _ = obj.referent(path, add)
     n, line, col = struct.unpack_from('<QII', obj.bytes(i), off+8)
-    assert obj.bytes(j)[start:start+n].endswith(b'serde_json-1.0.154/src/read.rs')
+    path_bytes = obj.bytes(j)[start:start+n]
+    assert len(path_bytes) == n and path_bytes.endswith(
+        b'serde_json-1.0.154/src/read.rs'), 'truncated source path'
     print('read.rs compiled vs target', line, col, 570, 9)
     return dict(file='read.rs', compiled=[line, col], target=[570, 9])
 
