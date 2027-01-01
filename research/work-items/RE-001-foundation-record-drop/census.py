@@ -42,6 +42,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, (a, row) in enumerate(zip(CASES, records, strict=True)):
         n, label = CASES[a][:2]
+        assert row['source_offset'] >= 0, 'source offset'
         assert row['comparison']['relocation_qualified'] and (row['start'], row['end']) == (a, a+n)
         windows.append(dict(id=WINDOW_PREFIX + format(a, 'x'),
             label=f'core drop_in_place of 176-byte row, {label} path ({a:#x})',
