@@ -174,7 +174,7 @@ def check_records():
     if record["main_semantics"]["span_limit"] != \
             "byte span (unsigned) strictly greater than 0xcccccccccccccc8 throws bad_array_new_length, after the bulk allocator call":
         fail("records span limit mismatch")
-    blob = json.dumps(record)
+    blob = json.dumps(record, sort_keys=True)
     if "endbr64" in blob or "movq" in blob:
         fail("records.json carries instruction-level detail")
 
