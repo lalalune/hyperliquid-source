@@ -160,6 +160,7 @@ def build_delta(records, bodies_sha, census_sha):
     evidence, body = path+"/census.json", path+"/bodies.bin"
     row, = records
     require((row["start"], row["end"]) == (ENTRY, ENTRY+440), "range")
+    require(row.get("source_offset", 0) == 0, "source offset")
     window = dict(id=WINDOW_PREFIX+format(ENTRY, "x"), target="node115", component="foundation",
                   label="L1Map stable unsigned word collector with last-value deduplication",
                   start=ENTRY, end=ENTRY+440, target_body_sha256=row["target_body_sha256"],
