@@ -68,6 +68,8 @@ def _exact(value, name):
 
 
 def _byte(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     return _exact(value, name) & 0xFF
 
 
