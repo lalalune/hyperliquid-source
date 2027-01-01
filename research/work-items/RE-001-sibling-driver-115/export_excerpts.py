@@ -24,6 +24,8 @@ WINDOWS = [
 
 def main():
     for start, stop, name in WINDOWS:
+        if int(name.split("_0x")[1].split(".")[0], 16) != int(start, 16):
+            raise ValueError("excerpt name %s does not match start %s" % (name, start))
         proc = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % start,
              "--stop-address=%s" % stop, BINARY],
