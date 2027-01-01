@@ -20,7 +20,7 @@ def windows():
         for w in bp.load_registry(lib.ROOT)['windows']:
             if w['target'] == 'node115' and w.get('component') in ('transport', 'bridge', 'fees', 'action-wire') and not w.get('dependency'):
                 W.append([w['start'], img.read(w['start'], w['end'] - w['start']).hex()])
-        f.write_bytes(gzip.compress(json.dumps(W).encode()))
+        f.write_bytes(gzip.compress(json.dumps(W).encode(), mtime=0))
     by = defaultdict(list); every = OUT.parent / 'windows.all.xz'      # win.py: windows of every component, so that owner moves leave no gap
     for a, h in json.loads(lzma.decompress(every.read_bytes()) if every.exists() else gzip.decompress(f.read_bytes())):
         by[len(h) // 2].append((a, bytes.fromhex(h)))
@@ -77,7 +77,7 @@ def run(tag, paths, by=None):
                 if (a, index[key]) in done: continue
                 done[a, index[key]] = 1; hits[a].append([f[0], index[key]])
     OUT.mkdir(exist_ok=True)
-    part = OUT / f'{tag}.part'; part.write_bytes(gzip.compress(json.dumps({'tag': tag, 'objects': len(objs), 'hits': {str(a): v for a, v in sorted(hits.items())}, 'fields': table}).encode(), 6)); part.rename(OUT / f'{tag}.json.gz')
+    part = OUT / f'{tag}.part'; part.write_bytes(gzip.compress(json.dumps({'tag': tag, 'objects': len(objs), 'hits': {str(a): v for a, v in sorted(hits.items())}, 'fields': table}).encode(), 6, mtime=0)); part.rename(OUT / f'{tag}.json.gz')
     print(f'cap {tag}: {len(objs)} objects, {len(hits)} windows, {len(table)} field sets', flush=True)
 
 
