@@ -75,6 +75,25 @@ Answers, all static and re-derived by analyze() below:
 This is not a call graph, a type recovery or a field naming.
 Captured code is never executed.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import bisect
 import hashlib
 import json
@@ -844,7 +863,7 @@ def owners(data):
     extents = {(f['start'], f['end']): f for f in fdes}
     records = {}
     for role, (start, end, digest) in OWNERS.items():
-        start, end = int(start, 16), int(end, 16)
+        start, end = _strict_int_base16(start), _strict_int_base16(end)
         check((start, end) in extents, f'missing FDE {role}')
         offset, body = read(start, data, end - start)
         check(sha(body) == digest, f'body hash mismatch {role}')
@@ -852,7 +871,7 @@ def owners(data):
             fva = extents[(start, end)][kind]
             size = struct.unpack('<I', read(fva, data, 4)[1])[0] + 4
             want = FRAMES[role][kind]
-            check(int(want['va'], 16) == fva and
+            check(_strict_int_base16(want['va']) == fva and
                   read(fva, data, size)[1].hex() == want['bytes_hex'],
                   f'frame mismatch {role} {kind}')
         records[role] = {
@@ -865,14 +884,14 @@ def owners(data):
 def check_pins(data):
     records = {}
     for role, rows in PINS.items():
-        _, body = read(int(OWNERS[role][0], 16), data,
-                       int(OWNERS[role][1], 16) - int(OWNERS[role][0], 16))
+        _, body = read(_strict_int_base16(OWNERS[role][0]), data,
+                       _strict_int_base16(OWNERS[role][1]) - _strict_int_base16(OWNERS[role][0]))
         for rel, expected, _ in rows:
             got = body[rel:rel + len(bytes.fromhex(expected))]
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at +{rel:#x}')
         if role in EXPORTED:
-            records[role] = {hex(int(OWNERS[role][0], 16) + rel): expected
+            records[role] = {hex(_strict_int_base16(OWNERS[role][0]) + rel): expected
                              for rel, expected, _ in rows}
     return records
 
@@ -903,14 +922,14 @@ def frame_lines(data):
         Path(name).unlink()
     wanted = []
     for start, end, _ in OWNERS.values():
-        needle = (f'pc={int(start, 16):016x}..{int(end, 16):016x}')
+        needle = (f'pc={_strict_int_base16(start):016x}..{_strict_int_base16(end):016x}')
         wanted += [ln for ln in text.splitlines() if needle in ln]
     check(len(wanted) == len(OWNERS), 'owner frame lines missing')
     return [line + '\n' for line in wanted]
 
 
 def objdump_text(data, role):
-    start, end = int(OWNERS[role][0], 16), int(OWNERS[role][1], 16)
+    start, end = _strict_int_base16(OWNERS[role][0]), _strict_int_base16(OWNERS[role][1])
     offset, body = read(start, data, end - start)
     import tempfile
     with tempfile.NamedTemporaryFile(suffix='.bin', delete=False) as tmp:
@@ -956,7 +975,7 @@ def classify_accesses(text, regs):
         m = _LINE.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = _strict_int_base16(m.group(1)), m.group(2).strip()
         if ' ' not in ins:
             continue
         mnem, ops = ins.split(None, 1)
@@ -1124,7 +1143,7 @@ def dynsym_name(data, index):
 
 def ff15_sites_in_body(data, role, slot):
     """FF 15 call sites to a GOT slot inside one owner body."""
-    start, end = int(OWNERS[role][0], 16), int(OWNERS[role][1], 16)
+    start, end = _strict_int_base16(OWNERS[role][0]), _strict_int_base16(OWNERS[role][1])
     _, body = read(start, data, end - start)
     sites = []
     i = body.find(b'\xff\x15')
@@ -1192,7 +1211,7 @@ def lvl4c_frame_census(data):
     stores, loads, leas, other_dst = classify_accesses(text, {'rsp'})
 
     def region(off):
-        value = int(off, 16)
+        value = _strict_int_base16(off)
         if BUFFER_OFF <= value < HICOPY_OFF:
             return 'buffer'
         if HICOPY_OFF <= value < FRAME_END:
