@@ -313,7 +313,7 @@ class Matcher:
             (self.packet / "placed.bin").write_bytes(placed)
             doc = {"schema_version": 1, "target_sha256": SHA, "captured_binary_executed": False,
                    "imports": {k: hex(v) for k, v in sorted(self.bind.items())}, "records": recs}
-            (self.packet / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+            (self.packet / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
     def register(self):
         doc = json.loads((self.packet / "records.json").read_text())
@@ -330,14 +330,14 @@ class Matcher:
                  "relocations": {"path": rel + "/records.json", "pointer": ["records", i, "unplaced"]} if r["unplaced"] else None}
             ws.append(w)
         shard = "research/byte-windows/%s.json" % self.cfg["shard"]
-        (ROOT / shard).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False) + "\n")
+        (ROOT / shard).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
         path = ROOT / "research/byte-windows.json"
         reg = json.loads(path.read_text())
         if shard not in reg["shards"]:
             reg["shards"].append(shard)
         for f in ("placed.bin", "records.json"):
             reg["evidence_sha256"][rel + "/" + f] = sha((self.packet / f).read_bytes())
-        path.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
+        path.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
         print("registered", len(ws), "windows in", shard)
 
 
