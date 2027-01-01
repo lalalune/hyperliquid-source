@@ -294,7 +294,7 @@ def main(root, write):
     second, two, h2 = reader(t, node, root, True, len(first))
     body = first + second
     result = dict(target="node115", sha256=elf.TARGET_SHA256, records=[one, two], helpers=h1+h2)
-    for name, blob in [("bodies.bin", body), ("records.json", (json.dumps(result, indent=2)+"\n").encode())]:
+    for name, blob in [("bodies.bin", body), ("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/name).write_bytes(blob)
         saved = (HERE/name).read_bytes()
