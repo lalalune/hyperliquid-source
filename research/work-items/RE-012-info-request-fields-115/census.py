@@ -178,7 +178,7 @@ def census(build):
     inputs += [Path(m["__file__"]).resolve() for m in (old, base, base["timing"], old["dex"], q)]
     result = dict(target_sha256=q["SHA"], records=records, slots=slots, bindings=base["bindings"](node),
                   sources={str(f.relative_to(ROOT)): sha(f.read_bytes()) for f in inputs})
-    return (json.dumps(result, indent=2)+"\n").encode(), bodies
+    return (json.dumps(result, indent=2, sort_keys=True)+"\n").encode(), bodies
 
 
 def build_delta(records, bodies_sha, census_sha):
@@ -215,7 +215,7 @@ def register(delta):
     upsert_windows(rows, shard=shard, evidence=delta["evidence_sha256"])
     if before.startswith("{\n"):
         data = json.loads((ROOT/shard).read_bytes())
-        (ROOT/shard).write_text(json.dumps(data, indent=2)+"\n")
+        (ROOT/shard).write_text(json.dumps(data, indent=2, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
