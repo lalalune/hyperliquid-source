@@ -57,7 +57,7 @@ def generate(target):
     for folder, name in MODES.items():
         path = args.objects / folder
         require((path / 'use_routes').is_file(), 'missing native link ' + folder)
-        files = [p for p in path.rglob('*.o') if 'no-opt' not in p.name]
+        files = [p for p in sorted(path.rglob('*.o')) if 'no-opt' not in p.name]
         require({(p.parent, p.name.split('.')[0]) for p in files} == {(path, 'use_routes')}, 'mixed graph')
         rows = refs.windows(path, target, [int(s, 16) for s in STARTS], library)
         for row in rows:
