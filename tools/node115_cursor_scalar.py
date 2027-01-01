@@ -220,6 +220,8 @@ def main():
     p.add_argument('--binary', type=Path, default=TARGET)
     p.add_argument('--out', type=Path, required=True)
     args = p.parse_args()
+    if args.out is not None and not args.out.parts:
+        p.error('--out must not be empty')
     with args.binary.open('rb') as f:
         if f.seek(0, 2) != SIZE:
             raise ValueError('target size or SHA-256 mismatch')
