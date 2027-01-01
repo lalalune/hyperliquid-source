@@ -15,7 +15,7 @@ PACKET = "research/work-items/RE-001-i3906-arc-stores"
 
 
 def compact(value):
-    return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+    return (json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n").encode()
 
 
 class PacketFiles(unittest.TestCase):
@@ -104,7 +104,7 @@ class PacketFiles(unittest.TestCase):
         self.assertFalse(packet_files.unchanged(
             SHARD, compact({"schema_version": 1, "windows": [gone]})))
         index = json.loads(Path(packet_files.INDEX).read_bytes())
-        for layout in (compact(index), json.dumps(index, indent=2).encode()):
+        for layout in (compact(index), json.dumps(index, indent=2, sort_keys=True).encode()):
             self.assertTrue(packet_files.unchanged(packet_files.INDEX, layout))
         index["evidence_sha256"][PACKET + "/bodies.bin"] = "0" * 64
         self.assertFalse(packet_files.unchanged(packet_files.INDEX, compact(index)))
