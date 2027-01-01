@@ -145,12 +145,12 @@ def main():
     rejected(lambda: u.action_chain(b'\x00\x7f', 0, 2, 1))
     rejected(lambda: u.action_chain(b'\x00\x01', 0, 2, 1))
     print('controls', json.dumps(controls, sort_keys=True), 'CFA malformed=7 action malformed=2')
-    output = json.loads(json.dumps(dict(target_sha256=u.SHA256, records=results, controls=controls)))
+    output = json.loads(json.dumps(dict(target_sha256=u.SHA256, records=results, controls=controls), sort_keys=True))
     report = HERE / 'results.json'
     if report.exists():
         check(json.loads(report.read_text()) == output, 'saved report drift')
     else:
-        report.write_text(json.dumps(output, indent=2) + '\n')
+        report.write_text(json.dumps(output, indent=2, sort_keys=True) + '\n')
 
 
 if __name__ == '__main__':
