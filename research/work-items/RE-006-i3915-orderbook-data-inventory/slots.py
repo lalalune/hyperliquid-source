@@ -31,7 +31,7 @@ def registry():
 
 def slots():
     with (HERE / "data.tsv").open() as stream:
-        for row in csv.DictReader(stream, delimiter="\t"):
+        for row in csv.DictReader(stream, delimiter="\t", strict=True):
             if row["kind"] != "vtable":
                 continue
             if row["drop"] not in ("0", "-"):
@@ -49,7 +49,7 @@ def main():
     path = HERE / "slots.tsv"
     if args.write:
         path.write_text("\n".join("\t".join(r) for r in [COLUMNS, *live]) + "\n")
-    table = list(csv.reader(io.StringIO(path.read_text()), delimiter="\t"))[1:]
+    table = list(csv.reader(io.StringIO(path.read_text()), delimiter="\t", strict=True))[1:]
     if [r[:3] for r in table] != [r[:3] for r in live]:
         raise ValueError("slots.tsv does not list the vtable slots of data.tsv")
     vtables = collections.defaultdict(list)
