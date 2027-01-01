@@ -35,6 +35,8 @@ class Image:
 
     def read(self, va, size):
         offset, = self.elf.address_offsets(va, size)
+        require(0 <= offset and 0 <= size and offset + size <= len(self.data),
+                "read extent")
         return self.data[offset:offset+size]
 
     def extent(self, va, size):
