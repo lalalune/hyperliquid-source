@@ -37,8 +37,8 @@ def load(files):
 
 def extract(out, link):
     constructors, containers = {}, {}
-    for k, paths in [('rlib', [out/'construct.o']), ('local', (out/'linked').glob('*.o')),
-                     ('thin', (link/'saved').glob('*.o'))]:
+    for k, paths in [('rlib', [out/'construct.o']), ('local', sorted((out/'linked').glob('*.o'))),
+                     ('thin', sorted((link/'saved').glob('*.o')))]:
         syms, _ = load(paths)
         constructors[k] = one((x for name, x in syms.items() if '5fresh' in name), 'constructor')
     leaves, _ = load([out/'leaves.o'])
@@ -53,7 +53,7 @@ def extract(out, link):
     for tag, keys in [('maps', ['reserve', 'shorter', 'wider']), ('lists', ['root_1', 'root_6', 'root_4']),
                       ('small', ['root_0'])]:
         for mode in (['plain', 'pair'] if tag == 'maps' else ['plain', 'pair', 'forced']):
-            syms, _ = load((out/tag/mode).glob('*.o'))
+            syms, _ = load(sorted((out/tag/mode).glob('*.o')))
             for key in keys:
                 node = dict(method=syms[key])
                 if mode != 'plain':
