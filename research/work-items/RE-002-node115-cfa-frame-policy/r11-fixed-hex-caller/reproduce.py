@@ -130,7 +130,7 @@ def reproduce(binary, output):
     require(evidence["target"]["sha256"] == TARGET_SHA, "evidence target identity")
     receipt_index = json.loads((PACKET / "receipt-index.json").read_text())["files"]
     receipts = PACKET / "receipts"
-    require({path.name: sha(path.read_bytes()) for path in receipts.iterdir()} == receipt_index,
+    require({path.name: sha(path.read_bytes()) for path in sorted(receipts.iterdir())} == receipt_index,
             "original receipt identity")
     section_rows = sections(image)
     frames = [item for item in section_rows if item["name"] == ".eh_frame" and item["type"] != 8]
