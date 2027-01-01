@@ -56,6 +56,8 @@ def clean(row):
 
 
 def one(table, name):
+    if name in table:
+        return table[name]
     hits = [v for k, v in table.items() if k in name]
     require(len(hits) == 1, "source symbol " + name)
     return hits[0]
