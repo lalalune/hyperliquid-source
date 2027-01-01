@@ -237,7 +237,7 @@ def main():
     rec = capture(t, slots, jem)
     check(rec == capture(t, slots, jem), 'two builds')
     report(t, rec)
-    raw = (json.dumps(rec, indent=1)+'\n').encode()
+    raw = (json.dumps(rec, indent=1, sort_keys=True)+'\n').encode()
     path = HERE/'records.json'
     if args.write:
         path.write_bytes(raw)
