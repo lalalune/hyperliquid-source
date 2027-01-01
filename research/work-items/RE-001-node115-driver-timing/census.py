@@ -162,6 +162,7 @@ def run(root):
 
 
 def build_delta(records, bodies_sha, census_sha):
+    assert len(records) == 1, 'expected exactly one record'
     r = records[0]
     assert r["start"] == CTOR and r["end"] == 0x51c9fc5 and r["bound"] == [CTOR]
     assert r["comparison"]["relocation_qualified"] and c.sha(bytes.fromhex(r["source"])) == bodies_sha
