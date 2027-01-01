@@ -84,7 +84,7 @@ fn zz_last(x: u64) -> u64 {
 def stage(manifest, tree, tail=None):
     manifest = manifest.resolve()
     folders = packages(manifest)
-    for folder in sorted(folders, key=lambda f: len(f.parts)):
+    for folder in sorted(folders, key=lambda f: (len(f.parts), str(f))):
         inner = folder.relative_to(ROOT)
         link_tree(tree, inner)
         at, up = tree / inner, '../' * len(inner.parts)
