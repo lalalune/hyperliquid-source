@@ -68,7 +68,7 @@ def run_forward_loop(ledger, keep=False):
     shutil.rmtree(out, ignore_errors=True)
     src = out / "source"
     shutil.copytree(pkt / "source", src)
-    for path in src.rglob("Cargo.toml"):
+    for path in sorted(src.rglob("Cargo.toml")):
         text = re.sub(r'"(?:\.\./){4}', f'"{ROOT}/', path.read_text(encoding="utf-8"))
         text = re.sub(r'"(?:\.\./){3}RE-', f'"{pkt.parent}/RE-', text)
         path.write_text(text, encoding="utf-8")
