@@ -20,7 +20,7 @@ class ActionWireRemainingRelocationsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.placed, cls.rejected, cls.comp, cls.delta = mod.run_placement(ROOT)
-        cls.comp_bytes = (json.dumps(cls.comp, indent=2) + "\n").encode("utf-8")
+        cls.comp_bytes = (json.dumps(cls.comp, indent=2, sort_keys=True) + "\n").encode("utf-8")
         cls.delta["evidence_sha256"] = {
             f"{mod.PACKET_REL}/comparison.json": mod.sha256_bytes(cls.comp_bytes),
             f"{mod.PACKET_REL}/placed.bin": mod.sha256_bytes(cls.placed),
@@ -62,7 +62,7 @@ class ActionWireRemainingRelocationsTests(unittest.TestCase):
             self.assertEqual((row["start"], row["bytes"], row["raw_equal_bytes"], row["relocation_bytes"]),
                              (0x46D4190, 2667, 1534, 0))
             self.assertEqual(row["non_relocation_difference_offsets"], report["raw_difference_offsets"])
-            self.assertEqual(bp.digest(json.dumps(report["raw_difference_offsets"]).encode()),
+            self.assertEqual(bp.digest(json.dumps(report["raw_difference_offsets"], sort_keys=True).encode()),
                              "1a99a7fdf50b278b67a8cbf4139a662d142c2ecf09044bc7f7a0df7a9158eb54")
 
     def test_negative_controls_shift_bitflip_and_wrong_digest(self):
