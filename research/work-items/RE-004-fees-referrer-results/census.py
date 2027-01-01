@@ -216,7 +216,7 @@ def main():
     print('credited extents', len(records), 'bits rejected', len(bodies)*8,
           'bindings moved', sum(len(r['relocations']) for r in records))
     doc = dict(target_sha256=target.SHA256, records=records, excluded=excluded, gaps=gaps, swapped_rows=swapped)
-    for name, data in [('bodies.bin', bodies), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, data in [('bodies.bin', bodies), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
