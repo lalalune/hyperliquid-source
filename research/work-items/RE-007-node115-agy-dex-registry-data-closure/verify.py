@@ -965,8 +965,8 @@ def main():
     if args.write:
         data_bin, records_doc, shard_doc = rebuild_objects(ROOT)
         (HERE / "data.bin").write_bytes(data_bin)
-        (HERE / "records.json").write_text(json.dumps(records_doc, indent=2) + "\n", encoding="utf-8")
-        (ROOT / SHARD_REL).write_text(json.dumps(shard_doc, indent=2) + "\n", encoding="utf-8")
+        (HERE / "records.json").write_text(json.dumps(records_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        (ROOT / SHARD_REL).write_text(json.dumps(shard_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(
             f"WRITE PASS: {len(records_doc['records'])} shard objects ({len(data_bin)} B) + "
             f"{len(records_doc['pointer_only_records'])} pointer-only objects"
