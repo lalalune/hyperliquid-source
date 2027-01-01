@@ -114,7 +114,7 @@ def run_thinlto_open(ledger, prior, owners):
         d = ROOT / 'research/work-items' / pkt
         if pkt == '-' or not d.is_dir():
             continue
-        cargo = [str(c.parent) for c in d.rglob('Cargo.toml')]
+        cargo = [str(c.parent) for c in sorted(d.rglob('Cargo.toml'))]
         for rs in sorted(d.rglob('*.rs')):
             name = str(rs.relative_to(ROOT)) + THIN
             if not any(str(rs).startswith(c + '/') for c in cargo) and name not in done:
