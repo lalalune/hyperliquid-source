@@ -22,11 +22,11 @@ class OwnedElementDecoders(unittest.TestCase):
         cls.committed = json.loads((PACKET / "linked-comparison.json").read_bytes())
 
     def fresh(self):
-        return self.v["Linker"](json.loads(json.dumps(self.facts)), self.bodies)
+        return self.v["Linker"](json.loads(json.dumps(self.facts, sort_keys=True)), self.bodies)
 
     def test_committed_report(self):
         report, linked = self.linker.link()
-        self.assertEqual(self.committed, json.loads(json.dumps(report)))
+        self.assertEqual(self.committed, json.loads(json.dumps(report, sort_keys=True)))
         self.assertEqual((PACKET / "linked-code.bin").read_bytes(), linked)
         rows = report["windows"]
         self.assertEqual((6, 4086), (len(rows), len(linked)))
