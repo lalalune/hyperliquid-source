@@ -27,6 +27,8 @@ BALANCE = f"<{NODE}BalancingContext<{KV}>>::"
 
 
 def node(kind):
+    if kind not in ('Leaf', 'LeafOrInternal', 'Internal'):
+        raise ValueError('unknown BTree node marker kind %r' % (kind,))
     return f"{NODE}NodeRef<{NODE}marker::Mut, {KV}, {NODE}marker::{kind}>"
 
 
