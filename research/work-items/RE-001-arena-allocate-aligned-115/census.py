@@ -49,6 +49,8 @@ def main(path="work/hl-node-115.bin"):
     for k in range(RELA_SIZE // 24):
         ro, info, add = struct.unpack_from("<QQq", data, RELA_OFF + k * 24)
         if (info & 0xFFFFFFFF) == 8 and add in slots:
+            if hex(ro) in slots[add]:
+                raise ValueError('duplicate RELATIVE slot %s' % hex(ro))
             slots[add].append(hex(ro))
     for t in TARGETS:
         print("target", hex(t))
