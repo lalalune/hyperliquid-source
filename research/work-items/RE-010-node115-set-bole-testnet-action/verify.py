@@ -270,9 +270,9 @@ def main():
     text_result = json.dumps(result, indent=1) + "\n"
     if write:
         for path, table in tables.items():
-            path.write_text(table)
-        RESULT.write_text(text_result)
-    elif RESULT.read_text() != text_result or any(path.read_text() != table for path, table in tables.items()):
+            path.write_text(table, encoding="utf-8")
+        RESULT.write_text(text_result, encoding="utf-8")
+    elif RESULT.read_text(encoding="utf-8") != text_result or any(path.read_text(encoding="utf-8") != table for path, table in tables.items()):
         raise x.EvidenceError("stored rows or result differ")
     for path, rows in lines.items():
         print("%s: %d rows" % (path.relative_to(ROOT), len(rows)))
