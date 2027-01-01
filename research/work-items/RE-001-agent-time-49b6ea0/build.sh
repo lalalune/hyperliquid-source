@@ -1,6 +1,10 @@
 #!/bin/bash
 # After RE-001-agent-pending-3029af0/build.sh with the same label.
 set -eu
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 root=work/$1
 lib=$root/x86_64-unknown-linux-gnu/release/deps
 dir=$root/localtime
