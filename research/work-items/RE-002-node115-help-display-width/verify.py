@@ -39,9 +39,15 @@ def packages(cache, fetch):
                 with urllib.request.urlopen(url, timeout=30) as response:
                     data = response.read()
                 require(digest(data) == checksum, "registry checksum differs: " + version)
-                with tempfile.NamedTemporaryFile(dir=cache, delete=False) as temp:
-                    temp.write(data)
-                Path(temp.name).replace(archive)
+                temp_path = None
+                try:
+                    with tempfile.NamedTemporaryFile(dir=cache, delete=False) as temp:
+                        temp_path = Path(temp.name)
+                        temp.write(data)
+                    temp_path.replace(archive)
+                finally:
+                    if temp_path is not None:
+                        temp_path.unlink(missing_ok=True)
         require(archive.is_file() and digest(archive.read_bytes()) == checksum,
                 "missing or changed cached package: " + filename)
         result[version] = archive
