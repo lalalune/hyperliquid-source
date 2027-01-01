@@ -28,9 +28,12 @@ try:
     for name, (a, b) in muts.items():
         assert orig.count(a) == 1, name
         p.write_text(orig.replace(a, b))
-        r = subprocess.run("cargo test --offline --test deque_encoder_emulation_115 2>&1 | grep -E '^test result|panicked|^error' | head -3",
-                           shell=True, capture_output=True, text=True, cwd=ROOT / "src/bincode-fork",
-                           env={**os.environ, "CARGO_TARGET_DIR": str(ROOT / "work/target-i3907")})
+        r = subprocess.run(["cargo", "test", "--offline", "--test", "deque_encoder_emulation_115"],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                           cwd=ROOT / "src/bincode-fork", env={**os.environ, "CARGO_TARGET_DIR": str(ROOT / "work/target-i3907")})
+        r.stdout = "\n".join([line for line in r.stdout.splitlines()
+                              if line.startswith("test result") or "panicked" in line or line.startswith("error")][:3])
+        if r.stdout: r.stdout += "\n"
         print(name, "->", __import__('re').sub(r" \(\d+\)", "", r.stdout.strip()).replace("\n", " | ")[:300])
         if "FAILED" not in r.stdout:
             survivors.append(name)
