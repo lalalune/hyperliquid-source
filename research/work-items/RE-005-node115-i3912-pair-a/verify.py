@@ -146,7 +146,7 @@ archive = bytes.fromhex((HERE / "unit.hex").read_text())
 src, fields, location, path, unwind, esc = unit(archive)
 if sys.argv[1:] == ["--builds"]:
     for run in ("a", "b"):
-        f, = (WORK / run).glob("trailing_px.trail*cgu.1.rcgu.o")
+        f, = sorted((WORK / run).glob("trailing_px.trail*cgu.1.rcgu.o"))
         assert unit(f.read_bytes()) == unit(archive)
 elif sys.argv[1:]:
     raise SystemExit("optional --builds")
@@ -166,7 +166,7 @@ report["dynamic"] = {hex(k): [hex(i), hex(a)] for k, (i, a) in dyn.items()}
 # The sysroot defines two distinct symbols. Compare both, without assigning
 # either original name to a stripped target on the strength of identical code.
 libdir = Path(subprocess.check_output(["rustc", "+1.95.0", "--print", "target-libdir"], text=True).strip())
-core, = libdir.glob("libcore-*.rlib")
+core, = sorted(libdir.glob("libcore-*.rlib"))
 member, = [s for s in subprocess.check_output(["ar", "t", core], text=True).splitlines() if s.endswith(".o")]
 raw = subprocess.check_output(["ar", "p", core, member])
 data, funcs, rel = obj(raw)
