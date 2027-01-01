@@ -134,7 +134,7 @@ def main():
             target_mutations_rejected=len(mutants),rust_mutations_rejected=rejected,
             rust_mutations_undetected=undetected,contract_cases=584)
     if '--record' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(record,indent=2)+'\n')
+        (HERE/'observations.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
         (HERE/'target-disassembly.txt').write_text(raw_text)
         (HERE/'compiler-disassembly.txt').write_text(compiled_text)
     else:
