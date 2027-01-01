@@ -21,6 +21,8 @@ TARGETS = {
 
 
 def scan_callers(data: bytes, target: int) -> list[int]:
+    if len(data) <= TEXT_OFF:
+        raise ValueError('truncated binary: %r bytes' % (len(data),))
     b = data[TEXT_OFF:]
     hits, idx = [], 0
     while True:
