@@ -50,6 +50,8 @@ def data(t, obj, fmt, sym, dest):
     j, at, _ = obj.referent(sym, 0)
     buf = obj.bytes(j)
     if dest in (0x5d3e40, 0x45a108):
+        if at < 0:
+            raise ValueError('negative literal offset: %r' % (at,))
         expected = b"allowed" if dest == 0x5d3e40 else b"name"
         assert buf[at:at+len(expected)] == expected == t.read(dest, len(expected))
         print("literal", hex(dest), at, expected)
