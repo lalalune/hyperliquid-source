@@ -163,13 +163,13 @@ def main():
           all(sha256_file(PACKET / f) == before[f] for f in census_files))
 
     # 5. Reproduce excerpts while retaining their original raw exports.
-    excerpts = {p.name: p for p in (PACKET / "excerpts").glob("*.objdump.txt")}
+    excerpts = {p.name: p for p in sorted((PACKET / "excerpts").glob("*.objdump.txt"))}
     before = {name: path.read_bytes() for name, path in excerpts.items()}
     try:
         subprocess.run([sys.executable, str(PACKET / "export_excerpts.py")],
                        cwd=ROOT, check=True, capture_output=True)
         after = {p.name: p.read_bytes()
-                 for p in (PACKET / "excerpts").glob("*.objdump.txt")}
+                 for p in sorted((PACKET / "excerpts").glob("*.objdump.txt"))}
         old_spelling = b"\trep movsq %ds:(%rsi),%es:(%rdi)"
         new_spelling = b"\trep movsq (%rsi),(%rdi)"
         same = before.keys() == after.keys() and all(
