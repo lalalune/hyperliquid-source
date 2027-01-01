@@ -2473,7 +2473,7 @@ CANONICAL = [
 def render(item):
     if isinstance(item, bytes):
         return item[:12].hex() + ("..(%d)" % len(item) if len(item) > 12 else "")
-    return "%#x" % item if isinstance(item, int) and item > 9 else str(item)
+    return "%#x" % item if (isinstance(item, int) and not isinstance(item, bool)) and item > 9 else str(item)
 
 
 def flow_report(harness, targets):
