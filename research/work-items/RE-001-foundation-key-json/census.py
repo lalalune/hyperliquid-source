@@ -48,7 +48,12 @@ EDGES = {
 def build_delta(records, bodies_sha, census_sha):
     info, body = (str(PACKET / name) for name in ("census.json", "bodies.bin"))
     windows = []
+    spans = []
     for i, (row, a) in enumerate(zip(records, CASES, strict=True)):
+        lo, hi = row["source_offset"], row["source_offset"] + CASES[a][0]
+        if any(lo < h and l < hi for l, h in spans):
+            raise ValueError('overlapping source range: [%r, %r)' % (lo, hi))
+        spans.append((lo, hi))
         size, label = CASES[a]
         assert row["start"] == a and row["end"] == a + size
         windows.append(dict(id=WINDOW_PREFIX + f"{a:x}", start=a, end=a+size,
