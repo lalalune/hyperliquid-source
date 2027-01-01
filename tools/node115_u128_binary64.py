@@ -113,7 +113,7 @@ def build(output):
         if original.count(old) != 1:
             raise ValueError('Mutation source anchor changed')
         mutant = output / f'{name}.rs'
-        mutant.write_text(original.replace(old, new))
+        mutant.write_text(original.replace(old, new), encoding="utf-8")
         lib, client = output / f'lib-{name}.rlib', output / f'{name}-client'
         subprocess.run([rustc, '--edition=2021', '--crate-name', 'node115_u128_binary64',
                         '--crate-type', 'rlib', '-C', 'opt-level=3', '-D', 'warnings',
@@ -129,7 +129,7 @@ def build(output):
     report = {'target_sha256': SHA, 'target_body_sha256': record['body_sha256'],
               'compiler': version, 'runs': runs, 'compiled_controls': controls, 'captured_node_executed': False,
               'rust_source_sha256': digest((SOURCE / 'lib.rs').read_bytes())}
-    (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
+    (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n', encoding="utf-8")
     return report
 
 
