@@ -296,7 +296,7 @@ def main() -> None:
     obj_bytes, rustc_ver = compile_object()
     if args.generate:
         recs = build_records(binary_bytes, obj_bytes, rustc_ver)
-        RECORDS_PATH.write_text(json.dumps(recs, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(recs, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"Generated {RECORDS_PATH}: {recs['summary']}")
     else:
         recs = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
