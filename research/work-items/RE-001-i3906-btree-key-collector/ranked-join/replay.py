@@ -47,7 +47,7 @@ def repeat():
     assert read(0x3f13fd0+129, 4) == (0x371e650-0x3f13fd0-133).to_bytes(4, "little", signed=True)
     record = dict(target_sha256=w["m"]["digest"], frame=frame, symbol=name, source=body.hex(),
                   target=read(0x371e650,421).hex(), source_relocations=rels)
-    output = json.dumps(record, indent=2) + "\n"
+    output = json.dumps(record, indent=2, sort_keys=True) + "\n"
     path = here/"cold-mismatch.json"
     if sys.argv[1:] == ["--emit"]:
         path.write_text(output)
