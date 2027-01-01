@@ -1103,9 +1103,10 @@ class Machine:
                             self.of = bool(result & SIGN[width]) != self.cf
                         else:
                             self.of = bool(result & SIGN[width]) != bool(result & (SIGN[width] >> 1))
-                    elif op in ("rol", "ror"):
-                        # OF is undefined for a masked count > 1; poison
-                        # it instead of retaining the stale previous OF.
+                    else:
+                        # OF is undefined for a masked count > 1 (rol/ror
+                        # and rcl/rcr alike); poison it instead of
+                        # retaining the stale previous OF.
                         self.of = None
                 else:
                     self.set_logic(result, width)

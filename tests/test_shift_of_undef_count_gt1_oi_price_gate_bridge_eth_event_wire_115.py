@@ -40,11 +40,15 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
         module = load("oi_price_gate_115")
         self.check(module, "rol")
         self.check(module, "shl")
+        self.check(module, "rcl")
+        self.check(module, "rcr")
 
     def test_second_tool(self):
         module = load("bridge_eth_event_wire_115")
         self.check(module, "rol")
         self.check(module, "shl")
+        self.check(module, "rcl")
+        self.check(module, "rcr")
 
 
 if __name__ == "__main__":
