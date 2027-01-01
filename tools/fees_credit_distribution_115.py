@@ -1928,7 +1928,7 @@ def write(out, result, img, insns, rows, ctl):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     ap.add_argument('--out', required=True, type=Path)
     ap.add_argument('--binary', type=Path, default=ROOT / GROUND)
     args = ap.parse_args(argv)
