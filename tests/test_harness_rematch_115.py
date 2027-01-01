@@ -6,7 +6,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKETS = sorted(p for p in (ROOT / "research/work-items").glob("RE-002-node115-harness-rematch-*") if (p / "census.json").is_file())
+PACKETS = sorted(p for p in sorted((ROOT / "research/work-items").glob("RE-002-node115-harness-rematch-*")) if (p / "census.json").is_file())
 sys.path.insert(0, str(PACKETS[0] / "rematch"))
 import packet  # noqa: E402
 
