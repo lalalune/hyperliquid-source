@@ -346,8 +346,8 @@ def write():
     rows = read('inventory.tsv')
     (HERE / 'open.tsv').write_text(still_open(rows))
     (HERE / 'moves.tsv').write_text(moves(rows))
-    (HERE / 'summary.json').write_text(json.dumps(summarize(rows), indent=1) + '\n')
-    print(json.dumps(summarize(rows), indent=1))
+    (HERE / 'summary.json').write_text(json.dumps(summarize(rows), indent=1, sort_keys=True) + '\n')
+    print(json.dumps(summarize(rows), indent=1, sort_keys=True))
 
 
 def live():
