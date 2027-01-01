@@ -93,6 +93,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, (row, (addr, size, label)) in enumerate(zip(records, RANGES, strict=True)):
         require((row["start"], row["end"]) == (addr, addr+size), "range")
+        require(isinstance(row["source_offset"], int) and not isinstance(row["source_offset"], bool) and row["source_offset"] >= 0, "source offset")
         w = dict(id=WINDOW_PREFIX+format(addr, "x"), target="node115", component="foundation", dependency="rust-alloc",
                  label=label, start=addr, end=addr+size, target_body_sha256=row["target_body_sha256"],
                  source_kind="sysroot rust-alloc rebuild",
