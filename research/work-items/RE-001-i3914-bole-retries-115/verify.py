@@ -52,6 +52,7 @@ class Retry(cpu.Machine):
         return super().step(row)
 
     def evaluate(self, supplied, bases, tags, setup=None):
+        require(supplied is None or 0 <= supplied < 2**64, 'supplied amount out of u64 range')
         self.bases, self.tags = bases, tags
         self.iteration = self.lookups = 0
         self.quantities = []
