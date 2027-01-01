@@ -619,6 +619,9 @@ def generate(binary, outdir):
 
 
 def main():
+    if sys.argv[1:] not in ([], ['generate']):
+        print('usage: lu_lazylock_consumers.py [generate]', file=sys.stderr)
+        raise SystemExit(2)
     if len(sys.argv) > 1 and sys.argv[1] == 'generate':
         generate(TARGET, PACKET)
         print('packet regenerated')
