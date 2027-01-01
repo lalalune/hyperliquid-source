@@ -60,7 +60,7 @@ def dec(rec):
 
 def objects(folder):
     """ELF objects after ThinLTO below one build's output folder, in name order."""
-    paths = sorted(p for p in folder.rglob('*.o') if 'no-opt' not in p.name and 'release/build/' not in p.as_posix())
+    paths = sorted(p for p in sorted(folder.rglob('*.o')) if 'no-opt' not in p.name and 'release/build/' not in p.as_posix())
     blobs = [b for b in (p.read_bytes() for p in paths) if b[:4] == bytes([0x7f]) + b'ELF']
     unwind.require(len(blobs) > 0, f'{folder}: no ELF objects')
     return blobs
