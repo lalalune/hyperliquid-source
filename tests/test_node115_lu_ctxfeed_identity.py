@@ -642,7 +642,7 @@ class IdentityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ins._parse_json(b'{"a":1,"a":1}', "records", exact=True)
             self.assertEqual(
-                json.loads(json.dumps(rec))["exhibits"]["ctx_entry"]
+                json.loads(json.dumps(rec, sort_keys=True))["exhibits"]["ctx_entry"]
                 ["bytes"], 27)
 
 
