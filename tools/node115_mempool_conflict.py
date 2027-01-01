@@ -138,7 +138,7 @@ def main():
     expected = json.dumps(result, indent=2, sort_keys=True) + '\n'
     if args.write:
         PACKET.mkdir(parents=True, exist_ok=True)
-        (PACKET / 'records.json').write_text(expected)
+        (PACKET / 'records.json').write_text(expected, encoding="utf-8")
         (PACKET / 'native.asm').write_bytes(canonical_export(subprocess.check_output([
             'objdump', '-d', '-M', 'intel', f'--start-address={START}',
             f'--stop-address={END}', str(TARGET.relative_to(ROOT))], cwd=ROOT)))
