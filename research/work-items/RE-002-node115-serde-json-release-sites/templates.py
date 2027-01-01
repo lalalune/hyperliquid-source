@@ -33,7 +33,7 @@ def compile_crate(root, version):
            "--target-dir", root / "target", "--message-format=json"]
     deps = root / "target" / TRIPLE / "release/deps"
     before = {f: (f.stat().st_mtime_ns, f.stat().st_size)
-              for f in deps.glob("hl_node115_sjb_bin-*.d")} if deps.is_dir() else {}
+              for f in sorted(deps.glob("hl_node115_sjb_bin-*.d"))} if deps.is_dir() else {}
     out = subprocess.check_output(cmd, cwd=directory, env=env)
     # The target may contain earlier versions. Capture only objects from this invocation.
     assert any(x.get("reason") == "compiler-artifact" and not x["fresh"]
@@ -44,12 +44,12 @@ def compile_crate(root, version):
     # unit: the shared target may hold earlier versions' .d files,
     # and picking the newest by mtime alone captures a stale unit's
     # objects if one was touched (or carries a future mtime).
-    units = [f for f in deps.glob("hl_node115_sjb_bin-*.d")
+    units = [f for f in sorted(deps.glob("hl_node115_sjb_bin-*.d"))
              if before.get(f) != (f.stat().st_mtime_ns, f.stat().st_size)]
     stem = max(units, key=lambda f: f.stat().st_mtime_ns).stem
     archive = directory / "objects"
     archive.mkdir()
-    for obj in deps.glob(stem + ".*.rcgu.o"):
+    for obj in sorted(deps.glob(stem + ".*.rcgu.o")):
         shutil.copyfile(obj, archive / obj.name)
 
 
@@ -59,7 +59,7 @@ def role(name):
 
 def verify_inputs(directory, row):
     version = row["version"]
-    for src in H.rglob("*"):
+    for src in sorted(H.rglob("*")):
         if src.is_file() and src != H / "Cargo.lock":
             expected = src.read_bytes()
             if src == H / "bin_sjb/Cargo.toml":
@@ -80,7 +80,7 @@ def probe(directory, row, census):
     lock_hash = verify_inputs(directory, row)
     details = {r["id"]: r for r in census["window_details"]}
     wanted = {role(x["source_symbol"]) for x in details.values()}
-    files = [f for f in (directory / "objects").glob("hl_node115_sjb_bin-*.rcgu.o")
+    files = [f for f in sorted((directory / "objects").glob("hl_node115_sjb_bin-*.rcgu.o"))
              if f.name.split(".")[1].startswith(("hl_node115_sjb_bin", "serde", "alloc",
                                                 "core", "std-", "itoa", "ryu"))
              and f.read_bytes()[:4] == b"\x7fELF"]
