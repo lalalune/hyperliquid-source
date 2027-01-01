@@ -89,6 +89,8 @@ def parse_bytes(text):
         m = ADDR_RE.match(line)
         if m:
             cur = int(m.group(1), 16)
+            if cur in out:
+                raise ValueError("duplicate instruction address %#x" % cur)
             rest = m.group(2)
             # Bytes are the tab-separated hex field(s) before the mnemonic;
             # continuation lines (split instructions) append to cur.
