@@ -57,8 +57,16 @@ def main():
                 break
             qwords.append(hit)
             index = hit + 1
-        relative = [line for line in relocations.splitlines()
-                    if ("%x" % target) in line and "RELATIVE" in line]
+        relative = []
+        for line in relocations.splitlines():
+            fields = line.split()
+            if fields and any(f.endswith("RELATIVE") for f in fields):
+                try:
+                    addend = int(fields[-1], 16)
+                except ValueError:
+                    continue
+                if addend == target:
+                    relative.append(line)
         calls = sorted(found[target]["call"])
         print("leaf %#x: direct calls: %s"
               % (target, ["%#x" % site for site in calls]))
