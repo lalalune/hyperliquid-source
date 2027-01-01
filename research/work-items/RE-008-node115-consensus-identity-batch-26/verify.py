@@ -73,7 +73,7 @@ FUNCTIONS = [
 def build(units=UNITS, edit=lambda source: source):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         tmp = Path(tmp)
-        for source in (HERE / "source").iterdir():
+        for source in sorted((HERE / "source").iterdir()):
             content = source.read_text()
             (tmp / source.name).write_text(edit(content) if source.name == "node.rs" else content)
         for args in (prior.UPSTREAM, [units if a == UNITS else a for a in NODE]):
