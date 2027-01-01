@@ -107,7 +107,7 @@ def data_check(obj, node, dest, entry, addend, width):
 
 
 def stage(d):
-    for f in (HERE / 'harness').iterdir():
+    for f in sorted((HERE / 'harness').iterdir()):
         (Path(d) / f.name).write_bytes(f.read_bytes())
 
 
