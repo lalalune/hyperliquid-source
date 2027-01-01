@@ -33,7 +33,7 @@ REGISTER = [VA, 0x2307f50]
 
 
 def build(tmp, deps, variant):
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     flags = ["--cfg", variant] if variant else []
     subprocess.run(BUILD.split() + flags + ["-L", f"dependency={deps}", "--extern",
                    f"tikv_jemallocator={jem}", str(HERE.relative_to(ROOT)/"probe.rs"),
@@ -204,7 +204,7 @@ PAIR_BUILD = ITER_BUILD + " -Cllvm-args=-disable-nounwind-inference"
 
 
 def iter_build(tmp, deps, command):
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     subprocess.run(command.split() + ["-L", f"dependency={deps}", "--extern",
                    f"tikv_jemallocator={jem}", str(HERE.relative_to(ROOT)/"probe.rs"),
                    "--out-dir", tmp], cwd=ROOT, check=True)
