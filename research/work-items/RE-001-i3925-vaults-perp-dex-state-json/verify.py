@@ -209,7 +209,7 @@ def main():
                'comparison': {k: v for k, v in res.items() if k != 'raw_difference_offsets'},
                'negative_controls': neg}
         (HERE / 'records.json').write_text(json.dumps({'packet': REL, 'target_sha256': TARGET_SHA256,
-                                                       'records': [rec]}, indent=1) + '\n')
+                                                       'records': [rec]}, indent=1, sort_keys=True) + '\n')
     recs = json.loads((HERE / 'records.json').read_text())['records']
     assert len(recs) == 1
     rec = recs[0]
