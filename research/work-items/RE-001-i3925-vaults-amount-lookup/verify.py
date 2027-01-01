@@ -182,7 +182,7 @@ def portable(record):
     # The absolute path of the Cargo path dependency affects only these
     # compiler identifiers. Keep the original result, including full names.
     def symbol(name):
-        name = re.sub(r"17h[0-9a-f]{16}E$", "17h<hash>E", name)
+        name = re.sub(r"17h[0-9a-f]{16}E(\.llvm\.[0-9]+)?$", r"17h<hash>E\1", name)
         return re.sub(r"(?<=Lanon\.)[0-9a-f]{32}(?=\.)", "<hash>", name)
     return {**record, "symbol": symbol(record["symbol"]),
             "relocations": [{**r, "symbol": symbol(r["symbol"])} for r in record["relocations"]]}
