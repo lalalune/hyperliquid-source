@@ -169,6 +169,7 @@ def verify_records(archived, replay):
     """Allow a bijective legacy Rust hash rename at the three declared roles."""
     expected = json.loads(archived)
     actual = json.loads(replay)
+    assert len(expected["records"]) == len(actual["records"]) == 3, "exactly three drop records"
     assert (json.dumps(actual, indent=2) + "\n").encode() == replay
     renames = {}
     before_hashes, after_hashes = set(), set()
