@@ -133,7 +133,7 @@ if __name__=='__main__':
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     need(hashlib.sha256(data).hexdigest()==SHA,'target digest')
     result=inspect(data)
-    if '--record' in sys.argv: (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+    if '--record' in sys.argv: (HERE/'observations.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else: need(result==json.loads((HERE/'observations.json').read_text()),'replay equality')
     # Bypass digest and saved-output comparison to challenge semantic checks.
     controls=[(0x5ab5af4+8,3),(0x5ab5b05+3,3),(0x5a462f4+2,0xa2),
