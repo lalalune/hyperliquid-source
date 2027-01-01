@@ -113,7 +113,7 @@ def main():
     record, body, raw = first
     doc = dict(target_sha256=trees.SHA, records=[record])
     for name, data in [('bodies.bin', body), ('trees.bin', raw),
-                       ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+                       ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, 'drift ' + name)
