@@ -23,6 +23,8 @@ MASK64 = (1 << 64) - 1
 
 
 def _is_null_qword(value):
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     # 0x5d59143: test %rbx,%rbx; je 0x5d591b8 skips null control qwords.
     return value is None or (type(value) is int and (value & MASK64) == 0)
 SENTINEL = 0x100000001  # use == 1 and weak == 1 as one 64-bit value
