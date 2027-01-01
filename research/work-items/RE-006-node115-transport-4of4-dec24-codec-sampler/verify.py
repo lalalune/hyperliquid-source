@@ -46,7 +46,7 @@ def main():
     if ONE_UNIT:
         require(all(s == ONE_UNIT[0] for s in ONE_UNIT), 'the two rebuilds differ')
         if '--write' in sys.argv:
-            path.write_text(json.dumps(ONE_UNIT[0], indent=1) + '\n')
+            path.write_text(json.dumps(ONE_UNIT[0], indent=1, sort_keys=True) + '\n')
         require(json.loads(path.read_text()) == ONE_UNIT[0], 'the builds give other code than one-unit.json')
         print('rebuilt control equals one-unit.json')
     row = json.loads(path.read_text())
