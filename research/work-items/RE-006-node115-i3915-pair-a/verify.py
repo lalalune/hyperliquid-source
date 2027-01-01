@@ -231,7 +231,7 @@ record = dict(target=SHA, window=row, source_sha256=sha((HERE / "admission.rs").
               raw_diff=compare(src, target), placed_diff=diff, before=len(src)-len(compare(src,target)),
               after=len(src)-len(diff), windows=1, raw_equal=0, normalized_only=0,
               unmatched=1, controls=controls)
-encoded = (json.dumps(record, indent=2) + "\n").encode()
+encoded = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode()
 if sys.argv[1:] == ["--write"]:
     (HERE / "records.json").write_bytes(encoded)
 else:
