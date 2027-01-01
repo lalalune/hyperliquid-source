@@ -9,6 +9,16 @@ import subprocess
 import capstone as cs
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     raise SystemExit("assertions required")
 
@@ -22,7 +32,7 @@ md.detail = True
 rows = {int(r["start_va"], 16): r for r in csv.DictReader(
     open("work/index/node-115-fde.tsv"), delimiter="\t")}
 windows = {w["start"]: w for w in json.load(
-    open("research/catalogue/byte-coverage.json"))["windows"] if w["target"] == "node115"}
+    open("research/catalogue/byte-coverage.json"), object_pairs_hook=_strict_object_pairs_262_2234)["windows"] if w["target"] == "node115"}
 
 
 def read(va, length):
@@ -154,7 +164,7 @@ assert [(info, add) for addr, info, add in struct.iter_unpack("<QQq", rela)
 print("R_X86_64_RELATIVE 0x64e4d08 -> 0x2eabb50 to_hex_raw")
 
 old = Path("research/work-items/RE-007-node115-risk-outcome-rmp")
-records = {r["start"]: r for r in json.loads((old / "records.json").read_text())["records"]}
+records = {r["start"]: r for r in json.loads((old / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_262_2234)["records"]}
 for va, site, h, nil, writer in [
     (0x4d7aa20, 0x4d7abb3, 0x52f1510, 0x52f0080, 0x57cf860),
     (0x3c04aa0, 0x3c04c37, 0x41a2540, 0x41997b0, 0x41c6610),
