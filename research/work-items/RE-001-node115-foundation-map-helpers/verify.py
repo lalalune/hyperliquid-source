@@ -202,7 +202,7 @@ def main():
     args = parser.parse_args()
     image = load_image()
     doc, code = verify(image, args.deps)
-    for filename, content in [("records.json", json.dumps(doc, indent=2) + "\n"),
+    for filename, content in [("records.json", json.dumps(doc, indent=2, sort_keys=True) + "\n"),
                               ("rebuilt.hex", code.hex() + "\n")]:
         path = HERE / filename
         if args.save:
