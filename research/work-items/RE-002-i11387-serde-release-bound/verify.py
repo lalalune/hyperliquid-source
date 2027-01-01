@@ -151,8 +151,8 @@ def code_lines(path):
 
 def changes(crate, a='1.0.228', b='1.0.229'):
     ra, rb = ROOT / SOURCES[crate][a] / 'src', ROOT / SOURCES[crate][b] / 'src'
-    files = sorted({p.relative_to(ra).as_posix() for p in ra.rglob('*.rs')} |
-                   {p.relative_to(rb).as_posix() for p in rb.rglob('*.rs')})
+    files = sorted({p.relative_to(ra).as_posix() for p in sorted(ra.rglob('*.rs'))} |
+                   {p.relative_to(rb).as_posix() for p in sorted(rb.rglob('*.rs'))})
     changed, total = {}, 0
     for f in files:
         la = code_lines(ra / f) if (ra / f).exists() else []
