@@ -34,7 +34,7 @@ def digest(data):
 
 
 def plain(value):
-    return json.loads(json.dumps(value))
+    return json.loads(json.dumps(value, sort_keys=True))
 
 
 def size(record):
@@ -151,7 +151,7 @@ def replay(evidence=None, verify_sources=True):
 
 
 def main():
-    print(json.dumps(replay(), indent=2))
+    print(json.dumps(replay(), indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
