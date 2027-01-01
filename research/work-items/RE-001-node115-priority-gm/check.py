@@ -43,7 +43,7 @@ def inspect(node, image, root):
     hits = [r["start"] for r in h.census(node, fn)]
     assert hits == [*ROWS, 0x547b120]
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as src:
-        scope = {r[0]: r[1:] for r in csv.reader(src, delimiter="\t") if not r[-1]}
+        scope = {r[0]: r[1:] for r in csv.reader(src, delimiter="\t", strict=True) if not r[-1]}
     records = []
     for a, (parent, keys, entry, reserve, loc, decimal) in ROWS.items():
         raw = node.read(a, 518)
