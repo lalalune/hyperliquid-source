@@ -1,3 +1,14 @@
+
+
+def _exact_isinstance(value, types):
+    # isinstance(True, int) is True, so a bool flag
+    # passes an integer check as the value 1 it does not
+    # spell instead of refusing like any other
+    # non-integer field.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return isinstance(value, types)
+
 """Python model of the node #115 record-write caller.
 
 Pinned from the node #115 binary (SHA-256
@@ -58,7 +69,7 @@ ABORTED_MEMORY_LIMIT = 0x70A  # code byte 0x0a (kAborted), subcode byte 0x07
 def _nonnull(value):
     """A pointer field against null (test reg,reg / cmpq $0x0): None
     and an integer whose low 64 bits are zero are null."""
-    if isinstance(value, int):
+    if _exact_isinstance(value, int):
         return value & U64_MAX != 0
     return value is not None
 
