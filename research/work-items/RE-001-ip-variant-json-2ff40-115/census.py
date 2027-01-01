@@ -66,6 +66,8 @@ def fde_ranges():
     ranges = sorted(
         (int(a, 16), int(b, 16))
         for a, b in re.findall(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", text))
+    if any(end <= start for start, end in ranges):
+        raise ValueError("invalid FDE range")
     return ranges
 
 
