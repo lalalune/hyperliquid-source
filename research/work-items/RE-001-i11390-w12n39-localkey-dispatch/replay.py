@@ -66,7 +66,7 @@ def build(tmp):
 def main():
     expected=json.loads((P/'records.json').read_text());actual=capture();check(actual,expected)
     for field in ['body','extent','callee','location','digest']:
-        bad=json.loads(json.dumps(actual))
+        bad=json.loads(json.dumps(actual, sort_keys=True))
         if field=='body':bad['frames'][hex(START)]['hex']='00'+bad['frames'][hex(START)]['hex'][2:]
         if field=='extent':bad['frames'][hex(START)]['length']-=1
         if field=='callee':bad['slots'][hex(SLOTS[0])]['addend']='0x5bc0b41'
