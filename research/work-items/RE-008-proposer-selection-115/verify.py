@@ -99,11 +99,12 @@ def verify_manifest(root, packet):
         raise error
 
     for directory, dirs, files in os.walk(packet, followlinks=False, onerror=walk_error):
+        dirs.sort()
         for name in dirs:
             path = Path(directory) / name
             ordinary(path, directory=True)
             actual_dirs.add(path)
-        for name in files:
+        for name in sorted(files):
             path = Path(directory) / name
             ordinary(path)
             actual_files.add(path)
