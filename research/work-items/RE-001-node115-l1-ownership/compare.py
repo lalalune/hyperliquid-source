@@ -118,7 +118,7 @@ def main():
     result = dict(sha256=own.SHA, calls=calls, records=records,
                   tif=dict(strings=strings, target_hex=body(a).hex(), source_hex=code.hex(),
                            source_relocations=fields, raw=compare(code, body(a), [])))
-    content = json.dumps(result, indent=2) + '\n'
+    content = json.dumps(result, indent=2, sort_keys=True) + '\n'
     if args.write:
         (HERE / 'comparison.json').write_text(content)
         (HERE / 'wrapper.bin').write_bytes(compiled['wrapper'][1])
