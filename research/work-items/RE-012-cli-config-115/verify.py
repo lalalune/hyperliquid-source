@@ -39,7 +39,7 @@ def regular(path, directory=False):
 def check_inventory(packet, expected):
     regular(packet, directory=True)
     actual = set()
-    for path in packet.rglob('*'):
+    for path in sorted(packet.rglob('*')):
         regular(path)
         actual.add(path.relative_to(packet).as_posix())
     c.require(actual == expected | {'MANIFEST.sha256'}, 'packet inventory differs')
