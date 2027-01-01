@@ -183,7 +183,7 @@ if __name__ == "__main__":
     records = [check(t, image, obj, a, 5*i) for i,a in enumerate(SITES)]
     doc = dict(target_sha256=SHA, records=records)
     print("node115", SHA, "two builds identical")
-    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
