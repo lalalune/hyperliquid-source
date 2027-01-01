@@ -185,7 +185,7 @@ def compare(start, src, relas, target, selector):
                 for pc, i in decode(body).items() if pc >= off]
 
     assert cleanup(src, 0x198, sr) == cleanup(target, 0x19e, tr)
-    return len(left), digest(json.dumps(left).encode())
+    return len(left), digest(json.dumps(left, sort_keys=True).encode())
 
 
 def main():
