@@ -824,7 +824,7 @@ def analyse(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--historical', type=Path, help='optionally authenticate and compare the original release-94 capture')
     args = parser.parse_args()
