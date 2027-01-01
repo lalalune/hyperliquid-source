@@ -68,6 +68,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         start = r["start"]
+        if start not in SITES:
+            raise ValueError("unknown pair-cleanup site %#x" % start)
         label = "L1Map sequence visitor with separate pending and stored row cleanup, " + SITES[start][3]
         windows.append(dict(
             id=WINDOW_PREFIX + f"{start:x}", target="node115", component="foundation",
