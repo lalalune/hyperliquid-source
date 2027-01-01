@@ -46,7 +46,7 @@ def build(directory):
     cmd=['rustc','+1.95.0','--edition=2024','-O','--crate-type=lib','--emit=obj',
          '-Cllvm-args=-disable-nounwind-inference','-L',f'dependency={deps}']
     for crate in ('parking_lot','tikv_jemallocator'):
-        lib,=deps.glob('lib'+crate+'-*.rlib')
+        lib,=sorted(deps.glob('lib'+crate+'-*.rlib'))
         cmd.extend(['--extern',f'{crate}={lib}'])
         print(lib.name,sha(lib.read_bytes()))
     subprocess.run(cmd+[here/'sample.rs','-o',out],check=True)
