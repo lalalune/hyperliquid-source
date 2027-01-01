@@ -66,7 +66,7 @@ def confirmed(site, kind, target):
             continue
         mnemonic = (match.group(3) or "").strip()
         return (mnemonic.startswith(want_op)
-                and ("%x" % target) in mnemonic)
+                and re.search(r"\b%x\b" % target, mnemonic) is not None)
     return False
 
 
