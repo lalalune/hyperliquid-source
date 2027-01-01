@@ -68,7 +68,7 @@ HELPER_SLOTS.update({VISIT: [0x6440fc8, 0x64dfed0, EXPECTED, FORMAT, CUSTOM],
 def build(deps, probe, flags):
     args = flags.split() + ["-L", f"dependency={deps}"]
     for name in ("serde", "rmp_serde", "tikv_jemallocator"):
-        path, = deps.glob("lib" + name + "-*.rlib")
+        path, = sorted(deps.glob("lib" + name + "-*.rlib"))
         args += ["--extern", f"{name}={path}"]
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         subprocess.run(BYTES_FLAGS.split() + [str(BYTES_SRC), "--out-dir", tmp], check=True)
@@ -76,7 +76,7 @@ def build(deps, probe, flags):
         subprocess.run(args + LIB.split() + [probe], cwd=HERE, check=True)
         subprocess.run(args + BIN.split() + ["--extern", f"probe={tmp}/libprobe.rlib", "root.rs"],
                        cwd=HERE, check=True)
-        return {p.name: p.read_bytes() for p in Path(tmp).glob("root.probe.*.rcgu.o")}
+        return {p.name: p.read_bytes() for p in sorted(Path(tmp).glob("root.probe.*.rcgu.o"))}
 
 
 VISITORS = HERE.parent/"RE-001-node115-book-entry-visitors/census.py"
