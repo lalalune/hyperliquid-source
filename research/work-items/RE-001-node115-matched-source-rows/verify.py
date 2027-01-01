@@ -92,7 +92,7 @@ def controls(bodies):
 
 if __name__ == "__main__":
     result, data = build()
-    text = json.dumps(result, indent=1) + "\n"
+    text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     path = HERE / "records.json"
     joined = b"".join(d[1] for d in data)
     if "--write" in sys.argv:
