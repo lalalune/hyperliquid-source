@@ -164,7 +164,7 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=HERE) as tmp:
     for e in edges:e['path']=expected[int(e['slot'],16)]['path']
     out={'target_sha256':TARGET_SHA,'reference_commit':REF,'inputs':inputs,'translation_unit_sha256':sha(unit.encode()),'object_sha256':sha(objects[0]),'compiler':subprocess.check_output(['gcc','--version'],text=True).splitlines()[0],'compile_options':flags[1:],'python':platform.python_version(),'pyelftools':elftools.__version__,'negative_controls':controls,'compiler_diagnostics':{'sha256':sha(diagnostics[0]),'warning_count':diagnostics[0].count(b'warning:'),'reason':'static callback declarations deliberately have no function bodies in this data-only translation unit'},'metrics':counts,'objects':sorted(rows,key=lambda r:int(r['va'],16)),'edges':sorted(edges,key=lambda r:int(r['slot'],16))}
     if '--write' in sys.argv:
-        (HERE/'measurements.json').write_text(json.dumps(out,indent=2)+'\n')
+        (HERE/'measurements.json').write_text(json.dumps(out,indent=2, sort_keys=True)+'\n')
         evidence=[]
         for row in sorted(rows,key=lambda r:int(r['va'],16)):
             va=int(row['va'],16)
@@ -172,4 +172,4 @@ with tempfile.TemporaryDirectory(prefix='.replay-',dir=HERE) as tmp:
         (HERE/'raw-heads.txt').write_text('\n'.join(evidence)+'\n')
         (HERE/'compiler-diagnostics.txt').write_text('First 8 diagnostic lines; complete stderr hash/count in measurements.json.\n'+'\n'.join(diagnostics[0].decode().splitlines()[:8])+'\n')
     else:assert out==json.loads((HERE/'measurements.json').read_text()), 'measurement drift'
-    print(json.dumps(dict(counts,negative_controls_rejected=len(controls),status='PASS'),indent=2))
+    print(json.dumps(dict(counts,negative_controls_rejected=len(controls),status='PASS'),indent=2, sort_keys=True))
