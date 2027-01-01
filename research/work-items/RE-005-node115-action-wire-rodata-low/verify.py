@@ -225,11 +225,11 @@ def main():
     if args.write:
         (HERE / "linked.bin").write_bytes(linked)
     if args.register:
-        (ROOT / SHARD).write_text(json.dumps(value, indent=1) + "\n")
+        (ROOT / SHARD).write_text(json.dumps(value, indent=1, sort_keys=True) + "\n")
         index["evidence_sha256"].update({RECORDS: digest((HERE / "objects.json").read_bytes()), REL + "/linked.bin": digest(linked)})
         if SHARD not in index["shards"]:
             index["shards"].append(SHARD)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + "\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2, sort_keys=True) + "\n")
     require((HERE / "linked.bin").read_bytes() == linked, "linked.bin")
     if (ROOT / SHARD).exists():
         require(json.loads((ROOT / SHARD).read_text()) == value, "shard differs from this packet")
