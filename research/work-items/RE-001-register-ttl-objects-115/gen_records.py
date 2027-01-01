@@ -635,7 +635,7 @@ RECORDS = {
 
 def main():
     (PACKET / "records.json").write_text(
-        json.dumps(RECORDS, indent=1) + "\n")
+        json.dumps(RECORDS, indent=1, sort_keys=True) + "\n")
     print("wrote records.json")
 
 
