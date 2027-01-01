@@ -105,7 +105,7 @@ records = [{"label": "calendar_hour::calendar_hour", "symbol": re.sub(r"17h[0-9a
 doc = {"target_sha256": SHA, "rustc": run("rustc", "-V").strip(),
        "build": "cargo build --release --offline of probe/ (lto=thin, overflow-checks=true, codegen-units=16), "
                 "RUSTFLAGS=-C save-temps; post-ThinLTO node115_base object", "records": records}
-text_doc = json.dumps(doc, indent=1) + "\n"
+text_doc = json.dumps(doc, indent=1, sort_keys=True) + "\n"
 if "--write" in sys.argv:
     (HERE / "bodies.bin").write_bytes(raw)
     (HERE / "windows.json").write_text(text_doc)
