@@ -180,7 +180,7 @@ def main():
                   sources=sources, builds=2, compiled=info, relocations=fields,
                   raw_target_hex=captured.hex(), comparison=result, rejected=rejected)
     print(info, fields, result, "rejected", rejected)
-    for name, content in (("body.bin", body), ("records.json", (json.dumps(report, indent=2) + "\n").encode())):
+    for name, content in (("body.bin", body), ("records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode())):
         path = HERE / name
         if args.write:
             path.write_bytes(content)
