@@ -423,11 +423,11 @@ def main():
         actual = set(f for f in os.listdir(pkt)
                      if f != "MANIFEST.sha256")
         if local != actual:
-            fail(f"MANIFEST local mismatch: listed-only {local - actual}, "
-                 f"missing {actual - local}")
+            fail(f"MANIFEST local mismatch: listed-only {sorted(local - actual)}, "
+                 f"missing {sorted(actual - local)}")
         else:
             ok("MANIFEST local file list matches packet dir")
-        missing_ext = [f for f in external
+        missing_ext = [f for f in sorted(external)
                        if not os.path.isfile(os.path.join(pkt, f))]
         if missing_ext:
             fail(f"MANIFEST external entries missing: {missing_ext}")
