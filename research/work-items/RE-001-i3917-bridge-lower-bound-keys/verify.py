@@ -57,7 +57,8 @@ def clean(row):
     out = dict(offset=row["offset"], kind=row["kind"], addend=row["addend"], symbol=name)
     if row["table"] is not None:
         out["table"] = [dict(offset=o, kind=k, addend=a) for o, k, a, s in row["table"]]
-        require(all(s.split(".llvm.")[0].endswith(name.removeprefix(".rodata")) for *_, s in row["table"]),
+        suffix = name.removeprefix(".rodata")
+        require(suffix and all(s.split(".llvm.")[0].endswith(suffix) for *_, s in row["table"]),
                 "jump table entries point into their own function")
         out["size"] = len(row["data"][0])
     elif row["kind"] == PC32:
