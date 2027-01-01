@@ -126,7 +126,7 @@ def main():
     live = build(predicted, later, places)
     path = PACKET / 'records.json'
     if sys.argv[1:2] == ['--write']:
-        path.write_text(json.dumps(live, indent=1) + '\n')
+        path.write_text(json.dumps(live, indent=1, sort_keys=True) + '\n')
         print('\n'.join(readme_rows(live)))
         return
     records, readme = json.loads(path.read_text()), (PACKET / 'README.md').read_text()
