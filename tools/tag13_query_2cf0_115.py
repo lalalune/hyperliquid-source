@@ -318,6 +318,8 @@ def tag13_query(obj, records, elements, handler=None, deliver=None):
     `deliver(out, target, frame_bytes)` stands in for the
     target's virtual slot +0x10 and fills the out record.
     Returns (out record dict, frame bytes or None)."""
+    if records is not None and type(records) is not list:
+        raise TypeError('record is not a list of rows')
     if len(records) != len(elements):
         message = join_mismatch_message(MISMATCH_MESSAGE, b"")
         out = error_out_record()
