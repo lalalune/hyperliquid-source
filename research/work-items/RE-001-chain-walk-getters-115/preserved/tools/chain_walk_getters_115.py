@@ -62,6 +62,8 @@ def run_getter(outer, slot_offset, out):
     0x70, 0x78, 0x98.
     """
     sentinel = SENTINELS[slot_offset]
+    if len(out) != 1:
+        raise ValueError("out must be a 1-element list")
     node = head_value(outer)
     if node is None:
         return 0
