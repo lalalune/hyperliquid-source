@@ -27,5 +27,5 @@ def build(tmp):
     lib.write_text(lib.read_text().replace("pub mod maps;", "pub mod model;"))
     subprocess.run(CARGO, cwd=graph, check=True, env={**os.environ,
                    "CARGO_TARGET_DIR": str(tmp / "target"), "CARGO_PROFILE_RELEASE_LTO": "false"})
-    obj, = (tmp / "target/release/deps").glob("node-*.o")
+    obj, = sorted((tmp / "target/release/deps").glob("node-*.o"))
     return obj.read_bytes()
