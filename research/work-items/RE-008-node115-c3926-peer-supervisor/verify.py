@@ -85,9 +85,9 @@ def build(edits=()):
         src = Path(tmp) / "packet" / "source"  # as deep as the packet: vendored paths are relative
         shutil.copytree(HERE / "source", src)
         for name, old, new in edits:
-            text = (src / name).read_text()
+            text = (src / name).read_text(encoding="utf-8")
             require(text.count(old) == 1, "control edit")
-            (src / name).write_text(text.replace(old, new))
+            (src / name).write_text(text.replace(old, new), encoding="utf-8")
         home, out = Path(tmp) / "cargo-home", Path(tmp) / "target"
         home.mkdir()
         env = dict(os.environ, CARGO_HOME=str(home), CARGO_TARGET_DIR=str(out), RUSTFLAGS=FLAGS, CARGO_BUILD_JOBS="4")
@@ -261,8 +261,8 @@ def main():
                 source_sha256={str(p.relative_to(HERE / "source")): sha(p.read_bytes()) for p in sorted((HERE / "source").rglob("*")) if p.is_file()})
     for name, text in (("records.json", json.dumps(data, indent=1) + "\n"), ("rebuilt.hex", blob.hex() + "\n")):
         if write:
-            (HERE / name).write_text(text)
-        require((HERE / name).read_text() == text, f"{name} not reproduced")
+            (HERE / name).write_text(text, encoding="utf-8")
+        require((HERE / name).read_text(encoding="utf-8") == text, f"{name} not reproduced")
     print("two clean builds are identical and equal the stored files")
     print("PASS node #115", SHA256)
 
