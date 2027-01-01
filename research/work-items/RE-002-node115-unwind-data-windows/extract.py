@@ -294,8 +294,8 @@ def run(target, limit, only=None):
         own = sum(w[0] in rows for w in left)
         row = dict(harness=name, checked_out=needed, wanted=count, left=len(left), found_own=own, found=len(rows), objects=len(blobs),
                    note=note, seconds=round(time.time() - t0), records=[rows[s] for s in sorted(rows)])
-        path.write_text(json.dumps(row) + '\n')
-        print(json.dumps({k: v for k, v in row.items() if k != 'records'}), flush=True)
+        path.write_text(json.dumps(row, sort_keys=True) + '\n')
+        print(json.dumps({k: v for k, v in row.items() if k != 'records'}, sort_keys=True), flush=True)
 
 
 def main():
