@@ -188,7 +188,7 @@ print(subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).stri
 subprocess.run(["cargo", "+1.95.0", "build", "--offline", "--locked", "--release",
                 "--manifest-path", crate, "--bin", "hl_avs_bin"], check=True, env=env)
 objects = []
-for path in (build/"release/deps").glob("hl_avs_bin-*.hl_avs_l1-*.rcgu.o"):
+for path in sorted((build/"release/deps").glob("hl_avs_bin-*.hl_avs_l1-*.rcgu.o")):
     # Cargo test saves another ThinLTO unit with the same symbol.
     binary = path.with_name(path.name.split(".")[0])
     if not binary.exists() or not binary.samefile(build/"release/hl_avs_bin"):
