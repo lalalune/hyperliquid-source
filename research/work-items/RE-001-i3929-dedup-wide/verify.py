@@ -138,7 +138,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
                            "--crate-type=lib", "-Clto=thin", "--emit=obj", "-Cembed-bitcode=yes", "-Crelocation-model=pic", "--extern",
                            f"tikv_jemallocator={p}/libtikv_jemallocator.rlib", "-Csave-temps",
                            "-Awarnings", str(p/"main.rs")], check=True)
-    for obj in p.glob("l1map_library.l1map_library.*rcgu.o"):
+    for obj in sorted(p.glob("l1map_library.l1map_library.*rcgu.o")):
         for name, (body, fields) in extract(obj, "DedupSortedIter").items():
             if len(body) == 94:
                 check(fields[1]["symbol"] == fields[2]["symbol"], fields)
