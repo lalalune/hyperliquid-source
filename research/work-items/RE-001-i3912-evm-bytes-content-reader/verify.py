@@ -214,7 +214,7 @@ def main():
         for r in rel:
             print("   +%d type %d %s -> %s" % (r["offset"], r["type"], r["source"][:120], r["target"]))
     doc = dict(target_sha256=SHA, toolchain=rust, rustflags=RUSTFLAGS, windows=records)
-    text = json.dumps(doc, indent=1) + "\n"
+    text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     for fname, content in [("bodies.bin", blob), ("records.json", text.encode())]:
         if "--write" in sys.argv:
             (HERE / fname).write_bytes(content)
