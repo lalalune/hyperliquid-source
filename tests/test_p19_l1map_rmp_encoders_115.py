@@ -60,7 +60,7 @@ class P19Encoders(unittest.TestCase):
 
     def test_manifest(self):
         listed = dict(reversed(x.split("  ", 1)) for x in (PACKET / "MANIFEST.sha256").read_text().splitlines())
-        files = [p for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"]
+        files = [p for p in sorted(PACKET.rglob("*")) if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"]
         self.assertEqual(set(listed), set(p.relative_to(PACKET).as_posix() for p in files))
         for name, value in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), value, name)
