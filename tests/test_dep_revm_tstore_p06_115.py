@@ -73,7 +73,7 @@ class RevmTstoreTests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         listed = dict(reversed(line.split("  ", 1)) for line in lines)
-        files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
+        files = {p.relative_to(PACKET).as_posix() for p in sorted(PACKET.rglob("*"))
                  if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"}
         self.assertEqual(set(listed), files)
         for name, sha in listed.items():
