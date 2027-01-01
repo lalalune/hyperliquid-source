@@ -101,7 +101,7 @@ def build(code_path, cache):
     for r in records:
         r["direct_callers"] = sites[r["start"]]
     (HERE / "records.json").write_text(json.dumps(dict(target_sha256=TARGET, linked_code_sha256=LINKED,
-                                                      prior_evidence=PRIOR, records=records), indent=1) + chr(10))
+                                                      prior_evidence=PRIOR, records=records), indent=1, sort_keys=True) + chr(10))
 
 
 def verify():
