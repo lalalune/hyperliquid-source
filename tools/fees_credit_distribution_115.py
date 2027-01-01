@@ -1912,19 +1912,19 @@ def row_text(group, s, got, index):
 
 def write(out, result, img, insns, rows, ctl):
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'evidence.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+    (out / 'evidence.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n', encoding="utf-8")
     lines = ['va\tsize\tbytes\tdecoded'] + [f'{i.va:#x}\t{i.size}\t{i.raw.hex()}\t{show(i)}' for i in insns]
-    (out / 'instructions.tsv').write_text('\n'.join(lines) + '\n')
+    (out / 'instructions.tsv').write_text('\n'.join(lines) + '\n', encoding="utf-8")
     head = 'index\tgroup\tfn\tkey\tsecondary_total\tfractions\tstatus\thooks\tcell_touches\tfinal_cells_sha12'
     keep = [r for r in rows if int(r.split('\t')[0]) % 7 in (0, 3)]
-    (out / 'vectors.tsv').write_text('\n'.join([head] + keep) + '\n')
+    (out / 'vectors.tsv').write_text('\n'.join([head] + keep) + '\n', encoding="utf-8")
     lines = ['control\toutcome'] + [f'{n}\t{o}' for n, o in ctl]
-    (out / 'controls.tsv').write_text('\n'.join(lines) + '\n')
+    (out / 'controls.tsv').write_text('\n'.join(lines) + '\n', encoding="utf-8")
     killed = sum(o.startswith('killed') for _, o in ctl)
     survivors = sum(o.startswith('equivalent') for _, o in ctl)
     measure = {'cases': result['evaluation']['vectors'], 'negative_controls': killed,
                'negative_detected': killed, 'equivalent_survivors_listed_apart': survivors}
-    (out / 'measure.json').write_text(json.dumps(measure, indent=2, sort_keys=True) + '\n')
+    (out / 'measure.json').write_text(json.dumps(measure, indent=2, sort_keys=True) + '\n', encoding="utf-8")
 
 
 def main(argv=None):
