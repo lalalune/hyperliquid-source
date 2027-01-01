@@ -184,6 +184,8 @@ def inspect(data):
 
 
 def _exact_pointer(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Node keys and links are qword pointers in rsi / [rsi+0x2d0]:
     # a bool/float spelling aliases a small key (True == 1,
     # 10.0 == 10) and a wider spelling is read at qword width,
