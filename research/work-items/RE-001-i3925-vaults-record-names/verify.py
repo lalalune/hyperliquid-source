@@ -34,6 +34,7 @@ def check(ok, reason):
 
 
 def fields(n, *args):
+    check(n in NAMES, "unknown record size")
     if n == 581:
         key, entry, grow = 0x45a144, 0x2ebd0a0, 0x2ef3770
         offsets = [71, 78, 129, 136, 149, 267, 274, 289, 317, 337, 419, 449, 481, 523, 565]
