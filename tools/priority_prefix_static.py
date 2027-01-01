@@ -188,5 +188,7 @@ if __name__ == '__main__':
     p.add_argument('--binary',type=Path,default=TARGET)
     p.add_argument('--output',type=Path,default=ROOT/'work/priority-prefix115')
     args=p.parse_args()
+    if args.output is not None and not args.output.parts:
+        p.error('--output must not be empty')
     result=generate(args.binary,args.output)
     print(json.dumps({'owners':len(result['owners']), 'certified_input_value_combinations':256**3, 'executed':False}))
