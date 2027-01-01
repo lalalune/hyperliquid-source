@@ -43,7 +43,7 @@ def build(out, probe):
     """Build the probe and return the per-unit objects of the program."""
     target = Path(out).resolve() / HERE.name
     env = {**os.environ, "CARGO_TARGET_DIR": str(target), "RUSTFLAGS": "-Csave-temps"}
-    for stale in (target / "release/deps").glob("scan_bridge_probe*"):
+    for stale in sorted((target / "release/deps").glob("scan_bridge_probe*")):
         stale.unlink()
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline",
                     "--manifest-path", str(probe / "Cargo.toml")], cwd=ROOT, env=env, check=True)
