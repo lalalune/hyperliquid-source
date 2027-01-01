@@ -133,7 +133,7 @@ def build_delta(records,bodies_sha,census_sha):
     windows = []
     for i,r in enumerate(records):
         a = r["start"]
-        require(r["comparison"]["relocation_qualified"] and r["source_body_sha256"] == bodies_sha, "body")
+        require(r["comparison"]["relocation_qualified"] is True and r["source_body_sha256"] == bodies_sha, "body")
         windows.append(dict(id=WINDOW_PREFIX+format(a,"x"),component="action-wire",
             target="node115",start=a,end=r["end"],label=f"UnvalidatedKeywordToValue Deserialize entry ({a:#x})",
             target_body_sha256=r["target_body_sha256"], evidence=ev,
