@@ -180,6 +180,8 @@ def convert_f64_seconds(bits):
 
 
 def _byte(value, field):
+    if field is not None and type(field) is not str:
+        raise TypeError('text field is not exact text')
     if type(value) is not int:
         raise ValueError(f"{field} must be an integer byte")
     # Read the stored integer's low byte without dispatching to a
