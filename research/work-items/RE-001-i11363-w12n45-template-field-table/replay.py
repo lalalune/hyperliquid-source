@@ -154,7 +154,7 @@ def main():
             comparisons=reports,relocations=relocs,entries=entries,
             byte_corruption_controls=corruption_count,extent_controls=extent_count,
             wrong_binding_controls=len(relocs),wrong_source_control=True,
-            rust_tests=test_log,captured_binary_executed=False,normalization_masks=[]),indent=2))
+            rust_tests=test_log,captured_binary_executed=False,normalization_masks=[]),indent=2, sort_keys=True))
 
 if __name__ == '__main__':
     main()
