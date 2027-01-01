@@ -41,7 +41,7 @@ class Packet:
         for line in (self.packet / 'MANIFEST.sha256').read_text().splitlines():
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((self.packet / rel).read_bytes()).hexdigest(), digest, rel)
-        roots = [p for n in ('lib.rs', 'main.rs') for p in self.packet.glob(f'harness/*/src/{n}')]
+        roots = [p for n in ('lib.rs', 'main.rs') for p in sorted(self.packet.glob(f'harness/*/src/{n}'))]
         self.assertTrue(roots)
         lax = {p.parent.parent.name for p in roots if '#![forbid(unsafe_code)]' not in p.read_text()}
         self.assertEqual(lax, self.unsafe_crates)
