@@ -32,7 +32,7 @@ def build():
     lib = sysroot / "lib/rustlib"
     pins = [
         (lib/"src/rust/library/std/src/sys/thread/unix.rs", "95920ddfd37a3864783624e0fa8df849fe919a8c5a9b733892e1bea38c0f411d"),
-        (one((lib/triple/"lib").glob("libstd-*.rlib")), "2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95"),
+        (one(sorted((lib/triple/"lib").glob("libstd-*.rlib"))), "2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95"),
         (harness/"jem_abi.rs", "bb2477df70b87ab336ac26e8416d008cb3d0016eaf70ae9acbff40dc80a72789"),
         (harness/"std_surface.rs", "40dc914cd421632f96fb8e00c660c3ed0c5d0d49b7f658f1531096b57b3c190a"),
         (harness/"main.rs", "59bb435ee06df9cbfc3d82d4be5838672f8d0ba0587b6d052a73a7bcac4d8b6f")]
@@ -51,7 +51,7 @@ def build():
                        "-C", "save-temps", "--extern", "jem_abi=libjem_abi.rlib",
                        "--extern", "probe_lib=libprobe_lib.rlib", "-o", "probe_bin", harness/"main.rs"],
                        cwd=tmp, check=True)
-        return ELFFile(io.BytesIO(one(Path(tmp).glob("probe_bin.std-*.o")).read_bytes()))
+        return ELFFile(io.BytesIO(one(sorted(Path(tmp).glob("probe_bin.std-*.o"))).read_bytes()))
 
 
 data = Path("artifacts/node/115/hl-node").read_bytes()
