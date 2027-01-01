@@ -203,7 +203,7 @@ def compare(im, fs, names):
         placed += linked
     print('00/ff predictions agree. Rejected 46 shifts, two opcode flips and two short extents.')
     doc = dict(target_sha256=R.SHA, callers=PATHS, records=records)
-    return records, {'comparison.json': (json.dumps(doc, separators=(',', ':'))+'\n').encode(),
+    return records, {'comparison.json': (json.dumps(doc, separators=(',', ':'), sort_keys=True)+'\n').encode(),
                      'unlinked.bin': original, 'bodies.bin': placed}
 
 
