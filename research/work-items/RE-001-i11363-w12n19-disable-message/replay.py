@@ -226,7 +226,7 @@ def main():
     bad['objects'][0]['relocations'][0]['owner']=bad['objects'][0]['relocations'][0]['owner'].replace('disable_dex','enable_dex')
     reject(lambda:equal(comparable(bad),comparable(result)))
     result['metadata_controls_rejected']=2
-    encoded=json.dumps(result,indent=2)+'\n'
+    encoded=json.dumps(result,indent=2, sort_keys=True)+'\n'
     (W/'measurements.json').write_text(encoded)
     if '--capture' in sys.argv:(P/'measurements.json').write_text(encoded)
     else:
