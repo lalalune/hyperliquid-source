@@ -294,9 +294,9 @@ def write_packet(packet=PACKET, target=TARGET):
         if saved_tool != tool or (PACKET / 'window.txt').read_text(encoding='utf-8') != listing:
             raise AssertionError('preserve the historical capture; use --write --out with a separate directory')
     packet.mkdir(parents=True, exist_ok=True)
-    (packet / 'edges.json').write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
+    (packet / 'edges.json').write_text(json.dumps(evidence, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     (packet / 'window.txt').write_text(listing, encoding='utf-8')
-    (packet / 'tools.json').write_text(json.dumps(tool, indent=2) + '\n', encoding='utf-8')
+    (packet / 'tools.json').write_text(json.dumps(tool, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     (packet / 'MANIFEST.sha256').write_text(manifest(packet), encoding='utf-8')
     return evidence
 
