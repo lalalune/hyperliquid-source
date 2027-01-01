@@ -56,6 +56,9 @@ EXISTING = {0x23aaf20, 0x23b1160}
 
 
 def build_delta(records, bodies_sha, census_sha):
+    _starts=[r['start'] for r in records]
+    if len(set(_starts)) != len(_starts):
+        raise ValueError('duplicate record start')
     code, evidence = [str(PACKET / f) for f in ('bodies.bin', 'census.json')]
     windows = []
     for i, (a, row) in enumerate(zip(CASES, records, strict=True)):
