@@ -375,6 +375,44 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0xD3 == 0x93 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0xF8 == 0x40 and window[pos + 2] & 7 and window[pos + 3] == 0x1E and window[pos + 4] >> 6 == 3:
+        # AVX512F vpcmpud (EVEX.512.66.0F3A.W0 1E /r
+        # ib), masked register-source form, both
+        # sources zmm16-31, k destination: kdest
+        # k0-k7 in reg (EVEX.R and EVEX.R' set),
+        # first source in EVEX.vvvv (inverted low
+        # 4 bits) extended by inverted V' (clear,
+        # +16, hence above 15; carried in cc),
+        # second source in r/m low bits extended
+        # by inverted EVEX.X (clear, +16, hence
+        # above 15) and inverted EVEX.B (+8 when
+        # clear), m-mmmm=11, pp=66, W=0, U=1,
+        # EVEX.512 (L'L=10), b=0, z=0 (mask dest
+        # is merging only), writemask aaa=k1-k7,
+        # mod==3, imm8 predicate (size 7): each
+        # of 16 unsigned dword lanes compares src1
+        # against src2 by imm8[2:0] (0 eq, 1 lt,
+        # 2 le, 3 false, 4 neq, 5 nlt, 6 nle,
+        # 7 true); writemask bit set writes the
+        # predicate bit to kdest, clear merges
+        # the old kdest bit; kdest bits above 15
+        # zeroed. Either source 0-15, memory
+        # form, aaa=0, b or z set, L'L!=10,
+        # W/U/pp/mm or opcode mismatch,
+        # legacy/REX before EVEX fall through.
+        # cc packs aaa | src1 << 3 | imm8 << 8;
+        # width 4.
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1] >> 3) & 0xF) | 16
+        aaa = window[pos + 2] & 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        imm8 = window[pos]
+        pos += 1
+        cc = aaa | src1 << 3 | imm8 << 8
+        return finish("vpcmpud", ("k", reg), ("x", rm | evex_b | 16), 4, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -797,7 +835,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -891,7 +929,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1453,6 +1491,50 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpcmpud":
+            # AVX512F unsigned dword compare to mask
+            # (EVEX.512.66.0F3A.W0 1E /r ib), masked
+            # register-source form both sources
+            # zmm16-31, k destination (row.cc packs
+            # aaa | src1 << 3 | imm8 << 8, width 4,
+            # b=0, z=0 merging only, EVEX.512).
+            # For each of 16 dword lanes, predicate
+            # imm8[2:0] compares unsigned src1 lane
+            # against src2 lane (0 eq, 1 lt, 2 le,
+            # 3 false, 4 neq, 5 nlt, 6 nle, 7 true;
+            # imm8[7:3] ignored). Writemask bit set
+            # writes the predicate bit to kdest,
+            # clear merges old kdest bit; kdest
+            # bits above 15 zeroed. Writemask,
+            # sources and old kdest read before
+            # kdest write (alias allowed). Vector
+            # file widened to 32.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            src1v = _full(row.cc >> 3 & 31)
+            src2v = _full(row.b[1])
+            mask = self.k[row.cc & 7]
+            old = self.k[row.a[1]]
+            pred = row.cc >> 8 & 7
+            result = 0
+            for lane in range(16):
+                if mask >> lane & 1:
+                    x = (src1v >> (32 * lane)) & 0xFFFFFFFF
+                    y = (src2v >> (32 * lane)) & 0xFFFFFFFF
+                    bit = (x == y, x < y, x <= y, False, x != y, x >= y, x > y, True)[pred]
+                else:
+                    bit = old >> lane & 1
+                if bit:
+                    result |= 1 << lane
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
