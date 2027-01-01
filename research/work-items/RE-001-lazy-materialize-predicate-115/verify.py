@@ -198,7 +198,7 @@ def check_records():
         fail("records window arithmetic mismatch")
     if record["error_report"]["code"] != 3:
         fail("records error code mismatch")
-    blob = json.dumps(record)
+    blob = json.dumps(record, sort_keys=True)
     if "endbr64" in blob or "movq" in blob:
         fail("records.json carries instruction-level detail")
 
