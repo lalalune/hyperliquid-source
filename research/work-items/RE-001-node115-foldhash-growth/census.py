@@ -164,6 +164,8 @@ def build_delta(records,bodies_sha,census_sha):
     windows = []
     for i,r in enumerate(records):
         va,end = r["start"],r["end"]
+        if end <= va:
+            raise ValueError("empty window")
         windows.append(dict(id=WINDOW_PREFIX+format(va,"x"),target="node115",
             component="foundation",dependency="rust-std",start=va,end=end,
             label=f"sysroot hashbrown reserve_rehash, foldhash, 64-byte buckets ({va:#x})",
