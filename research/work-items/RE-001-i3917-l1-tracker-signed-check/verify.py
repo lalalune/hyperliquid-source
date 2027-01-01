@@ -29,7 +29,9 @@ GOT_KINDS = (9, 41, 42)
 
 
 def tables(raw):
-    return {s['name']: raw[s['offset']:s['offset'] + s['size']] for s in sections(raw)}
+    secs = sections(raw)
+    require(len({s['name'] for s in secs}) == len(secs), 'duplicate section name')
+    return {s['name']: raw[s['offset']:s['offset'] + s['size']] for s in secs}
 
 
 def build(tmp):
