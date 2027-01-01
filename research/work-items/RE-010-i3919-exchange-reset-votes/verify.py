@@ -34,7 +34,7 @@ def build():
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         subprocess.run(["cargo", "+1.95.0", "rustc", "--offline", "--locked", "--release",
                         "--quiet", "--target-dir", tmp, "--", "--emit=obj"], cwd=HERE, check=True)
-        obj, = (Path(tmp) / "release/deps").glob("*.o")
+        obj, = sorted((Path(tmp) / "release/deps").glob("*.o"))
         elf = ELFFile(io.BytesIO(obj.read_bytes()))
         rela = elf.get_section_by_name(".rela.text.reset")
         sym = elf.get_section(rela["sh_link"])
