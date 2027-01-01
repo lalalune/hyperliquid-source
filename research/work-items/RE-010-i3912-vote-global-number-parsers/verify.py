@@ -82,7 +82,7 @@ def functions(path):
                 symbol = symbols[info >> 32]
                 fields.append(dict(offset=at - value, width=4, kind=info & 0xffffffff, addend=addend,
                                    symbol=short(symbol[0] or table[symbol[2]]['name'].removeprefix('.text.'))))
-            yield match[1], part(section)[value:value + size], sorted(fields, key=lambda f: f['offset'])
+            yield match[1], part(section)[value:value + size], sorted(fields, key=lambda f: (f['offset'], f['width'], f['kind'], f['addend'], str(f['symbol'])))
 
 
 def build(target):
