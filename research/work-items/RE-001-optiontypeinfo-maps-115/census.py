@@ -73,7 +73,7 @@ CALLER_SAVED = {"%rax", "%rcx", "%rdx", "%rsi", "%rdi",
 
 
 def read_cstr(data, vaddr):
-    if vaddr >= len(data):
+    if vaddr < 0 or vaddr >= len(data):
         return None
     try:
         end = data.index(b"\x00", vaddr)
