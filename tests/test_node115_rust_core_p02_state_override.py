@@ -22,7 +22,7 @@ class StateOverrideReader(unittest.TestCase):
         kept = [(w["start"], w["end"]) for w in shard["windows"]]
         self.assertTrue(kept and set(kept) <= set(wins), "shard must list census windows only")
         others = set()
-        for f in (ROOT / "research/byte-windows").glob("*.json"):
+        for f in sorted((ROOT / "research/byte-windows").glob("*.json")):
             if f != SHARD:
                 others |= set((w["start"], w["end"]) for w in json.loads(f.read_text()).get("windows", []))
         self.assertEqual(set(wins) - set(kept), set(wins) & others - set(kept),
