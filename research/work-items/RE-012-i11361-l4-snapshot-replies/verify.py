@@ -220,7 +220,7 @@ def main():
     img = X.load_image()
     seen = set()
     got = vectors(img, seen)
-    text = json.dumps(got, indent=1, ensure_ascii=False) + "\n"
+    text = json.dumps(got, indent=1, ensure_ascii=False, sort_keys=True) + "\n"
     target = HERE / "vectors.json"
     if "--write" in sys.argv[1:]:
         target.write_text(text)
