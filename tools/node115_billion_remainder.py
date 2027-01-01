@@ -24,6 +24,8 @@ def _require_fields(*names):
 
 
 def _exact_bytes(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     if type(value) is not bytes:
         raise ValueError(f'{name} must be exact bytes')
     return value
