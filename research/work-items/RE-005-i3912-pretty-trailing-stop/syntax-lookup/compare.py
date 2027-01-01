@@ -99,12 +99,12 @@ def build(root):
     syms = {s.name:s["st_value"] for s in im.elf.get_section_by_name(".symtab").iter_symbols()}
     caller, = [v for n,v in syms.items() if n.endswith("19get_backtrace_style")]
     name, = [n for n in syms if "unix6getenv0B9_" in n]
-    path, = folder.glob("tagged_arm_rmp.std-*.rcgu.o")
+    path, = sorted(folder.glob("tagged_arm_rmp.std-*.rcgu.o"))
     with path.open("rb") as f:
         obj = section(ELFFile(f),".text."+name)
     print("object",obj[0].hex())
     handler, = [n for n in syms if n.endswith("raw_vec12handle_error")]
-    path, = folder.glob("tagged_arm_rmp.alloc-*.rcgu.o")
+    path, = sorted(folder.glob("tagged_arm_rmp.alloc-*.rcgu.o"))
     with path.open("rb") as f:
         alloc = section(ELFFile(f),".text.unlikely."+handler)
     print("alloc object",alloc[0].hex(),alloc[1])
