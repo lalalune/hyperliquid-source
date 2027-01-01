@@ -226,7 +226,7 @@ def check_manifest():
         checksum, name = line.split('  ', 1)
         expected[name] = checksum
     actual = {str(path.relative_to(HERE)): digest(path.read_bytes())
-              for path in HERE.rglob('*') if path.is_file() and path.name != 'MANIFEST.sha256'
+              for path in sorted(HERE.rglob('*')) if path.is_file() and path.name != 'MANIFEST.sha256'
               and '__pycache__' not in path.parts}
     require(actual == expected, 'manifest entries or hashes differ')
     return len(actual)
