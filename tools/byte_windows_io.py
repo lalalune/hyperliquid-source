@@ -21,6 +21,8 @@ REGISTRY = "research/byte-windows.json"
 
 
 def _unique_object(pairs):
+    if pairs is not None and type(pairs) is not list:
+        raise TypeError('record is not a list of rows')
     result = {}
     for key, value in pairs:
         if key in result:
