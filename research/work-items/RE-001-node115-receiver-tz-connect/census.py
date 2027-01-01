@@ -216,7 +216,7 @@ if __name__ == "__main__":
         body += obj[1]
         print(hex(a), row["target_hex"], obj[1].hex(), row["comparison"], flush=True)
     doc = dict(target_sha256=SHA, records=records, references=evidence(t))
-    for name, data in [("bodies.bin",body), ("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin",body), ("census.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
