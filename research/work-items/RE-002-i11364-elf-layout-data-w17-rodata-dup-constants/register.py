@@ -259,7 +259,7 @@ def write_index(files):
         d['shards'].append(SHARD)
     for name in ('records.tsv', 'consts.bin'):
         d['evidence_sha256'][PACKET + '/' + name] = sha(files[name])
-    INDEX.write_text(json.dumps(d, indent=2) + '\n')
+    INDEX.write_text(json.dumps(d, indent=2, sort_keys=True) + '\n')
 
 
 def read_committed():
@@ -307,7 +307,7 @@ def self_test(node):
     controls.append(('flipped consts.bin byte', bytes(bad), recs, shard))
     moved = [list(r) for r in recs]
     moved[0][0] = '%#x' % (int(r0[0], 16) + 1)
-    sh = json.loads(json.dumps(shard))
+    sh = json.loads(json.dumps(shard, sort_keys=True))
     sh['data_windows'][0]['address'] += 1
     controls.append(('window moved by one byte', consts, moved, sh))
     op = [list(r) for r in recs]
@@ -344,12 +344,12 @@ def main():
         return
     consts, tsv, summary, wins = build(node)
     files = {'consts.bin': consts, 'records.tsv': tsv.encode(),
-             'summary.json': (json.dumps(summary, indent=1) + '\n').encode()}
+             'summary.json': (json.dumps(summary, indent=1, sort_keys=True) + '\n').encode()}
     for name, b in files.items():
         (HERE / name).write_bytes(b)
-    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': [], 'data_windows': wins}, indent=1) + '\n')
+    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': [], 'data_windows': wins}, indent=1, sort_keys=True) + '\n')
     write_index(files)
-    print(json.dumps(summary, indent=1))
+    print(json.dumps(summary, indent=1, sort_keys=True))
 
 
 if __name__ == '__main__':
