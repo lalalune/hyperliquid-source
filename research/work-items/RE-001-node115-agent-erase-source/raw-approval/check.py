@@ -43,4 +43,4 @@ for r,row in zip(records('writes.jsonl'),prior['cases'],strict=True):
     assert not r['collision']
     writes.append([*row[:4],raw(r['name']),row[5],0,*row[7:]])
 compare(writes,['%d %d'%tuple(v) for v in prior['results']],'state')
-print(json.dumps(dict(entries=len(rows),states=len(writes),changed=4,mismatches=0)))
+print(json.dumps(dict(entries=len(rows),states=len(writes),changed=4,mismatches=0), sort_keys=True))
