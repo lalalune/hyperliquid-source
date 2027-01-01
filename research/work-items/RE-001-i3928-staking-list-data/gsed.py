@@ -19,7 +19,23 @@ def parse(script):
         return where, bool(at[2]), at[3], at[4]
     if at[5]:
         return where, bool(at[2]), 'd', None
-    old, new, flags = re.split(r'(?<!\\)' + re.escape(at[6]), at[7])
+    fields, field, i = [], '', 0
+    while i < len(at[7]):
+        c = at[7][i]
+        if c == '\\' and i + 1 < len(at[7]):
+            field += at[7][i:i + 2]
+            i += 2
+        elif c == at[6]:
+            fields.append(field)
+            field = ''
+            i += 1
+        else:
+            field += c
+            i += 1
+    fields.append(field)
+    if len(fields) != 3:
+        raise SystemExit('sed form not known: ' + script)
+    old, new, flags = fields
     regex = re.compile(pattern(old))
     return where, bool(at[2]), 's', (regex, replacement(new, at[6], regex.groups, script), 'g' in flags)
 
