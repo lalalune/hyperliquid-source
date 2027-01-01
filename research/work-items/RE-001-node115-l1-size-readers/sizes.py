@@ -152,7 +152,7 @@ def analyze():
         print('helper',hex(m['start']),m['end']-m['start'],m['raw_equal'],len(m['fields']))
     print('helpers',len(matches),sum(m['end']-m['start'] for m in matches),
           sum(m['raw_equal'] for m in matches),sum(len(m['fields']) for m in matches))
-    buf = (json.dumps(dict(target=v.TARGET_SHA256,readers=readers,helpers=matches),indent=1)+'\n').encode()
+    buf = (json.dumps(dict(target=v.TARGET_SHA256,readers=readers,helpers=matches),indent=1, sort_keys=True)+'\n').encode()
     if '--write' in sys.argv:
         (HERE/'comparison.json').write_bytes(buf)
     assert (HERE/'comparison.json').read_bytes()==buf
