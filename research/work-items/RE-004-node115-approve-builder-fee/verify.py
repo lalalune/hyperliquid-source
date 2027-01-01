@@ -170,7 +170,7 @@ def main():
                   sources={n: digest((HERE / n).read_bytes())
                            for n in ('Cargo.toml', 'Cargo.lock', 'src/lib.rs', 'src/l1_map.rs', 'src/bin/roots.rs')},
                   functions=out)
-    files['records.json'] = json.dumps(record, indent=2)
+    files['records.json'] = json.dumps(record, indent=2, sort_keys=True)
     for name, text in files.items():
         if sys.argv[1:] == ['--write']:
             (HERE / name).write_text(text + '\n')
