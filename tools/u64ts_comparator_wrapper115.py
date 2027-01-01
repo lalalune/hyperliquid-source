@@ -119,6 +119,17 @@ import random
 import struct
 from pathlib import Path
 
+
+def _exact_slice(value, start, stop):
+    # value[:8] silently returns a short tail when the
+    # evidence is truncated, so a short field reads as the
+    # fixed-width field it does not hold instead of
+    # refusing like any other truncated evidence.
+    if len(value) < stop:
+        raise ValueError('field is shorter than its fixed width')
+    return value[start:stop]
+
+
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 )
@@ -258,9 +269,9 @@ def compare_timestamp(a, b):
 
 def compare_timestamp_model(a, b):
     """Independent model: ascending u64 comparison."""
-    return (int.from_bytes(a[:8], "little")
+    return (int.from_bytes(_exact_slice(a, 0, 8), "little")
             > int.from_bytes(b[:8], "little")) - (
-        int.from_bytes(a[:8], "little")
+        int.from_bytes(_exact_slice(a, 0, 8), "little")
         < int.from_bytes(b[:8], "little"))
 
 
