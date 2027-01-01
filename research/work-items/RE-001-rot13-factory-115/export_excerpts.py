@@ -34,6 +34,8 @@ FUNCTIONS = {
 
 def main() -> None:
     for name, (start, end) in FUNCTIONS.items():
+        if int(name, 16) != start:
+            raise ValueError("function key %s does not match start %#x" % (name, start))
         out = subprocess.run(
             ["objdump", "-d",
              f"--start-address={start:#x}", f"--stop-address={end:#x}",
