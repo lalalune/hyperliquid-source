@@ -22,6 +22,8 @@ RELAPLT_OFF, RELAPLT_SIZE = 0x16A8B0, 0x1A10
 
 
 def scan_calls(data, target):
+    if len(data) < TEXT_OFF + TEXT_SIZE:
+        raise ValueError("text extent")
     calls, tails = [], []
     seg = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     for opcode, out in ((0xE8, calls), (0xE9, tails)):
