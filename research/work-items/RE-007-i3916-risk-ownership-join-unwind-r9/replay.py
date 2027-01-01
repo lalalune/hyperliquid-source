@@ -214,7 +214,7 @@ def main():
     selected=[i for a,i in sorted(allins.items()) if a>=HELPER or 0x295211b<=a<=0x29521e8 or any(line.startswith(f'{a:x} ') for line in CONTRACT.splitlines())]
     excerpt='va\tbytes\tmnemonic\toperands\n'+''.join(f'{i.address:#x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str}'.rstrip()+'\n' for i in selected)
     if '--write' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(HERE/'selected.tsv').write_text(excerpt)
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n');(HERE/'selected.tsv').write_text(excerpt)
     else:
         assert json.loads((HERE/'observations.json').read_text())==result
         assert (HERE/'selected.tsv').read_text()==excerpt
