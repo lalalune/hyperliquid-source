@@ -24,6 +24,8 @@ WINDOWS = [
 
 def main():
     for name, start, stop in WINDOWS:
+        if Path(name).name != name or name in ('', '.', '..'):
+            raise ValueError('unsafe excerpt name %r' % name)
         text = subprocess.run(
             ["objdump", "-d", "--start-address=%#x" % start,
              "--stop-address=%#x" % stop, "work/hl-node-115.bin"],
