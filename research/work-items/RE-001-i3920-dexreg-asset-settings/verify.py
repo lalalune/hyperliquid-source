@@ -235,7 +235,7 @@ def main():
                             bindings=[dict(offset=e[0], source=e[4] if s[3] else "compiler data, %d bytes" % len(e[5]),
                                            target=facts[e[0]]) for e, s in zip(edges, f["sites"])],
                             data_hex={str(e[0]): e[5].hex() for e, s in zip(edges, f["sites"]) if s[3] is None}))
-    text = json.dumps(dict(target_sha256=SHA, functions=records), indent=2) + "\n"
+    text = json.dumps(dict(target_sha256=SHA, functions=records), indent=2, sort_keys=True) + "\n"
     print(text, end="")
     for name, content in [("body.bin", bodies), ("records.json", text.encode())]:
         if "--write" in sys.argv:
