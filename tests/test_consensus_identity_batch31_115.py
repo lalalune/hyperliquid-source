@@ -117,7 +117,7 @@ class ConsensusIdentityBatch31Test(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             dir=work_dir, prefix="consensus_b31_staged_", suffix=".json", mode="w", encoding="utf-8", delete=False
         ) as tf:
-            json.dump(staged, tf)
+            json.dump(staged, tf, sort_keys=True)
             tmp_path = Path(tf.name)
         try:
             rel_tmp = tmp_path.relative_to(ROOT).as_posix()
