@@ -605,7 +605,7 @@ def pair_records(image, first, second, instructions):
 def fixed_division_model(value, multiplier, shift):
     if type(value) is not int or type(multiplier) is not int or type(shift) is not int:
         raise ValueError('fixed_division_model requires exact int value/multiplier/shift')
-    demand(isinstance(value, int) and 0 <= value < 1 << 64, 'value outside u64')
+    demand((isinstance(value, int) and not isinstance(value, bool)) and 0 <= value < 1 << 64, 'value outside u64')
     return (value * multiplier) >> (64 + shift)
 
 
@@ -628,7 +628,7 @@ def compact_remove_plan(capacity, head, length, index):
     A copy is (destination index, source index, element count). This model is
     limited to valid compact-ring removals; it is not a general circular copy.
     """
-    demand(all(isinstance(n, int) for n in (capacity, head, length, index))
+    demand(all((isinstance(n, int) and not isinstance(n, bool)) for n in (capacity, head, length, index))
            and 0 < capacity <= ((1 << 64) - 1) // 112 and 0 <= head < capacity and 0 < length <= capacity
            and 0 <= index < length, 'invalid compact-ring input')
     row = (head + index) % capacity
@@ -674,7 +674,7 @@ def record_arithmetic_model(value, selector, multiplier, offset):
         raise ValueError('record_arithmetic_model requires exact int value/selector/multiplier/offset')
     """Synthetic unsigned model for the selected selector-less-than-two path."""
     maximum = (1 << 64) - 1
-    demand(isinstance(value, int) and 0 <= value <= maximum and selector in (0, 1)
+    demand((isinstance(value, int) and not isinstance(value, bool)) and 0 <= value <= maximum and selector in (0, 1)
            and multiplier > 0 and 0 < offset <= maximum, 'invalid record arithmetic input')
     tenfold = min(value * multiplier, maximum)
     combined = min(tenfold + selector, maximum)
