@@ -279,7 +279,7 @@ def verify(pool):
     result = dict(target=dict(path=l.TARGET, sha256=v.SHA), compiled=pool, records=records, windows=windows,
                   inputs={str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in inputs},
                   book_source=sha((HERE/'probe.rs').read_bytes()), commands=[probe.CARGO, probe.BUILD, probe.ITER_BUILD, BOOK_CARGO, BOOK_FLAGS])
-    return {'windows.json': (json.dumps(result, indent=2)+'\n').encode(), 'bodies.bin': blob}
+    return {'windows.json': (json.dumps(result, indent=2, sort_keys=True)+'\n').encode(), 'bodies.bin': blob}
 
 
 if __name__ == '__main__':
