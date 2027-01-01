@@ -152,3 +152,26 @@ class Apxnfaluimm64Tests(unittest.TestCase):
         m = run_apx([98, 252, 252, 12, 131, 232, 9], regs={16: 5}, flags={"cf": False})
         self.assertEqual(m.regs[16], 18446744073709551612)
         self.assertFalse(m.cf)
+
+    def test_nf_add_negative_imm8(self):
+        # 83 /0 imm8=0xFF is -1, sign-extended to 64 bits; {nf} keeps flags.
+        m = run_apx([98, 244, 252, 12, 131, 192, 255], regs={0: 40},
+                    flags={"cf": True, "zf": True})
+        self.assertEqual(m.regs[0], 39)
+        self.assertTrue(m.cf)
+        self.assertTrue(m.zf)
+
+    def test_nf_sub_negative_imm8(self):
+        # 83 /5 imm8=0xFF: rax - (-1) = rax + 1; flags untouched.
+        m = run_apx([98, 244, 252, 12, 131, 232, 255], regs={0: 40},
+                    flags={"cf": False, "zf": False})
+        self.assertEqual(m.regs[0], 41)
+        self.assertFalse(m.cf)
+        self.assertFalse(m.zf)
+
+    def test_nf_add_imm8_0x80(self):
+        # imm8=0x80 is -128, not +128.
+        m = run_apx([98, 244, 252, 12, 131, 192, 128], regs={0: 200},
+                    flags={"cf": True})
+        self.assertEqual(m.regs[0], 72)
+        self.assertTrue(m.cf)
