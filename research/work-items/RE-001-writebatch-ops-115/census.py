@@ -175,7 +175,10 @@ def relative_addends():
         typ = m.group(3)
         addend = m.group(4)
         if typ == "RELATIVE" and addend is not None:
-            out[off] = int(addend, 16)
+            value = int(addend, 16)
+            if off in out and out[off] != value:
+                raise ValueError('conflicting RELATIVE addends at %#x' % off)
+            out[off] = value
     return out
 
 
