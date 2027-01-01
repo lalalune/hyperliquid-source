@@ -186,7 +186,7 @@ if __name__ == '__main__':
     body, row = first
     doc = dict(target_sha256=census.SHA, windows_total=1, bytes_total=len(body),
                raw_equal_bytes=row['raw_equal_bytes'], windows=[row])
-    for name, data in [('bodies.bin', body), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
+    for name, data in [('bodies.bin', body), ('census.json', json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
