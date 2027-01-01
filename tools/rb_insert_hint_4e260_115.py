@@ -279,6 +279,11 @@ def get_insert_hint_unique_pos(tree, hint, key):
         # Node count is the qword at tree +0x28.
         count = _exact(getattr(tree, "count", None),
                        "node count") & ((1 << 64) - 1)
+        if count > 0 and _is_null_qword(tree.root):
+            # The count qword claims nodes the tree does not
+            # hold: rightmost is then the header sentinel, and
+            # the branch below returned it as the insert parent.
+            raise ValueError("node count does not match empty tree")
         if count > 0 and _node_key(tree.rightmost) < key:
             return (None, tree.rightmost)
         # The hinted routine inlines this same descent here; the
