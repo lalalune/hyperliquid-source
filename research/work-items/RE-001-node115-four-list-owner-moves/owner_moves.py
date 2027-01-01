@@ -212,7 +212,7 @@ def apply():
                 edits[path][w['start']] = new
             log.append((w['start'], w['id'], *old, *new))
     if third or seen != set(rows):
-        raise SystemExit('nothing written; rows with a third owner or another extent: %s; without a row: %s' % (third, [hex(a) for a in set(rows) - seen]))
+        raise SystemExit('nothing written; rows with a third owner or another extent: %s; without a row: %s' % (third, [hex(a) for a in sorted(set(rows) - seen)]))
     for path, todo in sorted(edits.items()):
         text = (ROOT / path).read_text()
         doc = json.loads(text)
