@@ -36,6 +36,7 @@ def digest(b):
 
 
 def masked(a, b, masks):
+    require(all(0 <= o and 0 <= n and o + n <= min(len(a), len(b)) for o, n in masks), "mask outside record")
     ma, mb = bytearray(a), bytearray(b)
     for o, n in masks:
         ma[o:o + n] = bytes(n)
