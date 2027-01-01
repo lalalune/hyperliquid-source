@@ -35,6 +35,7 @@ def disasm(body):
 
 
 def destination(raw, va, off):
+    require(0 <= off and off + 4 <= len(raw), "displacement outside body")
     return va + off + 4 + int.from_bytes(raw[off:off+4], "little", signed=True)
 
 
