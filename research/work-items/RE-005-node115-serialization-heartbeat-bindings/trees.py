@@ -184,7 +184,7 @@ def main():
           sum('literal' in v for r in rows for v in r['relocations']))
     print('rejected per-byte mutations, truncations, unwind changes, four field-list swaps')
     path = HERE/'trees.json'
-    raw = (json.dumps(report, indent=1)+'\n').encode()
+    raw = (json.dumps(report, indent=1, sort_keys=True)+'\n').encode()
     if args.write:
         path.write_bytes(raw)
     check(raw == path.read_bytes(), 'drift')
