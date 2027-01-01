@@ -83,6 +83,8 @@ def source(rows):
     for path, places in files.items():
         lines = {1: chr(35) + f"[inline(never)] pub fn all() -> [&{Q}static core::panic::Location<{Q}static>; {len(places)}] {{ ["}
         for line, column in sorted(places):
+            if line < 1 or column < 1:
+                raise ValueError(f"bad Location place {path}:{line}:{column}")
             text = lines.get(line, "")
             if line == 1 or column - 1 < len(text):
                 raise ValueError(f"no room for {path}:{line}:{column}")
