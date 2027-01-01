@@ -74,6 +74,8 @@ def dump(name, start, stop):
 def main():
     (PACKET / "excerpts").mkdir(parents=True, exist_ok=True)
     for name, start, stop in WINDOWS:
+        if start >= stop:
+            raise ValueError("empty or reversed routine window: %s" % name)
         dump(name, start, stop)
         print("wrote", name, hex(start), "..", hex(stop))
 
