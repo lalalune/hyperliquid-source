@@ -144,6 +144,8 @@ def disassembly_sites():
                 entry[0 if mnemonic == "call" else 1].append(site)
             elif mnemonic == "lea" and "#" in line:
                 comment = line.split("#", 1)[1].strip()
+                if not comment:
+                    continue
                 token = comment.split()[0]
                 try:
                     tgt = int(token, 16)
