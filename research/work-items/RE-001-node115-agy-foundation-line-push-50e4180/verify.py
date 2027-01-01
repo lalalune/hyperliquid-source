@@ -505,7 +505,7 @@ def main() -> None:
                 "relocations": audited,
             },
         }
-        (HERE / "records.json").write_text(json.dumps(records, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
         print(f"WROTE 1 window ({SIZE} B, {len(audited)} relocations audited)")
 
     if args.rebuild:
