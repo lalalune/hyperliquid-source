@@ -99,7 +99,7 @@ def main():
     row = dict(fde, target_body_sha256=sha256(target).hexdigest(), got=hex(SLOT), calls=calls,
                opt3=negative.hex(), opt3_equal=sum(a == b for a, b in zip(negative, target)))
     doc = dict(target_sha256=SHA, records=[row])
-    for name, result in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, result in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE/name).write_bytes(result)
         require((HERE/name).read_bytes() == result, name)
