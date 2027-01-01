@@ -37,7 +37,7 @@ class OraclePrettySer46b4230(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         listed = {line.split("  ")[1]: line.split("  ")[0] for line in lines}
-        present = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*") if p.is_file()} - {"MANIFEST.sha256"}
+        present = {p.relative_to(PACKET).as_posix() for p in sorted(PACKET.rglob("*")) if p.is_file()} - {"MANIFEST.sha256"}
         self.assertEqual(set(listed), present)
         for name, digest in listed.items():
             self.assertEqual(sha((PACKET / name).read_bytes()), digest, name)
