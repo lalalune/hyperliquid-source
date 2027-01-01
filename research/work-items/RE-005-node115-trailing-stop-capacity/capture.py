@@ -72,7 +72,7 @@ def main(out):
         print(label, len(raw), c.digest(raw), "two links agree")
     assert record["control"]["object"] == record["rustc"]["object"] == (PRETTY/"bodies.bin").read_bytes().hex()
     dest = HERE/"comparison.json"
-    text = json.dumps(record, indent=2) + "\n"
+    text = json.dumps(record, indent=2, sort_keys=True) + "\n"
     if sys.argv[2:] == ["--write"]:
         dest.write_text(text)
     else:
