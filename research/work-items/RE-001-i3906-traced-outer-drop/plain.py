@@ -121,7 +121,7 @@ def main():
                raw=raw.hex(), raw_sha256=r.digest(raw), placed_sha256=r.digest(placed),
                bindings=DEST, relocations=rel, control=control, frame=frame,
                helpers=boxes)
-    text = json.dumps(rec, indent=2, default=bytes.hex) + "\n"
+    text = json.dumps(rec, indent=2, default=bytes.hex, sort_keys=True) + "\n"
     for fn, data in (("plain.bin", placed), ("plain.json", text.encode())):
         if sys.argv[1:] == ["--write"]:
             (r.HERE / fn).write_bytes(data)
