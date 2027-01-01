@@ -84,6 +84,8 @@ def select(obj, n, key="10CValidator"):
 
 
 def child(obj, fn, index, owner=None):
+    if not 0 <= index < len(fn[2]):
+        raise ValueError('child index')
     sym = fn[2][index][2]
     name = (sym.name or obj.sections[sym["st_shndx"]].name).removeprefix(".text.")
     f, = [f for f in (owner or obj).funcs if f[0] == name]
