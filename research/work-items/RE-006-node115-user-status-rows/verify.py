@@ -114,7 +114,7 @@ def build():
             raise RuntimeError(run.stderr[-3000:])
         found = {}
         deps = Path(out, "release/deps")
-        exe = [p.name for p in deps.glob(CRATE + "-*") if p.is_file() and not p.suffix]
+        exe = [p.name for p in sorted(deps.glob(CRATE + "-*")) if p.is_file() and not p.suffix]
         if len(exe) != 1:
             raise RuntimeError("expected one executable, found %r" % exe)
         # The objects linked into the executable: its own units and the library units after ThinLTO.
