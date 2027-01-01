@@ -32,6 +32,18 @@ SHARED = ()
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 
+EXPECTED_README_MD_EXACT = ["# RE-001 #3914 · Reader of a perp dex's books from JSON: 0x3f81d30", '', 'Linux x86-64 node #115, artifacts/node/115/hl-node, SHA-256', '`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF VAs, exclusive ends.', 'Question: [RE-010-dex-perpdex-book](../RE-010-dex-perpdex-book/README.md) left open why 0x3f81d30 needs 735 bytes while its', 'build gives 719. What is the function?', '', '## Result', '', '| FDE | Bytes | Raw equal | Outside 27 fields | Status |', '| --- | ---: | ---: | ---: | --- |', '| [0x3f81d30,0x3f8200f) | 735 | 628 | 627/627 | matched |', '', 'It is not `deserialize_seq` but the seed, `<PhantomData<Books> as DeserializeSeed>::deserialize`, for a wrapper around the', "vector of books, with serde_json's sequence reader inlined.", '', '* It lies in the run 0x3f80c30..0x3f87b5b of seed readers, not among the `deserialize_seq` bodies (0x3fbd7c0 onwards).', '* Like the others in that run it returns without `mov rax, rbx`. All 39 registered `deserialize_seq` windows of 690 to 800', '  bytes have that move. The 719-byte build is a `deserialize_seq` with it, and one constant is loaded elsewhere.', '', '[driver.rs](driver.rs) is our Rust, linked by [build.sh](build.sh) to the state library of RE-010-dex-perpdex-json with the', 'book layout of RE-010-dex-perpdex-book (rustc 1.95.0, opt-level 3, overflow checks, ThinLTO, 16 codegen units, vendored', 'crates only). [check.py](check.py) compares the complete FDE, resolves every field, requires one name per place and one', 'place per name, and requires that changing one unmasked byte fails. [test_packet.py](test_packet.py) repeats this on the', 'committed body. [offline.log](offline.log) has two builds with empty cargo homes.', '', 'Direct callees, none credited here: 10 of 12 are equal outside their fields, among them `visit_seq` (0x389b9f0), `end_seq`', '(0x3ef3560) and the book drop (0x3d964d0). `peek_error` differs (207 against 102 bytes) and `sdallocx` is a stub. The', 'expected-type table and both source locations are equal outside pointers.', '', '## What the match depends on', '', '| Change | Effect |', '| --- | --- |', '| books read as a plain vector | `deserialize_seq`, 719 bytes |', '| driver in one codegen unit | 735 bytes, 386 of them different |', '| the same and no second user of the `io::Error` drop | 687 bytes |', '', 'A second caller of `visit_seq` and of the `io::Error` drop are build devices for the codegen context. They and the', "hand-written passthrough are not claims about the node's source; the node may use a derived newtype.", '', '## Component', '', 'The only caller is the PerpDex reader 0x4042ae0 (two calls), which is dex-registry. The window is registered there as a', 'vendored-crates instance, like the vector reader 0x3fc7310. It does not count for l1-shared.', '', '## Limits', '', "Unwind tables are not compared. The wrapper's name is ours. This does not explain the temporary at rsp+0x60 of the caller,", 'which RE-010-dex-perpdex-json reproduces with a plain vector only.', '', '## Replay', '', 'From the repository root, with a fresh directory directly under work/. About three minutes. Static comparison only; no', 'built program or node is run. Needs pyelftools 0.33.', '', '```sh', 'python3 -B research/work-items/RE-001-i3914-perp-books-seed/check.py', 'python3 -B research/work-items/RE-001-i3914-perp-books-seed/check.py --rebuild work/pb', 'python3 -B -m unittest research/work-items/RE-001-i3914-perp-books-seed/test_packet.py', '```']
+
+def readme_md_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_README_MD_EXACT else 'README.md'
+
+EXPECTED_MANIFEST_SHA256_EXACT = ['49f74fc804b6441cc009dd815fece0154b2f4f87acaa59e7e181b8e283df3f79  README.md', '6b7fb6b96318d3d3892ea5ad840a307c4e1b2dcefb73230c172f9e3157691188  bodies.bin', '3ebb07f779db2bb5ea3fb38aafa301d4e3d745ce9afb39447a3dfab271279682  build.sh', '0000000000000000000000000000000000000000000000000000000000000000  check.py', '70755e4ae76b50b9fc6c4559344286afa39fcbeb0ea5febf2f188cb144db6758  driver.rs', '602ac317cfe1f10d36c60efd5f342028fae14877b49c624ea1f80512c0d85515  offline.log', 'a73c57eb4a4fea88a43a9cf950d088a43dd0fc81d42c9027a06b72c7247cbe86  test_packet.py', '82e04395af215631a2039f00070be7654d28275af32374cde3f7d3f0faf4734a  windows.json']
+
+def manifest_sha256_exact_mismatch(lines):
+    import re as _re
+    norm = [_re.sub(r'^[0-9a-f]{64}(  (?:.*/)?check\.py)$', '0' * 64 + r'\1', l) for l in lines]
+    return None if norm == EXPECTED_MANIFEST_SHA256_EXACT else 'MANIFEST.sha256'
+
 class Target:
     def __init__(self):
         self.data = NODE.read_bytes()
@@ -213,4 +225,10 @@ def main():
 
 
 if __name__ == '__main__':
+    from pathlib import Path as _ExactPath
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch((_exact_dir / 'README.md').read_text().splitlines()):
+        raise AssertionError('README.md exact mismatch')
+    if manifest_sha256_exact_mismatch((_exact_dir / 'MANIFEST.sha256').read_text().splitlines()):
+        raise AssertionError('MANIFEST.sha256 exact mismatch')
     main()
