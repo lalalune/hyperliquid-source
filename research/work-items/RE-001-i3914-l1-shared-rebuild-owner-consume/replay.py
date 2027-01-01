@@ -95,7 +95,7 @@ def main():
     result=dict(target_sha256=SHA,source_sha256=sha(SOURCE.read_bytes()),test_sha256=sha(TEST.read_bytes()),lookup_sha256=sha((R/"src/node115-token-id/src/owner_lookup.rs").read_bytes()),observations=observations,compiler=builds[0],
                 comparison=dict(target_length=len(target),source_length=len(src),status='extent-mismatch' if len(src)!=len(target) else 'equal-extent-unqualified',raw_equal=src==target,normalization_masks=[],aligned_comparison=None))
     if '--record' in sys.argv:
-        (P/'records.json').write_text(json.dumps(result,indent=2)+'\n')
+        (P/'records.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
         (P/'observations.asm').write_text('\n'.join(assembly)+'\n')
     else:
         assert result==json.loads((P/'records.json').read_text())
