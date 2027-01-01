@@ -165,7 +165,7 @@ if __name__ == '__main__':
     path = HERE / 'records.json'
     doc = extract(args.objects) if args.objects else json.loads(path.read_bytes())
     placed, text = compare(doc, uc.load_target())
-    for file, data in [(path, (json.dumps(doc, indent=2)+'\n').encode()),
+    for file, data in [(path, (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()),
                        (HERE/'placed.bin', placed), (HERE/'results.tsv', text.encode())]:
         if args.write:
             file.write_bytes(data)
