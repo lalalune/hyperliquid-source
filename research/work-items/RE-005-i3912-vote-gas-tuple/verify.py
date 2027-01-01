@@ -28,7 +28,7 @@ MD.detail = True
 
 def source_functions(out):
     release = out / 'x86_64-unknown-linux-gnu/release'
-    linked, = [p for p in (release / 'deps').glob('shared-*') if p.samefile(release / 'shared')]
+    linked, = [p for p in sorted((release / 'deps').glob('shared-*')) if p.samefile(release / 'shared')]
     functions, shared = defaultdict(list), {}
     for path in sorted(linked.parent.glob(linked.name + '.*.o')):
         entries, objects = lib.read_object(path)
