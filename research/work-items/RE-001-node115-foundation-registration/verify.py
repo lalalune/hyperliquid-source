@@ -171,7 +171,7 @@ if __name__ == "__main__":
             print(group, hex(row["start"]), row["source_size"], "rebuilt bytes vs",
                   row["end"]-row["start"], "target bytes,", len(row["relocations"]), "references")
     controls(image, funcs)
-    for filename, content in [("records.json", json.dumps(report, indent=2)+"\n"),
+    for filename, content in [("records.json", json.dumps(report, indent=2, sort_keys=True)+"\n"),
                               ("rebuilt.hex", body.hex()+"\n")]:
         path = HERE / filename
         if args.save:
