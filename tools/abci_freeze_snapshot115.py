@@ -1276,7 +1276,7 @@ def write_evidence(out, e):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--old-elf', type=Path, help='optionally authenticate and check the historical #94 anchor')
     args = p.parse_args()
