@@ -16,6 +16,19 @@ counters, checked Arc increments, replacing the account's code pointer).  No ext
 run and the binary is never executed.  Negative controls show that wrong models and corrupted
 code bytes are detected.
 """
+
+
+def _strict_ljust(value, width, fill=b" "):
+    """Pad value to exactly width, refusing over-width values.
+
+    bytes.ljust pads short values but returns a value already
+    longer than width unchanged, so a fixed-width field silently
+    overflows and shifts every following field in the layout.
+    """
+    if len(value) > width:
+        raise ValueError("value exceeds fixed field width")
+    return value.ljust(width, fill)
+
 import argparse
 import hashlib
 import json
@@ -377,7 +390,7 @@ def map_regions(c, spec):
     put(hdr, 0x20, 8, c["seed"])
     gp = bytearray(8)
     put(gp, 0, 8, c["g"])
-    return [(HDR_AT, hdr), (TBL_AT, bytearray(c["buckets"] + c["ctrl"])), (KEY_AT, bytearray(c["key"].ljust(0x40, b"\xa7"))),
+    return [(HDR_AT, hdr), (TBL_AT, bytearray(c["buckets"] + c["ctrl"])), (KEY_AT, bytearray(_strict_ljust(c["key"], 0x40, b"\xa7"))),
             (OUT_AT, bytearray(b"\x33" * 0x40)), (G_AT, gp)]
 
 
@@ -543,7 +556,7 @@ def install_regions(c, cell_at):
     old = bytearray(16)
     put(old, 0, 8, c["old_count"])
     return [(ACCT_AT, bytearray(c["acct"])), (PP_AT, pp), (CTX_AT, ctx), (TBL_AT, bytearray(c["buckets"] + c["ctrl"])),
-            (ARCS_AT, bytearray(c["arcs"].ljust(0x400, b"\0"))), (HEAP_AT, bytearray(0x1000)), (G_AT, gp),
+            (ARCS_AT, bytearray(_strict_ljust(c["arcs"], 0x400, b"\0"))), (HEAP_AT, bytearray(0x1000)), (G_AT, gp),
             (HASHER_AT, bytearray(0x20)), (cell_at, cell), (EMPTY_ARC_AT, empty_arc), (OLDARC_AT, old)]
 
 
