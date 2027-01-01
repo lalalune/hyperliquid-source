@@ -50,9 +50,9 @@ def plan(target):
 
 def objects(folder):
     """Objects of the final crate, the only one that rebuild() compiles with -Csave-temps."""
-    found = glob.glob(f'{folder}/release/deps/*.rcgu.o') + glob.glob(f'{folder}/release/examples/*.rcgu.o')
+    found = sorted(glob.glob(f'{folder}/release/deps/*.rcgu.o')) + sorted(glob.glob(f'{folder}/release/examples/*.rcgu.o'))
     blobs = sorted(Path(path).read_bytes() for path in found)
-    for path in glob.glob(f'{folder}/release/*/*.rcgu.*'):
+    for path in sorted(glob.glob(f'{folder}/release/*/*.rcgu.*')):
         os.remove(path)
     return blobs
 
@@ -88,7 +88,7 @@ def packets(target, names, shard, jobs):
             except Exception as error:  # a packet of another form must not stop the rest
                 note = f'not run: {error!r}'
             print(name, note, sep='\t', file=log, flush=True)
-            if folder.exists() and sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) > 6e9:
+            if folder.exists() and sum(p.stat().st_size for p in sorted(folder.rglob('*')) if p.is_file()) > 6e9:
                 shutil.rmtree(folder)
 
 
