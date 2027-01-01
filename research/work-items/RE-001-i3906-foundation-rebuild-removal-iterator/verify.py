@@ -13,6 +13,8 @@ ITER_FIELDS=(229,298,499,904,911,917,926,932)
 ITER_DEST=(0x64df4a0,)*4+(0x64a36e8,0x64df830,0x64a37a8,0x64df830)
 
 def destinations(code,start,fields):
+    for p in fields:
+        if p<0 or p+4>len(code): raise ValueError(f'field offset {p} outside code of {len(code)} bytes')
     return tuple(start+p+4+struct.unpack_from('<i',code,p)[0] for p in fields)
 
 def verify():
