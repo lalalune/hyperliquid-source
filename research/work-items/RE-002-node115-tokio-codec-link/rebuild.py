@@ -319,7 +319,7 @@ def rebuild(args, tmp):
                     helpers=e.helpers, text_layout=dict(first=0x5cfeee0, stop=END, bytes=len(full),
                                                        padding=len(full)-len(tail), methods=len(layout), sha256=digest(full)))
     return {"linked-code.bin": image, "linked-text.bin": full,
-            "linked-comparison.json": (json.dumps(e.report, indent=2)+"\n").encode()}
+            "linked-comparison.json": (json.dumps(e.report, indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
