@@ -53,6 +53,19 @@ Exit 0 iff every check passes. Reads only the node binary, the
 packet's records.json and exhibits, and prior records.json files
 for the disjointness scan.
 """
+
+
+def _strict_hex_digits(value):
+    """Return lowercase hex digits for a non-negative int.
+
+    hex(value)[2:] silently corrupts negative values: hex(-1) is
+    "-0x1", so slicing off two characters yields "x1" instead of
+    refusing a value that has no unsigned hex-digit spelling here.
+    """
+    if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+        raise ValueError("hex digits require a non-negative int: %r" % (value,))
+    return format(value, "x")
+
 import bisect
 import hashlib
 import json
@@ -2398,7 +2411,7 @@ def main():
         check("miss %d call 0x63d9700" % n,
               "call" in by_addr[site] and "63d9700" in by_addr[site])
         check("miss %d rejoin jmp %s" % (n, hex(rejoin)),
-              "jmp" in by_addr[jmpa] and hex(rejoin)[2:] in by_addr[jmpa])
+              "jmp" in by_addr[jmpa] and _strict_hex_digits(rejoin) in by_addr[jmpa])
     check("miss 1 save r11 0x8 rsp",
           "mov" in by_addr[0x63CD704] and "%r11,0x8(%rsp)" in by_addr[0x63CD704])
     check("miss 1 save rax rsp",
