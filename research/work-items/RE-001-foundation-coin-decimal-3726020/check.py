@@ -168,7 +168,7 @@ def compare(t, target, frame, base):
                **{k: frame[k] for k in ('cie','fde','lsda')}, **metrics)
     doc = dict(target_sha256=c.SHA, windows_total=1, bytes_total=len(body),
                raw_equal_bytes=metrics['raw_equal_bytes'], windows=[row], unregistered_helpers=helpers)
-    return body, json.dumps(doc, indent=2).encode() + b'\n'
+    return body, json.dumps(doc, indent=2, sort_keys=True).encode() + b'\n'
 
 
 if __name__ == '__main__':
