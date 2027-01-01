@@ -15,6 +15,8 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     if type(value) is not int:
         # Static refusal: formatting the rejected value with %r
         # invoked its __repr__, so a raising repr replaced this
