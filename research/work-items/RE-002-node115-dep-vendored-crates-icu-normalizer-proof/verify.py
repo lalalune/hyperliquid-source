@@ -26,16 +26,16 @@ def check(ok, reason):
 
 
 def build(tmp, version):
-    manifest = (P / "probe.toml").read_text()
-    lock = (P / "probe.lock").read_text()
+    manifest = (P / "probe.toml").read_text(encoding="utf-8")
+    lock = (P / "probe.lock").read_text(encoding="utf-8")
     if version == "1.15.1":
         lock = lock.replace(
             "3c5e1a9a646d36c3599cd173a41282daf47c44583ad367b8e6837255952e5c67",
             "67b1b7a3b5fe4f1376887184045fcf45c69e92af734b7aaddc05fb777b6fbd03")
-    (tmp / "Cargo.toml").write_text(manifest.replace("1.13.2", version))
-    (tmp / "Cargo.lock").write_text(lock.replace("1.13.2", version))
+    (tmp / "Cargo.toml").write_text(manifest.replace("1.13.2", version), encoding="utf-8")
+    (tmp / "Cargo.lock").write_text(lock.replace("1.13.2", version), encoding="utf-8")
     (tmp / "src").mkdir(exist_ok=True)
-    (tmp / "src/lib.rs").write_text("// Dependency-only comparison crate.\n")
+    (tmp / "src/lib.rs").write_text("// Dependency-only comparison crate.\n", encoding="utf-8")
     args = ["cargo", "+1.95.0", "build", "--release", "--locked", "--offline",
             "-j2", "--target-dir", "target", "--message-format=json"]
     messages = subprocess.check_output(args, cwd=tmp, text=True)
@@ -110,8 +110,8 @@ def main():
     print("node115", SHA)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(),
           "capstone", cs.__version__)
-    inv = json.loads((P.parent / "RE-002-node115-vendor-inventory/inventory.json").read_text())
-    prov = json.loads((P.parent / "RE-002-build-provenance/provenance-115.json").read_text())
+    inv = json.loads((P.parent / "RE-002-node115-vendor-inventory/inventory.json").read_text(encoding="utf-8"))
+    prov = json.loads((P.parent / "RE-002-build-provenance/provenance-115.json").read_text(encoding="utf-8"))
     check(inv["target"]["sha256"] == prov["sha256"] == SHA, "record target")
     row, = [x for x in inv["vendored"] if x["directory"] == "icu_normalizer"]
     fact, = [x for x in prov["facts"] if x["key"] == "crate.z_vendor_dir"
