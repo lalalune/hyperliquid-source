@@ -159,8 +159,8 @@ def register_shard():
     shard = ROOT/SHARD
     doc = json.loads(shard.read_text())
     doc["windows"].extend(rows)
-    shard.write_text(json.dumps(doc,separators=(",",":"))+"\n")
-    index.write_text(json.dumps(registry,separators=(",",":"),ensure_ascii=False)+"\n")
+    shard.write_text(json.dumps(doc,separators=(",",":"), sort_keys=True)+"\n")
+    index.write_text(json.dumps(registry,separators=(",",":"),ensure_ascii=False, sort_keys=True)+"\n")
 
 
 def main():
@@ -207,7 +207,7 @@ def main():
         for f in r["relocations"]:
             print(hex(f["offset"]),f["type"],hex(f["target"]),hex(f["linked"]))
     doc = dict(target_sha256=trees.SHA,links=links,records=records)
-    for name,blob in [("bodies.bin",data),("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
+    for name,blob in [("bodies.bin",data),("census.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes() == blob, "replay")
