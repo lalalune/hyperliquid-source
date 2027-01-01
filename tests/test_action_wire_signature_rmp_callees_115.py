@@ -41,7 +41,7 @@ class SignatureWriters(unittest.TestCase):
     def test_every_recovery_byte(self):
         seen = set()
         with (HERE / "vectors.tsv").open() as f:
-            for named, record, wire in list(csv.reader(f, delimiter="\t"))[1:]:
+            for named, record, wire in list(csv.reader(f, delimiter="\t", strict=True))[1:]:
                 data = bytes.fromhex(record)
                 self.assertEqual(len(data), 65)
                 seen.add((int(named), data[-1]))
@@ -52,7 +52,7 @@ class SignatureWriters(unittest.TestCase):
 
     def test_growth_and_error_discriminants(self):
         with (HERE / "growth.tsv").open() as f:
-            rows = list(csv.reader(f, delimiter="\t"))[1:]
+            rows = list(csv.reader(f, delimiter="\t", strict=True))[1:]
         self.assertEqual(len(rows), 602)
         for named, record, cap, fail, human, status, endcap, requests, prefix in rows:
             data = bytes.fromhex(record)
