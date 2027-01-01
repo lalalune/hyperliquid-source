@@ -70,6 +70,7 @@ def units(base, n):
         return paths
     objects = []
     for p, q in zip(files("o"), files("b"), strict=True):
+        assert p.name == q.name, 'object name pairing'
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
         print("identical", n, p.name, v.sha(p.read_bytes()))
         objects.append(v.state.Obj(p))
