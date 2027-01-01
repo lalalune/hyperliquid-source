@@ -22,6 +22,8 @@ def main():
     outdir = os.path.join(HERE, "excerpts")
     os.makedirs(outdir, exist_ok=True)
     for name, (start, stop) in WINDOWS.items():
+        if os.path.basename(name) != name or name in ("", ".", ".."):
+            raise ValueError("excerpt name escapes excerpts dir: " + name)
         proc = subprocess.run(
             ["objdump", "-d",
              "--start-address=%#x" % start, "--stop-address=%#x" % stop,
