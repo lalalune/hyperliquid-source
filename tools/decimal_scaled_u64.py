@@ -29,6 +29,17 @@ import struct
 import sys
 
 
+def _exact_index(container, index):
+    # rows[True] is rows[1] and rows[-1] is the last row, so
+    # a bool or negative index reads as the row it does not
+    # spell instead of refusing like any other out-of-range
+    # index. Indexes are exact non-negative integers.
+    if type(index) is not int or index < 0:
+        raise ValueError('index is not an exact non-negative integer')
+    return container[index]
+
+
+
 
 
 
@@ -154,7 +165,7 @@ class Image:
 
 
 def modrm_length(data, p):
-    modrm = data[p]
+    modrm = _exact_index(data, p)
     mod, rm = modrm >> 6, modrm & 7
     length = 1
     if mod == 3:
