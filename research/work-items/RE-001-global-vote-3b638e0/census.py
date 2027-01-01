@@ -59,6 +59,8 @@ EXPECTED = [
 
 
 def context(image, start):
+    for parent in (0x3aa8880, 0x3aa8c90):
+        require(parent in image.fdes, "caller FDE missing")
     calls = {}
     for parent in (0x3aa8880, 0x3aa8c90):
         require(image.fdes[parent] == parent + 0x40f, "caller FDE")
