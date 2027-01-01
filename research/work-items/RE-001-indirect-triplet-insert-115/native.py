@@ -83,9 +83,9 @@ def stimuli():
   for order in [list(range(size)),list(reversed(range(size))),[(i*5)%size for i in range(size)],[0]*size]:
    records=[[(MASK-i*0x100000001)&MASK,key] for i,key in enumerate(order)]
    for k in [0,1,2,size//2,size,size+1,MASK]:rows.append([k,records,table])
- return list({json.dumps(x,separators=(',',':')):x for x in rows}.values())
+ return list({json.dumps(x,separators=(',',':'), sort_keys=True):x for x in rows}.values())
 def corpus(im):
  inputs=[];expected=[];seen=set();traps=0
  for row in stimuli():
-  result,trace=evaluate(im,row);seen|=trace;traps+=result[0];inputs.append(json.dumps(row,separators=(',',':'))+'\n');expected.append(json.dumps(result,separators=(',',':'))+'\n')
+  result,trace=evaluate(im,row);seen|=trace;traps+=result[0];inputs.append(json.dumps(row,separators=(',',':'), sort_keys=True)+'\n');expected.append(json.dumps(result,separators=(',',':'), sort_keys=True)+'\n')
  return ''.join(inputs).encode(),''.join(expected).encode(),seen,traps
