@@ -286,7 +286,7 @@ def main():
     print('25 distinct local FDE callees rechecked against registered comparisons')
     rec['unwind'] = frame['verify_records'](rec, t)
     print('unwind', rec['unwind'])
-    for name, content in [('records.json', (json.dumps(rec, indent=2)+'\n').encode()), ('bodies.bin', blob)]:
+    for name, content in [('records.json', (json.dumps(rec, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', blob)]:
         if args.write:
             (HERE/name).write_bytes(content)
         check((HERE/name).read_bytes() == content, name+' drift')
