@@ -128,7 +128,7 @@ def main():
         rows = from_object(args.objects, target, wanted)
         print(Counter((r['packet'], r['result']) for r in rows))
         print(Counter(w for r in rows for _, w in r['relocations']))
-        encoded = json.dumps(dict(target_sha256=uc.SHA256, records=rows), separators=(',', ':'))+'\n'
+        encoded = json.dumps(dict(target_sha256=uc.SHA256, records=rows), separators=(',', ':'), sort_keys=True)+'\n'
         if args.write:
             doc.write_text(encoded)
         require(doc.read_text() == encoded, 'compiler evidence drift')
