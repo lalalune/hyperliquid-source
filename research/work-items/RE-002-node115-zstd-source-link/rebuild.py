@@ -58,7 +58,7 @@ def build(toolchain, out, cache):
         hashes = {str(path.relative_to(directory)): digest(path.read_bytes())
                   for path in directory.rglob("*") if path.is_file()}
         (directory / ".cargo-checksum.json").write_text(json.dumps(
-            dict(package=item["checksum"], files=hashes)))
+            dict(package=item["checksum"], files=hashes), sort_keys=True))
     env = os.environ.copy()
     env.update({name.upper(): str(toolchain / name) for name in ("ar", "ranlib")})
     env["CC"] = str(toolchain / "gcc")
@@ -523,7 +523,7 @@ def rebuild(objects):
     print(len(records), "newly matched bodies,", len(code), "code bytes,", len(blob), "read-only bytes,",
           len(missing), "unresolved bodies")
     return {"linked-code.bin": code, "linked-rodata.bin": blob,
-            "linked-comparison.json": (json.dumps(report, indent=2) + "\n").encode()}
+            "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()}
 
 
 def main():
