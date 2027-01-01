@@ -59,7 +59,7 @@ class Target:
 
     def read(self, a, n):
         for name, (va, off, size, kind) in self.sec.items():
-            if va and va <= a < va + size and kind != 8:
+            if va and 0 <= n and va <= a and a + n <= va + size and kind != 8:
                 return self.raw[off + a - va:off + min(a - va + n, size)]
         return b''
 
