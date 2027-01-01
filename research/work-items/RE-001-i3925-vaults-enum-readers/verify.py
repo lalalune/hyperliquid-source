@@ -92,6 +92,7 @@ def place(original, va, entries):
     linked = bytearray(original)
     for off, kind, add, _, target in entries:
         require(kind in (2, 4, 9) and linked[off:off+4] == bytes(4), (hex(va), off))
+        require(-(1 << 31) <= target + add - (va + off) < (1 << 31), "target out of PC32 range")
         struct.pack_into("<i", linked, off, target + add - (va + off))
     return bytes(linked)
 
