@@ -42,7 +42,7 @@ def objects(out, manifest, units):
         # Some harnesses only declare the allocator, so their last step, the link, fails after code generation.
         harness.require(run.returncode == 0 or "linking with" in run.stderr, run.stderr[-2000:])
         # Only the objects are needed; the whole set of builds would otherwise take more than 20 GB.
-        for path in target.rglob("*"):
+        for path in sorted(target.rglob("*")):
             if path.is_file() and not path.name.endswith(".rcgu.o"):
                 path.unlink()
         stamp.write_text("")
