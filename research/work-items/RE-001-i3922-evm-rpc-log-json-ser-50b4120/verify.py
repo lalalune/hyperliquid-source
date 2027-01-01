@@ -517,7 +517,7 @@ def check_manifest() -> int:
         listed[rel] = want
     present = {
         p.relative_to(HERE).as_posix()
-        for p in HERE.rglob("*")
+        for p in sorted(HERE.rglob("*"))
         if p.is_file() and not {"target", "__pycache__"} & set(p.relative_to(HERE).parts)
     } - {"MANIFEST.sha256"}
     if present != set(listed):
