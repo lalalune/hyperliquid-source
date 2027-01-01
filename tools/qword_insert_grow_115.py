@@ -58,6 +58,8 @@ def _exact_shape(value, kind, name):
 
 def _exact_qword(value, name):
     """Read a native qword field/operand at exact integer width."""
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     if type(value) is not int:
         raise QwordInsertGrowError("%s must be an exact integer" % name)
     return value & QWORD_MASK
