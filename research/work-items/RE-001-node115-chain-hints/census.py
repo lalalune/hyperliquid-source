@@ -167,6 +167,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for r in records:
         require(r["source_body_sha256"] == r["target_body_sha256"], "mismatch")
+        require(r["half_stride"] in (104, 168, 264), "unknown half stride")
         role = ("Take over flattened slices" if r["half_stride"] == 104 else
                 "Chain over flattened hybrid maps")
         windows.append(dict(
