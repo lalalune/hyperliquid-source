@@ -74,13 +74,13 @@ def unwind(path, name, frame, image):
 
 
 def build(image, selected, deps, units, err_frame):
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         flags = ["--cfg","wide"] if selected[0]["start"] == 0x1da98f0 else []
         subprocess.run((RUST+str(units)).split()+flags+["-L", f"dependency={deps}", "--extern",
                        f"tikv_jemallocator={jem}", "carrier.rs", "--out-dir", tmp], cwd=HERE, check=True)
         funcs = {}
-        for obj in Path(tmp).glob("carrier.carrier.*.rcgu.o"):
+        for obj in sorted(Path(tmp).glob("carrier.carrier.*.rcgu.o")):
             for name, body, refs in LIB["read_object"](obj)[0]:
                 check(name not in funcs, "ambiguous definition")
                 funcs[name] = (obj, body, refs)
