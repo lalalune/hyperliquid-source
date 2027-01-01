@@ -3960,9 +3960,9 @@ def analyze(data):
             'direct_stores': [_hx(a) for a in stores],
             'memcpy_calls': [
                 {'site': _hx(a),
-                 'dst': _hx(d) if isinstance(d, int) else d,
-                 'src': _hx(s) if isinstance(s, int) else s,
-                 'size': _hx(n) if isinstance(n, int) else n}
+                 'dst': _hx(d) if (isinstance(d, int) and not isinstance(d, bool)) else d,
+                 'src': _hx(s) if (isinstance(s, int) and not isinstance(s, bool)) else s,
+                 'size': _hx(n) if (isinstance(n, int) and not isinstance(n, bool)) else n}
                 for a, d, s, n in got],
             'eight_fields_covered_by_direct_stores':
                 [_hx(f) for f in sorted(covered)]})
@@ -3975,9 +3975,9 @@ def analyze(data):
         raise AssertionError(
             f'helper_ca memcpy calls differ: {hgot!r} != {hwant!r}')
     fde_records['helper_ca']['memcpy_calls'] = [
-        {'site': _hx(a), 'dst': _hx(d) if isinstance(d, int) else d,
-         'src': _hx(s) if isinstance(s, int) else s,
-         'size': _hx(n) if isinstance(n, int) else n}
+        {'site': _hx(a), 'dst': _hx(d) if (isinstance(d, int) and not isinstance(d, bool)) else d,
+         'src': _hx(s) if (isinstance(s, int) and not isinstance(s, bool)) else s,
+         'size': _hx(n) if (isinstance(n, int) and not isinstance(n, bool)) else n}
         for a, d, s, n in hgot]
     # cb2 covers all eight fields with direct stores; the buffer FDEs
     # other than cb2 cover none of them.
