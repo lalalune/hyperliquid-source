@@ -12,6 +12,17 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _exact_index(container, index):
+    # rows[True] is rows[1] and rows[-1] is the last row, so
+    # a bool or negative index reads as the row it does not
+    # spell instead of refusing like any other out-of-range
+    # index. Indexes are exact non-negative integers.
+    if type(index) is not int or index < 0:
+        raise ValueError('index is not an exact non-negative integer')
+    return container[index]
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index
@@ -489,7 +500,7 @@ def _decimal_field(value):
 def _row_field(rows, label):
     if label not in rows:
         raise ValueError('missing table row: ' + label)
-    return rows[label]
+    return _exact_index(rows, label)
 
 
 def mapping(secs, va, size):
