@@ -66,8 +66,10 @@ def data(s):
 
 
 def branches(body):
-    return [(i.address, i.mnemonic, i.operands[0].imm) for i in decoder.disasm(body, 0)
-            if i.mnemonic.startswith("j") and i.mnemonic != "jmp"]
+    out = [(i.address, i.mnemonic, i.operands[0].imm) for i in decoder.disasm(body, 0)
+            if i.mnemonic.startswith("j") and i.mnemonic != "jmp" and i.operands]
+    check(len({a for a, _, _ in out}) == len(out), "duplicate branch address")
+    return out
 
 
 windows = [w for w in load_registry(".")["windows"] if w["target"] == "node115"]
