@@ -124,7 +124,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
                     "-Cllvm-args=-rotation-max-header-size=2", "-Csave-temps", "-Clinker=true","-Cllvm-args=-inline-cold-callsite-threshold=450","-Cllvm-args=-inlinecold-threshold=450",
                     "--out-dir", str(p), str(p / "probe.rs")], check=True)
     funcs = {}
-    for obj in p.glob("probe.probe.*rcgu.o"):
+    for obj in sorted(p.glob("probe.probe.*rcgu.o")):
         for k,(b,r) in extract(obj,"5Owner").items():
             if len(b)==186 and "drop_in_place" in k:
                 funcs[k]=b,r
