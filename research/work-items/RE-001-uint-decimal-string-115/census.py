@@ -41,8 +41,10 @@ def exec_segment(data):
     for i in range(e_phnum):
         off = e_phoff + i * e_phentsize
         (p_type, p_flags, p_offset, p_vaddr, _p_paddr, p_filesz,
-         _p_memsz, _p_align) = struct.unpack_from("<IIQQQQQQ", data, off)
+         p_memsz, _p_align) = struct.unpack_from("<IIQQQQQQ", data, off)
         if p_type == 1 and p_flags & 1:
+            if p_filesz > p_memsz:
+                raise ValueError("executable LOAD p_filesz exceeds p_memsz")
             return p_offset, p_vaddr, p_filesz
     raise SystemExit("no executable LOAD segment")
 
