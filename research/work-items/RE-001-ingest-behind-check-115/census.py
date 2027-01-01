@@ -49,10 +49,9 @@ def main():
         target = int(match.group(3), 16)
         for name, want in TARGETS.items():
             if target == want:
-                if match.group(2) == "call":
-                    calls[name].append(site)
-                else:
-                    jmps[name].append(site)
+                bucket = calls[name] if match.group(2) == "call" else jmps[name]
+                if site not in bucket:
+                    bucket.append(site)
     qwords = {}
     for name, want in TARGETS.items():
         needle = struct.pack("<Q", want)
