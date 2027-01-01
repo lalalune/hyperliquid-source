@@ -73,7 +73,7 @@ with patch.object(corpus, "paths", side_effect=with_extra), patch(
             for record, expected_success in cases:
                 with self.subTest(expected_success=expected_success):
                     with open(extra, "w") as output:
-                        json.dump(record, output)
+                        json.dump(record, output, sort_keys=True)
                     result = subprocess.run(
                         [sys.executable, "-c", script,
                          os.path.join(ROOT, "tools", "node115_lu_record_reset.py"), extra],
