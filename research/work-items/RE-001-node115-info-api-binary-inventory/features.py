@@ -63,7 +63,11 @@ class Binary:
 
     def containing(self, va):
         i = bisect.bisect_right(self.starts, va) - 1
-        return self.starts[i] if i >= 0 and va < self.rows[i].end else None
+        while i >= 0:
+            if va < self.rows[i].end:
+                return self.starts[i]
+            i -= 1
+        return None
 
     def _slots(self):
         """Pointers to functions in data. A slot belongs to the nearest object at or before it (512 bytes) that code refers to."""
