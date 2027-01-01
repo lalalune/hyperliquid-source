@@ -225,13 +225,13 @@ def register(image, stored):
             boundary_basis='Complete #115 .eh_frame FDE and rustc 1.95.0 STT_FUNC, every relocation destination checked',
             evidence=f'{REL}/records.json',
             relocations=dict(path=f'{REL}/records.json', pointer=['records', index, 'relocations'])))
-    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     index = json.loads(INDEX.read_text())
     if SHARD.relative_to(ROOT).as_posix() not in index['shards']:
         index['shards'].append(SHARD.relative_to(ROOT).as_posix())
     for name in ('records.json', 'bodies.bin'):
         index['evidence_sha256'][f'{REL}/{name}'] = digest((HERE / name).read_bytes())
-    INDEX.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
+    INDEX.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
 
 
 def main():
@@ -243,13 +243,13 @@ def main():
     document, bodies = HERE / 'records.json', HERE / 'bodies.bin'
     if args.build:
         found, data = build(args.build)
-        text = json.dumps(dict(target_sha256=SHA, records=found), indent=1) + '\n'
+        text = json.dumps(dict(target_sha256=SHA, records=found), indent=1, sort_keys=True) + '\n'
         if args.write:
             document.write_text(text)
             bodies.write_bytes(data)
         require(document.read_text() == text and bodies.read_bytes() == data, 'build differs from stored result')
     stored = json.loads(document.read_text())['records']
-    print(json.dumps(measure(image, stored, bodies.read_bytes())))
+    print(json.dumps(measure(image, stored, bodies.read_bytes()), sort_keys=True))
     sites = callers(image)
     require(sorted(sites) == sorted(CALLS), 'callers')
     require(all(name_loads(image)), 'guard name loads')
