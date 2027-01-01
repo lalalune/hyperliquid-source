@@ -37,6 +37,7 @@ def string_error(cpu):
 def release(cpu):
     r = cpu.regs
     require((r[x.RSI], r[x.RDX]) == (40, 0), "error release")
+    require(r[x.RDI] in cpu.errors, "unknown error release")
     cpu.errors.remove(r[x.RDI])
 
 
