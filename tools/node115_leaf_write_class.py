@@ -6,6 +6,25 @@ Byte reads only; the node binary is never executed. Coordinate rules:
 .rodata = VA as-is. Strict counts are mnemonic lines (address + bytes
 field + tab + mnemonic); objdump byte-continuation lines are excluded.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import glob
 import hashlib
@@ -77,7 +96,7 @@ def rel32_target(data, call_va):
 def parse_hex(s):
     if type(s) is str:
         try:
-            value = int(s.strip(), 16)
+            value = _strict_int_base16(s.strip())
         except ValueError:
             return None
     elif type(s) is int:
@@ -127,7 +146,7 @@ def main():
     mine = []
     for e in exhibits:
         name = e["name"]
-        a, b = int(e["range"][0], 16), int(e["range"][1], 16)
+        a, b = _strict_int_base16(e["range"][0]), _strict_int_base16(e["range"][1])
         raw = open(os.path.join(PACKET, name + ".hex"), "rb").read()
         check(f"{name} bytes", raw == data[a - 0x1000: a - 0x1000 + (b - a)] and len(raw) == b - a,
               f"len {len(raw)} want {b - a}")
@@ -211,10 +230,10 @@ def main():
         m = re.match(r"^\s*([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)", line)
         if m:
             # readelf zero-pads offsets/addends; compare as integers.
-            rela_map.setdefault(int(m.group(2), 16), []).append(int(m.group(1), 16))
+            rela_map.setdefault(_strict_int_base16(m.group(2)), []).append(_strict_int_base16(m.group(1)))
     for leaf, entry in cen["leaf_handler_direct_entries"].items():
-        h = int(entry["handler"], 16)
-        slot = int(entry["rela_slot"], 16)
+        h = _strict_int_base16(entry["handler"])
+        slot = _strict_int_base16(entry["rela_slot"])
         got = rela_map.get(h, [])
         check(f"{leaf} rela slot", got == [slot], f"got {[hex(g) for g in got]} want [{hex(slot)}]")
 
