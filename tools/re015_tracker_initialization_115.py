@@ -15,6 +15,24 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _exact_writerow(writer, row, method):
+    # writerow('ab') writes the cells a and b and
+    # writerows(['ab']) writes one such row, so a text
+    # spelling reads as the row it does not hold instead
+    # of refusing like any other non-row.
+    if method == 'writerow':
+        if type(row) in (str, bytes, bytearray, dict, set, frozenset):
+            raise TypeError('row is not a list of cells')
+    else:
+        if type(row) in (str, bytes, bytearray, dict, set, frozenset):
+            raise TypeError('rows are not a list of rows')
+        for item in row:
+            if type(item) in (str, bytes, bytearray, dict, set, frozenset):
+                raise TypeError('row is not a list of cells')
+    return getattr(writer, method)(row)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index  # noqa: E402
@@ -583,7 +601,7 @@ def tracker_route(image, regular, timestamp_tag, read_word, path_word, write_res
 def csv_bytes(header, rows):
     out = io.StringIO(newline='')
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
-    writer.writerow(header)
+    _exact_writerow(writer, header, 'writerow')
     writer.writerows(rows)
     return out.getvalue().encode('utf-8')
 
