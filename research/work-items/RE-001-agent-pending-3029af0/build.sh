@@ -1,6 +1,10 @@
 #!/bin/bash
 # Reuse the locked dependencies of a completed RE-001-agent-seq-180fd00 build.
 set -eu
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 D=research/work-items/RE-001-agent-seq-180fd00
 root=work/$1
 lib=$root/x86_64-unknown-linux-gnu/release/deps
