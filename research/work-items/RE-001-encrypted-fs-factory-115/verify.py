@@ -45,7 +45,7 @@ def sections(data: bytes):
 
 def read_va(data: bytes, secs, va: int, n: int) -> bytes:
     for addr, offset, size in secs:
-        if addr <= va < addr + size:
+        if n >= 0 and addr <= va and va + n <= addr + size:
             return data[offset + va - addr: offset + va - addr + n]
     raise ValueError(f"no section contains {va:#x}")
 
