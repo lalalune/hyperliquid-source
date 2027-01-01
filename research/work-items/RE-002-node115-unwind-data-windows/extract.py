@@ -26,6 +26,10 @@ import sys
 import tempfile
 import time
 
+
+def _raise_walk_error(error):
+    raise error
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -168,7 +172,7 @@ CAP = int(float(os.environ.get('TARGET_CAP_GB', '1.5')) * 2**30)
 def size_of(folder):
     """Bytes under folder."""
     total = 0
-    for base, _, files in os.walk(folder):
+    for base, _, files in os.walk(folder, onerror=_raise_walk_error):
         for name in files:
             try:
                 total += os.lstat(os.path.join(base, name)).st_size
