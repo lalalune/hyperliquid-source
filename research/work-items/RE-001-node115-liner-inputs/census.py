@@ -174,6 +174,7 @@ def build_delta(records,bodies_sha,census_sha):
     windows=[]
     for j,(a,r,title) in enumerate(zip((OWN,ROT),records,('owned text with LF','rotating byte slice'),strict=True)):
         assert a==r['start'] and r['end']-a==(167,486)[j]
+        assert r['source_offset']>=0, 'negative source offset'
         windows.append(dict(id=WINDOW_PREFIX+f'{a:x}',component='foundation',target='node115',
             label=f'Liner {title} ({a:#x})',start=a,end=r['end'],target_body_sha256=r['target_body_sha256'],
             source_kind='first-party clean-room rebuild',evidence=ev,
