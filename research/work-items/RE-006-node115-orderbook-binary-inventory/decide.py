@@ -315,8 +315,8 @@ def write(reg=None):
         (HERE / name).write_text(t)
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     s = {'registry_commit': head} | summarize(rows)
-    (HERE / 'summary.json').write_text(json.dumps(s, indent=1) + '\n')
-    print(json.dumps(s, indent=1))
+    (HERE / 'summary.json').write_text(json.dumps(s, indent=1, sort_keys=True) + '\n')
+    print(json.dumps(s, indent=1, sort_keys=True))
 
 
 if __name__ == '__main__':
