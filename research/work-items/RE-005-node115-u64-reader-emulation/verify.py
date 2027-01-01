@@ -221,7 +221,7 @@ def main():
     result = {"target_sha256": x.SHA256, "bodies": coverage, "controls": controls,
               "rows": {"path": str(ROWS.relative_to(ROOT)), "count": len(lines),
                        "sha256": hashlib.sha256(table.encode()).hexdigest()}}
-    text = json.dumps(result, indent=1) + "\n"
+    text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if write:
         ROWS.write_text(table)
         RESULT.write_text(text)
