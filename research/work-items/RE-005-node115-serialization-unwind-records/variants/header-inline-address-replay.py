@@ -122,7 +122,7 @@ def main():
     three['controls'](t, row, b)
     print('rejected 1697 bit flips, truncation, changed CFA, extent, LSDA, tag and cleanup redirect')
     blob = b+bad
-    for name, content in [('records.json', (json.dumps(report, indent=2)+'\n').encode()), ('bodies.bin', blob)]:
+    for name, content in [('records.json', (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', blob)]:
         if args.write:
             (HERE/name).write_bytes(content)
         check((HERE/name).read_bytes() == content, name+' drift')
