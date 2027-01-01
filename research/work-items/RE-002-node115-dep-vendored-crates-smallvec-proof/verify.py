@@ -13,6 +13,16 @@ import capstone as cs
 import elftools
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     raise RuntimeError("run without -O")
 
@@ -203,10 +213,10 @@ with open("work/index/node-115-fde.tsv") as index:
     fdes = {int(r["start_va"], 16): r for r in csv.DictReader(index, delimiter="\t")
             if int(r["start_va"], 16) in wanted}
 with open("research/catalogue/byte-coverage.json") as catalogue:
-    registry = {r["start"]: r for r in json.load(catalogue)["windows"]
+    registry = {r["start"]: r for r in json.load(catalogue, object_pairs_hook=_strict_object_pairs_262_2234)["windows"]
                 if r["target"] == "node115" and r["start"] in wanted}
 with open("research/byte-windows/dep-vendored-crates-01.json") as rows:
-    linked = {r["start"]: r["source"] for r in json.load(rows)["windows"]
+    linked = {r["start"]: r["source"] for r in json.load(rows, object_pairs_hook=_strict_object_pairs_262_2234)["windows"]
               if r["start"] in CALLERS.values()}
 WORK.mkdir(exist_ok=True)
 for version in PINS:
