@@ -207,7 +207,7 @@ def main():
               f"{len(rows)} bindings, {count} corruptions rejected")
     report = dict(node_sha256=SHA, caller_0x2c24420=caller.hex(), records=records)
     for name, data in [("setter.bin", built[SET][0]), ("probe.bin", built[FIND][0]),
-                       ("records.json", (json.dumps(report, indent=2) + "\n").encode())]:
+                       ("records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode())]:
         path = HERE / name
         if sys.argv[1:] == ["--write"]:
             path.write_bytes(data)
