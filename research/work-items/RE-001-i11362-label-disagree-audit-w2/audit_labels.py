@@ -236,7 +236,7 @@ def compute(commit):
             for r in rows if r[9] == "mislabel-callee-variant-table"
         ],
     }
-    files["summary.json"] = json.dumps(summary, indent=2) + "\n"
+    files["summary.json"] = json.dumps(summary, indent=2, sort_keys=True) + "\n"
     return files, summary
 
 
@@ -336,7 +336,7 @@ def main():
                 raise SystemExit(f"{name}: recomputed output differs")
         else:
             (PACKET / name).write_text(text)
-    print(json.dumps(summary, indent=2))
+    print(json.dumps(summary, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
