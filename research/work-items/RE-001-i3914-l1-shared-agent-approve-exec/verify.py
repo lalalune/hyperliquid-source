@@ -140,7 +140,9 @@ MAX_DAY = 95745399          # CE day of 262142-12-31, chrono's last date
 def after_six(day, sec, nanos):
     """Six seconds later, a leap second consumed, None past the last date."""
     total = sec + 6
-    nanos = nanos - 10**9 if nanos >= 10**9 else nanos
+    if nanos >= 10**9:
+        carry, nanos = divmod(nanos - 10**9, 10**9)
+        total += carry
     day += total // 86400
     if day > MAX_DAY:
         return None
