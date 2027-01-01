@@ -5,6 +5,7 @@ import decimal_scaled_u64 as cpu
 TARGET=ROOT/'artifacts/node/115/hl-node';SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 STATE=cpu.INPUT;LOW=STATE+0x1000;TARGET_WORD=LOW+8
 def _pinned(name,expected):
+ if type(name) is not str:raise ValueError('pinned constant name is not exact text')
  # SHA is the node #115 digest and STATE/LOW/TARGET_WORD the
  # pinned state layout: rebound, the range verdict spelled
  # another binary or the target word aliased the lower word;
