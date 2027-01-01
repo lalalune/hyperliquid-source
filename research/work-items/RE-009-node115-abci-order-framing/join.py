@@ -34,13 +34,13 @@ def build(v, src):
            "-Ccodegen-units=3", "-Clto=thin", "-Coverflow-checks=yes",
            "-Cllvm-args=-threads=2", "-Cllvm-args=-gvn-max-num-insns=2", "-L", f"dependency={deps}"]
     for lib in ("tikv_jemallocator", "bytes", "anyhow", "serde_json", "rmp_serde"):
-        path, = deps.glob(f"lib{lib}-*.rlib")
+        path, = sorted(deps.glob(f"lib{lib}-*.rlib"))
         cmd.extend(["--extern", f"{lib}={path}"])
     with tempfile.TemporaryDirectory(dir=OUT) as tmp:
         folder = Path(tmp)
         (folder / "main.rs").write_text(src)
         subprocess.run([*cmd, "main.rs"], cwd=tmp, check=True)
-        files = list(folder.glob("node115_error_drop.node115_error_drop.*.rcgu.o"))
+        files = list(sorted(folder.glob("node115_error_drop.node115_error_drop.*.rcgu.o")))
         drops = v["extract"](files)
         objects = [uw.Object(f.read_bytes()) for f in files]
         (obj, sec, pos, n), = [(o, sec, pos, n) for o in objects for names,sec,pos,n in o.functions()
