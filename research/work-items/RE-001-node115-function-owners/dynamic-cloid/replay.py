@@ -26,7 +26,7 @@ print("target", target.hex())
 
 
 def compiled(directory):
-    paths = Path(directory).glob("target/x86_64-unknown-linux-gnu/release/deps/alt*.alt*rcgu.o")
+    paths = sorted(Path(directory).glob("target/x86_64-unknown-linux-gnu/release/deps/alt*.alt*rcgu.o"))
     objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in paths]
     (obj, sym), = [(o, s) for o in objects for s in o.get_section_by_name(".symtab").iter_symbols()
                    if "7dynamic17" in s.name and s["st_info"]["type"] == "STT_FUNC" and s["st_size"]]
