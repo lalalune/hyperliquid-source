@@ -105,6 +105,8 @@ def join_lock(rows):
     result, joins, index = [], [], 0
     while index < len(rows):
         pc, raw = rows[index]
+        if not raw:
+            raise ValueError('Empty instruction row')
         index += 1
         if raw == b'\xf0':
             tail = LOCKS.get(pc)
