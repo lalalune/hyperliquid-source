@@ -178,6 +178,8 @@ def _mul128_fold64(a, b):
 
 
 def _xxh3_avalanche(h):
+    if type(h) is bool:
+        raise TypeError('numeric field is not an exact integer')
     h &= M64
     h ^= h >> 37
     h = (h * AVALANCHE_MULT) & M64
