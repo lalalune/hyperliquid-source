@@ -302,6 +302,8 @@ def build_delta(records, bodies_sha, census_sha):
         if r["start"] not in REGISTER:
             continue
         check(r["relocation_qualified"], "unqualified")
+        if r["source_offset"] < 0:
+            raise ValueError("negative source offset: %r" % (r["source_offset"],))
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
                             label="alloc Vec IntoIter Drop over 56-byte nested map rows with 88-byte callback pairs",
                             component="foundation", dependency="rust-alloc", target="node115", start=r["start"], end=r["end"],
