@@ -74,4 +74,4 @@ for name in ('windows.json', 'windows-dependency.json'):
     print(name)
     for k, v in summary.items():
         print('  %-50s %s' % (k, v))
-(PACKET / 'rule-h-audit.json').write_text(json.dumps(out, indent=1) + '\n')
+(PACKET / 'rule-h-audit.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
