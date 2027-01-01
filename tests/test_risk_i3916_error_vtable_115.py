@@ -43,17 +43,17 @@ class RiskErrorVtable115(unittest.TestCase):
         ours = json.loads((PACKET / "ours.json").read_text())["default"]
         node = vt.Node()
         self.assertTrue(vt.compare(node, ours, []))
-        bad = json.loads(json.dumps(ours))
+        bad = json.loads(json.dumps(ours, sort_keys=True))
         b = bytearray(bytes.fromhex(bad["vtable"]["bytes"]))
         b[8:16] = struct.pack("<Q", 104)
         bad["vtable"]["bytes"] = b.hex()
         self.assertFalse(vt.compare(node, bad, []))
-        bad = json.loads(json.dumps(ours))
+        bad = json.loads(json.dumps(ours, sort_keys=True))
         body = bytearray(bytes.fromhex(bad["fmt"]["body"]))
         body[0] ^= 1
         bad["fmt"]["body"] = body.hex()
         self.assertFalse(vt.compare(node, bad, []))
-        bad = json.loads(json.dumps(ours))
+        bad = json.loads(json.dumps(ours, sort_keys=True))
         bad["vtable"]["relocations"] = bad["vtable"]["relocations"][:1]
         self.assertFalse(vt.compare(node, bad, []))
         self.assertFalse(vt.compare(node, json.loads((PACKET / "ours.json").read_text())["align8"], []))
