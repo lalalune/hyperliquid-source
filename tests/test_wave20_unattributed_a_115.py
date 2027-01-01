@@ -162,7 +162,7 @@ class TestWave20UnattributedA115(unittest.TestCase):
 
     def test_harness_set_and_no_personal_paths(self):
         hmap = self.mod.harness_map()
-        on_disk = {p.name for p in (PACKET / 'harness').iterdir() if p.is_dir()}
+        on_disk = {p.name for p in sorted((PACKET / 'harness').iterdir()) if p.is_dir()}
         self.assertEqual(on_disk, set(hmap))
         used = {r['harness'] for r in self.doc['records']}
         self.assertLessEqual(used, set(hmap))
