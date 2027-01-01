@@ -76,6 +76,8 @@ def parse_row(r: dict):
     elif sz is None and 'end' in r:
         e = int(r['end'], 16) if isinstance(r['end'], str) else r['end']
         sz = e - v
+    if sz is None or int(sz) <= 0:
+        raise ValueError(f'window at {v!r} has non-positive size {sz!r}')
     return int(v), int(v) + int(sz), int(sz), r['component'], r.get('label', f"0x{int(v):x}")
 
 
