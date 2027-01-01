@@ -34,7 +34,10 @@ FDE_RANGES = [
 
 
 def normalize(text):
-    return text.replace("work/hl-node-115.bin", "hl-node-115.bin")
+    return "".join(
+        "hl-node-115.bin" + ln[len("work/hl-node-115.bin"):]
+        if ln.startswith("work/hl-node-115.bin:") else ln
+        for ln in text.splitlines(True))
 
 
 def main():
