@@ -89,7 +89,7 @@ def fields_for(addr):
 def negative(image, directory, data):
     addr = RMP
     size, mask = CASES[addr][0], fields_for(addr)
-    defaults = [x for p in (directory / 'sink').glob('twap.*.o')
+    defaults = [x for p in sorted((directory / 'sink').glob('twap.*.o'))
                 for name, x, refs in R.read_object(p)[0]
                 if 'twap..Twap$u20$as$u20$serde_core..de..Deserialize' in name
                 and 'serde_json..error..Error' in refs[-1][1][1]]
@@ -109,7 +109,7 @@ def negative(image, directory, data):
     diff = result['non_relocation_difference_offsets']
     require(not result['relocation_qualified'] and len(diff) == 25, 'field order control')
     print('declaration order', R.digest(x), result)
-    required = {name: (body, fields) for p in (directory / 'required').glob('twap.*.o')
+    required = {name: (body, fields) for p in sorted((directory / 'required').glob('twap.*.o'))
                 for name, body, fields in R.read_object(p)[0]}
     (body, fields), = [(body, fields) for name, (body, fields) in required.items()
                        if 'twap..Twap$u20$as$u20$serde_core..de..Deserialize' in name
