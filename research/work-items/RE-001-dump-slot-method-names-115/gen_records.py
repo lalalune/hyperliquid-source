@@ -421,7 +421,7 @@ def main():
     }
 
     (HERE / "records.json").write_text(
-        json.dumps(records, indent=1, ensure_ascii=False) + "\n")
+        json.dumps(records, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
     print("wrote records.json")
     return 0
 
