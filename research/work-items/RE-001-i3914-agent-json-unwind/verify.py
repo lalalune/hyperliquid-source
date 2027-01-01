@@ -74,7 +74,7 @@ def extract(folder, target):
     record = EX["records"]([obj.data], {EX["compare"].digest(frame): [START]}, target)[START]
     # Symbol disambiguators and the LSDA section name vary between builds.
     # Keep the original relocation names in the first build's record.
-    return {"target": DIGEST, "body_sha256": digest(body), "fields": keys, "frame": json.loads(json.dumps(record))}
+    return {"target": DIGEST, "body_sha256": digest(body), "fields": keys, "frame": json.loads(json.dumps(record, sort_keys=True))}
 
 
 def compare_builds(a, b):
@@ -139,7 +139,7 @@ def outputs(row, target, layout):
     shard = dict(schema_version=1, windows=[], data_windows=windows)
     result = "start\tbytes\tresult\trecord\tfde_bytes\tlsda_bytes\n"
     result += f"0x{START:x}\t{len(code)}\tequal\t{row['frame']['record']}\t84\t436\n"
-    return {SHARD: (json.dumps(shard, indent=2) + "\n").encode(),
+    return {SHARD: (json.dumps(shard, indent=2, sort_keys=True) + "\n").encode(),
             HERE / "data.bin": bytes(blob), HERE / "results.tsv": result.encode()}
 
 
@@ -155,7 +155,7 @@ def controls(row, target, layout):
         else:
             raise ValueError("accepted a changed displacement")
     for key, at in (("fde", 22), ("lsda", 9), ("cie", 12)):
-        altered = json.loads(json.dumps(row))
+        altered = json.loads(json.dumps(row, sort_keys=True))
         blob = bytearray.fromhex(altered["frame"][key])
         blob[at] ^= 1
         altered["frame"][key] = blob.hex()
@@ -184,7 +184,7 @@ def main():
         compare_builds(a, b)
         print("two builds match the 11895-byte unlinked reader, 196 fields and unwind record")
         if args.write:
-            path.write_text(json.dumps(a, indent=2) + "\n")
+            path.write_text(json.dumps(a, indent=2, sort_keys=True) + "\n")
         else:
             compare_builds(a, json.loads(path.read_bytes()))
     else:
