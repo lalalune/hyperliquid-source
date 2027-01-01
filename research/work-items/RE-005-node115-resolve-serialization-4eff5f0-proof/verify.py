@@ -288,7 +288,7 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 result = dict(target=digest, start=hex(base), fde=hex(fde[base]), size=len(raw),
               symbol=sec.name[6:], object_sha256=sha(raw), target_body_sha256=sha(original),
               unplaced_hex=raw.hex(), relocations=records)
-report = json.dumps(result, indent=2)+'\n'
+report = json.dumps(result, indent=2, sort_keys=True)+'\n'
 if sys.argv[1:] == ['--record']:
     (packet/'caller.json').write_text(report)
 assert (packet/'caller.json').read_text() == report
