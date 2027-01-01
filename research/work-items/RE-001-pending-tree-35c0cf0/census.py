@@ -144,6 +144,8 @@ def analyse(node, path):
 def build_delta(records, bodies_sha, census_sha):
     r = records[0]
     require(r["start"] == LOWER and r["comparison"]["relocation_qualified"], "lower bound")
+    if r["source_offset"] < 0:
+        raise ValueError('pending-tree source_offset is negative: ' + str(r["source_offset"]))
     path = HERE.relative_to(ROOT).as_posix()
     binary, evidence = path + "/bodies.bin", path + "/census.json"
     window = dict(
