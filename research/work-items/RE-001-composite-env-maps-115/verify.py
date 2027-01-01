@@ -73,8 +73,8 @@ def main():
               if p.is_file() and p.name not in ("MANIFEST.sha256", "__pycache__")}
     if listed != actual:
         ok = False
-        print(f"  manifest set != dir set: extra={listed - actual} "
-              f"missing={actual - listed}")
+        print(f"  manifest set != dir set: extra={sorted(listed - actual)} "
+              f"missing={sorted(actual - listed)}")
     check("MANIFEST.sha256", ok, f"{len(manifest)} files")
 
     # 3. Excerpts byte-identical to fresh objdump.
