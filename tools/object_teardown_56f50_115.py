@@ -210,6 +210,8 @@ def _reset_buffer(field, buf, ops):
 
 
 def _free_buffer(field, buf, ops):
+    if ops is not None and type(ops) is not list:
+        raise TypeError('record is not a list of rows')
     begin, _end_differs, size = buf
     if begin:
         ops.append(("free_buffer", field, size))
