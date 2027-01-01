@@ -311,7 +311,7 @@ def main():
         counts[key] = counts.get(key, 0) + 1
     records["census"]["counts"] = counts
     (PACKET / "records.json").write_text(
-        json.dumps(records, indent=1) + "\n")
+        json.dumps(records, indent=1, sort_keys=True) + "\n")
     print("wrote records.json (%d consumer sites, %d census rows)"
           % (len(records["consumer_sites"]), len(rows)))
 
