@@ -481,7 +481,7 @@ def generate():
     data = TARGET.read_bytes()
     records = build_records(data)
     PACKET.mkdir(parents=True, exist_ok=True)
-    RECORDS.write_text(canonical(records))
+    RECORDS.write_text(canonical(records), encoding="utf-8")
     print('wrote', RECORDS)
 
 
