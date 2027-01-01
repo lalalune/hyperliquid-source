@@ -33,6 +33,25 @@ streams plus table-offset equality.  The two gates are
 hash- and pin-pinned only.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import re
@@ -366,7 +385,7 @@ def owners(data):
     extents = {(f['start'], f['end']): f for f in fdes}
     records = {}
     for role, (start, end, digest) in OWNERS.items():
-        start, end = int(start, 16), int(end, 16)
+        start, end = _strict_int_base16(start), _strict_int_base16(end)
         check((start, end) in extents, f'missing FDE {role}')
         offset, body = read(start, data, end - start)
         check(sha(body) == digest, f'body hash mismatch {role}')
@@ -374,7 +393,7 @@ def owners(data):
             fva = extents[(start, end)][kind]
             size = struct.unpack('<I', read(fva, data, 4)[1])[0] + 4
             want = FRAMES[role][kind]
-            check(int(want['va'], 16) == fva and
+            check(_strict_int_base16(want['va']) == fva and
                   read(fva, data, size)[1].hex() == want['bytes_hex'],
                   f'frame mismatch {role} {kind}')
         records[role] = {
@@ -398,7 +417,7 @@ def frame_lines(data):
         Path(name).unlink()
     wanted = []
     for start, end, _ in OWNERS.values():
-        needle = (f'pc={int(start, 16):016x}..{int(end, 16):016x}')
+        needle = (f'pc={_strict_int_base16(start):016x}..{_strict_int_base16(end):016x}')
         wanted += [ln for ln in text.splitlines() if needle in ln]
     check(len(wanted) == len(OWNERS), 'owner frame lines missing')
     return [line + '\n' for line in wanted]
@@ -456,15 +475,15 @@ def slots_census(data):
     entries = rela_entries(data)
     records = {}
     for slot, want in SLOTS.items():
-        off = int(slot, 16)
+        off = _strict_int_base16(slot)
         check(off in entries, f'slot {slot} has no relocation')
         typ, _, addend = entries[off]
         check(typ == 8, f'slot {slot} is not R_X86_64_RELATIVE')
-        check(addend == int(want, 16),
+        check(addend == _strict_int_base16(want),
               f'slot {slot} resolves to {hex(addend)}, want {want}')
         records[slot] = {'relocation_type': typ, 'addend': want}
     for slot, want in SYMBOL_SLOTS.items():
-        off = int(slot, 16)
+        off = _strict_int_base16(slot)
         check(off in entries, f'slot {slot} has no relocation')
         typ, sym_index, _ = entries[off]
         name = dynsym_name(data, sym_index)
@@ -475,13 +494,13 @@ def slots_census(data):
         off = VTABLE_B + 8 * i
         check(off in entries, f'vtable entry {i} has no relocation')
         typ, _, addend = entries[off]
-        check(typ == 8 and addend == int(want, 16),
+        check(typ == 8 and addend == _strict_int_base16(want),
               f'vtable entry {i} resolves to {hex(addend)}')
         vt[hex(8 * i)] = want
     records['vtable_b'] = {'base': hex(VTABLE_B), 'entries': vt}
     statics = {}
     for va, packed in LU_STATICS.items():
-        off = int(va, 16)
+        off = _strict_int_base16(va)
         check(off in entries, f'lustatic {va} has no relocation')
         typ, _, addend = entries[off]
         check(typ == 8 and addend == LU_FILE_VA,
@@ -490,7 +509,7 @@ def slots_census(data):
         packed_q = struct.unpack(
             '<Q', read(off + 16, data, 8)[1])[0]
         check(len_q == 0xE, f'lustatic {va} len {len_q}')
-        check(packed_q == int(packed, 16),
+        check(packed_q == _strict_int_base16(packed),
               f'lustatic {va} packed {hex(packed_q)}')
         statics[va] = {'file': hex(LU_FILE_VA), 'len': '0xe',
                        'packed': packed}
@@ -514,8 +533,8 @@ def table_entries(data, base, lo, hi, count=4):
 def tables_census(data):
     records = {}
     for role, specs in TABLES.items():
-        lo = int(OWNERS[role][0], 16)
-        hi = int(OWNERS[role][1], 16)
+        lo = _strict_int_base16(OWNERS[role][0])
+        hi = _strict_int_base16(OWNERS[role][1])
         per = {}
         for name, base, want in specs:
             got = table_entries(data, base, lo, hi)
@@ -556,11 +575,11 @@ def gate_census(data):
         m = _LINE.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = _strict_int_base16(m.group(1)), m.group(2).strip()
         mm = re.search(r'0x([0-9a-f]+)\(%rbx\)', ins)
         if not mm:
             continue
-        off = int(mm.group(1), 16)
+        off = _strict_int_base16(mm.group(1))
         if not (0x120 <= off < 0x1F0):
             continue
         key = hex(off)
@@ -623,16 +642,16 @@ def clone_equivalence(data):
 def pins_census(data):
     records = {'calls': {}, 'bytes': {}}
     for site, want in CALL_PINS.items():
-        va = int(site, 16)
+        va = _strict_int_base16(site)
         _, raw = read(va, data, 5)
         check(raw[0] == 0xE8, f'pin {site} is not a direct call')
         rel = struct.unpack('<i', raw[1:])[0]
         got = va + 5 + rel
-        check(got == int(want, 16),
+        check(got == _strict_int_base16(want),
               f'call pin {site} -> {hex(got)}, want {want}')
         records['calls'][site] = want
     for site, want in BYTE_PINS.items():
-        va = int(site, 16)
+        va = _strict_int_base16(site)
         _, raw = read(va, data, len(bytes.fromhex(want)))
         check(raw.hex() == want, f'byte pin {site} mismatch')
         records['bytes'][site] = want
@@ -679,7 +698,7 @@ def strings_census(data):
     records['spawn_fmt'] = {'va': '0x431a60', 'bytes_hex': sp.hex()}
     doubles = {}
     for va, want in DOUBLES.items():
-        _, raw = read(int(va, 16), data, 8)
+        _, raw = read(_strict_int_base16(va), data, 8)
         val = struct.unpack('<d', raw)[0]
         if want == 'inf':
             check(val == float('inf'), f'double {va} not +inf')
