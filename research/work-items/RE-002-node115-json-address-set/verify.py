@@ -121,7 +121,7 @@ def recompile(t, write):
         function = build()
         recs, blob = fp.records(t, [WINDOW], lambda _: function)
         if write and i == 0:
-            (HERE / "records.json").write_text(json.dumps(v.document(recs, blob), indent=1) + "\n")
+            (HERE / "records.json").write_text(json.dumps(v.document(recs, blob), indent=1, sort_keys=True) + "\n")
             (HERE / "bodies.bin").write_bytes(blob)
         old = json.loads((HERE / "records.json").read_text())
         fp.check(same_record(v.document(recs, blob), old), "record changed")
