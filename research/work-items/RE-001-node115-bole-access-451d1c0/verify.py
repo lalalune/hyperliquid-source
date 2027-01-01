@@ -235,7 +235,7 @@ def main():
         )
         for r in rows:
             print(f"  +{r['offset']:#05x} -> {r['target_destination']:#x} {r['check']}")
-    inputs = sorted(p for p in (HERE / 'harness').rglob('*') if p.is_file())
+    inputs = sorted(p for p in sorted((HERE / 'harness').rglob('*')) if p.is_file())
     doc = json.dumps(
         dict(
             node_sha256=SHA,
