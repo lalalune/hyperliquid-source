@@ -878,7 +878,7 @@ def main():
     if args.command == 'generate':
         PACKET_DIR.mkdir(parents=True, exist_ok=True)
         for name, text in files.items():
-            (PACKET_DIR / name).write_text(text)
+            (PACKET_DIR / name).write_text(text, encoding="utf-8")
         print('generated', len(files), 'files in', PACKET_DIR)
     else:
         bad = []
