@@ -189,6 +189,8 @@ def main():
     import hashlib as _h
     for line in manifest:
         digest, name = line.split("  ", 1)
+        if name != Path(name).name:
+            return fail("manifest path escapes packet: %s" % name)
         if _h.sha256((PACKET_DIR / name).read_bytes()).hexdigest() != digest:
             return fail("manifest mismatch for %s" % name)
     for start, stop, name in WINDOWS:
