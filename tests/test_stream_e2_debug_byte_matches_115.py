@@ -56,14 +56,14 @@ class TestStreamE2DebugByteMatches115(unittest.TestCase):
                                "0x10f": {"size": 17, "sha256": hashlib.sha256(b"\0").hexdigest()},
                                "0x200": {"size": 17, "sha256": "0" * 64}}}):
                 with self.subTest(packet=packet):
-                    peer.write_text(json.dumps(packet), encoding="utf-8")
+                    peer.write_text(json.dumps(packet, sort_keys=True), encoding="utf-8")
                     with self.assertRaisesRegex(AssertionError, "overlap.*peer"):
                         verifier.check_disjointness(own, {})
             for packet in ({"windows": 2, "records": [row]}, {"windows": 0, "rows": [row]},
                            {"windows": 1}, {"windows": 1, "rows": {}}, {"windows": 2, "window": row},
                            {"windows": 2, "0x10f": {"length": 17}},
                            {"windows": 1, "target_hex": "00", "frames": {"0x10f": {"size": 17, "sha256": "0" * 64}}}):
-                peer.write_text(json.dumps(packet), encoding="utf-8")
+                peer.write_text(json.dumps(packet, sort_keys=True), encoding="utf-8")
                 with self.assertRaisesRegex(ValueError, "window count"):
                     verifier.check_disjointness(own, {})
 
@@ -82,8 +82,8 @@ class TestStreamE2DebugByteMatches115(unittest.TestCase):
             peer.parent.mkdir(parents=True)
 
             def check(registered, measured):
-                verifier.BYTE_WINDOWS_PATH.write_text(json.dumps({"schema_version": 1, "windows": registered}))
-                peer.write_text(json.dumps([measured]))
+                verifier.BYTE_WINDOWS_PATH.write_text(json.dumps({"schema_version": 1, "windows": registered}, sort_keys=True))
+                peer.write_text(json.dumps([measured], sort_keys=True))
                 verifier.check_disjointness(own, {})
 
             check([row], again)
@@ -114,8 +114,8 @@ class TestStreamE2DebugByteMatches115(unittest.TestCase):
                 verifier.BYTE_WINDOWS_PATH = Path(tmp) / "research/byte-windows.json"
                 peer = Path(tmp) / "research/work-items" / packet / "records.json"
                 peer.parent.mkdir(parents=True)
-                verifier.BYTE_WINDOWS_PATH.write_text(json.dumps({"schema_version": 1, "windows": [row]}))
-                peer.write_text(json.dumps([measured]))
+                verifier.BYTE_WINDOWS_PATH.write_text(json.dumps({"schema_version": 1, "windows": [row]}, sort_keys=True))
+                peer.write_text(json.dumps([measured], sort_keys=True))
                 if refused:
                     with self.assertRaisesRegex(AssertionError, "overlap.*" + packet):
                         verifier.check_disjointness(own, {})
@@ -144,7 +144,7 @@ class TestStreamE2DebugByteMatches115(unittest.TestCase):
                 def matches(position=i, evidence=raw, registration=owner, **fields):
                     report = json.loads(evidence)
                     report["records"][i].update(fields)
-                    evidence = json.dumps(report).encode() if fields else evidence
+                    evidence = json.dumps(report, sort_keys=True).encode() if fields else evidence
                     return v.same_table_placement(row, built, peer, position, report, evidence, registration, db)
 
                 with self.subTest(packet=packet, start=hex(start)):
