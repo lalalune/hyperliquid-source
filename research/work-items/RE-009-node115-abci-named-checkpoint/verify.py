@@ -54,7 +54,7 @@ def fields(name):
     values = {}
     for g in GROUPS:
         with (folder(g) / "replay.tsv").open() as f:
-            for row in csv.reader(f, delimiter="\t"):
+            for row in csv.reader(f, delimiter="\t", strict=True):
                 if row[0] != name:
                     continue
                 k = row[1], int(row[2])
