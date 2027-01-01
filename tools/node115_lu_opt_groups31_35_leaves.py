@@ -9,6 +9,28 @@ Two leaf shapes: "value" leaves (the #261 contract skeleton: write -> 1,
 exact-length read stores value -> 0, short read -> 0x16) and "stub" leaves
 (endbr64; mov $0x2,%eax; ret — return 2 unconditionally, touch nothing).
 """
+
+
+def _strict_manifest_path(base, rel):
+    """Resolve a MANIFEST entry under base, refusing escapes from the repo.
+
+    os.path.join silently discards base for an absolute entry, and
+    normpath(join(base, rel)) happily collapses ".." components past
+    the packet and the repo root, so a MANIFEST line naming an
+    absolute path or ../../../../etc/passwd hash-verifies that outside
+    file instead of a packet/repo file. Entries may reach the repo
+    root three parents above the packet (../../../tools/..., the
+    recorded manifest shape) but no further, and never be absolute.
+    """
+    if os.path.isabs(rel):
+        raise ValueError("MANIFEST entry is absolute: %r" % (rel,))
+    base_abs = os.path.abspath(base)
+    root = os.path.normpath(os.path.join(base_abs, "..", "..", ".."))
+    full = os.path.normpath(os.path.join(base_abs, rel))
+    if os.path.commonpath([full, root]) != root:
+        raise ValueError("MANIFEST entry escapes the repo: %r" % (rel,))
+    return full
+
 import hashlib
 import json
 import os
@@ -373,7 +395,7 @@ def main():
     ok(len(man) == 15, "MANIFEST entries %d != 15" % len(man))
     for line in man:
         h, path = line.split("  ", 1)
-        full = os.path.normpath(os.path.join(PACKET, path))
+        full = _strict_manifest_path(PACKET, path)
         if not os.path.exists(full):
             ok(False, "MANIFEST file missing %s" % path)
             continue
