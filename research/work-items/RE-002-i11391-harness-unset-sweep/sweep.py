@@ -118,7 +118,7 @@ def main(argv):
             except Exception as e:  # recorded, not hidden
                 doc[v] = None
                 doc["error_" + v] = str(e)[-1500:]
-        f.write_text(json.dumps(doc, indent=0) + "\n")
+        f.write_text(json.dumps(doc, indent=0, sort_keys=True) + "\n")
         x, sets = set(doc["as_is"] or ()), {v: set(doc[v] or ()) for v in VARIANTS[1:]}
         print(f"{n}: {len(x)} as it is;", "; ".join(f"{v} {len(y)}: {len(x - y)} lost, {len(y - x)} new" for v, y in sets.items()),
               f"{time.time() - t:.0f} s", *(k for k in doc if k.startswith("error")), flush=True)
