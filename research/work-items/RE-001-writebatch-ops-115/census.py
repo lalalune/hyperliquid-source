@@ -93,6 +93,10 @@ def exec_segments(data):
             out.append((p_offset, p_vaddr, p_filesz))
     if not out:
         raise SystemExit("no executable LOAD segment")
+    ordered = sorted(out, key=lambda s: s[1])
+    for (_, v1, z1), (_, v2, _z2) in zip(ordered, ordered[1:]):
+        if v2 < v1 + z1:
+            raise ValueError('overlapping executable LOAD segments at %#x and %#x' % (v1, v2))
     return out
 
 
