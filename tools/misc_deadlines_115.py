@@ -160,6 +160,8 @@ def bind(data, fdes):
 
 
 def _exact_evidence(value, _seen=None):
+    if _seen is not None and type(_seen) is not int:
+        raise TypeError('numeric field is not an exact integer')
     # Evidence is the plain JSON shape bind returns: exact dicts with
     # exact text keys, exact lists, and exact str/int/bool/None leaves.
     # Anything else (tuple, int key, float/NaN, bytes, subclass) would
