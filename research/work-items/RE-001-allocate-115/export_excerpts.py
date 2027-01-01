@@ -24,6 +24,9 @@ FRAME_PREFIXES = ["00745ccc "]
 
 
 def main():
+    if len(sys.argv) != 1:
+        print("usage: export_excerpts.py", file=sys.stderr)
+        raise SystemExit(2)
     for name, start, stop in EXCERPTS:
         out = subprocess.run(
             ["objdump", "-d",
