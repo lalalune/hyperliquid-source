@@ -615,6 +615,8 @@ class Machine:
         self.pf = bin(res & 0xff).count('1') % 2 == 0
 
     def cond(self, name):
+        if name in ('o', 'no', 'l', 'ge', 'le', 'g') and self.of is None:
+            raise Unmodelled('overflow flag read after a rotate/shift that leaves OF undefined')
         t = {'o': self.of, 'b': self.cf, 'e': self.zf, 'be': self.cf or self.zf, 's': self.sf, 'p': self.pf,
              'l': self.sf != self.of, 'le': self.zf or self.sf != self.of}
         if name in t:
@@ -950,6 +952,8 @@ class Machine:
                             self.of = bool(a >> (ins.width - 1) & 1)
                         else:
                             self.of = False
+                    elif n > 1:
+                        self.of = None
                     self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op == 'call':
