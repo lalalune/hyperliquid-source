@@ -184,7 +184,7 @@ class TestFoundationI3906RelocationsWave5(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory(dir=work_dir, prefix="stage_fnd_reloc_w5_") as td:
             staged_path = Path(td) / "byte-windows-staged.json"
-            staged_path.write_text(json.dumps(staged), encoding="utf-8")
+            staged_path.write_text(json.dumps(staged, sort_keys=True), encoding="utf-8")
             cov = byte_progress.load_coverage(ROOT, staged_path, comps)
             f_entry = cov["components"]["foundation"]
             self.assertEqual(f_entry["windows"], 6474)
