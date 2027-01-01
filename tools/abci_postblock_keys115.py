@@ -945,7 +945,7 @@ def generate(binary, out, historical=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--historical', type=Path)
     args = parser.parse_args()
