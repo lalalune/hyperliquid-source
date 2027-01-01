@@ -9,6 +9,7 @@ modification to objdump output); verify.py regenerates with this
 script and compares byte-for-byte.
 """
 import os
+import re
 import subprocess
 import sys
 
@@ -50,7 +51,7 @@ def main():
         ["readelf", "--debug-dump=frames", "work/hl-node-115.bin"],
         cwd=ROOT, capture_output=True, text=True, check=True).stdout
     lines = [ln for ln in frames.splitlines()
-             if any(r in ln for r in FDE_RANGES)]
+             if any(re.search(r'(?<![0-9a-f])' + re.escape(r) + r'(?![0-9a-f])', ln) for r in FDE_RANGES)]
     with open(os.path.join(outdir, "frames.txt"), "w") as fh:
         fh.write("\n".join(lines) + "\n")
     print("wrote frames.txt", len(lines), "lines")
