@@ -53,6 +53,8 @@ def scan_qwords(data, target):
 
 
 def scan_rela(data, off, size, target):
+    if off < 0 or size < 0:
+        raise ValueError('negative relocation table offset/size')
     out = []
     for i in range(off, off + size, 24):
         r_off, r_info, r_add = struct.unpack_from("<QQq", data, i)
