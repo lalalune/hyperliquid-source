@@ -53,7 +53,7 @@ def dependencies():
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "-q", "--manifest-path",
                     str(b14.JEMALLOC), "--target-dir", str(cache), "-j4"], check=True)
     deps = cache / "release/deps"
-    return deps, {n: next(deps.glob(f"lib{n}-*.rlib")) for n in ("tokio", "anyhow", "tikv_jemallocator")}
+    return deps, {n: next(sorted(deps.glob(f"lib{n}-*.rlib"))) for n in ("tokio", "anyhow", "tikv_jemallocator")}
 
 
 def rebuild(deps, units=4, edition="2024", edit=()):
