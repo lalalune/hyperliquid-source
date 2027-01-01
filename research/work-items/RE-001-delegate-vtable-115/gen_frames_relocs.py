@@ -54,7 +54,8 @@ def main():
              if ln.strip().endswith(tuple(wanted)) or
              any(w in ln for w in wanted)]
     # Keep only genuine FDE lines (the pc= marker is unique to them).
-    lines = [ln for ln in lines if " FDE " in ln and "pc=" in ln]
+    lines = list(dict.fromkeys(
+        ln for ln in lines if " FDE " in ln and "pc=" in ln))
     missing = [w for w in wanted if not any(w in ln for ln in lines)]
     if missing:
         print("missing FDEs: %s" % missing, file=sys.stderr)
