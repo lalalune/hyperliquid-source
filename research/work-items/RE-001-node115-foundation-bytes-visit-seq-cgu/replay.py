@@ -101,7 +101,7 @@ def main():
         proof, rejected = replay(compiled, starts)
         if args.write:
             require(len({b.resolve() for b in args.builds}) == 2, "two builds required: 2 and 12 codegen units")
-            records.write_text(json.dumps(proof, separators=(",", ":")) + "\n")
+            records.write_text(json.dumps(proof, separators=(",", ":"), sort_keys=True) + "\n")
             bodies.write_bytes(base.image_of(proof["models"]))
         for start, names, roles in rejected:
             print(f"not registered, name not settled: {start:#x} {names} {roles}")
