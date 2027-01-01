@@ -54,7 +54,8 @@ def main():
              if ln.strip().endswith(tuple(wanted)) or
              any(w in ln for w in wanted)]
     # Keep only genuine FDE lines (the pc= marker is unique to them).
-    lines = [ln for ln in lines if " FDE " in ln and "pc=" in ln]
+    lines = list(dict.fromkeys(
+        ln for ln in lines if " FDE " in ln and "pc=" in ln))
     missing = [w for w in wanted if not any(w in ln for ln in lines)]
     if missing:
         print("missing FDEs: %s" % missing, file=sys.stderr)
@@ -84,7 +85,7 @@ def main():
     for ln in dyn.splitlines():
         m = re.match(r"\s*([0-9a-f]+)\s+([0-9a-f]+)\s+"
                      r"(\S+)\s+([0-9a-f]+)\s*(.*)$", ln)
-        if m and int(m.group(1), 16) in wanted_offsets:
+        if m and int(m.group(1), 16) in wanted_offsets and ln not in rows:
             rows.append(ln)
     (PACKET / "relocations.txt").write_text("\n".join(rows) + "\n")
     print("wrote relocations.txt (%d rows)" % len(rows))
