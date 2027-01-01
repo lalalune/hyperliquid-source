@@ -196,7 +196,7 @@ def main():
     blob += other
     print('without tree consumer', len(other), 'expected 381')
     print('rejected per-byte mutations, truncations, unwind changes, field-list swaps')
-    for name, raw in [('bodies.bin', blob), ('records.json', (json.dumps(report, indent=1)+'\n').encode())]:
+    for name, raw in [('bodies.bin', blob), ('records.json', (json.dumps(report, indent=1, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(raw)
         check(raw == (HERE/name).read_bytes(), 'output drift '+name)
