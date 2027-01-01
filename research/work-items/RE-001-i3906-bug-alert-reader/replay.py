@@ -29,7 +29,7 @@ def digest(data):
 
 def frame_record(frame):
     keys = ("range", "cfa", "cie", "personality", "lsda", "types", "sites", "filters")
-    return json.loads(json.dumps({k: frame[k] for k in keys}, default=bytes.hex))
+    return json.loads(json.dumps({k: frame[k] for k in keys}, default=bytes.hex, sort_keys=True))
 
 
 def extract(folder):
@@ -154,7 +154,7 @@ def main():
     print(hex(VA), hex(VA+N), "raw", equal, "fixed", N-4*len(fields), "placed", N, digest(placed))
     print("fields", len(fields), "unwind sites", len(frame["sites"]), "CFA/CIE/LSDA exact")
     for path, result in (("raw.bin", raw), ("placed.bin", placed),
-                         ("records.json", (json.dumps(doc, indent=2)+"\n").encode())):
+                         ("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if args.write:
             (HERE / path).write_bytes(result)
         require((HERE / path).read_bytes() == result, path)
