@@ -44,7 +44,7 @@ def compiled(objdir):
                     callees.append(syms.get_symbol(r["r_info_sym"]).name)
                 body = s.data()
                 rows.sort(key=lambda x: x["offset"])
-                key = (hashlib.sha256(body).hexdigest(), json.dumps(rows))
+                key = (hashlib.sha256(body).hexdigest(), json.dumps(rows, sort_keys=True))
                 out.setdefault(key, (s.name[6:], body, rows, any("visit_u8" in c for c in callees)))
     return [out[k] for k in sorted(out)]
 
@@ -123,9 +123,9 @@ def main():
     a = ap.parse_args()
     if a.write:
         census, blob = census_from(a.rebuild)
-        (HERE / "census.json").write_text(json.dumps(census, indent=1) + "\n")
+        (HERE / "census.json").write_text(json.dumps(census, indent=1, sort_keys=True) + "\n")
         (HERE / "bodies.bin").write_bytes(blob)
-        SHARD.write_text(json.dumps(shard(census), separators=(",", ":")) + "\n")
+        SHARD.write_text(json.dumps(shard(census), separators=(",", ":"), sort_keys=True) + "\n")
     if a.register:
         index_path = ROOT / "research/byte-windows.json"
         index = json.loads(index_path.read_bytes())
@@ -135,7 +135,7 @@ def main():
         for name in ("bodies.bin", "census.json"):
             index["evidence_sha256"][f"{REL}/{name}"] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
         index["evidence_sha256"] = dict(sorted(index["evidence_sha256"].items()))
-        index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
+        index_path.write_text(json.dumps(index, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
     census = json.loads((HERE / "census.json").read_bytes())
     bp.require(json.loads(SHARD.read_bytes()) == shard(census), "shard drift")
     if a.rebuild and not a.write:
