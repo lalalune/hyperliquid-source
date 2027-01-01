@@ -73,6 +73,16 @@ import sys
 from bisect import bisect_right
 from pathlib import Path
 
+
+def _exact_format_int(value):
+    # f'{True:02x}' is '01', so a bool flag renders as the
+    # integer field it does not spell instead of refusing
+    # like any other non-integer field.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
@@ -144,7 +154,7 @@ def require(condition: bool, message: str) -> None:
 
 
 def hx(value: int) -> str:
-    return f"0x{value:x}"
+    return f"0x{_exact_format_int(value):x}"
 
 
 def read(data: bytes, va: int, size: int) -> bytes:
