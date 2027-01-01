@@ -441,7 +441,7 @@ def emulation_problems(rec):
 
 
 def claim_problems(image):
-    r = json.loads(json.dumps(derive(image, False)))
+    r = json.loads(json.dumps(derive(image, False), sort_keys=True))
     r['target'] = dict(PINNED)
     return problems_in(r)
 
@@ -486,7 +486,7 @@ def controls(data, rec):
             ('compare equal no longer 0', 'compare', {0x37c1b93: 0xf0}, 'compare [[0, 5]] [[0, 5]]'),
             ('compare higher no longer 1', 'compare', {0x37c093b: 0x10}, 'compare [[0, 6]] [[0, 5]]')):
         try:
-            alt = {'emulation': json.loads(json.dumps(emulate(patch, (part,))))}
+            alt = {'emulation': json.loads(json.dumps(emulate(patch, (part,)), sort_keys=True))}
             expect(name, emulation_problems(alt), needle)
         except (x.Halt, x.Panicked, x.EvidenceError) as exc:
             results.append((name, False))
@@ -498,10 +498,10 @@ def main():
     data = TARGET.read_bytes()
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA256:
         sys.exit('target identity mismatch')
-    rec = json.loads(json.dumps(derive(data)))
+    rec = json.loads(json.dumps(derive(data), sort_keys=True))
     path = HERE / 'records.json'
     if sys.argv[1:] == ['--write']:
-        path.write_text(json.dumps(rec, indent=1) + '\n')
+        path.write_text(json.dumps(rec, indent=1, sort_keys=True) + '\n')
     stored = json.loads(path.read_text())
     probs = problems_in(rec) + emulation_problems(rec)
     if stored != rec:
@@ -512,7 +512,7 @@ def main():
             probs.append(f'control not rejected: {name}')
     print(json.dumps({'problems': probs, 'anchors': len(rec['anchors']),
                       'emulated': {k: len(v) for k, v in rec['emulation'].items()},
-                      'controls_rejected': f'{sum(ok for _, ok in ctl)}/{len(ctl)}'}, indent=1))
+                      'controls_rejected': f'{sum(ok for _, ok in ctl)}/{len(ctl)}'}, indent=1, sort_keys=True))
     sys.exit(1 if probs else 0)
 
 
