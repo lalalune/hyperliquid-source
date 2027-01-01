@@ -94,7 +94,7 @@ with tempfile.TemporaryDirectory(prefix='.context-writer-', dir=P) as td:
     section=obj.get_section(sym['st_shndx']);code=section.data()[sym['st_value']:sym['st_value']+sym['st_size']]
     original=read(0x276a2d0,0x469)
     comparison={'target_start':'0x276a2d0','target_end':'0x276a739','target_length':len(original),'target_sha256':sha(original),'candidate_length':len(code),'candidate_sha256':sha(code),'candidate_hex':code.hex(),'raw_equal':code==original,'normalization':'none','status':'unmatched; helper callbacks and Result ABI differ'}
-    if '--record' in sys.argv:(P/'comparison.json').write_text(json.dumps(comparison,indent=2)+'\n')
+    if '--record' in sys.argv:(P/'comparison.json').write_text(json.dumps(comparison,indent=2, sort_keys=True)+'\n')
     else:need(comparison==json.loads((P/'comparison.json').read_text()),'fresh compiler comparison drift')
     print(f'Full FUNC comparison: candidate {len(code)} bytes, target {len(original)} bytes; raw equal={code==original}; no masks.')
 print('PASS: static evidence and helper-contract candidate; no target execution or equivalence claim.')
