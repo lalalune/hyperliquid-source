@@ -89,6 +89,8 @@ def run_census():
         m = re.match(r"target (0x[0-9a-f]+)", line)
         if m:
             current = m.group(1)
+            if current in blocks:
+                raise ValueError('duplicate census target ' + current)
             blocks[current] = {}
             continue
         m = re.match(r"  direct calls: (.*)", line)
