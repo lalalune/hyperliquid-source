@@ -121,7 +121,7 @@ class TestTransportRwLockDelayEntry115(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=staged_dir, delete=True, encoding="utf-8"
         ) as tmp:
-            json.dump(base_reg, tmp)
+            json.dump(base_reg, tmp, sort_keys=True)
             tmp.flush()
             rel_tmp = Path(tmp.name).relative_to(REPO_ROOT)
             cov = bp.load_coverage(REPO_ROOT, str(rel_tmp), comps)
