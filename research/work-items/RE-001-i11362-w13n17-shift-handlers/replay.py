@@ -40,7 +40,7 @@ class CPU:
         if n.startswith('r') and n[-1] in 'dwb' and n[1:-1].isdigit():return n[:-1],{'d':32,'w':16,'b':8}[n[-1]]
         raise AssertionError(n)
     def getreg(self,n):
-        k,w=self.alias(n);return self.reg.get(k,0)&((1<<w)-1)
+        k,w=self.alias(n);require(k in self.reg);return self.reg[k]&((1<<w)-1)
     def putreg(self,n,v):
         k,w=self.alias(n);v&=(1<<w)-1
         self.reg[k]=v if w>=32 else (self.reg.get(k,0)&~((1<<w)-1))|v
