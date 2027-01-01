@@ -484,7 +484,7 @@ def generate() -> None:
             "or pinned file is modified."
         ),
     }
-    (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    (HERE / "evidence.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
         f"Generated body.hex ({len(sb)} B) and evidence.json; "
         f"raw={res['raw_equal_bytes']}/{res['bytes']}, "
