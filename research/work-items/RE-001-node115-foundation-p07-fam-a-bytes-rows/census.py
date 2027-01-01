@@ -119,7 +119,7 @@ def register():
 base.occupied = occupied
 base.attribution = attribution
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument("--write", metavar="DIRS")
     p.add_argument("--names", metavar="DIRS")
     p.add_argument("--attribute", action="store_true")
