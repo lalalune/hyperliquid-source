@@ -114,6 +114,7 @@ def load_elf_anchors(bin_path: Path) -> tuple[bytes, dict[str, tuple[int, int, i
 
 
 def parse_obj_functions(obj: bytes) -> dict[str, tuple[bytes, list[tuple[int, int, int, str]]]]:
+    require(len(obj) >= 64, 'truncated ELF header')
     e_shoff = struct.unpack_from("<Q", obj, 40)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", obj, 58)
     shstr_off = struct.unpack_from("<Q", obj, e_shoff + e_shstrndx * e_shentsize + 24)[0]
