@@ -104,7 +104,7 @@ class AbciCallTargetClosureTests(unittest.TestCase):
     def test_committed_summary_matches_committed_table(self):
         self.assertEqual(len(self.snapshots[PACKET]), 2096)
         # A kept table that is missing from REPLACED would be read by no test.
-        self.assertEqual({p.name for p in PACKET.glob("inventory-*")}, set(REPLACED))
+        self.assertEqual({p.name for p in sorted(PACKET.glob("inventory-*"))}, set(REPLACED))
         for name, recorded in REPLACED.items():
             s = json.loads((PACKET / name / "summary.json").read_text())
             self.assertEqual((s["counted_functions"], s["distinct_targets"], s["inventory_sha256"]), recorded)
