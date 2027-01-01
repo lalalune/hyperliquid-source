@@ -131,7 +131,7 @@ def main():
         frame.unwind(image, obj, name, addr)
     print('Rejected layout swaps and all 1038 XOR-1 mutations.')
     body, proof = HERE/'bodies.bin', HERE/'census.json'
-    for path, data in [(body, blob), (proof, (json.dumps(doc, indent=2)+'\n').encode())]:
+    for path, data in [(body, blob), (proof, (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.record:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name)
