@@ -318,7 +318,7 @@ def comparable(doc):
         s = re.sub(r"anon[.][0-9a-f]{32}[.]", "anon.", s)
         return re.sub(r"[.]llvm[.][0-9]+$", ".llvm", s)
 
-    view = json.loads(json.dumps(doc))
+    view = json.loads(json.dumps(doc, sort_keys=True))
     w, = view["windows"]
     w["mangled"] = clean(w["mangled"])
     names = {}
@@ -355,7 +355,7 @@ if __name__ == "__main__":
     assert len(control[1]) == 6817
     assert b"\x48\x83\xf9\x02" in control[1][0x162d:0x1638]
     print("default for tenth sequence field", len(control[1]), key.sha(control[1]))
-    for name, blob in [("bodies.bin", pool), ("comparison.json", json.dumps(doc, indent=2).encode()+b"\n")]:
+    for name, blob in [("bodies.bin", pool), ("comparison.json", json.dumps(doc, indent=2, sort_keys=True).encode()+b"\n")]:
         if args.write:
             (P/name).write_bytes(blob)
         saved = (P/name).read_bytes()
