@@ -34,7 +34,7 @@ class CacheSuffixTests(unittest.TestCase):
         self.assertEqual(sum(x['bytes'] for x in self.report['owners']),2940)
         with tempfile.TemporaryDirectory() as directory:
             out=Path(directory);subject.generate(subject.TARGET,out)
-            for p in out.iterdir():self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
+            for p in sorted(out.iterdir()):self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
 
     def test_actual_literal_equality_has_one_special_ten_byte_key(self):
         c=subject.selector_constants(subject.read(self.data,0x59429e0,350)[1])
