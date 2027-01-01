@@ -104,7 +104,7 @@ def check(row, files):
 
 def verify(archives=None):
     table = rows()
-    present = {p.name for p in VENDOR.iterdir()}
+    present = {p.name for p in sorted(VENDOR.iterdir())}
     expected = {f"{r['name']}-{r['version']}" for r in table}
     if present != expected:
         raise ValueError(f'Vendored directory set differs: {sorted(present ^ expected)}')
