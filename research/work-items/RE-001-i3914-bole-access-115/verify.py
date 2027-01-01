@@ -44,6 +44,7 @@ def machine(image, patches, lookup):
 
 
 def interpret(m, lookup, op, flags, amount):
+    require(0 <= flags < 16, flags)
     mem = m.memory
     mem.put_bytes(STATE + 0x7BA, bytes((flags >> n) & 1 for n in range(4)))
     count = int(amount >= 0)
