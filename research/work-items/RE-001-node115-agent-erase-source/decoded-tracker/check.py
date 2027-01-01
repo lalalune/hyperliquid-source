@@ -21,7 +21,7 @@ names=['user_to_main_agent','user_to_extra_agents','agent_to_user',
        'address_to_nonce_set','user_to_pending_agent_removals']
 def wire(extra,pending,named):
     fields=[[[zero,{'a':a}]],extra,[[a,zero]],[[zero,[7,9]]],pending]
-    return json.dumps(dict(zip(names,fields)) if named else fields,separators=(',',':'))
+    return json.dumps(dict(zip(names,fields)) if named else fields,separators=(',',':'), sort_keys=True)
 
 def after(day,sec,ns):
     carry,s=divmod(sec+int(delta),86400)
@@ -75,4 +75,4 @@ for case in controls:
     r=subprocess.run(['work/l1-decoded'],input=case.encode(),capture_output=True)
     assert r.returncode!=0 and b'case 0' in r.stderr
 print(json.dumps(dict(cases=len(cases),hits=answers.count(hit),misses=answers.count(miss),
-                      differences=0,rejected=len(controls),inputs=sha(data),outputs=sha(out))))
+                      differences=0,rejected=len(controls),inputs=sha(data),outputs=sha(out)), sort_keys=True))
