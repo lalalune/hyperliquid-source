@@ -23,6 +23,8 @@ RELAPLT_OFF, RELAPLT_SIZE = 0x16A8B0, 0x1A10
 def scan_calls(data, target):
     calls, tails = [], []
     seg = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
+    if len(seg) < TEXT_SIZE:
+        raise ValueError("capture shorter than the pinned .text section")
     for opcode, out in ((0xE8, calls), (0xE9, tails)):
         pos = 0
         needle = bytes([opcode])
