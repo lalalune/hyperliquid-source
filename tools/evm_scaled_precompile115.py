@@ -770,6 +770,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--out', type=Path, required=True)
     args = p.parse_args()
+    if args.out is not None and not args.out.parts:
+        p.error('--out must not be empty')
     evidence = collect(TARGET.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
     for name, value in evidence.items():
