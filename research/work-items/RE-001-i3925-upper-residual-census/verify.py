@@ -29,6 +29,8 @@ def registrations():
     return out
 
 def classify(s, e, windows):
+    if not s < e:
+        raise ValueError("inverted or empty range")
     overlaps = [w for w in windows if w['start'] < e and s < w['end']]
     exact = [w for w in overlaps if (w['start'], w['end']) == (s, e)
              and w['comparison_mode'] != 'extent-mismatch']
