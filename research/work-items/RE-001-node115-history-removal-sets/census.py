@@ -31,7 +31,9 @@ def location(image, address):
 
 def memcpy_slot(image, va):
     table = image.elf.get_section_by_name(".rela.dyn")
-    rel, = [r for r in table.iter_relocations() if r["r_offset"] == va]
+    matches = [r for r in table.iter_relocations() if r["r_offset"] == va]
+    require(len(matches) == 1, "duplicate memcpy relocation")
+    rel, = matches
     sym = image.elf.get_section(table["sh_link"]).get_symbol(rel["r_info_sym"])
     require(rel["r_info_type"] == 6 and rel["r_addend"] == 0 and
             sym.name == "memcpy" and sym["st_shndx"] == "SHN_UNDEF", "memcpy")
