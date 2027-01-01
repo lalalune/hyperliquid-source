@@ -22,7 +22,7 @@ class PeriodicBehavior(unittest.TestCase):
         proof["compare_native"](got["traces"], self.native)
         record = dict(target_sha256=proof["SHA256"], bodies=self.bodies, **got)
         self.assertEqual(json.loads((PACKET / "records.json").read_bytes()),
-                         json.loads(json.dumps(record)))
+                         json.loads(json.dumps(record, sort_keys=True)))
         with self.assertRaisesRegex(ValueError, "native event trace"):
             proof["compare_native"](got["traces"], self.native.replace("poll,drop", "drop,poll", 1))
 
