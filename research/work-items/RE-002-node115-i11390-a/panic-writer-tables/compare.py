@@ -11,7 +11,7 @@ require, digest, compare, body, section, place, indirect, linked, delta = (
     env[k] for k in 'require digest compare body section place indirect linked delta'.split())
 node, sections, rel, area, base, ctx, matches, unique, dyn = (
     env[k] for k in 'node sections rel area base ctx matches unique dyn'.split())
-require(log.getvalue()==(prior/'offline.log').read_text())
+require(log.getvalue()==(prior/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 Linux x86-64 #115',digest(node),'sinks',digest(log.getvalue().encode()))
 bindings = env['bindings'].copy()
 for pc in (0x1680e80,0x1680cab):
