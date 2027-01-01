@@ -18,6 +18,7 @@ CALLER = 0x38d3eb0
 
 
 def extent(image, start, span):
+    require(span > 0, 'leaf extent')
     fde, = [r for r in image.fdes if r['start'] == start]
     require(fde['end'] == start+span and fde['lsda'] is None, 'leaf extent')
 
