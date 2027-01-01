@@ -37,11 +37,11 @@ for name, version in [("futures-task","0.3.34"), ("futures-util","0.3.31"),
     pin, = [p for p in packages if (p["name"],p["version"]) == (name,version)]
     if name == "futures-task":
         archive = pin["checksum"]
-files = {str(p.relative_to(vendor)):p.read_bytes() for p in vendor.rglob("*") if p.is_file()}
+files = {str(p.relative_to(vendor)):p.read_bytes() for p in sorted(vendor.rglob("*")) if p.is_file()}
 tree = sha(b"".join(k.encode()+b"\0"+hashlib.sha256(files[k]).digest() for k in sorted(files)))
 assert tree == "3ecf4e2d0c942418a440471494ce5da978f4a31e7b8bf32331ce77376d00dd58"
 assert archive == "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd"
-for path in (Path.home()/".cargo/registry/cache").glob("*/futures-task-0.3.34.crate"):
+for path in sorted((Path.home()/".cargo/registry/cache").glob("*/futures-task-0.3.34.crate")):
     assert sha(path.read_bytes()) == archive
     with tarfile.open(path) as t:
         assert files == {m.name.split("/",1)[1]:t.extractfile(m).read() for m in t if m.isfile()}
