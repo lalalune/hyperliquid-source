@@ -239,7 +239,7 @@ def main():
     for r in rows+negative+[other, other['collector']]:
         print(hex(r['start']), len(bytes.fromhex(r['source_hex'])), r['end']-r['start'],
               r.get('raw_equal_bytes'), r.get('equal_non_relocation_bytes'), r.get('non_relocation_bytes'))
-    save('comparison.json', (json.dumps(data,indent=2)+'\n').encode())
+    save('comparison.json', (json.dumps(data,indent=2, sort_keys=True)+'\n').encode())
 
 
 if __name__ == '__main__':
