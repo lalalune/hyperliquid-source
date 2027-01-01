@@ -69,7 +69,7 @@ def run(args, cwd=ROOT, env=None):
             "returncode": result.returncode,
             "stdout": result.stdout,
             "stderr": result.stderr,
-        }, indent=2))
+        }, indent=2, sort_keys=True))
     return result.stdout.strip()
 
 
@@ -504,7 +504,7 @@ def main():
         "negative_controls": len(observed["negative_controls"]),
         "new_window_registered": False,
         "executed_probe": False,
-    }, indent=2))
+    }, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
