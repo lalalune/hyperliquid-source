@@ -263,7 +263,7 @@ for va in sorted(records):
         row['object_hex'] = code.hex()
         doc['prior'].append(row)
 print('new', len(NEW), len(bodies), 'prior', len(doc['prior']), 'bytes', sum(len(records[v][1]) for v in records))
-for fn, data in [('bodies.bin', bodies), ('census.json', json.dumps(doc, default=bytes.hex, indent=2).encode()+b'\n')]:
+for fn, data in [('bodies.bin', bodies), ('census.json', json.dumps(doc, default=bytes.hex, indent=2, sort_keys=True).encode()+b'\n')]:
     if sys.argv[2:]:
         (HERE/fn).write_bytes(data)
     assert (HERE/fn).read_bytes() == data, fn
