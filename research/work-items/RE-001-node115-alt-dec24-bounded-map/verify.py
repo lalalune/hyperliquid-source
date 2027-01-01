@@ -148,7 +148,7 @@ def compile_harness(out):
                     rel = elf.get_section_by_name(".rela" + s.name)
                     rows = sorted((dict(offset=r["r_offset"], width=4, kind=r["r_info_type"], addend=r["r_addend"])
                                    for r in rel.iter_relocations()), key=lambda r: r["offset"])
-                    found[hashlib.sha256(s.data()).hexdigest(), json.dumps(rows)] = (s.name[6:], s.data())
+                    found[hashlib.sha256(s.data()).hexdigest(), json.dumps(rows, sort_keys=True)] = (s.name[6:], s.data())
     return found
 
 
@@ -197,16 +197,16 @@ def shard(census):
 
 
 def write(census, blob):
-    (HERE / "census.json").write_text(json.dumps(census, indent=1) + "\n")
+    (HERE / "census.json").write_text(json.dumps(census, indent=1, sort_keys=True) + "\n")
     (HERE / "bodies.bin").write_bytes(blob)
-    SHARD.write_text(json.dumps(shard(census), separators=(",", ":")) + "\n")
+    SHARD.write_text(json.dumps(shard(census), separators=(",", ":"), sort_keys=True) + "\n")
     index_path = ROOT / "research/byte-windows.json"
     index = json.loads(index_path.read_bytes())
     index["shards"] = sorted(set(index["shards"]) | {SHARD.relative_to(ROOT).as_posix()})
     for name in ("bodies.bin", "census.json"):
         index["evidence_sha256"][f"{REL}/{name}"] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
     index["evidence_sha256"] = dict(sorted(index["evidence_sha256"].items()))
-    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
+    index_path.write_text(json.dumps(index, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 def main():
