@@ -144,7 +144,7 @@ if __name__ == '__main__':
     built = build()
     assert built == build(), 'clean builds differ'
     blob, record = report(data, built)
-    for name, payload in [('bodies.bin', blob), ('records.json', (json.dumps(record, indent=2)+'\n').encode())]:
+    for name, payload in [('bodies.bin', blob), ('records.json', (json.dumps(record, indent=2, sort_keys=True)+'\n').encode())]:
         if write:
             (HERE / name).write_bytes(payload)
         assert unhashed((HERE / name).read_bytes()) == unhashed(payload)
