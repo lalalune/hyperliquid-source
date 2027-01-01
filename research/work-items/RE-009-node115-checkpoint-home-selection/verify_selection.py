@@ -216,7 +216,7 @@ def main():
         result = row["comparison"]
         print(hex(row["start"]), row["role"], row["source_size"], row["end"]-row["start"],
               (result["raw_equal_bytes"], result["relocation_qualified"]) if result else "extent differs")
-    for name, text in [("records.json", json.dumps(report, indent=2)+"\n"), ("rebuilt.hex", bodies)]:
+    for name, text in [("records.json", json.dumps(report, indent=2, sort_keys=True)+"\n"), ("rebuilt.hex", bodies)]:
         if args.write:
             (HERE / name).write_text(text)
         require((HERE / name).read_text() == text, name)
