@@ -3,6 +3,10 @@ import json
 from pathlib import Path
 import sys
 
+if len(sys.argv) != 2:
+    print(f"usage: {sys.argv[0]} <arg1>", file=sys.stderr)
+    raise SystemExit(2)
+
 from census import PACKET, fields, guard, load, unwind, v
 
 COLLECT, VALUE, STEP, GUARD, DROP = 0x2362530, 0x2437be0, 0x244cd00, 0x2431ed0, 0x24808e0
