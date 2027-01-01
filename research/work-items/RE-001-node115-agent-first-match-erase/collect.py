@@ -58,7 +58,7 @@ def anchors(data):
         require(read(data, int(address, 16), len(wanted))[1] == wanted,
                 'changed native anchor at ' + address)
     for address, raw in CONFIG.get('data_anchors', {}).items():
-        require(read(data, int(address, 16), len(bytes.fromhex(raw)))[1].hex() == raw, 'changed native data')
+        require(read(data, int(address, 16), len(bytes.fromhex(raw)))[1].hex() == raw.lower(), 'changed native data')
     for table in CONFIG['tables']:
         base = int(table['va'], 16)
         raw = read(data, base, len(bytes.fromhex(table['raw'])))[1]
