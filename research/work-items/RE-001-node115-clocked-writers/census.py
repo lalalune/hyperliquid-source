@@ -49,8 +49,13 @@ def sha(raw):
 
 
 def read(image, a, n):
+    if n < 0:
+        raise ValueError(f"negative read length {n} at {a:#x}")
     pos = image.offset(a)
-    return image.data[pos:pos+n]
+    out = image.data[pos:pos+n]
+    if len(out) != n:
+        raise ValueError(f"short read at {a:#x}: wanted {n} bytes, got {len(out)}")
+    return out
 
 
 def dest(data, va, offset):
