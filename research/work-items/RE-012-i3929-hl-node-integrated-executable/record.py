@@ -42,13 +42,17 @@ def http(port, method, path, body=None):
 class Node:
     def __init__(self, cwd, name):
         self.name, self.out = name, cwd / f'{name}.out'
-        self.p = subprocess.Popen([binary, *RUN, '--http-bind', '127.0.0.1:0'], cwd=cwd, stdout=self.out.open('w'), stderr=subprocess.STDOUT,
+        self.out_handle = self.out.open('w')
+        self.p = subprocess.Popen([binary, *RUN, '--http-bind', '127.0.0.1:0'], cwd=cwd, stdout=self.out_handle, stderr=subprocess.STDOUT,
                                   env={'HOME': str(cwd), 'PATH': '/usr/bin:/bin'})
         for _ in range(300):
             found = re.search(r'serving: bind=127\.0\.0\.1:(\d+)', self.out.read_text())
             if found: break
-            if self.p.poll() is not None: raise SystemExit(self.out.read_text())
+            if self.p.poll() is not None: self.out_handle.close(); raise SystemExit(self.out.read_text())
             time.sleep(0.05)
+        if not found:
+            self.p.kill(); self.p.wait(); self.out_handle.close()
+            raise SystemExit('node did not report a bind port: ' + self.out.read_text())
         self.port = int(found[1])
 
     def check(self):
@@ -69,6 +73,7 @@ class Node:
     def stop(self, row):
         row['shutdown_http_status'] = http(self.port, 'POST', '/shutdown', b'')[0]
         row['exit_code'] = self.p.wait(20)
+        self.out_handle.close()
         row['shutdown_line'] = next(l for l in self.out.read_text().split('\n') if 'shutdown complete' in l)
         say(f"{self.name}: " + ' '.join(f'{k}={x}' for k, x in row.items()))
         for line in self.out.read_text().strip().split('\n'): say(f'  {self.name}: {line}')
