@@ -45,6 +45,7 @@ def stop(machine):
 
 
 def probe(image, rel, va, offset, tree, case, amount, patches=None):
+    require(amount >= 0, "negative amount")
     m = x.Machine(image, patches)
     out = x.HEAP_BASE + 0x100
     sender, request, state = out+256, out+288, out+0x400
