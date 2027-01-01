@@ -135,7 +135,7 @@ class LiquidationBoleAndBlockLifecycleNode115Tests(unittest.TestCase):
             self.assertEqual(got, want)
 
         # Negative control 1: swap phase order.
-        bad_order = json.loads(json.dumps(self.evidence))
+        bad_order = json.loads(json.dumps(self.evidence, sort_keys=True))
         bad_order["begin_block_phases"][0], bad_order["begin_block_phases"][1] = (
             bad_order["begin_block_phases"][1],
             bad_order["begin_block_phases"][0],
@@ -144,13 +144,13 @@ class LiquidationBoleAndBlockLifecycleNode115Tests(unittest.TestCase):
             _verify_evidence(self.data, self.secs, self.relas, bad_order)
 
         # Negative control 2: corrupt end_block router target.
-        bad_call = json.loads(json.dumps(self.evidence))
+        bad_call = json.loads(json.dumps(self.evidence, sort_keys=True))
         bad_call["end_block_action_router_call"]["target_va"] = "0x2bda7c1"
         with self.assertRaises(AssertionError):
             _verify_evidence(self.data, self.secs, self.relas, bad_call)
 
         # Negative control 3: corrupt anchored slice digest.
-        bad_slice = json.loads(json.dumps(self.evidence))
+        bad_slice = json.loads(json.dumps(self.evidence, sort_keys=True))
         bad_slice["anchored_slices"][0]["sha256"] = "0" * 64
         with self.assertRaises(AssertionError):
             _verify_evidence(self.data, self.secs, self.relas, bad_slice)
