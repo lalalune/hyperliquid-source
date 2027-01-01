@@ -1076,7 +1076,7 @@ def build_cases():
 def fmt(v):
     if isinstance(v, tuple):
         return '(' + ','.join(fmt(x) for x in v) + ')'
-    if isinstance(v, int):
+    if (isinstance(v, int) and not isinstance(v, bool)):
         return hex(v) if v > 9 else str(v)
     if v is None:
         return '-'
