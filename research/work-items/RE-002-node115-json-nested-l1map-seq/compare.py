@@ -181,7 +181,7 @@ class Object:
 def harness_digest():
     """One digest over the harness files the build copies (path, then bytes)."""
     h = hashlib.sha256()
-    for f in sorted(q for q in HARNESS.rglob('*') if q.is_file() and 'target' not in q.parts):
+    for f in sorted(q for q in sorted(HARNESS.rglob('*')) if q.is_file() and 'target' not in q.parts):
         h.update(f.relative_to(HARNESS).as_posix().encode() + b'\0' + f.read_bytes())
     return h.hexdigest()
 
@@ -189,7 +189,7 @@ def harness_digest():
 def prepare(copy, zmij=True, key_inline=True):
     """Copy the harness, point its relative path dependencies at this checkout and add the tree_next wrapper."""
     shutil.copytree(HARNESS, copy, ignore=shutil.ignore_patterns('target'))
-    for m in copy.rglob('Cargo.toml'):
+    for m in sorted(copy.rglob('Cargo.toml')):
         origin = HARNESS / m.relative_to(copy).parent
         m.write_text(re.sub(r'path = "(\.\./\.\./[^"]+)"', lambda x: 'path = "%s"' % (origin / x[1]).resolve(), m.read_text()))
     top = copy / 'Cargo.toml'
