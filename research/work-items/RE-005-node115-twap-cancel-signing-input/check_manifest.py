@@ -13,11 +13,15 @@ import hashlib
 import os
 import sys
 
+
+def _raise_walk_error(error):
+    raise error
+
 CRATE = "src/node115-twap-cancel-signing-input"
 
 
 def walk(root, rel):
-    for base, dirs, files in os.walk(os.path.join(root, rel)):
+    for base, dirs, files in os.walk(os.path.join(root, rel), onerror=_raise_walk_error):
         dirs[:] = [d for d in dirs if d != "target"]
         for name in files:
             yield os.path.relpath(os.path.join(base, name), root).replace(os.sep, "/")
