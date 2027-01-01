@@ -186,7 +186,7 @@ def main(root):
     assert len(select(cross, BULK)[1][1]) == 2414
     print('record bulk loader in cross-crate build', len(select(cross, BULK)[1][1]))
     report = dict(target_sha256=v.SHA, objects=hashes, records=records)
-    for name, b in [('census.json', (json.dumps(report, indent=2)+'\n').encode()), ('bodies.bin', blob)]:
+    for name, b in [('census.json', (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
