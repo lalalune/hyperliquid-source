@@ -143,6 +143,25 @@ What the binary does (whole-FDE disassembly, verbatim in the packet):
   the loop entirely by jumping to the DB-options call.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import random
@@ -280,7 +299,7 @@ class Status:
         struct.pack_into("<I", buf, 0, self.code)
         struct.pack_into("<H", buf, 4, self.subcode)
         struct.pack_into("<Q", buf, 8, 0 if self.state is None else
-                         int(self.state_id()[6:], 16))
+                         _strict_int_base16(self.state_id()[6:]))
         return bytes(buf)
 
     def as_dict(self):
@@ -1004,7 +1023,7 @@ def _sections(data):
     for line in out.splitlines():
         p = line.split()
         if p and p[0] == "LOAD":
-            secs[int(p[2], 16)] = (int(p[1], 16), int(p[4], 16))
+            secs[_strict_int_base16(p[2])] = (_strict_int_base16(p[1]), _strict_int_base16(p[4]))
     return secs
 
 
