@@ -82,7 +82,7 @@ def main():
               "duplicate" if r["duplicate"] else "counted")
     unique = [r for r in rows if not r["duplicate"]]
     print(len(unique), "distinct targets", {k: sum(r[k] for r in unique) for k in ("size", "raw", "outside")})
-    for name, data in (("joint.bin", raw), ("joint.json", (json.dumps(result, indent=2)+"\n").encode())):
+    for name, data in (("joint.bin", raw), ("joint.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode())):
         if args.write:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, "drift " + name)
