@@ -40,7 +40,7 @@ def build(archive):
             subprocess.run(flags+options+["-C","save-temps","--crate-name","dynbuf",
                                          "--extern",f"bytes={root}/libbytes-source.rlib",
                                          "--out-dir",str(out),str(PACKET/"writer.rs")],check=True)
-            symbols[mode] = T["objects"](list(out.glob("*.rcgu.o")))[0]
+            symbols[mode] = T["objects"](list(sorted(out.glob("*.rcgu.o"))))[0]
     return library,symbols
 
 
