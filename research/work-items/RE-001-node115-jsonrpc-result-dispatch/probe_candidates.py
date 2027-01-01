@@ -179,11 +179,11 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     record = probe(args.binary.read_bytes())
-    args.output.write_text(json.dumps(record, indent=2) + '\n')
+    args.output.write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
     print(json.dumps({'status': record['status'], 'literal': record['literal'],
                       'unwind_rows': record['unwind_index_rows'],
                       'encoded_lea_candidates': len(record['encoded_lea_candidates']),
-                      'encoded_direct_call_candidates': len(record['encoded_direct_call_candidates'])}, indent=2))
+                      'encoded_direct_call_candidates': len(record['encoded_direct_call_candidates'])}, indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
