@@ -194,6 +194,8 @@ def bind(data, fdes):
 
 
 def _refuse_surrogate_text(value, active=()):
+    if active is not None and type(active) is not bool:
+        raise TypeError('flag field is not an exact bool')
     # A lone surrogate is an exact str but not UTF-8 text:
     # json.dumps would emit it as an invalid JSON escape
     # instead of refusing.
