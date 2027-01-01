@@ -367,6 +367,8 @@ def frame_record(data, secs, row):
 
 def scan_direct(data, text, target):
     """Every-byte E8/E9 signed-rel32 scan, including unaligned candidates."""
+    if target is not None and type(target) is not str:
+        raise TypeError('text field is not exact text')
     rows = []
     first, end = text['offset'], text['offset'] + text['size']
     for opcode in (0xe8, 0xe9):
