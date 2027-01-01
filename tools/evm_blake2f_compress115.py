@@ -7,6 +7,19 @@ compared with every run. The binary is never executed.
 
     python3 tools/evm_blake2f_compress115.py --out research/work-items/evm-blake2f-compress-115
 """
+
+
+def _strict_ljust(value, width, fill=b" "):
+    """Pad value to exactly width, refusing over-width values.
+
+    bytes.ljust pads short values but returns a value already
+    longer than width unchanged, so a fixed-width field silently
+    overflows and shifts every following field in the layout.
+    """
+    if len(value) > width:
+        raise ValueError("value exceeds fixed field width")
+    return value.ljust(width, fill)
+
 import bisect
 import hashlib
 import math
@@ -1802,7 +1815,7 @@ def run_model(data, gas_limit, mut=None):
     if bad_flag:
         return ("err", ERR_FLAG if mut != "error-flag-2" else ERR_BASE + 2)
     if mut is not None:
-        data = data.ljust(213, b"\0")
+        data = _strict_ljust(data, 213, b"\0")
     off = 3 if mut == "h-offset-3" else 4
     h = words(data[off:off + 64])
     m = words(data[68:196], big=mut == "m-big-endian")
