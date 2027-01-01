@@ -118,7 +118,7 @@ def encode(tab):
 def integration(rows):
     path = WORK / "RE-009-i3910-storage-integration/sites.tsv"
     with path.open(newline="") as stream:
-        reader_ = csv.reader(stream, delimiter="\t")
+        reader_ = csv.reader(stream, delimiter="\t", strict=True)
         require(next(reader_) == FIELDS, "integration columns")
         actual = [r for r in reader_ if r[1] in hexes({JOURNAL, ENCODE, DEC}) and r[4].startswith("bytes_")]
     require(len(actual) == 9, "integration sites")
