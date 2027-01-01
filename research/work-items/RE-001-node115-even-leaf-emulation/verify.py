@@ -310,7 +310,7 @@ def main():
               "tls_states": tls, "controls": controls,
               "rows": {crate: {"count": len(rows[crate]), "sha256": hashlib.sha256(text.encode()).hexdigest()}
                        for crate, text in files.items()}}
-    text = json.dumps(result, indent=1) + "\n"
+    text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if write:
         for crate, content in files.items():
             rows_path(crate).write_text(content)
