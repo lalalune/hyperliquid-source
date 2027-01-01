@@ -163,6 +163,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         check(r["relocation_qualified"], "unqualified")
+        if r["end"] <= r["start"]: raise ValueError("inverted range")
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
                             label=LABELS[r["start"]],
                             component="foundation", dependency="rust-core", target="node115",
