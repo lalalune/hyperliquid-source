@@ -54,7 +54,7 @@ def build():
         ]:
             sp.run(FLAGS + args, cwd=d, env=dict(os.environ, TMPDIR=tmp), check=True)
         found = []
-        for obj in (d / "saved").glob("*.o"):
+        for obj in sorted((d / "saved").glob("*.o")):
             with obj.open("rb") as f:
                 elf = ELFFile(f)
                 for section in elf.iter_sections():
