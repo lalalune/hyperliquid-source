@@ -245,7 +245,7 @@ def main():
             raise ValueError('extent control accepted')
     report['controls'].update(unmasked_mutations_rejected=rejected, extent_mutations_rejected=2,
         swapped_owners_rejected=4, sentinel_compilers_rejected=2, same_code_wrong_literals_rejected=2)
-    encoded = json.dumps(report, indent=2) + '\n'
+    encoded = json.dumps(report, indent=2, sort_keys=True) + '\n'
     if '--record' in sys.argv:
         (PACKET / 'observations.json').write_text(encoded)
     else:
