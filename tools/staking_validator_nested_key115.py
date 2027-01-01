@@ -349,6 +349,43 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0xDF == 0x93 and window[pos + 1] == 0xFD and window[pos + 2] & 0xF8 == 0x48 and window[pos + 2] & 7 and window[pos + 3] == 0x66 and window[pos + 4] >> 6 == 3 and (window[pos + 4] >> 3) & 7:
+        # AVX512DQ vfpclasspd (EVEX.512.66.0F3A.W1
+        # 66 /r ib), masked register-source imm8
+        # form, source zmm16-31, dest k1-k7:
+        # dest k in reg low bits only (EVEX.R and
+        # EVEX.R' set, no extension, reg != 0),
+        # source in r/m low bits extended by
+        # inverted EVEX.X (clear, +16, hence above
+        # 15) and inverted EVEX.B (+8 when clear),
+        # m-mmmm=11 (0F3A), pp=01 (66), W=1, U=1,
+        # EVEX.vvvv=1111 unused, EVEX.512 (L'L=10),
+        # b=0, V'=1 unused, writemask aaa=k1-k7,
+        # z=0 (no zeroing form for a k destination;
+        # GNU as rejects {z}), mod==3, imm8 follows
+        # (size 7): per qword lane (8 lanes) the
+        # computed k bit is set iff the double's
+        # class is selected by imm8 (bit0 QNaN,
+        # bit1 +0, bit2 -0, bit3 +inf, bit4 -inf,
+        # bit5 denormal either sign, bit6 negative
+        # finite normal or denormal, bit7 SNaN);
+        # a set writemask bit takes the computed
+        # bit, clear preserves dest (merging only).
+        # Source 0-15, dest k0, memory form, aaa=0,
+        # z set, b set, L'L!=10, W/U/pp/mm/vvvv/V'
+        # or opcode mismatch, legacy/REX before EVEX
+        # fall through. cc packs aaa | imm8 << 3;
+        # width 8.
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        imm8_val = window[pos]
+        pos += 1
+        cc = aaa | imm8_val << 3
+        return finish("vfpclasspd", ("k", reg), ("x", rm | evex_b | 16), 8, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -751,7 +788,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -845,7 +882,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1484,6 +1521,67 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vfpclasspd":
+            # AVX512DQ classify packed doubles
+            # (EVEX.512.66.0F3A.W1 66 /r ib), masked
+            # register-source imm8 form, source
+            # zmm16-31, dest k1-k7 (row.cc packs
+            # aaa | imm8 << 3, width 8, b=0, z=0,
+            # EVEX.512, source r/m above 15). For
+            # each of 8 qword lanes the computed bit
+            # is set iff imm8 selects the lane's
+            # class: bit0 QNaN, bit1 +0, bit2 -0,
+            # bit3 +inf, bit4 -inf, bit5 denormal
+            # (either sign), bit6 negative finite
+            # (normal or denormal, not -0/inf/NaN),
+            # bit7 SNaN; a negative denormal matches
+            # both bits 5 and 6, a positive normal
+            # matches none. A set writemask bit
+            # takes the computed bit, clear preserves
+            # the destination k bit (merging only, no
+            # {z} form); destination bits above 7 are
+            # zeroed. Writemask, old dest and source
+            # read before dest write (dest may alias
+            # the writemask). Vector file widened to
+            # 32, k file to 8.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.k) < 8:
+                self.k += [0] * (8 - len(self.k))
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            src = _full(row.b[1])
+            mask = self.k[row.cc & 7] & 0xFF
+            old = self.k[row.a[1]] & 0xFF
+            imm = row.cc >> 3 & 0xFF
+            result = 0
+            for lane in range(8):
+                bits = (src >> (64 * lane)) & ((1 << 64) - 1)
+                sign = bits >> 63
+                exp = bits >> 52 & 0x7FF
+                frac = bits & ((1 << 52) - 1)
+                classes = 0
+                if exp == 0x7FF and frac:
+                    classes |= 1 if frac >> 51 else 0x80
+                elif exp == 0 and not frac:
+                    classes |= 4 if sign else 2
+                elif exp == 0x7FF:
+                    classes |= 0x10 if sign else 8
+                else:
+                    if exp == 0:
+                        classes |= 0x20
+                    if sign:
+                        classes |= 0x40
+                computed = 1 if classes & imm else 0
+                bit = computed if mask >> lane & 1 else old >> lane & 1
+                result |= bit << lane
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
