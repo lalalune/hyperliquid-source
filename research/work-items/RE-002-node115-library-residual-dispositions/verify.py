@@ -150,7 +150,7 @@ def problems(rows, facts=None, stored=None):
             bad.append(f'{start}: no evidence of kind {r["basis"]}')
         if r['packet'] != '-':
             folder = HERE.parent / r['packet']
-            names = folder.is_dir() and any(start.encode() in p.read_bytes() for p in folder.rglob('*') if p.is_file())
+            names = folder.is_dir() and any(start.encode() in p.read_bytes() for p in sorted(folder.rglob('*')) if p.is_file())
             if not folder.is_dir() or (r['packet_names_it'] == 'yes') != names:
                 bad.append(f'{start}: packet_names_it is not {r["packet_names_it"]}')
     return bad
