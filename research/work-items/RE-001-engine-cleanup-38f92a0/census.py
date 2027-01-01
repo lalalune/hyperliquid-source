@@ -34,6 +34,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, row in enumerate(records):
         start = row["start"]
+        require(row["end"] > start, "inverted record extent")
         windows.append(dict(
             id=WINDOW_PREFIX + f"{start:x}", target="node115", component="foundation",
             dependency="rust-core", label=f"{row['symbol']} (representative layout, {start:#x})",
