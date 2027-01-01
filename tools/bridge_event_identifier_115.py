@@ -484,7 +484,7 @@ def event_text(events):
         if e[0] in ('uv', 'lossy'):
             parts.append('%s(%s%s)' % (e[0], esc(e[1]), ''.join(',%x' % x for x in e[2:])))
         else:
-            parts.append('%s(%s)' % (e[0], ','.join('%x' % x if isinstance(x, int) else str(x) for x in e[1:])))
+            parts.append('%s(%s)' % (e[0], ','.join('%x' % x if (isinstance(x, int) and not isinstance(x, bool)) else str(x) for x in e[1:])))
     return ';'.join(parts) or '-'
 
 
