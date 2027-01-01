@@ -863,7 +863,7 @@ def run_forward_predict(n_data: bytes, n_secs: dict):
         str(p)
         for od in obj_dirs
         if od.exists()
-        for p in od.rglob("*.o")
+        for p in sorted(od.rglob("*.o"))
         if p.is_file() and p.stat().st_size > 256 and "build-script-" not in p.name
     )
     pend_by_slot = defaultdict(set)
