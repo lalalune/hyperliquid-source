@@ -142,6 +142,6 @@ def main():
   output.extend(candidate)
  result={'task':'RE-012 #3921','component':'info-api','target_sha256':SHA,'comparison':'complete FDE compiler-template code, callsite specialization; not a complete typed source build','normalization_masks':[],'records':records,'helpers':helper_proof,'total_bytes':len(output),'new_relocations':sum(len(r['new_bindings']) for r in records)}
  (args.output/'observations.txt').write_text('\n'.join(line.rstrip() for line in observations)+'\n')
- (args.output/'comparison.json').write_text(json.dumps(result,indent=2)+'\n');(args.output/'linked.bin').write_bytes(output)
- print(json.dumps({'bytes':len(output),'new_relocations':result['new_relocations'],'full_bodies':len(records),'raw_equal':True,'helper_raw_equal':sum(h['raw_equal'] for h in helper_proof.values()),'helpers':len(helper_proof)}))
+ (args.output/'comparison.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n');(args.output/'linked.bin').write_bytes(output)
+ print(json.dumps({'bytes':len(output),'new_relocations':result['new_relocations'],'full_bodies':len(records),'raw_equal':True,'helper_raw_equal':sum(h['raw_equal'] for h in helper_proof.values()),'helpers':len(helper_proof)}, sort_keys=True))
 if __name__=='__main__':main()
