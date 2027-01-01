@@ -15,7 +15,7 @@ SHARD = ROOT / 'research/byte-windows/assets-token-info-decoders.json'
 class TokenInfoDecoders115(unittest.TestCase):
     def test_manifest_and_lock(self):
         rows = [x.split('  ', 1) for x in (PKT / 'MANIFEST.sha256').read_text().splitlines()]
-        have = {p.relative_to(PKT).as_posix() for p in PKT.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
+        have = {p.relative_to(PKT).as_posix() for p in sorted(PKT.rglob('*')) if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({p for _, p in rows}, have - {'MANIFEST.sha256'})
         for want, path in rows:
             self.assertEqual(hashlib.sha256((PKT / path).read_bytes()).hexdigest(), want, path)
