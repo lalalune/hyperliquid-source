@@ -260,7 +260,7 @@ def main():
                         "normalized_equal_instructions": 96, "landing_pad_offsets": control["pads"]},
             "status": "unmatched extent and six normalized opcode groups; no registry or gate credit",
         }
-        (PACKET / "records.json").write_text(json.dumps(records, indent=2) + "\n")
+        (PACKET / "records.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
     else:
         assert first["body"] == (PACKET / "candidate.bin").read_bytes()
         assert first["dis"] == (PACKET / "candidate.dis").read_text()
