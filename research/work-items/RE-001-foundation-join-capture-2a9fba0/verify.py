@@ -124,7 +124,7 @@ def compare(t, frames, directory):
                      destinations=list(map(hex, EDGES[ROOT])))
     doc = dict(target_sha256=c.SHA, windows_total=1, bytes_total=len(pool),
                raw_equal_bytes=entry['raw_equal_bytes'], windows=[entry], uncredited_helpers=helpers)
-    return pool, json.dumps(doc, indent=2).encode()+b'\n'
+    return pool, json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n'
 
 
 def main():
