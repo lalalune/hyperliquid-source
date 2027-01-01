@@ -56,7 +56,7 @@ def check_compiler(write=False):
         first, second = [extract(kind, (BUILD/run/kind).read_bytes()) for run in ('first', 'second')]
         need(first == second, 'independent build drift')
         entries[kind] = first
-    text = json.dumps(entries, indent=2)+'\n'
+    text = json.dumps(entries, indent=2, sort_keys=True)+'\n'
     path = HERE/'compiler.json'
     if write:
         path.write_text(text)
