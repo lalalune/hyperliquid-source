@@ -1,3 +1,14 @@
+
+
+def _exact_index(container, index):
+    # rows[True] is rows[1] and rows[-1] is the last row, so
+    # a bool or negative index reads as the row it does not
+    # spell instead of refusing like any other out-of-range
+    # index. Indexes are exact non-negative integers.
+    if type(index) is not int or index < 0:
+        raise ValueError('index is not an exact non-negative integer')
+    return container[index]
+
 """Model of node #115 routine 0x5d511b0: holder teardown (RE-001).
 
 The routine takes a holder in rdi and returns nothing. It destroys,
@@ -72,7 +83,7 @@ def _snapshot(name, value):
 
 def _field(container, key):
     try:
-        return container[key]
+        return _exact_index(container, key)
     except KeyError:
         raise ValueError("missing field %r" % (key,)) from None
 
