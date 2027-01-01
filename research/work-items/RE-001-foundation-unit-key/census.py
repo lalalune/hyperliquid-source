@@ -193,7 +193,7 @@ def main(first, second, control):
     row = dict(start=START, end=END, frame=frames[START], caller=caller, call=site, symbol=name,
                source_offset=0, source_body_sha256=v.sha(code), target_body_sha256=v.sha(target),
                relocations=rels, references=refs, cfi=cfi, lsda=lsda, comparison=stats)
-    info = json.dumps(dict(target_sha256=v.SHA, records=[row]), indent=2)+"\n"
+    info = json.dumps(dict(target_sha256=v.SHA, records=[row]), indent=2, sort_keys=True)+"\n"
     for path, data in [("census.json", info.encode()), ("bodies.bin", code)]:
         if "--write" in sys.argv:
             (PACKET/path).write_bytes(data)
