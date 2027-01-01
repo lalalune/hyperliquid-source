@@ -14,8 +14,8 @@ class DirectCallClosure115(unittest.TestCase):
         cls.summary, cls.rows = closure.build()
 
     def test_recorded_outputs_reproduce(self):
-        self.assertEqual(json.loads(json.dumps(self.summary)), json.loads((PACKET / "summary.json").read_text()))
-        self.assertEqual(json.loads(json.dumps(self.rows)), json.loads((PACKET / "targets.json").read_text()))
+        self.assertEqual(json.loads(json.dumps(self.summary, sort_keys=True)), json.loads((PACKET / "summary.json").read_text()))
+        self.assertEqual(json.loads(json.dumps(self.rows, sort_keys=True)), json.loads((PACKET / "targets.json").read_text()))
 
     def test_sole_component_rows_are_backed_by_verified_callers(self):
         for r in self.rows:
@@ -39,7 +39,7 @@ class DirectCallClosure115(unittest.TestCase):
         spec2.loader.exec_module(paths)
         summary, rows = paths.build()
         saved = json.loads((PACKET / "paths.json").read_text())
-        self.assertEqual(json.loads(json.dumps({"by_sole_component": summary, "targets": rows})), saved)
+        self.assertEqual(json.loads(json.dumps({"by_sole_component": summary, "targets": rows}, sort_keys=True)), saved)
         self.assertEqual(paths.path_class("/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs"), "vendored")
         self.assertEqual(paths.path_class("l1/src/exchange/impl_user.rs"), "first-party")
         self.assertEqual(paths.path_class("z_forks/bincode-fork/src/enc/write.rs"), "fork")
@@ -55,8 +55,8 @@ class ExclusiveClosureLevels115(unittest.TestCase):
         cls.summary, cls.rows = cls.levels.build()
 
     def test_recorded_outputs_reproduce(self):
-        self.assertEqual(json.loads(json.dumps(self.summary)), json.loads((PACKET / "levels-summary.json").read_text()))
-        self.assertEqual(json.loads(json.dumps(self.rows)), json.loads((PACKET / "levels.json").read_text()))
+        self.assertEqual(json.loads(json.dumps(self.summary, sort_keys=True)), json.loads((PACKET / "levels-summary.json").read_text()))
+        self.assertEqual(json.loads(json.dumps(self.rows, sort_keys=True)), json.loads((PACKET / "levels.json").read_text()))
 
     def test_level_one_contains_every_sole_component_target(self):
         level1 = {(r["va"], r["component"]) for r in self.rows if r["level"] == 1}
