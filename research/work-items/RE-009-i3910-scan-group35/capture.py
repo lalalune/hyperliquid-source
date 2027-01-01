@@ -112,7 +112,7 @@ def capture(target,rows,binary,objs,log):
         out['profiles'][key]=candidates
         print(key,size,','.join(a['start'] for a in candidates) or 'absent')
     with (integration/'edges.tsv').open() as f:
-        external=list(csv.reader(f,delimiter='\t'))
+        external=list(csv.reader(f,delimiter='\t', strict=True))
     for key,n in ARCHIVE.items():
         addr=int(key,16)
         mask=[(int(x[3],16)-addr,4) for x in external if x[1]==key]
