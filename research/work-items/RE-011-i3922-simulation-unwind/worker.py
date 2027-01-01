@@ -101,7 +101,7 @@ def paths(body, base, frame, names, estimate):
 
 def check(root, method, image, target):
     start, submit, output, expected = TARGETS[method]
-    path, = (root / method).glob("probe.probe.*.o")
+    path, = sorted((root / method).glob("probe.probe.*.o"))
     data = path.read_bytes()
     obj = unwind.Object(data)
     ns, sec, pos, n = next(f for f in obj.functions() if "raw4poll" in f[0][0])
