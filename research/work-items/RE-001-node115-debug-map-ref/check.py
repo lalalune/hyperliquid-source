@@ -50,7 +50,7 @@ def inspect():
     read = probe["read"]
     image = unwind.Image(data, unwind.TARGET_NAMES)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as src:
-        row, = [r for r in csv.reader(src, delimiter="\t") if r[0] == hex(VA)]
+        row, = [r for r in csv.reader(src, delimiter="\t", strict=True) if r[0] == hex(VA)]
         assert row[1:4] == [hex(VA+519), "519", ""] and not row[-1]
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         result = compile_case(Path(tmp)/"a")
