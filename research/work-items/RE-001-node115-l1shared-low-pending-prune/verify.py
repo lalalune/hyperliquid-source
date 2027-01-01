@@ -258,7 +258,7 @@ def main():
     if args.write:
         (HERE / "iterator.bin").write_bytes(it_body)
         binary.write_bytes(body)
-        path.write_text(json.dumps(result, indent=2) + "\n")
+        path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     else:
         require((HERE / "iterator.bin").read_bytes() == it_body, "iterator drift")
         require(binary.read_bytes() == body, "compiled body drift")
