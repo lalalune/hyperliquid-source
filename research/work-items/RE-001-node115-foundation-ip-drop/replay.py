@@ -235,7 +235,7 @@ def main():
     records, blob = replay()
     ev, bodies = HERE / "windows.json", HERE / "bodies.bin"
     doc = dict(target_sha256=SHA, records=records)
-    outputs = {ev: (json.dumps(doc, indent=2) + "\n").encode(), bodies: blob}
+    outputs = {ev: (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode(), bodies: blob}
     pins = {str(k): digest(v) for k, v in outputs.items()}
     rows = []
     for i, r in enumerate(records):
