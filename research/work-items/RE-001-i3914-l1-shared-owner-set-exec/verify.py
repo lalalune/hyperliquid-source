@@ -173,6 +173,8 @@ def first_occurrence(keys):
 
 
 def buckets_for(cap):
+    if cap < 0:
+        raise ValueError('negative capacity')
     if cap < 8:
         return 4 if cap < 4 else 8
     adjusted = cap * 8 // 7
