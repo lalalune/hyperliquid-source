@@ -70,6 +70,8 @@ def _qword(name, value):
     arithmetic can lie (an ``__and__`` returning 0 would mask
     every capacity and size to zero), so only the exact int
     shape the binary's qword slots can hold is read."""
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     if type(value) is not int:
         raise ValueError("%s is not a qword" % name)
     return value & MASK64
