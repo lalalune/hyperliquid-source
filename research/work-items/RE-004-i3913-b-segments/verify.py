@@ -35,7 +35,7 @@ def extract(out):
     from elftools.elf.elffile import ELFFile
 
     hit = []
-    for path in (out / "release/deps").glob("node115_fee_segments-*.node115_fee_segments-*.rcgu.o.rcgu.o"):
+    for path in sorted((out / "release/deps").glob("node115_fee_segments-*.node115_fee_segments-*.rcgu.o.rcgu.o")):
         with path.open("rb") as f:
             elf = ELFFile(f)
             for sym in elf.get_section_by_name(".symtab").iter_symbols():
