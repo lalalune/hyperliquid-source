@@ -116,7 +116,7 @@ def main():
     if args.native_output:
         c.require(not args.native_output.resolve().is_relative_to(PACKET),'output inside packet')
         fresh=c.export(c.TARGET,args.native_output);c.require(fresh==report,'fresh static facts differ');verify_native(fresh,args.native_output)
-        for f in args.native_output.iterdir():c.require(f.read_bytes()==(PACKET/'static'/f.name).read_bytes(),'fresh export differs')
+        for f in sorted(args.native_output.iterdir()):c.require(f.read_bytes()==(PACKET/'static'/f.name).read_bytes(),'fresh export differs')
     print(json.dumps(dict(status='pass',fdes=4,static_bytes=6915,primary_bytes=6796,native_exports=exports,own_native_observations=14540,compiled_controls=8,archive=archive,captured_execution=False,whole_initializer_equivalence=False)))
 
 if __name__=='__main__':main()
