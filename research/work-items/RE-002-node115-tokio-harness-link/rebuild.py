@@ -387,7 +387,7 @@ def rebuild(args, tmp):
                     prefix_sha256=PREFIX, keccak_sha256=KECCAK, code_bytes=len(code), code_sha256=digest(code),
                     switch_sha256=digest(switch), text_sha256=digest(text))
     return {"linked-code.bin": code, "linked-text.bin": text, "switches.bin": switch,
-            "linked-comparison.json": (json.dumps(e.report, separators=(",", ":"))+"\n").encode()}
+            "linked-comparison.json": (json.dumps(e.report, separators=(",", ":"), sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
