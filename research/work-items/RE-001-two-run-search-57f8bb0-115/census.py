@@ -62,7 +62,9 @@ def confirmed(site, kind, target):
         ["objdump", "-d", "--start-address=%#x" % site,
          "--stop-address=%#x" % (site + 0x10), str(BINARY)],
         capture_output=True, text=True, check=True).stdout
-    want_op = "call" if kind == "call" else "jmp"
+    if kind not in ("call", "jmp"):
+        raise ValueError('unknown transfer kind %r' % (kind,))
+    want_op = kind
     for line in text.splitlines():
         match = LINE_RE.match(line)
         if not match:
