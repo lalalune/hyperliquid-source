@@ -90,7 +90,7 @@ def main():
     summary = {'l1_shared_types': len(types), 'derive_strings': len(strs), 'targets': len(targets), 'raw_hits': int(len(hits)), 'functions': len(out), 'dropped_not_an_operand': dropped,
                'outside_l1_shared': sum(1 for x in out if x[5] and x[6] != 'l1-shared'), 'unregistered': sum(1 for x in out if not x[5])}
     summary['foreign_check'] = fsum
-    print(json.dumps(summary, indent=1))
+    print(json.dumps(summary, indent=1, sort_keys=True))
     for h in fhits:
         print('foreign', h[0], ','.join(h[1]))
     for x in out:
