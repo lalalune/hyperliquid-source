@@ -628,7 +628,7 @@ def collect(data):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--historical-node', type=Path, help='optionally authenticate and cross-check a separate node 94 capture')
     args = parser.parse_args(argv)
