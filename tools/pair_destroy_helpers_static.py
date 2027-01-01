@@ -746,7 +746,7 @@ def generate(binary, output):
 
 
 def main(argv):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--verify', action='store_true')
