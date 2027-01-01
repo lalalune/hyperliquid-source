@@ -18,8 +18,8 @@ target = read(VA, 142, '.text')
 
 def build(folder, count):
     groups = {}
-    for path in Path('work', folder, 'x86_64-unknown-linux-gnu/release/deps').glob(
-            'hl_node115_revm_w18_bin-*.hl_node115_revm_w18_lib-*.rcgu.o'):
+    for path in sorted(Path('work', folder, 'x86_64-unknown-linux-gnu/release/deps').glob(
+            'hl_node115_revm_w18_bin-*.hl_node115_revm_w18_lib-*.rcgu.o')):
         groups.setdefault(path.name.split('.')[0], []).append(path)
     paths, = [paths for paths in groups.values() if len(paths) == count]
     rows, writers = [], {}
