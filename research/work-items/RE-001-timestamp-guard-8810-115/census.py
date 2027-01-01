@@ -80,8 +80,9 @@ def confirmed(site, kind, target):
         if int(match.group(1), 16) != site:
             continue
         mnemonic = (match.group(3) or "").strip()
-        return (mnemonic.startswith(want_op)
-                and ("%x" % target) in mnemonic)
+        toks = mnemonic.split()
+        return (len(toks) >= 2 and toks[0] == want_op
+                and toks[1].lstrip('0') == "%x" % target)
     return False
 
 
