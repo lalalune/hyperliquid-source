@@ -274,7 +274,7 @@ def main():
     print('shared targets in the two default graphs', sum(len(r['symbols']) == 2 for r in rows))
     print('without upstream push', rec['no_upstream_push']['size'], 'expected 578')
     print('rejected per-byte changes, truncations, frame changes, 144 table edits and six edge swaps')
-    for filename, raw in [('bodies.bin', blob), ('records.json', (json.dumps(rec, indent=1)+'\n').encode())]:
+    for filename, raw in [('bodies.bin', blob), ('records.json', (json.dumps(rec, indent=1, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/filename).write_bytes(raw)
         check(raw == (HERE/filename).read_bytes(), 'drift '+filename)
