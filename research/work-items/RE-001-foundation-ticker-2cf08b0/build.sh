@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -eu
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != --cached ]; }; then
+    echo "usage: $0 <arg1> [--cached]" >&2
+    exit 2
+fi
 p=$(dirname "$0")
 root=$1
 base=research/work-items/RE-001-node115-foundation
