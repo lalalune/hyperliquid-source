@@ -325,7 +325,7 @@ def run(args):
         print('helper target, role, object size, SHA, outside own RELA', *entry)
     print('FDEs', len(metrics), 'raw, placed, fields',
           [sum(w[k] for w in metrics) for k in ('raw_equal', 'placed_equal', 'fields')], dict(stats))
-    for path, data in [('windows.json', (json.dumps(report, indent=2)+'\n').encode()),
+    for path, data in [('windows.json', (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()),
                        ('raw.bin', raw_blob), ('bodies.bin', placed)]:
         if args.generate:
             (HERE/path).write_bytes(data)
