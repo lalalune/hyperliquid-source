@@ -63,7 +63,7 @@ def build(tmp, source, units):
         "--extern", "ev=libev.rlib", "--emit=obj", "--crate-name", "chfold",
         "probe.rs"], cwd=tmp, check=True)
     hits = []
-    for obj in tmp.glob("chfold*.o"):
+    for obj in sorted(tmp.glob("chfold*.o")):
         with obj.open("rb") as f:
             elf = ELFFile(f)
             for sym in elf.get_section_by_name(".symtab").iter_symbols():
