@@ -78,8 +78,11 @@ def build(out):
 def build_delta(records, bodies_sha, census_sha):
     blob, doc = (str(HERE / f) for f in ('bodies.bin', 'census.json'))
     windows = []
+    seen = set()
     for i, r in enumerate(records):
         a, end = r['start'], r['end']
+        if a in seen: raise ValueError('duplicate start')
+        seen.add(a)
         row = dict(id=WINDOW_PREFIX + format(a, 'x'), target='node115', component='foundation',
                    label='L1Map::from_unique_rows ' + r['method'] + ' (layout witness)',
                    start=a, end=end, target_body_sha256=r['target_body_sha256'],
