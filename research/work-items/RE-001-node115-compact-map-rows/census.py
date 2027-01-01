@@ -166,7 +166,7 @@ def main():
         print("filter_map" if va == MEMBERS else "non-Copy", hex(va), len(alt[1]))
         controls[hex(va)] = dict(symbol=alt[0], source=alt[1].hex(), ops=alt[2])
     doc = dict(target_sha256=c.TARGET, records=records, slots=slots, callers=callers, controls=controls)
-    for path, data in [(HERE/"bodies.bin", bodies), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, data in [(HERE/"bodies.bin", bodies), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--save"]:
             path.write_bytes(data)
         require(path.read_bytes() == data, "archive "+path.name)
