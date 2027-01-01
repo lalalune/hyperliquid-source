@@ -274,7 +274,7 @@ def main(root):
     report = dict(target_sha256=v.SHA, objects=hashes, records=records[:1], caller=records[1],
                   control=negative, control_objects=alt_hashes, layout_objects=layout_hashes,
                   layout_misses=misses, outer=outer)
-    for name, b in [('census.json', (json.dumps(report, indent=2)+'\n').encode()), ('bodies.bin', blob)]:
+    for name, b in [('census.json', (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
