@@ -85,6 +85,8 @@ def scan(path=BIN):
     for op, table in ((b"\xe8", calls), (b"\xe9", tails)):
         for m in re.finditer(re.escape(op), seg):
             pos = m.start()
+            if pos + 5 > len(seg):
+                continue
             rel = struct.unpack_from("<i", data, text_off + pos + 1)[0]
             src = text_vaddr + pos
             if src + 5 + rel in table:
