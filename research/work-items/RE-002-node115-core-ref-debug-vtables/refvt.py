@@ -142,7 +142,7 @@ def render():
                    probe=dict(path=REL + "/probe.o", sha256=digest((HERE / "probe.o").read_bytes()), method_symbol=psym),
                    summary=summary, data=new)
     return (json.dumps(records, indent=1, sort_keys=True) + NL,
-            json.dumps(dict(schema_version=1, windows=[], data_windows=windows), indent=1) + NL, NL.join(log) + NL)
+            json.dumps(dict(schema_version=1, windows=[], data_windows=windows), indent=1, sort_keys=True) + NL, NL.join(log) + NL)
 
 
 def main():
