@@ -60,7 +60,7 @@ def main() -> int:
         if sha256(HERE / name) != digest:
             ok = False
             print(f"  manifest mismatch: {name}")
-    extra = {p.name for p in HERE.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"}
+    extra = {p.name for p in sorted(HERE.iterdir()) if p.is_file() and p.name != "MANIFEST.sha256"}
     if extra - set(listed):
         ok = False
         print(f"  files missing from manifest: {sorted(extra - set(listed))}")
