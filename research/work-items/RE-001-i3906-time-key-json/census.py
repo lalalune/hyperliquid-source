@@ -130,11 +130,11 @@ def jump_table(img, table, start, end, n=16):
     rel = []
     for k in range(n):
         raw = img.read(table + 4 * k, 4)
-        if raw is None:
-            break
+        if raw is None or len(raw) != 4:
+            raise ValueError('unreadable jump table entry')
         t = table + struct.unpack('<i', raw)[0]
         if not start <= t < end:
-            break
+            raise ValueError('jump table target out of range')
         rel.append(t - start)
     return rel
 
