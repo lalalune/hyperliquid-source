@@ -20,6 +20,10 @@ WINDOWS = [
 
 
 def main():
+    spans = sorted((int(start, 16), int(stop, 16)) for start, stop, name in WINDOWS)
+    for (s1, e1), (s2, e2) in zip(spans, spans[1:]):
+        if s2 < e1:
+            raise ValueError('overlapping excerpt windows at ' + hex(s2))
     for start, stop, name in WINDOWS:
         proc = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % start,
