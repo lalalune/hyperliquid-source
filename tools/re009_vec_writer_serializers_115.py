@@ -14,6 +14,19 @@ reconstruction and by the stubs the machine code calls, so heap addresses, capac
 directly.  Negative controls show that wrong reconstructions and corrupted code bytes are caught.
 Role names (state-export writer, compact/pretty serializer) are inferences; the byte behaviour is observed.
 """
+
+
+def _strict_ljust(value, width, fill=b" "):
+    """Pad value to exactly width, refusing over-width values.
+
+    bytes.ljust pads short values but returns a value already
+    longer than width unchanged, so a fixed-width field silently
+    overflows and shifts every following field in the layout.
+    """
+    if len(value) > width:
+        raise ValueError("value exceeds fixed field width")
+    return value.ljust(width, fill)
+
 import argparse
 import hashlib
 import json
@@ -816,7 +829,7 @@ def make_case(s, fn, i):
             depth = s.pick([0, 1, 2, 3, 4, 1, 2])
             p["st"][0x108] = INDENT.to_bytes(8, "little") + ilen.to_bytes(8, "little") + depth.to_bytes(8, "little") \
                 + bytes([s.below(2)])
-            p["in"] = p["in"].ljust(0x100, b"\x5a") + s.take(8)
+            p["in"] = _strict_ljust(p["in"], 0x100, b"\x5a") + s.take(8)
     elif fn == "struct1":
         vec, fa = gen_vec(s, i, s.pick([1, 2, 3, 28, 30, 34]))
         p["vec"], p["fail_after"] = vec, fa
