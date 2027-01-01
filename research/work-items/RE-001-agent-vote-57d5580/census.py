@@ -178,7 +178,7 @@ def main():
     n.index = {f["start"]:f for f in n.fdes}
     doc, data = run(n,args.build/"first/search")
     require((doc,data)==run(n,args.build/"second/search"),"build repeat")
-    for path, blob in [("bodies.bin",data),("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
+    for path, blob in [("bodies.bin",data),("census.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/path).write_bytes(blob)
         require((HERE/path).read_bytes()==blob,"replay")
