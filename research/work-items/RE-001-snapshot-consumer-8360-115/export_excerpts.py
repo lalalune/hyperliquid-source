@@ -61,6 +61,8 @@ def main():
              "work/hl-node-115.bin"],
             cwd=str(ROOT), check=True, capture_output=True, text=True,
         ).stdout
+        if ("%x:" % start) not in out:
+            raise ValueError("excerpt %s missing start address %#x" % (name, start))
         (HERE / name).write_text(out)
         print("wrote %s (%d..%#x, %d lines)"
               % (name, start, stop, out.count("\n")))
