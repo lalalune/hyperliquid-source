@@ -31,6 +31,8 @@ def _require_fields(*names):
 
 
 def require(ok, message):
+    if message is not None and type(message) is not str:
+        raise TypeError('text field is not exact text')
     if type(ok) is not bool:
         raise ValueError('requirement condition must be exact bool')
     if not ok:
