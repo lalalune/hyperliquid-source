@@ -57,6 +57,7 @@ def main() -> None:
         print(f"{target:#x}: {len(confirmed)} sites")
         for va, kind in confirmed:
             print(f"  {va:#x} {kind}")
+        confirmed.sort()
         if confirmed != EXPECTED[target]:
             print(f"  MISMATCH vs recorded census: {EXPECTED[target]}")
             ok = False
