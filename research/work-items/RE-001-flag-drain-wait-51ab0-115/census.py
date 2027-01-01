@@ -50,8 +50,11 @@ def main() -> None:
                  f"--stop-address={va + 6:#x}", BIN],
                 capture_output=True, text=True).stdout
             for line in out.splitlines():
-                if (f"{va:x}:" in line and f"{target:x}" in line
-                        and ("call" in line or "jmp" in line)):
+                parts = line.split("\t")
+                mnem = parts[-1].split() if parts else []
+                if (f"{va:x}:" in line and len(mnem) >= 2
+                        and mnem[0] in ("call", "jmp")
+                        and mnem[1] == f"{target:x}"):
                     confirmed.append((va, "call" if op == 0xE8 else "jmp"))
         print(f"{target:#x}: {len(confirmed)} sites")
         for va, kind in confirmed:
