@@ -681,12 +681,12 @@ def prior_records():
             _path(d, "prior root")
     else:
         dirs = [os.path.join(ROOT, "research", "work-items")]
-        dirs += glob.glob(os.path.join(os.path.expanduser("~"), "workspace",
+        dirs += sorted(glob.glob(os.path.join(os.path.expanduser("~"), "workspace",
                                        "hl-wt-calls*", "research",
-                                       "work-items"))
+                                       "work-items")))
     found = []
     for d in dirs:
-        for path in glob.glob(os.path.join(d, "*", "records.json")):
+        for path in sorted(glob.glob(os.path.join(d, "*", "records.json"))):
             if os.path.isfile(path):
                 found.append(path)
     return sorted(found)
@@ -854,9 +854,9 @@ def main(argv=()):
     collision = False
     roots = os.environ.get("HL279_PRIOR_ROOTS")
     dirs = roots.split(os.pathsep) if roots else [
-        os.path.join(ROOT, "research", "work-items")] + glob.glob(
+        os.path.join(ROOT, "research", "work-items")] + sorted(glob.glob(
         os.path.join(os.path.expanduser("~"), "workspace",
-                      "hl-wt-calls*", "research", "work-items"))
+                      "hl-wt-calls*", "research", "work-items")))
     for d in dirs:
         cand = os.path.join(d, SLUG, "records.json")
         if os.path.isfile(cand):
