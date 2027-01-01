@@ -22,7 +22,10 @@ def frames(elf):
         assert n!=0xffffffff and pos+n+4<=len(data)
         raw=data[pos:pos+n+4]; cid=struct.unpack_from('<I',raw,4)[0]
         if cid==0: cies[pos]=raw
-        else: out.append((pos,raw,cies[pos+4-cid]))
+        else:
+            if pos+4-cid not in cies:
+                raise ValueError("FDE at %#x references missing CIE" % pos)
+            out.append((pos,raw,cies[pos+4-cid]))
         pos+=n+4
     return sec,out
 
