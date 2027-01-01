@@ -104,6 +104,8 @@ def parse_excerpt(text):
         address = int(match.group(1), 16)
         raw = bytes.fromhex(match.group(2).strip())
         mnemonic = (match.group(3) or "").strip()
+        if instructions and address < instructions[-1][0] + len(instructions[-1][1]):
+            fail("excerpt address %#x overlaps the previous instruction" % address)
         if not mnemonic and instructions and address == instructions[-1][0] + len(instructions[-1][1]):
             instructions[-1] = (instructions[-1][0], instructions[-1][1] + raw)
         else:
