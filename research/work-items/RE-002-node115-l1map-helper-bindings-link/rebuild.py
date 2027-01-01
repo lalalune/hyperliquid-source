@@ -337,7 +337,7 @@ def generate(root, objects, prior, image):
         else:
             report.update(witnesses_sha256=digest(out["linked-comparison.json"]), alias_controls=alias_controls)
         out[kind+"-code.bin"] = bytes(archive)
-        out[kind+"-comparison.json"] = (json.dumps(report, indent=2)+"\n").encode()
+        out[kind+"-comparison.json"] = (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()
     return out
 
 def main():
