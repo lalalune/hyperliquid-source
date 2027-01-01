@@ -588,7 +588,7 @@ for f, (o, s), label in windows:
 print("windows", sum(w["end"]-w["start"] for w in records), sum(w["raw_equal"] for w in records), sum(len(w["relocations"]) for w in records))
 base_dir = Path(__file__).resolve().parent.relative_to(Path.cwd())
 doc, binary = base_dir/"records.json", base_dir/"body.bin"
-encoded = (json.dumps(dict(target_sha256=u.SHA256, records=records), indent=2)+"\n").encode()
+encoded = (json.dumps(dict(target_sha256=u.SHA256, records=records), indent=2, sort_keys=True)+"\n").encode()
 if size:
     doc, binary = base_dir/"size.json", base_dir/"size.bin"
 mode = sys.argv[2]
