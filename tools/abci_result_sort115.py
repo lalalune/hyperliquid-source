@@ -862,6 +862,8 @@ def main(argv=None):
     parser.add_argument('--historical-node', type=Path,
                         help='optionally verify the independently authenticated historical artifact')
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     data = TARGET.read_bytes()
     require_digest(data)
     if args.historical_node is not None:
