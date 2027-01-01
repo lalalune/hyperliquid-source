@@ -291,7 +291,7 @@ def main():
     out['windows_with_other_names_or_data'] = len(names)
     out['windows_with_other_source_positions_only'] = len(leads) - len(names)
     out['contradicting_windows'] = len(leads)
-    (HERE / 'results.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'results.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
     return out
 
 
@@ -301,7 +301,7 @@ if __name__ == '__main__':
         print(s, v['bytes'], 'equal', v['equal'], 'callee', v['callee'], 'open', v['open'])
         for k, c in v['kinds'].items():
             print(f"  {k:40} {c['objects']:6} {c['bytes']:8} equal {c['equal']:8} callee {c['callee']:7}")
-    print(json.dumps(r['boundary_check'], indent=1))
+    print(json.dumps(r['boundary_check'], indent=1, sort_keys=True))
     print(r['functions_with_data_paired'], r['jump_tables'], 'contradicting windows', r['contradicting_windows'])
     for k, v in r['owners'].items():
         print(f"{k:32} exclusive {v.get('exclusive_bytes', 0):8} equal {v.get('exclusive_equal', 0):8}  shared {v.get('shared_bytes', 0):8}")
