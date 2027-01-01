@@ -379,7 +379,7 @@ def main():
                   raw_differences=diffs, outside_equal=473, object_relocations=records, placed_equal=525,
                   placed_relocations=[], callers=callers, unwind=cfi, replay=fixtures, controls=rejected)
     for name, content in [("object.bin", body), ("placed.bin", placed),
-                          ("records.json", (json.dumps(result, indent=2) + "\n").encode())]:
+                          ("records.json", (json.dumps(result, indent=2, sort_keys=True) + "\n").encode())]:
         if "--write" in sys.argv:
             (HERE / name).write_bytes(content)
         check((HERE / name).read_bytes() == content, "stale " + name)
