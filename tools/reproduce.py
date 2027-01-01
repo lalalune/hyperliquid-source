@@ -13,6 +13,25 @@ reached the comparison), accepts the non-JSON constants
 documents. Valid inventories are returned unchanged and still compare
 equal exactly when every value matches with its exact JSON type.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 from pathlib import Path
 import json
 import math
@@ -74,7 +93,7 @@ def _check(kind, value, source, field):
     elif kind == 'hex':
         # hex() spelling: no leading zeros past the value itself.
         valid = (type(value) is str and bool(_HEX.match(value))
-                 and value == hex(int(value, 16)))
+                 and value == hex(_strict_int_base16(value)))
     elif kind == 'hex-digits':
         # A build-id is bytes spelled in hex: an even digit count.
         valid = (type(value) is str and bool(_HEX_DIGITS.match(value))
@@ -84,7 +103,7 @@ def _check(kind, value, source, field):
     elif kind == 'hex-list':
         valid = (type(value) is list
                  and all(type(item) is str and _HEX.match(item)
-                         and item == hex(int(item, 16)) for item in value))
+                         and item == hex(_strict_int_base16(item)) for item in value))
     elif kind == 'counts':
         valid = (type(value) is dict and all(
             type(key) is str and key and type(count) is int and count >= 0
