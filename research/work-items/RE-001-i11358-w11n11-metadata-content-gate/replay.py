@@ -69,7 +69,7 @@ def main():
         actual['containing_fdes'].append([hex(owners[0]['start']),hex(owners[0]['end'])])
     actual['target']=TARGET
     if '--record' in sys.argv:
-        (P/'measurements.json').write_text(json.dumps(actual,indent=2)+'\n')
+        (P/'measurements.json').write_text(json.dumps(actual,indent=2, sort_keys=True)+'\n')
     need(actual==json.loads((P/'measurements.json').read_text()),'frozen evidence drift')
     # Verify frozen instruction stream catches each single-byte corruption.
     # This is evidence integrity, not behavioral execution of the native image.
@@ -109,7 +109,7 @@ def main():
             logs.append({'case':label,'exit':test.returncode,'stdout':test.stdout,'stderr':test.stderr})
             need(test.returncode==(0 if label=='baseline' else 101),'unexpected test result '+label)
     report={'static_instructions':controls,'tests':logs,'rustc':run(['rustc','+1.95.0','--version']).stdout.strip()}
-    if '--record' in sys.argv: (P/'test-results.json').write_text(json.dumps(report,indent=2)+'\n')
+    if '--record' in sys.argv: (P/'test-results.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n')
     print(f'PASS: digest, FDE, schema, frozen static evidence; 8 Rust tests; {len(mutants)} rejected Rust mutants')
     print('No target execution or emulation; helper contracts remain opaque.')
 if __name__=='__main__': main()
