@@ -141,7 +141,7 @@ def main():
     for _, dest, _ in (A, B, NEXT):
         print("unmatched helper", hex(dest), "source/target", len(src.body(seen[dest])), len(target.body(dest)))
     result = dict(target_sha256=arc.SHA, windows=records, registered_controls=controls)
-    files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: bytes(bodies)}
+    files = {ev: (json.dumps(result, indent=2, sort_keys=True)+"\n").encode(), binary: bytes(bodies)}
     registry = arc.load()
     valid = [w for w in registry["windows"] if w["target"] == "node115"]
     for r in controls:
