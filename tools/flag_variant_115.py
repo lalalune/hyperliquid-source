@@ -64,6 +64,8 @@ def site_disposition(leaf_result, ebx, virtual_result):
     the virtual result is positive. ``virtual_result`` is the
     signed 32-bit value the virtual call returned.
     """
+    if virtual_result is not None and type(virtual_result) is not dict:
+        raise TypeError('record is not an exact dict')
     leaf_result = _require_int("leaf_result", leaf_result, MASK32)
     ebx = _require_int("ebx", ebx, MASK32)
     if leaf_result != ebx:
