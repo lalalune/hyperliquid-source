@@ -278,7 +278,7 @@ def main():
     require(site == 0x38d382c, 'panic edge')
     doc['caller'] = dict(start=0x38d3490, sha256=digest(code), site=site, call_hex=n.read(site, 5).hex())
     r, = doc['records']
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()),
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()),
                        ('bodies.bin', bytes.fromhex(r['body']))]:
         if args.write:
             (HERE/name).write_bytes(data)
