@@ -256,7 +256,7 @@ def main():
               "rows": {str(path.relative_to(ROOT)): {
                   "count": len(lines), "sha256": hashlib.sha256(render(path, lines).encode()).hexdigest()}
                   for path, lines in rows.items()}}
-    text = json.dumps(result, indent=1) + "\n"
+    text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if write:
         for path, lines in rows.items():
             path.write_text(render(path, lines))
