@@ -83,11 +83,11 @@ helpers = (0x2b6e540,0x26fe6d0,0x26f6bd0,0x26f8030,0x26f7480)
 for addr in helpers:
     print(*map(hex,image.exact_fde(addr)))
 with (TESTS/'sub_account_derive_address_115.tsv').open() as f:
-    rows = list(csv.DictReader(f,delimiter='\t'))
+    rows = list(csv.DictReader(f,delimiter='\t', strict=True))
 create = Create(image)
 cases = []
 with FIXTURE.open() as f:
-    for idx,full,volume,collision,label,tag in csv.reader(f,delimiter='\t'):
+    for idx,full,volume,collision,label,tag in csv.reader(f,delimiter='\t', strict=True):
         got = create.case(rows[int(idx)],int(volume),label,bool(int(full)),int(collision))
         check(got==int(tag,16),'fixture')
         cases.append(create.owner+create.memory.bytes_at(OUT,112))
