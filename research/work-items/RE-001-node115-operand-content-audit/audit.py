@@ -133,21 +133,21 @@ def collect():
     for w in sorted(W, key=lambda w: w['start']):
         fields = []
         for r in by[w['start']]:
-            key = json.dumps(r['d'])
+            key = json.dumps(r['d'], sort_keys=True)
             if key not in index: index[key] = len(table); table.append(r['d'])
             fields.append([r['field'], index[key], basis.setdefault(r['basis'], len(basis)), r['cls'], r['note']])
         wins.append({'start': w['start'], 'end': w['end'], 'id': w['id'], 'component': w['component'], 'target_body_sha256': w['target_body_sha256'],
                      'joined': w['start'] not in first, 'origin': origin(w)[0], 'row_source': w['source']['path'], 'fields': fields})
     doc = {'target_sha256': E.SHA256, 'basis': list(basis), 'contents': table, 'windows': wins}
-    (pack / 'evidence.json.xz').write_bytes(lzma.compress(json.dumps(doc, separators=(',', ':')).encode(), preset=9))
+    (pack / 'evidence.json.xz').write_bytes(lzma.compress(json.dumps(doc, separators=(',', ':'), sort_keys=True).encode(), preset=9))
     _, copies = reuse.run(nd, own); reuse.write(copies, pack / 'reuse.tsv')
     left = collections.Counter(r['origin'] for r in out if r['cls'] == N.OPEN)
     kinds = collections.defaultdict(collections.Counter)
     for w, _, _, _, v in copies: kinds[w['component']][v] += 1
     (pack / 'counts.json').write_text(json.dumps({'windows': dict(sorted(collections.Counter(w['component'] for w in W).items())), 'fields': counts(out),
         'fields_of_joined_windows': counts([r for r in out if r['window'] not in first]), 'joined_windows': dict(sorted(collections.Counter(w['component'] for w in W if w['start'] not in first).items())),
-        'reused_bodies': {k: dict(sorted(v.items())) for k, v in sorted(kinds.items())}, 'not_recorded_by_origin': left.most_common()}, indent=1) + '\n')
-    print(json.dumps(counts(out), indent=1)); print(json.dumps(kinds, indent=1))
+        'reused_bodies': {k: dict(sorted(v.items())) for k, v in sorted(kinds.items())}, 'not_recorded_by_origin': left.most_common()}, indent=1, sort_keys=True) + '\n')
+    print(json.dumps(counts(out), indent=1, sort_keys=True)); print(json.dumps(kinds, indent=1, sort_keys=True))
 
 
 def again(nd, d, note, va, tail, start):
@@ -179,8 +179,8 @@ def check():
     if HEAD + ''.join(map(line, out)) != lzma.decompress((here / 'findings.tsv.xz').read_bytes()).decode(): raise SystemExit('audit: findings.tsv.xz is stale')
     if counts(out) != json.loads((here / 'counts.json').read_text())['fields']: raise SystemExit('audit: counts.json is stale')
     if counts([r for r in out if r['joined']]) != json.loads((here / 'counts.json').read_text())['fields_of_joined_windows']: raise SystemExit('audit: counts.json is stale')
-    print('audit: %d windows, %d data operands, %s' % (len(doc['windows']), len(out), json.dumps(dict(n))))
-    print(json.dumps(counts(out), indent=1))
+    print('audit: %d windows, %d data operands, %s' % (len(doc['windows']), len(out), json.dumps(dict(n), sort_keys=True)))
+    print(json.dumps(counts(out), indent=1, sort_keys=True))
     controls(nd, good)
 
 
@@ -211,7 +211,7 @@ def controls(nd, good):
                 if s[0] == 'bytes' and len(s[1]) > 2 and (o + 16 > len(raw) or struct.unpack_from('<Q', raw, o + 8)[0]):
                     s = ['bytes', '%02x' % (int(s[1][:2], 16) ^ 1) + s[1][2:]]
                     refuse('text behind a pointer changed', ['obj', d[1], d[2][:j] + [[o, s]] + d[2][j + 1:]], note, va, tail, a)
-    print('controls refused: ' + json.dumps(dict(sorted(n.items()))))
+    print('controls refused: ' + json.dumps(dict(sorted(n.items())), sort_keys=True))
 
 
 if __name__ == '__main__':
