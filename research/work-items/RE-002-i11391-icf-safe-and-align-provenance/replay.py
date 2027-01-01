@@ -138,7 +138,7 @@ def check_node115_facts() -> dict:
 
 def run_icf_matrix() -> dict:
     sysroot = subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"], text=True).strip()
-    lld = str(next(Path(sysroot).rglob("rust-lld")))
+    lld = str(next(sorted(Path(sysroot).rglob("rust-lld"))))
     results = {}
     for extra_label, extra_flags in [("default", []), ("addrsig", ["-C", "llvm-args=-addrsig"])]:
         with tempfile.TemporaryDirectory() as td_str:
