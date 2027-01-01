@@ -127,7 +127,11 @@ for n in names:
     open(W + "/app/src/main.rs", "w").write(mn)
     for o in glob.glob(os.path.join(SCRATCH, "release/deps/*.o")):
         os.remove(o)
-    r = subprocess.run("cd %s && RUSTFLAGS='-C save-temps' CARGO_TARGET_DIR=%s cargo +1.95.0 build --offline --release -q 2>&1 | grep -E '^error' | head" % (W, SCRATCH), shell=True, capture_output=True, text=True)
+    r = subprocess.run(["cargo", "+1.95.0", "build", "--offline", "--release", "-q"],
+                       cwd=W, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                       env={**os.environ, "RUSTFLAGS": "-C save-temps", "CARGO_TARGET_DIR": SCRATCH})
+    r.stdout = "\n".join([line for line in r.stdout.splitlines() if line.startswith("error")][:10])
+    if r.stdout: r.stdout += "\n"
     res = []
     for sec, b, rels in m.objects(os.path.join(SCRATCH, "release/deps")):
         if "copy_file17h" in sec or "copy9copy_file17h" in sec:
