@@ -163,7 +163,7 @@ def main():
         registry = json.loads(path.read_text())["registry_snapshot"]
     result["registry_snapshot"] = registry
     if args.write:
-        path.write_text(json.dumps(result, indent=2) + "\n")
+        path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     require(result == json.loads(path.read_text()), "record drift")
     print("Node #115", result["target"])
     for a, f in result["functions"].items():
