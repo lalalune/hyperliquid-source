@@ -48,7 +48,7 @@ def register():
     for w in shard["windows"]:
         w["label"] = ("core (rustc 1.95.0) " + re.sub(r"::h[0-9a-f]{16}", "", w["label"]).replace("mtprobe::", "")
                       + " [MarginTable, L1Map, MarginTier: src/node115-risk-margin-table-serde; MarginTableId(NonZeroU32) is a stand-in]")
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 base.occupied = occupied
