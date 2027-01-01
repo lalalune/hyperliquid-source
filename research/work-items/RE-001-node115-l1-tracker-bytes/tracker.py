@@ -175,5 +175,5 @@ if __name__=='__main__':
         print(hex(row['start']),hex(row['end']),row['bytes'],row['raw_equal_bytes'],
               row['equal_non_relocation_bytes'],Counter(x['type'] for x in row['relocations']),
               len(row['unwind']['sites']) if 'unwind' in row else '-')
-    save('comparison.json',(json.dumps(doc,indent=2)+'\n').encode())
+    save('comparison.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode())
     save('bodies.bin',bytes.fromhex(doc['records'][0]['source_hex']))
