@@ -319,7 +319,7 @@ def generate() -> None:
             "No window is registered in research/byte-windows.json and no existing or pinned file is modified."
         ),
     }
-    (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    (HERE / "evidence.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Generated body.bin ({len(sb)} B) and evidence.json; relocation_qualified={res['relocation_qualified']}")
 
 
