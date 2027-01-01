@@ -55,7 +55,7 @@ body = compiled(t/"1.so")
 assert body == compiled(t/"2.so")
 print("compiler",body.hex())
 assert body != target_body
-print(json.dumps(dict(target=digest,kind="rust-alloc",label="collect_rows",va=hex(start),size=len(target_body),compiler_size=len(body),raw_equal=False,source_sha256=sha((here/"collect.rs").read_bytes()),compiler_sha256=sha(body))))
+print(json.dumps(dict(target=digest,kind="rust-alloc",label="collect_rows",va=hex(start),size=len(target_body),compiler_size=len(body),raw_equal=False,source_sha256=sha((here/"collect.rs").read_bytes()),compiler_sha256=sha(body)), sort_keys=True))
 for label, lo, hi in [("first",0xc0,0x154),("wrapped",0x175,0x3a7)]:
     b = body[lo:hi]
     assert b == target_body[lo:hi]
@@ -63,7 +63,7 @@ for label, lo, hi in [("first",0xc0,0x154),("wrapped",0x175,0x3a7)]:
     assert bytes([b[0]^1])+b[1:] != target_body[lo:hi]
     print(json.dumps(dict(target=digest,kind="rust-alloc",label=label,va=hex(start+lo),
         offset=lo,size=len(b),raw_equal=True,source_sha256=sha((here/"collect.rs").read_bytes()),
-        compiler_hex=b.hex(),changed_opcode_equal=False)))
+        compiler_hex=b.hex(),changed_opcode_equal=False), sort_keys=True))
 n = wrapped = total = 0
 expected = hashlib.sha256()
 for cap in [0,1,7,21,63,64,65,79]:
