@@ -87,7 +87,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     require(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip() == v["RUST"], "compiler")
     doc, raw = replay(v["load_image"](), args.obj.read_bytes())
-    for name, value in [("records.json", json.dumps(doc, indent=2)), ("rebuilt.hex", raw.hex())]:
+    for name, value in [("records.json", json.dumps(doc, indent=2, sort_keys=True)), ("rebuilt.hex", raw.hex())]:
         if args.save:
             (HERE/name).write_text(value+"\n")
         else:
