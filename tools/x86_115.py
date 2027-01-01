@@ -508,7 +508,9 @@ def decode(read, va):
         if m0 and opsize and opcode in (0x60, 0x61, 0x62, 0x63, 0x67, 0x68, 0x69, 0x6A, 0x6B, 0x6C, 0x6D):
             reg, rm = modrm()
             regfield = reg
-            reg = reg + (16 if r4 else 0)
+            if r4:
+                raise EvidenceError(
+                    "REX2 R4 set for SSE destination at %#x" % va)
             if rm[0] == "r":
                 rm = ("r", rm[1] + (16 if b4 else 0))
             elif rm[0] == "m":
