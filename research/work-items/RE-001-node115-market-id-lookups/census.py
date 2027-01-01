@@ -180,7 +180,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     blob, doc = check()
