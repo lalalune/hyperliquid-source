@@ -1,0 +1,28 @@
+import pathlib, sys, unittest
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import re015_btreeset_u32_115 as target  # noqa: E402
+
+class FakeImage:
+    relative = {}
+    def __init__(self, code):
+        self._code = code
+    def code(self, va, n):
+        return (self._code + b"\x90" * n)[:n]
+    def section_of(self, at):
+        return (None, None)
+    def read(self, at, size):
+        return bytes(size)
+
+class ThemeTests(unittest.TestCase):
+    def test_vfixupimmpd_xmm_evex(self):
+        m = target.Machine(FakeImage(b"\x62\xf3\xf5\x08\x55\xc2\x2a"))
+        m.xmm = [0] * 16
+        m.xmm[0] = 0x40260000000000004024000000000000
+        m.xmm[1] = 0x7ff00000000000017ff8123456789abc
+        m.xmm[2] = 0xfedcba980000000076543210
+        m.step(0x1000)
+        self.assertEqual(m.xmm[0], 0xbff00000000000004024000000000000)
+
+if __name__ == "__main__":
+    unittest.main()
