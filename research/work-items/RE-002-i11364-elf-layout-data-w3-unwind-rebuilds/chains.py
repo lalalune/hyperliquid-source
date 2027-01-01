@@ -84,10 +84,10 @@ def run(target, todo, rows):
             found |= matcher.rows.keys()
             doc = dict(result, packet=packet, found=len(matcher.rows), seconds=round(time.time() - t0),
                        records=[matcher.rows[s] for s in sorted(matcher.rows)])
-            print(json.dumps({k: v for k, v in doc.items() if k != 'records'}), flush=True)
+            print(json.dumps({k: v for k, v in doc.items() if k != 'records'}, sort_keys=True), flush=True)
             if result.get('note') and not matcher.rows:
                 continue
-            path.write_text(json.dumps(doc) + '\n')
+            path.write_text(json.dumps(doc, sort_keys=True) + '\n')
 
 
 def main():
