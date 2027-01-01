@@ -69,7 +69,7 @@ def build(image):
                                   personality=frame["personality"], lsda=frame["lsda"].hex(),
                                   fields={at: (k, obj.symbol(s), a) for at, (k, s, a)
                                           in obj.relocations(sec).items()})
-        return json.loads(json.dumps(evidence))
+        return json.loads(json.dumps(evidence, sort_keys=True))
 
 
 def decode(body):
@@ -224,7 +224,7 @@ def main():
     check_context(image)
     evidence = build(image)
     log = verify(evidence, image, image.body(VA, 812))
-    artifacts = {"collect.json": json.dumps(evidence, indent=2) + "\n", "collect.log": log}
+    artifacts = {"collect.json": json.dumps(evidence, indent=2, sort_keys=True) + "\n", "collect.log": log}
     for name, value in artifacts.items():
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_text(value)
