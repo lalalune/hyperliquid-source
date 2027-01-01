@@ -881,6 +881,8 @@ def main(argv=None):
     parser.add_argument('--compare-94', type=Path,
                         help='optional authenticated historical capture; comparison goes to stdout')
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     image = Image(TARGET.read_bytes(), SHA115, SIZE115)
     historical = None
     if args.compare_94 is not None:
