@@ -58,6 +58,8 @@ def build_delta(records, bodies_sha, census_sha):
     for i, (a, row) in enumerate(zip(CASES, records, strict=True)):
         n, label = CASES[a][:2]
         assert row['comparison']['relocation_qualified'] and (row['start'], row['end']) == (a, a+n)
+        if row['source_offset'] < 0:
+            raise ValueError('negative source_offset: %r' % (row['source_offset'],))
         windows.append(dict(id=WINDOW_PREFIX + format(a, 'x'),
             label=f'alloc {label} ({a:#x})',
             component='foundation', dependency='rust-alloc', target='node115', start=a, end=a+n,
