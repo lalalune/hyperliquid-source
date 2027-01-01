@@ -49,5 +49,5 @@ def check(registry=None):
 
 if __name__ == '__main__':
     out = check()
-    print(json.dumps(out, indent=1))
+    print(json.dumps(out, indent=1, sort_keys=True))
     sys.exit(1 if out['errors'] else 0)
