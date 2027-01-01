@@ -44,7 +44,7 @@ def check(actual, expected, offsets):
 total = raw = programs = shortened = 0
 cies = set()
 for crate in sorted({x['crate'] for x in rows}):
-    archive, = ctx['lib'].glob('lib'+crate+'-*.rlib')
+    archive, = sorted(ctx['lib'].glob('lib'+crate+'-*.rlib'))
     obj, = [x for x in ctx['command']('ar', 't', archive).splitlines() if x.endswith('.o')]
     data = check_output(['ar', 'p', archive, obj])
     require(digest(data) in out.getvalue())
