@@ -74,5 +74,5 @@ def main():
     reject('initializer relocation changed',lambda s:s['relativeRelocations'][0].update(addend='0x5cbae41'))
     version=subprocess.run([args.objdump,'--version'],capture_output=True,text=True,check=True,timeout=10).stdout.splitlines()[0]
     record={'targetSHA256':spec['targetSHA256'],'sourceCommit':spec['sourceCommit'],'ranges':results,'completeFDEExtents':len(results),'decodedBytes':sum(r['bytes'] for r in results),'instructionPairs':sum(r['instructions'] for r in results),'compiledSourceComparisons':0,'normalizedOperands':[],'controls':controls,'controlScope':'Corrupted evidence records rejected against authenticated target; not execution, behavioral differential or source equivalence tests','tools':{'python':sys.version.split()[0],'capstoneReported':capstone.__version__,'objdump':version},'targetExecutedOrEmulated':False}
-    (out/'verification.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8',newline='\n');print(json.dumps(record),flush=True)
+    (out/'verification.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n',encoding='utf-8',newline='\n');print(json.dumps(record, sort_keys=True),flush=True)
 if __name__=='__main__':main()
