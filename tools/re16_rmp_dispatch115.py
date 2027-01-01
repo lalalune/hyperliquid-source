@@ -568,6 +568,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
+    if args.out is not None and not Path(args.out).parts:
+        ap.error('--out must not be empty')
     summary, neg, det = generate(Path(args.out))
     print(json.dumps(summary, sort_keys=True), neg, det)
     return 0
