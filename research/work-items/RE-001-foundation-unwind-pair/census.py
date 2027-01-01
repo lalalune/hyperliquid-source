@@ -45,6 +45,8 @@ QUALIFIED_HELPERS = {0x1c577e0, 0x26d1660, 0x26cb310, 0x242bf70, 0x243a7b0}
 
 
 def select(objects, a):
+    if a not in CASES:
+        raise ValueError('unknown select case: %#x' % a)
     method = '9bulk_push' if a == BULK else '9from_iterINt'
     family = 'DedupSortedIter' if a == BULK else 'vec_deque9into_iter'
     layout = '5Value' if a == SET else '6Record'
