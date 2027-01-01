@@ -139,7 +139,7 @@ def run(compare, here):
     t = Target()
     first = compare(t)
     assert first == compare(t)
-    output = json.dumps(first, indent=2) + "\n"
+    output = json.dumps(first, indent=2, sort_keys=True) + "\n"
     path = here / "comparison.json"
     if sys.argv[1:] == ["--write"]:
         path.write_text(output)
