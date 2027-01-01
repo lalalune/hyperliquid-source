@@ -339,7 +339,7 @@ if __name__ == "__main__":
     body, doc = analyze(blob)
     body += clock(objects, doc)
     doc["objects"] = {k: sha(v) for k, v in objects.items()}
-    for name, payload in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, payload in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE / name
         if args.write:
             path.write_bytes(payload)
