@@ -178,7 +178,7 @@ def main():
     records = HERE / "records.json"
     doc = rebuild(args.objects) if args.objects else json.loads(records.read_bytes())
     placed, ledger = compare(doc, uc.load_target())
-    for path, data in ((records, (json.dumps(doc, indent=2) + "\n").encode()),
+    for path, data in ((records, (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()),
                        (HERE / "placed.bin", placed), (HERE / "results.tsv", ledger.encode())):
         if args.write:
             path.write_bytes(data)
