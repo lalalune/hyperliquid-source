@@ -73,7 +73,7 @@ for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]',tb):
  if ins and ins.size==7 and ins.mnemonic=='lea':xref[hex(dest)].append(dict(va=hex(a),fde=hex(start),instruction=ins.mnemonic+' '+ins.op_str))
 for row in tables:row['xrefs']=xref[row['va']];assert row['xrefs']
 observations=dict(target_sha256=DIGEST,methods=method_records,tables=tables)
-if '--record' in sys.argv:(P/'observations.json').write_text(json.dumps(observations,indent=2)+'\n')
+if '--record' in sys.argv:(P/'observations.json').write_text(json.dumps(observations,indent=2, sort_keys=True)+'\n')
 else:assert json.loads((P/'observations.json').read_text())==observations
 with tempfile.TemporaryDirectory(dir=P,prefix='.build-') as d:
  d=pathlib.Path(d)
@@ -107,4 +107,4 @@ with tempfile.TemporaryDirectory(dir=P,prefix='.build-') as d:
   other=next(a for a,_,_ in methods if a!=int(row['method'],16));count+=rejected(lambda:equal(other,int(row['method'],16)))
  subprocess.run(['rustc','--edition=2021','--test',str(P/'visitor.rs'),'-o',str(d/'tests')],check=True)
  subprocess.run([str(d/'tests')],check=True)
- print(json.dumps(dict(target_sha256=DIGEST,complete_methods=3,complete_vtables=5,method_size=25,table_size=32,table_alignment=8,visitor_size=0,visitor_alignment=1,object_sha256=digest(obj),single_pc32_binding_per_method=True,raw_table_payload_equal=True,relocation_resolved_tables_equal=True,corruption_controls_rejected=count,tools=dict(rustc=subprocess.check_output(['rustc','--version'],text=True).strip(),python=sys.version.split()[0])),indent=2))
+ print(json.dumps(dict(target_sha256=DIGEST,complete_methods=3,complete_vtables=5,method_size=25,table_size=32,table_alignment=8,visitor_size=0,visitor_alignment=1,object_sha256=digest(obj),single_pc32_binding_per_method=True,raw_table_payload_equal=True,relocation_resolved_tables_equal=True,corruption_controls_rejected=count,tools=dict(rustc=subprocess.check_output(['rustc','--version'],text=True).strip(),python=sys.version.split()[0])),indent=2, sort_keys=True))
