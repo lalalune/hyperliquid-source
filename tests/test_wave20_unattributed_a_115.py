@@ -113,7 +113,7 @@ class TestWave20UnattributedA115(unittest.TestCase):
             self.assertFalse(self.mod.overlaps(iv, w['start'], w['end']), w['id'])
 
     def test_corruption_controls_fail(self):
-        w = max(self.doc['windows'], key=lambda x: x['end'] - x['start'])
+        w = min(self.doc['windows'], key=lambda x: (-(x['end'] - x['start']), x['start'], x['end']))
         idx = self.doc['windows'].index(w)
         rec = self.doc['records'][idx]
         n = w['end'] - w['start']
