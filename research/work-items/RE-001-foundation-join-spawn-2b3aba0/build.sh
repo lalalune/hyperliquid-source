@@ -1,4 +1,8 @@
 set -eu
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != --plain ]; }; then
+    echo "usage: $0 <arg1> [--plain]" >&2
+    exit 2
+fi
 root=$1
 here=$(cd "$(dirname "$0")" && pwd)
 p=research/work-items/RE-001-foundation-discard-2b2b3f0
