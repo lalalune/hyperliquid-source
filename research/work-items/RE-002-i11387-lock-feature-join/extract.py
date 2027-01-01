@@ -66,11 +66,11 @@ def main():
             f = line.split('\t')
             if not line.startswith('#') and len(f) > 5 and f[4] == 'rel' and '@' not in f[2]:
                 wanted.add((f[1], f[2]))
-    roots = [ROOT / 'work/crates'] + [Path(p) for p in glob.glob(os.path.expanduser('~/.cargo/registry/cache/*'))
-                                      + glob.glob('/usr/local/cargo/registry/cache/*')]
+    roots = [ROOT / 'work/crates'] + [Path(p) for p in sorted(glob.glob(os.path.expanduser('~/.cargo/registry/cache/*')))
+                                      + sorted(glob.glob('/usr/local/cargo/registry/cache/*'))]
     index = {}
-    for root in glob.glob(os.path.expanduser('~/.cargo/registry/index/*/.cache')):
-        for f in Path(root).rglob('*'):
+    for root in sorted(glob.glob(os.path.expanduser('~/.cargo/registry/index/*/.cache'))):
+        for f in sorted(Path(root).rglob('*')):
             if f.is_file():
                 for part in f.read_bytes().split(b'\0'):
                     if part.startswith(b'{"name"'):
@@ -101,7 +101,7 @@ def main():
     # above it share, if one of them is in the same compatible range.
     near, archives = {}, {}
     for root in roots:
-        for f in root.glob('*.crate'):
+        for f in sorted(root.glob('*.crate')):
             m = re.fullmatch(r'(.+?)-(\d+\.\d.*)', f.stem)
             if m and '-' not in m[2] and f.stat().st_size:
                 archives.setdefault(m[1], {})[m[2]] = f
@@ -124,7 +124,7 @@ def main():
     # Crates between the rows: every indexed release in the ranges that the manifests above ask for.
     macro = {}
     for root in roots:
-        for f in root.glob('*.crate'):
+        for f in sorted(root.glob('*.crate')):
             name = re.match(r'(.+?)-\d+\.\d', f.name)[1]
             if name not in macro and f.stat().st_size:
                 with tarfile.open(f) as t:
