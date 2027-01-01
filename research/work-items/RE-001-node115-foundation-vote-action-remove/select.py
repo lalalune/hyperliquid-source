@@ -72,7 +72,7 @@ def main():
               'operands': dict(sorted(counts.items())), 'relocations': [{k: v for k, v in r.items() if k != 'symbol'} for r in rows]}
     doc = {'target_sha256': census.SHA, 'crate': 'vote_maps_probe', 'windows_total': 1, 'bytes_total': end - START,
            'raw_equal_bytes': result['raw_equal_bytes'], 'unique_bodies': 1, 'not_selected': {}, 'windows': [window]}
-    text = json.dumps(doc, separators=(',', ':')) + '\n'
+    text = json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n'
     for name, data in (('census.json', text.encode()), ('bodies.bin', bytes(body))):
         if write:
             (HERE / name).write_bytes(data)
