@@ -133,7 +133,7 @@ def main():
                 retained = proof
         require(proof == writer_check(retained, writer, writers, image), "packet drift")
     if args.write:
-        records.write_text(json.dumps(retained, separators=(",", ":")) + "\n")
+        records.write_text(json.dumps(retained, separators=(",", ":"), sort_keys=True) + "\n")
         bodies.write_bytes(bytes.fromhex(retained["model"]["body"]))
     proof = json.loads(records.read_bytes())
     require(bodies.read_bytes() == bytes.fromhex(proof["model"]["body"]), "bodies drift")
