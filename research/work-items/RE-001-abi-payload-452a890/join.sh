@@ -1,6 +1,10 @@
 #!/bin/bash
 # Replace the transient decoder harness's signature stand-in with message.rs.
 set -eu
+if [ "$#" -ne 2 ]; then
+    echo "usage: $0 <arg1> <arg2>" >&2
+    exit 2
+fi
 packet=$(dirname "$0")
 string=research/work-items/RE-001-abi-string-38d3490
 base=research/work-items/RE-001-abi-error-3897e00
