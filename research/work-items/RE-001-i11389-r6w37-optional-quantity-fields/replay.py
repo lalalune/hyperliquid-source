@@ -99,7 +99,7 @@ def main():
     result={'target_sha256':DIGEST,'records':records,'corruption_controls':controls,
             'full_bodies':len(records),'new_coverage':0}
     if '--record' in __import__('sys').argv:
-        (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+        (P/'observations.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else: require(result==json.loads((P/'observations.json').read_text()),'record drift')
-    print(json.dumps({'full_bodies':len(records),'corruption_controls':controls,'field_references':6,'new_coverage':0}))
+    print(json.dumps({'full_bodies':len(records),'corruption_controls':controls,'field_references':6,'new_coverage':0}, sort_keys=True))
 if __name__=='__main__': main()
