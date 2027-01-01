@@ -55,7 +55,7 @@ class Facts:
         self.private = set(t for t in direct if t not in self.pointed and self.callers[t] <= self.base)
         self.private -= self.router_callers
         self.names = collections.defaultdict(list)
-        for row in csv.DictReader((entries.PACKET / "entries.tsv").read_text().splitlines(), delimiter="\t"):
+        for row in csv.DictReader((entries.PACKET / "entries.tsv").read_text().splitlines(), delimiter="\t", strict=True):
             for kind in ("wrapper", "handler"):
                 if row[kind + "_va"] != "-":
                     self.names[int(row[kind + "_va"], 16)].append(" ".join((row["copy"], row["variant"], kind)))
@@ -131,7 +131,7 @@ def lead_rows(facts, rows):
     """Where the 405 functions allocated to this component by address proximity belong."""
     table = dict((r[0], r) for r in rows)
     out = []
-    for row in csv.DictReader((PACKET / "leads.tsv").read_text().splitlines(), delimiter="\t"):
+    for row in csv.DictReader((PACKET / "leads.tsv").read_text().splitlines(), delimiter="\t", strict=True):
         start = int(row["start"], 16)
         if facts.end.get(start) != int(row["end"], 16):
             raise ValueError("%s is not one unwind range" % row["start"])
@@ -187,7 +187,7 @@ def render(rows, columns=COLUMNS):
 
 
 def parse(text, columns=COLUMNS, numbers=(2, 5, 6, 7, 10)):
-    rows = [list(r) for r in csv.reader(text.splitlines(), delimiter="\t")]
+    rows = [list(r) for r in csv.reader(text.splitlines(), delimiter="\t", strict=True)]
     if tuple(rows[0]) != columns:
         raise ValueError("Unexpected columns")
     for r in rows[1:]:
