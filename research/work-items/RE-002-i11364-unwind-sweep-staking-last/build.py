@@ -67,7 +67,7 @@ def build(name, base):
         env = dict(os.environ, TMPDIR=str(out), CARGO_INCREMENTAL='0')
         for run in runs:
             subprocess.run(run, cwd=out / 'harness' if source else out, check=True, env=env, stderr=subprocess.DEVNULL)
-        for path in out.rglob('*.bc'):
+        for path in sorted(out.rglob('*.bc')):
             path.unlink()
     found = sorted(out.glob(pattern))
     require(bool(found), f'{name}: no object')
