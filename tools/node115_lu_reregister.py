@@ -96,6 +96,22 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _exact_compare(value, other, op):
+    # True < 2 is True, so a bool flag passes an integer
+    # range check as the value 1 it does not spell instead
+    # of refusing like any other non-integer field.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    if op == 'Lt':
+        return value < other
+    if op == 'LtE':
+        return value <= other
+    if op == 'Gt':
+        return value > other
+    return value >= other
+
+
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
 BIN = REPO / "artifacts" / "node" / "115" / "hl-node"
@@ -263,7 +279,7 @@ def _json_value(value, what, exact, seen, depth):
     # strings with control characters and integers above u64 as
     # facts of their own; refusing those would stop the overlap
     # check at a packet whose ranges it has to read.
-    if depth > 100:
+    if _exact_compare(depth, 100, 'Gt'):
         raise ValueError("%s is nested too deeply" % what)
     if type(value) is dict:
         if id(value) in seen:
