@@ -28,7 +28,7 @@ def sha(data):
 def inputs(tmp):
     archive = HERE.parent / 'RE-012-blst-threadpool-115/source-archive.json.gz'
     with gzip.open(archive) as stream:
-        src, = [base64.b64decode(x['base64']) for x in json.load(stream)['files']
+        src, = [base64.b64decode(x['base64'], validate=True) for x in json.load(stream)['files']
                 if x['path'] == 'lib-1.8.1.rs']
     require(sha(src) == 'ca973733471524ebca5c1c975f8a10a0c2394008b90e24db2fe37b0be7943b20', 'source')
     (tmp / 'lib.rs').write_bytes(src)
