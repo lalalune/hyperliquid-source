@@ -34,7 +34,7 @@ def model(src, old, imm, mask, z):
     out = []
     for lane in range(2):
         if mask >> lane & 1:
-            out.append(src[(imm >> (4 * lane)) & 1])
+            out.append(src[(imm >> lane) & 1])
         elif z: out.append(0)
         else: out.append(old[lane])
     return pack(out)
@@ -80,7 +80,7 @@ class MaskedReg128SrcAbove15Imm8(unittest.TestCase):
             m = machine(mod, k={2: 0x3}, zmm={2: pack(OLD), 17: pack(SRC)})
             m.step(dec(mod, [98, 179, 253, 10, 5, 209, 27]))
             self.assertEqual(m.zmm[2], model(SRC, OLD, 0x1B, 0x3, 0))
-            # imm 0x1B: bit0=1 lane0 sel1, bit4=1 lane1 sel1
+            # imm 0x1B: bit0=1 lane0 sel1, bit1=1 lane1 sel1
             self.assertEqual(m.zmm[2] & 0xFFFFFFFFFFFFFFFF, SRC[1])
             self.assertEqual((m.zmm[2] >> 64) & 0xFFFFFFFFFFFFFFFF, SRC[1])
             self.assertEqual(m.zmm[2] >> 128, 0)
