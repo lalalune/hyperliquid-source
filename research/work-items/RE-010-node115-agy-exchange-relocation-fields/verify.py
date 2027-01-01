@@ -160,7 +160,7 @@ def load_source_bytes(entry: dict, raw_cache: dict, json_cache: dict) -> bytes:
             val = _resolve_ptr(_read_json_cached(src["path"], json_cache, raw_cache), src["pointer"])
         else:
             val = _read_raw_cached(src["path"], raw_cache).decode("ascii").strip()
-        raw = base64.b64decode(val)
+        raw = base64.b64decode("".join(val.split()), validate=True)
     else:
         check(False, f"{entry['id']} unsupported encoding {enc}")
     off = src.get("offset", 0)
