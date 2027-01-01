@@ -279,6 +279,8 @@ def close_impl(closed):
 def autoroll_get_log_level(wrapped_level, own_level):
     """AutoRollLogger slot 8 (0x60552e0): when a wrapped logger is
     present its level is returned, else the own +0x11."""
+    if own_level is not None and type(own_level) is not int:
+        raise TypeError('numeric field is not an exact integer')
     if wrapped_level is not None:
         return _byte(wrapped_level, "wrapped log level")
     return _byte(own_level, "own log level")
