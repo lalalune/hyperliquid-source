@@ -40,13 +40,13 @@ def main():
     rel = HERE.relative_to(ROOT).as_posix()
     proof, owners = (json.loads((HERE / n).read_text()) for n in ("records.json", "owners.json"))
     windows = list(rows(proof, owners, rel))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(",", ":")) + "\n")
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(",", ":"), sort_keys=True) + "\n")
     path = ROOT / "research/byte-windows.json"
     index = json.loads(path.read_text())
     index["shards"] = sorted({*index["shards"], SHARD})
     for name in ("bodies.bin", "records.json"):
         index["evidence_sha256"][f"{rel}/{name}"] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
+    path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     print("registered", len(windows), "in", SHARD)
 
 
