@@ -134,7 +134,7 @@ def main():
         'reference_equality_callsite_search':run(['git','grep','-n','validate_hardfork_version',REFERENCE,'--','src/']).splitlines(),
         'captured_binary_executed':False,'normalization_masks':[]}
     record_path=PACKET/'measurements.json'
-    if write: record_path.write_text(json.dumps(records,indent=2)+'\n')
+    if write: record_path.write_text(json.dumps(records,indent=2, sort_keys=True)+'\n')
     else: require(json.loads(record_path.read_text())==records,'measurements changed')
     scratch=ROOT/'work/w21-metadata-gate'; scratch.mkdir(parents=True,exist_ok=True)
     excerpt=scratch/'equality.rs'; excerpt.write_text(equality)
@@ -165,6 +165,6 @@ def main():
             'pyelftools':__import__('elftools').__version__,'objdump':run(['objdump','--version']).splitlines()[0],
             'rust_command':'rustc +1.95.0 --edition=2024 --test -C opt-level=2 <packet>/startup.rs -o work/w21-metadata-gate/startup-tests',
             'rust_env':'W21_EQUALITY_SOURCE=<repo>/work/w21-metadata-gate/equality.rs W21_LATEST_SOURCE=<repo>/work/w21-metadata-gate/latest_startup.rs','test_command':'work/w21-metadata-gate/startup-tests --test-threads=1'}
-        (PACKET/'tools.json').write_text(json.dumps(versions,indent=2)+'\n')
+        (PACKET/'tools.json').write_text(json.dumps(versions,indent=2, sort_keys=True)+'\n')
         (PACKET/'test-output.txt.gz').write_bytes(gzip.compress(output.encode(),mtime=0))
 if __name__=='__main__': main()
