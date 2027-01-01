@@ -128,6 +128,8 @@ MASK64 = (1 << 64) - 1
 
 
 def _is_null_qword(value):
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     # Pointer slots are qwords: a plain integer 0 (or 2**64
     # wrapping to it) is the null the walks terminate on and
     # delete[] skips, exactly like None. Opaque/nonzero values
