@@ -85,7 +85,7 @@ def registered(records, blob, evidence):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--write', action='store_true')
     ap.add_argument('--delta', type=Path)
     args = ap.parse_args()
