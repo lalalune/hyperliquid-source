@@ -29,7 +29,7 @@ def readers():
     groups = defaultdict(dict)
     for path in (BASE/'calls.tsv', HERE/'edges.tsv'):
         with path.open() as table:
-            rows = csv.reader(table, delimiter='\t')
+            rows = csv.reader(table, delimiter='\t', strict=True)
             next(rows)
             for r in rows:
                 dest = int(r[4], 16)
