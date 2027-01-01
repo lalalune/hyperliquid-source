@@ -34,8 +34,8 @@ class RingOffsetTests(unittest.TestCase):
             out = Path(directory)
             record = subject.generate(self.data, out)
             self.assertEqual(record['window']['size'], 83)
-            self.assertEqual({p.name for p in out.iterdir()}, {p.name for p in PACKET.iterdir()})
-            for path in out.iterdir():
+            self.assertEqual({p.name for p in sorted(out.iterdir())}, {p.name for p in sorted(PACKET.iterdir())})
+            for path in sorted(out.iterdir()):
                 self.assertEqual(path.read_bytes(), (PACKET / path.name).read_bytes(), path.name)
 
     def test_wrong_digest_rejected_before_output(self):
