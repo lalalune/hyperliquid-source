@@ -370,7 +370,7 @@ def main():
     if args.snapshot:
         snapshot(image)
     doc = json.loads(RECORDS.read_text())
-    found = json.loads(json.dumps(summary(image, doc['windows'])))
+    found = json.loads(json.dumps(summary(image, doc['windows']), sort_keys=True))
     if found != doc['summary']:
         raise SystemExit('FAIL: the fields differ from records.json')
     missed = [name for name, seen in controls(image, doc['windows']).items() if not seen]
