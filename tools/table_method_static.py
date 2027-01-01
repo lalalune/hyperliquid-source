@@ -446,7 +446,7 @@ def generate(binary,output):
             if int(site,16) not in starts:
                 raise ValueError('table lea site not native instruction start')
     (output/'frames.txt').write_bytes(('\n'.join(lines)+'\n').encode('utf-8'))
-    (output/'records.json').write_bytes((json.dumps(report,indent=2)+'\n').encode('utf-8'))
+    (output/'records.json').write_bytes((json.dumps(report,indent=2, sort_keys=True)+'\n').encode('utf-8'))
     return report
 
 
@@ -455,4 +455,4 @@ if __name__=='__main__':
     p.add_argument('--binary',type=Path,default=TARGET)
     p.add_argument('--output',type=Path,default=ROOT/'work/table-method115')
     args=p.parse_args();report=generate(args.binary,args.output)
-    print(json.dumps({'functions':len(report['owners']),'bytes':sum(x['bytes'] for x in report['owners']),'executed':False}))
+    print(json.dumps({'functions':len(report['owners']),'bytes':sum(x['bytes'] for x in report['owners']),'executed':False}, sort_keys=True))
