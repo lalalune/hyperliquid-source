@@ -161,6 +161,7 @@ def references(image):
 
 def relative(image):
     section = image.secs[".rela.dyn"]
+    require(section["size"] % 24 == 0, 'truncated .rela.dyn')
     p = section["offset"]
     result = {}
     for va, info, addend in struct.iter_unpack("<QQq", image.data[p:p+section["size"]]):
