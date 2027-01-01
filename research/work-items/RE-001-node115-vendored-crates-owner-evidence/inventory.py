@@ -172,7 +172,7 @@ def write(workers):
                "registry_snapshot": {"whole_function_windows": len(proof.side),
                                      "holdout": {k: dict(sorted(v.items())) for k, v in holdout.items()},
                                      "each_crate_alone": {"counts": dict(sorted(alone.items())), "wrong": wrong}}}
-    (PACKET / "records.json").write_text(json.dumps(records, indent=1) + chr(10))
+    (PACKET / "records.json").write_text(json.dumps(records, indent=1, sort_keys=True) + chr(10))
 
 
 def check(table, found):
