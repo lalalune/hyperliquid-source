@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/.."
 for tool in git python3 rg gpg rustup git-lfs; do
   command -v "$tool" >/dev/null || { echo "Missing prerequisite: $tool" >&2; exit 1; }
 done
 python3 -c 'import sys; assert sys.version_info >= (3,11), "Python 3.11+ required"'
+# Resolve symlinks: invoked through a link elsewhere, dirname "$0" is the
+# link's directory, and the git/rustup/venv steps below would run there.
+cd "$(dirname "$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$0")")/.."
 git lfs version
 git lfs install --local
 git submodule update --init --recursive
