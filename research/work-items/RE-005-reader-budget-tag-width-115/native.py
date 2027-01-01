@@ -68,7 +68,7 @@ def check_declared_source(report):
   for alias in [0,1]:
    row=(alias,0x100000001,0,9);actual,_=evaluate(im,row);predicted=declared_prediction(report,*row)
    observed.append(dict(alias=alias,raw_tag=hex(row[1]),start=0,end=9,actual=actual,declared_prediction=predicted))
-  if any(r['actual']!=r['declared_prediction'] for r in observed):raise ValueError('declared qword-tag contract contradicts original '+json.dumps(observed))
+  if any(r['actual']!=r['declared_prediction'] for r in observed):raise ValueError('declared qword-tag contract contradicts original '+json.dumps(observed, sort_keys=True))
   return observed
  finally:im.close()
 def stimuli():
