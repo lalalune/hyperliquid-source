@@ -1,5 +1,9 @@
 #!/bin/bash
 set -euo pipefail
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 # Reuse the exact locked state dependencies and ThinLTO driver.
 root=research/work-items
 out=$1
