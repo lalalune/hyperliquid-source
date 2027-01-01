@@ -223,7 +223,7 @@ def main():
                   source_length=len(body), source_body_sha256=sha(body), status='extent-mismatch',
                   target_calls=CALLS, target_literals=LITERALS, object_relocations=rows,
                   source_cfi=rules, target_cfi=target_rules, helper_sha256=helper_hashes)
-    for name, blob in [('evaluate.bin', body), ('records.json', (json.dumps(record, indent=2)+'\n').encode())]:
+    for name, blob in [('evaluate.bin', body), ('records.json', (json.dumps(record, indent=2, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes() == blob, name)
