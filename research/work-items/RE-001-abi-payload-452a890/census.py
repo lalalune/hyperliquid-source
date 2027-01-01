@@ -55,9 +55,12 @@ def unwind(img, addr, personality):
 
 def function(img, span, name='payload7message17'):
     syms = img.elf.get_section_by_name('.symtab')
-    funcs = {s['st_value']: s for s in syms.iter_symbols() if s['st_info']['type'] == 'STT_FUNC'}
-    y, = [v for v, f in funcs.items() if name in f.name]
-    require(funcs[y]['st_size'] == span, 'symbol')
+    symbols = [s for s in syms.iter_symbols() if s['st_info']['type'] == 'STT_FUNC']
+    funcs = {s['st_value']: s for s in symbols}
+    matches = [s for s in symbols if name in s.name]
+    require(len(matches) == 1, 'symbol match')
+    y = matches[0]['st_value']
+    require(matches[0]['st_size'] == span, 'symbol')
     img.extent(y, span)
     return y, syms, funcs
 
