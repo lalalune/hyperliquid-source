@@ -224,6 +224,25 @@ bases, not real pointers; the buffer bytes are
 uninitialised new char[] and are modelled as a size, not
 content.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import random
@@ -690,7 +709,7 @@ def live_engine_check():
             assert obj["lock_zero_bytes"] == 40
             assert obj["vtable"] == hex(VTABLE)
             assert obj["size"] == 0x80
-            assert int(obj["buffer_bufstart"], 16) % 4096 == 0
+            assert _strict_int_base16(obj["buffer_bufstart"]) % 4096 == 0
             assert obj["file_"] == "real-file"
             assert f.ptr is None  # moved into file_
             # The wrapped file_ is the same real file: its bytes
@@ -758,8 +777,8 @@ def live_engine_check():
                                             alloc_base=base)
         obj = res["object"]
         assert obj["buffer_bufstart_offset"] == 4095
-        assert int(obj["buffer_bufstart"], 16) == base + 4095
-        assert int(obj["buffer_bufstart"], 16) % 4096 == 0
+        assert _strict_int_base16(obj["buffer_bufstart"]) == base + 4095
+        assert _strict_int_base16(obj["buffer_bufstart"]) % 4096 == 0
         report["legs"].append({"leg": "misaligned_base",
                               "ok": True})
         # Leg 7: lying file -- the second alignment call differs;
