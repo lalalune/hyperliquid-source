@@ -100,7 +100,7 @@ def main():
   run(['cargo','build','--release','--offline','--locked','-j2','--manifest-path',manifest,'--target-dir',str(build/'native')],cwd=R,env=env,stdout=out,stderr=subprocess.STDOUT)
  source,rels=source_object(build/'native');row,ins=certify(data,source,rels,ends)
  if args.record:
-  (P/'records.json').write_text(json.dumps(row,indent=2)+'\n')
+  (P/'records.json').write_text(json.dumps(row,indent=2, sort_keys=True)+'\n')
   keep=[i for i in ins if i.mnemonic=='call' or i.address in {0x3d517f0,0x3d51810,0x3d5183c,0x3d5185b,0x3d51891,0x3d51925,0x3d5194f,0x3d519ca}]
   (P/'observations.asm').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in keep)+'\n')
  else:require(row==json.loads((P/'records.json').read_text()),'fresh compiler/target records')
