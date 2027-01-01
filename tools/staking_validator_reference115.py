@@ -2540,7 +2540,7 @@ def render(result, image):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0], allow_abbrev=False)
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)
     image = load_image()
