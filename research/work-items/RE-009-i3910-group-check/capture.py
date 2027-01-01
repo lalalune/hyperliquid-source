@@ -141,6 +141,6 @@ library=refs.placer.library()
 original=json.loads(Path('pr-records.json').read_bytes())
 for folder in map(Path,sys.argv[2:]):
     result = capture(folder,target,original,library)
-    raw=json.dumps(result,separators=(',',':')).encode()
+    raw=json.dumps(result,separators=(',',':'), sort_keys=True).encode()
     with (folder/'measurement.json.gz').open('wb') as out:
         out.write(gzip.compress(raw,mtime=0))
