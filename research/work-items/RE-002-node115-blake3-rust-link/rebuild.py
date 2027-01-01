@@ -310,7 +310,7 @@ def compare(deps,rlibs):
     locks = {p:digest((PACKET.parent/p).read_bytes()) for p in
              (THIN+"/sv1/Cargo.lock",TLS+"/rt_rlib_tls_ovf/Cargo.lock")}
     report = dict(target_sha256=TARGET,locks=locks,native=native_bindings,cache=cache,records=records)
-    return {"linked-code.bin":bytes(output),"linked-comparison.json":(json.dumps(report,indent=2)+"\n").encode()}
+    return {"linked-code.bin":bytes(output),"linked-comparison.json":(json.dumps(report,indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__=="__main__":
