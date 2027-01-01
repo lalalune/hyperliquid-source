@@ -178,6 +178,8 @@ def rela_dyn_map(data: bytes, secs: dict) -> dict:
     for o in range(rela["offset"], rela["offset"] + rela["size"], 24):
         r_offset, r_info, r_addend = struct.unpack_from("<QQq", data, o)
         if (r_info & 0xFFFFFFFF) == 8:
+            if r_offset in out:
+                raise ValueError(f'duplicate RELATIVE relocation for slot 0x{r_offset:x}')
             out[r_offset] = r_addend
     return out
 
