@@ -890,7 +890,7 @@ def main(argv):
     payload = analyze(data)
     out = PACKET / "records.json"
     if argv[1] == "generate":
-        out.write_text(canonical(payload))
+        out.write_text(canonical(payload), encoding="utf-8")
         print(f"wrote {out}")
     else:
         require(out.read_text() == canonical(payload),
