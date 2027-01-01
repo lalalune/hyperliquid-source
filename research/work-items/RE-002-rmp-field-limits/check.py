@@ -187,7 +187,7 @@ def main():
     print({k: sum(w[k] for w in rows) for k in ("bytes", "raw_equal_bytes", "non_relocation_bytes")})
     assert len(twins) == 4 and len(callees) == 136 and len({w["source_body_sha256"] for w in rows}) == 9
     doc = dict(target_sha256=SHA, records=rows, uncredited=twins, visitors=list(callees.values()))
-    for path, data in ((HERE/"bodies.bin", code), (HERE/"records.json", (json.dumps(doc, indent=1)+"\n").encode())):
+    for path, data in ((HERE/"bodies.bin", code), (HERE/"records.json", (json.dumps(doc, indent=1, sort_keys=True)+"\n").encode())):
         if sys.argv[1:] == ["--write"]:
             path.write_bytes(data)
         else:
