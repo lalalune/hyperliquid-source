@@ -42,6 +42,8 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 def record(data, off):
+    if off < 0:
+        raise ValueError('negative record offset: %r' % (off,))
     return data[off:off+4+struct.unpack_from('<I', data, off)[0]]
 
 
