@@ -44,6 +44,8 @@ def _qword(name, value):
 
 
 def _ptr(value, name="pointer"):
+    if name is not None and type(name) is not str:
+        raise TypeError('field is not the exact type its default declares')
     # Pointer slots are qwords: an exact-integer spelling reads masked
     # (a wide zero is null); an exact-string token passes through
     # unchanged. Anything else is refused rather than read blind: a
