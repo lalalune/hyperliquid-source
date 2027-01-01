@@ -28,6 +28,20 @@ reconstructions run through the same comparison and must be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def _strict_chr(code):
+    """Return the printable ASCII character for code, refusing controls.
+
+    chr() silently produces tab/newline/other control characters (and
+    non-ASCII code points) for byte immediates, which then corrupt the
+    tab-separated literal/name table the character is recorded in
+    instead of being refused where the literal is known.
+    """
+    if not isinstance(code, int) or isinstance(code, bool) or not 0x20 <= code <= 0x7E:
+        raise ValueError("literal character code is not printable ASCII: %r" % (code,))
+    return chr(code)
+
 import argparse
 import hashlib
 import json
@@ -957,9 +971,9 @@ def build(data):
         lit_rows.append(('0x%x' % va, '0x%x' % miss[0].va, 'miss_target', '0x%x' % miss_va))
         for r in rows:
             if r.op == 'cmp' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 1:
-                lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'byte+%d' % r.rm[4], chr(r.imm)))
+                lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'byte+%d' % r.rm[4], _strict_chr(r.imm)))
             elif r.op == 'cmp' and r.ext == 'imm' and r.rm[0] == 'reg' and r.va != bound[0].va and 0x20 <= r.imm < 0x7f:
-                lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'first_byte', chr(r.imm)))
+                lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'first_byte', _strict_chr(r.imm)))
             elif r.op == 'movimm' and r.size == 4 and all(0x20 <= c < 0x7f for c in r.imm.to_bytes(4, 'little')):
                 lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'dword_imm', r.imm.to_bytes(4, 'little').decode('ascii')))
             elif r.op == 'pcmpeqb' and r.rm[0] == 'mem':
