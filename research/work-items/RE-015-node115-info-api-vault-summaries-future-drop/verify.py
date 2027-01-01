@@ -108,10 +108,10 @@ def plain(symbol):
 def build(name, target_dir):
     env = dict(os.environ, CARGO_TARGET_DIR=str(target_dir))
     for pattern in ("my*", "libmy*"):
-        for old in (target_dir / "release/deps").glob(pattern):
+        for old in sorted((target_dir / "release/deps").glob(pattern)):
             old.unlink()
     harness = ROOT / HARNESSES[name]
-    for path in harness.rglob("*.rs"):
+    for path in sorted(harness.rglob("*.rs")):
         path.touch()
     subprocess.run(BUILD, cwd=harness, env=env, check=True)
     found = {}
