@@ -191,7 +191,7 @@ def main():
                    raw_equal_bytes=raw, non_reloc_diffs=0, relocations=rels,
                    destinations=[dict(site=0x274F2B2, fde=VISITOR),
                                  dict(site=0x274F2E4, got=SLOT, fde=CONVERT)])
-    evidence = (json.dumps(records, indent=2) + "\n").encode()
+    evidence = (json.dumps(records, indent=2, sort_keys=True) + "\n").encode()
     shard = json.loads(SHARD.read_text())
     windows = shard["windows"]
     pins = json.loads((ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
