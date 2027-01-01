@@ -195,7 +195,7 @@ def compare(t, cies, frames, directory):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('dirs', type=Path, nargs=2)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
