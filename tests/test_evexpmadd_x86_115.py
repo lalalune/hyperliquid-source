@@ -64,5 +64,21 @@ class EvexpmaddTests(unittest.TestCase):
         self.assertEqual(m.xmm[0], lanes(8, 24, 16))
 
 
+    def test_vpmaddubsw(self):
+        m = run([98, 242, 117, 8, 4, 194],
+                xmm1=lanes(1, 2, 3, 255, 255, *([0] * 12)),
+                xmm2=lanes(1, 10, 0xFF, 127, 127, *([0] * 12)))
+        self.assertEqual(m.xmm[0], lanes(2, 17, 32767, *([0] * 6)))
+
+    def test_evex_reserved_bits_rejected(self):
+        base = [98, 241, 117, 8, 245, 194]
+        for raw in ([98, 245, 117, 8, 245, 194],
+                    [98, 249, 117, 8, 245, 194],
+                    [98, 241, 113, 8, 245, 194]):
+            with self.assertRaises(x86_115.EvidenceError):
+                x86_115.decode(window(raw), 0)
+        self.assertEqual(x86_115.decode(window(base), 0).op, "vevexpmadd")
+
+
 if __name__ == "__main__":
     unittest.main()

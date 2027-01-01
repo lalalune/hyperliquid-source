@@ -290,7 +290,7 @@ def decode(read, va):
         vex_w = p1 >> 7
         vex_v = ~p1 >> 3 & 15
         vex_l, vex_pp = 0, p1 & 3
-        if p2 >> 5 & 3 or p2 & 7 or p2 >> 4 & 1 or p2 >> 7 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+        if p0 & 0x0C or not p1 & 4 or p2 >> 5 & 3 or p2 & 7 or p2 >> 4 & 1 or p2 >> 7 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
             raise EvidenceError("unsupported EVEX form at %#x" % va)
         rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
         opcode = window[pos]
