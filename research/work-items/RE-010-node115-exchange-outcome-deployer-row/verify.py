@@ -42,7 +42,7 @@ def build(name):
     subprocess.run(["cargo", "+1.95.0", "rustc", "--quiet", "--release", "--offline", "--locked",
                     "--manifest-path", HERE / "probe/Cargo.toml", "--target-dir", out,
                     "--", "-Csave-temps"], check=True, cwd=ROOT, stderr=subprocess.DEVNULL)
-    objects = [p.read_bytes() for p in (out / "release/deps").glob("deployer_row-*.rcgu.o")]
+    objects = [p.read_bytes() for p in sorted((out / "release/deps").glob("deployer_row-*.rcgu.o"))]
     return {key: base.function(objects, base.BODIES[key][2]) for key in KEYS}
 
 
