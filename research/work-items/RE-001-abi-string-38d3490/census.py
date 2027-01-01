@@ -236,7 +236,7 @@ def main():
     doc, body = run(n, args.build/'a')
     require((doc, body) == run(n, args.build/'b'), 'repeat')
     doc['caller_hex'] = code.hex()
-    for name, blob in [('bodies.bin', body), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, blob in [('bodies.bin', body), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(blob)
         require((HERE/name).read_bytes() == blob, 'replay')
