@@ -20,6 +20,8 @@ MASK32 = (1 << 32) - 1
 
 
 def _exact(value, name="field"):
+    if name is not None and type(name) is not str:
+        raise TypeError('field is not the exact type its default declares')
     if type(value) is not int:
         raise ValueError("%s is not an exact integer" % name)
     return value
