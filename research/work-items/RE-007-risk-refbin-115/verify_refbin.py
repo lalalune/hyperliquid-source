@@ -297,7 +297,7 @@ def main(root, write):
           "pyelftools", elftools.__version__)
     inspect_target(t)
     primary, report = compare(root, t)
-    for name, raw in [("bodies.bin", primary), ("records.json", (json.dumps(report, indent=2)+"\n").encode())]:
+    for name, raw in [("bodies.bin", primary), ("records.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE / name
         if write:
             path.write_bytes(raw)
