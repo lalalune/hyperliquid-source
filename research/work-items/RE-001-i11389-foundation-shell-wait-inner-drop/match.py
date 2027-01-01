@@ -116,7 +116,7 @@ def main():
     print(chr(10).join(lines))
     if not ok:
         raise SystemExit('comparison failed')
-    (HERE / 'census.json').write_text(json.dumps(dict(records=records), indent=1) + chr(10))
+    (HERE / 'census.json').write_text(json.dumps(dict(records=records), indent=1, sort_keys=True) + chr(10))
 
 
 if __name__ == '__main__':
