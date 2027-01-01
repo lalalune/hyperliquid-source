@@ -75,7 +75,7 @@ def digest(data):
 
 
 def encoded(data):
-    return (json.dumps(data, indent=2) + "\n").encode()
+    return (json.dumps(data, indent=2, sort_keys=True) + "\n").encode()
 
 
 def read_object(raw, rec):
