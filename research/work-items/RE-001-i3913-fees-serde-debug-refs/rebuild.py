@@ -1048,14 +1048,14 @@ def derive_and_build(
     if write_outputs:
         PLACED_BIN.write_bytes(bytes(placed_chunks))
         COMPARISON_JSON.write_text(
-            json.dumps(comparison_doc, indent=2) + "\n", encoding="utf-8"
+            json.dumps(comparison_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
         PREVIOUS_JSON.write_text(
-            json.dumps(previous_doc, indent=2) + "\n", encoding="utf-8"
+            json.dumps(previous_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
 
     if delta_out is not None:
-        comp_bytes = (json.dumps(comparison_doc, indent=2) + "\n").encode("utf-8")
+        comp_bytes = (json.dumps(comparison_doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
         delta_doc = {
             "issue": 3913,
             "packet": "RE-001-i3913-fees-serde-debug-refs",
@@ -1067,7 +1067,7 @@ def derive_and_build(
             "windows": delta_windows,
         }
         delta_out.parent.mkdir(parents=True, exist_ok=True)
-        delta_out.write_text(json.dumps(delta_doc, indent=2) + "\n", encoding="utf-8")
+        delta_out.write_text(json.dumps(delta_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     return {
         "summary": summary,
@@ -1129,7 +1129,7 @@ def run_stage_check(delta_path: Path) -> dict:
 
     tmp_path = REPO_ROOT / "work" / "i3913" / "validate-batch2-byte-windows.json"
     tmp_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path.write_text(json.dumps(bw, indent=2) + "\n", encoding="utf-8")
+    tmp_path.write_text(json.dumps(bw, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     components = json.loads(COMPONENTS_JSON.read_text(encoding="utf-8"))["components"]
     cov = byte_progress.load_coverage(REPO_ROOT, tmp_path, components)
@@ -1172,7 +1172,7 @@ def main() -> int:
         delta_p = args.delta_out or (REPO_ROOT / "work" / "i3913" / "delta-batch2.json")
         out["stage_check"] = run_stage_check(delta_p)
 
-    print(json.dumps(out, indent=2))
+    print(json.dumps(out, indent=2, sort_keys=True))
     return 0
 
 
