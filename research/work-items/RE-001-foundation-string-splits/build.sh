@@ -1,5 +1,9 @@
 #!/bin/bash
 set -eu
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 items=research/work-items
 template=$items/RE-001-foundation-insert-2dc6610/main.rs
 for kind in twap tagged; do
