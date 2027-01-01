@@ -609,7 +609,7 @@ def verify(rebuild=False, controls=False, offline=False, write=False, quiet=Fals
             },
             "comparison": res,
         }
-        ev_path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        ev_path.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     rejected = (
         run_controls(compiled_body, relocs, target_body, compiled_cfa, target_cfa, compiled_has_lsda, target_has_lsda)
