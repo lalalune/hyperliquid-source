@@ -26,7 +26,7 @@ def build(directory, source=P):
     subprocess.run(['cargo', '+1.95.0', 'rustc', '--offline', '--locked', '--release',
                     '--lib', '--manifest-path', str(source/'Cargo.toml'), '--target-dir', str(directory),
                     '--', '-Csave-temps', '-Crelocation-model=pie'], check=True)
-    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in directory.glob('release/deps/inclusive_range-*.inclusive_range*.rcgu.o')]
+    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(directory.glob('release/deps/inclusive_range-*.inclusive_range*.rcgu.o'))]
     wrapper, = (o for o in objects if o.get_section_by_name('.text.inclusive_end'))
     rel = wrapper.get_section_by_name('.rela.text.inclusive_end')
     r, = rel.iter_relocations()
