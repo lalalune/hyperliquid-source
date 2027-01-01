@@ -333,7 +333,7 @@ def main():
         for r in group["records"]:
             print(hex(r["start"]), r["comparison"], r["target_refs"])
     print("rejected mutations", record["negative_controls"])
-    for name, data in [("bodies.bin", source), ("records.json", (json.dumps(record, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", source), ("records.json", (json.dumps(record, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(data)
         else:
