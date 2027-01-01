@@ -24,8 +24,8 @@ def main():
         raise ValueError('inline entries changed')
     doc = json.loads((ROOT / shard).read_text())
     doc['windows'].append(row)
-    (ROOT / shard).write_text(json.dumps(doc, separators=(',', ':'))+'\n')
-    index.write_text(json.dumps(after, separators=(',', ':'), ensure_ascii=False)+'\n')
+    (ROOT / shard).write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True)+'\n')
+    index.write_text(json.dumps(after, separators=(',', ':'), ensure_ascii=False, sort_keys=True)+'\n')
 
 
 if __name__ == '__main__':
