@@ -1,6 +1,18 @@
 from pathlib import Path
 from types import MappingProxyType
 import sys,hashlib,json,struct
+
+
+def _exact_shift_amount(value, amount, op):
+    # 1 << True is 2, so a bool flag reads as the shift
+    # count it does not spell instead of refusing like any
+    # other non-integer count.
+    if type(amount) is bool:
+        raise TypeError('shift count is not an exact integer')
+    if op == 'LShift':
+        return value << amount
+    return value >> amount
+
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 import decimal_scaled_u64 as cpu
 TARGET=ROOT/'artifacts/node/115/hl-node';SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -92,7 +104,7 @@ def _word(value,bits,name):
  # qwords): wide spellings wrap, bool/float/int-subclass
  # spellings refuse instead of aliasing the field value.
  if type(value) is not int:raise ValueError(f'exchange freeze {name} must be an exact integer')
- return value&((1<<bits)-1)
+ return value&((_exact_shift_amount(1, bits, 'LShift'))-1)
 def _lane(which):
  if type(which) is not int or which not in (0,1,2):raise ValueError('exchange freeze lane must be 0, 1 or 2')
  return which
