@@ -343,7 +343,7 @@ def main():
               r["comparison"]["raw_equal_bytes"], "raw", r["comparison"]["equal_non_relocation_bytes"],
               "outside", len(r["fields"]), "fields", r["rejected"], "rejected")
     doc = dict(target_sha256=trees.SHA, records=[record], control=control, admit=extra)
-    for name, raw in (("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)):
+    for name, raw in (("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)):
         if args.write:
             (HERE/name).write_bytes(raw)
         require((HERE/name).read_bytes() == raw, name)
