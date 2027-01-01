@@ -418,7 +418,7 @@ def check_compiler(fresh, archived):
     if fresh != archived:
         # Both complete builds renamed all 12 local symbols. Reject partial
         # edits, aliases and reuse of an archived hash in a different role.
-        reserved = set(re.findall(r'17h([0-9a-f]{16})E', json.dumps(archived)))
+        reserved = set(re.findall(r'17h([0-9a-f]{16})E', json.dumps(archived, sort_keys=True)))
         require(len(renamed) == len(set(renamed.values())) == 12
                 and reserved.isdisjoint(renamed.values()), 'compiler symbol mapping')
         print('Checkout-dependent Rust hashes', renamed)
@@ -440,7 +440,7 @@ def run(directory=None, save=False):
             require(code == local, 'independent compiler body')
             fresh[mode] = dict(ordinary=t, thin=thin_profile(directory, mode))
         if save:
-            inputs.write_text(json.dumps(fresh, indent=2) + '\n')
+            inputs.write_text(json.dumps(fresh, indent=2, sort_keys=True) + '\n')
         check_compiler(fresh, json.loads(inputs.read_bytes()))
     data = json.loads(inputs.read_bytes())
     builds = {}
@@ -457,7 +457,7 @@ def run(directory=None, save=False):
     result['thin'] = {mode: check_profiles(im, data[mode]['thin'], refs, mode) for mode in ROOTS}
     path = HERE / 'bindings.json'
     if save:
-        path.write_text(json.dumps(result, indent=2) + '\n')
+        path.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
     require(result == json.loads(path.read_bytes()), 'target replay')
     print('Node 115', SHA256)
     for r in result['records']:
