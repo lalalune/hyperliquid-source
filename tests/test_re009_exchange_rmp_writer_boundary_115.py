@@ -54,7 +54,7 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
             shard = root / verify.SUCCESSOR
             shard.parent.mkdir(parents=True)
             registry = root / "research/byte-windows.json"
-            registry.write_text(json.dumps({"windows": [], "shards": [verify.SUCCESSOR]}))
+            registry.write_text(json.dumps({"windows": [], "shards": [verify.SUCCESSOR]}, sort_keys=True))
             data = json.loads((REPO_ROOT / verify.SUCCESSOR).read_text())
             row = data["windows"][0]
             reviewed = row["prior_candidate"]
@@ -62,20 +62,20 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
             for path in paths:
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(REPO_ROOT / path, root / path)
-            shard.write_text(json.dumps(data))
+            shard.write_text(json.dumps(data, sort_keys=True))
             self.assertEqual(verify.verify_windows(root)["verified_successors"], 1)
             for changed in (dict(row, component="other"), dict(row, start=row["start"] + 1),
                             dict(row, target_body_sha256="0" * 64), dict(row, prior_candidate=None),
                             dict(row, prior_candidate=dict(reviewed, label="other")), dict(row, relocations={})):
-                shard.write_text(json.dumps({"windows": [changed]}))
+                shard.write_text(json.dumps({"windows": [changed]}, sort_keys=True))
                 with self.assertRaisesRegex(verify.VerificationError, "overlap detected"):
                     verify.verify_windows(root)
-            shard.write_text(json.dumps({"windows": [row, row]}))
+            shard.write_text(json.dumps({"windows": [row, row]}, sort_keys=True))
             with self.assertRaisesRegex(verify.VerificationError, "overlap detected"):
                 verify.verify_windows(root)
-            shard.write_text(json.dumps(data))
+            shard.write_text(json.dumps(data, sort_keys=True))
             other = shard.with_name("other.json")
-            other.write_text(json.dumps(data))
+            other.write_text(json.dumps(data, sort_keys=True))
             with self.assertRaisesRegex(verify.VerificationError, "overlap detected"):
                 verify.verify_windows(root)
             other.unlink()
@@ -140,7 +140,7 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
             path = packet / "census.json"
             census = json.loads(path.read_text(encoding="utf-8"))
             census["progress_census"]["re009_rows_0x3c13960"] = 1
-            path.write_text(json.dumps(census, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(census, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "zero RE-009 rows naming 0x3c13960"):
                 verify.verify_packet(packet, None)
@@ -151,7 +151,7 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
             path = packet / "census.json"
             census = json.loads(path.read_text(encoding="utf-8"))
             census["registered_window_census"]["registered_window_for_3c13960"] = True
-            path.write_text(json.dumps(census, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(census, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "no registered window for 0x3c13960"):
                 verify.verify_packet(packet, None)
@@ -162,7 +162,7 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
             path = packet / "census.json"
             census = json.loads(path.read_text(encoding="utf-8"))
             census["overlap_checks"]["open_prs_overlapping_this_packet"] = 1
-            path.write_text(json.dumps(census, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(census, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "overlap with open PRs"):
                 verify.verify_packet(packet, None)
@@ -173,7 +173,7 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
             path = packet / "cases.json"
             cases = json.loads(path.read_text(encoding="utf-8"))
             cases["cases"][0]["status"] = "passed"
-            path.write_text(json.dumps(cases, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(cases, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "not_run"):
                 verify.verify_packet(packet, None)
@@ -184,7 +184,7 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
             path = packet / "records.json"
             records = json.loads(path.read_text(encoding="utf-8"))
             records["records"][0]["outputs"] = ["fabricated"]
-            path.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "prohibited outputs"):
                 verify.verify_packet(packet, None)
@@ -195,7 +195,7 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
             path = packet / "plan.json"
             plan = json.loads(path.read_text(encoding="utf-8"))
             plan["authorization"]["target_execution"] = "authorized"
-            path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(plan, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "not_authorized"):
                 verify.verify_packet(packet, None)
@@ -206,7 +206,7 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
             path = packet / "plan.json"
             plan = json.loads(path.read_text(encoding="utf-8"))
             plan["function_boundary"]["size_bytes"] = 7008
-            path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(plan, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "FDE size/hash mismatch"):
                 verify.verify_packet(packet, None)
@@ -217,7 +217,7 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
             path = packet / "records.json"
             records = json.loads(path.read_text(encoding="utf-8"))
             records["target"]["expected_sha256"] = "0" * 64
-            path.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+            path.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "records target digest mismatch"):
                 verify.verify_packet(packet, None)
