@@ -159,7 +159,7 @@ def compare(t, target, frames, base):
     assert visitors[OUTCOME][1][3] != visitors[HIP][1][3]
     doc = dict(target_sha256=c.SHA, windows_total=len(rows), bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in rows), windows=rows)
-    return bytes(pool), json.dumps(doc, indent=2).encode() + b'\n'
+    return bytes(pool), json.dumps(doc, indent=2, sort_keys=True).encode() + b'\n'
 
 
 def main():
