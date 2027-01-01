@@ -102,6 +102,8 @@ def build_delta(records, bodies_sha, census_sha):
     src = (HERE/"bodies.bin").relative_to(ROOT).as_posix()
     ev = (HERE/"census.json").relative_to(ROOT).as_posix()
     require(r["start"] == ENTRY and r["comparison"]["relocation_qualified"], "record")
+    if bodies_sha != r["target_body_sha256"]:
+        raise ValueError("body hash mismatch")
     w = dict(id=WINDOW_PREFIX+"17a6b40", target="node115", component="foundation",
              dependency="vendored-crates", source_kind="published-crate rebuild",
              label="h2 0.3.26 flow_control::Window as Display (0x17a6b40)",
