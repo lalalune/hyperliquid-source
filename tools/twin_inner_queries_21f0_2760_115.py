@@ -38,6 +38,8 @@ def _exact(value, name, mask):
 
 
 def _bytes_like(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Exact buffer shapes only: a bytes/bytearray subclass can
     # spell different content through __bytes__ than the buffer
     # it holds, so the message/frame would carry bytes the
