@@ -27,6 +27,8 @@ def _exact_dict(value, name):
 
 
 def _token(value, name="node id"):
+    if name is not None and type(name) is not str:
+        raise TypeError('field is not the exact type its default declares')
     # Node ids are opaque tokens: an exact integer reads at qword
     # width, an exact str/bytes token compares by value, and any
     # other token compares by identity only. A bool/float or
