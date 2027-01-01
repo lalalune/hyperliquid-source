@@ -48,6 +48,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         a, end = r['start'], r['end']
+        if r['source_offset'] < 0: raise ValueError('negative source offset')
         row = dict(id=WINDOW_PREFIX + format(a, 'x'), target='node115', component='foundation',
                    label='L1Map::Entry::or_insert_with ' + r['method'] + ' (layout witness)',
                    start=a, end=end, target_body_sha256=r['target_body_sha256'],
