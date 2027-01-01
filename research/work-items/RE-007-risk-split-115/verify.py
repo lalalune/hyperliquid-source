@@ -493,7 +493,7 @@ def main():
     print("unplaced object", original[:1572].hex())
     for name, data in [
         ("bodies.bin", original), ("placed.bin", linked),
-        ("records.json", (json.dumps(doc, indent=1, default=bytes.hex) + "\n").encode())
+        ("records.json", (json.dumps(doc, indent=1, default=bytes.hex, sort_keys=True) + "\n").encode())
     ]:
         path = HERE / name
         if sys.argv[3:]:
