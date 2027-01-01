@@ -76,7 +76,7 @@ def observe(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     result = observe(Path(elf.target_path()).read_bytes())
