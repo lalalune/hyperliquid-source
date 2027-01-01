@@ -161,6 +161,8 @@ def find_exact_slice_table(data: bytes, rodata: dict, datarelro: dict, rel_map: 
 
 
 def _parse_int(v):
+    if isinstance(v, bool):
+        return None
     if isinstance(v, int):
         return v
     if isinstance(v, str):
