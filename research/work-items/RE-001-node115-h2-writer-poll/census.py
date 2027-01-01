@@ -296,6 +296,8 @@ def build_delta(records, bodies_sha, census_sha):
     for i, r in enumerate(records):
         a = r["start"]
         require(r["comparison"]["relocation_qualified"], "comparison")
+        if len(r["source_body_sha256"]) != 64 or any(c not in "0123456789abcdef" for c in r["source_body_sha256"]):
+            raise ValueError("malformed source sha256")
         windows.append(dict(id=WINDOW_PREFIX+f"{a:x}", target="node115", component="foundation",
                             dependency="vendored-crates", source_kind="Rust ThinLTO object",
                             label=f"{SPECS[a][2]} ({a:#x})",
