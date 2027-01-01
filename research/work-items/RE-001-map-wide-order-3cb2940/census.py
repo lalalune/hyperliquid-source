@@ -44,6 +44,9 @@ def build_delta(records, bodies_sha, census_sha):
             source_kind="Independent Rust SmallMap layout model with stand-in long sort",
             boundary_basis="Complete #115 FDE and rustc 1.95.0 ThinLTO STT_FUNC, CFI and LSDA checked",
             evidence=doc, relocations=dict(path=doc, pointer=["records", i, "relocations"])))
+    ids = [w['id'] for w in windows]
+    if len(set(ids)) != len(ids):
+        raise ValueError('duplicate window id')
     return dict(windows=windows, evidence_sha256={src: bodies_sha, doc: census_sha})
 
 
