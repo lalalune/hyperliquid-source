@@ -200,7 +200,7 @@ def main():
             print("  +%-3d %-13s %-14s %s%s" % (x["offset"], x["kind"], x["target_destination"], x["harness_symbol"][:90],
                   ("  const=%r eq=%s" % (x["const_bytes"], x["const_equal"])) if "const_bytes" in x else
                   ("  size t=%s h=%s" % (x.get("target_callee_size"), x.get("harness_callee_size"))) if "target_callee_size" in x else ""))
-    (PACKET / "relocation_destinations.json").write_text(json.dumps(out, indent=1) + "\n")
+    (PACKET / "relocation_destinations.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
     print("fields resolved: %d; failures: %d" % (sum(len(w["fields"]) for w in out), fails))
     sys.exit(1 if fails else 0)
 
