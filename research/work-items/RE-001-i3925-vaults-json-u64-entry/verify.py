@@ -63,7 +63,7 @@ def callee_checks(data, relocs, dests, funcs):
         by_name.setdefault(sym, (body, rel))
     out = []
     seen = set()
-    for r, d in zip(relocs, dests):
+    for r, d in zip(relocs, dests, strict=True):
         name = r["symbol"][len(".text."):] if r["symbol"].startswith(".text.") else r["symbol"]
         if name not in by_name or (name, d) in seen:
             continue
