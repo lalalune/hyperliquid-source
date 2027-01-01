@@ -107,7 +107,7 @@ def graph(img,ends,literals):
             start,stop,key,refs = json.loads(line)
             assert (a,b)==(start,stop)
             family.setdefault(key,a)
-            strict_key = hashlib.sha256(json.dumps([key,refs]).encode()).digest()
+            strict_key = hashlib.sha256(json.dumps([key,refs], sort_keys=True).encode()).digest()
             strict.setdefault(strict_key,a)
             family[a] = family[key]
             strict[a] = strict[strict_key]
