@@ -19,6 +19,25 @@ Usage:
     python3 tools/accessor_parents.py check
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import struct
@@ -593,12 +612,12 @@ def parent_record(rel, data, fdes, bases, bset, base):
     slots = {}
     by_off = {}
     for s in slots_of(rel, data, base, extent):
-        by_off[int(s["offset"], 16)] = s["target"]
+        by_off[_strict_int_base16(s["offset"])] = s["target"]
     for off in _SLOT_OFFSETS:
         tgt = by_off.get(off)
         require(tgt is not None,
                 f'parent slot {hx(off)} at {hx(base)} is not RELATIVE')
-        target = int(tgt, 16)
+        target = _strict_int_base16(tgt)
         require(target in (bset if off == 0x28 else fdes),
                 f'parent slot {hx(off)} at {hx(base)} names no '
                 f'{"sibling vtable" if off == 0x28 else "body"}')
@@ -651,9 +670,9 @@ def analyze(data: bytes) -> dict:
         name, basis = ENUM_IDENTITIES[base]
         rec = parent_record(rel, data, fdes, bases, bset, base)
         by_off = rec.pop("slot_targets")
-        require(int(by_off[0x28], 16) == base - 0x20,
+        require(_strict_int_base16(by_off[0x28]) == base - 0x20,
                 f"sibling rule broken at {hx(base)}")
-        tid_body = int(by_off[0x38], 16)
+        tid_body = _strict_int_base16(by_off[0x38])
         const = type_id_const(data, tid_body)
         family = ("ssl" if name.startswith("openssl::ssl")
                   else "native-tls")
@@ -665,11 +684,11 @@ def analyze(data: bytes) -> dict:
             require(const not in family_consts.values(),
                     "type-id constants must differ across types")
             family_consts[family] = const
-        desc_va = description_string_va(data, int(by_off[0x40], 16))
+        desc_va = description_string_va(data, _strict_int_base16(by_off[0x40]))
         rec["slots"]["0x38"]["type_id_const"] = const
         rec["slots"]["0x40"]["string_va"] = hx(desc_va)
         for off, want in sorted(ENUM_RETURNS[base].items()):
-            acc = int(by_off[off], 16)
+            acc = _strict_int_base16(by_off[off])
             require(enum_accessor_targets(data, acc, body_bytes(fdes, acc))
                     == want, f"enum accessor returns changed at {hx(acc)}")
             io, stack = want
@@ -691,8 +710,8 @@ def analyze(data: bytes) -> dict:
     # The ErrorStack vtable the small-word accessor arm returns.
     es = parent_record(rel, data, fdes, bases, bset, ERRORSTACK_VTABLE)
     es_by = es.pop("slot_targets")
-    require(int(es_by[0x30], 16) == NONE_BODY
-            and int(es_by[0x48], 16) == NONE_BODY,
+    require(_strict_int_base16(es_by[0x30]) == NONE_BODY
+            and _strict_int_base16(es_by[0x48]) == NONE_BODY,
             "ErrorStack must be a leaf error (source/cause = None)")
     es["identity"] = "openssl::error::ErrorStack"
     es["identity_basis"] = (
@@ -721,15 +740,15 @@ def analyze(data: bytes) -> dict:
     for base in FIELD_PARENTS:
         rec = parent_record(rel, data, fdes, bases, bset, base)
         by_off = rec.pop("slot_targets")
-        extent = int(rec["extent"], 16)
+        extent = _strict_int_base16(rec["extent"])
         require((extent - 0x58) % 0x30 == 0,
                 f"group stride broken at {hx(base)}")
         groups = (extent - 0x58) // 0x30
-        require(int(by_off[0x28], 16) == base - 0x20,
+        require(_strict_int_base16(by_off[0x28]) == base - 0x20,
                 f"sibling rule broken at {hx(base)}")
-        type_id_const(data, int(by_off[0x38], 16))
-        description_string_va(data, int(by_off[0x40], 16))
-        debug = int(by_off[0x18], 16)
+        type_id_const(data, _strict_int_base16(by_off[0x38]))
+        description_string_va(data, _strict_int_base16(by_off[0x40]))
+        debug = _strict_int_base16(by_off[0x18])
         stub = read(data, debug, 6)
         require(stub[:2] == b"\xff\x25" and debug + 6
                 + struct.unpack_from("<i", stub, 2)[0] == ANYHOW_DEBUG_SLOT,
@@ -737,7 +756,7 @@ def analyze(data: bytes) -> dict:
         own_group = None
         for index in range(groups):
             start = 0x58 + index * 0x30
-            bodies = [int(by_off[start + 8 * i], 16) for i in range(6)]
+            bodies = [_strict_int_base16(by_off[start + 8 * i]) for i in range(6)]
             sizes = [body_bytes(fdes, b) for b in bodies]
             require(sizes[1:4] == [12, 11, 33] and sizes[5] == 3
                     and 62 <= sizes[0] <= 183 and 72 <= sizes[4] <= 141,
@@ -759,18 +778,18 @@ def analyze(data: bytes) -> dict:
         require(acc is not None, f"field accessor missing {hx(base)}")
         require((slot - 0x60) % 0x30 == 0,
                 f"field accessor slot is not a group accessor {hx(base)}")
-        box = pair_return_target(data, int(by_off[slot + 8], 16))
+        box = pair_return_target(data, _strict_int_base16(by_off[slot + 8]))
         require(box == FIELD_GROUP_BOX[base] and box != base
                 and box in bset
                 and cell(rel, data, box + 8) == ("raw", FIELD_OFFSET + 8),
                 f"io box vtable changed for {hx(base)}")
-        returns = field_accessor_target(data, int(acc, 16),
+        returns = field_accessor_target(data, _strict_int_base16(acc),
                                         FIELD_ACCESSOR_VTABLE[base])
         require_io_vtable(rel, data, bset, returns)
         rec["groups"] = groups
         rec["field_accessor"] = {
             "slot_offset": hx(slot), "body": acc,
-            "body_bytes": body_bytes(fdes, int(acc, 16)),
+            "body_bytes": body_bytes(fdes, _strict_int_base16(acc)),
             "field_offset": hx(FIELD_OFFSET),
             "returns_vtable": hx(returns),
             "group": (slot - 0x60) // 0x30,
