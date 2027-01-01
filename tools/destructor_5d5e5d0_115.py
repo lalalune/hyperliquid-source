@@ -49,6 +49,8 @@ def _is_null_qword(value):
     straight to 0x5d4cfd0, whose `test %rdi,%rdi` (0x5d4cfd0) and
     `test %rbp,%rbp` (0x5d4d031) treat any zero qword as null.
     """
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
