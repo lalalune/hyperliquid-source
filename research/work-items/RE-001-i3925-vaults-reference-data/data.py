@@ -204,7 +204,7 @@ def controls(node, rows, data):
     rejected('a stored byte flipped', rows, bytes(bad))
 
     def edit(kind, change):
-        new = json.loads(json.dumps(rows))
+        new = json.loads(json.dumps(rows, sort_keys=True))
         change(next(r for r in new if r['kind'] == kind))
         return new
 
@@ -226,18 +226,18 @@ def main():
         rows, data = records_of(node, fresh)
         check(node, rows, data)
         (HERE / 'compiled.bin').write_bytes(data)
-        (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=scan.SHA256, objects=rows), indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=scan.SHA256, objects=rows), indent=1, sort_keys=True) + '\n')
         path = ROOT / 'research/data-windows.json'
         index = json.loads(path.read_text())
         other = others(index)
         new = [w for w in shard(rows) if not any(x < w['address'] + w['size'] and w['address'] < y for x, y in other)]
         print('registered here:', len(new), 'of', len(rows))
-        (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=new), separators=(',', ':')) + '\n')
+        (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=new), separators=(',', ':'), sort_keys=True) + '\n')
         for name in ('compiled.bin', 'records.json'):
             index['evidence_sha256'][f'{REL}/{name}'] = sha((HERE / name).read_bytes())
         if SHARD not in index['shards']:
             index['shards'].append(SHARD)
-        path.write_text(json.dumps(index, indent=2) + '\n')
+        path.write_text(json.dumps(index, indent=2, sort_keys=True) + '\n')
     rows, data = json.loads((HERE / 'records.json').read_text())['objects'], (HERE / 'compiled.bin').read_bytes()
     for at, (kind, name, body, _) in fresh.items():
         r = next(r for r in rows if int(r['address'], 16) == at)
@@ -247,7 +247,7 @@ def main():
     check(node, rows, data)
     registered(rows)
     kinds = {k: [sum(r['kind'] == k for r in rows), sum(r['size'] for r in rows if r['kind'] == k)] for k in ('constant', 'record')}
-    print(f'CHECK PASS: {len(rows)} objects, {len(data)} bytes; [count, bytes] by kind', json.dumps(kinds))
+    print(f'CHECK PASS: {len(rows)} objects, {len(data)} bytes; [count, bytes] by kind', json.dumps(kinds, sort_keys=True))
     controls(node, rows, data)
     print('CONTROLS PASS')
 
