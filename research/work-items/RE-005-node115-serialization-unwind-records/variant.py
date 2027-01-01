@@ -104,13 +104,13 @@ def mirror(v):
     if base.exists():
         shutil.rmtree(base)
     (base / 'research' / 'work-items').mkdir(parents=True)
-    for p in ROOT.iterdir():
+    for p in sorted(ROOT.iterdir()):
         if p.name not in ('research', '.git'):
             os.symlink(p, base / p.name)
-    for p in (ROOT / 'research').iterdir():
+    for p in sorted((ROOT / 'research').iterdir()):
         if p.name != 'work-items':
             os.symlink(p, base / 'research' / p.name)
-    for p in ITEMS.iterdir():
+    for p in sorted(ITEMS.iterdir()):
         if p.name != v['packet']:
             os.symlink(p, base / 'research' / 'work-items' / p.name)
     dst = base / 'research' / 'work-items' / v['packet']
