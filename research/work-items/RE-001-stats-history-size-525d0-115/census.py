@@ -76,6 +76,8 @@ def main():
     lines = ["site\tkind\tcaller_fde_start\tcaller_fde_end"]
     for va, kind in rows:
         i = bisect.bisect_right(starts, va) - 1
+        if i < 0:
+            raise ValueError(f"call site {va:#x} before first FDE")
         s, e = ranges[i]
         assert s <= va < e, hex(va)
         lines.append(f"0x{va:x}\t{kind}\t0x{s:x}\t0x{e:x}")
