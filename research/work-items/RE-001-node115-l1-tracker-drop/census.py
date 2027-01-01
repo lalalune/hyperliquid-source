@@ -16,6 +16,7 @@ SHARDS = {'rust-core':'research/byte-windows/dep-rust-core-02.json'}
 
 
 def build_delta(records,bodies_sha,census_sha):
+    if not bodies_sha or not census_sha: raise ValueError('empty evidence sha')
     path = HERE.relative_to(ROOT).as_posix()
     proof = path+'/census.json'
     source = path+'/bodies.bin'
