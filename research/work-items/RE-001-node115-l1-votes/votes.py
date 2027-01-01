@@ -28,7 +28,7 @@ def save(name, raw):
 
 def objects(build, router):
     result = {}
-    for path in (ROOT/'work/l1-votes'/build/router).glob('probe.*.rcgu.o'):
+    for path in sorted((ROOT/'work/l1-votes'/build/router).glob('probe.*.rcgu.o')):
         raw = path.read_bytes()
         if not raw.startswith(b'\x7fELF'):
             continue
