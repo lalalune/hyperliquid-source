@@ -23,6 +23,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         start = r["start"]
+        if r.get("stride", 208) != 208:
+            raise ValueError("map-member window is 208-byte only")
         label = "Hybrid map membership with 20-byte key"
         windows.append(dict(
             id=WINDOW_PREFIX + f"{start:x}", target="node115", component="foundation",
