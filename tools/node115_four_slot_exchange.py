@@ -186,6 +186,8 @@ def main():
     ap.add_argument('--out', required=True, type=Path)
     ap.add_argument('--binary', default=TARGET, type=Path)
     args = ap.parse_args()
+    if args.out is not None and not args.out.parts:
+        ap.error('--out must not be empty')
     with args.binary.open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
         record = inspect(image)
     args.out.mkdir(parents=True, exist_ok=True)
