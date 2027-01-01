@@ -32,6 +32,17 @@ EXPECTED_RELOCS = {
 }
 
 
+def count_stored(data, target):
+    needle = struct.pack("<Q", target)
+    out, pos = 0, 0
+    while True:
+        i = data.find(needle, pos)
+        if i < 0:
+            return out
+        out += 1
+        pos = i + 1
+
+
 def main() -> None:
     data = open(BIN, "rb").read()
     ok = True
@@ -63,7 +74,7 @@ def main() -> None:
         if confirmed != EXPECTED[target]:
             print(f"  MISMATCH vs recorded census: {EXPECTED[target]}")
             ok = False
-        stored = data.count(struct.pack("<Q", target))
+        stored = count_stored(data, target)
         print(f"{target:#x}: {stored} stored qwords (full-file scan)")
         if stored != 0:
             ok = False
