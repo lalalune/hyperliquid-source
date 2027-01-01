@@ -64,7 +64,9 @@ CALL = {0x283f110: "visit_bytes", 0x284f780: "visit_i8", 0x1c49f40: "any_inner",
 def build(deps):
     args = RUST.split() + ["-L", f"dependency={deps}"]
     for name in ("serde", "rmp_serde", "tikv_jemallocator"):
-        path, = deps.glob("lib" + name + "-*.rlib")
+        found = sorted(deps.glob("lib" + name + "-*.rlib"))
+        check(len(found) == 1, "expected exactly one " + name + " rlib")
+        path = found[0]
         args += ["--extern", f"{name}={path}"]
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         args += ["--out-dir", tmp]
