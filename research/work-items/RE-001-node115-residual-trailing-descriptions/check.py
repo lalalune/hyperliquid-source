@@ -126,7 +126,7 @@ if __name__ == "__main__":
     assert __debug__ and sys.argv[1:] in ([], ["--register"], ["--write"])
     code, doc = check()
     path = HERE/"comparison.json"
-    files = {path: (json.dumps(doc, indent=2)+"\n").encode(), HERE/"bodies.bin": code}
+    files = {path: (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode(), HERE/"bodies.bin": code}
     for p, b in files.items():
         if sys.argv[1:]:
             p.write_bytes(b)
