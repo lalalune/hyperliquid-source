@@ -191,7 +191,7 @@ def main():
         rejected(dynamic)
         text[pos] ^= 1
     print("two builds agree, 13 controls rejected, zero orderbook bytes")
-    report = json.dumps(dict(sha256=SHA, records=records), indent=2).encode()+b"\n"
+    report = json.dumps(dict(sha256=SHA, records=records), indent=2, sort_keys=True).encode()+b"\n"
     for name, data in [("records.json", report), ("bodies.bin", raw)]:
         path = HERE / name
         if sys.argv[1:] == ["--write"]:
