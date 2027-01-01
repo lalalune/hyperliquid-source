@@ -34,7 +34,7 @@ for va,n,key in [(disabled,code[0x5cf2f23].operands[-1].imm,b'timers are disable
     raw=data[va:va+n]
     assert key in raw
     print(hex(va),n,raw.hex())
-rows=[list(map(int,l.split('entryrow ')[1].split())) for l in (here/'tests.log').read_text().splitlines() if 'entryrow ' in l]
+rows=[list(map(int,l.split('entryrow ')[1].split())) for l in (here/'tests.log').read_text(encoding="utf-8").splitlines() if 'entryrow ' in l]
 assert len(rows)==120 and len({tuple(r[:6]) for r in rows})==60
 def score(c):
     def taken(p,eq):
@@ -80,7 +80,7 @@ if len(sys.argv)>1:
         reloc=subprocess.check_output(['objdump','-r','-j',section,obj],text=True).splitlines()[3:]
         print(section,len(raw),sha(raw),("\n".join(reloc)).rstrip(),sep='\n')
     assert len(outputs)==2 and outputs[0]==outputs[1]
-    (here/'compiler.hex').write_text(raw.hex()+'\n')
+    (here/'compiler.hex').write_text(raw.hex()+'\n', encoding="utf-8")
     results=[]
     for name,code in [('poll_entry',code)]:
         target=b''.join(i.bytes for i in code.values())
@@ -89,4 +89,4 @@ if len(sys.argv)>1:
            elf_sha256=digest,dependency='Tokio',source_sha256=sha(Path('src/node115-owned-frame-send/lib.rs').read_bytes()),
            candidate=section,offset=0,compiler_size=len(raw),compiler_sha256=sha(raw),
            raw_equal=raw==target,status='initialized path only, different extent and ABI',registration=False))
-    (here/'result.json').write_text(json.dumps(results,indent=2)+'\n')
+    (here/'result.json').write_text(json.dumps(results,indent=2)+'\n', encoding="utf-8")
