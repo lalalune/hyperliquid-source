@@ -21,7 +21,7 @@ FUNCTIONS = {
 
 def core(tmp):
     _, info = w["compile_object"](tmp, Path(sys.argv[1]))
-    [obj] = tmp.glob("glue.core-*.rcgu.o")
+    [obj] = sorted(tmp.glob("glue.core-*.rcgu.o"))
     return obj, dict(core=shared["sha"](obj.read_bytes()), allocator=info["allocator"])
 
 
