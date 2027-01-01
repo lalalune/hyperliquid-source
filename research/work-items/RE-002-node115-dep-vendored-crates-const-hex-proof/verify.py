@@ -41,7 +41,7 @@ def audit_archive(crate):
         published = {m.name.split("/", 1)[1]: archive.extractfile(m).read()
                      for m in archive if m.isfile() and m.name.startswith(HEX.name + "/src/")}
     local = {str(f.relative_to(HEX)): f.read_bytes()
-             for f in (HEX / "src").rglob("*") if f.is_file()}
+             for f in sorted((HEX / "src").rglob("*")) if f.is_file()}
     check(local == published and len(local) == 14, "published source")
     print("1.20.0 archive", pin, "all 14 src files equal")
 
