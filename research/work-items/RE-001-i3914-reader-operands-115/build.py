@@ -39,10 +39,10 @@ def build(folder, name, keep_io=False):
         vendor["rmp-serde"] = VENDOR / "rmp-serde-1.3.0"
     elif name == "wave20":
         home = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo"))
-        vendor["serde_core"], = (home / "registry/src").glob("index.crates.io-*/serde_core-1.0.229")
+        vendor["serde_core"], = sorted((home / "registry/src").glob("index.crates.io-*/serde_core-1.0.229"))
     else:
         vendor["serde_json"] = JSON
-        for file in path.rglob("Cargo.toml"):
+        for file in sorted(path.rglob("Cargo.toml")):
             text = file.read_text().replace(str(VENDOR / "serde_json-1.0.154"), str(JSON))
             file.write_text(text.replace('"=1.0.154"', '"=1.0.152"'))
         lock = path / "Cargo.lock"
