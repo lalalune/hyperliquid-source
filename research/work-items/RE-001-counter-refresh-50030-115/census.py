@@ -148,8 +148,12 @@ def main() -> None:
         if confirmed != EXPECTED[target]:
             print(f"  MISMATCH vs recorded census: {EXPECTED[target]}")
             ok = False
-    relocs = subprocess.run(["readelf", "-r", BIN],
-                            capture_output=True, text=True).stdout
+    proc = subprocess.run(["readelf", "-r", BIN],
+                          capture_output=True, text=True)
+    if proc.returncode != 0:
+        print("readelf failed with exit code %d" % proc.returncode)
+        ok = False
+    relocs = proc.stdout
     for target, expected in EXPECTED_RELOCS.items():
         hits = []
         for ln in relocs.splitlines():
