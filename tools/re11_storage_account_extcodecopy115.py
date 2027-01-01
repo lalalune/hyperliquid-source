@@ -4014,7 +4014,7 @@ def generate(out, full=False, parallel=True):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--full", action="store_true", help="write the whole case listings instead of every 10th row")
     a = ap.parse_args(argv)
