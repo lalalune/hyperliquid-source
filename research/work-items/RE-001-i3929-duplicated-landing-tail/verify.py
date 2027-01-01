@@ -46,6 +46,7 @@ def encode(value):
 
 
 def slots(body, s, rel):
+    check(all(0 <= r["offset"] and r["offset"] + 4 <= len(body) for r in rel), "relocation field truncated")
     return [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
 
 
