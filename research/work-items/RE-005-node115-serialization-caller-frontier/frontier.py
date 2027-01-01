@@ -135,7 +135,7 @@ def summary(doc):
 
 def binary_only(doc):
     "The census without registry status, which changes as other packets register windows."
-    out = json.loads(json.dumps(doc))
+    out = json.loads(json.dumps(doc, sort_keys=True))
     for c in out["callers"]:
         c.pop("registered_component")
     return out
@@ -148,7 +148,7 @@ def main():
     doc = census()
     path = HERE / "census.json"
     if args.write:
-        path.write_text(json.dumps(doc, indent=1) + "\n")
+        path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     for line in summary(doc):
         print(line)
     if binary_only(json.loads(path.read_text())) != binary_only(doc):
