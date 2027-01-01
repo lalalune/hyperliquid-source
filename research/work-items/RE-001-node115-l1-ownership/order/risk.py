@@ -61,7 +61,7 @@ def main():
     check(bad[0xfe] == 32, 'bucket')
     bad[0xfe] = 24
     check(proof['differences'](bad, target)-mask == {0xfe} and rows[-1]['start'] == 0x3ddbb40, 'mutation')
-    result = json.dumps(dict(sha256=own.SHA, records=rows), indent=2)+'\n'
+    result = json.dumps(dict(sha256=own.SHA, records=rows), indent=2, sort_keys=True)+'\n'
     out = HERE/'risk.json'
     if '--write' in sys.argv:
         out.write_text(result)
