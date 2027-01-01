@@ -51,7 +51,9 @@ GAP = 0x3da7d60
 def data(node, img, u, v):
     if u in LITERALS or u in LENGTHS or u in FORMATS:
         if u in FORMATS:
-            size = node.read(u, 96).index(b"\0") + 1
+            window = node.read(u, 96)
+            require(b"\0" in window, 'unterminated format string')
+            size = window.index(b"\0") + 1
         else:
             size = LENGTHS[u] if u in LENGTHS else len(LITERALS[u])
         value = node.read(u, size)
