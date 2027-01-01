@@ -43,18 +43,18 @@ def main():
     windows = list(rows(proof, rel))
     withdrawn = [dict(start=hex(r["start"]), end=hex(r["end"]), reason=WITHDRAWN[r["start"]])
                  for r in proof["records"] if r["start"] in WITHDRAWN]
-    (HERE / "withdrawn.json").write_text(json.dumps(dict(withdrawn=withdrawn), indent=1) + "\n")
+    (HERE / "withdrawn.json").write_text(json.dumps(dict(withdrawn=withdrawn), indent=1, sort_keys=True) + "\n")
     path = ROOT / "research/byte-windows.json"
     index = json.loads(path.read_text())
     if windows:
-        (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(",", ":")) + "\n")
+        (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(",", ":"), sort_keys=True) + "\n")
         index["shards"] = sorted({*index["shards"], SHARD})
     else:
         (ROOT / SHARD).unlink(missing_ok=True)
         index["shards"] = sorted(set(index["shards"]) - {SHARD})
     for name in ("bodies.bin", "records.json"):
         index["evidence_sha256"][f"{rel}/{name}"] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-    path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(index, separators=(",", ":"), sort_keys=True) + "\n")
     print("registered", len(windows), "in", SHARD)
 
 
