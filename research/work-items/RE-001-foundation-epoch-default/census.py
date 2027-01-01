@@ -36,6 +36,8 @@ EDGES = [
 def build_delta(records, bodies_sha, census_sha):
     r, = records
     assert (r["start"], r["end"]) == (VA, VA+3820)
+    if not r.get("comparison", {}).get("relocation_qualified"):
+        raise ValueError('record is not relocation-qualified')
     info, body = (str(PACKET / name) for name in ("census.json", "bodies.bin"))
     window = dict(id=WINDOW_PREFIX + f"{VA:x}", start=VA, end=r["end"],
         label="serde_json StrRead deserialize_struct for EpochState with start_time default (0x1f31850)",
