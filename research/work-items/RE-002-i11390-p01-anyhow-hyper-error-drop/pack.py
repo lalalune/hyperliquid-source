@@ -49,7 +49,7 @@ if __name__ == "__main__":
     (HERE / "bodies.bin").write_bytes(bytes(blob))
     doc = {"schema_version": 1, "work_item": REL, "target": "node115", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
            "records": recs, "negative_controls": controls, "captured_binary_executed": False}
-    (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "windows.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     win = []
     for i, r in enumerate(recs):
         t = TARGETS[r["start"]]
@@ -58,8 +58,8 @@ if __name__ == "__main__":
                     "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (RE-002-i3929-p01-hyper-fork-client harness + anyhow 1.0.86 overlay, codegen-units 28)",
                     "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body; every relocation field resolves equal",
                     "evidence": REL + "/windows.json", "relocations": {"path": REL + "/windows.json", "pointer": ["records", i, "relocations"]}})
-    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": win}, indent=1) + "\n")
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": win}, indent=1, sort_keys=True) + "\n")
     reg = ROOT / "research/byte-windows.json"; d = json.loads(reg.read_text())
     if SHARD not in d["shards"]: d["shards"].append(SHARD)
     for n in ("windows.json", "bodies.bin"): d["evidence_sha256"][REL + "/" + n] = sha((HERE / n).read_bytes())
-    reg.write_text(json.dumps(d, separators=(",", ":")) + "\n")
+    reg.write_text(json.dumps(d, separators=(",", ":"), sort_keys=True) + "\n")
