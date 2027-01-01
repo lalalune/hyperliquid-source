@@ -480,7 +480,7 @@ def generate(deps_dir: Path):
         'bodies_bin_sha256': sha(bytes(bodies_buf)),
         'windows': windows,
     }
-    (HERE / 'census.json').write_text(json.dumps(summary, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(summary, separators=(',', ':'), sort_keys=True) + '\n')
     print(
         f'GENERATED: {len(windows):,} windows / {total_bytes:,} B '
         f'({raw_bytes:,}/{total_bytes:,} = {100 * raw_bytes / max(total_bytes, 1):.2f}% raw-equal), '
