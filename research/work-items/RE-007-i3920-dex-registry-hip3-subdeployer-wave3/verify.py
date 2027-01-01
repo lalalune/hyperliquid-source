@@ -314,7 +314,7 @@ def generate() -> dict:
         "total_relocations": total_relocs,
         "records": records,
     }
-    RECORDS_JSON.write_text(json.dumps(out_doc, indent=2) + "\n", encoding="utf-8")
+    RECORDS_JSON.write_text(json.dumps(out_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     write_manifest()
     print(
         f"GENERATED {len(records)} windows, {total_bytes} B "
@@ -412,7 +412,7 @@ def main() -> int:
         generate()
     else:
         res = verify_stored(rebuild=args.rebuild)
-        print(json.dumps(res, indent=2))
+        print(json.dumps(res, indent=2, sort_keys=True))
     return 0
 
 
