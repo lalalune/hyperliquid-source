@@ -49,7 +49,7 @@ def moved(lines, first, last, anchors):
     for line in lines[first - 1:last]:
         starts.append(starts[-1] + len(line))
     out, now = '', 1
-    for (line, column), (to, place) in sorted(anchors.items(), key=lambda item: item[1]):
+    for (line, column), (to, place) in sorted(anchors.items(), key=lambda item: (item[1], item[0])):
         here = starts[line - first] + column - 1
         if here < at or to <= now:
             raise ValueError(f'anchor {line}:{column} out of order')
