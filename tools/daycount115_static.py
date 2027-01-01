@@ -1,4 +1,23 @@
 """Authenticated node115 raw-day constructor, inert original ELF only."""
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 from pathlib import Path
 import hashlib,json,struct
 from evm_amount_scale import Image
@@ -54,7 +73,7 @@ def analyze(data,strict=True):
         for op in i.operands:
             if op.type==CS_OP_MEM and i.reg_name(op.mem.base)=='rip':rips.append(dict(site=hex(i.address),target=hex(i.address+i.size+op.mem.disp),mnemonic=i.mnemonic,bytes=i.bytes.hex()))
     expected=[(0x1628fb5,TABLE1_VA),(0x162905b,TABLE2_VA),(0x1629089,0x64053c0),(0x1629090,0x64df848),(0x1629096,0x6405420),(0x16290a2,0x64df620),(0x16290a8,0x64053d8),(0x16290b7,0x64df620),(0x16290bd,0x64053f0),(0x16290c4,0x64df520)]
-    require([(int(r['site'],16),int(r['target'],16)) for r in rips]==expected,'Native RIP/call mapping changed')
+    require([(_strict_int_base16(r['site']),_strict_int_base16(r['target'])) for r in rips]==expected,'Native RIP/call mapping changed')
     tables=[]
     for va,size,digest in [(TABLE1_VA,401,'25aaa39a8eb1ce46f7d87855944e78f393cc34f6077d322918ad212015ad9f46'),(TABLE2_VA,400,'d4998d79b18634a4227880dc249c5744dc4e028a3829363494a6a3a2e1cc82f4')]:
         b=im.read(va,size)
