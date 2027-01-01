@@ -149,6 +149,7 @@ def build_delta(records, bodies_sha, census_sha):
         a = r["start"]
         size = CASES[a][1]
         require(r["end"] == a+size and r["comparison"]["relocation_qualified"], "coverage")
+        if not r["target_hash"]: raise ValueError("empty target hash")
         windows.append(dict(
             id=WINDOW_PREFIX+f"{a:x}", target="node115", component="orderbook", dependency="rust-alloc",
             label=f"BTreeSet::from_iter, {CASES[a][-1]} ({a:#x})",
