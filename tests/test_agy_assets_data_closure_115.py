@@ -37,7 +37,7 @@ class AgyAssetsDataClosure115Tests(unittest.TestCase):
             self.assertEqual(got, want, f"digest mismatch for {PKT.name}/{name}")
         files = {
             p.relative_to(PKT).as_posix()
-            for p in PKT.rglob("*")
+            for p in sorted(PKT.rglob("*"))
             if p.is_file() and "__pycache__" not in p.parts
         }
         self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
@@ -81,7 +81,7 @@ class AgyAssetsDataClosure115Tests(unittest.TestCase):
 
         dw = json.loads((ROOT / "research/data-windows.json").read_text(encoding="utf-8"))
         other_paths = set(dw.get("shards", []))
-        for p in glob.glob(str(ROOT / "research/data-windows/agy-*.json")):
+        for p in sorted(glob.glob(str(ROOT / "research/data-windows/agy-*.json"))):
             other_paths.add(Path(p).relative_to(ROOT).as_posix())
         other_paths.discard(SHARD_REL)
 
