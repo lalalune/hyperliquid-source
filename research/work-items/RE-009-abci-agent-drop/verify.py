@@ -323,7 +323,7 @@ if __name__ == '__main__':
                             '--target-dir',tmp/'deps','--manifest-path',WAVE/'Cargo.toml',
                             '-p','hl_w21_ihb_bin_hb_small'],check=True)
         code, report = replay(t,tmp,(args.deps or tmp/'deps/release/deps').resolve())
-    for name, raw in [('bodies.bin',code),('census.json',(json.dumps(report,indent=2,default=bytes.hex)+'\n').encode())]:
+    for name, raw in [('bodies.bin',code),('census.json',(json.dumps(report,indent=2,default=bytes.hex, sort_keys=True)+'\n').encode())]:
         print(name,sha(raw))
         if args.write:
             (HERE/name).write_bytes(raw)
