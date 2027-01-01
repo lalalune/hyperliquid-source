@@ -29,6 +29,10 @@ import subprocess
 import sys
 import tempfile
 
+
+def _raise_walk_error(error):
+    raise error
+
 PACKET = "research/work-items/RE-008-node115-nested-certificate-decision"
 
 FAKE_CARGO = r'''#!/usr/bin/env python3
@@ -52,7 +56,7 @@ sys.exit(101)
 def snapshot(path):
     import hashlib
     state = {}
-    for root, dirs, files in os.walk(path):
+    for root, dirs, files in os.walk(path, onerror=_raise_walk_error):
         dirs.sort()
         for name in sorted(files):
             p = os.path.join(root, name)
