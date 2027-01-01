@@ -84,6 +84,7 @@ def build_delta(records, bodies_sha, census_sha):
     evidence, body = path+"/census.json", path+"/bodies.bin"
     row, = records
     require((row["start"], row["end"]) == (SLICE, SLICE+308), "range")
+    require(row.get("source_offset", 0) == 0, "source offset")
     window = dict(id=WINDOW_PREFIX+"4532720", target="node115", component="foundation",
                   dependency="rust-core", label="drop_in_place of reference oracle row slice, nested L1Map layout",
                   start=SLICE, end=SLICE+308, target_body_sha256=row["target_body_sha256"],
