@@ -121,7 +121,7 @@ def collect(packets):
         n = 0
         listed = (keep / 'dirs.txt').read_text().split() if (keep / 'dirs.txt').exists() else []
         dirs = [keep] + [Path(x) for x in listed]
-        found = sorted({p for d in dirs if d.exists() for p in d.rglob('*.o')})
+        found = sorted({p for d in dirs if d.exists() for p in sorted(d.rglob('*.o'))})
         for path in found:
             blob = path.read_bytes()
             if blob[:4] == bytes.fromhex('7f454c46') and blob[16] == 1:
