@@ -601,11 +601,11 @@ def controls(image,wide,reference,test,expected,cases,tmp,personality):
             xw.patches.clear()
             xw.cache.pop(at,None)
     source=[]
-    original=(HERE/'engine.rs').read_text()
+    original=(HERE/'engine.rs').read_text(encoding="utf-8")
     for name,before,after in RUST_EDITS:
         require(original.count(before)==1,'source edit drift '+before)
         variant=tmp/'changed.rs'
-        variant.write_text(original.replace(before,after))
+        variant.write_text(original.replace(before,after), encoding="utf-8")
         negative=Rebuild(image,tmp,wide,personality,variant)
         xw=test.w
         xw.source=negative
