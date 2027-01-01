@@ -83,6 +83,8 @@ def build(harness, out):
 
 
 def compare(body, target, mask):
+    if mask and (min(mask) < 0 or max(mask) >= max(len(body), len(target))):
+        raise ValueError("mask outside body")
     return [i for i in range(max(len(body), len(target)))
             if i >= len(body) or i >= len(target) or (i not in mask and body[i] != target[i])]
 
