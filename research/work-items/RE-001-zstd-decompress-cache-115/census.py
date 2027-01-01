@@ -46,6 +46,10 @@ def scan(path="work/hl-node-115.bin"):
             hits[t].append(j)
             start = j + 1
     slots = {t: [] for t in TARGETS}
+    # A partial trailing entry was silently dropped by the floor
+    # division and a table past the capture crashed in struct.
+    if RELA_OFF < 0 or RELA_SIZE % 24 or RELA_OFF + RELA_SIZE > len(data):
+        raise ValueError("truncated relocation table")
     for k in range(RELA_SIZE // 24):
         ro, info, add = struct.unpack_from("<QQq", data, RELA_OFF + k * 24)
         if (info & 0xFFFFFFFF) == 8 and add in slots:
