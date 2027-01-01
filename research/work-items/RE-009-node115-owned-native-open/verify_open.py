@@ -171,7 +171,7 @@ def verify_paths(image, slots, decoder):
 def objects(directory):
     deps = directory / "release/deps"
     binary = deps.parent / "owned-native"
-    stem, = [p.name for p in deps.glob("owned_native-*") if p.samefile(binary)]
+    stem, = [p.name for p in sorted(deps.glob("owned_native-*")) if p.samefile(binary)]
     live = {l.split()[-1] for l in subprocess.check_output(
         ["nm", "--defined-only", binary], text=True).splitlines() if l.split()}
     exports = {}
