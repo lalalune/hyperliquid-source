@@ -537,7 +537,7 @@ def main():
         "callers": rows,
     }
     with open(os.path.join(HERE, "records.json"), "w") as fh:
-        json.dump(records, fh, indent=2)
+        json.dump(records, fh, indent=2, sort_keys=True)
         fh.write("\n")
     print("wrote records.json")
     with open(os.path.join(HERE, "callers.tsv"), "w") as fh:
