@@ -161,8 +161,8 @@ def main():
     doc = json.loads(records.read_bytes()) if not args.objects else dict(
         target_sha256=uc.SHA256, staged=extract(args.objects/"staged"), direct=extract(args.objects/"direct"))
     placed, report, ledger = compare(doc, uc.load_target())
-    for path, content in ((records, (json.dumps(doc, indent=2)+"\n").encode()),
-                          (HERE/"differences.json", (json.dumps(report, indent=2)+"\n").encode()),
+    for path, content in ((records, (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()),
+                          (HERE/"differences.json", (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()),
                           (HERE/"placed.bin", placed), (HERE/"results.tsv", ledger.encode())):
         if args.write:
             path.write_bytes(content)
