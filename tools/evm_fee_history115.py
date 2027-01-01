@@ -1196,7 +1196,7 @@ def collect(data):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args(argv)
     # Generate everything before creating output, so a mismatch writes nothing.
