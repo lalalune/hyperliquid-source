@@ -54,6 +54,8 @@ def scan_branch(text, opcode, target):
 
 
 def find_all(blob, needle, base):
+    if not needle:
+        raise ValueError("empty needle")
     hits = []
     start = 0
     while True:
