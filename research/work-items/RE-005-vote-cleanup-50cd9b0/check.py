@@ -291,7 +291,7 @@ def compare_builds(node, args, prefix):
         assert first[1] == second[1]
         fresh = [first[0], second[0]]
         if args.write:
-            out.write_text(json.dumps(fresh, indent=1) + "\n")
+            out.write_text(json.dumps(fresh, indent=1, sort_keys=True) + "\n")
             object_path.write_bytes(first[1])
             linked_path.write_bytes(first[2]+second[2])
     else:
