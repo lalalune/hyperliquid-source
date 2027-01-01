@@ -116,7 +116,7 @@ def build(source, mode):
                         "-Clto=thin", "-Ccodegen-units=4", "-Cllvm-args=-inline-threshold=225", "-Csave-temps", *(["--cfg",mode] if mode else []),"probe.rs"], check=True, cwd=tmp)
         funcs = {}
         offsets = []
-        for obj in path.glob("probe.probe.*.rcgu.o"):
+        for obj in sorted(path.glob("probe.probe.*.rcgu.o")):
             funcs.update(extract(obj,"first|Tree"))
             raw = obj.read_bytes()
             rows = sections(raw)
