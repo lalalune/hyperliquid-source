@@ -60,7 +60,7 @@ def callers(dest, sites):
 
 def load(path):
     a.objects = [a.ELFFile(a.io.BytesIO(p.read_bytes())) for p in
-                 Path(path).glob('target/x86_64-unknown-linux-gnu/release/deps/alt*.alt*rcgu.o')]
+                 sorted(Path(path).glob('target/x86_64-unknown-linux-gnu/release/deps/alt*.alt*rcgu.o'))]
 
 
 order = a.body(parent, 1401)
