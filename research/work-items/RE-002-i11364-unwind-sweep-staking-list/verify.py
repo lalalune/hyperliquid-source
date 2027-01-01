@@ -117,7 +117,7 @@ def extract():
     for folder in sorted((ROOT / 'work/staking-list-objects').iterdir()):
         for start, row in ex.records([p.read_bytes() for p in sorted(folder.iterdir())], asked, target).items():
             found.setdefault(start, {**row, 'build': folder.name})
-    (HERE / 'compiled.jsonl').write_text(''.join(json.dumps(found[s], separators=(',', ':')) + '\n' for s in sorted(found)))
+    (HERE / 'compiled.jsonl').write_text(''.join(json.dumps(found[s], separators=(',', ':'), sort_keys=True) + '\n' for s in sorted(found)))
     print('kept', ' '.join(map(hex, sorted(found))), '| left', ' '.join(hex(s) for v in asked.values() for s in v if s not in found))
 
 
