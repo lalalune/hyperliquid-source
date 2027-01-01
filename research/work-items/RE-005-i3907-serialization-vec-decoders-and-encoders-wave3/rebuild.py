@@ -620,7 +620,7 @@ def main() -> int:
         if bodies1 != bodies2 or doc1 != doc2:
             raise RuntimeError("double-build determinism check failed")
 
-    doc_text = json.dumps(doc1, indent=2) + "\n"
+    doc_text = json.dumps(doc1, indent=2, sort_keys=True) + "\n"
 
     if args.rebuild:
         BODIES_PATH.write_bytes(bodies1)
