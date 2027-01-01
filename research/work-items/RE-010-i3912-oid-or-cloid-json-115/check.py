@@ -1,5 +1,6 @@
 """RE-010 #3912. Verify the buffered JSON order ID reader against node #115."""
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import struct
@@ -18,6 +19,48 @@ ID = 'node115-action-wire-oid-or-cloid-json-421ad40'
 SHARD = ROOT / 'research/byte-windows' / (HERE.name.lower() + '.json')
 SPEC = dict(id=ID, start=START, end=END, symbol='OidOrCloid')
 EQUAL = 'equal outside relocation fields'
+
+MANIFEST_EXTERNAL = frozenset({
+    '../RE-008-i3912-oid-or-cloid-rmp-421af50-115/verify.py',
+    '../RE-008-i3912-oid-or-cloid-rmp-421af50-115/probe/src/jem_abi.rs',
+    '../RE-008-i3912-oid-or-cloid-rmp-421af50-115/probe/src/lib.rs',
+    '../RE-008-i3912-oid-or-cloid-rmp-421af50-115/probe/src/main.rs',
+    '../RE-010-alt-action-deserializers/harness/Cargo.lock',
+    '../RE-010-alt-action-deserializers/harness/Cargo.toml',
+})
+
+
+def manifest_entries(text, external=frozenset()):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet
+    other than an explicitly pinned external entry."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith('#'):
+            continue
+        digest, sep, name = line.partition('  ')
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f'malformed MANIFEST line: {line!r}')
+        if (name.startswith('/') or '..' in name.split('/')) and name not in external:
+            raise ValueError(f'MANIFEST name escapes the packet: {name!r}')
+        if name in entries:
+            raise ValueError(f'duplicate MANIFEST entry: {name!r}')
+        entries[name] = digest
+    return entries
+
+
+def check_manifest():
+    entries = manifest_entries((HERE / 'MANIFEST.sha256').read_text(),
+                               MANIFEST_EXTERNAL)
+    files = {p.relative_to(HERE).as_posix() for p in HERE.rglob('*')
+             if p.is_file() and p.name != 'MANIFEST.sha256'
+             and '__pycache__' not in p.parts}
+    require(set(entries) - MANIFEST_EXTERNAL == files, 'manifest packet files')
+    require(set(entries) & MANIFEST_EXTERNAL == MANIFEST_EXTERNAL,
+            'manifest external files')
+    for name, digest in entries.items():
+        require(sha256((HERE / name).resolve().read_bytes()).hexdigest() == digest,
+                f'manifest hash {name}')
 
 
 def functions(folder):
@@ -98,6 +141,7 @@ def main():
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     require(not args.write or args.objects is not None, 'writing requires a rebuild')
+    check_manifest()
     node = close.Node()
     require(oid.sha(node.data) == oid.SHA and node.ends[START] == END, 'target digest and FDE')
     print('Static node #115 Linux x86-64', oid.SHA)
