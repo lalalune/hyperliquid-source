@@ -46,7 +46,7 @@ if __name__ == "__main__":
     (HERE / "bodies.bin").write_bytes(bytes(blob))
     doc = {"schema_version": 1, "work_item": REL, "target": "node115", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
            "records": recs, "negative_controls": controls, "captured_binary_executed": False}
-    (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "windows.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     win = []
     for i, r in enumerate(recs):
         win.append({"id": r["id"], "label": "core::ptr::drop_in_place::<T> for a node-runtime temp-file guard (0x15ab1f0): T holds a String path; its inlined Drop calls base::fu::remove_file_if_exists and drops the anyhow error (type name not in the binary)",
@@ -55,8 +55,8 @@ if __name__ == "__main__":
                     "source_kind": "rustc 1.95.0 compiler object (cargo ThinLTO build of the RE-009 base::fu workspace plus main.rs)",
                     "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body; every relocation field resolves equal",
                     "evidence": REL + "/windows.json", "relocations": {"path": REL + "/windows.json", "pointer": ["records", i, "relocations"]}})
-    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": win}, indent=1) + "\n")
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": win}, indent=1, sort_keys=True) + "\n")
     reg = ROOT / "research/byte-windows.json"; d = json.loads(reg.read_text())
     if SHARD not in d["shards"]: d["shards"].append(SHARD)
     for n in ("windows.json", "bodies.bin"): d["evidence_sha256"][REL + "/" + n] = sha((HERE / n).read_bytes())
-    reg.write_text(json.dumps(d, separators=(",", ":")) + "\n")
+    reg.write_text(json.dumps(d, separators=(",", ":"), sort_keys=True) + "\n")
