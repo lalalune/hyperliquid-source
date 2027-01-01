@@ -164,7 +164,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("assertions required")
     blob, doc = measure(Path(sys.argv[1]))
-    for filename, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for filename, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[2:] == ["--generate"]:
             (HERE / filename).write_bytes(data)
         assert (HERE / filename).read_bytes() == data
