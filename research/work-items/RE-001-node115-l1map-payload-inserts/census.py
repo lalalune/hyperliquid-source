@@ -531,7 +531,7 @@ def main():
         row['source_offset'] = len(blob)
         blob += code
         rows.append(row)
-    doc = json.dumps(dict(target_sha256=SHA, records=rows, promotion_trace=promotion), indent=2)+'\n'
+    doc = json.dumps(dict(target_sha256=SHA, records=rows, promotion_trace=promotion), indent=2, sort_keys=True)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
