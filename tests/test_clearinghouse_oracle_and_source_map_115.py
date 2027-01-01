@@ -110,13 +110,13 @@ class ClearinghouseOracleAndSourceMapNode115Tests(unittest.TestCase):
             self.assertEqual(got, want)
 
         # Negative control 1: corrupt FDE digest.
-        bad_fde = json.loads(json.dumps(self.evidence))
+        bad_fde = json.loads(json.dumps(self.evidence, sort_keys=True))
         bad_fde["anchored_slices"][1]["sha256"] = "1" * 64
         with self.assertRaises(AssertionError):
             _verify_evidence(self.data, self.secs, self.relas, bad_fde)
 
         # Negative control 2: corrupt source path.
-        bad_loc = json.loads(json.dumps(self.evidence))
+        bad_loc = json.loads(json.dumps(self.evidence, sort_keys=True))
         bad_loc["stream_e2_non_exchange_source_locations"][0]["path"] = "l1/src/fake.rs"
         with self.assertRaises(AssertionError):
             _verify_evidence(self.data, self.secs, self.relas, bad_loc)
