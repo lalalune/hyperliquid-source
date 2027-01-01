@@ -51,7 +51,7 @@ SAVE_RDX = re.compile(r"mov\s+%rdx,(-0x[0-9a-f]+)\(%rbp\)")
 MOVQ_IMM = re.compile(r"movq\s+\$0x([0-9a-f]+),(-0x[0-9a-f]+)\(%rbp\)")
 MOVL_IMM = re.compile(r"movl\s+\$0x([0-9a-f]+),(-0x[0-9a-f]+)\(%rbp\)")
 MOVUPS = re.compile(r"movups\s+%xmm\d,(-0x[0-9a-f]+)\(%rbp\)")
-CALL = re.compile(r"call\s+([0-9a-f]+)")
+CALL = re.compile(r"call\s+(?:0x)?([0-9a-f]+)", re.I)
 
 
 def read_cstr(data, vaddr):
