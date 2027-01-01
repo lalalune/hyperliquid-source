@@ -18,8 +18,8 @@ CRATE = "src/node115-twap-cancel-signing-input"
 
 def walk(root, rel):
     for base, dirs, files in os.walk(os.path.join(root, rel)):
-        dirs[:] = [d for d in dirs if d != "target"]
-        for name in files:
+        dirs[:] = sorted(d for d in dirs if d != "target")
+        for name in sorted(files):
             yield os.path.relpath(os.path.join(base, name), root).replace(os.sep, "/")
 
 
