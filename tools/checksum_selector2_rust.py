@@ -25,6 +25,8 @@ class HashMachine(engine.Machine):
 
 MASK32=(1<<32)-1
 def rol(value,count):
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     count &= 31;value &= MASK32
     return ((value<<count)|(value>>((32-count)&31)))&MASK32
 
