@@ -16,6 +16,25 @@ encodings, augmentation data), the objdump excerpt and the saved packet
 exact grammars below, never token-scraped, substring-matched or
 type-aliased.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import hashlib
 import json
@@ -606,7 +625,7 @@ def verify_objdump(text, data, sections):
         match = ADDR_LINE.match(line)
         if match is None:
             raise ValueError("window.txt line is not an objdump row: %r" % line)
-        va = int(match.group(1), 16)
+        va = _strict_int_base16(match.group(1))
         if match.group(1) != "%x" % va:
             raise ValueError("window.txt address is not canonical: %r" % line)
         raw = bytes.fromhex(match.group(2))
@@ -726,7 +745,7 @@ def verify_packet(root):
         raise AssertionError("evidence.json derived block disagrees with target bytes")
     expected_frames = "".join(
         "0x%x..0x%x bytes=%d sha256=%s\n"
-        % (int(entry["start"], 16), int(entry["end"], 16),
+        % (_strict_int_base16(entry["start"]), _strict_int_base16(entry["end"]),
            entry["bytes"], entry["sha256"])
         for entry in derived["window_fdes"])
     frames_path = os.path.join(packet, "frames.txt")
