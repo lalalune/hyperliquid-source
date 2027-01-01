@@ -313,7 +313,7 @@ if __name__ == "__main__":
     windows = [dict(start=r["start"], end=r["end"]) for r in rows if r["start"] != DISPLAY]
     report = dict(target_sha256=SHA256, records=rows, windows=windows, unmatched=gaps,
                   callers=scope, calls={hex(k): hex(v) for k, v in CALLS.items()})
-    for name, contents in [("records.json", json.dumps(report, indent=2)+"\n"), ("rebuilt.hex", raw)]:
+    for name, contents in [("records.json", json.dumps(report, indent=2, sort_keys=True)+"\n"), ("rebuilt.hex", raw)]:
         path = HERE / name
         if args.write:
             path.write_text(contents)
