@@ -145,7 +145,7 @@ def measure():
     assert text['sh_addr'] - text['sh_offset'] == 4096
     frames = {f['start']: f for f in lib['eh_frame_records'](data)[1]}
     with (P.parent/'RE-001-node115-fde-residual-ledger-s3/residual.tsv').open() as stream:
-        rows = csv.reader(stream, delimiter='\t')
+        rows = csv.reader(stream, delimiter='\t', strict=True)
         next(rows)
         unowned = {int(s, 16): int(e, 16) for s, e, _, _, _, a in rows if not a}
     assert unowned[VEC] == frames[VEC]['end'] == 0x2eed37b
