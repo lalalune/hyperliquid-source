@@ -125,7 +125,7 @@ def main():
                                                               rejected=rejected),
                 'candidates.json': dict(schema_version=1, windows=windows)}
     for filename, data in payloads.items():
-        raw = data if isinstance(data, bytes) else (json.dumps(data, indent=2)+'\n').encode()
+        raw = data if isinstance(data, bytes) else (json.dumps(data, indent=2, sort_keys=True)+'\n').encode()
         if sys.argv[1:]:
             (HERE / filename).write_bytes(raw)
         assert (HERE / filename).read_bytes() == raw, filename
