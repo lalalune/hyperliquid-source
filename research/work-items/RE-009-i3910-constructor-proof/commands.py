@@ -41,7 +41,7 @@ def replay(model, target, out):
     # Leave every Cargo target unchanged. Use the other fresh libraries
     # directly, including the two versions of shlex.
     previous = target/"release/deps"
-    for p in previous.iterdir():
+    for p in sorted(previous.iterdir()):
         if p.suffix in (".rlib", ".rmeta", ".so") and not any(p.name.startswith("lib"+n+"-") for n in NAMES):
             (deps/p.name).symlink_to(p)
     root = model/"research/work-items/RE-009-node115-storage-shard-router-byte-matches"
