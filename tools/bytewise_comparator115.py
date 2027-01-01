@@ -304,6 +304,8 @@ def compare_without_timestamp(a, a_has_ts, b, b_has_ts):
 
 def compare_without_timestamp_model(a, a_has_ts, b, b_has_ts):
     """Independent model: flags ignored, plain compare."""
+    if a_has_ts is not None and type(a_has_ts) is not bool:
+        raise TypeError('flag field is not an exact bool')
     return compare_model(a, b)
 
 
