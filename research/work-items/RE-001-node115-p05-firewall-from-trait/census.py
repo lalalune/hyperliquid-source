@@ -47,7 +47,7 @@ def objects(objdir, crate):
     """The probe is a bin crate: its post-ThinLTO objects are <crate>-<hash>.<crate>.<hash>-cgu.NN.rcgu.o."""
     out = []
     for d in str(objdir).split(","):
-        out.extend(p for p in sorted(base.glob.glob(f"{d}/{crate}-*.{crate}.*-cgu.*.rcgu.o")) if "no-opt" not in p)
+        out.extend(p for p in sorted(base.glob.glob(f"{d}/{crate}-*.{crate}.*-cgu.*.rcgu.o")) if "no-opt" not in Path(p).name)
     return [Path(p) for p in out]
 
 
