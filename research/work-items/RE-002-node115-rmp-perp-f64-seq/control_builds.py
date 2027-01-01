@@ -36,7 +36,7 @@ if __name__ == '__main__':
             v.DOC['builds'][name] = {**base, **change}
             built = v.rebuild(name)
             bodies = [f for nm, l in built.items() if re.search(symbol, nm) for f in l]
-            if not bodies:  # no function of that name in the link: it was opened inside its caller
+            if not bodies:  # no function of that name in the link
                 print(case['address'], name, 'function not emitted; node', want, '; comparison rejected')
                 continue
             passed = 0

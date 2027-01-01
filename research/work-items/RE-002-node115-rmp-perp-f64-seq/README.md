@@ -37,18 +37,20 @@ Reading:
 - `harness/src/main.rs`: `Perp(usize)` with a derived writer; writes `Plain<RingMap<Perp, Vec<f64>>>`. The rest is build devices, one feature each.
 - Independent Rust. rmp-serde, rmp and serde are the versions of the lockfile from the local registry cache; num-traits and autocfg are the vendored copies under `src/*/vendor` (`[patch.crates-io]`). `FallibleWriter` is rmp-serde's own writer inside `to_vec`.
 
-What each device changes, measured by leaving it out (`control_builds.py`):
+Purpose of each device. `control_builds.py` leaves one out at a time and records only the resulting size of the function (next section); the effects named here were read from the inliner's remarks and the disassembly of intermediate builds and are not part of the recorded evidence.
 
-| Feature | Device | Effect in the compared function |
+| Feature | Device | Purpose |
 | --- | --- | --- |
-| `direct` | the same map through `Serializer<Vec<u8>>` | the pair writer for the buffered path stays a call |
-| `f64s` | another struct with f64 fields | the f64 element step has several users and is opened at its three sites |
-| `ballast` | 40 writer types calling the length writers of `rmp::encode` | that unit stays apart; `write_array_len` is a call |
-| `sink` | 300 element types for `Vec`, `RawVec` and slice functions | those units stay apart from the unit of `collect_seq` |
-| `keyr` | another map with the same key | the key's tuple element writer stays a call |
-| `byhand` | a sequence opened by hand | `UnknownLengthCompound::from` keeps its pointer argument: configuration and depth are read after the allocation |
-| `bt` | the tree iterator step taken by address | it stays a call inside the ring iterator step, which is opened in `collect_seq` |
-| `kref` | a pair holding a key reference | the key element writer takes the key by pointer |
+| `direct` | the same map through `Serializer<Vec<u8>>` | a second user for the pair writer of the buffered path, which is a call in the node |
+| `f64s` | another struct with f64 fields | more users for the f64 element step, which the node opens at its three sites |
+| `ballast` | 40 writer types calling the length writers of `rmp::encode` | size for that unit, so that `write_array_len` is defined outside the unit of `collect_seq` |
+| `sink` | 300 element types for `Vec`, `RawVec` and slice functions | size for those units, for the same reason |
+| `keyr` | another map with the same key | a second user for the key's tuple element writer; without it no standalone `collect_seq` of this type exists at 8 units |
+| `byhand` | a sequence opened by hand | a second user of `UnknownLengthCompound::from` outside the unit of `collect_seq`; the node reads configuration and depth after the allocation |
+| `bt` | the tree iterator step taken by address | a second user for the tree iterator step, which is a call in the node |
+| `kref` | a pair holding a key reference | a caller that passes the key by a loaded pointer; without it no standalone `collect_seq` of this type exists at 8 units |
+
+The package and binary names (`rmp_dated_signed`, `dated`) are those of the harness this one was derived from (`RE-002-node115-rmp-dated-signed-seq`, PR #139307) and were kept, because the build was proven under them.
 
 ## Controls
 
@@ -61,10 +63,10 @@ What each device changes, measured by leaving it out (`control_builds.py`):
 | no-f64s | feature `f64s` off | 2,066 |
 | no-ballast | feature `ballast` off | 2,316 |
 | no-sink | feature `sink` off | 2,294 |
-| no-keyr | feature `keyr` off | not emitted (opened in its caller) |
+| no-keyr | feature `keyr` off | no function of this name in the link |
 | no-byhand | feature `byhand` off | 3,381 |
 | no-bt | feature `bt` off | 3,230 |
-| no-kref | feature `kref` off | not emitted (opened in its caller) |
+| no-kref | feature `kref` off | no function of this name in the link |
 | units7 | same source, 7 codegen units | 2,260 |
 | units9 | same source, 9 codegen units | 2,316 |
 | units16 | same source, 16 codegen units | 2,316 |
@@ -88,6 +90,7 @@ What each device changes, measured by leaving it out (`control_builds.py`):
 | `MaybeUnknownLengthCompound::<&mut FallibleWriter, _>::end` | `0x41acea0` | 436 bytes built, 446 in the node |
 | `btree_map::Iter::<Perp, Vec<f64>>::next` | `0x37c4880` | 500 bytes built, 532 in the node |
 | `rmp::encode::uint::write_uint::<&mut FallibleWriter>` | `0x3d517e0` | 1,966 bytes built, 626 in the node |
+| panic location `rmp-serde/src/encode.rs` 525:17 (`buf.elem_count += 1`), two fields | `0x6481ff8` | same file name in the crate, line and column |
 | `_rjem_malloc`, `_rjem_sdallocx` | `0x6355830`, `0x635de30` | not compiled by this harness |
 | `_Unwind_Resume` | `0x63f0a50` | table slot |
 
