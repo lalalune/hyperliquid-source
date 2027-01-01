@@ -113,7 +113,7 @@ def main():
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
     summary, rows = build()
-    blob = (json.dumps({"by_sole_component": summary, "targets": rows}, indent=1) + chr(10)).encode()
+    blob = (json.dumps({"by_sole_component": summary, "targets": rows}, indent=1, sort_keys=True) + chr(10)).encode()
     if a.write:
         (HERE / "paths.json").write_bytes(blob)
         print("written")
