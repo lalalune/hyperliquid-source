@@ -35,7 +35,7 @@ def main():
     print(json.dumps(dict(target_sha256=verify.SHA,accepted_count_upper_inclusive=str(bound),
         proof='For count>=2^60 the high-bits gate rejects. Below it, 16*count does not wrap and <=2^63-8 iff count<=2^59-1.',
         witnesses=rows,counterfactual=dict(immediate_va='0x5c8b903',original_shift=shift,changed_shift=changed,count=1,original_size=16,changed_size=(1<<changed)&MASK),
-        captured_binary_executed=False,allocators_executed=False,limits='Sizing algebra only; null/non-null allocator behavior and source error types are not simulated'),indent=2))
+        captured_binary_executed=False,allocators_executed=False,limits='Sizing algebra only; null/non-null allocator behavior and source error types are not simulated'),indent=2, sort_keys=True))
 
 
 if __name__=='__main__':main()
