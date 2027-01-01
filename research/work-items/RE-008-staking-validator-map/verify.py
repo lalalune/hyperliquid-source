@@ -40,8 +40,8 @@ TARGETS = [
 
 
 def load(folder, unit):
-    file, = folder.glob("x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-*."
-                        f"alt_state_decode-*.alt_state_decode.*-cgu.{unit:02}.rcgu.o.rcgu.o")
+    file, = sorted(folder.glob("x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-*."
+                        f"alt_state_decode-*.alt_state_decode.*-cgu.{unit:02}.rcgu.o.rcgu.o"))
     return state.Obj(file)
 
 
