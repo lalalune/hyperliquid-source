@@ -304,7 +304,7 @@ def main():
                   crates='serde 1.0.229, serde_json 1.0.145 (raw_value), rmp-serde 1.3.0, tikv-jemallocator 0.6.0 (harness/Cargo.lock)',
                   rebuilt_bin='rebuilt.bin holds the bodies concatenated in record order (source_offset)',
                   negative_control=negative, records=records)
-    out = json.dumps(report, indent=2) + '\n'
+    out = json.dumps(report, indent=2, sort_keys=True) + '\n'
     if mode == ['--write']:
         (HERE / 'rebuilt.hex').write_text(''.join(b.hex() + '\n' for b in bodies))
         (HERE / 'rebuilt.bin').write_bytes(b''.join(bodies))
