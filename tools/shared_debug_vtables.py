@@ -71,6 +71,17 @@ import sys
 from bisect import bisect_right
 from pathlib import Path
 
+
+def _exact_format_int(value):
+    # f'{-1:02x}' is '-1' and f'{True:02x}' is '01', so a
+    # negative or bool field renders as the unsigned field
+    # it does not spell instead of refusing like any other
+    # out-of-range field.
+    if type(value) is bool or (type(value) is int and value < 0):
+        raise ValueError('numeric field is not an exact non-negative integer')
+    return value
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
@@ -257,7 +268,7 @@ def require(condition: bool, message: str) -> None:
 def hx(value: int) -> str:
     if type(value) is not int:
         raise ValueError('exact int value required')
-    return f"0x{value:x}"
+    return f"0x{_exact_format_int(value):x}"
 
 
 def read(data: bytes, va: int, size: int) -> bytes:
