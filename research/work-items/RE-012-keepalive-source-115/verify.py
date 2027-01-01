@@ -116,7 +116,7 @@ def check_inventory(root, packet, manifest):
     need({n for n in manifest if not n.startswith(prefix)}==external,'manifest external inventory')
     expected={n[len(prefix):] for n in manifest if n.startswith(prefix)}|{'MANIFEST.sha256'}
     files=set();directories=set()
-    for path in [packet,*packet.rglob('*')]:
+    for path in [packet,*sorted(packet.rglob('*'))]:
         need(not path.is_symlink(),'packet symlink')
         mode=path.lstat().st_mode
         if path==packet:need(stat.S_ISDIR(mode),'packet directory');continue
