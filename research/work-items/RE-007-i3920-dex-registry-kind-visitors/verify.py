@@ -202,7 +202,7 @@ def main():
                     w["relocations"] == dict(path=w["evidence"],
                         pointer=["windows", len(doc["windows"]), "relocations"]), "new binding")
         doc["windows"].append(record)
-    for name, blob in [("records.json", (json.dumps(doc, indent=2)+"\n").encode()),
+    for name, blob in [("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()),
                        ("body.bin", obj[VISITOR][1])]:
         if args.prepare:
             (HERE / name).write_bytes(blob)
