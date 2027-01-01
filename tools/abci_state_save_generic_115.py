@@ -818,6 +818,8 @@ def save_cases():
 
 
 def fs_case(path, **kw):
+    if path is not None and type(path) is not str:
+        raise TypeError('text field is not exact text')
     case = {"kind": "fs", "path": path, "tag": 9, "parent": 0, "tp_kind": 0, "isdir": 0, "mkdir_err": 0,
             "tmp_cap": 0, "fmt_cap": 0, "join_cap": 0, "open_err": 0, "rename_err": 0}
     case.update(kw)
