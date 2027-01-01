@@ -28,7 +28,7 @@ def build(out):
     subprocess.run(["cargo", "+1.95.0", "build", "--manifest-path", out / "Cargo.toml", "--release",
                     "--offline", "--target-dir", out / "target"], cwd=ROOT, check=True)
     deps = out / "target/release/deps"
-    lib, = deps.glob("libjem_abi-*.rlib")
+    lib, = sorted(deps.glob("libjem_abi-*.rlib"))
     (deps / "libtikv_jemallocator-abi.rlib").symlink_to(lib)
     subprocess.run(["bash", packet / "build.sh", out / "objects", deps], cwd=ROOT, check=True)
 
