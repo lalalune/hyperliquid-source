@@ -97,10 +97,13 @@ def calls_to(callee):
     shentsize, shnum, shstrndx = struct.unpack_from('<HHH', data, 0x3a)
     secs = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * shentsize) for i in range(shnum)]
     strtab = secs[shstrndx][4]
+    addr = None
     for sec in secs:
         name = data[strtab + sec[0]:data.index(0, strtab + sec[0])]
         if name == b'.text':
             addr, off, size = sec[3], sec[4], sec[5]
+    if addr is None:
+        raise ValueError('no .text section in node image')
     hits = []
     for i in range(off, off + size - 5):
         if data[i] == 0xe8:
