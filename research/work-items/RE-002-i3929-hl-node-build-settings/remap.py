@@ -43,7 +43,7 @@ def flags():
             out.append((str(where), VENDOR.decode() + name))
             continue
         crate = re.sub(r'^node115_', '', package['name'].replace('-', '_'))
-        files = {f'{crate}/{p.relative_to(where)}' for p in (where / 'src').rglob('*.rs')} if (where / 'src').is_dir() else set()
+        files = {f'{crate}/{p.relative_to(where)}' for p in sorted((where / 'src').rglob('*.rs'))} if (where / 'src').is_dir() else set()
         if files & own:
             out.append((str(where), crate))
     return out, named, len(dirs)
