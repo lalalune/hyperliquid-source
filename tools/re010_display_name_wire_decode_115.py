@@ -229,7 +229,7 @@ def generate(binary, out):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--binary', type=Path, default=BINARY)
     ap.add_argument('--out', type=Path, default=ROOT / 'research/work-items/RE-010-display-name-wire-decode-115')
     args = ap.parse_args()
