@@ -171,6 +171,9 @@ def cstr(data, va):
 
 
 def main():
+    if len(sys.argv) != 1:
+        print("usage: gen_records.py", file=sys.stderr)
+        raise SystemExit(2)
     data = open(os.path.join(ROOT, BIN), "rb").read()
     digest = hashlib.sha256(data).hexdigest()
     if digest != DIGEST:
