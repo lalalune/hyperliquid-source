@@ -60,7 +60,7 @@ with node.open("rb") as h:
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     subprocess.run(["rustc", "+1.95.0", "-O", "-Clto=thin", "-Csave-temps",
                     "-Clinker=true", str(P / "probe.rs"), "--out-dir", tmp], check=True)
-    obj, = Path(tmp).glob("probe.probe.*.rcgu.o")
+    obj, = sorted(Path(tmp).glob("probe.probe.*.rcgu.o"))
     with obj.open("rb") as h:
         elf = ELFFile(h)
         sym, = elf.get_section_by_name(".symtab").get_symbol_by_name("dispatch")
