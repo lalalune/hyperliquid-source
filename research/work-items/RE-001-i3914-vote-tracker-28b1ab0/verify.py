@@ -31,6 +31,7 @@ def digest(blob):
 
 
 def decode(blob, addr):
+    check(blob, "empty decode body")
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     ins = list(md.disasm(blob, addr))
     check(sum(i.size for i in ins) == len(blob), "incomplete decode")
