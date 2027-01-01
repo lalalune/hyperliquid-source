@@ -178,7 +178,7 @@ def compare(cache, work, lld):
                   ref_columns=["function", "instruction", "bytes", "symbol", "type", "addend",
                                "rip_destination", "resolved_address"],
                   references={hex(k): sorted(v) for k, v in sorted(refs.items())})
-    return bytes(blob), (json.dumps(report, indent=2) + "\n").encode(), rows
+    return bytes(blob), (json.dumps(report, indent=2, sort_keys=True) + "\n").encode(), rows
 
 
 def main():
@@ -198,11 +198,11 @@ def main():
         for path, data in outputs.items():
             (ROOT / path).write_bytes(data)
         (ROOT / SHARD).parent.mkdir(exist_ok=True)
-        (ROOT / SHARD).write_text(json.dumps(shard, indent=2) + "\n")
+        (ROOT / SHARD).write_text(json.dumps(shard, indent=2, sort_keys=True) + "\n")
         index["evidence_sha256"].update(pins)
         if SHARD not in index.setdefault("shards", []):
             index["shards"].append(SHARD)
-        (ROOT / DATA).write_text(json.dumps(index, indent=2) + "\n")
+        (ROOT / DATA).write_text(json.dumps(index, indent=2, sort_keys=True) + "\n")
     for path, data in outputs.items():
         require((ROOT / path).read_bytes() == data and index["evidence_sha256"][path] == pins[path],
                 "evidence drift: " + path)
