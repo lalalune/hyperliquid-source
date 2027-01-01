@@ -239,7 +239,7 @@ def generate(out, target=TARGET):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     generate(args.out)
