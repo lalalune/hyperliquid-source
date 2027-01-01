@@ -3,6 +3,25 @@
 
 Byte reads only; never executes the target binary. Exit 0 iff every check passes.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import bisect
 import glob
 import hashlib
@@ -246,7 +265,7 @@ def _insn_line(line):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % line)
-    addr = _va(int(addr_text, 16), "instruction address")
+    addr = _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % line)
     return addr, mnemonic, operands or ""
@@ -265,7 +284,7 @@ def strict_lines(text):
             continue
         cont = _CONT_RE.match(line)
         if cont:
-            addr = _va(int(cont.group(1), 16), "continuation address")
+            addr = _va(_strict_int_base16(cont.group(1)), "continuation address")
             if addr <= last_addr:
                 raise ValueError("objdump addresses are not increasing")
             last_addr = addr
@@ -621,7 +640,7 @@ def call_targets(lines=None):
         if not re.fullmatch(r"[0-9a-f]+", target):
             raise ValueError("call target is not a direct exact address: %r"
                              % (line,))
-        out.append((addr, _va(int(target, 16), "call target")))
+        out.append((addr, _va(_strict_int_base16(target), "call target")))
     return out
 
 
@@ -705,7 +724,7 @@ def num(x):
     if type(x) is int:
         return _int(x, "range bound", 0, _U64)
     if type(x) is str and re.fullmatch(r"0x[0-9a-fA-F]+", x):
-        return _int(int(x, 16), "range bound", 0, _U64)
+        return _int(_strict_int_base16(x), "range bound", 0, _U64)
     if type(x) is str and re.fullmatch(r"0|[1-9][0-9]*", x):
         return _int(int(x, 10), "range bound", 0, _U64)
     raise ValueError("range bound is not exact: %r" % (x,))
@@ -718,7 +737,7 @@ def _claimed_range(value):
         match = _RANGE_RE.match(value)
         if not match:
             raise ValueError("claimed range is not exact: %r" % (value,))
-        lo, hi = int(match.group(1), 16), int(match.group(2), 16)
+        lo, hi = _strict_int_base16(match.group(1)), _strict_int_base16(match.group(2))
         if match.group(3) is not None and match.group(3) != str(hi - lo):
             raise ValueError("claimed range byte annotation mismatch")
     else:
@@ -864,7 +883,7 @@ def main(argv=()):
     for l in strict:
         m = re.search(r"\tjmp\s+([0-9a-f]+)\s", l)
         if m:
-            tgt = int(m.group(1), 16)
+            tgt = _strict_int_base16(m.group(1))
             if not (START <= tgt < END):
                 jmps_out.append((addr_of(l), tgt))
     check("tail-jump exits", sorted(jmps_out) == [(0x63C8A5F, 0x63637F0),
