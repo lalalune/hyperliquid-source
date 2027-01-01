@@ -1,5 +1,9 @@
 #!/bin/bash
 set -euo pipefail
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 packet=$(cd "$(dirname "$0")" && pwd)
 base="$packet/../../../src/node115-base/src/l1_map.rs"
 out=${1:?pass an empty build directory}
