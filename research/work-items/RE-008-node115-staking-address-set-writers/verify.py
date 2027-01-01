@@ -114,7 +114,7 @@ def objects(source, units=None, target="shared"):
             manifest.write_text(text)
         (tree / "host/src/lib.rs").write_text(source)
         deps = root / target / TRIPLE / "release/deps"
-        for old in deps.glob("*address_set_*"):
+        for old in sorted(deps.glob("*address_set_*")):
             old.unlink()
         subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "--target", TRIPLE],
                        cwd=tree, check=True, capture_output=True, text=True,
