@@ -37,6 +37,25 @@ Captured code is never executed; every claim is a byte pin, an
 instruction-start-validated census, or a relocation binding read from
 the authenticated node #115 artifact.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import bisect
 import hashlib
@@ -228,7 +247,7 @@ def slot_census(data, slot):
                 found.append({'site': hex(site), 'kind': kind, 'owner': role,
                               'owner_start': hex(own) if own else None})
             idx = blob.find(opcode, idx + 1)
-    return sorted(found, key=lambda r: int(r['site'], 16))
+    return sorted(found, key=lambda r: _strict_int_base16(r['site']))
 
 
 def store_census32(body, base, base_rm, disps):
@@ -643,7 +662,7 @@ def generate(binary, output):
     eh = next(s for s in sections(data) if s['name'] == '.eh_frame')
 
     def record(line):
-        off, size = int(line.split()[0], 16), int(line.split()[1], 16)
+        off, size = _strict_int_base16(line.split()[0]), _strict_int_base16(line.split()[1])
         raw = data[eh['offset'] + off:eh['offset'] + off + size + 4]
         return {'va': hex(eh['address'] + off), 'bytes_hex': raw.hex()}
 
