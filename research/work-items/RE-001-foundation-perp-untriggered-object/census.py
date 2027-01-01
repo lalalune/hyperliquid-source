@@ -72,6 +72,8 @@ def data(t, obj, sym, dest):
 
 
 def units(path, n):
+    if n <= 0:
+        raise ValueError('non-positive unit count: %r' % (n,))
     files = sorted(Path(path).glob("map_rows_bin-*.map_rows-*.rcgu.o.rcgu.o"))
     assert len(files) == n
     return files
