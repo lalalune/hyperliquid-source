@@ -181,7 +181,7 @@ def generate(base, directory, image):
                 r["raw_equal_bytes"] == n-M["compare"](partial, body_bytes), "previous partial")
         details[v] = dict(sha256=digest(partial), prior_equal=r["raw_equal_bytes"], solved=accepted,
                           earlier_trial=digest(trial), unresolved=sorted(gaps))
-    results["linked-comparison.json"] = (json.dumps(output, separators=(",", ":"))+"\n").encode()
+    results["linked-comparison.json"] = (json.dumps(output, separators=(",", ":"), sort_keys=True)+"\n").encode()
     return results
 
 def main():
