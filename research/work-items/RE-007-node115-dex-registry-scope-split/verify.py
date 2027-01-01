@@ -45,7 +45,7 @@ PATTERNS = components()
 
 def component_of(path):
     p = re.sub(r"^(l1|base)/src/", r"\1/", path)
-    hits = [cid for cid, pat in PATTERNS if fnmatch.fnmatch(p, pat)]
+    hits = [cid for cid, pat in PATTERNS if fnmatch.fnmatchcase(p, pat)]
     return hits[0] if hits else None
 
 
