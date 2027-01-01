@@ -129,6 +129,6 @@ if __name__ == "__main__":
         if args.deps:
             records = extract(args.deps[i], quote=cls.entry)
             if args.write:
-                path.write_text(json.dumps(records, indent=2) + "\n")
+                path.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
             require(records == json.loads(path.read_text()), "compiled quote records")
         compare(image, cls, end, json.loads(path.read_text()))
