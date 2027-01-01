@@ -1785,13 +1785,13 @@ def shape(rng, height):
 
 
 def count_keys(plan):
-    if isinstance(plan, int):
+    if (isinstance(plan, int) and not isinstance(plan, bool)):
         return plan
     return sum(count_keys(child) for child in plan) + len(plan) - 1
 
 
 def assemble(plan, items, at):
-    if isinstance(plan, int):
+    if (isinstance(plan, int) and not isinstance(plan, bool)):
         take = items[at[0]:at[0] + plan]
         at[0] += plan
         return Node([k for k, _ in take], [v for _, v in take], [])
@@ -2530,7 +2530,7 @@ def render_events(events):
     def part(value):
         if isinstance(value, bytes):
             return value.hex()
-        if isinstance(value, int):
+        if (isinstance(value, int) and not isinstance(value, bool)):
             return hex(value)
         return str(value)
     return "|".join(",".join(part(item) for item in event) for event in events) or "-"
