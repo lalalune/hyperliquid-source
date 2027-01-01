@@ -64,7 +64,7 @@ node115-replay-completed-payload = { path = "src/node115-replay-completed-payloa
 [[bin]]
 name = "node115-empty-block-pipeline-probe"
 path = "probe.rs"
-""")
+""", encoding="utf-8")
     subprocess.run(["cargo", "generate-lockfile", "--offline"], cwd=scratch, check=True)
 
 
