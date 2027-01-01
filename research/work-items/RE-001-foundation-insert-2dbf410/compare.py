@@ -22,7 +22,14 @@ def sha(data):
 
 
 def record(data, off):
-    return data[off:off+4+struct.unpack_from('<I', data, off)[0]]
+    if off < 0 or off + 4 > len(data):
+        raise ValueError(f"record header at {off} outside {len(data)}-byte section")
+    n = struct.unpack_from('<I', data, off)[0]
+    if off + 4 + n > len(data):
+        raise ValueError(
+            f"record at {off} claims {n} payload bytes, only "
+            f"{len(data) - off - 4} remain in section")
+    return data[off:off+4+n]
 
 
 def destination(code, a, off):
