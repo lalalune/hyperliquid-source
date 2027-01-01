@@ -112,7 +112,7 @@ result = dict(target_sha256=prior["digest"],source_sha256=sha(source.encode()),f
               relocations=rel,destinations=[hex(x[2]) for x in edges],comparison=stats,
               source_table=table.hex(),target_table=old["project"]["table"],
               source_sequence=trace(placed),target_sequence=trace(target))
-encoded=json.dumps(result,indent=2)+"\n"
+encoded=json.dumps(result,indent=2, sort_keys=True)+"\n"
 if sys.argv[1:]==["--emit"]:
     (here/"records.json").write_text(encoded)
     (here/"body.bin").write_bytes(b)
