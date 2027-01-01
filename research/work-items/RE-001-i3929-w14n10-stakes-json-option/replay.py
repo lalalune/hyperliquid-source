@@ -247,7 +247,7 @@ def main():
         require(name not in manifest,'duplicate manifest entry')
         manifest[name]=digest
         require(sha((HERE/name).read_bytes())==digest,'manifest '+name)
-    require(set(manifest)=={str(p.relative_to(HERE)) for p in HERE.rglob('*')
+    require(set(manifest)=={str(p.relative_to(HERE)) for p in sorted(HERE.rglob('*'))
                             if p.is_file() and p.name!='MANIFEST.sha256'},'complete manifest')
     im=Image((ROOT/'artifacts/node/115/hl-node').read_bytes())
     expected=json.loads((HERE/'findings.json').read_text())
