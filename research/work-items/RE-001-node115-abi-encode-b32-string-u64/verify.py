@@ -105,7 +105,7 @@ def main():
                "negative_controls": neg, "masked_occurrences_in_text": [hex(h) for h in hits]}
         (HERE / "bodies.bin").write_bytes(body)
         (HERE / "records.json").write_text(json.dumps({"packet": REL, "target_sha256": V.TARGET_SHA256,
-                                                       "records": [rec]}, indent=1) + "\n")
+                                                       "records": [rec]}, indent=1, sort_keys=True) + "\n")
     doc = json.loads((HERE / "records.json").read_text())
     blob = (HERE / "bodies.bin").read_bytes()
     for rec in doc["records"]:
