@@ -25,7 +25,7 @@ def digest(b):
 
 def builds(folder, starts):
     found = {}
-    for path in folder.glob('json_struct_readers-*.rcgu.o'):
+    for path in sorted(folder.glob('json_struct_readers-*.rcgu.o')):
         if 'no-opt' in path.name:
             continue
         data = path.read_bytes()
