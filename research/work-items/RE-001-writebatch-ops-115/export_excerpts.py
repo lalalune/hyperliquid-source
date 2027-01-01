@@ -65,11 +65,17 @@ WINDOWS = [
 
 
 def main():
+    # Generate every excerpt before writing any of them: writing as
+    # we went meant an objdump failure part-way through left the
+    # packet half new, half stale, with no marker of the mix.
+    generated = []
     for name, start, stop in WINDOWS:
         text = subprocess.run(
             ["objdump", "-d", "--start-address=%#x" % start,
              "--stop-address=%#x" % stop, "work/hl-node-115.bin"],
             capture_output=True, text=True, check=True, cwd=ROOT).stdout
+        generated.append((name, text))
+    for name, text in generated:
         (PACKET / name).write_text(text)
         print("wrote %s (%d bytes)" % (name, len(text)))
 
