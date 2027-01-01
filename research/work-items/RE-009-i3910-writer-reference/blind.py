@@ -49,7 +49,7 @@ def blind(elf,fill=0xcc):
 
 def projections(folder,node,library):
     """Predict operand destinations P + 4 + d for every compiler relocation."""
-    paths=sorted(p for p in folder.rglob('*.o') if 'no-opt' not in p.name)
+    paths=sorted(p for p in sorted(folder.rglob('*.o')) if 'no-opt' not in p.name)
     groups={(p.parent,p.name.split('.')[0]) for p in paths}
     require(len(groups)==1,'one build per folder')
     blobs=[p.read_bytes() for p in paths]
