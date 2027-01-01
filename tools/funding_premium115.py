@@ -335,6 +335,37 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x02 and window[pos + 1] & 0x87 == 0x07 and window[pos + 2] & 0x70 == 0x40 and window[pos + 2] & 7 and window[pos + 3] == 0x72 and window[pos + 4] >> 6 == 3:
+        # AVX512BF16 vcvtne2ps2bf16 (EVEX.512.F2.0F38.W0
+        # 72 /r), m-mmmm=10, masked register-source
+        # form, dest zmm16-31 via P0 bit4 (EVEX.R')
+        # clear, writemask aaa=k1-k7, z merging or
+        # zeroing, EVEX.512 (L'L=10), b=0, U=1, pp=11
+        # (F2), W=0. Converts 32 packed FP32 (16 from
+        # first source EVEX.vvvv/V', 16 from second
+        # source r/m zmm) to 32 packed BF16 words in
+        # dest zmm, round to nearest even; writemask
+        # bit per BF16 word. Second source r/m zmm
+        # only (mod == 3, inverted X/B extend rm
+        # zmm0-31), no imm8 (size 6). P0 inverted R
+        # extends dest reg, reserved bits 0. Unmasked,
+        # dest 0-15 (P0 bit4 set), memory source, b=1,
+        # L'L!=10, W/U/pp/mm or opcode mismatch,
+        # legacy/REX before EVEX fall through. cc packs
+        # aaa | z << 3 | src1 << 4; width 64.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3) & 0xF) | (0 if window[pos + 2] & 8 else 16)
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("x", rm | evex_x | evex_b)
+        cc = aaa | z << 3 | src1 << 4
+        return finish("vcvtne2ps2bf16", ("x", reg | evex_r | 16), operand, 64, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -719,7 +750,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -808,7 +839,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args):
         self.regs = [POISON] * 16
@@ -1461,6 +1492,71 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtne2ps2bf16":
+            # AVX512BF16 convert two packed FP32
+            # vectors to packed BF16
+            # (EVEX.512.F2.0F38.W0 72 /r), masked
+            # register-source form dest above 15
+            # (row.cc packs aaa | z << 3 | src1 << 4,
+            # width 64, b=0, EVEX.512, first source
+            # EVEX.vvvv/V', second source r/m zmm,
+            # dest zmm16-31). Dest BF16 word i for
+            # i in 0..15 converts second-source FP32
+            # element i, word i for i in 16..31
+            # converts first-source FP32 element
+            # i-16, when writemask bit i is set;
+            # clear bit merges old dest word, or zero
+            # ({z}); bits above 512 zeroed. Conversion
+            # is round to nearest even, fixed (MXCSR
+            # not consulted): FP32 denormal inputs
+            # are treated as signed zero, infinities
+            # preserved, NaN inputs become quiet
+            # BF16 NaNs preserving sign and the top
+            # payload bits (quiet bit set, so a NaN
+            # whose payload is only in the low half
+            # stays a NaN), finite values round with
+            # ties to even (largest finite rounds to
+            # infinity). Writemask, both sources and
+            # old dest read before dest write (alias
+            # allowed). Vector file widened to 32,
+            # low 128 synced to xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            def _cvt(bits):
+                exp = bits >> 23 & 0xFF
+                if exp == 0:
+                    return bits >> 31 << 15
+                if exp == 0xFF:
+                    if bits & 0x7FFFFF:
+                        return bits >> 16 | 0x0040
+                    return bits >> 16
+                return (bits + 0x7FFF + (bits >> 16 & 1)) >> 16 & 0xFFFF
+            src1 = _full(row.cc >> 4 & 31)
+            src2 = _full(row.b[1])
+            old = _full(row.a[1])
+            mask = self.k[row.cc & 7]
+            result = 0
+            for i in range(32):
+                if mask >> i & 1:
+                    if i < 16:
+                        word = _cvt(src2 >> (32 * i) & 0xFFFFFFFF)
+                    else:
+                        word = _cvt(src1 >> (32 * (i - 16)) & 0xFFFFFFFF)
+                elif row.cc >> 3 & 1:
+                    word = 0
+                else:
+                    word = old >> (16 * i) & 0xFFFF
+                result |= word << (16 * i)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
