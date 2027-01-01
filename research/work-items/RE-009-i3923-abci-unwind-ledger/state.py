@@ -130,7 +130,7 @@ def main():
         directory = build(ITEMS / STATE_BUILDS[0x38D8240], Path(tmp))
         for va in (0x38D8240, 0x38D8100):
             records.append(periodic(target, va, directory))
-    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2, sort_keys=True) + "\n"
     if args.stdout:
         print(data, end="")
     else:
