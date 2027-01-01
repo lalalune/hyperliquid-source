@@ -14,6 +14,16 @@ import capstone as cs
 import elftools
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     sys.exit("assertions required")
 
@@ -40,7 +50,7 @@ def rows(path):
 
 index = rows("work/index/node-115-fde.tsv")
 inventory = rows(packet.parent / "RE-010-node115-action-wire-mapped-inventory/inventory.tsv")
-windows = {w["start"]: w for w in json.load(open("research/catalogue/byte-coverage.json"))["windows"]
+windows = {w["start"]: w for w in json.load(open("research/catalogue/byte-coverage.json"), object_pairs_hook=_strict_object_pairs_262_2234)["windows"]
            if w["target"] == "node115"}
 print("mapped extent join", sorted(Counter(
     (windows[a]["component"] if windows[a]["end"] == int(r["end_va"], 16) else "partial")
