@@ -11,9 +11,9 @@ fn=[(int(r[0],16),int(r[1],16)) for r in fde]
 left=[(a,b) for a,b in fn if not cov(a,b)]
 print('functions',len(fn),'uncovered',len(left),'bytes',sum(b-a for a,b in left))
 owners={}
-for r in csv.reader(gzip.open('research/work-items/RE-001-node115-function-owners/owners.tsv.gz','rt'),delimiter='\t'):
+for r in csv.reader(gzip.open('research/work-items/RE-001-node115-function-owners/owners.tsv.gz','rt'),delimiter='\t', strict=True):
     if r and r[0].startswith('0x'): owners[int(r[0],16)]=r[1:]
-print(open and next(csv.reader(gzip.open('research/work-items/RE-001-node115-function-owners/owners.tsv.gz','rt'),delimiter='\t')))
+print(open and next(csv.reader(gzip.open('research/work-items/RE-001-node115-function-owners/owners.tsv.gz','rt'),delimiter='\t', strict=True)))
 from collections import Counter
 import capstone
 data=open('artifacts/node/115/hl-node','rb').read()
