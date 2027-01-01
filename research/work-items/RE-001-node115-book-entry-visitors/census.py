@@ -245,7 +245,10 @@ def build_delta(records, bodies_sha, census_sha):
     base = HERE.relative_to(ROOT)
     code, evidence = [str(base / f) for f in ("bodies.bin", "census.json")]
     windows = []
+    seen = set()
     for i, r in enumerate(records):
+        check(r["start"] not in seen, "duplicate start")
+        seen.add(r["start"])
         check(r["relocation_qualified"], "unqualified")
         name, _, owner, size, *_ = TYPES[r["start"]]
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
