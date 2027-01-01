@@ -280,7 +280,7 @@ def main(root, write):
             records[hex(addr)] = result
             files[f"{addr:x}.bin"] = left[drop][0]
         helpers(t, left, right, bound)
-    files["records.json"] = (json.dumps(records, indent=2)+"\n").encode()
+    files["records.json"] = (json.dumps(records, indent=2, sort_keys=True)+"\n").encode()
     for filename, content in files.items():
         if write:
             (HERE/filename).write_bytes(content)
