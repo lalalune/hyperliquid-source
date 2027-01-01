@@ -29,7 +29,7 @@ DIRECT = {ARRAY:'5array17h', CREATE:'8children17h', VISIT:'5visit17h'}
 
 def build(tmp,deps,source):
     tmp.mkdir()
-    alloc, = deps.glob('libtikv_jemallocator-*.rlib')
+    alloc, = sorted(deps.glob('libtikv_jemallocator-*.rlib'))
     subprocess.run([*fold.base.BASE,'--crate-name=root','--out-dir',tmp,ROOT],check=True)
     (tmp/'run.rs').write_text(source)
     subprocess.run([*fold.base.BASE,'-Ccodegen-units=4','-Crelocation-model=pie',
