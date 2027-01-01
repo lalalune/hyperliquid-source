@@ -111,7 +111,7 @@ def rust(tmp):
     assert source.count("eligible.min(spare)") == 1
     mutant = tmp / "mutant.rs"
     mutant.write_text(source.replace("eligible.min(spare)", "eligible.min(spare.saturating_sub(1))"))
-    lib, = (tmp / "release/deps").glob("libnode115_lz4_literal_encoder-*.rlib")
+    lib, = sorted((tmp / "release/deps").glob("libnode115_lz4_literal_encoder-*.rlib"))
     exe = tmp / "mutant"
     subprocess.run(["rustc", "+1.95.0", "--edition=2024", "-O", "--test", str(mutant),
                     "--extern", f"node115_lz4_literal_encoder={lib}", "-o", str(exe)], check=True)
