@@ -31,6 +31,8 @@ CALLEE = 0x5F09A50
 
 
 def _exact_qword(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Do not render the refused value: a callee component whose
     # __repr__ raises would escape as that exception instead of
     # the ValueError every other malformed spelling refuses with.
