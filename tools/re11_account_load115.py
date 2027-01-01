@@ -28,6 +28,19 @@ reconstruction.  Callees are stubbed with explicit contracts shared by the evalu
 reconstruction.  Negative controls show that wrong reconstructions and corrupted code bytes are
 detected.
 """
+
+
+def _strict_ljust(value, width, fill=b" "):
+    """Pad value to exactly width, refusing over-width values.
+
+    bytes.ljust pads short values but returns a value already
+    longer than width unchanged, so a fixed-width field silently
+    overflows and shifts every following field in the layout.
+    """
+    if len(value) > width:
+        raise ValueError("value exceeds fixed field width")
+    return value.ljust(width, fill)
+
 import argparse
 import hashlib
 import json
@@ -379,7 +392,7 @@ def regions_for(c):
     put(state, 0xe0, 8, c["items"])
     put(state, 0x120, 4, c["epoch"])
     rows.append((STATE_AT, state))
-    rows.append((JOURNAL_AT, bytearray(c["jbytes"].ljust(JOURNAL_ROOM, b"\x5c"))))
+    rows.append((JOURNAL_AT, bytearray(_strict_ljust(c["jbytes"], JOURNAL_ROOM, b"\x5c"))))
     mp = bytearray(MAP_SIZE)
     mp[:nb * 0xa8] = c["mapdata"]
     mp[nb * 0xa8:nb * 0xa8 + nb + 16] = c["ctrl"]
