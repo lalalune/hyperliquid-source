@@ -109,7 +109,7 @@ def main():
     frames = subprocess.run(["readelf", "--debug-dump=frames", str(BIN)],
                             capture_output=True, text=True, check=True).stdout
     for line in (PACKET / "frames.txt").read_text().splitlines():
-        if line not in frames:
+        if line not in frames.splitlines():
             fail(f"FDE line missing from readelf output: {line}")
     # 6. census + relocations (fast E8/E9 position scan, objdump-confirmed)
     for target, expected in EXPECTED_SITES.items():
