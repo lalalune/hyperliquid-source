@@ -243,7 +243,7 @@ def write_outputs() -> None:
             }
         ],
     }
-    (HERE / "records.json").write_text(json.dumps(payload, indent=2) + "\n")
+    (HERE / "records.json").write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
     print(f"WROTE_OK: 1 window (0x{VA:x}), {SIZE} B, {raw_eq} B raw-eq, {unmasked}/{unmasked} non-reloc, {len(r1)} relocs, 2x deterministic")
 
 
