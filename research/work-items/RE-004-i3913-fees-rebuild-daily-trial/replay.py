@@ -113,7 +113,7 @@ def main():
             'output_sha256':hashlib.sha256(outputs[0].encode()).hexdigest(),
             'rustc':subprocess.check_output(['rustc','--version'],text=True).strip(),
             'raw_body_identity':'not measured; Rust behavior compared with static interpretation'}
-    (W/'results.json').write_text(json.dumps(report,indent=2)+'\n')
+    (W/'results.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n')
     if (P/'results.json').exists(): assert json.loads((P/'results.json').read_text())==report
-    print(json.dumps(report,indent=2))
+    print(json.dumps(report,indent=2, sort_keys=True))
 if __name__=='__main__': main()
