@@ -130,4 +130,4 @@ assert hashlib.sha256(bodies[0][:-1]).hexdigest()!=records[0]['target_body_sha25
 result={'target_sha256':inputs['target_sha256'],'masked_equal':True,'extent':n,'destinations':rows,'exact_copy_admissible':False,'controls':'passed'}
 expected=HERE/'expected.json'
 if expected.exists(): assert result==json.loads(expected.read_text())
-print(json.dumps(result,indent=2))
+print(json.dumps(result,indent=2, sort_keys=True))
