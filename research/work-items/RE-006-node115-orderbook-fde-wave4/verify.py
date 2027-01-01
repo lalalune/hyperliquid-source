@@ -190,7 +190,7 @@ def generate_packet(target_path: Path):
         "total_raw_equal_bytes": tot_raw,
         "records": records,
     }
-    (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+    (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
     print(f"GENERATED: windows={len(records)}/{len(TARGETS)}, bytes={tot_bytes}, raw_equal={tot_raw}, unique_bodies={len(body_index)}, bodies_bin={len(body_buf)} B")
 
 
@@ -238,7 +238,7 @@ def run_negative_controls(records_doc, bodies_bytes, data, secs, fde_map):
     rel_set = {o for r in rec0["relocations"] for o in range(r["offset"], r["offset"] + r["width"])}
     flip_off = next(i for i in range(rec0["body_length"]) if i not in rel_set)
     bad_bodies[rec0["body_offset"] + flip_off] ^= 0xFF
-    bad_doc = json.loads(json.dumps(records_doc))
+    bad_doc = json.loads(json.dumps(records_doc, sort_keys=True))
     bad_doc["bodies_sha256"] = hashlib.sha256(bytes(bad_bodies)).hexdigest()
     bsha = hashlib.sha256(bytes(bad_bodies[rec0["body_offset"] : rec0["body_offset"] + rec0["body_length"]])).hexdigest()
     bad_doc["records"][0]["body_sha256"] = bsha
@@ -256,7 +256,7 @@ def run_negative_controls(records_doc, bodies_bytes, data, secs, fde_map):
         lambda d: (d["records"][0].__setitem__("start", d["records"][1]["start"]), d["records"][1].__setitem__("start", d["records"][0]["start"])),
         lambda d: (d["records"][1].__setitem__("start", d["records"][0]["start"]), d["records"][1].__setitem__("end", d["records"][0]["end"])),
     ):
-        bd = json.loads(json.dumps(records_doc))
+        bd = json.loads(json.dumps(records_doc, sort_keys=True))
         mutate(bd)
         try:
             verify_records(bd, bodies_bytes, data, secs, fde_map)
