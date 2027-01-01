@@ -198,6 +198,8 @@ def frame_has_checksum(frame):
 
 
 def _to_int32(value):
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
     value &= 0xFFFFFFFF
     return value - 0x100000000 if value >= 0x80000000 else value
 
