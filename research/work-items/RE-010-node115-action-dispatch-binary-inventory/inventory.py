@@ -46,7 +46,7 @@ def table(path):
 
 def owner_of(path):
     """The path rule of research/components.json: the longest pattern that fits."""
-    fits = [(len(p), c['id']) for c in json.loads((ROOT / 'research/components.json').read_text())['components'] for p in c['patterns'] if fnmatch.fnmatch(path.replace('/src/', '/'), p)]
+    fits = [(len(p), c['id']) for c in json.loads((ROOT / 'research/components.json').read_text())['components'] for p in c['patterns'] if fnmatch.fnmatchcase(path.replace('/src/', '/'), p)]
     return max(fits)[1]
 
 
