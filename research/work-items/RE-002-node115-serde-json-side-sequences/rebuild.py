@@ -265,7 +265,7 @@ def generate(base,objects):
     print("306 to 309 of 327 raw, 303/303 literals, 6 unresolved compiler fields")
     print("9 caller sites, 18 payload trials, 18 callee checks including 4 size differences")
     print("Rejected 303 corruptions, 6 omitted fields, 6 shifted extents, 12 wrong assignments")
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),
             "bodies.bin":body}
 
 
