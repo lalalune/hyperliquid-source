@@ -11,7 +11,7 @@ SHARDS = {"staking": Path("research/byte-windows/fp-staking.json")}
 
 
 def write(path, data):
-    path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(data, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 if sys.argv[1:] == ["--register"]:
@@ -23,7 +23,7 @@ if sys.argv[1:] == ["--register"]:
         assert str(path) in index["shards"]
         shard = json.loads(path.read_text())
         shard["windows"].extend(w for w in rows if w.get("component") == component)
-        path.write_text(json.dumps(shard, indent=2) + "\n")
+        path.write_text(json.dumps(shard, indent=2, sort_keys=True) + "\n")
     index["windows"] = [w for w in index["windows"] if not w["id"].startswith(WINDOW_PREFIX)]
     write(INDEX, index)
 
