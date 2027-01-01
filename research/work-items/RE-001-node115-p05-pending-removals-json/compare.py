@@ -95,7 +95,7 @@ def main():
                    compiled=info, node115_size=END - START, ratio=ratio, hunks=hunks, builds=len(a.builds))
         if a.write:
             require(len(set(a.builds)) == 2, "two builds required")
-            path.write_text(json.dumps(doc, indent=1) + "\n")
+            path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
         rec = json.loads(path.read_text())
         require({k: v for k, v in rec.items() if k != "builds"} == {k: v for k, v in doc.items() if k != "builds"}, "compare.json drift")
     rec = json.loads(path.read_text())
