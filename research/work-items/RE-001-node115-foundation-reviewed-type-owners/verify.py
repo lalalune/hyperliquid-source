@@ -68,7 +68,7 @@ def main():
 
     sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves"))
     from owner_moves import before, types_before  # the owners and types of the day of this review
-    table = types_before(csv.reader((tro.OWNERS / "type-owners.tsv").open(), delimiter="\t"))
+    table = types_before(csv.reader((tro.OWNERS / "type-owners.tsv").open(), delimiter="\t", strict=True))
     owners = {v[0]: dict(zip(table[0], v)) for v in table[1:]}
     reg = json.loads((ROOT / "research/byte-windows.json").read_text())
     shards = {p: json.loads((ROOT / p).read_text()) for p in reg["shards"]}
@@ -91,7 +91,7 @@ def main():
                         rows.append("%s\t%s\t%d\t%s\n" % (w["id"], hex(w["start"]), w["end"] - w["start"], t))
         cand.write_text("window_id\tstart_va\tsize\ttype\n" + "".join(sorted(rows, key=lambda r: int(r.split("\t")[1], 16))))
     rows, todo = [], []
-    for c in csv.DictReader(cand.open(), delimiter="\t"):
+    for c in csv.DictReader(cand.open(), delimiter="\t", strict=True):
         loc = where.get(c["window_id"])
         row = {"window_id": c["window_id"], "start_va": c["start_va"], "type": c["type"]}
         if not loc:
@@ -128,7 +128,7 @@ def main():
         v = "move or at its owner" if r["verdict"] in ("move", "at its owner") else r["verdict"]
         tally[v] = tally.get(v, 0) + 1
     by = {r["window_id"]: r for r in rows}
-    for c in csv.DictReader(cand.open(), delimiter="\t"):
+    for c in csv.DictReader(cand.open(), delimiter="\t", strict=True):
         v = by[c["window_id"]]["verdict"]
         v = "move or at its owner" if v in ("move", "at its owner") else v
         size[v] = size.get(v, 0) + int(c["size"])
