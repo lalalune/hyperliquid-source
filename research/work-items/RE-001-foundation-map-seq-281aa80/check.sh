@@ -1,5 +1,9 @@
 #!/bin/bash
 set -eu
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != --replay ]; }; then
+    echo "usage: $0 <arg1> [--replay]" >&2
+    exit 2
+fi
 p=research/work-items/RE-001-foundation-map-seq-281aa80
 base=$1
 export RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0"
