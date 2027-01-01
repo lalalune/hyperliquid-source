@@ -23,6 +23,8 @@ WINDOWS = [
 
 
 def main():
+    if any(start >= stop for _, start, stop in WINDOWS):
+        raise ValueError("inverted excerpt window")
     for name, start, stop in WINDOWS:
         text = subprocess.run(
             ["objdump", "-d", "--start-address=%#x" % start,
