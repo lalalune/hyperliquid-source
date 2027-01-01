@@ -91,7 +91,7 @@ class Objects:
 
 def build(_):
     with tempfile.TemporaryDirectory() as d:
-        for f in (HERE / 'harness').iterdir():
+        for f in sorted((HERE / 'harness').iterdir()):
             (Path(d) / f.name).write_bytes(f.read_bytes())
         subprocess.run(BUILD, cwd=d, check=True, env=dict(os.environ, TMPDIR=d), stderr=subprocess.DEVNULL)
         return {p.name: p.read_bytes() for p in sorted(Path(d).glob('probe.update.*.rcgu.o'))}
@@ -99,7 +99,7 @@ def build(_):
 
 def tests():
     with tempfile.TemporaryDirectory() as d:
-        for f in (HERE / 'harness').iterdir():
+        for f in sorted((HERE / 'harness').iterdir()):
             (Path(d) / f.name).write_bytes(f.read_bytes())
         subprocess.run(TEST, cwd=d, check=True, stderr=subprocess.DEVNULL)
         return subprocess.run(['./tests', 'cases::', '--test-threads=1'], cwd=d, check=True, capture_output=True, text=True).stdout
