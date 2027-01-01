@@ -780,6 +780,8 @@ def main(argv=None):
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--historical', type=Path)
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     data = TARGET.read_bytes()
     authenticate(data)
     if args.historical is not None:
