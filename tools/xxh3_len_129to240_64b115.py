@@ -98,6 +98,8 @@ KSECRET_VA = 0x97EC80
 
 
 def _exact(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # A native qword read exactly: bool/float spellings never
     # alias, wide values wrap to 64 bits.
     if type(value) is not int:
