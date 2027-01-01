@@ -42,6 +42,8 @@ def _null_to_none(value):
     """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
     0x5d51c70 checks +0x20 (0x5d51c7f), element slots (0x5d51ca3),
     buffer +0x08 (0x5d51cbc), and +0x00 (0x5d51cd5) with 64-bit test."""
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     if value is None or (type(value) is int and (value & MASK64) == 0):
         return None
     return value
