@@ -562,6 +562,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--out", required=True)
     args = p.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        p.error('--out must not be empty')
     try:
         s = generate(args.out)
     except Fail as err:
