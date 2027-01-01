@@ -144,7 +144,7 @@ if __name__ == '__main__':
     assert __debug__ and sys.argv[3:] in ([], ['--register'])
     doc, body = check(Path(sys.argv[1]), Path(sys.argv[2]))
     path = str(HERE/'comparison.json')
-    files = {Path(path): (json.dumps(doc, default=bytes.hex, indent=2)+'\n').encode(), HERE/'body.bin': body}
+    files = {Path(path): (json.dumps(doc, default=bytes.hex, indent=2, sort_keys=True)+'\n').encode(), HERE/'body.bin': body}
     if sys.argv[3:]:
         assert HERE.parent == Path('research/work-items')
         key = 'node115-residual-time-votes-30cbcf0'
