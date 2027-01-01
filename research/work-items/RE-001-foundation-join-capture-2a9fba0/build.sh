@@ -1,4 +1,8 @@
 set -eu
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != --shift ]; }; then
+    echo "usage: $0 <arg1> [--shift]" >&2
+    exit 2
+fi
 out=$1
 here=$(dirname "$0")
 p=research/work-items/RE-002-node115-perpdex-owner-drop/probe
