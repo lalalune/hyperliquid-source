@@ -167,6 +167,8 @@ def check():
 def build_delta(records, bodies_sha, census_sha):
     ev, src = REL + "/census.json", REL + "/bodies.bin"
     windows = []
+    starts = [r["start"] for r in records]
+    if len(set(starts)) != len(starts): raise ValueError('duplicate record start')
     for i,r in enumerate(records):
         windows.append(dict(id=WINDOW_PREFIX+format(r["start"], "x"), target="node115", component="risk",
                             start=r["start"], end=r["end"], label="Spot metadata ID admission: "+r["body"],
