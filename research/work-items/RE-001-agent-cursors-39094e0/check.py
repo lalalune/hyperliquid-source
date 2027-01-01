@@ -179,7 +179,7 @@ def run():
                             controls=control(node, root / "original"), **check(node, root)))
     doc, repeat = results
     require(doc == repeat, "link drift")
-    data = (json.dumps(doc, indent=2) + "\n").encode()
+    data = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()
     record = HERE / "comparison.json"
     if args.write:
         record.write_bytes(data)
