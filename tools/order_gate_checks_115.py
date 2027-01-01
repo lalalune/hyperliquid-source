@@ -1013,7 +1013,7 @@ def mutation_sites(image, body):
     data, out = image.data, []
     for insn in sweep(image, lo, hi):
         key = insn.key
-        if isinstance(key, int) and 0x70 <= key <= 0x7f:
+        if (isinstance(key, int) and not isinstance(key, bool)) and 0x70 <= key <= 0x7f:
             out.append((insn.va, "jcc-flip", data[insn.off] ^ 1))
         elif isinstance(key, tuple) and key[0] == 0x0f and 0x80 <= key[1] <= 0x8f:
             out.append((insn.va + 1, "jcc-flip", data[insn.off + 1] ^ 1))
