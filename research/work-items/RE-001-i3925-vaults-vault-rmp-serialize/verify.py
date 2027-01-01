@@ -58,6 +58,7 @@ def va_bytes(data, va, n):
 def mask_of(relocs):
     mask = set()
     for r in relocs:
+        assert r["offset"] >= 0, "negative relocation offset"
         mask.update(range(r["offset"], r["offset"] + 4))
     return mask
 
