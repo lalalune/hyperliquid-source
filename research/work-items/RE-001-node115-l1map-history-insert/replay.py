@@ -202,7 +202,7 @@ def main():
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         first, second = [check(build(Path(tmp) / n), read, frames) for n in ['first', 'second']]
     assert first == second
-    data = json.dumps(dict(sha256=common.SHA, frame=frame, **first), indent=2) + '\n'
+    data = json.dumps(dict(sha256=common.SHA, frame=frame, **first), indent=2, sort_keys=True) + '\n'
     path = HERE / 'comparison.json'
     if '--write' in sys.argv:
         path.write_text(data)
