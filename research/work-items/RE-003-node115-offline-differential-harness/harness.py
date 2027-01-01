@@ -243,7 +243,7 @@ def tasks_owned_by_real_uid(uid: int) -> int:
     proc = pathlib.Path("/proc")
     if not proc.is_dir():
         return 0
-    for entry in proc.iterdir():
+    for entry in sorted(proc.iterdir()):
         if not entry.name.isdigit():
             continue
         try:
