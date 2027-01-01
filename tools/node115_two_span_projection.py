@@ -233,7 +233,7 @@ def produce(out, target=TARGET):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args()
     result = produce(args.out)
