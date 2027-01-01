@@ -379,6 +379,43 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x4F == 0x02 and window[pos + 1] == 0xFD and window[pos + 2] & 0x78 == 0x48 and window[pos + 2] & 7 and window[pos + 3] == 0x8B and window[pos + 4] >> 6 == 3:
+        # AVX512F vpcompressq (66 0F38 8B, W1, pp01),
+        # masked register form, dest zmm16-31.
+        # Compress store form: destination is the
+        # r/m operand (mod == 3 only here), source
+        # is the reg operand. EVEX.X clear (P0
+        # bit6, checked via & 0x4F) extends dest
+        # r/m by 16, inverted B extends dest by 8,
+        # inverted R / R' extend source reg by
+        # 8 / 16 (source zmm0-31). Writemask
+        # aaa=k1-k7, z merging or zeroing, EVEX.512
+        # (L'L=10), b=0, U=1, EVEX.vvvv reserved
+        # 1111 and V' reserved 1 (P1 == 0xFD).
+        # Packed qword operation over 8 qword
+        # lanes (mask bit per qword): source qwords
+        # whose mask bit is set are stored
+        # contiguously, in order, to the low dest
+        # qwords; remaining dest qwords keep the
+        # old dest qword at that position when
+        # merging, or zero with {z}. No imm8.
+        # Unmasked, dest 0-15 (EVEX.X set), memory
+        # dest, b=1, L'L!=10, W/U/pp/mm or opcode
+        # mismatch, reserved P0 bits set, and
+        # legacy/REX before EVEX fall through.
+        # cc packs aaa | z << 3; width 64 (512-bit).
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rp = 0 if window[pos] & 0x10 else 16
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("x", reg | evex_r | evex_rp)
+        cc = aaa | z << 3
+        return finish("vpcompressq", ("x", rm | evex_b | 16), operand, 64, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -814,7 +851,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -908,7 +945,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1463,6 +1500,50 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpcompressq":
+            # AVX512F compress packed qwords
+            # (66 0F38 8B, W1, pp01), masked register
+            # form dest above 15 (row.cc packs aaa |
+            # z << 3, width 64, b=0, EVEX.512,
+            # EVEX.vvvv/V' reserved, dest r/m zmm16-31,
+            # source reg zmm0-31).
+            # Source qwords (8 qword lanes, mask bit
+            # per qword) whose writemask bit is set
+            # are packed contiguously in order into
+            # the low destination qwords. Remaining
+            # destination qwords keep the old dest
+            # qword at that same position when
+            # merging, or zero ({z}); mask bits above
+            # lane 7 are ignored, bits above 512
+            # zeroed. Writemask, source and old dest
+            # read before dest write (alias allowed).
+            # Vector file widened to 32, low 128
+            # synced to xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            src2 = _full(row.b[1])
+            old = _full(row.a[1])
+            mask = self.k[row.cc & 7]
+            packed = [(src2 >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF for lane in range(8) if mask >> lane & 1]
+            result = 0
+            for lane in range(8):
+                if lane < len(packed):
+                    lane_val = packed[lane]
+                elif row.cc >> 3 & 1:
+                    lane_val = 0
+                else:
+                    lane_val = (old >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF
+                result |= lane_val << (64 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
