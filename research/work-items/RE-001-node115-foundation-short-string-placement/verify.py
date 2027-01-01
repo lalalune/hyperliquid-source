@@ -118,7 +118,7 @@ def run():
 
 if __name__ == "__main__":
     result, body = run()
-    for name, value in [("records.json", json.dumps(result, indent=2)), ("placed.hex", body.hex())]:
+    for name, value in [("records.json", json.dumps(result, indent=2, sort_keys=True)), ("placed.hex", body.hex())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_text(value + "\n")
         else:
