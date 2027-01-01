@@ -275,6 +275,8 @@ def digest_lines(lines):
 
 
 def _leb(data, offset, end, signed):
+    if data is not None and type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     value = 0
     shift = 0
     start = offset
