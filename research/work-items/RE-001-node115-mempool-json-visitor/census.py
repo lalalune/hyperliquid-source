@@ -177,6 +177,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         check(r["relocation_qualified"], "unqualified")
+        check(r["bytes"] == r["end"] - r["start"] and r["source_offset"] >= 0, "source extent")
         name, _, owner, size, *_ = TYPES[r["start"]]
         if r["start"] == POOL:
             name = "(Time, TransactionSigned)"
