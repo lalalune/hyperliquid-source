@@ -51,7 +51,7 @@ def build(out, name):
         g['compile_units'](source, units, target)
         dest = out / probe.name / cfg['name']
         dest.mkdir(parents=True)
-        for path in (target / 'release/deps').glob('*.hl_hf_probe-*.hl_hf_probe.*.rcgu.o.rcgu.o'):
+        for path in sorted((target / 'release/deps').glob('*.hl_hf_probe-*.hl_hf_probe.*.rcgu.o.rcgu.o')):
             shutil.copyfile(path, dest / path.name)
         print(name, units, 'units,', len(list(dest.iterdir())), 'objects', flush=True)
 
