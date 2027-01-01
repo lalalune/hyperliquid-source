@@ -122,7 +122,7 @@ def main():
             return fail("raw bytes mismatch at %#x: %s != %s"
                         % (addr, raw, hexbytes))
     # FDE records.
-    frames = (PACKET_DIR / "frames.txt").read_text()
+    frames = set((PACKET_DIR / "frames.txt").read_text().splitlines())
     for expected in EXPECTED_FRAMES:
         if expected not in frames:
             return fail("missing FDE record: %s" % expected)
