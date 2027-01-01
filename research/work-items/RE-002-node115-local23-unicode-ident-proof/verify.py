@@ -38,7 +38,7 @@ def graph(tmp):
     # Cargo must be able to resolve the actual relative paths, including patches.
     copy = tmp / NODE
     copy.mkdir(parents=True)
-    for p in Path("src").iterdir():
+    for p in sorted(Path("src").iterdir()):
         if p.is_dir() and p != NODE:
             (copy.parent / p.name).symlink_to(p.resolve())
     for name in ("src", "vendor", "tests"):
