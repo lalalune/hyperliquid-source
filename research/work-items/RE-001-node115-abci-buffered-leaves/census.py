@@ -23,10 +23,14 @@ def build_delta(records, bodies_sha, census_sha):
     evidence = REL + 'census.json'
     body = REL + 'bodies.bin'
     windows = []
+    _seen = set()
     for i, r in enumerate(records):
         start = r['start']
         if start != 0x4305850:
             continue  # Existing upstream comparisons or the shared selector.
+        if start in _seen:
+            raise ValueError("duplicate buffered leaf record: %#x" % start)
+        _seen.add(start)
         w = dict(id=WINDOW_PREFIX + f'{start:x}', component='abci', target='node115',
                  label=f"ABCI buffered state hash leaf {r['symbol']} ({start:#x})",
                  start=start, end=r['end'], target_body_sha256=r['target_body_sha256'],
