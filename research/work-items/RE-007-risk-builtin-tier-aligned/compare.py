@@ -163,7 +163,7 @@ def main(root):
                source_body_sha256=sha(code), relocations=fields, comparison=stats,
                node_frame=t.frame(VA), object_frame=frame, protected_calls=routes,
                groups=groups, helpers=helpers)
-    return code, (json.dumps(rec, indent=2, default=bytes.hex)+"\n").encode()
+    return code, (json.dumps(rec, indent=2, default=bytes.hex, sort_keys=True)+"\n").encode()
 
 
 if __name__ == "__main__":
