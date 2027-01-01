@@ -73,7 +73,7 @@ def build(names, out):
         began, modules = time.time(), set(sys.modules)
         try:
             folders = makers[name](top / 'out', bind.data.closure.environment(top / 'home'))
-            paths = sorted({p for f in folders for p in Path(f).rglob('*.o') if 'no-opt' not in p.name})
+            paths = sorted({p for f in folders for p in sorted(Path(f).rglob('*.o')) if 'no-opt' not in p.name})
             rows = bind.bind(image, bind.placer.Build([p.read_bytes() for p in paths], library), starts)
             kept.write_text(json.dumps({hex(k): r for k, r in sorted(rows.items())}))
             print(name, f'{time.time() - began:.0f} s,', len(rows), 'functions,',
