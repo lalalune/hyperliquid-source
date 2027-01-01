@@ -95,6 +95,8 @@ def _rows(rows, what):
 
 
 def _data_rows(registry, what, prefix):
+    if prefix is not None and type(prefix) is not str:
+        raise TypeError('text field is not exact text')
     # data_windows are not replaced by a census registration; a prefix row
     # hiding there would survive as a duplicate of the new code window.
     rows = registry.get("data_windows", [])
