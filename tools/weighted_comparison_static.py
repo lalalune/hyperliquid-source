@@ -83,6 +83,8 @@ def wide_relation(p,s,b):
 
 def checked_sum(values):
     """Independent unsigned sum specification for checked-add boundary controls."""
+    if values is not None and type(values) is not list:
+        raise TypeError('record is not a list of rows')
     if type(values) not in (list,tuple):
         raise ValueError('checked sum requires an exact list/tuple of words')
     total=0
