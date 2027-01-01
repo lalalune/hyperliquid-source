@@ -176,7 +176,7 @@ def main():
 
     # 8. records.json is semantic-only.
     rec = json.loads((HERE / "records.json").read_text())
-    blob = json.dumps(rec)
+    blob = json.dumps(rec, sort_keys=True)
     bad = [k for k in ("\"mnemonic\"", "\"instructions\"", "\"opcodes\"")
            if k in blob]
     check("records.json semantic-only", not bad, f"bad keys: {bad}")
