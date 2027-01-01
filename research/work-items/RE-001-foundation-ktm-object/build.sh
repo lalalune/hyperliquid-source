@@ -1,5 +1,9 @@
 #!/bin/bash
 set -euo pipefail
+if [ "$#" -ne 2 ]; then
+    echo "usage: $0 <arg1> <arg2>" >&2
+    exit 2
+fi
 out=$1
 p=research/work-items
 mkdir -p "$out/src"
