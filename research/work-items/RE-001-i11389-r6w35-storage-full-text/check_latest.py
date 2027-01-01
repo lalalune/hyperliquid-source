@@ -25,6 +25,6 @@ for p in changed:
  scan(v)
 result={'base':BASE,'reviewed_origin_main':REV,'registry_windows':len(rows),'registry_shard_hashes':hashes,'new_thunk_registry_overlaps':hits,'changed_packet_source_comparisons':prior}
 # Preserve positive occupancy findings; they reject incremental credit.
-if '--write' in sys.argv:(HERE/'latest-main.json').write_text(json.dumps(result,indent=2)+'\n')
+if '--write' in sys.argv:(HERE/'latest-main.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
 else: assert result==json.loads((HERE/'latest-main.json').read_text())
-print(json.dumps({k:v for k,v in result.items() if k!='registry_shard_hashes'},indent=2))
+print(json.dumps({k:v for k,v in result.items() if k!='registry_shard_hashes'},indent=2, sort_keys=True))
