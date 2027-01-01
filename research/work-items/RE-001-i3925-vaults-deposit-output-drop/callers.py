@@ -26,6 +26,8 @@ def main():
     want = dict((int(x, 16), []) for x in sys.argv[1:])
     for m in re.finditer(rb"[\xe8\xe9]", data[TEXT_FILE_LO:TEXT_FILE_HI]):
         i = m.start() + TEXT_FILE_LO
+        if i + 5 > TEXT_FILE_HI:
+            continue
         dest = i + VA_DELTA + 5 + struct.unpack_from("<i", data, i + 1)[0]
         if dest in want:
             va = i + VA_DELTA
