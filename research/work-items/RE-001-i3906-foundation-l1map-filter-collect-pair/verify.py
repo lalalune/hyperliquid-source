@@ -113,6 +113,8 @@ def extract_pair_from_obj(obj_path: Path) -> dict[str, list[tuple[bytes, list[di
                     r_type = r_info & 0xFFFFFFFF
                     if r_type not in (2, 4, 9, 41, 42):
                         raise ValueError(f"Unexpected relocation type {r_type} at offset {r_offset}")
+                    if r_offset + 4 > len(body):
+                        raise ValueError(f"Relocation offset {r_offset} outside section body of {len(body)} bytes")
                     relocs.append({
                         "offset": int(r_offset),
                         "width": 4,
