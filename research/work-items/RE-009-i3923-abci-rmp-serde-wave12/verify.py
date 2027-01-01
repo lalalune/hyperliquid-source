@@ -140,12 +140,12 @@ def build_harness(target_dir: Path) -> dict[str, tuple[bytes, list[dict]]]:
     deps_dir = target_dir / "release" / "deps"
     if deps_dir.is_dir():
         for pat in ("abci_rmp_w12*", "libabci_rmp_w12*"):
-            for op in deps_dir.glob(pat):
+            for op in sorted(deps_dir.glob(pat)):
                 if op.is_file():
                     op.unlink(missing_ok=True)
     fp_dir = target_dir / "release" / ".fingerprint"
     if fp_dir.is_dir():
-        for fp in fp_dir.glob("abci_rmp_w12-*"):
+        for fp in sorted(fp_dir.glob("abci_rmp_w12-*")):
             shutil.rmtree(fp, ignore_errors=True)
     (target_dir / "release" / "abci_rmp_w12").unlink(missing_ok=True)
     with tempfile.TemporaryDirectory(prefix="abci_w12_cargo_home_") as empty_home:
