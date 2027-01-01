@@ -51,6 +51,7 @@ def normal(name):
 
 
 def clean(row):
+    require(row["offset"] >= 0 and row["kind"] in (PLT, GOT) and row["addend"] == -4, "operand field")
     return dict(offset=row["offset"], kind=row["kind"], addend=row["addend"], symbol=normal(row["symbol"]))
 
 
