@@ -34,7 +34,7 @@ def build(out):
     for pkg in tomllib.loads(lock.read_text())["package"]:
         if pkg["name"] in ("libc", "tikv-jemallocator", "tikv-jemalloc-sys"):
             stem = pkg["name"] + "-" + pkg["version"]
-            archive = next(cache.glob("*/" + stem + ".crate"))
+            archive = next(sorted(cache.glob("*/" + stem + ".crate")))
             assert sha(archive.read_bytes()) == pkg["checksum"]
             with tarfile.open(archive) as t:
                 t.extractall(out, filter="data")
@@ -42,7 +42,7 @@ def build(out):
     hashes = json.loads((HERE.parent / "RE-002-node115-vendor-inventory/archive-checksums.json").read_text())
     for stem in ("secp256k1-0.29.0", "secp256k1-sys-0.10.0"):
         base = VENDOR / stem
-        files = sorted(x for x in base.rglob("*") if x.is_file())
+        files = sorted(x for x in sorted(base.rglob("*")) if x.is_file())
         digest = sha(b"".join(str(x.relative_to(base)).encode() + b"\0" +
                               hashlib.sha256(x.read_bytes()).digest() for x in files))
         print(stem, "retained", len(files), digest)
@@ -56,7 +56,7 @@ def build(out):
                 assert src == {str(x.relative_to(VENDOR)) for x in files if base/"src" in x.parents}
             print("archive", hashes[stem], "all retained bytes and src set agree")
     subprocess.run(["bash", HERE/"build.sh", out], check=True)
-    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in out.glob("probe.*.rcgu.o")
+    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(out.glob("probe.*.rcgu.o"))
                if p.name.startswith(("probe.probe.", "probe.secp256k1.secp256k1."))]
     (obj, name), = [(o, s.name) for o in objects for s in o.iter_sections()
                     if s.name.startswith(".text.") and "17verification_only17h" in s.name]
