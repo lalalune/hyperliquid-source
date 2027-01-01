@@ -43,8 +43,10 @@ RELA_OFF, RELA_SIZE = 0x6BE8, 0x163CC8
 
 
 def scan(path="work/hl-node-115.bin"):
-    import numpy as np
     data = open(path, "rb").read()
+    if len(data) < max(TEXT_OFF + TEXT_SIZE, RELA_OFF + RELA_SIZE):
+        raise ValueError("truncated binary: census sections run past end of file")
+    import numpy as np
     text = np.frombuffer(data[TEXT_OFF:TEXT_OFF + TEXT_SIZE],
                          dtype=np.uint8)
     calls = {t: [] for t in TARGETS}
