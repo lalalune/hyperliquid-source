@@ -32,7 +32,7 @@ def stage(out, sources, jobs):
         # Cargo may add an already vendored shlex 1.3.0 path to the older
         # dependency locks. Only independent, writable copies are used.
         names = {r["packet"].split("/")[0] for r in jobs.values() if r["revision"] == revision}
-        for folder in (source / WI).iterdir():
+        for folder in sorted((source / WI).iterdir()):
             dst = root / WI / folder.name
             if folder.name in names and folder.name != HERE.name:
                 shutil.copytree(folder, dst)
