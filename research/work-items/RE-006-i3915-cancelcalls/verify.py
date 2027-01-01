@@ -225,7 +225,7 @@ def build(name, edition, flags, symbol, test):
             print(result.strip())
             print(" ".join(base + flags))
         subprocess.run(base + flags, cwd=tmp, check=True)
-        objs = [ELFFile(BytesIO(path.read_bytes())) for path in out.glob("*.rcgu.o")]
+        objs = [ELFFile(BytesIO(path.read_bytes())) for path in sorted(out.glob("*.rcgu.o"))]
         obj, = [o for o in objs if o.get_section_by_name(".text." + symbol)]
         item = inspect_obj(obj, symbol)
         if name == "sweep":
@@ -332,7 +332,7 @@ def build_recursive(test):
             print(" ".join(cmd))
         subprocess.run(cmd, env=env, check=True)
         objs = [ELFFile(BytesIO(path.read_bytes()))
-                for path in Path(tmp).glob("release/deps/book_cancel_tree*.rcgu.o")]
+                for path in sorted(Path(tmp).glob("release/deps/book_cancel_tree*.rcgu.o"))]
         result = {}
         for name in ("cancel_ref", "cancel_val"):
             obj, = [o for o in objs if o.get_section_by_name(".text." + name)]
