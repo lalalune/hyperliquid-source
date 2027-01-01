@@ -235,6 +235,8 @@ def bind(data):
 
 
 def _exact_evidence(value, active=()):
+    if active is not None and type(active) is not bool:
+        raise TypeError('flag field is not an exact bool')
     # The recursive check had no cycle guard, so a cyclic exact
     # dict/list recursed until RecursionError instead of refusing
     # with ValueError. Track only the containers on the current
