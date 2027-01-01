@@ -115,7 +115,7 @@ def main():
         name, body, rel = build()
         rep = report(data, secs, rows, name, body, rel)
         if a.write:
-            rp.write_text(json.dumps(rep, indent=1) + '\n')
+            rp.write_text(json.dumps(rep, indent=1, sort_keys=True) + '\n')
             bp.write_bytes(body)
             print('WROTE records.json bodies.bin')
         else:
