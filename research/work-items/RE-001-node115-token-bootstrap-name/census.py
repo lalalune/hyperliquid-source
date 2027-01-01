@@ -49,6 +49,7 @@ def build_delta(records, bodies_sha, census_sha):
     ev, src = path+"census.json", path+"bodies.bin"
     r, = records
     require(r["start"] == A and r["end"] == A+66 and r["comparison"]["relocation_qualified"], "token")
+    if not census_sha: raise ValueError("empty census sha")
     w = dict(id=WINDOW_PREFIX+"421b150", component="l1-shared", target="node115", start=A, end=A+66,
              label="TokenSpec first_token_name (0x421b150), USDC with jemalloc",
              target_body_sha256=r["target_body_sha256"], evidence=ev,
