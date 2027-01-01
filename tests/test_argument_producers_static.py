@@ -81,7 +81,7 @@ class ArgumentProducersStaticTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(aps.PacketError):
                 aps.generate(b'\0' * aps.ARTIFACT_SIZE, tmp)
-            self.assertEqual(list(Path(tmp).iterdir()), [])
+            self.assertEqual(list(sorted(Path(tmp).iterdir())), [])
 
     def test_small_body_digest_drift_fails(self):
         data = bytearray(artifact_bytes())
