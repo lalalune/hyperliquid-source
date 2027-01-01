@@ -98,8 +98,8 @@ class RecordElementDropsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / 'packet'
             subject.generate(subject.TARGET, out)
-            generated = {p.name: p.read_bytes() for p in out.iterdir()}
-        committed = {p.name: p.read_bytes() for p in PACKET.iterdir()
+            generated = {p.name: p.read_bytes() for p in sorted(out.iterdir())}
+        committed = {p.name: p.read_bytes() for p in sorted(PACKET.iterdir())
                      if p.name not in ('README.md', 'MANIFEST.sha256')}
         self.assertEqual(set(generated), set(committed))
         for name, blob in generated.items():
