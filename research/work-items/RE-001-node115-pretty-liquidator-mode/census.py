@@ -142,7 +142,7 @@ def check(path):
     t = reader.Target()
     image = unwind.Image(t.b,unwind.TARGET_NAMES)
     with (ITEMS / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        ledger = {int(r[0],16): r for r in csv.reader(f,delimiter="\t") if r[0].startswith("0x")}
+        ledger = {int(r[0],16): r for r in csv.reader(f,delimiter="\t", strict=True) if r[0].startswith("0x")}
     callers = incoming(t)
     funcs = list(objects(path))
     dem = reader.demangle({f[0] for f in funcs} | {v for f in funcs for *_,v in f[2]})
