@@ -323,7 +323,7 @@ def check():
     need(problems({a: rows[a]}, broken, types, []), 'control: without its derive text %#x fails' % a)
     need(problems({a: rows[a]}, binary, {**types, 'SubBuilder': 'fees'}, []), 'control: with SubBuilder given back to fees %#x fails' % a)
     need(problems({a: {**rows[a], 'end': rows[a]['start']}}, binary, types, []), 'control: a changed extent fails')
-    decoder = max(binary.types, key=lambda x: ('UsdcRouting' in binary.types[x], binary.b.size[x]))
+    decoder = min(binary.types, key=lambda x: ('UsdcRouting' not in binary.types[x], -binary.b.size[x], x))
     foreign = next(x for x, v in binary.types.items() if v == {'CStaking'})
     broken = copy.copy(binary)
     broken.b = copy.copy(binary.b)
