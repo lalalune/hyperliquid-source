@@ -47,6 +47,8 @@ def read(data, address, size):
                and s['address'] <= address <= address + size <= s['address'] + s['size']]
     require(len(matches) == 1, 'ambiguous or absent file mapping')
     offset = matches[0]['offset'] + address - matches[0]['address']
+    if offset < 0 or offset + size > len(data):
+        raise ValueError('short read past end of file: %#x+%d' % (address, size))
     return offset, bytes(data[offset:offset + size])
 
 
