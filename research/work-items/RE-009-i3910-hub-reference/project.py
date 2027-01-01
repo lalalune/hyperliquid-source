@@ -93,7 +93,7 @@ def prepare(folder, case, group):
     for key in (*FILES, "db-hub-ownership"):
         src = HOME / ("RE-009-node115-" + key)
         dest = paths[key] = folder / src.name
-        for file in src.rglob("*"):
+        for file in sorted(src.rglob("*")):
             if file.is_file() and file.suffix in (".toml", ".lock", ".rs", ".sh"):
                 out = dest / file.relative_to(src)
                 out.parent.mkdir(exist_ok=True, parents=True)
