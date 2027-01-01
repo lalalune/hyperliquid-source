@@ -13,7 +13,7 @@ PACKET = ROOT / 'research/work-items/RE-004-i3913-fees-row-prelink-inline'
 class FeesRowPrelinkInlineTests(unittest.TestCase):
     def test_manifest(self):
         rows = [line.split() for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
-        self.assertEqual({p.name for p in PACKET.iterdir()} - {'MANIFEST.sha256', '__pycache__'},
+        self.assertEqual({p.name for p in sorted(PACKET.iterdir())} - {'MANIFEST.sha256', '__pycache__'},
                          {name for _, name in rows})
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
