@@ -83,6 +83,7 @@ def objects(directory, constants):
 
 
 def destination(t, pc, off):
+    assert 1 <= off <= len(t) - 4, 'call field outside body'
     assert t[off-1] == 0xe8
     return pc + off + 4 + int.from_bytes(t[off:off+4], "little", signed=True)
 
