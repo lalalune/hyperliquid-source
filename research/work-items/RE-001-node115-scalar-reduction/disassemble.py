@@ -49,8 +49,8 @@ def main():
               'gnu_readelf':subprocess.check_output(['readelf','--version'],text=True).splitlines()[0],
               'comparison':results,'normalization':'only temporary snapshot path in banner; no code operands masked',
               'scope':'boundary/bytes/mnemonic agreement, not independent operand-semantics proof'}
-    (args.output/'decoder-crosscheck.json').write_text(json.dumps(record,indent=2)+'\n')
-    print(json.dumps(record))
+    (args.output/'decoder-crosscheck.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
+    print(json.dumps(record, sort_keys=True))
 
 
 if __name__=='__main__':
