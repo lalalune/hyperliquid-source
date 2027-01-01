@@ -63,9 +63,15 @@ def sources(cache, scratch, version, provision):
         with urllib.request.urlopen(f"https://static.rust-lang.org/dist/{filename}", timeout=60) as response:
             data = response.read()
         require(digest(data) == wanted, f"unexpected digest for {filename}")
-        with tempfile.NamedTemporaryFile(dir=cache, delete=False) as tmp:
-            tmp.write(data)
-        Path(tmp.name).replace(archive)
+        tmp_path = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=cache, delete=False) as tmp:
+                tmp_path = Path(tmp.name)
+                tmp.write(data)
+            tmp_path.replace(archive)
+        finally:
+            if tmp_path is not None:
+                tmp_path.unlink(missing_ok=True)
     # Authenticate the same bytes passed to the extractor, including on offline replays.
     with archive.open("rb") as stream:
         require(hashlib.file_digest(stream, "sha256").hexdigest() == wanted, f"unexpected digest for {filename}")
