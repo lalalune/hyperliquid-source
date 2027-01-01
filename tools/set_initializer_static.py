@@ -322,6 +322,8 @@ def buckets_to_capacity(buckets):
     """Mirror of the two capacity computations in the body
     (0x47439b6..0x47439d3 and 0x4743afe..0x4743b13): buckets <= 8
     yield buckets - 1, larger tables yield buckets - buckets // 8."""
+    if buckets is not None and type(buckets) is not int:
+        raise TypeError('numeric field is not an exact integer')
     if buckets <= 8:
         return buckets - 1
     return buckets - buckets // 8
