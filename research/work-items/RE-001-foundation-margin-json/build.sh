@@ -1,5 +1,9 @@
 #!/bin/bash
 set -euo pipefail
+if [ "$#" -ne 2 ]; then
+    echo "usage: $0 <arg1> <arg2>" >&2
+    exit 2
+fi
 p=$(dirname "$0")
 out=$1
 mkdir "$out"
