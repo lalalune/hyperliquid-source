@@ -115,7 +115,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
                     "-Cllvm-args=-rotation-max-header-size=2", "-Csave-temps", "-Clinker=true",
                     "--out-dir", str(p), str(p / "probe.rs")], check=True)
     funcs = {}
-    for obj in p.glob("probe.probe.*rcgu.o"):
+    for obj in sorted(p.glob("probe.probe.*rcgu.o")):
         for k,(b,r) in extract(obj,"6Shared").items():
             if len(b)==150 :
                 funcs[k]=b,r
