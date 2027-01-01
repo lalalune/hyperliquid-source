@@ -73,7 +73,7 @@ def main():
             size = controls[f'{probe}-{mode}'] = len(other.code(other.find(NAME))[0])
             assert size != len(code)
             print('control build', probe, mode, size, 'bytes, no match')
-    doc = json.dumps(dict(target_sha256=TARGET, objects=objects, records=records, controls=controls), indent=1) + '\n'
+    doc = json.dumps(dict(target_sha256=TARGET, objects=objects, records=records, controls=controls), indent=1, sort_keys=True) + '\n'
     for path, data in ((HERE / 'bodies.bin', bodies), (HERE / 'census.json', doc.encode())):
         if '--write' in sys.argv:
             path.write_bytes(data)
