@@ -227,7 +227,7 @@ def build_core(cache, temp):
     build.capture = with_frame_pointers
     work = temp / "core-job"
     build.cargo_job(work, cache, library, "1.95.0", False)
-    archive, = (work / "target/x86_64-unknown-linux-gnu/release/deps").glob("libcore-*.rlib")
+    archive, = sorted((work / "target/x86_64-unknown-linux-gnu/release/deps").glob("libcore-*.rlib"))
     members = subprocess.check_output(["ar", "t", archive], text=True).splitlines()
     obj_member, = (member for member in members if member.endswith(".o"))
     obj = temp / "core.o"
@@ -245,7 +245,7 @@ def main():
                         "--manifest-path", "src/node115-base/Cargo.toml", "--target-dir", temp,
                         "--target", "x86_64-unknown-linux-gnu", "--", "-C", "overflow-checks=yes",
                         "-C", "codegen-units=1", "--emit=obj"], check=True)
-        obj, = (Path(temp) / "x86_64-unknown-linux-gnu/release/deps").glob("node115_base-*.o")
+        obj, = sorted((Path(temp) / "x86_64-unknown-linux-gnu/release/deps").glob("node115_base-*.o"))
         packer = compare(obj.read_bytes(), target, metadata(obj))
         core = build_core(Path(sys.argv[1]).resolve(), Path(temp))
         packer["source_built_core_helpers"] = core_helpers(core, target)
