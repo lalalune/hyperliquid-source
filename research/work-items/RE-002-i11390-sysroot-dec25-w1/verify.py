@@ -103,7 +103,7 @@ def resolve(t, w, rel, target):
         fp.check(value - r["addend"] == tls[0][1] - tls[0][0]["addend"], "thread-local fields share one base")
         fp.check(value - r["addend"] == -0x460, "LOCAL_PANIC_COUNT offset")
         out.append(dict(offset=r["offset"], tls_offset=value))
-    return sorted(out, key=lambda x: x["offset"])
+    return sorted(out, key=lambda x: (x["offset"], repr(sorted(x.items()))))
 
 
 plain_resolve, fp.resolve = fp.resolve, resolve
