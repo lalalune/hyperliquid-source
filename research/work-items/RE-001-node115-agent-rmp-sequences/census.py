@@ -51,6 +51,8 @@ def select(argv):
     packet.private = lambda refs: False
     doc = packet.select(HERE, argv, WINDOW_PREFIX, set(T.FDE) - set(OWNERS))
     for r in doc["records"]:
+        if r["start"] not in OWNERS:
+            raise ValueError("no known owner for record start: %#x" % r["start"])
         r["component"], what = OWNERS[r["start"]]
         r["dependency"] = None
         r["label"] = "%s (0x%x)" % (what, r["start"])
