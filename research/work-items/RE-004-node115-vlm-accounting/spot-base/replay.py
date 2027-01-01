@@ -86,4 +86,4 @@ for line in lines:
     wrong += model(*key,b'HYPX') != actual
     print(line)
 assert len(seen) == 1008 and wrong > 0
-print(json.dumps(dict(traces=1008,matched=len(seen),corrupt_token_mismatches=wrong)))
+print(json.dumps(dict(traces=1008,matched=len(seen),corrupt_token_mismatches=wrong), sort_keys=True))
