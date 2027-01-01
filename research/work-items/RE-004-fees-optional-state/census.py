@@ -134,7 +134,7 @@ def reader(run, fs, img, tools):
     frame = fs.range_of(va)
     assert (frame['start'], frame['end']) == (va, va+len(raw))
     funcs = {}
-    defs = pretty.definitions((ROOT/'work/fees-optional-state'/run).glob('fee.fee.*.rcgu.o'))
+    defs = pretty.definitions(sorted((ROOT/'work/fees-optional-state'/run).glob('fee.fee.*.rcgu.o')))
     for obj in sorted((ROOT/'work/fees-optional-state'/run).glob('fee.fee.*.rcgu.o')):
         sections, payloads, names, symbols = parsed = pretty.parse(obj.read_bytes())
         for name, k, i, start, n in symbols:
