@@ -221,7 +221,7 @@ def main():
     # upper decoder is a callee reference only, outside this lane.
     twins = [(0x183a3b0, 0x1b95190, 0x1b95cf6), (0x2fc07d0, 0x322ae60, 0x322b9c6)]
     candidates, sets = [], {}
-    for path in args.stakes_objects.glob("alt_state_decode_bin-*.alt_state_decode-*.rcgu.o.rcgu.o"):
+    for path in sorted(args.stakes_objects.glob("alt_state_decode_bin-*.alt_state_decode-*.rcgu.o.rcgu.o")):
         if b"EpochTracker" not in path.read_bytes():
             continue
         obj = state.Obj(path)
