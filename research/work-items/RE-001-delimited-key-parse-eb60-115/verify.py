@@ -104,7 +104,9 @@ def parse_excerpt(text):
         address = int(match.group(1), 16)
         raw = bytes.fromhex(match.group(2).strip())
         mnemonic = (match.group(3) or "").strip()
-        if not mnemonic and instructions and address == instructions[-1][0] + len(instructions[-1][1]):
+        if not mnemonic:
+            if not instructions or address != instructions[-1][0] + len(instructions[-1][1]):
+                raise ValueError('orphan continuation line at %#x' % address)
             instructions[-1] = (instructions[-1][0], instructions[-1][1] + raw)
         else:
             instructions.append((address, raw))
