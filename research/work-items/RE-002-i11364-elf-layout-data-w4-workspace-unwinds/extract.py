@@ -21,6 +21,10 @@ import subprocess
 import sys
 import time
 
+
+def _raise_walk_error(error):
+    raise error
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.dont_write_bytecode = True
@@ -83,7 +87,7 @@ def dir_size(folder):
     total = 0
     if not folder.exists():
         return 0
-    for base, _, files in os.walk(folder):
+    for base, _, files in os.walk(folder, onerror=_raise_walk_error):
         for name in files:
             try:
                 total += os.lstat(os.path.join(base, name)).st_size
