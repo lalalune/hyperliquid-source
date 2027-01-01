@@ -273,7 +273,7 @@ def run(out):
                   records=records, operand_controls=controls)
     for name, data in zip(ARCHIVES, (original, placed, finite), strict=True):
         (out / name).write_bytes(data)
-    (out / "comparison.json").write_text(json.dumps(report, indent=2)+"\n")
+    (out / "comparison.json").write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
     for group in ("raw", "masked"):
         group_rows = [q for q in records if bool(q["relocations"]) == (group == "masked")]
         print(group, len(group_rows), "FDEs", sum(q["end"]-q["start"] for q in group_rows),
