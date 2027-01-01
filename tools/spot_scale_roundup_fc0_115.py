@@ -81,6 +81,8 @@ _INT_INDEFINITE = 0x8000000000000000     # cvttsd2si failure pattern
 
 
 def _bits(value):
+    if value is not None and type(value) is not float:
+        raise TypeError('numeric field is not an exact float')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
