@@ -25,6 +25,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_format_int(value):
+    # f'{-1:02x}' is '-1' and f'{True:02x}' is '01', so a
+    # negative or bool field renders as the unsigned field
+    # it does not spell instead of refusing like any other
+    # out-of-range field.
+    if type(value) is bool or (type(value) is int and value < 0):
+        raise ValueError('numeric field is not an exact non-negative integer')
+    return value
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import re11_transient_storage115 as base  # noqa: E402
@@ -718,7 +729,7 @@ def wtag(x):
     if x is None:
         return "-"
     if x < 1 << 64:
-        return f"{x:#x}"
+        return f"{_exact_format_int(x):#x}"
     return "w" + hashlib.sha256(x.to_bytes(32, "little")).hexdigest()[:8]
 
 
