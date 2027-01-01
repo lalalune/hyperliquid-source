@@ -31,7 +31,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 def objects(run):
-    return Objects((WORK / run / 'release/deps').glob('app-*.rcgu.o'))
+    return Objects(sorted((WORK / run / 'release/deps').glob('app-*.rcgu.o')))
 
 
 def pick(objs, node, va, parts):
