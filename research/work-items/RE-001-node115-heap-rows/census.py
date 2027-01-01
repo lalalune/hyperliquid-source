@@ -218,6 +218,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         check(r["relocation_qualified"], "unqualified")
+        if r["bytes"] != r["end"] - r["start"]:
+            raise ValueError("source length mismatch")
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
                             label=f"alloc BinaryHeap::{r['method']} ({r['row_bytes']}-byte rows)",
                             component="foundation", dependency="rust-alloc", target="node115", start=r["start"], end=r["end"],
