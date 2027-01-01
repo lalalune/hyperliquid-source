@@ -273,7 +273,7 @@ def main():
         require(stable({"writer": candidate}) == stable({"writer": json.loads(path.read_bytes())}),
                 "writer replay")
     cases = measure(json.loads(path.read_bytes()))
-    raw = "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in cases)
+    raw = "".join(json.dumps(row, separators=(",", ":"), sort_keys=True) + "\n" for row in cases)
     if args.write:
         (HERE / "cases.jsonl").write_text(raw)
     require((HERE / "cases.jsonl").read_text() == raw, "case replay")
