@@ -31,6 +31,8 @@ INLINE_CAPACITY = 32
 
 
 def _exact(value, name, mask=0xFFFFFFFF):
+    if mask is not None and type(mask) is not int:
+        raise TypeError('field is not the exact type its default declares')
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
     if type(value) is not int:
