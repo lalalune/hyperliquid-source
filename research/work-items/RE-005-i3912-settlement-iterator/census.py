@@ -273,7 +273,7 @@ def register():
         for file in ('census.py', 'census.json', 'bodies.bin'):
             (folder/file).symlink_to(HERE/file)
         path = scratch/'research/byte-windows.json'
-        path.write_text(json.dumps(dict(windows=[], evidence_sha256={})))
+        path.write_text(json.dumps(dict(windows=[], evidence_sha256={}), sort_keys=True))
         old = register_census_delta.ROOT
         try:
             register_census_delta.ROOT = scratch
@@ -285,7 +285,7 @@ def register():
         doc = docs[dep]
         entries = [w for w in result['windows'] if w['dependency'] == dep]
         doc['windows'] = [w for w in doc['windows'] if w['id'] not in {e['id'] for e in entries}] + entries
-        file.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False)+'\n')
+        file.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False, sort_keys=True)+'\n')
     pins = json.loads((ROOT/'research/byte-windows.json').read_bytes())['evidence_sha256']
     replace_windows(ROOT, {}, {**pins, **result['evidence_sha256']})
 
@@ -315,7 +315,7 @@ if __name__ == '__main__':
         rows.append(dict(row, object_sha256=digest(first.read_bytes())))
         body += code
     doc = dict(target_sha256=R.SHA, records=rows)
-    for file, data in [('bodies.bin', body), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for file, data in [('bodies.bin', body), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/file).write_bytes(data)
         require((HERE/file).read_bytes() == data, file)
