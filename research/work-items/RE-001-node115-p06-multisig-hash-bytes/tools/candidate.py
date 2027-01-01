@@ -65,20 +65,20 @@ def write(packet, objects):
         differing_offsets_outside_relocations=diff)])
     need(not any("prior_candidate" in w for w in json.loads((ROOT / SHARD).read_text())["windows"]), "row already replaced")
     (packet / "bodies.bin").write_bytes(body)
-    (packet / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (packet / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     relp = packet.relative_to(ROOT).as_posix()
     w = dict(id=ID, label=LABEL, component="action-wire", target="node115", start=START, end=END, target_body_sha256=sha(tgt),
              source=dict(path=relp + "/bodies.bin", encoding="binary", offset=0, length=n, body_sha256=sha(body)),
              source_kind="Rust 1.95.0 ThinLTO build (codegen-units 3) of the MultiSig hash-bytes encoder over the RE-005 Error model",
              boundary_basis="Complete .eh_frame .text FDE and complete compiler function of equal length; bytes differ outside relocations",
              evidence=relp + "/records.json", relocations=dict(path=relp + "/records.json", pointer=["records", 0, "relocations"]))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[w]), separators=(",", ":")) + "\n")
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[w]), separators=(",", ":"), sort_keys=True) + "\n")
     regp = ROOT / "research/byte-windows.json"; d = json.loads(regp.read_text())
     if SHARD not in d["shards"]:
         d["shards"].append(SHARD)
     for f in ("bodies.bin", "records.json"):
         d["evidence_sha256"][relp + "/" + f] = sha((packet / f).read_bytes())
-    regp.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n")
+    regp.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     print("wrote 1 candidate window; %d differing bytes outside %d relocation fields" % (len(diff), len(rel)))
 
 
