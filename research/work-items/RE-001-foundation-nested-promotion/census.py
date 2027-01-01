@@ -58,7 +58,9 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, (a, row) in enumerate(zip(CASES, records, strict=True)):
         n, label = CASES[a][:2]
-        assert row['comparison']['relocation_qualified'] and (row['start'], row['end']) == (a, a+n)
+        if not row.get('comparison', {}).get('relocation_qualified'):
+            raise ValueError('record is not relocation-qualified')
+        assert (row['start'], row['end']) == (a, a+n)
         windows.append(dict(id=WINDOW_PREFIX + format(a, 'x'),
             label=f'alloc BTreeMap::from_iter from VecDeque, {label} layout ({a:#x})',
             component='foundation', dependency='rust-alloc', target='node115', start=a, end=a+n,
