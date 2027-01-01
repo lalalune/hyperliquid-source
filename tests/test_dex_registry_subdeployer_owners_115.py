@@ -18,7 +18,7 @@ class DexRegistrySubdeployerOwners115Test(unittest.TestCase):
         self.assertEqual(len(want), 17)
         self.assertEqual(sorted(want.values()).count("exchange"), 12)
         seen = {}
-        for fn in (ROOT / "research/byte-windows").glob("*.json"):
+        for fn in sorted((ROOT / "research/byte-windows").glob("*.json")):
             for w in json.loads(fn.read_text()).get("windows", []):
                 if w["id"] in want:
                     seen[w["id"]] = w["component"]
