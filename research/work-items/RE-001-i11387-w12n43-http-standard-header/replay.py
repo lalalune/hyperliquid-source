@@ -98,7 +98,7 @@ def alternate(names):
     return ('#[derive(Clone,Copy)] #[repr(u8)] pub enum Header {'+
             ','.join('H'+str(i) for i in range(len(names)))+'}\n'+
             '#[no_mangle] #[inline(never)] pub fn header_name(h:Header)-> &\'static str {match h {'+
-            ','.join('Header::H'+str(i)+'=>'+json.dumps(s) for i,s in enumerate(names))+
+            ','.join('Header::H'+str(i)+'=>'+json.dumps(s, sort_keys=True) for i,s in enumerate(names))+
             '}}\nfn main(){std::hint::black_box(header_name(std::hint::black_box(Header::H0)));}\n')
 
 class Overlay:
