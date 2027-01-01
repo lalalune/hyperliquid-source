@@ -129,6 +129,12 @@ class Record:
         return (isinstance(other, Record)
                 and self.as_tuple() == other.as_tuple())
 
+    def __hash__(self):
+        # Value equality over as_tuple() needs the matching
+        # hash, or equal records cannot be set members or
+        # dict keys at all.
+        return hash(self.as_tuple())
+
     def __repr__(self):
         _require_fields(self, "key", "a", "b")
         return "Record(%r, %#x, %#x)" % (self.key, self.a, self.b)
