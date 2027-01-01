@@ -93,7 +93,7 @@ def run(im, ranges, rows):
                    fdes=len(ends), proposed=len(roots), new=len(roots-set(prev)),
                    excluded=removed, shapes=len(shapes), frontier=len(frontier), components=stats,
                    order_incoming=sorted([hex(a), kind] for a, kind in incoming[0x41c9b70]))
-    return {'members.tsv': '\n'.join(out)+'\n', 'summary.json': json.dumps(summary, indent=2)+'\n'}
+    return {'members.tsv': '\n'.join(out)+'\n', 'summary.json': json.dumps(summary, indent=2, sort_keys=True)+'\n'}
 
 
 if __name__ == '__main__':
