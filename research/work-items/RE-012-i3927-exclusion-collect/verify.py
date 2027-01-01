@@ -153,7 +153,7 @@ def measure(objects):
     need(a == b, "paired traces")
     inputs = [HERE / "compiler.py", H / "verify.py", H / "cases.json", CALLER / "placed.bin",
               ROOT / "tools/staking_listed_set115.py", IP["HERE"] / "ip115.py",
-              *sorted(p for p in (H / "harness").rglob("*") if p.is_file())]
+              *sorted(p for p in sorted((H / "harness").rglob("*")) if p.is_file())]
     sources = {str(f.relative_to(ROOT)): sha256(f.read_bytes()).hexdigest() for f in inputs}
     return code, dict(target_sha256=V["SHA"], sources=sources, caller=caller(node), records=[row],
                       sort=sort, plain=plain, local_sort=local, replay=a)
