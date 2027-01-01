@@ -164,7 +164,7 @@ def check_relocations():
         capture_output=True, text=True, check=True).stdout
     for target in (0x5D51D10,):
         for line in text.splitlines():
-            if ("%x" % target) in line and "RELATIVE" in line:
+            if re.search(r"(?<![0-9a-f])0*%x(?![0-9a-f])" % target, line) and "RELATIVE" in line:
                 fail("unexpected RELATIVE line for %#x: %s" % (target, line))
     if (PACKET / "relocations.txt").read_text() != "":
         fail("relocations.txt is not empty")
