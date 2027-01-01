@@ -42,7 +42,7 @@ def owner(path):
         raise ValueError("no owner for " + path)
     short = "l1/" + path[len("l1/src/"):]
     comps = json.loads((ROOT / "research/components.json").read_text())["components"]
-    hits = [c["id"] for c in comps if c["id"] != "l1-shared" and any(fnmatch.fnmatch(short, p) for p in c["patterns"])]
+    hits = [c["id"] for c in comps if c["id"] != "l1-shared" and any(fnmatch.fnmatchcase(short, p) for p in c["patterns"])]
     if len(hits) != 1:
         raise ValueError("owner of %s: %r" % (path, hits))
     return hits[0], None
