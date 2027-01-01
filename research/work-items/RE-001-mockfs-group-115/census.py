@@ -117,6 +117,8 @@ def load_relocs(data: bytes) -> dict[int, tuple[int, int]]:
     base, count = 0x6BE8, 0x163CC8 // 24
     for i in range(count):
         off, info, add = struct.unpack_from("<QQq", data, base + i * 24)
+        if off in relocs:
+            raise ValueError('duplicate relocation offset: %#x' % off)
         relocs[off] = (info & 0xFFFFFFFF, add)
     return relocs
 
