@@ -61,7 +61,12 @@ def main() -> None:
         if confirmed != EXPECTED[target]:
             print(f"  MISMATCH vs recorded census: {EXPECTED[target]}")
             ok = False
-        stored = data.count(struct.pack("<Q", target))
+        needle = struct.pack("<Q", target)
+        stored = 0
+        pos = data.find(needle)
+        while pos != -1:
+            stored += 1
+            pos = data.find(needle, pos + 1)
         print(f"{target:#x}: {stored} stored qwords (full-file scan)")
         if stored != 0:
             ok = False
