@@ -135,7 +135,7 @@ def main(first, second, write):
     functions, tables = units(first, second)
     evidence = context(t, im, functions, tables)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        rows = {r[0]: r[1:] for r in csv.reader(f, delimiter="\t")}
+        rows = {r[0]: r[1:] for r in csv.reader(f, delimiter="\t", strict=True)}
     require(rows[hex(DROP)] == ["0x47468c7", "151", "0x34c660", "88729", ""] and
             rows[hex(NONE)] == ["0x4747133", "3", "", "88745", ""], "S3")
     model, = [s for s in functions if "drop_in_place" in s and "probe..Model" in s]
