@@ -114,14 +114,14 @@ def run():
         "interpreted_fdes":[{"start":hex(a),"end":hex(b),"sha256":hashlib.sha256(
             blob[img.offset(a):img.offset(a)+b-a]).hexdigest()} for a,b in fdes],
         "distinct_instructions":len(seen),"stubs":[]}
-    rendered=json.dumps(records,indent=2)+"\n"
+    rendered=json.dumps(records,indent=2, sort_keys=True)+"\n"
     out=PACKET/"measurements.json"
     if "--record" in sys.argv:
         out.write_text(rendered)
     else:
         assert out.read_text()==rendered,"measurement drift"
     print(json.dumps({"vectors":len(rows),"roundtrips":len(roundtrips),"controls":len(controls),"fdes":len(fdes),
-                      "instructions":len(seen),"status":"PASS"}))
+                      "instructions":len(seen),"status":"PASS"}, sort_keys=True))
 
 if __name__ == "__main__":
     run()
