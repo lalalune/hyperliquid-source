@@ -89,6 +89,8 @@ class BoundPanic(Exception):
 
 def _u64(value, label):
     """Read a raw input at native u64 width (modulo 2**64)."""
+    if label is not None and type(label) is not str:
+        raise TypeError('text field is not exact text')
     # Exact ints only: an int subclass can lie through an
     # overridden __and__ about the qword the register holds
     # (e.g. masking a wide value to a different in-width one),
