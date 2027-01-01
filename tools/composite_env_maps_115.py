@@ -90,12 +90,23 @@ def _map_addr(map_addr):
     return map_addr & ((1 << 64) - 1)
 
 
+def _entry(map_addr: int):
+    # The three maps are a closed collection: lookup reports an
+    # unknown map as a None miss, so the pack readers refuse the
+    # same miss with ValueError instead of crashing raw with
+    # KeyError on the direct MAPS index.
+    entry = MAPS.get(_map_addr(map_addr))
+    if entry is None:
+        raise ValueError("unknown OptionTypeInfo map")
+    return entry
+
+
 def option_type(map_addr: int) -> int:
-    return decode_pack(MAPS[_map_addr(map_addr)]["pack"])[0]
+    return decode_pack(_entry(map_addr)["pack"])[0]
 
 
 def verification(map_addr: int) -> int:
-    return decode_pack(MAPS[_map_addr(map_addr)]["pack"])[1]
+    return decode_pack(_entry(map_addr)["pack"])[1]
 
 
 def lookup(map_addr: int, key: str):
