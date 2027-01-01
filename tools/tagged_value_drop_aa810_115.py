@@ -81,6 +81,8 @@ FIRST_PAIR_TAG = 0x15
 
 
 def _field(obj, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # A deleted modelled field crashed raw with AttributeError
     # instead of refusing like every other malformed spelling.
     try:
