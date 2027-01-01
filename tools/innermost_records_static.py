@@ -2672,6 +2672,8 @@ def main(argv):
         raise SystemExit(
             'usage: innermost_records_static.py generate <out-dir>')
     artifact = ROOT / 'artifacts/node/115/hl-node'
+    if not Path(argv[2]).parts:
+        raise SystemExit('<out-dir> must not be empty')
     generate(artifact.read_bytes(), argv[2])
     return 0
 
