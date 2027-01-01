@@ -96,7 +96,8 @@ def qualify_data(data, fdes, island, build):
     assert source[table - 64:table] == bytes(64) and start == base + table - 64
     assert complete[:len(tail)] == tail and complete[len(tail):] == b"\xcc"
     credit = source[table + size:]
-    assert credit.endswith(b"\0") and b"CRYPTOGAMS" in credit
+    assert credit.count(b"\0") == 1 and credit.endswith(b"\0") \
+        and b"CRYPTOGAMS" in credit, "credit is not one NUL-terminated string"
     return {"source_object_data_start": hex(start - base), "source_text_end": hex(len(source)),
             "target_start": hex(start), "target_data_end_exclusive": hex(start + len(tail)),
             "source_equal_bytes": len(tail), "source_data_sha256": sha(tail), "leading_zero_bytes": 64,
