@@ -164,7 +164,7 @@ def main():
         for mask, edge in zip(row['relocations'], row['edges'], strict=True):
             print(mask['offset'], hex(edge['destination']), hex(edge['resolved'])
                   if 'resolved' in edge else c.R.short(edge['symbol']))
-    for key, content in [('growth.bin', data), ('growth.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for key, content in [('growth.bin', data), ('growth.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         path = address.HERE/key
         if args.write:
             path.write_bytes(content)
