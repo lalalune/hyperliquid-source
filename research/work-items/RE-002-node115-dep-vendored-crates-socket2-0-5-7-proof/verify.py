@@ -35,7 +35,7 @@ def build():
     if not harness.exists():
         shutil.copytree(BASE / 'harness', harness)
     original = BASE / 'harness'
-    for f in original.rglob('*'):
+    for f in sorted(original.rglob('*')):
         if f.is_file() and f.name != 'Cargo.lock':
             assert f.read_bytes() == (harness / f.relative_to(original)).read_bytes()
     archive = json.loads((HERE.parent / 'RE-002-node115-vendor-inventory/archive-checksums.json').read_text())
@@ -59,7 +59,7 @@ def build():
 
 def object_for(crate, marker):
     matches = []
-    for path in deps.glob('hl_h2_probe-*.' + crate + '-*.rcgu.o.rcgu.o'):
+    for path in sorted(deps.glob('hl_h2_probe-*.' + crate + '-*.rcgu.o.rcgu.o')):
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         for section in elf.iter_sections():
             if section.name.startswith('.text.') and marker in section.name:
