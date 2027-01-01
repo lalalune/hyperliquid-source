@@ -220,7 +220,7 @@ def main():
     chosen|={0x29e0ddc,0x29e0e99,0x29e0ed0}
     excerpt='va\tbytes\tmnemonic\toperands\n'+''.join(f'{a:#x}\t{ins[a].bytes.hex()}\t{ins[a].mnemonic}\t{ins[a].op_str}\n' for a in sorted(chosen))
     if '--write' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
         (HERE/'selected.tsv').write_text(excerpt)
     else:
         assert json.loads((HERE/'observations.json').read_text())==result
