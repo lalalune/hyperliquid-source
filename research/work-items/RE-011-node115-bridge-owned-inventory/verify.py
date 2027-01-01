@@ -23,7 +23,7 @@ need = release.need
 
 def rows(path):
     with path.open() as stream:
-        data = list(csv.reader(stream, delimiter='\t'))[1:]
+        data = list(csv.reader(stream, delimiter='\t', strict=True))[1:]
     result = {}
     for a, b, n, *_ in data:
         start, end = int(a, 16), int(b, 16)
