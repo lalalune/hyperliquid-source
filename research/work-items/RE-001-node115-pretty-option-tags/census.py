@@ -115,7 +115,7 @@ def measure():
             sec = elf.get_section_by_name(name)
             assert sec["sh_addr"] - sec["sh_offset"] == delta
     with (Path("research/work-items") / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        ledger = {int(a, 16): int(b, 16) for a, b, *_, owner in csv.reader(f, delimiter="\t") if not owner}
+        ledger = {int(a, 16): int(b, 16) for a, b, *_, owner in csv.reader(f, delimiter="\t", strict=True) if not owner}
 
 
     with Path("artifacts/node/115/hl-node").open("rb") as f:
