@@ -17,7 +17,7 @@ class HalfRowMapFold(unittest.TestCase):
             digest, name = line.split('  ')
             listed.add(name)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
-        present = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
+        present = {p.relative_to(PACKET).as_posix() for p in sorted(PACKET.rglob('*')) if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(listed | {'MANIFEST.sha256'}, present)
 
     def test_records(self):
