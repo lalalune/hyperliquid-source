@@ -21,7 +21,8 @@ def objects(objdir, crate):
 
 def attribution(symbol, plan, text):
     """Only the alloc collect of the epoch rows is credited, as rust-alloc dependency code; the rest is context."""
-    if re.match(r"<alloc::vec::Vec<\(u64, " + plan["crate"] + r"::EpochState\)> as alloc::vec::spec_from_iter::SpecFromIter<.*btree::map::IntoIter<u64, " + plan["crate"] + r"::EpochState>>>::from_iter$", symbol):
+    crate = re.escape(plan["crate"])
+    if re.match(r"<alloc::vec::Vec<\(u64, " + crate + r"::EpochState\)> as alloc::vec::spec_from_iter::SpecFromIter<.*btree::map::IntoIter<u64, " + crate + r"::EpochState>>>::from_iter$", symbol):
         return "foundation", "rust-alloc"
     return None, None
 
