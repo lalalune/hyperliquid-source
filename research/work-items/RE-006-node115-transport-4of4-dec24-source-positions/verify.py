@@ -132,7 +132,7 @@ def lay_out(files, path, base):
 def copied(source, root, instead=()):
     """Copy of a harness with absolute paths to everything outside it; `instead` replaces such paths."""
     shutil.copytree(source, root)
-    for path in root.rglob('Cargo.toml'):
+    for path in sorted(root.rglob('Cargo.toml')):
         def absolute(match):
             real = Path(os.path.normpath(source / path.parent.relative_to(root) / match[1]))
             return match[0] if real.is_relative_to(source) else f'"{dict(instead).get(real, real)}"'
@@ -147,7 +147,7 @@ def build(root, out, env, *bases):
 def lock(name):
     def run(out, env):
         deps = closure.cargo(WI / (T + 'raw-equal-wave2') / 'harness/tokio', out / 'deps', env)
-        tokio, = deps.glob('libtokio-*.rlib')
+        tokio, = sorted(deps.glob('libtokio-*.rlib'))
         source, made = out / 'source', out / 'made'
         shutil.copytree(HERE / 'harness/lock', source)
         made.mkdir()
@@ -273,7 +273,7 @@ def matched(image, folders, name):
     """One record for each window of a program."""
     target, out = image.target, {}
     starts = [s for s, n in WINDOWS.items() if n == name]
-    for path in sorted({p for f in folders for p in Path(f).rglob('*.o') if 'no-opt' not in p.name}):
+    for path in sorted({p for f in folders for p in sorted(Path(f).rglob('*.o')) if 'no-opt' not in p.name}):
         raw = path.read_bytes()
         if raw[:4] != b'\x7fELF' or struct.unpack_from('<HH', raw, 16) != (1, 62):
             continue
