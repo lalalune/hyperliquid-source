@@ -188,8 +188,8 @@ def compiler(source):
         for name in ("ext.rs", "send.rs"):
             shutil.copyfile(source / name, folder / name)
         deps = Path("target/release/deps")
-        alloc, = (folder / deps).glob("libtikv_jemallocator-*.rlib")
-        native, = (folder / "target/release/build").glob("tikv-*/out/lib")
+        alloc, = sorted((folder / deps).glob("libtikv_jemallocator-*.rlib"))
+        native, = sorted((folder / "target/release/build").glob("tikv-*/out/lib"))
         subprocess.run(RUST + ["--crate-type=rlib", "ext.rs"], cwd=folder, check=True)
         cmd = RUST + LINK + ["--extern", "tikv_jemallocator=" + str(alloc.relative_to(folder)),
                              "-L", f"dependency={deps}", "-L", "native=" + str(native.relative_to(folder)),
