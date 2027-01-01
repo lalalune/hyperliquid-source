@@ -5,6 +5,16 @@ import sys
 import evm_amount_scale as engine
 import daycount115_static as target
 
+
+def _exact_divmod(value, divisor):
+    # divmod(-7, 2) is (-4, 1) and divmod(True, 2) is
+    # (0, 1), so a negative or bool field reads as a
+    # quotient it does not spell.
+    if type(value) is not int or value < 0 or type(divisor) is not int or divisor <= 0:
+        raise ValueError('value is not an exact non-negative integer')
+    return divmod(value, divisor)
+
+
 class NoExternalMemory:
     def in_rodata(self,*args): return False
     def read(self,*args): raise engine.Unmodelled('Own Rust scalar cannot read external memory')
@@ -110,7 +120,7 @@ PACKET=ROOT/"research/work-items/RE-014-daycount-date-115"
 CRATE=ROOT/"src/node115-daycount-date"
 
 def beginning(year):
-    cycle,y=divmod(year,400)
+    cycle,y=_exact_divmod(year,400)
     return cycle*146097+365*y+(y+3)//4-(y+99)//100+(y+399)//400-365
 
 def fixtures():
