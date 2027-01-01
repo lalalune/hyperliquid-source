@@ -793,6 +793,8 @@ def main():
     ap.add_argument('--out', required=True, type=Path)
     ap.add_argument('--historical-node', type=Path)
     args = ap.parse_args()
+    if args.out is not None and not args.out.parts:
+        ap.error('--out must not be empty')
     data = TARGET.read_bytes()
     authenticate(data)
     if args.historical_node is not None:
