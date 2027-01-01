@@ -121,6 +121,25 @@ environment is still owed upstream.
 """
 
 
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
+
 import hashlib
 import json
 import random
@@ -1560,7 +1579,7 @@ def _va_to_off(va):
     for line in out.splitlines():
         p = line.split()
         if p and p[0] == "LOAD":
-            v, o, f = int(p[2], 16), int(p[1], 16), int(p[4], 16)
+            v, o, f = _strict_int_base16(p[2]), _strict_int_base16(p[1]), _strict_int_base16(p[4])
             if v <= va < v + f:
                 return o + (va - v)
     raise ValueError(hex(va))
@@ -1802,7 +1821,7 @@ def _binding_outcome(case):
     if kind == "census_fn":
         # Re-derive the source hash from the census relocations.
         data = open(_bin_path(), "rb").read()
-        start = int(p["start"], 16)
+        start = _strict_int_base16(p["start"])
         rec = json.load(open(ROOT / CENSUS_PATH))["records"]
         by_start = {r["start"]: r for r in rec}
         end = by_start[start]["end"]
