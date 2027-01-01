@@ -223,7 +223,7 @@ doc = dict(target_sha256=SHA, rustc=run("rustc", "-V").strip(),
            build="cargo build --release --offline of probe/ (lto=thin, overflow-checks=true, codegen-units=16, "
                  "tikv-jemallocator), RUSTFLAGS=-C save-temps; post-ThinLTO node115_overflow_event objects",
            records=records)
-text_doc = json.dumps(doc, indent=1) + "\n"
+text_doc = json.dumps(doc, indent=1, sort_keys=True) + "\n"
 if "--write" in sys.argv:
     (HERE / "bodies.bin").write_bytes(bodies)
     (HERE / "windows.json").write_text(text_doc)
