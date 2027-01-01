@@ -41,7 +41,7 @@ def objects():
 
 def main():
     row = last.record(objects(), last.uc.load_target(), START, 'cme')
-    line = json.dumps(row, separators=(',', ':')) + '\n'
+    line = json.dumps(row, separators=(',', ':'), sort_keys=True) + '\n'
     if '--write' in sys.argv:
         (HERE / 'compiled.jsonl').write_text(line)
     last.require((HERE / 'compiled.jsonl').read_text() == line, 'compiled.jsonl is not reproduced')
