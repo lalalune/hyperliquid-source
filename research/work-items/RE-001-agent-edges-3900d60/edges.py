@@ -462,7 +462,7 @@ def run():
     record = HERE/"edges.json"
     doc = dict(target_sha256=trees.SHA, before_text=old["text_sha256"],
                append=variants[0], drain=variants[1], trim=variants[2], pairs=variants[3], profile=variants[4])
-    data_bytes = (json.dumps(doc, separators=(",", ":"))+"\n").encode()
+    data_bytes = (json.dumps(doc, separators=(",", ":"), sort_keys=True)+"\n").encode()
     if args.write:
         record.write_bytes(data_bytes)
     require(record.read_bytes() == data_bytes, "record drift")
