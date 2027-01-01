@@ -235,7 +235,7 @@ def main():
     doc = json.dumps(dict(node_sha256=SHA, builds={n: ' '.join(RUSTC + TARGET + e + [f'-Ccodegen-units={u}'] + FLAGS + [s])
                                                    for n, (s, u, e) in BUILDS.items()}, records=records,
                           inputs={f.name: sha(f.read_bytes()) for f in sorted((HERE / 'harness').iterdir())}),
-                     indent=1).encode() + b'\n'
+                     indent=1, sort_keys=True).encode() + b'\n'
     for name, data in (('bodies.bin', bytes(bodies)), ('census.json', doc)):
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
