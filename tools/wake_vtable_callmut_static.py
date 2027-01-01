@@ -40,6 +40,25 @@ Boundary (unchanged from #2974): the vtable +0x00 drop slot has
 file value 0 and no relocation; its run-time value is not
 statically claimable and this packet does not touch it.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import re
@@ -320,7 +339,7 @@ def _objdump_range(path, start, end):
     for line in out.splitlines():
         m = _LINE_RE.match(line)
         if m:
-            lines.append((int(m.group(1), 16), m.group(2).strip(), line))
+            lines.append((_strict_int_base16(m.group(1)), m.group(2).strip(), line))
     return lines
 
 
@@ -336,7 +355,7 @@ def _decode_layer(elf, path):
         for _site, _asm, line in _objdump_range(path, s, e):
             cm = _CMT_RE.search(line)
             if cm:
-                t = int(cm.group(1), 16)
+                t = _strict_int_base16(cm.group(1))
                 if SCAN_LO <= t < SCAN_HI:
                     refs.add(t)
         if refs:
@@ -344,7 +363,7 @@ def _decode_layer(elf, path):
     genuine = {hex(s): genuine[s] for s in sorted(genuine)}
     phantom = sorted(hex(s) for s in cand
                      if s is not None and s not in
-                     {int(k, 16) for k in genuine})
+                     {_strict_int_base16(k) for k in genuine})
     if None in cand:
         phantom.append(None)
     inventory = {}
@@ -403,11 +422,11 @@ def analyze(data, artifact_path=None):
     rec['wake_vtable'] = {'address': hex(WAKE_VTABLE), 'slots': slots}
     # ---- vtable address materialisation census ----
     lea_sites = _lea_vtable_sites(elf)
-    ins = elf.body_of(int(lea_sites[0], 16)) if lea_sites else None
+    ins = elf.body_of(_strict_int_base16(lea_sites[0])) if lea_sites else None
     rec['vtable_materialisation'] = {
         'lea_sites': lea_sites,
         'all_in_registry_insert': bool(lea_sites) and all(
-            ins[0] <= int(x, 16) < ins[1] for x in lea_sites),
+            ins[0] <= _strict_int_base16(x) < ins[1] for x in lea_sites),
         'qword_occurrences_in_file': data.count(
             struct.pack('<Q', WAKE_VTABLE)),
         'rela_addend_occurrences': sum(
