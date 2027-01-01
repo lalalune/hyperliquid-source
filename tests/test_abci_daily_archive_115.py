@@ -67,7 +67,7 @@ class DailyArchive115(unittest.TestCase):
                     if row["kind"] == 9:
                         address = int(link["relative"], 16)
                         self.assertEqual(elf.slots[destination], elf.names.get(address, hex(address)))
-                frame = json.loads(json.dumps(elf.frame(start), default=bytes.hex))
+                frame = json.loads(json.dumps(elf.frame(start), default=bytes.hex, sort_keys=True))
                 self.assertEqual(frame, r["target_unwind"])
                 self.assertEqual(len(frame["sites"]), sites)
                 for key in (*uw.FIELDS, "sites", "filters"):
