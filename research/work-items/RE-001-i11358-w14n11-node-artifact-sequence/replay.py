@@ -174,7 +174,7 @@ def main():
         for line in (P/'MANIFEST.sha256').read_text().splitlines():
             digest,name=line.split('  ',1);require(sha((P/name).read_bytes())==digest,'manifest '+name)
     evidence,body=inspect((R/'artifacts/node/115/hl-node').read_bytes())
-    if '--record' in sys.argv:(P/'evidence.json').write_text(json.dumps(evidence,indent=2)+'\n')
+    if '--record' in sys.argv:(P/'evidence.json').write_text(json.dumps(evidence,indent=2, sort_keys=True)+'\n')
     require(evidence==json.loads((P/'evidence.json').read_text()),'frozen evidence')
     for i in range(len(body)):
         b=bytearray(body);b[i]^=1;require(sha(b)!=evidence['windows'][0]['sha256'],'fingerprint corruption')
@@ -219,5 +219,5 @@ def main():
             'rustc':run(['rustc','+1.95.0','--version']).strip(),'python':sys.version.split()[0],
             'objdump':run(['objdump','--version']).splitlines()[0],
             'kind':'static contract vs independent Rust; not native execution or instruction identity'}
-    save('results.json',json.dumps(result,indent=2)+'\n')
+    save('results.json',json.dumps(result,indent=2, sort_keys=True)+'\n')
 if __name__=='__main__':main()
