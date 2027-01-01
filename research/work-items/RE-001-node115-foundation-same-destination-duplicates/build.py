@@ -93,7 +93,7 @@ def match(register):
                'canonicals': len({r['canonical'] for r in records}), 'skipped_canonicals': len(skipped)}
     out = {'schema_version': 1, 'work_item': 'RE-001', 'target': ELF, 'target_sha256': SHA, 'summary': summary,
            'records': records, 'skipped_canonicals': skipped, 'captured_binary_executed': False}
-    (HERE / 'windows.json').write_text(json.dumps(out, indent=1) + chr(10))
+    (HERE / 'windows.json').write_text(json.dumps(out, indent=1, sort_keys=True) + chr(10))
     if register:
         ev = str(HERE / 'windows.json'); ws = []
         for i, r in enumerate(records):
@@ -104,11 +104,11 @@ def match(register):
                        'boundary_basis': 'Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination',
                        'evidence': ev, 'relocations': {'path': ev, 'pointer': ['records', i, 'relocations']}})
             if ws[-1]['dependency'] is None: del ws[-1]['dependency']
-        Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':'), ensure_ascii=False) + chr(10))
+        Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': ws}, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + chr(10))
         if SHARD not in reg['shards']: reg['shards'].append(SHARD)
         reg['evidence_sha256'][ev] = hashlib.sha256((HERE / 'windows.json').read_bytes()).hexdigest()
-        Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + chr(10))
-    print(json.dumps(summary, indent=1))
+        Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + chr(10))
+    print(json.dumps(summary, indent=1, sort_keys=True))
 
 
 def census():
@@ -153,7 +153,7 @@ def census():
     for n, ids in large.items():
         fams.append({'length': n, 'starts': sorted(by_len[n]), 'canonicals': sorted(ids), 'kind': 'equal-length (> 400 bytes, no shape filter)'})
     fams.sort(key=lambda f: (-f['length'] * len(f['starts']), f['starts'][0]))
-    (HERE / 'census.json').write_text(json.dumps({'families': fams}, indent=0) + chr(10))
+    (HERE / 'census.json').write_text(json.dumps({'families': fams}, indent=0, sort_keys=True) + chr(10))
     print('families', len(fams), 'candidate FDEs', sum(len(f['starts']) for f in fams), 'of which equal-length large families', sum(1 for f in fams if f.get('kind')))
 
 
