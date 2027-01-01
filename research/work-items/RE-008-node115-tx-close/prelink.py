@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 sysroot = Path(subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"], text=True).strip())
-library, = (sysroot/"lib").glob("libLLVM.so.22*-rust-1.95.0-*")
+library, = sorted((sysroot/"lib").glob("libLLVM.so.22*-rust-1.95.0-*"))
 llvm = c.CDLL(str(library))
 PTR = c.c_void_p
 
