@@ -29,6 +29,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_in_const(value, options, kind):
+    # True in (1, 2) and 1.0 in (1, 2) are both True, so a
+    # bool or float spelling passes an integer membership
+    # check as the value it does not spell instead of
+    # refusing like any other non-integer field.
+    if type(value) in (bool, float):
+        raise TypeError('numeric field is not an exact integer')
+    return value in options if kind == 'In' else value not in options
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import re16_state_materialize115 as mat  # noqa: E402
@@ -645,7 +656,7 @@ def compare(fn, want, got):
 
 
 def got_const(image, fn):
-    if fn not in (E670, E740):
+    if _exact_in_const(fn, (E670, E740), 'NotIn'):
         return None
     slot = GOT_670 if fn == E670 else GOT_740
     return image.relative.get(slot, int.from_bytes(image.read(slot, 8), "little"))
