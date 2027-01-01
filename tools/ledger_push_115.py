@@ -1680,7 +1680,7 @@ def summarise(fn, c, obs):
     sig = hashlib.sha256(bytes(t.ctrl) + b''.join(v.to_bytes(8, 'little') for v in t.vals)).hexdigest()[:8]
     if obs[0] == 'panic':
         res = f'panic:{obs[1] if not isinstance(obs[1], tuple) else obs[1][0]}'
-        res = res if not isinstance(obs[1], int) else f'panic:{obs[1]:#x}'
+        res = res if not (isinstance(obs[1], int) and not isinstance(obs[1], bool)) else f'panic:{obs[1]:#x}'
     elif fn in PUSH_OF:
         res = f'ok:cap={obs[2][0]}:row={obs[2][3]}:n={obs[2][2][0]}'
     else:
