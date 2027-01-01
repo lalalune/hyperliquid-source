@@ -307,8 +307,8 @@ def main():
     ctrl = HERE / 'control.json'
     trial = (pack(extract(args.control, models), sources) if args.control else json.loads(ctrl.read_bytes()))
     differences = negative(trial, doc, models, sites, sources, image)
-    for file, data in [(path, json.dumps(doc, indent=2)+'\n'), (HERE/'operands.tsv', text),
-                       (ctrl, json.dumps(trial, indent=2)+'\n')]:
+    for file, data in [(path, json.dumps(doc, indent=2, sort_keys=True)+'\n'), (HERE/'operands.tsv', text),
+                       (ctrl, json.dumps(trial, indent=2, sort_keys=True)+'\n')]:
         if args.write:
             file.write_text(data)
         require(file.read_text() == data, file.name)
