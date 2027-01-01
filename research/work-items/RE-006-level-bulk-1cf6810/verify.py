@@ -47,7 +47,7 @@ def build(units, reverse=False):
                                 'foundation_map_replay=libfoundation_map_replay.rlib', 'main.rs'],
                        check=True, cwd=out)
         hits = []
-        for path in out.glob('main.foundation_map_replay*.o'):
+        for path in sorted(out.glob('main.foundation_map_replay*.o')):
             with path.open('rb') as f:
                 elf = v.ELFFile(f)
                 for idx, sec in enumerate(elf.iter_sections()):
