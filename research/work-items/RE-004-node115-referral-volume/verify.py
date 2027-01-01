@@ -137,7 +137,7 @@ def main():
                   target_body_sha256=sha(target), source_body_sha256=sha(source),
                   target_hex=target.hex(), symbol=symbol, relocations=rels, comparison=result,
                   rejected_bit_flips=len(target))
-    for filename, text in [('matched.json', json.dumps(record, indent=2)+'\n'),
+    for filename, text in [('matched.json', json.dumps(record, indent=2, sort_keys=True)+'\n'),
                            ('rebuilt.hex', source.hex()+'\n')]:
         path = HERE / filename
         if sys.argv[1:] == ['--write']:
