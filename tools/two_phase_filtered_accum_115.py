@@ -99,9 +99,9 @@ def u64(value):
 def _predicate_match(raw):
     # 0x5f773b3 / 0x5f774f2: `test %al,%al` checks only the low byte of
     # the predicate's return value (e.g. 0x100 has %al == 0 -> False).
-    if type(raw) is int:
-        return (raw & 0xFF) != 0
-    return bool(raw)
+    if type(raw) is not int:
+        raise ValueError("predicate must return an exact integer byte")
+    return (raw & 0xFF) != 0
 
 
 def new_acc():
