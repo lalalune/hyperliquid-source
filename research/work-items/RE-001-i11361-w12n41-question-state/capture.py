@@ -33,5 +33,5 @@ with (ROOT/'artifacts/node/115/hl-node').open('rb') as f:
     for name,a,n in ranges:
         data=at(a,n);records.append(dict(name=name,va=hex(a),size=n,hex=data.hex(),sha256=hashlib.sha256(data).hexdigest()))
     result=dict(target_sha256=hashlib.sha256(raw).hexdigest(),base_commit='28db14324bba70fec04fd2692ad2adbec7958044',query_record=[{'arm':48,'name':'settledOutcome','states':[49],'boxed':False}],fdes=fdes,ranges=records)
-    P.joinpath('evidence.json').write_text(json.dumps(result,indent=2)+'\n')
+    P.joinpath('evidence.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     P.joinpath('target.asm').write_text(subprocess.check_output(['objdump','-d','--start-address=0x2f162c0','--stop-address=0x2f16494','artifacts/node/115/hl-node'],cwd=ROOT,text=True))
