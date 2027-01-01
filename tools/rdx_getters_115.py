@@ -43,6 +43,8 @@ def _exact(value, name="field"):
 
 
 def _exact_dict(value, name, allowed):
+    if allowed is not None and type(allowed) is not set:
+        raise TypeError('record is not an exact set')
     # State shapes are plain dicts: a dict subclass can lie
     # through __getitem__ about the slot the leaf loads, and a
     # str-subclass key can lie through __hash__/__eq__ to spell
