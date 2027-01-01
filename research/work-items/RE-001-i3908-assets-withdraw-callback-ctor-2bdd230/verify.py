@@ -278,7 +278,7 @@ def generate() -> None:
         "registered_in_byte_windows": False,
         "external_witnesses": [],
     }
-    (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    (HERE / "evidence.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def verify(rebuild: bool = False, controls: bool = False, quiet: bool = False):
