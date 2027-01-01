@@ -15,6 +15,8 @@ length-prefix fill are modeled and tested here.
 def _is_null_qword(value):
     """True for None or a zero 64-bit pointer qword (exact int, bool refused).
     0x5f089ab tests the replaced detail pointer in %rdi before _ZdaPv."""
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     return value is None or (type(value) is int and (value & ((1 << 64) - 1)) == 0)
 
 
