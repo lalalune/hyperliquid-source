@@ -14,8 +14,8 @@ with tempfile.TemporaryDirectory(prefix='counter-paths-',dir=ROOT/'work') as scr
         root=Path(scratch)/name
         dest=root/'research/work-items'/P.name
         shutil.copytree(P,dest)
-        expected={f.relative_to(P):hashlib.sha256(f.read_bytes()).hexdigest() for f in P.rglob('*') if f.is_file()}
-        observed={f.relative_to(dest):hashlib.sha256(f.read_bytes()).hexdigest() for f in dest.rglob('*') if f.is_file()}
+        expected={f.relative_to(P):hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(P.rglob('*')) if f.is_file()}
+        observed={f.relative_to(dest):hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(dest.rglob('*')) if f.is_file()}
         assert observed==expected, 'packet/source path drift'
         target=root/'artifacts/node/115/hl-node'
         target.parent.mkdir(parents=True)
