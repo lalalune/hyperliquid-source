@@ -366,7 +366,7 @@ def main(root,write):
         row,outputs[crate+'.bin'],extras=compare(root,crate,t,node)
         outputs.update(extras)
         records['windows'].append(row)
-    outputs['records.json']=(json.dumps(records,indent=2,default=serialize)+'\n').encode()
+    outputs['records.json']=(json.dumps(records,indent=2,default=serialize, sort_keys=True)+'\n').encode()
     for name,blob in outputs.items():
         path=HERE/name
         if write:
