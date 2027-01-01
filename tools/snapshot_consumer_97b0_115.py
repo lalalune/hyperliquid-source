@@ -80,6 +80,8 @@ DIGIT_TABLE = b"".join(("%02d" % i).encode("ascii") for i in range(100))
 
 
 def _exact_qword(value, name="value"):
+    if name is not None and type(name) is not str:
+        raise TypeError('field is not the exact type its default declares')
     if type(value) is not int:
         raise ValueError("%s is not an exact integer" % name)
     return value & MASK64
