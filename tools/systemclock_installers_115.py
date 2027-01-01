@@ -59,6 +59,8 @@ SCALE = 0x431BDE82D7B634DB
 
 def _i64(value):
     """A qword read as the signed 64-bit value imul/sar operate on."""
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
     value &= 0xFFFFFFFFFFFFFFFF
     return value - (1 << 64) if value >> 63 else value
 
