@@ -24,6 +24,25 @@ Usage: python3 tools/node115_tls_state_continue.py [worktree-root]
 Exit 0 on PASS, 1 on any FAIL. Scan roots for check 7 can be overridden
 with the HL260_SCAN_ROOTS environment variable (colon-separated) for tests.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import os
@@ -58,8 +77,8 @@ def va_to_off(va):
 def parse_range(s):
     if isinstance(s, (list, tuple)) and len(s) == 2:
         try:
-            a = s[0] if isinstance(s[0], int) else int(str(s[0]), 16)
-            b = s[1] if isinstance(s[1], int) else int(str(s[1]), 16)
+            a = s[0] if isinstance(s[0], int) else _strict_int_base16(str(s[0]))
+            b = s[1] if isinstance(s[1], int) else _strict_int_base16(str(s[1]))
         except ValueError:
             return None
         return (a, b)
@@ -68,7 +87,7 @@ def parse_range(s):
     m = re.fullmatch(r"0x([0-9a-f]+)\.\.0x([0-9a-f]+)", s.strip())
     if not m:
         return None
-    return (int(m.group(1), 16), int(m.group(2), 16))
+    return (_strict_int_base16(m.group(1)), _strict_int_base16(m.group(2)))
 
 
 STRICT_RE = re.compile(
@@ -142,8 +161,8 @@ def raw_call_scan(data, lo, hi, target):
 
 def parse_pair(a, b):
     try:
-        x = a if isinstance(a, int) else int(str(a), 16)
-        y = b if isinstance(b, int) else int(str(b), 16)
+        x = a if isinstance(a, int) else _strict_int_base16(str(a))
+        y = b if isinstance(b, int) else _strict_int_base16(str(b))
     except ValueError:
         return None
     return (x, y)
