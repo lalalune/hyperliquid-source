@@ -106,7 +106,7 @@ def register(data, report):
 if __name__ == "__main__":
     assert sys.argv[3:] in ([], ["--write"], ["--register"])
     with (P.parent/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        rows = [r for r in csv.reader(f, delimiter="\t") if r[0] == hex(VA)]
+        rows = [r for r in csv.reader(f, delimiter="\t", strict=True) if r[0] == hex(VA)]
     assert rows == [[hex(VA), hex(END), "362", "", "66407", ""]]
     a, b = map(Path, sys.argv[1:3])
     assert a.resolve() != b.resolve()
