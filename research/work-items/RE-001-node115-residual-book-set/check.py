@@ -136,7 +136,7 @@ def check(root):
     assert sec['sh_addr']-sec['sh_offset'] == 4096
     frames = {r['start']: r for r in lib['eh_frame_records'](data)[1]}
     with (BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv').open() as f:
-        rows = {int(r[0], 16): r for r in list(csv.reader(f, delimiter='\t'))[1:]}
+        rows = {int(r[0], 16): r for r in list(csv.reader(f, delimiter='\t', strict=True))[1:]}
     for va, *_ in CASES:
         assert frames[va]['end'] == int(rows[va][1], 16) and not rows[va][-1]
     relative = {r['r_offset']: r['r_addend'] for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
