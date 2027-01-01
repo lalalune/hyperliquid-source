@@ -45,6 +45,9 @@ WINDOWS = [
 
 
 def main():
+    names = [name for name, _, _ in WINDOWS]
+    if len(set(names)) != len(names):
+        raise ValueError("duplicate excerpt name")
     (PACKET / "excerpts").mkdir(exist_ok=True)
     for name, start, stop in WINDOWS:
         text = subprocess.run(
