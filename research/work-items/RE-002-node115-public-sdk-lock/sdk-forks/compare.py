@@ -58,7 +58,7 @@ def load_object(cache, repo, kind, oid, fetch):
         response = subprocess.check_output(
             ["gh", "api", f"repos/{repo}/git/{kind}/{oid}" + ("?recursive=1" if tree else "")]
         )
-        data = response if tree else base64.b64decode(json.loads(response)["content"])
+        data = response if tree else base64.b64decode("".join(json.loads(response)["content"].split()), validate=True)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
     return path.read_bytes()
