@@ -131,7 +131,7 @@ def main():
     assert seen[A[1]] == seen[B[1]]
     print("Observer helper lengths", len(src.body(seen[A[1]])), len(target.body(A[1])), len(target.body(B[1])))
     result = dict(target_sha256=arc.SHA, windows=records[:2], callback_control=records[2])
-    files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: bytes(bodies)}
+    files = {ev: (json.dumps(result, indent=2, sort_keys=True)+"\n").encode(), binary: bytes(bodies)}
     registry = arc.load()
     valid = [w for w in registry["windows"] if w["target"] == "node115"]
     assert sum(w["start"] == CALLBACK for w in valid) == 1
