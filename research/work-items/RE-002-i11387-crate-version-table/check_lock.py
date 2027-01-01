@@ -65,7 +65,7 @@ def main():
             if r['verdict'] in ('conflict', 'missing'):
                 print(r['verdict'].upper(), r['directory'], 'table', ','.join(r['versions']),
                       'lock', ','.join(r['lock']) or '-')
-        print('SUMMARY', json.dumps(dict(sorted(counts.items()))))
+        print('SUMMARY', json.dumps(dict(sorted(counts.items())), sort_keys=True))
     return 1 if args.strict and counts.get('conflict') else 0
 
 
