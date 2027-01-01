@@ -210,7 +210,7 @@ def build_delta(records, bodies_sha, census_sha):
     code, evidence = [str(base / f) for f in ("bodies.bin", "census.json")]
     windows = []
     for i, r in enumerate(records):
-        check(r["relocation_qualified"], "unqualified")
+        check(r["relocation_qualified"] and r["bytes"] == r["end"] - r["start"] > 0, "unqualified or length mismatch")
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
                             label="alloc::vec::IntoIter::drop for pairs of consensus Arc handles",
                             component="consensus", dependency="rust-alloc", target="node115",
