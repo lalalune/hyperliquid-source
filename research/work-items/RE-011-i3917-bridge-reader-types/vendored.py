@@ -19,7 +19,7 @@ def compare(folder):
         for m in t:
             if m.isfile():
                 there[m.name.split('/', 1)[1]] = t.extractfile(m).read()
-    here = {str(p.relative_to(folder)): p.read_bytes() for p in Path(folder).rglob('*') if p.is_file()}
+    here = {str(p.relative_to(folder)): p.read_bytes() for p in sorted(Path(folder).rglob('*')) if p.is_file()}
     differ = sorted(k for k in here if k in there and here[k] != there[k])
     code = [k for k in differ if k.endswith('.rs')] + sorted(k for k in there if k.endswith('.rs') and k.startswith('src/') and k not in here)
     code += sorted(k for k in here if k.endswith('.rs') and k.startswith('src/') and k not in there)
