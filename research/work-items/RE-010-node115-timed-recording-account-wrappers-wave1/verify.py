@@ -183,8 +183,8 @@ def ensure_deps(evm) -> tuple[Path, Path, Path]:
     subprocess.run(evm.CARGO, cwd=evm.BASE, check=True,
                    env=dict(os.environ, CARGO_TARGET_DIR=str(target), CARGO_BUILD_JOBS="2"))
     deps = target / "release/deps"
-    eq_rlib, = deps.glob("libeq_lib-*.rlib")
-    im_rlib, = deps.glob("libindexmap-*.rlib")
+    eq_rlib, = sorted(deps.glob("libeq_lib-*.rlib"))
+    im_rlib, = sorted(deps.glob("libindexmap-*.rlib"))
     return deps, eq_rlib, im_rlib
 
 
