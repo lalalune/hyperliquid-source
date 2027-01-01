@@ -1990,9 +1990,9 @@ def main():
             os.path.join(search_root, SLUG, "records.json"),
             "records.json")
         for dirpath, dirnames, files in os.walk(search_root):
-            dirnames[:] = [d for d in dirnames
+            dirnames[:] = sorted(d for d in dirnames
                            if not os.path.islink(
-                               os.path.join(dirpath, d))]
+                               os.path.join(dirpath, d)))
             if "records.json" not in files:
                 continue
             if os.path.abspath(dirpath).endswith(SLUG):
