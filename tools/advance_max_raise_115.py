@@ -27,6 +27,8 @@ def _u64(value, label):
 
 
 def _exact_obj(obj, offsets):
+    if offsets is not None and type(offsets) is not list:
+        raise TypeError('record is not a list of rows')
     # The object is the documented plain dict keyed by field
     # offset: a dict subclass spells the field it yields through
     # __contains__/__getitem__, a list/string crashes raw on the
