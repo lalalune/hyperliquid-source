@@ -49,7 +49,7 @@ def main():
                             outgoing=sorted((hex(b), k) for b, k in edges[a])))
     out = dict(target_sha256=own.SHA, revision=inv.BASE, catalogue_sha256=digest,
                fdes=len(ranges), counts=counts, formatters=results)
-    body = json.dumps(out, indent=2)+'\n'
+    body = json.dumps(out, indent=2, sort_keys=True)+'\n'
     path = HERE/'closure.json'
     if '--write' in sys.argv:
         path.write_text(body)
