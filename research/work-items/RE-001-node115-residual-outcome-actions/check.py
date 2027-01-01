@@ -162,9 +162,12 @@ def register(doc, files):
     path = str(HERE/'comparison.json')
     existing = registry.load()['windows']
     windows = []
+    seen = set()
     for i, r in enumerate(doc['records']):
         a = r['start']
         key = f'node115-residual-outcome-actions-{a:x}'
+        assert key not in seen, 'duplicate window id ' + key
+        seen.add(key)
         for w in existing:
             if w['target'] == 'node115' and a < w['end'] and r['end'] > w['start']:
                 assert w['id'] == key
