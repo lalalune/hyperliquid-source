@@ -55,7 +55,7 @@ def build(tmp):
     # Preserve the actual relative path graph. Only the scratch lock can change.
     root = tmp / "node-runtime"
     root.mkdir()
-    for path in ROOT.parent.iterdir():
+    for path in sorted(ROOT.parent.iterdir()):
         if path.is_dir() and path != ROOT:
             (tmp / path.name).symlink_to(path.resolve())
     for name in ("src", "vendor", "wire"):
