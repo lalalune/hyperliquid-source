@@ -47,7 +47,7 @@ def native(build):
     """The build without its LLVM bitcode files, which are named like objects."""
     def make(out, env):
         folders = build(out, env)
-        for path in {p for f in folders for p in Path(f).rglob('*.o')}:
+        for path in {p for f in folders for p in sorted(Path(f).rglob('*.o'))}:
             if path.read_bytes()[:4] != b'\x7fELF':
                 path.unlink()
         return folders
