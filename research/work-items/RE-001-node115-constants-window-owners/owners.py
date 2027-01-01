@@ -176,7 +176,7 @@ def compute(n):
 
 
 def main():
-    blob = json.dumps(compute(Node()), indent=1) + "\n"
+    blob = json.dumps(compute(Node()), indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
         (HERE / "records.json").write_text(blob)
     elif (HERE / "records.json").read_text() != blob:
