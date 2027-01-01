@@ -36,8 +36,10 @@ def sha(b):
 
 
 def uleb(b, i):
+    need(0 <= i < len(b), 'uleb offset')
     v = s = 0
     while True:
+        need(i < len(b), 'truncated uleb')
         v |= (b[i] & 127) << s
         s += 7
         i += 1
