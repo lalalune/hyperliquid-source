@@ -201,7 +201,7 @@ def controls(data):
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
+    parser=argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--write',action='store_true')
     parser.add_argument('--controls',action='store_true')
     args=parser.parse_args();data=TARGET.read_bytes();record,exports=observe(data)
