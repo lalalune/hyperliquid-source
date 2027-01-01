@@ -106,7 +106,7 @@ def build(v, folder, model):
     shutil.copytree(v.PACKET / "harness", graph, ignore=shutil.ignore_patterns("target"))
     if model:
         integrate(graph, v.CRATE)
-    for path in graph.rglob("Cargo.toml"):
+    for path in sorted(graph.rglob("Cargo.toml")):
         text = path.read_text()
         for top in ("src", "research"):
             for up in (5, 4):
