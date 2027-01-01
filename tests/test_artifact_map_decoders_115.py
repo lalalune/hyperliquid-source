@@ -34,7 +34,7 @@ class ArtifactMapDecoders(unittest.TestCase):
         self.assertIn('windows %d bytes %d raw-equal %d' % (doc['windows_total'], doc['bytes_total'], doc['raw_equal_bytes']), log)
 
     def test_no_registry_dependency(self):
-        locks = list((PACKET / 'harness').glob('*/Cargo.lock'))
+        locks = list(sorted((PACKET / 'harness').glob('*/Cargo.lock')))
         self.assertTrue(locks)
         for lock in locks:
             self.assertIsNone(re.search(r'^source = .registry', lock.read_text(encoding='utf-8'), re.M), lock)
