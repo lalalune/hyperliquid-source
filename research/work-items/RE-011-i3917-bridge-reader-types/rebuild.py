@@ -135,7 +135,7 @@ def build(top):
         if b.get('replace'):
             stage = Path(top) / 'stage' / b['name']
             shutil.copytree(manifest.parent, stage)
-            for toml in stage.rglob('Cargo.toml'):  # a path that leaves the packet becomes absolute
+            for toml in sorted(stage.rglob('Cargo.toml')):  # a path that leaves the packet becomes absolute
                 home = manifest.parent / toml.parent.relative_to(stage)
 
                 def absolute(m):
