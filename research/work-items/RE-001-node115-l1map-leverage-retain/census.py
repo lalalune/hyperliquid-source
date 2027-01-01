@@ -154,6 +154,7 @@ def build_delta(records, bodies_sha, census_sha):
     evidence, body = path+"/census.json", path+"/bodies.bin"
     windows = []
     for i, (row, (addr, size, label)) in enumerate(zip(records, RANGES, strict=True)):
+        require(bool(bodies_sha) and bool(census_sha), "empty evidence sha")
         require((row["start"], row["end"]) == (addr, addr+size), "range")
         w = dict(id=WINDOW_PREFIX+format(addr, "x"), target="node115", component="foundation",
                  label=label, start=addr, end=addr+size, target_body_sha256=row["target_body_sha256"],
