@@ -115,7 +115,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
                     "-Cllvm-args=-rotation-max-header-size=2","-Cllvm-args=-likely-branch-weight=2", "-Csave-temps", "-Clinker=true",
                     "--out-dir", str(p), str(p / "probe.rs")], check=True)
     funcs = {}
-    for obj in p.glob("probe.probe.*rcgu.o"):
+    for obj in sorted(p.glob("probe.probe.*rcgu.o")):
         for k,(b,r) in extract(obj,"3Row").items():
             if len(b)==308 and "3Vec" in k and "4Drop4drop" in k:
                 funcs[k]=b,r
