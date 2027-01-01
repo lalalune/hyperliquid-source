@@ -131,6 +131,8 @@ def read_va(data: bytes, secs, va: int, n: int) -> bytes:
 def sections(data: bytes):
     e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
     e_shentsize, e_shnum, _ = struct.unpack_from("<HHH", data, 0x3A)
+    if e_shnum == 0 and e_shoff:
+        raise ValueError('extended e_shnum encoding not supported')
     out = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
