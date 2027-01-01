@@ -90,7 +90,7 @@ def select():
         else:
             rows.append(dict(address=hex(va), text=text, type=m.group(1), type_basis=owner[1], name_address=hex(node.relative[va]),
                              lea_sites=len(sites[va]), target_body_sha256=loc.digest(node.read(va, 16))))
-    (HERE / 'target.json').write_text(json.dumps(dict(target_sha256=loc.SHA, records=rows, skipped=dict(sorted(skipped.items()))), indent=1) + NL)
+    (HERE / 'target.json').write_text(json.dumps(dict(target_sha256=loc.SHA, records=rows, skipped=dict(sorted(skipped.items()))), indent=1, sort_keys=True) + NL)
     for r in rows:
         print(r['address'], r['type'], r['type_basis'], r['lea_sites'], repr(r['text']))
     print(len(rows), 'selected of', len(refs), 'str slice array targets;', dict(sorted(skipped.items())))
@@ -102,7 +102,7 @@ def build(directory):
     (directory / 'src').mkdir(parents=True, exist_ok=False)
     (directory / 'Cargo.toml').write_text(NL.join(['[package]', 'name = "base"', 'version = "0.1.0"', 'edition = "2021"', '']))
     used = chr(35) + '[used] '
-    body = ''.join(used + 'pub static S%d: &str = %s;' % (i, json.dumps(t)) + NL for i, t in enumerate(texts))
+    body = ''.join(used + 'pub static S%d: &str = %s;' % (i, json.dumps(t, sort_keys=True)) + NL for i, t in enumerate(texts))
     (directory / 'src/lib.rs').write_text(body)
     env = dict(os.environ, CARGO_INCREMENTAL='0', RUSTFLAGS='-C save-temps')
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline'], cwd=directory, env=env, check=True)
@@ -147,7 +147,7 @@ def objects(directory):
                          relocations=[dict(offset=0, width=8, kind=8, addend=int(r['name_address'], 16))]))
     (HERE / 'probe.bin').write_bytes(blob)
     (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=loc.SHA, probe_sha256=loc.digest(blob),
-                                                       probe_records=len(found), records=rows), indent=1) + NL)
+                                                       probe_records=len(found), records=rows), indent=1, sort_keys=True) + NL)
     print('probe &str statics', len(found), 'for', len(rows), '#115 records')
 
 
@@ -181,7 +181,7 @@ def register():
         va = int(r['address'], 16)
         windows.append(dict(
             id=f'node115-foundation-expected-str-{va:x}', target='node115', component='foundation',
-            label='serde Expected &str %s (%s, %#x)' % (json.dumps(r['text']), r['type'], va),
+            label='serde Expected &str %s (%s, %#x)' % (json.dumps(r['text'], sort_keys=True), r['type'], va),
             section='.data.rel.ro', address=va, size=16, target_body_sha256=r['target_body_sha256'],
             source=dict(path=REL + '/probe.bin', encoding='binary', offset=r['source_offset'], length=16,
                         body_sha256=r['source_body_sha256']),
@@ -189,14 +189,14 @@ def register():
             boundary_basis='16-byte &str object (RELATIVE word to the text, length); code loads its start with lea and the next 16 bytes are another referenced object',
             evidence=REL + '/records.json',
             relocations=dict(path=REL + '/records.json', pointer=['records', i, 'relocations'])))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':')) + NL)
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':'), sort_keys=True) + NL)
     path = ROOT / 'research/data-windows.json'
     reg = json.loads(path.read_text())
     if SHARD not in reg['shards']:
         reg['shards'].append(SHARD)
     for name in ('probe.bin', 'records.json'):
         reg['evidence_sha256'][REL + '/' + name] = loc.digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(reg, indent=2) + NL)
+    path.write_text(json.dumps(reg, indent=2, sort_keys=True) + NL)
     print('registered', len(windows), 'data windows', 16 * len(windows), 'B')
 
 
