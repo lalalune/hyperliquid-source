@@ -194,7 +194,7 @@ def run(target, limit, only):
     todo, rows = plan(target)
     OUT.mkdir(parents=True, exist_ok=True)
     found = set()
-    for path in OUT.glob('*.json'):
+    for path in sorted(OUT.glob('*.json')):
         found |= {r['start'] for r in json.loads(path.read_text())['records']}
     for _, _, packet, crate_list in rows:
         if only and packet not in only:
@@ -249,7 +249,7 @@ def run_variants(target, limit):
     todo, _ = plan(target)
     OUT.mkdir(parents=True, exist_ok=True)
     found = set()
-    for path in OUT.glob('*.json'):
+    for path in sorted(OUT.glob('*.json')):
         found |= {r['start'] for r in json.loads(path.read_text())['records']}
     for name in variant_builds():
         path = OUT / (extract.slug(name) + '.json')
