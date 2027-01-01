@@ -253,7 +253,7 @@ def main():
         build = json.loads((HERE/'comparison.json').read_bytes())['compiler']
     doc, output = compare(t, build)
     pins = {}
-    for name, data in [('comparison.json', (json.dumps(doc, indent=1)+'\n').encode()), ('placed.bin', output)]:
+    for name, data in [('comparison.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()), ('placed.bin', output)]:
         path = HERE/name
         if args.write:
             path.write_bytes(data)
