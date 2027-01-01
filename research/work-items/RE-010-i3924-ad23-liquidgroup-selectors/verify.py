@@ -55,7 +55,7 @@ PRIOR = '191938c3d699b6aabb146a67fdc1ec63840fa7603736b5f53e3c84a26781d8c7'
 
 
 def plain(data):
-    return json.loads(json.dumps(data, default=bytes.hex))
+    return json.loads(json.dumps(data, default=bytes.hex, sort_keys=True))
 
 
 def frame(record):
@@ -386,7 +386,7 @@ def main():
         out.mkdir(parents=True, exist_ok=True)
     records, raw = verify()
     outputs = {HERE/'records.json':json.dumps(records, sort_keys=True, indent=2, default=bytes.hex),
-               HERE/'rebuilt.hex':raw.hex(), SHARD:json.dumps(registry(records), indent=2)}
+               HERE/'rebuilt.hex':raw.hex(), SHARD:json.dumps(registry(records), indent=2, sort_keys=True)}
     for path, text in outputs.items():
         data = (text+'\n').encode()
         if out:
