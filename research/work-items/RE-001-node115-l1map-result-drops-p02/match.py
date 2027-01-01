@@ -201,7 +201,7 @@ def register():
             "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)", "boundary_basis": "Complete .eh_frame .text FDE and whole compiled function",
             "evidence": ev, "relocations": {"path": ev, "pointer": ["records", i, "relocations"]}})
     p = ROOT / SHARD; old = json.loads(p.read_text())["windows"] if p.exists() else []
-    ws = sorted([w for w in old if w["evidence"] != ev] + ws, key=lambda w: w["start"])
+    ws = sorted([w for w in old if w["evidence"] != ev] + ws, key=lambda w: (w["start"], w.get("end", 0), str(w.get("id", "")), str(w.get("evidence", ""))))
     p.write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":")) + "\n")
     q = ROOT / "research/byte-windows.json"; reg = json.loads(q.read_text())
     if SHARD not in reg["shards"]: reg["shards"].append(SHARD)
