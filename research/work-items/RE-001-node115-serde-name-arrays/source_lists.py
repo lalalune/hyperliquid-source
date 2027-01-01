@@ -85,7 +85,7 @@ def main():
         array, _, functions, names = line.split('\t')
         target[tuple(names.split(','))].append((array, int(functions)))
     source, words = set(), set()
-    for path in (ROOT / 'src').rglob('*.rs'):
+    for path in sorted((ROOT / 'src').rglob('*.rs')):
         if 'vendor' not in path.parts:
             text = path.read_text(errors='replace')
             words.update(re.findall(r'\w+', text))
