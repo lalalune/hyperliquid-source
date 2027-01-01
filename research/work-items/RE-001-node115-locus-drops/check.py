@@ -205,7 +205,7 @@ for dst, counts in zip(roots,[(5,12),(3,3),(5,10)],strict=True):
     assert (len({r[0] for r in hits}),len(hits))==counts
     print(hex(dst),'callers and sites',*counts)
 doc['incoming'] = {hex(k):v for k,v in incoming.items()}
-for file,data in [('bodies.bin',objects[root][-1]),('census.json',json.dumps(doc,indent=2,default=bytes.hex).encode()+b'\n')]:
+for file,data in [('bodies.bin',objects[root][-1]),('census.json',json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True).encode()+b'\n')]:
     if sys.argv[2:]:
         (here/file).write_bytes(data)
     assert (here/file).read_bytes()==data
