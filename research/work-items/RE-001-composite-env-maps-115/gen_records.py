@@ -262,7 +262,7 @@ RECORDS = {
 
 def main() -> None:
     (HERE / "records.json").write_text(
-        json.dumps(RECORDS, indent=1, ensure_ascii=False) + "\n")
+        json.dumps(RECORDS, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
     print("wrote records.json")
 
 
