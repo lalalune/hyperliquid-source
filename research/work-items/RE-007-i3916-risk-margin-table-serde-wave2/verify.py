@@ -303,7 +303,7 @@ def write_outputs() -> None:
         "double_build_identical": True,
         "records": records,
     }
-    (HERE / "records.json").write_text(json.dumps(payload, indent=2) + "\n")
+    (HERE / "records.json").write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
     print(
         f"WROTE_OK: {len(records)} windows, {tot_bytes} B, {tot_raw} B raw-eq, "
         f"{tot_unmasked}/{tot_unmasked} non-reloc, {tot_relocs} relocs, 2x deterministic"
