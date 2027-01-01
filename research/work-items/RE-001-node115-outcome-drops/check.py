@@ -158,7 +158,7 @@ for dst in (0x458e210,0x393e140,0x3932d00,0x458bff0,0x392f8e0,D):
         outcome = compare(model,t.body(dst),mask)
         doc['gaps'][-1].update(comparison=outcome,relocations=mask,source_hex=model.hex())
         print(hex(dst),outcome['equal_non_relocation_bytes'],outcome['non_relocation_bytes'])
-for file,data in [('bodies.bin',objects[root][-1]),('census.json',json.dumps(doc,indent=2,default=bytes.hex).encode()+b'\n')]:
+for file,data in [('bodies.bin',objects[root][-1]),('census.json',json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True).encode()+b'\n')]:
     if sys.argv[2:]:
         (here/file).write_bytes(data)
     assert (here/file).read_bytes()==data
