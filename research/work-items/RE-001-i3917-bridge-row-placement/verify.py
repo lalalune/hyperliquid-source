@@ -45,6 +45,7 @@ def pinned(file, pins):
 
 
 def addresses(start, r, sweep, retired):
+    require(start in (USD, NONCE, PRETTY), "unknown row start")
     if start == PRETTY:
         # The retired row has different keys, number writer and overflow locations.
         for f, old, edge in zip(r["relocations"], retired["relocations"], r["edges"], strict=True):
