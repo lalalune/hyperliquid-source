@@ -70,7 +70,7 @@ def build(out, harness=None):
     deps = out / "release" / "deps"
     global LINKED
     LINKED = (out / "release" / "staking_json_pretty").read_bytes()
-    return sorted(p for p in deps.glob("staking_json_pretty-*.staking_json_pretty.*.rcgu.o") if "no-opt" not in p.name)
+    return sorted(p for p in sorted(deps.glob("staking_json_pretty-*.staking_json_pretty.*.rcgu.o")) if "no-opt" not in p.name)
 
 
 def collect(paths):
