@@ -204,13 +204,13 @@ def main():
         # controls: a recorded gap that is taken out of the record must be reported
         for kind, rows in now['gaps'].items():
             for key in list(rows)[:1]:
-                changed = json.loads(json.dumps(then))
+                changed = json.loads(json.dumps(then, sort_keys=True))
                 changed['gaps'][kind].pop(key, None)
                 if not any(g[0] == kind for g in new_gaps(now, changed)):
                     raise SystemExit(f'control failed: {kind}')
         print('coverage check passed;', len(now['functions']), 'functions')
     else:
-        path.write_text(json.dumps(now, separators=(',', ':')) + '\n')
+        path.write_text(json.dumps(now, separators=(',', ':'), sort_keys=True) + '\n')
     for key, value in now['counts'].items():
         print(f'{key:36}{value:>10,}')
     print('gaps', {k: len(v) for k, v in now['gaps'].items()})
