@@ -21,6 +21,6 @@ with tempfile.TemporaryDirectory() as cwd:
         ok = result.returncode == status and text in result.stderr and not result.stdout
         print(chain, status, text, '=>', result.returncode, result.stderr.strip(), ok)
         misses += not ok
-        assert not list(Path(cwd).iterdir())
+        assert not list(sorted(Path(cwd).iterdir()))
 print('mismatches', misses, '/', len(cases))
 assert not misses
