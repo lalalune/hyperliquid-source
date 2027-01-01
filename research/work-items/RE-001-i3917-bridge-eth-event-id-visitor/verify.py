@@ -54,7 +54,7 @@ def clean(row):
         out["data"] = data.hex()
         if path is not None:
             require(VENDORED in path, "location in vendored serde_core")
-            out["path"] = path.split(VENDORED)[1].decode()
+            out["path"] = path.split(VENDORED, 1)[1].decode()
     if row["table"] is not None:
         out["pointers"] = [dict(offset=o, kind=k, addend=a, symbol=plain(s), bytes=b.hex() if b is not None else None)
                            for o, k, a, s, b in row["table"]]
