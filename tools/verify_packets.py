@@ -69,6 +69,8 @@ def resolved(root, packet, relative):
     or at the repository root (tool/test rows); the digest binds whichever
     bytes the first existing join yields. Returns None when no join exists.
     """
+    if root is not None and type(root) is not str:
+        raise TypeError('text field is not exact text')
     # entry_key() already treats 'a.txt/../a.txt' as the same entry
     # as 'a.txt', but the raw join lexists nowhere (a.txt is not a
     # directory), so that spelling was grandfathered with the digest
