@@ -54,7 +54,7 @@ for a, info, add in struct.iter_unpack('<QQq', section('.rela.dyn')):
 
 def build(root):
     deps = Path(root, 'release/deps')
-    return {name: (obj, body, rels) for obj in deps.glob('bridge_hashes_probe.std-*.rcgu.o')
+    return {name: (obj, body, rels) for obj in sorted(deps.glob('bridge_hashes_probe.std-*.rcgu.o'))
             for name, body, rels in v.functions(obj) if 'find_eh_action' in name
             or name == 'rust_eh_personality'}
 
