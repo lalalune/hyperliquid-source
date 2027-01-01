@@ -53,4 +53,4 @@ assert got == list(map(expected,cases))
 controls = [sum(r!=expected(c,m) for r,c in zip(got,cases)) for m in (1,2)]
 assert all(controls)
 print(json.dumps(dict(capstone=capstone.__version__, cases=len(got), rows=8*len(got),
-    inclusive_and_filter_all=controls,output_sha256=hashlib.sha256(raw).hexdigest())))
+    inclusive_and_filter_all=controls,output_sha256=hashlib.sha256(raw).hexdigest()), sort_keys=True))
