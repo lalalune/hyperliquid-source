@@ -265,7 +265,7 @@ def prepare_vendor_pool(work_dir: Path, include_const_hex_120: bool = False) -> 
                 not rel.is_absolute() and ".." not in rel.parts and rel.parts[0] == "const-hex-1.14.0",
                 f"unsafe tar entry: {member.name}",
             )
-        tf.extractall(vendor_dir)
+        tf.extractall(vendor_dir, filter='data')
     require(ch_dir.is_dir(), "failed to extract const-hex-1.14.0")
     ch_toml = ch_dir / "Cargo.toml"
     ch_toml.write_text(strip_unused_proptest_dep(ch_toml.read_text(encoding="utf-8")), encoding="utf-8")
