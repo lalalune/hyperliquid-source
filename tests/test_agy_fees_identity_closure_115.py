@@ -33,7 +33,7 @@ class AgyFeesIdentityClosure115Tests(unittest.TestCase):
         for want, name in rows:
             got = hashlib.sha256((pkt / name).read_bytes()).hexdigest()
             self.assertEqual(got, want, f"digest mismatch for {pkt.name}/{name}")
-        files = {p.relative_to(pkt).as_posix() for p in pkt.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+        files = {p.relative_to(pkt).as_posix() for p in sorted(pkt.rglob("*")) if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
 
     def test_manifests_sha256_cover_all_three_packets(self):
