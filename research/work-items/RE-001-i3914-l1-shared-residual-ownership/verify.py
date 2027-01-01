@@ -292,6 +292,8 @@ def summary(rows):
     table = collections.defaultdict(lambda: [0, 0])
     for row in rows:
         size = int(row['end_va'], 16) - int(row['start_va'], 16)
+        if size < 0:
+            raise ValueError('inverted function range')
         for key in (row['owner'], row['owner'] + '/' + row['grade']):
             table[key][0] += 1
             table[key][1] += size
