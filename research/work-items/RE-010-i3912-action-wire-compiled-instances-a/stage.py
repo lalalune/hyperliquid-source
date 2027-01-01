@@ -42,7 +42,7 @@ def main(name, out):
         for i in [*range(201), *range(213, len(lines))]:
             lines[i] = lines[i].replace("Option<bool>", "Option<Flag>")
         v.write_text("\n".join(lines) + (qq / "context.rs").read_text())
-        for path in (src / "src/bin").glob("*.rs"):
+        for path in sorted((src / "src/bin").glob("*.rs")):
             path.unlink()
         shutil.copy(qq / "vote.rs", src / "src/bin/votes.rs")
         (src / "src/main.rs").unlink()
@@ -70,7 +70,7 @@ def main(name, out):
         (src / "src/bin/cases.rs").write_text(cases)
         settle = (ITEMS / "RE-010-node115-user-outcome-settle/harness/src/lib.rs").read_text()
         (src / "src/bin/settle.rs").write_text(settle + "fn main() {\n    std::hint::black_box(settle as fn(_, _, _) -> _);\n}\n")
-    for path in src.rglob("*.toml"):
+    for path in sorted(src.rglob("*.toml")):
         if path == src / "action/Cargo.toml":
             continue
         text = path.read_text()
@@ -80,7 +80,7 @@ def main(name, out):
         text = re.sub(r"(?m)^tikv-jemalloc(-sys|ator) = \{.*\n", "", text)
         text = text.replace('tikv-jemallocator = "=0.6.0"', 'jem_abi = { path = "jem" }')
         path.write_text(text)
-    for path in src.rglob("*.rs"):
+    for path in sorted(src.rglob("*.rs")):
         text = path.read_text()
         if "tikv_jemallocator" in text:
             path.write_text(text.replace("tikv_jemallocator", "jem_abi"))
