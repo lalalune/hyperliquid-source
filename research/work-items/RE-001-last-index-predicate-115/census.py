@@ -36,7 +36,7 @@ def main():
         stdout=subprocess.PIPE, text=True)
     found = {t: {"call": set(), "jmp": set()} for t in TARGETS}
     pattern = re.compile(
-        r"\s*([0-9a-f]+):\s+[0-9a-f ]+\t(call|jmp)\s+(5f6afa0)\b")
+        r"\s*([0-9a-f]+):\s+[0-9a-f ]+\t(call|jmp)q?\s+(5f6afa0)\b")
     for line in proc.stdout:
         match = pattern.match(line)
         if match:
