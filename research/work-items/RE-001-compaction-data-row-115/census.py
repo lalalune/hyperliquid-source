@@ -154,6 +154,8 @@ def scan_stored_qwords(data, loads):
             if j < 0:
                 break
             idx = j + 1
+            if not any(o <= j and j + 8 <= o + s for o, _v, s in loads):
+                continue
             vaddr = file_offset_to_vaddr(loads, j)
             if vaddr is None:
                 continue
