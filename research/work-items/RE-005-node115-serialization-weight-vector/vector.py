@@ -179,7 +179,7 @@ def main():
     rec['without_append'] = dict(size=len(other), sha256=sha(other))
     print('without append', len(other))
     print('rejected one bit flip per byte, truncations, frame changes and vector twin')
-    payload = (json.dumps(rec, indent=2)+'\n').encode()
+    payload = (json.dumps(rec, indent=2, sort_keys=True)+'\n').encode()
     path = HERE/'records.json'
     if args.write:
         path.write_bytes(payload)
