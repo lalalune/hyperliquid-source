@@ -34,6 +34,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         start = r["start"]
+        if r["end"] <= start:
+            raise ValueError('non-positive window length: %#x..%#x' % (start, r["end"]))
         label = "L1Map sequence visitor for vote action and two maps, " + SITES[start][2]
         windows.append(dict(
             id=WINDOW_PREFIX + f"{start:x}", target="node115", component="foundation",
