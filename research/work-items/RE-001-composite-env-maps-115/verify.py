@@ -69,7 +69,7 @@ def main():
             ok = False
             print(f"  manifest mismatch: {path}")
     listed = {l.split(None, 1)[1].strip() for l in manifest}
-    actual = {p.name for p in HERE.iterdir()
+    actual = {p.name for p in sorted(HERE.iterdir())
               if p.is_file() and p.name not in ("MANIFEST.sha256", "__pycache__")}
     if listed != actual:
         ok = False
