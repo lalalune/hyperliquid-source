@@ -78,7 +78,7 @@ def main():
                          "negative_controls": neg})
         (HERE / "bodies.bin").write_bytes(body)
         doc = {"packet": REL, "target_sha256": V.TARGET_SHA256, "records": recs}
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + chr(10))
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
     doc = json.loads((HERE / "records.json").read_text())
     body = (HERE / "bodies.bin").read_bytes()
     relocs = doc["records"][0]["relocations"]
