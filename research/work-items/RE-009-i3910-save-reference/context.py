@@ -188,7 +188,7 @@ def replay(target, rows, old, placed, folder, save):
     else:
         raise ValueError('corrupted context accepted')
     if save:
-        CONTEXT.write_text(json.dumps(result, separators=(',', ':'))+'\n')
+        CONTEXT.write_text(json.dumps(result, separators=(',', ':'), sort_keys=True)+'\n')
         print('saved', CONTEXT.name, sha(CONTEXT.read_bytes()))
     elif folder:
         prior = json.loads(CONTEXT.read_bytes())
