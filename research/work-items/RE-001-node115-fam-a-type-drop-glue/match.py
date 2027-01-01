@@ -80,10 +80,10 @@ def main():
          "bytes": size(lambda r: 1)[1], "raw_equal_bytes": sum(r["raw_equal_bytes"] for r in recs),
          "no_contradicted_callee": size(lambda r: not r["callees_that_differ"]), "representative_type": size(lambda r: r["callees_that_differ"]),
          "distinct_bodies": len(at)}
-    print(json.dumps(s, indent=1))
+    print(json.dumps(s, indent=1, sort_keys=True))
     if "--register" not in sys.argv: return
     doc = {"schema_version": 1, "target_sha256": sha(node.d), "rustc": "1.95.0 (59807616e 2026-04-14)", "summary": s, "captured_binary_executed": False, "records": recs}
-    (HERE / "bodies.bin").write_bytes(blob); (HERE / "windows.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (HERE / "bodies.bin").write_bytes(blob); (HERE / "windows.json").write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
     ws = []
     for i, r in enumerate(recs):
         note = ""
@@ -98,11 +98,11 @@ def main():
             "source_kind": "rustc 1.95.0 post-ThinLTO object (recovered fam-a state type library)",
             "boundary_basis": "Complete .eh_frame .text FDE of equal length; every byte outside the recorded relocation fields is equal",
             "evidence": REL + "/windows.json", "relocations": {"path": REL + "/windows.json", "pointer": ["records", i, "relocations"]}})
-    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":")) + "\n")
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), sort_keys=True) + "\n")
     p = ROOT / "research/byte-windows.json"; g = json.loads(p.read_text())
     if SHARD not in g["shards"]: g["shards"].append(SHARD)
     for f in ("windows.json", "bodies.bin"): g["evidence_sha256"][REL + "/" + f] = sha((HERE / f).read_bytes())
-    p.write_text(json.dumps(g, separators=(",", ":"), ensure_ascii=False) + "\n")
+    p.write_text(json.dumps(g, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__": main()
