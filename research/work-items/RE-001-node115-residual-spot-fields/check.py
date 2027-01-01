@@ -63,7 +63,7 @@ def inspect(t, root):
     image = unwind.Image(t.b, unwind.TARGET_NAMES)
     ledger = ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv"
     with ledger.open() as f:
-        scope = {r[0]: r for r in csv.reader(f, delimiter="\t") if not r[-1]}
+        scope = {r[0]: r for r in csv.reader(f, delimiter="\t", strict=True) if not r[-1]}
     blob, records, helpers = b"", [], {}
     for a, (key, literal, collect, stride) in ROWS.items():
         raw = body(t, a)
