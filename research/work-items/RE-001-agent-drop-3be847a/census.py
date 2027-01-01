@@ -20,6 +20,9 @@ def build_delta(records, bodies_sha, census_sha):
     r, = records
     require(r['comparison']['relocation_qualified'] and len(r['relocations']) == 31
             and bodies_sha == r['source_hash'] and r['text_sha256'] == trees.IMPLICIT, 'unverified caller')
+    for sha in (bodies_sha, census_sha):
+        require(isinstance(sha, str) and len(sha) == 64
+                and all(c in '0123456789abcdef' for c in sha), 'sha256 format')
     base = HERE.relative_to(ROOT).as_posix()
     binary, evidence = base + '/bodies.bin', base + '/census.json'
     window = dict(
