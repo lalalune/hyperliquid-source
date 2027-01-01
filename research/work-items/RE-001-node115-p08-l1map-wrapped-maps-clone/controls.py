@@ -60,13 +60,13 @@ def main():
                     links = [a-value for a, k, x, n in obj.relocations(section) if value <= a < value+size]
                     found = (code, links)
         if found is None:
-            print(json.dumps(dict(variant=variant, clone='inlined (no out-of-line Value48::clone)')))
+            print(json.dumps(dict(variant=variant, clone='inlined (no out-of-line Value48::clone)'), sort_keys=True))
             continue
         code, links = found
         masked = {i for a in links for i in range(a, a+4)}
         differ = sum(1 for i, (a, b) in enumerate(zip(code, node)) if i not in masked and a != b)
         print(json.dumps(dict(variant=variant, length=len(code), node_length=len(node),
-                              differing_bytes_outside_relocations=differ if len(code) == len(node) else None)))
+                              differing_bytes_outside_relocations=differ if len(code) == len(node) else None), sort_keys=True))
 
 
 if __name__ == '__main__':
