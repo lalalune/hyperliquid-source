@@ -227,6 +227,8 @@ def bind(data, fdes):
 
 
 def _exact_evidence(value, _active=()):
+    if value is not None and type(value) is not float:
+        raise TypeError('numeric field is not an exact float')
     # Evidence is the plain JSON shape bind returns: exact dicts with
     # exact text keys, exact lists, and exact str/int/bool/finite-float/
     # None leaves (the msc default is the exact f64 0.4). Anything else
