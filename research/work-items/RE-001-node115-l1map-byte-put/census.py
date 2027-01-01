@@ -40,6 +40,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         a, end = r['start'], r['end']
+        if end <= a: raise ValueError('inverted range')
         row = dict(id=WINDOW_PREFIX + format(a, 'x'), target='node115', component='foundation',
                    label='L1Map::put ' + r['method'] + ' (layout witness)',
                    start=a, end=end, target_body_sha256=r['target_body_sha256'],
