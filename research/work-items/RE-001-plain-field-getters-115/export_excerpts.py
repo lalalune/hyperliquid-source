@@ -33,6 +33,9 @@ def main():
         if proc.returncode != 0:
             print(proc.stderr, file=sys.stderr)
             return 1
+        if not proc.stdout.strip():
+            print('empty excerpt for ' + name, file=sys.stderr)
+            return 1
         out = PACKET_DIR / name
         out.write_text(proc.stdout)
         print("wrote %s (%d bytes)" % (out, len(proc.stdout)))
