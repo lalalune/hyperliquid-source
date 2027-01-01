@@ -22,7 +22,7 @@ def main(path="work/hl-node-115.bin"):
     data = open(path, "rb").read()
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     calls, tails = [], []
-    for i in range(len(text) - 5):
+    for i in range(len(text) - 4):
         op = text[i]
         if op in (0xE8, 0xE9):
             rel = struct.unpack_from("<i", text, i + 1)[0]
