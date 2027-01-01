@@ -37,7 +37,7 @@ def sec(name='.text', typ=1, flags=6, addr=0x1000, off=0, size=0x100):
 class PacketIdentityTest(unittest.TestCase):
     def test_committed_packet_strict_and_reemits_byte_for_byte(self):
         before = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-                  for p in PACKET.iterdir()}
+                  for p in sorted(PACKET.iterdir())}
         evidence = tree.read_packet(PACKET)
         self.assertEqual(tree.check_packet(PACKET, evidence)['sha256'],
                          tree.TARGET_SHA)
@@ -54,7 +54,7 @@ class PacketIdentityTest(unittest.TestCase):
                                  (PACKET / name).read_bytes(), name)
             self.assertEqual(tree.read_packet(out), evidence)
         after = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-                 for p in PACKET.iterdir()}
+                 for p in sorted(PACKET.iterdir())}
         self.assertEqual(before, after)  # --check/read never writes
 
     def _tampered(self, mutate, remanifest=True):
@@ -468,10 +468,10 @@ class RenderAndEmitIdentityTest(unittest.TestCase):
             # A malformed re-emit leaves an existing packet untouched.
             out = root / 'packet'
             tree.emit(out, evidence)
-            before = {p.name: p.read_bytes() for p in out.iterdir()}
+            before = {p.name: p.read_bytes() for p in sorted(out.iterdir())}
             with self.assertRaises(ValueError):
                 tree.emit(out, mutations[0])
-            self.assertEqual({p.name: p.read_bytes() for p in out.iterdir()},
+            self.assertEqual({p.name: p.read_bytes() for p in sorted(out.iterdir())},
                              before)
 
     def test_main_argument_identity(self):
