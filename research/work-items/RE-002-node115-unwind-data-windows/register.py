@@ -303,7 +303,7 @@ def outputs(layout, rows, skipped):
             owners={k: v for k, v in Counter(f'{r[4][0]}/{r[4][1] or "-"}' for r in mine).most_common()})
     summary['sections']['.gcc_except_table']['tables_found_once_in_the_section'] = sum(
         1 for blob in contents if section_blobs['.gcc_except_table'].count(blob) == 1)
-    files['summary.json'] = (json.dumps(summary, indent=1) + '\n').encode()
+    files['summary.json'] = (json.dumps(summary, indent=1, sort_keys=True) + '\n').encode()
     return files, shards
 
 
@@ -355,12 +355,12 @@ def write(files, shards):
         (HERE / name).write_bytes(blob)
     for path, doc in shards.items():
         (ROOT / path).write_text(compact(doc))
-    (ROOT / 'research/data-windows.json').write_text(json.dumps(index(), indent=2) + '\n')
+    (ROOT / 'research/data-windows.json').write_text(json.dumps(index(), indent=2, sort_keys=True) + '\n')
 
 
 def compact(doc):
     """One window per line: the shards stay small and still diff by window."""
-    rows = ',\n'.join(json.dumps(w, separators=(',', ':')) for w in doc['data_windows'])
+    rows = ',\n'.join(json.dumps(w, separators=(',', ':'), sort_keys=True) for w in doc['data_windows'])
     return '{"schema_version":1,"windows":[],"data_windows":[\n' + rows + '\n]}\n'
 
 
