@@ -58,7 +58,7 @@ with TemporaryDirectory() as scratch:
         workdir = work / ("frame" if enabled else "default")
         build.cargo_job(workdir, cache, library, "1.95.0", False)
         for dep in {row[1] for row in CASES if row[0] == enabled}:
-            archive, = workdir.glob(f"target/x86_64-unknown-linux-gnu/release/deps/lib{dep}-*.rlib")
+            archive, = sorted(workdir.glob(f"target/x86_64-unknown-linux-gnu/release/deps/lib{dep}-*.rlib"))
             symbols = command("nm-new", "-A", "-S", "--defined-only", archive).decode().splitlines()
             archives[enabled, dep] = (archive, symbols)
     dyn = command("readelf", "-rW", ROOT / "artifacts/node/115/hl-node").decode().splitlines()
