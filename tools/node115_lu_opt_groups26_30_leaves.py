@@ -5,6 +5,25 @@ Byte reads only; never executes the binary. Exit 0 iff every check passes.
 Env override: HL268_PRIOR_ROOTS (colon-separated) replaces the prior-record
 roots, used by the tamper test to inject a fake overlapping prior record.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import os
@@ -176,7 +195,7 @@ def _range_num(x):
     # bounds (True, 4096.9, None) entered the range list and could
     # compare as plausible ranges in the disjointness check.
     if type(x) is str:
-        return int(x, 16)
+        return _strict_int_base16(x)
     if type(x) is int:
         return x
     raise ValueError("range bound requires exact int or hex str")
@@ -199,7 +218,7 @@ def collect_ranges(obj, out):
                             out.append((_range_num(r[0]), _range_num(r[1])))
                         else:
                             a, b = r.split("..")
-                            out.append((int(a, 16), int(b, 16)))
+                            out.append((_strict_int_base16(a), _strict_int_base16(b)))
                     elif "start" in e and "end" in e:
                         out.append((_range_num(e["start"]),
                                     _range_num(e["end"])))
@@ -260,7 +279,7 @@ def main():
     for e in exhibits:
         name = e["name"]
         s, en = e["range"].split("..")
-        s, en = int(s, 16), int(en, 16)
+        s, en = _strict_int_base16(s), _strict_int_base16(en)
         ok(e["start"] == s and e["end"] == en,
            "%s decimal start/end mismatch" % name)
         ok(e["size"] == en - s, "%s size mismatch" % name)
@@ -286,7 +305,7 @@ def main():
         ok(len(calls) == 1 and calls[0] == "63f0d70",
            "%s calls %s != [stack_chk_fail]" % (name, calls))
         for m in re.finditer(r"\tj[a-z]+\s+([0-9a-f]+)", text):
-            tgt = int(m.group(1), 16)
+            tgt = _strict_int_base16(m.group(1))
             ok(s <= tgt < en, "%s jump target %#x outside FDE" % (name, tgt))
         # value-load lea target matches the leaf value description
         leaf = leaf_by_name.get("opt/" + name)
@@ -301,9 +320,9 @@ def main():
 
     # leaf slots + names via .rela.dyn
     for leaf in rec["leaves"]:
-        node = int(leaf["node"], 16)
+        node = _strict_int_base16(leaf["node"])
         handler = leaf["handler"].split("..")[0]
-        ok(rel.get(node + 0x20) == int(handler, 16),
+        ok(rel.get(node + 0x20) == _strict_int_base16(handler),
            "%s handler slot mismatch" % leaf["leaf"])
         nameva = rel.get(node + 0x08)
         ok(nameva is not None, "%s name slot missing" % leaf["leaf"])
@@ -315,7 +334,7 @@ def main():
 
     # whole-.text raw E8 census: 0 direct entries per handler
     text_off, text_size, text_va = 0x1418300, 0x4FD7700, 0x1419300
-    handlers = {int(e["range"].split("..")[0], 16) for e in exhibits}
+    handlers = {_strict_int_base16(e["range"].split("..")[0]) for e in exhibits}
     hits = {h: 0 for h in handlers}
     for i in range(text_size - 5):
         if data[text_off + i] == 0xE8:
@@ -335,7 +354,7 @@ def main():
     mine = []
     for e in exhibits:
         a, b = e["range"].split("..")
-        mine.append((int(a, 16), int(b, 16)))
+        mine.append((_strict_int_base16(a), _strict_int_base16(b)))
     for a, b in mine:
         for p, q in priors:
             ok(not (a < q and p < b),
