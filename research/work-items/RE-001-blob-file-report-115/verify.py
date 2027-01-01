@@ -45,7 +45,7 @@ def matches_excerpt(saved, fresh):
     if (not marker or not body or not directory.startswith(b"\n/")
             or directory.count(b"\n") != 1 or b"\r" in directory):
         return False
-    return fresh == b"\n" + os.fsencode(ROOT) + suffix + body
+    return fresh == b"\n" + os.fsencode(ROOT).rstrip(b"/") + suffix + body
 
 
 def main():
