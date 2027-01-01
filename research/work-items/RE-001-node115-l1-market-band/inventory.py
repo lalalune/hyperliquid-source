@@ -16,7 +16,7 @@ def previous():
     delta = HERE.parent/"RE-001-node115-evm-pool-submit"/"delta.json"
     d = json.loads(delta.read_bytes())
     assert d["target_sha256"] == base.SHA and sha(source.read_bytes()) == d["members_before"]
-    header,*old = csv.reader(source.read_text().splitlines(),delimiter="\t")
+    header,*old = csv.reader(source.read_text().splitlines(),delimiter="\t", strict=True)
     prior = {int(r[0],16):r for r in old+d["upsert"] if r[0] not in d["transfers"]}
     assert len(prior) == 3640 and header == d["columns"]
     return header, prior, sha(delta.read_bytes())
