@@ -33,6 +33,8 @@ TARGETS = (0x5F90DA0, 0x5F90BB0, 0x5DD3570)
 
 
 def scan_branch(text, opcode, target):
+    if opcode not in (0xE8, 0xE9):
+        raise ValueError('unsupported branch opcode')
     hits = []
     start = 0
     while True:
