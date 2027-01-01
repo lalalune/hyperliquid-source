@@ -106,13 +106,13 @@ def main(first, second, control):
     objects = []
     for i in range(8):
         def unit(root):
-            path, = Path(root).glob(f"map_rows_bin.map_rows.map_rows.*-cgu.{i}.rcgu.o.rcgu.o")
+            path, = sorted(Path(root).glob(f"map_rows_bin.map_rows.map_rows.*-cgu.{i}.rcgu.o.rcgu.o"))
             return path
         p, q = unit(first), unit(second)
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
         print("equal objects", i, v.sha(p.read_bytes()))
         objects.append(v.state.Obj(p))
-    p, q = [next(Path(root).glob("map_rows_bin.serde-*.serde.*-cgu.0.rcgu.o.rcgu.o"))
+    p, q = [next(sorted(Path(root).glob("map_rows_bin.serde-*.serde.*-cgu.0.rcgu.o.rcgu.o")))
             for root in (first, second)]
     assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
     print("equal serde objects", v.sha(p.read_bytes()))
