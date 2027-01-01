@@ -21,7 +21,7 @@ def specialize(p, *, prepare_tag=True):
     """Edits are limited to the private build tree and the compact JSON path."""
     root = p / "vendor"
     trait = root / "serde_core-1.0.229/src/ser/mod.rs"
-    text = tools.replace_once(trait.read_text(), "    fn collect_seq<I>", "    #[inline(never)] fn collect_seq<I>")
+    text = tools.replace_once(trait.read_text(encoding="utf-8"), "    fn collect_seq<I>", "    #[inline(never)] fn collect_seq<I>")
     begin = text.index("\n}", text.index("pub trait Serialize {"))
     extra = """
     /// Prepare a value after writing the key in this probe's JSON object.
@@ -29,17 +29,17 @@ def specialize(p, *, prepare_tag=True):
     fn append_value<M: SerializeMap + ?Sized>(&self, map: &mut M) -> Result<(), M::Error> {
         map.serialize_value(self)
     }"""
-    trait.write_text(text[:begin]+extra+text[begin:])
+    trait.write_text(text[:begin]+extra+text[begin:], encoding="utf-8")
     if prepare_tag:
         private = root / "serde-1.0.229/src/private/ser.rs"
         mark = "impl Serialize for AdjacentlyTaggedEnumVariant {"
-        private.write_text(tools.replace_once(private.read_text(), mark, mark + """
+        private.write_text(tools.replace_once(private.read_text(encoding="utf-8"), mark, mark + """
     #[inline(always)]
     fn append_value<M: SerializeMap + ?Sized>(&self, map: &mut M) -> Result<(), M::Error> {
         map.serialize_value(self.variant_name)
-    }"""))
+    }"""), encoding="utf-8")
     path = root / "serde_json-1.0.154/src/ser.rs"
-    lines = path.read_text().splitlines(keepends=True)
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
     for number, marker in (
         (135, "serialize_u32"), (142, "serialize_u64"), (233, "serialize_newtype_variant"),
         (321, "serialize_tuple_variant"), (491, "serialize_element"),
@@ -59,7 +59,7 @@ def specialize(p, *, prepare_tag=True):
         raise ValueError("unexpected include position")
     lines[61] = 'include!("account_entry.rs");\n'
     lines[666] = '    account_entry!();\n'
-    path.write_text("".join(lines))
+    path.write_text("".join(lines), encoding="utf-8")
     path.with_name("account_entry.rs").write_text("""
 macro_rules! account_entry {
     () => {
@@ -74,14 +74,14 @@ macro_rules! account_entry {
         }
     };
 }
-""")
+""", encoding="utf-8")
 
 
 def integer_calls(p):
     # Keep the original arithmetic, tables and invocation line numbers.
     # The two numeric widths used by the node have their own calls.
     path = p / "itoa-1.0.11/src/lib.rs"
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     begin = text.index("macro_rules! impl_Integer {")
     end = text.index("macro_rules! impl_Integer128")
     block = tools.replace_once(text[begin:end], "=> $t:ident", "=> $t:ident [$hint:meta]")
@@ -93,7 +93,7 @@ def integer_calls(p):
     block = re.sub(r"(?<= => )([iu](?:8|16|32|64|size))\b", hint, block)
     if block.count("[inline(never)]") != 2:
         raise ValueError("two integer widths")
-    path.write_text(text[:begin]+block+text[end:])
+    path.write_text(text[:begin]+block+text[end:], encoding="utf-8")
 
 
 def dependencies(out, probe, prepared):
@@ -106,7 +106,7 @@ args = sys.argv[1:]
 if "--crate-name" in args and args[args.index("--crate-name")+1] == "itoa":
     args.append("-Crelocation-model=pie")
 os.execvp(args[0], args)
-""")
+""", encoding="utf-8")
     wrapper.chmod(0o755)
     target = out / "deps"
     env = dict(os.environ, CARGO_NET_OFFLINE="true", RUSTC_WRAPPER=str(wrapper))
@@ -144,14 +144,14 @@ def compile_app(libs, p, dest, tests, *, prepared=True):
     dest.mkdir()
     shutil.copytree(p / "node/src", dest / "src")
     source = dest / "src/lib.rs"
-    source.write_text(source.read_text()+"\npub mod diag;\n")
+    source.write_text(source.read_text(encoding="utf-8")+"\npub mod diag;\n", encoding="utf-8")
     shutil.copyfile(HERE / "row.rs", dest / "src/diag.rs")
     if tests:
         shutil.copyfile(HERE / "check.rs", dest / "main.rs")
     else:
-        main = (p / "hl/src/main.rs").read_text()
+        main = (p / "hl/src/main.rs").read_text(encoding="utf-8")
         (dest / "main.rs").write_text(tools.replace_once(
-            main, "fn main() {", "fn main() {\n    node::diag::retain();"))
+            main, "fn main() {", "fn main() {\n    node::diag::retain();"), encoding="utf-8")
     args = [*libs, "-Cdebuginfo=line-tables-only", "-Cllvm-args=-threads=1"]
     if prepared:
         args.extend(["--cfg", "prepared"])
@@ -185,16 +185,16 @@ def build(out, controls, repeat):
 
     # Run the control with exactly the same map hooks except for the tag.
     old = p / "vendor/serde-1.0.229/src/private/ser.rs"
-    standard = old.read_text()
+    standard = old.read_text(encoding="utf-8")
     integer_calls(p)
     specialize(p)
-    early = old.read_text()
+    early = old.read_text(encoding="utf-8")
     if controls:
         print("Deferred tag read", flush=True)
-        old.write_text(standard)
+        old.write_text(standard, encoding="utf-8")
         control = compile_app(libraries(out, p, "late"), p, out / "control", tests)
         exercise(control, cases)
-        old.write_text(early)
+        old.write_text(early, encoding="utf-8")
     print("Prepared JSON fields", flush=True)
     libs = libraries(out, p, "early")
     live = compile_app(libs, p, out / "tested", tests)
