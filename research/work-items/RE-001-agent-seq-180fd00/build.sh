@@ -1,6 +1,10 @@
 #!/bin/bash
 # From the repo root. Use a new single directory name under work/ per build.
 set -eu
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 packet=$(dirname "$0")
 bash research/work-items/RE-001-node115-agent-map-default/build.sh "$1"
 root=work/$1
