@@ -82,6 +82,8 @@ def _owner_field(owner, name):
 
 
 def _chunk_for(chunks, slot):
+    if chunks is not None and type(chunks) is not list:
+        raise TypeError('record is not a list of rows')
     # Chunk map keys are chunk-base qwords: only an exact int
     # key names a slot. Bool/float/int-subclass keys hash-equal
     # the slot (True/1.0 == 1) without being that qword, so
