@@ -354,7 +354,7 @@ def main():
                 inputs={p.relative_to(HERE / "harness").as_posix(): sha(p.read_bytes()) for p in inputs},
             ),
             indent=1,
-        ).encode()
+         sort_keys=True).encode()
         + b"\n"
     )
     for fname, payload in (("bodies.bin", code), ("census.json", doc)):
