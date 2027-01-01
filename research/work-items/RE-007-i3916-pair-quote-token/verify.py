@@ -174,7 +174,7 @@ def main():
                   differing_offsets=diffs, got_slot=SLOT, slot_users=USERS,
                   relocations=[dict(offset=o, width=4, kind=t, addend=a) for o, t, a, *_ in edges],
                   bindings=[dict(offset=o, source=e[4], target=facts[o]) for o, e in zip([s[0] for s in SITES], edges)])
-    text = json.dumps(record, indent=2) + "\n"
+    text = json.dumps(record, indent=2, sort_keys=True) + "\n"
     print(text, end="")
     for name, content in [("body.bin", body), ("records.json", text.encode())]:
         if "--write" in sys.argv:
