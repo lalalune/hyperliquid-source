@@ -120,7 +120,7 @@ class TestFoundationCoreLogicWave2115(unittest.TestCase):
         work_dir.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="s1f_w2_stage_", dir=work_dir) as td:
             reg_path = Path(td) / "byte-windows.json"
-            reg_path.write_text(json.dumps(staged), encoding="utf-8")
+            reg_path.write_text(json.dumps(staged, sort_keys=True), encoding="utf-8")
             cov = byte_progress.load_coverage(REPO_ROOT, reg_path, components)
             f_entry = cov['components']["foundation"]
             self.assertEqual(f_entry['windows'], 10)
