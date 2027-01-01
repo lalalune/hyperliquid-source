@@ -67,6 +67,8 @@ def _ptr(value, name):
 
 
 def _field(obj, name):
+    if obj is not None and type(obj) is not dict:
+        raise TypeError('record is not an exact dict')
     # Only an exact str key is the stored object slot: a
     # str-subclass key hash-equals the documented name, so
     # obj[name] spelled the array/default slot from a field
