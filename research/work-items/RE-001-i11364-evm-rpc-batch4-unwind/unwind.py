@@ -38,6 +38,8 @@ def digest(b):
 def masked(a, b, masks):
     ma, mb = bytearray(a), bytearray(b)
     for o, n in masks:
+        require(0 <= o and 0 <= n and o + n <= min(len(a), len(b)),
+                "mask outside buffers")
         ma[o:o + n] = bytes(n)
         mb[o:o + n] = bytes(n)
     return dict(raw_equal=a == b, normalized_equal=len(a) == len(b) and ma == mb,
