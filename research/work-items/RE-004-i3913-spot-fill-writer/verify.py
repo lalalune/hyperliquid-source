@@ -842,4 +842,4 @@ def check(write=False):
 
 
 if __name__ == "__main__":
-    print(json.dumps(check("--write" in sys.argv[1:]), indent=1))
+    print(json.dumps(check("--write" in sys.argv[1:]), indent=1, sort_keys=True))
