@@ -156,7 +156,7 @@ def main():
     print(f"REBUILT {r['start']:#x}..{r['end']:#x} {r['length']} B, {r['raw_equal_bytes']} raw-equal, "
           f"{r['relocation_count']} relocation fields, 0 non-relocation diffs")
     if a.write:
-        rec_path.write_text(json.dumps(rep, indent=1) + chr(10))
+        rec_path.write_text(json.dumps(rep, indent=1, sort_keys=True) + chr(10))
         blob_path.write_bytes(fn["body"])
         print("WROTE records.json bodies.bin")
     else:
