@@ -125,7 +125,7 @@ def scan():
         rows.append(dict(address=hex(slot), file=text, line=line, column=column, name_address=hex(name),
                          dependency=tag, l1_shared_functions=[hex(f) for f in ours],
                          other_functions=len(refs[slot]) - len(ours), target_body_sha256=digest(node.read(slot, 24))))
-    (HERE / "target.json").write_text(json.dumps(dict(target_sha256=SHA, records=rows), indent=1) + NL)
+    (HERE / "target.json").write_text(json.dumps(dict(target_sha256=SHA, records=rows), indent=1, sort_keys=True) + NL)
     for r in rows:
         print(r["address"], r["dependency"], r["file"], r["line"], r["column"], "l1-shared readers",
               " ".join(r["l1_shared_functions"]), "other readers", r["other_functions"])
@@ -215,7 +215,7 @@ def objects(directory):
                          relocations=[dict(offset=0, width=8, kind=8, addend=int(r["name_address"], 16))]))
     (HERE / "probe.bin").write_bytes(blob)
     (HERE / "records.json").write_text(json.dumps(dict(target_sha256=SHA, probe_sha256=digest(blob),
-                                                       probe_records=len(found), records=rows), indent=1) + NL)
+                                                       probe_records=len(found), records=rows), indent=1, sort_keys=True) + NL)
     print("probe Location sections", len(found), "for", len(rows), "#115 records")
 
 
@@ -255,14 +255,14 @@ def register():
             boundary_basis="24-byte Location object (RELATIVE word to a dependency file name, length, line, column); the probe emits it as a complete input section",
             evidence=REL + "/records.json",
             relocations=dict(path=REL + "/records.json", pointer=["records", i, "relocations"])))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(",", ":")) + NL)
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(",", ":"), sort_keys=True) + NL)
     path = ROOT / "research/data-windows.json"
     reg = json.loads(path.read_text())
     if SHARD not in reg["shards"]:
         reg["shards"].append(SHARD)
     for name in ("probe.bin", "records.json"):
         reg["evidence_sha256"][REL + "/" + name] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(reg, indent=2) + NL)
+    path.write_text(json.dumps(reg, indent=2, sort_keys=True) + NL)
     print("registered", len(windows), "data windows", 24 * len(windows), "B")
 
 
