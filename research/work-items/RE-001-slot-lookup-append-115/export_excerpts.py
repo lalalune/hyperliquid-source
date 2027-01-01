@@ -25,6 +25,8 @@ WINDOWS = {
 def main():
     os.makedirs(os.path.join(HERE, "excerpts"), exist_ok=True)
     for name, (start, stop) in WINDOWS.items():
+        if os.path.basename(name) != name or name in (".", ".."):
+            raise ValueError("excerpt name must be a plain file name: %r" % name)
         proc = subprocess.run(
             ["objdump", "-d", "--start-address=%#x" % start,
              "--stop-address=%#x" % stop, "work/hl-node-115.bin"],
