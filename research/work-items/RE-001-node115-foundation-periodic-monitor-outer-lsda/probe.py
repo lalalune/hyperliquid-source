@@ -75,7 +75,7 @@ def build(variant):
         for command in commands:
             subprocess.run(command, cwd=ROOT, env=dict(os.environ, PRODUCTION_DIR=str(out)),
                            stdout=stream, stderr=subprocess.STDOUT, check=True)
-    (out.parent / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+    (out.parent / 'commands.json').write_text(json.dumps(commands, indent=2, sort_keys=True) + '\n')
     return out
 
 
@@ -132,7 +132,7 @@ def analyze(variant, out):
                   stack_accesses=[dict(offset=pc, mnemonic=insn.mnemonic, operands=insn.op_str)
                                   for pc, insn in code.items() if 'rsp' in insn.op_str],
                   relocations=obj['relocations'], comparison=comparison)
-    (out.parent / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
+    (out.parent / 'result.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
     print(variant, len(body), 'bytes;', len(sites), 'LSDA sites;',
           comparison['non_relocation_prefix_differences'], 'non-relocation prefix differences')
     return result
@@ -156,7 +156,7 @@ def main():
         out = build(variant)
         result = analyze(variant, out)
         if args.check:
-            normalized = json.loads(json.dumps(result))
+            normalized = json.loads(json.dumps(result, sort_keys=True))
             record = expected['probes'][variant]
             if normalized != record:
                 # The locked Cargo build changes linked addresses and symbol hashes.
