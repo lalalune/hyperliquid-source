@@ -58,14 +58,14 @@ pub unsafe fn step(input: *mut (), flag: bool) -> Round {
 
 
 def objects(prior, deps):
-    lib, = deps.glob("libchrono-*.rlib")
+    lib, = sorted(deps.glob("libchrono-*.rlib"))
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         folder = Path(tmp)
         (folder / "probe.rs").write_text(source())
         subprocess.run([*prior["FLAGS"], "-Ldependency=" + str(deps), "--extern", "chrono=" + str(lib),
                         "probe.rs"], cwd=folder, check=True)
         result = {}
-        for path in folder.glob("probe.probe*.rcgu.o"):
+        for path in sorted(folder.glob("probe.probe*.rcgu.o")):
             obj = ELFFile(io.BytesIO(path.read_bytes()))
             syms = obj.get_section_by_name(".symtab")
             for sym in syms.iter_symbols():
