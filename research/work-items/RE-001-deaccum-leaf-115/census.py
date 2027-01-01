@@ -59,7 +59,7 @@ def main():
             qwords.append(hit)
             index = hit + 1
         relative = [line for line in relocations.splitlines()
-                    if ("%x" % target) in line and "RELATIVE" in line]
+                    if "RELATIVE" in line and line.split()[-1:] == ["%x" % target]]
         print("%s %#x: direct calls: %s" % (
             label, target,
             [hex(c) for c in sorted(found[target]["call"])]))
