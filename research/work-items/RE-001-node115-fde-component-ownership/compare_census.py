@@ -41,15 +41,16 @@ def predict(seeds, located, files, incoming, outgoing):
         if start not in label:
             names = located.get(start)
             label[start] = ('location', set(names)) if names else ('library', {DEP})
-    queue = collections.deque(sorted({t for s in label for t in outgoing[s]}))
+    queue = collections.deque(sorted({t for s in label for t in outgoing.get(s, ())}))
     while queue:
         start = queue.popleft()
-        if start in label or not all(c in label for c in incoming[start]):
+        callers = incoming.get(start, ())
+        if start in label or not callers or not all(c in label for c in callers):
             continue
-        owners = set().union(*(label[c][1] for c in incoming[start]))
+        owners = set().union(*(label[c][1] for c in callers))
         if len(owners) == 1:
             label[start] = ('callers', owners)
-            queue.extend(sorted(outgoing[start]))
+            queue.extend(sorted(outgoing.get(start, ())))
     return label
 
 
