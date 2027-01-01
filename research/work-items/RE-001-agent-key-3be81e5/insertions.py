@@ -51,7 +51,7 @@ def insertions(node, root, doc):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('directory', type=Path)
     ap.add_argument('--write', action='store_true')
     args = ap.parse_args()
