@@ -109,6 +109,7 @@ def build_delta(records, bodies_sha, census_sha):
     r, = records
     code, evidence = str(HERE / "bodies.bin"), str(HERE / "census.json")
     require(bodies_sha == r["source_body_sha256"] == r["target_body_sha256"], "hash")
+    require(r["end"] > r["start"], "inverted range")
     w = dict(id=WINDOW_PREFIX + "1450e90", label="core::ptr::swap_nonoverlapping byte swap for rehash (20, 32, 216 bytes)",
              component="foundation", dependency="rust-core", target="node115",
              start=r["start"], end=r["end"], target_body_sha256=bodies_sha,
