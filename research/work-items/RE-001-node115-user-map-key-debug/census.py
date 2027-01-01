@@ -136,7 +136,7 @@ if __name__ == "__main__":
     for r in rows:
         print(r["opt_level"], r["compiler_hex"], r["target_hex"], r["comparison"])
     for name, data in [("bodies.bin", bytes.fromhex(rows[0]["compiler_hex"])),
-                       ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+                       ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
