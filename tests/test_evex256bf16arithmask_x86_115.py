@@ -150,3 +150,12 @@ class Evex256bf16arithmaskTests(unittest.TestCase):
                 xmm3=(lanes(2, *([0x4080] * n))) & ((1 << 128) - 1))
         got = m.zmm[1] if 1 == 2 else m.ymm[1] if 1 == 1 else m.xmm[1]
         self.assertEqual(got, zeroed_lanes(lanes(2, *([0x40C0] * n)), 2, n))
+
+    def test_vdivbf16_zero_over_zero_is_nan_masked_ymm(self):
+        n = 32 // 2
+        m = run(evexb_mask(evex(1, 1, 0, 2, 0x5E, 1, 3, ll=1, ext=1), 1),
+                kregs=[0, (1 << n) - 1],
+                zmm={1: 0, 2: 0, 3: 0}, ymm={1: 0, 2: 0, 3: 0},
+                xmm1=0, xmm2=0, xmm3=0)
+        self.assertEqual(m.ymm[1], lanes(2, *([0x7FC0] * n)))
+

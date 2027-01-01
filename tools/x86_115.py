@@ -2055,7 +2055,9 @@ class Machine:
                 elif opcode == 0x5D:
                     r = min(x, y)
                 elif opcode == 0x5E:
-                    r = x / y if y else math.copysign(math.inf, x * y)
+                    r = x / y if y else (math.nan if x == 0 or x != x
+                                         else math.copysign(math.inf, x)
+                                         * math.copysign(1.0, y))
                 else:
                     r = max(x, y)
                 out.append(bf16_bits(r))
