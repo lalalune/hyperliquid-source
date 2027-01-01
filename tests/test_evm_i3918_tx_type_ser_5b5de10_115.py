@@ -17,6 +17,8 @@ import verify_packets  # noqa: E402
 class TestEvmTxTypeSer5b5de10(unittest.TestCase):
     def test_manifest_complete_and_valid(self) -> None:
         manifest = PKT / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3918-evm-tx-type-ser-5b5de10/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'jem/Cargo.toml', 'records.json', 'src/lib.rs', 'src/main.rs', 'verify.py'])
         entries = verify_packets.parse_manifest(manifest)
         self.assertGreaterEqual(len(entries), 8)
         for expected, rel in entries:
