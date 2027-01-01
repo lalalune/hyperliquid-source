@@ -85,6 +85,7 @@ def helper_comparison(units, name, dest, frames, read):
         off = r["r_offset"]
         assert r["r_addend"] == -4 and r["r_info_type"] in (2, 4, 9)
         assert src[off:off+4] == bytes(4)
+        assert not set(range(off, off+4)) & mask, "duplicate relocation offset %#x" % off
         mask.update(range(off, off+4))
         fields.append(dict(offset=off, kind=r["r_info_type"], width=4, addend=-4,
                            target=pair.nested.rel(dst, off, dest)+4,
