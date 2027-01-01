@@ -12,6 +12,16 @@ import capstone as cs
 import elftools
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 TARGET = Path('artifacts/node/115/hl-node')
@@ -144,7 +154,7 @@ def reconcile():
         inv = {(int(r['start_va'], 16), int(r['end_va'], 16))
                for r in csv.DictReader(f, delimiter='\t')}
     with open('research/catalogue/byte-coverage.json') as f:
-        windows = json.load(f)['windows']
+        windows = json.load(f, object_pairs_hook=_strict_object_pairs_262_2234)['windows']
     allw = {(w['start'], w['end']) for w in windows}
     staking = {(w['start'], w['end']) for w in windows if w['component'] == 'staking'}
     print('mapped', len(inv), 'staking exact', len(inv & staking),
