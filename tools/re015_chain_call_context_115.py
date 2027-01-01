@@ -29,6 +29,8 @@ KEY_BYTES = b'hyperliquidChain'
 
 
 def _pinned(name, expected):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # TARGET_SHA256/KEY_BYTES/CALL_SITE are the pinned
     # digest, map key and call site: rebound, the digest
     # gate accepted another binary, a shortened key still
