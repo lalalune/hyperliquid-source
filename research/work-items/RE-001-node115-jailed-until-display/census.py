@@ -136,7 +136,7 @@ def main(first, second, write):
                   comparison=stats, cie=frame["cie"].hex(), cfa=frame["cfa"].hex())
     print(hex(A), n, stats["raw_equal_bytes"], "raw, 67 stable, shift and 75 flips and Debug rejected")
     doc = dict(target_sha256=SHA, records=[record])
-    for path, data in [(HERE/"bodies.bin", code), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, data in [(HERE/"bodies.bin", code), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name)
