@@ -301,7 +301,7 @@ def build_and_verify(bin_path: Path, write_outputs: bool, double_build: bool) ->
 
     if write_outputs:
         BODIES_PATH.write_bytes(bytes(bodies_blob))
-        RECORDS_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     else:
         if not BODIES_PATH.is_file() or not RECORDS_PATH.is_file():
             raise FileNotFoundError("Committed bodies.bin / records.json missing; run with --write")
