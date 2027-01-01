@@ -464,8 +464,8 @@ def main():
     }
 
     (HERE / "records.json").write_text(
-        json.dumps(records, indent=2, ensure_ascii=False) + "\n")
-    print(f"wrote records.json ({len(json.dumps(records))} bytes)")
+        json.dumps(records, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
+    print(f"wrote records.json ({len(json.dumps(records, sort_keys=True))} bytes)")
     return 0
 
 
