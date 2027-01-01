@@ -38,7 +38,7 @@ def native_rows(text,join_lock=False):
  for line in text.splitlines():
   match=re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)',line)
   if match:
-   address=int(match[1],16);raw=bytes.fromhex(match[2])
+   address=int(match[1],16);raw=bytes.fromhex(match[2]);require(len(raw)<=15,'instruction row too long')
    if join_lock and rows and rows[-1][1]==b'\xf0' and rows[-1][0]+1==address:rows[-1]=(rows[-1][0],b'\xf0'+raw)
    else:rows.append((address,raw))
  return rows
