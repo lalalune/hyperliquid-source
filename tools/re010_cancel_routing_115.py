@@ -390,6 +390,8 @@ def file_offset(secs, va, length):
 
 
 def at(data, secs, va, length):
+    if data is not None and type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     off = file_offset(secs, va, length)
     result = data[off:off + length]
     if len(result) != length:
