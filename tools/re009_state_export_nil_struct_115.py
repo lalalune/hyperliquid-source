@@ -1020,6 +1020,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True, type=pathlib.Path)
     args = ap.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        ap.error('--out must not be empty')
     try:
         s = generate(args.out)
     except ToolError as e:
