@@ -33,7 +33,7 @@ def staged(source, root):
     not depend on the place of the checkout."""
     shutil.copytree(source, root)
     (root / 'repo').symlink_to(ROOT)
-    for path in root.rglob('Cargo.toml'):
+    for path in sorted(root.rglob('Cargo.toml')):
         folder = path.parent.relative_to(root)
         path.write_text(linked(path.read_text(), source / folder, source, len(folder.parts)))
     text = (root / 'Cargo.toml').read_text()
@@ -193,7 +193,7 @@ def tail(kind, attribute='#[inline(never)]'):
 def native(folder):
     """src/node115-db/rocksdb-checkpoint as a module: crate paths become relative to it."""
     folder.mkdir(parents=True)
-    for path in (ROOT / 'src/node115-db/rocksdb-checkpoint').glob('*.rs'):
+    for path in sorted((ROOT / 'src/node115-db/rocksdb-checkpoint').glob('*.rs')):
         text = path.read_text().replace('crate::owned', 'super::owned').replace('crate::retry', 'super::retry')
         (folder / path.name).write_text(text)
 
