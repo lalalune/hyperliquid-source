@@ -146,7 +146,7 @@ def build_scorecard(repo_root: Path) -> dict:
 
     # Audit all top-level src/*/Cargo.toml lockfile status
     src_dir = repo_root / 'src'
-    top_crates = sorted(p.parent for p in src_dir.glob('*/Cargo.toml'))
+    top_crates = sorted(p.parent for p in sorted(src_dir.glob('*/Cargo.toml')))
     top_with_lock = 0
     top_offline_locks = 0
     top_ext_locks = []
@@ -183,7 +183,7 @@ def build_scorecard(repo_root: Path) -> dict:
 
     # First-party manifests that state no license (vendored packages excluded).
     first_party = [m for m in sorted(src_dir.rglob('Cargo.toml')) if 'vendor' not in m.parts]
-    vendored = [m for m in src_dir.rglob('Cargo.toml') if 'vendor' in m.parts]
+    vendored = [m for m in sorted(src_dir.rglob('Cargo.toml')) if 'vendor' in m.parts]
     unlicensed = [
         m.relative_to(repo_root).as_posix() for m in first_party
         if not (p := tomllib.loads(m.read_text(encoding='utf-8')).get('package', {})).get('license')
