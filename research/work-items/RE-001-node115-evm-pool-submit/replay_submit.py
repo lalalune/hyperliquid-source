@@ -117,7 +117,7 @@ def inventory():
     raw = (PRIOR/"members.tsv").read_bytes()
     prior = json.loads((PRIOR/"inventory.json").read_bytes())
     assert prior["members_sha256"] == sha(raw) and prior["target_sha256"] == base.SHA
-    header, *rows = csv.reader(raw.decode().splitlines(), delimiter="\t")
+    header, *rows = csv.reader(raw.decode().splitlines(), delimiter="\t", strict=True)
     assert len(rows) == len({r[0] for r in rows}) == 3652
     row, = [r for r in rows if r[0] == hex(START)]
     assert row[1:4] == ["0x434dc93","evm","open"] and row[5] == "-"
