@@ -32,7 +32,7 @@ def reject(raw):
 def mutate(obj, key, value):
     old = obj[key]
     obj[key] = value
-    reject((json.dumps(report, indent=2) + "\n").encode())
+    reject((json.dumps(report, indent=2, sort_keys=True) + "\n").encode())
     obj[key] = old
 
 
