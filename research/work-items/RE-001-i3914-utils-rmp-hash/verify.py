@@ -266,7 +266,7 @@ def rebuild_harness(target_dir: Path | None = None) -> tuple[list[tuple[str, byt
     tdir = target_dir or (REPO_ROOT / "work" / "i3914" / "target")
     deps_dir = tdir / "release" / "deps"
     if deps_dir.exists():
-        for old_o in deps_dir.glob("i3914_utils_rmp_hash-*.o"):
+        for old_o in sorted(deps_dir.glob("i3914_utils_rmp_hash-*.o")):
             old_o.unlink()
 
     with tempfile.TemporaryDirectory(prefix="i3914_utils_rmp_hash_") as td:
