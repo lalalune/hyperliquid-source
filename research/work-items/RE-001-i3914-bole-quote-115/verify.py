@@ -131,6 +131,9 @@ class Quote(cpu.Machine):
 
 
 def join(values):
+    values = list(values)
+    if any(not isinstance(v, int) or isinstance(v, bool) for v in values):
+        raise ValueError('join expects integers')
     return ",".join(map(str, values)) or "-"
 
 
