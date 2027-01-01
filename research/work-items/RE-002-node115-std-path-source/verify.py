@@ -53,7 +53,7 @@ with TemporaryDirectory() as scratch:
     work = Path(scratch)
     library = build.sources(cache, work, "1.95.0", False)
     build.cargo_job(work / "probe", cache, library, "1.95.0", False)
-    archive, = (work / "probe").glob("target/x86_64-unknown-linux-gnu/release/deps/libstd-*.rlib")
+    archive, = sorted((work / "probe").glob("target/x86_64-unknown-linux-gnu/release/deps/libstd-*.rlib"))
     symbols = command("nm-new", "-A", "-S", "--defined-only", archive).decode().splitlines()
     dyn = command("readelf", "-rW", ROOT / "artifacts/node/115/hl-node").decode().splitlines()
     for stem, va, length, expected in CASES:
