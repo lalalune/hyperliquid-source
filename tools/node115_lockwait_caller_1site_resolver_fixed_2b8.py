@@ -1,3 +1,22 @@
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import bisect
 import glob
 import hashlib
@@ -121,7 +140,7 @@ def strict_lines(text):
 
 
 def addr_of(line):
-    return int(line.split(":", 1)[0].strip(), 16)
+    return _strict_int_base16(line.split(":", 1)[0].strip())
 
 
 def mnemonic_of(line):
@@ -192,14 +211,14 @@ def dst_reg(line):
 
 def parse_int(v):
     if isinstance(v, str):
-        return int(v, 16)
+        return _strict_int_base16(v)
     return int(v)
 
 
 def parse_range(v):
     if isinstance(v, str) and ".." in v:
         a, b = v.split("..")
-        return (int(a, 16), int(b, 16))
+        return (_strict_int_base16(a), _strict_int_base16(b))
     if isinstance(v, list) and len(v) == 2:
         return (parse_int(v[0]), parse_int(v[1]))
     return None
@@ -597,7 +616,7 @@ def main():
     for l in calls:
         m = re.search(r"\tcall\s+([0-9a-f]+)", l)
         if m:
-            t = int(m.group(1), 16)
+            t = _strict_int_base16(m.group(1))
             tgt[t] = tgt.get(t, 0) + 1
     indirect = [l for l in calls
                 if re.search(r"\tcall\s+\*", l)]
@@ -706,7 +725,7 @@ def main():
 
     def jump_target(line):
         m = re.search(r"\s([0-9a-f]{6,})\s*<", line)
-        return int(m.group(1), 16) if m else None
+        return _strict_int_base16(m.group(1)) if m else None
 
     outside = []
     for l in jmps:
@@ -986,7 +1005,7 @@ def main():
     # fall through except noreturn PLT calls; ret is terminal).
     def call_target(line):
         m = re.search(r"\tcall\s+([0-9a-f]+)", line)
-        return int(m.group(1), 16) if m else None
+        return _strict_int_base16(m.group(1)) if m else None
 
     NORETURN = {0x63F0D70}
     succ = {}
