@@ -41,6 +41,8 @@ def normalize(text):
 def main():
     outdir = sys.argv[1] if len(sys.argv) > 1 else HERE
     for name, start, stop in ROUTINES:
+        if int(start, 16) >= int(stop, 16):
+            raise ValueError("empty or reversed routine window: %s" % name)
         out = subprocess.run(
             ["objdump", "-d", f"--start-address={start}",
              f"--stop-address={stop}", "work/hl-node-115.bin"],
