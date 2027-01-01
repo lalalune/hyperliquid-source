@@ -1,0 +1,38 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--bin",
+    "dated"
+   ],
+   "target": "dated",
+   "units": 16
+  }
+ },
+ "bindings": {
+  "^_RINvXs1H_NtNtCs[0-9A-Za-z]+_10serde_core3ser5implsRTNtCs[0-9A-Za-z]+_16rmp_dated_signed4TimeNtCs[0-9A-Za-z]+_5dated8SignedTxENtB9_9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB1s_(\\.llvm\\.\\d+)?$": "0x41b9500",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_5dated(\\.llvm\\.\\d+)?$": "0x3d50270",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_5TupleQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple17serialize_elementNtCs[0-9A-Za-z]+_16rmp_dated_signed4TimeECs[0-9A-Za-z]+_5dated(\\.llvm\\.\\d+)?$": "0x41cfae0",
+  "^_RNvXCs[0-9A-Za-z]+_5datedNtB2_8SignedTxNtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone(\\.llvm\\.\\d+)?$": "0x41f8060",
+  "^signed(\\.llvm\\.\\d+)?$": "0x176a1f0",
+  "^_RNvXs_Cs[0-9A-Za-z]+_5datedNtB4_4WireNtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4drop(\\.llvm\\.\\d+)?$": "0x42330f0",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_5dated(\\.llvm\\.\\d+)?$": "0x3d517e0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvXNvCs[0-9A-Za-z]+_5dateds2_1__NtB5_4WireNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB1B_14FallibleWriterEEB5_(\\.llvm\\.\\d+)?$": "0x44f18f0",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_5dated(\\.llvm\\.\\d+)?$": "0x41d3f60",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x41c7ed0",
+   "build": "main",
+   "symbol": "^_RNCINvNvNtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator12try_for_each4callRTNtCs[0-9A-Za-z]+_16rmp_dated_signed4TimeNtCs[0-9A-Za-z]+_5dated8SignedTxEINtNtB[0-9A-Za-z]+_6result6ResultuNtNtCs[0-9A-Za-z]+_9rmp_serde6encode5ErrorENCINvXsi_B[0-9A-Za-z]+_QINtB[0-9A-Za-z]+_10SerializerQNtB[0-9A-Za-z]+_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqRINtNtCs[0-9A-Za-z]+_5alloc3vec3VecB[0-9A-Za-z]+_EEs0_0E0B[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "element closure of <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde::Serializer>::collect_seq::<&Vec<(Time, SignedTx)>> (Iterator::try_for_each::call) [Time = chrono date and time in two derived newtypes; SignedTx = stand-in 336-byte signed transaction written through a clone converted to a 304-byte wire record]"
+  }
+ ]
+}
