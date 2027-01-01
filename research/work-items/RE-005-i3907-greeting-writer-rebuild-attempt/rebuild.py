@@ -76,7 +76,7 @@ def main():
     doc = {"target": {"va": "%#x" % VA, "bytes": SIZE, "sha256": hashlib.sha256(target).hexdigest(),
                       "binary_sha256": X.SHA256},
            "rustc": "1.95.0", "builds": rows, "matching_builds": len(match)}
-    text = json.dumps(doc, indent=1) + "\n"
+    text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
         RESULTS.write_text(text)
     elif RESULTS.read_text() != text:
