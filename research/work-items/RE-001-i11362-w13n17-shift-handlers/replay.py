@@ -203,5 +203,5 @@ def main():
                 require(outcomes[0]!=outcomes[1]);controls+=1
         for r in R['handlers']:
             dis=cs.Cs(cs.CS_ARCH_X86,cs.CS_MODE_64);all_ins={x.address for x in dis.disasm(bytes.fromhex(r['hex']),r['va'])};require(seen[r['name']]==all_ins)
-        print(json.dumps({'target_authenticated':authenticated,'cases':cases,'instruction_coverage':{k:len(v) for k,v in seen.items()},'integrity_controls':integrity,'semantic_controls':controls,'binding_controls':binding_controls,'comparisons':comparisons,'rustc':subprocess.check_output(['rustc','--version'],text=True).strip(),'capstone':cs.__version__},indent=2))
+        print(json.dumps({'target_authenticated':authenticated,'cases':cases,'instruction_coverage':{k:len(v) for k,v in seen.items()},'integrity_controls':integrity,'semantic_controls':controls,'binding_controls':binding_controls,'comparisons':comparisons,'rustc':subprocess.check_output(['rustc','--version'],text=True).strip(),'capstone':cs.__version__},indent=2, sort_keys=True))
 if __name__=='__main__':main()
