@@ -74,7 +74,7 @@ class _PacketTests:
                 src = (self.packet / d / rel).read_text()
                 self.assertIn("forbid(unsafe_code)", src)
                 self.assertNotIn("unsafe ", src)
-            text = "".join(p.read_text() for p in (self.packet / d).rglob("Cargo.toml"))
+            text = "".join(p.read_text() for p in sorted((self.packet / d).rglob("Cargo.toml")))
             self.assertIn('tracing = { version = "=0.1.41", features = ["log"] }', text)
             self.assertIn('log = { version = "=0.4.35", features = ["max_level_off"] }', text)
             self.assertIn('h2 = "=0.3.26"', text)
