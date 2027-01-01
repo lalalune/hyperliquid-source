@@ -562,7 +562,7 @@ def main() -> int:
         "controls": controls,
         "records": records,
     }
-    records_text = json.dumps(payload, indent=2) + "\n"
+    records_text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
 
     if args.write:
         (HERE / "bodies.bin").write_bytes(bytes(bodies_blob))
