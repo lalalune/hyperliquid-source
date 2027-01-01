@@ -124,7 +124,7 @@ def public_controls(lib, widths):
             require(api.ZSTD_getFrameContentSize(header, len(header)) == expected, 'Size API disagrees')
             records.append([desc, header.hex(), expected])
     return {'descriptors': len({r[0] for r in records}), 'cases': len(records),
-            'vectors_sha256': sha(json.dumps(records, separators=(',', ':')).encode())}
+            'vectors_sha256': sha(json.dumps(records, separators=(',', ':'), sort_keys=True).encode())}
 
 
 def main():
