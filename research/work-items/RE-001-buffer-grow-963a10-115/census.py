@@ -84,9 +84,9 @@ def main():
     rows = confirmed(scan(TARGET), TARGET)
     lines = ["site\tkind\tcaller_fde_start\tcaller_fde_end"]
     for va, kind in rows:
-        i = bisect.bisect_right(starts, va) - 1
-        s, e = ranges[i]
-        assert s <= va < e, hex(va)
+        containing = [(e - s, s, e) for s, e in ranges if s <= va < e]
+        assert containing, hex(va)
+        _, s, e = min(containing)
         lines.append(f"0x{va:x}\t{kind}\t0x{s:x}\t0x{e:x}")
     if "--write" in sys.argv:
         (Path(__file__).parent / "callers.tsv").write_text(
