@@ -69,7 +69,7 @@ LIMITATIONS = ('An island is the non-fill bytes between int3 runs in one FDE gap
 
 def objdump_version(objdump):
     """The validated GNU objdump banner line; anything else attests nothing."""
-    proc = subprocess.run([objdump, '--version'], capture_output=True, text=True, errors='replace')
+    proc = subprocess.run([objdump, '--version'], capture_output=True, text=True, errors="strict")
     banner = validated_banner('objdump', proc.stdout) if proc.returncode == 0 else None
     if banner is None:
         lines = [line for line in (proc.stdout or '').splitlines() if line.strip()]
