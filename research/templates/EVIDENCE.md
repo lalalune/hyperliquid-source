@@ -25,6 +25,16 @@ raw and normalized comparisons and masks, helper/data/relocation closure,
 fixture identities, boundary/error cases and corruption controls. Use "not yet
 implemented/measured" where applicable, rather than implied success.
 
+## Negative controls
+
+Controls run, inputs mutated or corrupted, and the expected failure each
+control produced. State explicitly when no negative control was run.
+
+## Before/after results
+
+Build and comparison results before and after the change on the same inputs,
+with exact commands and outcomes for each side.
+
 ## Results and limitations
 
 Machine-readable metrics with explicit denominators, what passed/failed, what
