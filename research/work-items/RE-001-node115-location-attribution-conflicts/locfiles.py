@@ -46,7 +46,9 @@ class Image:
             if t not in self.rela:
                 continue
             o, ot = self.off(self.rela[t]), self.off(t)
+            if ot is None or ot + 16 > len(self.b):
+                continue
             n = struct.unpack("<Q", self.b[ot + 8:ot + 16])[0]
-            if o is not None and 0 < n < 256 and self.b[o:o + n].endswith(b".rs"):
+            if o is not None and 0 < n < 256 and o + n <= len(self.b) and self.b[o:o + n].endswith(b".rs"):
                 out.add(self.b[o:o + n].decode())
         return sorted(out)
