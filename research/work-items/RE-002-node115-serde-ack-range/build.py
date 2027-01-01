@@ -21,7 +21,7 @@ def resolve(release, metadata):
         crate = name.removesuffix('_16')
         directory = release / '.fingerprint'
         match, = [f for alias in {crate, crate.replace('_', '-')}
-                  for f in directory.glob(alias + '-*/lib-*')
+                  for f in sorted(directory.glob(alias + '-*/lib-*'))
                   if not f.name.endswith('.json') and f.read_text() == expected]
         stem = 'lib' + crate + '-' + match.parent.name.split('-')[-1] + '.rlib'
         links[name] = release / 'deps' / stem
@@ -70,7 +70,7 @@ def main():
     capture.chmod(0o755)
     env = dict(os.environ, CAPTURE_OBJECTS=str(out / 'objects'))
     directory = release / '.fingerprint'
-    path, = directory.glob(MATRIX + '-*/bin-' + MATRIX + '.json')
+    path, = sorted(directory.glob(MATRIX + '-*/bin-' + MATRIX + '.json'))
     links = resolve(release, json.loads(path.read_bytes()))
     probe = {k: lib for k, lib in links.items() if k in ('chrono', 'serde', 'serde_json')}
     options = ['--crate-type=rlib', '-Clinker-plugin-lto', '-Cembed-bitcode=no',
