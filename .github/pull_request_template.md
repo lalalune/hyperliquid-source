@@ -16,3 +16,19 @@ identity and comparison denominator/masks. State checks not run and why.
 
 Requested gate changes and supporting evidence, or "no gate change".
 Remaining gaps and licensing/provenance considerations.
+
+## Evidence
+
+Change types:
+
+Test results:
+
+Proof of change:
+
+Runtime logs:
+
+UI video:
+
+Benchmarks:
+
+On-device testing:
