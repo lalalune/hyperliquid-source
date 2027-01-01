@@ -64,7 +64,7 @@ class InfoApiDataObjects115Test(unittest.TestCase):
         data = json.loads((PKT / 'harness_rerun.json').read_text())
         data['objects'][0]['compiled_normal_sha256'] = '0' * 64
         with tempfile.NamedTemporaryFile('w', suffix='.json') as fh:
-            json.dump(data, fh); fh.flush()
+            json.dump(data, fh, sort_keys=True); fh.flush()
             run = subprocess.run([sys.executable, '-B', str(script), '--file', fh.name], cwd=ROOT,
                                  capture_output=True, text=True)
         self.assertEqual(run.returncode, 1)
