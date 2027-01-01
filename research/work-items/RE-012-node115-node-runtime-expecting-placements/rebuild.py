@@ -246,7 +246,7 @@ def main():
     action.add_argument('--write', action='store_true')
     args = parser.parse_args()
     placed, document = build()
-    encoded = (json.dumps(document, indent=1) + '\n').encode()
+    encoded = (json.dumps(document, indent=1, sort_keys=True) + '\n').encode()
     if args.write:
         (PACKET / 'placed.bin').write_bytes(placed)
         (PACKET / 'records.json').write_bytes(encoded)
