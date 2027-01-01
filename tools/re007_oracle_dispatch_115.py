@@ -2941,7 +2941,7 @@ def generate(out):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     print(json.dumps(generate(args.out), sort_keys=True))
