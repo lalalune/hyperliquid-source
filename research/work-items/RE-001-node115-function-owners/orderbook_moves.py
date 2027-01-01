@@ -126,7 +126,7 @@ def main():
                 changed = True
         if changed:
             compact = not text.startswith("{\n")
-            p.write_text(json.dumps(doc, separators=(",", ":")) + "\n" if compact else json.dumps(doc, indent=2) + "\n")
+            p.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n" if compact else json.dumps(doc, indent=2, sort_keys=True) + "\n")
     with (HERE / "moved-windows.tsv").open("a") as fh:
         for wid, r in sorted(want.items(), key=lambda kv: int(kv[1]["start_va"], 16)):
             fh.write("\t".join((r["start_va"], wid, r["component"], r["dependency"], "orderbook", "", "")) + "\n")
