@@ -33,7 +33,7 @@ class TestOrderbookRelocationsRawEqual115(unittest.TestCase):
         cls.placed, cls.rejected, cls.comp, cls.delta = cls.mod.run_placement(
             ROOT, ROOT / "research/byte-windows.json"
         )
-        cls.comp_bytes = (json.dumps(cls.comp, indent=2) + "\n").encode("utf-8")
+        cls.comp_bytes = (json.dumps(cls.comp, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     def test_manifest_digests_and_no_runtime_version_drift(self) -> None:
         manifest = (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
@@ -94,7 +94,7 @@ class TestOrderbookRelocationsRawEqual115(unittest.TestCase):
         work_dir.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=work_dir) as td:
             p = Path(td) / "staged-byte-windows.json"
-            p.write_text(json.dumps(staged_reg), encoding="utf-8")
+            p.write_text(json.dumps(staged_reg, sort_keys=True), encoding="utf-8")
             cov = bp.load_coverage(ROOT, p.relative_to(ROOT).as_posix(), comps)
         ob = cov["components"]["orderbook"] if "components" in cov else cov["by_component"]["orderbook"]
         self.assertGreaterEqual(ob["raw_equal_bytes"], 20_255)
