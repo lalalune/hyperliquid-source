@@ -21,6 +21,8 @@ SITES = {
 
 
 def build_delta(records, bodies_sha, census_sha):
+    if records:
+        raise ValueError('records would be discarded: %r' % (len(records),))
     # All three addresses already have registrations in other packets.
     return dict(windows=[], evidence_sha256={})
 
