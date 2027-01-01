@@ -305,6 +305,6 @@ if __name__ == '__main__':
     with (WORK/'records.json').open('w') as out:
         items = result.pop('records')
         out.write(json.dumps(result, sort_keys=True)[:-1] + ',\n"records": {\n')
-        out.write(',\n'.join(json.dumps(key)+': '+json.dumps(row, separators=(',', ':'))
+        out.write(',\n'.join(json.dumps(key, sort_keys=True)+': '+json.dumps(row, separators=(',', ':'), sort_keys=True)
                               for key, row in items.items()))
         out.write('\n}}\n')
