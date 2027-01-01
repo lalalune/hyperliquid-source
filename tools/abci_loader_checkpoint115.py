@@ -853,6 +853,8 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--historical-node', type=Path)
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     raw = TARGET.read_bytes()
     files = collect(raw)  # Authenticate and validate before creating output.
     if args.historical_node is not None:
