@@ -71,6 +71,8 @@ def load_text(data):
         p_type, p_flags, p_offset, p_vaddr = struct.unpack_from("<IIQQ", data, off)
         p_filesz = struct.unpack_from("<Q", data, off + 32)[0]
         if p_type == 1 and p_flags & 1:  # PT_LOAD, executable
+            if p_offset + p_filesz > len(data):
+                raise RuntimeError("executable segment past end of file")
             return p_vaddr, p_offset, p_filesz
     raise RuntimeError("no executable PT_LOAD segment")
 
