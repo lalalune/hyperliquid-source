@@ -106,7 +106,7 @@ def compile_sources():
         deps = tmp / "deps/release/deps"
         args += ["-L", f"dependency={deps}"]
         for name in ("eq_lib", "indexmap", "tikv_jemallocator"):
-            lib, = deps.glob(f"lib{name}-*.rlib")
+            lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
             args += ["--extern", f"{name}={lib}"]
         for label, router in dict.fromkeys(c[:2] for c in COPIES.values()):
             packet, _, _, library, flags = BUILDS[label]
