@@ -46,7 +46,7 @@ def main():
                             raw=raw.hex(),source=body.hex(),source_sha256=digest(body),relocations=relocs,
                             unequal_common_offsets=unequal))
         print(hex(pc),"target",len(raw),"object",len(body),"unequal in common extent",len(unequal))
-    text = json.dumps(dict(target=TARGET,masks=[],records=records),indent=2)+"\n"
+    text = json.dumps(dict(target=TARGET,masks=[],records=records),indent=2, sort_keys=True)+"\n"
     path = HERE/"negative.json"
     if args.save:
         path.write_text(text)
