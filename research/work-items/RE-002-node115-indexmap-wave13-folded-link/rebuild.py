@@ -31,7 +31,7 @@ def source(p, args):
     W["A"]["imports"](p)
     data = args.build / LANE / W["I"]["DEPS"]
     prefixes = (PROG, "core-", "alloc-", "indexmap-", "hashbrown-", "serde_json-", "foldhash-")
-    paths = sorted(f for f in data.glob(PROG+"_bin-*.rcgu.o") if f.name.split(".")[1].startswith(prefixes)
+    paths = sorted(f for f in sorted(data.glob(PROG+"_bin-*.rcgu.o")) if f.name.split(".")[1].startswith(prefixes)
                    and f.read_bytes()[:4] == b"\x7fELF")
     p.symbols, _ = T["objects"](paths)
     names = {T["report_name"](name): (o, t) for name, (o, t) in p.symbols.items() if t["st_info"]["type"] == "STT_FUNC"}
