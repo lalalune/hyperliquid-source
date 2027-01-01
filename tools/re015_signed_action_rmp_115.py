@@ -17,6 +17,20 @@ evidence files (prefixed with the layer name). `--out DIR` regenerates every evi
 """
 
 
+def _strict_chr(code):
+    """Return the printable ASCII character for code, refusing controls.
+
+    chr() silently produces tab/newline/other control characters (and
+    non-ASCII code points) for byte immediates, which then corrupt the
+    tab-separated literal/name table the character is recorded in
+    instead of being refused where the literal is known.
+    """
+    if not isinstance(code, int) or isinstance(code, bool) or not 0x20 <= code <= 0x7E:
+        raise ValueError("literal character code is not printable ASCII: %r" % (code,))
+    return chr(code)
+
+
+
 import argparse
 
 import hashlib
@@ -2223,7 +2237,7 @@ def fh_generate(out, per_helper=fh_PER_HELPER):
 
     lines = ["discriminant\tarm\tstored_byte\tname"]
     for i, tgt, s in table:
-        lines.append(f"{i}\t{tgt:#x}\t{s:#04x}\t{chr(s)}")
+        lines.append(f"{i}\t{tgt:#x}\t{s:#04x}\t{_strict_chr(s)}")
     (out / "field-helpers-abstraction-table.tsv").write_text("\n".join(lines) + "\n")
 
     lines = ["helper\tcase\tflag\tfault_call\troom\tprefix\targ_rdx\targ_rcx\targ_r8\tout_len\tout_sha256\tresult\t"
