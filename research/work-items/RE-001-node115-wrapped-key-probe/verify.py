@@ -52,7 +52,7 @@ def verify(packet=HERE, root=ROOT):
         result = subject.generate(Path(root) / 'artifacts/node/115/hl-node', output)
         if {p.name for p in output.iterdir()} != PAYLOADS:
             raise ValueError('unexpected regenerated payload set')
-        for name in PAYLOADS:
+        for name in sorted(PAYLOADS):
             if (output / name).read_bytes() != (Path(packet) / name).read_bytes():
                 raise ValueError('regenerated evidence differs: ' + name)
     return count, result['counts']
