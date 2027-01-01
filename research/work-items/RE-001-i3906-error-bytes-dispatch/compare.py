@@ -251,7 +251,7 @@ def scan(image, methods, neighbors, leads):
 
 
 def encode(d):
-    return (json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n").encode()
+    return (json.dumps(d, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n").encode()
 
 
 def already_compared():
@@ -346,7 +346,7 @@ def measure(directory):
                    new_bytes=sum(r["end"]-r["start"] for r in new),
                    new_raw_equal_bytes=sum(r["comparison"]["raw_equal_bytes"] for r in new))
     print("Linux x86-64 node #115", SHA256)
-    print(json.dumps(summary, indent=2))
+    print(json.dumps(summary, indent=2, sort_keys=True))
     return (dict(schema_version=1, target=ELF, target_sha256=SHA256, captured_binary_executed=False,
                  summary=summary, tables=[tables[k] for k in sorted(tables)],
                  excluded=excluded, records=records), bytes(blob))
