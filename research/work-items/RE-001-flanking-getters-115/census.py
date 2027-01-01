@@ -30,6 +30,8 @@ TARGETS = (0x5EEB220, 0x5EEB3A0, 0x5EEB3C0, 0x5D8C9C0, 0x5F90DA0)
 
 
 def scan_branch(text, opcode, target):
+    if not 0 <= target < 1 << 64:
+        raise ValueError('branch target out of range')
     hits = []
     start = 0
     while True:
