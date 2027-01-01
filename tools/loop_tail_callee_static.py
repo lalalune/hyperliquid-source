@@ -91,6 +91,25 @@ section; PT_TLS header parse.  Section mapping:
 VA-0x2000 (via the section table).
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import re
@@ -335,7 +354,7 @@ def fde_extents(data):
             continue
         needle = line.split('pc=')[1].split()[0]
         lo, hi = needle.split('..')
-        extents.add((int(lo, 16), int(hi, 16)))
+        extents.add((_strict_int_base16(lo), _strict_int_base16(hi)))
     return extents
 
 
@@ -426,7 +445,7 @@ def disasm_rows(data, start, end):
     for line in text.splitlines():
         m = pat.match(line)
         if m:
-            rows.append((int(m.group(1), 16),
+            rows.append((_strict_int_base16(m.group(1)),
                          m.group(3).strip()))
     return rows
 
@@ -666,14 +685,14 @@ def body_structure(data, start, end):
             rets.append(va)
         if mnem.startswith('j'):
             m = re.match(r'^j\w+\s+([0-9a-f]+)', ins)
-            if m and int(m.group(1), 16) < va:
-                backward.add(int(m.group(1), 16))
+            if m and _strict_int_base16(m.group(1)) < va:
+                backward.add(_strict_int_base16(m.group(1)))
         if 'lock' in ins:
             locks.append(va)
         if mnem == 'call':
             if '*' in ins:
                 m = re.search(r'#\s*([0-9a-f]+)', txt)
-                slot_calls[va] = (hex(int(m.group(1), 16))
+                slot_calls[va] = (hex(_strict_int_base16(m.group(1)))
                                   if m else None)
             else:
                 direct_calls.append(va)
@@ -716,7 +735,7 @@ def dispatcher_sites(data):
         m = re.search(r'([0-9a-f]+)\s*<',
                       br_txt.split('#')[0])
         check(br_va == spec['branch'] and m is not None
-              and int(m.group(1), 16) == spec['branch_target'],
+              and _strict_int_base16(m.group(1)) == spec['branch_target'],
               f'branch drift at {call:#x}')
         out.append({
             'call': hex(call), 'setup': hex(spec['setup']),
@@ -887,7 +906,7 @@ def analyze(data):
     all_sites = sorted(site for _s, (_e, sites)
                        in CALLER_BODIES.items()
                        for site in sites)
-    check([int(s, 16) for s in census['calls']] == all_sites,
+    check([_strict_int_base16(s) for s in census['calls']] == all_sites,
           'getter call census drift')
     check(census['jmps'] == [] and census_glue['calls'] == []
           and census_glue['jmps'] == [],
