@@ -326,7 +326,7 @@ def generate(deps: Path, worklist: Path):
         'records': records,
     }
     BODIES_PATH.write_bytes(bytes(bodies))
-    WINDOWS_PATH.write_text(json.dumps(doc, indent=1) + '\n')
+    WINDOWS_PATH.write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
     print(f'GENERATED {len(windows)} windows / {doc["summary"]["bytes"]:,} B, '
           f'{len(index)} unique bodies ({len(bodies):,} B), rejected_fp_loc={rejected}')
 
