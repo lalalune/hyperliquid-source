@@ -231,6 +231,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         a, end = r["start"], r["end"]
+        if not r["target_body_sha256"]: raise ValueError("empty target sha")
         windows.append(dict(
             id=WINDOW_PREFIX + f"{a:x}", label=f"serde_json 1.0.154 pretty map newtype variant {r['tag']} at {a:#x}",
             component="foundation", dependency="vendored-crates",
