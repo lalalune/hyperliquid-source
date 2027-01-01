@@ -114,7 +114,7 @@ def main():
     for blob in (b'\x00\xff\x01\x00', b'\xff\xff\x02\x00', b'\xff\xff\x01\x7f'):
         rejects(lambda blob=blob:u.parse_lsda(blob,0,len(blob),lambda *_:None),'LSDA encoding/extent')
     deps=out/'deps/release/deps'
-    anyhow,=deps.glob('libanyhow-*.rlib')
+    anyhow,=sorted(deps.glob('libanyhow-*.rlib'))
     subprocess.run(['rustc','+1.95.0','--edition=2024','--test','-Awarnings',str(HERE/'behavior.rs'),
                     '-L','dependency='+str(deps),'--extern','anyhow='+str(anyhow),
                     '-o',str(out/'behavior-tests')],check=True)
