@@ -120,10 +120,10 @@ def extract_staticlib_objs(afile, out_dir):
 
 
 def extract_bin_objs(deps_dir, prefix, out_dir):
-    prefixes = sorted({p.name.split(".")[0] for p in deps_dir.glob(f"{prefix}-*.rcgu.o")})
+    prefixes = sorted({p.name.split(".")[0] for p in sorted(deps_dir.glob(f"{prefix}-*.rcgu.o"))})
     # Pick the binary link object group (largest set of .rcgu.o files)
     best_pref = max(prefixes, key=lambda pr: len(list(deps_dir.glob(f"{pr}.*.rcgu.o"))))
-    objs = sorted(p for p in deps_dir.glob(f"{best_pref}.*.rcgu.o") if not p.name.endswith(".no-opt.rcgu.o"))
+    objs = sorted(p for p in sorted(deps_dir.glob(f"{best_pref}.*.rcgu.o")) if not p.name.endswith(".no-opt.rcgu.o"))
     require(len(objs) >= 10, f"expected >= 10 objs for {prefix}, got {len(objs)}")
     for o in objs:
         (out_dir / o.name).symlink_to(o)
@@ -169,7 +169,7 @@ def build_evm_open(tmp_root, target, lib, extra_cfg=None, shared_target=None, ta
     obj_dir.mkdir(parents=True, exist_ok=True)
     deps_dir = target_dir / "release/deps"
     if deps_dir.exists():
-        for old in deps_dir.glob("db-*.rcgu.o"):
+        for old in sorted(deps_dir.glob("db-*.rcgu.o")):
             old.unlink()
     rflags = "-C save-temps -C link-arg=-Wl,--unresolved-symbols=ignore-all"
     if extra_cfg:
