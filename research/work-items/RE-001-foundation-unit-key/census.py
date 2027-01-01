@@ -29,6 +29,8 @@ def build_delta(records, bodies_sha, census_sha):
     info, body = (str(PACKET / name) for name in ("census.json", "bodies.bin"))
     row, = records
     assert row["start"] == START and row["end"] == END
+    if row.get("source_offset", 0) != 0:
+        raise ValueError('unexpected source_offset: %r' % (row.get("source_offset"),))
     w = dict(id=WINDOW_PREFIX + f"{START:x}", start=START, end=END,
              label="serde_json StrRead SeqAccess for ((), UniqueKeyState) layout (0x1dc94b0)",
              component="foundation", dependency="vendored-crates", target="node115",
