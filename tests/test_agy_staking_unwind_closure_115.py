@@ -25,7 +25,7 @@ class AgyStakingUnwindClosure115Tests(unittest.TestCase):
         for want, name in rows:
             got = hashlib.sha256((PKT / name).read_bytes()).hexdigest()
             self.assertEqual(got, want, f"digest mismatch for {name}")
-        files = {p.relative_to(PKT).as_posix() for p in PKT.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+        files = {p.relative_to(PKT).as_posix() for p in sorted(PKT.rglob("*")) if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
 
     @unittest.skipUnless(TARGET.is_file(), "node #115 binary required")
