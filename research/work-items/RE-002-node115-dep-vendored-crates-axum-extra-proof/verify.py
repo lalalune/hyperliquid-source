@@ -221,6 +221,6 @@ for sub, version, col in [("", "0.1.83", 88), ("control", "0.1.89", 5)]:
         subprocess.run(["cargo", "+1.95.0", "rustc", "--locked", "--offline", "--release",
                         "--quiet", "-j2", "--target-dir", str(d / "target"), "--", "--emit=obj"],
                        cwd=d, check=True)
-        obj, = (d / "target/release/deps").glob("axprobe-*.o")
+        obj, = sorted((d / "target/release/deps").glob("axprobe-*.o"))
         with obj.open("rb") as f:
             inspect_object(f, version, col)
