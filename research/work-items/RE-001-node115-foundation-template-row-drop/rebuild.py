@@ -112,7 +112,7 @@ if __name__ == '__main__':
     body, row = compare(t, args.dirs)
     doc = dict(target_sha256=census.SHA, windows_total=1, bytes_total=len(body),
                raw_equal_bytes=row['raw_equal_bytes'], windows=[row])
-    for name, blob in [('bodies.bin', body), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
+    for name, blob in [('bodies.bin', body), ('census.json', json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(blob)
         assert (HERE / name).read_bytes() == blob
