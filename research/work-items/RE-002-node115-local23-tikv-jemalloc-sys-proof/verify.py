@@ -37,14 +37,14 @@ def provenance():
         ("tikv-jemalloc-sys-", "cd8aa5b2ab86a2cefa406d889139c162cbb230092f7d1d7cbc1716405d852a3b",
          {"jemalloc/.gitignore", "jemalloc/.gitattributes"}),
     ]:
-        d = one((crate / "vendor").glob(prefix + "*"))
+        d = one(sorted((crate / "vendor").glob(prefix + "*")))
         cache = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo"))
-        archive = next((cache / "registry/cache").glob("*/" + d.name + ".crate"))
+        archive = next(sorted((cache / "registry/cache").glob("*/" + d.name + ".crate")))
         assert sha(archive.read_bytes()) == pin
         with tarfile.open(archive) as t:
             public = {m.name.split("/", 1)[1]: t.extractfile(m).read()
                       for m in t if m.isfile()}
-        local = {str(p.relative_to(d)): p.read_bytes() for p in d.rglob("*") if p.is_file()}
+        local = {str(p.relative_to(d)): p.read_bytes() for p in sorted(d.rglob("*")) if p.is_file()}
         assert json.loads(local.pop(".cargo-checksum.json"))["package"] == pin
         assert public.keys() - local.keys() == missing
         assert local == {k: v for k, v in public.items() if k not in missing}
@@ -78,11 +78,11 @@ def build(label, features):
         cmd += ["--features", ",".join("tikv-jemallocator/" + x for x in features)]
     subprocess.run(cmd, env=dict(os.environ, RUSTFLAGS="-C save-temps"), check=True)
     rel = out / "release"
-    src = one(rel.glob("build/tikv-jemalloc-sys-*/out/build"))
+    src = one(sorted(rel.glob("build/tikv-jemalloc-sys-*/out/build")))
     defs = (src / "include/jemalloc/internal/jemalloc_internal_defs.h").read_text()
     macros = [m for m in ("STATS", "PROF") if "#define JEMALLOC_" + m + " " in defs]
     assert macros == [{"stats": "STATS", "profiling": "PROF"}[x] for x in features]
-    rust, rr = one(sections((rel / "deps").glob("recon-*.recon.*.o"),
+    rust, rr = one(sections(sorted((rel / "deps").glob("recon-*.recon.*.o")),
                             ".text._ZN5recon18spot_keyed_refresh"))
     names = ["rebuild_keyed", "_rjem_sdallocx", "dying_next", "ProducerCallback", "_Unwind_Resume"]
     assert len(rr) == len(names)
