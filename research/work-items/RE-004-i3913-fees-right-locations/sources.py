@@ -71,12 +71,12 @@ PINS = {
 
 def manifests(out):
     """Absolute paths and the releases of PINS."""
-    for path in out.rglob("Cargo.lock"):
+    for path in sorted(out.rglob("Cargo.lock")):
         blocks = path.read_text().split("[[package]]")
         for name, (old, old_sum, new, new_sum) in PINS.items():
             blocks = [b.replace('version = "%s"' % old, 'version = "%s"' % new).replace(old_sum, new_sum) if 'name = "%s"\n' % name in b else b for b in blocks]
         path.write_text("[[package]]".join(blocks))
-    for path in out.rglob("Cargo.toml"):
+    for path in sorted(out.rglob("Cargo.toml")):
         path.write_text(re.sub(r'"(?:\.\./)+src/', '"%s/src/' % ROOT, path.read_text()))
 
 
