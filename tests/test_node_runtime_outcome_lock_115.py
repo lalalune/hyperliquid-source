@@ -19,6 +19,8 @@ class OutcomeLock115(unittest.TestCase):
         cls.record = json.loads((PACKET/"compiler.json").read_bytes())
 
     def test_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3927-outcome-lock-placement/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'compiler.json', 'helper.log', 'offline.log', 'placed.bin', 'records.json', 'verify.py'])
         for line in (PACKET/"MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split(None, 1)
             self.assertEqual(sha256((PACKET/name).read_bytes()).hexdigest(), expected, name)
