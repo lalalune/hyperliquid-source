@@ -35,6 +35,7 @@ EXPECTED = [
 
 
 def historical_delta(records, bodies_sha, census_sha):
+    require(bool(bodies_sha) and bool(census_sha), "empty evidence sha")
     windows = []
     body = D + "/bodies.bin"
     record = D + "/census.json"
