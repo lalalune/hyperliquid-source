@@ -210,5 +210,5 @@ if __name__=='__main__':
               Counter(x['type'] for x in r['relocations']),len(r['sites']),len(r['unwind']['sites']))
     print('controls',[(hex(r['start']),len(r['source_hex'])//2,r.get('wrong_key')) for r in controls])
     doc = dict(sha256=own.SHA,records=result[:2],row=result[2],controls=controls)
-    save('comparison.json',(json.dumps(doc,indent=2)+'\n').encode())
+    save('comparison.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode())
     save('bodies.bin',b''.join(bytes.fromhex(r['source_hex']) for r in result[:2]))
