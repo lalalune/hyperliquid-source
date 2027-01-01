@@ -238,7 +238,7 @@ if __name__ == '__main__':
         metrics = record['comparison']
         print(f"{record['start']:#x} {record['method']} {metrics['raw_equal_bytes']}/{metrics['bytes']} raw")
     controls(image, doc['records']+doc['shared'], data)
-    for filename, content in [('records.json', json.dumps(doc, indent=2)+'\n'), ('rebuilt.hex', data.hex()+'\n')]:
+    for filename, content in [('records.json', json.dumps(doc, indent=2, sort_keys=True)+'\n'), ('rebuilt.hex', data.hex()+'\n')]:
         if args.save:
             (HERE / filename).write_text(content)
         else:
