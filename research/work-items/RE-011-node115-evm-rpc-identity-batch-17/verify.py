@@ -53,7 +53,7 @@ def dependencies():
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "-q", "--manifest-path",
                     str(b14.JEMALLOC), "--target-dir", str(cache), "-j4"], check=True)
     deps = cache / "release/deps"
-    libs = {"tikv_jemallocator": next(deps.glob("libtikv_jemallocator-*.rlib"))}
+    libs = {"tikv_jemallocator": next(sorted(deps.glob("libtikv_jemallocator-*.rlib")))}
     # 1.11.1 passes the shared-pointer address to its drop hook. Later releases do not.
     libs["bytes"] = cache / "libbytes-v1111.rlib"
     subprocess.run(["rustc", "+1.95.0", "-O", "-Coverflow-checks=yes", "--edition=2021", "-Awarnings", "--crate-type=rlib",
