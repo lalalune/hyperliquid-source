@@ -299,7 +299,7 @@ def rebuild(args, tmp):
                                      padding=left["padding"]+right["padding"]+len(gap)-len(code),
                                      bytes=len(full), sha256=digest(full)))
     return {"linked-code.bin": image, "linked-text.bin": full,
-            "linked-comparison.json": (json.dumps(e.report, indent=2)+"\n").encode()}
+            "linked-comparison.json": (json.dumps(e.report, indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
