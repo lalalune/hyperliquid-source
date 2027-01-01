@@ -85,7 +85,7 @@ class Re007AdlRankingPacketTest(unittest.TestCase):
             census_path = packet / "census.json"
             census = json.loads(census_path.read_text(encoding="utf-8"))
             census["progress_census"]["re007_rows_0x446c200"] = 1
-            census_path.write_text(json.dumps(census, indent=2) + "\n", encoding="utf-8")
+            census_path.write_text(json.dumps(census, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "zero RE-007 rows naming 0x446c200"):
                 verify.verify_packet(packet, None)
@@ -96,7 +96,7 @@ class Re007AdlRankingPacketTest(unittest.TestCase):
             cases_path = packet / "cases.json"
             cases = json.loads(cases_path.read_text(encoding="utf-8"))
             cases["cases"][0]["status"] = "passed"
-            cases_path.write_text(json.dumps(cases, indent=2) + "\n", encoding="utf-8")
+            cases_path.write_text(json.dumps(cases, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "not_run"):
                 verify.verify_packet(packet, None)
@@ -107,7 +107,7 @@ class Re007AdlRankingPacketTest(unittest.TestCase):
             plan_path = packet / "plan.json"
             plan = json.loads(plan_path.read_text(encoding="utf-8"))
             plan["authorization"]["target_execution"] = "authorized"
-            plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+            plan_path.write_text(json.dumps(plan, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "not_authorized"):
                 verify.verify_packet(packet, None)
@@ -118,7 +118,7 @@ class Re007AdlRankingPacketTest(unittest.TestCase):
             records_path = packet / "records.json"
             records = json.loads(records_path.read_text(encoding="utf-8"))
             records["target"]["expected_sha256"] = "0" * 64
-            records_path.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+            records_path.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             refresh_manifest(packet)
             with self.assertRaisesRegex(verify.VerificationError, "records target digest mismatch"):
                 verify.verify_packet(packet, None)
