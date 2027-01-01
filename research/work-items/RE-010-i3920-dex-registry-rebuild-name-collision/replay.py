@@ -73,5 +73,5 @@ def main():
    run(['rustc',*flags,'-C','opt-level=3','harness.rs','-o','mutant'],cwd=d)
    result=subprocess.run([str(d/'mutant')],capture_output=True,text=True)
    assert result.returncode!=0,f'mutant survived: {a}'
-  print(json.dumps(dict(semantic_mutants_rejected=len(edits),byte_corruption_controls=553,captured_execution=False)))
+  print(json.dumps(dict(semantic_mutants_rejected=len(edits),byte_corruption_controls=553,captured_execution=False), sort_keys=True))
 if __name__=='__main__':main()
