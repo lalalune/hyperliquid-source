@@ -24,6 +24,8 @@ WINDOWS = [
 
 def main():
     for name, start, stop in WINDOWS:
+        if stop <= start:
+            raise ValueError("empty/reversed window %s: %#x..%#x" % (name, start, stop))
         text = subprocess.run(
             ["objdump", "-d", "--start-address=%#x" % start,
              "--stop-address=%#x" % stop, "work/hl-node-115.bin"],
