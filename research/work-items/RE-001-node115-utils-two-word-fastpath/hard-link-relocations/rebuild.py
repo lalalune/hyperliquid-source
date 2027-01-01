@@ -43,7 +43,7 @@ def build():
         Path(tmp, "probe.rs").write_text('fn main() { let _ = std::fs::hard_link("a", "b"); }\n')
         run("rustc", "+1.95.0", "-O", "-Clto=thin", "-Csave-temps",
             "-Ccodegen-units=1", "probe.rs", cwd=tmp)
-        obj, = Path(tmp).glob("probe.std-*.rcgu.o.rcgu.o")
+        obj, = sorted(Path(tmp).glob("probe.std-*.rcgu.o.rcgu.o"))
         data = obj.read_bytes()
         sections = {}
         for line in run("readelf", "-WS", obj).splitlines():
