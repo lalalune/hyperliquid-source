@@ -302,12 +302,12 @@ if "--apply" in sys.argv:
             if r and w["component"] == "dex-registry":
                 w["label"], w["component"] = new_label(r), r["owner"]
                 print("moved %s -> %s: %s" % (w["id"], w["component"], w["label"][:90]))
-        fn.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + ("\n" if raw.endswith("\n") else ""))
+        fn.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + ("\n" if raw.endswith("\n") else ""))
     sys.exit(0)
 doc = {"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "rows": rows}
 path = HERE / "decisions.json"
 if "--write" in sys.argv:
-    path.write_text(json.dumps(doc, indent=1) + "\n")
+    path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     print("wrote decisions.json")
     sys.exit(0)
 pinned = {r["id"]: (r["type"], r["owner"]) for r in json.loads(path.read_text())["rows"]}
