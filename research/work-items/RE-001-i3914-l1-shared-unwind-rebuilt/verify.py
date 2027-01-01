@@ -155,6 +155,8 @@ def exception_table(image, va, size):
         if row[0] + row[1] > size or row[2] >= size:
             raise ValueError("call site outside its function")
         sites.append(row)
+    if at != end:
+        raise ValueError('call-site table length mismatch')
     return dict(type_encoding=types, call_sites=sites,
                 action_and_type_bytes=None if type_end is None else type_end - end)
 
