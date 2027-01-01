@@ -112,7 +112,7 @@ for name,va,refs in [('nested_position',0x45541a0,[0x44d77b2,0x368b25c,0x368b3d5
         compiler_sha256=sha(candidate),target_body_sha256=sha(body),raw_equal=candidate==body,
         calls_memcmp_got=offsets,callers=list(map(hex,refs))))
     blob+=candidate
-for filename,content in [('linked.hex',blob.hex()+'\n'),('records.json',json.dumps(records,indent=2)+'\n')]:
+for filename,content in [('linked.hex',blob.hex()+'\n'),('records.json',json.dumps(records,indent=2, sort_keys=True)+'\n')]:
     if '--write' in sys.argv: (here/filename).write_text(content)
     assert (here/filename).read_text()==content
 assert ops[0x44d77c0].operands[1].imm==0x94
