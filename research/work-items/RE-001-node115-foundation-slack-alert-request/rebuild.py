@@ -78,7 +78,7 @@ def check(image, start, body, fields):
 
 
 def crate(name, digest, into):
-    path = next(CRATES.glob(f'*/{name}.crate'))
+    path = next(sorted(CRATES.glob(f'*/{name}.crate')))
     E.require(hashlib.sha256(path.read_bytes()).hexdigest() == digest, f'{name}: other crate file')
     with tarfile.open(path) as tar:
         tar.extractall(into.parent, filter='data')
@@ -103,7 +103,7 @@ def setup(directory, packet, edit=None):
 def compile_units(directory, units, target):
     """Compile with `units` codegen units for the harness crate and 4 for every dependency."""
     deps = target / 'release/deps'
-    for old in [*deps.glob('*hl_hf_probe*'), *deps.glob('*.rcgu.o')]:
+    for old in [*sorted(deps.glob('*hl_hf_probe*')), *sorted(deps.glob('*.rcgu.o'))]:
         old.unlink(missing_ok=True)
     manifest = directory / 'Cargo.toml'
     text = manifest.read_text().split('[profile.release.package.hl_hf_probe]')[0]
