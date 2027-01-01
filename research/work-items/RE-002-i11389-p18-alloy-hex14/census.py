@@ -32,7 +32,7 @@ census.SEQ = re.compile(r"^_ZN93_\$LT\$rmp_serde\.\.encode\.\.Compound\$LT\$W\$C
 def templates(deps):
     """Like the framework, but over the ThinLTO objects of the alloy_codecs binary that hold the library code."""
     out = {}
-    objects = sorted(p for p in deps.glob(f"*.{CRATE}.*.rcgu.o") if p.read_bytes()[:4] == bytes([127, 69, 76, 70]))
+    objects = sorted(p for p in sorted(deps.glob(f"*.{CRATE}.*.rcgu.o")) if p.read_bytes()[:4] == bytes([127, 69, 76, 70]))
     if not objects:
         raise SystemExit(f"no objects for {CRATE} in {deps}")
     funcs = [f for o in objects for f in census.functions(o.read_bytes())]
