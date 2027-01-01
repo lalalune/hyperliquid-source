@@ -398,7 +398,7 @@ def write_artifacts(bin_data: bytes, funcs: list[tuple[str, bytes, list[dict[str
             ),
         },
     }
-    RECORDS_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    RECORDS_PATH.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def run_negative_controls(bin_data: bytes, bodies: bytes, records: list[dict]) -> int:
