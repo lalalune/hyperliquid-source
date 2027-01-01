@@ -23,6 +23,7 @@ def export_snapshot(image, snapshot):
     for name, bounds in {**verify.BODIES, **verify.SUPPORT}.items():
         begin, end = bounds[:2]
         fs, fe = (begin, end) if name in verify.BODIES else bounds[2:]
+        verify.require(begin < end and fs < fe, "inverted export bounds for " + name)
         for provider, command in [('gnu', ['objdump', '-d', '-Mintel', '--insn-width=15']),
                                   ('llvm', ['llvm-objdump', '-d', '--x86-asm-syntax=intel'])]:
             # Start at the owning FDE, including for small retained caller windows.
