@@ -52,6 +52,8 @@ def parameters(data,a):
 
 
 def _exact_int(value,name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Ring metadata and nonce contents are native integers: a bool
     # spelling aliases 0/1 and a float spelling compares inside the
     # domain checks below, so neither spells the modelled value.
