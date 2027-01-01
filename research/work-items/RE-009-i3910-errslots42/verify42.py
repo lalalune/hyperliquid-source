@@ -217,7 +217,7 @@ def replacements(output, report, previous, path):
               ("previous.json", "prediction.json", "rocks.json", "inputs.sha256", "linked.json")}
     hashes[PREFIX+"placed.bin"] = sha(output)
     hashes[PREFIX+"comparison.json"] = sha(encode(report))
-    path.write_text(json.dumps(dict(windows=windows, data_windows=[], evidence_sha256=hashes), indent=2)+"\n")
+    path.write_text(json.dumps(dict(windows=windows, data_windows=[], evidence_sha256=hashes), indent=2, sort_keys=True)+"\n")
     print("PASS five proposed replacements", sha(path.read_bytes()))
 
 
