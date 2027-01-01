@@ -303,7 +303,7 @@ if __name__ == "__main__":
         print("Two builds identical", len(blob), digest(blob))
         if args.write:
             bodies.write_bytes(blob)
-            census.write_text(json.dumps(doc, indent=1) + "\n")
+            census.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
         saved = json.loads(census.read_text())
         assert blob == bodies.read_bytes() and writers.replay_view(doc) == writers.replay_view(saved)
         verify(node, blob, doc)
