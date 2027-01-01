@@ -307,6 +307,7 @@ def build_delta(records, bodies_sha, census_sha):
         if r["start"] not in REGISTER:
             continue
         check(r["relocation_qualified"], "unqualified")
+        check(bool(r["source_body_sha256"]), "empty source sha")
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
                             label=("core drop_in_place of Vec IntoIter over 56-byte map rows with 96-byte flat pairs (layout stand-ins)"
                                    if r["start"] == SIMPLE else "alloc Vec IntoIter drop over 96-byte nested-map rows with 112-byte flat pairs (layout stand-ins)"),
