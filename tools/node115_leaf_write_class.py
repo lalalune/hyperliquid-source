@@ -107,7 +107,7 @@ def collect(node, out):
 
 def main():
     global ok, ROOT, PACKET, BIN, RECORDS
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--root", default=DEFAULT_ROOT)
     args = ap.parse_args()
     ROOT = args.root
