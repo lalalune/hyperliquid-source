@@ -114,7 +114,7 @@ def control(path):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('folder', type=Path)
     parser.add_argument('base', type=Path)
     parser.add_argument('--write', action='store_true')
