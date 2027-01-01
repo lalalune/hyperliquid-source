@@ -100,6 +100,6 @@ def report(directory):
 
 if __name__=='__main__':
     result=report(Path(sys.argv[1]))
-    Path(sys.argv[2]).write_text(json.dumps(result,indent=2)+'\n')
+    Path(sys.argv[2]).write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     for name,row in result['builds'].items():
         print(name,[(k,v['comparison']['source_bytes'],v['comparison']['result'],len(v['comparison'].get('non_relocation_difference_offsets',[]))) for k,v in row.items()])
