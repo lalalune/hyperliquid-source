@@ -64,7 +64,7 @@ def controls(source, target, start, fields, refs, expected):
 def token_record(t, writer, code, index, windows, ledger):
     start, end = 0x45fbd30, 0x45fc068
     with ledger.open() as f:
-        row, = [r for r in csv.reader(f, delimiter="\t") if r[0] == hex(start)]
+        row, = [r for r in csv.reader(f, delimiter="\t", strict=True) if r[0] == hex(start)]
     require(row[1:4] == [hex(end), "824", ""] and not row[-1], "token ledger")
     require(t.fde[start] == end and t.fde[0x3c43ae0] == 0x3c43de3, "token FDE")
     call = t.read(0x3c43bae, 5)
@@ -100,7 +100,7 @@ def census(blob, meta):
     require(t.fde[START] == END and t.fde[0x465ba50] == 0x465bba8, "FDE extents")
     ledger = ROOT / "research/work-items/RE-001-node115-fde-residual-ledger-s3/residual.tsv"
     with ledger.open() as f:
-        row, = [r for r in csv.reader(f, delimiter="\t") if r[0] == hex(START)]
+        row, = [r for r in csv.reader(f, delimiter="\t", strict=True) if r[0] == hex(START)]
     require(row[1:4] == [hex(END), "1888", ""] and not row[-1], "ledger")
     call = t.read(0x465bb56, 5)
     require(call[0] == 0xe8 and 0x465bb5b + struct.unpack("<i", call[1:])[0] == START, "caller")
