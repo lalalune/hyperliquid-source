@@ -234,13 +234,13 @@ def build(ledger, crate, jobs, after=None):
     if after:
         after(out / TRIPLE, name, note)
     for pattern in ('*.o', '*.bc'):
-        for path in (out / TRIPLE).rglob(pattern):
+        for path in sorted((out / TRIPLE).rglob(pattern)):
             path.unlink()
     # Cargo names crates inside a workspace by relative path, so two harnesses can share a name in
     # this target directory. Forget them after each build; only outside crates are reused.
-    for manifest in crate.rglob('Cargo.toml'):
+    for manifest in sorted(crate.rglob('Cargo.toml')):
         package = re.search(r'^\[package\][^\[]*?^name\s*=\s*"([^"]+)"', manifest.read_text(), re.M | re.S)
-        for folder in out.rglob(f'.fingerprint/{package[1]}-*') if package else ():
+        for folder in sorted(out.rglob(f'.fingerprint/{package[1]}-*')) if package else ():
             shutil.rmtree(folder)
     return result
 
