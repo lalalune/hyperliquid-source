@@ -1,5 +1,9 @@
 #!/bin/bash
 set -euo pipefail
+if [ "$#" -ne 0 ]; then
+    echo "usage: $0 " >&2
+    exit 2
+fi
 tmp=$(bash research/work-items/RE-001-agent-defer-3be8210/build.sh)
 echo "$tmp"
 main="$tmp/slot/probe/src/main.rs"
