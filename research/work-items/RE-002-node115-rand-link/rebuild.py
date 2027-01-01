@@ -71,7 +71,7 @@ def sources(e, args):
     for u in (A, B, C, G, O, T):
         prefix = {O: "osonly", T: "threadonly"}.get(u, "randguard")
         crate = "rand_core" if u in (O, T) else u.split("-")[0]
-        f, = d.glob(f"{prefix}-*.{crate}-*-cgu.0.rcgu.o.rcgu.o")
+        f, = sorted(d.glob(f"{prefix}-*.{crate}-*-cgu.0.rcgu.o.rcgu.o"))
         obj = e.objects[u] = db.Object(f.read_bytes())
         for s, _, i, v in obj.syms:
             if i and i < len(obj.names) and s:
