@@ -58,7 +58,7 @@ def build():
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, CARGO_TARGET_DIR=tmp + "/target", CARGO_HOME=tmp + "/home", RUSTFLAGS="", CARGO_INCREMENTAL="0")
         subprocess.run(BUILD, cwd=HERE / "harness", env=env, check=True, capture_output=True)
-        obj, = Path(tmp, "target/release/deps").glob("*.o")
+        obj, = sorted(Path(tmp, "target/release/deps").glob("*.o"))
         b = obj.read_bytes()
     off, count = u("<Q", b, 40)[0], u("<H", b, 60)[0]
     secs = [u("<IIQQQQIIQQ", b, off + i * 64) for i in range(count)]
