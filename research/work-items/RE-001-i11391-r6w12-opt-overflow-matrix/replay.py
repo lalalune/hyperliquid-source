@@ -117,6 +117,6 @@ text='\n'.join(lines)+'\n'
 if '--write' in sys.argv: (HERE/'matched-disassembly.txt').write_text(text)
 else: assert (HERE/'matched-disassembly.txt').read_text()==text
 for name,data in [('measurements.json',result),('raw-bodies.json',raw)]:
-    text=json.dumps(data,indent=2)+'\n'
+    text=json.dumps(data,indent=2, sort_keys=True)+'\n'
     if '--write' in sys.argv: (HERE/name).write_text(text)
     else: assert (HERE/name).read_text()==text, name+' drift'
