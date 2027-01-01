@@ -52,6 +52,8 @@ def load_target():
 
 
 def va_bytes(data, va, n):
+    if n < 0:
+        raise ValueError("negative read length")
     phoff, = struct.unpack_from('<Q', data, 32)
     phentsize, phnum = struct.unpack_from('<HH', data, 54)
     for i in range(phnum):
