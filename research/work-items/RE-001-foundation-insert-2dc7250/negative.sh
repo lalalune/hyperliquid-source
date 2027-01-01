@@ -1,5 +1,9 @@
 #!/bin/bash
 set -eu
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 p=$(dirname "$0")
 src="$p/../RE-001-node115-foundation-l1map-insert-calls/src/l1_map"
 mkdir -p "$1/base/src/l1_map"
