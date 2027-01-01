@@ -54,6 +54,8 @@ def scan_qwords(data, target):
 
 
 def scan_rela(data, off, size, target):
+    if off < 0 or size < 0 or size % 24 or off + size > len(data):
+        raise ValueError("rela extent")
     out = []
     for i in range(off, off + size, 24):
         r_off, r_info, r_add = struct.unpack_from("<QQq", data, i)
