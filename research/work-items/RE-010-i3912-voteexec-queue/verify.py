@@ -393,7 +393,7 @@ def main():
         require(args.archive is not None and args.negative is not None, "supply both release archives")
         for name, blob in extract(args.archive).items():
             (HERE / name).write_bytes(blob)
-        (HERE / "negative.json").write_text(json.dumps(negative(args.negative), indent=2) + "\n")
+        (HERE / "negative.json").write_text(json.dumps(negative(args.negative), indent=2, sort_keys=True) + "\n")
     stored = {name: (HERE / name).read_bytes() for name in OBJECTS}
     if args.archive is not None:
         require(extract(args.archive) == stored, "release object drift")
@@ -410,7 +410,7 @@ def main():
         output.write_text(json.dumps(proof, sort_keys=True, indent=2) + "\n")
     require(proof == json.loads(output.read_text()), "saved comparison drift")
     if args.candidate is not None:
-        args.candidate.write_text(json.dumps(candidate(proof), separators=(",", ":")) + "\n")
+        args.candidate.write_text(json.dumps(candidate(proof), separators=(",", ":"), sort_keys=True) + "\n")
     print("target", dispatch.SHA)
     print("0x561b850", proof["records"][0]["comparison"])
     print("unwind fields equal", unwind.FIELDS)
