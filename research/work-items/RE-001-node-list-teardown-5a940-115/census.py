@@ -24,7 +24,14 @@ EXPECTED = {
 EXPECTED_RELOCS = {0x5D5A940: []}
 
 
+def validate_tables(targets, expected, relocs):
+    if set(expected) != set(targets) or set(relocs) != set(targets):
+        raise ValueError('census tables disagree with targets')
+    return list(targets)
+
+
 def main() -> None:
+    validate_tables(TARGETS, EXPECTED, EXPECTED_RELOCS)
     data = open(BIN, "rb").read()
     ok = True
     for target in TARGETS:
