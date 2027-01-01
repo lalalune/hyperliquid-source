@@ -118,7 +118,7 @@ def main():
     objects = json.loads((HERE / "objects.json").read_bytes())
     if args.rebuild:
         import build
-        fresh = json.loads(json.dumps(build.rebuild(), default=bytes.hex))
+        fresh = json.loads(json.dumps(build.rebuild(), default=bytes.hex, sort_keys=True))
         check(fresh == objects, "compiler output drift")
     result = report(image, objects)
     check(result == json.loads((HERE / "records.json").read_bytes()), "call or helper drift")
