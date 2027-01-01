@@ -865,7 +865,7 @@ def generate(out):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1], allow_abbrev=False)
     ap.add_argument("--out", required=True, type=pathlib.Path)
     args = ap.parse_args(argv)
     try:
