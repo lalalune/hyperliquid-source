@@ -129,7 +129,7 @@ class RingSpansTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             out=Path(d)/'packet'
             subprocess.run([sys.executable,str(ROOT/'tools/node115_ring_spans.py'),'--out',str(out)],check=True)
-            for p in PACKET.iterdir():
+            for p in sorted(PACKET.iterdir()):
                 self.assertEqual(p.read_bytes(),(out/p.name).read_bytes(),p.name)
             subprocess.run([sys.executable,str(out/'verify.py')],check=True,capture_output=True)
             with (out/'records.json').open('ab') as f: f.write(b' ')
