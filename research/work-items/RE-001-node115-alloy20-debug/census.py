@@ -139,6 +139,8 @@ def build_delta(records, bodies_sha, census_sha):
     for i, (a,r) in enumerate(zip(SITES, records, strict=True)):
         n, dep, label, _ = SITES[a]
         require(a == r["start"] and r["comparison"]["relocation_qualified"], "entry")
+        if r.get("end") != a + n:
+            raise ValueError("record end mismatch for %#x: %r != %#x" % (a, r.get("end"), a + n))
         if a in REGISTERED_ELSEWHERE:
             continue
         windows.append(dict(id=WINDOW_PREFIX+f"{a:x}", target="node115", component="foundation",
