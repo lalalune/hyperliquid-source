@@ -64,6 +64,8 @@ def build_delta(records, bodies_sha, census_sha):
     src, doc = packet + "bodies.bin", packet + "census.json"
     windows = []
     for i, row in enumerate(records):
+        if row["source_offset"] < 0:
+            raise ValueError('negative source_offset in window record')
         start = row["start"]
         windows.append(dict(
             id=WINDOW_PREFIX + f"{start:x}", target="node115", component="foundation",
