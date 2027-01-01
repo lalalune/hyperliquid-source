@@ -281,7 +281,7 @@ def main():
             records.append(record)
             blob.extend(raw)
         source.write_bytes(blob)
-        evidence.write_text(json.dumps(dict(target_sha256=v.SHA, records=records), indent=2)+'\n')
+        evidence.write_text(json.dumps(dict(target_sha256=v.SHA, records=records), indent=2, sort_keys=True)+'\n')
     doc = json.loads(evidence.read_bytes())
     assert doc['target_sha256'] == v.SHA
     blob = source.read_bytes()
@@ -300,7 +300,7 @@ def main():
         controls(node, slots, record, raw)
     assert len(blob) == pos and (args.write or not inputs)
     if args.candidate:
-        args.candidate.write_text(json.dumps(candidate(doc['records']), indent=2)+'\n')
+        args.candidate.write_text(json.dumps(candidate(doc['records']), indent=2, sort_keys=True)+'\n')
 
 
 if __name__ == '__main__':
