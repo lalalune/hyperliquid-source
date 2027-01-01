@@ -1,6 +1,10 @@
 #!/bin/bash
 # Static Rust probes. Never run the linked outputs.
 set -eu
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != negative ]; }; then
+    echo "usage: $0 <arg1> [negative]" >&2
+    exit 2
+fi
 packet=$(dirname "$0")
 p=research/work-items
 src="$p/RE-001-node115-foundation-l1map-insert-calls/src/l1_map"
