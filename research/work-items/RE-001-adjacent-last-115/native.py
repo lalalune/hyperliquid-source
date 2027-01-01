@@ -97,7 +97,7 @@ def stimuli():
 def corpus(im):
  inputs=[];expected=[];seen=set();write_rows=0
  for row in stimuli():
-  result,trace,writes=evaluate(im,row);inputs.append(row+'\n');expected.append(json.dumps(result,separators=(',',':'))+'\n');seen|=trace;write_rows+=bool(writes)
+  result,trace,writes=evaluate(im,row);inputs.append(row+'\n');expected.append(json.dumps(result,separators=(',',':'), sort_keys=True)+'\n');seen|=trace;write_rows+=bool(writes)
  return ''.join(inputs).encode(),''.join(expected).encode(),seen,write_rows
 if __name__=='__main__':
  im=Image()
