@@ -36,7 +36,7 @@ def build(scratch, archive, provenance, socket, libc):
     # Both pinned releases select these cfgs on modern Linux rustc. Neither compiler
     # nor rustc source is taken from the captured node.
     label = f"socket2-{socket}-libc-build"
-    commands = json.loads(base64.b64decode(archive["source-build/commands.json"]["base64"]))
+    commands = json.loads(base64.b64decode(archive["source-build/commands.json"]["base64"], validate=True))
     earlier = next(row["argv"] for row in commands if row["label"] == label)
     cfg = [part for i, flag in enumerate(earlier) if flag == "--cfg"
            for part in (flag, earlier[i + 1])]
