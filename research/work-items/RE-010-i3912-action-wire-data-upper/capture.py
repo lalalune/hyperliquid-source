@@ -33,7 +33,7 @@ def ar(path):
 def objects(paths):
     for p in paths:
         p = Path(p)
-        fs = sorted(q for q in p.rglob("*") if q.suffix in (".o", ".rlib", ".a")) if p.is_dir() else [p]
+        fs = sorted(q for q in sorted(p.rglob("*")) if q.suffix in (".o", ".rlib", ".a")) if p.is_dir() else [p]
         for f in fs:
             if ".no-opt." in f.name or ".thin-lto-after" in f.name: continue
             b = f.read_bytes()
@@ -91,7 +91,7 @@ def main(name, paths):
     got = sorted(t for t in want if any(a <= t < a + r["size"] for a, r in out.items()))
     json.dump(dict(name=name, owners=own, objects=out), open(CAPS/f"{name}.json", "w"))
     prev = set()
-    for f in CAPS.glob("*.json"):
+    for f in sorted(CAPS.glob("*.json")):
         if f.stem != name:
             for r in json.load(open(f))["objects"].values(): prev |= {t for t in want if r["start"] <= t < r["start"] + r["size"]}
     new = [t for t in got if t not in prev]
