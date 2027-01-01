@@ -27,6 +27,8 @@ TARGETS = (0x5EEB400, 0x5EEB430, 0x5F12A10, 0x5F12A20)
 
 
 def scan_branch(text, opcode, target):
+    if opcode not in (0xE8, 0xE9):
+        raise ValueError('not a direct branch opcode: %#x' % opcode)
     hits = []
     start = 0
     while True:
