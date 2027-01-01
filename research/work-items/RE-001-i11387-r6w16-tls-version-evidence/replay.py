@@ -112,7 +112,7 @@ report={'target_sha256':TARGET,'scope':'selected retained compiler bodies, no ne
                           'tokio-native-tls':'0.3.1 is a compatible candidate for selected bodies, exact version unresolved'},
         'summary':{'bodies':len(rows),'qualified':sum(r['qualified'] for r in rows),'raw_equal':sum(r['raw_equal_bytes']==r['length'] for r in rows),
                    'unmatched':sum(not r['qualified'] for r in rows),'location_records':len(locations)}}
-outputs={'measurements.json':json.dumps(report,indent=2)+'\n','residuals.txt':'\n'.join(raw)+'\n'}
+outputs={'measurements.json':json.dumps(report,indent=2, sort_keys=True)+'\n','residuals.txt':'\n'.join(raw)+'\n'}
 for name,content in outputs.items():
     if '--write' in sys.argv: (HERE/name).write_text(content)
     else: assert (HERE/name).read_text()==content, 'changed '+name
