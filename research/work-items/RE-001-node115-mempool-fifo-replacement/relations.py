@@ -21,6 +21,8 @@ def operands(data):
             'map_offset': read(data, 0x2cacdcd)}
 
 def projected(queue, rows, key, value, limit, o):
+    if limit < 0:
+        raise ValueError("negative FIFO limit %r" % (limit,))
     queue, rows = list(queue), dict(rows)
     events = []
     occupied = 1 if key in rows else 0
