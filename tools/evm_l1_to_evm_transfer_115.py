@@ -2100,7 +2100,7 @@ UNREACHED_WHY = {
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--scale", type=float, default=1.0, help="case count multiplier (default 1.0 = 20,000 cases)")
     a = ap.parse_args(argv)
