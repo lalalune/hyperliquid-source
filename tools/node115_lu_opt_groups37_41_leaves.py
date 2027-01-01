@@ -16,6 +16,25 @@ Group 36 (opt/tcache) is explicitly NOT claimed here: packet #261
 question wrongly named as the next group. The verifier fails if any claimed
 window overlaps that window.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import glob
 import hashlib
 import json
@@ -193,7 +212,7 @@ def _range_num(x):
     # bounds (True, 4096.9, None) entered the range list and could
     # compare as plausible ranges in the disjointness check.
     if type(x) is str:
-        return int(x, 16)
+        return _strict_int_base16(x)
     if type(x) is int:
         return x
     raise ValueError("range bound requires exact int or hex str")
@@ -216,7 +235,7 @@ def collect_ranges(obj, out):
                             out.append((_range_num(r[0]), _range_num(r[1])))
                         else:
                             a, b = r.split("..")
-                            out.append((int(a, 16), int(b, 16)))
+                            out.append((_strict_int_base16(a), _strict_int_base16(b)))
                     elif "start" in e and "end" in e:
                         out.append((_range_num(e["start"]),
                                     _range_num(e["end"])))
@@ -288,7 +307,7 @@ def main():
     for e in exhibits:
         name = e["name"]
         a, b = e["range"].split("..")
-        start, end = int(a, 16), int(b, 16)
+        start, end = _strict_int_base16(a), _strict_int_base16(b)
         ok(e["start"] == start and e["end"] == end,
            "%s decimal start/end mismatch" % name)
         ok(e["size"] == end - start, "%s size mismatch" % name)
@@ -308,7 +327,7 @@ def main():
         ok(regen == stored, "%s objdump regeneration differs" % name)
         ok(fde_starts.get(start) == end, "%s FDE end mismatch" % name)
         leaf = leaves[name]
-        node = int(leaf["node"], 16)
+        node = _strict_int_base16(leaf["node"])
         ok(rel.get(node + 0x20) == start, "%s node+0x20 slot mismatch" % name)
         nameva = rel.get(node + 0x08)
         ok(nameva is not None, "%s node+0x08 slot missing" % name)
@@ -342,7 +361,7 @@ def main():
         for l in strict:
             m = re.search(r"\t(jmp|je|jne|jae|jb|ja|jbe|jge|jl|jle|jg|js|jns|jo|jno|jp|jnp)\s+([0-9a-f]+)", l)
             if m:
-                jmps.append(int(m.group(2), 16))
+                jmps.append(_strict_int_base16(m.group(2)))
         ok(all(start <= t < end for t in jmps),
            "%s jump target outside FDE" % name)
         ok(leaf["direct_e8_entries"] == 0, "%s direct entries not 0" % name)
@@ -375,7 +394,7 @@ def main():
 
     # whole-.text raw E8 census: 0 direct entries per handler
     text_off, text_size, text_va = 0x1418300, 0x4FD7700, 0x1419300
-    handlers = {int(e["range"].split("..")[0], 16) for e in exhibits}
+    handlers = {_strict_int_base16(e["range"].split("..")[0]) for e in exhibits}
     hits = {h: 0 for h in handlers}
     for i in range(text_size - 5):
         if data[text_off + i] == 0xE8:
@@ -391,7 +410,7 @@ def main():
     mine = []
     for e in exhibits:
         a, b = e["range"].split("..")
-        mine.append((int(a, 16), int(b, 16)))
+        mine.append((_strict_int_base16(a), _strict_int_base16(b)))
     for a, b in mine:
         for p, q in priors:
             ok(not (a < q and p < b),
