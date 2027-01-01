@@ -145,6 +145,7 @@ def check(path):
 def build_delta(records, bodies_sha, census_sha):
     ev, src = REL + "/census.json", REL + "/bodies.bin"
     r, = records
+    if not bodies_sha: raise ValueError("empty bodies sha")
     w = dict(id=WINDOW_PREFIX+"4683bb0", target="node115", component="staking",
              start=START,end=END,label="StakingLink MessagePack visit_enum over UnitVariantAccess",
              source_kind="Rust 1.95.0 ThinLTO, serde 1.0.229 and rmp-serde 1.3.0",
