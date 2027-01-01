@@ -144,7 +144,7 @@ def main():
     row = dict(old, prior_candidate=old, evidence=str(P/"records.json"), relocations=None,
                source=dict(old["source"], path=str(P/"placed.bin"), body_sha256=sha(placed)),
                source_kind="Rust 1.95.0 Rayon fold placed from disjoint callers and Location references")
-    candidate = (json.dumps(dict(schema_version=1, windows=[row]), indent=2)+"\n").encode()
+    candidate = (json.dumps(dict(schema_version=1, windows=[row]), indent=2, sort_keys=True)+"\n").encode()
     for name, output in [("placed.bin", placed), ("placed-candidates.json", candidate)]:
         if sys.argv[1:] == ["--write"]:
             (P/name).write_bytes(output)
