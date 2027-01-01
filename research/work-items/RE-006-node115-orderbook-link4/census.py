@@ -206,8 +206,8 @@ def generate():
         'windows': windows, 'relocations': relocs, 'records': records,
     }
     (HERE / 'bodies.bin').write_bytes(bytes(bodies))
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
-    print('GENERATED', json.dumps(doc['summary']))
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
+    print('GENERATED', json.dumps(doc['summary'], sort_keys=True))
 
 
 def verify(rebuild=False, doc=None, bodies=None, quiet=False):
