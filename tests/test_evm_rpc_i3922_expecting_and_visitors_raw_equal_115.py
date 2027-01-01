@@ -139,7 +139,7 @@ class TestEvmRpcI3922ExpectingAndVisitorsRawEqual115(unittest.TestCase):
             reg["windows"][by_id[wid]] = promoted
 
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=True) as tmp:
-            json.dump(reg, tmp)
+            json.dump(reg, tmp, sort_keys=True)
             tmp.flush()
             proc = subprocess.run(
                 [sys.executable, "-B", "-O", str(PACKET / "rebuild.py"), "--check", "--registry", tmp.name],
