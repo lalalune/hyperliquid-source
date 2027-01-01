@@ -29,11 +29,15 @@ SITES = {
 
 
 def build_delta(records, bodies_sha, census_sha):
+    _seen=set()
     prefix = "research/work-items/" + HERE.name + "/"
     src, doc = prefix + "bodies.bin", prefix + "census.json"
     windows = []
     for i, r in enumerate(records):
         start = r["start"]
+        if start in _seen:
+            raise ValueError('duplicate record start: %#x' % start)
+        _seen.add(start)
         label = "L1Map sequence visitor for tagged key and nested ring/tree, " + SITES[start][2]
         windows.append(dict(
             id=WINDOW_PREFIX + f"{start:x}", target="node115", component="foundation",
