@@ -48,7 +48,7 @@ def main():
         began, notes = time.time(), []
         work_before = {}
         if (tree / "work").is_dir():
-            for q in (tree / "work").rglob("*.o"):
+            for q in sorted((tree / "work").rglob("*.o")):
                 try:
                     st = q.stat()
                 except OSError:
