@@ -72,7 +72,7 @@ assert paths[0].start() == int(fact["evidence"]["file_offset"], 16)
 assert b"z_forks/blake3/" not in raw
 print("vendor paths", *(hex(m.start()) for m in paths))
 
-objpath, = objects.glob("expand.expand.*.rcgu.o")
+objpath, = sorted(objects.glob("expand.expand.*.rcgu.o"))
 obj = ELFFile(BytesIO(objpath.read_bytes()))
 fn, = [s for s in obj.iter_sections() if s.name.startswith(".text._ZN6expand6expand17")]
 source = fn.data()
@@ -124,7 +124,7 @@ jump = section_bytes(sec(".plt"), plt, 6)
 assert jump[:2] == b"\xff\x25" and plt + 6 + struct.unpack_from("<i", jump, 2)[0] == slots["_Unwind_Resume"]
 
 constants = {}
-for path in objects.glob("expand.blake3-*.rcgu.o"):
+for path in sorted(objects.glob("expand.blake3-*.rcgu.o")):
     unit = ELFFile(BytesIO(path.read_bytes()))
     for sym in unit.get_section_by_name(".symtab").iter_symbols():
         if sym.name.startswith("anon.") and sym["st_size"] == 32:
