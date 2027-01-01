@@ -343,7 +343,7 @@ def capture(t, target, base, signed):
                raw_equal_bytes=u['raw_equal_bytes']+d['raw_equal_bytes'], windows=[u, d],
                unregistered_helpers=list(helpers.values()), key_tables=tables,
                controls=[d_control, u_control])
-    return user+dest, json.dumps(doc, indent=2).encode() + b'\n'
+    return user+dest, json.dumps(doc, indent=2, sort_keys=True).encode() + b'\n'
 
 
 if __name__ == '__main__':
