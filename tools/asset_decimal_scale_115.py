@@ -500,6 +500,8 @@ def check_stream(harness, cases, rows=None, every=0):
 
 
 def first_failure(harness, cases):
+    if cases is not None and type(cases) is not list:
+        raise TypeError('record is not a list of rows')
     if type(cases) in (str, bytes, bytearray, dict):
         raise ValueError('first failure requires exact cases')
     for case in cases:
