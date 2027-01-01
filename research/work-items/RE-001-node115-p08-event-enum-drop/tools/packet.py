@@ -85,7 +85,7 @@ def write(packet, cfg, objects, libs):
                          resolution=res))
     need(rows, "no function matched")
     (packet / "bodies.bin").write_bytes(blob)
-    (packet / "records.json").write_text(json.dumps(dict(target_sha256=TARGET, captured_binary_executed=False, records=rows), indent=1) + "\n")
+    (packet / "records.json").write_text(json.dumps(dict(target_sha256=TARGET, captured_binary_executed=False, records=rows), indent=1, sort_keys=True) + "\n")
     rel = packet.relative_to(ROOT).as_posix(); wins = []
     for i, r in enumerate(rows):
         n = r["end"] - r["start"]
@@ -99,13 +99,13 @@ def write(packet, cfg, objects, libs):
         if r["relocations"]:
             w["relocations"] = dict(path=rel + "/records.json", pointer=["records", i, "relocations"])
         wins.append(w)
-    shard = ROOT / cfg["shard"]; shard.write_text(json.dumps(dict(schema_version=1, windows=wins), separators=(",", ":")) + "\n")
+    shard = ROOT / cfg["shard"]; shard.write_text(json.dumps(dict(schema_version=1, windows=wins), separators=(",", ":"), sort_keys=True) + "\n")
     reg = ROOT / "research/byte-windows.json"; d = json.loads(reg.read_text())
     if cfg["shard"] not in d["shards"]:
         d["shards"].append(cfg["shard"])
     for f in ("bodies.bin", "records.json"):
         d["evidence_sha256"][rel + "/" + f] = sha((packet / f).read_bytes())
-    reg.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n")
+    reg.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     print("wrote", len(rows), "windows; matched but not taken:", [hex(x) for x in skipped])
 
 
