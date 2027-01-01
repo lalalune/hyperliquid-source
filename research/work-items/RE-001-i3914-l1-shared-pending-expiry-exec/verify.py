@@ -202,6 +202,7 @@ def capacity_of(mask):
 
 def table_model(hashes, buckets):
     """Control bytes and index slots after inserting hashes[i] in order into a fresh table."""
+    require(buckets >= 4 and buckets & (buckets - 1) == 0, 'bucket count not a power of two')
     mask = buckets - 1
     ctrl = [0xFF] * (buckets + 16)
     slots = {}
