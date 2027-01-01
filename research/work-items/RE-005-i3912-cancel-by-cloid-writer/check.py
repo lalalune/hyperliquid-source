@@ -301,5 +301,5 @@ if __name__ == "__main__":
     if args.bind:
         require(len(set(p.resolve() for p in args.objects)) == 2, "distinct build directories")
         record = binding(read, builds)
-        (HERE/"binding.json").write_text(json.dumps(record, indent=2)+"\n")
+        (HERE/"binding.json").write_text(json.dumps(record, indent=2, sort_keys=True)+"\n")
         (HERE/"payload.hex").write_text(builds[0]["CancelByCloid"]["caller"]+"\n")
