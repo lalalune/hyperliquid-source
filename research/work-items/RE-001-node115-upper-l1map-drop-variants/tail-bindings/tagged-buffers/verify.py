@@ -45,7 +45,7 @@ def compile_drops():
                         "-C", "opt-level=3", "-C", "overflow-checks=true", "-C", "lto=thin",
                         "-C", "codegen-units=1", "-C", "save-temps", "--out-dir", tmp,
                         str(here / "probe.rs")], check=True)
-        obj, = Path(tmp).glob("probe.probe.*.rcgu.o")
+        obj, = sorted(Path(tmp).glob("probe.probe.*.rcgu.o"))
         return extract(obj, "drop_in_place.*probe[.][.]")
 
 
