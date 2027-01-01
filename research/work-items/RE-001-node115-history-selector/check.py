@@ -147,7 +147,7 @@ if __name__ == "__main__":
     code, row, helper = build_result(a)
     assert (code, row, helper) == build_result(b)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        entries = [r for r in csv.reader(f, delimiter="\t") if r[0] == hex(VA)]
+        entries = [r for r in csv.reader(f, delimiter="\t", strict=True) if r[0] == hex(VA)]
     assert entries == [[hex(VA), hex(row["end"]), "561", "", "33168", ""]]
     doc = dict(target_sha256=u.SHA256, context=context(), row=row, search=helper,
                map_sha256=bp.digest(Path("src/node115-base/src/l1_map.rs").read_bytes()),
