@@ -19,7 +19,7 @@ def objects(objdir, crate):
 
 def attribution(symbol, plan, text):
     """The map reader is base code whatever its row type; library code keeps its dependency tag."""
-    if re.match(r"<+" + plan["crate"] + r"::l1::Rows<.* as serde_core::de::Visitor>::visit_(map|seq)", symbol):
+    if re.match(r"<+" + plan["crate"] + r"::l1::Rows<.* as serde_core::de::Visitor>::visit_(map|seq)(?![A-Za-z0-9_])", symbol):
         return "foundation", None
     head = re.sub(r"^[<&]*(mut )?", "", symbol)
     for prefix, dep in (("core::", "rust-core"), ("alloc::", "rust-alloc"), ("std::", "rust-std")):
