@@ -184,7 +184,7 @@ def main():
     print(log, end="")
     files = {
         HERE / "placed.bin": placed,
-        HERE / "records.json": (json.dumps(doc, indent=2) + "\n").encode(),
+        HERE / "records.json": (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode(),
         HERE / "offline.log": log.encode(),
     }
     for path, data in files.items():
