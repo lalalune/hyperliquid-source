@@ -112,7 +112,7 @@ def check(t):
               f"{r['raw_equal_bytes']} raw-equal, {len(r['relocations'])} relocations")
         for d in r["destinations"]:
             print("   ", " ".join(f"{k}={v}" for k, v in d.items()))
-    print("CHECK OK:", json.dumps(old["total"]))
+    print("CHECK OK:", json.dumps(old["total"], sort_keys=True))
     return old, blob
 
 
@@ -152,7 +152,7 @@ def rebuild(t, write=False):
     fp.check(outs[0][1] == outs[1][1], "two builds differ")
     doc = document(*outs[0])
     if write:
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
         (HERE / "bodies.bin").write_bytes(outs[0][1])
     old = json.loads((HERE / "records.json").read_text())
     for recs, blob in outs:
