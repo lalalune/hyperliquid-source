@@ -20,6 +20,7 @@ class View:
    mid=(lo+hi)//2;start=addr+struct.unpack_from('<i',self.b,off+12+mid*8)[0]
    if start<=va:lo=mid+1
    else:hi=mid
+  if lo==0:raise ValueError(hex(va))
   start,fde=struct.unpack_from('<ii',self.b,off+12+(lo-1)*8);start+=addr;fde+=addr
   f=self.offset(fde);begin,size=struct.unpack_from('<iI',self.b,f+8);assert fde+8+begin==start and start<=va<start+size
   return start,start+size
