@@ -323,7 +323,7 @@ if __name__ == '__main__':
         need(extract(args.objects/'second') == obj, 'trial builds disagree')
         print('two compiler sections agree', obj['source_body_sha256'])
         if args.write:
-            path.write_text(json.dumps(obj, indent=2)+'\n')
+            path.write_text(json.dumps(obj, indent=2, sort_keys=True)+'\n')
         need(json.loads(path.read_bytes()) == obj, 'compiler object drift')
     else:
         obj = json.loads(path.read_bytes())
