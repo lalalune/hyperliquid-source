@@ -75,7 +75,7 @@ def main():
               f"{len(row['candidates'])} compatible symbols")
     shared["check_controls"](image, build, [dict(start=hex(rows[0]["start"]), candidates=rows[0]["candidates"],
                                                 size=rows[0]["end"] - rows[0]["start"])])
-    encoded = json.dumps(dict(target_sha256=SHA256, records=rows), indent=2) + "\n"
+    encoded = json.dumps(dict(target_sha256=SHA256, records=rows), indent=2, sort_keys=True) + "\n"
     for filename, content in [("records.json", encoded), ("rebuilt.hex", code.hex() + "\n")]:
         path = HERE / filename
         if args.save:
