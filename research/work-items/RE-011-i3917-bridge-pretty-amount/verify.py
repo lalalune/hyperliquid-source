@@ -14,6 +14,16 @@ PRIOR = HERE.parent / 'RE-001-node115-list-writers'
 sys.path.insert(0, str(HERE.parent / 'RE-011-i3917-bridge-json-release'))
 import release as audit
 
+def _strict_object_pairs_263_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 VA = 0x5afebd0
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 need = audit.need
@@ -82,21 +92,21 @@ def main():
     target = audit.uc.load_target()
     need(sha256(target.data).hexdigest() == SHA, 'target')
     image = audit.engine.Image()
-    prior, = [r for r in json.loads((PRIOR / 'census.json').read_text())['records'] if r['start'] == VA]
+    prior, = [r for r in json.loads((PRIOR / 'census.json').read_text(), object_pairs_hook=_strict_object_pairs_263_2304)['records'] if r['start'] == VA]
     lock = (PRIOR / 'fields/Cargo.lock').read_text()
     need(lock.replace('name = "serde_json"\nversion = "1.0.154"',
                       'name = "serde_json"\nversion = "1.0.152"') == (HERE / 'used.lock').read_text(), 'lock')
     if args.capture:
         with gzip.open(args.capture) as stream:
-            row, = json.load(stream)['found'][hex(VA)]
+            row, = json.load(stream, object_pairs_hook=_strict_object_pairs_263_2304)['found'][hex(VA)]
     else:
         need(not args.write, 'capture required')
-        row = json.loads(path.read_text())['compiled']
+        row = json.loads(path.read_text(), object_pairs_hook=_strict_object_pairs_263_2304)['compiled']
     result = check(row, prior, image, target)
     doc = dict(target=SHA, start=hex(VA), compiled=row, result=result)
     if args.write:
         path.write_text(json.dumps(doc, indent=2) + '\n')
-    expected = json.loads(path.read_text())
+    expected = json.loads(path.read_text(), object_pairs_hook=_strict_object_pairs_263_2304)
     need(stable(row) == stable(expected['compiled']), 'objects changed')
     need(dict(doc, compiled=expected['compiled']) == expected, 'record changed')
     print('RE-011 #3917 #115', SHA)
