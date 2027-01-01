@@ -233,6 +233,8 @@ def main(argv=None):
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     expected = (PACKET / 'evidence.json').read_bytes() if args.check else None
     # --check must not rewrite the packet it is checking: with the
     # default --out that is the committed evidence.json itself, so
