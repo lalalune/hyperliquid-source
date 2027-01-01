@@ -28,6 +28,8 @@ FUNCTIONS = {
 
 def main() -> None:
     for name, (start, end) in FUNCTIONS.items():
+        if name != '%x' % start:
+            raise ValueError('function name %r does not match start %#x' % (name, start))
         out = subprocess.run(
             ["objdump", "-d",
              f"--start-address={start:#x}", f"--stop-address={end:#x}",
