@@ -46,6 +46,16 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(PACKET))
 from export_excerpts import WINDOWS  # noqa: E402
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 FAILURES = []
 
 
@@ -105,7 +115,7 @@ def read_cstr(addr):
 
 
 def check_digest():
-    artifacts = json.load(open(ROOT / "provenance" / "artifacts.json"))
+    artifacts = json.load(open(ROOT / "provenance" / "artifacts.json"), object_pairs_hook=_strict_object_pairs_262_2234)
     entry = None
     for f in artifacts["files"]:
         if f["path"] == "artifacts/node/115/hl-node":
@@ -293,7 +303,7 @@ def check_census():
 def check_model_constants():
     sys.path.insert(0, str(ROOT / "tools"))
     import serializer_115 as m
-    records = json.load(open(PACKET / "records.json"))
+    records = json.load(open(PACKET / "records.json"), object_pairs_hook=_strict_object_pairs_262_2234)
     ok = True
     detail = []
     verified = 0
