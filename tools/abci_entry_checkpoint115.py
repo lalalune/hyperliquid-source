@@ -704,7 +704,7 @@ def generate(data):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--historical', type=Path, help='optional separately authenticated historical capture')
     args = parser.parse_args(argv)
