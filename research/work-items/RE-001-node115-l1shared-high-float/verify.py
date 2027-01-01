@@ -132,7 +132,7 @@ if __name__ == "__main__":
     print(hex(START), data["comparison"])
     for name, row in data["witnesses"].items():
         print(name, hex(row["target"]), row["comparison"]["equal_non_relocation_bytes"])
-    for filename, payload in [("records.json", (json.dumps(data, indent=2)+"\n").encode()),
+    for filename, payload in [("records.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()),
                               ("body.bin", body)]:
         path = HERE / filename
         if sys.argv[1:] == ["--write"]:
