@@ -180,7 +180,7 @@ def harness_summary(doc):
             'function_bodies': b['functions'], 'typed_functions': b['typed_functions'],
             'aliases': len(b['aliases']), 'constants': len(b['constant_digests']),
             'function_digests_sha256': sha(json.dumps(b['function_digests'], sort_keys=True).encode()),
-            'constant_digests_sha256': sha(json.dumps(b['constant_digests']).encode()),
+            'constant_digests_sha256': sha(json.dumps(b['constant_digests'], sort_keys=True).encode()),
             'aliases_sha256': sha(json.dumps(b['aliases'], sort_keys=True).encode()),
             'expanded_sha256': b['expanded_sha256'], 'expanded_normalised_sha256': b['expanded_normalised_sha256'],
             'asm_raw_sha256': b['asm_raw_sha256'], 'asm_normalised_sha256': b['asm_normalised_sha256'],
