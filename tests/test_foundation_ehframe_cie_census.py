@@ -45,7 +45,7 @@ class CensusCheckerTest(unittest.TestCase):
         recorded['fde_census']['extent_bytes_total'] += 1
         with tempfile.TemporaryDirectory() as directory:
             tampered = Path(directory) / 'evidence.json'
-            tampered.write_text(json.dumps(recorded), encoding='utf-8')
+            tampered.write_text(json.dumps(recorded, sort_keys=True), encoding='utf-8')
             self.module.EVIDENCE = tampered
             try:
                 with self.assertRaises(self.module.CheckError):
