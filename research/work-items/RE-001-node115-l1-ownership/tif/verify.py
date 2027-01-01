@@ -118,7 +118,7 @@ def main():
                   source_offset=0, source_body_sha256=sha(code), relocations=reloc, **stats)
     doc = dict(sha256=own.SHA, records=[record], lengths=lens, strings=strings, candidates=hits, chains=chains,
                slots=[hex(im.relative[0x64a3f00+8*i]) for i in range(5)])
-    files = {'comparison.json': (json.dumps(doc, indent=2)+'\n').encode(), 'wrapper.bin': code}
+    files = {'comparison.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode(), 'wrapper.bin': code}
     for name, content in files.items():
         if '--write' in sys.argv:
             (HERE/name).write_bytes(content)
