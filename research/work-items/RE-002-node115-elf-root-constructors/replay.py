@@ -31,7 +31,7 @@ def digest(b):
 
 def extract(directory):
     found = {}
-    for path in directory.glob("nodes.nodes*.o"):
+    for path in sorted(directory.glob("nodes.nodes*.o")):
         with path.open("rb") as stream:
             elf = ELFFile(stream)
             symbols = elf.get_section_by_name(".symtab")
