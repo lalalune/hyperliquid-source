@@ -218,7 +218,7 @@ def main():
                   bindings=[dict(target=va, object=field[3]) for field, (_, _, va) in zip(fields, FIELDS)],
                   relative={hex(k): hex(v) for k,v in slots.items()}, cfi=source_cfi.hex())
     print("object", body.hex(), "\ntarget", node.hex())
-    result = json.dumps(record, indent=2) + "\n"
+    result = json.dumps(record, indent=2, sort_keys=True) + "\n"
     print(result)
     for name, content in [("lookup.bin", body), ("records.json", result.encode())]:
         if "--write" in sys.argv:
