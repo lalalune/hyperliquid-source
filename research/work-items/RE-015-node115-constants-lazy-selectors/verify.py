@@ -125,7 +125,7 @@ def link(va, raw, fields, targets):
 def generate(deps, image, frames, sec, links):
     prior = runpy.run_path(str(HERE.parent / "RE-001-node115-l1map-pairs/rebuild.py"))
     found = {}
-    for path in deps.glob("factor_probe-*.global_constants-*.o"):
+    for path in sorted(deps.glob("factor_probe-*.global_constants-*.o")):
         obj = prior["NAME"]["Object"](path.read_bytes())
         for sym in obj.syms:
             if sym[1] != 2 or not sym[2]:
