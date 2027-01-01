@@ -23,7 +23,7 @@ def main():
         lib = work / "harness/l1/src/lib.rs"
         text = lib.read_text()
         text = text.replace("pub mod consume;\n", "").replace("    consume::anchor();\n", "")
-        assert "consume" not in text
+        assert "pub mod consume;" not in text and "consume::anchor();" not in text
         lib.write_text(text)
         (work / "harness/l1/src/consume.rs").unlink()
         D.HERE = work
