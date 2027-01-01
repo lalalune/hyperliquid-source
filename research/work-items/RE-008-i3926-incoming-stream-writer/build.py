@@ -54,7 +54,7 @@ def hex_library(deps, dest):
     shutil.copytree(src, dest / "src")
     path = dest / "src/serialize.rs"
     path.write_text(tools.replace_once(path.read_text(), "fn to_hex_raw<'a>", "pub fn to_hex_raw<'a>"))
-    serde, = deps.glob("libserde-*.rlib")
+    serde, = sorted(deps.glob("libserde-*.rlib"))
     subprocess.run(["rustc", "+1.95.0", "--edition=2021", "--crate-type=rlib",
                     "--crate-name=impl_serde", "-Copt-level=3", "-Coverflow-checks=yes",
                     "-Ccodegen-units=16", "-Clinker-plugin-lto", "--cfg", 'feature="std"',
@@ -109,7 +109,7 @@ def clock(deps, extra, dest):
     records.write_text(text.replace("self.flush();", "self.flush::<File>();"))
     args = tools.rustc(deps) + extra
     i = next(i for i, s in enumerate(args) if s.startswith("base="))
-    itoa, = deps.glob("libitoa-*.rlib")
+    itoa, = sorted(deps.glob("libitoa-*.rlib"))
     args[i] = f"itoa={itoa}"
     subprocess.run([*args, "--crate-name=base", "--crate-type=rlib", "-Ccodegen-units=16",
                     "-Clinker-plugin-lto", "base/lib.rs"], cwd=dest, check=True)
