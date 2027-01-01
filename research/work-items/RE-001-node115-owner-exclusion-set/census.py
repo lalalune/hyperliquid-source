@@ -136,6 +136,7 @@ def build_delta(records, bodies_sha, census_sha):
     binary, doc = prefix+"/bodies.bin", prefix+"/census.json"
     windows = []
     require([r["start"] for r in records] == list(CASES), "selection")
+    require(all(isinstance(x, str) and len(x) == 64 and all(c in '0123456789abcdef' for c in x) for x in (bodies_sha, census_sha)), "evidence sha")
     for j,r in enumerate(records):
         a = r["start"]
         size = CASES[a][1]
