@@ -31,6 +31,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         start = r["start"]
+        if start in SITES and r.get("stride") != SITES[start][1]:
+            raise ValueError('stride mismatch for %#x: %r' % (start, r.get("stride")))
         label = "JSON map reader with uninhabited key model"
         windows.append(dict(
             id=WINDOW_PREFIX + f"{start:x}", target="node115", component="foundation",
