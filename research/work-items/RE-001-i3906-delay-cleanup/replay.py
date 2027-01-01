@@ -158,7 +158,7 @@ def report(image, result, control):
     doc = dict(target_sha256=SHA256, commands=[DEP, MAIN],
                sources={f: digest((HERE / f).read_bytes()) for f in ("delay.rs", "scheduler.rs")},
                bindings=symbols, slots=GOT, records=records, control_raw=raw.hex(), control_fixed_diff=list(diff))
-    return inspect(image, RECORD, result), (json.dumps(doc, indent=2)+"\n").encode()
+    return inspect(image, RECORD, result), (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
 
 
 if __name__ == "__main__":
