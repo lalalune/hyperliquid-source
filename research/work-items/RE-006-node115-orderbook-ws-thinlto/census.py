@@ -134,7 +134,7 @@ def build(target_dir):
         raise SystemExit(r.stderr[-4000:])
     out = []
     deps = Path(target_dir) / TRIPLE / 'release/deps'
-    for p in sorted(p for c in CRATES for p in deps.glob(f'hl_re006_ob_bin-*.{c}-*.rcgu.o')):
+    for p in sorted(p for c in CRATES for p in sorted(deps.glob(f'hl_re006_ob_bin-*.{c}-*.rcgu.o'))):
         for syms, body, rels in object_functions(p.read_bytes()):
             out += [(s, body, rels) for s in syms]
     if not out:
