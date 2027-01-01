@@ -1,3 +1,13 @@
+
+
+def _exact_sub(value, other):
+    # True - 1 is 0, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field. Integer fields are exact.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value - other
+
 """Python model of node #115's thread-local destructor registration.
 
 RE-001 work item; see
@@ -84,7 +94,7 @@ def _count(value, name):
 
 def _signed(value, name, bits=64):
     value = _exact(value, name, (1 << bits) - 1)
-    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+    return value - (1 << bits) if value >= (1 << (_exact_sub(bits, 1))) else value
 
 
 def _field(obj, name, label):
