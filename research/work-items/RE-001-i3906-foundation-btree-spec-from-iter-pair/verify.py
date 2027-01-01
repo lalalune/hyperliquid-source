@@ -61,6 +61,11 @@ def find_target_binary(explicit: str | None) -> Path:
         str(ROOT / "artifacts" / "hl-node-115"),
         str(ROOT / "work" / "hl-node-115"),
     ]
+    if explicit:
+        p = Path(explicit)
+        if not p.is_file() or p.stat().st_size <= 1_000_000:
+            raise ValueError(f"Explicit binary not usable: {explicit}")
+        return p
     for c in cands:
         if c:
             p = Path(c)
