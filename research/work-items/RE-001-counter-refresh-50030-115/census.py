@@ -142,6 +142,7 @@ def main() -> None:
                 if (f"{va:x}:" in line and f"{target:x}" in line
                         and ("call" in line or "jmp" in line)):
                     confirmed.append((va, "call" if op == 0xE8 else "jmp"))
+                    break
         print(f"{target:#x}: {len(confirmed)} sites")
         for va, kind in confirmed:
             print(f"  {va:#x} {kind}")
