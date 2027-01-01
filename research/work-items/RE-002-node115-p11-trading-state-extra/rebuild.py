@@ -113,7 +113,7 @@ def demangle(names):
 
 def harness_digest():
     """One digest over the relative paths and bytes of the source harness (target/ excluded)."""
-    files = sorted(f for f in HARNESS.rglob('*') if f.is_file() and 'target' not in f.relative_to(HARNESS).parts)
+    files = sorted(f for f in sorted(HARNESS.rglob('*')) if f.is_file() and 'target' not in f.relative_to(HARNESS).parts)
     return digest(b''.join(f.relative_to(HARNESS).as_posix().encode() + b'\0' + f.read_bytes() for f in files))
 
 
