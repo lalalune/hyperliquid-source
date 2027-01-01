@@ -33,7 +33,11 @@ def main():
             want[dest].append(hex(fdes[k][0]) if k >= 0 and fdes[k][1] > va else "?")
     reg = [(int(w["start"]) if isinstance(w["start"], int) else int(w["start"], 16), w.get("component"))
            for w in vreg.load()["windows"]]
-    owner = dict((s, c) for s, c in reg)
+    owner = {}
+    for s, c in reg:
+        if s in owner:
+            raise ValueError('duplicate registry window start: %#x' % s)
+        owner[s] = c
     for dest, sites in want.items():
         fs = sorted(set(sites))
         comps = sorted(set(str(owner.get(int(x, 16), "unregistered")) for x in fs if x != "?"))
