@@ -83,8 +83,12 @@ def build(out):
 def build_delta(records, bodies_sha, census_sha):
     blob, doc = (str(HERE / f) for f in ('bodies.bin', 'census.json'))
     windows = []
+    spans = []
     for i, r in enumerate(records):
         a, end = r['start'], r['end']
+        span = (r['source_offset'], r['source_offset'] + end - a)
+        if any(span[0] < s[1] and s[0] < span[1] for s in spans): raise ValueError('overlapping source slice')
+        spans.append(span)
         row = dict(id=WINDOW_PREFIX + format(a, 'x'), target='node115', component='foundation',
                    label='L1Map::from_unique_rows ' + r['method'] + ' (layout witness)',
                    start=a, end=end, target_body_sha256=r['target_body_sha256'],
