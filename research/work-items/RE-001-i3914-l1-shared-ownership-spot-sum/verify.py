@@ -69,6 +69,8 @@ def model(entries, length, hype):
     """entries: (token, amount, rate, flag, scaled) in iteration order."""
     total, diags = 0, 0
     for token, amount, rate, flag, scaled in entries:
+        if token < 0:
+            raise Panic()
         if token == 0:
             part = amount // 100
         elif rate == 0:
