@@ -40,6 +40,8 @@ ROLES = {**IMPORTS, MALLOC: 'malloc', FREE: 'sdallocx', ERROR: 'handle_alloc_err
 
 
 def select(objects, a):
+    if a not in CASES:
+        raise ValueError('unknown select case: %#x' % a)
     method = {BULK: '9bulk_push', RING: '12SpecFromIter', QUEUE: '9from_iterINt',
               VECTOR: '9from_iterINt'}[a]
     family = {BULK: 'DedupSortedIter', RING: 'vec_deque9into_iter',
