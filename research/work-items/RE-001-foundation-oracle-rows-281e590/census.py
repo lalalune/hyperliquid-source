@@ -41,6 +41,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         a = r['start']
+        if r['end'] <= a:
+            raise ValueError('non-positive record length: [%#x, %#x)' % (a, r['end']))
         windows.append(dict(
             id=WINDOW_PREFIX+f'{a:x}', target='node115', component='foundation',
             label='L1Map consuming Content sequence visitor, MessagePack, reference oracle changes',
