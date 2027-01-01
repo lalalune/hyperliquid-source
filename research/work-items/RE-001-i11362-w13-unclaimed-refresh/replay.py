@@ -104,7 +104,7 @@ def run():
         if reached!=b: undecoded.append([hex(a),b-reached])
         if row is not None: row['undecoded_suffix_bytes']=b-reached
     ordered=sorted(rows.values(),key=lambda r:(-r['size'],int(r['start'],16)))
-    content=''.join(json.dumps(r,separators=(',',':'))+'\n' for r in ordered).encode()
+    content=''.join(json.dumps(r,separators=(',',':'), sort_keys=True)+'\n' for r in ordered).encode()
     doubles=[{'start':hex(r['start']),'size':r['end']-r['start'],'claims':sorted(claims[r['start']])}
              for r in fdes if len(claims[r['start']])>1]
     doubles.sort(key=lambda r:(-r['size'],r['start']))
@@ -129,11 +129,11 @@ def run():
        'paths':'RIP references to candidate 24-byte Location structs selected by ownership.Image.locations; references are not proven panic call arguments'},
        'controls':['target digest asserted','unique FDE count asserted','compared interval hit and disjoint controls']}
     outputs={'unclaimed.jsonl.gz':gzip.compress(content,mtime=0),
-             'double-claims.json':(json.dumps(doubles,indent=2)+'\n').encode(),
-             'measurements.json':(json.dumps(summary,indent=2)+'\n').encode()}
+             'double-claims.json':(json.dumps(doubles,indent=2, sort_keys=True)+'\n').encode(),
+             'measurements.json':(json.dumps(summary,indent=2, sort_keys=True)+'\n').encode()}
     for name,b in outputs.items():
         if '--write' in sys.argv: (P/name).write_bytes(b)
         else: assert (P/name).read_bytes()==b, 'replay mismatch: '+name
-    print(json.dumps({k:v for k,v in summary.items() if k not in ('inputs_sha256','decode_incomplete_fdes','options')},indent=2))
+    print(json.dumps({k:v for k,v in summary.items() if k not in ('inputs_sha256','decode_incomplete_fdes','options')},indent=2, sort_keys=True))
     print('PASS: generated' if '--write' in sys.argv else 'PASS: exact replay')
 if __name__=='__main__': run()
