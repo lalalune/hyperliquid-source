@@ -56,7 +56,8 @@ def main():
             hit = data.find(needle, index)
             if hit < 0:
                 break
-            qwords.append(hit)
+            if hit % 8 == 0:
+                qwords.append(hit)
             index = hit + 1
         relative = [line for line in relocations.splitlines()
                     if ("%x" % target) in line and "RELATIVE" in line]
