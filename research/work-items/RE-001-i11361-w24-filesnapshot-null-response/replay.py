@@ -69,10 +69,10 @@ def main():
  out['literals']={hex(a):s for a,s in literals.items()}
  out['facts']={'request_jump_arm':hex(request_arm),'reply_tag':2,'response_jump_index':0,'response_jump_arm':hex(jt),'writer':hex(0x2efb430),'body_hex':'6e756c6c','body_length':4,'status':200,'localhost_ipv4':'127.0.0.1','localhost_ipv6':'::1','local_path_max_bytes':100,'local_path_error_tag':344,'anchor_checks':len(anchors),'anchor_mutations_rejected':negatives}
  if '--record' in sys.argv:
-  (P/'measurements.json').write_text(json.dumps(out,indent=2)+'\n')
+  (P/'measurements.json').write_text(json.dumps(out,indent=2, sort_keys=True)+'\n')
   (P/'raw-disassembly.txt').write_text('\n'.join(raw)+'\n')
  else:
   frozen=json.loads((P/'measurements.json').read_text());assert out==frozen,'measurement drift'
   assert (P/'raw-disassembly.txt').read_text()=='\n'.join(raw)+'\n','disassembly drift'
- print(json.dumps({'result':'PASS','windows':len(WINDOWS),'fde_ranges':len(STARTS),'literal_checks':len(literals),'anchor_mutations_rejected':negatives,'body':'null','status':200,'captured_code_executed':False}))
+ print(json.dumps({'result':'PASS','windows':len(WINDOWS),'fde_ranges':len(STARTS),'literal_checks':len(literals),'anchor_mutations_rejected':negatives,'body':'null','status':200,'captured_code_executed':False}, sort_keys=True))
 if __name__=='__main__':main()
