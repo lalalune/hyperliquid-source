@@ -43,7 +43,8 @@ def scan(path="work/hl-node-115.bin"):
             j = data.find(pat, start)
             if j < 0:
                 break
-            hits[t].append(j)
+            if j % 8 == 0:
+                hits[t].append(j)
             start = j + 1
     slots = {t: [] for t in TARGETS}
     for k in range(RELA_SIZE // 24):
