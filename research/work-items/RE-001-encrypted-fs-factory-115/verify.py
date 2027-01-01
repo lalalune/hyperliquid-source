@@ -183,7 +183,7 @@ def main() -> int:
 
     # Semantic-only records: no per-instruction mnemonic list.
     records = json.loads((HERE / "records.json").read_text())
-    blob = json.dumps(records)
+    blob = json.dumps(records, sort_keys=True)
     ok &= check("records semantic-only",
                 '"mnemonic"' not in blob and '"instructions"' not in blob
                 and '"opcodes"' not in blob)
