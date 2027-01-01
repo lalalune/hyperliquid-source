@@ -899,7 +899,7 @@ def trial(node, direct, sources, prior, old, dyn, controls):
         else:
             what, base = "open", None
         stats[f"{family}_{what}"] += 1
-        f, ins, width, _ = min(users, key=lambda t: (t[0], t[1].ip))
+        f, ins, width, _ = min(users, key=lambda t: (t[0], t[1].ip, t[2]))
         sites.append("\t".join([hex(p), family, str(len(users)), hex(f), hex(ins.ip),
                                 str(width), what, "-" if base is None else hex(base)]))
     metrics = dict(objects=len(indexed), bytes=len(payload), raw_equal=len(indexed),
