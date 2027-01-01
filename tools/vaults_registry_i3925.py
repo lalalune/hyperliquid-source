@@ -19,6 +19,18 @@ import re
 import sys
 from pathlib import Path
 
+
+def _exact_any(value):
+    # any([]) is False, so an empty row list reads as a
+    # checked list with no matching row although no row
+    # was ever checked, instead of refusing like any
+    # other missing evidence.
+    rows = list(value)
+    if not rows:
+        raise ValueError('row list is empty')
+    return any(rows)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = "research/byte-windows.json"
 sys.path.insert(0, str(ROOT / "tools"))
@@ -116,7 +128,7 @@ def _validate_windows(windows, label):
 
 
 def _validate_records(records, label):
-    if type(records) is not list or any(type(r) is not dict for r in records):
+    if type(records) is not list or _exact_any((type(r) is not dict for r in records)):
         raise ValueError(f"{label}: must be a list of objects")
     return records
 
