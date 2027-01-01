@@ -51,7 +51,7 @@ def build(repo, source):
             path = Path(item.name)
             require(not path.is_absolute() and ".." not in path.parts and
                     (item.isdir() or item.isfile()), "unexpected Git archive member")
-        archive.extractall(source)
+        archive.extractall(source, filter='data')
     (source / "probe.rs").write_bytes((PACKET / "probe.rs").read_bytes())
     (source / "Cargo.toml").write_text("""
 [package]
