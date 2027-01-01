@@ -31,7 +31,7 @@ class RiskSerdeNameArrays115(unittest.TestCase):
     def test_probe_source_has_each_array(self):
         src = (PACKET / "probe-src/src/lib.rs").read_text()
         for r in json.loads((PACKET / "records.json").read_text())["records"]:
-            self.assertIn("&[" + ", ".join(json.dumps(x) for x in r["names"]) + "] }", src)
+            self.assertIn("&[" + ", ".join(json.dumps(x, sort_keys=True) for x in r["names"]) + "] }", src)
 
     def test_owner_rule_snapshot(self):
         windows = {}
