@@ -55,7 +55,7 @@ def check_table(out,k,m,template,off):
     assert sym('reader',off+339)==table
     string = sym('fmt',37)
     found = []
-    for path in (out/k/'objects').glob('*.o'):
+    for path in sorted((out/k/'objects').glob('*.o')):
         with path.open('rb') as f:
             elf = ctx['ELFFile'](f)
             tab = elf.get_section_by_name('.symtab')
@@ -77,7 +77,7 @@ def check_table(out,k,m,template,off):
 
 def visitor(d):
     rows = []
-    for obj in map(C.Obj,(Path(d)/'release/deps').glob('*.priv_qty-*.rcgu.o.rcgu.o')):
+    for obj in map(C.Obj,sorted((Path(d)/'release/deps').glob('*.priv_qty-*.rcgu.o.rcgu.o'))):
         for s,code,r,*_ in obj.funcs:
             if all(x in s for x in ('first','NtliPriv','visit_seq','StrRead')):
                 rows.append((s,code,[(i,k,a,d.name) for i,k,d,a in r]))
@@ -88,7 +88,7 @@ def visitor(d):
 
 def jump_offsets(out,k,name):
     found=[]
-    for path in (out/k/'objects').glob('*.o'):
+    for path in sorted((out/k/'objects').glob('*.o')):
         with path.open('rb') as f:
             elf=ctx['ELFFile'](f)
             tab=elf.get_section_by_name('.symtab')
