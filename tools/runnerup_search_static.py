@@ -1382,7 +1382,7 @@ def analyze(data):
             'hit_flag_value': 0,
             'miss_flag_value': 1,
         },
-        'node_layout': {k: (hex(v) if isinstance(v, int) and v > 11 else v) for k, v in NODE_LAYOUT.items()},
+        'node_layout': {k: (hex(v) if (isinstance(v, int) and not isinstance(v, bool)) and v > 11 else v) for k, v in NODE_LAYOUT.items()},
         'record_layout': {'size': 32, 'flag': '0x0', 'node': '0x8', 'height': '0x10', 'position': '0x18'},
         'element_stride': hex(ELEMENT_STRIDE),
         'boundaries': {
