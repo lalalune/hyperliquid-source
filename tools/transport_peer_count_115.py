@@ -17,6 +17,16 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_bitand(left, right):
+    # True & 1 is 1, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field.
+    if type(left) is bool or type(right) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return left & right
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections  # noqa: E402
@@ -908,7 +918,7 @@ class Case:
 
 
 def lcg(seed):
-    state = [seed & 0xFFFFFFFF]
+    state = [_exact_bitand(seed, 0xFFFFFFFF)]
 
     def step():
         state[0] = (state[0] * 1664525 + 1013904223) & 0xFFFFFFFF
