@@ -171,7 +171,7 @@ def replay(im, directory, registry):
     # move from records to rechecked. Retain the old and current registrations.
     saved = json.loads((PREV / "records.json").read_bytes())
     live, code = P["verify"](im, directory)
-    assert code == bytes.fromhex((PREV / "rebuilt.hex").read_text())
+    assert code == bytes.fromhex((PREV / "rebuilt.hex").read_text(encoding="utf-8"))
     assert saved["target_sha256"] == live["target_sha256"] == TARGET
     assert saved["context"] == live["context"]
 
