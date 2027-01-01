@@ -199,7 +199,7 @@ def write(workers):
         'registry_snapshot': {'whole_function_windows': len(reviewed),
                               'map_reader_windows_by_owner': dict(readers.most_common()),
                               'family_rule_holdout': holdout(found, loose, reviewed)}}
-    (PACKET / 'records.json').write_text(json.dumps(records, indent=1) + chr(10))
+    (PACKET / 'records.json').write_text(json.dumps(records, indent=1, sort_keys=True) + chr(10))
 
 
 def check(table, found):
