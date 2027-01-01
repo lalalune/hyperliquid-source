@@ -1,6 +1,7 @@
 import sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import sys, unittest
 import staking_membership_request115  # noqa: E402
 import staking_snapshot_members115  # noqa: E402
 import staking_validator_nested_key115  # noqa: E402
@@ -29,16 +30,18 @@ def pack(vals):
     out = 0
     for i, v in enumerate(vals): out |= (v & 0xFFFFFFFFFFFFFFFF) << (64 * i)
     return out
-OLD = [0, 9, 15, 8, 7, 18446744073709551601, 10, 3]
-TAB1 = [40960, 40961, 40962, 40963, 40964, 40965, 40966, 40967]
-TAB2 = [45056, 45057, 45058, 45059, 45060, 45061, 45062, 45063]
-def model(old, tab1, tab2, mask, z):
+IDX = [0, 9, 15, 8, 7, 18446744073709551601, 10, 3]
+T1 = [40960, 40961, 40962, 40963, 40964, 40965, 40966, 40967]
+T2 = [45056, 45057, 45058, 45059, 45060, 45061, 45062, 45063]
+def model(idx, t1, t2, mask, z):
+    # Old dest is table1, EVEX.vvvv source is index,
+    # r/m source is table2.
     out = []
     for lane in range(8):
-        idx = old[lane] & 0xF
-        if mask >> lane & 1: out.append((tab1 if idx < 8 else tab2)[idx & 7])
+        i = idx[lane] & 0xF
+        if mask >> lane & 1: out.append((t1 if i < 8 else t2)[i & 7])
         elif z: out.append(0)
-        else: out.append(old[lane])
+        else: out.append(t1[lane])
     return pack(out)
 class MaskedReg512BothSrcAbove15(unittest.TestCase):
     def test_decode(self):
@@ -58,38 +61,43 @@ class MaskedReg512BothSrcAbove15(unittest.TestCase):
         for mod in MODULES:
             with self.subTest(module=mod.__name__):
                 for mask in [0, 255, 170, 85, 129, 15, 1048831, 60]:
-                    m = machine(mod, k={2: mask}, zmm={2: pack(OLD) | (0xFF << 512), 17: pack(TAB1), 18: pack(TAB2)})
+                    m = machine(mod, k={2: mask}, zmm={2: pack(T1) | (0xFF << 512), 17: pack(IDX), 18: pack(T2)})
                     m.step(dec(mod, [98, 178, 245, 66, 127, 210]))
-                    self.assertEqual(m.zmm[2], model(OLD, TAB1, TAB2, mask, 0), hex(mask))
-                    self.assertEqual(m.xmm[2], model(OLD, TAB1, TAB2, mask, 0) & ((1 << 128) - 1), hex(mask))
-                    m = machine(mod, k={2: mask}, zmm={2: pack(OLD) | (0xFF << 512), 17: pack(TAB1), 18: pack(TAB2)})
+                    self.assertEqual(m.zmm[2], model(IDX, T1, T2, mask, 0), hex(mask))
+                    self.assertEqual(m.xmm[2], model(IDX, T1, T2, mask, 0) & ((1 << 128) - 1), hex(mask))
+                    m = machine(mod, k={2: mask}, zmm={2: pack(T1) | (0xFF << 512), 17: pack(IDX), 18: pack(T2)})
                     m.step(dec(mod, [98, 178, 245, 194, 127, 210]))
-                    self.assertEqual(m.zmm[2], model(OLD, TAB1, TAB2, mask, 1), hex(mask))
-                m = machine(mod, k={7: 0xFF}, zmm={15: pack(OLD), 31: pack(TAB1)})
-                # table1==table2==zmm31 here
+                    self.assertEqual(m.zmm[2], model(IDX, T1, T2, mask, 1), hex(mask))
+                m = machine(mod, k={7: 0xFF}, zmm={15: pack(T1), 31: pack(IDX)})
+                # index source == table2 == zmm31 here
                 m.step(dec(mod, [98, 18, 133, 199, 127, 255]))
-                self.assertEqual(m.zmm[15], model(OLD, TAB1, TAB1, 0xFF, 1))
-                m = machine(mod, k={1: 0xF0}, zmm={0: pack(OLD), 16: pack(TAB2)})
+                self.assertEqual(m.zmm[15], model(IDX, T1, IDX, 0xFF, 1))
+                m = machine(mod, k={1: 0xF0}, zmm={0: pack(T1), 16: pack(IDX)})
+                # index source == table2 == zmm16 here
                 m.step(dec(mod, [98, 178, 253, 65, 127, 192]))
-                self.assertEqual(m.zmm[0], model(OLD, TAB2, TAB2, 0xF0, 0))
+                self.assertEqual(m.zmm[0], model(IDX, T1, IDX, 0xF0, 0))
     def test_anchors(self):
         for mod in MODULES:
-            m = machine(mod, k={2: 0}, zmm={2: pack(OLD), 17: pack(TAB1), 18: pack(TAB2)})
+            # Old dest is table1, vvvv is index: lane0
+            # idx0 -> T1[0], lane1 idx9 -> T2[1], lane2
+            # idx15 -> T2[7], lane3 idx8 -> T2[0],
+            # lane5 idx..1 -> T1[1] (high bits ignored).
+            m = machine(mod, k={2: 0}, zmm={2: pack(T1), 17: pack(IDX), 18: pack(T2)})
             m.step(dec(mod, [98, 178, 245, 66, 127, 210]))
-            self.assertEqual(m.zmm[2], pack(OLD))
-            m = machine(mod, k={2: 0}, zmm={2: pack(OLD), 17: pack(TAB1), 18: pack(TAB2)})
+            self.assertEqual(m.zmm[2], pack(T1))
+            m = machine(mod, k={2: 0}, zmm={2: pack(T1), 17: pack(IDX), 18: pack(T2)})
             m.step(dec(mod, [98, 178, 245, 194, 127, 210]))
             self.assertEqual(m.zmm[2], 0)
-            m = machine(mod, k={2: 0xFF}, zmm={2: pack(OLD), 17: pack(TAB1), 18: pack(TAB2)})
+            m = machine(mod, k={2: 0xFF}, zmm={2: pack(T1), 17: pack(IDX), 18: pack(T2)})
             m.step(dec(mod, [98, 178, 245, 66, 127, 210]))
-            self.assertEqual(m.zmm[2], model(OLD, TAB1, TAB2, 0xFF, 0))
-            self.assertEqual(m.zmm[2] & 0xFFFFFFFFFFFFFFFF, TAB1[0])
-            self.assertEqual((m.zmm[2] >> 64) & 0xFFFFFFFFFFFFFFFF, TAB2[1])
-            self.assertEqual((m.zmm[2] >> 128) & 0xFFFFFFFFFFFFFFFF, TAB2[7])
-            self.assertEqual((m.zmm[2] >> 192) & 0xFFFFFFFFFFFFFFFF, TAB2[0])
-            self.assertEqual((m.zmm[2] >> 320) & 0xFFFFFFFFFFFFFFFF, TAB1[1])
-            m = machine(mod, k={2: 0x02}, zmm={2: pack(OLD), 17: pack(TAB1), 18: pack(TAB2)})
+            self.assertEqual(m.zmm[2], model(IDX, T1, T2, 0xFF, 0))
+            self.assertEqual(m.zmm[2] & 0xFFFFFFFFFFFFFFFF, T1[0])
+            self.assertEqual((m.zmm[2] >> 64) & 0xFFFFFFFFFFFFFFFF, T2[1])
+            self.assertEqual((m.zmm[2] >> 128) & 0xFFFFFFFFFFFFFFFF, T2[7])
+            self.assertEqual((m.zmm[2] >> 192) & 0xFFFFFFFFFFFFFFFF, T2[0])
+            self.assertEqual((m.zmm[2] >> 320) & 0xFFFFFFFFFFFFFFFF, T1[1])
+            m = machine(mod, k={2: 0x02}, zmm={2: pack(T1), 17: pack(IDX), 18: pack(T2)})
             m.step(dec(mod, [98, 178, 245, 66, 127, 210]))
-            self.assertEqual(m.zmm[2] & 0xFFFFFFFFFFFFFFFF, OLD[0])
-            self.assertEqual((m.zmm[2] >> 64) & 0xFFFFFFFFFFFFFFFF, TAB2[1])
+            self.assertEqual(m.zmm[2] & 0xFFFFFFFFFFFFFFFF, T1[0])
+            self.assertEqual((m.zmm[2] >> 64) & 0xFFFFFFFFFFFFFFFF, T2[1])
 if __name__ == "__main__": unittest.main()
