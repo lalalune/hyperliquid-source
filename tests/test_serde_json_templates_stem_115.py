@@ -43,7 +43,7 @@ class TemplatesStemTests(unittest.TestCase):
                 (deps / "hl_node115_sjb_bin-fresh.d").write_text("fresh")
                 (deps / "hl_node115_sjb_bin-fresh.serde_json.rcgu.o").write_bytes(b"fresh-obj")
                 return json.dumps({"reason": "compiler-artifact", "fresh": False,
-                                   "target": {"name": "hl_node115_sjb_bin"}}).encode()
+                                   "target": {"name": "hl_node115_sjb_bin"}}, sort_keys=True).encode()
 
             ns = load_compile_crate(harness)
             ns["subprocess"] = types.SimpleNamespace(
