@@ -62,6 +62,25 @@ Answers, all static and re-derived by analyze() below:
       0x5cf422b / 0x5cf4c6b), so stored x5 handles are joined
       on some paths and abandoned on others.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import re
@@ -661,7 +680,7 @@ def lea_census(data):
     check(set(out) == set(expect), 'lea census coverage mismatch')
     for entry, sites in out.items():
         check(len(sites) == 1, f'entry {entry} lea count != 1')
-        check(int(sites[0]['body'], 16) == expect[entry],
+        check(_strict_int_base16(sites[0]['body']) == expect[entry],
               f'entry {entry} lea not in its spawn body')
     return out
 
@@ -690,7 +709,7 @@ def spawn_call_census(data):
     for role, sites in out.items():
         caller = CALLER_OF[role]
         check(len(sites) == 1, f'{role} call count != 1')
-        check(int(sites[0]['body'], 16) == OWNERS[caller][0],
+        check(_strict_int_base16(sites[0]['body']) == OWNERS[caller][0],
               f'{role} caller is not {caller}')
     return out
 
@@ -783,7 +802,7 @@ def join_census(data):
     out = _e8_census(data, targets)
     ja = out['join_a']
     check(len(ja) == 1 and
-          int(ja[0]['body'], 16) == OWNERS['join_consumer_a'][0],
+          _strict_int_base16(ja[0]['body']) == OWNERS['join_consumer_a'][0],
           'join_a call sites mismatch')
     jx = out['join_x5']
     check(len(jx) == 3, 'join_x5 call count != 3')
@@ -793,16 +812,16 @@ def join_census(data):
           'join_x5 caller bodies mismatch')
     jc = out['join_consumer_a']
     check(len(jc) == 1 and
-          int(jc[0]['body'], 16) == OWNERS['join_consumer_top'][0],
+          _strict_int_base16(jc[0]['body']) == OWNERS['join_consumer_top'][0],
           'join_consumer_a call sites mismatch')
     check(len(out['join_consumer_top']) == 2,
           'join_consumer_top call count != 2')
     ins = out['insert_x5']
     check(len(ins) == 1 and
-          int(ins[0]['body'], 16) == OWNERS['caller_x5'][0],
+          _strict_int_base16(ins[0]['body']) == OWNERS['caller_x5'][0],
           'insert_x5 call sites mismatch')
     hd = out['handle_drop_a']
-    check(any(int(r['body'], 16) == OWNERS['caller_v2'][0]
+    check(any(_strict_int_base16(r['body']) == OWNERS['caller_v2'][0]
               for r in hd),
           'caller_v2 landing pads do not call handle_drop_a')
     rel = relative_map(data)
