@@ -191,7 +191,7 @@ def main():
     print("lock helper diagnostic", len(a), "unmasked differences", diff)
     assert diff
     result = dict(target_sha256=SHA, windows=records)
-    files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: bytes(bodies)}
+    files = {ev: (json.dumps(result, indent=2, sort_keys=True)+"\n").encode(), binary: bytes(bodies)}
     pins = {str(path): digest(data) for path, data in files.items()}
     registry = load()
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
