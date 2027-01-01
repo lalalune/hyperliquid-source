@@ -151,7 +151,7 @@ def main():
     bodies.extend(source)
     result = dict(work_item=HERE.name, target_sha256=SHA, records=rows,
                   unmatched_extent=gap, totals=bp.summarize(rows))
-    for path, data in [(HERE/"collect.json", (json.dumps(result, indent=2)+"\n").encode()),
+    for path, data in [(HERE/"collect.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()),
                        (HERE/"collect.bin", bodies)]:
         if sys.argv[1:] == ["--write"]:
             path.write_bytes(data)
