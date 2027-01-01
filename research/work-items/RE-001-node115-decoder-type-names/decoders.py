@@ -103,7 +103,7 @@ def main():
     live, current = summary(found), table(found)
     if sys.argv[1:] == ['--write']:
         (PACKET / 'functions.tsv').write_text(current)
-        (PACKET / 'records.json').write_text(json.dumps({**live, 'registry_snapshot': snapshot(found)}, indent=1) + '\n')
+        (PACKET / 'records.json').write_text(json.dumps({**live, 'registry_snapshot': snapshot(found)}, indent=1, sort_keys=True) + '\n')
         return
     records = json.loads((PACKET / 'records.json').read_text())
     saved, readme = (PACKET / 'functions.tsv').read_text(), (PACKET / 'README.md').read_text()
