@@ -139,7 +139,7 @@ def compare():
                   case_change_offsets=[i for i in range(len(body)) if wrong[i] != target[i]]))
     report = dict(target_sha256=TARGET, source_sha256=sha(source.encode()), model_sha256=sha(MODEL.read_bytes()),
                   builds=2, records=[record])
-    return body, json.dumps(report, indent=2).encode() + b"\n"
+    return body, json.dumps(report, indent=2, sort_keys=True).encode() + b"\n"
 
 
 def build_delta(records, bodies_sha, census_sha):
@@ -167,7 +167,7 @@ def register():
     require(row["id"] == WINDOW_PREFIX + "1839920", "unexpected delta")
     doc["windows"].append(row)
     for file, payload in [(shard, doc), (path, reg)]:
-        file.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+        file.write_text(json.dumps(payload, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
