@@ -118,7 +118,7 @@ def main():
         fresh = c.export(args.binary, args.native_output)
         c.require(fresh == report, 'fresh static records differ')
         native(fresh, args.native_output)
-        for path in args.native_output.iterdir():
+        for path in sorted(args.native_output.iterdir()):
             c.require(path.read_bytes() == (PACKET / path.name).read_bytes(), 'repeat bytes differ: ' + path.name)
     print(json.dumps({'status': 'pass', 'manifest_entries': count, 'primary_bytes': report['primary_bytes'],
         'complete_fdes': len(report['bodies']), 'native_exports': exports, 'archive': raw,
