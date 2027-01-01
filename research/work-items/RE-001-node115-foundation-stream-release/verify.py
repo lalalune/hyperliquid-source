@@ -191,7 +191,7 @@ if __name__ == "__main__":
     for row in doc["records"]:
         print(hex(row["start"]), row["comparison"]["bytes"], "bytes,", row["comparison"]["raw_equal_bytes"], "raw equal")
     controls(image, doc["records"], data)
-    for filename, content in [("records.json", json.dumps(doc, indent=2) + "\n"),
+    for filename, content in [("records.json", json.dumps(doc, indent=2, sort_keys=True) + "\n"),
                               ("rebuilt.hex", data.hex() + "\n")]:
         path = HERE / filename
         if args.save:
