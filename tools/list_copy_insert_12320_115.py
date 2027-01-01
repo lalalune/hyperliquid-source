@@ -83,6 +83,8 @@ MASK64 = (1 << 64) - 1
 
 
 def _exact_qword(value, label):
+    if label is not None and type(label) is not str:
+        raise TypeError('text field is not exact text')
     if type(value) is not int:
         raise ListCopyInsertError(
             "%s must be an exact integer" % label)
