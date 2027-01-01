@@ -592,7 +592,7 @@ def main() -> int:
         cached = REPO_ROOT / "work" / "target" / "net-runtime-jemalloc"
         rec, bodies = build_records(data, target_dir=cached)
         BODIES_PATH.write_bytes(bodies)
-        RECORDS_PATH.write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(
             f"WROTE bodies.bin ({len(bodies)} B) & records.json: "
             f"19/19 CGU FDEs = {rec['cgu_100pct_audit']['matched_bytes']}/7575 B "
