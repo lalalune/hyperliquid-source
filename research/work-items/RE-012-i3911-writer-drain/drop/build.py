@@ -171,7 +171,7 @@ def ordered_base(net, out, prepare_dirs=None):
     for _, name, _, _ in json.loads(fingerprint.read_bytes())['deps']:
         lib, = deps.glob('lib'+name+'-*.rlib')
         args += ['--extern', name+'='+str(lib)]
-    for f in src.iterdir():
+    for f in sorted(src.iterdir()):
         if prepare_dirs and f.name == 'record_writer.rs':
             continue
         if f.name in ('lib.rs', 'cadence.rs'):
