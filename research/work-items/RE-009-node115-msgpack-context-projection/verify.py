@@ -15,6 +15,16 @@ from elf_index import unwind_index
 from fde_extents import eh_frame_records
 from freeze_snapshot_115 import read_va, rip_target
 
+def _strict_object_pairs_263_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 PACKET = Path(__file__).resolve().parent
 
@@ -109,7 +119,7 @@ def controls(projector_file, directory):
             raise AssertionError(expected_error)
     command = [sys.executable, "-B", PACKET / "project.py", projector_file, path,
                "--sha256", sha, "--height", "30"]
-    assert json.loads(subprocess.check_output(command, text=True)) == expected
+    assert json.loads(subprocess.check_output(command, text=True), object_pairs_hook=_strict_object_pairs_263_2304) == expected
     print(f"PASS: msgpack {msgpack.__version__}; streamed {len(data)} bytes with a skipped aux branch")
     print("PASS: all 13 fields, clocks, alias/defaults, nil/zero, SHA, trailing and CLI controls")
     return got, expected
@@ -129,7 +139,7 @@ def compare_fixture(root_packet, rustc, directory, normalized, expected):
     )
     tree = json.loads(subprocess.check_output(
         [sys.executable, "-B", "-c", code, root_packet, helper],
-        input=json.dumps(expected), text=True))
+        input=json.dumps(expected), text=True), object_pairs_hook=_strict_object_pairs_263_2304)
     synthetic = {"height": 30, "abci_digest": "0x" + "64" * 32,
                  "exchange_abci_hash": [[0, [[0, tree]]]]}
     args = []
@@ -139,7 +149,7 @@ def compare_fixture(root_packet, rustc, directory, normalized, expected):
         path.write_bytes(data)
         args.extend((path, hashlib.sha256(data).hexdigest()))
     result = json.loads(subprocess.check_output(
-        [sys.executable, "-B", root_packet / "compare.py", helper, "30", *args], text=True))
+        [sys.executable, "-B", root_packet / "compare.py", helper, "30", *args], text=True), object_pairs_hook=_strict_object_pairs_263_2304)
     assert result["matches"] and result["different_fields"] == []
     print("PASS: streamed MessagePack projection accepted by the #7352 Context comparator")
 
