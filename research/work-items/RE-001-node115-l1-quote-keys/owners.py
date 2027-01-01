@@ -82,7 +82,7 @@ def main():
     offsets = diff(0x54e46c0,0x54e50b0)
     check([x[0] for x in offsets]==[1667,1698],'fee offsets')
     print('fee operands',offsets)
-    save('callers.json',(json.dumps(dict(sha256=own.SHA,callers=report,fee_offsets=offsets),indent=2)+'\n').encode())
+    save('callers.json',(json.dumps(dict(sha256=own.SHA,callers=report,fee_offsets=offsets),indent=2, sort_keys=True)+'\n').encode())
     roots = {a for a,(c,k) in current.items() if c in inv.LANE}
     stops = set(current) | {0x451b950,0x3d526f0,0x46dd7b0,0x44d6400,0x44d6680,0x2c00e90,
                             0x54ee070,0x54ee690,0x53cad70,0x53cb060}
