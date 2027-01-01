@@ -50,7 +50,7 @@ class SpotVolume(unittest.TestCase):
                 self.assertEqual(compiled.base.contents(image, self.record["start"], [moved]), (0, 1, 0))
 
     def test_nothing_from_the_node_in_the_source(self):
-        for path in (BUILT / "harness").rglob("*"):
+        for path in sorted((BUILT / "harness").rglob("*")):
             if path.suffix in (".rs", ".toml", ".lock"):
                 text = path.read_text()
                 for word in ("include_bytes!", "include_str!", "registry+", "asm!"):
