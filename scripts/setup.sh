@@ -1,5 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# No arguments are spelled: an unknown/extra argument (e.g. a mistyped
+# flag) must refuse instead of silently running the full setup, which
+# installs toolchains and packages.
+if [ "$#" -ne 0 ]; then
+  echo "usage: $0" >&2
+  exit 2
+fi
 cd "$(dirname "$0")/.."
 for tool in git python3 rg gpg rustup git-lfs; do
   command -v "$tool" >/dev/null || { echo "Missing prerequisite: $tool" >&2; exit 1; }
