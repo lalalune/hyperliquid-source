@@ -45,7 +45,7 @@ def read(path):
 info = {}      # name -> {version: line}
 for d in OLD:
     base = d / 'registry/index' / REG / '.cache'
-    for p in base.rglob('*'):
+    for p in sorted(base.rglob('*')):
         if p.is_file():
             for v, row in read(p).items():
                 info.setdefault(row['name'], {})[v] = row
@@ -102,7 +102,7 @@ for n, rows in info.items():
         for d in row['deps']:
             asked[d.get('package') or d['name']].update(d['features'])
 for l in sys.argv[1:]:                      # features asked by the harness itself
-    for p in list(Path(l).parent.rglob('Cargo.toml')) + list(Path(l).parent.glob('*.toml')):
+    for p in list(sorted(Path(l).parent.rglob('Cargo.toml'))) + list(sorted(Path(l).parent.glob('*.toml'))):
         try:
             for d in deps(tomllib.loads(p.read_text())):
                 asked[d.get('package') or d['name']].update(d['features'])
