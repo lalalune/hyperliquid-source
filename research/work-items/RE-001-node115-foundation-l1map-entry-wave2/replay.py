@@ -139,7 +139,7 @@ for t in TARGETS:
     bodies += raw
 
 doc = dict(target_sha256=SHA, rustc=run("rustc", "+1.95.0", "-V").strip(), build=" ".join(cmd[2:]), records=records)
-text_doc = json.dumps(doc, indent=1) + "\n"
+text_doc = json.dumps(doc, indent=1, sort_keys=True) + "\n"
 if "--write" in sys.argv:
     (HERE / "bodies.bin").write_bytes(bodies)
     (HERE / "windows.json").write_text(text_doc)
