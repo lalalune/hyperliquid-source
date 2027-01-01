@@ -16,7 +16,7 @@ def main(packet,out):
             if s[c['label']+'.'+k]['sha256']!=c[k+'_sha256']:raise ValueError('command stream')
     result=[]
     for c in r['normal']+r['mutants']:
-        actual=base64.b64decode(s[c['label']+'-run.stdout']['base64']).splitlines()
+        actual=base64.b64decode(s[c['label']+'-run.stdout']['base64'], validate=True).splitlines()
         if len(actual)!=len(expected):raise ValueError('line count')
         diff=[i for i,(a,e) in enumerate(zip(actual,expected)) if a!=e]
         if len(diff)!=c['mismatches'] or diff[:10]!=c['first_indices']:raise ValueError('comparison count')
