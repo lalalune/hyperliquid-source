@@ -182,7 +182,7 @@ def main():
     for r in common["relocations"]:
         print("field", r["offset"], r["type"], r["role"], r["symbol"][:60])
     packet = dict(target_sha256=SHA, compiler=version, records=rows)
-    for name, data in [("records.json", (json.dumps(packet, indent=2) + "\n").encode()), ("bodies.bin", src)]:
+    for name, data in [("records.json", (json.dumps(packet, indent=2, sort_keys=True) + "\n").encode()), ("bodies.bin", src)]:
         path = HERE / name
         if args.write:
             path.write_bytes(data)
