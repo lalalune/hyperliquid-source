@@ -96,15 +96,15 @@ def inspect(path, pair):
 
 
 def rebuild(d):
-    obj, = (BASE/d/'release/deps').glob('w7_evm*.w7_evm*.rcgu.o')
+    obj, = sorted((BASE/d/'release/deps').glob('w7_evm*.w7_evm*.rcgu.o'))
     return inspect(obj, True)
 
 
 first = rebuild('a')
 assert first == rebuild('b')
 yes, body, other, helper, store, writer = first
-fx = sorted([inspect(p, False) for p in (BASE/'fx/release/deps').glob(
-    'hl_node115_revm_w18_bin-*.hl_node115_revm_w18_lib-*.rcgu.o')], key=lambda x:x[0]['map_offset'])
+fx = sorted([inspect(p, False) for p in sorted((BASE/'fx/release/deps').glob(
+    'hl_node115_revm_w18_bin-*.hl_node115_revm_w18_lib-*.rcgu.o'))], key=lambda x:x[0]['map_offset'])
 (no, plain), (alt, randomized) = fx
 assert no['map_offset'] == 0x348 and no['non_relocation_difference_offsets'] == [64]
 assert alt['map_offset'] == 0x360 and alt['relocation_qualified']
