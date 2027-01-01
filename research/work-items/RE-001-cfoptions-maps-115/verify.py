@@ -139,7 +139,7 @@ def main():
             ok = False
             print(f"  mismatch: {name}")
     check(ok, "every manifest hash matches")
-    packet_files = {p.name for p in HERE.iterdir()
+    packet_files = {p.name for p in sorted(HERE.iterdir())
                     if p.is_file() and p.name != "MANIFEST.sha256"}
     check(seen == packet_files,
           f"manifest lists every packet file ({len(seen)} files)")
