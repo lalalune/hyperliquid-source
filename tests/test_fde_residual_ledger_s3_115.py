@@ -20,7 +20,7 @@ class FdeResidualLedgerSnapshot3(unittest.TestCase):
         result, tsv = ledger.classify((ROOT / ledger.TARGET).read_bytes(), registry)
         saved = dict(summary)
         saved.pop('registry')
-        self.assertEqual(saved, json.loads(json.dumps(result)))
+        self.assertEqual(saved, json.loads(json.dumps(result, sort_keys=True)))
         self.assertEqual((PACKET / 'residual.tsv').read_bytes(), tsv)
         self.assertEqual(ledger.project(registry), (PACKET / 'registry-projection.tsv').read_bytes())
 
