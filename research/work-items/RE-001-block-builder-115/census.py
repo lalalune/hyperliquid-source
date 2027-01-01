@@ -180,7 +180,9 @@ def main():
     for target in TARGETS:
         count = 0
         for line in text.splitlines():
-            if ("%x" % target) in line and "RELATIVE" in line:
+            fields = line.split()
+            if (len(fields) >= 4 and fields[2] == "R_X86_64_RELATIVE"
+                    and fields[-1] == "%x" % target):
                 count += 1
         print("routine %#x: RELATIVE addends: %d" % (target, count))
 
