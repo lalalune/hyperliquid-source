@@ -125,7 +125,7 @@ def main():
                       "windows": len(packet["windows"]), "bytes": byte_count,
                       "instructions": instruction_count, "facts": len(packet["facts"]),
                       "corruptions_rejected": rejected,
-                      "scope": "static tag-3 selector-to-consumer handoff; runtime publication semantics remain open"}, indent=2))
+                      "scope": "static tag-3 selector-to-consumer handoff; runtime publication semantics remain open"}, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
