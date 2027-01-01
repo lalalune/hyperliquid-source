@@ -33,7 +33,7 @@ def elves(make):
         folder, seen = out / 'elves', set()
         folders = make(out, env)
         folder.mkdir()
-        for path in sorted({p for f in folders for p in Path(f).rglob('*.o')}):
+        for path in sorted({p for f in folders for p in sorted(Path(f).rglob('*.o'))}):
             blob = path.read_bytes()
             if blob[:4] == b'\x7fELF' and blob[16:18] == b'\x01\0' and 'no-opt' not in path.name and blob not in seen:
                 seen.add(blob)
@@ -52,14 +52,14 @@ def crate(folder, flags='-Csave-temps -Awarnings', *words):
     def build(out, env):
         source, copy = (WI / folder).resolve(), out / 'source'
         shutil.copytree(source, copy)
-        for path in copy.rglob('Cargo.toml'):
+        for path in sorted(copy.rglob('Cargo.toml')):
             home = source / path.relative_to(copy).parent
 
             def absolute(m):
                 to = (home / m[1]).resolve()
                 return m[0] if copy_of(to, source) else f'path = "{to}"'
             path.write_text(re.sub(r'path = "([^"]+)"', absolute, path.read_text()))
-        for path in copy.rglob('*.rs'):
+        for path in sorted(copy.rglob('*.rs')):
             home = source / path.relative_to(copy).parent
             path.write_text(re.sub(r'path = "([^"]+)"', absolute, path.read_text()))
         return [closure.cargo(copy, out / 'target', dict(env, RUSTFLAGS=flags), *words)]
@@ -161,7 +161,7 @@ def last(out, env):
     saved = load(WAVE5).alert_save(second, env)
     copy = out / 'new-source'
     shutil.copytree(WI / 'RE-012-i3911-rate-buckets-new-4784130/harness', copy, ignore=shutil.ignore_patterns('target'))
-    for path in copy.rglob('Cargo.toml'):
+    for path in sorted(copy.rglob('Cargo.toml')):
         path.write_text(re.sub(r'(\.\./)+src/', f'{ROOT}/src/', path.read_text()))
     main = copy / 'src/main.rs'
     text = main.read_text()
