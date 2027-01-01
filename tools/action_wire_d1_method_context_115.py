@@ -154,7 +154,12 @@ def extract(data, *, expected_digest=TARGET_SHA256):
     text_sections = [s for s in secs if s['name'] == '.text' and s['type'] != 8]
     require(len(text_sections) == 1, 'expected one file-backed .text section')
     text = text_sections[0]
-    fde_map = {fde['start']: fde['end'] for _, fdes in [eh_frame_records(data, secs)] for fde in fdes}
+    fde_map = {}
+    for _, fdes in [eh_frame_records(data, secs)]:
+        for fde in fdes:
+            if fde['start'] in fde_map:
+                raise ValueError(f"duplicate FDE start {fde['start']:#x}")
+            fde_map[fde['start']] = fde['end']
     for start, end in EXPECTED_FDES.items():
         require(fde_map.get(start) == end,
                 f'FDE mismatch at {start:#x}: observed {fde_map.get(start)!r}, expected {end:#x}')
