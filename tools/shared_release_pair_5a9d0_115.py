@@ -102,6 +102,8 @@ def release_counted_array(count, controls, flag_nonzero):
     (None for a null control, else the control's count).
     Returns (ops, final_count).
     """
+    if controls is not None and type(controls) is not list:
+        raise TypeError('record is not a list of rows')
     ops = []
     # holder+0x00 is a qword count (mov (%rdi),%rax;
     # sub $0x1,%rax), so read it at 64-bit width.
