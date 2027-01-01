@@ -275,7 +275,7 @@ def register(rows,paths):
         pretty=Path(SHARD).read_text().startswith("{\n")
         upsert_windows(entries,shard=SHARD,evidence=pins)
         if pretty:
-            Path(SHARD).write_text(json.dumps(json.loads(Path(SHARD).read_text()),indent=2)+"\n")
+            Path(SHARD).write_text(json.dumps(json.loads(Path(SHARD).read_text()),indent=2, sort_keys=True)+"\n")
     else:
         assert pins.items()<=registry["evidence_sha256"].items()
 
