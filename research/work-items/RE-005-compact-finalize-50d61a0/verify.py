@@ -187,7 +187,7 @@ def main():
     doc['control'] = bad.hex()
     proof, source = HERE/'comparison.json', HERE/'bodies.bin'
     if args.write:
-        proof.write_text(json.dumps(doc, separators=(',', ':'))+'\n')
+        proof.write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True)+'\n')
         source.write_bytes(code)
     assert json.loads(proof.read_bytes()) == doc and source.read_bytes() == code
     if args.register:
