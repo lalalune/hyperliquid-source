@@ -199,7 +199,7 @@ def main():
             start, name, len(body), len(body) - len(diffs), len(body) - len(mask), len(body) - len(mask)))
     doc = dict(target_sha256=SHA, toolchain=rust, caller=dict(fde=[hex(x) for x in CALLER_FDE], source=CALLER_SYMBOL),
                windows=records)
-    text = json.dumps(doc, indent=1) + "\n"
+    text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     for fname, content in [("bodies.bin", blob), ("records.json", text.encode())]:
         if "--write" in sys.argv:
             (HERE / fname).write_bytes(content)
