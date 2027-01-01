@@ -74,7 +74,7 @@ def main():
             saved.mkdir()
             for path in objects.glob("*.rcgu.o"):
                 path.rename(saved / path.name)
-    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2, sort_keys=True) + "\n"
     if args.stdout:
         print(data, end="")
     else:
