@@ -202,7 +202,7 @@ def main():
                   bindings=[dict(offset=e[0], source=e[4] if s[2] else "compiler data, %d bytes" % len(e[5]),
                                  target=facts[e[0]]) for e, s in zip(edges, SITES)],
                   format_pieces_hex=edges[3][5].hex())
-    text = json.dumps(record, indent=2) + "\n"
+    text = json.dumps(record, indent=2, sort_keys=True) + "\n"
     print(text, end="")
     for name, content in [("body.bin", body), ("records.json", text.encode())]:
         if "--write" in sys.argv:
