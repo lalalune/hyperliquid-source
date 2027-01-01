@@ -78,7 +78,7 @@ def build(cfg, deps):
     cfg = [x for c in cfg for x in ("--cfg", c)]
     ext = ["-L", deps]
     for name in ("rmp_serde", "serde"):
-        found = list(deps.glob(f"lib{name}-*.rlib"))
+        found = list(sorted(deps.glob(f"lib{name}-*.rlib")))
         fp.check(len(found) == 1, f"one {name} rlib")
         ext += ["--extern", f"{name}={found[0]}"]
     with tempfile.TemporaryDirectory() as tmp:
