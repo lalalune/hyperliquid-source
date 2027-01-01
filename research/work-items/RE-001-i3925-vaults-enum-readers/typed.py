@@ -193,7 +193,7 @@ if __name__ == "__main__":
     records = HERE / "typed.json"
     bodies = extract(args.build) if args.build else bytes.fromhex(source.read_text())
     result = check(x86_115.load_image(expected=SHA), bodies)
-    text = json.dumps(result, indent=2) + "\n"
+    text = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.write:
         require(args.build, "supply a build")
         source.write_text(bodies.hex() + "\n")
