@@ -53,7 +53,7 @@ def sha(data):
 
 
 def encode(value):
-    return (json.dumps(value, indent=2, default=lambda b: b.hex()) + "\n").encode()
+    return (json.dumps(value, indent=2, default=lambda b: b.hex(), sort_keys=True) + "\n").encode()
 
 
 def read(image, section, start, length):
