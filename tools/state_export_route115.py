@@ -19,6 +19,16 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _exact_mul(value, other):
+    # True * 2 is 2, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field. Integer fields are exact.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value * other
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as base  # noqa: E402  (shared ELF image and x86 evaluator)
@@ -87,7 +97,7 @@ def make_paths():
 
 
 def lcg(state):
-    return (state * 6364136223846793005 + 1442695040888963407) & U64
+    return (_exact_mul(state, 6364136223846793005) + 1442695040888963407) & U64
 
 
 class Rolls:
