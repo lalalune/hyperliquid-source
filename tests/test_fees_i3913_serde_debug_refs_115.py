@@ -58,7 +58,7 @@ class TestFeesSerdeDebugRefs115(unittest.TestCase):
         by_id = {w["id"]: i for i, w in enumerate(cur_reg["windows"])}
         for old_w in prev_windows:
             cur_reg["windows"][by_id[old_w["id"]]] = old_w
-        tmp_reg.write_text(json.dumps(cur_reg) + "\n", encoding="utf-8")
+        tmp_reg.write_text(json.dumps(cur_reg, sort_keys=True) + "\n", encoding="utf-8")
 
         subprocess.check_call(
             [
