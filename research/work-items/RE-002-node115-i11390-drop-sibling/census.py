@@ -46,5 +46,5 @@ def verify(doc):
 
 if __name__ == "__main__":
     document = json.loads((HERE / "census.json").read_bytes())
-    print("selection", json.dumps(document["selection"]))
+    print("selection", json.dumps(document["selection"], sort_keys=True))
     print("verified", json.dumps(verify(document), sort_keys=True))
