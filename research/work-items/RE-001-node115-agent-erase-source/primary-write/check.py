@@ -37,7 +37,7 @@ def add(i, r):
     packed,sec,ns = r['now']
     day = {0xf6401a:719163,0x7fffd6de:95745399}[packed]
     cases.append('\t'.join(map(str,[user,day,sec,ns,name,int(not r['zero']),expiry,
-                                    json.dumps(wire,separators=(',',':'))]))+'\n')
+                                    json.dumps(wire,separators=(',',':'), sort_keys=True)]))+'\n')
     e = r['expected']
     results.append((i,[e['code'] or 0x1a2,e['limit'],e['primary'],e['extras'],e['pending'],e['owners']]))
 
@@ -48,7 +48,7 @@ out = subprocess.check_output(['work/shared-primary'],input=data)
 actual = list(map(json.loads,out.splitlines()))
 for (i,want),got in zip(results,actual,strict=True):
     assert got==want,(i,got,want)
-    print(i,got[0],hashlib.sha256(json.dumps(got).encode()).hexdigest())
+    print(i,got[0],hashlib.sha256(json.dumps(got, sort_keys=True).encode()).hexdigest())
 # Perturb real probe inputs, leaving the expected outputs fixed.
 changed = []
 for i,field,value in [(1,5,'0'),(1,6,''),(7,2,'18'),(43,4,'')]:
@@ -63,4 +63,4 @@ for j,case in changed:
     assert altered != results[j][1]
     print('changed',results[j][0],altered)
 print(json.dumps(dict(compared=len(actual),differences=0,controls=len(changed),
-                      inputs=hashlib.sha256(data).hexdigest(),outputs=hashlib.sha256(out).hexdigest())))
+                      inputs=hashlib.sha256(data).hexdigest(),outputs=hashlib.sha256(out).hexdigest()), sort_keys=True))
