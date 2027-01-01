@@ -133,5 +133,5 @@ if __name__=='__main__':
     print(result['bytes'],result['raw_equal_bytes'],result['equal_non_relocation_bytes'],
           Counter(x['type'] for x in result['relocations']))
     print('default',len(b),lengths,'destinations',len(result['sites']),'LSDA',len(result['unwind']['sites']))
-    save('comparison.json',(json.dumps(dict(sha256=own.SHA,records=[result],control=control),indent=2)+'\n').encode())
+    save('comparison.json',(json.dumps(dict(sha256=own.SHA,records=[result],control=control),indent=2, sort_keys=True)+'\n').encode())
     save('bodies.bin',bytes.fromhex(result['source_hex']))
