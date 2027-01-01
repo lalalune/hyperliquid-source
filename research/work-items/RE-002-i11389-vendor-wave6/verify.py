@@ -388,10 +388,10 @@ def run_negative_controls(
             tdir = troot / prof["subdir"]
             shutil.copytree(sub_base, tdir)
             for cname in prof["clean_crates"]:
-                for old_o in (tdir / "release" / "deps").glob(f"{cname}-*"):
+                for old_o in sorted((tdir / "release" / "deps").glob(f"{cname}-*")):
                     if old_o.is_file():
                         old_o.unlink()
-                for old_fp in (tdir / "release" / ".fingerprint").glob(f"{cname}-*"):
+                for old_fp in sorted((tdir / "release" / ".fingerprint").glob(f"{cname}-*")):
                     shutil.rmtree(old_fp, ignore_errors=True)
             try:
                 build_pkg(cargo_prefix, ws, troot, nc["pkg"], empty_cargo_home)
