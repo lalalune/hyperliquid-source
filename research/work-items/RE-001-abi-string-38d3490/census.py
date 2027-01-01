@@ -20,7 +20,9 @@ frames.GOT.update({0x64dfca8: 0x16815e0, 0x64df640: 0x141ca00,
 def symbol(l, size):
     syms = l.elf.get_section_by_name('.symtab')
     funcs = {f['st_value']: f for f in syms.iter_symbols() if f['st_info']['type'] == 'STT_FUNC'}
-    at, = [v for v, f in funcs.items() if '9d_38d349017' in f.name]
+    candidates = [v for v, f in funcs.items() if '9d_38d349017' in f.name]
+    require(len(candidates) == 1, 'probe symbol')
+    at = candidates[0]
     require(funcs[at]['st_size'] == size and
             any(r['start'] == at and r['end'] == at+size for r in l.fdes), 'probe extent')
     return at, syms, funcs
