@@ -44,6 +44,8 @@ def main():
         cwd=ROOT, capture_output=True, text=True, check=True).stdout
     lines = [ln for ln in frames.splitlines()
              if any(r in ln for r in FDE_RANGES)]
+    if len(lines) != len(FDE_RANGES):
+        raise ValueError("FDE range not found: %d of %d" % (len(lines), len(FDE_RANGES)))
     with open(os.path.join(outdir, "frames.txt"), "w") as fh:
         fh.write("\n".join(lines) + "\n")
     print("wrote frames.txt", len(lines), "lines")
