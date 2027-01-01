@@ -51,7 +51,7 @@ class Registry:
         for name in names:
             m = re.search(r'-node115-(.+)-mapped-inventory$', name)
             if m:
-                rows = list(csv.DictReader(io.StringIO(show(name + '/inventory.tsv').decode()), delimiter='\t'))
+                rows = list(csv.DictReader(io.StringIO(show(name + '/inventory.tsv').decode()), delimiter='\t', strict=True))
                 rows = [r for r in rows if not r.get('scope') or r['scope'] == m[1]]
                 self.inventories[m[1]] = {int(r.get('start_va') or r['start'], 16): was_registered(r) for r in rows}
 
@@ -449,7 +449,7 @@ def tsv(header, rows):
 def ruled(rows, before):
     """Rows (type, owner, basis, ...) with the corrections of type-rulings.tsv applied, or with them taken back (`before`)."""
     with open(PACKET / 'type-rulings.tsv') as fh:
-        rulings = {r['type']: r for r in csv.DictReader(fh, delimiter='\t')}
+        rulings = {r['type']: r for r in csv.DictReader(fh, delimiter='\t', strict=True)}
     out = []
     for r in rows:
         new = rulings.get(r[0])
@@ -466,7 +466,7 @@ def build(commit):
     """The tables of this packet were built before type-rulings.tsv, so the rulings are taken back here."""
     registry = Registry(commit)
     with open(PACKET / 'type-owners.tsv') as fh:
-        head, *rows = csv.reader(fh, delimiter='\t')
+        head, *rows = csv.reader(fh, delimiter='\t', strict=True)
     types = {r[0]: dict(zip(head, r)) for r in ruled(rows, before=True)}
     features = Features(decode.Image(), decode.load())
     rules = Rules(features, registry, types)
