@@ -423,7 +423,7 @@ def main() -> int:
         run_rust_unit_tests(RUST_SRC)
         bodies, summary = build_artifacts()
         BODIES_PATH.write_bytes(bodies)
-        RECORDS_PATH.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         write_manifest()
         print(
             "GENERATED %d windows, %d B (%d B = %.2f%% raw-equal), %d relocs, %d shapes"
