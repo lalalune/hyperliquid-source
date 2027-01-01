@@ -406,7 +406,7 @@ class IdentityTests(unittest.TestCase):
             rec_path = packet / "records.json"
             rec = json.loads(rec_path.read_text())
             rec["census"]["rela_dyn_total"] = 60724
-            rec_path.write_text(json.dumps(rec))
+            rec_path.write_text(json.dumps(rec, sort_keys=True))
             with self.assertRaises(ValueError):
                 ins._check_packet(packet)
 
