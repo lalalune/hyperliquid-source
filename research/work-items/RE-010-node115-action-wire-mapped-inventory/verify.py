@@ -159,7 +159,7 @@ def _collect_sources(fde_map: dict[int, int]):
     all_paths = aw_paths + [p for p in EXTRA_PATH_DEPS if (ROOT / p).is_dir() and p not in aw_paths]
     src_cited: dict[int, set[str]] = collections.defaultdict(set)
     for p_rel in all_paths:
-        for f in (ROOT / p_rel).rglob("*.rs"):
+        for f in sorted((ROOT / p_rel).rglob("*.rs")):
             posix = f.as_posix()
             if "/vendor/" in posix or "/target/" in posix:
                 continue
