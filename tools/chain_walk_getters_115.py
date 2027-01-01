@@ -74,6 +74,8 @@ def _is_null_ptr(value):
 
 
 def _exact_dict(value, what, allowed):
+    if allowed is not None and type(allowed) is not set:
+        raise TypeError('record is not an exact set')
     # The outer, member and node records are the plain dicts
     # of the documented shapes. A list or string record
     # crashes raw on its first field read and a dict subclass
