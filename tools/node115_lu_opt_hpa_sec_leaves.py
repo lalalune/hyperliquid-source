@@ -50,6 +50,25 @@ main() fails closed when the binary is absent instead of dying
 with a traceback. Importing this module mutates nothing and
 reads nothing.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import glob
 import hashlib
 import json
@@ -513,7 +532,7 @@ def _insn_line(line):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % line)
-    addr = _va(int(addr_text, 16), "instruction address")
+    addr = _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % line)
     return addr, mnemonic, operands or ""
@@ -545,7 +564,7 @@ def _parse_line(l):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % l)
-    _va(int(addr_text, 16), "instruction address")
+    _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % l)
     return addr_text, byte_text, mnemonic, operands or ""
@@ -567,7 +586,7 @@ def _strict_tuples(lines):
             continue
         cont = _CONT_RE.match(line)
         if cont:
-            addr = _va(int(cont.group(1), 16), "continuation address")
+            addr = _va(_strict_int_base16(cont.group(1)), "continuation address")
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
@@ -577,7 +596,7 @@ def _strict_tuples(lines):
             expect = addr + nbytes
             continue
         parsed = _parse_line(line)
-        addr = int(parsed[0], 16)
+        addr = _strict_int_base16(parsed[0])
         if expect is not None and addr != expect and not (
                 prev_shown == 7 and expect < addr <= expect + 8):
             raise ValueError("instruction addresses do not tile: %r" % line)
@@ -916,7 +935,7 @@ def _instruction_addrs(lines):
             raise ValueError("objdump exhibit line is not an "
                              "instruction: %r" % (line,))
         seen_insn = True
-        out.append(int(parsed[0], 16))
+        out.append(_strict_int_base16(parsed[0]))
     if not out:
         raise ValueError("objdump exhibit has no instruction")
     return out
@@ -947,9 +966,9 @@ def _exhibit_tuples(lines, start, stop, claimed):
             if not strict:
                 raise ValueError("continuation has no instruction")
             addr_text, byte_text, mnemonic, operands = strict[-1]
-            addr = int(addr_text, 16)
+            addr = _strict_int_base16(addr_text)
             shown = byte_text.split(" ")
-            cont_addr = int(cont.group(1), 16)
+            cont_addr = _strict_int_base16(cont.group(1))
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical")
             if cont_addr != addr + len(shown):
@@ -966,7 +985,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
     expect = start
     rows = []
     for i, (addr_text, byte_text, mn, op) in enumerate(strict):
-        addr = int(addr_text, 16)
+        addr = _strict_int_base16(addr_text)
         if addr != expect and not (
                 rows and len(rows[-1][1].split(" ")) == 7
                 and expect < addr <= expect + 8):
@@ -976,7 +995,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
             # Previous column was truncated at seven bytes; expand
             # it to the full instruction, verified against the hex.
             p_addr, _p_bytes, p_mn, p_op = rows[-1]
-            full = claimed[int(p_addr, 16) - start:addr - start]
+            full = claimed[_strict_int_base16(p_addr) - start:addr - start]
             if len(full) > 15:
                 raise ValueError("instruction overlong at %s" % p_addr)
             rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
@@ -995,7 +1014,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
         raise ValueError("objdump exhibit does not tile its range")
     if expect != stop:
         p_addr, _p_bytes, p_mn, p_op = rows[-1]
-        full = claimed[int(p_addr, 16) - start:stop - start]
+        full = claimed[_strict_int_base16(p_addr) - start:stop - start]
         rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
                     p_mn, p_op)
     return rows
@@ -1139,7 +1158,7 @@ def _range_num(x):
     if type(x) is int and 0 <= x <= _U64:
         return x
     if type(x) is str and re.fullmatch(r"(0x)?[0-9a-f]+", x):
-        value = int(x, 16)
+        value = _strict_int_base16(x)
         if value <= _U64:
             return value
     raise ValueError("range bound requires exact int or hex str")
@@ -1160,7 +1179,7 @@ def parse_range_value(v):
         m = _RANGE_RE.match(v)
         if not m:
             raise ValueError("range requires exact 0x lo..hi hex str")
-        lo, hi = int(m.group(1), 16), int(m.group(2), 16)
+        lo, hi = _strict_int_base16(m.group(1)), _strict_int_base16(m.group(2))
         if m.group(3) is not None and int(m.group(3)) != hi - lo:
             raise ValueError("range byte annotation mismatch")
     elif type(v) is list and len(v) == 2:
@@ -1356,7 +1375,7 @@ def _check_packet(packet_dir=None):
         if sum(1 for line in lines if _CONT_RE.match(line)) != 2:
             raise ValueError("%s continuation count is not exact" % name)
         mnems = [row[2] for row in rows]
-        calls = [int(row[0], 16) for row in rows if row[2] == "call"]
+        calls = [_strict_int_base16(row[0]) for row in rows if row[2] == "call"]
         if mnems.count("ret") != 1 or calls != [end - 5] \
                 or "__stack_chk_fail" not in rows[-1][3]:
             raise ValueError("%s ret/call shape is not exact" % name)
@@ -1366,7 +1385,7 @@ def _check_packet(packet_dir=None):
                 toks = row[3].split()
                 if not toks or not re.fullmatch(r"[0-9a-f]+", toks[0]):
                     raise ValueError("%s jump target is not exact" % name)
-                jumps.append(int(toks[0], 16))
+                jumps.append(_strict_int_base16(toks[0]))
         if len(jumps) != 24 or not all(start <= t < end for t in jumps):
             raise ValueError("%s jumps are not contained" % name)
         txt = "\n".join(lines)
@@ -1466,7 +1485,7 @@ def main():
                   name, fdes.get(s), e["size"]))
         txt = "\n".join(lines)
         entry = [l for l in lines if INSN_RE.match(l) and
-                 int(INSN_RE.match(l).group(1), 16) == s]
+                 _strict_int_base16(INSN_RE.match(l).group(1)) == s]
         check(len(entry) == 1 and "endbr64" in entry[0],
               "%s: no endbr64 at entry" % name)
         check("mov    $0x16" in txt, "%s: no 0x16 short-read return" % name)
@@ -1484,7 +1503,7 @@ def main():
                 toks = l.split("\t")[-1].strip().split()
                 tgt = toks[1] if len(toks) > 1 else ""
                 try:
-                    t = int(tgt, 16)
+                    t = _strict_int_base16(tgt)
                 except ValueError:
                     fail("%s: unparsable jump target %r" % (name, tgt))
                     continue
@@ -1523,8 +1542,8 @@ def main():
 
     prev_slot = None
     for leaf in records["leaves"]:
-        node = int(leaf["node"], 16)
-        handler = int(leaf["handler"].split("..")[0], 16)
+        node = _strict_int_base16(leaf["node"])
+        handler = _strict_int_base16(leaf["handler"].split("..")[0])
         check(rela.get(node + 0x20) == handler,
               "%s: node+0x20 addend != handler" % leaf["leaf"])
         nameva = rela.get(node + 0x08)
@@ -1540,13 +1559,13 @@ def main():
         if prev_slot is not None:
             check(slot > prev_slot, "opt children slots out of order")
         prev_slot = slot
-        vaddr = int(leaf["value"].split()[-1], 16)
+        vaddr = _strict_int_base16(leaf["value"].split()[-1])
         _, _, _, daddr, doff, dsize, _, _, _, _ = secs[".data"]
         foff = doff + (vaddr - daddr)
         val_ok = daddr <= vaddr and vaddr + 8 <= daddr + dsize \
             and foff + 8 <= len(data)
         val = struct.unpack_from("<Q", data, foff)[0] if val_ok else None
-        check(val == int(leaf["file_value"], 16),
+        check(val == _strict_int_base16(leaf["file_value"]),
               "%s: .data file value %s != %s" % (
                   leaf["leaf"],
                   ("%#x" % val) if val is not None else "unmapped",
@@ -1557,7 +1576,7 @@ def main():
     census = _e8_census(data[toff:toff + tsize], taddr,
                         [EXHIBITS[n][0] for n in EXHIBIT_NAMES])
     for leaf in records["leaves"]:
-        handler = int(leaf["handler"].split("..")[0], 16)
+        handler = _strict_int_base16(leaf["handler"].split("..")[0])
         check(census.get(handler) == 0,
               "%s: direct E8 entry found" % leaf["leaf"])
 
