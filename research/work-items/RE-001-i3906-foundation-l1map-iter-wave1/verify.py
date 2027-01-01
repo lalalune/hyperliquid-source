@@ -366,6 +366,8 @@ def masked_diffs(src: bytes, tgt: bytes, relocs: list[dict]) -> int:
         return max(len(src), len(tgt))
     mask = bytearray(len(src))
     for r in relocs:
+        if r["offset"] < 0 or r["width"] < 0 or r["offset"] + r["width"] > len(src):
+            raise ValueError(f'relocation mask {r} outside body of {len(src)} bytes')
         for j in range(r["width"]):
             mask[r["offset"] + j] = 1
     return sum(1 for i in range(len(src)) if not mask[i] and src[i] != tgt[i])
