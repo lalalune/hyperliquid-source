@@ -155,7 +155,7 @@ def main():
         control = measure(im, fdes, Path(a), direct=True)
     doc.update(sha256=own.SHA, uses=uses, direct=control['records'][0])
     path = HERE/'comparison.json'
-    raw = json.dumps(doc, indent=2)+'\n'
+    raw = json.dumps(doc, indent=2, sort_keys=True)+'\n'
     excerpt = HERE/'wrapper.bin'
     body = bytes.fromhex(doc['records'][0]['source_hex'])
     if '--write' in sys.argv:
@@ -171,7 +171,7 @@ def main():
         rows.append(dict(start=r['start'], end=r['end'], source_offset=0,
                          source_body_sha256=sha(candidate), relocations=r['relocations']))
     index = HERE/'registry.json'
-    summary = json.dumps(dict(sha256=own.SHA, records=rows), indent=2)+'\n'
+    summary = json.dumps(dict(sha256=own.SHA, records=rows), indent=2, sort_keys=True)+'\n'
     if '--write' in sys.argv:
         index.write_text(summary)
     check(index.read_text() == summary, 'registration references')
