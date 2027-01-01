@@ -232,6 +232,7 @@ def build_delta(records,bodies_sha,census_sha):
     windows = []
     for i,r in enumerate(records):
         va,end = r["start"],r["end"]
+        if not r["target_body_sha256"]: raise ValueError("empty target sha")
         windows.append(dict(id=WINDOW_PREFIX+format(va,"x"),target="node115",component="foundation",
             dependency="rust-core",start=va,end=end,label=f"core FnMut for pretty JSON u64 deque with outlined writer ({hex(va)})",
             source_kind="Rust 1.95.0 ThinLTO, serde 1.0.229 and serde_json 1.0.154",
