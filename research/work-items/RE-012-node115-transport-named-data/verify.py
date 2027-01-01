@@ -36,7 +36,7 @@ def build(name, image, scratch, donor):
     home, out = Path(scratch) / f'{name}-home', Path(scratch) / name
     home.mkdir()
     out.mkdir()
-    blobs = {p.read_bytes() for f in make(out, harnesses.environment(home)) for p in Path(f).rglob('*.o')
+    blobs = {p.read_bytes() for f in make(out, harnesses.environment(home)) for p in sorted(Path(f).rglob('*.o'))
              if 'no-opt' not in p.name}
     shutil.rmtree(out)
     shutil.rmtree(home)
