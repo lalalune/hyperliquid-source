@@ -333,7 +333,7 @@ if __name__ == "__main__":
         m = r["comparison"]
         print(hex(r["start"]), m["bytes"], m["raw_equal_bytes"], m["equal_non_relocation_bytes"], len(r["references"]))
     for name, data in [("bodies.bin", b"".join(bytes.fromhex(r["compiler_hex"]) for r in rows)),
-                       ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+                       ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
