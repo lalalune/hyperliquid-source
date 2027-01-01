@@ -47,7 +47,7 @@ class FoundationP07JsonNewtypeMaps(unittest.TestCase):
     def test_harness_differs_from_p05_only_by_the_newtype_map_fields(self):
         base = ROOT / "research/work-items/RE-001-node115-vendored-p05-json-access/harness"
         mine = PKT / "harness"
-        changed = sorted(str(p.relative_to(mine)) for p in mine.rglob("*") if p.is_file()
+        changed = sorted(str(p.relative_to(mine)) for p in sorted(mine.rglob("*")) if p.is_file()
                          and p.read_bytes() != (base / p.relative_to(mine)).read_bytes())
         # p05 has since gained row types of its own in vecseq.rs; this packet's copy adds nothing to that file.
         if "l/src/vecseq.rs" in changed:
