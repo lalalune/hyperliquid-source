@@ -712,7 +712,7 @@ def generate(data, dest):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     parser.add_argument('--out', type=Path, default=None,
                         help='generate the evidence packet into DIR')
     parser.add_argument('--cases', type=int, default=CASE_COUNT,
