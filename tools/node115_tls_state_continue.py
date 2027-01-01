@@ -24,6 +24,21 @@ Usage: python3 tools/node115_tls_state_continue.py [worktree-root]
 Exit 0 on PASS, 1 on any FAIL. Scan roots for check 7 can be overridden
 with the HL260_SCAN_ROOTS environment variable (colon-separated) for tests.
 """
+
+
+def _strict_expanduser(path):
+    """Expand a leading ~, refusing a path expanduser leaves unexpanded.
+
+    os.path.expanduser silently returns the path unchanged when HOME is
+    unset or the named user is unknown, so a literal "~" component is
+    then joined/globbed as a relative directory named "~" and the home
+    tree is silently never searched.
+    """
+    expanded = os.path.expanduser(path)
+    if expanded.startswith("~"):
+        raise ValueError("home path was not expanded: %r" % (path,))
+    return expanded
+
 import hashlib
 import json
 import os
@@ -365,7 +380,7 @@ def main():
         roots = [own_items]
         seen_names = set(os.listdir(own_items)) \
             if os.path.isdir(own_items) else set()
-        home = os.path.expanduser("~")
+        home = _strict_expanduser("~")
         ws = os.path.join(home, "workspace")
         if os.path.isdir(ws):
             for d in sorted(os.listdir(ws)):
