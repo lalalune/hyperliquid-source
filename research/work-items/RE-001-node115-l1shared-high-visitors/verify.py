@@ -69,7 +69,7 @@ def build(node):
     with tempfile.TemporaryDirectory() as d:
         shutil.copyfile(HERE / "probe.rs", Path(d) / "probe.rs")
         subprocess.run(COMMAND, cwd=d, check=True)
-        obj, = Path(d).glob("probe.probe.*.rcgu.o")
+        obj, = sorted(Path(d).glob("probe.probe.*.rcgu.o"))
         data = obj.read_bytes()
         elf = tag3.Image(Path(d) / "probe")
     descriptions = dict(re.findall(rb'(\w+) => "([^"]+)"', (HERE / "probe.rs").read_bytes()))
