@@ -116,7 +116,7 @@ def rust():
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--write',action='store_true');a=ap.parse_args();W.mkdir(parents=True,exist_ok=True)
  observations,assembly=static();compilation,log=rust()
- for name,data in [('measurements.json',json.dumps(dict(static=observations,rust=compilation),indent=2)+'\n'),('target.asm',assembly),('probe.asm',(W/'probe.asm').read_text())]:
+ for name,data in [('measurements.json',json.dumps(dict(static=observations,rust=compilation),indent=2, sort_keys=True)+'\n'),('target.asm',assembly),('probe.asm',(W/'probe.asm').read_text())]:
   if a.write:(P/name).write_text(data)
   else:assert (P/name).read_text()==data,name
  print(log,end='');print('PASS static FDE/CFG/xrefs, 14 byte controls, two ABI builds, 6 compiled counterexamples')
