@@ -149,5 +149,5 @@ if __name__=='__main__':
               len(r['relocations']),len(r['unwind']['sites'] or []))
     for a,g in doc['gaps'].items():
         print(a,g['source'],g['target'],'different extent')
-    save('comparison.json',(json.dumps(doc,indent=2)+'\n').encode())
+    save('comparison.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode())
     save('bodies.bin',bodies)
