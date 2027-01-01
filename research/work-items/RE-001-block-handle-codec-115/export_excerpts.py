@@ -33,6 +33,9 @@ WINDOWS = [
 
 def main():
     for name, start, stop in WINDOWS:
+        if stop <= start:
+            raise ValueError('invalid excerpt window %s: %#x..%#x' % (name, start, stop))
+    for name, start, stop in WINDOWS:
         text = subprocess.run(
             ["objdump", "-d", "--start-address=%#x" % start,
              "--stop-address=%#x" % stop, "work/hl-node-115.bin"],
