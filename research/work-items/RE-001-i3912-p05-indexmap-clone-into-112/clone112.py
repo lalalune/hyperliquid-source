@@ -29,7 +29,8 @@ LABEL = ("<[indexmap::Bucket<K, V>] as alloc::slice::SpecCloneIntoVec>::clone_in
 
 
 def objects(objdir, crate):
-    return [Path(p) for p in sorted(glob.glob(f"{objdir}/{crate}-*.{crate}.*-cgu.*.rcgu.o"))]
+    return [Path(p) for p in sorted(glob.glob(
+        f"{glob.escape(str(objdir))}/{glob.escape(crate)}-*.{glob.escape(crate)}.*-cgu.*.rcgu.o"))]
 
 
 census.objects = objects
