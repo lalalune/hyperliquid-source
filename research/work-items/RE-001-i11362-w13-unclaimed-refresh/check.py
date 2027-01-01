@@ -42,4 +42,4 @@ out={'readelf':subprocess.check_output(['readelf','--version'],text=True).splitl
      'top12_fde_headers':frames,'top12_first_call_disassembly':sample,
      'controls':['row count, total bytes, uniqueness and ordering passed','top12 FDE ends independently agree with readelf',
                  'top12 first resolved call sites independently decoded by objdump','one-byte target mutation rejected']}
-print(json.dumps(out,indent=2))
+print(json.dumps(out,indent=2, sort_keys=True))
