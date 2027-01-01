@@ -43,7 +43,7 @@ def analyze(files):
     t = Target()
     im = unwind.Image(t.b, unwind.TARGET_NAMES)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        rows = {int(r[0],16):r for r in csv.reader(f, delimiter="\t") if r[0].startswith("0x")}
+        rows = {int(r[0],16):r for r in csv.reader(f, delimiter="\t", strict=True) if r[0].startswith("0x")}
     parsed = [unwind.Object(data) for data in files.values()]
     functions = {name:(o, sc, pos, size) for o in parsed
                  for names, sc, pos, size in o.functions() for name in names}
