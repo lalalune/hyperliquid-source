@@ -50,8 +50,8 @@ class RingSpanTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / 'packet'
             bind.generate(bind.TARGET, out)
-            self.assertEqual({p.name for p in out.iterdir()}, {p.name for p in bind.PACKET.iterdir()})
-            for p in out.iterdir():
+            self.assertEqual({p.name for p in sorted(out.iterdir())}, {p.name for p in sorted(bind.PACKET.iterdir())})
+            for p in sorted(out.iterdir()):
                 self.assertEqual(p.read_bytes(), (bind.PACKET / p.name).read_bytes(), p.name)
             self.check_manifest(out, ROOT)
 
