@@ -395,7 +395,7 @@ def main():
         placed += candidate
         rows.append(row)
     record = dict(target="node115", target_sha256=TARGET, records=rows)
-    for name, data in [("bodies.bin", bodies), ("placed.bin", placed), ("records.json", (json.dumps(record, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", bodies), ("placed.bin", placed), ("records.json", (json.dumps(record, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[2:] == ["--write"]:
             (HERE/name).write_bytes(data)
         need((HERE/name).read_bytes() == data, "reproduction " + name)
