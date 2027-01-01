@@ -30,7 +30,7 @@ class AbciPcStockRmpTests(unittest.TestCase):
             for edit in edits:
                 doc = copy.deepcopy(self.doc)
                 edit(doc)
-                path.write_text(json.dumps(doc, indent=1) + "\n")
+                path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
                 with self.assertRaises(ValueError):
                     self.m["verify"]()
         finally:
