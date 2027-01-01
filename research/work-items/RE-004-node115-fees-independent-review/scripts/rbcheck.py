@@ -3,6 +3,10 @@ recorded fields, then compare what every field reaches (import names, constant b
 import json,re,os,sys,glob,struct,collections,subprocess
 from elfown import *
 import elfown
+
+
+def _raise_walk_error(error):
+    raise error
 N=Elf(); NF={f[0]:f for f in N.fdes()}
 R={r['id']:r for r in json.load(open('work/r/ident.json'))}
 S=set(json.load(open('work/r/sample.json')))
@@ -15,7 +19,7 @@ BYSTART={0x3876290:['solvleaf'],0x3c1ae50:['distmain'],0x1805200:['evm'],0x22f06
 BUILD['RE-002-node115-elf-json-struct-readers']=['json1']; BUILD['RE-001-node115-first-party-serde-wave3-census']=['serde3main','serde3aliases']
 def files(d):
     out=[]
-    for r,ds,fs in os.walk('work/rb/'+d):
+    for r,ds,fs in os.walk('work/rb/'+d, onerror=_raise_walk_error):
         if '/build/' in r or 'incremental' in r: continue
         for f in fs:
             p=os.path.join(r,f)
