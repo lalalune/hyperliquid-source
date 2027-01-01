@@ -162,7 +162,7 @@ def main():
         groups = compare(a, row, z, b)
         check(list(map(len, groups)) == list(map(len, row['paths'])), 'path count')
         count = corruptions(a, row, z, b)
-        digest = hashlib.sha256(json.dumps(groups, separators=(',', ':')).encode()).hexdigest()
+        digest = hashlib.sha256(json.dumps(groups, separators=(',', ':'), sort_keys=True).encode()).hexdigest()
         print(hex(a), list(map(len, groups)), sum(len(p) for g in groups for p in g), 'tokens', digest)
         print('rejected', count, 'shift or reload mutations invisible to branch traces')
 
