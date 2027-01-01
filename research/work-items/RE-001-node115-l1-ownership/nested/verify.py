@@ -98,7 +98,7 @@ def main():
     doc = dict(target_sha256=own.SHA, rows=rows)
     path = HERE/'comparison.json'
     if '--write' in sys.argv:
-        path.write_text(json.dumps(doc, indent=2)+'\n')
+        path.write_text(json.dumps(doc, indent=2, sort_keys=True)+'\n')
     check(json.loads(path.read_text()) == doc, 'replay')
 
 
