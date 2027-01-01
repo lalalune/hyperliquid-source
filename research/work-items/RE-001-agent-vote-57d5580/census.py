@@ -21,8 +21,12 @@ def frame(e, va, size):
     f = e.index[va]
     require(f["end"] == va+size and f["lsda"] is None, "extent or LSDA")
     def raw(k):
-        width, = struct.unpack("<I", e.read(f[k], 4))
-        return e.read(f[k], 4+width)
+        head = e.read(f[k], 4)
+        require(len(head) == 4, "frame header")
+        width, = struct.unpack("<I", head)
+        blob = e.read(f[k], 4+width)
+        require(len(blob) == 4+width, "frame extent")
+        return blob
     return dict(f, cie_hex=raw("cie").hex(), fde_hex=raw("fde").hex())
 
 
