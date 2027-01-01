@@ -1,5 +1,9 @@
 #!/bin/bash
 set -euo pipefail
+if [ "$#" -ne 0 ]; then
+    echo "usage: $0 " >&2
+    exit 2
+fi
 packet=$(cd "$(dirname "$0")" && pwd)
 cd "$packet/../../.."
 mkdir -p work
