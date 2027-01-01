@@ -59,6 +59,25 @@ that do exist sit one frame up at every call site in the binary,
 each dropping that caller's own state, exactly as in the cluster
 pattern the grow-panic packet established for the grow/insert pair.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import os
@@ -396,8 +415,8 @@ def _parse_objdump(text):
     for line in text.splitlines():
         match = re.match(r'\s+([0-9a-f]+):\t([0-9a-f ]+?)\s*\t(.*)', line)
         if match:
-            site = int(match.group(1), 16)
-            raw = bytes(int(x, 16) for x in match.group(2).split())
+            site = _strict_int_base16(match.group(1))
+            raw = bytes(_strict_int_base16(x) for x in match.group(2).split())
             out[site] = (raw, match.group(3).strip())
     return out
 
@@ -436,12 +455,12 @@ def _instruction_census(textmap):
         mnemonic = parts[0]
         if mnemonic == 'call':
             operand = parts[1]
-            target = int(operand, 16) if \
+            target = _strict_int_base16(operand) if \
                 all(c in '0123456789abcdef' for c in operand) else None
             calls.append((site, target))
         elif mnemonic.startswith('j') or mnemonic in ('loop', 'loope',
                                                       'loopne'):
-            branches[site] = int(parts[1], 16)
+            branches[site] = _strict_int_base16(parts[1])
         elif mnemonic in ('div', 'idiv'):
             divisions.append(site)
         elif mnemonic in ('int3', 'ud2', 'hlt', 'int'):
