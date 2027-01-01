@@ -285,6 +285,25 @@ bytes the ctor never writes are modelled as zero (the binary leaves
 them uninitialized). ``make verify`` / ``test`` / ``catalogue-check``
 in a tooled environment is still owed upstream.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import os
@@ -1087,8 +1106,8 @@ def _sections(data):
         m = re.match(r"\s*\[\s*\d+\]\s+(\S+)\s+(\S+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)",
                      line)
         if m:
-            secs[m.group(1)] = (int(m.group(3), 16), int(m.group(4), 16),
-                                int(m.group(5), 16))
+            secs[m.group(1)] = (_strict_int_base16(m.group(3)), _strict_int_base16(m.group(4)),
+                                _strict_int_base16(m.group(5)))
     return secs
 
 
@@ -1144,7 +1163,7 @@ def _caller_scan(data, secs):
     for line in out.splitlines():
         m = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if m:
-            fdes[int(m.group(1), 16)] = int(m.group(2), 16)
+            fdes[_strict_int_base16(m.group(1))] = _strict_int_base16(m.group(2))
     starts = sorted(fdes)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = False
@@ -1225,8 +1244,8 @@ def _copy_map(data, secs):
 
     def _off(text):
         # "-0x18" -> -0x18, "0x70" -> 0x70
-        return int(text, 16) if not text.startswith("-") else \
-            -int(text[1:], 16)
+        return _strict_int_base16(text) if not text.startswith("-") else \
+            -_strict_int_base16(text[1:])
 
     for line in out.splitlines():
         m = re.search(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t(.*)$", line)
@@ -1253,7 +1272,7 @@ def _copy_map(data, secs):
             continue
         mm = re.match(r"movdqu\s+0x([0-9a-f]+)\(%rbp\),%xmm\d", insn)
         if mm:
-            src_ranges.append((int(mm.group(1), 16), 16))
+            src_ranges.append((_strict_int_base16(mm.group(1)), 16))
             continue
         mm = re.match(r"movups\s+%xmm\d,(-?0x[0-9a-f]+)\(%rdi\)", insn)
         if mm:
@@ -1261,7 +1280,7 @@ def _copy_map(data, secs):
             continue
         mm = re.match(r"movups\s+%xmm\d,0x([0-9a-f]+)\(%rbx\)", insn)
         if mm:
-            dst_ranges.append((int(mm.group(1), 16), 16))
+            dst_ranges.append((_strict_int_base16(mm.group(1)), 16))
             continue
         # Scalar loads from the source (bare (%rsi) is offset 0: no
         # prologue bump in this FDE).
@@ -1289,7 +1308,7 @@ def _copy_map(data, secs):
             size = _REG_SIZE.get(mm.group(2), 8)
             if "movzb" in insn or "movzw" in insn:
                 size = 1 if "movzb" in insn else 2
-            src_ranges.append((int(mm.group(1), 16), size))
+            src_ranges.append((_strict_int_base16(mm.group(1)), size))
             continue
         # Scalar stores to the destination.
         mm = re.match(
@@ -1306,7 +1325,7 @@ def _copy_map(data, secs):
         mm = re.match(
             r"mov(?:b|l|q)?\s+%([a-z0-9]+),0x([0-9a-f]+)\(%rbx\)", insn)
         if mm:
-            dst_ranges.append((int(mm.group(2), 16),
+            dst_ranges.append((_strict_int_base16(mm.group(2)),
                                _REG_SIZE.get(mm.group(1), 8)))
             continue
     return {"src_ranges": src_ranges, "dst_ranges": dst_ranges,
