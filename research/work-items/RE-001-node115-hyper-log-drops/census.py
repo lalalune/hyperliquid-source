@@ -187,7 +187,7 @@ if __name__ == "__main__":
     for r in rows:
         print(hex(r["start"]), r["comparison"])
     for name, data in [("bodies.bin", b"".join(bytes.fromhex(r["compiler_hex"]) for r in rows)),
-                       ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+                       ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
