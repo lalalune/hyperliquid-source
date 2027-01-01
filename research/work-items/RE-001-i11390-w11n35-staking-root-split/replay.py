@@ -162,7 +162,7 @@ def main(record=False):
     # Baseline revision is provenance, not a replay-invariant after committing this packet.
     dest=P/'comparison.json'
     if record:
-        dest.write_text(json.dumps(info,indent=2)+'\n');(P/'target.tsv').write_text(disasm)
+        dest.write_text(json.dumps(info,indent=2, sort_keys=True)+'\n');(P/'target.tsv').write_text(disasm)
     else:
         old=json.loads(dest.read_text());info['base_commit']=old['base_commit']
         # libtest wall time varies; its case count and successful outcome must remain exact.
@@ -174,6 +174,6 @@ def main(record=False):
             return text
         assert stable(info)==stable(old),'recorded comparison changed'
         assert (P/'target.tsv').read_text()==disasm
-    print(json.dumps(dict(variants=[dict(name=v['name'],length=v['length'],comparison=v['comparison'],helpers=[dict(target=h['target'],status=h['comparison']['status'],residual=len(h['comparison'].get('residual_offsets',[]))) for h in v['helpers']]) for v in info['variants']],tests=info['test_output'],source_controls={k:v['exit'] for k,v in info['source_controls'].items()},controls=info['comparator_controls'],whole_root_identity=False),indent=2))
+    print(json.dumps(dict(variants=[dict(name=v['name'],length=v['length'],comparison=v['comparison'],helpers=[dict(target=h['target'],status=h['comparison']['status'],residual=len(h['comparison'].get('residual_offsets',[]))) for h in v['helpers']]) for v in info['variants']],tests=info['test_output'],source_controls={k:v['exit'] for k,v in info['source_controls'].items()},controls=info['comparator_controls'],whole_root_identity=False),indent=2, sort_keys=True))
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('--record',action='store_true');args=ap.parse_args();main(args.record)
