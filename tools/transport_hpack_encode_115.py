@@ -2131,7 +2131,7 @@ def main(argv=None):
                 arg.encode("utf-8")
         except UnicodeEncodeError:
             raise EvidenceError("main requires an exact argv list of strings")
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--out", required=True, help="work-item folder that receives every generated evidence file")
     args = parser.parse_args(argv)
     measure = build(args.out)
