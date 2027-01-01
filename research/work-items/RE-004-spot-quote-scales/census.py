@@ -42,7 +42,7 @@ def build_delta(records, bodies_sha, census_sha):
 def candidates(root, run, node):
     """Every compiled body of the wanted name whose length is the target's."""
     # The binary crate's own units and the imported units of the other crates, both after ThinLTO.
-    objs = Objects((WORK / f'{root["harness"]}-{run}/release/deps').glob('node-*.rcgu.o'))
+    objs = Objects(sorted((WORK / f'{root["harness"]}-{run}/release/deps').glob('node-*.rcgu.o')))
     got = {}
     for o in objs.find(*root['parts'], size=node.size(root['va'])):
         got.setdefault((label(o), sha(objs.body(o)[0])), o)
