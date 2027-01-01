@@ -77,7 +77,7 @@ def main():
               'source_sha256':{f:sha(ROOT/SOURCE/f) for f in ('lib.rs','Cargo.toml','Cargo.lock')},
               'runs':observations,'release_archives':artifacts,'release_archives_equal':True,'mutation_controls':mutations,
               'limits':'release archive equality compares two local source builds, not the captured target; no ABI or target byte-equivalence claim'}
-    (ITEM/'observed/build.json').write_text(json.dumps(result,indent=2)+'\n')
+    (ITEM/'observed/build.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     print('Debug/release corpus tests, fmt, clippy, two equal release archives and two rejected Rust mutations passed.')
 
 
