@@ -87,7 +87,7 @@ def build(edits=()):
         # The tree is two levels below work/, so its relative vendored paths are made absolute.
         src = Path(tmp) / "source"
         shutil.copytree(HERE / "source", src)
-        for path in src.rglob("Cargo.toml"):
+        for path in sorted(src.rglob("Cargo.toml")):
             text = re.sub(r'"(?:\.\./){4}', f'"{ROOT}/', path.read_text())
             path.write_text(re.sub(r'"(?:\.\./){3}RE-', f'"{HERE.parent}/RE-', text))
         for name, old, new in edits:
