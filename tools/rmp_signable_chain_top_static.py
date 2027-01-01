@@ -11,6 +11,25 @@ binary, a .got slot consumed by one indirect call inside FDE
 0x38d9c60, together with the tag-argument provenance at both sites,
 without executing the captured code.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import bisect
 import hashlib
@@ -219,7 +238,7 @@ def rip_relative_refs(data, target):
                                       'kind': 'mov' if op == b'\x8b' else 'lea',
                                       'encoding': pat.hex()})
                     idx = blob.find(pat, idx + 1)
-    return sorted(found, key=lambda r: int(r['site'], 16))
+    return sorted(found, key=lambda r: _strict_int_base16(r['site']))
 
 
 def raw_occurrences(data, va):
@@ -550,7 +569,7 @@ def generate(binary, output):
     eh = next(s for s in sections(data) if s['name'] == '.eh_frame')
 
     def record(line):
-        off, size = int(line.split()[0], 16), int(line.split()[1], 16)
+        off, size = _strict_int_base16(line.split()[0]), _strict_int_base16(line.split()[1])
         raw = data[eh['offset'] + off:eh['offset'] + off + size + 4]
         return {'va': hex(eh['address'] + off), 'bytes_hex': raw.hex()}
 
@@ -588,9 +607,9 @@ def generate(binary, output):
         pin_vas['top_caller'].add(va)
     pin_vas['top_caller'].add(TOP_CALLER_CALL_SITE)
     for entry in result['dispatcher_call_sites']['caller_a'] + result['dispatcher_call_sites']['caller_b']:
-        pin_vas[entry['owner']].add(int(entry['site'], 16))
+        pin_vas[entry['owner']].add(_strict_int_base16(entry['site']))
     for entry in result['grand_a_call_sites'] + result['top_call_sites']:
-        pin_vas[entry['owner']].add(int(entry['site'], 16))
+        pin_vas[entry['owner']].add(_strict_int_base16(entry['site']))
     for role, (start, end) in OWNERS.items():
         starts = set(decode_export(exports[role], start, end, read(data, start, end - start)))
         missing = {hex(v) for v in pin_vas[role] if v not in starts}
