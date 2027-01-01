@@ -62,8 +62,9 @@ def confirmed(data, seg_offset, seg_vaddr, site, kind, target):
         if int(match.group(1), 16) != site:
             continue
         mnemonic = (match.group(3) or "").strip()
-        return (mnemonic.startswith(want_op)
-                and ("%x" % target) in mnemonic)
+        hit = re.match(r"(?:call|jmp)q?\s+(?:0x)?([0-9a-f]+)\b", mnemonic)
+        return (mnemonic.startswith(want_op) and hit is not None
+                and int(hit.group(1), 16) == target)
     return False
 
 
