@@ -7,6 +7,7 @@ import collect as c
 def binding_check(im):
  sec=next(s for s in im.ss if s['name']=='.rela.dyn')
  c.require(sec['size']%24==0,'bad rela size')
+ c.require(0<=sec['offset'] and sec['offset']+sec['size']<=len(im.b),'.rela.dyn section outside image')
  seen={}
  for o in range(sec['offset'],sec['offset']+sec['size'],24):
   a,i,t=struct.unpack_from('<QQq',im.b,o)
