@@ -570,7 +570,7 @@ def main():
     print(json.dumps({k: summary[k] for k in ("cases", "mismatches_vs_model", "copy_disagreements", "halts",
                                                "instructions", "instructions_reached_0x5376540",
                                                "support_comparisons_observed", "negative_controls_caught_cases",
-                                               "mutants")}, indent=1))
+                                               "mutants")}, indent=1, sort_keys=True))
     if mismatches or copy_diffs or halts or count_mismatch or not intersection_caught or not compare_ok or not all(negatives.values()):
         status = 1
     return status
