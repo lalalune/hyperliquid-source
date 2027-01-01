@@ -150,6 +150,9 @@ def inspect(folder, frames, read, dyn):
 
 def build_delta(records, bodies_sha, census_sha):
     row, = records
+    for _d in (bodies_sha, census_sha):
+        if len(_d) != 64 or any(c not in "0123456789abcdef" for c in _d):
+            raise ValueError("malformed evidence sha256")
     src, doc = str(HERE/"bodies.bin"), str(HERE/"census.json")
     w = dict(id=WINDOW_PREFIX+"seq", target="node115", component="foundation",
              dependency="vendored-crates",
