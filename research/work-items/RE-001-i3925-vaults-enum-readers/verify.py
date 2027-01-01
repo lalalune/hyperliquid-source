@@ -167,7 +167,7 @@ if __name__ == "__main__":
     if args.write:
         require(args.build, "need compiled objects to write")
         source.write_text(data.hex() + "\n")
-        records.write_text(json.dumps(result, indent=2) + "\n")
+        records.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     require(data == bytes.fromhex(source.read_text()), "compiled bodies changed")
     require(result == json.loads(records.read_text()), "record mismatch")
     for row in result["windows"]:
