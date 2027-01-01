@@ -132,6 +132,11 @@ def check_frames():
         if ln == 0:
             break
         total = 4 + ln
+        # A record shorter than length+CIE-id+init+range, or one
+        # running past the section, crashed in struct instead of
+        # failing the check cleanly.
+        if ln < 12 or off + total > end:
+            fail("truncated .eh_frame record at %#x" % off)
         cid = struct.unpack_from("<I", data, off + 4)[0]
         if cid != 0:
             init4, rng4 = struct.unpack_from("<ii", data, off + 8)
