@@ -41,7 +41,7 @@ def run(root):
                        env=dict(os.environ, SOURCE=str(source_path), LIMIT=str(limit)))
         # Keep only compiler STT_FUNC objects and linked output. Bitcode of
         # unrelated sysroot modules is large and carries no extra evidence.
-        for p in d.iterdir():
+        for p in sorted(d.iterdir()):
             if p.is_file() and p.name != "libprobe.so" and not p.match("probe.libbase.*.rcgu.o.rcgu.o"):
                 p.unlink()
         print(f"{name} linked={hashlib.sha256((d / 'libprobe.so').read_bytes()).hexdigest()}", flush=True)
