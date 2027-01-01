@@ -380,8 +380,8 @@ class RootTreeEvidenceTests(unittest.TestCase):
             tree.emit(second, self.evidence)
             expected = {'functions.json', 'constants.json', 'windows.tsv', 'transfers.tsv',
                         'lsda.tsv', 'unwind-witnesses.tsv', 'summary.json'}
-            self.assertEqual({p.name for p in first.iterdir()}, expected)
-            self.assertEqual({p.name for p in second.iterdir()}, expected)
+            self.assertEqual({p.name for p in sorted(first.iterdir())}, expected)
+            self.assertEqual({p.name for p in sorted(second.iterdir())}, expected)
             for name in sorted(expected):
                 with self.subTest(name=name):
                     a, b = (first / name).read_bytes(), (second / name).read_bytes()
