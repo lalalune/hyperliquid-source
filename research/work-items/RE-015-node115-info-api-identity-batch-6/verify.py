@@ -131,7 +131,7 @@ def relocation_symbols(raw, symbol, seen):
 def build(target_dir):
     env = dict(os.environ, CARGO_TARGET_DIR=str(target_dir))
     for pattern in ("my*", "libmy*"):
-        for old in (target_dir / "release/deps").glob(pattern):
+        for old in sorted((target_dir / "release/deps").glob(pattern)):
             old.unlink()
     for source in SOURCES:
         if source.endswith(".rs"):
