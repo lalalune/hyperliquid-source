@@ -350,7 +350,7 @@ def generate(base, objects):
     print("Detected 8 changed destinations. No placement, 0 raw exact.")
     report = dict(target_sha256=TARGET, source_sha256=digest(blob), records=records,
                   archives=list(archives.values()), iterator=iterator, neighbors=neighbors, edges=edges, domain=domain)
-    return {"comparison.json": (json.dumps(report,separators=(",",":"))+"\n").encode(), "bodies.bin":blob}
+    return {"comparison.json": (json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(), "bodies.bin":blob}
 
 
 def main():
