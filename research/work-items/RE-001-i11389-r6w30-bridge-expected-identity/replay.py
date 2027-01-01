@@ -61,6 +61,7 @@ class Target:
         return self.relocations[address]
 
     def relative(self, start, offset):
+        require(offset >= 0, 'negative relocation offset')
         return start+offset+4+struct.unpack('<i', self.read(start+offset, 4))[0]
 
 
