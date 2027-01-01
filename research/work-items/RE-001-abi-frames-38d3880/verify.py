@@ -322,7 +322,7 @@ def main():
     doc = run(n, args.build/'a', records)
     require(doc == run(n, args.build/'b', records), 'repeat')
     doc['control'] = control(args.build/'control')
-    payload = json.dumps(doc, indent=1) + '\n'
+    payload = json.dumps(doc, indent=1, sort_keys=True) + '\n'
     out = HERE / 'records.json'
     if args.write:
         out.write_text(payload)
