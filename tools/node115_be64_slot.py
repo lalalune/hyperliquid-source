@@ -96,6 +96,8 @@ def model(count, source, cursor=0):
 
 
 def scan(data, text):
+    if data is not None and type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     _require_fields('TEXT_START', 'START')
     # Byte-wise rel32 census: candidates can be embedded in other instructions.
     found = []
