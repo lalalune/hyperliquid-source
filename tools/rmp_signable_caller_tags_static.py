@@ -9,6 +9,25 @@ This tool pins who calls those two callers and how the tag argument is
 produced at every reaching path of those call sites, without executing
 the captured code.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import hashlib
 import json
@@ -463,7 +482,7 @@ def generate(binary, output):
             raise ValueError(f'expected one CIE line for {owner["role"]}')
         eh = next(s for s in sections(data) if s['name'] == '.eh_frame')
         def record(line):
-            off, size = int(line.split()[0], 16), int(line.split()[1], 16)
+            off, size = _strict_int_base16(line.split()[0]), _strict_int_base16(line.split()[1])
             raw = data[eh['offset'] + off:eh['offset'] + off + size + 4]
             return {'va': hex(eh['address'] + off), 'bytes_hex': raw.hex()}
         owner['frames'] = {'fde': record(fde_line), 'cie': record(cie_lines[0])}
