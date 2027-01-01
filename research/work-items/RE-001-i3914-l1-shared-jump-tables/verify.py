@@ -47,6 +47,8 @@ class Image:
             self.symbols = [(s.name, s["st_value"], s["st_size"]) for s in symtab.iter_symbols()] if symtab else []
 
     def read(self, va, n):
+        if n < 0:
+            raise ValueError('negative read length')
         for v, o, z in self.segments:
             if v <= va and va + n <= v + z:
                 return self.data[o + va - v:o + va - v + n]
