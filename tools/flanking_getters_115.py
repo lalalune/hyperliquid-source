@@ -52,6 +52,8 @@ def _exact_int(value, name):
 
 
 def _u64(value, name="target result"):
+    if name is not None and type(name) is not str:
+        raise TypeError('field is not the exact type its default declares')
     # The stored result is one qword: read it at 64-bit width.
     return _exact_int(value, name) & MASK64
 
