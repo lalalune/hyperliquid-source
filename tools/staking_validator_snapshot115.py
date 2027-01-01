@@ -923,6 +923,8 @@ class Machine:
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
+            if self.of is None:
+                raise Halt("overflow flag read after an instruction that leaves OF undefined")
             value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
                      | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
                      | int(self.of) << 11)
