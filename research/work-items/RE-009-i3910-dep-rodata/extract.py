@@ -75,7 +75,7 @@ def capture(name, blob, wanted, output):
 def collect(probe, reads):
     result = {}
     lib = Path(subprocess.check_output(["rustc", "+1.95.0", "--print", "target-libdir"], text=True).strip())
-    alloc, = lib.glob("liballoc-*.rlib")
+    alloc, = sorted(lib.glob("liballoc-*.rlib"))
     capture(*member(alloc), {"uppercase": ("12to_uppercase", 0x61)}, result)
     capture("probe.o", (probe / "probe.o").read_bytes(), {
         "twice": ("7runtime4task3raw4poll", 411),
