@@ -98,7 +98,7 @@ def build(folder, variant=None):
     finally:
         os.environ.clear()
         os.environ.update(env)
-    check(not list(home.iterdir()), "Cargo home used")
+    check(not list(sorted(home.iterdir())), "Cargo home used")
     functions = {}
     objects = []
     for path in sorted(folder.glob("*.o")):
