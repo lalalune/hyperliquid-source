@@ -57,6 +57,8 @@ def _is_derived(slot0):
 
 
 def _non_null(field):
+    if field is not None and type(field) is not str:
+        raise TypeError('text field is not exact text')
     # The release arms test the field qword against null; a field
     # spelled 0 (or wrapping to 0 at qword width) is null, exactly
     # like the None token, and must skip the release helper.
