@@ -215,7 +215,7 @@ def rebuild(packet, image, spec, source):
                             source_offset=at[s["symbol"]], source_body_sha256=digest(body),
                             target_body_sha256=digest(target), relocations=callees(image, one, decode(image, start, target, rows))))
     doc = dict(schema_version=1, target_sha256=TARGET, rustc="1.95.0", flags=FLAGS, records=records)
-    return bodies, json.dumps(doc, indent=1) + "\n"
+    return bodies, json.dumps(doc, indent=1, sort_keys=True) + "\n"
 
 
 def main(packet, source="probe.rs"):
