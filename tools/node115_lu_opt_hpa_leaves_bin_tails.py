@@ -16,6 +16,21 @@ directories) overrides the prior-record scan roots; without it the
 verifier scans the merged tree plus packets #183-#263 worktrees.
 """
 
+
+def _strict_expanduser(path):
+    """Expand a leading ~, refusing a path expanduser leaves unexpanded.
+
+    os.path.expanduser silently returns the path unchanged when HOME is
+    unset or the named user is unknown, so a literal "~" component is
+    then joined/globbed as a relative directory named "~" and the home
+    tree is silently never searched.
+    """
+    expanded = os.path.expanduser(path)
+    if expanded.startswith("~"):
+        raise ValueError("home path was not expanded: %r" % (path,))
+    return expanded
+
+
 import hashlib
 import json
 import os
@@ -336,8 +351,7 @@ def main():
         roots = roots.split(":")
     else:
         import glob
-        roots = glob.glob(os.path.expanduser(
-            "~/workspace/hl-wt-calls*/research/work-items/*/records.json"))
+        roots = glob.glob(_strict_expanduser("~/workspace/hl-wt-calls*/research/work-items/*/records.json"))
         roots += glob.glob(os.path.join(
             repo, "research/work-items/*/records.json"))
     seen_slugs = set()
