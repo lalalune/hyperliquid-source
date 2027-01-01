@@ -51,14 +51,14 @@ class ConstantsCguDataIdentity115(unittest.TestCase):
             self.v.check_committed(self.rec, bytes(bad))
 
     def test_shifted_jump_table_target_is_rejected(self):
-        rec = json.loads(json.dumps(self.rec))
+        rec = json.loads(json.dumps(self.rec, sort_keys=True))
         slot = next(x for x in rec["blocks"]["rodata_cgu"]["slots"] if x["kind"] == "jump_table")
         slot["node_target"] = hex(int(slot["node_target"], 16) + 8)
         with self.assertRaises(AssertionError):
             self.v.check_committed(rec, self.blob)
 
     def test_wrong_string_digest_is_rejected(self):
-        rec = json.loads(json.dumps(self.rec))
+        rec = json.loads(json.dumps(self.rec, sort_keys=True))
         slot = next(x for x in rec["blocks"]["relro_cgu"]["slots"] if x["kind"] == "reloc_string_equal")
         slot["sha256"] = "0" * 64
         with self.assertRaises(AssertionError):
