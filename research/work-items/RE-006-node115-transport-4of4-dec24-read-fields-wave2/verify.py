@@ -115,7 +115,7 @@ def blocking(folders, node, wanted):
     wave2 = load('raw_equal_wave2', BLOCKING)
     placer, uc, target, families, out = wave2.placer, base.uc, node.target, {}, {}
     for folder in folders:
-        paths = sorted(p for p in Path(folder).glob('driver*.o') if 'no-opt' not in p.name)
+        paths = sorted(p for p in sorted(Path(folder).glob('driver*.o')) if 'no-opt' not in p.name)
         build = placer.Build([p.read_bytes() for p in paths], placer.library())
         engine = wave2.sole.Placer(node, build)
         for obj in build.objects:
