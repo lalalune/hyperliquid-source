@@ -31,6 +31,9 @@ def main():
         if row["evidence"] != str((HERE / "census.json").relative_to(ROOT)):
             raise ValueError("unexpected evidence")
         doc = json.loads((ROOT / path).read_text())
+        if any(r.get("start") == row["start"] for r in doc["windows"]):
+            raise ValueError(
+                f"shard {path} already contains window {row['start']:#x}")
         doc["windows"].append(row)
         (ROOT / path).write_text(json.dumps(doc, separators=(",", ":")) + "\n")
     style = {"indent": 2} if original.startswith("{\n") else {"separators": (",", ":")}
