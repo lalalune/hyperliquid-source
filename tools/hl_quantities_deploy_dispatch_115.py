@@ -8,6 +8,19 @@ mutations of every executed instruction as negative controls. The interpreter se
     python3 tools/hl_quantities_deploy_dispatch_115.py --out research/work-items/RE-009-quantities-deploy-dispatch-115
 """
 
+
+def _strict_ljust(value, width, fill=b" "):
+    """Pad value to exactly width, refusing over-width values.
+
+    bytes.ljust pads short values but returns a value already
+    longer than width unchanged, so a fixed-width field silently
+    overflows and shifts every following field in the layout.
+    """
+    if len(value) > width:
+        raise ValueError("value exceeds fixed field width")
+    return value.ljust(width, fill)
+
+
 import bisect
 import hashlib
 import math
@@ -2179,7 +2192,7 @@ def build(mem, case):
     mem.put_bytes(OUT, bytes([OUT_FILL]) * 0x80)
     if case["kind"] == "search":
         mem.put_bytes(NAME, case["haystack"])
-        mem.put_bytes(SPEC, struct.pack("<QQQQ", NAME + case["offset"], case["hlen"], case["finger"], case["back"]) + case["needle"].ljust(8, b"\x00")
+        mem.put_bytes(SPEC, struct.pack("<QQQQ", NAME + case["offset"], case["hlen"], case["finger"], case["back"]) + _strict_ljust(case["needle"], 8, b"\x00")
                       + bytes([case["size"]]))
         return
     n = case["count"]
