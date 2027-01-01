@@ -109,7 +109,7 @@ def find_exact_slice_table(data: bytes, rodata: dict, datarelro: dict, rel_map: 
             o, rt, add = item['offset'], item['kind'], item['addend']
         else:
             o, rt, add = item
-        if rt != 2 or o + 4 > n:
+        if rt != 2 or o < 0 or o + 4 > n:
             continue
         disp = struct.unpack_from('<i', tgt, o)[0]
         tva = va + o - add + disp
