@@ -6,6 +6,25 @@ Byte reads only; never executes the binary. ROOT is the worktree root
 verifies a temp copy with a mirrored layout (binary symlinked in).
 Exit 0 only when every check passes; each failure is printed with FAIL.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import glob
 import hashlib
 import json
@@ -267,7 +286,7 @@ def _insn_line(line):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % line)
-    addr = _va(int(addr_text, 16), "instruction address")
+    addr = _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % line)
     return addr, mnemonic, operands or ""
@@ -299,7 +318,7 @@ def parse_line(l):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % l)
-    _va(int(addr_text, 16), "instruction address")
+    _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % l)
     return addr_text, byte_text, mnemonic, operands or ""
@@ -483,7 +502,7 @@ def tgt_of(line):
     if parsed is None:
         raise ValueError("call target line is not an instruction: %r"
                          % (line,))
-    addr = int(parsed[0], 16)
+    addr = _strict_int_base16(parsed[0])
     byts = bytes.fromhex(parsed[1].replace(" ", ""))
     if len(byts) != 5 or byts[0] != 0xE8:
         return None
@@ -539,7 +558,7 @@ def num(x):
         text = x.strip()
         if re.fullmatch(r"0x[0-9a-fA-F]+", text) \
                 or re.fullmatch(r"[0-9a-fA-F]+", text):
-            return _int(int(text, 16), "range bound", 0, _U64)
+            return _int(_strict_int_base16(text), "range bound", 0, _U64)
     raise ValueError("bad num %r" % (x,))
 
 
@@ -547,7 +566,7 @@ def _claimed_range(value):
     if type(value) is str:
         match = _RANGE_RE.match(value)
         if match:
-            lo, hi = int(match.group(1), 16), int(match.group(2), 16)
+            lo, hi = _strict_int_base16(match.group(1)), _strict_int_base16(match.group(2))
             if match.group(3) is not None \
                     and match.group(3) != str(hi - lo):
                 raise ValueError("range byte count is not exact: %r"
@@ -630,7 +649,7 @@ def _strict_tuples(lines):
             continue
         cont = _CONT_RE.match(line)
         if cont:
-            addr = _va(int(cont.group(1), 16), "continuation address")
+            addr = _va(_strict_int_base16(cont.group(1)), "continuation address")
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
@@ -640,7 +659,7 @@ def _strict_tuples(lines):
             expect = addr + nbytes
             continue
         parsed = parse_line(line)
-        addr = int(parsed[0], 16)
+        addr = _strict_int_base16(parsed[0])
         if expect is not None and addr != expect:
             raise ValueError("instruction addresses do not tile: %r" % line)
         expect = addr + len(parsed[1].split(" "))
@@ -834,7 +853,7 @@ def main(argv=()):
         if len(byts) != 5 or byts[0] != 0xE8:
             raise ValueError("call is not a direct rel32 call: %r"
                              % (parsed,))
-        return int(parsed[0], 16) + 5 + struct.unpack("<i", byts[1:5])[0]
+        return _strict_int_base16(parsed[0]) + 5 + struct.unpack("<i", byts[1:5])[0]
 
     calls = [p for p in strict if p[2] == "call"]
     bti = [p for p in calls if call_target(p) == 0x63D9880]
@@ -901,7 +920,7 @@ def main(argv=()):
     # epilogue before it.
     outside = [(a, jump_target(op)) for a, _b, mn, op in strict
                if mn == "jmp"
-               and not (WINDOW[0] <= int(jump_target(op), 16) < WINDOW[1])]
+               and not (WINDOW[0] <= _strict_int_base16(jump_target(op)) < WINDOW[1])]
     check("single outside jmp", outside == [("6361784", "63bffe0")],
           str(outside))
     epi = window_lines(strict, "6361784", 14)
