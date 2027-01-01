@@ -10,6 +10,8 @@ CALLERS = {LEFT:{0x4610af0}, RIGHT:{0x5061db0}}
 
 
 def rows(path):
+    if path.startswith('/') or '..' in path.split('/'):
+        raise ValueError(f'rows path escapes the packet tree: {path!r}')
     with (HERE.parent/('RE-001-node115-l1-'+path)).open() as f:
         yield from csv.DictReader(f,delimiter='\t')
 
