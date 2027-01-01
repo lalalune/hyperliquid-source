@@ -199,7 +199,7 @@ def verify():
                             relocations=relas, comparison=stats))
         bodies += body
     report = dict(work_item=HERE.name, target_sha256=SHA, compiler=compiler, records=records)
-    outputs = {'records.json': (json.dumps(report, indent=2)+'\n').encode(), 'bodies.bin': bodies}
+    outputs = {'records.json': (json.dumps(report, indent=2, sort_keys=True)+'\n').encode(), 'bodies.bin': bodies}
     windows = byte_progress.load_registry(ROOT)['windows']
     for start in TARGETS:
         hits = [w for w in windows if w['target'] == 'node115' and w['start'] < start+453 and w['end'] > start]
