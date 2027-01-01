@@ -18,9 +18,9 @@ if sys.argv[1:]:
         path = ROOT/shards[row["dependency"]]
         owner = json.loads(path.read_bytes())
         owner["windows"].append(row)
-        path.write_text(json.dumps(owner, separators=(",", ":"))+"\n")
+        path.write_text(json.dumps(owner, separators=(",", ":"), sort_keys=True)+"\n")
     del reg["windows"][-len(delta["windows"]):]
-    index.write_text(json.dumps(reg, separators=(",", ":"))+"\n")
+    index.write_text(json.dumps(reg, separators=(",", ":"), sort_keys=True)+"\n")
 
 reg = json.loads(index.read_bytes())
 require(delta["evidence_sha256"].items() <= reg["evidence_sha256"].items(), "pins")
