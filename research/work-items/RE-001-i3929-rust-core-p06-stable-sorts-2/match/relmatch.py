@@ -58,4 +58,4 @@ if __name__ == "__main__":
         x = h[0]; names = len({y["demangled"] for y in h if not y["differs"]})
         print(f"{va:#x} {x['end']-va:5d} eq={x['equal']} diff={x['differs']} consistent_names={names} {x['demangled'][:120]}")
         for r in [r for r in x["resolution"] if r["outcome"] == "differs"][:2]: print("      differs:", r["detail"][:170])
-    if a.json: json.dump({hex(k): v for k, v in sorted(best.items())}, open(a.json, "w"), indent=1)
+    if a.json: json.dump({hex(k): v for k, v in sorted(best.items())}, open(a.json, "w"), indent=1, sort_keys=True)
