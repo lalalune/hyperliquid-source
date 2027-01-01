@@ -16,7 +16,7 @@ def build(directory, negative=False):
     if negative: cmd += ["--cfg", "negative"]
     subprocess.run(cmd, check=True, capture_output=True)
     found=[]
-    for path in directory.glob("*.o"):
+    for path in sorted(directory.glob("*.o")):
         elf=ELFFile(io.BytesIO(path.read_bytes())); table=elf.get_section_by_name(".symtab")
         if table is None: continue
         for symbol in table.iter_symbols():
