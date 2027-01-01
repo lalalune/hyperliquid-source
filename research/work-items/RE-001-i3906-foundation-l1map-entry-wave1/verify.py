@@ -275,7 +275,7 @@ def parse_obj_functions(obj_bytes: bytes) -> list[dict]:
                         "addend": int(r_addend),
                     }
                 )
-            relas_by_sec[s[6]] = rlist
+            relas_by_sec.setdefault(s[6], []).extend(rlist)
 
     out = []
     for off in range(symtab[3], symtab[3] + symtab[4], 24):
