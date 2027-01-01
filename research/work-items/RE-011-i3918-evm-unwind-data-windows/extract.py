@@ -109,7 +109,7 @@ def build(packet, kind, arg, extra, out):
         raise SystemExit("unknown kind " + kind)
     r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
     note = "" if r.returncode == 0 else ("exit %d: " % r.returncode) + " | ".join(r.stderr.strip().splitlines()[-3:])[:400]
-    paths = sorted(p for p in out.rglob("*.o") if p.is_file()) if out.exists() else []
+    paths = sorted(p for p in sorted(out.rglob("*.o")) if p.is_file()) if out.exists() else []
     return paths, note
 
 
