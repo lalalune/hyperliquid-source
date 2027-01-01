@@ -312,7 +312,7 @@ def main() -> int:
             if body1 != body2 or ctl1 != ctl2:
                 raise RuntimeError("Double-build nondeterminism detected")
         doc, body = verify_against_target(body1, ctl1, elf)
-        doc_bytes = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+        doc_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
         if args.write:
             (PACKET_DIR / "bodies.bin").write_bytes(body)
             (PACKET_DIR / "records.json").write_bytes(doc_bytes)
