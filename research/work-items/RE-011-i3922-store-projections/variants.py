@@ -20,7 +20,7 @@ def main():
             code = negative[name][0]
             print(f'implicit drop {name}: {len(code)} B vs {end-start} B')
             v.check(len(code) != end-start, 'unexpected match')
-        for path in (target / 'release/deps').glob('mybin-*.ll'):
+        for path in sorted((target / 'release/deps').glob('mybin-*.ll')):
             for line in path.read_text().splitlines():
                 if line.startswith('declare void @_ZN5mylib') and 'dereferenceable(888)' in line:
                     print(line)
