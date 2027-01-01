@@ -628,13 +628,13 @@ def main() -> int:
             run_rust_unit_tests(td_a_path)
         tpls_a = compile_templates(td_a_path)
         res_a, bodies_a = evaluate(elf, text_va, text_off, specs, tpls_a, sdallocx_got_va, unwind_plt_va)
-        json_a = json.dumps(res_a, indent=2) + "\n"
+        json_a = json.dumps(res_a, indent=2, sort_keys=True) + "\n"
 
     if args.double_build:
         with tempfile.TemporaryDirectory(prefix="l1map_drops_w1_b_") as td_b:
             tpls_b = compile_templates(Path(td_b))
             res_b, bodies_b = evaluate(elf, text_va, text_off, specs, tpls_b, sdallocx_got_va, unwind_plt_va)
-            json_b = json.dumps(res_b, indent=2) + "\n"
+            json_b = json.dumps(res_b, indent=2, sort_keys=True) + "\n"
         if bodies_a != bodies_b or json_a != json_b:
             raise RuntimeError("Double-build determinism failure: build A != build B")
 
