@@ -229,7 +229,7 @@ def generate(deps):
                             raw_equal=sum(r["raw_equal"] for r in records), by_component=by),
                rejected=rejected, records=records)
     (HERE / "bodies.bin").write_bytes(bytes(blob))
-    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
 
 def verify():
@@ -251,4 +251,4 @@ if __name__ == "__main__":
     if args.write:
         generate(args.write)
     doc = verify()
-    print(json.dumps(doc["summary"]), len(doc["rejected"]), "rejected")
+    print(json.dumps(doc["summary"], sort_keys=True), len(doc["rejected"]), "rejected")
