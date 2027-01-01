@@ -28,7 +28,13 @@ def routes(body, va, frame, names, floor=0x5e4):
     md.detail = True
     code = {i.address-va: i for i in md.disasm(body, va)}
     calls = [k for k, i in code.items() if i.mnemonic == "call"]
-    labels = {k: names[k+code[k].size-4] for k in calls if k >= floor}
+    labels = {}
+    for k in calls:
+        if k < floor:
+            continue
+        key = k + code[k].size - 4
+        require(key in names, "call target name")
+        labels[k] = names[key]
     pos = 5
 
     def read():
