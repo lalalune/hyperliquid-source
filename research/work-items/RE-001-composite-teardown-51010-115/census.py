@@ -193,7 +193,9 @@ def main():
     for target in TARGETS:
         count = 0
         for line in text.splitlines():
-            if ("%x" % target) in line and "RELATIVE" in line:
+            parts = line.split()
+            if ("R_X86_64_RELATIVE" in parts and parts
+                    and parts[-1].lstrip("+") == "%x" % target):
                 count += 1
         print("routine %#x: RELATIVE addends: %d" % (target, count))
 
