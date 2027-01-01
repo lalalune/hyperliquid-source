@@ -571,7 +571,7 @@ def run_build_and_verify(
         "negative_controls": neg,
         "records": records,
     }
-    doc_bytes = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+    doc_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
     delta = make_delta(bodies_final, doc_bytes, records)
 
     if write:
