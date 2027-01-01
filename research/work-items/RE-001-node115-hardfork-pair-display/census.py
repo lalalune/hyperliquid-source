@@ -149,7 +149,7 @@ if __name__ == "__main__":
         require(not p.samefile(q) and data[unit] == q.read_bytes(), "duplicate build")
         print("node115", SHA, unit, sha(data[unit]))
     body, doc = analyze(data)
-    for name, payload in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, payload in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE/name
         if sys.argv[3:] == ["--write"]:
             path.write_bytes(payload)
