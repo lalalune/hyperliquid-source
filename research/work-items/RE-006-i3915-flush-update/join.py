@@ -370,7 +370,7 @@ def main():
                 item['marker_sites'] = markers(a,original,obj[key][0],spot)
             out[hex(a)]=item
     for path,data in [(HERE/(stem+'.bin'),blob),(HERE/(stem+'.json'),(json.dumps(
-            dict(node=NODE,entries=out),separators=(',',':'))+'\n').encode())]:
+            dict(node=NODE,entries=out),separators=(',',':'), sort_keys=True)+'\n').encode())]:
         if write:
             path.write_bytes(data)
         check(path.read_bytes()==data,str(path))
