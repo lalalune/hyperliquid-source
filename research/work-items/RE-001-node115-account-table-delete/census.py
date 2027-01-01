@@ -36,6 +36,8 @@ def build_delta(records, bodies_sha, census_sha):
     evidence, source = packet+'/census.json', packet+'/bodies.bin'
     r, = records
     assert r['start']==START and r['end']==START+301
+    if not r.get('source_body_sha256') or not r.get('target_body_sha256'):
+        raise ValueError('empty body sha256 in account delete record')
     w = dict(id=WINDOW_PREFIX+'3d4c310', component='storage', target='node115',
              label='RocksDB account table delete via address key (0x3d4c310)',
              start=START, end=r['end'], target_body_sha256=r['target_body_sha256'],
