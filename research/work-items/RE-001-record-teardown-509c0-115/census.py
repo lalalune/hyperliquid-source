@@ -79,7 +79,7 @@ def main():
     for target in TARGETS:
         found = {"call": set(), "jmp": set()}
         rejected = []
-        for off in range(seg_offset, seg_offset + seg_filesz - 5):
+        for off in range(seg_offset, seg_offset + seg_filesz - 4):
             op = data[off]
             if op not in (0xE8, 0xE9):
                 continue
@@ -100,7 +100,7 @@ def main():
             print("routine %#x: rejected candidates: %s"
                   % (target, sorted("%#x" % r for r in rejected)))
         qwords = []
-        for off in range(0, len(data) - 8, 8):
+        for off in range(0, len(data) - 7, 8):
             if struct.unpack_from("<Q", data, off)[0] == target:
                 qwords.append(off + 0x1000)
         print("routine %#x: stored qwords: %s"
