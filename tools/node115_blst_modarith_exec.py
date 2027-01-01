@@ -884,7 +884,7 @@ def generate(out):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--out', required=True)
     args = ap.parse_args()
     total, nctl, det = generate(args.out)
