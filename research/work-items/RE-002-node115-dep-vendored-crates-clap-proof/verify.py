@@ -9,6 +9,16 @@ from pathlib import Path
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_GRP_JUMP, CS_OP_IMM
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     raise RuntimeError("assertions required")
 
@@ -22,8 +32,8 @@ elf = ELFFile(target.open("rb"))
 obj = ELFFile(open("work/clap-proof/probe.o", "rb"))
 assert sha(data) == digest and elf["e_machine"] == "EM_X86_64"
 print("node115", digest)
-inv = json.loads((items / "RE-002-node115-vendor-inventory/inventory.json").read_text())
-prov = json.loads((items / "RE-002-build-provenance/provenance-115.json").read_text())
+inv = json.loads((items / "RE-002-node115-vendor-inventory/inventory.json").read_text(), object_pairs_hook=_strict_object_pairs_262_2234)
+prov = json.loads((items / "RE-002-build-provenance/provenance-115.json").read_text(), object_pairs_hook=_strict_object_pairs_262_2234)
 assert prov["sha256"] == inv["target"]["sha256"] == digest
 entry, = [v for v in inv["vendored"] if v["directory"] == "clap"]
 fact, = [f for f in prov["facts"] if f["key"] == "crate.z_vendor_dir"
@@ -65,7 +75,7 @@ with open("work/index/node-115-fde.tsv") as index:
         assert start not in bodies
         bodies[start] = read(start, size)
 assert bodies.keys() == wanted
-for w in json.load(open("research/catalogue/byte-coverage.json"))["windows"]:
+for w in json.load(open("research/catalogue/byte-coverage.json"), object_pairs_hook=_strict_object_pairs_262_2234)["windows"]:
     if w["start"] in helpers:
         assert helpers[w["start"]] in w["label"]
         assert sha(bodies[w["start"]]) == w["target_body_sha256"]
