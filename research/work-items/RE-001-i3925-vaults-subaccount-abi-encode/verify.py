@@ -58,6 +58,7 @@ def registered_starts():
 
 def destination_table(data, relocs, dests):
     rel, reg = relative_relocs(data), registered_starts()
+    assert len(relocs) == len(dests), "relocation/destination count mismatch"
     table = []
     for r, d in zip(relocs, dests):
         row = {"offset": r["offset"], "symbol": r["symbol"], "destination": hex(d)}
