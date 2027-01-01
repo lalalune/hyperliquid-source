@@ -261,10 +261,10 @@ def collect(out):
                               'No scheduler invocation, resource-lifetime, Rust equivalence or full-scope gate']}
     result['native_prior_transcript_comparisons'] = list(base._NATIVE_PRIOR_COMPARISONS)
     for name, value in [('records.json', result), ('commands.json', commands), ('versions.json', versions)]:
-        (out/name).write_text(json.dumps(value, indent=2)+'\n', encoding='utf-8', newline='\n')
+        (out/name).write_text(json.dumps(value, indent=2, sort_keys=True)+'\n', encoding='utf-8', newline='\n')
     print(json.dumps({'fdes': len(ranges), 'bytes': sum(r['bytes'] for r in ranges), 'instructions': sum(r['instructions'] for r in ranges),
                       'paths': len(paths), 'lexical_stores': len(spec['stores']), 'selected_outer_unique_stores': result['selected_outer_unique_stores'],
-                      'controls_rejected': len(rejected)}))
+                      'controls_rejected': len(rejected)}, sort_keys=True))
 
 
 if __name__ == '__main__':
