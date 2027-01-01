@@ -16,6 +16,19 @@ Location, byte pin or message fails verification rather
 than silently rewriting the packet.
 """
 
+
+def _strict_hex_digits(value):
+    """Return lowercase hex digits for a non-negative int.
+
+    hex(value)[2:] silently corrupts negative values: hex(-1) is
+    "-0x1", so slicing off two characters yields "x1" instead of
+    refusing a value that has no unsigned hex-digit spelling here.
+    """
+    if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+        raise ValueError("hex digits require a non-negative int: %r" % (value,))
+    return format(value, "x")
+
+
 import hashlib
 import json
 import re
@@ -506,7 +519,7 @@ def frame_lines():
         ['readelf', '--debug-dump=frames', str(TARGET)],
         capture_output=True, text=True, check=True).stdout
     keep = []
-    wanted = {hex(va)[2:].zfill(16) for va in BODIES.values()}
+    wanted = {_strict_hex_digits(va).zfill(16) for va in BODIES.values()}
     for line in text.splitlines():
         m = re.search(r'pc=([0-9a-f]+)\.\.', line)
         if m and m.group(1) in wanted:
