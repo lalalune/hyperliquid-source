@@ -46,6 +46,7 @@ def native_rows(text,join_lock=False):
 def imports(im):
  rel=next(s for s in im.ss if s['name']=='.rela.dyn')
  syms=next(s for s in im.ss if s['name']=='.dynsym');strings=next(s for s in im.ss if s['name']=='.dynstr')
+ require(all(s['offset']+s['size']<=len(im.b) for s in (rel,syms,strings)),'section beyond EOF')
  require(syms['size']%24==0 and rel['size']%24==0,'truncated symbols or relocations');found={}
  for o in range(rel['offset'],rel['offset']+rel['size'],24):
   a,info,add=struct.unpack_from('<QQq',im.b,o)
