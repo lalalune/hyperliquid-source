@@ -87,7 +87,7 @@ def read_build(root):
     fns = [(a, z) for a, z in O.functions(b) if a in at and z >= MIN_BYTES]
     for c in WINDOWS:
         own = {}
-        for p in glob.glob(os.path.join(root, f"release/deps/dep_units-*.{c}.*-cgu.*.rcgu.o")):
+        for p in sorted(glob.glob(os.path.join(root, f"release/deps/dep_units-*.{c}.*-cgu.*.rcgu.o"))):
             u = int(re.search(rf"\.{c}\.[0-9a-f]+-cgu\.(\d+)\.", p)[1])
             own.update((s, u) for _, s in nm(p))
         by = collections.defaultdict(list)
