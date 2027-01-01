@@ -31,13 +31,13 @@ class Packet(unittest.TestCase):
                     self.assertFalse(check.compare(bad, want, w['relocations'])['relocation_qualified'], hex(k))
 
     def test_wrong_destination_is_rejected(self):
-        doc = json.loads(json.dumps(self.doc))
+        doc = json.loads(json.dumps(self.doc, sort_keys=True))
         doc['windows'][0]['relocations'][0]['reached'] = '0x0'
         with self.assertRaises(AssertionError):
             check.verify(self.target, doc, self.bodies)
 
     def test_wrong_jump_table_cell_is_rejected(self):
-        doc = json.loads(json.dumps(self.doc))
+        doc = json.loads(json.dumps(self.doc, sort_keys=True))
         arms = doc['windows'][0]['jump_tables'][0]['arms']
         a, b = 0, next(k for k, x in enumerate(arms) if x != arms[0])
         arms[a], arms[b] = arms[b], arms[a]
