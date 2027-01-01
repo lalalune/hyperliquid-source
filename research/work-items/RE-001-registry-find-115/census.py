@@ -60,8 +60,10 @@ def load_fdes(binary):
     fdes = []
     for m in re.finditer(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", out):
         fdes.append((int(m.group(1), 16), int(m.group(2), 16)))
-    fdes.sort()
-    return fdes
+    for start, end in fdes:
+        if end <= start:
+            raise ValueError(f"bad FDE range {start:#x}..{end:#x}")
+    return sorted(set(fdes))
 
 
 def main():
