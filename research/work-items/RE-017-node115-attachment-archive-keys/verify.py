@@ -91,7 +91,7 @@ def build(repo, scratch):
             path = Path(member.name)
             require(not path.is_absolute() and ".." not in path.parts and
                     (member.isfile() or member.isdir()), "unexpected source archive path")
-        archive.extractall(scratch)
+        archive.extractall(scratch, filter='data')
     (scratch / "probe.rs").write_bytes((PACKET / "probe.rs").read_bytes())
     (scratch / "Cargo.toml").write_text("""
 [package]
