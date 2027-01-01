@@ -335,6 +335,33 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x11 and window[pos] & 0x90 == 0x90 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] == 0x40 and window[pos + 3] == 0x73 and window[pos + 4] & 0xF8 == 0xF8:
+        # AVX512BW vpslldq (66 0F 73 /7, W0, pp01,
+        # m-mmmm=01), unmasked register-source form,
+        # dest zmm16-31: no writemask form exists for
+        # this instruction, so aaa=0 and z=0 exactly.
+        # Dest is encoded in EVEX.vvvv/V' (V' clear
+        # gives dest bit4, so dest16-31), reg field
+        # is the /7 opcode extension (inverted R and
+        # R' both set, reserved bits 0), source is
+        # r/m zmm0-31 only (mod == 3, inverted X/B
+        # extend rm), EVEX.512 (L'L=10), b=0, U=1,
+        # then imm8 byte count. Semantics: each
+        # 128-bit lane shifts left by imm8 bytes
+        # (imm8 >= 16 gives zero), no mask. Dest
+        # 0-15 (V' set), aaa!=0, z=1, reg!=7, memory
+        # source, b=1, L'L!=10, W/U/pp/mm or opcode
+        # mismatch, legacy/REX before EVEX fall
+        # through. cc = imm8; width 64 (512-bit).
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        dest = (~(window[pos + 1] >> 3) & 0xF) | 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        imm8 = window[pos]
+        pos += 1
+        return finish("vpslldq", ("x", dest), ("x", (mod_rm & 7) | evex_x | evex_b), 64, cc=imm8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -719,7 +746,8 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.zmm = [0] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -808,7 +836,8 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
+        self.zmm = [0] * 32
 
     def run(self, entry, args):
         self.regs = [POISON] * 16
@@ -1461,6 +1490,33 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpslldq":
+            # AVX512BW packed byte shift left by imm8
+            # per 128-bit lane (66 0F 73 /7, W0, pp01),
+            # unmasked register-source form dest above
+            # 15 (row.cc = imm8 byte count, width 64,
+            # b=0, EVEX.512, dest zmm16-31 encoded in
+            # EVEX.vvvv/V', source r/m zmm0-31). Each
+            # 128-bit lane shifts left by imm8 bytes,
+            # imm8 >= 16 gives zero; no writemask.
+            # Source read before dest write (alias
+            # allowed); bits above 512 zeroed. Vector
+            # file widened to 32, low 128 synced to xmm.
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            _src = ((self.zmm[row.b[1]] & ~((1 << 128) - 1)) | (self.xmm[row.b[1]] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            _imm = row.cc
+            _result = 0
+            for _lane in range(4):
+                _chunk = (_src >> (128 * _lane)) & ((1 << 128) - 1)
+                _shifted = 0 if _imm >= 16 else (_chunk << (8 * _imm)) & ((1 << 128) - 1)
+                _result |= _shifted << (128 * _lane)
+            self.zmm[row.a[1]] = _result
+            self.xmm[row.a[1]] = _result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
