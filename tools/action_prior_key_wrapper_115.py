@@ -667,7 +667,7 @@ def fail_bytes(st, name):
 def make_stubs(st, log, tail_target):
     _require_fields('G_ABORT', 'G_MEMCMP', 'G_PANIC', 'KEY_LEN', 'M64', 'OK_CODE', 'Panic', 'T_CLEANUP', 'T_DROP', 'T_FIRST', 'T_HASH', 'T_LOOKUP', 'T_PROBE', 'T_SECOND', 'fail_bytes', 'norm')
     def rec(name, *vals):
-        log.append((name,) + tuple(norm(v) if isinstance(v, int) else v for v in vals))
+        log.append((name,) + tuple(norm(v) if (isinstance(v, int) and not isinstance(v, bool)) else v for v in vals))
 
     def lookup(m):
         rec('lookup', m.r[7])
