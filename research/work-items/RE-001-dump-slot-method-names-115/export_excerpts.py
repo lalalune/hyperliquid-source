@@ -71,6 +71,9 @@ EXCERPTS = [
 
 
 def main():
+    names = [name for name, start, stop in EXCERPTS]
+    if len(set(names)) != len(names):
+        raise ValueError('duplicate excerpt name')
     for name, start, stop in EXCERPTS:
         out = subprocess.run(
             ["objdump", "-d", f"--start-address={start:#x}",
