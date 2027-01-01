@@ -313,7 +313,7 @@ def build_inventory() -> tuple[dict, list[dict]]:
         cdir = ROOT / p_rel
         if not (cdir / "Cargo.toml").is_file():
             raise ValueError(f"Missing Cargo.toml for evm path {p_rel}")
-        for f in cdir.rglob("*.rs"):
+        for f in sorted(cdir.rglob("*.rs")):
             if "/vendor/" in f.as_posix():
                 continue
             rel_f = f.relative_to(ROOT).as_posix()
