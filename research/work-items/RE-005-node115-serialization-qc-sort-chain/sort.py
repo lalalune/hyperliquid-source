@@ -249,8 +249,8 @@ def main():
         check((pair, paired) == proof.capture(t, slots, jem), 'repeat pair')
     report(t, rec, blob)
     proof.report(t, pair, paired, rec)
-    for name, b in [('proof.bin', paired), ('proof.json', (json.dumps(pair, indent=1)+'\n').encode()),
-                    ('bodies.bin', blob), ('records.json', (json.dumps(rec, indent=1)+'\n').encode())]:
+    for name, b in [('proof.bin', paired), ('proof.json', (json.dumps(pair, indent=1, sort_keys=True)+'\n').encode()),
+                    ('bodies.bin', blob), ('records.json', (json.dumps(rec, indent=1, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(b)
         check((HERE/name).read_bytes() == b, 'drift')
