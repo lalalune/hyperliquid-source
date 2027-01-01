@@ -3,7 +3,7 @@ from sel import *
 import bisect,fnmatch
 P=[(c['id'],p) for c in json.load(open(R+'components.json'))['components'] for p in c['patterns']]
 def comp(f):
-    p=re.sub(r'^(l1|base)/src/',r'\1/',f); h=[c for c,q in P if fnmatch.fnmatch(p,q)]; return h[0] if h else None
+    p=re.sub(r'^(l1|base)/src/',r'\1/',f); h=[c for c,q in P if fnmatch.fnmatchcase(p,q)]; return h[0] if h else None
 T={(r['file'],int(r['line'])) for r in csv.DictReader(open(R+'work-items/RE-001-node115-ownership-rules/travelling-lines.tsv'),delimiter='\t')}
 UT=re.compile(r'base/|global_constants/|l1/src/qtys/|l1/src/asset/')
 def own(a): return sorted({(x[0],x[1]) for x in fplocs(a) if (x[0],x[1]) not in T and not UT.match(x[0])})
