@@ -38,7 +38,7 @@ def _snapshot(root):
     if not root.is_dir():
         return {}
     snap = {}
-    for p in root.rglob('*.o'):
+    for p in sorted(root.rglob('*.o')):
         try:
             st = p.stat()
         except OSError:
