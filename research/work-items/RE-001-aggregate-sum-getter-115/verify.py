@@ -95,7 +95,10 @@ def main():
     manifest = (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines()
     for line in manifest:
         digest, name = line.split(None, 1)
-        path = PACKET_DIR / name.strip()
+        rel = Path(name.strip())
+        if rel.is_absolute() or '..' in rel.parts:
+            return fail("manifest entry escapes packet: %s" % name.strip())
+        path = PACKET_DIR / rel
         if not path.exists():
             return fail("manifest file missing: %s" % name)
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
