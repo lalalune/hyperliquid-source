@@ -46,6 +46,7 @@ def build_delta(records, bodies_sha, census_sha):
     assert [r['start'] for r in records] == list(TARGETS)
     delta = nested.build_delta(records[:-1], bodies_sha, census_sha)
     for w, row in zip(delta['windows'], records[:-1], strict=True):
+        if not row['method'].strip(): raise ValueError('empty method')
         w['label'] = row['method'] + ' (layout witness)'
     return delta
 
