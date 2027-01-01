@@ -19,7 +19,7 @@ class DexRegistryOutcomeOwners115Test(unittest.TestCase):
         want = {r["id"]: (r["start"], r["end"], r["owner"]) for r in rows if r["decision"] == "move"}
         self.assertEqual(len(want), 86)
         seen = {}
-        for fn in (ROOT / "research/byte-windows").glob("*.json"):
+        for fn in sorted((ROOT / "research/byte-windows").glob("*.json")):
             for w in before(json.loads(fn.read_text()).get("windows", [])):
                 row = w
                 while row:  # a later packet may replace a moved row and keep it as prior_candidate
