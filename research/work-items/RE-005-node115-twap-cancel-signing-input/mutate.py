@@ -214,7 +214,7 @@ def selftest(args):
     def spec(name, items):
         path = os.path.join(work, name + ".json")
         with open(path, "w") as fh:
-            json.dump(items, fh)
+            json.dump(items, fh, sort_keys=True)
         return path
 
     ok_mutant = ["C-kill", LIB, "p.push(0x80 | 3);", "p.push(0x80 | 2);", [P_ORACLE], "control"]
