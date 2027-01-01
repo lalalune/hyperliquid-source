@@ -437,6 +437,8 @@ def main():
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
+    if args.output is not None and not args.output.parts:
+        parser.error('--output must not be empty')
     report = export(args.binary, args.output) if args.output else analyze(args.binary.read_bytes())
     print(json.dumps({'primary_bytes': report['primary_bytes'], 'fdes': len(report['bodies']),
                       'captured_binary_executed': False}))
