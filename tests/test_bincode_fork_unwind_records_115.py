@@ -29,7 +29,7 @@ class UnwindRecords(unittest.TestCase):
         self.assertEqual(30, ctl["distinct_programs"])
 
     def test_a_changed_program_is_rejected(self):
-        rows = json.loads(json.dumps(self.rows))
+        rows = json.loads(json.dumps(self.rows, sort_keys=True))
         rows[0]["program"] = rows[-1]["program"] if rows[0]["program"] != rows[-1]["program"] else "01" + rows[0]["program"][2:]
         self.assertFalse(self.v["check_records"](self.target, rows)[0]["program_equal"])
 
