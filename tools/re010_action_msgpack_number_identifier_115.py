@@ -909,7 +909,7 @@ def fmt_res(res):
     for v in res:
         if v is None:
             out.append('-')
-        elif isinstance(v, int):
+        elif (isinstance(v, int) and not isinstance(v, bool)):
             out.append(f'{v:#x}')
         else:
             out.append(str(v))
