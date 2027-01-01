@@ -43,6 +43,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         start = r["start"]
+        if any(w["id"] == WINDOW_PREFIX + f"{start:x}" for w in windows):
+            raise ValueError("duplicate window for %#x" % start)
         label = "L1Map sequence visitor for tag and set, " + SITES[start][2]
         windows.append(dict(
             id=WINDOW_PREFIX + f"{start:x}", target="node115", component="foundation",
