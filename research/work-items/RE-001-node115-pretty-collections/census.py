@@ -184,7 +184,7 @@ if __name__ == '__main__':
         require(not args.write, 'fresh build required')
         blob, meta = (p.read_bytes() for p in paths[:2])
     doc = census(blob, meta)
-    for path, data in zip(paths, (blob, meta, (json.dumps(doc, indent=2)+'\n').encode())):
+    for path, data in zip(paths, (blob, meta, (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())):
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, str(path))
