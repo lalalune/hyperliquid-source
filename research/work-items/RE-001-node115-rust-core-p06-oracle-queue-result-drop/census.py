@@ -48,7 +48,7 @@ def register():
     for w in shard["windows"]:
         w["label"] = ("core (rustc 1.95.0) " + re.sub(r"::h[0-9a-f]{16}", "", w["label"]).replace("otprobe::", "")
                       + " [layout stand-in types: 40-byte (Time, OracleSnapshot) rows, 96-byte OracleKindMap<OraclePx> elements]")
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 base.occupied = occupied
