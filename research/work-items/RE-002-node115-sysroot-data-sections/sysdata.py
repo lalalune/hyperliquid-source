@@ -225,7 +225,7 @@ def compute():
                     break
                 grounds.append(dict(offset=r["off"], addend=hex(ad), symbol=text_name(r) if not is_data(r) else r.get("tsec"), basis=g))
             else:
-                sig = digest(data + json.dumps([(r["off"], text_name(r), r.get("tbytes", "")[:64]) for r in sec["relocs"]]).encode())
+                sig = digest(data + json.dumps([(r["off"], text_name(r), r.get("tbytes", "")[:64]) for r in sec["relocs"]], sort_keys=True).encode())
                 found.append(dict(address=a, size=n, lib=sec["lib"], section=sec["name"], source_offset=sec["offset"],
                                   signature=sig, slots=grounds))
     return node, ws, ds, starts, dstarts, found
@@ -299,7 +299,7 @@ def render():
             relocations=dict(path=REL + "/records.json", pointer=["data", i, "relocations"])))
         f["relocations"] = [dict(offset=s["offset"], kind=8, width=8, addend=int(s["addend"], 16)) for s in f["slots"]]
     return (json.dumps(records, indent=1, sort_keys=True) + NL,
-            json.dumps(dict(schema_version=1, windows=[], data_windows=windows), indent=1) + NL, NL.join(log) + NL)
+            json.dumps(dict(schema_version=1, windows=[], data_windows=windows), indent=1, sort_keys=True) + NL, NL.join(log) + NL)
 
 
 def main():
