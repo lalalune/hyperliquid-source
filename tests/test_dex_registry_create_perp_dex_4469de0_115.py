@@ -70,7 +70,7 @@ class DexRegistryCreatePerpDex4469de0Test(unittest.TestCase):
 
         actual = {
             p.relative_to(PACKET).as_posix()
-            for p in PACKET.rglob("*")
+            for p in sorted(PACKET.rglob("*"))
             if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
         }
         self.assertEqual(set(listed), actual, "MANIFEST.sha256 must cover 100% of packet files")
