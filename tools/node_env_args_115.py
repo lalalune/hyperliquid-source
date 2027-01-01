@@ -18,6 +18,16 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_repr(value):
+    # repr(True) is 'True', so a bool flag renders as the
+    # value it does not spell instead of refusing like any
+    # other non-integer field.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return repr(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -523,7 +533,7 @@ VARIANTS = (
 
 
 def digest_of(value):
-    return hashlib.sha256(repr(value).encode("ascii")).hexdigest()
+    return hashlib.sha256(_exact_repr(value).encode("ascii")).hexdigest()
 
 
 def spec_variant(case, variant):
