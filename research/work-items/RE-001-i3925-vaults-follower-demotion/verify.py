@@ -95,6 +95,7 @@ def bindings(data):
 
 
 def destinations(target):
+    assert len(target) >= max(PLAN) + 4, "truncated target body"
     return [START + p + 4 + struct.unpack_from('<i', target, p)[0] for p in PLAN]
 
 
