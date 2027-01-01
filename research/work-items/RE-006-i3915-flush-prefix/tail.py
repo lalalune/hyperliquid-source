@@ -221,7 +221,7 @@ def main():
     controls=sum(r['controls'] for r in native.values())+sum(r['trace']['controls'] for r in results)
     print(len(results),'comparisons,',len(blob),'Rust bytes,',controls,'controls')
     for name,data in [('tail.bin',blob),('tail.json',(json.dumps(
-            dict(node=NODE,native=native,results=results),separators=(',',':'))+'\n').encode())]:
+            dict(node=NODE,native=native,results=results),separators=(',',':'), sort_keys=True)+'\n').encode())]:
         path=HERE2/name
         if args.write:
             path.write_bytes(data)
