@@ -377,7 +377,7 @@ def main():
     if not args.write:
         check(doc, binary.read_bytes())
     if args.candidate:
-        args.candidate.write_text(json.dumps(candidate(doc), separators=(",", ":"))+"\n")
+        args.candidate.write_text(json.dumps(candidate(doc), separators=(",", ":"), sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
