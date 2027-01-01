@@ -93,7 +93,7 @@ def main(argv):
     res = census()
     text = json.dumps(res, indent=1, sort_keys=True) + "\n"
     for k, d in res["knobs"].items():
-        top = sorted(d["literal_values"].items(), key=lambda kv: -kv[1])[:6]
+        top = sorted(d["literal_values"].items(), key=lambda kv: (-kv[1], kv[0]))[:6]
         print(f"{k:32s} packets {d['packets']:4d}  with windows {d['packets_with_registered_windows']:4d}  "
               f"windows {d['registered_windows']:6d} ({d['registered_window_bytes']} B)  top {top}")
     print("any llvm-args:", res["packets_with_any_llvm_args"], res["windows_backed_by_packets_with_any_llvm_args"],
