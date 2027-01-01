@@ -42,7 +42,7 @@ def inspect(t, root):
     raw = body(t, A)
     assert len(raw) == 219
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        row, = [r for r in csv.reader(f, delimiter="\t") if r[0] == hex(A)]
+        row, = [r for r in csv.reader(f, delimiter="\t", strict=True) if r[0] == hex(A)]
         assert row[1:4] == [hex(t.fde[A]), "219", ""] and not row[-1]
     (sym, code, ops, obj), = [f for f in funcs if "L1Map" in f[0] and "9serialize" in f[0]]
     (q, kind, add, callee), = ops
