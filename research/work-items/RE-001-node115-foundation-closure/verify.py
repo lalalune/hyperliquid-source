@@ -335,7 +335,7 @@ def main() -> None:
     args = ap.parse_args()
     if args.generate:
         rec = generate_records()
-        (HERE / "records.json").write_text(json.dumps(rec, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
         s = rec["summary"]
         print(
             f"Generated foundation closure: {s['source_file_count']} files, "
