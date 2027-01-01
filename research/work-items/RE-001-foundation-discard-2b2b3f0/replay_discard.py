@@ -18,6 +18,10 @@ def objects(directory):
         obj = c.Obj(path)
         for s in obj.st.iter_symbols():
             if s.name.startswith('anon.') and isinstance(s['st_shndx'], int):
+                if s.name in defs:
+                    raise ValueError(
+                        f"duplicate anon symbol {s.name} in {path.name}; "
+                        "refusing to overwrite the earlier definition")
                 defs[s.name] = obj, s
         if 'driver.blocking.' in path.name:
             for fn in obj.funcs:
