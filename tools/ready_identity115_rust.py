@@ -4,6 +4,16 @@ import hashlib,json,random,struct,subprocess
 import evm_amount_scale as engine
 import tls_lock_id_static as native
 from fde_extents import eh_frame_records
+
+
+def _exact_mul(value, other):
+    # True * 2 is 2, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field. Integer fields are exact.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value * other
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -76,7 +86,7 @@ def evaluate(m,rows,key,counter,enabled,offset=0):
  flag=m.load(engine.BUFFER,8);return [m.load(engine.BUFFER+8*i,8) for i in range(3)] if flag else [0]
 
 def raw_record(blob,word,token,fill):
- r=bytearray([fill]*56);struct.pack_into('<QQI',r,0,0x100000+fill*256,len(blob),word);struct.pack_into('<Q',r,24,token);return bytes(r)
+ r=bytearray([fill]*56);struct.pack_into('<QQI',r,0,0x100000+_exact_mul(fill, 256),len(blob),word);struct.pack_into('<Q',r,24,token);return bytes(r)
 def project(code,rows,key,counter,enabled):
  p=native.probe_layout(code)
  if enabled!=p['enabled_value']:return dict(selected_path=True,value=False,counter=counter)
