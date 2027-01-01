@@ -44,7 +44,7 @@ class ContainmentTests(unittest.TestCase):
         (self.root / 'bin').symlink_to(self.outside, target_is_directory=True)
         with self.assertRaisesRegex(ValueError, 'escapes repository root'):
             a.fetch_one(self.root, self.item)
-        self.assertEqual(list(self.outside.iterdir()), [])
+        self.assertEqual(list(sorted(self.outside.iterdir())), [])
 
     def test_fetch_symlinked_file_to_outside_refused_even_with_good_bytes(self):
         victim = self.outside / 'victim'
