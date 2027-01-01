@@ -219,7 +219,7 @@ def main():
                    raw_equal_bytes=raw, non_reloc_diffs=0, relocations=rels,
                    destinations=[dict(site=a, destination=b) for a, b in SITES.items()],
                    name=literal.decode(), incoming=list(CALLERS.values()))
-    evidence = (json.dumps(records, indent=2) + "\n").encode()
+    evidence = (json.dumps(records, indent=2, sort_keys=True) + "\n").encode()
     shard = ROOT / "research/byte-windows/fp-risk.json"
     windows = json.loads(shard.read_text())["windows"]
     pins = json.loads((ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
