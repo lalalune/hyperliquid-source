@@ -27,6 +27,8 @@ BALANCE = f"<{NODE}BalancingContext<{KV}>>::"
 
 
 def node(kind):
+    if kind not in ("Leaf", "LeafOrInternal"):
+        raise ValueError('unknown node kind %r' % (kind,))
     return f"{NODE}NodeRef<{NODE}marker::Mut, {KV}, {NODE}marker::{kind}>"
 
 
