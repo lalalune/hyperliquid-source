@@ -35,6 +35,8 @@ _UINT64_MAX = (1 << 64) - 1
 
 
 def _require_constants(pair_table=False):
+    if pair_table is not None and type(pair_table) is not bool:
+        raise TypeError('field is not the exact type its default declares')
     # The mask and digit-pair table are the routine's own: a
     # rebound or deleted module field is not them -- a lying
     # pair table spelled digits the conversion never writes,
