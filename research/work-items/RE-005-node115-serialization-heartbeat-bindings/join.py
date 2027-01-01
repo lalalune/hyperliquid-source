@@ -284,7 +284,7 @@ def main():
     print('mismatched children', [(a, r['source_size'], r['target_size']) for a, r in rec['external_objects'].items()])
     print('byte and frame controls', controls(t, rec))
     path = HERE/'records.json'
-    payload = (json.dumps(rec, indent=2)+'\n').encode()
+    payload = (json.dumps(rec, indent=2, sort_keys=True)+'\n').encode()
     if args.write:
         path.write_bytes(payload)
     check(payload == path.read_bytes(), 'evidence drift')
