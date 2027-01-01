@@ -30,7 +30,7 @@ def target_bytes():
 class RpcInvalidTxErrorDisplay(unittest.TestCase):
     def test_manifest(self):
         listed = dict(reversed(line.split('  ', 1)) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines())
-        present = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
+        present = {p.relative_to(PACKET).as_posix() for p in sorted(PACKET.rglob('*')) if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(set(listed), present - {'MANIFEST.sha256'})
         for path, expected in listed.items():
             self.assertEqual(sha((PACKET / path).read_bytes()), expected, path)
