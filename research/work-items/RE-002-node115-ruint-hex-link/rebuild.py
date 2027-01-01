@@ -213,7 +213,7 @@ def compare(args):
                                 pooled_prefix_mismatches=sum(a!=b for a,b in zip(pooled,native)),fields=fixes))
             output.extend(linked)
     report = dict(target_sha256=TARGET,inputs=inputs,literals=shared,layouts=trials,selected=selected,records=records)
-    return {"linked-code.bin":bytes(output),"linked-comparison.json":(json.dumps(report,indent=2)+"\n").encode()}
+    return {"linked-code.bin":bytes(output),"linked-comparison.json":(json.dumps(report,indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__=="__main__":
