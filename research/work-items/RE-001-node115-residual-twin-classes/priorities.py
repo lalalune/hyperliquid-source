@@ -53,12 +53,12 @@ def main():
     a = ap.parse_args()
     head, out = build(a.top)
     commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    print(json.dumps(head))
+    print(json.dumps(head, sort_keys=True))
     for r in out[:20]:
         print(r["members"], r["size"], r["total_bytes"], r["first_member"], r["label"])
     if a.write:
         doc = {"registry_commit": commit, "note": "dated work list; recompute with priorities.py", **head, "top": out}
-        (HERE / "priorities.json").write_text(json.dumps(doc, indent=1) + chr(10))
+        (HERE / "priorities.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
         print("written")
 
 
