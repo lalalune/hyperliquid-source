@@ -282,6 +282,25 @@ zero (the binary leaves them uninitialized). ``make verify`` /
 upstream.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import os
@@ -858,8 +877,8 @@ def _sections(data):
         m = re.match(r"\s*\[\s*\d+\]\s+(\S+)\s+(\S+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)",
                      line)
         if m:
-            secs[m.group(1)] = (int(m.group(3), 16), int(m.group(4), 16),
-                                int(m.group(5), 16))
+            secs[m.group(1)] = (_strict_int_base16(m.group(3)), _strict_int_base16(m.group(4)),
+                                _strict_int_base16(m.group(5)))
     return secs
 
 
@@ -928,7 +947,7 @@ def _host_id_global(data, secs):
         m = re.match(r"0000064fee88\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)",
                      line)
         if m:
-            addend = int(m.group(1), 16)
+            addend = _strict_int_base16(m.group(1))
     if addend is None:
         raise ValueError("no RELATIVE relocation for 0x64fee88")
     raw = _read_va(data, secs, addend, 64)
@@ -948,7 +967,7 @@ def _caller_scan(data, secs):
     for line in out.splitlines():
         m = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if m:
-            fdes[int(m.group(1), 16)] = int(m.group(2), 16)
+            fdes[_strict_int_base16(m.group(1))] = _strict_int_base16(m.group(2))
     starts = sorted(fdes)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = False
@@ -1034,21 +1053,21 @@ def _reparse_image(data, secs):
         insn = m.group(1).strip()
         mm = re.match(r"movdqa\s+(-?0x[0-9a-f]+)\(%rip\),%xmm1", insn)
         if mm:
-            addr = int(mm.group(1), 16)
+            addr = _strict_int_base16(mm.group(1))
             # Resolve the RIP-relative source from the comment address.
             cm = re.search(r"#\s*([0-9a-f]+)", line)
-            src = int(cm.group(1), 16) if cm else None
+            src = _strict_int_base16(cm.group(1)) if cm else None
             if src in rodata:
                 xmm1 = rodata[src]()
             continue
         mm = re.match(r"movabs\s+\$0x([0-9a-f]+),%rax", insn)
         if mm:
-            rax = int(mm.group(1), 16)
+            rax = _strict_int_base16(mm.group(1))
             continue
         mm = re.match(r"mov\s+(-?0x[0-9a-f]+)\(%rip\),%rax", insn)
         if mm:
             cm = re.search(r"#\s*([0-9a-f]+)", line)
-            src = int(cm.group(1), 16) if cm else None
+            src = _strict_int_base16(cm.group(1)) if cm else None
             rax = rodata[src]() if src in rodata else None
             continue
         mm = re.match(r"lea\s+(-?0x[0-9a-f]+)\(%rip\),%rax", insn)
@@ -1061,50 +1080,50 @@ def _reparse_image(data, secs):
             continue
         mm = re.match(r"movl\s+\$0x([0-9a-f]+),\(%rdi\)", insn)
         if mm:
-            _put_u32(image, 0, int(mm.group(1), 16))
+            _put_u32(image, 0, _strict_int_base16(mm.group(1)))
             continue
         mm = re.match(r"movl\s+\$0x([0-9a-f]+),0x([0-9a-f]+)\((?:%rdi|%rbx)\)", insn)
         if mm:
-            _put_u32(image, int(mm.group(2), 16), int(mm.group(1), 16))
+            _put_u32(image, _strict_int_base16(mm.group(2)), _strict_int_base16(mm.group(1)))
             continue
         mm = re.match(r"movq\s+\$0x([0-9a-f]+),0x([0-9a-f]+)\((?:%rdi|%rbx)\)", insn)
         if mm:
-            _put_u64(image, int(mm.group(2), 16), int(mm.group(1), 16))
+            _put_u64(image, _strict_int_base16(mm.group(2)), _strict_int_base16(mm.group(1)))
             continue
         mm = re.match(r"movb\s+\$0x([0-9a-f]+),0x([0-9a-f]+)\((?:%rdi|%rbx)\)", insn)
         if mm:
-            _put_u8(image, int(mm.group(2), 16), int(mm.group(1), 16))
+            _put_u8(image, _strict_int_base16(mm.group(2)), _strict_int_base16(mm.group(1)))
             continue
         mm = re.match(r"mov\s+%dx,0x([0-9a-f]+)\(%rdi\)", insn)
         if mm:
-            _put(image, int(mm.group(1), 16), struct.pack("<H", 0x0001))
+            _put(image, _strict_int_base16(mm.group(1)), struct.pack("<H", 0x0001))
             continue
         mm = re.match(r"mov\s+%cx,0x([0-9a-f]+)\(%rbx\)", insn)
         if mm:
-            _put(image, int(mm.group(1), 16), struct.pack("<H", 0x0101))
+            _put(image, _strict_int_base16(mm.group(1)), struct.pack("<H", 0x0101))
             continue
         mm = re.match(r"mov\s+%si,0x([0-9a-f]+)\(%rbx\)", insn)
         if mm:
-            _put(image, int(mm.group(1), 16), struct.pack("<H", 0x0000))
+            _put(image, _strict_int_base16(mm.group(1)), struct.pack("<H", 0x0000))
             continue
         mm = re.match(r"mov\s+%ax,0x([0-9a-f]+)\(%rbx\)", insn)
         if mm:
-            _put(image, int(mm.group(1), 16), struct.pack("<H", 0x0101))
+            _put(image, _strict_int_base16(mm.group(1)), struct.pack("<H", 0x0101))
             continue
         mm = re.match(r"movups\s+%xmm0,0x([0-9a-f]+)\(%rbx\)", insn)
         if mm:
-            off = int(mm.group(1), 16)
+            off = _strict_int_base16(mm.group(1))
             _put(image, off, b"\0" * 16)
             continue
         mm = re.match(r"movups\s+%xmm1,0x([0-9a-f]+)\(%rbx\)", insn)
         if mm:
-            off = int(mm.group(1), 16)
+            off = _strict_int_base16(mm.group(1))
             if xmm1 is not None:
                 _put(image, off, xmm1)
             continue
         mm = re.match(r"mov\s+%rax,0x([0-9a-f]+)\(%rbx\)", insn)
         if mm:
-            off = int(mm.group(1), 16)
+            off = _strict_int_base16(mm.group(1))
             if masked[off]:
                 continue  # runtime address slot (env / string ptr)
             if isinstance(rax, int):
