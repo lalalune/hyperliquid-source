@@ -32,6 +32,8 @@ class Image:
                 self.dynamic[where] = raw[at:raw.index(0, at)].decode()
 
     def read(self, va, size):
+        if size < 0:
+            raise ValueError(f"negative read size {size} at {va:#x}")
         for s in self.parts:
             if s["address"] <= va and va + size <= s["address"] + s["size"]:
                 at = s["offset"] + va - s["address"]
