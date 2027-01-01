@@ -164,7 +164,7 @@ def main():
     code, row = inspect(args.builds[0], elf, frames, read)
     assert inspect(args.builds[1], elf, frames, read) == (code, row)
     doc = dict(target_sha256=prior.SHA, records=[row])
-    for name, data in [("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
