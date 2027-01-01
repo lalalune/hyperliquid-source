@@ -252,7 +252,7 @@ report["summary"].update(windows=len(rows), raw_exact=sum(r["raw_equal"] == r["s
                          exact_after_placement=sum(not r["differences"] for r in rows),
                          unresolved=sum(bool(r["differences"]) for r in rows))
 print(report["summary"], report["controls"])
-out = json.dumps(report, indent=2)+"\n"
+out = json.dumps(report, indent=2, sort_keys=True)+"\n"
 (W/"records.json").write_text(out)
 if "--export" in sys.argv:
     (P/"records.json").write_text(out)
