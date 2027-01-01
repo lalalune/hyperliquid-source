@@ -188,7 +188,7 @@ def build_case(crate, name, base, env):
 def collected(base):
     """Relocatable x86-64 objects below a build directory, by digest; the directory is removed."""
     blobs = {}
-    for path in (base / 't').rglob('*.o'):
+    for path in sorted((base / 't').rglob('*.o')):
         blob = path.read_bytes()
         if blob[:4] == b'\x7fELF' and struct.unpack_from('<HH', blob, 16) == (1, 62):
             blobs[digest(blob)] = blob
