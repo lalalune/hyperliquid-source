@@ -107,7 +107,7 @@ def destinations(t):
 
 def compare(t, ct, plan, run):
     folder = Path("work/i151/paired") / run / "x86_64-unknown-linux-gnu/release/deps"
-    path, = folder.glob("trading_state_encoders_one-*.trading_state_encoders_one.*.rcgu.o")
+    path, = sorted(folder.glob("trading_state_encoders_one-*.trading_state_encoders_one.*.rcgu.o"))
     obj = census.Obj(path)
     fs = {fn[0]: fn for fn in obj.funcs}
     variants = sorted(n for n in fs if "BookOrder$LT$" in n and "6pretty17h" in n)
