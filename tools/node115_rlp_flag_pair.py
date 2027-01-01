@@ -1,5 +1,24 @@
 #!/usr/bin/env python3
 """Static Node115 flag/two-word evidence, never executes the capture."""
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import hashlib
 import json
@@ -54,7 +73,7 @@ def gnu_rows(text):
                 raise ValueError("Malformed GNU byte row")
             raw=bytes.fromhex(parts[1])
             if not raw: raise ValueError("Empty GNU instruction")
-            rows.append((int(parts[0].strip()[:-1],16),raw.hex()))
+            rows.append((_strict_int_base16(parts[0].strip()[:-1]),raw.hex()))
     return rows
 
 def relocations(data):
@@ -97,7 +116,7 @@ def facts(data):
                     if s<=address<e),None)
         if owner is None: raise ValueError("Caller outside declared owners")
         rows=decoded(data,secs,owner["start"],owner["end"])
-        ins=next((r for r in rows if int(r["address"],16)==address),None)
+        ins=next((r for r in rows if _strict_int_base16(r["address"])==address),None)
         if ins is None or ins["mnemonic"]!="call" or ins["operands"]!=hex(target):
             raise ValueError("Unqualified direct call")
     literal=b"invalid bool value, must be 0 or 1"
@@ -115,7 +134,7 @@ def verify(data, packet=PACKET):
         stored=json.loads((packet/(label+".capstone.json")).read_text())
         if stored!=expected: raise ValueError("Capstone rows changed: "+label)
         native=gnu_rows((packet/(label+".objdump")).read_text(encoding="utf-8"))
-        if native!=[(int(r["address"],16),r["bytes"]) for r in expected]:
+        if native!=[(_strict_int_base16(r["address"]),r["bytes"]) for r in expected]:
             raise ValueError("Independent GNU partition mismatch: "+label)
         total+=len(expected)
     recorded=json.loads((packet/"records.json").read_text())
