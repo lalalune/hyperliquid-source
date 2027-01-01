@@ -135,6 +135,8 @@ def len_129to240_128b(data, secret=KSECRET, seed=0):
     follows the disassembly's control flow: explicit length gates for
     the middle pairs and the trailing pair with the seed negated.
     """
+    if type(secret) not in (bytes, bytearray) or len(secret) < 135:
+        raise ValueError("secret must hold the 135-byte window span")
     n = len(data)
     seed &= M64
     if n < 129 or n > 240:
