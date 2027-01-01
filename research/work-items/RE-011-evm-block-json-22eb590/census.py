@@ -51,7 +51,7 @@ def build(work, test):
     vendor = ROOT/"src/global-constants/vendor/serde_json-1.0.152"
     h = work/"h"
     shutil.copytree(BASE, h)
-    for path in list(h.rglob("Cargo.toml")) + [h/"Cargo.lock"]:
+    for path in list(sorted(h.rglob("Cargo.toml"))) + [h/"Cargo.lock"]:
         text = path.read_text().replace("../../../../../src/", str(ROOT)+"/src/")
         text = text.replace("../../../../", str(ROOT)+"/")
         text = text.replace("src/node-runtime/vendor/serde_json-1.0.154",
