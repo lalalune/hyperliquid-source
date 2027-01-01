@@ -248,9 +248,9 @@ def callers(view):
 def guard_timed():
     for path, digest in PINS.items():
         require(sha(path.read_bytes()) == digest, "pins", str(path.relative_to(ROOT)))
-    records = json.loads((GUARD / "records.json").read_text())
+    records = json.loads((GUARD / "records.json").read_text(encoding="utf-8"))
     timed = next(r for r in records["records"] if r["name"] == "timed")
-    raw = bytes.fromhex("".join((GUARD / "rebuilt.hex").read_text().split()))
+    raw = bytes.fromhex("".join((GUARD / "rebuilt.hex").read_text(encoding="utf-8").split()))
     body = raw[timed["source_offset"]:timed["source_offset"] + timed["source_bytes"]]
     require(sha(body) == timed["source_body_sha256"], "pins", "guard timed body")
     return timed, body
@@ -342,8 +342,8 @@ def build_timed(guard, roots):
         path = pathlib.Path(tmp)
         for name in ("slots.rs", "cases.rs"):
             (path / name).write_bytes((ALIGNED / name).read_bytes())
-        (path / "roots.rs").write_text(roots)
-        (path / "dispatch_aligned.rs").write_text(guard.source())
+        (path / "roots.rs").write_text(roots, encoding="utf-8")
+        (path / "dispatch_aligned.rs").write_text(guard.source(), encoding="utf-8")
         subprocess.run([*rust, "--crate-type=rlib", "slots.rs", "-o", "libslots.rlib"], cwd=path, check=True)
         subprocess.run([*rust, "--extern", "slots=libslots.rlib", "roots.rs", "--crate-type=bin", "--emit=obj",
                         "-o", "roots.o"], cwd=path, check=True)
@@ -357,7 +357,7 @@ def rebuild():
     spec = importlib.util.spec_from_file_location("router_mode_guard", GUARD / "verify.py")
     guard = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(guard)
-    roots = (ALIGNED / "roots.rs").read_text()
+    roots = (ALIGNED / "roots.rs").read_text(encoding="utf-8")
     require(roots.count(PRE2) == 1, "rebuild", "pre2 field")
     _, plain, _, _ = build_timed(guard, roots)
     first = build_timed(guard, roots.replace(PRE2, PRE2_SHIFTED))
@@ -437,16 +437,16 @@ def main(argv=None):
     if args.rebuild:
         fresh = json.dumps(rebuild(), indent=1) + "\n"
         if args.write:
-            REBUILD.write_text(fresh)
+            REBUILD.write_text(fresh, encoding="utf-8")
         else:
-            require(REBUILD.read_text() == fresh, "rebuild", "rebuild.json differs from the fresh build")
+            require(REBUILD.read_text(encoding="utf-8") == fresh, "rebuild", "rebuild.json differs from the fresh build")
         print("rebuild: rustc 1.95.0 shifted timed body reproduced, sha256 %s" % json.loads(fresh)["shifted"]["sha256"])
-    rebuilt = json.loads(REBUILD.read_text())
+    rebuilt = json.loads(REBUILD.read_text(encoding="utf-8"))
     for path, text in zip((HEXFILE, WINDOW), window_texts(image, rebuilt)):
         if args.write:
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
         else:
-            require(path.read_text() == text, "window", path.name + " differs from the regenerated text")
+            require(path.read_text(encoding="utf-8") == text, "window", path.name + " differs from the regenerated text")
     record = {"target_sha256": SHA256, "capstone": capstone.__version__, "shift": "%#x" % SHIFT,
               "pins": {str(p.relative_to(ROOT)): d for p, d in PINS.items()},
               "rebuild_sha256": sha(REBUILD.read_bytes())}
@@ -454,8 +454,8 @@ def main(argv=None):
     record["controls"] = run_controls(image, rebuilt)
     text = json.dumps(record, indent=1, sort_keys=True) + "\n"
     if args.write:
-        RECORDS.write_text(text)
-    elif RECORDS.read_text() != text:
+        RECORDS.write_text(text, encoding="utf-8")
+    elif RECORDS.read_text(encoding="utf-8") != text:
         raise SystemExit("records.json differs from the regenerated record")
     body = record["rust_timed_body"]
     print("ok: " + "; ".join("%s %d/%d identical, %d calls (%d equal-size), %d shifted" % (
