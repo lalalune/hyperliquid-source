@@ -238,6 +238,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         a, end = r["start"], r["end"]
+        if r["source_offset"] < 0: raise ValueError("negative source offset")
         windows.append(dict(
             id=WINDOW_PREFIX + f"{a:x}", label=f"serde_json 1.0.154 pretty newtype variant {r['tag']} at {a:#x}",
             component="action-wire", dependency="vendored-crates",
