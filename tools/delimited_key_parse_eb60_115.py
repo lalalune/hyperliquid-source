@@ -41,6 +41,8 @@ _WHITESPACE = " \t\n\v\f\r"
 
 
 def _require_utf8(name, text):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # The native input is a std::string byte sequence: a lone
     # surrogate has no UTF-8 byte spelling, so it can never be
     # the key the routine returns -- it previously parsed and
