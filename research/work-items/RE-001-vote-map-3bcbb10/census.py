@@ -40,8 +40,9 @@ def find(directory):
                     and "5L1Map" in sym.name and "9from_iter" in sym.name):
                 assert "8BTreeMap" in sym.name and "12FromIterator" in sym.name
                 matches.append((obj, sym))
-    root, = matches
-    return files, root
+    if len(matches) != 1:
+        raise ValueError('expected exactly one L1Map collector, found %d' % len(matches))
+    return files, matches[0]
 
 
 def inspect(directory, key, frames, read):
