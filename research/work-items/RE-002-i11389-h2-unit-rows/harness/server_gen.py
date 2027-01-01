@@ -24,7 +24,7 @@ def patch(name,d,mods,strip=('Cargo.lock','.cargo-ok','Cargo.toml.orig','.cargo_
     lib=''
     for n,(f,p) in mods.items():
         q=d/'src'/f; q.write_text(q.read_text()+PAD); lib+=f'    pub use crate::{p}::__hlpad as {n};\n'
-    for q in (d/'src').rglob('*.rs'):
+    for q in sorted((d/'src').rglob('*.rs')):
         t=q.read_text(); q.write_text(re.sub(r'(?m)^(\s*)(?:pub\(super\) )?mod (\w+);',r'\1pub(crate) mod \2;',t))
     q=d/'src/lib.rs'; t=q.read_text()
     if 'pub mod __pads {' in t: t=t.replace('pub mod __pads {\n','pub mod __pads {\n'+lib)
