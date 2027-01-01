@@ -118,7 +118,7 @@ def job(args):
     home.mkdir()
     out.mkdir()
     folders = make(out, closure.environment(home))
-    paths = sorted({p for f in folders for p in Path(f).rglob('*.o') if 'no-opt' not in p.name})
+    paths = sorted({p for f in folders for p in sorted(Path(f).rglob('*.o')) if 'no-opt' not in p.name})
     blobs = [b for b in (p.read_bytes() for p in paths) if b[:4] == b'\x7fELF']  # LTO leaves some objects as bitcode
     return compiled(data.Image(), placer.Build(blobs, placer.library()), starts)
 
