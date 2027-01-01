@@ -61,7 +61,7 @@ class FeeChangeRowsWide115(unittest.TestCase):
 
     def test_manifest_covers_the_packet_and_no_registry_is_used(self):
         rows = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
-        files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
+        files = {p.relative_to(PACKET).as_posix() for p in sorted(PACKET.rglob("*"))
                  if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"}
         self.assertEqual(set(rows), files)
         for name, digest in rows.items():
