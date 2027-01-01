@@ -124,7 +124,7 @@ if __name__ == "__main__":
     assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
     assert sys.argv[1] != sys.argv[2]
     blob, doc = inspect(*sys.argv[1:3])
-    report = (json.dumps(doc, indent=1)+"\n").encode()
+    report = (json.dumps(doc, indent=1, sort_keys=True)+"\n").encode()
     for name, content in [("bodies.bin", blob), ("comparison.json", report)]:
         if sys.argv[3:] == ["--write"]:
             (HERE/name).write_bytes(content)
