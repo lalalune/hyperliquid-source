@@ -509,7 +509,7 @@ def main() -> None:
                 "negative_controls": neg_controls,
                 "records": records,
             }
-            (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+            (HERE / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
             print(
                 f"GENERATED {len(records)} records, {len(bodies1)} B "
                 f"({total_raw_eq}/{len(bodies1)} raw-eq = {100.0*total_raw_eq/len(bodies1):.2f}%, "
