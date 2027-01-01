@@ -129,7 +129,7 @@ def sampler(out, env):
     deps = closure.cargo(root('sampler', out), out / 'target', env)
     source = WI / 'RE-012-node115-lz4-timing/sampler-placement/sample.rs'
     (out / 'sample.rs').write_text(source.read_text() + TAIL)
-    externs = [f'--extern={n}={next(deps.glob(f"lib{n}-*.rlib"))}' for n in ('parking_lot', 'tikv_jemallocator')]
+    externs = [f'--extern={n}={next(sorted(deps.glob(f"lib{n}-*.rlib")))}' for n in ('parking_lot', 'tikv_jemallocator')]
     closure.run(['rustc', '+1.95.0', '--edition=2024', '-O', '--crate-type=lib', '--emit=obj',
                  '-Cllvm-args=-disable-nounwind-inference', f'-Ldependency={deps}', *externs, 'sample.rs',
                  '-o', 'sample.o'], env, out)
