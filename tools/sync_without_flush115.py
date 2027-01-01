@@ -93,6 +93,25 @@ Python from its whole-FDE disassembly. SyncInternal is an oracle:
 its result is an input to the model, not computed here.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import re
@@ -685,7 +704,7 @@ def _load_text():
     out = subprocess.check_output(["readelf", "-SW", str(BIN)]).decode()
     m = re.search(r"\.text\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)\s+"
                   r"([0-9a-f]+)", out)
-    va, off, size = (int(m.group(i), 16) for i in (1, 2, 3))
+    va, off, size = (_strict_int_base16(m.group(i)) for i in (1, 2, 3))
     data = open(BIN, "rb").read()
     return va, off, data[off:off + size]
 
@@ -695,7 +714,7 @@ def _load_eh_frame():
     out = subprocess.check_output(["readelf", "-SW", str(BIN)]).decode()
     m = re.search(r"\.eh_frame\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)"
                   r"\s+([0-9a-f]+)", out)
-    va, off, size = (int(m.group(i), 16) for i in (1, 2, 3))
+    va, off, size = (_strict_int_base16(m.group(i)) for i in (1, 2, 3))
     data = open(BIN, "rb").read()
     return va, off, data[off:off + size]
 
@@ -853,14 +872,14 @@ def live_check():
          i.op_str == "qword ptr [rax + 0x58]"] != [],
         "indirect call to vtable slot 11 (IsSyncThreadSafe)")
     leg(sum(1 for i in insns if i.mnemonic == "ret") == 1, "1 ret")
-    leg(all(START <= int(i.op_str, 16) < END
+    leg(all(START <= _strict_int_base16(i.op_str) < END
             for i in insns if i.mnemonic in ("je", "jne")
             and i.op_str.startswith("0x")),
         "all conditional jumps stay inside the main FDE")
-    leg(sorted(int(i.op_str, 16) for i in insns
+    leg(sorted(_strict_int_base16(i.op_str) for i in insns
                if i.mnemonic == "jmp"
                and i.op_str.startswith("0x")
-               and not (START <= int(i.op_str, 16) < END)) ==
+               and not (START <= _strict_int_base16(i.op_str) < END)) ==
         [COLD_START, 0x604D4CE],
         "the only out-of-FDE jumps are the two LSDA stubs to .cold")
     # Message bytes: rebuild both messages from the .rodata
@@ -868,7 +887,7 @@ def live_check():
     m2 = re.search(r"\.rodata\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)"
                    r"\s+([0-9a-f]+)", subprocess.check_output(
                        ["readelf", "-SW", str(BIN)]).decode())
-    rva, roff, _rsize = (int(m2.group(i), 16) for i in (1, 2, 3))
+    rva, roff, _rsize = (_strict_int_base16(m2.group(i)) for i in (1, 2, 3))
     ns = b"".join(data[roff + (a - rva):roff + (a - rva) + 16]
                   for a in NS_MSG_CHUNKS[:5])[:78] + \
         data[roff + (NS_MSG_CHUNKS[5] - rva):
@@ -889,7 +908,7 @@ def live_check():
     for line in out2.splitlines():
         mm = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if mm:
-            fdes[int(mm.group(1), 16)] = int(mm.group(2), 16)
+            fdes[_strict_int_base16(mm.group(1))] = _strict_int_base16(mm.group(2))
     import bisect
     starts = sorted(fdes)
 
