@@ -248,7 +248,7 @@ def main():
     print(json.dumps(dict(target=t,inputs=inputs,rejected=rejected,candidate_sha256=sha(candidate),
           tools=[run("g++","--version").splitlines()[0],
           run(LLD,"-flavor","gnu","--version"),run("readelf","--version").splitlines()[0]],
-          lld_sha256=sha(LLD.read_bytes()),provider_sha256=sha(LIB.read_bytes()),builds=results),indent=2))
+          lld_sha256=sha(LLD.read_bytes()),provider_sha256=sha(LIB.read_bytes()),builds=results),indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
