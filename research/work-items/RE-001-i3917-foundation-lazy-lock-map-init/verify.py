@@ -61,6 +61,7 @@ def clean(row):
 
 
 def masks_for(operands):
+    require(len({r["offset"] for r in operands}) == len(operands), "duplicate operand offset")
     return [dict(offset=r["offset"], kind=r["kind"], addend=r["addend"], width=4,
                  **({"relaxation": "gottpoff-ie-le"} if r["kind"] == GOTTPOFF else {})) for r in operands]
 
