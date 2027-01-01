@@ -127,4 +127,4 @@ def run(rows):
 
 
 if __name__ == '__main__':
-    run(Path(sys.argv[1]).read_text().splitlines())
+    run(Path(sys.argv[1]).read_text(encoding="utf-8").splitlines())
