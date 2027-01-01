@@ -35,7 +35,7 @@ class TestNodeRuntimeI3927PeerRelocations115(unittest.TestCase):
         with tempfile.NamedTemporaryFile("w", suffix=".json", dir=staged_dir) as tmp:
             reg_flat = bp.load_registry(REPO_ROOT)
             reg_flat.pop("shards", None)
-            json.dump(reg_flat, tmp)
+            json.dump(reg_flat, tmp, sort_keys=True)
             tmp.flush()
             res = subprocess.run(
                 [sys.executable, "-B", str(PACKET_DIR / "rebuild.py"), "--self-test", "--registry", tmp.name],
@@ -104,7 +104,7 @@ class TestNodeRuntimeI3927PeerRelocations115(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=staged_dir, delete=True, encoding="utf-8"
         ) as tmp:
-            json.dump(reg, tmp)
+            json.dump(reg, tmp, sort_keys=True)
             tmp.flush()
             rel_tmp = Path(tmp.name).relative_to(REPO_ROOT)
             cov = bp.load_coverage(REPO_ROOT, str(rel_tmp), comps)
