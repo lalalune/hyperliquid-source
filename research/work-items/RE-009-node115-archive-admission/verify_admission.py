@@ -187,7 +187,7 @@ IMPORTS = {0x64df508: "memcpy", 0x64df568: "memmove", 0x64dfb50: "memcmp"}
 def objects(directory):
     deps = directory/"release/deps"
     binary = deps.parent/"archive-admission"
-    stem, = [p.name for p in deps.glob("archive_admission-*") if p.samefile(binary)]
+    stem, = [p.name for p in sorted(deps.glob("archive_admission-*")) if p.samefile(binary)]
     live = {s.split()[-1]: (int(s.split()[0], 16), int(s.split()[1], 16))
             for s in subprocess.check_output(["nm", "-S", "--defined-only", binary], text=True).splitlines()
             if len(s.split()) == 4}
