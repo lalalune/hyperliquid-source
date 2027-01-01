@@ -334,7 +334,7 @@ def main() -> int:
     if args.write:
         bodies, summary = build_artifacts()
         BODIES_PATH.write_bytes(bodies)
-        RECORDS_PATH.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         write_manifest()
         print("WROTE %d windows (%d raw-equal, %d B, %d raw-equal B = %.2f%%, %d relocs, 0 diffs)" % (
             summary["window_count"], summary["raw_equal_windows"], summary["total_bytes"],
@@ -342,7 +342,7 @@ def main() -> int:
         ))
         return 0
     if args.self_test:
-        print(json.dumps(verify_stored(rebuild=args.rebuild), indent=2))
+        print(json.dumps(verify_stored(rebuild=args.rebuild), indent=2, sort_keys=True))
         return 0
     ap.print_help()
     return 1
