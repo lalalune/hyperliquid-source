@@ -108,6 +108,8 @@ def projection(vault, user, amounts, lookups):
     if user not in shares:
         return 0, 0
     order = [vault["addr"]] + (sorted(vault["children"]) if vault["mode"] == 2 else [])
+    if len(set(order)) != len(order):
+        raise ValueError("duplicate vault in projection order")
     lookups.extend(order)
     total, overflows = amounts[order[0]], 0
     for child in order[1:]:
