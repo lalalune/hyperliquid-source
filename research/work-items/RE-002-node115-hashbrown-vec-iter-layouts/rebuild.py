@@ -301,7 +301,7 @@ def analyze(args):
     print("negative controls", checked, "compiler bytes", fields, "redirects")
     report = dict(target_sha256=TARGET, bodies_sha256=digest(bodies), records=records,
                   manifests=manifests)
-    return {"bodies.bin": bytes(bodies), "records.json": (json.dumps(report, indent=2)+"\n").encode(),
+    return {"bodies.bin": bytes(bodies), "records.json": (json.dumps(report, indent=2, sort_keys=True)+"\n").encode(),
             "trials.tsv": matrix}
 
 
