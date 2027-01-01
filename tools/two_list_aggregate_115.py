@@ -1,3 +1,13 @@
+
+
+def _exact_sub(value, other):
+    # True - 1 is 0, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field. Integer fields are exact.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value - other
+
 """Model of node #115 two-list aggregate 0x5f13130 and its consumers.
 
 The window sums, over every node of two lists hanging off its
@@ -26,7 +36,7 @@ def _exact(name, value, bits=64):
 
 def _signed(value, bits):
     value = _exact("field", value, bits)
-    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+    return value - (1 << bits) if value >= (1 << (_exact_sub(bits, 1))) else value
 
 
 class Payload:
