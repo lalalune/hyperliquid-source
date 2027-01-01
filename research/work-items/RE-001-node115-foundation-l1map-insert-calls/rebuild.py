@@ -194,13 +194,13 @@ def main():
         directory = Path(sys.argv[sys.argv.index('--build')+1]).resolve()
         compile_probe(directory)
     report, blob = run(directory, '--discover' in sys.argv)
-    text = json.dumps(report, indent=1)+'\n'
+    text = json.dumps(report, indent=1, sort_keys=True)+'\n'
     if '--write' in sys.argv and directory:
         (HERE/'records.json').write_text(text)
         (HERE/'bodies.bin').write_bytes(blob)
     elif text != (HERE/'records.json').read_text() or blob != (HERE/'bodies.bin').read_bytes():
         raise ValueError('The packet is stale')
-    print(json.dumps(dict(**report['totals'], **report['families'])))
+    print(json.dumps(dict(**report['totals'], **report['families']), sort_keys=True))
 
 
 if __name__ == '__main__':
