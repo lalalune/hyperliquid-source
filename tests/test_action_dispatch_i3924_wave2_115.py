@@ -34,7 +34,7 @@ class TestActionDispatchI3924Wave2(unittest.TestCase):
             if rel.endswith((".rs", ".py", ".md", ".json", ".log")):
                 text = p.read_text()
                 self.assertNotIn("/home/", text, f"path leak in {rel}")
-        for rs in (PACKET / "harness").glob("*.rs"):
+        for rs in sorted((PACKET / "harness").glob("*.rs")):
             self.assertIn("#![forbid(unsafe_code)]", rs.read_text())
 
     def test_records_and_bodies_integrity(self) -> None:
