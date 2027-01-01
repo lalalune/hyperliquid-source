@@ -63,7 +63,7 @@ def main():
         rp = os.path.join(tmp_packet, "records.json")
         rec2 = json.load(open(rp))
         rec2["exhibits"][0]["strict_instructions"] += 1
-        json.dump(rec2, open(rp, "w"))
+        json.dump(rec2, open(rp, "w"), sort_keys=True)
         r = run_verifier({"HL269_PACKET_DIR": tmp_packet})
         check("tamper strict-count fails verifier", r.returncode != 0)
         check("tamper strict-count cites junk", "junk" in r.stdout)
@@ -74,7 +74,7 @@ def main():
         os.makedirs(fake)
         json.dump({"exhibits": [{"name": "fake",
                                   "range": "0x6371f10..0x6372000"}]},
-                  open(os.path.join(fake, "records.json"), "w"))
+                  open(os.path.join(fake, "records.json"), "w"), sort_keys=True)
         r = run_verifier({"HL269_PRIOR_ROOTS": fake})
         check("tamper injected-overlap fails verifier", r.returncode != 0)
         check("tamper injected-overlap cites overlap", "overlap" in r.stdout)
