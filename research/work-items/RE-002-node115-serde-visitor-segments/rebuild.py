@@ -135,7 +135,7 @@ def placements(clean, text, ro, relro, relocs, ends, sources, methods, ctors, pe
 
 
 def serialize(data):
-    return (json.dumps(data, separators=(",", ":"))+"\n").encode()
+    return (json.dumps(data, separators=(",", ":"), sort_keys=True)+"\n").encode()
 
 
 def replay(args):
