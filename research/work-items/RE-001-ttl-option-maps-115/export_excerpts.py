@@ -21,6 +21,11 @@ FUNCTIONS = {
 
 
 def main() -> None:
+    # Validate every window before running objdump or writing, so
+    # a bad entry cannot clobber a good excerpt with empty output.
+    for name, (start, end) in FUNCTIONS.items():
+        if end <= start:
+            raise ValueError(f"empty excerpt window for {name}")
     for name, (start, end) in FUNCTIONS.items():
         out = subprocess.run(
             ["objdump", "-d",
