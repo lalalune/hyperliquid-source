@@ -137,9 +137,9 @@ def main():
     records=dict(target_sha256=DIGEST,windows=windows,slots={hex(a):[hex(x) for x in pair] for a,pair in SLOTS.items()},
                  anchors={hex(a):list(v) for a,v in sorted(ANCHORS.items())},
                  truth_table_rows=len(paths),remainder_vectors=len(values),corruption_controls=rejected,boundary_controls=8,
-                 truth_table_sha256=hashlib.sha256(json.dumps(paths).encode()).hexdigest())
+                 truth_table_sha256=hashlib.sha256(json.dumps(paths, sort_keys=True).encode()).hexdigest())
     if '--write' in sys.argv:
-        (P/'records.json').write_text(json.dumps(records,indent=2)+'\n')
+        (P/'records.json').write_text(json.dumps(records,indent=2, sort_keys=True)+'\n')
         excerpt=[]
         for a,b in [(0x24e5fd0,0x24e613f),(0x2be3e9c,0x2be406b),(0x2be4139,0x2be414f)]:
             excerpt += [f'{i.address:#x} {i.bytes.hex():24} {i.mnemonic} {i.op_str}' for i in ins.values() if a<=i.address<b]
