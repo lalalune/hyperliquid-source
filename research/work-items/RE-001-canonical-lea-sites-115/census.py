@@ -201,13 +201,7 @@ def enclosing_fde(ordered, starts, value):
     sorted FDE ranges and `starts` their starts, computed once by
     the caller (sorting per row would be O(rows x ranges))."""
     idx = bisect.bisect_right(starts, value) - 1
-    cands = []
-    for j in range(max(0, idx - 2), min(len(ordered), idx + 3)):
-        a, b = ordered[j]
-        if a <= value < b:
-            cands.append((a, b))
-    if not cands:
-        cands = [(a, b) for a, b in ordered if a <= value < b]
+    cands = [(a, b) for a, b in ordered if a <= value < b]
     if not cands:
         raise SystemExit("no enclosing FDE for %#x" % value)
     a, b = min(cands, key=lambda ab: ab[1] - ab[0])
