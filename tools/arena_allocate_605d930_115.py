@@ -44,6 +44,8 @@ VTABLE_SLOT = 0x64D1FC8
 
 
 def _exact_qword(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     if type(value) is not int:
         raise ValueError("%s is not an exact integer: %r" % (name, value))
     return value & MASK64
