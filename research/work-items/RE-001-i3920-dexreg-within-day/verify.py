@@ -53,6 +53,7 @@ def demangle(names):
 def extract(elf, sym):
     idx, pos, size = sym["st_shndx"], sym["st_value"], sym["st_size"]
     body = elf.get_section(idx).data()[pos:pos + size]
+    check(len(body) == size, "truncated body")
     edges = []
     for sec in elf.iter_sections():
         if sec["sh_type"] == "SHT_RELA" and sec["sh_info"] == idx:
