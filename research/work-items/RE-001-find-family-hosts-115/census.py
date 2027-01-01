@@ -102,7 +102,7 @@ def main():
             continue
         addr = int(m.group(1), 16)
         insn = m.group(2).strip()
-        mm = re.search(r"\b(call|jmp)\s+([0-9a-f]+)\s", insn)
+        mm = re.search(r"\b(call|jmp)\s+([0-9a-f]+)(?:\s|$)", insn)
         if mm:
             t = int(mm.group(2), 16)
             if t in TARGETS:
