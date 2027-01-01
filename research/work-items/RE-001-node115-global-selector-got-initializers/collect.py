@@ -47,7 +47,7 @@ def file_bytes(data, secs, address, size):
 
 def parse_relocations(data, secs):
     relasec = next((s for s in secs if s['name'] == '.rela.dyn'), None)
-    require(relasec is not None and relasec['size'] % 24 == 0, 'invalid .rela.dyn')
+    require(relasec is not None and relasec['size'] % 24 == 0 and relasec['offset'] + relasec['size'] <= len(data), 'invalid .rela.dyn')
     rows = {}
     raw = data[relasec['offset']:relasec['offset'] + relasec['size']]
     for offset, info, addend in struct.iter_unpack('<QQq', raw):
