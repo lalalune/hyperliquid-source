@@ -67,7 +67,7 @@ def main():
                     "-Cllvm-args=-import-instr-limit=100", "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"],
                    check=True, stderr=subprocess.DEVNULL)
     hit = []
-    for obj in (target / "release/deps").glob("round_scan*.rcgu.o"):
+    for obj in sorted((target / "release/deps").glob("round_scan*.rcgu.o")):
         for line in subprocess.run(["readelf", "-sW", obj], capture_output=True, text=True).stdout.splitlines():
             f = line.split()
             if len(f) > 7 and f[3] == "FUNC" and re.search(r"btree\.\.map\.\.ExtractIf.*4next17h", f[7]):
