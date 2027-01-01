@@ -259,7 +259,7 @@ def validate(binary):
             'fixtureSHA256':sha(expected),'capturedExecutionOrEmulation':False}
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__)
+    parser=argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--binary',type=Path,default=ROOT/'artifacts/node/115/hl-node')
     args=parser.parse_args()
     print(json.dumps(validate(args.binary),indent=2))
