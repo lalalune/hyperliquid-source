@@ -140,7 +140,7 @@ if __name__ == "__main__":
     for r in data["records"]:
         print(hex(r["start"]), r["symbol"], hex(r["target_literal"]), hex(r["linked_literal"]),
               r["comparison"]["raw_equal_bytes"], "raw", r["comparison"]["equal_non_relocation_bytes"], "outside PC32")
-    for filename, payload in [("records.json", (json.dumps(data, indent=2)+"\n").encode()),
+    for filename, payload in [("records.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()),
                               ("bodies.bin", bodies)]:
         path = HERE / filename
         if sys.argv[1:] == ["--write"]:
