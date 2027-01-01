@@ -17,7 +17,7 @@ PACKET = ROOT / NAME
 class ContentRelocations(unittest.TestCase):
     def test_manifest(self):
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
-        self.assertEqual({r[1] for r in rows}, {p.name for p in PACKET.iterdir() if p.is_file()} - {"MANIFEST.sha256"})
+        self.assertEqual({r[1] for r in rows}, {p.name for p in sorted(PACKET.iterdir()) if p.is_file()} - {"MANIFEST.sha256"})
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
