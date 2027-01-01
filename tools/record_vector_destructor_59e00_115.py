@@ -76,6 +76,8 @@ def _census_heap_elements(elements, seen):
     A shared inline element frees nothing and stays a no-op.
     Malformed elements are left for the caller's own validation.
     """
+    if elements is not None and type(elements) is not list:
+        raise TypeError('record is not a list of rows')
     for el in elements:
         # Only an exact str "inline" key spells the short-form
         # flag; a respelled key is left for the caller's own
