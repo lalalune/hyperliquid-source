@@ -50,7 +50,7 @@ def build(units=1):
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         tmp = Path(tmp)
-        for source in (HERE / "source").iterdir():
+        for source in sorted((HERE / "source").iterdir()):
             shutil.copy(source, tmp)
         for args in commands(units):
             subprocess.run(args, check=True, cwd=tmp, capture_output=True)
