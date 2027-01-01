@@ -47,7 +47,7 @@ def main():
         verifier = runpy.run_path(str(here / 'verify.py'))
         doc, code = verifier['verify'](verifier['load_image'](), Path('work') / name)
         original = (here / 'records.json').read_bytes()
-        rebuilt = (json.dumps(doc, indent=2) + '\n').encode()
+        rebuilt = (json.dumps(doc, indent=2, sort_keys=True) + '\n').encode()
         check((code.hex() + '\n').encode() == (here / 'rebuilt.hex').read_bytes(), 'compiler bytes')
         check(doc['target_sha256'] == TARGET, name)
         compare(original, rebuilt)
