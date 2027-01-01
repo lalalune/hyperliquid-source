@@ -3,6 +3,10 @@ from pathlib import Path
 import shutil
 import sys
 
+if len(sys.argv) != 2:
+    print(f"usage: {sys.argv[0]} <arg1>", file=sys.stderr)
+    raise SystemExit(2)
+
 h = Path(sys.argv[1])
 src = Path("research/work-items/RE-001-node115-state-json-readers/harness")
 shutil.copytree(src, h)
