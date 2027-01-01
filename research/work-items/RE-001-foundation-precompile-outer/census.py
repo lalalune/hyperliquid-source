@@ -28,6 +28,8 @@ EDGES = [
 def build_delta(records, bodies_sha, census_sha):
     r, = records
     assert (r["start"], r["end"]) == (VA, VA+1036)
+    if not r.get("target_body_sha256"):
+        raise ValueError('empty target_body_sha256')
     info, body = (str(PACKET / name) for name in ("census.json", "bodies.bin"))
     window = dict(id=WINDOW_PREFIX + f"{VA:x}", start=VA, end=r["end"],
         label="SmallMap::visit_map for precompile calls by Address (0x2799980)",
