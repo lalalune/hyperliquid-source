@@ -66,6 +66,8 @@ def own_machine(path):
 
 
 def evaluate(m,data,initial,actions,offset=0):
+ require(type(data) is bytes,'evaluate data must be exact bytes')
+ require(type(offset) is int and 0<=offset and offset+len(data)<=4096,'evaluate offset/data must stay in the 4096-byte input window before the action script')
  m.reset();m.setreg(engine.RSP,engine.STACK_TOP);m.store(engine.STACK_TOP,8,engine.RET_MAGIC)
  saved={r:0x1122334400000000+r for r in (engine.RBX,engine.RBP,engine.R12,engine.R13,engine.R14,engine.R15)}
  for r,v in saved.items():m.setreg(r,v)
