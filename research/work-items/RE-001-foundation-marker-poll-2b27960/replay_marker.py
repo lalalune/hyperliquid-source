@@ -222,7 +222,7 @@ def negative(target, directory):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('dirs', type=Path, nargs=2)
     parser.add_argument('--implicit', required=True, type=Path)
     parser.add_argument('--write', action='store_true')
