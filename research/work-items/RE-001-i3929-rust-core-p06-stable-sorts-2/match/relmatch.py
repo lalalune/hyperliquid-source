@@ -13,9 +13,12 @@ def run(paths, part=None, minb=1, every=False, libs=(), log=print, own=None):
     lk = Linker(node, objs + [o for p in libs for o in members(p)])
     iv = sorted((w["start"], w["end"]) for w in load_registry(ROOT)["windows"] if w["target"] == "node115" and not (own and w["id"].startswith(own)))
     st = [x[0] for x in iv]
+    mx, cur = [], 0
+    for _s, _e in iv:
+        cur = max(cur, _e); mx.append(cur)
     def free(a, b):
         i = bisect.bisect_right(st, a)
-        return not ((i and iv[i - 1][1] > a) or (i < len(iv) and iv[i][0] < b))
+        return not ((i and mx[i - 1] > a) or (i < len(iv) and iv[i][0] < b))
     only = {int(l.split("\t")[0], 16) for l in open(part) if l[:2] == "0x"} if part else None
     bl = collections.defaultdict(list)
     for a, b in node.fde.items():
