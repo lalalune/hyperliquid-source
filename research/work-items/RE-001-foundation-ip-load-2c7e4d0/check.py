@@ -392,7 +392,7 @@ if __name__ == '__main__':
     doc = dict(target_sha256=c.SHA, windows_total=2, bytes_total=len(pool),
                raw_equal_bytes=sum(r['raw_equal_bytes'] for r in windows), windows=windows)
     here = Path(__file__).resolve().parent
-    for name, data in [('bodies.bin', pool), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
+    for name, data in [('bodies.bin', pool), ('census.json', json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n')]:
         if write:
             (here/name).write_bytes(data)
         assert (here/name).read_bytes() == data
