@@ -2016,14 +2016,14 @@ def generate(out, scale=1.0):
         for v, f in insns:
             if v not in reached:
                 cov.append(f"{va:#x}\t{v:#x}\t{f['len']}\t{UNREACHED_WHY.get(KIND_OF[va], 'unexplained')}")
-    (out / "bodies.tsv").write_text("\n".join(lines) + "\n")
-    (out / "unreached.tsv").write_text("\n".join(cov) + "\n")
+    (out / "bodies.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "unreached.tsv").write_text("\n".join(cov) + "\n", encoding="utf-8")
 
     crow = ["body\tsite\tkind\ttarget\trole"]
     for va in BODIES:
         for v, how, t, role in rows[va]["calls"]:
             crow.append(f"{va:#x}\t{v:#x}\t{how}\t{t:#x}\t{role}")
-    (out / "callees.tsv").write_text("\n".join(crow) + "\n")
+    (out / "callees.tsv").write_text("\n".join(crow) + "\n", encoding="utf-8")
 
     frow = ["index\tkey\tvalue_kind\trecord_offset\tvec_key_how\tvec_role\tser_role"]
     for i, (name, kind, off, how) in enumerate(FIELDS):
@@ -2032,13 +2032,13 @@ def generate(out, scale=1.0):
         else:
             vc, sc = kind + "_vec", kind + "_ser"
         frow.append(f"{i}\t{name}\t{kind}\t{off:#x}\t{how}\t{vc}\t{sc}")
-    (out / "fields.tsv").write_text("\n".join(frow) + "\n")
+    (out / "fields.tsv").write_text("\n".join(frow) + "\n", encoding="utf-8")
 
     srow = ["role\tkind\tfamily_a\tfamily_b"]
     for role, kind, va, vb in STUBS:
         srow.append(f"{role}\t{kind}\t{va:#x}\t{vb:#x}")
     srow.append(f"add_overflow_panic\tboundary\t{image.word(PANIC_GOT):#x}\t{image.word(PANIC_GOT):#x}")
-    (out / "stubs.tsv").write_text("\n".join(srow) + "\n")
+    (out / "stubs.tsv").write_text("\n".join(srow) + "\n", encoding="utf-8")
 
     rows_out = ["body\tcase\tflag\tfault\tprefix_len\tcap\textra\tvariant\tcount_in\titer_in\tfinal_len\tfinal_cap"
                 "\tresult\tappended\tcall_list"]
@@ -2053,12 +2053,12 @@ def generate(out, scale=1.0):
                         f"{c['extra']}\t{variant}\t{c.get('count', '-')}\t{itin}\t{got['len']}\t{u(got['vec'], 0, 8)}\t"
                         f"{res}\t{hexs(got['buf'][len(c['prefix']):])}\t"
                         + " | ".join(call_text(r) for r in got["calls"]))
-    (out / "cases-sample.tsv").write_text("\n".join(rows_out) + "\n")
+    (out / "cases-sample.tsv").write_text("\n".join(rows_out) + "\n", encoding="utf-8")
 
     crows = ["control\tdetected\twitness"]
     for r in ctl:
         crows.append(f"{r['control']}\t{'yes' if r['detected'] else 'no'}\t{r['witness']}")
-    (out / "controls.tsv").write_text("\n".join(crows) + "\n")
+    (out / "controls.tsv").write_text("\n".join(crows) + "\n", encoding="utf-8")
 
     by = {}
     for c, got, _ in results:
@@ -2089,7 +2089,7 @@ def generate(out, scale=1.0):
         "all_cases_sha256": digest.hexdigest(),
         "per_body": dict(sorted(by.items())),
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return summary
 
 
