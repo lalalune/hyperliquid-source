@@ -220,7 +220,7 @@ def enclosing_fde(ordered, starts, value):
     """Smallest enclosing FDE for an address."""
     idx = bisect.bisect_right(starts, value) - 1
     cands = []
-    for j in range(max(0, idx - 2), min(len(ordered), idx + 3)):
+    for j in range(len(ordered)):
         a, b = ordered[j]
         if a <= value < b:
             cands.append((a, b))
