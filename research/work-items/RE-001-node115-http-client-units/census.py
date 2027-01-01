@@ -317,10 +317,10 @@ def register(delta, shards):
         owner = json.loads((ROOT/name).read_bytes())
         owner["windows"] = [w for w in owner["windows"] if not w["id"].startswith(prefix())]
         owner["windows"] += [w for w in delta["windows"] if w["dependency"] == dep]
-        (ROOT/name).write_text(json.dumps(owner, separators=(",", ":")) + "\n")
+        (ROOT/name).write_text(json.dumps(owner, separators=(",", ":"), sort_keys=True) + "\n")
     require({w["dependency"] for w in delta["windows"]} <= set(shards), "dependency shard")
     reg["evidence_sha256"].update(delta["evidence_sha256"])
-    index.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+    index.write_text(json.dumps(reg, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 def main(packet=HERE):
@@ -347,7 +347,7 @@ def main(packet=HERE):
     require(results[0] == results[1], "two builds")
     rows, body = results[0]
     doc = dict(target_sha256=SHA, records=rows)
-    text = (json.dumps(doc, indent=1) + "\n").encode()
+    text = (json.dumps(doc, indent=1, sort_keys=True) + "\n").encode()
     print("node115", SHA, "two builds identical")
     for r in rows:
         m = r["comparison"]
