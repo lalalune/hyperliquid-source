@@ -56,7 +56,12 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 def record(data, off):
-    return data[off:off+4+struct.unpack_from('<I', data, off)[0]]
+    if off < 0 or off + 4 > len(data):
+        raise ValueError('truncated record')
+    end = off + 4 + struct.unpack_from('<I', data, off)[0]
+    if end > len(data):
+        raise ValueError('truncated record')
+    return data[off:end]
 
 
 def destination(code, a, off):
