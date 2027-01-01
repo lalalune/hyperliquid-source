@@ -56,7 +56,8 @@ def main():
             j = text.find(needle, start)
             if j < 0:
                 break
-            qword.append(hex(TEXT_VMA + j))
+            if (TEXT_VMA + j) % 8 == 0:
+                qword.append(hex(TEXT_VMA + j))
             start = j + 1
         rela_hits = []
         for off, size in [(0x6BE8, 0x163CC8), (0x16A8B0, 0x1A10)]:
