@@ -185,7 +185,7 @@ def build(dest):
     for u in "bc":
         run("--crate-type=bin", "-Clto=thin", "-Ccodegen-units=1", "-Csave-temps", *fork,
             "--out-dir", dest / u, f"caller_{u}.rs")
-        obj, = (dest / u).glob(f"caller_{u}.caller_{u}.*-cgu.0.rcgu.o")
+        obj, = sorted((dest / u).glob(f"caller_{u}.caller_{u}.*-cgu.0.rcgu.o"))
         units[u] = Object(obj.read_bytes())
     ir = {m[1]: m[2] for m in re.finditer(r'^define [^\n]*@"?([\w.$]+)"?\([^\n]*\{\n(.*?)^\}',
                                           (dest / "a.ll").read_text(), re.M | re.S)}
