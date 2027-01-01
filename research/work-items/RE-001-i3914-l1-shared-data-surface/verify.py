@@ -26,6 +26,8 @@ def uleb(data, at):
         value |= (byte & 127) << shift
         shift += 7
         if byte < 128:
+            if shift > 7 and byte == 0:
+                raise ValueError('non-canonical uleb128')
             return value, at
 
 
