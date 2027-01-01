@@ -82,6 +82,9 @@ EXCERPTS = [
 
 
 def main():
+    names = [name for name, start, stop in EXCERPTS]
+    if len(set(names)) != len(names):
+        raise ValueError('duplicate excerpt name')
     (HERE / "excerpts").mkdir(exist_ok=True)
     for name, start, stop in EXCERPTS:
         out = subprocess.run(
