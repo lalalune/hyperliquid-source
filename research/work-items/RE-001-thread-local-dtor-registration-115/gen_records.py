@@ -251,7 +251,7 @@ def main():
             "0x64dfa18": "RELATIVE -> 0x167bbb6",
         },
     }
-    (HERE / "records.json").write_text(json.dumps(records, indent=2) + "\n")
+    (HERE / "records.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
     print(f"wrote records.json ({len(dtors)} destructors, 1153 census sites)")
     return 0
 
