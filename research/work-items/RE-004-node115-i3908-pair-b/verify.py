@@ -185,7 +185,7 @@ def main(archive):
         len(bytes.fromhex(r["target_fde"])) for r in result["windows"]),
         equal_lsda_bytes=sum(r["lsda_bytes"] for r in result["windows"]),
         rejected=sum(sum(r["rejected_single_bit_changes"].values()) for r in result["windows"]))
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
