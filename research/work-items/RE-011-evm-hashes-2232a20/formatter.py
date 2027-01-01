@@ -23,7 +23,7 @@ def build():
                         "-Ccodegen-units=4", "-Coverflow-checks=y", "-Cllvm-args=-import-instr-limit=80",
                         "-Csave-temps", "--out-dir", out, here/"debug.rs"], check=True)
         matches = []
-        for p in Path(out).glob("debug.debug.*.o"):
+        for p in sorted(Path(out).glob("debug.debug.*.o")):
             obj = q.object_function(p.read_bytes(), "NtB5_5ErrorNtB5_5Debug3fmt")
             if obj:
                 matches.append(obj)
