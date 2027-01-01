@@ -105,6 +105,8 @@ def scan_lea_refs(data: bytes, targets) -> dict[int, list[int]]:
     found: dict[int, list[int]] = {t: [] for t in targets}
     for m in pat.finditer(seg):
         i = m.start()
+        if i + 7 > len(seg):
+            continue
         rel = struct.unpack_from("<i", seg, i + 3)[0]
         va = TEXT_VA + i
         tgt = va + 7 + rel
