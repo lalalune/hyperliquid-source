@@ -270,12 +270,12 @@ def build(out, probe):
     import subprocess
     target = Path(out).resolve() / probe.parent.name
     env = {**os.environ, "CARGO_TARGET_DIR": str(target), "RUSTFLAGS": "-Csave-temps"}
-    for stale in (target / "release/deps").glob("app-*"):
+    for stale in sorted((target / "release/deps").glob("app-*")):
         stale.unlink()
     for command in (["fetch", "--locked"], ["build", "--release", "--locked", "--offline"]):
         subprocess.run(["cargo", "+1.95.0", *command, "--manifest-path", str(probe / "Cargo.toml")],
                        cwd=ROOT, env=env, check=True)
-    return sorted(p for p in (target / "release/deps").glob("app-*.rcgu.o") if p.read_bytes()[:4] == b"\x7fELF")
+    return sorted(p for p in sorted((target / "release/deps").glob("app-*.rcgu.o")) if p.read_bytes()[:4] == b"\x7fELF")
 
 
 def run(packet, expected, write, out):
