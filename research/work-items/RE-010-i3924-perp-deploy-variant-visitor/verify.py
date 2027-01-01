@@ -290,7 +290,7 @@ def build():
         env = dict(os.environ, RUSTFLAGS=RUSTFLAGS, CARGO_TARGET_DIR=temp)
         subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--locked', '--quiet',
                         '--target', 'x86_64-unknown-linux-gnu'], check=True, cwd=HERE / 'crate', env=env)
-        return Elf(next(p for p in (Path(temp) / 'x86_64-unknown-linux-gnu/release').iterdir()
+        return Elf(next(p for p in sorted((Path(temp) / 'x86_64-unknown-linux-gnu/release').iterdir())
                         if p.is_file() and not p.suffix and not p.name.startswith('.')))
 
 
