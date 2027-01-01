@@ -167,4 +167,6 @@ if __name__ == '__main__':
     parser.add_argument('--target', type=Path, default=TARGET)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
+    if args.output is not None and not args.output.parts:
+        parser.error('--output must not be empty')
     generate(args.target, args.output)
