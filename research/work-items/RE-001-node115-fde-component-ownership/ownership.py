@@ -346,14 +346,14 @@ def controls(records, table):
     for path, change in (
             (('location_functions',), 1), (('undecoded_bytes',), 1),
             (('components', 'assets', 'location_functions'), -1)):
-        bad = json.loads(json.dumps(records))
+        bad = json.loads(json.dumps(records, sort_keys=True))
         node = bad['target_data']
         for part in path[:-1]:
             node = node[part]
         node[path[-1]] += change
         mutations.append((bad, table))
     mutations.append((records, table.replace('\tassets\n', '\trisk\n', 1)))
-    bad = json.loads(json.dumps(records))
+    bad = json.loads(json.dumps(records, sort_keys=True))
     bad['registry_snapshot']['closure_entries_registered_as_library'].append(
         {'component': 'assets', 'start': '0x1'})
     mutations.append((bad, table))
@@ -377,9 +377,9 @@ def main():
     live, live_table, dump = build(args.workers)
     records_path, table_path = PACKET / 'records.json', PACKET / 'location-functions.tsv'
     if args.dump:
-        args.dump.write_text(json.dumps(dump))
+        args.dump.write_text(json.dumps(dump, sort_keys=True))
     if args.write:
-        records_path.write_text(json.dumps(live, indent=1) + '\n')
+        records_path.write_text(json.dumps(live, indent=1, sort_keys=True) + '\n')
         table_path.write_text(live_table)
     records, table = json.loads(records_path.read_text()), table_path.read_text()
     check(records, table, live, live_table)
