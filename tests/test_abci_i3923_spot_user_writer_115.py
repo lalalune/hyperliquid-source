@@ -42,7 +42,7 @@ class SpotUserWriter115(unittest.TestCase):
         listed = {name: value for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()
                   for value, name in [line.split("  ", 1)]}
         expected = {str(p.relative_to(PACKET)): hashlib.sha256(p.read_bytes()).hexdigest()
-                    for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts
+                    for p in sorted(PACKET.rglob("*")) if p.is_file() and "__pycache__" not in p.parts
                     and p.name != "MANIFEST.sha256"}
         self.assertEqual(listed, expected)
         self.assertNotIn("registry+", (PACKET / "Cargo.lock").read_text())
