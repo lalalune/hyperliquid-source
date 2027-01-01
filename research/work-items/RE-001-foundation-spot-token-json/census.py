@@ -31,6 +31,8 @@ def build_delta(records, bodies_sha, census_sha):
     for i, (row, a) in enumerate(zip(records, CASES, strict=True)):
         size = SIZES[a]
         assert row["start"] == a and row["end"] == a + size
+        if not row.get("source_body_sha256"):
+            raise ValueError('empty source_body_sha256')
         windows.append(dict(id=WINDOW_PREFIX + f"{a:x}", start=a, end=a+size,
             label=f"L1Map JSON visit_map, token_id_to_token, H128 to usize ({a:#x})",
             component="foundation", target="node115",
