@@ -2,6 +2,31 @@
 """Static #115 evidence and synthetic EIP-712 vector for one UsdSend path."""
 from __future__ import annotations
 
+
+def _strict_removeprefix(value, prefix):
+    """Strip a required prefix, refusing tokens that lack it.
+
+    str.removeprefix is a no-op when the prefix is absent, so a
+    bare hex address/salt without its 0x marker was silently
+    accepted as if canonical. Require the marker explicitly.
+    """
+    if not value.startswith(prefix):
+        raise ValueError("token lacks required prefix %r: %r" % (prefix, value))
+    return value[len(prefix):]
+
+
+def _strict_removesuffix(value, suffix):
+    """Strip a required suffix, refusing tokens that lack it.
+
+    str.removesuffix is a no-op when the suffix is absent, so an
+    objdump address row without its trailing colon was silently
+    accepted as if canonical. Require the colon explicitly.
+    """
+    if not value.endswith(suffix):
+        raise ValueError("token lacks required suffix %r: %r" % (suffix, value))
+    return value[:-len(suffix)]
+
+
 import argparse
 import hashlib
 import json
@@ -150,7 +175,7 @@ def word_uint(value: int) -> bytes:
 
 def word_address(value: str) -> bytes:
     _exact(value, str, "address")
-    raw = bytes.fromhex(value.removeprefix("0x"))
+    raw = bytes.fromhex(_strict_removeprefix(value, "0x"))
     if len(raw) != 20:
         raise ValueError("address must contain exactly 20 bytes")
     return bytes(12) + raw
@@ -210,7 +235,7 @@ def make_vector(values: dict | None = None) -> dict:
     ]
     action_preimage = b"".join(action_parts)
     action_hash = keccak256(action_preimage)
-    salt = bytes.fromhex(domain["salt"].removeprefix("0x"))
+    salt = bytes.fromhex(_strict_removeprefix(domain["salt"], "0x"))
     if len(salt) != 32:
         raise ValueError("domain salt must contain exactly 32 bytes")
     domain_typehash = keccak256(TYPE_DOMAIN.encode())
