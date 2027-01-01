@@ -39,7 +39,7 @@ class AlloyTypedTxHashTest(unittest.TestCase):
 
     def test_already_registered_extents_are_not_registered_again(self):
         live = set()
-        for path in (ROOT / "research/byte-windows").glob("*.json"):
+        for path in sorted((ROOT / "research/byte-windows").glob("*.json")):
             for w in json.loads(path.read_text()).get("windows", []):
                 if w.get("start") in packet.ALREADY_REGISTERED:
                     live.add((w["start"], w["id"]))
