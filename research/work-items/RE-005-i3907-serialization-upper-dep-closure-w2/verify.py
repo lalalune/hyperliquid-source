@@ -418,7 +418,7 @@ def main():
             ],
         }
         verify_all(img, unplaced_code, placed_code, placed_data, rec)
-        blob = (json.dumps(rec, indent=2) + "\n").encode()
+        blob = (json.dumps(rec, indent=2, sort_keys=True) + "\n").encode()
         if args.write:
             (HERE / "unplaced_code.bin").write_bytes(unplaced_code)
             (HERE / "placed_code.bin").write_bytes(placed_code)
