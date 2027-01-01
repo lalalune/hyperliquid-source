@@ -25,7 +25,7 @@ def locs(s, n):
         p = T.rel.get(dst)
         if isinstance(p, int) and PATH.match(T.at(p, 200)):
             ln, l, c = struct.unpack('<QII', T.at(dst + 8, 16))
-            out.append((T.at(p, ln).decode(errors='replace'), l, c))
+            out.append((T.at(p, ln).decode(errors="strict"), l, c))
     return out
 def harness_lines(pk, f):
     """Lines of harness/<f>, or of the file a packet.json crate writes to path f (place_at_line marks applied)."""
