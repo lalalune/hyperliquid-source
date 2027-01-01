@@ -239,7 +239,7 @@ def build(ctx, rows):
     lines = [HEADER] + [f'{va:x}\t{size}\t{table:x}\t{start:x}' for (va, size, table, start), _ in kept]
     files = {'fill.bin': bytes(total),
              'records.tsv': ('\n'.join(lines) + '\n').encode(),
-             'summary.json': (json.dumps(summary, indent=1) + '\n').encode()}
+             'summary.json': (json.dumps(summary, indent=1, sort_keys=True) + '\n').encode()}
     return files, R.compact(dict(data_windows=entries))
 
 
@@ -257,7 +257,7 @@ def index_doc():
         doc['shards'].append(SHARD)
     for name in ('records.tsv', 'fill.bin'):
         doc['evidence_sha256'][f'{PACKET}/{name}'] = sha((HERE / name).read_bytes())
-    return json.dumps(doc, indent=2) + '\n'
+    return json.dumps(doc, indent=2, sort_keys=True) + '\n'
 
 
 def self_test(ctx, rows):
