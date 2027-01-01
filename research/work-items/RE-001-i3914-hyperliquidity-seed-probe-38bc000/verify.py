@@ -48,7 +48,7 @@ def norm(buf):
         text = f'{i.mnemonic} {i.op_str}'
         if i.group(CS_GRP_JUMP) and i.operands and i.operands[0].type == X86_OP_IMM:
             text = f'{i.mnemonic} L'
-        elif i.mnemonic == 'call' and i.operands[0].type == X86_OP_IMM:
+        elif i.mnemonic == 'call' and i.operands and i.operands[0].type == X86_OP_IMM:
             text = 'call D'
         out.append((i.address, re.sub(r'\[rip(?: [+-] 0x[0-9a-f]+)?\]', '[rip]', text).strip()))
     assert sum(len(i.bytes) for i in MD.disasm(buf, 0)) == len(buf), 'undecoded bytes'
