@@ -28,9 +28,12 @@ def split(s):
     out = []; d = 0; cur = ""
     for c in s:
         if c in "<([{": d += 1
-        if c in ">)]}": d -= 1
+        if c in ">)]}":
+            d -= 1
+            if d < 0: raise ValueError(f'unbalanced closing bracket in {s!r}')
         if c == "," and not d: out.append(cur); cur = ""
         else: cur += c
+    if d: raise ValueError(f'unbalanced opening bracket in {s!r}')
     return [x.strip() for x in out + [cur] if x.strip()]
 
 
