@@ -384,7 +384,7 @@ def main(argv=None) -> int:
                 arg.encode("utf-8")
         except UnicodeEncodeError:
             raise ValueError("main requires an exact argv list of strings")
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
