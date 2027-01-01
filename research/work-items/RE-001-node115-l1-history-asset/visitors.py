@@ -189,12 +189,12 @@ if __name__ == '__main__':
     for c, doc in rows.items():
         if c == 'control':
             print(hex(CONTROL), 'text match rejected', doc['source_description'], doc['target_description'])
-            save('control.json', (json.dumps(dict(sha256=own.SHA, result=doc), indent=2)+'\n').encode())
+            save('control.json', (json.dumps(dict(sha256=own.SHA, result=doc), indent=2, sort_keys=True)+'\n').encode())
             continue
         r, = doc['records']
         print(c, hex(r['start']), hex(r['end']), r['bytes'], r['raw_equal_bytes'],
               r['equal_non_relocation_bytes'], Counter(x['type'] for x in r['relocations']),
               'LSDA', len(r['unwind']['sites']), 'helpers', len(doc['helpers']))
         print('all operand bit flips pass mask and change destination, three body flips rejected')
-        save(c+'/comparison.json', (json.dumps(doc, indent=2)+'\n').encode())
+        save(c+'/comparison.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())
         save(c+'/bodies.bin', bytes.fromhex(r['source_hex']))
