@@ -426,7 +426,7 @@ def write_cases(path):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--write-cases", default=None)
     ap.add_argument("--demo", action="store_true")
     args = ap.parse_args(argv)
