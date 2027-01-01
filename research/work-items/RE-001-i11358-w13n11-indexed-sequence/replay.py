@@ -112,7 +112,7 @@ def main():
     data=(R/'artifacts/node/115/hl-node').read_bytes()
     require(sha(data)==DIGEST,'artifact digest')
     record,body=inspect(data)
-    if '--record' in sys.argv: (P/'evidence.json').write_text(json.dumps(record,indent=2)+'\n')
+    if '--record' in sys.argv: (P/'evidence.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
     require(record==json.loads((P/'evidence.json').read_text()),'frozen target records')
     rejects=0
     for i in range(len(body)):
