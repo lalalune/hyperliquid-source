@@ -31,7 +31,7 @@ def signature(name):
 
 
 def pack(frame):
-    return {k: v.hex() if isinstance(v, bytes) else json.loads(json.dumps(v))
+    return {k: v.hex() if isinstance(v, bytes) else json.loads(json.dumps(v, sort_keys=True))
             for k, v in frame.items() if k in uc.FIELDS or k == "sites"}
 
 
