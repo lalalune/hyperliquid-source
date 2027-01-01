@@ -80,6 +80,25 @@ word PR #3204 pinned; its boundary is closed.
 
 from __future__ import annotations
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import struct
@@ -599,7 +618,7 @@ def construction_census(data, elf):
     all_malloc = slot_calls(elf, MALLOC_SLOT)
     check(len(all_malloc) == 17, 'malloc slot call count moved')
     other = [s for s in all_malloc
-             if s not in {int(r['call'], 16) for r in records}]
+             if s not in {_strict_int_base16(r['call']) for r in records}]
     check(len(other) == 1, 'unexpected extra malloc call sites')
     o_own = fde_owner(fdes, starts, other[0])
     return {
