@@ -41,7 +41,7 @@ def compile_fields(dest, archive, itoa):
     common = ["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3", "-Coverflow-checks=yes",
               "-Crelocation-model=pie", f"-Ldependency={deps}", f"-Ldependency={dest}"]
     def lib(name):
-        path, = deps.glob("lib"+name+"-*.rlib")
+        path, = sorted(deps.glob("lib"+name+"-*.rlib"))
         return f"--extern={name}={path}"
     flags = [lib(n) for n in ("memchr", "itoa", "zmij", "serde_core")]
     flags += ['--cfg=feature="'+f+'"' for f in ("std", "raw_value", "unbounded_depth")]
