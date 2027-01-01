@@ -168,4 +168,4 @@ if __name__ == "__main__":
     result = review(uc.load_target())
     result["target_sha256"] = uc.SHA256
     result["conditional"] = proposed(ITEMS / "RE-001-node115-identity-gate-scopes")
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, sort_keys=True))
