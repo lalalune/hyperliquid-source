@@ -60,7 +60,7 @@ def historical():
 
 def frame(f):
     # Keep every byte of the CFA program, including padding, and every LSDA call site.
-    return json.loads(json.dumps({k: f[k] for k in FRAME_KEYS}, default=bytes.hex))
+    return json.loads(json.dumps({k: f[k] for k in FRAME_KEYS}, default=bytes.hex, sort_keys=True))
 
 
 def unique(seq, what):
@@ -417,7 +417,7 @@ def main():
         evidence, blob = json.loads(records.read_text()), bodies.read_bytes()
     verify(t, evidence, blob, args.controls)
     if args.write:
-        records.write_text(json.dumps(evidence, indent=2) + "\n")
+        records.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
         bodies.write_bytes(blob)
     elif args.objects:
         require(blob == bodies.read_bytes() and normalized(evidence) == normalized(json.loads(records.read_text())),
@@ -425,7 +425,7 @@ def main():
         print(f"Reproduced {len(blob)} bytes, sha256 {sha(blob)}.")
     if args.candidate:
         require(args.candidate.resolve().is_relative_to((ROOT / "work").resolve()), "use ignored work/")
-        args.candidate.write_text(json.dumps(candidate(evidence), indent=2) + "\n")
+        args.candidate.write_text(json.dumps(candidate(evidence), indent=2, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
