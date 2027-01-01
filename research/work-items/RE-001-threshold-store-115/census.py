@@ -54,6 +54,11 @@ def scan_qwords(data, target):
 
 def scan_rela(data, off, size, target):
     out = []
+    # A size that is not a whole number of 24-byte entries (or a table
+    # running past the capture) died with a raw struct.error part-way
+    # through the scan instead of a clean rejection.
+    if off < 0 or size < 0 or size % 24 or off + size > len(data):
+        raise ValueError("truncated relocation table")
     for i in range(off, off + size, 24):
         r_off, r_info, r_add = struct.unpack_from("<QQq", data, i)
         if (r_info & 0xFFFFFFFF) == 8 and r_add == target:  # R_X86_64_RELATIVE
