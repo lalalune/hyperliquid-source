@@ -477,7 +477,7 @@ def main() -> None:
         if args.write:
             doc, bodies = generate_artifacts(bin_data, fdes, live_units, rustc_ver)
             BODIES_PATH.write_bytes(bodies)
-            RECORDS_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+            RECORDS_PATH.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     doc = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
     bodies = BODIES_PATH.read_bytes()
