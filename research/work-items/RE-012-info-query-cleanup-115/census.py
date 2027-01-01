@@ -248,7 +248,7 @@ def census(build):
                tree_control=dict(symbol=tree_sym, compiler_hex=raw.hex(), frame=node.frame(TREE_VALUE),
                                  alternate_layout_sha256=sha(twin)),
                sources={f: sha((HERE/f).read_bytes()) for f in ["Cargo.lock", "Cargo.toml", "src/main.rs"]})
-    return json.dumps(doc, indent=2) + "\n", bytes(blob)
+    return json.dumps(doc, indent=2, sort_keys=True) + "\n", bytes(blob)
 
 
 def build_delta(records, bodies_sha, census_sha):
