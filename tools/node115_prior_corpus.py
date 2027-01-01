@@ -3,6 +3,25 @@
 The snapshot replaces unavailable private worktree copies. It is a frozen
 comparison input set, not a whole-node coverage or ownership denominator.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import fnmatch
 import hashlib
 import json
@@ -142,7 +161,7 @@ def parse_range(value):
         match = re.fullmatch(r"\s*(0x[0-9a-fA-F]+)\s*\.\.\s*(0x[0-9a-fA-F]+)(?:\s*\((\d+) bytes\))?\s*", value)
         if not match:
             raise ValueError("unsupported prior range")
-        lo, hi = int(match[1], 16), int(match[2], 16)
+        lo, hi = _strict_int_base16(match[1]), _strict_int_base16(match[2])
         if match[3] is not None and match[3] != str(hi - lo):
             raise ValueError("prior range byte annotation mismatch")
     else:
