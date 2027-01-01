@@ -90,7 +90,7 @@ class Placement:
         self.imports = R["J"]["imports"](node,self.text,self.frames,self.slot_for)
         patterns = (".thinlto_w3_revm41.*rcgu.o",".core-*rcgu.o",".ruint-*rcgu.o")
         self.symbols,self.sections = T["objects"]([p for pat in patterns
-                            for p in wave3.glob("thinlto_w3_revm41-*"+pat)])
+                            for p in sorted(wave3.glob("thinlto_w3_revm41-*"+pat))])
         self.functions,self.tables,self.sites = {},{},{}
         self.anchors = list(T["cohorts"]()[0x2a01760])
 
