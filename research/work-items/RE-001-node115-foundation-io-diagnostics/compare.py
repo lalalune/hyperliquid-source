@@ -225,7 +225,7 @@ def run(out):
                   text=True).splitlines(), sources={p:sha((HERE/p).read_bytes()) for p in ("diagnostics.rs","formatters.rs")},
                   roots=roots, thin_formatters=formatters, child_slot=hex(slot), child_labels=labels,
                   cleanup_controls=cleanup_control(census, out, image, frames), unwind_import=check_unwind_import(image, secs))
-    (out / "comparisons.json").write_text(json.dumps(report, indent=2) + "\n")
+    (out / "comparisons.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     (out / "bodies.bin").write_bytes(archive)
     print(f'{len(roots)} root FDEs, {len(archive)} bytes, {sum(r["comparison"]["raw_equal_bytes"] for r in roots)} raw equal')
 
