@@ -122,6 +122,8 @@ def find_rel32_sites(data: bytes, secs: dict, target_va: int, opcode: bytes) -> 
     tva = text["address"]
     tbytes = data[text["offset"]:text["offset"] + text["size"]]
     oplen = len(opcode)
+    if not oplen:
+        raise ValueError('empty opcode')
     sites = []
     pos = 0
     end = len(tbytes) - oplen - 4
