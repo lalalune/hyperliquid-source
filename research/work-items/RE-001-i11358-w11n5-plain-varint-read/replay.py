@@ -138,5 +138,5 @@ def main():
        'rustc':['rustc','--version'],'g++':['g++','--version'],'objdump':['objdump','--version']}.items()},
       'sources':{str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in [
         VENDOR/'util/coding.cc',VENDOR/'util/coding.h',VENDOR/'table/plain/plain_table_key_coding.cc',VENDOR/'LICENSE.Apache']}}
-    print(json.dumps(report,indent=2))
+    print(json.dumps(report,indent=2, sort_keys=True))
 if __name__=='__main__': main()
