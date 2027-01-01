@@ -24,6 +24,16 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_format_int(value):
+    # f'{True:02x}' is '01', so a bool flag renders as the
+    # integer field it does not spell instead of refusing
+    # like any other non-integer field.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1859,7 +1869,7 @@ def wtag(x):
     if x is None:
         return "-"
     if x < 1 << 64:
-        return f"{x:#x}"
+        return f"{_exact_format_int(x):#x}"
     return "w" + hashlib.sha256(x.to_bytes(32, "little")).hexdigest()[:8]
 
 
