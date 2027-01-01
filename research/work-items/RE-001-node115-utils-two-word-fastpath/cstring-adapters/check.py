@@ -25,7 +25,7 @@ def build():
             shutil.copy(here / f, tmp)
         run("cargo", "+1.95.0", "rustc", "--offline", "--locked", "--release",
             "-j4", "--target-dir", "out", "--", "-Csave-temps", cwd=tmp)
-        obj, = Path(tmp).glob("out/release/deps/audit_cstr-*.std-*.o.rcgu.o")
+        obj, = sorted(Path(tmp).glob("out/release/deps/audit_cstr-*.std-*.o.rcgu.o"))
         data = obj.read_bytes()
         sections = {}
         for line in run("readelf", "-WS", obj).splitlines():
