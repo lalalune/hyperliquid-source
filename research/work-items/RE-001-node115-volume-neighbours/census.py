@@ -234,6 +234,7 @@ def build_delta(records,bodies_sha,census_sha):
     windows = []
     for i,r in enumerate(records):
         va,end = r["start"],r["end"]
+        if end <= va: raise ValueError("inverted range")
         first = va in OWNERS
         label = (TARGETS[va][0]+(" MessagePack writer" if va==BALANCE else " JSON writer") if first else
                  "serde "+TARGETS[va][0]+" specialization, value type unresolved")
