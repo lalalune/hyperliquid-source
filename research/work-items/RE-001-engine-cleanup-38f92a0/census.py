@@ -29,6 +29,9 @@ GOT = {0x64df4c0: 0x1680cab, 0x64df4a0: 0x635de30, 0x64df830: 0x1680c10}
 
 
 def build_delta(records, bodies_sha, census_sha):
+    starts = [row["start"] for row in records]
+    if len(set(starts)) != len(starts):
+        raise ValueError("duplicate window start in records")
     packet = "research/work-items/" + HERE.name + "/"
     src, doc = packet + "bodies.bin", packet + "census.json"
     windows = []
