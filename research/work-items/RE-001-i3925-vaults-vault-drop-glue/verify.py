@@ -131,7 +131,7 @@ def main():
         assert len({tuple(r["target_relocation_destinations"]) for r in recs}) == 1, "copies resolve differently"
         (HERE / "bodies.bin").write_bytes(body)
         (HERE / "records.json").write_text(json.dumps({"packet": REL, "target_sha256": V.TARGET_SHA256,
-                                                       "records": recs}, indent=1) + "\n")
+                                                       "records": recs}, indent=1, sort_keys=True) + "\n")
     doc = json.loads((HERE / "records.json").read_text())
     blob = (HERE / "bodies.bin").read_bytes()
     assert [r["start"] for r in doc["records"]] == COPIES
