@@ -37,7 +37,7 @@ def macros():
         if pkg["name"] not in ("icu_normalizer_data", "icu_properties_data"):
             continue
         crate = pkg["name"] + "-" + pkg["version"]
-        path, = Path.home().glob(".cargo/registry/cache/*/" + crate + ".crate")
+        path, = sorted(Path.home().glob(".cargo/registry/cache/*/" + crate + ".crate"))
         require(digest(path.read_bytes()) == pkg["checksum"], "archive checksum")
         print(crate, pkg["checksum"])
         with tarfile.open(path) as tar:
