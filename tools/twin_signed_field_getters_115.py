@@ -59,6 +59,8 @@ def _exact_shape(value, kind, name, allowed=None):
 
 
 def _signed32(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # The leaf loads one dword and the getter cltq-sign-extends
     # it: a raw 0xffffffff is -1, bits above the dword are absent.
     # The field is read exactly: bool and non-integer spellings
