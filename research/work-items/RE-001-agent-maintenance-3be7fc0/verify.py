@@ -281,7 +281,7 @@ def main():
     for f in doc["functions"]:
         if f["source_size"] != f["target_size"]:
             print(hex(f["start"]), "extent mismatch", f["source_size"], f["target_size"])
-    for name, data in [("body.bin", body), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("body.bin", body), ("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "record drift")
