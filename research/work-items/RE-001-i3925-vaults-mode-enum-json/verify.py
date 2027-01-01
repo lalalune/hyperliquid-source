@@ -43,7 +43,7 @@ def rebuild():
 def literal_check(data, start, relocs):
     """Per masked hit: do the .rodata relocations point at bytes equal to the rebuilt literals?"""
     target = V.va_bytes(data, start, SIZE)
-    ok = True
+    ok = any(r["rodata_bytes"] for r in relocs)
     for r in relocs:
         if r["rodata_bytes"]:
             want = bytes.fromhex(r["rodata_bytes"])
