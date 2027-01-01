@@ -295,7 +295,7 @@ def run_negative_controls(
             require(ctl["old"] in txt, f"control pattern missing in {ctl['file']}")
             src_file.write_text(txt.replace(ctl["old"], ctl["new"], 1))
             deps_dir = warm_target_dir / "release" / "deps"
-            for old_obj in deps_dir.glob(f"{spec['crate']}-*.rcgu.o"):
+            for old_obj in sorted(deps_dir.glob(f"{spec['crate']}-*.rcgu.o")):
                 old_obj.unlink()
             build_workspace(h_copy, warm_target_dir, cargo_cmd, packages=[spec["crate"]])
             extracted = extract_from_deps(warm_target_dir, [spec])
