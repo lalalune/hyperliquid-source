@@ -43,6 +43,8 @@ _MISSING = object()
 
 
 def _require_fields(obj, *names):
+    if obj is not None and type(obj) is not dict:
+        raise TypeError('record is not an exact dict')
     for name in names:
         if getattr(obj, name, _MISSING) is _MISSING:
             raise ValueError("state is missing field %r" % name)
