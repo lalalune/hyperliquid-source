@@ -68,7 +68,7 @@ source = source.replace('fn main() {','''fn main() {
     black_box(OwnedHome::<Evm>::open as *const ());
 ''')
 probe.write_text(source)
-for path in (out/'db/src').glob('*.rs'):
+for path in sorted((out/'db/src').glob('*.rs')):
     body=path.read_text().replace('impl OwnedHome {', 'impl<H: Profile> OwnedHome<H> {')
     body=body.replace('for shard in [RocksDbShard::Exchange, RocksDbShard::Rpc]', 'for &shard in H::MEMBERS')
     body=body.replace('core_cache::cache(gib)', 'H::cache(gib)').replace('CORE_BLOCK_SIZE as usize','H::BLOCK')
