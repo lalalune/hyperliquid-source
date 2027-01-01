@@ -58,7 +58,7 @@ def retained(target, row, record):
 def validate(rows,data,target):
     assert data['node']==NODE and set(data['archive'])==set(ARCHIVE)
     with (integration/'edges.tsv').open() as f:
-        ext=list(csv.reader(f,delimiter='\t'))
+        ext=list(csv.reader(f,delimiter='\t', strict=True))
     for k,n in ARCHIVE.items():
         expected=[int(x[3],16)-int(k,16) for x in ext if x[1]==k]
         assert data['archive'][k]==dict(size=n,offsets=expected,hits=[])
