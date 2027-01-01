@@ -99,7 +99,7 @@ def trim_policy(t):
 def reconcile_paths(t):
     import csv
     prior = ROOT/"research/work-items/RE-001-node115-evm-pool-replace/paths.tsv"
-    header, *paths = csv.reader(prior.read_text().splitlines(), delimiter="\t")
+    header, *paths = csv.reader(prior.read_text().splitlines(), delimiter="\t", strict=True)
     assert len(paths) == 2509 and len({r[1] for r in paths}) == 2194
     found = [r for r in paths if r[-1].split(">")[0] == "f42119d0"]
     assert len(found) == 5 and all(r[0] == "evm" for r in found)
