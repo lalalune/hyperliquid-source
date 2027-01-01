@@ -48,6 +48,8 @@ class Holder:
 
 def _field(obj, name):
     """Read a modelled field, refusing a deleted one cleanly."""
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # A field deleted after construction is a malformed spelling
     # like any other the model checks, not a raw AttributeError.
     try:
