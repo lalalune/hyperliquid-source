@@ -75,4 +75,4 @@ assert results == list(map(expected,cases))
 changed = [sum(r!=expected(v,m) for r,v in zip(results,cases)) for m in (1,2,3)]
 assert all(changed)
 print(json.dumps(dict(capstone=capstone.__version__,cases=len(results),changed=changed,
-                      output_sha256=hashlib.sha256(raw).hexdigest())))
+                      output_sha256=hashlib.sha256(raw).hexdigest()), sort_keys=True))
