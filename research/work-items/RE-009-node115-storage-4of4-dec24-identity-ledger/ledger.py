@@ -72,7 +72,7 @@ def verdicts(starts):
     for folder in ITEMS.iterdir():
         if 'unwind' not in folder.name and 'build-variants' not in folder.name and folder.name not in listed:
             continue
-        for path in folder.rglob('*.tsv'):
+        for path in sorted(folder.rglob('*.tsv')):
             head, *lines = path.read_text(errors='replace').splitlines() or ['']
             names = head.split('\t')
             if not {'start', 'result', 'record'} <= set(names):
