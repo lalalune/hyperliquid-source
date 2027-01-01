@@ -165,7 +165,7 @@ def job(args):
     out.mkdir()
     try:
         folders = make(out, closure.environment(home))
-        paths = sorted({p for f in folders for p in Path(f).rglob('*.o')
+        paths = sorted({p for f in folders for p in sorted(Path(f).rglob('*.o'))
                         if re.match(program, p.name) and 'no-opt' not in p.name})
         require(paths, f'{name}: no objects of {program}')
         return items(Image(), placer.Build([p.read_bytes() for p in paths], placer.library()), starts)
