@@ -189,7 +189,7 @@ def main(root, write):
                symbol=sym, relocations=elf.resolve([dict(r) for r in rows], raw, VA),
                source_body_sha256=elf.sha(body), target_body_sha256=elf.sha(raw), **stats)
     for filename, content in [("18796c0.bin", body),
-                              ("records.json", (json.dumps({hex(VA): row}, indent=2)+"\n").encode())]:
+                              ("records.json", (json.dumps({hex(VA): row}, indent=2, sort_keys=True)+"\n").encode())]:
         path = ROOT / filename
         if write:
             path.write_bytes(content)
