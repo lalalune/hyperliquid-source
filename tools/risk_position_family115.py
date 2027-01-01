@@ -748,6 +748,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            raise Halt("overflow flag read after a rotate/shift that leaves OF undefined")
         if code in (10, 11) and self.pf is None:
             raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
@@ -983,6 +985,8 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                elif count > 1:
+                    self.of = None
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -1029,6 +1033,8 @@ class Machine:
             if source:
                 self.put(row.a, width, (source & -source).bit_length() - 1)
         elif op == "pushf":
+            if self.of is None:
+                raise Halt("overflow flag read by pushf after a rotate/shift that leaves OF undefined")
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
@@ -1114,6 +1120,8 @@ class Machine:
                 self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
                 if count == 1:
                     self.of = bool(result & SIGN[width]) != self.cf if op == "rol" else bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                elif count > 1:
+                    self.of = None
         elif op == "imul1":
             bits = 8 * width
             left = self.regs[RAX] & MASK[width]
