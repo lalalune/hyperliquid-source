@@ -207,7 +207,7 @@ def check(t, root, tree):
                    source_kind="Rust 1.95.0 ThinLTO sysroot BTreeMap removal with 32-byte keys",
                    boundary_basis="Complete .text FDE called by 0x4ddd570, CFI and LSDA")
     registry = load()
-    files = {ev: (json.dumps(record, indent=2)+"\n").encode(), binary: code}
+    files = {ev: (json.dumps(record, indent=2, sort_keys=True)+"\n").encode(), binary: code}
     pins = {str(k): c.sha(v) for k, v in files.items()}
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
                 and w["start"] < end and w["end"] > start]
