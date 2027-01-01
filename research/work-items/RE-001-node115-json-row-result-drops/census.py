@@ -179,7 +179,7 @@ def main(first, second, write):
     image = unwind.Image(t.b, unwind.TARGET_NAMES)
     print("RE-001 #3929 node115", SHA)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        ledger = {a: [b, n, lsda, owner] for a, b, n, lsda, _, owner in csv.reader(f, delimiter="\t")}
+        ledger = {a: [b, n, lsda, owner] for a, b, n, lsda, _, owner in csv.reader(f, delimiter="\t", strict=True)}
     builds = {unit: load(first, second, unit) for unit in sorted({v[0] for v in ROWS.values()})}
     records, offsets, blob = [], {}, b""
     for a, (unit, ty, _) in ROWS.items():
