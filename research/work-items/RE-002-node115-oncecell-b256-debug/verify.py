@@ -7,6 +7,16 @@ import collections, hashlib, json, sys
 from link import HERE, Linker, load, place, plain
 from target import Target
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 
 def rows(T, N, blob, addresses):
     L = Linker(T, N, blob)
@@ -41,7 +51,7 @@ def controls(T, N, blob, addresses, good):
     b = bytearray(blob)
     b[N[f]["offset"]] ^= 1
     res.append(("one code byte changed", lost(N, bytes(b))))
-    M = json.loads(json.dumps(N))
+    M = json.loads(json.dumps(N), object_pairs_hook=_strict_object_pairs_262_2234)
     eq = next(x for x in M[f]["relocations"] if x[4] is not None and x[4] >= 0 and N[x[4]]["code"] and not x[5])
     eq[4] = next(i for i, d in enumerate(N) if not d["code"])
     res.append(("call to an equal compiled callee repointed at a data object", lost(M, blob)))
@@ -59,7 +69,7 @@ def main():
     if '--write' in sys.argv:
         with open(path, 'w') as f:
             f.write('{"records":[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in got) + '\n]}\n')
-    assert json.load(open(path))['records'] == got, 'records.json is not reproduced'
+    assert json.load(open(path), object_pairs_hook=_strict_object_pairs_262_2234)['records'] == got, 'records.json is not reproduced'
     c = collections.Counter(q['result'] for r in got for q in r['relocations'])
     raw = sum(not r['relocations'] for r in got)
     print('functions', len(got), 'of', len(addresses), 'bytes', sum(r['end'] - r['start'] for r in got))
