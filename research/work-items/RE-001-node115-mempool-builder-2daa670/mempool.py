@@ -112,7 +112,7 @@ def run(root):
     print('LSDA bytes', len(eh['lsda_hex'])//2)
     doc = dict(target_sha256=c.SHA, crate='map_rows', windows_total=1, bytes_total=543,
                raw_equal_bytes=raw, unique_bodies=1, windows=[row])
-    return {'bodies.bin': bytes(fn[1]), 'census.json': (json.dumps(doc, indent=2)+'\n').encode()}
+    return {'bodies.bin': bytes(fn[1]), 'census.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()}
 
 
 if __name__ == '__main__':
