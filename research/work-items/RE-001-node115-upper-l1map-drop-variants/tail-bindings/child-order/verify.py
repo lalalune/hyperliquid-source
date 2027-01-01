@@ -87,7 +87,7 @@ def order(a, b):
 
 
 layouts = {int(s, 16): name for s, name in csv.reader(
-    (here / "layouts.tsv").read_text().splitlines(), delimiter="\t")}
+    (here / "layouts.tsv").read_text().splitlines(), delimiter="\t", strict=True)}
 one, two = build(1), build(2)
 check(len(layouts) == 11 and set(layouts.values()) == one.keys() == two.keys(), "symbols")
 (path, fields), = {v[2] for v in [*one.values(), *two.values()]}
@@ -102,7 +102,7 @@ def pinned(file, digest):
 elf = pinned("artifacts/node/115/hl-node", "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
 index = pinned("work/index/node-115-fde.tsv", "bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566447")
 ends = {int(r["start_va"], 16): int(r["end_va"], 16)
-        for r in csv.DictReader(index.decode().splitlines(), delimiter="\t") if r["section"] == ".text"}
+        for r in csv.DictReader(index.decode().splitlines(), delimiter="\t", strict=True) if r["section"] == ".text"}
 sec = {s["name"]: s for s in sections(elf)}
 
 
