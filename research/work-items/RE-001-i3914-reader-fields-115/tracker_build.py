@@ -20,7 +20,7 @@ def stage(folder, tag, *, harness=None):
     source = HERE.parent/(harness or SOURCE[tag])
     dest = folder/tag
     shutil.copytree(source, dest, ignore=shutil.ignore_patterns('target'))
-    for file in dest.rglob('Cargo.toml'):
+    for file in sorted(dest.rglob('Cargo.toml')):
         base = source/file.parent.relative_to(dest)
         text = re.sub(r'path = "((?:\.\./)+(?:src|research|RE-)[^"]*)"',
                       lambda m: f'path = "{(base/m[1]).resolve()}"', file.read_text())
@@ -31,7 +31,7 @@ def stage(folder, tag, *, harness=None):
         file = dest/'Cargo.toml'
         old = H['ITEMS']/H['BUILDS']['p05-second'][0]/'l'
         file.write_text(file.read_text().replace(str(old), str(p05/'l')))
-        for file in (dest/'src').glob('*.rs'):
+        for file in sorted((dest/'src').glob('*.rs')):
             text = file.read_text()
             for old, new in H['names']()['p05-second']:
                 if old.isidentifier():
@@ -40,7 +40,7 @@ def stage(folder, tag, *, harness=None):
                     text = text.replace(old, new)
             file.write_text(text)
     if tag != 'p02':
-        for file in dest.rglob('Cargo.toml'):
+        for file in sorted(dest.rglob('Cargo.toml')):
             text = file.read_text().replace(str(VENDOR/'serde_json-1.0.154'), str(JSON))
             file.write_text(text.replace('"=1.0.154"', '"=1.0.152"'))
         lock = dest/'Cargo.lock'
