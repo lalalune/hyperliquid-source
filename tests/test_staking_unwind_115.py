@@ -33,7 +33,7 @@ class StakingUnwind(unittest.TestCase):
             for name in ('results.tsv', 'summary.json'):
                 shutil.copy(PACKET / name, Path(tmp) / name)
             with open(Path(tmp) / 'results.tsv', newline='') as f:
-                rows = list(csv.reader(f, delimiter='\t'))
+                rows = list(csv.reader(f, delimiter='\t', strict=True))
             i = next(i for i, r in enumerate(rows) if r[3] == 'this-packet' and r[4] == 'equal')
             rows[i][7] = '0' * 16
             with open(Path(tmp) / 'results.tsv', 'w', newline='') as f:
