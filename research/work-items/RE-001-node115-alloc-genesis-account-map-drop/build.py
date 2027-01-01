@@ -52,7 +52,7 @@ def main(register):
     res = compare(body, target, fields)
     print("symbol", name)
     print("comparison", json.dumps({k: res[k] for k in ("bytes", "raw_equal_bytes", "relocation_bytes", "non_relocation_bytes",
-                                                       "equal_non_relocation_bytes", "relocation_qualified")}))
+                                                       "equal_non_relocation_bytes", "relocation_qualified")}, sort_keys=True))
     assert res["relocation_qualified"]
     dests = []
     for r in fields:
@@ -74,7 +74,7 @@ def main(register):
     (HERE / "bodies.bin").write_bytes(body)
     doc = {"schema_version": 1, "work_item": "RE-001", "target": base.ELF, "target_sha256": base.SHA,
            "recipe": "compile_objects of " + GEN, "records": [rec], "captured_binary_executed": False}
-    (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / "windows.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
     if register:
         reg = json.loads(Path("research/byte-windows.json").read_text())
         ev = str(HERE / "windows.json")
@@ -85,12 +85,12 @@ def main(register):
              "source_kind": "rustc 1.95.0 compiler object (layout-equivalent stand-in, rlib, 16 codegen units)",
              "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body",
              "evidence": ev, "relocations": {"path": ev, "pointer": ["records", 0, "relocations"]}}
-        Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": [w]}, separators=(",", ":"), ensure_ascii=False) + chr(10))
+        Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": [w]}, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + chr(10))
         if SHARD not in reg["shards"]:
             reg["shards"].append(SHARD)
         reg["evidence_sha256"][ev] = hashlib.sha256((HERE / "windows.json").read_bytes()).hexdigest()
         reg["evidence_sha256"][str(HERE / "bodies.bin")] = hashlib.sha256(body).hexdigest()
-        Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + chr(10))
+        Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + chr(10))
         print("registered", ID)
 
 
