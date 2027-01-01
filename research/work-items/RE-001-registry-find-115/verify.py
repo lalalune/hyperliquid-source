@@ -157,7 +157,7 @@ def main():
         manifest[name.strip()] = digest_hex
     packet_files = sorted(
         str(p.relative_to(PACKET))
-        for p in PACKET.rglob("*")
+        for p in sorted(PACKET.rglob("*"))
         if p.is_file() and p.name != "MANIFEST.sha256")
     if sorted(manifest) != packet_files:
         fail("manifest file list mismatch: %s vs %s"
