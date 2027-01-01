@@ -25,6 +25,8 @@ def elf_sections(data):
         name, typ, flags, addr, off, size, link, info, align, entry = struct.unpack_from(
             "<IIQQQQIIQQ", data, shoff + i * entsize)
         raw.append((name, typ, flags, addr, off, size))
+    if not 0 <= names_index < len(raw):
+        raise ValueError("section name string table index out of range")
     names = raw[names_index]
     table = data[names[4]:names[4] + names[5]]
     out = []
