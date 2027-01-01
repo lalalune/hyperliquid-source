@@ -89,7 +89,7 @@ def main():
     assert diff != 0
     print('control (places left reset instead of the period): ' + (f'{diff} bytes differ' if diff else f'{len(other)} bytes long'))
     doc = dict(target_sha256=SHA256, records=[rec])
-    for name, data in (('bodies.bin', body), ('census.json', (json.dumps(doc, indent=1) + '\n').encode())):
+    for name, data in (('bodies.bin', body), ('census.json', (json.dumps(doc, indent=1, sort_keys=True) + '\n').encode())):
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data, name
