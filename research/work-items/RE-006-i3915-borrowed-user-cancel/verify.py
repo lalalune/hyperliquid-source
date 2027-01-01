@@ -208,7 +208,7 @@ def main():
                             removal=removal, relocations=rows,
                             destinations=destinations, comparison=stats))
     data = {"target_sha256": SHA, "records": records}
-    files = {"bodies.bin": payload, "records.json": (json.dumps(data, indent=2)+"\n").encode()}
+    files = {"bodies.bin": payload, "records.json": (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()}
     if args.register:
         overlaps(entries, True)
         for name, content in files.items():
@@ -216,12 +216,12 @@ def main():
         shard = ROOT / "research/byte-windows/fp-orderbook.json"
         book = json.loads(shard.read_bytes())
         book["windows"].extend(entries)
-        shard.write_text(json.dumps(book, indent=2, ensure_ascii=False)+"\n")
+        shard.write_text(json.dumps(book, indent=2, ensure_ascii=False, sort_keys=True)+"\n")
         path = ROOT / "research/byte-windows.json"
         registry = json.loads(path.read_bytes())
         for name in [*files, "README.md"]:
             registry["evidence_sha256"][PREFIX+"/"+name] = digest((HERE / name).read_bytes())
-        path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False)+"\n")
+        path.write_text(json.dumps(registry, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
     for name, content in files.items():
         check((HERE / name).read_bytes() == content, name)
     overlaps(entries, False)
