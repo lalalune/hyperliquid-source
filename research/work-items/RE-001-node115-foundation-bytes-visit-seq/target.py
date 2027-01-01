@@ -77,5 +77,5 @@ class Target:
                 if 60 <= self.fdes[fn] - fn <= 180:
                     for at in self.leas(fn):
                         out |= self.expected(at)
-            self.known[start] = out
-        return self.known[start]
+            self.known[start] = set(out)
+        return set(self.known[start])
