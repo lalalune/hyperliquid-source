@@ -1,3 +1,14 @@
+
+
+def _exact_bound(value):
+    # rows[:-1] drops the last row and rows[:True] keeps one
+    # row, so a negative or bool bound reads as a span it
+    # does not spell instead of refusing like any other
+    # out-of-range bound.
+    if type(value) is not int or value < 0:
+        raise ValueError('bound is not an exact non-negative integer')
+    return value
+
 """Python model of node #115 hash callee (0x61c3530).
 
 RE-001 work item RE-001-hash-callee-61c3530-115. The model follows
@@ -139,7 +150,7 @@ class DelegatedHash(Exception):
 
 
 def _rd64(data, off):
-    return int.from_bytes(data[off:off + 8], "little")
+    return int.from_bytes(data[_exact_bound(off):off + 8], "little")
 
 
 def _rd32(data, off):
