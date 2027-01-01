@@ -9,6 +9,24 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _exact_writerow(writer, row, method):
+    # writerow('ab') writes the cells a and b and
+    # writerows(['ab']) writes one such row, so a text
+    # spelling reads as the row it does not hold instead
+    # of refusing like any other non-row.
+    if method == 'writerow':
+        if type(row) in (str, bytes, bytearray, dict, set, frozenset):
+            raise TypeError('row is not a list of cells')
+    else:
+        if type(row) in (str, bytes, bytearray, dict, set, frozenset):
+            raise TypeError('rows are not a list of rows')
+        for item in row:
+            if type(item) in (str, bytes, bytearray, dict, set, frozenset):
+                raise TypeError('row is not a list of cells')
+    return getattr(writer, method)(row)
+
+
 # The shared modules live beside this script both when run and when imported by tests.
 TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
@@ -661,7 +679,7 @@ def selected_field_matches(raw, field):
 
 def table(data_rows):
     output = io.StringIO(newline='')
-    csv.writer(output, delimiter='\t', lineterminator='\n').writerows(data_rows)
+    _exact_writerow(csv.writer(output, delimiter='\t', lineterminator='\n'), data_rows, 'writerows')
     return output.getvalue().encode('utf-8')
 
 
