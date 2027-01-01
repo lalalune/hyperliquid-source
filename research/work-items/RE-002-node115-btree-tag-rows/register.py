@@ -66,7 +66,7 @@ def windows(root=Path(".")):
 
 
 def main():
-    shard = json.dumps({"schema_version": 1, "windows": windows()}, separators=(",", ":"), ensure_ascii=False) + "\n"
+    shard = json.dumps({"schema_version": 1, "windows": windows()}, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n"
     digests = {"%s/%s" % (ITEM, n): hashlib.sha256(Path(ITEM, n).read_bytes()).hexdigest()
                for n in ("records.json", "bodies.bin")}
     registry = Path("research/byte-windows.json")
@@ -77,8 +77,8 @@ def main():
             reg["shards"].append(SHARD)
         reg["evidence_sha256"].update(digests)
         pretty = registry.read_text().startswith("{\n")  # keep the layout the file has
-        registry.write_text((json.dumps(reg, indent=2, ensure_ascii=False) if pretty
-                             else json.dumps(reg, separators=(",", ":"), ensure_ascii=False)) + "\n")
+        registry.write_text((json.dumps(reg, indent=2, ensure_ascii=False, sort_keys=True) if pretty
+                             else json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True)) + "\n")
     if not unchanged(SHARD, shard.encode()):
         raise SystemExit("the shard is stale")
     if SHARD not in reg["shards"] or any(reg["evidence_sha256"].get(k) != v for k, v in digests.items()):
