@@ -34,6 +34,8 @@ def _qword(value):
 
 
 def _offset(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     if type(value) is not int or value < 0:
         raise ValueError("%s must be an exact non-negative offset" % name)
     return value
