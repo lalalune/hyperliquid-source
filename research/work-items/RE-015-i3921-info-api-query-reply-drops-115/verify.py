@@ -77,14 +77,14 @@ def witnesses(node):
 
 
 def compile_model(deps, control):
-    lib, = deps.glob("libtikv_jemallocator-*.rlib")
+    lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     args = [*RUSTC, "-L", f"dependency={deps}", "--extern", f"tikv_jemallocator={lib}"]
     if control:
         args += ["--cfg", "wrong_stride"]
     result = {}
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         subprocess.run([*args, HERE / "main.rs"], cwd=tmp, check=True)
-        for obj in Path(tmp).glob("main.main*.o"):
+        for obj in sorted(Path(tmp).glob("main.main*.o")):
             raw = obj.read_bytes()
             for names, code, fields in handler.object_functions(raw):
                 name = handler.batch9.numbered(names[0], {})
