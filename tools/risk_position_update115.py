@@ -826,6 +826,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            raise Halt("overflow flag read after a rotate/shift that leaves OF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -993,7 +995,10 @@ class Machine:
             self.put(row.a, width, result)
             if masked:  # CF is the last bit rotated; OF is defined for a count of 1
                 self.cf = bool(result & SIGN[width])
-                self.of = self.cf != bool(result >> (bits - 2) & 1)
+                if masked == 1:
+                    self.of = self.cf != bool(result >> (bits - 2) & 1)
+                else:
+                    self.of = None
         elif op == "rol":
             bits = 8 * width
             masked = self.get(row.b, 1) & (63 if width == 8 else 31)
@@ -1003,7 +1008,10 @@ class Machine:
             self.put(row.a, width, result)
             if masked:  # CF is the last bit rotated; OF is defined for a count of 1
                 self.cf = bool(result & 1)
-                self.of = bool(result & SIGN[width]) != self.cf
+                if masked == 1:
+                    self.of = bool(result & SIGN[width]) != self.cf
+                else:
+                    self.of = None
         elif op in ("btsr", "btr", "btc"):
             raw = self.get(row.b, width)
             if row.a[0] == "m" and row.b[0] == "r":
@@ -1138,6 +1146,8 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
+                elif count > 1:
+                    self.of = None
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
