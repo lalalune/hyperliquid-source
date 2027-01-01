@@ -27,7 +27,7 @@ class TestAgyInfoApiBatch2Node115(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
         expected = {
             str(p.relative_to(PACKET))
-            for p in PACKET.rglob("*")
+            for p in sorted(PACKET.rglob("*"))
             if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
         }
         self.assertEqual(listed, expected)
