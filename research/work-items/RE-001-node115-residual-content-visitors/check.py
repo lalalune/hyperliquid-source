@@ -117,7 +117,7 @@ def check(first, repeat):
     text = elf.get_section_by_name('.text')
     assert text['sh_addr'] - text['sh_offset'] == 4096
     with (P.parent/'RE-001-node115-fde-residual-ledger-s3/residual.tsv').open() as fh:
-        rows = list(csv.reader(fh, delimiter='\t'))
+        rows = list(csv.reader(fh, delimiter='\t', strict=True))
         for start, end, *_ in CASES:
             row, = [r for r in rows if r[0] == hex(start)]
             assert row[1] == hex(end) and row[-1] == ''
