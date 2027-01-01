@@ -46,7 +46,7 @@ class DropglueStaleObjectTests(unittest.TestCase):
                 ns.update(HERE=here, OUT=out)
                 ns["subprocess"] = types.SimpleNamespace(run=fake_run)
                 ns["build"]()
-                kept = sorted(p.name for p in (out / "specs/spec_a/objects").glob("*.o"))
+                kept = sorted(p.name for p in sorted((out / "specs/spec_a/objects").glob("*.o")))
                 self.assertEqual(kept, ["new-cgu.0.rcgu.o"])
 
 
