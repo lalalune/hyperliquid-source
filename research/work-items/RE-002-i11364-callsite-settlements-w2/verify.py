@@ -145,7 +145,7 @@ def rebuild_all(target, work_root):
     fb_dir = ROOT / "research/work-items/RE-002-node115-serde-family-b/harness"
     fb_tmp = work_root / "fb_3f303b0"
     shutil.copytree(fb_dir, fb_tmp)
-    for ct_p in fb_tmp.rglob("Cargo.toml"):
+    for ct_p in sorted(fb_tmp.rglob("Cargo.toml")):
         orig_dir = (fb_dir / ct_p.relative_to(fb_tmp)).parent
         def repl(m):
             p = m.group(1)
