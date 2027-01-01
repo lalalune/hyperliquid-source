@@ -65,7 +65,7 @@ def dependencies():
     deps = [first / "release/deps", second / "release/deps"]
     args = ["-Ldependency=" + str(d) for d in deps]
     for name in ("eq_lib", "tikv_jemallocator", "indexmap"):
-        lib, = deps[int(name == "indexmap")].glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps[int(name == "indexmap")].glob(f"lib{name}-*.rlib"))
         args.extend(["--extern", f"{name}={lib}"])
     return args
 
@@ -109,7 +109,7 @@ def build(deps, recording, control=False, tests=False):
             subprocess.run(["./unit", "--test-threads=1"], cwd=folder, check=True)
             return
         subprocess.run([*cmd, *FLAGS], cwd=folder, check=True)
-        objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in Path(folder).glob("ad_val_ref.ad_val_ref.*.rcgu.o")]
+        objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(Path(folder).glob("ad_val_ref.ad_val_ref.*.rcgu.o"))]
     elf, section = definition(objects, "transfer")
     rela = elf.get_section_by_name(".rela.text.transfer")
     idx = rela["sh_info"]
