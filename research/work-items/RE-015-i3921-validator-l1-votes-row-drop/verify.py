@@ -131,9 +131,9 @@ def label(symbol, home):
 
 def build(target_dir):
     for pattern in ("mybin*", "*info_reply*"):
-        for old in (target_dir / "release/deps").glob(pattern):
+        for old in sorted((target_dir / "release/deps").glob(pattern)):
             old.unlink()
-    for path in (ROOT / HARNESS).rglob("*.rs"):
+    for path in sorted((ROOT / HARNESS).rglob("*.rs")):
         path.touch()
     env = dict(os.environ, CARGO_TARGET_DIR=str(target_dir), RUSTFLAGS="--cap-lints=allow")
     subprocess.run(BUILD, cwd=ROOT / HARNESS, env=env, check=True)
