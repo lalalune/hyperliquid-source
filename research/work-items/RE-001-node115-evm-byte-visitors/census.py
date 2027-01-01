@@ -288,6 +288,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         check(r["relocation_qualified"], "unqualified")
+        check(len(r["target_body_sha256"]) == 64 and all(c in "0123456789abcdef" for c in r["target_body_sha256"]), "malformed sha256")
         name, _, owner, size, *_ = TYPES[r["start"]]
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
                             label="serde_core VecVisitor::visit_seq rmp-serde copied byte " + r["access"] +
