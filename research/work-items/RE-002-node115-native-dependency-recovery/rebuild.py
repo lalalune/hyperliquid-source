@@ -103,7 +103,7 @@ def rebuild(args, scratch):
                                 text_va=start, text_size=len(good), rodata_va=table_va, rodata_size=len(table),
                                 rodata_sha256=digest(table), table_hits=1))
     report = dict(target_sha256=TARGET, crate_sha256=CRATE, objects=objects, records=records)
-    return {"linked-comparison.json": (json.dumps(report, indent=2) + "\n").encode(), "linked-code.bin": bytes(linked_code)}
+    return {"linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode(), "linked-code.bin": bytes(linked_code)}
 
 
 def main():
