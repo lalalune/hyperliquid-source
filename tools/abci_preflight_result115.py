@@ -1227,7 +1227,7 @@ def generate(data, out):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--old-elf', type=Path, help='optional authenticated historical ELF for Location comparison')
     args = parser.parse_args()
