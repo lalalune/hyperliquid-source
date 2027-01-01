@@ -285,7 +285,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument('--build', type=Path)
     g.add_argument('--write', type=Path)
