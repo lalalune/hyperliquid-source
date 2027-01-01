@@ -1964,7 +1964,7 @@ def mp_str(text):
 
 
 def mp_pack(item, named):
-    if isinstance(item, int):
+    if (isinstance(item, int) and not isinstance(item, bool)):
         return mp_uint(item)
     if isinstance(item, str):
         return mp_str(item)
@@ -1973,7 +1973,7 @@ def mp_pack(item, named):
 
 
 def json_pack(item, depth=0):
-    if isinstance(item, int):
+    if (isinstance(item, int) and not isinstance(item, bool)):
         return str(item)
     if isinstance(item, str):
         return '"%s"' % item
