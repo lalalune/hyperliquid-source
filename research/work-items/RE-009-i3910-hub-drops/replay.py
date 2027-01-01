@@ -814,7 +814,7 @@ def compare_after_freeze(im, rows, e, result):
 
 
 def serialize(doc):
-    return (json.dumps(doc, indent=2)+"\n").encode()
+    return (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
 
 
 def run(fresh=None):
