@@ -24,7 +24,7 @@ class AgyStorageIdentityClosure115Tests(unittest.TestCase):
         for want, name in rows:
             got = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
             self.assertEqual(got, want, f"digest mismatch for {name}")
-        files = {str(p.relative_to(PACKET)) for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+        files = {str(p.relative_to(PACKET)) for p in sorted(PACKET.rglob("*")) if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
 
     def test_progress_json_storage_gate_closed_and_valid(self):
