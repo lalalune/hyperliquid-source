@@ -107,9 +107,9 @@ def main():
         bindings.append(dict(offset=rel['offset'],source_symbol=rel['symbol'],target=call['target'],closed=False))
     result=dict(target=target,source=source,comparison=stats,bindings=bindings)
     if record:
-        (P/'records.json').write_text(json.dumps(result,indent=2)+'\n');(P/'observations.asm').write_text(asm)
+        (P/'records.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n');(P/'observations.asm').write_text(asm)
     else:need(canonical(result)==canonical(json.loads((P/'records.json').read_text())),'fresh evidence equals recorded evidence')
-    (out/'replay-records.json').write_text(json.dumps(result,indent=2)+'\n')
+    (out/'replay-records.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     # Comparator integrity: cannot pass merely by reproducing a predeclared mismatch.
     baseline=json.loads((P/'records.json').read_text())
     for field in ['hex','sha256','length','relocations']:
