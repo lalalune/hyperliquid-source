@@ -47,7 +47,7 @@ def build(directory):
     models = [m for m in readers.extract(directory) if "at_40be8a0" in m["role"]]
     model, = [m for m in models if m["role"].startswith(readers.READER)]
     hits, prices = [], []
-    for unit in (directory / "second/objects").glob("*.o"):
+    for unit in sorted((directory / "second/objects").glob("*.o")):
         for name, (body, reloc) in elf.functions(unit.read_bytes()).items():
             if "OraclePx" in name and body.hex() == model["body"]:
                 hits.append((unit, name, body, reloc))
