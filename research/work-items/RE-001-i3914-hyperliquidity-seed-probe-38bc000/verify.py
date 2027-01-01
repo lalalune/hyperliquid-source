@@ -131,7 +131,7 @@ def main():
     assert compare(target[:-5], probe)['target_instructions'] < base['target_instructions'], 'extent control'
     path = HERE / 'records.json'
     if args.write:
-        path.write_text(json.dumps(got, indent=1) + '\n')
+        path.write_text(json.dumps(got, indent=1, sort_keys=True) + '\n')
     assert json.loads(path.read_text()) == got, 'records.json is stale'
     c = base
     print(f"target {start:#x}..{end:#x}: {c['target_bytes']} bytes, {c['target_instructions']} instructions")
