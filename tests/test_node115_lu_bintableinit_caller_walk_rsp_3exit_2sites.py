@@ -57,7 +57,7 @@ def make_temp_tree():
     os.makedirs(tmp_packet, exist_ok=True)
     os.makedirs(tmp_tools, exist_ok=True)
     os.makedirs(tmp_tests, exist_ok=True)
-    for f in os.listdir(PACKET):
+    for f in sorted(os.listdir(PACKET)):
         shutil.copy2(os.path.join(PACKET, f), os.path.join(tmp_packet, f))
     shutil.copy2(VERIFIER, os.path.join(tmp_tools, os.path.basename(VERIFIER)))
     linkdir = os.path.join(tmp, "artifacts", "node", "115")
