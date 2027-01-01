@@ -68,7 +68,7 @@ def build(extra):
     with tempfile.TemporaryDirectory() as d:
         Path(d, "probe.rs").write_bytes(src)
         subprocess.run(cmd, cwd=d, check=True)
-        objects = [p.read_bytes() for p in Path(d).glob("*.o")]
+        objects = [p.read_bytes() for p in sorted(Path(d).glob("*.o"))]
         selected = [b for b in objects if ELFFile(io.BytesIO(b)).get_section_by_name(".text.second")]
         check(len(selected) == 1, "unique reset object")
         print("object sha256", sha(selected[0]))
