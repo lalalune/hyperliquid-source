@@ -66,7 +66,7 @@ def find_rustc_195() -> list[str]:
     rustc = shutil.which("rustc")
     if rustc:
         ver = subprocess.check_output([rustc, "--version"], text=True).strip()
-        if "1.95.0" in ver:
+        if ver.split()[1:2] == ["1.95.0"]:
             return [rustc]
     raise RuntimeError("rustc 1.95.0 toolchain not found")
 
