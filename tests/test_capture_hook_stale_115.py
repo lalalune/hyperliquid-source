@@ -42,7 +42,7 @@ class HookStaleTest(unittest.TestCase):
                 (subprocess.run, subprocess.call,
                  subprocess.check_call, subprocess.check_output) = saved
                 os.environ.pop("UNWIND_CAPTURE", None)
-            got = sorted(p.read_bytes() for p in dest.glob("*.o"))
+            got = sorted(p.read_bytes() for p in sorted(dest.glob("*.o")))
             self.assertEqual(got, [ELF + b"fresh"])
 
 
