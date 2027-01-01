@@ -246,7 +246,7 @@ def main():
                    aggregate_default_hex=mutant.hex(),aggregate_default_relocations=alt_rel,
                    drop_source_lengths=sizes,fdes=fdes,lsda_hex=lsda.hex(),table_pointer=ptr,
                    dynamic_slots={hex(a):slots[a] for a in (0x646f048,0x642edb0,0x64df4c0,0x64df508,rip(plt))})
-    for name, data in [('book.bin',code),('records.json',(json.dumps(records,indent=2)+'\n').encode())]:
+    for name, data in [('book.bin',code),('records.json',(json.dumps(records,indent=2, sort_keys=True)+'\n').encode())]:
         if args.save:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
