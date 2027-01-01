@@ -1,3 +1,16 @@
+
+
+def _exact_membership(key, container, op):
+    # True in {1: 'one'} is True and True in [1, 2] is
+    # True, so a bool key reads as the integer key it does
+    # not spell instead of refusing like any other wrong
+    # key.
+    if type(key) is bool:
+        raise TypeError('key is not an exact integer')
+    if op == 'In':
+        return key in container
+    return key not in container
+
 """Python model of node #115's visited-element teardown routine at 0x5d516f0.
 
 RE-001 work item: research/work-items/RE-001-element-teardown-115/.
@@ -60,7 +73,7 @@ def _exact_keys(name, mapping, allowed):
 
 
 def _require(mapping, key):
-    if type(mapping) is not dict or key not in mapping:
+    if type(mapping) is not dict or _exact_membership(key, mapping, 'NotIn'):
         raise ValueError("missing field %r" % (key,))
     return mapping[key]
 
