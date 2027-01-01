@@ -113,7 +113,7 @@ def compiled(target):
                 if value <= at < value + size:
                     fields.append(dict(offset=at - value, width=4, kind=info & 0xffffffff, addend=addend,
                                        symbol=target_of(symbol)))
-            entry = part(section)[value:value + size], sorted(fields, key=lambda f: f['offset'])
+            entry = part(section)[value:value + size], sorted(fields, key=lambda f: (f['offset'], f['width'], f['kind'], f['addend'], str(f['symbol'])))
             require(found.setdefault(name, entry) == entry, f'{name} has two bodies')
     return found, layouts
 
