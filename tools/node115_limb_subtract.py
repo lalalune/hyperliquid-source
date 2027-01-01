@@ -84,6 +84,8 @@ def decode_call(raw, address, target=START):
 
 def scan_calls(data, text, target=START):
     """Exhaustive byte-offset scan, including overlapping potential instructions."""
+    if type(text) is dict and 'offset' in text and text['offset'] is not None and type(text['offset']) is not int:
+        raise TypeError('numeric field is not an exact integer')
     first, limit = text['offset'], text['offset'] + text['size']
     hits = []
     for opcode in (0xe8, 0xe9):
