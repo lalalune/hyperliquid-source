@@ -772,6 +772,9 @@ def main(argv):
         print("usage: state_export_sibling_router_115.py --out <folder>", file=sys.stderr)
         return 2
     out = Path(argv[2])
+    if not out.parts:
+        print('--out must not be empty', file=sys.stderr)
+        return 2
     out.mkdir(parents=True, exist_ok=True)
     image, total, bad, per, controls, rows, chain = run_all(out)
     rows.close()
