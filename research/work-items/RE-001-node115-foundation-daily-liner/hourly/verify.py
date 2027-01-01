@@ -238,7 +238,7 @@ def main():
     doc["controls"] = verify(im, doc, raw, fde, sites, removal, removal_sites)
     doc["context"] = context(im)
     doc["behavior"] = exercise(im, sites)
-    encoded = (json.dumps(doc, indent=2)+"\n").encode()
+    encoded = (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
     if args.write:
         records.write_bytes(encoded)
         archive.write_bytes(raw)
