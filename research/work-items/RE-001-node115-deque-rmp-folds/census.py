@@ -212,7 +212,7 @@ if __name__ == "__main__":
     image = unwind.Image(t.b,unwind.TARGET_NAMES)
     code, doc = check(t,image,root/"a",control)
     require((code, doc) == check(t,image,root/"b",control), "repeat comparison")
-    for name, data in [("bodies.bin",code),("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin",code),("census.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE / name
         if args.write:
             path.write_bytes(data)
