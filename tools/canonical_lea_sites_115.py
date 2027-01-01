@@ -1,3 +1,25 @@
+
+
+def _exact_both_arith(value, other, op):
+    # True + 1 is 2, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field.
+    if type(value) is bool or type(other) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    if op == 'Add':
+        return value + other
+    if op == 'Sub':
+        return value - other
+    if op == 'Mult':
+        return value * other
+    if op == 'FloorDiv':
+        return value // other
+    if op == 'Mod':
+        return value % other
+    if op == 'BitOr':
+        return value | other
+    return value ^ other
+
 """Model of the node #115 canonical-identity chain walk.
 
 The canonical continuation 0x5d4b100 is virtual slot 24
@@ -298,7 +320,7 @@ def site_c_first_use(bool_out, ptr_out, arg3):
     is reduced by arg3."""
     if bool_out != 0 or ptr_out < arg3:
         return "alt-0x5f7daec"
-    return ("continue", ptr_out - arg3)
+    return ("continue", _exact_both_arith(ptr_out, arg3, 'Sub'))
 
 
 def site_d_first_use(bool_out, ptr_out):
