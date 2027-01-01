@@ -72,6 +72,9 @@ CENSUS_TOTALS = [
 
 
 def main():
+    if len(sys.argv) > 2:
+        print('usage: node115_prof_thread_leaves_bin.py [root]', file=sys.stderr)
+        raise SystemExit(2)
     root = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(
         os.path.dirname(os.path.abspath(__file__)))
     pkt = os.path.join(root, PACKET_REL)
