@@ -139,8 +139,8 @@ def main():
                "distinct_rip_relative_targets": len(rows),
                "by_section_and_status": {"%s %s" % k: v for k, v in sorted(by.items())},
                "open_by_kind": {"%s %s" % k: v for k, v in sorted(open_kind.items())}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-    print(json.dumps(summary))
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    print(json.dumps(summary, sort_keys=True))
 
 
 if __name__ == "__main__":
