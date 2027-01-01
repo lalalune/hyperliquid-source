@@ -34,7 +34,7 @@ class AgyInfoApiUnwindClosure115Tests(unittest.TestCase):
             self.assertEqual(got, want, f"digest mismatch for {PKT.name}/{name}")
         files = {
             p.relative_to(PKT).as_posix()
-            for p in PKT.rglob("*")
+            for p in sorted(PKT.rglob("*"))
             if p.is_file() and "__pycache__" not in p.parts
         }
         self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
