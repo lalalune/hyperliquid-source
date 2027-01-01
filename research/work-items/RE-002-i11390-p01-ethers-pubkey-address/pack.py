@@ -48,14 +48,14 @@ if __name__ == "__main__":
     (HERE / "bodies.bin").write_bytes(body)
     doc = {"schema_version": 1, "work_item": REL, "target": "node115", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
            "records": [rec], "captured_binary_executed": False}
-    (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "windows.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     win = [{"id": rec["id"], "label": LABEL, "component": "foundation", "dependency": "vendored-crates", "target": "node115", "start": rec["start"], "end": rec["end"], "target_body_sha256": rec["target_body_sha256"],
             "source": {"path": REL + "/bodies.bin", "encoding": "binary", "offset": 0, "length": rec["end"] - rec["start"], "body_sha256": rec["source_body_sha256"]},
             "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (ethers-core 2.0.14 probe, z_vendor path remap)",
             "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body; 11 of 12 relocation fields resolve equal, one callee compiles differently",
             "evidence": REL + "/windows.json", "relocations": {"path": REL + "/windows.json", "pointer": ["records", 0, "relocations"]}}]
-    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": win}, indent=1) + "\n")
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": win}, indent=1, sort_keys=True) + "\n")
     reg = ROOT / "research/byte-windows.json"; d = json.loads(reg.read_text())
     if SHARD not in d["shards"]: d["shards"].append(SHARD)
     for n in ("windows.json", "bodies.bin"): d["evidence_sha256"][REL + "/" + n] = sha((HERE / n).read_bytes())
-    reg.write_text(json.dumps(d, separators=(",", ":")) + "\n")
+    reg.write_text(json.dumps(d, separators=(",", ":"), sort_keys=True) + "\n")
