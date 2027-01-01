@@ -21,7 +21,7 @@ def extract(folder):
     from elftools.elf.elffile import ELFFile
     result = {}
     helpers = {}
-    for p in folder.glob("connector_probe.connector_probe*.rcgu.o"):
+    for p in sorted(folder.glob("connector_probe.connector_probe*.rcgu.o")):
         with p.open("rb") as f:
             elf = ELFFile(f)
             for section in elf.iter_sections():
