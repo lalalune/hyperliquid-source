@@ -181,6 +181,8 @@ def bind(data, fdes):
 
 
 def _exact_evidence(value, _active=None):
+    if _active is not None and type(_active) is not bool:
+        raise TypeError('flag field is not an exact bool')
     # Evidence is the plain JSON shape bind returns: exact dicts with
     # exact text keys, exact lists, and exact str/int/bool/None leaves.
     # Anything else (tuple, int key, float/NaN, bytes, subclass) would
