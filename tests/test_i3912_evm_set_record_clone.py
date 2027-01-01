@@ -45,7 +45,7 @@ class SetRecordClone(unittest.TestCase):
 
     def test_registered_once_as_dependency(self):
         hits = []
-        for f in (ROOT / "research/byte-windows").glob("*.json"):
+        for f in sorted((ROOT / "research/byte-windows").glob("*.json")):
             for w in json.loads(f.read_text())["windows"]:
                 if w.get("target") == "node115" and w["start"] < 0x3ec43cf and 0x3ec4290 < w["end"]:
                     hits.append((f.name, w["id"], w["component"]))
