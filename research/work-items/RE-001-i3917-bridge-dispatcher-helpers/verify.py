@@ -33,6 +33,7 @@ def chunk(data, sec):
 
 
 def cstring(table, offset):
+    require(0 <= offset < len(table), "string offset outside table")
     return table[offset:table.index(0, offset)].decode()
 
 
