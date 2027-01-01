@@ -114,8 +114,12 @@ def inspect(directory, key, frames, read):
 def build_delta(records, bodies_sha, census_sha):
     src, doc = str(HERE/"bodies.bin"), str(HERE/"census.json")
     windows = []
+    seen_starts = set()
     for i, row in enumerate(records):
         a, end = row["start"], row["end"]
+        if a in seen_starts:
+            raise ValueError('duplicate window start %#x' % a)
+        seen_starts.add(a)
         windows.append(dict(id=WINDOW_PREFIX+format(a, "x"), target="node115", component="foundation",
             label=f"L1Map::from_iter from BTreeMap, {row['stride']}-byte rows (representative layout, {hex(a)})",
             start=a, end=end, target_body_sha256=row["target_body_sha256"],
