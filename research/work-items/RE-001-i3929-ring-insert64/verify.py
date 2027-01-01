@@ -142,7 +142,7 @@ Address => Pair<L1Map<u64,[u64;3]>,BTreeMap<Address,String>>;
     subprocess.run(rust + ["--crate-name=app", "--crate-type=bin", "-Clinker=true", "-Clto=thin",
                            "--extern", f"l1map_library={p}/libl1map_library.rlib",
                            "-L", f"dependency={p}", str(p/"use.rs")], check=True)
-    (name, (body, fields)), = [(k, v) for o in p.glob("app.l1map_library.*rcgu.o")
+    (name, (body, fields)), = [(k, v) for o in sorted(p.glob("app.l1map_library.*rcgu.o"))
                                 for k, v in extract(o, "insert_mut").items() if len(v[0]) == 307]
     check("grow" in fields[0]["symbol"] and "wrap_copy" in fields[1]["symbol"] == fields[2]["symbol"], name)
     name = stable(name)
