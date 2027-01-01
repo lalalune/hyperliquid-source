@@ -49,12 +49,12 @@ def owners():
     raw = OWNERS.read_bytes()
     if raw.startswith(b'version https://git-lfs'):
         raise SystemExit('owners.tsv.gz is a Git LFS pointer: run git lfs pull')
-    rows = csv.DictReader(io.StringIO(gzip.decompress(raw).decode()), delimiter='\t')
+    rows = csv.DictReader(io.StringIO(gzip.decompress(raw).decode()), delimiter='\t', strict=True)
     return {int(r['start_va'], 16): r for r in rows}
 
 
 def old_inventory():
-    rows = list(csv.reader(OLD.open(), delimiter='\t'))[1:]
+    rows = list(csv.reader(OLD.open(), delimiter='\t', strict=True))[1:]
     return {int(r[0], 16): int(r[1], 16) for r in rows}
 
 
@@ -123,7 +123,7 @@ def render(rows, fields):
 
 
 def pinned():
-    rows = csv.DictReader((HERE / 'registry.tsv').open(), delimiter='\t')
+    rows = csv.DictReader((HERE / 'registry.tsv').open(), delimiter='\t', strict=True)
     return {int(r['start'], 16): dict(r, start=int(r['start'], 16), end=int(r['end'], 16)) for r in rows}
 
 
