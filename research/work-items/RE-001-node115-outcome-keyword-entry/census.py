@@ -35,7 +35,7 @@ def analyze(files):
     t = Target()
     im = unwind.Image(t.b, unwind.TARGET_NAMES)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        rows = {int(row[0],16):row for row in csv.reader(f, delimiter="\t") if row[0].startswith("0x")}
+        rows = {int(row[0],16):row for row in csv.reader(f, delimiter="\t", strict=True) if row[0].startswith("0x")}
     require(t.read(LITERAL,25) == KEY, "newtype literal")
     funcs, callers = {}, {}
     for data in files.values():
