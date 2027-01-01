@@ -68,6 +68,8 @@ def dispatch(t, frames, a):
 
 
 def units(path, n):
+    if n <= 0:
+        raise ValueError('unit count must be positive: %r' % (n,))
     files = sorted(path.glob("map_rows_bin.map_rows.map_rows.*.rcgu.o.rcgu.o"))
     assert len(files) == n
     return files
