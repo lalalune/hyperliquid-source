@@ -22,6 +22,8 @@ FREE, PANIC, MSG = 0x64df4a0, 0x64df4c0, 0x5f7454
 
 
 def pin(t, site, code):
+    if len(code) % 2 or any(ch not in '0123456789abcdef' for ch in code):
+        raise ValueError(f'invalid hex pin {code!r} at {site:#x}')
     assert t.read(site, len(code)//2).hex() == code, hex(site)
     print(hex(site), code)
 
