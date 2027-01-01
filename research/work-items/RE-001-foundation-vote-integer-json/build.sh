@@ -1,4 +1,8 @@
 set -eu
+if [ "$#" -ne 2 ]; then
+    echo "usage: $0 <arg1> <arg2>" >&2
+    exit 2
+fi
 p=research/work-items/RE-001-node115-foundation-unvalidated-integer-rows
 out=$1
 mkdir "$out"
