@@ -20,7 +20,7 @@ def edited(out, harness, names):
     shutil.rmtree(copy, ignore_errors=True)
     shutil.copytree(source, copy, ignore=shutil.ignore_patterns("target"))
     edits, used = json.loads((HERE / "edits.json").read_text()), set()
-    for path in copy.rglob("*.rs"):
+    for path in sorted(copy.rglob("*.rs")):
         text = path.read_text()
         for name in names:
             for old, new in edits[name]["changes"]:
@@ -28,7 +28,7 @@ def edited(out, harness, names):
                     text = text.replace(old, new)
                     used.add(name)
         path.write_text(text)
-    for path in copy.rglob("Cargo.toml"):
+    for path in sorted(copy.rglob("Cargo.toml")):
         home = (source / path.relative_to(copy)).parent
 
         def absolute(m):
