@@ -201,6 +201,8 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--target', default=TARGET, type=Path)
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     with args.target.open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = inspect(data)
     args.out.mkdir(parents=True, exist_ok=True)
