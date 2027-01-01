@@ -41,6 +41,8 @@ STATUS_INVALID_ARGUMENT = 4
 
 
 def _exact_bool(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # The modelled flag fields are single native bytes holding a
     # C++ bool: only the exact True/False spellings are that byte,
     # so 2 / "yes" / 1.0 must not leak out of a bool slot.
