@@ -1,3 +1,14 @@
+
+
+def _exact_index(container, index):
+    # rows[True] is rows[1] and rows[-1] is the last row, so
+    # a bool or negative index reads as the row it does not
+    # spell instead of refusing like any other out-of-range
+    # index. Indexes are exact non-negative integers.
+    if type(index) is not int or index < 0:
+        raise ValueError('index is not an exact non-negative integer')
+    return container[index]
+
 """Node #115 need-score predicate at 0x5dbd6d0 (RE-001).
 
 Literal model of the whole predicate, extracted from the digest-verified
@@ -94,7 +105,7 @@ def need_sum(first, second, base):
 
 def _field(obj, key):
     try:
-        return obj[key]
+        return _exact_index(obj, key)
     except KeyError as exc:
         raise ValueError("missing object field: %s" % exc.args[0])
 
