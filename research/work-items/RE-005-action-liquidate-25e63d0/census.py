@@ -278,7 +278,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 def replay_key(doc):
     """Keep helper identity and sharing while abstracting Rust symbol disambiguators."""
-    out = json.loads(json.dumps(doc))
+    out = json.loads(json.dumps(doc, sort_keys=True))
     seen = {}
     for record in out["records"]:
         for row in record["relocations"]:
@@ -307,7 +307,7 @@ if __name__ == "__main__":
         print("Two builds identical", len(blob), digest(blob))
         if args.write:
             bodies.write_bytes(blob)
-            census.write_text(json.dumps(doc, indent=1) + "\n")
+            census.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
         saved = json.loads(census.read_text())
         assert blob == bodies.read_bytes() and replay_key(doc) == replay_key(saved)
         if doc != saved:
