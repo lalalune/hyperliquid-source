@@ -323,7 +323,7 @@ def main(root, write):
         records[hex(va)] = row
         files[f"{va:x}.bin"] = a[0]
         helpers(t, left, right, bound, va)
-    files["records.json"] = (json.dumps(records, indent=2)+"\n").encode()
+    files["records.json"] = (json.dumps(records, indent=2, sort_keys=True)+"\n").encode()
     for filename, content in files.items():
         if write:
             (HERE/filename).write_bytes(content)
