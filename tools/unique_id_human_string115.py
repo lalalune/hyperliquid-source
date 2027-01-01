@@ -483,6 +483,8 @@ def main():
     parser.add_argument("--binary", default="artifacts/node/115/hl-node")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     if args.verify:
         raise SystemExit(1 if verify(args.binary) else 0)
     if args.out is not None:
