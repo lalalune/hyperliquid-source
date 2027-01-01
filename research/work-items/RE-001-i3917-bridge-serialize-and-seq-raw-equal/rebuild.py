@@ -459,21 +459,21 @@ def build_or_check(check_only: bool) -> None:
         "records": records,
     }
 
-    comp_text = json.dumps(doc, indent=2) + "\n"
-    prev_text = json.dumps(previous_entries, indent=2) + "\n"
+    comp_text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
+    prev_text = json.dumps(previous_entries, indent=2, sort_keys=True) + "\n"
 
     if check_only:
         check((PACKET_DIR / "placed.bin").read_bytes() == bytes(placed_buf), "placed.bin drift")
         check((PACKET_DIR / "comparison.json").read_text() == comp_text, "comparison.json drift")
         check((PACKET_DIR / "previous.json").read_text() == prev_text, "previous.json drift")
-        print(json.dumps({"status": "CHECK_PASS", "summary": summary}, indent=2))
+        print(json.dumps({"status": "CHECK_PASS", "summary": summary}, indent=2, sort_keys=True))
         return
 
     PACKET_DIR.mkdir(parents=True, exist_ok=True)
     (PACKET_DIR / "placed.bin").write_bytes(bytes(placed_buf))
     (PACKET_DIR / "comparison.json").write_text(comp_text)
     (PACKET_DIR / "previous.json").write_text(prev_text)
-    print(json.dumps({"status": "BUILT", "summary": summary}, indent=2))
+    print(json.dumps({"status": "BUILT", "summary": summary}, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
