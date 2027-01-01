@@ -129,6 +129,7 @@ funcs = {stable(k): (b, [dict(f, symbol=stable(f["symbol"])) for f in fields])
          for k, (b, fields) in funcs.items()}
 name, = funcs
 def code(addr):
+    check(type(addr) is int, "function address is not an integer")
     return {i.address-addr:i for i in decoder.disasm(data(addr),addr)}
 rows = [
     (0x24ab580,[0x64df4a0,0x2476790,0x64df4a0,0x63f0a50,0x64df4c0],[
