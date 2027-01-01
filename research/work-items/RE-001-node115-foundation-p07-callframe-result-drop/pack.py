@@ -61,11 +61,11 @@ def main(objdir):
 if __name__ == "__main__":
     blob, bodies, recs, rejected = main(sys.argv[1])
     (HERE / "bodies.bin").write_bytes(bytes(blob))
-    (HERE / "bodies.json").write_text(json.dumps({"bodies": bodies}, indent=1) + "\n")
+    (HERE / "bodies.json").write_text(json.dumps({"bodies": bodies}, indent=1, sort_keys=True) + "\n")
     doc = {"schema_version": 1, "work_item": REL, "target": "node115", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
            "summary": {"windows": len(recs), "bytes": sum(r["end"] - r["start"] for r in recs), "raw_equal_bytes": sum(r["comparison"]["raw_equal_bytes"] for r in recs)},
            "records": recs, "rejected": rejected, "captured_binary_executed": False}
-    (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "windows.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     sel_kind = {int(k, 16): v["source_kind"] for k, v in json.load(open(HERE / "select.json")).items() if "source_kind" in v}
     win = []
     for i, r in enumerate(recs):
@@ -78,10 +78,10 @@ if __name__ == "__main__":
                     "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body",
                     "evidence": REL + "/windows.json", "relocations": {"path": REL + "/windows.json", "pointer": ["records", i, "relocations"]}})
         if not r["dependency"]: win[-1]["source_kind"] = "first-party clean-room rebuild, rustc 1.95.0 compiler object"
-    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": win}, separators=(",", ":")) + "\n")
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": win}, separators=(",", ":"), sort_keys=True) + "\n")
     print("windows", len(recs), "bytes", doc["summary"]["bytes"], "raw-equal", doc["summary"]["raw_equal_bytes"], "bodies", len(bodies), "rejected", len(rejected))
     for x in rejected: print("rejected", x["start"], x["why"])
     reg = ROOT / "research/byte-windows.json"; r = json.loads(reg.read_text())
     if SHARD not in r["shards"]: r["shards"].append(SHARD)
     for f in ("windows.json", "bodies.bin"): r["evidence_sha256"][REL + "/" + f] = sha((HERE / f).read_bytes())
-    reg.write_text(json.dumps(r, separators=(",", ":"), ensure_ascii=False) + chr(10))
+    reg.write_text(json.dumps(r, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + chr(10))
