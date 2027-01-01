@@ -218,7 +218,7 @@ def main(args):
         bodies += body
         print(f"{start:#x} {name} {size} bytes, {result['raw_equal_bytes']} raw-equal, "
               f"{len(fields)} operands checked, 0 differences outside them")
-    text = json.dumps({'target_sha256': SHA, 'compiler': 'rustc 1.95.0', 'records': records}, indent=1) + '\n'
+    text = json.dumps({'target_sha256': SHA, 'compiler': 'rustc 1.95.0', 'records': records}, indent=1, sort_keys=True) + '\n'
     if '--write' in args:
         saved[0].write_bytes(bodies)
         saved[1].write_text(text)
