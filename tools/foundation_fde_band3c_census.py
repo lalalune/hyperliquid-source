@@ -341,7 +341,7 @@ def _packet_names(packet, complete):
     if packet.is_symlink() or not packet.is_dir():
         raise AssertionError('missing packet: %s' % packet)
     names = []
-    for entry in packet.iterdir():
+    for entry in sorted(packet.iterdir()):
         if entry.is_symlink() or not entry.is_file():
             raise AssertionError('packet entry is not a regular file: %s' % entry.name)
         names.append(entry.name)
