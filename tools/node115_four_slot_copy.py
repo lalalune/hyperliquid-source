@@ -10,6 +10,18 @@ import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _exact_shift_amount(value, amount, op):
+    # 1 << True is 2, so a bool flag reads as the shift
+    # count it does not spell instead of refusing like any
+    # other non-integer count.
+    if type(amount) is bool:
+        raise TypeError('shift count is not an exact integer')
+    if op == 'LShift':
+        return value << amount
+    return value >> amount
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -58,7 +70,7 @@ def _bytes_like(value, name):
 def _exact(value, bits, name):
     if type(value) is not int:
         raise ValueError(f"{name} must be an exact {bits}-bit integer")
-    return value & ((1 << bits) - 1)
+    return value & ((_exact_shift_amount(1, bits, 'LShift')) - 1)
 
 
 def decode(body):
