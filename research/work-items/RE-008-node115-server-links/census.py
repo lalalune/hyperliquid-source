@@ -55,10 +55,10 @@ def build(deps, limit):
                "-Crelocation-model=pie", "--crate-name=probe", "--emit=obj",
                "-Clto=thin", "-Ccodegen-units=16"]
         for lib in ("tikv_jemallocator", "links_up", "tokio"):
-            path, = deps.glob(f"lib{lib}-*.rlib")
+            path, = sorted(deps.glob(f"lib{lib}-*.rlib"))
             cmd.extend(["--extern", f"{lib}={path}"])
         subprocess.run([*cmd, f"-Ldependency={deps}", "--out-dir", out, HERE/"probe.rs"], check=True)
-        objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in Path(out).glob("probe.probe.*.o")]
+        objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(Path(out).glob("probe.probe.*.o"))]
     funcs = {s.name: (o, s) for o in objects for s in o.get_section_by_name(".symtab").iter_symbols()
              if s["st_info"]["type"] == "STT_FUNC" and s["st_size"]}
     name, = [n for n in funcs if "drop_in_place$LT$links_up..Links$GT$" in n]
