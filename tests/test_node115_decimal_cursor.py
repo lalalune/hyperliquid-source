@@ -50,8 +50,8 @@ class DecimalCursorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / 'packet'
             bind.generate(bind.TARGET, out)
-            self.assertEqual({p.name for p in out.iterdir()}, {p.name for p in bind.PACKET.iterdir()})
-            for path in out.iterdir():
+            self.assertEqual({p.name for p in sorted(out.iterdir())}, {p.name for p in sorted(bind.PACKET.iterdir())})
+            for path in sorted(out.iterdir()):
                 self.assertEqual(path.read_bytes(), (bind.PACKET / path.name).read_bytes(), path.name)
             self.check_manifest(out, ROOT)
 
