@@ -379,6 +379,45 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x13 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x78 == 0x40 and window[pos + 2] & 7 and window[pos + 3] == 0x25 and window[pos + 4] >> 6 == 3:
+        # AVX512F vpternlogd (EVEX.512.66.0F3A.W0
+        # 25 /r ib), masked register form, both
+        # encoded sources zmm16-31, dest zmm0-15:
+        # dest, which is also the first (A) source
+        # operand, in reg extended by inverted
+        # EVEX.R only (EVEX.R' set, so no +16),
+        # second source (B) in inverted EVEX.vvvv
+        # extended by inverted V' (clear, +16,
+        # hence above 15; carried in cc), third
+        # source (C) in r/m low bits extended by
+        # inverted EVEX.X (clear, +16, hence above
+        # 15) and inverted EVEX.B (+8 when clear),
+        # m-mmmm=11 (0F3A), pp=66, W=0, U=1,
+        # EVEX.512 (L'L=10), b=0, writemask
+        # aaa=k1-k7, z zeroing, mod==3, imm8
+        # truth table (size 7): per dword lane
+        # (16 lanes, dword-mask granularity), a
+        # set mask bit takes, for each bit, bit
+        # (A<<2)|(B<<1)|C of imm8 where A is the
+        # old dest bit, clear keeps the old dest
+        # dword, or zero {z}. Either encoded
+        # source 0-15, dest above 15, memory form,
+        # aaa=0, b set, L'L!=10, W/U/pp/mm or
+        # opcode mismatch, legacy/REX before EVEX
+        # fall through. cc packs aaa | z << 3 |
+        # B << 4 | imm8 << 9; width 32.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src_b = ((~window[pos + 1] >> 3) & 0xF) | 16
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        imm8 = window[pos + 1]
+        pos += 2
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        cc = aaa | z << 3 | src_b << 4 | imm8 << 9
+        return finish("vpternlogd", ("x", reg | evex_r), ("x", rm | evex_b | 16), 32, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -825,7 +864,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.branch_edges = {}
@@ -920,7 +959,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1463,6 +1502,58 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpternlogd":
+            # AVX512F packed dword ternary logic
+            # (EVEX.512.66.0F3A.W0 25 /r ib), masked
+            # register form both encoded sources
+            # zmm16-31, dest zmm0-15 (row.cc packs
+            # aaa | z << 3 | B << 4 | imm8 << 9,
+            # width 32, b=0, EVEX.512, B from
+            # EVEX.vvvv/V', C r/m, both above 15).
+            # The destination is also the first
+            # (A) source operand: for each of the
+            # 16 dword lanes, a set writemask bit
+            # takes, per bit, bit (A<<2)|(B<<1)|C
+            # of imm8 with A the old dest bit
+            # (dword-mask granularity); a clear
+            # bit keeps the old dest dword
+            # (merging), or zero with {z}; full
+            # 512-bit result. Writemask, old dest
+            # (A) and both encoded sources read
+            # before dest write. Vector file
+            # widened to 32, low 128 synced to xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            old = _full(row.a[1]) & ((1 << 512) - 1)
+            src_b = _full(row.cc >> 4 & 31) & ((1 << 512) - 1)
+            src_c = _full(row.b[1]) & ((1 << 512) - 1)
+            imm8 = row.cc >> 9 & 0xFF
+            mask = self.k[row.cc & 7]
+            result = 0
+            for lane in range(16):
+                if mask >> lane & 1:
+                    _a = (old >> (32 * lane)) & 0xFFFFFFFF
+                    _b = (src_b >> (32 * lane)) & 0xFFFFFFFF
+                    _c = (src_c >> (32 * lane)) & 0xFFFFFFFF
+                    lane_val = 0
+                    for _idx in range(8):
+                        if imm8 >> _idx & 1:
+                            lane_val |= ((_a if _idx & 4 else ~_a) & (_b if _idx & 2 else ~_b) & (_c if _idx & 1 else ~_c)) & 0xFFFFFFFF
+                elif row.cc >> 3 & 1:
+                    lane_val = 0
+                else:
+                    lane_val = (old >> (32 * lane)) & 0xFFFFFFFF
+                result |= lane_val << (32 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
