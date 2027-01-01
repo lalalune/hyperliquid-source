@@ -331,7 +331,7 @@ def main():
     doc = dict(single_user=dict(text=alt_entry[1].hex(), operands=alt_entry[2]), target_sha256=c.TARGET, records=[record, entry_row], links=links, switches=switches, helpers=helpers,
                control=dict(reverse=True, search_sha256=c.digest(alt_s[1]), order_sha256=c.digest(alt_o[1]),
                             length=len(alt_o[1]), operands=alt_o[2]))
-    for path, data in [(HERE/"bodies.bin", order[1]+entry[1]), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, data in [(HERE/"bodies.bin", order[1]+entry[1]), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--save"]:
             path.write_bytes(data)
         require(path.read_bytes() == data, "archive "+path.name)
