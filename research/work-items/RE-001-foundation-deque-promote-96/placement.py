@@ -21,11 +21,13 @@ LAYOUT = {
 
 def placed(unwind, fde, lsda, start):
     expected = bytearray.fromhex(unwind['fde'])
+    check(len(expected) >= 21, 'fde too short for link fields')
     links = []
     for offset, target, sign in [(4, CIE, -1), (8, start, 1), (17, lsda, 1)]:
         original, = struct.unpack_from('<i', expected, offset)
         check(original > 0 if offset == 4 else original == 0, 'object link')
         value = sign * (target - (fde + offset))
+        check(-2**31 <= value < 2**31, 'link value out of i32 range')
         struct.pack_into('<i', expected, offset, value)
         links.append(dict(offset=offset, width=4, target=target, original=original, value=value))
     return bytes(expected), links
