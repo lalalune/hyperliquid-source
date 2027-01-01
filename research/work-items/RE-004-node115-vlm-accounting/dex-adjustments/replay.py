@@ -82,4 +82,4 @@ for _, n, sign, result, reports in sums:
     print(n, sign, total, count)
 wrong = sum(convert(int(a), int(bits), cap-1) != r for _, a, bits, r in vectors)
 assert wrong
-print(json.dumps(dict(products_matched=150, products=150, folds_matched=8, folds=8, corrupted_cap_mismatches=wrong)))
+print(json.dumps(dict(products_matched=150, products=150, folds_matched=8, folds=8, corrupted_cap_mismatches=wrong), sort_keys=True))
