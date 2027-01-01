@@ -253,7 +253,7 @@ def verify(saved, bodies, tgt, image, windows, rebuilt=None):
         compiled = compare(compiled, live, tgt, image)
         check(all(saved[k] == v for k, v in compiled.items()), "recompiled metadata")
     else:
-        replay = compare(json.loads(json.dumps(saved)), bodies, tgt, image)
+        replay = compare(json.loads(json.dumps(saved, sort_keys=True)), bodies, tgt, image)
         check(saved == replay, "static comparison")
 
 
