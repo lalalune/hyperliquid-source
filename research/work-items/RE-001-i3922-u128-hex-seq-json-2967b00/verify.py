@@ -545,7 +545,7 @@ def generate() -> None:
             "made to reproduce cold-block order is described in README.md."
         ),
     }
-    (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    (HERE / "evidence.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
         f"Generated body.hex ({len(sb)} B) and evidence.json; "
         f"raw={res['raw_equal_bytes']}/{res['bytes']}, "
