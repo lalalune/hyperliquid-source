@@ -32,7 +32,7 @@ def lines(body):
     out = []
     for x in R.MD.disasm(body, 0):
         text = re.sub(r'rip( [+-] 0x[0-9a-f]+)?', 'rip', f'{x.mnemonic} {x.op_str}')
-        out.append(re.sub(r'0x[0-9a-f]+$', 'T', text) if x.mnemonic[0] == 'j' or x.mnemonic == 'call' else text)
+        out.append(re.sub(r'0x[0-9a-f]+$', 'T', text) if x.mnemonic[:1] == 'j' or x.mnemonic == 'call' else text)
     return out
 
 
