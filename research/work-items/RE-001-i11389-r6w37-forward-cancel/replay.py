@@ -105,7 +105,7 @@ def record(target):
         blob.extend(code)
     doc=dict(target_sha256=SHA,source_pins={n:digest((P/n).read_bytes()) for n in SOURCES},records=records)
     (P/'compiled.bin').write_bytes(blob)
-    (P/'records.json').write_text(json.dumps(doc,indent=2)+'\n')
+    (P/'records.json').write_text(json.dumps(doc,indent=2, sort_keys=True)+'\n')
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--record',action='store_true');ap.add_argument('--rebuild',action='store_true');args=ap.parse_args()
@@ -145,5 +145,5 @@ def main():
     for slot,va in [(0x6409150,0x16ba380),(0x6409168,0x16b3dd0),(0x64e21a0,0x16bc1a0)]:
         require(target.rela(slot)==va,'ownership/server slot')
     rejected(lambda:Target(target.data[:-1]));total+=1
-    print(json.dumps(dict(target_sha256=SHA,comparisons=results,negative_controls=total,captured_execution=False),indent=2))
+    print(json.dumps(dict(target_sha256=SHA,comparisons=results,negative_controls=total,captured_execution=False),indent=2, sort_keys=True))
 if __name__=='__main__':main()
