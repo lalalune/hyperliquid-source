@@ -206,8 +206,11 @@ def check(path):
 def build_delta(records,bodies_sha,census_sha):
     ev, src = REL + "/census.json", REL + "/bodies.bin"
     windows = []
+    seen = set()
     for i,r in enumerate(records):
         va,end = r["start"],r["end"]
+        if va in seen: raise ValueError("duplicate start")
+        seen.add(va)
         writer = "owned" if RESERVE in TARGETS[va][3] else "borrowed"
         windows.append(dict(id=WINDOW_PREFIX+format(va,"x"),target="node115",
             component=TARGETS[va][1],dependency="vendored-crates",
