@@ -565,7 +565,7 @@ def run_controls(specs: dict, elf: bytes, all_wins: list[dict], placed_bytes: by
         raise AssertionError("Control 1 (unblinded ELF byte) was not rejected")
 
     # 2. Wrong relocation target -> build_and_verify must reject
-    bad_specs = json.loads(json.dumps(specs))
+    bad_specs = json.loads(json.dumps(specs, sort_keys=True))
     bad_specs["windows"][0]["relocations"][0] = {"offset": bad_specs["windows"][0]["relocations"][0]["offset"], "kind": "plt", "sym": "_Unwind_Resume"}
     try:
         build_and_verify(bad_specs, elf, all_wins)
@@ -612,10 +612,10 @@ def main() -> None:
     if args.write:
         specs = discover_specs(elf, all_wins)
         placed_bytes, summary = build_and_verify(specs, elf, all_wins)
-        (HERE / "specs.json").write_text(json.dumps(specs, indent=1) + "\n")
+        (HERE / "specs.json").write_text(json.dumps(specs, indent=1, sort_keys=True) + "\n")
         (HERE / "placed-code.bin").write_bytes(placed_bytes)
-        (HERE / "linked-comparison.json").write_text(json.dumps(summary, indent=1) + "\n")
-        print(json.dumps({k: v for k, v in summary.items() if k != "windows"}))
+        (HERE / "linked-comparison.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+        print(json.dumps({k: v for k, v in summary.items() if k != "windows"}, sort_keys=True))
         return
 
     specs = json.loads((HERE / "specs.json").read_text())
@@ -628,7 +628,7 @@ def main() -> None:
     ctrl = run_controls(specs, elf, all_wins, placed_bytes) if args.self_test else 0
     out = {k: v for k, v in summary.items() if k != "windows"}
     out["controls_rejected"] = ctrl
-    print(json.dumps(out))
+    print(json.dumps(out, sort_keys=True))
 
 
 if __name__ == "__main__":
