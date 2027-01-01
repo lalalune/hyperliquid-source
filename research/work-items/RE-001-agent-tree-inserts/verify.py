@@ -80,6 +80,7 @@ def constant(img, va, key):
         msg = MESSAGES[key]
         require(img.read(va, len(msg)) == msg, "assertion text")
         return msg.decode()
+    require(key in LOCATIONS, "location key")
     name = "map/entry.rs" if key == 0x6465068 else "node.rs"
     path = "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/" + name
     meta = struct.unpack("<QII", img.read(va + 8, 16))
