@@ -243,13 +243,13 @@ def write(check=False):
            "repaired_operands": sum("repaired" in o for o in ops),
            "destinations": "read from #115; the content at every data destination is compared with the compiled one, calls and GOT slots are filled and not shown to be right here",
            "records": records}
-    text = json.dumps(doc, separators=(",", ":")).replace('{"id"', '\n{"id"') + "\n"
+    text = json.dumps(doc, separators=(",", ":"), sort_keys=True).replace('{"id"', '\n{"id"') + "\n"
     if not check:
         (HERE / "placed.bin").write_bytes(placed)
         (HERE / "comparison.json").write_text(text)
     need((HERE / "placed.bin").read_bytes() == placed and (HERE / "comparison.json").read_text() == text, "the stored files are stale")
-    print("repair: %d windows, %d bytes, all raw-equal with their operands placed: %s" % (len(records), len(placed), json.dumps(doc["by_component"])))
-    print("operands: %s; repaired names: %d" % (json.dumps(doc["operands"]), doc["repaired_operands"]))
+    print("repair: %d windows, %d bytes, all raw-equal with their operands placed: %s" % (len(records), len(placed), json.dumps(doc["by_component"], sort_keys=True)))
+    print("operands: %s; repaired names: %d" % (json.dumps(doc["operands"], sort_keys=True), doc["repaired_operands"]))
     if check:
         controls(nd, kept)
 
@@ -272,7 +272,7 @@ def controls(nd, kept):
 
     def renamed(d, was, new):
         """The descriptor with one text replaced, and its length word where the object keeps one."""
-        d = json.loads(json.dumps(d))
+        d = json.loads(json.dumps(d, sort_keys=True))
         parts = [d] if d[0] == "bytes" else [x[1] for x in d[2] if x[1][0] == "bytes"]
         for p in parts:
             raw = bytes.fromhex(p[1])
@@ -293,7 +293,7 @@ def controls(nd, kept):
             bad[i] ^= 1
             refused("a flipped byte outside the operands", start, bytes(bad), rel, wanted)
         refused("a window moved by 16 bytes", start + 16, code, rel, wanted)
-    print("controls refused: " + json.dumps(dict(sorted(n.items()))))
+    print("controls refused: " + json.dumps(dict(sorted(n.items())), sort_keys=True))
 
 
 if __name__ == "__main__":
