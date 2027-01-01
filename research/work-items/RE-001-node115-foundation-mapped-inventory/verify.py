@@ -243,7 +243,7 @@ def _collect_sources(fde_map: dict[int, int], sorted_starts: list[int], scan: di
     fp_paths = next(c["implementation_paths"] for c in comps if c["id"] == "foundation")
     src_cited: dict[int, set[str]] = collections.defaultdict(set)
     for p_rel in fp_paths:
-        for f in (ROOT / p_rel).rglob("*.rs"):
+        for f in sorted((ROOT / p_rel).rglob("*.rs")):
             posix = f.as_posix()
             if "/vendor/" in posix or "/target/" in posix:
                 continue
