@@ -113,7 +113,7 @@ def build(buffer="Option<Vec<u8>>", pair="Pair<Buffer, Option<Either>>"):
                         "--crate-type", "staticlib", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=true",
                         "-Cpasses=argpromotion", "-Clto=thin", "-Ccodegen-units=1", "-Csave-temps", "probe.rs"],
                        check=True, cwd=tmp)
-        obj, = path.glob("probe.probe.*.rcgu.o")
+        obj, = sorted(path.glob("probe.probe.*.rcgu.o"))
         result = extract(obj, "drop_in_place|retain")
         name = result["retain"][1][0]["symbol"].removeprefix(".text.")
         check("drop_in_place" in name, name)
