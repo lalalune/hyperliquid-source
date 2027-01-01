@@ -239,7 +239,7 @@ def main():
     doc=derive(reference)
     table=render(doc)
     if '--write' in sys.argv:
-        path.write_text(json.dumps(doc,indent=2)+'\n')
+        path.write_text(json.dumps(doc,indent=2, sort_keys=True)+'\n')
         (HERE/'table.md').write_text(table)
     else:
         require_equal(json.loads(path.read_text()),doc)
@@ -265,6 +265,6 @@ def main():
     mutated=tag_paths(node,0x2973fb9)
     assert mutated!=doc['rows'][1]['response_tag_paths'],'accepted binary tag corruption'
     controls.append('changed binary response-tag immediate')
-    print(json.dumps({'counts':doc['counts'],'controls_rejected':controls,'result':'PASS'},indent=2))
+    print(json.dumps({'counts':doc['counts'],'controls_rejected':controls,'result':'PASS'},indent=2, sort_keys=True))
 
 if __name__=='__main__':main()
