@@ -13,6 +13,25 @@ reported as 'padding', apart from 'equal' and only when one of the two sides is 
 
 Both files are parsed, never executed.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 from collections import defaultdict
 import hashlib
@@ -583,7 +602,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('compiled', type=Path)
     ap.add_argument('symbol', help='exact name, or a fragment that selects one function')
-    ap.add_argument('address', type=lambda v: int(v, 16))
+    ap.add_argument('address', type=lambda v: _strict_int_base16(v))
     args = ap.parse_args(argv)
     target, data = load_target(), args.compiled.read_bytes()
     require(args.address in target.fdes, 'no target FDE starts there')
