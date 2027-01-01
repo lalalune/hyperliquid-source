@@ -148,7 +148,7 @@ def build(registry):
     snapshot = "start_va\tregistered_id\towner\n" + "".join(
         f"0x{s:x}\t{i}\t{registry[s][1]}\n" for s, i in snap)
     return {"inventory.tsv": render(counted), "candidates.tsv": render(others), "registry.tsv": snapshot,
-            "records.json": json.dumps(summary(rows), indent=1) + "\n"}
+            "records.json": json.dumps(summary(rows), indent=1, sort_keys=True) + "\n"}
 
 
 def snapshot_registry():
@@ -159,7 +159,7 @@ def check(files):
     bad = [name for name, text in files.items() if (HERE / name).read_text(encoding="utf-8") != text]
     if bad:
         raise SystemExit("mismatch: " + ", ".join(bad))
-    print("check ok:", json.dumps({k: v for k, v in json.loads(files["records.json"]).items() if k != "classes"}))
+    print("check ok:", json.dumps({k: v for k, v in json.loads(files["records.json"]).items() if k != "classes"}, sort_keys=True))
 
 
 def main(argv):
@@ -168,7 +168,7 @@ def main(argv):
         files = build(live_registry())
         for name, text in files.items():
             (HERE / name).write_text(text, encoding="utf-8")
-        print(json.dumps(json.loads(files["records.json"]), indent=1))
+        print(json.dumps(json.loads(files["records.json"]), indent=1, sort_keys=True))
     elif mode in ("--check", "--self-test"):
         snap = snapshot_registry()
         files = build(snap)
