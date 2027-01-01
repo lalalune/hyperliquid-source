@@ -1,5 +1,9 @@
 #!/bin/bash
 set -eu
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 d=$1
 src=research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/harness
 mkdir "$d"
