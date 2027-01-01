@@ -67,7 +67,7 @@ def build(args):
     for harness, inputs in [(HARNESS, INPUTS), (W17, CONCURRENCY)]:
         root = args.prior / PRIOR / "harness" / harness
         require(all(digest((root / f).read_bytes()) == pin for f, pin in inputs.items()), harness)
-    paths = [p for name in OBJECTS for p in args.concurrency.glob("**/release/deps/"+name)]
+    paths = [p for name in OBJECTS for p in sorted(args.concurrency.glob("**/release/deps/"+name))]
     h2, = paths
     require(digest(h2.read_bytes()) == OBJECTS[h2.name], "concurrency compiler object")
     require(digest((PACKET / "rows.rs").read_bytes()) == PROBE, "probe")
