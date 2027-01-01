@@ -1,6 +1,10 @@
 #!/bin/bash
 # Compile against the locked state-decoder build in the spot probe.
 set -eu
+if [ "$#" -ne 2 ]; then
+    echo "usage: $0 <arg1> <arg2>" >&2
+    exit 2
+fi
 p=research/work-items/RE-001-foundation-map-seq-281aa80
 base=$1
 n=$2
