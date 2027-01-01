@@ -41,9 +41,14 @@ GOT = {**v.GOT, 0x64e6530: 0x43bbf00, 0x64e6950: 0x43bbc60, 0x64e68d0: 0x43bc9f0
 def build_delta(records, bodies_sha, census_sha):
     info, body = (str(PACKET / name) for name in ("census.json", "bodies.bin"))
     windows = []
+    spans = []
     for i, (row, a) in enumerate(zip(records, CASES, strict=True)):
         size, label = {0x278b290: 462, 0x27bdc40: 511, 0x2788380: 698, 0x278bce0: 614, 0x2799d90: 621, 0x27b1750: 891}[a], PLAN[a][0]
         assert row["start"] == a and row["end"] == a + size
+        lo, hi = row["source_offset"], row["source_offset"] + size
+        if any(lo < h and l < hi for l, h in spans):
+            raise ValueError('overlapping source range: [%r, %r)' % (lo, hi))
+        spans.append((lo, hi))
         windows.append(dict(id=WINDOW_PREFIX + f"{a:x}", start=a, end=a+size,
             label=f"L1Map JSON Rows::visit_map, {label} layout representative ({a:#x})",
             component="foundation", target="node115",
