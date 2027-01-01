@@ -30,7 +30,7 @@ def analyze(data):
     im = unwind.Image(t.b, unwind.TARGET_NAMES)
     obj = unwind.Object(data)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        ledger = {r[0]: r for r in csv.reader(f, delimiter="\t") if r[0] in map(hex, CASES)}
+        ledger = {r[0]: r for r in csv.reader(f, delimiter="\t", strict=True) if r[0] in map(hex, CASES)}
     functions = {s: (names[0], off, n) for names, s, off, n in obj.functions()}
     table, = [s for s in range(len(obj.sh)) if len(obj.section(s)) == 48
               and set(obj.relocations(s)) == {0, 24, 32, 40}]
