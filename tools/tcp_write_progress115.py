@@ -130,6 +130,8 @@ def own_machine(path):
 class NativeStep:
 
     def __init__(self, data=None, strict=True):
+        if type(strict) is not bool:
+            raise ValueError('strict must be exact bool')
         if data is None:
             data = (ROOT / BINARY).read_bytes()
         if strict:
