@@ -1269,7 +1269,7 @@ def generate(out, per_variant=6000, probe=800):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     ap.add_argument("--out", required=True, type=pathlib.Path)
     args = ap.parse_args(argv)
     try:
