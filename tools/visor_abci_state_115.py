@@ -40,6 +40,17 @@ from fde_extents import fde_extents
 from freeze_snapshot_115 import (SHA256, direct_calls, fixed, read_va, relative_relocations,
                                  rip_target)
 
+
+def _exact_all(value):
+    # all([]) is True, so an empty row list passes a check
+    # that no row was ever checked against instead of
+    # refusing like any other missing evidence.
+    rows = list(value)
+    if not rows:
+        raise ValueError('row list is empty')
+    return all(rows)
+
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-visor-abci-state-115'
@@ -209,7 +220,7 @@ def _exact_json(value, active=()):
     if type(value) is list:
         if id(value) in active:
             return False
-        return all(_exact_json(v, active + (id(value),)) for v in value)
+        return _exact_all((_exact_json(v, active + (id(value),)) for v in value))
     if type(value) is str:
         # A lone surrogate is an exact str but not UTF-8 text:
         # json.dumps would emit it as an invalid JSON escape
