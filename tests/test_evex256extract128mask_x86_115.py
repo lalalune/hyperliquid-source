@@ -130,13 +130,21 @@ def zeroed_lanes(result, size, n):
 class Evex256extract128maskTests(unittest.TestCase):
 
     def test_vextractf32x4_masked_xmm(self):
-        m = run(evex(3, 1, 0, 0, 0x19, 1, 3, imm=1, mask=1, ll=1),
+        m = run(evex(3, 1, 0, 0, 0x19, 3, 1, imm=1, mask=1, ll=1),
                 kregs=[0, 0b0101], ymm={3: lanes(4, *range(10, 18))},
                 xmm1=lanes(4, 9, 9, 9, 9), xmm3=lanes(4, 10, 11, 12, 13))
         self.assertEqual(m.xmm[1], lanes(4, 14, 9, 16, 9))
 
     def test_vextracti64x2_zeroing_xmm(self):
-        m = run(evex(3, 1, 1, 0, 0x39, 1, 3, imm=0, mask=1, ll=1, z=1),
+        m = run(evex(3, 1, 1, 0, 0x39, 3, 1, imm=0, mask=1, ll=1, z=1),
                 kregs=[0, 1], ymm={3: lanes(8, 10, 11, 12, 13)},
                 xmm1=lanes(8, 9, 9), xmm3=lanes(8, 10, 11))
         self.assertEqual(m.xmm[1], lanes(8, 10, 0))
+
+    def test_vextractf32x4_masked_memory_dest(self):
+        m = run(evex_mem(3, 1, 0, 0, 0x19, 3, imm=1, mask=1, ll=1),
+                mem=lanes(4, 9, 9, 9, 9),
+                kregs=[0, 0b0101], ymm={3: lanes(4, *range(10, 18))},
+                xmm3=lanes(4, 10, 11, 12, 13))
+        self.assertEqual(m.memory.read(HEAP, 16), lanes(4, 14, 9, 16, 9))
+        self.assertEqual(m.ymm[3], lanes(4, *range(10, 18)))

@@ -516,7 +516,7 @@ def decode(read, va):
         if vex_map == 3 and vex_pp == 1 and vex_v == 0 and opcode in (0x19, 0x39):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("vevex256extract128mask", ("x", reg), rm, 32, cc=vex_v,
+            return finish("vevex256extract128mask", rm, ("x", reg), 16, cc=vex_v,
                           target=opcode | vex_pp << 8 | vex_w << 10 | value << 16 | evex_mask << 24 | p2 >> 7 << 27)
         raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
@@ -2037,12 +2037,23 @@ class Machine:
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
         elif op == "vevex256extract128mask":
-            src2 = src_read(self, row.b, 32)
+            src2 = vec_read(self, row.b[1], 32)
             size = 8 if row.target >> 10 & 1 else 4
             chunk = row.target >> 16 & 1
             result = src2 >> (128 * chunk) & ((1 << 128) - 1)
-            masked_merge(self, row.a[1], 16, result,
-                         row.target >> 24 & 7, size, row.target >> 27 & 1)
+            if row.a[0] == "x":
+                masked_merge(self, row.a[1], 16, result,
+                             row.target >> 24 & 7, size, row.target >> 27 & 1)
+            else:
+                addr = self.address(row.a)
+                old = self.memory.read(addr, 16)
+                bits = self.kregs[row.target >> 24 & 7]
+                lanes = lane_values(result, size, 16)
+                old_lanes = lane_values(old, size, 16)
+                out = [lanes[i] if bits >> i & 1 else
+                       (0 if row.target >> 27 & 1 else old_lanes[i])
+                       for i in range(len(lanes))]
+                self.memory.write(addr, 16, pack_lanes(out, size))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
