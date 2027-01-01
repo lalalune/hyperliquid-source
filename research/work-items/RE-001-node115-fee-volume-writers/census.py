@@ -184,6 +184,8 @@ def build_delta(records,bodies_sha,census_sha):
     windows = []
     for i,r in enumerate(records):
         va,end = r["start"],r["end"]
+        if not r['probe']:
+            raise ValueError('empty probe label')
         windows.append(dict(id=WINDOW_PREFIX+format(va,"x"),target="node115",component="fees",
             start=va,end=end,label=f"MessagePack volume writer {r['probe']} ({hex(va)})",
             source_kind="Rust 1.95.0 ThinLTO, serde 1.0.229 and rmp-serde 1.3.0",
