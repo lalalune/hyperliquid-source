@@ -146,6 +146,6 @@ if __name__=='__main__':
     args=ap.parse_args()
     if args.rebuild_dir: rebuild(args.rebuild_dir)
     result=measure(); path=HERE/'measurements.json'
-    if args.write: path.write_text(json.dumps(result,indent=2)+'\n')
+    if args.write: path.write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else: need(result==json.loads(path.read_text()),'saved measurements')
     print('PASS: 2632 raw-equal initializer bytes; 27/34 nonzero qwords named; four FDE witnesses; six corruption controls')
