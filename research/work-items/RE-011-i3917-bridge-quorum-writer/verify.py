@@ -12,6 +12,16 @@ OLD = HERE.parent / 'RE-001-i3917-bridge-vote-tracker-serializers'
 sys.path.insert(0, str(HERE.parent / 'RE-011-i3917-bridge-json-release'))
 import release as audit
 
+def _strict_object_pairs_263_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 VA = 0x420ccf0
 HELPERS = {0x3d4f6d0: 'write_map_len', 0x3d50270: 'write_array_len',
@@ -55,18 +65,18 @@ def main():
     target = audit.uc.load_target()
     need(hashlib.sha256(target.data).hexdigest() == SHA, 'target digest')
     image = audit.engine.Image()
-    prior = json.loads((OLD / 'records.json').read_text())['probe']['hsc_policy']
+    prior = json.loads((OLD / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_263_2304)['probe']['hsc_policy']
     if args.capture:
         with gzip.open(args.capture) as stream:
-            row, = json.load(stream)['found'][hex(VA)]
+            row, = json.load(stream, object_pairs_hook=_strict_object_pairs_263_2304)['found'][hex(VA)]
     else:
         need(not args.write, 'capture required')
-        row = json.loads(path.read_text())['compiled']
+        row = json.loads(path.read_text(), object_pairs_hook=_strict_object_pairs_263_2304)['compiled']
     result = compare(row, prior, image, target)
     doc = dict(sha256=SHA, start=hex(VA), compiled=row, result=result)
     if args.write:
         path.write_text(json.dumps(doc, indent=2) + '\n')
-    expected = json.loads(path.read_text())
+    expected = json.loads(path.read_text(), object_pairs_hook=_strict_object_pairs_263_2304)
     need(expected['compiled']['code'] == row['code'] and
          expected['compiled']['unwind'] == row['unwind'], 'object drift')
     need(dict(doc, compiled=expected['compiled']) == expected, 'record drift')
@@ -87,7 +97,7 @@ def main():
         code[off] ^= 1
         reject(dict(row, code=code.hex()))
     for index in (0, 2, 4):
-        fields = json.loads(json.dumps(row['fields']))
+        fields = json.loads(json.dumps(row['fields']), object_pairs_hook=_strict_object_pairs_263_2304)
         if index == 2:
             fields[index][4][1] = '69'
         else:
