@@ -760,7 +760,7 @@ def verify_packet(root):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="node #115 .eh_frame window census checker")
+    parser = argparse.ArgumentParser(description="node #115 .eh_frame window census checker", allow_abbrev=False)
     parser.add_argument("--root", default=".")
     parser.add_argument("--emit", action="store_true")
     args = parser.parse_args(argv)
