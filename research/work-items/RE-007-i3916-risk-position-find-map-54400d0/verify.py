@@ -465,7 +465,7 @@ def main() -> None:
     if args.write:
         (HERE / "bodies.bin").write_bytes(unplaced)
         (HERE / "placed.bin").write_bytes(placed)
-        (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
     elif not args.rebuild:
         committed = json.loads((HERE / "records.json").read_text())
         require(committed["window"]["source_body_sha256"] == sha256_hex(unplaced), "records.json source_body_sha256 mismatch")
