@@ -57,7 +57,7 @@ def of_path(path):
     best = '', ''
     for c in json.loads((ROOT / 'research/components.json').read_text())['components']:
         for p in c.get('patterns') or ():
-            if fnmatch.fnmatch(path.replace('/src/', '/', 1), p) and len(p) > len(best[0]):
+            if fnmatch.fnmatchcase(path.replace('/src/', '/', 1), p) and len(p) > len(best[0]):
                 best = p, c['id']
     return best[1]
 
