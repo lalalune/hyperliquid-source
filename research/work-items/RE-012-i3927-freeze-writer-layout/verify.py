@@ -181,7 +181,7 @@ def main():
         require(C["stable_names"]({"writer": writer}) ==
                 C["stable_names"]({"writer": json.loads(raw.read_bytes())}), "writer replay")
     cases = measure(x.load_image(), json.loads(raw.read_bytes()))
-    log = "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in cases)
+    log = "".join(json.dumps(row, separators=(",", ":"), sort_keys=True) + "\n" for row in cases)
     if args.write:
         (HERE / "cases.jsonl").write_text(log)
     require((HERE / "cases.jsonl").read_text() == log, "case replay")
