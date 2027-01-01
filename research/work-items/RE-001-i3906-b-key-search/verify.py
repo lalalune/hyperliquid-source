@@ -52,7 +52,10 @@ def rebuild(out=None):
 def call_destination(insn, pc):
     opcode, displacement = struct.unpack("<Bi", insn)
     ring.require(opcode == 0xE8, "expected direct call")
-    return pc + 5 + displacement
+    dest = pc + 5 + displacement
+    if dest < 0:
+        raise ValueError('call destination below zero: %#x' % dest)
+    return dest
 
 
 def compare(image, fdes, compiled):
