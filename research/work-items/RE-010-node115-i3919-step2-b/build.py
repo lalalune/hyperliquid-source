@@ -124,7 +124,7 @@ def builds(tmp):
         print(label, *(f"{name} {sha(bytes.fromhex(built[name]['raw']))}" for name in SYMBOLS), flush=True)
         results.append(built)
     assert results[1] == results[2], "unstable STT_FUNC, symbol, data or RELA"
-    rlib, = deps.glob("libindexmap-*.rlib")
+    rlib, = sorted(deps.glob("libindexmap-*.rlib"))
     cmd = ["rustc", "+1.95.0", "--edition=2024", "-Copt-level=2", "-Coverflow-checks=yes",
            "-Ccodegen-units=1", "-Clto=thin", "-L", f"dependency={deps}", "--extern",
            f"indexmap={rlib}", "model.rs", "-o", "model"]
