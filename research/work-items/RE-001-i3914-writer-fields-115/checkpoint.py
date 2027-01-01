@@ -6,6 +6,16 @@ from pathlib import Path
 import runpy
 import sys
 
+def _strict_object_pairs_263_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 X = runpy.run_path(str(HERE/'context.py'))
 C, R, uc, require, encoded = (X[k] for k in ('C', 'R', 'uc', 'require', 'encoded'))
@@ -72,7 +82,7 @@ def controls(doc, t):
         require(C['compare'](t, other, doc[tag]['functions']['0']) == ('match', []) and
                 C['compare'](t, dest, child(doc[tag], 765)) == ('extent', []), 'crossed time helpers')
     with lzma.open(X['PATH']) as f:
-        previous = json.load(f)['functions']['0']
+        previous = json.load(f, object_pairs_hook=_strict_object_pairs_263_2304)['functions']['0']
     root = doc['exchange']['functions']['0']
     require(C['compare'](t, ROOTS['exchange'][0], previous) == ('body', [556]) and
             all(C['compare'](t, a, root) == ('body', [556]) for a in X['ROOTS']), 'nonce convention')
@@ -110,7 +120,7 @@ def check(doc, nd, t):
 
 
 if __name__ == '__main__':
-    doc = json.loads(lzma.decompress(ARCHIVE.read_bytes()))
+    doc = json.loads(lzma.decompress(ARCHIVE.read_bytes()), object_pairs_hook=_strict_object_pairs_263_2304)
     if len(sys.argv) == 2:
         require(encoded(capture(Path(sys.argv[1]))) == encoded(doc), 'fresh compiler output')
     for name, table in check(doc, R['N'].Node(R['E'].Image()), uc.load_target()).items():
