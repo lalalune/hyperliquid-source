@@ -27,7 +27,9 @@ def scan(path="work/hl-node-115.bin"):
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     calls = {t: [] for t in TARGETS}
     tails = {t: [] for t in TARGETS}
-    for i in range(len(text) - 5):
+    # range(len-5) excluded a 5-byte call/jump starting at the
+    # very end of .text; the rel32 still fits exactly there.
+    for i in range(len(text) - 4):
         op = text[i]
         if op in (0xE8, 0xE9):
             rel = struct.unpack_from("<i", text, i + 1)[0]
