@@ -18,7 +18,9 @@ START, SIZE = 0x38d3310, 380
 def symbol(l, size):
     syms = l.elf.get_section_by_name('.symtab')
     funcs = {f['st_value']: f for f in syms.iter_symbols() if f['st_info']['type'] == 'STT_FUNC'}
-    at, = [v for v, f in funcs.items() if '11decode_word17' in f.name]
+    matches = [v for v, f in funcs.items() if '11decode_word17' in f.name]
+    require(len(matches) == 1, 'decode_word symbol count')
+    at = matches[0]
     require(funcs[at]['st_size'] == size and
             any(r['start'] == at and r['end'] == at+size for r in l.fdes), 'probe extent')
     return at, syms, funcs
