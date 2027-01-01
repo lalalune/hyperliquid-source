@@ -34,7 +34,7 @@ def main() -> None:
         cands = []
         for off, base, size in EXEC:
             seg = data[off:off + size]
-            for i in range(len(seg) - 5):
+            for i in range(len(seg) - 4):
                 op = seg[i]
                 if op in (0xE8, 0xE9):
                     rel = struct.unpack_from("<i", seg, i + 1)[0]
