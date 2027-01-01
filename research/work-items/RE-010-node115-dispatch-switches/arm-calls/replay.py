@@ -15,7 +15,7 @@ def compare(node, obj, name):
     base, table, length = v.SWITCHES[name]
     record, body, rows = v.switch(node, obj, name, 0)
     with (P/'arms.tsv').open() as f:
-        pinned = [r for r in csv.reader(f, delimiter='\t') if r[0] == name]
+        pinned = [r for r in csv.reader(f, delimiter='\t', strict=True) if r[0] == name]
     require([[str(x) for x in r] for r in rows] == pinned, 'arm binding drift')
     target = node.blob[node.offset(base):node.offset(base)+length]
     source, native = v.decode(body, 0), v.decode(target, base)
