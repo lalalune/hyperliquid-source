@@ -49,6 +49,8 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Exact int only: an int subclass is not a qword spelling --
     # its __and__ can return anything, so the masked element /
     # base count / guard target stored or traced would not be
