@@ -134,7 +134,7 @@ for suffix in ['a','b']:
 assert bodies[0]==bodies[1]
 target=image.blob[image.offset(ENTRY):image.offset(0x2f19518)]
 report['comparison']={'source_length':len(bodies[0]),'target_length':len(target),'source_sha256':hashlib.sha256(bodies[0]).hexdigest(),'target_sha256':hashlib.sha256(target).hexdigest(),'raw_equal':bodies[0]==target,'mode':'extent-mismatch' if len(bodies[0])!=len(target) else 'unaltered-full-body','normalization_masks':[],'two_build_function_bytes_equal':True}
-print(json.dumps(report,indent=2))
-(P/'results.json').write_text(json.dumps(report,indent=2)+'\n')
+print(json.dumps(report,indent=2, sort_keys=True))
+(P/'results.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n')
 # Small representative raw comparisons; full corpus is generated deterministically above.
-(P/'comparisons.json').write_text('[\n'+',\n'.join(json.dumps(r,separators=(',',':')) for r in records[0:36]+records[-36:])+'\n]\n')
+(P/'comparisons.json').write_text('[\n'+',\n'.join(json.dumps(r,separators=(',',':'), sort_keys=True) for r in records[0:36]+records[-36:])+'\n]\n')
