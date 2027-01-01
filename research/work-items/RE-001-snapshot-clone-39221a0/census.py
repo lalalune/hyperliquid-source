@@ -130,9 +130,14 @@ def inspect(directory, image, frames):
 def check_imports(image):
     elf = ELFFile(io.BytesIO(image.data))
     table = elf.get_section_by_name(".rela.dyn")
-    found = {r["r_offset"]: elf.get_section(table["sh_link"]).get_symbol(r["r_info_sym"]).name
+    pairs = [(r["r_offset"], elf.get_section(table["sh_link"]).get_symbol(r["r_info_sym"]).name)
              for r in table.iter_relocations() if r["r_offset"] in (MOVE, COPY)
-             and r["r_info_type"] == 6 and not r["r_addend"]}
+             and r["r_info_type"] == 6 and not r["r_addend"]]
+    # A dict comprehension silently kept only the last relocation per
+    # slot, so a duplicate entry for MOVE/COPY (e.g. pointing at the
+    # wrong import) was invisible as long as the final one matched.
+    require(len(pairs) == len({off for off, _ in pairs}), "duplicate bulk import")
+    found = dict(pairs)
     require(found == {MOVE: "memmove", COPY: "memcpy"}, "bulk imports")
 
 
