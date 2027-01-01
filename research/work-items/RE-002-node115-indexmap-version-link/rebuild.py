@@ -30,7 +30,7 @@ def versions(p,args):
     old = args.vd/"harness"
     # The only permitted manifest delta is the pin in the five indexmap libraries.
     changed = []
-    for src in old.rglob("*.rs"):
+    for src in sorted(old.rglob("*.rs")):
         require(src.read_bytes()==(args.new/src.relative_to(old)).read_bytes(),"unchanged harness source")
     for src in sorted(old.rglob("Cargo.toml")):
         rel = src.relative_to(old)
