@@ -166,7 +166,7 @@ def compare(t, target, frames, directory):
     print('control only', hex(control['start']), control['body_sha256'], control['target_body_sha256'])
     doc = dict(target_sha256=census.SHA, windows_total=len(windows), bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows), windows=windows)
-    return bytes(pool), json.dumps(doc, indent=2).encode() + b'\n'
+    return bytes(pool), json.dumps(doc, indent=2, sort_keys=True).encode() + b'\n'
 
 
 def edges(t, target):
