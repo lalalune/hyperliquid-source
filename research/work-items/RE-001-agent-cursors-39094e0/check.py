@@ -26,6 +26,7 @@ def unwind(image, va, target, personality):
         require(f["personality"] == personality, "personality")
         cie, fde = (bytes.fromhex(f[k + "_hex"]) for k in ("cie", "fde"))
         return f, (cie[:19]+cie[23:], fde[12:17]+fde[21:], bytes.fromhex(f["lsda_hex"]))
+    require(target in SIZES, "unwind target")
     size = {c.PAIR: 16, c.SINGLE: 16, PENDING: 11}.get(target, 0)
     return trees.unwind(image, va, SIZES[target], size, personality)
 
