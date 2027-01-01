@@ -13,6 +13,16 @@ import tempfile
 import capstone
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     raise RuntimeError("run without -O")
 D = Path("src/node115-dex-registry-user-switch")
@@ -42,7 +52,7 @@ md.detail = True
 with open("work/index/node-115-fde.tsv") as f:
     index = {int(r["start_va"], 16): r for r in csv.DictReader(f, delimiter="\t")}
 with open("research/catalogue/byte-coverage.json") as f:
-    windows = {r["start"]: r for r in json.load(f)["windows"]}
+    windows = {r["start"]: r for r in json.load(f, object_pairs_hook=_strict_object_pairs_262_2234)["windows"]}
 
 
 def body(p):
