@@ -184,7 +184,7 @@ def model(a0,a1,a2,b0,b1,b2,current,other,base):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__)
+    p=argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument('--binary',type=Path,default=TARGET)
     p.add_argument('--out',type=Path,required=True)
     args=p.parse_args()
