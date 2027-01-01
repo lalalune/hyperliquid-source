@@ -326,7 +326,7 @@ def _collect_sources(image, fdes: list[tuple[int, int]], fde_map: dict[int, int]
         base = ROOT / rel
         if not base.exists():
             continue
-        files = list(base.rglob("*.rs")) + list(base.glob("README.md"))
+        files = list(sorted(base.rglob("*.rs"))) + list(sorted(base.glob("README.md")))
         for fpath in files:
             if "target" in fpath.parts or "vendor" in fpath.parts:
                 continue
