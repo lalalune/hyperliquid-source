@@ -46,6 +46,17 @@ dereferences the pointer with no check).
 import numbers
 
 
+def _exact_index(container, index):
+    # rows[True] is rows[1] and rows[-1] is the last row, so
+    # a bool or negative index reads as the row it does not
+    # spell instead of refusing like any other out-of-range
+    # index. Indexes are exact non-negative integers.
+    if type(index) is not int or index < 0:
+        raise ValueError('index is not an exact non-negative integer')
+    return container[index]
+
+
+
 class NullObjectError(ValueError):
     pass
 
@@ -106,7 +117,7 @@ def _exact_keys(name, mapping, allowed):
 
 def _field(mapping, key):
     try:
-        return mapping[key]
+        return _exact_index(mapping, key)
     except KeyError:
         raise ValueError("missing field %r" % (key,)) from None
 
