@@ -85,7 +85,7 @@ def main():
     assert len(set(seen.values())) == len(seen)
     assert all(len(w["bindings"]) == len(w["relocations"]) for w in records)
     result = dict(target_sha256=arc.SHA, windows=records)
-    files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: bytes(bodies)}
+    files = {ev: (json.dumps(result, indent=2, sort_keys=True)+"\n").encode(), binary: bytes(bodies)}
     pins = {str(path): arc.digest(data) for path, data in files.items()}
     registry = arc.load()
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
