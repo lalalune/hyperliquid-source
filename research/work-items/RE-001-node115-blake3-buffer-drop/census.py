@@ -216,6 +216,8 @@ def build_delta(records, bodies_sha, census_sha):
         if r["start"] not in REGISTER:
             continue
         check(r["relocation_qualified"], "unqualified")
+        if r["end"] <= r["start"]:
+            raise ValueError("non-positive window length: %#x..%#x" % (r["start"], r["end"]))
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
                             label="std BufWriter<blake3::Hasher> drop for recursive root leaves",
                             component="foundation", dependency="rust-std", target="node115", start=r["start"], end=r["end"],
