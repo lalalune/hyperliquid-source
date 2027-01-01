@@ -368,7 +368,7 @@ def main() -> int:
 
     if args.write_records:
         rec = generate_records(bin_data, text_va, text_off, fdes, funcs, rustc_ver)
-        RECORDS_PATH.write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     records = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
     other_ranges = collect_existing_ranges()
