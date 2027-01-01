@@ -157,6 +157,10 @@ jobs:
               queue="$queue
             tools/question_registry.py"
             fi
+            if git diff --name-only HEAD^1 HEAD -- research/byte-windows.json 'research/byte-windows/*.json' research/data-windows.json 'research/data-windows/*.json' | grep -q .; then
+              queue="$queue
+            tools/byte_progress.py"
+            fi
             # A change under src/<crate>/ selects no test by itself either,
             # although tests read that crate's source by path
             # (test_info_api_crate_115 reads ROOT / "src" / "info-api" /
