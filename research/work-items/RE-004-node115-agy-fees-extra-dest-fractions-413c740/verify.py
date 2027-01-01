@@ -372,7 +372,7 @@ def main() -> int:
                         }
                     ],
                 }
-                (PKT / "records.json").write_text(json.dumps(rec, indent=2) + "\n")
+                (PKT / "records.json").write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
             if args.check:
                 if (PKT / "bodies.bin").read_bytes() != body1:
                     raise SystemExit("Rebuilt body differs from committed bodies.bin")
@@ -403,7 +403,7 @@ def main() -> int:
         "deterministic_double_build": bool(args.rebuild or args.generate),
         "negative_controls": controls,
     }
-    print(json.dumps(out, indent=2))
+    print(json.dumps(out, indent=2, sort_keys=True))
     return 0
 
 
