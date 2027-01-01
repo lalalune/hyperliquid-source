@@ -51,4 +51,4 @@ for d in files.values(): d['windows']=[w for w in d['windows'] if '__drop' not i
 print({k:(v if isinstance(v,int) else len(v)) for k,v in stats.items()})
 print('changed_since',stats['changed_since'][:10]); print('removed_skip',stats['removed_skip'][:20])
 if '--write' in sys.argv:
-    for p,d in files.items(): open(p,'w').write(json.dumps(d,separators=(',',':'),ensure_ascii=False)+'\n')
+    for p,d in files.items(): open(p,'w').write(json.dumps(d,separators=(',',':'),ensure_ascii=False, sort_keys=True)+'\n')
