@@ -197,7 +197,7 @@ def main(argv=None):
     if not args.no_registry:
         registry_check(report, args.before)
     for path, content in [(HERE / 'bodies.bin', body),
-                          (HERE / 'records.json', stable(json.dumps(report, indent=2) + "\n"))]:
+                          (HERE / 'records.json', stable(json.dumps(report, indent=2, sort_keys=True) + "\n"))]:
         if args.write:
             path.write_bytes(content)
         require(path.read_bytes() == content, path.name + ' drift')
