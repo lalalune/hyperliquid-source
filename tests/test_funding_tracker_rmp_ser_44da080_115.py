@@ -85,7 +85,7 @@ class FundingTrackerRmpSer44da080Test(unittest.TestCase):
             self.assertEqual(got, want, f"MANIFEST mismatch for {rel}")
         actual = {
             str(p.relative_to(PACKET))
-            for p in PACKET.rglob("*")
+            for p in sorted(PACKET.rglob("*"))
             if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
         }
         self.assertEqual(listed, actual)
