@@ -174,7 +174,7 @@ if __name__ == "__main__":
     parser.add_argument("--save", action="store_true")
     args = parser.parse_args()
     record, code = verify(load_image(), args.objects)
-    for file, content in [("records.json", (json.dumps(record, indent=2) + "\n").encode()),
+    for file, content in [("records.json", (json.dumps(record, indent=2, sort_keys=True) + "\n").encode()),
                           ("bodies.bin", code)]:
         path = HERE / file
         if args.save:
