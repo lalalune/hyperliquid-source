@@ -129,6 +129,7 @@ funcs = {stable(k): (b, [dict(f, symbol=stable(f["symbol"])) for f in fields])
          for k, (b, fields) in funcs.items()}
 
 def code(addr):
+    check(addr in ends, "unknown function address")
     return {i.address-addr:i for i in decoder.disasm(data(addr),addr)}
 rela = sec[".rela.dyn"]
 targets = {addr:v for addr,k,v in struct.iter_unpack("<QQq",elf[rela["offset"]:rela["offset"]+rela["size"]]) if k==8}
