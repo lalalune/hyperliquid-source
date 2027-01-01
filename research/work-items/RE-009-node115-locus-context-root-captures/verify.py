@@ -148,7 +148,7 @@ def main():
     assert hashlib.sha256(data).hexdigest() == SHA
     rows = first_fields(data)
     with TABLE.open(newline="") as file:
-        reader = csv.reader(file, delimiter="\t")
+        reader = csv.reader(file, delimiter="\t", strict=True)
         assert next(reader) == ["path", "key", "compact_offset", "descriptor", "visit", "create"]
         assert list(reader) == [list(row) for row in rows]
     print(f"PASS: authenticated node #115 {SHA}")
