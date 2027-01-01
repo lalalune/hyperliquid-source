@@ -48,6 +48,8 @@ class Target:
             self.dyn[r['r_offset']] = names.get_symbol(sym).name if sym else r['r_addend']
 
     def at(self, va, n):
+        if n < 0:
+            raise ValueError("negative read length")
         off = next(o + va - v for v, z, o in self.segs if v <= va and va + n <= v + z)
         return self.data[off:off + n]
 
