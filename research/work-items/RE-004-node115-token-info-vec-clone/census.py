@@ -76,7 +76,7 @@ def main():
         assert controls[mode] != len(code)
         print('control build', mode, controls[mode], 'bytes, no match')
     record.update(source_offset=0, caller=CALLER, call_site=CALL)
-    doc = json.dumps(dict(target_sha256=TARGET, objects=build.hashes, records=[record], controls=controls), indent=1) + '\n'
+    doc = json.dumps(dict(target_sha256=TARGET, objects=build.hashes, records=[record], controls=controls), indent=1, sort_keys=True) + '\n'
     for path, data in ((HERE / 'bodies.bin', code), (HERE / 'census.json', doc.encode())):
         if '--write' in sys.argv:
             path.write_bytes(data)
