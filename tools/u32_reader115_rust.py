@@ -211,4 +211,4 @@ if __name__ == '__main__':
     parser.add_argument('--rustc', default='rustc')
     parser.add_argument('--capture', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
     options = parser.parse_args()
-    print(json.dumps(verify(options.capture, options.rustc), indent=2))
+    print(json.dumps(verify(options.capture, options.rustc), indent=2, sort_keys=True))
