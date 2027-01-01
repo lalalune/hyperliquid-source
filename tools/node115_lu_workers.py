@@ -11,6 +11,31 @@ when objdump is GNU; the output says when it was not.
 Exit 0 on success, 1 on any failure. No pipes are involved.
 """
 
+
+def _strict_removeprefix(value, prefix):
+    """Strip a required prefix, refusing tokens that lack it.
+
+    str.removeprefix is a no-op when the prefix is absent, so a
+    bare hex address/salt without its 0x marker was silently
+    accepted as if canonical. Require the marker explicitly.
+    """
+    if not value.startswith(prefix):
+        raise ValueError("token lacks required prefix %r: %r" % (prefix, value))
+    return value[len(prefix):]
+
+
+def _strict_removesuffix(value, suffix):
+    """Strip a required suffix, refusing tokens that lack it.
+
+    str.removesuffix is a no-op when the suffix is absent, so an
+    objdump address row without its trailing colon was silently
+    accepted as if canonical. Require the colon explicitly.
+    """
+    if not value.endswith(suffix):
+        raise ValueError("token lacks required suffix %r: %r" % (suffix, value))
+    return value[:-len(suffix)]
+
+
 import hashlib
 import os
 import re
@@ -158,7 +183,7 @@ def exhibit_bytes(lines, start):
     shown = b""
     for line in lines:
         addr, row = line.split("\t")[:2]
-        if int(addr.strip().removesuffix(":"), 16) != start + len(shown):
+        if int(_strict_removesuffix(addr.strip(), ":"), 16) != start + len(shown):
             raise ValueError("row does not follow the previous one: %r" % line)
         shown += bytes.fromhex(row)
     return shown
