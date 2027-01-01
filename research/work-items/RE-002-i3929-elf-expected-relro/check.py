@@ -242,17 +242,17 @@ def register(rows, blob, write):
                     source_kind="rustc 1.95.0 linked priv_qty_bin, serde_core 1.0.229 Expected")
     # Same data registry protocol as RE-001-node115-decoder-literal-rodata.
     doc = dict(target_sha256=u.SHA256, models=models, vtables=rows)
-    files = {REL+"/vtables.bin": blob, REL+"/records.json": (json.dumps(doc, separators=(",", ":"))+"\n").encode()}
+    files = {REL+"/vtables.bin": blob, REL+"/records.json": (json.dumps(doc, separators=(",", ":"), sort_keys=True)+"\n").encode()}
     reg = json.loads((ROOT/INDEX).read_bytes(), object_pairs_hook=bp.unique_object)
     assert reg["targets"]["node115"]["sha256"] == u.SHA256
     if write:
         for name, data in files.items():
             (ROOT/name).write_bytes(data)
             reg["evidence_sha256"][name] = sha(data)
-        (ROOT/SHARD).write_text(json.dumps(kept(shard), separators=(",", ":"))+"\n")
+        (ROOT/SHARD).write_text(json.dumps(kept(shard), separators=(",", ":"), sort_keys=True)+"\n")
         if SHARD not in reg["shards"]:
             reg["shards"].append(SHARD)
-        (ROOT/INDEX).write_text(json.dumps(reg, indent=2)+"\n")
+        (ROOT/INDEX).write_text(json.dumps(reg, indent=2, sort_keys=True)+"\n")
     for name, data in files.items():
         assert (ROOT/name).read_bytes() == data and reg["evidence_sha256"][name] == sha(data)
         print(name, len(data), sha(data))
