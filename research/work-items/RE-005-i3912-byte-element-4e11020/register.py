@@ -76,8 +76,8 @@ def apply():
         if shard not in index['shards']:
             index['shards'].append(shard)
         document = dict(schema_version=1, windows=new) if key == 'windows' else dict(schema_version=1, windows=[], data_windows=new)
-        (ROOT / shard).write_text(json.dumps(document, separators=(',', ':')) + '\n')
-        text = json.dumps(index, separators=(',', ':'), ensure_ascii=False) if key == 'windows' else json.dumps(index, indent=2, separators=(',', ': '))
+        (ROOT / shard).write_text(json.dumps(document, separators=(',', ':'), sort_keys=True) + '\n')
+        text = json.dumps(index, separators=(',', ':'), ensure_ascii=False, sort_keys=True) if key == 'windows' else json.dumps(index, indent=2, separators=(',', ': '), sort_keys=True)
         (ROOT / INDEX[key]).write_text(text + '\n')
     print('registered')
 
