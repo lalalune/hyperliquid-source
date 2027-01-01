@@ -152,7 +152,7 @@ if __name__ == "__main__":
     doc = dict(target_sha256=u.SHA256, context=context(), row=row, search=helper,
                map_sha256=bp.digest(Path("src/node115-base/src/l1_map.rs").read_bytes()),
                probe_sha256=bp.digest((P/"probe.rs").read_bytes()))
-    report = (json.dumps(doc, indent=1)+"\n").encode()
+    report = (json.dumps(doc, indent=1, sort_keys=True)+"\n").encode()
     print("Linux x86-64 #115", u.SHA256)
     for path, blob in [(P/"body.bin", code), (P/"comparison.json", report)]:
         if "--write" in sys.argv:
