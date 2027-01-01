@@ -33,6 +33,25 @@ the 1,820 B builder and the 1,136 B phase callee) are
 exported in full.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import re
@@ -429,7 +448,7 @@ def owners(data):
     extents = {(f['start'], f['end']): f for f in fdes}
     records = {}
     for role, (start, end, digest) in OWNERS.items():
-        start, end = int(start, 16), int(end, 16)
+        start, end = _strict_int_base16(start), _strict_int_base16(end)
         check((start, end) in extents, f'missing FDE {role}')
         offset, body = read(start, data, end - start)
         check(sha(body) == digest, f'body hash mismatch {role}')
@@ -437,7 +456,7 @@ def owners(data):
             fva = extents[(start, end)][kind]
             size = struct.unpack('<I', read(fva, data, 4)[1])[0] + 4
             want = FRAMES[role][kind]
-            check(int(want['va'], 16) == fva and
+            check(_strict_int_base16(want['va']) == fva and
                   read(fva, data, size)[1].hex() == want['bytes_hex'],
                   f'frame mismatch {role} {kind}')
         records[role] = {
@@ -461,14 +480,14 @@ def frame_lines(data):
         Path(name).unlink()
     wanted = []
     for start, end, _ in OWNERS.values():
-        needle = (f'pc={int(start, 16):016x}..{int(end, 16):016x}')
+        needle = (f'pc={_strict_int_base16(start):016x}..{_strict_int_base16(end):016x}')
         wanted += [ln for ln in text.splitlines() if needle in ln]
     check(len(wanted) == len(OWNERS), 'owner frame lines missing')
     return [line + '\n' for line in wanted]
 
 
 def objdump_text(data, role):
-    start, end = int(OWNERS[role][0], 16), int(OWNERS[role][1], 16)
+    start, end = _strict_int_base16(OWNERS[role][0]), _strict_int_base16(OWNERS[role][1])
     offset, body = read(start, data, end - start)
     import tempfile
     with tempfile.NamedTemporaryFile(suffix='.bin', delete=False) as tmp:
@@ -519,7 +538,7 @@ def classify_accesses(text, regs):
         m = _LINE.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = _strict_int_base16(m.group(1)), m.group(2).strip()
         if ' ' not in ins:
             continue
         mnem, ops = ins.split(None, 1)
@@ -581,7 +600,7 @@ def rip_map(data, role):
         m = _ALIGNED.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = _strict_int_base16(m.group(1)), m.group(2).strip()
         rm = _RIP.search(ins)
         if rm:
             if ins.startswith('call'):
@@ -590,11 +609,11 @@ def rip_map(data, role):
                 kind = 'lea'
             else:
                 kind = 'use'
-            rip[hex(va)] = (kind, hex(int(rm.group(1), 16)))
+            rip[hex(va)] = (kind, hex(_strict_int_base16(rm.group(1))))
             continue
         dm = _DIRECT.match(ins)
         if dm:
-            direct[hex(va)] = hex(int(dm.group(1), 16))
+            direct[hex(va)] = hex(_strict_int_base16(dm.group(1)))
     return rip, direct
 
 
@@ -2231,8 +2250,8 @@ def slot_census(data):
 def tables_census(data):
     records = {}
     for role, spec in TABLES_SPEC.items():
-        lo = int(OWNERS[role][0], 16)
-        hi = int(OWNERS[role][1], 16)
+        lo = _strict_int_base16(OWNERS[role][0])
+        hi = _strict_int_base16(OWNERS[role][1])
         per = {}
         for name, ts in spec.items():
             raw = read(ts['base'], data, ts['count'] * 4)[1]
@@ -2259,13 +2278,13 @@ def funnel_census(data, role):
         m = _LINE.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = _strict_int_base16(m.group(1)), m.group(2).strip()
         if ins == 'ret':
             rets.append(va)
             continue
         jm = _JUMP.match(ins)
         if jm:
-            target = int(jm.group(2), 16)
+            target = _strict_int_base16(jm.group(2))
             if lo_e <= target <= ret:
                 jumps.append({'site': hex(va),
                               'target': hex(target),
@@ -2279,9 +2298,9 @@ def funnel_census(data, role):
             m = _LINE.match(ln)
             if not m:
                 continue
-            va, ins = int(m.group(1), 16), m.group(2).strip()
+            va, ins = _strict_int_base16(m.group(1)), m.group(2).strip()
             jm = _JUMP.match(ins)
-            if jm and int(jm.group(2), 16) == tail:
+            if jm and _strict_int_base16(jm.group(2)) == tail:
                 extra.append({'site': hex(va),
                               'target': hex(tail),
                               'kind': jm.group(1)})
