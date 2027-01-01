@@ -132,7 +132,7 @@ def run(deps):
                relocations=rel, unwind=eh)
     doc = dict(target_sha256=SHA, crate='map_rows', windows_total=1, bytes_total=size,
                raw_equal_bytes=row['raw_equal_bytes'], unique_bodies=1, windows=[row])
-    for path, data in [('bodies.bin', body), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for path, data in [('bodies.bin', body), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE / path).write_bytes(data)
         assert (HERE / path).read_bytes() == data
