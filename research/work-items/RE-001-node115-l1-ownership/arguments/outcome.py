@@ -114,7 +114,7 @@ def main():
         check(result == measure(im, fdes, Path(second)), 'rebuild')
     result.update(tag=tag, caller_arm=hex(arm), template=hex(template))
     path = HERE/'outcome.json'
-    raw = json.dumps(result, indent=2)+'\n'
+    raw = json.dumps(result, indent=2, sort_keys=True)+'\n'
     if '--write' in sys.argv:
         path.write_text(raw)
     check(path.read_text() == raw, 'replay')
