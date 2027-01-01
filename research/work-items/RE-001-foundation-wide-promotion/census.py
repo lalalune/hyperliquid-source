@@ -29,6 +29,8 @@ ROLES = ['SpecFromIter', 'malloc', 'bulk_push', 'sdallocx', 'insertion_sort_shif
 
 
 def select(objects, model):
+    if not model:
+        raise ValueError('empty select model')
     (obj, fn), = [(o, f) for o in objects for f in o.funcs if f[0].startswith('_RINvXs') and '5btree3map' in f[0]
                   and '9from_iterINt' in f[0] and '9vec_deque9into_iter' in f[0]
                   and '8BTreeMapy' in f[0] and model in f[0]]
