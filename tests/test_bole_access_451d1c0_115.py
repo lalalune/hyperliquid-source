@@ -37,7 +37,7 @@ class BoleAccess451d1c0(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         listed = {line.split("  ")[1]: line.split("  ")[0] for line in lines}
-        present = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*") if p.is_file()} - {"MANIFEST.sha256"}
+        present = {p.relative_to(PACKET).as_posix() for p in sorted(PACKET.rglob("*")) if p.is_file()} - {"MANIFEST.sha256"}
         self.assertEqual(set(listed), present)
         for name, digest in listed.items():
             self.assertEqual(sha((PACKET / name).read_bytes()), digest, name)
@@ -80,7 +80,7 @@ class BoleAccess451d1c0(unittest.TestCase):
             self.assertIn("equal", x["check"])
 
     def test_forbid_unsafe_and_zero_external_crates(self):
-        for rs in (PACKET / "harness").rglob("*.rs"):
+        for rs in sorted((PACKET / "harness").rglob("*.rs")):
             self.assertIn("#![forbid(unsafe_code)]", rs.read_text(), rs.name)
         lock = (PACKET / "harness/Cargo.lock").read_text()
         self.assertNotIn("source =", lock)
