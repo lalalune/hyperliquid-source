@@ -72,7 +72,7 @@ def main():
     with (OUT/'build.log').open('wb') as log:
         subprocess.run(['cargo','+1.95.0','build','--offline','--locked','--release','--manifest-path',str(P/'Cargo.toml')],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
     found=[]
-    for obj in (OUT/'build/release/deps').glob('*.o'):
+    for obj in sorted((OUT/'build/release/deps').glob('*.o')):
         ob=obj.read_bytes()
         if ob[:4]!=b'\x7fELF':continue
         oe=ELFFile(io.BytesIO(ob));st=oe.get_section_by_name('.symtab')
