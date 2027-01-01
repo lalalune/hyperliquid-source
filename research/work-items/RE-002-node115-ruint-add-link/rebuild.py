@@ -40,7 +40,7 @@ def digest(data):
 
 def unpack(tmp,cache):
     for name,h in ARCHIVES.items():
-        paths = [p for p in cache.rglob(name+".crate") if digest(p.read_bytes())==h]
+        paths = [p for p in sorted(cache.rglob(name+".crate")) if digest(p.read_bytes())==h]
         require(paths,"missing authenticated package "+name)
         source = sorted(paths)[0].read_bytes()
         with tarfile.open(fileobj=BytesIO(source)) as tf:
