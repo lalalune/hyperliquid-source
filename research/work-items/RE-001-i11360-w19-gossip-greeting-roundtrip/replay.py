@@ -250,8 +250,8 @@ def main():
         require(sequence['successful_live_prefix_control'][key] in observed_frames, 'live prefix frame')
     dest = HERE / 'measurements.json'
     if '--record' in sys.argv:
-        dest.write_text(json.dumps(result, indent=2) + '\n')
-        ep.write_text(json.dumps(evidence, indent=2) + '\n')
+        dest.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+        ep.write_text(json.dumps(evidence, indent=2, sort_keys=True) + '\n')
     else:
         require(result == json.loads(dest.read_text()), 'measurement drift')
         require(evidence == json.loads(ep.read_text()), 'static evidence drift')
