@@ -25,6 +25,16 @@ sys.path.insert(0, os.path.join(HERE, "../RE-006-node115-transport-unwind-closur
 import closure  # noqa: E402
 from byte_progress import compare  # noqa: E402
 
+def _strict_object_pairs_263_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 START, END, SHA = 0x51EB190, 0x51EB7E9, "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 ENTRY = "5entry22Entry$LT$K$C$V$C$A$GT$14or_insert_with17h"
 SOURCE_CONTROLS = ["ctl_threshold", "ctl_little", "ctl_seek", "ctl_direct", "ctl_one_step"]
@@ -128,8 +138,8 @@ def target(data, start=START, end=END):
 def windows():
     out = {}
     for index in ("research/byte-windows.json", "research/data-windows.json"):
-        reg = json.load(open(os.path.join(base.ROOT, index)))
-        for doc in [reg] + [json.load(open(os.path.join(base.ROOT, p))) for p in reg["shards"]]:
+        reg = json.load(open(os.path.join(base.ROOT, index)), object_pairs_hook=_strict_object_pairs_263_2304)
+        for doc in [reg] + [json.load(open(os.path.join(base.ROOT, p)), object_pairs_hook=_strict_object_pairs_263_2304) for p in reg["shards"]]:
             for w in doc.get("windows", []) + doc.get("data_windows", []):
                 if w.get("target") == "node115":
                     out[w["id"]] = w.get("start", w.get("address"))
@@ -366,10 +376,10 @@ def main():
         need(made[0] == read("rebuilt.bin") and made[1] == read("placed.bin"), "fresh build: other body")
         need(all(t.encode() == read(n) for t, n in zip(texts, names)), "fresh build: other records")
         print("build equals rebuilt.bin, placed.bin, records.json, unwind.json and registry-proposal.json")
-    files = read("rebuilt.bin"), read("placed.bin"), json.loads(read("records.json")), json.loads(read("unwind.json"))
+    files = read("rebuilt.bin"), read("placed.bin"), json.loads(read("records.json"), object_pairs_hook=_strict_object_pairs_263_2304), json.loads(read("unwind.json"), object_pairs_hook=_strict_object_pairs_263_2304)
     masked, raw, uc, header = check(img, *files)
     rec = files[2]["records"][0]
-    need(json.loads(read("registry-proposal.json")) == proposal(rec), "registry-proposal.json")
+    need(json.loads(read("registry-proposal.json"), object_pairs_hook=_strict_object_pairs_263_2304) == proposal(rec), "registry-proposal.json")
     print("%#x..%#x %d B: as compiled %d/%d bytes equal outside %d relocation fields; raw %d" % (
         START, END, masked["bytes"], masked["equal_non_relocation_bytes"], masked["non_relocation_bytes"],
         len(rec["relocations"]), masked["raw_equal_bytes"]))
