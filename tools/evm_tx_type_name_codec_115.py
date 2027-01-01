@@ -36,6 +36,16 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _exact_hex_bytes(value, *args, **kwargs):
+    # bytearray(b'\xaa').hex() is 'aa', so a mutable
+    # respelling of the evidence bytes renders as the exact
+    # bytes it does not spell. Evidence bytes are exact.
+    if type(value) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
+    return value.hex(*args, **kwargs)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -1080,7 +1090,7 @@ def dispatch_heads(rows, va):
 
 
 def esc(b):
-    return b.hex() if b else '-'
+    return _exact_hex_bytes(b) if b else '-'
 
 
 def build(data):
