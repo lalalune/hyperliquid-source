@@ -28,6 +28,8 @@ _VERSION = r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*))?"
 
 
 def _banner_pattern(name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     return (
         rf"\ufffd*\s*GNU {re.escape(name)}"
         rf"(?: \(GNU Binutils(?:[ ;][^)]*)?\))? {_VERSION}"
