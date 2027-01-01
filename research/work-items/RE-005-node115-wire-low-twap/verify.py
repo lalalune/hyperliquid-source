@@ -189,7 +189,7 @@ def main():
         print('Rejected 32 kind changes and 32 operand shifts per image in both builds')
         if args.write:
             archive.write_bytes(body)
-            path.write_text(json.dumps(record, indent=2) + '\n')
+            path.write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
         require(body == archive.read_bytes() and record == json.loads(path.read_text()), 'rebuild drift')
     record = json.loads(path.read_text())
     replay(node, archive.read_bytes(), record)
