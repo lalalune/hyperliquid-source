@@ -38,6 +38,18 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _exact_percent(fmt, value):
+    # '%02x' % -1 is '-1' and '%02x' % True is '01', so a
+    # negative or bool field renders as the unsigned field
+    # it does not spell instead of refusing like any other
+    # out-of-range field.
+    values = value if type(value) is tuple else (value,)
+    if any(type(item) is bool or (type(item) is int and item < 0) for item in values):
+        raise ValueError('numeric field is not an exact non-negative integer')
+    return fmt % value
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -1380,7 +1392,7 @@ def run_mutant(img, fn, m, cases):
 def hx(v):
     if type(v) is not int:
         raise ValueError('hx requires exact int v')
-    return '%#x' % v
+    return _exact_percent('%#x', v)
 
 
 def case_row(c):
