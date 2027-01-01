@@ -101,7 +101,7 @@ def save(path,pairs):
         data+=body
         records.append(record)
     (path/'compiler.hex').write_text(data.hex()+'\n')
-    (path/'records.json').write_text(json.dumps(dict(target_sha256=sha,bodies=records),indent=2)+'\n')
+    (path/'records.json').write_text(json.dumps(dict(target_sha256=sha,bodies=records),indent=2, sort_keys=True)+'\n')
 
 
 if __name__=='__main__':
