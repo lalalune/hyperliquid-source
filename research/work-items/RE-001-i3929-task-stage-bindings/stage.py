@@ -124,7 +124,7 @@ def main():
         fields = [dict(x) for x in record["relocations"]]
         fields[i]["destination"] = fields[4-i]["destination"]
         require(place(source, STAGE, fields) != body, "wrong cleanup")
-    for name, data in [("stage.json", (json.dumps(doc, indent=2) + "\n").encode()),
+    for name, data in [("stage.json", (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()),
                        ("stage-placed.bin", body)]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(data)
