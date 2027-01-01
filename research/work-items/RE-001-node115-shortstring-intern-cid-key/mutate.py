@@ -123,9 +123,9 @@ def main():
         print("%-36s %s %s" % (name, "KILLED  " if killed else "SURVIVED", ",".join(failed)))
     summary = {"mutants": len(MUTANTS), "killed_by_expected_tests": len(MUTANTS) - survivors, "survivors": survivors}
     with open(os.path.join(a.outdir, "mutation.json"), "w", newline="\n") as f:
-        json.dump({"summary": summary, "results": results}, f, indent=1)
+        json.dump({"summary": summary, "results": results}, f, indent=1, sort_keys=True)
         f.write("\n")
-    print(json.dumps(summary))
+    print(json.dumps(summary, sort_keys=True))
     sys.exit(1 if survivors else 0)
 
 
