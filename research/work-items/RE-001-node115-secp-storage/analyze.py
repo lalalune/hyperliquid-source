@@ -491,8 +491,8 @@ def main():
                                  'all_256_single_bit_positions': True, 'sha256': digest(boundary_data)}}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     boundary_path.write_bytes(boundary_data)
-    args.output.write_text(json.dumps(result, indent=2) + '\n')
-    print(json.dumps({'output': str(args.output), 'proofs': len(proofs), 'controls': len(controls)}))
+    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+    print(json.dumps({'output': str(args.output), 'proofs': len(proofs), 'controls': len(controls)}, sort_keys=True))
 
 
 if __name__ == '__main__':
