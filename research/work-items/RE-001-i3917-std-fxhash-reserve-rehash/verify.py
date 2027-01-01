@@ -184,7 +184,7 @@ def main(argv=None):
         stored = json.loads((HERE / "records.json").read_text())["records"]
         bodies = [(blob[r["source_offset"]:r["source_offset"] + r["bytes"]], r["operands"]) for r in stored]
     document = report(Image(), bodies)
-    text = json.dumps(document, indent=1) + "\n"
+    text = json.dumps(document, indent=1, sort_keys=True) + "\n"
     blob = b"".join(b for b, _ in bodies)
     if args.write:
         (HERE / "bodies.bin").write_bytes(blob)
