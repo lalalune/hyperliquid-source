@@ -221,18 +221,18 @@ def build(binary,rustc,output):
         _,exe=library(COMPONENT/'lib.rs',output/f'o{opt}',opt)
         p=run([exe],input=result['inputs'].decode())
         need(p.returncode==0 and p.stdout.encode()==result['expected'],'compiled Rust differs')
-        (output/f'output-o{opt}.tsv').write_text(p.stdout)
+        (output/f'output-o{opt}.tsv').write_text(p.stdout, encoding="utf-8")
         profiles[str(opt)]={'rows':result['count'],'match':True,'stdout_sha256':sha(p.stdout.encode())}
     def test(source,folder):
         exe=folder/'smoke-test'
         p=run([rustc,'--edition=2021','--test',source,'-o',exe]);need(p.returncode==0,p.stderr)
         return run([exe])
     p=test(COMPONENT/'lib.rs',output);need(p.returncode==0,p.stdout+p.stderr)
-    (output/'unit-test-output.txt').write_text(p.stdout)
+    (output/'unit-test-output.txt').write_text(p.stdout, encoding="utf-8")
     mutants=[]
     for name,old,new in mutations:
         folder=output/('mutant-'+name);folder.mkdir()
-        changed=folder/'lib.rs';changed.write_text(source.replace(old,new))
+        changed=folder/'lib.rs';changed.write_text(source.replace(old,new), encoding="utf-8")
         (folder/'target-smoke.tsv').write_bytes((COMPONENT/'target-smoke.tsv').read_bytes())
         _,exe=library(changed,folder/'build',3)
         p=run([exe],input=result['inputs'].decode())
@@ -250,7 +250,7 @@ def build(binary,rustc,output):
             'compiled_mutants':mutants,'raw_own_rlib_equal':True,'rlib_sha256':sha(original),
             'source_sha256':sha(source.encode()),'rustc':version,'commands':commands,
             'authorized_offline_python_instruction_evaluation':True,'native_capture_executed':False}
-    (output/'build-result.json').write_text(json.dumps(report,indent=2)+'\n')
+    (output/'build-result.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8")
     return report
 
 
