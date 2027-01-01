@@ -34,8 +34,6 @@ def excerpt(start, end):
 
 def main():
     main_text = excerpt(MAIN_START, MAIN_END)
-    (HERE / "main.txt").write_text(main_text)
-    print(f"wrote main.txt ({len(main_text.splitlines())} lines)")
     frames = subprocess.run(
         ["readelf", "--debug-dump=frames-interp", str(BIN)],
         capture_output=True, text=True, check=True).stdout
@@ -44,7 +42,11 @@ def main():
         m = re.search(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if m and "FDE cie=" in line and int(m.group(1), 16) in FDE_STARTS:
             lines.append(line)
+    if len(lines) != len(FDE_STARTS):
+        raise ValueError("FDE start not found: %d of %d" % (len(lines), len(FDE_STARTS)))
     (HERE / "frames.txt").write_text("\n".join(lines) + "\n")
+    (HERE / "main.txt").write_text(main_text)
+    print(f"wrote main.txt ({len(main_text.splitlines())} lines)")
     print(f"wrote frames.txt ({len(lines)} lines)")
 
 
