@@ -45,7 +45,7 @@ def render_import_plan(ghidra, project_dir, name, binary, log, *, windows):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument('--release', choices=['115'], required=True)
     args = p.parse_args()
     ghidra = locate_ghidra()
