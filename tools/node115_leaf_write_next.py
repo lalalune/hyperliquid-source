@@ -7,6 +7,25 @@ identity, exhibit bytes + strict mnemonic counts, objdump regeneration
 .rela.dyn leaf-handler slots, single-pass E8/E9 direct-entry census,
 disjointness against all prior packets, and MANIFEST hashes.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import os
@@ -91,7 +110,7 @@ def main():
     # Exhibit bytes + strict counts + objdump regeneration.
     for e in rec["exhibits"]:
         name = e["name"]
-        s, en = int(e["range"][0], 16), int(e["range"][1], 16)
+        s, en = _strict_int_base16(e["range"][0]), _strict_int_base16(e["range"][1])
         with open(os.path.join(PACKET, name + ".hex"), "rb") as f:
             raw = f.read()
         check(f"{name} bytes", raw == data[toff(s):toff(en)] and
@@ -151,17 +170,17 @@ def main():
         m = re.match(r"^\s*([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+"
                      r"([0-9a-f]+)", line)
         if m:
-            rela_map[int(m.group(1), 16)] = int(m.group(2), 16)
+            rela_map[_strict_int_base16(m.group(1))] = _strict_int_base16(m.group(2))
     for leaf, info in rec["census"]["leaf_nodes"].items():
-        slot = int(info["rela_slot"], 16)
-        want = int(info["handler"], 16)
+        slot = _strict_int_base16(info["rela_slot"])
+        want = _strict_int_base16(info["handler"])
         check(f"rela slot {leaf}", rela_map.get(slot) == want,
               f"got {rela_map.get(slot)} want {hex(want)}")
 
     # Single-pass E8/E9 census over .text.
     targets = {}
     for leaf, info in rec["census"]["leaf_nodes"].items():
-        targets[leaf] = int(info["handler"], 16)
+        targets[leaf] = _strict_int_base16(info["handler"])
     targets["tls_helper"] = 0x63EF640
     targets["fn_eec10"] = 0x63EEC10
     targets["fn_ed870"] = 0x63ED870
@@ -185,8 +204,8 @@ def main():
                        ("fn_eec10", rec["census"]["fn_eec10_callers"]),
                        ("fn_ed870", rec["census"]["fn_ed870_callers"])]:
         got = found[key]
-        want_e8 = [int(x, 16) for x in entry["E8"]]
-        want_e9 = [int(x, 16) for x in entry["E9"]]
+        want_e8 = [_strict_int_base16(x) for x in entry["E8"]]
+        want_e9 = [_strict_int_base16(x) for x in entry["E9"]]
         check(f"{key} census", got["E8"] == want_e8 and got["E9"] == want_e9,
               f"E8={got['E8']} E9={got['E9']}")
 
@@ -207,7 +226,7 @@ def main():
                 if k == "range" and isinstance(v, list) and len(v) == 2 \
                         and all(isinstance(x, str) and x.startswith("0x")
                                 for x in v):
-                    ranges.append((int(v[0], 16), int(v[1], 16)))
+                    ranges.append((_strict_int_base16(v[0]), _strict_int_base16(v[1])))
                 else:
                     ranges.extend(collect(v, skip))
         elif isinstance(obj, list):
@@ -238,7 +257,7 @@ def main():
                 continue
             seen_slugs.add(slug)
             others.extend(collect(other, None))
-    mine = [(int(e["range"][0], 16), int(e["range"][1], 16))
+    mine = [(_strict_int_base16(e["range"][0]), _strict_int_base16(e["range"][1]))
             for e in rec["exhibits"]]
     overlap = []
     for s, e in mine:
