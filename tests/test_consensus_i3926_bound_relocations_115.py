@@ -99,7 +99,7 @@ class ConsensusBoundRelocationsTest(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=str(work_dir), delete=True, encoding="utf-8"
         ) as tmp:
-            json.dump(bw, tmp)
+            json.dump(bw, tmp, sort_keys=True)
             tmp.flush()
             rel_tmp = Path(tmp.name).resolve().relative_to(ROOT.resolve()).as_posix()
             cov = byte_progress.load_coverage(ROOT, rel_tmp, components)
