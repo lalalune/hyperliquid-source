@@ -608,6 +608,8 @@ def main(argv=None):
     parser.add_argument('--out', type=Path, default=None,
                         help='generate the evidence packet into this dir')
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     data = TARGET.read_bytes()
     if args.verify:
         checked = verify(data)
