@@ -140,7 +140,7 @@ result=dict(target_sha256=m["digest"],source_sha256=sha(source.encode()),command
             frames=fdes,bindings=bindings,source=b.hex(),target=t.hex(),prior=before[1].hex(),
             symbol=name,relocations=r,source_table=table.hex(),target_table=lsda.hex(),
             augmentation=disp.hex(),grow=grow.hex(),source_ops=trace(b),target_ops=trace(t))
-files={"records.json":json.dumps(result,indent=2)+"\n","consumer.hex":b.hex()+"\n"}
+files={"records.json":json.dumps(result,indent=2, sort_keys=True)+"\n","consumer.hex":b.hex()+"\n"}
 for f,data in files.items():
     if sys.argv[1:]==["--emit"]:
         (here/f).write_text(data)
