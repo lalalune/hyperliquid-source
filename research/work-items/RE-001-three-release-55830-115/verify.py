@@ -143,7 +143,7 @@ def main():
         fail(f"relocation census mismatch: {stored}")
     # 7. records.json is semantic-only
     records = json.loads((PACKET / "records.json").read_text())
-    blob = json.dumps(records)
+    blob = json.dumps(records, sort_keys=True)
     for banned in ("mnemonic", "instruction"):
         if banned in blob:
             fail(f"records.json contains banned token: {banned}")
