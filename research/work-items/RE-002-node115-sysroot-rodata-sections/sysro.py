@@ -147,7 +147,7 @@ def render():
         evidence=REL + "/records.json") for f in new]
     records = dict(target=dict(path="artifacts/node/115/hl-node", sha256=SHA), summary=summary, data=new, already_registered=same)
     return (json.dumps(records, indent=1, sort_keys=True) + NL,
-            json.dumps(dict(schema_version=1, windows=[], data_windows=windows), indent=1) + NL, NL.join(log) + NL)
+            json.dumps(dict(schema_version=1, windows=[], data_windows=windows), indent=1, sort_keys=True) + NL, NL.join(log) + NL)
 
 
 def main():
