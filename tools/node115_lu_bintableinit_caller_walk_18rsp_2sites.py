@@ -5,6 +5,25 @@ Byte reads only; the node binary is never executed. Exit 0 iff every
 check passes. Run from the worktree root or anywhere (ROOT is derived
 from this file: tools/ sits one level below the worktree root).
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import bisect
 import glob
 import hashlib
@@ -275,7 +294,7 @@ def _parse_line_full(l):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % l)
-    addr = _va(int(addr_text, 16), "instruction address")
+    addr = _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % l)
     return addr, mnemonic, operands or "", len(byte_text.split(" "))
@@ -313,7 +332,7 @@ def _strict_tuples(lines):
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
-            addr = _va(int(cont.group(1), 16), "continuation address")
+            addr = _va(_strict_int_base16(cont.group(1)), "continuation address")
             nbytes = len(line.split("\t")[1].strip().split(" "))
             if expect is None or addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
@@ -497,7 +516,7 @@ def num(v):
         text = v.strip()
         if re.fullmatch(r"0x[0-9a-fA-F]+", text) \
                 or re.fullmatch(r"[0-9a-fA-F]+", text):
-            return _int(int(text, 16), "range bound", 0, _U64)
+            return _int(_strict_int_base16(text), "range bound", 0, _U64)
     raise ValueError("bad num %r" % (v,))
 
 
@@ -513,7 +532,7 @@ def jump_target(o):
     target = o.split(" ", 1)[0] if o else ""
     if not re.fullmatch(r"[0-9a-f]+", target):
         raise ValueError("jump target is not direct exact: %r" % (o,))
-    return _va(int(target, 16), "jump target")
+    return _va(_strict_int_base16(target), "jump target")
 
 
 def call_target(addr, data):
@@ -668,7 +687,7 @@ def _claimed_range(value):
     if type(value) is str:
         match = _RANGE_RE.match(value)
         if match:
-            lo, hi = int(match.group(1), 16), int(match.group(2), 16)
+            lo, hi = _strict_int_base16(match.group(1)), _strict_int_base16(match.group(2))
             if match.group(3) is not None \
                     and match.group(3) != str(hi - lo):
                 raise ValueError("range byte count is not exact: %r"
