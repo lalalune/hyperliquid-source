@@ -43,7 +43,10 @@ def load_fdes(frames_path):
         for line in f:
             m = pat.match(line)
             if m:
-                fdes[int(m.group(1), 16)] = int(m.group(2), 16)
+                start = int(m.group(1), 16)
+                if start in fdes:
+                    raise ValueError('duplicate FDE start %#x' % start)
+                fdes[start] = int(m.group(2), 16)
     return fdes
 
 
