@@ -231,7 +231,7 @@ def run(registry_path: Path):
     for w in vault_ws:
         frozen[w['id']] = {r['offset']: dests[ROLE.get(SLOT_SYMBOLS[(w['id'], r['offset'])][1], 'location')]
                            for r in rel_rows(w)}
-    frozen_digest = sha(json.dumps({k: sorted(v.items()) for k, v in frozen.items()}).encode())
+    frozen_digest = sha(json.dumps({k: sorted(v.items()) for k, v in frozen.items()}, sort_keys=True).encode())
     hb = img.body(dests['indexmap_hash'], dests['indexmap_hash'] + 363)
     hash_alts = sorted(w['start'] for w in held if w['end'] - w['start'] == len(hb) and w['start'] != dests['indexmap_hash']
                        and sum(x != y for x, y in zip(img.body(w['start'], w['end']), hb)) <= 4)
@@ -355,7 +355,7 @@ def main() -> None:
     if a.recompile:
         recompile()
     placed, comp = run(a.registry)
-    blob = (json.dumps(comp, indent=2) + '\n').encode()
+    blob = (json.dumps(comp, indent=2, sort_keys=True) + '\n').encode()
     s = comp['summary']
     print(f"sub-account lookups: {s['raw_equal_windows']}/{s['windows']} raw-equal, "
           f"{s['placed_raw_equal_bytes']}/{s['bytes']} B (was {s['prior_raw_equal_bytes']}), "
