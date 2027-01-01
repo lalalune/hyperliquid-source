@@ -175,6 +175,8 @@ def inspect(directory, image, frames):
 
 
 def build_delta(records, bodies_sha, census_sha):
+    if not records:
+        raise ValueError('empty records')
     packet = "research/work-items/" + HERE.name + "/"
     src, doc = packet + "bodies.bin", packet + "census.json"
     windows = []
