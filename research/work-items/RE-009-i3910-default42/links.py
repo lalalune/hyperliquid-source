@@ -14,7 +14,7 @@ EXPECTED = json.loads((OLD / "link.json").read_bytes())
 
 def observed(folder):
     root = Path(folder) / "release"
-    inputs = list((root / "deps").glob("revm_bytecode_default_probe-*.uses-*.uses.*-cgu.0.rcgu.o.rcgu.o"))
+    inputs = list(sorted((root / "deps").glob("revm_bytecode_default_probe-*.uses-*.uses.*-cgu.0.rcgu.o.rcgu.o")))
     require(len(inputs) == 1 and inputs[0].read_bytes() == (OLD / "compiler.bin").read_bytes(),
             "probe object changed")
     raw = (root / "revm_bytecode_default_probe").read_bytes()
