@@ -290,7 +290,7 @@ def main():
         blob += body
     record = dict(target_sha256=SHA, windows=records, got=slots,
                   literals={s: v.decode() for s, v in sorted(literals.items())})
-    evidence = (json.dumps(record, indent=2) + "\n").encode()
+    evidence = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode()
     pins = json.loads((ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
     windows = json.loads((ROOT / "research/byte-windows/fp-risk.json").read_text())["windows"]
     for file, value in [("records.json", evidence), ("bodies.bin", blob)]:
