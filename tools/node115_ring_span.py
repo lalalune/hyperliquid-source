@@ -366,6 +366,8 @@ def scan_direct(data, text, target):
     Returned sites are syntactic candidates until instruction context is checked.
     mmap.find avoids allocating an additional full copy of .text or the ELF.
     """
+    if target is not None and type(target) is not str:
+        raise TypeError('text field is not exact text')
     rows = []
     first, end = text['offset'], text['offset'] + text['size']
     for opcode in (0xe8, 0xe9):
