@@ -313,6 +313,8 @@ def second_record_fields(header, string_copy):
     from the collect result header's three words plus the boxed
     format-string copy: (cap, buffer, count, 0x30, copy, 0x30).
     """
+    if type(header) in (str, bytes, bytearray, dict, set, frozenset):
+        raise TypeError('record is not an exact pair of fields')
     capacity, buffer, count = header
     return (capacity, buffer, count, 0x30, string_copy, 0x30)
 
