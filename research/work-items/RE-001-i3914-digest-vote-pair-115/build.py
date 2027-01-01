@@ -105,7 +105,7 @@ def compile_case(iterators=(), array=False, revised=False, digest_first=False):
         subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline", "-q"],
                        cwd=cwd, env=env, check=True)
         trees, functions = set(), []
-        for path in (out / "release/deps").glob("signature_pair_probe*.o"):
+        for path in sorted((out / "release/deps").glob("signature_pair_probe*.o")):
             obj = ELFFile(io.BytesIO(path.read_bytes()))
             syms = obj.get_section_by_name(".symtab")
             for sym in syms.iter_symbols():
@@ -142,7 +142,7 @@ def compile_case(iterators=(), array=False, revised=False, digest_first=False):
             raise ValueError("tree iterator specializations")
         result, = functions
         if iterators and not array and not revised:
-            searches, clones = helper_sections((out / "release/deps").glob("signature_pair_probe*.o"), result[1])
+            searches, clones = helper_sections(sorted((out / "release/deps").glob("signature_pair_probe*.o")), result[1])
             result = (*result, searches, clones)
         return result, sorted(trees)
 
