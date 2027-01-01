@@ -51,7 +51,7 @@ class Target:
 
 def owners():
     with (PACKET / 'type-owners.tsv').open() as fh:
-        return {r['type']: r['owner'].split(':', 1)[1] for r in csv.DictReader(fh, delimiter='\t') if r['basis'] == 'file'}
+        return {r['type']: r['owner'].split(':', 1)[1] for r in csv.DictReader(fh, delimiter='\t', strict=True) if r['basis'] == 'file'}
 
 
 def claim(texts, types, paths):
@@ -96,10 +96,10 @@ def main():
     if args.write:
         new = {r[0]: r for r in select(t, types)}
         if TABLE.is_file():
-            new.update((r[0], r) for r in csv.reader(TABLE.read_text().splitlines()[1:], delimiter='\t'))
+            new.update((r[0], r) for r in csv.reader(TABLE.read_text().splitlines()[1:], delimiter='\t', strict=True))
         TABLE.write_text(''.join('\t'.join(r) + '\n' for r in (FIELDS, *sorted(new.values(), key=lambda r: int(r[0], 16)))))
     with TABLE.open() as fh:
-        rows = list(csv.DictReader(fh, delimiter='\t'))
+        rows = list(csv.DictReader(fh, delimiter='\t', strict=True))
     if not args.write:
         check(t, types, rows)
     count = collections.defaultdict(lambda: [0, 0])
