@@ -30,7 +30,7 @@ class EvmLendingPosition38e5d00Test(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
         actual = sorted(
             str(p.relative_to(PKT))
-            for p in PKT.rglob("*")
+            for p in sorted(PKT.rglob("*"))
             if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
         )
         self.assertEqual(sorted(listed), actual)
