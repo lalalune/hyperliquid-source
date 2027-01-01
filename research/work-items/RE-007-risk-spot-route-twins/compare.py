@@ -309,7 +309,7 @@ def main(root):
         rec["path"] = f"route{prefix}.bin"
         export(rec["path"], body)
         data["windows"].append(rec)
-    export("records.json", (json.dumps(data, indent=2, default=bytes.hex)+"\n").encode())
+    export("records.json", (json.dumps(data, indent=2, default=bytes.hex, sort_keys=True)+"\n").encode())
 
 
 if __name__ == "__main__":
