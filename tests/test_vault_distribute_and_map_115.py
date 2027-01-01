@@ -107,13 +107,13 @@ class VaultDistributeAndMapNode115Tests(unittest.TestCase):
             self.assertEqual(got, want)
 
         # Negative control 1: corrupt FDE digest.
-        bad_fde = json.loads(json.dumps(self.evidence))
+        bad_fde = json.loads(json.dumps(self.evidence, sort_keys=True))
         bad_fde["anchored_slices"][2]["sha256"] = "0" * 64
         with self.assertRaises(AssertionError):
             _verify_evidence(self.data, self.secs, self.relas, bad_fde)
 
         # Negative control 2: corrupt panic location line.
-        bad_loc = json.loads(json.dumps(self.evidence))
+        bad_loc = json.loads(json.dumps(self.evidence, sort_keys=True))
         bad_loc["vault_panic_locations"][2]["line"] += 1
         with self.assertRaises(AssertionError):
             _verify_evidence(self.data, self.secs, self.relas, bad_loc)
