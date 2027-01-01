@@ -67,7 +67,7 @@ def expected(image):
 def compiled(image, folder, want):
     """The same table from the compiled functions; equal copies of a function must agree."""
     out = {}
-    for path in sorted(p for p in Path(folder).rglob('*.o') if 'no-opt' not in p.name):
+    for path in sorted(p for p in sorted(Path(folder).rglob('*.o')) if 'no-opt' not in p.name):
         raw = path.read_bytes()
         if raw[:4] != b'\x7fELF' or struct.unpack_from('<HH', raw, 16) != (1, 62):
             continue
