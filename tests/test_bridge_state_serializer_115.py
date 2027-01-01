@@ -256,7 +256,7 @@ class Evidence(unittest.TestCase):
             names.add(name)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         self.assertNotIn('MANIFEST.sha256', names)
-        self.assertEqual(names, {p.name for p in PACKET.iterdir() if p.name != 'MANIFEST.sha256'})
+        self.assertEqual(names, {p.name for p in sorted(PACKET.iterdir()) if p.name != 'MANIFEST.sha256'})
 
 
 
