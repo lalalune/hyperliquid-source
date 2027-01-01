@@ -124,6 +124,8 @@ def resolve_target_binary() -> Path:
 
 
 def read_va_bytes(data: bytes, secs: dict, va: int, length: int) -> bytes:
+    if length < 0:
+        raise ValueError(f'negative read length {length} at VA 0x{va:x}')
     for s in secs.values():
         if s["address"] <= va and va + length <= s["address"] + s["size"]:
             off = s["offset"] + (va - s["address"])
