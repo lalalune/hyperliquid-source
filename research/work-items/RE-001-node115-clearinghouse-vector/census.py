@@ -29,6 +29,8 @@ def build_delta(records, bodies_sha, census_sha):
             raise ValueError('wrong extent or source')
         if not r['comparison']['relocation_qualified'] or len(r['relocations']) != fields:
             raise ValueError('wrong comparison')
+        if len(r['target_body_sha256']) != 64 or any(c not in '0123456789abcdef' for c in r['target_body_sha256']):
+            raise ValueError('malformed sha256')
         profile = '16 CGUs, import limit 45'
         windows.append(dict(
             id=WINDOW_PREFIX+f'{va:x}', component='foundation' if i==0 else 'abci', target='node115', dependency=owner,
