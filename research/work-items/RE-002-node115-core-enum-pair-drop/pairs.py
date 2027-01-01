@@ -104,7 +104,7 @@ def build(obj):
         o, size, _ = layout[kind]
         rec.update(source_body_sha256=sha(bodies[o:o + size]), target_body_sha256=sha(n.code(a, size)), relocations=relocs[kind])
         records.append(rec)
-    (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=TARGET, bodies_sha256=sha(bodies), records=records, rejected=rejected), indent=1) + chr(10))
+    (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=TARGET, bodies_sha256=sha(bodies), records=records, rejected=rejected), indent=1, sort_keys=True) + chr(10))
     shard = []
     for i, r in enumerate(records):
         label = ('core::ptr::drop_in_place of a two-variant enum whose niche byte at +0x10 marks the second variant (value 2): '
@@ -117,7 +117,7 @@ def build(obj):
                           source_kind=kind, boundary_basis='Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section',
                           evidence=PKT + '/records.json',
                           relocations=dict(path=PKT + '/records.json', pointer=['records', i, 'relocations'])))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=shard), indent=1) + chr(10))
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=shard), indent=1, sort_keys=True) + chr(10))
 
 
 def verify():
