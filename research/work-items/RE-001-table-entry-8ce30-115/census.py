@@ -45,7 +45,10 @@ def exec_segment(data):
         off = e_phoff + i * e_phentsize
         (p_type, p_flags, p_offset, p_vaddr, _p_paddr, p_filesz,
          _p_memsz, _p_align) = struct.unpack_from("<IIQQQQQQ", data, off)
-        if p_type == 1 and p_flags & 1:
+        # PF_X alone also matched an execute-only segment; the
+        # docstring promises the readable+executable LOAD, and the
+        # scan that follows reads its bytes.
+        if p_type == 1 and (p_flags & 5) == 5:
             return p_offset, p_vaddr, p_filesz
     raise SystemExit("no executable LOAD segment")
 
