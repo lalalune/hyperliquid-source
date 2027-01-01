@@ -41,7 +41,7 @@ def digest(data):
 
 
 def norm(insns):
-    return [re.sub(r"0x[0-9a-f]{4,}", "ADDR", "%s %s" % (i.mnemonic, i.op_str)).strip() for i in insns]
+    return [re.sub(r"0[xX][0-9a-fA-F]{4,}", "ADDR", "%s %s" % (i.mnemonic, i.op_str)).strip() for i in insns]
 
 
 def target_facts(image):
