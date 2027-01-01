@@ -95,7 +95,7 @@ def main():
                 lines.append(f"0x{va:x}\t{kind}\t0x{s:x}\t0x{e:x}")
             (Path(__file__).parent / fname).write_text(
                 "\n".join(lines) + "\n")
-    print(json.dumps(result))
+    print(json.dumps(result, sort_keys=True))
 
 
 if __name__ == "__main__":
