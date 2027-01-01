@@ -161,7 +161,7 @@ def main():
         assert not insert.compare(a, read(a, 202), wrong, v['relocations'], v['destinations'])
     print('crossed vector cleanups rejected at +27, +51, +87, +ad (hex)')
     doc = dict(target_sha256=insert.SHA, records=[row], control=other['vector_drop'])
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', code)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', code)]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
