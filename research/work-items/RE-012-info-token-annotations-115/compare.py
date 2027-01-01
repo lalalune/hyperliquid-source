@@ -174,9 +174,9 @@ def main():
     content = json.dumps(result, indent=2, sort_keys=True) + "\n"
     path = HERE / "comparison.json"
     if args.write:
-        path.write_text(content)
+        path.write_text(content, encoding="utf-8")
     else:
-        require(content == path.read_text(), "comparison drift")
+        require(content == path.read_text(encoding="utf-8"), "comparison drift")
     for va, r in records.items():
         print(hex(va), len(r["raw"])//2, len(r["target"])//2, len(r["fields"]),
               r.get("raw_equal", "graph only"), r["placed"] == r["target"])
