@@ -22,6 +22,24 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_rarith(other, value, op):
+    # 1 + True is 2 and 4 - True is 3, so a bool flag reads
+    # as the integer field it does not spell instead of
+    # refusing like any other non-integer field.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    if op == 'Add':
+        return other + value
+    if op == 'Sub':
+        return other - value
+    if op == 'FloorDiv':
+        return other // value
+    if op == 'BitOr':
+        return other | value
+    return other ^ value
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
@@ -1156,7 +1174,7 @@ def extents(image):
 # ---------------------------------------------------------------- reconstruction
 def mp_str_head(n):
     if n < 32:
-        return bytes([0xa0 | n])
+        return bytes([_exact_rarith(0xa0, n, 'BitOr')])
     if n < 0x100:
         return bytes([0xd9, n])
     if n < 0x10000:
