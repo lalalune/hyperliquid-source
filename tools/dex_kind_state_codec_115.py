@@ -31,6 +31,19 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _exact_membership_container(key, container, op):
+    # 'a' in 'ab' is a substring test and 'a' in {'a': 1}
+    # is a key test, so a text or record spelling reads as
+    # the row collection it does not hold instead of
+    # refusing like any other non-record.
+    if type(container) in (str, bytes, bytearray, dict):
+        raise TypeError('record is not a list of rows')
+    if op == 'In':
+        return key in container
+    return key not in container
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -167,7 +180,7 @@ GROUP1 = {0: 'add', 1: 'or', 2: 'adc', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7
 
 def decode(image, va):
     """Decode one instruction of the supported subset; raise Reject otherwise."""
-    if va in image.cache:
+    if _exact_membership_container(va, image.cache, 'In'):
         return image.cache[va]
     raw = image.read(va, 16)
     i = 0
