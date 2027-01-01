@@ -125,7 +125,7 @@ def runner(path):
                 field['constant'] = part(table[sshndx])[svalue:svalue + width].hex()
             fields.append(field)
         if any(f['symbol'] == 'duration_from_seconds' for f in fields):
-            found.append((part(section)[value:value + size], sorted(fields, key=lambda f: f['offset'])))
+            found.append((part(section)[value:value + size], sorted(fields, key=lambda f: (f['offset'], f['width'], f['kind'], f['addend'], str(f['symbol'])))))
     require(len(found) <= 1, f'{path.name}: {len(found)} candidate runners')
     return found[0] if found else None
 
