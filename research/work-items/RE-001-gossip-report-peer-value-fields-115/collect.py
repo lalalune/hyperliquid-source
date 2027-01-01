@@ -30,7 +30,7 @@ def obligations(im,only=None):
  if only is not None:require(sum(p['name']==only for p in scope['pins']+scope['data_pins'])==1,'unknown obligation')
  for p in scope['pins']+scope['data_pins']:
   if only is not None and p['name']!=only:continue
-  want=bytes.fromhex(p['bytes']);require(im.read(int(p['va'],16),len(want))==want,'changed obligation: '+p['name'])
+  want=bytes.fromhex(p['bytes']);require(want,'empty obligation: '+p['name']);require(im.read(int(p['va'],16),len(want))==want,'changed obligation: '+p['name'])
  return scope
 
 def native_rows(text,join_lock=False):
