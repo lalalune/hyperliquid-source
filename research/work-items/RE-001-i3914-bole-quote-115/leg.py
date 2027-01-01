@@ -128,6 +128,6 @@ if __name__ == "__main__":
     if args.deps:
         records = extract(args.deps, settlement=True)
         if args.write:
-            RECORD.write_text(json.dumps(records, indent=2) + "\n")
+            RECORD.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
         require(json.loads(RECORD.read_text()) == records, "settlement records")
     compare(image, json.loads(RECORD.read_text()))
