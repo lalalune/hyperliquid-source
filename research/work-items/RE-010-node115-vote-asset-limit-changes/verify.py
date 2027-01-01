@@ -592,7 +592,7 @@ def main():
             for e in models[-1]['fields']:
                 if e['kind'] in (2, 4, 9, 41, 42) and not {'data', 'table', 'object'} & set(e) and e['target'] != 'relaxed':
                     referents[e['symbol'], e['target']] = basis(node, b, e['symbol'], e['target'])
-        doc = json.dumps(dict(target_sha256=SHA, models=models, referents=[dict(symbol=a, target=t, basis=v) for (a, t), v in sorted(referents.items())]), indent=1) + '\n'
+        doc = json.dumps(dict(target_sha256=SHA, models=models, referents=[dict(symbol=a, target=t, basis=v) for (a, t), v in sorted(referents.items())]), indent=1, sort_keys=True) + '\n'
         if '--write' in sys.argv:
             (HERE / 'records.json').write_text(doc)
             (HERE / 'bodies.bin').write_bytes(blob)
@@ -606,7 +606,7 @@ def main():
     if '--controls' in sys.argv or '--check' in sys.argv:
         controls(node)
     if '--windows' in sys.argv:
-        shard().write_text(json.dumps(dict(schema_version=1, windows=windows(rec)), indent=1) + '\n')
+        shard().write_text(json.dumps(dict(schema_version=1, windows=windows(rec)), indent=1, sort_keys=True) + '\n')
     if '--check' in sys.argv:
         need(json.loads(shard().read_text())['windows'] == windows(rec), 'registry windows differ from the records')
         print('registry windows', len(rec['models']))
