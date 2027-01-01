@@ -16,6 +16,8 @@ CASES = {START: SIZE}
 
 
 def build_delta(records, bodies_sha, census_sha):
+    for digest in (bodies_sha, census_sha):
+        assert isinstance(digest, str) and len(digest) == 64 and all(c in '0123456789abcdef' for c in digest), 'bad evidence hash'
     r, = records
     code, evidence = [str(PACKET / f) for f in ('bodies.bin', 'census.json')]
     assert r['comparison']['relocation_qualified'] and (r['start'], r['end']) == (START, START+SIZE)
