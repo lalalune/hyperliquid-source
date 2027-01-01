@@ -1,0 +1,66 @@
+import sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import re8_quorum_count115  # noqa: E402
+import ripemd160_precompile_115  # noqa: E402
+import risk_position_update115  # noqa: E402
+import staking_admission_gate115  # noqa: E402
+import staking_listed_set115  # noqa: E402
+MODULES = [re8_quorum_count115, ripemd160_precompile_115, risk_position_update115, staking_admission_gate115, staking_listed_set115]
+class FakeMemory:
+    def __init__(self): self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count): self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0) for i in range(count)), "little")
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, bytes([0x90]))
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+def machine(mod, k=None, zmm=None):
+    m = mod.Machine.__new__(mod.Machine)
+    m.regs = [0] * 16; m.xmm = [0] * 32; m.zmm = [0] * 32; m.k = [0] * 8
+    m.memory = FakeMemory(); m.intercepts = {}
+    m.cf = m.zf = m.sf = m.of = m.pf = m.af = False
+    for i, v in (zmm or {}).items():
+        m.zmm[i] = v; m.xmm[i] = v & ((1 << 128) - 1)
+    for i, v in (k or {}).items(): m.k[i] = v
+    return m
+KVALS = [0, 0xFFFF, 0xA5A5, 0x1234, 0x8001, 0x00FF, 0xFF00, 0xFFFFFFFFA5A5, 0xBEEF, 1, 1 << 15, 0xFFFF0000]
+OLD = (1 << 512) - 1
+def expected(kv):
+    return sum(0xFFFF << (16 * lane) for lane in range(16) if kv >> lane & 1)
+class MaskSrc256DestAbove15(unittest.TestCase):
+    def test_decode(self):
+        for mod in MODULES:
+            with self.subTest(module=mod.__name__):
+                for raw, a, b in [([98, 226, 254, 40, 40, 202], 17, 2), ([98, 98, 254, 40, 40, 255], 31, 7), ([98, 98, 254, 40, 40, 205], 25, 5), ([98, 226, 254, 40, 40, 192], 16, 0), ([98, 98, 254, 40, 40, 193], 24, 1), ([98, 162, 254, 40, 40, 202], 17, 2), ([98, 194, 254, 40, 40, 202], 17, 2), ([98, 226, 254, 40, 40, 226], 20, 2)]:
+                    r = dec(mod, raw)
+                    self.assertEqual((r.op, r.a, r.b, r.width, r.cc, r.size), ("vpmovm2w", ("x", a), ("k", b), 32, None, 6))
+                base = [98, 226, 254, 40, 40, 202]
+                bad = []
+                for idx, val in [(1, 242), (1, 225), (1, 227), (1, 230), (2, 126), (2, 252), (2, 253), (2, 255), (2, 246), (2, 250), (3, 8), (3, 72), (3, 104), (3, 41), (3, 168), (3, 56), (3, 32), (4, 41), (4, 39), (5, 10), (5, 138)]:
+                    bb = list(base); bb[idx] = val; bad.append(bb)
+                bad.append([0x66] + base); bad.append([0x48] + base)
+                for raw in bad:
+                    with self.assertRaises(Exception): dec(mod, raw)
+    def test_execute(self):
+        for mod in MODULES:
+            with self.subTest(module=mod.__name__):
+                for kv in KVALS:
+                    m = machine(mod, zmm={31: OLD}, k={7: kv})
+                    m.step(dec(mod, [0x62, 0x62, 0xFE, 0x28, 0x28, 0xFF]))
+                    self.assertEqual(m.zmm[31], expected(kv), hex(kv))
+                    self.assertEqual(m.xmm[31], expected(kv) & ((1 << 128) - 1), hex(kv))
+                m = machine(mod, zmm={17: OLD}, k={2: 0xA5C3F00F})
+                m.step(dec(mod, [98, 226, 254, 40, 40, 202]))
+                self.assertEqual(m.zmm[17], expected(0xA5C3F00F))
+                self.assertEqual(m.xmm[17], expected(0xA5C3F00F) & ((1 << 128) - 1))
+                # lone top mask bit fills only word 15, rest zeroed incl above 256
+                m = machine(mod, zmm={17: OLD}, k={2: 1 << 15})
+                m.step(dec(mod, [98, 226, 254, 40, 40, 202]))
+                self.assertEqual(m.zmm[17], 0xFFFF << (16 * 15))
+                # mask bits above 15 ignored
+                m = machine(mod, zmm={17: OLD}, k={2: 0xFFFFFFFFFFFF0000})
+                m.step(dec(mod, [98, 226, 254, 40, 40, 202]))
+                self.assertEqual(m.zmm[17], 0)
+if __name__ == "__main__": unittest.main()
