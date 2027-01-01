@@ -28,8 +28,8 @@ def main():
     path = ROOT / SHARD
     shard = json.loads(path.read_text())
     shard["windows"].append(row)
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
-    index.write_text(json.dumps(after, separators=(",", ":"), ensure_ascii=False) + "\n")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n")
+    index.write_text(json.dumps(after, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
