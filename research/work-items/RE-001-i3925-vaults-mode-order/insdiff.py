@@ -17,7 +17,7 @@ def norm(lines):
 D=["objdump","-d","-M","intel","--no-show-raw-insn"]
 t=norm(subprocess.run(D+[f"--start-address={a:#x}",f"--stop-address={a+n:#x}","artifacts/node/115/hl-node"],capture_output=True,text=True).stdout.splitlines())
 best=None
-for p in glob.glob(d+"/*.rcgu.o"):
+for p in sorted(glob.glob(d+"/*.rcgu.o")):
     if not os.path.exists(p[:-1]+"thin-lto-after-pm.bc"): continue
     for l in subprocess.run(["readelf","-sW",p],capture_output=True,text=True).stdout.splitlines():
         f=l.split()
