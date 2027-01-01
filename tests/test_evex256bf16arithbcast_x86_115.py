@@ -150,3 +150,14 @@ class Evex256bf16arithbcastTests(unittest.TestCase):
                 xmm3=(lanes(2, *([0x4080] * n))) & ((1 << 128) - 1))
         got = m.zmm[1] if 1 == 2 else m.ymm[1] if 1 == 1 else m.xmm[1]
         self.assertEqual(got, lanes(2, *([0x40C0] * n)))
+
+    def test_broadcast_bf16_at_heap_end(self):
+        n = 32 // 2
+        machine = x86_115.Machine(None)
+        end = HEAP + x86_115.HEAP_SIZE
+        machine.regs[0] = end - 2
+        machine.memory.write(end - 2, 2, 0x4000)
+        machine.ymm = {2: lanes(2, *([0x3F80] * n))}
+        raw = evexb(1, 1, 0, 2, 0x58, 1, ll=1, ext=1)
+        machine.step(x86_115.decode(window(raw), 0))
+        self.assertEqual(machine.ymm[1], lanes(2, *([0x4040] * n)))
