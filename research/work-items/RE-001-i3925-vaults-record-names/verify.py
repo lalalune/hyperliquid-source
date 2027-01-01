@@ -159,7 +159,7 @@ def verify(build):
                             placed=digest(placed), unlinked_equal=sum(x == y for x, y in zip(raw, target)),
                             bindings=[[off, kind, hex(dest)] for off, kind, dest in specs]))
         print(hex(va), NAMES[n], n, "bytes equal,", len(specs), "shifted operands rejected")
-    return json.dumps(dict(target=SHA, windows=records), indent=2) + "\n"
+    return json.dumps(dict(target=SHA, windows=records), indent=2, sort_keys=True) + "\n"
 
 
 if __name__ == "__main__":
