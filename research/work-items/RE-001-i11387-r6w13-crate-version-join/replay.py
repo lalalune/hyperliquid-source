@@ -290,7 +290,7 @@ def main():
         # reported too; every value derived from them must still be identical.
         LOCK='src/hl-node/Cargo.lock'
         def unlock(d):
-            d=json.loads(json.dumps(d)); d.pop('inputs')
+            d=json.loads(json.dumps(d, sort_keys=True)); d.pop('inputs')
             for row in d['rows']:row.pop('hl_node_lock_versions');row.pop('lock_assessment')
             return d
         recorded=json.loads(out.read_bytes())
