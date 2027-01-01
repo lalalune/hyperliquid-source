@@ -478,12 +478,12 @@ def main():
         rows, called, read = build(node)
         for path, part in (('functions.tsv', rows), ('callees.tsv', called), ('data.tsv', read)):
             (HERE / path).write_text(table(part))
-        (HERE / 'summary.json').write_text(json.dumps(summary(rows, called, read), indent=1) + '\n')
+        (HERE / 'summary.json').write_text(json.dumps(summary(rows, called, read), indent=1, sort_keys=True) + '\n')
         print((HERE / 'summary.json').read_text())
         return None
     stored = load('functions.tsv')
     problems = check(node, stored)
-    made = json.loads(json.dumps(summary(stored, load('callees.tsv'), load('data.tsv'))))
+    made = json.loads(json.dumps(summary(stored, load('callees.tsv'), load('data.tsv')), sort_keys=True))
     if made != json.loads((HERE / 'summary.json').read_text()):
         problems.append('summary.json is not the sum of the tables')
     print(len(stored), 'functions,', len(problems), 'problems')
