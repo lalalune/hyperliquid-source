@@ -51,6 +51,25 @@ attributable to one slot by static evidence and are outside this
 packet's question, exactly as the callers' callers were outside
 the previous packet's.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import bisect
 import hashlib
@@ -540,7 +559,7 @@ def analyze(data):
             dispatch = [u for u in uses
                         if u['kind'] == 'mem_through'
                         and u['reads_stored_pointer']
-                        and stream[index[int(u['site'], 16)]].mnemonic
+                        and stream[index[_strict_int_base16(u['site'])]].mnemonic
                         == 'call']
             if dispatch and any(u['kind'] == 'store_value'
                                 for u in uses):
@@ -605,14 +624,14 @@ def analyze(data):
             dynsym_hits += 1
 
     # One level up, counts only, for the reader bodies.
-    reader_starts = sorted({int(r['body']['start'], 16)
+    reader_starts = sorted({_strict_int_base16(r['body']['start'])
                             for e in entries for r in e['readers']})
     up_counts = raw_direct_counts(data, secs, set(reader_starts))
     up_addends = {s: sum(1 for r in rels_dyn if r['addend'] == s)
                   for s in reader_starts}
     for e in entries:
         for r in e['readers']:
-            s = int(r['body']['start'], 16)
+            s = _strict_int_base16(r['body']['start'])
             r['direct_callers'] = up_counts[s]
             r['relocation_addends'] = up_addends[s]
 
@@ -758,8 +777,8 @@ def analyze(data):
 def frames_lines(data, records):
     secs = sections(data)
     _, fdes = eh_frame_records(data, secs)
-    wanted = {int(e['body']['start'], 16) for e in records['stored']}
-    wanted |= {int(r['body']['start'], 16)
+    wanted = {_strict_int_base16(e['body']['start']) for e in records['stored']}
+    wanted |= {_strict_int_base16(r['body']['start'])
                for e in records['stored'] for r in e['readers']}
     frame_sec = next(s for s in secs if s['name'] == '.eh_frame')
     lines = []
