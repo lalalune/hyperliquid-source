@@ -12,7 +12,20 @@ ROOT = "alt_state_decode::"
 
 
 def clean(s):
-    s = re.sub(r"//[^\n]*", "", s); out = []; i = 0
+    kept = []; i = 0
+    while i < len(s):
+        if s.startswith("//", i):
+            j = s.find("\n", i); i = len(s) if j < 0 else j
+        elif s[i] == '"':
+            j = i + 1
+            while j < len(s):
+                if s[j] == "\\": j += 2; continue
+                if s[j] == '"': break
+                j += 1
+            kept.append(s[i:j + 1]); i = j + 1
+        else:
+            kept.append(s[i]); i += 1
+    s = "".join(kept); out = []; i = 0
     while i < len(s):
         if s.startswith("\x23[", i) or s.startswith("\x23![", i):
             d = 0; i = s.index("[", i)
