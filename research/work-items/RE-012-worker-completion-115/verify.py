@@ -68,7 +68,7 @@ def verify_manifest(root=ROOT):
     packet = regular_path(root, PACKET_REL, directory=True)
     def walk(path):
         with os.scandir(path) as entries:
-            names = list(entries)
+            names = sorted(entries, key=lambda entry: entry.name)
         for entry in names:
             p = Path(entry.path)
             relative = p.relative_to(packet).as_posix()
