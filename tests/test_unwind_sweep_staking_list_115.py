@@ -18,7 +18,7 @@ class UnwindSweepStakingList115(unittest.TestCase):
 
     def test_manifest(self):
         listed = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
-        self.assertEqual(set(listed), {p.name for p in PACKET.iterdir() if p.is_file()} - {"MANIFEST.sha256"})
+        self.assertEqual(set(listed), {p.name for p in sorted(PACKET.iterdir()) if p.is_file()} - {"MANIFEST.sha256"})
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
