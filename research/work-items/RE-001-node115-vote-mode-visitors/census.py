@@ -157,7 +157,7 @@ def check(path):
     t = reader.Target()
     image = unwind.Image(t.b,unwind.TARGET_NAMES)
     with (ITEMS / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        ledger = {int(r[0],16): r for r in csv.reader(f,delimiter="\t") if r[0].startswith("0x")}
+        ledger = {int(r[0],16): r for r in csv.reader(f,delimiter="\t", strict=True) if r[0].startswith("0x")}
     funcs = list(objects(path))
     objs = [reader.Object(p.read_bytes()) for p in (path/"release/deps").glob("mode_probe-*.mode_probe.*.rcgu.o")]
     visits = [x for x in funcs if "mode_probe..Mode$GT$..deserialize..__Visitor" in x[0]
