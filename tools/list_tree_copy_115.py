@@ -43,6 +43,8 @@ tear down.
 MASK64 = (1 << 64) - 1
 
 def _exact(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value
