@@ -35,6 +35,8 @@ EDGES = [
 def build_delta(records, bodies_sha, census_sha):
     r, = records
     assert (r["start"], r["end"]) == (VA, VA+4192)
+    if r.get("source_offset", 0) != 0:
+        raise ValueError('unexpected source_offset: %r' % (r.get("source_offset"),))
     info, body = (str(PACKET / name) for name in ("census.json", "bodies.bin"))
     window = dict(id=WINDOW_PREFIX + f"{VA:x}", start=VA, end=r["end"],
         label="serde_json StrRead struct_variant for ValidatorL1VoteAction::ModifyAqav2 (0x1dfbbe0)",
