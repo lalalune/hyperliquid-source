@@ -3,6 +3,10 @@ from pathlib import Path
 import subprocess
 import sys
 
+if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != "--reverse"):
+    print(f"usage: {sys.argv[0]} <arg1> [--reverse]", file=sys.stderr)
+    raise SystemExit(2)
+
 root = Path(sys.argv[1])
 subprocess.run([sys.executable, "-B", "research/work-items/RE-001-foundation-map-json/stage.py",
                 root], check=True)
