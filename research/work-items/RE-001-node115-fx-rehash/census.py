@@ -174,6 +174,7 @@ def compare():
 
 
 def build_delta(records, bodies_sha, census_sha):
+    require(records, "empty records")
     code, evidence = str(HERE / "bodies.bin"), str(HERE / "census.json")
     windows = []
     for r in records:
