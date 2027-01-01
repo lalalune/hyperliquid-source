@@ -16,7 +16,11 @@ def collect(node, root):
 def insertions(node, root, doc):
     path = root/'release/pending_prune'
     img = m.Image(path)
-    bindings = {r['target_va']: r['source_va'] for r in doc['references']}
+    bindings = {}
+    for r in doc['references']:
+        if r['target_va'] in bindings:
+            raise ValueError('duplicate binding target %#x' % r['target_va'])
+        bindings[r['target_va']] = r['source_va']
     rows, totals = rehash.analyse(node, path, allocator=True, range_caller=bindings)
     seen, raw, records = {}, bytearray(), []
     for row in rows:
