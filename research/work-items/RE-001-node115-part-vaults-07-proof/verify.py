@@ -59,7 +59,7 @@ digest = sha256(node.read_bytes()).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 print("node115", digest)
 elf = ELFFile(node.open("rb"))
-obj = ELFFile(one(Path("work/v7/release/deps").glob("seqmap*alt_state*cgu.00*.o")).open("rb"))
+obj = ELFFile(one(sorted(Path("work/v7/release/deps").glob("seqmap*alt_state*cgu.00*.o"))).open("rb"))
 lib = ELFFile(open("work/v7/lib.o", "rb"))
 sym = obj.get_section_by_name(".symtab")
 func = one(s for s in sym.iter_symbols() if s["st_info"]["type"] == "STT_FUNC"
