@@ -87,9 +87,9 @@ class ActionWireVariantDispatchCrosswalkTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
             packet.write_packet(out)
-            first = {path.name: path.read_bytes() for path in out.iterdir()}
+            first = {path.name: path.read_bytes() for path in sorted(out.iterdir())}
             packet.write_packet(out)
-            second = {path.name: path.read_bytes() for path in out.iterdir()}
+            second = {path.name: path.read_bytes() for path in sorted(out.iterdir())}
         self.assertEqual(first, second)
 
 
