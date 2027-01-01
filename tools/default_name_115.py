@@ -367,6 +367,8 @@ def resolver_host_decision(delegate_present, flag_byte_set,
     when the delegate is null, ("clear", None) when the flag is set,
     otherwise ("assign_resolver", resolver_name).
     """
+    if resolver_name is not None and type(resolver_name) is not str:
+        raise TypeError('text field is not exact text')
     if not _present(delegate_present):
         return ("assign_default", None)
     if _exact_bool("flag_byte_set", flag_byte_set):
