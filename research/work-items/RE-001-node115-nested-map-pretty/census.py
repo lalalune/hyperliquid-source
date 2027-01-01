@@ -53,7 +53,7 @@ def census(blob, meta):
     ledger = ROOT / 'research/work-items/RE-001-node115-fde-residual-ledger-s3/residual.tsv'
     with ledger.open() as f:
         extents = {int(a, 16): int(b, 16) for a, b, n, l, i, attr in
-                   list(csv.reader(f, delimiter='\t'))[1:] if not attr}
+                   list(csv.reader(f, delimiter='\t', strict=True))[1:] if not attr}
     windows = {w['start']: w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'}
     by_name = collections.defaultdict(list)
 
