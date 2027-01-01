@@ -41,6 +41,8 @@ MASK64 = (1 << 64) - 1
 
 
 def _field(obj, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # A deleted modelled field crashed raw with AttributeError
     # instead of refusing like every other malformed spelling.
     # Only an exact str key in the exact instance dict is the
