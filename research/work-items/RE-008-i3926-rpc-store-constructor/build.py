@@ -58,16 +58,16 @@ def stage(out):
     runtime = out / "base/src/lu.rs"
     ctor.parent.mkdir(parents=True)
     runtime.parent.mkdir(parents=True)
-    source = locate((HERE / "rpc.rs").read_text(), "tx(txconfig)", 101, 37)
+    source = locate((HERE / "rpc.rs").read_text(encoding="utf-8"), "tx(txconfig)", 101, 37)
     if locate(source, "block(config", 102, 50) != source:
         raise ValueError("second lock location")
-    ctor.write_text(source)
-    runtime.write_text(locate((HERE / "lu.rs").read_text(), "call_once(", 215, 36))
+    ctor.write_text(source, encoding="utf-8")
+    runtime.write_text(locate((HERE / "lu.rs").read_text(encoding="utf-8"), "call_once(", 215, 36), encoding="utf-8")
     # Retain the exact upstream store, key, payload and Arc definitions.
     # Replace only the opaque tail and move the message into the shared crate.
-    header, _ = (ORIGINAL / "up.rs").read_text().split("pub struct Tail(")
+    header, _ = (ORIGINAL / "up.rs").read_text(encoding="utf-8").split("pub struct Tail(")
     header = header.replace("    fn finish(t: &mut Tail);\n", "")
-    (out / "up.rs").write_text(header + (HERE / "stores.rs").read_text())
+    (out / "up.rs").write_text(header + (HERE / "stores.rs").read_text(encoding="utf-8"), encoding="utf-8")
     shutil.copyfile(ORIGINAL / "alloc.rs", out / "alloc.rs")
     (out / "rpc.rs").write_text('''#![allow(dead_code)]
 #![cfg_attr(test, allow(unused_unsafe))]
@@ -79,7 +79,7 @@ mod shared { include!("base/src/lu.rs"); }
 mod checks;
 #[cfg(test)]
 use checks::{start_tx, start_block, apply};
-''')
+''', encoding="utf-8")
 
 
 def compile_rpc(out, deps, test=False):
