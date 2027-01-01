@@ -1,3 +1,16 @@
+
+
+def _exact_membership_container(key, container, op):
+    # 'a' in 'ab' is a substring test and 'a' in {'a': 1}
+    # is a key test, so a text or record spelling reads as
+    # the row collection it does not hold instead of
+    # refusing like any other non-record.
+    if type(container) in (str, bytes, bytearray, dict):
+        raise TypeError('record is not a list of rows')
+    if op == 'In':
+        return key in container
+    return key not in container
+
 """Model of node #115 instrumented acquire, 0x606ca40..0x606cc6a (RE-001).
 
 The routine takes one object pointer (rdi) and returns void. It acquires
@@ -45,7 +58,7 @@ def _exact_keys(value, name, allowed):
     # (or a non-str key aliasing one) hides beside the shape the
     # packet pins, so the record read is not the documented one.
     # Missing keys keep their existing refusal below.
-    if any(type(key) is not str or key not in allowed for key in value):
+    if any(type(key) is not str or _exact_membership_container(key, allowed, 'NotIn') for key in value):
         raise ValueError("%s carries undocumented keys" % name)
     return value
 
