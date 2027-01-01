@@ -157,7 +157,7 @@ def main():
         rows = {k: v["compiled"] for k, v in json.loads(path.read_text())["tables"].items()}
     records, raw = verify(rows)
     if args.write:
-        path.write_text(json.dumps(records, indent=2) + "\n")
+        path.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
         blob.write_bytes(raw)
     require(records == json.loads(path.read_text()) and blob.read_bytes() == raw, "record drift")
     print(f"{DIGEST} | 4 LazyLocks, {len(raw)} exact file bytes, 4 RELATIVE slots, 3 placed callbacks")
