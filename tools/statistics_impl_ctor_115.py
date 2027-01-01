@@ -58,6 +58,8 @@ RECORD_MUTEX = 0x3A0
 OVERFLOW_GUARD = 0x9EE009EE009E
 
 def _exact(value, name, mask=MASK64):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # A native field read exactly: bool/float spellings never alias.
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
