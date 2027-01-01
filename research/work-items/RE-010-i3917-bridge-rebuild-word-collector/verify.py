@@ -309,7 +309,7 @@ def main():
                            'target_length':602,'extent_match':len(first)==602,
                            'status':'unmatched; minimal FromIterator wrapper is not the retained specialization'}}
     need(len(first)!=602,'negative fresh build unexpectedly matches extent')
-    outputs={'records.json':json.dumps(result,indent=2)+'\n','conditional-placed.hex':placed.hex()+'\n','fresh.hex':first.hex()+'\n'}
+    outputs={'records.json':json.dumps(result,indent=2, sort_keys=True)+'\n','conditional-placed.hex':placed.hex()+'\n','fresh.hex':first.hex()+'\n'}
     for name,value in outputs.items():
         if '--write' in sys.argv:(HERE/name).write_text(value)
         need((HERE/name).read_text()==value,'stale '+name)
