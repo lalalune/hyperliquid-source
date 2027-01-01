@@ -111,7 +111,7 @@ def main():
         return
     d = build()
     if a.out:
-        Path(a.out).write_text(json.dumps(d, indent=1) + "\n")
+        Path(a.out).write_text(json.dumps(d, indent=1, sort_keys=True) + "\n")
     print("joined %d of %d tsv functions" % (d["joined_windows"], d["tsv_functions"]))
     for cls, v in d["summary"].items():
         print("%-20s %5d windows %9d B" % (cls, v["windows"], v["bytes"]))
