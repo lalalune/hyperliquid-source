@@ -290,7 +290,7 @@ def register(records):
         for name in ('census.py', 'census.json', 'bodies.bin'):
             (folder/name).symlink_to(HERE/name)
         path = scratch/'research/byte-windows.json'
-        path.write_text(json.dumps(dict(shard, evidence_sha256={})))
+        path.write_text(json.dumps(dict(shard, evidence_sha256={}), sort_keys=True))
         previous = register_census_delta.ROOT
         try:
             register_census_delta.ROOT = scratch
@@ -299,7 +299,7 @@ def register(records):
             register_census_delta.ROOT = previous
         result = json.loads(path.read_bytes())
     shard['windows'] = result['windows']
-    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False)+'\n')
+    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False, sort_keys=True)+'\n')
     pins = json.loads((ROOT/"research/byte-windows.json").read_bytes())['evidence_sha256']
     replace_windows(ROOT, {}, {**pins, **result['evidence_sha256']})
 
@@ -314,7 +314,7 @@ def uint_key(obj):
 def second_build(first, helper):
     # Retain the complete second helper. The primary object and its fields
     # (including the symbol at +810) must be identical across both builds.
-    obj = json.loads(json.dumps(first))
+    obj = json.loads(json.dumps(first, sort_keys=True))
     name = uint_key(obj)
     require(name.endswith('/1763') and len(helper['code']) == 2*750, 'uint extents')
     del obj['helpers'][name]
@@ -361,7 +361,7 @@ def main():
         records.append(row)
         output += source
     doc = dict(target_sha256=R.SHA, compiler=objects, second_uint=other, details=details, records=records)
-    for name, data in [('census.json', (json.dumps(doc, indent=1)+'\n').encode()), ('bodies.bin', output)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()), ('bodies.bin', output)]:
         path = HERE/name
         if args.write:
             path.write_bytes(data)
