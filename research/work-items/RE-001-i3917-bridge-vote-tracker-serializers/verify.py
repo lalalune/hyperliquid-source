@@ -257,7 +257,7 @@ def compare(view, image, key, out, start, end, nrel):
         dest = start + r["offset"] + struct.unpack_from("<i", target, r["offset"])[0] - r["addend"]
         r["fn_start"] = start
         r["check"] = check_field(view, out, r, dest)
-        ident = json.dumps(r["plain"] if r["type"] in (4, 9) else [r["symbol"], r["addend"]])
+        ident = json.dumps(r["plain"] if r["type"] in (4, 9) else [r["symbol"], r["addend"]], sort_keys=True)
         if not r["check"].startswith("location-equal:"):
             assert binding.setdefault(ident, dest) == dest, ("symbol binds two destinations", ident)
         if r["type"] == 4:
@@ -414,7 +414,7 @@ def main():
     report["call_chain"] = chain
     report["shared_callees"] = bind
     report["own_collect_seq"] = dict((k, v[1]) for k, v in own.items())
-    files["records.json"] = (json.dumps(report, indent=1) + "\n").encode()
+    files["records.json"] = (json.dumps(report, indent=1, sort_keys=True) + "\n").encode()
     for name, value in files.items():
         if args.write:
             (HERE / name).write_bytes(value)
