@@ -89,7 +89,7 @@ def main():
               "root", row.get("root"), "key", row.get("own_key"))
     validate(result)
     path = HERE / "records.json"
-    text = json.dumps(result, indent=1) + "\n"
+    text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if args.write:
         path.write_text(text)
     elif path.read_text() != text:
