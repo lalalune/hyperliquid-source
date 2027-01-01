@@ -357,7 +357,7 @@ class ActionWireBinaryInventory(unittest.TestCase):
                 self.assertIn(validators[r['start']], r['evidence'])
 
     def test_rules_do_not_open_the_registry(self):
-        for path in (PACKET / 'tool').glob('*.py'):
+        for path in sorted((PACKET / 'tool').glob('*.py')):
             self.assertNotIn("read_text())['shards']", path.read_text(), path.name)
             self.assertNotIn('load_registry', path.read_text(), path.name)
 
