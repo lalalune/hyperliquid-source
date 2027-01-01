@@ -154,7 +154,9 @@ class Harness:
 def shift(t, seconds):
     day, sec, nanos = t
     d, s = divmod(day * 86400 + sec + seconds, 86400)
-    return (d, s, nanos if nanos < 10**9 else nanos - 10**9)
+    carry, nanos = divmod(nanos, 10**9)
+    d, s = divmod(d * 86400 + s + carry, 86400)
+    return (d, s, nanos)
 
 
 def fixed_cases():
