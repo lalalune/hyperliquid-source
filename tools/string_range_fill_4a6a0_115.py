@@ -43,6 +43,8 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read the +0x08 size field at native qword width."""
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Exact int only: an int subclass __and__ could spell a
     # different qword than its face value when masked below.
     if type(value) is not int:
