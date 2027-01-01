@@ -45,7 +45,7 @@ def require(ok, reason):
 
 def compiler(build, n):
     objname, name, expected = SECTIONS[n]
-    path, = (build/HARNESS).glob("**/deps/"+objname)
+    path, = sorted((build/HARNESS).glob("**/deps/"+objname))
     raw = path.read_bytes()
     elf = ELFFile(BytesIO(raw))
     table = elf.get_section_by_name(".symtab")
@@ -64,7 +64,7 @@ def compiler(build, n):
 
 
 def compiler_table(build):
-    path, = (build/HARNESS).glob("**/deps/"+MEMBER)
+    path, = sorted((build/HARNESS).glob("**/deps/"+MEMBER))
     elf = ELFFile(BytesIO(path.read_bytes()))
     symbols = elf.get_section_by_name(".symtab")
     hits = []
