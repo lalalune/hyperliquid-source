@@ -334,7 +334,7 @@ def main():
     report = measure(load_image(), templates, compiled)
     for file, data in [('compiler.bin', compiled), ('templates.json', templates), ('bindings.json', report)]:
         if not isinstance(data, bytes):
-            data = (json.dumps(data, indent=2) + '\n').encode()
+            data = (json.dumps(data, indent=2, sort_keys=True) + '\n').encode()
         if args.save:
             (HERE / file).write_bytes(data)
         else:
