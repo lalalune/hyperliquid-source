@@ -189,7 +189,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 if __name__ == '__main__':
-    cli = argparse.ArgumentParser()
+    cli = argparse.ArgumentParser(allow_abbrev=False)
     cli.add_argument('--build', type=Path)
     cli.add_argument('--write', action='store_true')
     args = cli.parse_args()
