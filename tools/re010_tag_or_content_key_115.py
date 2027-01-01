@@ -1505,7 +1505,7 @@ def generate(out_dir, data=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     ap.add_argument('--out', required=True, help='directory for the generated evidence files')
     ap.add_argument('--binary', default=str(BINARY))
     a = ap.parse_args()
