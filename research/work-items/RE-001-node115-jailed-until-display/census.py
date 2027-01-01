@@ -71,6 +71,8 @@ def build_delta(records, bodies_sha, census_sha):
     ev, src = path+"census.json", path+"bodies.bin"
     r, = records
     require(r["start"] == A and r["end"] == A+75 and r["comparison"]["relocation_qualified"], "Display")
+    if len(census_sha) != 64 or any(c not in "0123456789abcdef" for c in census_sha):
+        raise ValueError("malformed census sha256")
     w = dict(id=WINDOW_PREFIX+"3d526f0", component="foundation", dependency="rust-core",
              target="node115", start=A, end=A+75, label="core Display for &chrono::NaiveDateTime (Jailed until)",
              target_body_sha256=r["target_body_sha256"], evidence=ev,
