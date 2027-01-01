@@ -44,7 +44,7 @@ def digest(data):
 
 
 def encode(doc):
-    return (json.dumps(doc, indent=2) + "\n").encode()
+    return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()
 
 
 def original(key):
