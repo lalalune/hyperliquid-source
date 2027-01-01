@@ -36,10 +36,10 @@ def main(argv):
         doc = json.loads((HERE / "census.json").read_bytes())
         for r in doc["records"]:  # the harness writes with no other formatter
             r["label"] = r["label"].replace(" (0x", ", serde_json PrettyFormatter, pairs of a map (0x", 1)
-        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
     doc = json.loads((HERE / "census.json").read_bytes())
-    print("skipped", json.dumps(doc["skipped"]))
-    print("verified", json.dumps(packet.verify(HERE, doc)))
+    print("skipped", json.dumps(doc["skipped"], sort_keys=True))
+    print("verified", json.dumps(packet.verify(HERE, doc), sort_keys=True))
     if "--register" in argv:
         packet.register(HERE, WINDOW_PREFIX, SHARD)
 
