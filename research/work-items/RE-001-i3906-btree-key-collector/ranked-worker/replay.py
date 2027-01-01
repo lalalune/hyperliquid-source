@@ -128,7 +128,7 @@ def measure(folder, specs, slots, locations, built):
                   code_sha256=sha(code.encode()), profile_sha256=sha(profile.encode()),
                   bindings=bindings, locations=data, accessor=accessor.hex(), records=records)
     for key, obj in [("records", result), ("proposal", dict(schema_version=1, windows=windows))]:
-        files[key+".json"] = json.dumps(obj, indent=2) + "\n"
+        files[key+".json"] = json.dumps(obj, indent=2, sort_keys=True) + "\n"
     for filename, contents in files.items():
         if sys.argv[1:] == ["--emit"]:
             (folder/filename).write_text(contents)
