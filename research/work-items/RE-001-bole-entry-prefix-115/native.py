@@ -46,7 +46,7 @@ class Machine(cpu.Machine):
    a=self.address(operand);self.bounds(a,8)
    if key[1]==0x10:self.xmm[reg]=[self.load(a+i,1) for i in range(8)]+[0]*8
    else:
-    if self.xmm[reg] is None:raise ValueError('undefined XMM source')
+    if self.xmm[reg] is None or any(v is None for v in self.xmm[reg][:8]):raise ValueError('undefined XMM source')
     for i,v in enumerate(self.xmm[reg][:8]):self.store(a+i,1,v)
    return
   return super().two_byte(ins,key,bits,rexr,here)
