@@ -887,7 +887,7 @@ def write_output(output, artifacts):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     data = BINARY.read_bytes()
