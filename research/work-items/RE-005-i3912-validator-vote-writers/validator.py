@@ -213,7 +213,7 @@ def plt(im, pc):
 
 def unwind(frame):
     return json.loads(json.dumps({k: frame[k] for k in (*FIELDS, 'sites', 'filters')},
-                                 default=bytes.hex))
+                                 default=bytes.hex, sort_keys=True))
 
 
 def relocations(obj, i, off, n):
@@ -505,7 +505,7 @@ def main():
         assert args.build
         source.write_bytes(blob)
         packet = dict(target_sha256=SHA, profile_sha256=RECORDS_SHA, targets=targets, records=[new])
-        evidence.write_text(json.dumps(packet, indent=2) + "\n")
+        evidence.write_text(json.dumps(packet, indent=2, sort_keys=True) + "\n")
     packet, raw = json.loads(evidence.read_bytes()), source.read_bytes()
     assert packet['target_sha256'] == SHA and packet['profile_sha256'] == RECORDS_SHA
     assert packet['targets'] == targets
@@ -515,7 +515,7 @@ def main():
     verify(node, targets, record, raw)
     controls(node, targets, record, raw)
     if args.candidate:
-        args.candidate.write_text(json.dumps(candidate(), indent=2) + "\n")
+        args.candidate.write_text(json.dumps(candidate(), indent=2, sort_keys=True) + "\n")
 
 
 if __name__ == '__main__':
