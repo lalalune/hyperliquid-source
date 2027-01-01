@@ -217,7 +217,7 @@ def main():
         m = row["comparison"]
         print(f"{row['start']:#x}: " + (f"{m['raw_equal_bytes']}/{m['bytes']} raw, qualified={m['relocation_qualified']}"
               if m else f"rebuilt {row['source_size']} bytes, target {row['end']-row['start']} bytes"))
-    for name, content in {"records.json":json.dumps(result,indent=2)+"\n","rebuilt.hex":body.hex()+"\n"}.items():
+    for name, content in {"records.json":json.dumps(result,indent=2, sort_keys=True)+"\n","rebuilt.hex":body.hex()+"\n"}.items():
         if args.save:
             (HERE/name).write_text(content)
         else:
