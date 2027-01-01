@@ -138,7 +138,7 @@ def main():
         cargo = ['cargo', '+1.95.0']
         check_output(cargo + ['build', '-q', *flags])
         deps = Path(tmp) / 'release/deps'
-        [indexmap] = deps.glob('libindexmap-*.rlib')
+        [indexmap] = sorted(deps.glob('libindexmap-*.rlib'))
         rust = ['rustc', '+1.95.0', '--edition=2024', '-Copt-level=3', '-Coverflow-checks=yes',
                 '-Ccodegen-units=1', '-Crelocation-model=pie', '--extern', f'indexmap={indexmap}',
                 '-L', f'dependency={deps}', str(SRC / 'connected.rs')]
