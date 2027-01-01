@@ -1,3 +1,13 @@
+
+
+def _exact_repeat(value, count):
+    # [None] * True is [None], so a bool flag reads as
+    # the repeat count it does not spell instead of
+    # refusing like any other non-integer count.
+    if type(count) is not int:
+        raise TypeError('repeat count is not an exact integer')
+    return value * count
+
 """Model of the node #115 hash-table rehash at 0x5f0e520 (RE-001).
 
 Window 0x5f0e520..0x5f0e65d (317 bytes), extracted from the
@@ -97,7 +107,7 @@ def _allocate_buckets(count):
         raise BadArrayNewLength(count)
     if count >= (1 << 60):
         raise BadAlloc(count)
-    return [None] * count
+    return _exact_repeat([None], count)
 
 
 def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
