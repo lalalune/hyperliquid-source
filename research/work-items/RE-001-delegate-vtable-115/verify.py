@@ -346,7 +346,11 @@ def check_census():
 
 def load_relocs():
     sections = {n: (v, o, s) for n, v, o, s in SECTIONS}
+    if ".rela.dyn" not in sections:
+        raise ValueError('missing .rela.dyn section')
     rela_off, rela_size = sections[".rela.dyn"][1], sections[".rela.dyn"][2]
+    if rela_size % 24:
+        raise ValueError('.rela.dyn size %d is not a whole number of entries' % rela_size)
     relocs = {}
     for i in range(rela_size // 24):
         off, info, add = struct.unpack_from(
