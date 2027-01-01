@@ -185,7 +185,7 @@ def main():
             require(facts == extract(args.build, proof, writer, image), "tuple object drift")
     trace = verify(facts, proof, writer, image)
     if args.write:
-        path.write_text(json.dumps(facts, indent=2) + "\n")
+        path.write_text(json.dumps(facts, indent=2, sort_keys=True) + "\n")
     print("Linux x86-64 node #115", facts["target_sha256"], "compiler replay", bool(args.build))
     for addr, (name, size) in BODIES.items():
         count = len(facts["bindings"][name])
