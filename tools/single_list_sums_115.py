@@ -39,6 +39,8 @@ MASK64 = (1 << 64) - 1
 
 
 def _exact_qword(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     if type(value) is not int:
         raise ValueError("%s is not an exact integer: %r" % (name, value))
     return value & MASK64
