@@ -191,7 +191,7 @@ def main(d,left,right):
                   evidence=path,relocations=dict(path=path,pointer=['records',0,'relocations']))
     doc = dict(target=dict(path='artifacts/node/115/hl-node',sha256=v.TARGET_SHA256),
                windows=[window],records=[record],chains=links,helpers=helpers)
-    for name,buf in [('bodies.bin',code),('windows.json',(json.dumps(doc,indent=1)+'\n').encode())]:
+    for name,buf in [('bodies.bin',code),('windows.json',(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(buf)
         assert (HERE/name).read_bytes()==buf
