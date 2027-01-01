@@ -47,6 +47,7 @@ def extract(root):
 
 
 def decode(buf, va):
+    assert buf, "empty decode buffer"
     insns = list(cs.disasm(buf, va))
     assert sum(i.size for i in insns) == len(buf)
     return insns
