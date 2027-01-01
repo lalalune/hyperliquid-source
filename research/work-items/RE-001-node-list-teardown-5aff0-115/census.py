@@ -26,6 +26,9 @@ EXPECTED_RELOCS = {0x5D5AFF0: []}
 
 def main() -> None:
     data = open(BIN, "rb").read()
+    for _off, _base, _size in EXEC:
+        if _off + _size > len(data):
+            raise ValueError("truncated executable segment: need %d bytes, have %d" % (_off + _size, len(data)))
     ok = True
     for target in TARGETS:
         cands = []
