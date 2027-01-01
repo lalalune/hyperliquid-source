@@ -182,6 +182,8 @@ def build_delta(records,bodies_sha,census_sha):
     windows = []
     for i,r in enumerate(records):
         va,end = r["start"],r["end"]
+        if va not in ROWS:
+            raise ValueError('unknown fold site')
         _, elem, writer, *_ = ROWS[va]
         mode = "owned" if writer == VEC else "borrowed"
         windows.append(dict(id=WINDOW_PREFIX+format(va,"x"),target="node115",component="foundation",
