@@ -197,7 +197,7 @@ def main():
                    target=dict(path='artifacts/node/115/hl-node', sha256=TARGET_SHA256),
                    compiler='rustc 1.95.0 (59807616e 2026-04-14), cargo rustc --release --offline --locked -- --emit=obj; opt-level=3, overflow-checks=true, codegen-units default, no LTO',
                    windows=ws)
-        (PACKET / 'windows.json').write_text(json.dumps(rec, indent=1) + chr(10))
+        (PACKET / 'windows.json').write_text(json.dumps(rec, indent=1, sort_keys=True) + chr(10))
     records = json.loads((PACKET / 'windows.json').read_text())
     bodies = (PACKET / 'bodies.bin').read_bytes()
     if args.build:
