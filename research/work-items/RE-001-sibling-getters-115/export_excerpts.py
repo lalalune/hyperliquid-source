@@ -22,6 +22,10 @@ WINDOWS = [
 
 
 def main():
+    spans = sorted((int(s, 16), int(e, 16)) for s, e, _ in WINDOWS)
+    for (lo1, hi1), (lo2, hi2) in zip(spans, spans[1:]):
+        if lo2 < hi1:
+            raise ValueError("overlapping routine windows: %#x..%#x and %#x..%#x" % (lo1, hi1, lo2, hi2))
     for start, stop, name in WINDOWS:
         proc = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % start,
