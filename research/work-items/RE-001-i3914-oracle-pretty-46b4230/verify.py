@@ -103,7 +103,9 @@ def need(ok, why):
 
 
 def instructions(record):
+    need(len(record) >= 17, "short FDE record")
     need(record[16] < 128, "augmentation length")
+    need(17 + record[16] <= len(record), "augmentation overruns record")
     return record[17 + record[16]:].rstrip(b"\0")
 
 
