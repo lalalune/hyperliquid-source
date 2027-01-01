@@ -124,7 +124,7 @@ def main():
     args = parser.parse_args()
     image = load_image(ROOT / "artifacts/node/115/hl-node")
     records, bodies = compare_build(args.deps, image)
-    outputs = {"records.json": json.dumps(records, indent=2) + "\n", "rebuilt.hex": bodies.hex() + "\n"}
+    outputs = {"records.json": json.dumps(records, indent=2, sort_keys=True) + "\n", "rebuilt.hex": bodies.hex() + "\n"}
     for name, content in outputs.items():
         if args.save:
             (HERE / name).write_text(content)
