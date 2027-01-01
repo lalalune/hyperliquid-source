@@ -106,7 +106,7 @@ def run(a, b):
         raw=raw.hex(), placed=placed.hex(), target=target.hex(), bindings=bindings,
         anchor=anchor.decode(), copies=ro.count(msg), callers=incoming, instructions=len(ins),
         jumps={hex(x): hex(y) for x,y in jumps.items()}, before=sum(x==y for x,y in zip(raw,target)),
-        after=len(raw), flips=len(raw), shifts=len(bindings)), indent=2))
+        after=len(raw), flips=len(raw), shifts=len(bindings)), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
