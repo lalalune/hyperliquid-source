@@ -157,6 +157,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, row in enumerate(records):
         start = row["start"]
+        if not row.get("target_body_sha256"):
+            raise ValueError('empty target_body_sha256')
         windows.append(dict(
             id=WINDOW_PREFIX + f"{start:x}", target="node115", component="foundation",
             dependency="rust-core", label=f"{row['symbol']} (representative layout, {start:#x})",
