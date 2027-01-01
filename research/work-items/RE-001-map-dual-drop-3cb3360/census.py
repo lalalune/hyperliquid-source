@@ -19,6 +19,8 @@ SORT = 0x43722B0
 
 def build_delta(records, bodies_sha, census_sha):
     r, = records
+    if r.get("start", START) != START or r["end"] <= START:
+        raise ValueError("record does not describe START")
     prefix = "research/work-items/" + HERE.name + "/"
     src, doc = prefix + "bodies.bin", prefix + "census.json"
     window = dict(
