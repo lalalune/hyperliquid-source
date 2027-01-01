@@ -200,7 +200,7 @@ if __name__ == "__main__":
     print("u64 PriorityRate rejected despite matching outer code, callee 421 vs 419")
     for r in data["records"]:
         print(hex(r["start"]), r["name"], r["comparison"])
-    for filename, payload in [("records.json", (json.dumps(data, indent=2)+"\n").encode()),
+    for filename, payload in [("records.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()),
                               ("bodies.bin", bodies)]:
         path = HERE / filename
         if sys.argv[1:] == ["--write"]:
