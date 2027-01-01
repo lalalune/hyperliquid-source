@@ -84,6 +84,7 @@ def clean(row):
         out["table"] = [dict(offset=o, kind=k, addend=a) for o, k, a, s in row["table"]]
         require(all(s.split(".llvm.")[0].endswith(name.removeprefix(".rodata")) for *_, s in row["table"]),
                 "jump table entries point into their own function")
+        require(len(row["table"]) * 4 == len(row["data"][0]), "jump table size")
         out["size"] = len(row["data"][0])
     elif row["kind"] == PC32:
         # A panic location: 24 bytes whose first word is the address of the source path.
