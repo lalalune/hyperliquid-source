@@ -301,6 +301,8 @@ def analyze(data):
 
 def branch_edges(asm,start):
     """Explicit direct-branch edges of one caller, parsed from objdump text."""
+    if start is not None and type(start) is not int:
+        raise TypeError('numeric field is not an exact integer')
     edges={}
     for line in asm.splitlines():
         m=re.match(r'^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+|[0-9a-f]+ )\s*\t(.*)$',line)
