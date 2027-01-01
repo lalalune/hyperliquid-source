@@ -260,6 +260,6 @@ if __name__ == "__main__":
     if args.deps:
         result = extract(args.deps)
         if args.write:
-            RECORD.write_text(json.dumps(result, indent=2) + "\n")
+            RECORD.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
         require(result == json.loads(RECORD.read_text()), "compiled records")
     verify(image, json.loads(RECORD.read_text()))
