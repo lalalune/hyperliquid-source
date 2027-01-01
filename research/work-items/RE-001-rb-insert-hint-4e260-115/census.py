@@ -79,8 +79,11 @@ def main():
         lines = ["site\tkind\tcaller_fde_start\tcaller_fde_end"]
         for va, kind in rows:
             i = bisect.bisect_right(starts, va) - 1
+            while i >= 0 and not ranges[i][0] <= va < ranges[i][1]:
+                i -= 1
+            if i < 0:
+                raise ValueError("no enclosing FDE for site %#x" % va)
             s, e = ranges[i]
-            assert s <= va < e, hex(va)
             lines.append(f"0x{va:x}\t{kind}\t0x{s:x}\t0x{e:x}")
         if "--write" in sys.argv:
             (Path(__file__).parent / OUTFILES[name]).write_text(
