@@ -49,7 +49,7 @@ def units(root):
 
 def flags(root):
     """[rustc calls, calls with -C codegen-units] of the verbose cargo log."""
-    calls = [s for s in Path(str(root).rstrip("/") + ".log").read_text().splitlines() if re.search(r"Running `.*bin/rustc ", s)]
+    calls = [s for s in Path(str(root).rstrip("/") + ".log").read_text(encoding="utf-8").splitlines() if re.search(r"Running `.*bin/rustc ", s)]
     return [len(calls), sum("codegen-units=" in s for s in calls)]
 
 
@@ -81,14 +81,14 @@ def table(doc):
 
 def main(argv):
     have, f = R.node(R.O.C.load()), HERE / "builds.json"
-    raw = json.loads(f.read_text()) if f.exists() else {}
+    raw = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     for name, root in (a.split("=", 1) for a in argv if "=" in a):
         raw[name] = record(root, have)
-        f.write_text(json.dumps(raw, separators=(",", ":"), sort_keys=True) + "\n")
+        f.write_text(json.dumps(raw, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
     doc = results(have, dict(sorted(raw.items())))
     table(doc)
     if "--write" in argv:
-        (HERE / "results.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+        (HERE / "results.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return doc
 
 
