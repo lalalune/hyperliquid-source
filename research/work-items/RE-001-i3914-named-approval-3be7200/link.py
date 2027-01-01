@@ -252,7 +252,7 @@ def main():
     totals = replay(cpu.Image(target.data), images)
     require(totals == {"stack": 137, "maximum": 6, "no replacement": 509}, "path counts")
     if options.write:
-        RECORD.write_text(json.dumps(rows, indent=2)+"\n")
+        RECORD.write_text(json.dumps(rows, indent=2, sort_keys=True)+"\n")
     require(json.loads(RECORD.read_text()) == {str(a): v for a, v in rows.items()}, "record drift")
 
 
