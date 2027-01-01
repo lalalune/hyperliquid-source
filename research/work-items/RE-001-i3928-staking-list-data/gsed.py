@@ -19,7 +19,10 @@ def parse(script):
         return where, bool(at[2]), at[3], at[4]
     if at[5]:
         return where, bool(at[2]), 'd', None
-    old, new, flags = re.split(r'(?<!\\)' + re.escape(at[6]), at[7])
+    parts = re.split(r'(?<!\\)' + re.escape(at[6]), at[7])
+    if len(parts) != 3 or parts[2] not in ('', 'g'):
+        raise SystemExit('sed form not known: ' + script)
+    old, new, flags = parts
     return where, bool(at[2]), 's', (re.compile(pattern(old)), new.replace('\\' + at[6], at[6]), 'g' in flags)
 
 
