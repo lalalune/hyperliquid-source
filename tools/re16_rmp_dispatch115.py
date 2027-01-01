@@ -278,6 +278,8 @@ def expected(table, tag, aux, data, mut=frozenset()):
 
 
 def same(obs, exp):
+    if exp is not None and type(exp) not in (list, tuple):
+        raise TypeError('record is not a list of rows')
     e, rbp = exp
     if obs[0] == "call":
         if e[0] != "call":
