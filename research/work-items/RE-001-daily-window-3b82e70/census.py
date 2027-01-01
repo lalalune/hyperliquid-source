@@ -44,7 +44,11 @@ def compile_model(path, level):
                     "--emit=obj", "daily.rs", "-o", path], cwd=HERE, check=True)
     with path.open("rb") as stream:
         elf = ELFFile(stream)
-        sym, = elf.get_section_by_name(".symtab").get_symbol_by_name("daily")
+        symtab = elf.get_section_by_name(".symtab")
+        require(symtab is not None, "missing .symtab")
+        found = symtab.get_symbol_by_name("daily")
+        require(found, "missing daily symbol")
+        sym, = found
         n = sym["st_shndx"]
         code = elf.get_section(n).data()
         require(sym["st_info"]["type"] == "STT_FUNC" and sym["st_value"] == 0 and
