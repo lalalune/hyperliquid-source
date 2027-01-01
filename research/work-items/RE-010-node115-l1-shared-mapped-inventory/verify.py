@@ -138,7 +138,7 @@ def _partition_l1_source_files(raw_bytes: bytes, comps: dict) -> dict:
         matched = None
         for c in domain_l1_comps:
             for pat in c.get("patterns", []):
-                if fnmatch.fnmatch(norm, pat):
+                if fnmatch.fnmatchcase(norm, pat):
                     matched = c["id"]
                     break
             if matched is not None:
