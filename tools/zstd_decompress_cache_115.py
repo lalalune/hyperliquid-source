@@ -69,7 +69,7 @@ def _is_null_pointer(value):
 
 def _s32(value):
     value = _dword(value)
-    if isinstance(value, int) and value >= 1 << 31:
+    if (isinstance(value, int) and not isinstance(value, bool)) and value >= 1 << 31:
         return value - (1 << 32)
     return value
 
