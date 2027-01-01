@@ -29,13 +29,13 @@ def main():
         tmp = Path(folder)
         (tmp / SHARD).parent.mkdir(parents=True)
         shutil.copyfile(ROOT / SHARD, tmp / SHARD)
-        (tmp / INDEX).write_text(json.dumps(dict(schema_version=1, shards=[SHARD], windows=delta)))
+        (tmp / INDEX).write_text(json.dumps(dict(schema_version=1, shards=[SHARD], windows=delta), sort_keys=True))
         result = shard_registry(tmp)
         out = "research/byte-windows/dep-rust-alloc.json"
         if result["shards"] != [out]:
             raise ValueError("unexpected shard split")
         shutil.copyfile(tmp / out, ROOT / SHARD)
-    index.write_text(json.dumps(after, separators=(",", ":"), ensure_ascii=False)+"\n")
+    index.write_text(json.dumps(after, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
