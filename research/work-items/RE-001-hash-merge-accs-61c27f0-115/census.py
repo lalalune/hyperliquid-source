@@ -60,6 +60,8 @@ def exec_segment(data):
 def confirmed(site, kind, target):
     """True when objdump, decoding from the site itself, shows a
     real call/jump to target there."""
+    if kind not in ('call', 'jmp'):
+        raise ValueError('unknown branch kind')
     text = subprocess.run(
         ["objdump", "-d", "--start-address=%#x" % site,
          "--stop-address=%#x" % (site + 0x10), str(BINARY)],
