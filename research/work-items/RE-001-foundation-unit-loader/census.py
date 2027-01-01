@@ -60,6 +60,8 @@ def build_delta(records, bodies_sha, census_sha):
     for i, (a, row) in enumerate(zip(CASES, records, strict=True)):
         n, label = CASES[a][:2]
         assert row['comparison']['relocation_qualified'] and (row['start'], row['end']) == (a, a+n)
+        if not row.get('target_body_sha256'):
+            raise ValueError('empty target_body_sha256')
         windows.append(dict(id=WINDOW_PREFIX + format(a, 'x'),
             label=f'alloc NodeRef::bulk_push, {label} ({a:#x})',
             component='foundation', dependency='rust-alloc', target='node115', start=a, end=a+n,
