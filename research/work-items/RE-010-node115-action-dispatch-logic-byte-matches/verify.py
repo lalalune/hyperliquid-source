@@ -394,7 +394,7 @@ def compile_sources(
                 stderr=subprocess.PIPE,
             )
             if deps_dir.exists():
-                for old_o in deps_dir.glob(f"{crate}-*.o"):
+                for old_o in sorted(deps_dir.glob(f"{crate}-*.o")):
                     old_o.unlink()
             subprocess.run(
                 [
