@@ -1130,7 +1130,7 @@ def generate(binary, output):
 
 def main(argv=None):
     import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--binary", default=str(TARGET))
     parser.add_argument("--output", required=True)
     args = parser.parse_args(argv)
