@@ -35,7 +35,7 @@ LINE = re.compile(r"^\s*codegen-units\s*=.*\n", re.M)
 
 
 def own_packages(d):
-    return sorted({tomllib.loads(f.read_text())["package"]["name"] for f in d.rglob("Cargo.toml")
+    return sorted({tomllib.loads(f.read_text())["package"]["name"] for f in sorted(d.rglob("Cargo.toml"))
                    if "package" in tomllib.loads(f.read_text())})
 
 
