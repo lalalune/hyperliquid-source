@@ -5,6 +5,16 @@ from pathlib import Path
 import capstone as cs
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 WORK = ROOT / "work/i3907-pair-a"
@@ -163,7 +173,7 @@ def baseline(va, target):
     shard = {D: 'serialization-a-deque-size', S: 'dep-vendored-crates-01'}.get(va, 'fp-serialization')
     # Only the focused registry shards. Never load byte-coverage.json.
     with (ROOT/'research/byte-windows'/f'{shard}.json').open() as f:
-        row, = [r for r in json.load(f)['windows'] if r['start'] == va]
+        row, = [r for r in json.load(f, object_pairs_hook=_strict_object_pairs_262_2234)['windows'] if r['start'] == va]
     assert row['target'] == 'node115' and row['end'] == va+SIZE[va] and row['target_body_sha256'] == sha(target)
     src = row['source']
     with (ROOT/src['path']).open('rb') as f:
