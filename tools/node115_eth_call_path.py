@@ -819,7 +819,7 @@ def generate(data, out):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     print(json.dumps(generate(TARGET.read_bytes(), args.out), sort_keys=True))
