@@ -18,8 +18,12 @@ def main():
     _, bodies, closure = admit(target.read_bytes())
     args.output.mkdir(parents=True, exist_ok=True)
     comparisons = []
+    seen_addresses = set()
     for body in bodies:
         address = int(body['address'], 16)
+        if address in seen_addresses:
+            raise ValueError(f"duplicate body address {address:#x}")
+        seen_addresses.add(address)
         command = ['objdump', '-w', '-d', '-Mintel', f'--start-address={address:#x}',
                    f'--stop-address={address + body["length"]:#x}', 'artifacts/node/115/hl-node']
         output = subprocess.check_output(command, cwd=ROOT)
