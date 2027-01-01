@@ -68,7 +68,7 @@ def inputs():
     result = {str(f.relative_to(ROOT)): sha(f.read_bytes()) for f in files}
     vendor = ROOT / "src/node115-risk-spot-keyed-refresh/vendor"
     for dep in [ROOT / "src/net-utils/vendor/libc-0.2.191", vendor / "tikv-jemallocator-0.6.0",
-                one(vendor.glob("tikv-jemalloc-sys-*"))]:
+                one(sorted(vendor.glob("tikv-jemalloc-sys-*")))]:
         paths = [dep / "Cargo.toml", *sorted((dep / "src").rglob("*.rs"))]
         result[str(dep.relative_to(ROOT))] = sha(dump({str(f.relative_to(dep)): sha(f.read_bytes())
                                                        for f in paths}))
