@@ -56,7 +56,7 @@ def _is_null_pointer(value):
     # status 11 for a slot holding no record and never built,
     # installed or notified one. Refuse them like the sibling
     # lazy-init models, before either arm writes anything.
-    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+    if (isinstance(value, (int, float, complex, Decimal, Fraction)) and not isinstance(value, bool)) \
             and type(value) is not int:
         raise ValueError("record is not a pointer value")
     return value is None or (type(value) is int
