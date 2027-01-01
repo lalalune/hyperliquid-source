@@ -131,6 +131,8 @@ def read_va(data: bytes, secs, va: int, n: int) -> bytes:
 def sections(data: bytes):
     e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
     e_shentsize, e_shnum, _ = struct.unpack_from("<HHH", data, 0x3A)
+    if e_shnum and e_shentsize < 64:
+        raise ValueError("e_shentsize smaller than a section header")
     out = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
