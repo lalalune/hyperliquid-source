@@ -37,7 +37,7 @@ def read_rows():
     """Rows settled by reading the function: start -> (lead owner, texts it must load, reason)."""
     out = {}
     with READ.open() as stream:
-        for r in csv.DictReader(stream, delimiter="	"):
+        for r in csv.DictReader(stream, delimiter="	", strict=True):
             out[int(r["start"], 16)] = (r["lead"], r["texts"].split("|"), r["reason"])
     return out
 
@@ -124,7 +124,7 @@ def build(work, recorded=()):
     core = {s for s, f in files.items() if any(x.startswith(CORE) for x in f)}
     books = {s for s, f in files.items() if "l1/src/books.rs" in f}
     with OLD.open() as stream:
-        old = {int(r["start_va"], 16) for r in csv.DictReader(stream, delimiter="\t")}
+        old = {int(r["start_va"], 16) for r in csv.DictReader(stream, delimiter="\t", strict=True)}
     sources = {"registry": mine, "core-file": core, "books.rs": books, "old-inventory": old, "work-list": work}
     universe = set(recorded).union(*sources.values())
     if not universe <= set(extent):
@@ -307,7 +307,7 @@ def main():
         table, records = build(work)
         tsv.write_text(render(table))
         rec.write_text(json.dumps(records, indent=1) + "\n")
-    table = [r for r in csv.reader(io.StringIO(tsv.read_text()), delimiter="\t")][1:]
+    table = [r for r in csv.reader(io.StringIO(tsv.read_text()), delimiter="\t", strict=True)][1:]
     work = {int(r[0], 16) for r in table if "work-list" in r[7].split(",")}
     live, _ = build(work, {int(r[0], 16) for r in table})
     records = json.loads(rec.read_text())
