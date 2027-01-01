@@ -261,7 +261,7 @@ def run(base, n, write):
                bytes_total=len(pool), raw_equal_bytes=sum(w['raw_equal_bytes'] for w in rows),
                unique_bodies=len({w['body_sha256'] for w in rows}), windows=rows)
     print('total', len(pool), 'raw', doc['raw_equal_bytes'], 'unique bodies', doc['unique_bodies'])
-    for file, data in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for file, data in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if write:
             (HERE / file).write_bytes(data)
         assert (HERE / file).read_bytes() == data
