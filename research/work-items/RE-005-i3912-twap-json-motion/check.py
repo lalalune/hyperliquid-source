@@ -110,7 +110,7 @@ if __name__ == '__main__':
         doc, data = collect(image, args.objects)
         check(image, doc, data)
         if args.write:
-            meta.write_text(json.dumps(doc, indent=2) + '\n')
+            meta.write_text(json.dumps(doc, indent=2, sort_keys=True) + '\n')
             bodies.write_bytes(data)
         require(doc == json.loads(meta.read_text()) and data == bodies.read_bytes(), 'rebuild')
         print('object replay equal')
