@@ -2,6 +2,19 @@
 """Static #115 evidence and synthetic EIP-712 vector for one UsdSend path."""
 from __future__ import annotations
 
+
+def _strict_removeprefix(value, prefix):
+    if not value.startswith(prefix):
+        raise ValueError("value is missing its declared prefix %r" % (prefix,))
+    return value[len(prefix):]
+
+
+def _strict_removesuffix(value, suffix):
+    if not value.endswith(suffix):
+        raise ValueError("value is missing its declared suffix %r" % (suffix,))
+    return value[:-len(suffix)] if suffix else value
+
+
 import argparse
 import hashlib
 import json
@@ -150,7 +163,7 @@ def word_uint(value: int) -> bytes:
 
 def word_address(value: str) -> bytes:
     _exact(value, str, "address")
-    raw = bytes.fromhex(value.removeprefix("0x"))
+    raw = bytes.fromhex(_strict_removeprefix(value, "0x"))
     if len(raw) != 20:
         raise ValueError("address must contain exactly 20 bytes")
     return bytes(12) + raw
@@ -210,7 +223,7 @@ def make_vector(values: dict | None = None) -> dict:
     ]
     action_preimage = b"".join(action_parts)
     action_hash = keccak256(action_preimage)
-    salt = bytes.fromhex(domain["salt"].removeprefix("0x"))
+    salt = bytes.fromhex(_strict_removeprefix(domain["salt"], "0x"))
     if len(salt) != 32:
         raise ValueError("domain salt must contain exactly 32 bytes")
     domain_typehash = keccak256(TYPE_DOMAIN.encode())
