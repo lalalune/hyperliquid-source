@@ -70,6 +70,8 @@ def _field(obj, name, label):
 
 
 def _has_exact_offset(fields, offset):
+    if fields is not None and type(fields) is not list:
+        raise TypeError('record is not a list of rows')
     # Only an exact int key is the documented field offset: a
     # float (248.0) or int-subclass key hash-equals the offset,
     # so a bare `in` test spelled a field nobody stored under
