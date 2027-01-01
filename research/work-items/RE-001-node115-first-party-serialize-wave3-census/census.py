@@ -91,6 +91,8 @@ def load_node115_sections_and_rela(data: bytes):
     rodata = next(s for s in secs if s["name"] == ".rodata")
     datarelro = next(s for s in secs if s["name"] == ".data.rel.ro")
     reladyn = next(s for s in secs if s["name"] == ".rela.dyn")
+    if reladyn["size"] % 24:
+        raise ValueError('partial RELA record')
     rel_map: dict[int, int] = {}
     for pos in range(reladyn["offset"], reladyn["offset"] + reladyn["size"], 24):
         r_off, r_info, r_add = struct.unpack_from("<QQq", data, pos)
