@@ -185,7 +185,7 @@ if __name__ == '__main__':
     trials = [run(folder/'release/deps',{ORACLE:CASES[ORACLE]},True)['ReferenceOracleConfigs'] for folder in pair]
     check(pair[0]!=pair[1] and trials[0]==trials[1],'map control builds')
     check('expected' in trials[0]['helpers']['0x589d410'],'map control')
-    save('short-map.json',(json.dumps(trials[0],indent=2)+'\n').encode())
+    save('short-map.json',(json.dumps(trials[0],indent=2, sort_keys=True)+'\n').encode())
     for work, selected in [(WORK,CASES.keys()-{TOKEN,ORACLE}),
                            (ROOT/'work/l1-token-fields',{TOKEN}),
                            (ROOT/'work/l1-reference-expected',{ORACLE})]:
@@ -202,5 +202,5 @@ if __name__ == '__main__':
         r, = d['records']
         print(ty,hex(r['start']),hex(r['end']),r['bytes'],r['raw_equal_bytes'],
               r['non_relocation_bytes'],len(r['relocations']),len(r['unwind']['sites'] or []),len(d['helpers']))
-        save(ty+'/comparison.json',(json.dumps(d,indent=2)+'\n').encode())
+        save(ty+'/comparison.json',(json.dumps(d,indent=2, sort_keys=True)+'\n').encode())
         save(ty+'/bodies.bin',bytes.fromhex(r['source_hex']))
