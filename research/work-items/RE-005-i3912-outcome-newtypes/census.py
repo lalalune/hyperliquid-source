@@ -148,7 +148,7 @@ def main():
         frame.unwind(im, path, name, a)
     print('Both builds agree. Both extent changes and all', len(code), 'single-byte changes rejected.')
     body, proof = HERE/'bodies.bin', HERE/'census.json'
-    for path, data in [(body, code), (proof, (json.dumps(doc, indent=2)+'\n').encode())]:
+    for path, data in [(body, code), (proof, (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.record:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name)
