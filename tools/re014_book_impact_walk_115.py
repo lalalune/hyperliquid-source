@@ -1027,7 +1027,7 @@ def generate(walks, nexts, scales, probe, sample):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     parser.add_argument("--out", required=True)
     parser.add_argument("--walks", type=int, default=10400)
     parser.add_argument("--nexts", type=int, default=1600)
