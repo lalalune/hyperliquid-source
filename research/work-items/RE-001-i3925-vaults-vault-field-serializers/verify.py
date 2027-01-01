@@ -79,7 +79,7 @@ def write(data, bodies):
                          "negative_controls": neg})
     (HERE / "bodies.bin").write_bytes(blob)
     doc = {"packet": REL, "target_sha256": V.TARGET_SHA256, "records": recs}
-    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
 
 
 def main():
