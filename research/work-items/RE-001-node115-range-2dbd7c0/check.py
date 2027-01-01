@@ -220,7 +220,7 @@ def main():
     doc = dict(target_sha256=c.SHA, crate='down', windows_total=len(rows), unique_bodies=len(offsets),
                bytes_total=sum(r['end']-r['start'] for r in rows),
                raw_equal_bytes=sum(r['raw_equal_bytes'] for r in rows), windows=rows)
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', pool)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', pool)]:
         p = HERE / name
         if '--write' in sys.argv:
             p.write_bytes(data)
