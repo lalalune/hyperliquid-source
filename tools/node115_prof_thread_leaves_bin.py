@@ -24,6 +24,25 @@ Exit 0 on PASS, 1 on any failure. Failure propagation is explicit: every
 check appends to the failures list; the exit code reflects its length.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import glob
 import hashlib
 import json
@@ -109,7 +128,7 @@ def main():
 
     # 2. exhibit bytes
     for ex in exhibits:
-        s, e = int(ex["range"][0], 16), int(ex["range"][1], 16)
+        s, e = _strict_int_base16(ex["range"][0]), _strict_int_base16(ex["range"][1])
         raw = open(os.path.join(pkt, ex["name"] + ".hex"), "rb").read()
         if raw == data[toff(s):toff(s) + (e - s)] and len(raw) == e - s:
             ok("exhibit bytes %s" % ex["name"])
@@ -118,7 +137,7 @@ def main():
 
     # 3+4. strict counts + objdump regeneration (header lines stripped)
     for ex in exhibits:
-        s, e = int(ex["range"][0], 16), int(ex["range"][1], 16)
+        s, e = _strict_int_base16(ex["range"][0]), _strict_int_base16(ex["range"][1])
         stored = open(os.path.join(pkt, ex["name"] + ".objdump.txt")).read()
         strict = sum(1 for l in stored.splitlines() if STRICT.match(l))
         if strict == ex["strict"]:
@@ -215,14 +234,14 @@ def main():
 
     # 8. disjointness (range-only collector)
     def toint(v):
-        return v if isinstance(v, int) else int(v, 16)
+        return v if isinstance(v, int) else _strict_int_base16(v)
 
     def parse_range(v):
         if isinstance(v, list) and len(v) == 2:
             return (toint(v[0]), toint(v[1]))
         if isinstance(v, str) and ".." in v:
             a, b = v.split("..")
-            return (int(a, 16), int(b, 16))
+            return (_strict_int_base16(a), _strict_int_base16(b))
         raise ValueError("bad range %r" % (v,))
 
     def collect(obj, out, in_exhibits=False):
