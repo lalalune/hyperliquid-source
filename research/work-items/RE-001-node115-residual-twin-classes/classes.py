@@ -93,8 +93,8 @@ def main():
     a = ap.parse_args()
     summary, classes = build()
     summary["class_size_histogram"] = {str(k): v for k, v in summary["class_size_histogram"].items()}
-    out = {"summary.json": (json.dumps(summary, indent=1) + chr(10)).encode(),
-           "twin-classes.json": (json.dumps(classes, indent=0) + chr(10)).encode()}
+    out = {"summary.json": (json.dumps(summary, indent=1, sort_keys=True) + chr(10)).encode(),
+           "twin-classes.json": (json.dumps(classes, indent=0, sort_keys=True) + chr(10)).encode()}
     if a.write:
         for n, b in out.items():
             (HERE / n).write_bytes(b)
