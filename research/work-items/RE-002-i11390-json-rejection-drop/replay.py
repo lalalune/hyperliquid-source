@@ -112,7 +112,7 @@ def main():
     rec = dict(target=SHA256, start=START, end=START+SIZE, symbol=names[0],
                raw=raw.hex(), raw_sha256=digest(raw), placed_sha256=digest(linked),
                relocations=fields, controls=controls, frame=frame)
-    text = json.dumps(rec, indent=2, default=bytes.hex) + "\n"
+    text = json.dumps(rec, indent=2, default=bytes.hex, sort_keys=True) + "\n"
     for f, data in (("placed.bin", linked), ("records.json", text.encode())):
         if sys.argv[1:] == ["--write"]:
             (HERE / f).write_bytes(data)
