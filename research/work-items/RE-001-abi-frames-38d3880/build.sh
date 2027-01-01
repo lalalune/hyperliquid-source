@@ -1,5 +1,9 @@
 #!/bin/bash
 set -eu
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 D=research/work-items/RE-010-node115-l1-shared-abi-decode
 mkdir -p "$1"
 cp -R "$D/harness" "$1/probe"
