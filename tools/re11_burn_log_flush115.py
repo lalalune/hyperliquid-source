@@ -966,10 +966,10 @@ def generate(out):
                                    "masked_bytes": "entry +0x4c..+0x50 (stale stack word)"},
                "controls": {"counted": len(ctl), "detected": detected, "byte_mutants_not_detected": len(uncounted),
                             "byte_mutants_not_detected_sites": uncounted}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     (out / "measure.json").write_text(json.dumps({"cases": total + pad_checked, "negative_controls": len(ctl),
                                                   "negative_detected": detected, "mismatches": bad},
-                                                 indent=1, sort_keys=True) + "\n")
+                                                 indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return summary
 
 
