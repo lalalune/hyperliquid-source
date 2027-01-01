@@ -38,6 +38,8 @@ HELPERS = {0x266b3c0: '8Iterator4next', 0x2826750: '8IntoIter', 0x1c54640: 'drop
 
 
 def resolve(objects, owner, label):
+    if not label.removeprefix('.text.'):
+        raise ValueError('empty symbol label: %r' % (label,))
     group = [owner] if label.startswith('.text.') else objects
     (obj, fn), = [(o, f) for o in group for f in o.funcs if f[0] == label.removeprefix('.text.')]
     return obj, fn
