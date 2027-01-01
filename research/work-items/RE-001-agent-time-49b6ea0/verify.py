@@ -18,6 +18,8 @@ WRAPPERS = {0x57d6550: (b'Address', 0x47c3d50), 0x4e36ad0: (b'Time', 0x47ca760)}
 
 
 def destination(a, b, x):
+    if not 0 <= x <= len(b)-4:
+        raise ValueError(f'disp32 offset {x} out of range')
     return a+x+4+struct.unpack_from('<i', b, x)[0]
 
 
