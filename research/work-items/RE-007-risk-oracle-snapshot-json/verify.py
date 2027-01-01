@@ -353,7 +353,7 @@ def main():
             require(not before['relocation_qualified'], 'reader control')
             print('SliceRead', hex(addr), sha(variant), before)
     for file, data in [('reader.bin', reader[1]), ('history.bin', history[1]),
-                       ('records.json', (json.dumps(records, indent=2)+'\n').encode())]:
+                       ('records.json', (json.dumps(records, indent=2, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/file).write_bytes(data)
         require((HERE/file).read_bytes() == data, file)
