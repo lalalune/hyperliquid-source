@@ -106,7 +106,7 @@ def iterators(dest, elf, frames, relative, target, constructor=False):
            "-Ccodegen-units=3", "-Cllvm-args=-threads=3", "-Csymbol-mangling-version=v0",
            "--emit=obj", "--crate-type=lib", "--out-dir", str(out), "-L", f"dependency={deps}"]
     for name in ("alt_state_decode", "tikv_jemallocator"):
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         cmd.extend(["--extern", f"{name}={lib}"])
     subprocess.run(cmd+["--crate-name", "hip3_drop", str(HERE/("constructor.rs" if constructor else "drop.rs"))], check=True)
     funcs = {}
