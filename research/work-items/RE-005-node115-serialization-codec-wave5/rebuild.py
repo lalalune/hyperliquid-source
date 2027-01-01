@@ -279,7 +279,7 @@ def main():
             built[k] = build(*k)
     rec, blob = report(data, secs, rows, built)
     if a.write:
-        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(rec, indent=1, sort_keys=True) + '\n')
         (HERE / 'bodies.bin').write_bytes(blob)
     old, old_blob = committed()
     key = lambda d: [{k: v for k, v in r.items() if k not in ('calls', 'data_operands')} for r in d['records']]
