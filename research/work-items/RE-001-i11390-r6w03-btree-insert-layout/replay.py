@@ -84,6 +84,6 @@ if (P/'measurements.json').exists():
     def comparable(rows):
         return [{k:v for k,v in row.items() if k!='command'} for row in rows]
     assert comparable(builds)==comparable(expected['candidates']), 'candidate rebuild mismatch'
-(OUT/'measurements.json').write_text(json.dumps(result,indent=2)+'\n')
+(OUT/'measurements.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
 (OUT/'raw.txt').write_text('\n'.join(raw)+'\n')
 print('PASS: digest, FDE extents, instruction checks, corruption/shift controls, six serial builds')
