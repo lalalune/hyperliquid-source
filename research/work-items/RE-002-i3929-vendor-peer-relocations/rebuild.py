@@ -221,7 +221,7 @@ def rebuild(base):
         totals={k: dict(v) for k, v in sorted(totals.items())},
         local_calls=local,
     )
-    header = json.dumps(report, indent=2)[:-2].encode()
+    header = json.dumps(report, indent=2, sort_keys=True)[:-2].encode()
     comparison_bytes = (
         header
         + b',\n  "witnesses": [\n'
@@ -258,7 +258,7 @@ def main():
         print(digest(data), name)
     if args.delta:
         args.delta.parent.mkdir(parents=True, exist_ok=True)
-        args.delta.write_text(json.dumps(delta, indent=2) + "\n")
+        args.delta.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n")
         print("Wrote delta:", args.delta, f"({len(delta['windows'])} windows)")
 
 
