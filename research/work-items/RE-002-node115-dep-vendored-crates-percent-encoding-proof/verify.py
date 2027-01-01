@@ -11,6 +11,16 @@ import capstone as cs
 import elftools
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 packet = Path(__file__).resolve().parent
 target = Path("artifacts/node/115/hl-node")
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -79,7 +89,7 @@ def build(patch, pin, tmp):
     src = tmp / name
     (src / "src").mkdir(parents=True)
     with tarfile.open(archive) as tf:
-        vcs = json.load(tf.extractfile(name + "/.cargo_vcs_info.json"))
+        vcs = json.load(tf.extractfile(name + "/.cargo_vcs_info.json"), object_pairs_hook=_strict_object_pairs_262_2234)
         for file in ["lib.rs"] + (["ascii_set.rs"] if patch == 2 else []):
             (src / "src" / file).write_bytes(tf.extractfile(name + "/src/" + file).read())
     print(name, vcs["git"]["sha1"], "lib.rs", sha256((src / "src/lib.rs").read_bytes()).hexdigest())
