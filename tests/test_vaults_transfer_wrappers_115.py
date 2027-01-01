@@ -381,7 +381,7 @@ class Regeneration(unittest.TestCase):
     def test_output_has_no_server_paths(self):
         with tempfile.TemporaryDirectory() as target:
             T.main(["--out", target, "--cases", "400", "--no-mutants"])
-            for path in pathlib.Path(target).iterdir():
+            for path in sorted(pathlib.Path(target).iterdir()):
                 text = path.read_text()
                 for name in ("ho" + "me", "m" + "nt", "s" + "rv", "ro" + "ot", "t" + "mp", "o" + "pt", "v" + "ar", "e" + "tc"):
                     self.assertNotIn("/" + name + "/", text, path.name)
