@@ -89,6 +89,25 @@ Answers, all static and re-derived by analyze() below:
     0x48), but the cell pointer sits at closure +0x20 in
     both.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import re
@@ -575,7 +594,7 @@ def body_stores(text):
         m = _LINE.match(line)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = _strict_int_base16(m.group(1)), m.group(2).strip()
         mm = _STORE_REG.match(ins)
         if mm:
             out.append((va, 'reg', mm.group(2), mm.group(3),
@@ -584,12 +603,12 @@ def body_stores(text):
         mm = _STORE_IMM.match(ins)
         if mm:
             out.append((va, 'imm', mm.group(2), mm.group(3),
-                        int(mm.group(1), 16)))
+                        _strict_int_base16(mm.group(1))))
     return out
 
 
 def body_slots(text):
-    return sorted({int(x, 16) for x in _SLOT_REF.findall(text)})
+    return sorted({_strict_int_base16(x) for x in _SLOT_REF.findall(text)})
 
 
 def finish_store_audit(data):
