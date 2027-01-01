@@ -105,7 +105,7 @@ def audit(out, write):
                source_length=len(body), source_body_sha256=sha(body), comparison_mode='extent-mismatch',
                target_frame=frame(native), built_frame=frame(body), instruction_alignment=cmp)
     result = dict(target_sha256=sha(target.data), toolchain='rustc 1.95.0 (59807616e 2026-04-14)', records=[rec])
-    for fname, data in (('bodies.bin', body), ('compiled.json', (json.dumps(result, indent=2) + chr(10)).encode())):
+    for fname, data in (('bodies.bin', body), ('compiled.json', (json.dumps(result, indent=2, sort_keys=True) + chr(10)).encode())):
         path = HERE / fname
         if write:
             path.write_bytes(data)
