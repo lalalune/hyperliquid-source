@@ -94,7 +94,7 @@ def read_variants(path=VARIANTS):
     except UnicodeEncodeError:
         raise EvidenceError("read_variants requires an exact path")
     with Path(path).open(newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
+        return list(csv.DictReader(handle, delimiter="\t", strict=True))
 
 
 def target_for_index(image, table_base, index):
