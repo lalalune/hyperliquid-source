@@ -165,7 +165,7 @@ def build(obj):
         r.update(harness_symbol=s.name, source_offset=0, source_body_sha256=sha(body),
                  target_body_sha256=sha(n.code(r["start"], 5)), relocations=relocs)
     doc = dict(target_sha256=TARGET, bodies_sha256=sha(body), stats=dict(st), records=recs, rejected=rej)
-    (HERE / "records.json").write_text(json.dumps(doc, indent=1) + chr(10))
+    (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
     report(doc)
 
 
@@ -207,7 +207,7 @@ def register():
     reg["evidence_sha256"][PACKET + "/records.json"] = sha(data)
     reg["evidence_sha256"][PACKET + "/bodies.bin"] = sha((HERE / "bodies.bin").read_bytes())
     for p, v in ((idx, reg), (ROOT / SHARD, sh)):
-        p.write_text(json.dumps(v, separators=(",", ":")) + chr(10))
+        p.write_text(json.dumps(v, separators=(",", ":"), sort_keys=True) + chr(10))
 
 
 def verify():
