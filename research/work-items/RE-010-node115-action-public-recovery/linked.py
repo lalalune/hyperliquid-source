@@ -287,7 +287,7 @@ def extract(image, directory, ids, fdes, context):
     ]}
     data = dict(target_sha256=TARGET, packages=versions, sv1_lock_sha256=sha(LOCK.read_bytes()),
                 vendor=vendor, no_precomp=context, records=records, cross_checks=old)
-    return {"records.json": json.dumps(data, indent=2)+"\n", "rebuilt.hex": source.hex()+"\n"}
+    return {"records.json": json.dumps(data, indent=2, sort_keys=True)+"\n", "rebuilt.hex": source.hex()+"\n"}
 
 
 def main():
