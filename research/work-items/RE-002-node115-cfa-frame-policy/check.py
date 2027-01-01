@@ -10,7 +10,7 @@ packet = Path(__file__).resolve().parent
 fresh = args.regenerated_packet.resolve()
 names = ['summary.json', 'selected-bodies.json', 'versions.json']
 names += ['native/' + p.name for p in sorted((packet / 'native').iterdir()) if p.is_file()]
-actual_names = sorted(str(p.relative_to(fresh)) for p in fresh.rglob('*') if p.is_file())
+actual_names = sorted(str(p.relative_to(fresh)) for p in sorted(fresh.rglob('*')) if p.is_file())
 if actual_names != sorted(names):
     raise SystemExit('Regenerated file inventory differs')
 for name in names:
