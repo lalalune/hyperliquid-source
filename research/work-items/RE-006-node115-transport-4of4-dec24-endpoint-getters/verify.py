@@ -22,7 +22,7 @@ EXPORTED = []
 def getter_of(folder):
     """Size and code digest of `Compression::get` in a build; relocation fields are zero in the object."""
     found = set()
-    for path in sorted(p for p in Path(folder).rglob('*.o') if 'no-opt' not in p.name):
+    for path in sorted(p for p in sorted(Path(folder).rglob('*.o')) if 'no-opt' not in p.name):
         data = path.read_bytes()
         if data[:4] != b'\x7fELF':
             continue
