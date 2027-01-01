@@ -799,7 +799,7 @@ def verify(rebuild: bool = False, generate: bool = False, controls: bool = False
         doc = build_records_doc(sym1, b1, target_body, bound_relocs, cmp_res, fde, rustc_ver, unwind_out)
         if generate:
             bodies_path.write_bytes(b1)
-            records_path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+            records_path.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         rebuilt_info = {
             "rustc_version": rustc_ver,
             "symbol": sym1,
