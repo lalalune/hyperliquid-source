@@ -101,7 +101,7 @@ def main():
     if sys.argv[1:2] == ['--write']:
         rows = json.loads(gzip.decompress(open(sys.argv[2], 'rb').read()))[0]
         saved = records([w for w in rows if '%#x' % w['start'] in own])
-        store.write_bytes(lzma.compress(json.dumps(saved, separators=(',', ':')).encode(), preset=9))
+        store.write_bytes(lzma.compress(json.dumps(saved, separators=(',', ':'), sort_keys=True).encode(), preset=9))
     elif sys.argv[1:] != ['--check']:
         raise SystemExit(__doc__)
     saved = json.loads(lzma.decompress(store.read_bytes()))
@@ -109,8 +109,8 @@ def main():
     out = I.text(COLUMNS, rows)
     if sys.argv[1] == '--write':
         (I.HERE / 'fields.tsv').write_text(out)
-        (I.HERE / 'fields.json').write_text(json.dumps(n, indent=2) + '\n')
-        print(json.dumps(n, indent=2))
+        (I.HERE / 'fields.json').write_text(json.dumps(n, indent=2, sort_keys=True) + '\n')
+        print(json.dumps(n, indent=2, sort_keys=True))
         return
     from checks import need
     need(set(saved) <= own, 'the records of %d rows belong to owned functions' % len(saved))
