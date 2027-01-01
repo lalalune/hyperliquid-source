@@ -46,7 +46,7 @@ def short(path):
 def windows():
     """{start: end} of the registered windows."""
     out = {}
-    for path in [ROOT / 'research/byte-windows.json', *(ROOT / 'research/byte-windows').glob('*.json')]:
+    for path in [ROOT / 'research/byte-windows.json', *sorted((ROOT / 'research/byte-windows').glob('*.json'))]:
         for w in json.loads(path.read_text()).get('windows', []):
             out[w['start']] = w['end']
     return out
@@ -135,7 +135,7 @@ def build(name, out, tokio):
         deps = out / 'target' / TRIPLE / 'release/deps'
         if not tokio:
             run(['cargo', '+1.95.0', 'build', '--manifest-path', ROOT / sources.TOKIO, *cargo], env)
-            tokio += [*glob.glob(f'{deps}/libtokio-*.rlib'), *glob.glob(f'{deps}/libtikv_jemallocator-*.rlib')]
+            tokio += [*sorted(glob.glob(f'{deps}/libtokio-*.rlib')), *sorted(glob.glob(f'{deps}/libtikv_jemallocator-*.rlib'))]
         folder = top / Path(b['lib']).parent
         common = ['--edition=2024', '--target', TRIPLE, '-Copt-level=3', '-Coverflow-checks=yes', '-Awarnings', '--out-dir', top,
                   '-L', f'dependency={deps}', '-L', f'dependency={out}/target/release/deps']
@@ -146,7 +146,7 @@ def build(name, out, tokio):
         found = str(top / '*.objs')
     objects = [Path(f).read_bytes() for d in sorted(glob.glob(found, recursive=True)) for f in sorted(glob.glob(d + '/*.o'))]
     require(objects, f'{name}: no objects')
-    for d in glob.glob(found, recursive=True):
+    for d in sorted(glob.glob(found, recursive=True)):
         shutil.rmtree(d)
     shutil.rmtree(top)
     return objects
@@ -224,7 +224,7 @@ def rebuild(out, names, record):
                 require(a == b, f'{start}: another body')
             for at, address, theirs, ours in r['different']:
                 print(f'    {start}+{at} {address}: #115 {theirs}, here {ours}' + (' ASKED' if address in sources.LOCATIONS else ''))
-        size = sum(f.stat().st_size for f in (out / 'target').rglob('*') if f.is_file()) >> 20
+        size = sum(f.stat().st_size for f in sorted((out / 'target').rglob('*')) if f.is_file()) >> 20
         print(f'{name}: {time.time() - began:.0f} s, folder {size} MB;', ', '.join(f'{s} {r["bytes"]} bytes equal outside fields, {len(r["sites"])} Locations equal, {len(r["different"])} not' for s, r in new.items()), flush=True)
         if size > 60:
             shutil.rmtree(out / 'target')
