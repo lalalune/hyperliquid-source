@@ -307,7 +307,7 @@ def main():
              'qualified_mutants': len(completed) - 1, 'source_and_inputs_unchanged': True,
              'captured_execution': False, 'linux_execution': False,
              'limits': 'Release-only finite source/reference comparison. No static control, generator, transport, debug-repeat or Linux execution. No whole-node or runtime native equivalence.'})
-        print(json.dumps({'passed': True, 'commands': len(records), 'baseline_rows': 8011, 'qualified_mutants': len(completed) - 1}))
+        print(json.dumps({'passed': True, 'commands': len(records), 'baseline_rows': 8011, 'qualified_mutants': len(completed) - 1}, sort_keys=True))
         return 0
     except Exception as error:
         save(out / 'ABORT.json', {'passed': False, 'exception': type(error).__name__, 'diagnostic': str(error),
@@ -320,5 +320,5 @@ if __name__ == '__main__':
     try:
         sys.exit(main())
     except Exception as error:
-        print(json.dumps({'passed': False, 'exception': type(error).__name__, 'diagnostic': str(error)}), file=sys.stderr)
+        print(json.dumps({'passed': False, 'exception': type(error).__name__, 'diagnostic': str(error)}, sort_keys=True), file=sys.stderr)
         sys.exit(2)
