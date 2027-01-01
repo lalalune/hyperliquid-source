@@ -191,7 +191,7 @@ def main(first, second, write):
                   target_body_sha256=sha(raw), target_hex=raw.hex(), relocations=masks, comparison=stats,
                   cfa=frame["cfa"].hex(), cie=frame["cie"].hex(), slot=hex(SLOT), callers=callers)
     doc = dict(target_sha256=SHA, records=[record], unmatched=nested)
-    for path, data in [(HERE/"bodies.bin", code), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, data in [(HERE/"bodies.bin", code), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name)
