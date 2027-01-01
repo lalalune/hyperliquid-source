@@ -140,7 +140,7 @@ def main():
         for pkg in metadata['packages']:
             manifest = Path(pkg['manifest_path'])
             require(manifest.is_relative_to(source_root), 'dependency outside repository snapshot')
-            for path in manifest.parent.rglob('*'):
+            for path in sorted(manifest.parent.rglob('*')):
                 if (path.is_file() and (path.suffix == '.rs' or path.name in ('Cargo.toml','Cargo.lock'))
                         and 'target' not in path.relative_to(manifest.parent).parts):
                     source_hashes[str(path.relative_to(source_root))] = sha(path.read_bytes())
