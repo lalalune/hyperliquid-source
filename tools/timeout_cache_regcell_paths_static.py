@@ -105,6 +105,25 @@ lookup path.
 
 from __future__ import annotations
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import bisect
 import hashlib
 import json
@@ -437,7 +456,7 @@ def store_census(buf, base_va):
         i += 1
     out = []
     for h in hits:
-        if (out and h['site'] == hex(int(out[-1]['site'], 16) + 1)
+        if (out and h['site'] == hex(_strict_int_base16(out[-1]['site']) + 1)
                 and out[-1]['rex'] and not h['rex']
                 and h['disp'] == out[-1]['disp']):
             continue
@@ -507,7 +526,7 @@ def analyze(data):
 
     slots = {}
     for va_hex in RELA_SLOTS:
-        va = int(va_hex, 16)
+        va = _strict_int_base16(va_hex)
         if va in rel:
             slots[va_hex] = {'kind': 'relative', 'target': hex(rel[va])}
         elif va in glob:
@@ -518,7 +537,7 @@ def analyze(data):
 
     locs = {}
     for va_hex in LOCATIONS:
-        va = int(va_hex, 16)
+        va = _strict_int_base16(va_hex)
         fp, fl = qword(va), qword(va + 8)
         line, col = struct.unpack_from('<II', rd(va + 16, 8))
         path = rd(fp, fl).decode('utf8', 'replace')
@@ -528,7 +547,7 @@ def analyze(data):
 
     pins = {}
     for va_hex, want in BYTE_PINS.items():
-        va = int(va_hex, 16)
+        va = _strict_int_base16(va_hex)
         pins[va_hex] = rd(va, len(bytes.fromhex(want))).hex()
     result['byte_pins'] = pins
 
@@ -550,7 +569,7 @@ def analyze(data):
                 'body': body_name(text_va + i),
             })
     result['call_sites'] = {
-        k: sorted(v, key=lambda s: int(s['site'], 16))
+        k: sorted(v, key=lambda s: _strict_int_base16(s['site']))
         for k, v in sorted(call_sites.items())}
 
     # (b) RIP-relative reference census (mod=0, rm=5 forms,
@@ -586,9 +605,9 @@ def analyze(data):
     # branch displacement byte) and the second is real.
     for k in rip:
         ded = []
-        for s in sorted(rip[k], key=lambda s: int(s['site'], 16)):
-            if (ded and int(s['site'], 16)
-                    == int(ded[-1]['site'], 16) + 1):
+        for s in sorted(rip[k], key=lambda s: _strict_int_base16(s['site'])):
+            if (ded and _strict_int_base16(s['site'])
+                    == _strict_int_base16(ded[-1]['site']) + 1):
                 prev = ded[-1]
                 if prev['_rex'] and prev['_rex'] < 0x48:
                     ded[-1] = s
