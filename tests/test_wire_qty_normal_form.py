@@ -37,7 +37,7 @@ class WireQtyNormalFormTests(unittest.TestCase):
         self.assertTrue(all(p['complete_integer_domain'] for p in self.report['reciprocal_certificates']))
         with tempfile.TemporaryDirectory() as directory:
             out=Path(directory);subject.generate(subject.TARGET,out)
-            for p in out.iterdir():self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
+            for p in sorted(out.iterdir()):self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
 
     def test_fraction_identity_and_minimality_at_decimal_limb_and_domain_edges(self):
         values=set(range(1001))|{(1<<63)-1,(1<<63)-2,1234567800000000}
