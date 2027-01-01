@@ -71,6 +71,8 @@ def load(path):
 
 
 def select(objects, a, model='6Record'):
+    if a not in (INSERT, ENTRY):
+        raise ValueError('unknown select address: %#x' % a)
     (o, f), = [(o, f) for o in objects for f in o.funcs
                if ('insert_recursing' in f[0]) == (a == INSERT)
                and '12insert_entry' in f[0] and model in f[0]]
