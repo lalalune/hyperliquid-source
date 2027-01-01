@@ -47,6 +47,7 @@ def select(directory):
             for va, token in NAMES.items():
                 if token in fn[0] and 'drop_in_place' in fn[0] and (va != STATE or '3Box' in fn[0]):
                     assert va not in result and fn[4] == 0 and len(obj.bytes(fn[3])) == len(fn[1])
+                    assert all(fn is not f for _, f in result.values()), 'same function selected for multiple addresses'
                     result[va] = obj, fn
     assert result.keys() == NAMES.keys()
     return result
