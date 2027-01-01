@@ -58,7 +58,7 @@ ABORTED_MEMORY_LIMIT = 0x70A  # code byte 0x0a (kAborted), subcode byte 0x07
 def _nonnull(value):
     """A pointer field against null (test reg,reg / cmpq $0x0): None
     and an integer whose low 64 bits are zero are null."""
-    if isinstance(value, int):
+    if (isinstance(value, int) and not isinstance(value, bool)):
         return value & U64_MAX != 0
     return value is not None
 
