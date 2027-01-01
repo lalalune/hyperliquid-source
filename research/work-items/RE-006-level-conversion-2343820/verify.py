@@ -47,7 +47,7 @@ def extract(out, tree):
     pattern = ('*node115_orderbook_vecdeque_btree_w6*.rcgu.o' if tree
                else 'map_probe-*.foundation_map_replay-*.rcgu.o')
     results = {}
-    for path in (out / 'release/deps').glob(pattern):
+    for path in sorted((out / 'release/deps').glob(pattern)):
         with path.open('rb') as file:
             obj = v.ELFFile(file)
             refs = obj.get_section_by_name('.rela.eh_frame')
