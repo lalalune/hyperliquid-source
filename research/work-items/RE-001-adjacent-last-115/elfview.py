@@ -20,8 +20,10 @@ class View:
    mid=(lo+hi)//2;start=addr+struct.unpack_from('<i',self.b,off+12+mid*8)[0]
    if start<=va:lo=mid+1
    else:hi=mid
+  if lo==0:raise ValueError('no FDE at or below '+hex(va))
   start,fde=struct.unpack_from('<ii',self.b,off+12+(lo-1)*8);start+=addr;fde+=addr
-  f=self.offset(fde);begin,size=struct.unpack_from('<iI',self.b,f+8);assert fde+8+begin==start and start<=va<start+size
+  f=self.offset(fde);begin,size=struct.unpack_from('<iI',self.b,f+8)
+  if fde+8+begin!=start or not start<=va<start+size:raise ValueError('no FDE covering '+hex(va))
   return start,start+size
  def locations(self,path):
   needle=path.encode();at=self.b.find(needle);assert at>=0
