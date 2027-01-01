@@ -288,7 +288,7 @@ def place_window(img: NodeImage, entry: dict, raw_cache: dict, json_cache: dict)
     mask = set()
     audited = []
     relax_cnt = 0
-    for rel in sorted(rels, key=lambda r: r["offset"]):
+    for rel in sorted(rels, key=lambda r: (r["offset"], repr(sorted(r.items())))):
         info, extras = validate_operand_and_dest(img, start, sb, tb, rel)
         off = rel["offset"]
         for pos in range(off, off + 4):
