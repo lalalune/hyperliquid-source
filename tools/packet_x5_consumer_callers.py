@@ -37,6 +37,25 @@ re-derives it from the binary (verified rip-relative references to
 the slot, grouped by FDE body) and fails if the derived set differs
 from the pinned set in any start, end, or body hash.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import bisect
 import hashlib
@@ -719,8 +738,8 @@ def analyze(data):
 def frames_lines(data, records):
     secs = sections(data)
     _, fdes = eh_frame_records(data, secs)
-    wanted = {int(c['body']['start'], 16) for c in records['callers']}
-    wanted |= {int(c['body']['start'], 16)
+    wanted = {_strict_int_base16(c['body']['start']) for c in records['callers']}
+    wanted |= {_strict_int_base16(c['body']['start'])
                for c in records['consumers']}
     frame_sec = next(s for s in secs if s['name'] == '.eh_frame')
     lines = []
