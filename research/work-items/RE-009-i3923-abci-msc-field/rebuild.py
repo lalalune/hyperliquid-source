@@ -38,5 +38,5 @@ for mode,old,new in [('key','scri: bool','scir: bool'),('type','scri: bool','scr
     dest = root/mode
     dest.mkdir(exist_ok=True)
     shutil.copyfile(app,dest/'main.rs')
-    for obj in (root/'target/release/deps').glob('app-*.rcgu.o'):
+    for obj in sorted((root/'target/release/deps').glob('app-*.rcgu.o')):
         shutil.copyfile(obj,dest/obj.name)
