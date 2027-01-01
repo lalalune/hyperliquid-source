@@ -27,7 +27,7 @@ class ByteElement(unittest.TestCase):
 
     def test_manifest(self):
         lines = [line.split("  ", 1) for line in (P / "MANIFEST.sha256").read_text().splitlines()]
-        self.assertEqual({name for _, name in lines}, {p.name for p in P.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"})
+        self.assertEqual({name for _, name in lines}, {p.name for p in sorted(P.iterdir()) if p.is_file() and p.name != "MANIFEST.sha256"})
         for digest, name in lines:
             self.assertEqual(sha256((P / name).read_bytes()).hexdigest(), digest, name)
 
