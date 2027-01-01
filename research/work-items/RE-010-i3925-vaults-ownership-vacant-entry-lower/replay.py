@@ -169,7 +169,7 @@ def main():
         controls={'body':376,'relocation':13,'lsda':48,'caller':4,'extent':2,'valid_wrong_callee':1})
     path = HERE / 'observations.json'
     if sys.argv[1:] == ['--record']:
-        path.write_text(json.dumps(report, indent=2)+'\n')
+        path.write_text(json.dumps(report, indent=2, sort_keys=True)+'\n')
     else:
         need(not sys.argv[1:], 'no arguments required (author-only --record)')
         need(report == json.loads(path.read_text()), 'saved observation drift')
