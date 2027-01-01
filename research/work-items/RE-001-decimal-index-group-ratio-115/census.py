@@ -71,7 +71,7 @@ def main():
         for off, length in ((0x6BE8, 0x163CC8), (0x16A8B0, 0x1A10)):
             for i in range(off, off + length, 24):
                 _offset, _info, addend = struct.unpack_from("<QQQ", data, i)
-                if addend == target:
+                if addend == target and (_info & 0xFFFFFFFF) == 8:
                     rela.append(hex(i))
         result[hex(target)] = {
             "direct_calls": scan_branch(text, 0xE8, target),
