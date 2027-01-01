@@ -328,9 +328,9 @@ def register(doc, image):
         i = bisect_left(others, (w["end"],))
         if not i or others[i - 1][1] <= w["start"]:
             rows.append(w)
-    SHARD.write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(",", ":")) + "\n")
+    SHARD.write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(",", ":")) + "\n", encoding="utf-8")
     index, name = ROOT / "research/byte-windows.json", SHARD.relative_to(ROOT).as_posix()
-    old = index.read_text()
+    old = index.read_text(encoding="utf-8")
     top = json.loads(old)
     indent = len(old.split("\n")[1]) - len(old.split("\n")[1].lstrip()) if "\n" in old.rstrip() else None
     style = dict(indent=indent) if indent else dict(separators=(",", ":"))
@@ -340,7 +340,7 @@ def register(doc, image):
         top["shards"] = sorted(top["shards"] + [name])
     for file in ("bodies.bin", "census.json"):
         top["evidence_sha256"][f"{REL}/{file}"] = digest((HERE / file).read_bytes())
-    index.write_text(json.dumps(top, ensure_ascii=ascii_only, **style) + "\n")
+    index.write_text(json.dumps(top, ensure_ascii=ascii_only, **style) + "\n", encoding="utf-8")
     return rows
 
 
@@ -351,7 +351,7 @@ def main(argv):
         require(all(r == results[0] for r in results), "builds differ")
         blob, doc = results[0]
         (HERE / "bodies.bin").write_bytes(blob)
-        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
         print(len(results), "identical builds; excluded", doc["excluded"])
     doc, image = json.loads((HERE / "census.json").read_bytes()), Image()
     totals = measure(image, doc, (HERE / "bodies.bin").read_bytes())
