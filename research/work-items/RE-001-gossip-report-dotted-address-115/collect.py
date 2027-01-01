@@ -40,6 +40,7 @@ def native_rows(text,join_lock=False):
   if match:
    address=int(match[1],16);raw=bytes.fromhex(match[2])
    if join_lock and rows and rows[-1][1]==b'\xf0' and rows[-1][0]+1==address:rows[-1]=(rows[-1][0],b'\xf0'+raw)
+   elif rows and address!=rows[-1][0]+len(rows[-1][1]):raise ValueError('instruction row gap')
    else:rows.append((address,raw))
  return rows
 
