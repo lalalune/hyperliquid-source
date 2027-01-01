@@ -154,7 +154,8 @@ def main() -> None:
         hits = []
         for ln in relocs.splitlines():
             f = ln.split()
-            if len(f) >= 4 and f[-1] == f"{target:x}":
+            if (len(f) >= 4 and f[-1] == f"{target:x}"
+                    and any("RELATIVE" in x for x in f)):
                 try:
                     hits.append((int(f[0], 16), int(f[-1], 16)))
                 except ValueError:
