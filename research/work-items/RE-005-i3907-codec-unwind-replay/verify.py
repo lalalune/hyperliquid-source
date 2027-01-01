@@ -187,7 +187,7 @@ def inspect(image, scope, builds):
 
 
 def encode(data):
-    return (json.dumps(data, separators=(",", ":")) + "\n").encode()
+    return (json.dumps(data, separators=(",", ":"), sort_keys=True) + "\n").encode()
 
 
 def emit_frames(builds):
