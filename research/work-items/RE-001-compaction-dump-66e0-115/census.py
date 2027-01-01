@@ -102,10 +102,8 @@ def fde_ranges():
 
 
 def containing_fde(ranges, addr):
-    for start, stop in ranges:
-        if start <= addr < stop:
-            return (start, stop)
-    return None
+    cands = [(s, e) for s, e in ranges if s <= addr < e]
+    return min(cands, key=lambda r: r[1] - r[0]) if cands else None
 
 
 def disassemble(start, stop):
