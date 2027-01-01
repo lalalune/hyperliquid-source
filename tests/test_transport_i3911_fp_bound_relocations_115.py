@@ -163,7 +163,7 @@ class TransportI3911FpBoundRelocationsTest(unittest.TestCase):
             with tempfile.NamedTemporaryFile(
                 mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
             ) as tf:
-                json.dump(mini, tf)
+                json.dump(mini, tf, sort_keys=True)
                 tf.flush()
                 cov = bp.load_coverage(ROOT, str(Path(tf.name).relative_to(ROOT)), comps)
             self.assertEqual(cov["components"]["transport"]["raw_equal_windows"], 15)
