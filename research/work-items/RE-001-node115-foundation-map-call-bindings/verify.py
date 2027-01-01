@@ -219,7 +219,7 @@ def main():
                 calls['all' if all(results) else 'some' if any(results) else 'none'] += 1
                 unique_targets.add(b['destination'])
     print(f'Direct helper sites with matching target body (across witnesses): {dict(calls)}; {len(unique_targets)} distinct destinations')
-    content = json.dumps(dict(target_sha256=SHA256, windows=rows), indent=2) + '\n'
+    content = json.dumps(dict(target_sha256=SHA256, windows=rows), indent=2, sort_keys=True) + '\n'
     path = HERE / ('wave20.json' if args.wave20 else 'bindings.json')
     if args.save:
         path.write_text(content)
