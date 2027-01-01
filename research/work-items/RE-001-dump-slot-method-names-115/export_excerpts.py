@@ -71,6 +71,7 @@ EXCERPTS = [
 
 
 def main():
+    (HERE / "excerpts").mkdir(parents=True, exist_ok=True)
     for name, start, stop in EXCERPTS:
         out = subprocess.run(
             ["objdump", "-d", f"--start-address={start:#x}",
