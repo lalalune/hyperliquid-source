@@ -2776,7 +2776,7 @@ def render(event):
             parts.append(item[:6].hex() + ("+%d" % (len(item) - 6) if len(item) > 6 else ""))
         elif isinstance(item, bool) or item is None:
             parts.append(str(item))
-        elif isinstance(item, int):
+        elif (isinstance(item, int) and not isinstance(item, bool)):
             parts.append(hex(item) if item > 9 else str(item))
         else:
             parts.append(str(item))
@@ -2814,7 +2814,7 @@ def generate(out, n_cases=N_CASES, n_mutants=100, n_mutant_cases=N_MUTANT_CASES)
         for event in trace:
             kinds[event[0]] = kinds.get(event[0], 0) + 1
         if i < 40:
-            shown.append("case %d status %s side %d mode %d" % (i, " ".join(hex(v) if isinstance(v, int) and v > 9 else str(v) for v in status), case["side"], case["cfg"]["mode"]))
+            shown.append("case %d status %s side %d mode %d" % (i, " ".join(hex(v) if (isinstance(v, int) and not isinstance(v, bool)) and v > 9 else str(v) for v in status), case["side"], case["cfg"]["mode"]))
             shown.extend("  " + render(event[:5] if event[0] == "sink" else event) for event in trace)
         if i % 6 == 0:
             digest = hashlib.sha256(repr([e if e[0] != "sink" else e[:5] for e in trace]).encode()).hexdigest()[:16]
