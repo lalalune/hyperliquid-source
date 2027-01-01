@@ -19,6 +19,9 @@ WINDOWS = {
 
 
 def main():
+    if len(sys.argv) != 1:
+        print("usage: export_excerpts.py", file=sys.stderr)
+        raise SystemExit(2)
     outdir = os.path.join(HERE, "excerpts")
     os.makedirs(outdir, exist_ok=True)
     for name, (start, stop) in WINDOWS.items():
