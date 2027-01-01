@@ -1083,7 +1083,7 @@ def run_rust_mutants() -> None:
             tmp_abci,
             ignore=shutil.ignore_patterns("target"),
         )
-        for entry in (ROOT / "src").iterdir():
+        for entry in sorted((ROOT / "src").iterdir()):
             if entry.name != "node115-abci":
                 (tmp_src / entry.name).symlink_to(entry)
         (tmp / "research").symlink_to(ROOT / "research")
