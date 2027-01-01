@@ -6,7 +6,7 @@ for version, base in [('0.14.16','hyper-fork'), ('0.14.29','h2')]:
     src = Path(f'research/work-items/RE-002-i3929-{base}-tracing-log-census/harness')
     lock = (src/'Cargo.lock').read_text()
     pkg, = [x for x in tomllib.loads(lock)['package'] if x['name']=='hyper' and x['version']==version]
-    archive, = (Path.home()/'.cargo/registry/cache').glob(f'*/hyper-{version}.crate')
+    archive, = sorted((Path.home()/'.cargo/registry/cache').glob(f'*/hyper-{version}.crate'))
     assert hashlib.sha256(archive.read_bytes()).hexdigest() == pkg['checksum']
     for variant in ['tail','map','plain']:
         dest = Path('work') / f'hcfg{version[-2:]}{variant}'
