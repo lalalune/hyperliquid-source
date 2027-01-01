@@ -25,6 +25,17 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _exact_bound(value):
+    # rows[:-1] drops the last row and rows[:True] keeps one
+    # row, so a negative or bool bound reads as a span it
+    # does not spell instead of refusing like any other
+    # out-of-range bound.
+    if type(value) is not int or value < 0:
+        raise ValueError('bound is not an exact non-negative integer')
+    return value
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
@@ -1011,7 +1022,7 @@ class Unwound(Exception):
 def be(buf, pos, n):
     if type(buf) not in (bytes, bytearray) or type(pos) is not int or type(n) is not int:
         raise ValueError('be requires exact bytes/bytearray buf and int pos/n')
-    return int.from_bytes(buf[pos:pos + n], 'big')
+    return int.from_bytes(buf[_exact_bound(pos):pos + n], 'big')
 
 
 def utf8_check(b):
