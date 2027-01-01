@@ -44,6 +44,7 @@ def native_rows(text,join_lock=False):
  return rows
 
 def imports(im):
+ require(all(any(s['name']==n for s in im.ss) for n in ('.rela.dyn','.dynsym','.dynstr')),'missing ELF section')
  rel=next(s for s in im.ss if s['name']=='.rela.dyn')
  syms=next(s for s in im.ss if s['name']=='.dynsym');strings=next(s for s in im.ss if s['name']=='.dynstr')
  require(syms['size']%24==0 and rel['size']%24==0,'truncated symbols or relocations');found={}
