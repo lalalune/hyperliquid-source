@@ -150,3 +150,10 @@ class Evexbf16arithbcastTests(unittest.TestCase):
                 xmm3=(lanes(2, *([0x4080] * n))) & ((1 << 128) - 1))
         got = m.zmm[1] if 0 == 2 else m.ymm[1] if 0 == 1 else m.xmm[1]
         self.assertEqual(got, lanes(2, *([0x40C0] * n)))
+
+    def test_vsqrtbf16_broadcast_vvvv_must_be_reserved(self):
+        with self.assertRaises(x86_115.EvidenceError):
+            x86_115.decode(window(evexb(1, 1, 0, 2, 0x51, 1, ll=0, ext=1)), 0)
+        row = x86_115.decode(window(evexb(1, 1, 0, 15, 0x51, 1, ll=0, ext=1)), 0)
+        self.assertEqual(row.op, "vevexbf16arithbcast")
+

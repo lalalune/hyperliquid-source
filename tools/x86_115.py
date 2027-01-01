@@ -514,6 +514,8 @@ def decode(read, va):
         opcode = window[pos]
         pos += 1
         if vex_map == 1 and vex_pp == 1 and evex_ext == 1 and opcode in (0x51, 0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F):
+            if opcode == 0x51 and vex_v != 15:
+                raise EvidenceError("VSQRTBF16 vvvv not reserved at %#x" % va)
             reg, rm = modrm(True)
             if rm[0] == "x":
                 raise EvidenceError("broadcast form needs memory source at %#x" % va)
