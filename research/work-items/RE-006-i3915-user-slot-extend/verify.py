@@ -179,7 +179,7 @@ def main():
     record = dict(target_sha256=SHA, start=BASE, end=END, edges=EDGES, symbol=name, location=location,
                   destinations=[b[3] for b in BINDINGS], relocations=rows,
                   comparison=stats, body_sha256=sha(raw))
-    files = {"body.bin": raw, "records.json": (json.dumps(record, indent=2)+"\n").encode()}
+    files = {"body.bin": raw, "records.json": (json.dumps(record, indent=2, sort_keys=True)+"\n").encode()}
     entry = dict(id="node115-user-slot-extend-5b6d8f0",
                  label="Vec extend filtered book slots from per-user ordered IDs",
                  component="orderbook", dependency="rust-alloc", target="node115",
@@ -195,12 +195,12 @@ def main():
         shard = ROOT / "research/byte-windows/dep-rust-alloc-02.json"
         reg = json.loads(shard.read_bytes())
         reg["windows"].append(entry)
-        shard.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False)+"\n")
+        shard.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
         index = ROOT / "research/byte-windows.json"
         reg = json.loads(index.read_bytes())
         for file, content in files.items():
             reg["evidence_sha256"][PREFIX+"/"+file] = sha(content)
-        index.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False)+"\n")
+        index.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True)+"\n")
     check((HERE / "body.bin").read_bytes() == raw, "body.bin")
     saved = (HERE / "records.json").read_bytes()
     pins = json.loads((ROOT / "research/byte-windows.json").read_bytes())["evidence_sha256"]
