@@ -232,7 +232,7 @@ def verify(rustc,output):
 
 if __name__=='__main__':
     import argparse,json
-    parser=argparse.ArgumentParser(description=__doc__)
+    parser=argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--rustc',type=Path,required=True)
     parser.add_argument('--out-dir',type=Path,required=True,help='New WORK output directory; no previous evidence is removed')
     args=parser.parse_args();record=verify(args.rustc,args.out_dir)
