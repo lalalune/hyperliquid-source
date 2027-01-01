@@ -202,7 +202,7 @@ def main():
         assert hashlib.sha256(t.read(int(x["start"], 16), x["bytes"])).hexdigest() == x["target_body_sha256"]
     ties, rows = compute(t, copies)
     doc = dict(schema_version=1, target=M.TARGET, target_sha256=M.TARGET_SHA256, ties=ties, decoders=rows)
-    text, path = json.dumps(doc, indent=1) + "\n", HERE / "records.json"
+    text, path = json.dumps(doc, indent=1, sort_keys=True) + "\n", HERE / "records.json"
     if args.write:
         path.write_text(text)
     elif path.read_text() != text:
