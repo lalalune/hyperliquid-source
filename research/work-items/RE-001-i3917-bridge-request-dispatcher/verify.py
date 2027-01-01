@@ -145,9 +145,12 @@ def resolve(image, data, secs, name, binds):
 
 def place(body, rows, start):
     out = bytearray(body)
+    end = 0
     for row in rows:
         off = row["offset"]
+        require(end <= off and off + 4 <= len(out), "overlapping or out-of-body RELA field")
         require(out[off:off + 4] == bytes(4), "nonempty RELA field")
+        end = off + 4
         struct.pack_into("<i", out, off, int(row["destination"], 16) + row["addend"] - start - off)
     return bytes(out)
 
