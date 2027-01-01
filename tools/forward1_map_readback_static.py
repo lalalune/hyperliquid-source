@@ -63,6 +63,25 @@ raw scans and every E8 site is re-validated as an instruction
 start inside its containing FDE.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import os
@@ -530,7 +549,7 @@ def text_instructions(text):
     for line in text.splitlines():
         match = _LINE.match(line)
         if match:
-            result.append((int(match.group(1), 16), match.group(2)))
+            result.append((_strict_int_base16(match.group(1)), match.group(2)))
     return result
 
 
