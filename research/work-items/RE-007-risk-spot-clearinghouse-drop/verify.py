@@ -251,7 +251,7 @@ def main(root, write):
     print("matches", matched, len(left), "shared", shared)
     child, user = account(t, node, md, root, bound)
     for filename, content in [("18a7e30.bin", a[0]), ("22fa010.bin", user),
-                              ("records.json", (json.dumps({hex(VA): row, hex(USER): child}, indent=2)+"\n").encode())]:
+                              ("records.json", (json.dumps({hex(VA): row, hex(USER): child}, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE / filename
         if write:
             path.write_bytes(content)
