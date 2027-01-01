@@ -28,6 +28,8 @@ def sha(data):
 
 
 def rel32(code, base, q):
+    if q < 0 or q + 4 > len(code):
+        raise ValueError("rel32 out of range")
     return base+q+4+struct.unpack_from("<i", code, q)[0]
 
 
