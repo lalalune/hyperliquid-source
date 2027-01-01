@@ -219,6 +219,8 @@ def superseded(lost, parents, merged):
 
 
 def report(label, old, new):
+    if label is not None and type(label) is not str:
+        raise TypeError('text field is not exact text')
     missing, changed = compare(old, new)
     print(f"{label}: {len(old)} -> {len(new)} windows; missing {len(missing)}; changed {len(changed)}")
     for i in missing[:20]:
