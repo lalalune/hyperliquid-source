@@ -51,7 +51,10 @@ class Target:
             self.dyn[r['r_offset']] = names.get_symbol(sym).name if sym else r['r_addend']
 
     def at(self, va, n):
-        off = next(o + va - v for v, z, o in self.segs if v <= va and va + n <= v + z)
+        hits = [o + va - v for v, z, o in self.segs if v <= va and va + n <= v + z]
+        if n < 0 or len(hits) != 1:
+            raise ValueError(f'VA {va:#x}+{n} not in exactly one PT_LOAD segment')
+        off = hits[0]
         return self.data[off:off + n]
 
     def location(self, va):
