@@ -154,7 +154,7 @@ def main():
         functions.update(build(units))
     rec, blob = report(data, secs, rows, functions)
     if a.write:
-        (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n')
+        (HERE / 'records.json').write_text(json.dumps(rec, indent=1, sort_keys=True) + '\n')
         (HERE / 'bodies.bin').write_bytes(blob)
     check(build(4)['request']['body'] == blob, 'four codegen units give the same body')
     old, old_blob = committed()
