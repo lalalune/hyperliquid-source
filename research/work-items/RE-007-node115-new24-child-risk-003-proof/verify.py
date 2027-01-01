@@ -57,7 +57,7 @@ def build(d, source):
     subprocess.run(["cargo", "+1.95.0", "build", "--offline", "--locked", "--release",
                     "-j2", "-q"], cwd=d, env=env, check=True)
     objects = {}
-    for path in (d / "target/release/deps").glob("recon-*.median-*.rcgu.o.rcgu.o"):
+    for path in sorted((d / "target/release/deps").glob("recon-*.median-*.rcgu.o.rcgu.o")):
         with path.open("rb") as f:
             elf = ELFFile(f)
             for sym in elf.get_section_by_name(".symtab").iter_symbols():
