@@ -60,4 +60,4 @@ for variant, base in [('narrow', 0x4dd1790), ('wide', 0x4dd7800)]:
           'equal positions', sum(x == y for x,y in zip(raw,target)))
     row['entry_source_sha256'] = digest((d/'tree.rs').read_bytes())
     (w/(variant+'-entry.hex')).write_text(raw.hex()+'\n')
-(w/'windows.json').write_text(json.dumps(rows, indent=2)+'\n')
+(w/'windows.json').write_text(json.dumps(rows, indent=2, sort_keys=True)+'\n')
