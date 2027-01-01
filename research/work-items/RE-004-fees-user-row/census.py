@@ -294,7 +294,7 @@ def main():
               len(h['fields']), 'relocations, no credit')
     doc = dict(helpers=helpers, target_sha256=target.SHA256, source_sha256=pretty.sha((HERE/'user.rs').read_bytes()),
                records=records, negative=negative)
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', bodies)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', bodies)]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
