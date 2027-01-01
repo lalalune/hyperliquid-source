@@ -76,7 +76,7 @@ class ByteSource:
         # __bool__/__getitem__ about the vector whose first byte
         # the routine returns, like the exact-int fields above.
         if type(vector) not in (bytes, bytearray):
-            raise TypeError("vector must be bytes")
+            raise ValueError("vector must be bytes")
         default = _byte(default, "default")
         self.flag = flag
         self.selector = selector
@@ -109,7 +109,7 @@ def byte_getter(source):
     # (the same reason the fields and vector are exact above).
     _require_fields('ByteSource', '_byte', '_field', '_selector', '_vector_or_default')
     if type(source) is not ByteSource:
-        raise TypeError("source must be a ByteSource")
+        raise ValueError("source must be a ByteSource")
     # Re-read each field at native width on the arm that reads
     # it, so post-construction mutation cannot alias a bool
     # flag/selector/default or a wide flag spelling; fields on
@@ -131,7 +131,7 @@ def _vector_or_default(source):
     # modelled vector changing. Refuse it on the arm that reads
     # the vector; the selector arm never reads it.
     if type(vector) is not bytes:
-        raise TypeError("vector must be bytes")
+        raise ValueError("vector must be bytes")
     if vector:
         return vector[0]
     return _byte(_field(source, "default"), "default")
