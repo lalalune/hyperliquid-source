@@ -22,6 +22,8 @@ RELA_OFF, RELA_SIZE = 0x6BE8, 0x163CC8
 
 def main(path="work/hl-node-115.bin"):
     data = open(path, "rb").read()
+    if RELA_SIZE % 24:
+        raise ValueError("partial relocation entry")
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     calls, tails = [], []
     for i in range(len(text) - 5):
