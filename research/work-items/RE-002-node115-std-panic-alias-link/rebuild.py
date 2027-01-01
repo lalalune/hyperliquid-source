@@ -90,7 +90,7 @@ def generate(node, libdir):
     report = dict(mode="linked", target_sha256=S["TARGET"], linked_sha256=digest(code),
                   bytes=len(code), raw_equal_before=sum(r["before_raw_equal_bytes"] for r in records),
                   records=records, census_sha256=digest(std_data), external_anchors=resolver.used)
-    return {"linked-code.bin": bytes(code), "linked-comparison.json": (json.dumps(report, indent=2) + "\n").encode()}
+    return {"linked-code.bin": bytes(code), "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()}
 
 
 def main():
