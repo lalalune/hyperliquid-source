@@ -518,7 +518,7 @@ def decode(read, va):
             if rm[0] == "x":
                 raise EvidenceError("broadcast form needs memory source at %#x" % va)
             value = 0
-            return finish("vevex256cvtnebf16bcastmask", ("x", reg), rm, 64, cc=vex_v,
+            return finish("vevex256cvtnebf16bcastmask", ("x", reg), rm, 4, cc=vex_v,
                           target=opcode | vex_pp << 8 | vex_w << 10 | value << 16 | evex_mask << 24 | p2 >> 7 << 27)
         raise EvidenceError("undecodable EVEX opcode %#x at %#x" % (opcode, va))
     if 0x50 <= byte <= 0x57:
@@ -2039,8 +2039,8 @@ class Machine:
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
         elif op == "vevex256cvtnebf16bcastmask":
-            src2 = src_read(self, row.b, 64)
             size = 4
+            src2 = src_read(self, row.b, size)
             lane = src2 & ((1 << (8 * size)) - 1)
             src2 = pack_lanes([lane] * (64 // size), size)
             out = []
