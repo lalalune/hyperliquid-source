@@ -450,5 +450,5 @@ RECORDS = {
 
 if __name__ == "__main__":
     (HERE / "records.json").write_text(
-        json.dumps(RECORDS, indent=2) + "\n")
+        json.dumps(RECORDS, indent=2, sort_keys=True) + "\n")
     print(f"wrote records.json ({len(RECORDS)} top-level keys)")
