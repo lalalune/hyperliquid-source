@@ -25,6 +25,7 @@ WINDOWS = [
 
 
 def main():
+    pending = []
     for start, stop, name in WINDOWS:
         proc = subprocess.run(
             ["objdump", "-d", "--start-address=%s" % start,
@@ -34,9 +35,11 @@ def main():
         if proc.returncode != 0:
             print(proc.stderr, file=sys.stderr)
             return 1
+        pending.append((name, proc.stdout))
+    for name, text in pending:
         out = PACKET_DIR / name
-        out.write_text(proc.stdout)
-        print("wrote %s (%d bytes)" % (out, len(proc.stdout)))
+        out.write_text(text)
+        print("wrote %s (%d bytes)" % (out, len(text)))
     return 0
 
 
