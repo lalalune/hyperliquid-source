@@ -96,7 +96,7 @@ def check(doc, nd, t):
             continue
         stats['bytes'] += len(code)
         stats['fixed'] += fixed
-        stats['raw'] += raw
+        stats['raw'] += raw if raw != '-' else 0
         if 'rel' not in h:
             continue
         require(h['fields'] == [f[:3] for f in h['rel']], 'relocations')
