@@ -162,6 +162,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, (a, r) in enumerate(zip(ROWS, records, strict=True)):
         require(a == r["start"] and r["comparison"]["relocation_qualified"], "record")
+        if not r["layout"].strip():
+            raise ValueError("empty layout")
         windows.append(dict(
             id=WINDOW_PREFIX+format(a, "x"), component="foundation", dependency="rust-core", target="node115",
             start=a, end=r["end"], label=f"core drop_in_place<Result<{r['layout']}, serde_json::Error>> (layout model, {a:#x})",
