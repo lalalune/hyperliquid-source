@@ -53,7 +53,7 @@ def read_rodata_str(data, vaddr, limit=200):
 def byte_scan_callers(text):
     targets = {APPLY: "apply", SERIALIZER: "serializer"}
     found = {k: [] for k in targets}
-    for i in range(len(text) - 5):
+    for i in range(len(text) - 4):
         if text[i] == 0xE8:
             rel = struct.unpack_from("<i", text, i + 1)[0]
             ip = TEXT_VADDR + i
