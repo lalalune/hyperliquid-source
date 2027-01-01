@@ -42,7 +42,7 @@ def registry():
 
 def rows():
     with (HERE / "data.tsv").open() as stream:
-        for row in csv.DictReader(stream, delimiter="\t"):
+        for row in csv.DictReader(stream, delimiter="\t", strict=True):
             yield row["address"], row["section"], row["kind"]
 
 
@@ -55,7 +55,7 @@ def main():
     path = HERE / "coverage.tsv"
     if args.write:
         path.write_text("\n".join("\t".join(r) for r in [COLUMNS, *live]) + "\n")
-    table = list(csv.reader(io.StringIO(path.read_text()), delimiter="\t"))[1:]
+    table = list(csv.reader(io.StringIO(path.read_text()), delimiter="\t", strict=True))[1:]
     if [r[:3] for r in table] != [r[:3] for r in live]:
         raise ValueError("coverage.tsv does not list the addresses of data.tsv")
     total, covered, owner = collections.Counter(), collections.Counter(), collections.Counter()
