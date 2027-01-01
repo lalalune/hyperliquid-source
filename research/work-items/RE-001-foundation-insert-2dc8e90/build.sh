@@ -1,5 +1,9 @@
 #!/bin/bash
 set -eu
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != negative ]; }; then
+    echo "usage: $0 <arg1> [negative]" >&2
+    exit 2
+fi
 p=research/work-items
 mkdir -p "$1/base/src/l1_map"
 cp "$p/RE-001-foundation-insert-2dbf410/"{main,views,drain}.rs "$p/RE-001-foundation-entry-2dba5e0/allocator.rs" "$1/"
