@@ -339,7 +339,7 @@ def main():
     for r in rel_records:
         print(f"  reloc +{r['offset']:#05x} kind={r['kind']} dest={r['target_destination']:#x} {r['check']}")
 
-    inputs = sorted(p for p in (HERE / "harness").rglob("*") if p.is_file())
+    inputs = sorted(p for p in sorted((HERE / "harness").rglob("*")) if p.is_file())
     doc = (
         json.dumps(
             dict(
