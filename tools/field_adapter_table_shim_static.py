@@ -100,7 +100,7 @@ def _register(value,name):
     # as argument_rows relies on.
     if type(value) is int:
         return value&MASK64
-    if isinstance(value,(bool,float,int)):
+    if (isinstance(value,(bool,float,int)) and not isinstance(value, bool)):
         raise ValueError(f'{name} is not a qword register value: {value!r}')
     return value
 
@@ -124,7 +124,7 @@ def transform(a1,a2,a3,a4,a5,a6):
 
 def argument_rows():
     def render(out):
-        return {k:(hex(v) if isinstance(v,int) else v) for k,v in out.items()}
+        return {k:(hex(v) if (isinstance(v,int) and not isinstance(v, bool)) else v) for k,v in out.items()}
     rows=[{'inputs':['a1','a2','a3','a4','a5','a6'],
            'outputs':render(transform('a1','a2','a3','a4','a5','a6'))}]
     marks=[0x1111111111111111,0x2222222222222222,0x3333333333333333,
