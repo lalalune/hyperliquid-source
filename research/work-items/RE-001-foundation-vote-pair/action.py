@@ -26,6 +26,8 @@ def stage(h):
 
 
 def dispatch(obj, fn):
+    if not fn[2]:
+        raise ValueError("dispatch reloc")
     x, k, sym, d = fn[2][0]
     assert (x, k, d) == (33, 2, -4)
     items = []
