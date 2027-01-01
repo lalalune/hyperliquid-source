@@ -296,7 +296,7 @@ def main():
         assert result == rebuild(b, *predictions)
         print("Two rebuilt body sets and full reports identical")
         if args.write:
-            files[0].write_text(json.dumps(result[0], indent=1) + "\n")
+            files[0].write_text(json.dumps(result[0], indent=1, sort_keys=True) + "\n")
             for f, blob in zip(files[1:], result[1:], strict=True):
                 f.write_bytes(blob)
     doc = json.loads(files[0].read_text())
