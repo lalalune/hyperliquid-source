@@ -10,7 +10,7 @@ with tempfile.TemporaryDirectory(prefix='.paths-',dir=HERE) as tmp:
         root=Path(tmp)/name
         packet=root/'packet'
         packet.mkdir(parents=True)
-        for p in HERE.iterdir():
+        for p in sorted(HERE.iterdir()):
             if p.is_file():shutil.copy2(p,packet/p.name)
         for name in ['artifacts/node/115/hl-node','tools/elf_index.py','tools/fde_extents.py']:
             dst=root/name;dst.parent.mkdir(parents=True,exist_ok=True)
