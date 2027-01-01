@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 out=${1:?fresh directory}
 here=$(dirname "$0")
 startup=research/work-items/RE-001-foundation-startup-join-2a98740
