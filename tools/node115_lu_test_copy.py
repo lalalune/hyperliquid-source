@@ -6,6 +6,8 @@ import tempfile
 
 
 def _exact_path(name, value):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Only an exact str or the platform Path type spells a path
     # here: a str/Path subclass (or bytes/None/list) must not
     # decide which tree gets copied into the isolated base.
