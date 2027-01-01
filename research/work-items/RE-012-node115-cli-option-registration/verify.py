@@ -38,7 +38,7 @@ def compare_native(text, expected):
 def verify_manifest():
     manifest = json.loads((PACKET / 'MANIFEST.json').read_text())
     declared = manifest['files']
-    actual = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob('*')
+    actual = {p.relative_to(PACKET).as_posix() for p in sorted(PACKET.rglob('*'))
               if p.is_file() and p.name != 'MANIFEST.sha256'}
     contract.require(len(declared) == len(set(declared)) and set(declared) == actual,
                      'closed packet inventory')
