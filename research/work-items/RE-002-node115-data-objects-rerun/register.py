@@ -255,7 +255,7 @@ def main():
         blob += body
     (HERE / 'data.bin').write_bytes(bytes(blob))
     doc = {'target_sha256': scan.SHA256, 'data_sha256': sha(blob), 'rejected': dict(reasons), 'records': records}
-    (HERE / 'records.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'records.json').write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
     # result tables: equal bytes per kind before, with the alloc builds, and with all builds
     alloc = [k for tag, _, keys in summary if 'alloc' in tag or 'ring-rows' in tag or 'btree-search' in tag for k in keys]
     groups = {'before': Cover((a, a + n) for a, n in old),
@@ -285,7 +285,7 @@ def main():
                'exclusive_owners': {k: dict(v) for k, v in sorted(by_owner.items(), key=lambda x: -x[1]['bytes'])},
                'builds': [{'tag': t, 'node_functions': n, 'equal_ranges': len(k), 'equal_bytes': sum(x[1] for x in k),
                            'registered_objects': sum(r['build'] == t for r in records)} for t, n, k in summary]}
-    (HERE / 'results.json').write_text(json.dumps(results, indent=1) + '\n')
+    (HERE / 'results.json').write_text(json.dumps(results, indent=1, sort_keys=True) + '\n')
     total = collections.Counter()
     for v in table.values():
         total.update(v)
@@ -319,11 +319,11 @@ def shards(records, blob):
     for owner in sorted(groups):
         name = f'research/data-windows/{owner}{TAIL}'
         (ROOT / name).write_text(json.dumps({'schema_version': 1, 'windows': [], 'data_windows': groups[owner]},
-                                            separators=(',', ':'), ensure_ascii=False) + '\n')
+                                            separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
         index['shards'].append(name)
     for name in ('data.bin', 'records.json'):
         index['evidence_sha256'][f'{rel}/{name}'] = sha((HERE / name).read_bytes())
-    path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(index, indent=2, ensure_ascii=False, sort_keys=True) + '\n')
     print(len(groups), 'shards')
 
 
