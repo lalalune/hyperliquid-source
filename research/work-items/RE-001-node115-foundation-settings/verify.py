@@ -213,7 +213,7 @@ if __name__=='__main__':
     index,exports = inputs(args.out)
     data,raw = verify(im,index,exports)
     controls(im,index,exports,data)
-    for name,content in [('records.json',json.dumps(data,indent=2)+'\n'),('rebuilt.hex',raw.hex()+'\n')]:
+    for name,content in [('records.json',json.dumps(data,indent=2, sort_keys=True)+'\n'),('rebuilt.hex',raw.hex()+'\n')]:
         path = HERE/name
         if args.save:
             path.write_text(content)
