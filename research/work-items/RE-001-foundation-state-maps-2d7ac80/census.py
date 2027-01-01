@@ -360,7 +360,7 @@ def main():
     print('two wide builds agree, four-unit control rejected', len(four), sha(four))
     body += second
     doc = dict(target_sha256=SHA, records=[row, other], no_iterator=old.hex(), four_units=four.hex())
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', body)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', body)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
