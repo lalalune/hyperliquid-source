@@ -213,6 +213,8 @@ def collect_ranges(obj, out):
                     if "range" in e:
                         r = e["range"]
                         if isinstance(r, list):
+                            if len(r) != 2:
+                                raise ValueError("range requires exactly two bounds")
                             out.append((_range_num(r[0]), _range_num(r[1])))
                         else:
                             a, b = r.split("..")
