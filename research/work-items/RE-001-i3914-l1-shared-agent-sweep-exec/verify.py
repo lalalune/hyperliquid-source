@@ -156,6 +156,7 @@ def after_six(day, sec, nanos):
 def floor_of(clock):
     """Nonce floor for an exchange clock (day, sec, nanos): milliseconds since 1970 (clamped at 0) minus two days."""
     day, sec, nanos = clock
+    require(sec >= 0 and nanos >= 0, 'negative clock component')
     ms = max((day - 719163) * 86_400_000 + sec * 1000 + nanos // 1_000_000, 0)
     return max(ms - 172_800_000, 0)
 
