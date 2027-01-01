@@ -959,6 +959,8 @@ def static_evidence(image):
 
 # ---------------------------------------------------------------- output
 def event_text(events):
+    if events is not None and type(events) is not list:
+        raise TypeError('record is not a list of rows')
     return ";".join(":".join(str(x) for x in e) for e in events) or "-"
 
 
