@@ -144,6 +144,7 @@ def build_delta(records, bodies_sha, census_sha):
     r, = records
     require(r["start"] == ROOT_VA and r["end"] == ROOT_VA+64 and r["comparison"]["relocation_qualified"],
             "exchange record filter")
+    if not r["target_body_sha256"]: raise ValueError("empty target body sha")
     w = dict(id=WINDOW_PREFIX+"44da740", component="exchange", target="node115", start=ROOT_VA, end=ROOT_VA+64,
              label="Paired spot record filter capture (0x44da740), retain_mut loop differs",
              target_body_sha256=r["target_body_sha256"], evidence=ev,
