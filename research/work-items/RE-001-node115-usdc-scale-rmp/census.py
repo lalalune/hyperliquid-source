@@ -62,7 +62,7 @@ def check(path, control):
     t = reader.Target()
     image = unwind.Image(t.b, unwind.TARGET_NAMES)
     with (ITEMS / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        row, = [r for r in csv.reader(f, delimiter="\t") if r[0] == hex(START)]
+        row, = [r for r in csv.reader(f, delimiter="\t", strict=True) if r[0] == hex(START)]
     require(row[1:4] == [hex(END), str(END-START), ""] and not row[-1], "ledger")
     require(t.fde[START] == END and t.fde[PARENT] == 0x44f8a45, "FDEs")
     caller = t.read(PARENT, t.fde[PARENT]-PARENT)
