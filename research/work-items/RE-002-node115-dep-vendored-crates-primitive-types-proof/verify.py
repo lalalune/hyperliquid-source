@@ -10,6 +10,16 @@ import tempfile
 import capstone as cs
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     raise RuntimeError("assertions required")
 
@@ -24,10 +34,10 @@ print("node115", digest, "capstone", cs.__version__)
 path = b"/home/ubuntu/hl/code_Mainnet/z_vendor/primitive-types/src/lib.rs"
 assert node.count(path) == 1 and node.index(path) + path.index(b"z_vendor") == 0x44f0b5
 print("vendor path offset", hex(node.index(path)))
-report = json.loads((prior / "linked-comparison.json").read_text())
+report = json.loads((prior / "linked-comparison.json").read_text(), object_pairs_hook=_strict_object_pairs_262_2234)
 image = (prior / "linked-code.bin").read_bytes()
 assert report["target_sha256"] == digest and sha(image) == report["code_sha256"]
-windows = {w["start"]: w for w in json.load(open("research/catalogue/byte-coverage.json"))["windows"]}
+windows = {w["start"]: w for w in json.load(open("research/catalogue/byte-coverage.json"), object_pairs_hook=_strict_object_pairs_262_2234)["windows"]}
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
 
