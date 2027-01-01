@@ -331,8 +331,8 @@ def generate(deps: Path):
         'window_details': details,
     }
     (HERE / 'bodies.bin').write_bytes(bytes(bodies))
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
-    print(json.dumps(summary, indent=1))
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
+    print(json.dumps(summary, indent=1, sort_keys=True))
 
 
 def family(sym: str) -> str:
