@@ -34,7 +34,7 @@ MATCHES = {FOLD: [0x27058E0, FOLD], COLLECT: [COLLECT],
 
 def extract(directory):
     found = {}
-    for path in directory.glob("rows.*.o"):
+    for path in sorted(directory.glob("rows.*.o")):
         obj = objlib.Object(path.read_bytes())
         for sym, body, mask, cie, cfi, lsda in u.object_frames(obj, {s[0] for s in SPECS.values()}):
             for va, (n, _, tag, fields) in SPECS.items():
@@ -131,7 +131,7 @@ def measure(directory):
     objs = extract(directory / "first")
     assert objs == extract(directory / "second")
     controls = []
-    for path in (directory / "negative").glob("rows.*.o"):
+    for path in sorted((directory / "negative").glob("rows.*.o")):
         obj = objlib.Object(path.read_bytes())
         for sym, body, *_ in u.object_frames(obj, {332, 636}):
             if "18from_iter_in_place" in sym or ("8try_fold" in sym and "IntoIter" in sym):
