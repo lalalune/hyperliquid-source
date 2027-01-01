@@ -15,7 +15,7 @@ def verify_packet_inventory(packet, expected):
     directories={p.as_posix()for name in expected for p in Path(name).parents if p.as_posix()!='.'}
     c.require(packet.is_dir() and not packet.is_symlink(),'invalid packet directory')
     files=set();dirs=set()
-    for path in packet.rglob('*'):
+    for path in sorted(packet.rglob('*')):
         c.require(not path.is_symlink(),'packet symlink')
         name=path.relative_to(packet).as_posix()
         if path.is_dir():dirs.add(name)
