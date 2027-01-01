@@ -56,7 +56,7 @@ def build(toolchain, out, cache):
             archive.extractall(vendor, filter="data")
         directory = vendor / folder
         hashes = {str(path.relative_to(directory)): digest(path.read_bytes())
-                  for path in directory.rglob("*") if path.is_file()}
+                  for path in sorted(directory.rglob("*")) if path.is_file()}
         (directory / ".cargo-checksum.json").write_text(json.dumps(
             dict(package=item["checksum"], files=hashes)))
     env = os.environ.copy()
@@ -67,7 +67,7 @@ def build(toolchain, out, cache):
                     "--config", f'source.zstd-source.directory="{vendor}"',
                     "--manifest-path", MANIFEST / "Cargo.toml", "--target-dir", out, "-j4"],
                    check=True, env=env)
-    directory, = out.glob("release/build/zstd-sys-*/out")
+    directory, = sorted(out.glob("release/build/zstd-sys-*/out"))
     objects = {}
     for path in sorted(directory.glob("*.o")):
         unit = path.name.split("-", 1)[1]
