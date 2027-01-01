@@ -378,36 +378,38 @@ def decode(read, va):
     if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x12 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x78 == 0x20 and window[pos + 2] & 7 and window[pos + 3] == 0x7E and window[pos + 4] >> 6 == 3:
         # AVX512F/VL vpermt2q (EVEX.256.66.0F38.W1
         # 7E /r), masked register-source form, both
-        # table sources ymm16-31, dest ymm0-15:
-        # dest (index source) in reg extended by
-        # inverted EVEX.R only (EVEX.R' set, so no
-        # +16), table 1 in EVEX.vvvv (inverted low
-        # 4 bits) extended by inverted V' (clear,
-        # +16, hence above 15; carried in cc),
-        # table 2 in r/m low bits extended by
-        # inverted EVEX.X (clear, +16, hence above
-        # 15) and inverted EVEX.B (+8 when clear),
+        # sources ymm16-31, dest/table1 ymm0-15:
+        # dest (table1, overwritten) in reg
+        # extended by inverted EVEX.R only
+        # (EVEX.R' set, so no +16), index source
+        # in EVEX.vvvv (inverted low 4 bits)
+        # extended by inverted V' (clear, +16,
+        # hence above 15; carried in cc), table2
+        # in r/m low bits extended by inverted
+        # EVEX.X (clear, +16, hence above 15)
+        # and inverted EVEX.B (+8 when clear),
         # m-mmmm=10, pp=66, W=1, U=1, EVEX.256
         # (L'L=01), b=0, writemask aaa=k1-k7, z
         # merging or zeroing, mod == 3 (size 6):
-        # each dest qword low 3 bits index the 8
-        # table qwords. Either source 0-15, dest
-        # above 15, memory form, aaa=0, b set,
+        # each index qword low 3 bits select
+        # table1[0-3] (0-3) or table2[index-4]
+        # (4-7). Either source 0-15, dest above
+        # 15, memory form, aaa=0, b set,
         # L'L!=01, W/U/pp/mm or opcode mismatch,
         # legacy/REX before EVEX fall through.
-        # cc packs aaa | z << 3 | table1 << 4;
-        # width 64.
+        # cc packs aaa | z << 3 | index source
+        # << 4; width 4.
         evex_r = 0 if window[pos] & 0x80 else 8
         evex_b = 0 if window[pos] & 0x20 else 8
-        src2 = ((~window[pos + 1] >> 3) & 0xF) | 16
+        index_src = ((~window[pos + 1] >> 3) & 0xF) | 16
         aaa = window[pos + 2] & 7
         z = window[pos + 2] >> 7
         pos += 4
         mod_rm = window[pos]
         pos += 1
         mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
-        cc = aaa | z << 3 | src2 << 4
-        return finish("vpermt2q", ("x", reg | evex_r), ("x", rm | evex_b | 16), 64, cc=cc)
+        cc = aaa | z << 3 | index_src << 4
+        return finish("vpermt2q", ("x", reg | evex_r), ("x", rm | evex_b | 16), 4, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1488,22 +1490,24 @@ class Machine:
                 self.xmm[row.a[1]] = lanes
         elif op == "vpermt2q":
             # AVX512F/VL two-table qword permute
+            # overwriting table1 in dest
             # (EVEX.256.66.0F38.W1 7E /r), masked
-            # register-source form both table
-            # sources ymm16-31, dest ymm0-15
-            # (row.cc packs aaa | z << 3 | table1
-            # << 4, width 64, b=0, EVEX.256, dest
-            # is index source, table1 from
+            # register-source form both sources
+            # ymm16-31, dest/table1 ymm0-15
+            # (row.cc packs aaa | z << 3 | index
+            # source << 4, width 4, b=0,
+            # EVEX.256, index source from
             # EVEX.vvvv/V', table2 r/m, both above
             # 15). For each of 4 qword lanes with
             # writemask bit set (mask bit per
-            # qword), old dest qword low 3 bits
-            # select among 8 table qwords (0-3
-            # table1, 4-7 table2). Clear mask bit
-            # merges old dest lane, or zero ({z});
-            # bits above 256 zeroed. Writemask,
-            # tables and old dest read before dest
-            # write (alias allowed). Vector file
+            # qword), index qword low 3 bits
+            # select table1[0-3] (0-3) or
+            # table2[index-4] (4-7). Clear mask
+            # bit merges old dest (table1) lane,
+            # or zero ({z}); bits above 256
+            # zeroed. Table1, index, table2 and
+            # writemask read before dest write
+            # (alias allowed). Vector file
             # widened to 32, low 128 synced to xmm.
             if not hasattr(self, "k"):
                 self.k = [0] * 8
@@ -1516,14 +1520,14 @@ class Machine:
             def _full(idx):
                 return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
             old = _full(row.a[1])
-            tab1 = _full(row.cc >> 4)
+            index_vec = _full(row.cc >> 4 & 31)
             tab2 = _full(row.b[1])
             mask = self.k[row.cc & 7]
             result = 0
             for lane in range(4):
                 if mask >> lane & 1:
-                    idx = (old >> (64 * lane)) & 7
-                    tab = tab1 if idx < 4 else tab2
+                    idx = (index_vec >> (64 * lane)) & 7
+                    tab = old if idx < 4 else tab2
                     lane_val = (tab >> (64 * (idx & 3))) & 0xFFFFFFFFFFFFFFFF
                 elif row.cc >> 3 & 1:
                     lane_val = 0
