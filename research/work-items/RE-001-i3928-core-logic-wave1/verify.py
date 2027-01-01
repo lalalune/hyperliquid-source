@@ -135,6 +135,8 @@ def load_target() -> tuple[bytes, dict]:
 
 def verify_fde_bounds(data: bytes, targets: list[dict]) -> dict[int, int]:
     """Verify each target interval matches an exact .eh_frame FDE in hl-node #115."""
+    if len({t["start"] for t in targets}) != len(targets):
+        raise ValueError("duplicate target start")
     secs = elf_index.sections(data)
     eh = next(s for s in secs if s["name"] == ".eh_frame")
     hdr = next(s for s in secs if s["name"] == ".eh_frame_hdr")
