@@ -33,7 +33,7 @@ def archives():
         pkg, = [p for p in packages if p['name'] == name]
         require(pkg['version'] == version, 'version')
         prefix = name+'-'+version
-        archive = next(p for p in (home/'registry/cache').glob('*/'+prefix+'.crate')
+        archive = next(p for p in sorted((home/'registry/cache').glob('*/'+prefix+'.crate'))
                        if sha(p.read_bytes()) == pkg['checksum'])
         if name == 'serde_json':
             with tarfile.open(archive, 'r:gz') as tar:
