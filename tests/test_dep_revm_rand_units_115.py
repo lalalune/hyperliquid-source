@@ -59,7 +59,7 @@ class RevmRandUnitsTests(unittest.TestCase):
             self.assertFalse(census.compare(body, moved, fields)["relocation_qualified"])
 
     def test_wrong_extent_is_refused(self):
-        doc = json.loads(json.dumps(self.doc))
+        doc = json.loads(json.dumps(self.doc, sort_keys=True))
         doc["records"][0]["start"] += 16
         with self.assertRaises(SystemExit):
             census.check(self.image, self.blob, doc)
