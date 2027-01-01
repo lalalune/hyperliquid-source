@@ -62,7 +62,7 @@ def clean(row):
     if name.startswith("anon."):
         name = "anon"
     at = name.rfind("17h")
-    if at >= 0 and len(name) == at + 20:
+    if at >= 0 and len(name) == at + 20 and name.endswith("E") and all(c in "0123456789abcdef" for c in name[at + 3:-1]):
         name = name[:at + 3]
     out = dict(offset=row["offset"], kind=row["kind"], addend=row["addend"], symbol=name)
     if row["data"] is not None and "4ARGS" not in name:
