@@ -304,7 +304,7 @@ def main():
         for c in CRATES:
             shutil.copytree(os.path.join(root, "src", c), os.path.join(tmp, "src", c), ignore=shutil.ignore_patterns("target"))
         os.makedirs(os.path.join(tmp, PACKET))
-        for name in os.listdir(os.path.join(root, PACKET)):
+        for name in sorted(os.listdir(os.path.join(root, PACKET))):
             if name.startswith("cases"):
                 shutil.copy(os.path.join(root, PACKET, name), os.path.join(tmp, PACKET, name))
         env = dict(os.environ, CARGO_TARGET_DIR=os.path.join(tmp, "target"))
