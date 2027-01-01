@@ -807,6 +807,13 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            # OF is undefined after a rotate/shift with masked count
+            # greater than 1 (Intel SDM) and is poisoned to None; a
+            # condition reading it (jo/jno/jl/jge/jle/jg, table index
+            # code >> 1) must halt instead of consuming None via the
+            # sf != of comparison.
+            raise Halt("overflow flag read after an instruction that leaves OF undefined")
         if code in (10, 11) and self.pf is None:
             raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
@@ -1097,6 +1104,10 @@ class Machine:
                             self.of = bool(result & SIGN[width]) != self.cf
                         else:
                             self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                    else:
+                        # OF is undefined for a masked count > 1; poison
+                        # it instead of leaving a definite/stale OF.
+                        self.of = None
                     self.put(row.a, width, result)
                 elif op in ("rcl", "rcr"):
                     rotate = count % (bits + 1)
@@ -1112,6 +1123,10 @@ class Machine:
                             self.of = bool(result & SIGN[width]) != self.cf
                         else:
                             self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                    else:
+                        # OF is undefined for a masked count > 1; poison
+                        # it instead of leaving a definite/stale OF.
+                        self.of = None
                     self.put(row.a, width, result)
                 else:
                     if op == "shl":
@@ -1134,6 +1149,10 @@ class Machine:
                             self.of = bool(value & SIGN[width])
                         else:
                             self.of = False
+                    else:
+                        # OF is undefined for a masked count > 1; poison
+                        # it instead of leaving a definite/stale OF.
+                        self.of = None
                     self.put(row.a, width, result)
             else:  # flags stay; a 32-bit register's upper half clears
                 self.put(row.a, width, self.get(row.a, width))
