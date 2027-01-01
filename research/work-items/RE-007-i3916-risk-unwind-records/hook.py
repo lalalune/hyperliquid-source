@@ -48,7 +48,7 @@ def sweep(path):
     root = pathlib.Path(path)
     if not root.is_dir():
         return
-    for q in root.rglob('*'):
+    for q in sorted(root.rglob('*')):
         if q.is_file() and not q.is_symlink() and q.suffix in ('.o', '.rlib', '.a'):
             read_bytes(q)
 
