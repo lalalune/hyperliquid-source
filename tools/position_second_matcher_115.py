@@ -120,7 +120,7 @@ LEAS = {0x32d438f: (FIELD_TABLE, 0, None),
 
 
 def read_va(data, va, size):
-    if type(va) is not int or type(size) is not int:
+    if type(data) is not bytes or type(va) is not int or type(size) is not int or va < 0 or size < 0:
         raise ValueError('read_va requires exact int va/size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
