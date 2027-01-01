@@ -45,7 +45,7 @@ def inputs(p,args):
     for root,key in ((args.sv,"thinlto_sv1-*.clap-*.rcgu.o"),
                      (args.w6,"w6_chrono_ruint_keccak_itoa-*.serde_json-*.rcgu.o"),
                      (args.w6,"w6_chrono_ruint_keccak_itoa-*.alloc-*.rcgu.o")):
-        files.extend(f for f in root.glob(key) if f.read_bytes()[:4]==b"\x7fELF")
+        files.extend(f for f in sorted(root.glob(key)) if f.read_bytes()[:4]==b"\x7fELF")
     p.symbols,_ = T["objects"](files)
     # The same local String method names occur in multiple objects. Select
     # the member containing both writer pairs without relying on input paths.
