@@ -60,7 +60,7 @@ def label(key):
 def group(rows, key):
     found = sorted((r for r in rows if r.get("target_anchor") == label(key)),
                    key=lambda r: r["start"])
-    require(len(found) == 3, key)
+    require(len(found) == 3 and len({r["start"] for r in found}) == 3, key)
     return found
 
 
