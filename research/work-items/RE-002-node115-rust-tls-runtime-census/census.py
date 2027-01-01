@@ -712,7 +712,7 @@ def generate(builds=None):
         if not is_permissive_license(lic):
             raise RuntimeError(f'Non-permissive license for {pkg_key}: {lic}')
         licenses[pkg_key] = lic
-    (HERE / 'licenses.json').write_text(json.dumps(licenses, indent=2) + '\n')
+    (HERE / 'licenses.json').write_text(json.dumps(licenses, indent=2, sort_keys=True) + '\n')
 
     blob = bytearray()
     for r in records:
@@ -776,10 +776,10 @@ def generate(builds=None):
         },
         'records': records,
     }
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
-    print('BY DEPENDENCY:', json.dumps(out['summary']['by_dependency'], indent=1))
-    print('BY TIER:', json.dumps(out['summary']['by_tier'], indent=1))
-    print('BY BUILD:', json.dumps(out['summary']['by_build'], indent=1))
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
+    print('BY DEPENDENCY:', json.dumps(out['summary']['by_dependency'], indent=1, sort_keys=True))
+    print('BY TIER:', json.dumps(out['summary']['by_tier'], indent=1, sort_keys=True))
+    print('BY BUILD:', json.dumps(out['summary']['by_build'], indent=1, sort_keys=True))
     print(
         f"TOTAL: {out['summary']['total_windows']} windows, {out['summary']['total_bytes']:,} B, "
         f"{out['summary']['tls_relaxed_windows']} TLS-relaxed ({out['summary']['tls_relaxed_bytes']:,} B, "
