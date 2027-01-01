@@ -50,6 +50,16 @@ import numpy as np
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_RIP
 
+
+def _exact_add(value, other):
+    # True + 1 is 2, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field. Integer fields are exact.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value + other
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
@@ -317,7 +327,7 @@ def is_zero_byte_store(insn):
 def site_features(stream, idx):
     prev = stream[max(0, idx - 8):idx]
     prev6 = stream[max(0, idx - 6):idx]
-    nxt = stream[idx + 1] if idx + 1 < len(stream) else None
+    nxt = stream[_exact_add(idx, 1)] if _exact_add(idx, 1) < len(stream) else None
     rdx_leas = [x for x in prev6 if is_lea_rip(x, 'rdx')]
     rsi_leas = [x for x in prev6 if is_lea_rip(x, 'rsi')]
     prev_insn = stream[idx - 1] if idx else None
