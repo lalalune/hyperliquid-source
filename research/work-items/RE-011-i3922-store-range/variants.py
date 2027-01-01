@@ -27,7 +27,7 @@ def main():
             print(setting or 'default', len(code), 'B, first non-field difference', hex(first))
             v.check(len(code) == size != len(ref), 'unexpected variant extent')
             # Keep dependencies cached, isolate objects from distinct rustc invocations.
-            for path in (target / "release/deps").glob("mybin-*.mybin*.rcgu.o"):
+            for path in sorted((target / "release/deps").glob("mybin-*.mybin*.rcgu.o")):
                 path.rename(target / path.name)
         clean = v.build(v.HERE / 'harness', target)
         v.validate(clean)
