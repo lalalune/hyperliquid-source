@@ -14,7 +14,7 @@ OUT.mkdir()
 def mirror(name, own):
     dest = OUT / name
     dest.mkdir()
-    for child in (ROOT / name).iterdir():
+    for child in sorted((ROOT / name).iterdir()):
         if child.name in own:
             continue
         (dest / child.name).symlink_to(child)
