@@ -96,7 +96,7 @@ def pack_source(map_addr: int) -> str:
         return "got:0x4594e8"
     if map_addr in MAP_ENTRIES:
         return "got:0x458f68"
-    raise KeyError(f"unknown map {map_addr:#x}")
+    raise ValueError(f"unknown map {map_addr:#x}")
 
 
 def lookup(map_addr: int, key: str) -> bool:
