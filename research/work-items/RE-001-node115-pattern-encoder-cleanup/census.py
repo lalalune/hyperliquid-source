@@ -115,7 +115,7 @@ def build_delta(records, bodies_sha, census_sha):
     for index, (r, (a, size, dep, label)) in enumerate(zip(records, [
             (DROP, 151, "rust-core", "core drop_in_place for log4rs PatternEncoder layout model"),
             (NONE, 3, "vendored-crates", "anyhow::error::no_backtrace in log4rs error table")], strict=True)):
-        require(r["start"] == a and r["end"] == a+size and r["comparison"]["relocation_qualified"], "delta")
+        require(r["start"] == a and r["end"] == a+size and r["comparison"]["relocation_qualified"] is True, "delta")
         w = dict(id=WINDOW_PREFIX+f"{a:x}", component="foundation", dependency=dep, target="node115",
                  start=a, end=a+size, label=label, evidence=ev, target_body_sha256=r["target_body_sha256"],
                  source=dict(path=src, encoding="binary", offset=r["source_offset"], length=size,
