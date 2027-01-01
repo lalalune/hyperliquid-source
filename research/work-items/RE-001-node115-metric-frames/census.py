@@ -57,7 +57,7 @@ def build(root, tag, units):
     out.mkdir()
     args = []
     for lib in ('serde', 'serde_json', 'chrono', 'tikv_jemallocator'):
-        path, = deps.glob(f'lib{lib}-*.rlib')
+        path, = sorted(deps.glob(f'lib{lib}-*.rlib'))
         args += ['--extern', f'{lib}={path}']
     run('rustc', '+1.95.0', '--edition=2021', '--crate-name', 'base', '-Csave-temps',
         '-Copt-level=3', '-Coverflow-checks=yes', '-Clto=thin', f'-Ccodegen-units={units}',
