@@ -527,8 +527,8 @@ def write():
     for name, make in (('open.tsv', still_open), ('weak.tsv', weak), ('moves.tsv', moves)):
         (HERE / name).write_text(make(rows))
     (HERE / 'differences.tsv').write_text(differences(rows, d.ruled))
-    (HERE / 'summary.json').write_text(json.dumps(summarize(rows), indent=2) + '\n')
-    print(json.dumps(summarize(rows), indent=2))
+    (HERE / 'summary.json').write_text(json.dumps(summarize(rows), indent=2, sort_keys=True) + '\n')
+    print(json.dumps(summarize(rows), indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
