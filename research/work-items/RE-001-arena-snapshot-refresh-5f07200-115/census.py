@@ -42,6 +42,8 @@ def main(path="work/hl-node-115.bin"):
                 break
             hits[t].append(hex(j))
             start = j + 1
+    if RELA_SIZE % 24:
+        raise ValueError('partial RELATIVE entry: RELA_SIZE %d' % RELA_SIZE)
     slots = {t: [] for t in TARGETS}
     for k in range(RELA_SIZE // 24):
         ro, info, add = struct.unpack_from("<QQq", data, RELA_OFF + k * 24)
