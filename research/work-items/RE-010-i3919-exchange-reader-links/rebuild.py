@@ -85,7 +85,7 @@ class Linker(BASE.Linker):
         if "location" in field:
             return self.cached("locations", self.locations).get(tuple(field["location"]), [])
         if "object" in field:
-            return self.cached(("object", json.dumps([field["object"], field["pointers"]])), lambda: self.objects(field))
+            return self.cached(("object", json.dumps([field["object"], field["pointers"]], sort_keys=True)), lambda: self.objects(field))
         return super().candidates(field, start)
 
 
@@ -222,7 +222,7 @@ def update_registry(previous, records):
             for name in ("comparison.json", "placed.bin"):
                 document["evidence_sha256"][f"{REL}/{name}"] = digest((ROOT / REL / name).read_bytes())
         if changed:
-            path.write_text(json.dumps(document, separators=(",", ":"), ensure_ascii=False) + "\n")
+            path.write_text(json.dumps(document, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     return sorted(done), skipped
 
 
@@ -232,7 +232,7 @@ def main():
     parser.add_argument("--register", action="store_true", help="point the registry at this packet")
     args = parser.parse_args()
     document, output, previous = build()
-    text = json.dumps(document, separators=(",", ":")) + "\n"
+    text = json.dumps(document, separators=(",", ":"), sort_keys=True) + "\n"
     if args.write:
         (HERE / "comparison.json").write_text(text)
         (HERE / "placed.bin").write_bytes(output)
@@ -241,7 +241,7 @@ def main():
     if args.register:
         done, skipped = update_registry(previous, document["records"])
         print("linked", len(done), "left alone because another packet changed them:", skipped)
-    print(json.dumps(document["summary"], indent=1))
+    print(json.dumps(document["summary"], indent=1, sort_keys=True))
 
 
 if __name__ == "__main__":
