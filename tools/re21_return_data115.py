@@ -811,7 +811,7 @@ def legacy_check(data, current):
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
+    parser=argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--legacy',type=Path,help='optional authenticated historical #94 ELF')
     args=parser.parse_args()
