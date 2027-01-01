@@ -9,6 +9,29 @@ from pathlib import Path
 import struct
 import sys
 
+
+import json as _exact_json
+
+def _exact_json_dumps(value, *args, **kwargs):
+    # json.dumps({1: ..}) is '{"1": ..}', json.dumps({True: ..})
+    # is '{"true": ..}' and json.dumps((1, 2)) is '[1, 2]', so
+    # int/bool keys and tuples read as the string-keyed record
+    # or list they do not spell. Evidence records are exact.
+    def check(item):
+        if type(item) in (tuple, set, frozenset):
+            raise TypeError('record is not an exact JSON value')
+        if type(item) is dict:
+            for key, sub in item.items():
+                if type(key) is not str:
+                    raise TypeError('record key is not exact text')
+                check(sub)
+        elif type(item) is list:
+            for sub in item:
+                check(sub)
+    check(value)
+    return _exact_json.dumps(value, *args, **kwargs)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
@@ -1011,7 +1034,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def json_bytes(value):
     _refuse_surrogate_text(value)
-    return (json.dumps(value, sort_keys=True, indent=2) + '\n').encode('utf-8')
+    return (_exact_json_dumps(value, sort_keys=True, indent=2) + '\n').encode('utf-8')
 
 
 def build(data, expected_digest=DIGEST):
