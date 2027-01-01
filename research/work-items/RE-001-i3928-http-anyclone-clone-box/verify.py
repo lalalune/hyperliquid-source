@@ -30,8 +30,9 @@ def digest(data):
 
 def replay(models):
     target = Target()
-    m = next((m for m in models if m["role"] == ROLE), None)
-    require(m is not None, f"build has no {ROLE}")
+    hits = [m for m in models if m["role"] == ROLE]
+    require(len(hits) == 1, f"build has {len(hits)} {ROLE} models")
+    m = hits[0]
     code = target.code(START)
     require(len(code) == len(m["body"]) // 2, f"length {len(code)} vs {len(m['body']) // 2}")
     edges = match(m, code, START, target.image)
