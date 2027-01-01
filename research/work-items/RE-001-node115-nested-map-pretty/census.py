@@ -117,6 +117,7 @@ def build_delta(records, bodies_sha, census_sha):
     rows = []
     for i, r in enumerate(records):
         addr = r['start']
+        require(r['end'] > addr, 'inverted range')
         # Retain independent evidence for copies already on main.
         if addr in {0x4616cb0, 0x50664e0}:
             continue
