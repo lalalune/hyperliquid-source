@@ -37,8 +37,8 @@ def model(s2, s3, old, mask, z):
     out = []
     for lane in range(LANES):
         if mask >> lane & 1:
-            idx = old[lane] & 7
-            out.append(s2[idx] if idx < 4 else s3[idx - 4])
+            idx = s2[lane] & 7
+            out.append(old[idx] if idx < 4 else s3[idx - 4])
         elif z: out.append(0)
         else: out.append(old[lane])
     return pack(out)
@@ -48,7 +48,7 @@ class MaskedReg256BothSrcAbove15(unittest.TestCase):
             with self.subTest(module=mod.__name__):
                 for raw, a, b, cc, size in [([98, 178, 245, 34, 126, 210], 2, ('x', 18), 274, 6), ([98, 178, 245, 162, 126, 210], 2, ('x', 18), 282, 6), ([98, 50, 133, 167, 126, 248], 15, ('x', 16), 511, 6), ([98, 146, 253, 33, 126, 199], 0, ('x', 31), 257, 6), ([98, 50, 181, 35, 126, 204], 9, ('x', 20), 403, 6), ([98, 18, 221, 165, 126, 197], 8, ('x', 29), 333, 6), ([98, 178, 157, 38, 126, 251], 7, ('x', 19), 454, 6), ([98, 178, 141, 36, 126, 221], 3, ('x', 21), 484, 6), ([98, 50, 229, 34, 126, 230], 12, ('x', 22), 306, 6), ([98, 178, 245, 33, 126, 201], 1, ('x', 17), 273, 6)]:
                     r = dec(mod, raw)
-                    self.assertEqual((r.op, r.a, r.b, r.width, r.cc, r.size), ("vpermt2q", ("x", a), b, 64, cc, size))
+                    self.assertEqual((r.op, r.a, r.b, r.width, r.cc, r.size), ("vpermt2q", ("x", a), b, 4, cc, size))
                 base = [98, 178, 245, 34, 126, 210]
                 bad = []
                 for idx, val in [(1, 176), (1, 177), (1, 179), (1, 162), (1, 242), (1, 186), (1, 182), (2, 117), (2, 241), (2, 244), (2, 246), (2, 247), (3, 2), (3, 66), (3, 98), (3, 32), (3, 50), (3, 42), (4, 125), (4, 127), (4, 118), (4, 0), (5, 18), (5, 82), (5, 146)]:
@@ -81,10 +81,10 @@ class MaskedReg256BothSrcAbove15(unittest.TestCase):
                 self.assertEqual(m.zmm[1], model(S2, S2, OLD, 0xB, 0))
     def test_anchors(self):
         for mod in MODULES:
-            m = machine(mod, k={2: 0xF}, zmm={2: pack([0,1,2,3]), 17: pack(S2), 18: pack(S3)})
+            m = machine(mod, k={2: 0xF}, zmm={2: pack(OLD), 17: pack([0,1,2,3]), 18: pack(S3)})
             m.step(dec(mod, [98, 178, 245, 34, 126, 210]))
-            self.assertEqual(m.zmm[2], pack(S2))
-            m = machine(mod, k={2: 0xF}, zmm={2: pack([4,5,6,7]), 17: pack(S2), 18: pack(S3)})
+            self.assertEqual(m.zmm[2], pack(OLD))
+            m = machine(mod, k={2: 0xF}, zmm={2: pack(OLD), 17: pack([4,5,6,7]), 18: pack(S3)})
             m.step(dec(mod, [98, 178, 245, 34, 126, 210]))
             self.assertEqual(m.zmm[2], pack(S3))
             m = machine(mod, k={2: 0}, zmm={2: pack(OLD) | (0xFF << 256), 17: pack(S2), 18: pack(S3)})
