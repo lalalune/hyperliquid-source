@@ -37,6 +37,8 @@ MULT = 0xC6A4A793
 
 
 def _s8(byte):
+    if byte is not None and type(byte) is not int:
+        raise TypeError('numeric field is not an exact integer')
     return byte - 0x100 if byte >= 0x80 else byte
 
 
