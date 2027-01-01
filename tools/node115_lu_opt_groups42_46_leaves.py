@@ -138,9 +138,13 @@ def parse_eh_frame(data):
     cies = {}
     fdes = []
     while off < end:
+        if end - off < 4:
+            raise ValueError("truncated .eh_frame entry header")
         ln = struct.unpack_from("<I", data, off)[0]
         if ln == 0 or ln == 0xFFFFFFFF:
             break
+        if ln < 4 or off + 4 + ln > end:
+            raise ValueError("truncated .eh_frame entry")
         cid = struct.unpack_from("<I", data, off + 4)[0]
         body = off + 8
         if cid == 0:
