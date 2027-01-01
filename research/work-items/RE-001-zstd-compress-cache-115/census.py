@@ -24,6 +24,8 @@ RELA_OFF, RELA_SIZE = 0x6BE8, 0x163CC8
 
 def scan(path="work/hl-node-115.bin"):
     data = open(path, "rb").read()
+    if len(data) < max(TEXT_OFF + TEXT_SIZE, RELA_OFF + RELA_SIZE):
+        raise ValueError('truncated capture: shorter than .text/.rela extents')
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     calls = {t: [] for t in TARGETS}
     tails = {t: [] for t in TARGETS}
