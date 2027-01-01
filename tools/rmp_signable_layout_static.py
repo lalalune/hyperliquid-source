@@ -143,6 +143,8 @@ CALLER_PINS = [
 
 def tag_byte(tag):
     """Tag policy on the admitted u8 domain used by the measured callers."""
+    if tag is not None and type(tag) is not int:
+        raise TypeError('numeric field is not an exact integer')
     return TAG_BYTE_BASE - (1 if tag == TAG_EQUAL else 0)
 
 
