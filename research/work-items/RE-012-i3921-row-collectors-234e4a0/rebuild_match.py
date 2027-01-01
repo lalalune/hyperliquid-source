@@ -347,7 +347,7 @@ def main(spec):
         c = r["comparison"]
         print("%#x..%#x %d B, %d raw-equal, %d relocation bytes, %s" % (
             r["start"], r["end"], c["bytes"], c["raw_equal_bytes"], c["relocation_bytes"], r["symbol"]))
-    for symbol, at in sorted(table.items(), key=lambda t: t[1]):
+    for symbol, at in sorted(table.items(), key=lambda t: (t[1], t[0])):
         print("symbol %#x %s" % (at, symbol))
     rows = [r["comparison"] for r in saved["records"]]
     print("constants compared: %d" % sum(1 for r in saved["records"] for q in r["relocations"] if q["constant"]))
