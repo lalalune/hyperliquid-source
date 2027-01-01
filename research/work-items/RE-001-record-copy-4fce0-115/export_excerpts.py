@@ -16,12 +16,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 BIN = ROOT / "work/hl-node-115.bin"
 HERE = Path(__file__).parent
-for start, end, name in (
-        ("0x5d4fce0", "0x5d4fd97", "main.txt"),
-        ("0x61cf610", "0x61cf64f", "helper.txt")):
-    text = subprocess.run(
-        ["objdump", "-d", f"--start-address={start}",
-         f"--stop-address={end}", str(BIN)],
-        capture_output=True, text=True, check=True).stdout
-    (HERE / name).write_text(text)
-    print(f"wrote {name} ({len(text.splitlines())} lines)")
+def main():
+    for start, end, name in (
+            ("0x5d4fce0", "0x5d4fd97", "main.txt"),
+            ("0x61cf610", "0x61cf64f", "helper.txt")):
+        text = subprocess.run(
+            ["objdump", "-d", f"--start-address={start}",
+             f"--stop-address={end}", str(BIN)],
+            capture_output=True, text=True, check=True).stdout
+        (HERE / name).write_text(text)
+        print(f"wrote {name} ({len(text.splitlines())} lines)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
