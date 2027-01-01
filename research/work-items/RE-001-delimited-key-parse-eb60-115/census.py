@@ -91,8 +91,10 @@ def enclosing_fdes():
     for line in text.splitlines():
         match = re.search(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if match:
-            fdes.append((int(match.group(1), 16),
-                         int(match.group(2), 16), line.strip()))
+            start, stop = int(match.group(1), 16), int(match.group(2), 16)
+            if stop <= start:
+                raise ValueError('inverted FDE range %s' % line.strip())
+            fdes.append((start, stop, line.strip()))
     return fdes
 
 
