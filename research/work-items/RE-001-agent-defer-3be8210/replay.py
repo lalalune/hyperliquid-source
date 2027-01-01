@@ -142,7 +142,7 @@ def main():
         print(hex(r['start']), r['raw_equal_bytes'], '/ 938 raw, unmatched')
     print('39 disjoint helpers and loops', doc['insertions']['union'])
     for name, data in [('body.bin', body), ('trees.bin', raw),
-                       ('records.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+                       ('records.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
