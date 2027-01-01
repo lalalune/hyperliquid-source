@@ -64,6 +64,8 @@ def main():
         capture_output=True, text=True, check=True, cwd=ROOT).stdout
     lines = [ln for ln in frames.splitlines()
              if any(r in ln for r in FDE_RANGES)]
+    if not lines:
+        raise ValueError("no FDE lines matched FDE_RANGES in readelf output")
     (outdir / "frames.txt").write_text("\n".join(lines) + "\n")
     print("wrote frames.txt (%d lines)" % len(lines))
     return 0
