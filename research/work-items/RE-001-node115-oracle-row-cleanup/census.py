@@ -132,7 +132,7 @@ def main():
         require(len(alt[1]) != 308, "import control")
     doc = dict(target_sha256=c.TARGET, records=[record], callers=edges, helpers=helpers, pair_check=pair_check,
                control=dict(source=alt[1].hex(), ops=alt[2]))
-    for path, data in [(HERE/"bodies.bin", func[1]), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, data in [(HERE/"bodies.bin", func[1]), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--save"]:
             path.write_bytes(data)
         require(path.read_bytes() == data, "archive "+path.name)
