@@ -1,3 +1,13 @@
+
+
+def _exact_sub(value, other):
+    # True - 1 is 0, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field. Integer fields are exact.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value - other
+
 """Model of the ChrootFileSystem option-group vector (node #115).
 
 Pinned by research/work-items/RE-001-chrootfs-group-115/:
@@ -35,7 +45,7 @@ def _exact(value, bits, name):
 
 def _signed(value, bits, name):
     value = _exact(value, bits, name)
-    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+    return value - (1 << bits) if value >= (1 << (_exact_sub(bits, 1))) else value
 
 
 def _name(value):
