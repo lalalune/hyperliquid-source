@@ -280,11 +280,11 @@ def main():
             except ValueError as e:
                 mismatches.append((row["start"], row["packet"], str(e)))
         if mismatches:
-            print("MISMATCHES:", json.dumps(mismatches, indent=2), file=sys.stderr)
+            print("MISMATCHES:", json.dumps(mismatches, indent=2, sort_keys=True), file=sys.stderr)
             sys.exit(1)
         stats = verify_records(rec, tgt)
-        (HERE / "records.json").write_text(json.dumps(rec, indent=1) + "\n")
-        print("WROTE records.json:", json.dumps(stats))
+        (HERE / "records.json").write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n")
+        print("WROTE records.json:", json.dumps(stats, sort_keys=True))
         return
 
     committed = json.loads((HERE / "records.json").read_text())
@@ -293,7 +293,7 @@ def main():
         rebuilt = compile_records()
         check(rebuilt == committed, "rebuilt records differ from committed records.json")
     ctrl = run_controls(committed, tgt) if args.self_test else 0
-    print(json.dumps(dict(stats, controls_rejected=ctrl, rebuilt=args.rebuild)))
+    print(json.dumps(dict(stats, controls_rejected=ctrl, rebuilt=args.rebuild), sort_keys=True))
 
 
 if __name__ == "__main__":
