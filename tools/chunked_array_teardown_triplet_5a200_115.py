@@ -59,6 +59,8 @@ def chunked_array_teardown(holder, chunk_size):
     """holder: None (inner null), or {"inner_count": int, "slots": [...]}.
     slots lists the chunk pointers in the order the loop visits them.
     Returns the ordered op list."""
+    if chunk_size is not None and type(chunk_size) is not int:
+        raise TypeError('numeric field is not an exact integer')
     # The inner pointer at [holder+0x00] is a qword: a plain 0
     # (or 2**64 wrapping to it) is the same null inner that
     # returns plainly, not only None -- as the 0x5d58fb0 sibling
