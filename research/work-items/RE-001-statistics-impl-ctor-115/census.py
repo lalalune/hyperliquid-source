@@ -40,7 +40,7 @@ def main(path="work/hl-node-115.bin"):
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     calls = {t: [] for t in TARGETS}
     tails = {t: [] for t in TARGETS}
-    for i in range(len(text) - 5):
+    for i in range(len(text) - 4):
         op = text[i]
         if op in (0xE8, 0xE9):
             rel = struct.unpack_from("<i", text, i + 1)[0]
