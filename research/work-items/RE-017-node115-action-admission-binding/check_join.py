@@ -67,5 +67,5 @@ def main():
     for r in bindings[0]['rows']:
         expected.append(f"{r['index']}\t{hex(0x86+r['index'])}\t{r['refs'][1]['text']}\t{r['refs'][3]['text']}\t{r['admission_class']}")
     require((HERE/'bindings.tsv').read_text()=='\n'.join(expected)+'\n','human-readable join view')
-    print(json.dumps({'target_sha256':PIN,'original_serializer_source_joins':count,'source_rows':92,'join_corruptions_rejected':controls,'target_execution':False},indent=2))
+    print(json.dumps({'target_sha256':PIN,'original_serializer_source_joins':count,'source_rows':92,'join_corruptions_rejected':controls,'target_execution':False},indent=2, sort_keys=True))
 if __name__=='__main__':main()
