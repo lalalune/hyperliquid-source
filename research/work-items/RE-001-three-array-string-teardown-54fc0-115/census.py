@@ -66,6 +66,9 @@ def fde_ranges():
     ranges = sorted(
         (int(a, 16), int(b, 16))
         for a, b in re.findall(r"pc=0*([0-9a-f]+)\.\.0*([0-9a-f]+)", text))
+    for a, b in ranges:
+        if b <= a:
+            raise ValueError("inverted FDE range %#x..%#x" % (a, b))
     return ranges
 
 
