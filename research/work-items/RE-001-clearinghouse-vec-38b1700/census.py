@@ -39,7 +39,10 @@ def objects(folder):
     for path in sorted(folder.glob("driver.*.rcgu.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         assert obj["e_machine"] == "EM_X86_64" and obj["e_type"] == "ET_REL"
-        for sym in obj.get_section_by_name(".symtab").iter_symbols():
+        symtab = obj.get_section_by_name(".symtab")
+        if symtab is None:
+            raise ValueError(f"missing .symtab in {path.name}")
+        for sym in symtab.iter_symbols():
             if not sym["st_size"] or not sym.name:
                 continue
             if sym["st_info"]["type"] == "STT_FUNC" or sym.name.startswith("anon."):
