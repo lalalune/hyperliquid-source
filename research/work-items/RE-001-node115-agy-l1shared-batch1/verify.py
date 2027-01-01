@@ -354,7 +354,7 @@ def main():
         b2, r2 = verify_build(node_bytes, node_secs, node_got, fde_map, Path(td) / "run2", run_tests=False)
         assert b1 == b2 and r1 == r2, "non-deterministic rebuild!"
 
-    rec_bytes = (json.dumps(r1, indent=2) + "\n").encode()
+    rec_bytes = (json.dumps(r1, indent=2, sort_keys=True) + "\n").encode()
     if args.write:
         (PACKET / "bodies.bin").write_bytes(b1)
         (PACKET / "records.json").write_bytes(rec_bytes)
