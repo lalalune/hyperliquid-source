@@ -10,6 +10,25 @@ which peer rows count as corroborated. Two owned windows on one interval
 are likewise refused instead of the later row overwriting the owner.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import json
 import math
 import re
@@ -75,7 +94,7 @@ def _is_digest(value):
 def _address(value, what):
     if type(value) is not str or _ADDRESS.fullmatch(value) is None:
         raise ValueError("%s is not a 0x address" % what)
-    return int(value, 16)
+    return _strict_int_base16(value)
 
 
 def _count(value, what):
