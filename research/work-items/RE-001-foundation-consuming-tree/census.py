@@ -59,7 +59,11 @@ for a, step, drop, vec in [(0x235a510, 0x244a820, 0x2480ab0, 0x22ff310),
 def build_delta(records, bodies_sha, census_sha):
     code, evidence = [str(PACKET / f) for f in ('bodies.bin', 'census.json')]
     windows = []
+    seen_offsets = set()
     for i, (a, row) in enumerate(zip(CASES, records, strict=True)):
+        if row['source_offset'] in seen_offsets:
+            raise ValueError('duplicate source_offset: %r' % (row['source_offset'],))
+        seen_offsets.add(row['source_offset'])
         n, stride = CASES[a][:2]
         assert row['comparison']['relocation_qualified'] and (row['start'], row['end']) == (a, a+n)
         windows.append(dict(id=WINDOW_PREFIX + format(a, 'x'),
