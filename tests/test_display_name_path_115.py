@@ -220,7 +220,7 @@ class DisplayNameEvidenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
             summary = evidence.generate(bytes(self.data), out)
-            self.assertEqual({path.name for path in out.iterdir()}, expected)
+            self.assertEqual({path.name for path in sorted(out.iterdir())}, expected)
             self.assertEqual(summary['selected_tag'], 153)
             for name in sorted(expected):
                 with self.subTest(name=name):
