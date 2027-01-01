@@ -28,7 +28,7 @@ class TestAgyConsensusB3115(unittest.TestCase):
         self.assertEqual(len(entries), 8)
         for expected, fn in entries:
             self.assertEqual(hashlib.sha256((PKT / fn).read_bytes()).hexdigest(), expected, fn)
-        for rs in (PKT / "src").glob("*.rs"):
+        for rs in sorted((PKT / "src").glob("*.rs")):
             txt = rs.read_text()
             self.assertIn("#![forbid(unsafe_code)]", txt, str(rs))
             self.assertNotIn("asm!", txt, str(rs))
