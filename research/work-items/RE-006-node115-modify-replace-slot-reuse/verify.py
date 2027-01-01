@@ -1493,7 +1493,7 @@ def indirect_closure(ctx, packet, reach, text, m):
         if dyn:
             residual.append({'site': f'{at:#x}', 'fde': f'{f:#x}', 'kind': kind, 'dynamic': sorted(dyn, key=str)})
     canon = json.dumps([[f'{a:#x}', f'{f:#x}', k, [list(map(str, x)) for x in r]] for a, f, k, r in sites],
-                       separators=(',', ':'))
+                       separators=(',', ':'), sort_keys=True)
     return {
         'closure_fdes': len(closure),
         'added_by_static_indirect': sorted(f'{a:#x}' for a in added),
@@ -1641,7 +1641,7 @@ def main():
                  'the indirect transfers in the region-callee closure; not runtime, the types of dynamic '
                  'pointers, or whole-component equivalence',
     }
-    rendered = json.dumps(summary, indent=2) + '\n'
+    rendered = json.dumps(summary, indent=2, sort_keys=True) + '\n'
     recorded = HERE / 'verification.json'
     if args.write:
         recorded.write_text(rendered)
