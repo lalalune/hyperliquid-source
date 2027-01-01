@@ -122,7 +122,7 @@ def main():
         check(len(body(a))==len(body(b)) and body(a)!=body(b) and loc[a]==loc[b] and
               inc[a].isdisjoint(inc[b]) and edges[a]!=edges[b],hex(a))
         print('twins',hex(a),hex(b),len(body(a)),sorted(hex(x) for x,k in edges[a]^edges[b]))
-    save('engines.json',(json.dumps(dict(sha256=own.SHA,engines=engines),indent=2)+'\n').encode())
+    save('engines.json',(json.dumps(dict(sha256=own.SHA,engines=engines),indent=2, sort_keys=True)+'\n').encode())
     roots = {a for a,(c,k) in current.items() if c in inv.LANE}
     stops = set(current)|HELD
     frontier = set()
