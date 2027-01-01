@@ -92,7 +92,7 @@ if __name__ == "__main__":
     print("Wrong completion destination rejected at consume call. Panic site rayon/src/vec.rs 221:35.")
     result=dict(target_sha256=m["digest"],command=command,source_sha256=sha(source.encode()),
                 bindings=bindings,records=records)
-    files={"records.json":json.dumps(result,indent=2)+"\n","bridge.hex":records[1]["source"]+"\n"}
+    files={"records.json":json.dumps(result,indent=2, sort_keys=True)+"\n","bridge.hex":records[1]["source"]+"\n"}
     for f,data in files.items():
         if sys.argv[1:]==["--emit"]:
             (here/f).write_text(data)
