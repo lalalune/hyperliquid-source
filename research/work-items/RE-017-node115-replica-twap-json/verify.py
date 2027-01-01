@@ -97,7 +97,7 @@ def check(repo, scratch):
             name = Path(member.name)
             require(not name.is_absolute() and ".." not in name.parts
                     and (member.isfile() or member.isdir()), "unexpected checkout entry")
-        files.extractall(scratch)
+        files.extractall(scratch, filter='data')
     crate = scratch / CRATE
     (crate / "src/twap.rs").write_bytes((PACKET / "twap.rs").read_bytes())
     (crate / "tests/twap_wire.rs").write_bytes((PACKET / "twap_wire.rs").read_bytes())
