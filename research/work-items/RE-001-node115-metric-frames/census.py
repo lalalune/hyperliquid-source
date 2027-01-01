@@ -93,8 +93,13 @@ def fields(elf, sec):
 
 
 def read(img, va, length):
+    if length < 0:
+        raise ValueError('negative read length')
     off = img.offset(va)
-    return img.data[off:off+length]
+    chunk = img.data[off:off+length]
+    if len(chunk) != length:
+        raise ValueError('short image read')
+    return chunk
 
 
 def dest(data, va, off):
