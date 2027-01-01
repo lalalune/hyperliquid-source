@@ -241,7 +241,7 @@ def generate(base,objects):
     print("795/873 raw, 789/789 literals, 21 unresolved fields, 2 previous and 1 new")
     print("6 callers, 6 formatting paths, 24 peer checks")
     print("Rejected 789 corruptions, 21 omitted fields, 6 shifts, 6 wrong widths")
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),
             "bodies.bin":body}
 
 
