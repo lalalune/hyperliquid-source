@@ -21,7 +21,7 @@ def save(filename, data):
     path = HERE/filename
     if sys.argv[1:] == ['--write']:
         path.write_bytes(data)
-    check(path.read_bytes() == data, filename)
+    check(path.exists() and path.read_bytes() == data, filename)
     print(filename, sha(data))
 
 
