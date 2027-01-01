@@ -85,6 +85,8 @@ def destroy_node(node):
 
 
 def _is_null_qword(value):
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     # 0x5d5a720 holder+0x00 begin pointer: a 64-bit zero qword aliases null.
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
