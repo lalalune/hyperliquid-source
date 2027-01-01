@@ -130,6 +130,8 @@ def raw_bytes(vaddr, size):
     data = BIN.read_bytes()
     # .text file offset == vaddr - 0x1000.
     off = vaddr - 0x1000
+    if off < 0 or size < 0 or off + size > len(data):
+        raise ValueError(f"raw read at {vaddr:#x}+{size} outside binary")
     return data[off:off + size]
 
 
