@@ -107,7 +107,7 @@ def main():
     original = [r["prior_candidate"] for r in json.loads(doc.read_bytes())["records"]]
     print("node #115", audit["TARGET_SHA256"])
     blob, result = measure(original)
-    encoded = (json.dumps(result, indent=1)+"\n").encode()
+    encoded = (json.dumps(result, indent=1, sort_keys=True)+"\n").encode()
     require(placed.read_bytes() == blob and doc.read_bytes() == encoded, "replay drift")
 
 
