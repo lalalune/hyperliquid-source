@@ -101,7 +101,7 @@ if __name__ == "__main__":
     assert left.resolve() != right.resolve()
     blob, doc = inspect(t, left)
     assert (blob, doc) == inspect(t, right)
-    files = {HERE/"bodies.bin": blob, HERE/"comparison.json": (json.dumps(doc, indent=2)+"\n").encode()}
+    files = {HERE/"bodies.bin": blob, HERE/"comparison.json": (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()}
     for path, data in files.items():
         if sys.argv[3:]:
             path.write_bytes(data)
