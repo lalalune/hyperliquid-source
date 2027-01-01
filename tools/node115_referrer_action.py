@@ -1120,7 +1120,7 @@ def collect(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     files = collect(BINARY.read_bytes())
