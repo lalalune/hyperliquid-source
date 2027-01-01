@@ -107,7 +107,7 @@ for caller,v,it,payload,guard in [
         doc['gaps'].append(gap)
         print(hex(dst),'helper',len(helper),'target',len(native),'equal fixed',
               gap.get('comparison',{}).get('equal_non_relocation_bytes'))
-for file,data in [('bodies.bin',code),('census.json',json.dumps(doc,indent=2,default=bytes.hex).encode()+b'\n')]:
+for file,data in [('bodies.bin',code),('census.json',json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True).encode()+b'\n')]:
     if sys.argv[2:]:
         (HERE/file).write_bytes(data)
     assert (HERE/file).read_bytes()==data
