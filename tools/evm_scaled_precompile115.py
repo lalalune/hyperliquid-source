@@ -767,7 +767,7 @@ def render(name, item):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument('--out', type=Path, required=True)
     args = p.parse_args()
     evidence = collect(TARGET.read_bytes())
