@@ -236,6 +236,8 @@ def main():
     parser.add_argument('--target', type=Path, default=TARGET)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     result = generate(args.target, args.out)
     print(json.dumps(result['counts'], sort_keys=True))
 
