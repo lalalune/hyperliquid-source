@@ -312,7 +312,7 @@ def pc32_rodata_strings(tbody: bytes, start_va: int, relocs: list, target_bytes:
         dest = start_va + off + 4 + disp
         if ro_lo <= dest < ro_hi:
             foff = ro_off + (dest - ro_lo)
-            snippet = target_bytes[foff:foff + 64]
+            snippet = target_bytes[foff:min(foff + 64, ro_off + ro["size"])]
             found[hex(dest)] = snippet
     return found
 
