@@ -112,7 +112,7 @@ def measure():
             sec = elf.get_section_by_name(name)
             assert sec["sh_addr"] - sec["sh_offset"] == delta
     with (HERE.parent / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        ledger = {int(a, 16): int(b, 16) for a, b, *_, owner in csv.reader(f, delimiter="\t") if not owner}
+        ledger = {int(a, 16): int(b, 16) for a, b, *_, owner in csv.reader(f, delimiter="\t", strict=True) if not owner}
     assert node[0x46eadb] == ord("{") and node[0x46e84c] == ord("}")
     assert node[0x46e84f:0x46e84f+46] == b"attempted to finish a map with a partial entry"
     assert dyn[0x64e1ec0] == 0x167e3c0 and dyn[0x64df6b8] == 0x1680e80
