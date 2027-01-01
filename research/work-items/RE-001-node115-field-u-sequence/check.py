@@ -32,7 +32,7 @@ def inspect(im, image, root):
     obj = unwind.Object(path.read_bytes())
     frame, = [obj.frame(s, o) for names, s, o, _ in obj.functions() if name in names]
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as src:
-        scope = {r[0]: r[1:] for r in csv.reader(src, delimiter="\t") if not r[-1]}
+        scope = {r[0]: r[1:] for r in csv.reader(src, delimiter="\t", strict=True) if not r[-1]}
     records = []
     for start, (parent, site, dest, pair) in ROWS.items():
         assert scope[hex(start)][:3] == [hex(start+228), "228", ""]
