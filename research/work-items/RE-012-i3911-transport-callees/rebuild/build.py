@@ -73,7 +73,7 @@ def makers(own):
         for name in ('research', 'src'):
             (root / name).symlink_to(ITEMS.parents[1] / name)
         subprocess.run(['python3', '-B', str(HERE / 'delay.py'), str(root)], check=True)
-        return [p for p in (root / 'work').rglob('split-unified-a') if p.is_dir()]
+        return [p for p in sorted((root / 'work').rglob('split-unified-a')) if p.is_dir()]
 
     cargo, flags = own.packet_cargo, f'-Csave-temps -Awarnings --remap-path-prefix={(ITEMS.parents[1] / "src").resolve()}=src'
     found = {
@@ -126,7 +126,7 @@ def one(name, make, work, bindings, bind, cross):
             folders = make(scratch / 'out', bind.data.closure.environment(scratch / 'home'))
         except Exception as e:  # a packet script may stop at its link step; the objects are there by then
             error = f'{type(e).__name__}: {str(e)[-400:]}'
-        found = {p for f in folders for p in Path(f).rglob('*.o')} | set((scratch / 'objout').rglob('*.o') if cross else ())
+        found = {p for f in folders for p in sorted(Path(f).rglob('*.o'))} | set((scratch / 'objout').rglob('*.o') if cross else ())
         objects = elf(sorted(found))
         if objects:
             (work / 'objs' / f'{name}.pkl.xz').write_bytes(lzma.compress(pickle.dumps(objects), preset=1))
