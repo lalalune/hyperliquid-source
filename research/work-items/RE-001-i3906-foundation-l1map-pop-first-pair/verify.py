@@ -78,6 +78,8 @@ def extract_pop_first_from_obj(obj_path: Path) -> list[tuple[bytes, list[dict]]]
     data = obj_path.read_bytes()
     if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
         return []
+    if len(data) < 64:
+        raise ValueError(f"Truncated ELF64 header: {len(data)} bytes")
     e_shoff = struct.unpack_from("<Q", data, 40)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 58)
     shdrs = [
