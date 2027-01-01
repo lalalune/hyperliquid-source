@@ -70,7 +70,7 @@ def measure():
  return {'target_sha256':SHA,'groups':groups,'candidate_results':out,'controls':{'changed_first_opcode_rejected':3,'short_extent_rejected':3},'source_match_count':sum(len(x['matches']) for x in out)}
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--write',action='store_true');args=ap.parse_args()
- result=measure();s=json.dumps(result,indent=2)+'\n'
+ result=measure();s=json.dumps(result,indent=2, sort_keys=True)+'\n'
  if args.write:(P/'measurements.json').write_text(s)
  else:assert json.loads((P/'measurements.json').read_text())==result
  print(json.dumps({'peer_counts':[len(g['matches']) for g in result['groups']],'source_match_count':result['source_match_count'],'controls':result['controls']},sort_keys=True))
