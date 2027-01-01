@@ -476,7 +476,7 @@ def controls(target, bodies, document):
         raise Failed('control accepted: ' + kind)
 
     def edited(**change):
-        copy = json.loads(json.dumps(document))
+        copy = json.loads(json.dumps(document, sort_keys=True))
         copy['records'][0].update(change)
         return copy
     for r in document['records']:
@@ -521,7 +521,7 @@ def register(bodies, document):
             'boundary_basis': 'Complete #115 FDE equal to one compiler function outside its checked operands',
             'evidence': REL + '/records.json',
             'relocations': {'path': REL + '/records.json', 'pointer': ['records', i, 'relocations']}})
-    (HERE / 'proposed-window.json').write_text(json.dumps({'replaces': PLAN['held_by'], 'window': windows[0]}, indent=1) + '\n')
+    (HERE / 'proposed-window.json').write_text(json.dumps({'replaces': PLAN['held_by'], 'window': windows[0]}, indent=1, sort_keys=True) + '\n')
 
 
 def main():
@@ -533,7 +533,7 @@ def main():
     if args.rebuild or args.write:
         bodies, records = rebuild(target)
         text = (json.dumps({'target_sha256': PLAN['target_sha256'], 'compiler': 'rustc 1.95.0 (59807616e 2026-04-14)',
-                            'records': records}, indent=1) + '\n').encode()
+                            'records': records}, indent=1, sort_keys=True) + '\n').encode()
         if args.write:
             (HERE / 'bodies.bin').write_bytes(bodies)
             (HERE / 'records.json').write_bytes(text)
