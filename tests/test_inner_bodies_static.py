@@ -36,9 +36,9 @@ class InnerBodiesPacketTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             packet.generate(self.data, tmp)
             generated = {p.name: p.read_bytes()
-                         for p in Path(tmp).iterdir()}
+                         for p in sorted(Path(tmp).iterdir())}
         committed = {p.name: p.read_bytes()
-                     for p in PACKET_DIR.iterdir()
+                     for p in sorted(PACKET_DIR.iterdir())
                      if p.name != 'README.md' and p.name != 'MANIFEST.sha256'}
         self.assertEqual(set(generated), set(committed))
         for name in generated:
