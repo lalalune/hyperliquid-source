@@ -103,6 +103,8 @@ def dump_one(name, start, stop):
 
 
 def main():
+    if len(set(FRAME_PREFIXES)) != len(FRAME_PREFIXES):
+        raise ValueError('duplicate frame prefix in FRAME_PREFIXES')
     for name, start, stop in EXCERPTS + RESHIPPED:
         dump_one(name, start, stop)
     frames = subprocess.run(
