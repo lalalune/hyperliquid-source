@@ -36,7 +36,7 @@ def build_cursor(repo, scratch, runner):
             path = Path(member.name)
             require(not path.is_absolute() and ".." not in path.parts and
                     (member.isfile() or member.isdir()), "unexpected archive path")
-        archive.extractall(source)
+        archive.extractall(source, filter='data')
     (source / "cursor.rs").write_bytes((PACKET / "cursor.rs").read_bytes())
     (source / "Cargo.toml").write_text("""
 [package]
