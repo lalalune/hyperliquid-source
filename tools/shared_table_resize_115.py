@@ -182,6 +182,8 @@ def _count(control, name):
 
 
 def _is_null_qword(value):
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     # 0x5f0a212: test %rbx,%rbx; je 0x5f0a204 skips null entry control qwords.
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
