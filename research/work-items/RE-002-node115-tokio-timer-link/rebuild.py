@@ -338,7 +338,7 @@ def rebuild(args, tmp):
                     code_sha256=digest(image), runs=runs, text_bytes=len(text), text_sha256=digest(text),
                     context_bridge=bridge)
     return {"linked-code.bin": image, "linked-text.bin": text,
-            "linked-comparison.json": (json.dumps(e.report, indent=2)+"\n").encode()}
+            "linked-comparison.json": (json.dumps(e.report, indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
