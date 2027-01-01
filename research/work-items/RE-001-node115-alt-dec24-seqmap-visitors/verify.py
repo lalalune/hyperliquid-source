@@ -100,7 +100,7 @@ def compiled(objects):
                         row["relaxation"] = "gottpoff-ie-le"
                     rows.append(row)
                 rows.sort(key=lambda r: r["offset"])
-                out.setdefault((hashlib.sha256(s.data()).hexdigest(), json.dumps(rows)), (s.name[6:], s.data(), rows))
+                out.setdefault((hashlib.sha256(s.data()).hexdigest(), json.dumps(rows, sort_keys=True)), (s.name[6:], s.data(), rows))
     return [out[k] for k in sorted(out)]
 
 
@@ -167,7 +167,7 @@ def register():
     for name in ("bodies.bin", "census.json"):
         index["evidence_sha256"][f"{REL}/{name}"] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
     index["evidence_sha256"] = dict(sorted(index["evidence_sha256"].items()))
-    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
+    index_path.write_text(json.dumps(index, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 def rebuild(base, census, blob):
@@ -193,9 +193,9 @@ def main():
     a = ap.parse_args()
     if a.write:
         census, blob = census_from(a.objects)
-        (HERE / "census.json").write_text(json.dumps(census, indent=1) + "\n")
+        (HERE / "census.json").write_text(json.dumps(census, indent=1, sort_keys=True) + "\n")
         (HERE / "bodies.bin").write_bytes(blob)
-        SHARD.write_text(json.dumps(shard(census), separators=(",", ":")) + "\n")
+        SHARD.write_text(json.dumps(shard(census), separators=(",", ":"), sort_keys=True) + "\n")
         register()
     census = json.loads((HERE / "census.json").read_bytes())
     check_shard(census)
