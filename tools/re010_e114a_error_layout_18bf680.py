@@ -49,6 +49,8 @@ def section_at(all_sections, name):
 
 
 def read_at(data, section, address, size):
+    if section is not None and type(section) is not dict:
+        raise TypeError('record is not an exact dict')
     require(section['address'] <= address and address + size <= section['address'] + section['size'],
             f'{address:#x}: witness outside {section["name"]}')
     start = section['offset'] + address - section['address']
