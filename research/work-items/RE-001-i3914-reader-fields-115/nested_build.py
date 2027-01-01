@@ -14,7 +14,7 @@ def build(folder):
     dest = folder/'keyd'
     stage = HERE.parent/'RE-001-foundation-key-json/stage.py'
     subprocess.run([sys.executable, '-B', str(stage), str(dest)], check=True)
-    for path in dest.rglob('Cargo.toml'):
+    for path in sorted(dest.rglob('Cargo.toml')):
         text = path.read_text().replace(str(VENDOR/'serde_json-1.0.154'), str(JSON))
         path.write_text(text.replace('"=1.0.154"', '"=1.0.152"'))
     lock = dest/'Cargo.lock'
