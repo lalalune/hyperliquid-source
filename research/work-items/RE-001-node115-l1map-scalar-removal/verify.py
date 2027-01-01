@@ -279,7 +279,7 @@ def check_symbols(fresh, saved):
             names.append(m[2] or m[4])
             return stem + '<id>'
 
-        body = pattern.sub(record, json.dumps(report))
+        body = pattern.sub(record, json.dumps(report, sort_keys=True))
         identifiers.append(names)
         return body
 
@@ -307,7 +307,7 @@ def run(objects=None, emit=False):
     bodies, report = measure(load_image(), compiler)
     for path, content in ((source, compiler), (HERE / 'bodies.bin', bodies), (HERE / 'records.json', report)):
         if not isinstance(content, bytes):
-            content = (json.dumps(content, indent=2) + '\n').encode()
+            content = (json.dumps(content, indent=2, sort_keys=True) + '\n').encode()
         if emit:
             path.write_bytes(content)
         else:
