@@ -90,6 +90,8 @@ def data(t, objects, obj, sym, dest):
 
 
 def visitor(objects, codec):
+    if codec not in ('JSON', 'MessagePack'):
+        raise ValueError('unknown codec: %r' % (codec,))
     pair, = [(o, f) for o in objects for f in o.funcs
              if all(word in f[0] for word in ("MapVisitor", "visit_map", "ValidatorL1VoteAction", "ActionTracker"))
              and ("StrRead" in f[0]) == (codec == "JSON")]
