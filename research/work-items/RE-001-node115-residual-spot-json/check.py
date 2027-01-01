@@ -82,7 +82,7 @@ def check(root):
             seen[addr] = (r['r_info_type'], r['r_addend'],
                           elf.get_section(dyn['sh_link']).get_symbol(r['r_info_sym']).name)
     assert seen == slots
-    objs = [ELFFile(io.BytesIO(p.read_bytes())) for p in (root/'stock').glob('opt.*.rcgu.o')]
+    objs = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted((root/'stock').glob('opt.*.rcgu.o'))]
     helpers = {}
     for ref, (kind, name, dest) in zip(refs, EDGES, strict=True):
         assert (ref['type'], ref['addend']) == (kind, -4)
