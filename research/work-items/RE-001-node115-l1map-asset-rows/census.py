@@ -184,7 +184,7 @@ def main(write):
           "capstone", capstone.__version__, "pyelftools", elftools.__version__)
     callers = anchors(im)
     print("RUSTFLAGS", LINK, "command", *CARGO)
-    for source in [HERE / "upper.rs", *sorted(p for p in BASE.rglob("*") if p.is_file() and "target" not in p.parts)]:
+    for source in [HERE / "upper.rs", *sorted(p for p in sorted(BASE.rglob("*")) if p.is_file() and "target" not in p.parts)]:
         print(digest(source.read_bytes()), source.relative_to(ROOT))
     built = build(9)
     require(built == build(9), "repeat build")
