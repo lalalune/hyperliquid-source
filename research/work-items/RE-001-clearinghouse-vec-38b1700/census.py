@@ -210,7 +210,7 @@ def main():
     print("two builds agree, shifts, length changes, 560 bit flips and twin rejected")
     row.update(source_offset=0, caller=frames[PARENT], site=SITE, call=call.bytes.hex(), got=GOT)
     doc = dict(target_sha256=pair.SHA, records=[row])
-    for filename, data in [("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for filename, data in [("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[3:]:
             (HERE/filename).write_bytes(data)
         assert (HERE/filename).read_bytes() == data
