@@ -132,4 +132,4 @@ for variant in ['queue','tree']:
         compiler_sha256=sha(raw),placed_sha256=sha(linked),size=len(raw),target_size=len(target),section_offset=0,
         fields=fields,raw_equal_bytes=187-len(differences(raw)),raw_difference_offsets=differences(raw),
         placed_equal_bytes=187-len(differences(linked)),placed_difference_offsets=differences(linked),
-        raw_equal=raw==target,placed_equal=linked==target,masks=[],handoff_traces=len(cases))))
+        raw_equal=raw==target,placed_equal=linked==target,masks=[],handoff_traces=len(cases)), sort_keys=True))
