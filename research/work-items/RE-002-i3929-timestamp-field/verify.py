@@ -142,12 +142,12 @@ def compile_fields(out):
                         "--manifest-path", project / "Cargo.toml", "--target-dir", out / "target"],
                        env=dict(os.environ, RUSTFLAGS="-Csave-temps --cap-lints=allow"), check=True)
         funcs = {}
-        for obj in (out / "target" / triple / "release/deps").glob("app-*.app.*.rcgu.o"):
+        for obj in sorted((out / "target" / triple / "release/deps").glob("app-*.app.*.rcgu.o")):
             funcs.update(extract(obj, "serialize_field"))
         result = {k: v for k, v in funcs.items() if len(v[0]) == 145 and "rmp_serde" in k}
         (_, (_, rel)), = result.items()
         keys = []
-        for obj in (out / "target" / triple / "release/deps").glob("app-*.app.*.rcgu.o"):
+        for obj in sorted((out / "target" / triple / "release/deps").glob("app-*.app.*.rcgu.o")):
             raw = obj.read_bytes()
             tables = sections(raw)
             sym = next(row for row in tables if row["name"] == ".symtab")
