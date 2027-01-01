@@ -459,7 +459,7 @@ def generate() -> None:
             "is registered as node115-l1-shared-system-address-421a680 by another packet."
         ),
     }
-    (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    (HERE / "evidence.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
         f"Generated body.hex ({len(sb)} B) and evidence.json; "
         f"raw={res['raw_equal_bytes']}/{res['bytes']}, "
