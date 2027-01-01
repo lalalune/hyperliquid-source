@@ -102,7 +102,7 @@ def callee(elem, writer):
 
 def check(t, image, path, control):
     with (ITEMS / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        ledger = {int(r[0],16): r for r in csv.reader(f,delimiter="\t") if r[0].startswith("0x")}
+        ledger = {int(r[0],16): r for r in csv.reader(f,delimiter="\t", strict=True) if r[0].startswith("0x")}
     funcs, dem, folds, obs = read_build(path)
     refs = incoming(t)
     blob, rows, helpers, bindings = b"", [], {}, {}
