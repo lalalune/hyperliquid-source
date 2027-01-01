@@ -79,7 +79,7 @@ def classify(name):
 
 def build_rows(root):
     release = root/"release"
-    files = [obj for obj in (release/"deps").glob("hl_h2_probe-*.rcgu.o")
+    files = [obj for obj in sorted((release/"deps").glob("hl_h2_probe-*.rcgu.o"))
              if any(s in obj.read_bytes() for s in (b"ConnectionInner", b"ping_pong8PingPong9recv_ping"))]
     rows = objects(files, classify)
     sha, copies = linked(release/"hl_h2_probe", classify)
