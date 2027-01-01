@@ -13,6 +13,8 @@ WINDOW_PREFIX = "node115-alloc-tier-clone-"
 
 
 def load(packet):
+    if packet in ('', '.', '..') or packet != Path(packet).name:
+        raise ValueError('packet must be a plain work-item directory name')
     # Private instances for this packet's symbol and call tables.
     spec = importlib.util.spec_from_file_location("collector", HERE.parent / packet / "census.py")
     module = importlib.util.module_from_spec(spec)
