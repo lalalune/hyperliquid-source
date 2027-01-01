@@ -110,7 +110,7 @@ if __name__ == "__main__":
     body, doc = inspect(im, image, left)
     assert (body, doc) == inspect(im, image, right)
     assert body == (base["HERE"]/"unlinked.bin").read_bytes()
-    report = (json.dumps(doc, indent=2)+"\n").encode()
+    report = (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
     if sys.argv[3:] == ["--write"]:
         (HERE/"comparison.json").write_bytes(report)
     assert (HERE/"comparison.json").read_bytes() == report
