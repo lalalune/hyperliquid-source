@@ -23,14 +23,14 @@ class TestAgyFoundationLinePush50e4180(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PKT / fn).read_bytes()).hexdigest(), h, fn)
         present = {
             p.relative_to(PKT).as_posix()
-            for p in PKT.rglob("*")
+            for p in sorted(PKT.rglob("*"))
             if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
         }
         self.assertEqual(set(listed), present)
         lock = (PKT / "harness/Cargo.lock").read_text()
         self.assertNotIn("registry+", lock)
         self.assertNotIn("source = ", lock)
-        for rs in (PKT / "harness").rglob("*.rs"):
+        for rs in sorted((PKT / "harness").rglob("*.rs")):
             txt = rs.read_text()
             for bad in ("asm!", "global_asm!", "include_bytes!", "unsafe "):
                 self.assertNotIn(bad, txt, str(rs))
