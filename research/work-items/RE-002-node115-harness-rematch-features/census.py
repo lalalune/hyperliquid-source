@@ -34,8 +34,8 @@ def main(argv):
             del argv[i:i + 2]
         packet.select(HERE, argv[1:], WINDOW_PREFIX, excluded)
     doc = json.loads((HERE / "census.json").read_bytes())
-    print("skipped", json.dumps(doc["skipped"]))
-    print("verified", json.dumps(packet.verify(HERE, doc)))
+    print("skipped", json.dumps(doc["skipped"], sort_keys=True))
+    print("verified", json.dumps(packet.verify(HERE, doc), sort_keys=True))
     if "--register" in argv:
         packet.register(HERE, WINDOW_PREFIX, SHARD)
 
