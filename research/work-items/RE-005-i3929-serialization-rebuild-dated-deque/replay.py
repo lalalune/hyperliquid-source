@@ -181,8 +181,8 @@ def main():
         else: assert bytes.fromhex(out.read_text())==body
     assert any(e['at']=='0x4e0a149' and e['to']=='0x5826990' for e in observations[-1]['edges'])
     result=dict(target_sha256=b.base.SHA256,observations=observations,comparisons=reports,qualification=qualify(builds[0][0],builds[0][1]),controls=controls)
-    if '--record' in sys.argv: (HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+    if '--record' in sys.argv: (HERE/'results.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else: assert json.loads((HERE/'results.json').read_text())==result
-    print(json.dumps(result['qualification'],indent=2))
+    print(json.dumps(result['qualification'],indent=2, sort_keys=True))
     print('PASS: deterministic builds, complete comparisons, byte/call corruptions, composed boundary/error controls')
 if __name__=='__main__': main()
