@@ -25,6 +25,10 @@ import shutil
 import subprocess
 import sys
 
+
+def _raise_walk_error(error):
+    raise error
+
 HERE = os.path.dirname(os.path.realpath(__file__))
 ROOT = os.path.realpath(os.path.join(HERE, "..", "..", ".."))
 CRATE = "node115-peers-response-set"
@@ -106,7 +110,7 @@ def sha256(path):
 def tree_hashes(root):
     out = {}
     for rel in CLOSURE:
-        for dp, dn, fn in os.walk(os.path.join(root, rel)):
+        for dp, dn, fn in os.walk(os.path.join(root, rel), onerror=_raise_walk_error):
             dn[:] = [d for d in dn if d != "target"]
             for f in fn:
                 p = os.path.join(dp, f)
