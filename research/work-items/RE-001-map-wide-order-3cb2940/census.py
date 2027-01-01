@@ -208,7 +208,7 @@ def main():
                    for e in dyn.iter_relocations() if e["r_info_type"] == 6 and e["r_addend"] == 0}
         require(imports[0x64DFB50] == "memcmp" and imports[0x64DF508] == "memcpy", "GLOB_DAT")
     doc = dict(target_sha256=model.SHA, records=rows)
-    for name, data in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
+    for name, data in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
