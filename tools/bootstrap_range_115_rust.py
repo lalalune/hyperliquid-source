@@ -79,14 +79,14 @@ def build(rustc, output):
                  '--extern', f'node115_bootstrap_range={lib}', '-o', exe])
         need(p.returncode == 0, p.stderr)
         p = run([exe], input=inputs.decode()); need(p.returncode == 0, p.stderr)
-        (folder / 'stdout.tsv').write_text(p.stdout)
+        (folder / 'stdout.tsv').write_text(p.stdout, encoding="utf-8")
         return lib, p.stdout.encode()
 
     def smoke(source, folder):
         exe = folder / 'smoke'
         p = run([rustc, '--edition=2021', '--test', '-D', 'warnings', source, '-o', exe])
         need(p.returncode == 0, p.stderr)
-        p = run([exe]); (folder / 'smoke-output.txt').write_text(p.stdout + p.stderr)
+        p = run([exe]); (folder / 'smoke-output.txt').write_text(p.stdout + p.stderr, encoding="utf-8")
         return p.returncode
 
     profiles = {}
@@ -98,7 +98,7 @@ def build(rustc, output):
     controls = []
     for name, before, after in MUTATIONS:
         folder = output / ('mutant-' + name); folder.mkdir()
-        changed = folder / 'lib.rs'; changed.write_text(source.replace(before, after, 1))
+        changed = folder / 'lib.rs'; changed.write_text(source.replace(before, after, 1), encoding="utf-8")
         (folder / 'target-smoke.tsv').write_bytes((COMPONENT / 'target-smoke.tsv').read_bytes())
         _, answer = compile_library(changed, folder / 'build', 3)
         actual = answer.splitlines(); wanted = expected.splitlines()
@@ -112,7 +112,7 @@ def build(rustc, output):
     report = {'freeze_commit': '94620e3b', 'profiles': profiles, 'compiled_mutants': controls,
               'raw_own_rlib_equal': True, 'source_sha256': sha(source.encode()), 'rlib_sha256': sha(raw),
               'rustc': version, 'commands': commands, 'captured_process_executed': False, 'helper_calls': 0}
-    (output / 'build-result.json').write_text(json.dumps(report, indent=2) + '\n')
+    (output / 'build-result.json').write_text(json.dumps(report, indent=2) + '\n', encoding="utf-8")
     print(json.dumps({k: report[k] for k in ('profiles', 'compiled_mutants', 'raw_own_rlib_equal')}))
 
 
