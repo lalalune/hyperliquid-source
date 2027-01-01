@@ -326,6 +326,6 @@ def run(obj):
 
 if __name__=="__main__":
     with open(sys.argv[1]) as f:
-        json.dump(run(json.load(f)),sys.stdout,indent=2)
+        json.dump(run(json.load(f)),sys.stdout,indent=2, sort_keys=True)
     print()
 
