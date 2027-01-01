@@ -106,7 +106,7 @@ def build(harness, target):
     result = {}
     with ExitStack() as stack:
         objects = [ELFFile(stack.enter_context(p.open('rb'))) for p in
-                   (target / 'release/deps').glob('rpc_read-*.rcgu.o')
+                   sorted((target / 'release/deps').glob('rpc_read-*.rcgu.o'))
                    if '.rpc_read.' in p.name or '.sampler-' in p.name]
         extern = {s.name: (obj, s) for obj in objects for s in obj.get_section_by_name('.symtab').iter_symbols()
                   if s.name and isinstance(s['st_shndx'], int) and s['st_info']['bind'] == 'STB_GLOBAL'}
