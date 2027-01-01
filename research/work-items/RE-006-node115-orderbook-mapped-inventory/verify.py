@@ -215,7 +215,7 @@ def _collect_sources(fde_map: dict[int, int]):
     ob_paths = next(c["implementation_paths"] for c in comps["components"] if c["id"] == "orderbook")
     src_cited: dict[int, set[str]] = collections.defaultdict(set)
     for p_rel in ob_paths:
-        for f in (ROOT / p_rel).rglob("*.rs"):
+        for f in sorted((ROOT / p_rel).rglob("*.rs")):
             if "/vendor/" in f.as_posix() or "/target/" in f.as_posix():
                 continue
             rel_f = f.relative_to(ROOT).as_posix()
@@ -232,7 +232,7 @@ def _collect_sources(fde_map: dict[int, int]):
     for base in (ROOT / "src/node115-priority-three", ROOT / "research/work-items/RE-014-priority-three-115"):
         if not base.exists():
             continue
-        for f in base.rglob("*"):
+        for f in sorted(base.rglob("*")):
             if not f.is_file() or f.suffix not in (".rs", ".json", ".md") or "/vendor/" in f.as_posix() or "/target/" in f.as_posix():
                 continue
             for m in re.findall(r"0x([0-9a-fA-F]{6,7})\b", f.read_text(errors="ignore")):
