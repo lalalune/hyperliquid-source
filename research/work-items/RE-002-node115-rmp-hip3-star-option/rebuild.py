@@ -250,7 +250,7 @@ def generate(base,objects):
     print("0x22a3a80 233/241 raw, 233/233 literals, 2 unresolved fields, previous 232")
     print("Three direct caller and payload paths, 1 equivalent peer, 1 different-size control")
     print("Rejected 233 corruptions, 2 missing operands, 2 shifted extents, 12 swapped references")
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),
             "bodies.bin":body}
 
 
