@@ -82,7 +82,7 @@ if __name__ == "__main__":
     parser.add_argument("--save", action="store_true")
     args = parser.parse_args()
     code, report = verify(prev["v"]["load_image"]())
-    for name, result in (("records.json", json.dumps(report, indent=2)), ("placed.hex", code.hex())):
+    for name, result in (("records.json", json.dumps(report, indent=2, sort_keys=True)), ("placed.hex", code.hex())):
         if args.save:
             (HERE / name).write_text(result + "\n")
         require((HERE / name).read_text() == result + "\n", name)
