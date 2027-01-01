@@ -21,6 +21,25 @@ research/work-items/RE-006-node115-variant-cursor/.
 
 from __future__ import annotations
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import os
@@ -1004,7 +1023,7 @@ def decode_body(data, secs, start, end):
     for line in output.splitlines():
         match = _LINE_RE.match(line)
         if match:
-            texts[int(match.group(1), 16)] = match.group(2).strip()
+            texts[_strict_int_base16(match.group(1))] = match.group(2).strip()
     return rows, texts
 
 
@@ -1094,7 +1113,7 @@ def rela_census(binary, targets):
             continue
         fields = line.split()
         try:
-            addend = int(fields[-1], 16)
+            addend = _strict_int_base16(fields[-1])
         except (ValueError, IndexError):
             continue
         if addend in targets:
@@ -1203,7 +1222,7 @@ def analyze(data, binary):
                 and f'{base:#x}(%rsp)' in text,
                 f'flag test changed at {test:#x}')
         flag_tests[hx(site)] = hx(test)
-    require({int(s, 16) for s in flag_tests} == set(FLAG_TESTS),
+    require({_strict_int_base16(s) for s in flag_tests} == set(FLAG_TESTS),
             'flag test census changed')
 
     for site, call in DEFERRED_FLAG_SITES.items():
