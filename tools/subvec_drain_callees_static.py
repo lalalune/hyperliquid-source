@@ -621,6 +621,8 @@ def _refuse_output_alias(binary, output, names):
     binary filed in the output directory under its own name
     is not a report name and stays allowed.
     """
+    if names is not None and type(names) is not list:
+        raise TypeError('record is not a list of rows')
     binary = Path(binary)
     output = Path(output)
     candidates = [output / name for name in names]
