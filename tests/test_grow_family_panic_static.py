@@ -174,7 +174,7 @@ class GrowFamilyPanicStaticTests(unittest.TestCase):
             for name, want in committed.items():
                 self.assertEqual((Path(tmp) / name).read_bytes(), want,
                                  f'{name} did not regenerate byte-equal')
-            for path in ITEM.glob('*_objdump.txt'):
+            for path in sorted(ITEM.glob('*_objdump.txt')):
                 self.assertEqual((Path(tmp) / path.name).read_bytes(),
                                  path.read_bytes(),
                                  f'{path.name} did not regenerate')
