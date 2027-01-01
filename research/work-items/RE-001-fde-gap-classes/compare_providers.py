@@ -154,6 +154,6 @@ if __name__ == "__main__":
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     report = compare(args.archives.resolve(), args.clang, args.readelf)
-    print(json.dumps(report, indent=2))
+    print(json.dumps(report, indent=2, sort_keys=True))
     if args.check and report != json.loads((HERE / "provider-coverage.json").read_text()):
         raise SystemExit("provider coverage differs from retained evidence")
