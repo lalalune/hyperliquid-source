@@ -142,7 +142,10 @@ def sections(data: bytes):
 
 def cstr(data: bytes, va: int) -> bytes:
     # .rodata maps file offset == vaddr in this binary.
-    return data[va:va + 200].split(b"\x00")[0]
+    window = data[va:va + 200] if va >= 0 else b''
+    if b'\x00' not in window:
+        raise ValueError('no NUL terminator within 200 bytes at %#x' % va)
+    return window.split(b'\x00')[0]
 
 
 def in_pinned_fdes(va: int) -> bool:
