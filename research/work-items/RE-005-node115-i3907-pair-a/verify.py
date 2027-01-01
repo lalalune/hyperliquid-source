@@ -291,7 +291,7 @@ def main():
         report['metrics'] = dict(fdes=len(NAMES), bytes=nbytes, registry_equal=prior,
             object_equal=raw, fixed_equal=fixed, linked_equal=nbytes, raw_equal_bodies=len(NAMES), normalized_only=0, unmatched=0)
         print(report['metrics'])
-        payload = json.dumps(report, indent=2)+'\n'
+        payload = json.dumps(report, indent=2, sort_keys=True)+'\n'
         if sys.argv[1:] == ['--record']:
             (HERE/'records.json').write_text(payload)
         else:
