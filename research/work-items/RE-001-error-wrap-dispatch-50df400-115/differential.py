@@ -124,10 +124,15 @@ class SliceMem:
         self._write = write
 
     def __getitem__(self, sl):
+        if sl.step not in (None, 1) or sl.start is None or sl.stop is None or sl.stop < sl.start:
+            raise ValueError(f"unsupported memory slice {sl}")
         return self._read(sl.start, sl.stop - sl.start)
 
     def __setitem__(self, sl, data):
-        self._write(sl.start, bytes(data))
+        data = bytes(data)
+        if sl.step not in (None, 1) or sl.start is None or sl.stop is None or sl.stop - sl.start != len(data):
+            raise ValueError(f"memory slice {sl} does not match {len(data)} bytes")
+        self._write(sl.start, data)
 
 
 def window_backend(img):
