@@ -183,7 +183,7 @@ def main(first, second, write):
         bodies += code
         print(hex(a), n, stats["raw_equal_bytes"], "raw", stats["equal_non_relocation_bytes"], "stable")
     doc = dict(target_sha256=SHA, records=records, context=evidence)
-    for path, data in [(HERE/"bodies.bin", bodies), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, data in [(HERE/"bodies.bin", bodies), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name)
