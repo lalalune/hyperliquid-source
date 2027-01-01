@@ -34,7 +34,7 @@ class Packet(unittest.TestCase):
             digest, path = line.split("  ", 1)
             listed.add(path)
             self.assertEqual(hashlib.sha256((HERE / path).read_bytes()).hexdigest(), digest, path)
-        expected = {str(p.relative_to(HERE)) for p in HERE.rglob("*")
+        expected = {str(p.relative_to(HERE)) for p in sorted(HERE.rglob("*"))
                     if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts}
         self.assertEqual(listed, expected)
 
