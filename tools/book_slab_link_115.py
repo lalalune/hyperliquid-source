@@ -73,7 +73,7 @@ class Image:
         self.sections = sections(blob)
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
-                             key=lambda s: s["address"])
+                             key=lambda s: (s["address"], s["name"], s["size"]))
         self.named = {s["name"]: s for s in self.sections}
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
