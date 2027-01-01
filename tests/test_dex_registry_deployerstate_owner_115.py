@@ -16,7 +16,7 @@ class DexRegistryDeployerStateOwner115Test(unittest.TestCase):
 
     def test_windows_moved(self):
         seen = {}
-        for fn in (ROOT / "research/byte-windows").glob("*.json"):
+        for fn in sorted((ROOT / "research/byte-windows").glob("*.json")):
             for r in json.loads(fn.read_text()).get("windows", []):
                 if r["id"] in MOVED:
                     seen[r["id"]] = r["component"]
