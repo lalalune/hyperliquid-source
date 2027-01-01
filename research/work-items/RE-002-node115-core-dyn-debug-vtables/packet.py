@@ -211,7 +211,7 @@ def render(saved=None):
             "evidence": REL + "/records.json",
             "relocations": {"path": REL + "/records.json", "pointer": ["data", i, "relocations"]}})
     return (json.dumps(records, indent=1, sort_keys=True) + "\n",
-            json.dumps({"schema_version": 1, "windows": [], "data_windows": windows}, indent=1) + "\n", "\n".join(log) + "\n")
+            json.dumps({"schema_version": 1, "windows": [], "data_windows": windows}, indent=1, sort_keys=True) + "\n", "\n".join(log) + "\n")
 
 
 # Users without a window when records.json was written. An erased window changes this count.
