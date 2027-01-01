@@ -456,7 +456,7 @@ def main():
         if args.write:
             RODATA_BIN.write_bytes(ro_buf)
             RELRO_BIN.write_bytes(relro_buf)
-            RECORDS_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+            RECORDS_PATH.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         else:
             if ro_buf != RODATA_BIN.read_bytes() or relro_buf != RELRO_BIN.read_bytes():
                 raise AssertionError("live rebuild bytes diverged from committed bins")
