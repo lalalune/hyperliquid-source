@@ -372,6 +372,8 @@ def generate_cases(seed=115):
     name-slot, 200 primary-slot, 100 secondary-slot, 100 layout-zero,
     100 shared-source, 100 stub-identity).
     """
+    if seed is not None and type(seed) is not int:
+        raise TypeError('field is not the exact type its default declares')
     rng = random.Random(seed)
     cases = []
 
