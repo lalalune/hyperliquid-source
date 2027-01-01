@@ -154,7 +154,7 @@ def _collect_sources(fde_map: dict[int, int]):
     nr_paths = next(c["implementation_paths"] for c in comps["components"] if c["id"] == "node-runtime")
     src_cited: dict[int, set[str]] = collections.defaultdict(set)
     for p_rel in nr_paths:
-        for f in (ROOT / p_rel).rglob("*.rs"):
+        for f in sorted((ROOT / p_rel).rglob("*.rs")):
             if "/vendor/" in f.as_posix():
                 continue
             rel_f = f.relative_to(ROOT).as_posix()
