@@ -1,5 +1,24 @@
 #!/usr/bin/env python3
 """Extract the digest-bound Node115 option-registration contract without execution."""
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import hashlib
 import json
@@ -138,7 +157,7 @@ def derive(image, spec):
     require(spec['targetSHA256'] == TARGET_SHA256 and spec['targetBytes'] == TARGET_BYTES, 'spec target')
     ranges = []
     for row in spec['functions']:
-        start, end = int(row['start'], 16), int(row['end'], 16)
+        start, end = _strict_int_base16(row['start']), _strict_int_base16(row['end'])
         actual = [f for f in image.fdes if f['start'] == start and f['end'] == end]
         require(len(actual) == 1 and end - start == row['bytes'], 'function FDE range')
         body = image.read(start, end - start)
@@ -148,7 +167,7 @@ def derive(image, spec):
     facts = []
     formats = {'u8': ('<B', 1), 'u16': ('<H', 2), 'u32': ('<I', 4), 'i32': ('<i', 4)}
     for row in spec['facts']:
-        site = int(row['site'], 16)
+        site = _strict_int_base16(row['site'])
         prefix = bytes.fromhex(row['prefix'])
         require(image.read(site, len(prefix)) == prefix, 'fact opcode: ' + row['name'])
         if row['kind'] == 'bytes4':
@@ -162,18 +181,18 @@ def derive(image, spec):
                       'observation': row['observation']})
     calls = []
     for row in spec['calls']:
-        site = int(row['site'], 16)
+        site = _strict_int_base16(row['site'])
         if row['form'] == 'direct':
             require(image.read(site, 1) == b'\xe8', 'direct call opcode')
             target = site + 5 + struct.unpack('<i', image.read(site + 1, 4))[0]
         else:
             require(row['form'] == 'rip' and image.read(site, 2) == b'\xff\x15', 'RIP call opcode')
             target = site + 6 + struct.unpack('<i', image.read(site + 2, 4))[0]
-        require(target == int(row['target'], 16), 'call binding')
+        require(target == _strict_int_base16(row['target']), 'call binding')
         calls.append(dict(row, actualTarget=hex(target)))
     for row in spec['relativeWriters']:
-        expected = (8, 0, int(row['target'], 16))
-        require(image.relative_writers(int(row['slot'], 16)) == [expected], 'unique RELATIVE writer')
+        expected = (8, 0, _strict_int_base16(row['target']))
+        require(image.relative_writers(_strict_int_base16(row['slot'])) == [expected], 'unique RELATIVE writer')
     by_name = {f['name']: f['value'] for f in facts}
     a, b = bytes.fromhex(by_name['version-first']), bytes.fromhex(by_name['version-overlap'])
     require(a[-1:] == b[:1], 'overlapping version literal')
