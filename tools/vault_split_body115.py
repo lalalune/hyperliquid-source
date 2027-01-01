@@ -1206,6 +1206,8 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     parser.add_argument("--cases", type=int, default=10000)
     args = parser.parse_args(argv)
+    if not pathlib.Path(args.out).parts:
+        parser.error('--out must not be empty')
     result = analyse(args.cases)
     files, measure, survivors = render(result)
     out = pathlib.Path(args.out)
