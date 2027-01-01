@@ -41,17 +41,17 @@ def sources():
 def compose(out):
     # Give the opaque leading 64 bytes a two-state niche for Result::Err.
     # This does not identify the underlying field in the captured header.
-    tx = TX.read_text().replace('pub a: [u64; 8],', 'pub a: Option<u64>, pub other: [u64; 6],')
-    (out/'rethp.rs').write_text(tx)
+    tx = TX.read_text(encoding="utf-8").replace('pub a: [u64; 8],', 'pub a: Option<u64>, pub other: [u64; 6],')
+    (out/'rethp.rs').write_text(tx, encoding="utf-8")
     # x86-64 max_align_t for tikv-jemallocator 0.6.0. SystemTx needs 16.
-    (out/'jem_shim.rs').write_text(SHIM.read_text().replace('align() <= 8', 'align() <= 16'))
-    row = ROW.read_text()
+    (out/'jem_shim.rs').write_text(SHIM.read_text(encoding="utf-8").replace('align() <= 8', 'align() <= 16'), encoding="utf-8")
+    row = ROW.read_text(encoding="utf-8")
     model = row[:row.index('/// Keep element destruction')] + row[row.index('use rows::*;'):row.index('#[repr(C)]\npub struct Failure')]
     model = model.replace('Entries<SystemTx>', 'Vec<SystemTx>').replace('tikv_jemallocator::Jemalloc', 'jem_shim::JemShim')
-    reader = READER.read_text()
+    reader = READER.read_text(encoding="utf-8")
     start = reader.index('pub enum ReaderError {')
     error = reader[start:reader.index('\n}', start)+2]
-    (out/'point.rs').write_text(model + error + '\n' + (HERE/'point.rs').read_text())
+    (out/'point.rs').write_text(model + error + '\n' + (HERE/'point.rs').read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def build(out):
@@ -87,7 +87,7 @@ def test(out):
         (tmp/filename).write_bytes((out/filename).read_bytes())
     (tmp/'cases.rs').write_bytes((HERE/'cases.rs').read_bytes())
     source = tmp/'point.rs'
-    source.write_text(source.read_text().replace('#[global_allocator]', '#[cfg(not(test))]\n#[global_allocator]'))
+    source.write_text(source.read_text(encoding="utf-8").replace('#[global_allocator]', '#[cfg(not(test))]\n#[global_allocator]'), encoding="utf-8")
     with (tmp/'rethp.rs').open('a') as f:
         f.write("""
 pub fn fixture(vtable: &'static Vtable, len: usize) -> Bytes {
