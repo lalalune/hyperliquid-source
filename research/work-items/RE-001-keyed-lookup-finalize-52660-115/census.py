@@ -80,8 +80,9 @@ def confirmed(site, kind, target):
         match = LINE_RE.match(line)
         if match and int(match.group(1), 16) == site:
             mnemonic = (match.group(3) or "").strip()
+            parts = mnemonic.replace('<', ' ').split()
             return (mnemonic.startswith(want_op)
-                    and ("%x" % target) in mnemonic)
+                    and len(parts) > 1 and parts[1] == "%x" % target)
     return False
 
 
