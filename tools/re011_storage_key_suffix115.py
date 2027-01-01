@@ -193,6 +193,9 @@ def verify(data: bytes | None = None, vectors: str | None = None) -> dict[str, i
 
 
 def main() -> int:
+    if len(sys.argv) != 1:
+        print('usage: re011_storage_key_suffix115.py', file=sys.stderr)
+        return 2
     try:
         metrics = verify()
     except (OSError, ValueError) as error:
