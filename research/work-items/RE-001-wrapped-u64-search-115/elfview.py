@@ -13,7 +13,15 @@ class View:
    if addr and addr<=va<addr+n:return off+va-addr
   raise ValueError(hex(va))
  def read(self,va,n):
-  p=self.offset(va);return self.b[p:p+n]
+  # offset() only proved the start VA was inside a section; a length
+  # running past that section's end silently returned the following
+  # bytes (or a short slice) as if they belonged to the section.
+  if n<0:raise ValueError('negative read')
+  for addr,off,size in self.sections.values():
+   if addr and addr<=va<=addr+size:
+    if va+n>addr+size:raise ValueError('read past section end')
+    p=off+va-addr;return self.b[p:p+n]
+  raise ValueError(hex(va))
  def fde(self,va):
   addr,off,n=self.sections['.eh_frame_hdr'];count=struct.unpack_from('<I',self.b,off+8)[0];lo=0;hi=count
   while lo<hi:
