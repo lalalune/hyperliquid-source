@@ -14,7 +14,7 @@ c.HERE, c.CRATE, c.PREFIX = HERE, 'content_writer', 'buffered-content-'
 c.SHARD = 'research/byte-windows/buffered-content-writers.json'
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument('--write')
     p.add_argument('--register', action='store_true')
     p.add_argument('--verify', nargs='?', const='')
