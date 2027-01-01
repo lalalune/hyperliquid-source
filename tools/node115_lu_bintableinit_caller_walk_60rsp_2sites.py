@@ -6,6 +6,21 @@ Byte reads only; never executes the binary. ROOT is the worktree root
 verifies a temp copy with a mirrored layout (binary symlinked in).
 Exit 0 only when every check passes; each failure is printed with FAIL.
 """
+
+
+def _strict_environ_get(name, default):
+    """Return the environment override, refusing a set-but-empty value.
+
+    os.environ.get(name, default) returns "" when the variable is set
+    but empty, so the declared default path is silently bypassed and
+    an empty path (the current directory for Path/open joins) is used
+    instead of either the override or the default.
+    """
+    value = os.environ.get(name)
+    if value == "":
+        raise ValueError("environment override %s is set but empty" % (name,))
+    return default if value is None else value
+
 import glob
 import hashlib
 import json
@@ -16,7 +31,7 @@ import sys
 from bisect import bisect_right
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BIN = os.environ.get("HL_NODE_BIN", os.path.join(ROOT, "artifacts/node/115/hl-node"))
+BIN = _strict_environ_get("HL_NODE_BIN", os.path.join(ROOT, "artifacts/node/115/hl-node"))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-bintableinit-caller-2sites-walk-60rsp")
 SLUG = "RE-001-node115-lu-bintableinit-caller-2sites-walk-60rsp"
 NAME = "bintableinit_caller_walk_60rsp_2sites"
