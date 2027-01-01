@@ -53,7 +53,7 @@ class TestFoundationI3906L1MapDropsWave1(unittest.TestCase):
         for req in ("verify.py", "verify_result.json", "bodies.bin", "target_specs.json", "evidence.md", "crate/Cargo.toml", "crate/Cargo.lock"):
             self.assertIn(req, listed)
 
-        for rs in (PACKET_DIR / "crate").rglob("*.rs"):
+        for rs in sorted((PACKET_DIR / "crate").rglob("*.rs")):
             txt = rs.read_text(encoding="utf-8")
             self.assertIn("#![forbid(unsafe_code)]", txt, f"Missing forbid(unsafe_code) in {rs}")
 
