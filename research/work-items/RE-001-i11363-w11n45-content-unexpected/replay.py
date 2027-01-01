@@ -63,5 +63,5 @@ def main():
             dest=TABLE+off; assert CODE<=dest<CODE+SIZE
             entries.append({'tag':i,'variant':NAMES[i],'entry_va':hex(TABLE+4*i),'signed_offset':off,'destination':hex(dest),'body_offset':dest-CODE})
         report={'target_sha256':DIGEST,'function_va':hex(CODE),'function_size':SIZE,'table_va':hex(TABLE),'table_size':len(table),'fde':fdes,'code_sha256':hashlib.sha256(text).hexdigest(),'table_sha256':hashlib.sha256(table).hexdigest(),'comparison':'exact linked bytes, no masks','two_builds_equal':True,'byte_mutations_rejected':controls,'extent_controls_rejected':4,'swapped_entries_rejected':True,'wrong_sign_extension_rejected':True,'entries':entries,'rustc':run('rustc','+1.95.0','--version').strip(),'ld':run('ld','--version').splitlines()[0]}
-        print(json.dumps(report,indent=2))
+        print(json.dumps(report,indent=2, sort_keys=True))
 if __name__=='__main__': main()
