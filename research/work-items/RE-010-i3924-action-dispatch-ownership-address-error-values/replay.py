@@ -181,7 +181,7 @@ obs={'target_sha256':SHA,'tools':{'capstone':capstone.__version__,'pyelftools':e
  'functions':{hex(a):{'end':hex(fdes[a]['end']),'fde':hex(fdes[a]['fde']),'lsda':fdes[a]['lsda'],'file_offset':hex(next(s['sh_offset']+a-s['sh_addr'] for s in elf.iter_sections() if s['sh_addr']<=a<s['sh_addr']+s['sh_size'])),'sha256':digest(body(a))} for a in [0x150d640,0x14ccab0,0x14cc440,0x5c4dab0,0x5c4d920,0x2c36330,0x14cb5c0,0x5c4d9b0,0x5c4da30]},
  'error_payload_table':error_table,'selected_original_instructions':selected,'build_comparison':results[0],
  'negative_controls':{'instruction_predicates':len(selected),'FDE_start':2,'error_table_entries':3,'iterator_body':2,'codepoint_body':1,'compiled_source':len(mutations)}}
-if '--record' in sys.argv:(P/'observations.json').write_text(json.dumps(obs,indent=2)+'\n')
+if '--record' in sys.argv:(P/'observations.json').write_text(json.dumps(obs,indent=2, sort_keys=True)+'\n')
 else:
     # Rust symbol crate hashes can change with checkout identity; retain raw names
     # in the authored record, compare their non-hash identity on replay.
