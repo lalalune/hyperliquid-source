@@ -144,4 +144,4 @@ if '--write' not in sys.argv and (PACKET/'MANIFEST.sha256').exists():
     for line in (PACKET/'MANIFEST.sha256').read_text().splitlines():
         digest,name=line.split('  ',1)
         assert hashlib.sha256((PACKET/name).read_bytes()).hexdigest()==digest, f'manifest mismatch: {name}'
-print(json.dumps({'status':'PASS','functions':len(functions),'calls':len(calls),'incoming':len(incoming),'source_locations':len(locations),'fields':len(fields),'capstone':capstone.__version__}))
+print(json.dumps({'status':'PASS','functions':len(functions),'calls':len(calls),'incoming':len(incoming),'source_locations':len(locations),'fields':len(fields),'capstone':capstone.__version__}, sort_keys=True))
