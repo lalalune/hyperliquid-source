@@ -67,7 +67,7 @@ def compile_seed(dest):
            "-Ccodegen-units=3", "-Cllvm-args=-threads=1", "-Clto=thin", "-Csymbol-mangling-version=v0",
            "--emit=link", "--out-dir", str(out), "-Cllvm-args=-import-instr-limit=70", "-L", f"dependency={deps}"]
     for name in ("serde", "rmp_serde", "alt_state_decode", "tikv_jemallocator"):
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         cmd.extend(["--extern", f"{name}={lib}"])
     subprocess.run(cmd+["--crate-name", "seed", str(HERE/"seed.rs")], check=True)
     defs = {}
