@@ -63,7 +63,10 @@ def objects(folder):
 
 def refs(obj, sec):
     table = obj.get_section_by_name(".symtab")
-    for r in obj.get_section_by_name(".rela"+sec.name).iter_relocations():
+    rela = obj.get_section_by_name(".rela"+sec.name)
+    if rela is None:
+        raise ValueError('missing relocation section .rela' + sec.name)
+    for r in rela.iter_relocations():
         yield r, table.get_symbol(r["r_info_sym"])
 
 
