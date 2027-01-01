@@ -217,6 +217,8 @@ def emit(out, record):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--binary',type=Path,default=TARGET);p.add_argument('--out',type=Path,required=True)
     a=p.parse_args()
+    if a.out is not None and not a.out.parts:
+        p.error('--out must not be empty')
     with a.binary.open('rb') as f:
         if not f.seek(0,2): raise ValueError('empty binary')
         f.seek(0)
