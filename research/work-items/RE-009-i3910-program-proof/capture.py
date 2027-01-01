@@ -110,7 +110,7 @@ def collect(directory, crate, units):
         matches.append(found)
     result = one(matches)
     if cells:
-        lib = one(Path(directory).glob("cells.std-*.rcgu.o"))
+        lib = one(sorted(Path(directory).glob("cells.std-*.rcgu.o")))
         std = object_file(lib)
         symbol = one(s for s in std.get_section_by_name(".symtab").iter_symbols()
                      if s["st_info"]["type"] == "STT_FUNC" and s.name.endswith("3env11current_exe")
