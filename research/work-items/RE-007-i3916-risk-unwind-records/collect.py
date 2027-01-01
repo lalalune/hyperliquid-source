@@ -49,7 +49,7 @@ def _snapshot(root):
     if not root.is_dir():
         return {}
     snap = {}
-    for p in root.rglob('*.o'):
+    for p in sorted(root.rglob('*.o')):
         try:
             st = p.stat()
         except OSError:
@@ -64,7 +64,7 @@ def run_shell(script, dump, args=None):
         shutil.rmtree(build, ignore_errors=True)
         r = subprocess.run(['bash', str(script)] + [str(build) if a == 'OUT' else a for a in args], cwd=ROOT,
                            capture_output=True, text=True, timeout=7200)
-        for p in build.rglob('*.o'):
+        for p in sorted(build.rglob('*.o')):
             if p.is_file() and 'no-opt' not in p.name and is_rel(p):
                 # Flattening with '-' collided: a-b/c.o and a/b-c.o both
                 # became a-b-c.o, one overwriting the other.
