@@ -112,7 +112,7 @@ def run(out, toolchain):
             p=command(label+'-run',[str(d/'client')],d,inputs);check=compare(p.stdout,expected)
             result['mutants'].append(dict(label=label,source_sha256=sha(code),exit=p.returncode,**hashes,**check))
             if p.returncode or not check['mismatches']: raise ValueError(label+' ineffective')
-        good=streams['opt3-repeat1-run.stdout'];raw=base64.b64decode(good['base64'])
+        good=streams['opt3-repeat1-run.stdout'];raw=base64.b64decode(good['base64'], validate=True)
         result['comparator_controls']=[]
         for label,bad in [('missing-line',raw[:raw.rfind(b'\n',0,-1)+1]),('extra-line',raw+b'0\n'),
                           ('changed-value',b'X'+raw[1:]),('reversed-lines',b'\n'.join(reversed(raw.splitlines()))+b'\n')]:
