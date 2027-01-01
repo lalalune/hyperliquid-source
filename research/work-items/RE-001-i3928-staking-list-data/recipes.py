@@ -43,7 +43,7 @@ def build(wanted):
                              env=dict(env, JEMALLOC_OVERRIDE=str(out / 'libjemalloc.a')))
         kept.mkdir(parents=True)
         n = 0
-        for path in sorted({p for pattern in patterns for d in out.glob(pattern) for p in d.rglob('*.o')}):
+        for path in sorted({p for pattern in patterns for d in sorted(out.glob(pattern)) for p in sorted(d.rglob('*.o'))}):
             with path.open('rb') as handle:
                 first = handle.read(17)
             if first[:4] == b'\x7fELF' and first[16] == 1:
