@@ -137,6 +137,8 @@ def bump_allocate(cursor, remaining, size):
 
 def fallback_decision(lock_slot_null, global_flag_set):
     """Fallback error code, or None when it attempts the lock."""
+    if type(global_flag_set) is not bool:
+        raise TypeError('flag field is not an exact boolean')
     # Both inputs are single native conditions (a null slot, a
     # set lock byte): truthiness spellings such as 1, "set" or
     # [] must not throw either system_error.  The flag stays
