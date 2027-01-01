@@ -24,6 +24,21 @@ Exit 0 on PASS, 1 on any failure. Failure propagation is explicit: every
 check appends to the failures list; the exit code reflects its length.
 """
 
+
+def _strict_expanduser(path):
+    """Expand a leading ~, refusing a path expanduser leaves unexpanded.
+
+    os.path.expanduser silently returns the path unchanged when HOME is
+    unset or the named user is unknown, so a literal "~" component is
+    then joined/globbed as a relative directory named "~" and the home
+    tree is silently never searched.
+    """
+    expanded = os.path.expanduser(path)
+    if expanded.startswith("~"):
+        raise ValueError("home path was not expanded: %r" % (path,))
+    return expanded
+
+
 import glob
 import hashlib
 import json
@@ -249,8 +264,7 @@ def main():
                 collect(item, out, in_exhibits)
 
     scan_dirs = [os.path.join(root, "research/work-items")]
-    scan_dirs += glob.glob(os.path.expanduser(
-        "~/workspace/hl-wt-calls*-115/research/work-items"))
+    scan_dirs += glob.glob(_strict_expanduser("~/workspace/hl-wt-calls*-115/research/work-items"))
     prior = set()
     for d in scan_dirs:
         for rf in glob.glob(os.path.join(d, "*/records.json")):
