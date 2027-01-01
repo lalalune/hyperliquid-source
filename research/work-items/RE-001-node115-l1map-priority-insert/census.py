@@ -235,7 +235,7 @@ def main():
     assert set(MATCHES) == {r['start'] for row in rows for r in [row, *row['helpers']]
                             if r['status'] == 'relocation-qualified'}
     assert set(GAPS) == {r["start"] for row in rows for r in row["helpers"] if r["status"] == "unmatched"}
-    doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2)+'\n'
+    doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2, sort_keys=True)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
