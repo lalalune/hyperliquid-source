@@ -54,6 +54,10 @@ _BINARY_DATA = BINARY.read_bytes()
 def read_vaddr(addr, n):
     for _name, vaddr, off, size in SECTIONS:
         if vaddr <= addr < vaddr + size:
+            if n < 0 or addr + n > vaddr + size:
+                raise ValueError(
+                    "read of %d bytes at %#x crosses end of section %s "
+                    "(%#x..%#x)" % (n, addr, _name, vaddr, vaddr + size))
             start = off + (addr - vaddr)
             return _BINARY_DATA[start: start + n]
     raise ValueError("address %#x not in any section" % addr)
