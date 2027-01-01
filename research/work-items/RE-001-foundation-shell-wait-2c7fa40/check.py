@@ -252,7 +252,7 @@ def main():
     assert not stats['relocation_qualified'] and stats['equal_non_relocation_bytes'] == 678
     doc = dict(target_sha256=c.SHA, windows_total=1, bytes_total=832, raw_equal_bytes=711,
                windows=[row], unregistered_comparison=peer)
-    for file, blob in [('bodies.bin', builds[0][1][1]), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
+    for file, blob in [('bodies.bin', builds[0][1][1]), ('census.json', json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n')]:
         if args.write:
             (HERE/file).write_bytes(blob)
         assert (HERE/file).read_bytes() == blob
