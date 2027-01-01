@@ -161,7 +161,7 @@ def rebuild(archive, tmp):
     print(len(records), "new FDEs,", len(image), "new bytes,", len(whole), "contiguous bytes")
     print(digest(whole), "complete Zstandard interval")
     return {"linked-code.bin": bytes(image),
-            "linked-comparison.json": (json.dumps(facts, indent=2) + "\n").encode()}
+            "linked-comparison.json": (json.dumps(facts, indent=2, sort_keys=True) + "\n").encode()}
 
 
 def main():
