@@ -262,7 +262,7 @@ def emit(out, record):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__)
+    p=argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--target', type=Path, default=TARGET)
     args=p.parse_args()
