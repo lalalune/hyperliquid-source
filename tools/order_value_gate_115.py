@@ -1451,7 +1451,7 @@ class Trace:
 def is_conditional(key):
     if type(key) not in (int, tuple):
         raise ValueError('is_conditional requires exact int/tuple key')
-    return (isinstance(key, int) and 0x70 <= key <= 0x7f) or (isinstance(key, tuple) and 0x80 <= key[1] <= 0x8f)
+    return ((isinstance(key, int) and not isinstance(key, bool)) and 0x70 <= key <= 0x7f) or (isinstance(key, tuple) and 0x80 <= key[1] <= 0x8f)
 
 
 class Tracer(Machine):
@@ -1496,7 +1496,7 @@ def run_case_traced(image, case, start, trace):
 def outcome_text(outcome):
     if type(outcome) is not tuple:
         raise ValueError('outcome_text requires exact tuple outcome')
-    return " ".join(str(part) if not isinstance(part, int) else hex(part) for part in outcome)
+    return " ".join(str(part) if not (isinstance(part, int) and not isinstance(part, bool)) else hex(part) for part in outcome)
 
 
 def verify_copies(image, count=CASES_PER_COPY):
@@ -1578,17 +1578,17 @@ def mutation_sites(image, start, size=GATE_SIZE):
         data = image.data
         if isinstance(key, tuple) and 0x80 <= key[1] <= 0x8f:
             sites.append(("branch inverted", va + 1, data[image.file_offset(va + 1)] ^ 1))
-        elif isinstance(key, int) and 0x70 <= key <= 0x7f:
+        elif (isinstance(key, int) and not isinstance(key, bool)) and 0x70 <= key <= 0x7f:
             sites.append(("branch inverted", va, data[image.file_offset(va)] ^ 1))
         elif key == 0xc7 and insn.wide16:
             sites.append(("tag constant", va + insn.size - 2, data[image.file_offset(va + insn.size - 2)] ^ 1))
-        elif isinstance(key, int) and 0xb8 <= key <= 0xbf and insn.size == 10:
+        elif (isinstance(key, int) and not isinstance(key, bool)) and 0xb8 <= key <= 0xbf and insn.size == 10:
             sites.append(("wide constant", va + 2, data[image.file_offset(va + 2)] ^ 1))
         elif key == 0x81 and (data[insn.modrm] >> 3) & 7 == 7:
             sites.append(("compare constant", va + insn.size - 4, data[image.file_offset(va + insn.size - 4)] ^ 1))
         elif key in (0x80, 0x83) and (data[insn.modrm] >> 3) & 7 == 7 and data[insn.modrm] >> 6 in (1, 2):
             sites.append(("compare constant", va + insn.size - 1, data[image.file_offset(va + insn.size - 1)] ^ 1))
-        elif isinstance(key, int) and key in (0x3c,):
+        elif (isinstance(key, int) and not isinstance(key, bool)) and key in (0x3c,):
             sites.append(("compare constant", va + 1, data[image.file_offset(va + 1)] ^ 1))
         elif key in (0x8b, 0x89, 0x8a, 0x88, 0xc6, 0x80, (0x0f, 0xb6)):
             mod, rm = data[insn.modrm] >> 6, data[insn.modrm] & 7
