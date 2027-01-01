@@ -12,7 +12,7 @@ root = packet.parents[2]
 archive = packet.parent / "RE-002-cpu-quota-115/upstream-source.json.gz"
 raw = next(entry for entry in json.loads(gzip.decompress(archive.read_bytes()))["streams"]
            if entry["label"] == "src/linux.rs")
-source = base64.b64decode(raw["base64"])
+source = base64.b64decode(raw["base64"], validate=True)
 assert hashlib.sha256(source).hexdigest() == "378ea174d00d560e16fda4b09fb523dda5f4c6f420e46af7d317393a39d88dd1"
 source = source.decode()
 
