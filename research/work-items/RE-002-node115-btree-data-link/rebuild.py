@@ -205,7 +205,7 @@ def generate(root, deps, overlay, cc):
                   raw_equal_before=sum(r["before_raw_equal_bytes"] for r in records),
                   short_runs=short, unresolved=unresolved, payloads=payloads, runs=placements, records=records)
     return {"linked-code.bin": bytes(code),
-            "linked-comparison.json": (json.dumps(report, indent=2) + "\n").encode()}
+            "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()}
 
 
 def main():
