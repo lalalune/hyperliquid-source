@@ -455,7 +455,7 @@ def verify(image, inputs, write):
     registry = dict(schema_version=1, windows=[window(i, row) for i, row in enumerate(rows)])
     files = [(HERE / "records.json", json.dumps(proof, sort_keys=True, indent=1)),
              (HERE / "rebuilt.hex", source.hex()),
-             (SHARD, json.dumps(registry, separators=(",", ":")))]
+             (SHARD, json.dumps(registry, separators=(",", ":"), sort_keys=True))]
     for path, value in files:
         data = (value + "\n").encode()
         if write:
