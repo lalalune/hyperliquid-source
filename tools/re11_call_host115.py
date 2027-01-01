@@ -25,6 +25,19 @@ the ELF file, runs the real machine code with the repository's concrete x86-64 e
 here with lock, por, movmskps, not, div and the signed condition codes), and compares every case
 with one pure-Python model.  The binary is never executed.
 """
+
+
+def _strict_ljust(value, width, fill=b" "):
+    """Pad value to exactly width, refusing over-width values.
+
+    bytes.ljust pads short values but returns a value already
+    longer than width unchanged, so a fixed-width field silently
+    overflows and shifts every following field in the layout.
+    """
+    if len(value) > width:
+        raise ValueError("value exceeds fixed field width")
+    return value.ljust(width, fill)
+
 import argparse
 import hashlib
 import json
@@ -382,7 +395,7 @@ class Run:
             ob[0x7c] = a["kind"]
             m.add_region(ARC[i], 0x100, bytes(ob))
             if i < 2:
-                m.add_region(BYTES[i], 0x100, bytes(a["bytes"]).ljust(0x100, b"\0"))
+                m.add_region(BYTES[i], 0x100, _strict_ljust(bytes(a["bytes"]), 0x100, b"\0"))
         lazy = bytearray(16)
         base.put(lazy, 0, 8, 0 if c["lazy_state"] else ARC[2])
         base.put(lazy, 8, 4, c["lazy_state"])
