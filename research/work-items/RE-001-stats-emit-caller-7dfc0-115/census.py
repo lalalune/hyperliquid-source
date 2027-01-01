@@ -109,6 +109,8 @@ def internal_transfers(start, stop):
             instructions[-1] = (instructions[-1][0],
                                 instructions[-1][1] + raw,
                                 instructions[-1][2])
+        elif not mnemonic and instructions:
+            raise ValueError("split instruction row at %#x after gap" % address)
         else:
             instructions.append((address, raw, mnemonic))
     internal = {"call": set(), "jmp": set(),
