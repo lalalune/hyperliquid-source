@@ -67,9 +67,11 @@ def load_text_section(bin_path: Path) -> tuple[bytes, int, int]:
     raw = bin_path.read_bytes()
     if sha256_bytes(raw) != TARGET_SHA256:
         raise ValueError(f"Target SHA-256 mismatch for {bin_path}")
-    for sec in byte_progress.sections(raw):
-        if sec["name"] == ".text":
-            return raw, sec["address"], sec["offset"]
+    texts = [sec for sec in byte_progress.sections(raw) if sec["name"] == ".text"]
+    if len(texts) > 1:
+        raise ValueError(f"Multiple .text sections in target ELF: {len(texts)}")
+    if texts:
+        return raw, texts[0]["address"], texts[0]["offset"]
     raise ValueError("Missing .text section in target ELF")
 
 
