@@ -152,4 +152,4 @@ def compare(folder, batch, start, stop, resolve, once_path=None):
         assert bad != target
     print(json.dumps(dict(before=sum(x == y for x, y in zip(body, target)),
                           placed_equal=len(body), masks=0, byte_controls=len(body),
-                          wrong_destinations=len(refs))))
+                          wrong_destinations=len(refs)), sort_keys=True))
