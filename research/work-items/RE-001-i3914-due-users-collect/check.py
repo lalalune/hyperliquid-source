@@ -85,6 +85,8 @@ class Object:
         if (index, at) in self.places:
             return self.places[index, at].name, self.places[index, at]
         section = self.elf.get_section(index)
+        if not 0 <= at < section['sh_size']:
+            raise ValueError(f'section symbol offset {at:#x} outside {section.name}')
         return f'{section.name}+{at:#x}', {'st_shndx': index, 'st_value': at, 'st_size': section['sh_size'] - at,
                                            'st_info': {'type': 'STT_OBJECT'}}
 
