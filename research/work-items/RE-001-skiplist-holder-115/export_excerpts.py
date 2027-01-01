@@ -42,6 +42,9 @@ WINDOWS = [
 
 
 def main():
+    names = [name for name, _, _ in WINDOWS]
+    if len(set(names)) != len(names):
+        raise ValueError("duplicate excerpt name")
     for name, start, stop in WINDOWS:
         text = subprocess.run(
             ["objdump", "-d", "--start-address=%#x" % start,
