@@ -65,7 +65,7 @@ def variant(name, am, flags, emit_ir=False):
                 if verify.MARK in block.splitlines()[0] and re.search(r"btree.{1,3}search.*11search_tree", block):
                     search = True
         if emit_ir:
-            for ll in ir.glob("*.ll"):
+            for ll in sorted(ir.glob("*.ll")):
                 text = ll.read_text()
                 if "define" in text and re.search(r"define [^\n]*" + verify.FOLD_MARK, text):
                     avail = bool(re.search(r"define available_externally[^\n]*btree..map..Iter[^\n]*4next", text))
