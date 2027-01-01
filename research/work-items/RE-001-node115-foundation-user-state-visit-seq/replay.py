@@ -82,7 +82,7 @@ def recheck(proof):
         names = target.own_names(start)
         if r["basis"]["kind"] == "caller":
             require(not names and r["basis"]["callers"] == sorted(callers[start]), "callers")
-            names = set.union(*map(target.reader_names, r["basis"]["callers"]))
+            names = set.union(set(), *map(target.reader_names, r["basis"]["callers"]))
         require(r["type"] in names, "name")
 
 
