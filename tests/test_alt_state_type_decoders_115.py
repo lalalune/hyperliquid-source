@@ -83,7 +83,7 @@ class StateTypeDecoders(unittest.TestCase):
         self.assertFalse(named & {w["start"] for w in doc["windows"]})
 
     def test_no_registry_dependency(self):
-        locks = list((PACKET / "harness").glob("*/Cargo.lock"))
+        locks = list(sorted((PACKET / "harness").glob("*/Cargo.lock")))
         self.assertTrue(locks)
         for lock in locks:
             self.assertIsNone(re.search(r'^source = "registry', lock.read_text(encoding="utf-8"), re.M), lock)
