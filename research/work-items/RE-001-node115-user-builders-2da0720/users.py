@@ -158,7 +158,7 @@ def run(root):
                unique_bodies=len({w['body_sha256'] for w in rows}), windows=rows)
     print('rejected 4 shifts, 858 flips with destination checks and 2 other-body substitutions')
     print('totals', len(pool), doc['raw_equal_bytes'], 'LSDA', sum(len(w['unwind']['lsda_hex'])//2 for w in rows))
-    return {'bodies.bin': bytes(pool), 'census.json': (json.dumps(doc, indent=2)+'\n').encode()}
+    return {'bodies.bin': bytes(pool), 'census.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()}
 
 
 if __name__ == '__main__':
