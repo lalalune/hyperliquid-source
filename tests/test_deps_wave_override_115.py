@@ -18,7 +18,7 @@ class ConnectorTests(unittest.TestCase):
 
     def test_comparisons(self):
         self.assertEqual(self.code, (P / "placed.bin").read_bytes())
-        self.assertEqual(json.loads(json.dumps(self.report)), json.loads((P / "comparison.json").read_bytes()))
+        self.assertEqual(json.loads(json.dumps(self.report, sort_keys=True)), json.loads((P / "comparison.json").read_bytes()))
         rows = self.report["records"]
         self.assertEqual([r["after"]["raw_equal"] for r in rows], [True, True, False, False, False, True])
         self.assertEqual([r["after"]["relocation_bytes"] for r in rows], [0, 0, 24, 36, 36, 0])
