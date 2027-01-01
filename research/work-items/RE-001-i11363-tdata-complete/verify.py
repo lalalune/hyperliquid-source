@@ -117,7 +117,7 @@ def run_controls(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> list[
     # Control 1: flip 1 bit in compiled.bin for first-party lock_id object
     bad_comp = bytearray(compiled_bytes)
     bad_comp[16] ^= 0x01
-    bad_doc = json.loads(json.dumps(doc))
+    bad_doc = json.loads(json.dumps(doc, sort_keys=True))
     bad_doc["compiled_bin_sha256"] = hashlib.sha256(bytes(bad_comp)).hexdigest()
     try:
         verify_records(target_bytes, bytes(bad_comp), bad_doc)
@@ -126,7 +126,7 @@ def run_controls(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> list[
         results.append(f"control-1 flipped lock_id byte: rejected ({e})")
 
     # Control 2: shift tokio CONTEXT placement by +8 bytes
-    bad_doc = json.loads(json.dumps(doc))
+    bad_doc = json.loads(json.dumps(doc, sort_keys=True))
     for r in bad_doc["records"]:
         if r["id"] == "node115-tdata-tokio-context-63f2bf0":
             r["tdata_offset"] += 8
@@ -139,7 +139,7 @@ def run_controls(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> list[
         results.append(f"control-2 shifted tokio placement: rejected ({e})")
 
     # Control 3: corrupt witness displacement VA for rocksdb::perf_level
-    bad_doc = json.loads(json.dumps(doc))
+    bad_doc = json.loads(json.dumps(doc, sort_keys=True))
     for r in bad_doc["records"]:
         if r["id"] == "node115-tdata-rocksdb-perf-level-63f2c70":
             r["witness_disp_va"] = hex(int(r["witness_disp_va"], 16) + 1)
@@ -154,7 +154,7 @@ def run_controls(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> list[
     td_off = sec_map[".tdata"]["offset"]
     bad_target = bytearray(target_bytes)
     bad_target[td_off + 42] = 0xFF
-    bad_doc = json.loads(json.dumps(doc))
+    bad_doc = json.loads(json.dumps(doc, sort_keys=True))
     try:
         verify_records(bytes(bad_target), compiled_bytes, bad_doc)
         raise AssertionError("Control 4 (mutated target byte) was not rejected")
