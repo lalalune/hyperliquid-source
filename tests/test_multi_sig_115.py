@@ -11,6 +11,8 @@ PACKET = ROOT / "research/work-items/RE-010-i11358-multi-sig"
 
 class MultiSigTest(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i11358-multi-sig/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-010-i11358-multi-sig/README.md', 'research/work-items/RE-010-i11358-multi-sig/check.py', 'research/work-items/RE-010-i11358-multi-sig/offline.log'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
