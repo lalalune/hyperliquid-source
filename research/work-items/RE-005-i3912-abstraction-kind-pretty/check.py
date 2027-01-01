@@ -88,7 +88,7 @@ def check(document, blob):
     by_start = {r['start']: r for r in stored}
     assert sorted(by_start) == sorted(s for starts in COPIES.values() for s in starts[:2])
     print('node #115', R.SHA)
-    print('totals', json.dumps(R.measure(image, stored, blob)))
+    print('totals', json.dumps(R.measure(image, stored, blob), sort_keys=True))
     fixed_total = fields_total = 0
     for feature, (enum, pair, caller) in COPIES.items():
         for start, above in ((enum, pair), (pair, caller)):
@@ -169,7 +169,7 @@ def register(document):
         path = R.ROOT / 'research/byte-windows' / name
         shard = json.loads(path.read_text())
         shard['windows'] = [w for w in shard['windows'] if not w['id'].startswith(PREFIX)] + rows
-        path.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+        path.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
         print('registered', name, len(rows), sum(w['end'] - w['start'] for w in rows))
     pins = json.loads((R.ROOT / 'research/byte-windows.json').read_text())['evidence_sha256']
     for name in ('comparison.json', 'bodies.bin'):
@@ -186,7 +186,7 @@ def main():
     js, binary = HERE / 'comparison.json', HERE / 'bodies.bin'
     if args.build:
         document, blob = collect(args.build.resolve())
-        text = json.dumps(document, separators=(',', ':')) + '\n'
+        text = json.dumps(document, separators=(',', ':'), sort_keys=True) + '\n'
         if args.write:
             js.write_text(text)
             binary.write_bytes(blob)
