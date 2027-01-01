@@ -74,6 +74,8 @@ def backslash_root_prefix(buf):
     (the routine dereferences ``rdi`` unconditionally once the
     length is nonzero).
     """
+    if buf is not None and type(buf) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     # Exact bytes/bytearray/memoryview only: a subclass can lie
     # through __bytes__/__getitem__ about the buffer whose first
     # bytes the routine reads.
