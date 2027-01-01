@@ -123,7 +123,7 @@ def build():
         stage(d)
         subprocess.run(['cargo', '+1.95.0', 'rustc', *CARGO, '--target', TRIPLE, '--', *FLAGS], cwd=d, check=True,
                        env=dict(os.environ, TMPDIR=d, CARGO_INCREMENTAL='0'), stderr=subprocess.DEVNULL)
-        found = Path(d).glob(f'target/{TRIPLE}/release/deps/node115_l1_vote_tracker-*.node115_l1_vote_tracker.*.rcgu.o')
+        found = sorted(Path(d).glob(f'target/{TRIPLE}/release/deps/node115_l1_vote_tracker-*.node115_l1_vote_tracker.*.rcgu.o'))
         return {p.name.split('.', 1)[1]: p.read_bytes() for p in sorted(found)}
 
 
