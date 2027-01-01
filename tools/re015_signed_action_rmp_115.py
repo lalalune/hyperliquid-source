@@ -3069,7 +3069,7 @@ def generate(out, layers=None):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     ap.add_argument("--out", required=True)
     ap.add_argument("--layer", action="append", choices=[label for label, _ in LAYERS],
                     help="regenerate only these layers (no merged summary.json)")
