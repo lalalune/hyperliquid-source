@@ -37,7 +37,7 @@ def require(ok, reason):
 
 def pack(frame):
     return json.loads(json.dumps({k: v.hex() if isinstance(v, bytes) else v
-                                 for k, v in frame.items() if k in (*uc.FIELDS, "sites", "filters")}))
+                                 for k, v in frame.items() if k in (*uc.FIELDS, "sites", "filters")}, sort_keys=True))
 
 
 def compiled(directory, expected, control=False):
@@ -100,7 +100,7 @@ def verify(builds=None):
         require(len(other) == 2249 and control["lsda"] != frame["lsda"], "partition control")
         print("two builds agree, control bytes", len(other), "control LSDA differs")
         if not saved.exists():
-            saved.write_text(json.dumps(first[1], indent=1) + "\n")
+            saved.write_text(json.dumps(first[1], indent=1, sort_keys=True) + "\n")
     require(json.loads(saved.read_text()) == frame, "compiler frame")
     print("CFA bytes", len(frame["cfa"]) // 2, "LSDA bytes", len(frame["lsda"]) // 2,
           "call sites", len(frame["sites"]))
