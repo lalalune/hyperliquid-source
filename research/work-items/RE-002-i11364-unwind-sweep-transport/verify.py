@@ -113,7 +113,7 @@ def report(ledger, target, prior, owners, transport):
            'harnesses_attempted': len(ledger.harnesses),
            'harnesses_with_functions': sum(1 for h in ledger.harnesses if h['functions'] > 0),
            'totals': {k: dict(v) for k, v in sorted(totals.items())}}
-    (HERE / 'summary.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'summary.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
     return out
 
 
@@ -213,11 +213,11 @@ def main():
             base.run_cargo_open(ledger, prior, owners, args.jobs, args.max_crates, 1, False)
         if args.report:
             out = report(ledger, target, prior, owners, transport)
-            print('REPORT:', json.dumps(out['totals'], indent=1), flush=True)
+            print('REPORT:', json.dumps(out['totals'], indent=1, sort_keys=True), flush=True)
         return
     rows, dropped, totals = check(target)
     print(f'{rows} windows rechecked against #115 ({dropped} no longer registered transport)')
-    print(json.dumps(totals, indent=1))
+    print(json.dumps(totals, indent=1, sort_keys=True))
     ctrl = controls(target)
     for name, outcome in ctrl:
         print(f'control: {name}: {outcome}')
