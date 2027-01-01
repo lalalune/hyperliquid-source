@@ -302,9 +302,6 @@ def parse_family_symbol(sym: str):
         return None
     m = re.search(r"Ser(Enum|Struct)Fam(\d+)\b", sym)
     if not m:
-        # Handle legacy Rust mangling where length prefix precedes identifier
-        m = re.search(r"Ser(Enum|Struct)Fam(\d+)(?:\$|$|[0-9a-zA-Z_])", sym)
-    if not m:
         return None
     kind = m.group(1).lower()
     # Extract digits cleanly up to end of family index
