@@ -50,6 +50,8 @@ def _char_index(text, byte_offset):
 
 
 def _byte_offset(text, char_index):
+    if text is not None and type(text) is not str:
+        raise TypeError('text field is not exact text')
     return len(text[:char_index].encode())
 
 
