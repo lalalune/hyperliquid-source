@@ -127,7 +127,7 @@ def candidate(folder, name):
     sym, = [s for s in image.elf.get_section_by_name(".symtab").iter_symbols()
             if name in s.name and "9serialize" in s.name and s["st_size"]]
     section = ".text." + sym.name
-    obj, = [arms.ELFFile(arms.BytesIO(o.read_bytes())) for o in folder.glob("tagged_arm_rmp.tagged_arm_rmp.*.rcgu.o")
+    obj, = [arms.ELFFile(arms.BytesIO(o.read_bytes())) for o in sorted(folder.glob("tagged_arm_rmp.tagged_arm_rmp.*.rcgu.o"))
             if (section + "\0").encode() in o.read_bytes()]
     raw = obj.get_section_by_name(section).data()
     assert len(raw) == sym["st_size"] == len(image.body(sym["st_value"]))
