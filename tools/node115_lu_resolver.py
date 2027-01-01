@@ -23,6 +23,25 @@ text_range() entry points are preserved.
 Usage: python3 tools/node115_lu_resolver.py   (exit 0 = all pass)
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import os
@@ -334,7 +353,7 @@ def _insn_line(line):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % line)
-    addr = _va(int(addr_text, 16), "instruction address")
+    addr = _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % line)
     return addr, mnemonic, operands or ""
@@ -366,7 +385,7 @@ def parse_line(l):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % l)
-    _va(int(addr_text, 16), "instruction address")
+    _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % l)
     return addr_text, byte_text, mnemonic, operands or ""
@@ -389,7 +408,7 @@ def _strict_tuples(lines):
             continue
         cont = _CONT_RE.match(line)
         if cont:
-            addr = _va(int(cont.group(1), 16), "continuation address")
+            addr = _va(_strict_int_base16(cont.group(1)), "continuation address")
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
@@ -399,7 +418,7 @@ def _strict_tuples(lines):
             expect = addr + nbytes
             continue
         parsed = parse_line(line)
-        addr = int(parsed[0], 16)
+        addr = _strict_int_base16(parsed[0])
         if expect is not None and addr != expect:
             raise ValueError("instruction addresses do not tile: %r" % line)
         expect = addr + len(parsed[1].split(" "))
@@ -892,9 +911,9 @@ def _exhibit_tuples(lines, start, stop, claimed):
             if not strict:
                 raise ValueError("continuation has no instruction")
             addr_text, byte_text, mnemonic, operands = strict[-1]
-            addr = int(addr_text, 16)
+            addr = _strict_int_base16(addr_text)
             shown = byte_text.split(" ")
-            cont_addr = int(cont.group(1), 16)
+            cont_addr = _strict_int_base16(cont.group(1))
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical")
             if cont_addr != addr + len(shown):
@@ -916,7 +935,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
         strict.append(parsed)
     expect = start
     for addr_text, byte_text, _mn, _op in strict:
-        addr = int(addr_text, 16)
+        addr = _strict_int_base16(addr_text)
         if addr != expect:
             raise ValueError("instruction addresses do not tile: "
                              "%#x != %#x" % (addr, expect))
@@ -981,13 +1000,13 @@ def strict_count(objdump_path):
             break
     if first is None:
         raise ValueError("objdump exhibit has no instruction")
-    start = int(first[0], 16)
+    start = _strict_int_base16(first[0])
     # Recover the end from the last instruction/continuation line.
     end = None
     for line in lines:
         cont = _CONT_RE.match(line)
         if cont:
-            end = int(cont.group(1), 16) + len(
+            end = _strict_int_base16(cont.group(1)) + len(
                 line.split("\t")[1].strip().split(" "))
             continue
         parsed = parse_line(line)
@@ -996,7 +1015,7 @@ def strict_count(objdump_path):
                 raise ValueError("objdump exhibit line is not an "
                                  "instruction: %r" % (line,))
             continue
-        end = int(parsed[0], 16) + len(parsed[1].split(" "))
+        end = _strict_int_base16(parsed[0]) + len(parsed[1].split(" "))
     # The claimed hex exhibit is not known from the path alone, so
     # tile the tuples against a zero claim of the right length by
     # checking addresses/lengths through _strict_tuples instead.
@@ -1142,7 +1161,7 @@ def _site_list(values, what):
                 or not re.fullmatch(r"0x[1-9a-f][0-9a-f]*", site)):
             raise ValueError("%s site spelling is not exact: %r"
                              % (what, site))
-        out.append(int(site, 16))
+        out.append(_strict_int_base16(site))
     if out != sorted(set(out)):
         raise ValueError("%s is not sorted/unique" % what)
     return out
@@ -1342,7 +1361,7 @@ def check_resolver_bytes(data=None, packet=PACKET):
     rows = _exhibit_tuples(lines, 0x4D35B60, 0x4D35DE4, claimed)
     _require(strict == 134 and len(rows) == 134,
              "resolver strict count is not exact")
-    addrs = [int(row[0], 16) for row in rows]
+    addrs = [_strict_int_base16(row[0]) for row in rows]
     _require(addrs[0] == 0x4D35B60 and addrs[-1] == RETS[1],
              "objdump does not span the resolver FDE")
     body = [a for a in addrs if a <= RETS[0]]
@@ -1389,7 +1408,7 @@ def parse_objdump(path):
         if parsed is not None:
             addr_text, _bytes, mnemonic, operands = parsed
             field = mnemonic + ((" " + operands) if operands else "")
-            instrs.append((int(addr_text, 16), field, line.strip()))
+            instrs.append((_strict_int_base16(addr_text), field, line.strip()))
     return instrs
 
 
