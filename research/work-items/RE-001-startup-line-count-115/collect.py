@@ -24,7 +24,11 @@ class Image:
   hits=[s for s in self.ss if s['type']!=8 and s['address']<=a and a+n<=s['address']+s['size']]
   require(n>=0 and len(hits)==1,'ambiguous VA');s=hits[0];return s['offset']+a-s['address']
  def read(self,a,n):
-  o=self.offset(a,n);return self.b[o:o+n]
+  o=self.offset(a,n)
+  # The section table can claim bytes the capture does not hold;
+  # slicing then returned a short read that callers compared and
+  # hashed as if it were the full window.
+  require(o+n<=len(self.b),'read past capture');return self.b[o:o+n]
 def obligations(im,only=None):
  scope=json.loads((PACKET/'scope.json').read_text());require(scope['target_sha256']==SHA,'wrong scope target')
  if only is not None:require(sum(p['name']==only for p in scope['pins']+scope['data_pins'])==1,'unknown obligation')
