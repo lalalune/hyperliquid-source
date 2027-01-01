@@ -157,8 +157,8 @@ def fields(frame):
 def check_unwind(proof, meta, want):
     require(proof["object_sha256"] == meta["object"]["object_sha256"], "ET_REL identity")
     require(proof["elf_sha256"] == meta["elf_sha256"], "ELF identity")
-    target = json.loads(json.dumps(fields(want)))
-    proof = json.loads(json.dumps(proof))
+    target = json.loads(json.dumps(fields(want), sort_keys=True))
+    proof = json.loads(json.dumps(proof, sort_keys=True))
     for key in ["object", "linked"]:
         require(not uc.differences(proof[key], target), f"{key} unwind differs")
     for key in ["cfa", "lsda", "cie", "personality"]:
@@ -224,9 +224,9 @@ def main():
         print(f'{c["start"]} {c["bytes"]} B child {prior.score(c)}/{len(c["fields"])}')
     controls(target, main, meta, body, raw)
     if args.write:
-        (HERE / "records.json").write_text(json.dumps(rows, indent=2)+"\n")
-        (HERE / "unwind.json").write_text(json.dumps(unwind, indent=2)+"\n")
-        (HERE / "link.json").write_text(json.dumps(meta, indent=2)+"\n")
+        (HERE / "records.json").write_text(json.dumps(rows, indent=2, sort_keys=True)+"\n")
+        (HERE / "unwind.json").write_text(json.dumps(unwind, indent=2, sort_keys=True)+"\n")
+        (HERE / "link.json").write_text(json.dumps(meta, indent=2, sort_keys=True)+"\n")
         (HERE / "object.bin").write_bytes(body)
         (HERE / "linked.bin").write_bytes(raw)
         (HERE / "visitor.bin").write_bytes(vbody)
