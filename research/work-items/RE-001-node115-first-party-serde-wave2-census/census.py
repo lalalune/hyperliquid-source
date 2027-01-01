@@ -306,8 +306,8 @@ def generate(deps: Path, lock: Path, meta_path: Path):
         },
         'records': records,
     }
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
-    print(json.dumps(out['summary'], indent=1))
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
+    print(json.dumps(out['summary'], indent=1, sort_keys=True))
 
 
 def verify():
