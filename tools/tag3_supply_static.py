@@ -832,6 +832,8 @@ def tag3_store_census(data):
 
 
 def _writes_reg(text, regs):
+    if text is not None and type(text) is not str:
+        raise TypeError('text field is not exact text')
     t = text.strip()
     for prefix in ('lock ', 'rep ', 'repz ', 'repnz '):
         if t.startswith(prefix):
