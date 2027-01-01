@@ -50,7 +50,7 @@ def own(name):
     def make(out, env):
         root = out / 'probe'
         shutil.copytree(HERE / 'harness' / name, root)
-        for path in [*root.rglob('Cargo.toml'), *root.rglob('*.rs')]:
+        for path in [*sorted(root.rglob('Cargo.toml')), *sorted(root.rglob('*.rs'))]:
             path.write_text(path.read_text().replace('@WI@', str(WI)).replace('@ROOT@', str(ROOT)))
         return [closure.cargo(root, out / 'target', dict(env, RUSTFLAGS=remap(root)))]
     return make
@@ -96,7 +96,7 @@ def greeting(out, env):
     (out / 'objects').mkdir()
     (out / 'scalar.rs').write_bytes((base / 'src/scalar.rs').read_bytes())
     (out / 'main.rs').write_text(space['source'](True))
-    externs = [f'--extern={n}={next(deps.glob(f"lib{n}-*.rlib"))}'
+    externs = [f'--extern={n}={next(sorted(deps.glob(f"lib{n}-*.rlib")))}'
                for n in ('net_utils', 'bincode_fork', 'tikv_jemallocator')]
     rustc(out, env, '--edition=2021', '--crate-name=greetings', '-Ccodegen-units=1', f'-Ldependency={deps}',
           f"-Ldependency={out / 'target/release/deps'}", *externs, *space['FLAGS'], '--emit=obj', '-o',
