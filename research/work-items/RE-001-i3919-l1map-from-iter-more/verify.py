@@ -119,6 +119,8 @@ def build(source, out):
     found = dict()
     for path in sorted(out.glob("m.p*.rcgu.o")):
         for name, body, rows in functions(path.read_bytes()):
+            if name in found and found[name] != (body, rows):
+                raise ValueError("duplicate function name with different body: " + name)
             found.setdefault(name, (body, rows))
     return found
 
