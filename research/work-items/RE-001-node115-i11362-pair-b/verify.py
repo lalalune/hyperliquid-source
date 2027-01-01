@@ -17,6 +17,16 @@ if not __debug__:
 sys.path.insert(0, "tools")
 from fde_extents import parse_cie
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 with open("artifacts/node/115/hl-node", "rb") as f:
     elf = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
@@ -68,12 +78,12 @@ def frame(s):
 
 def registry():
     with open("research/byte-windows.json") as f:
-        root = json.load(f)
+        root = json.load(f, object_pairs_hook=_strict_object_pairs_262_2234)
     assert root["targets"]["node115"]["sha256"] == SHA
     yield from root["windows"]
     for path in root["shards"]:
         with open(path) as f:
-            yield from json.load(f)["windows"]
+            yield from json.load(f, object_pairs_hook=_strict_object_pairs_262_2234)["windows"]
 
 win, code = {}, {}
 for w in registry():
