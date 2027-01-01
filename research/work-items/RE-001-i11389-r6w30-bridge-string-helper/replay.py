@@ -106,7 +106,7 @@ def main():
             'rust_tests_passed':2,'new_registered_windows':0}
     saved=P/'results.json'
     if saved.exists():check(json.loads(saved.read_text())==result,'saved results drift')
-    else:saved.write_text(json.dumps(result,indent=2)+'\n')
+    else:saved.write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     print(json.dumps({'reader_paths':len(rows),'visit_u8_helpers':len(helpers),'formatters':len(methods),
-                      'controls_rejected':len(controls),'rust_tests_passed':2,'new_registered_windows':0},indent=2))
+                      'controls_rejected':len(controls),'rust_tests_passed':2,'new_registered_windows':0},indent=2, sort_keys=True))
 if __name__=='__main__':main()
