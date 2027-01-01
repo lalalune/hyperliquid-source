@@ -15,8 +15,14 @@ def adapt(path, changes, suffix=''):
     for old, new in changes:
         if old not in s:
             raise ValueError(old)
-        s = s.replace(old, new)
-    path.write_text(s+suffix)
+    out, i = [], 0
+    while i < len(s):
+        for old, new in changes:
+            if s.startswith(old, i):
+                out.append(new); i += len(old); break
+        else:
+            out.append(s[i]); i += 1
+    path.write_text(''.join(out)+suffix)
 
 
 def stage(dest, tag):
