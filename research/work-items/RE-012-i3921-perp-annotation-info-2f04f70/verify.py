@@ -38,7 +38,7 @@ def compile_functions(spec, target_dir):
     cargo, lib, top = spec.build
     subprocess.run(cargo + ["--target-dir", str(target_dir / "deps")], cwd=ROOT, check=True)
     deps = target_dir / "deps/release/deps"
-    alloc, = deps.glob("libtikv_jemallocator-*.rlib")
+    alloc, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     common = ["--out-dir", str(out), "-L", "dependency=%s" % deps]
     subprocess.run(lib + common, cwd=ROOT, check=True)
     top = [a.replace("tikv_jemallocator", "tikv_jemallocator=%s" % alloc) if a == "tikv_jemallocator" else
