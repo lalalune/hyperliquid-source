@@ -56,7 +56,7 @@ def main():
         ["readelf", "-r", str(BINARY)],
         capture_output=True, text=True, check=True).stdout
     relative = [line for line in relocations.splitlines()
-                if ("%x" % TARGET) in line and "RELATIVE" in line]
+                if "RELATIVE" in line and line.split()[-1:] == ["%x" % TARGET]]
     print("direct calls: %s" % [hex(c) for c in sorted(found["call"])])
     print("tail jumps: %s" % [hex(c) for c in sorted(found["jmp"])])
     print("stored qwords: %s" % [hex(q) for q in qwords])
