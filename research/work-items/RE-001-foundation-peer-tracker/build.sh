@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Build the shared tracker and parking_lot from existing locked graphs.
 set -euo pipefail
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../.." && pwd)
 out=${1:?supply a new build directory in work}
