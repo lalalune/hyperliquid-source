@@ -42,6 +42,7 @@ def sha(data):
 
 
 def encode(value):
+    check(not isinstance(value, dict) or all(isinstance(k, str) for k in value), "non-string evidence key")
     return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
 
 
