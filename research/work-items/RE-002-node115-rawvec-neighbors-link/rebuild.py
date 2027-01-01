@@ -214,7 +214,7 @@ def generate(root, overlay, cc):
                   wrapper_sha256=digest(wrapper), allocator_helpers=allocators, fixed_bindings=fixed,
                   helper_sections=evidence, witnesses=traces, baseline_misses=misses, records=records)
     return {"linked-code.bin": bytes(archive),
-            "linked-comparison.json": (json.dumps(report, indent=2) + "\n").encode()}
+            "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()}
 
 
 def main():
