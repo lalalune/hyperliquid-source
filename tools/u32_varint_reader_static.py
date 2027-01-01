@@ -281,6 +281,8 @@ def fast_marker_outcome(marker):
 
 def slow_outcome(marker, total):
     """total is the remaining byte count including the marker byte."""
+    if marker is not None and type(marker) is not int:
+        raise TypeError('key field is not an exact integer')
     # total is a byte count: True spelled 1 and a negative total
     # fabricated an "additional" larger than the whole width.
     # It is read before the marker, so it is checked first; a
