@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -eu
+if [ "$#" -ne 2 ]; then
+    echo "usage: $0 <arg1> <arg2>" >&2
+    exit 2
+fi
 d=research/work-items/RE-001-foundation-kind-json
 deps=$1/x86_64-unknown-linux-gnu/release/deps
 lib=("$deps"/libtikv_jemallocator-*.rlib)
