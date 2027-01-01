@@ -294,7 +294,7 @@ def rebuild(base):
         totals={k: dict(v) for k, v in sorted(totals.items())},
         local_calls=local,
     )
-    header = json.dumps(report, indent=2)[:-2].encode()
+    header = json.dumps(report, indent=2, sort_keys=True)[:-2].encode()
     comparison_bytes = (
         header
         + b',\n  "witnesses": [\n'
@@ -328,7 +328,7 @@ def main():
             (args.output_dir / name).write_bytes(data)
     if args.delta:
         args.delta.parent.mkdir(parents=True, exist_ok=True)
-        args.delta.write_text(json.dumps(delta, indent=2) + "\n")
+        args.delta.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n")
     if not args.output_dir:
         for name, data in artifacts.items():
             require((HERE / name).read_bytes() == data, f"drift in {name}")
