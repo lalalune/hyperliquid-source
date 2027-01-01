@@ -47,4 +47,4 @@ if __name__ == '__main__':
     for c, r in sorted(result.items()):
         print(c, hex(r['start']), r['end']-r['start'], len(r['source_hex'])//2,
               r['visitor_operand'], r.get('raw_equal_bytes'), r.get('equal_non_relocation_bytes'))
-    save('parents.json', (json.dumps(dict(sha256=own.SHA, callers=result), indent=2)+'\n').encode())
+    save('parents.json', (json.dumps(dict(sha256=own.SHA, callers=result), indent=2, sort_keys=True)+'\n').encode())
