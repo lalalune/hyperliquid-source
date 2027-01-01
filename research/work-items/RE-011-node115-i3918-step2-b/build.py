@@ -102,21 +102,21 @@ def run(store_unwind, driver=False):
     print("STORE_UNWIND=" + env["STORE_UNWIND"], *command, flush=True)
     # The generated balances, state and main sources are rewritten for every trial.
     # Require a newly emitted function object even on a warm Cargo build.
-    before = {p: p.stat().st_mtime_ns for p in DEPS.glob("evm_identity_batch_6-*.o")}
+    before = {p: p.stat().st_mtime_ns for p in sorted(DEPS.glob("evm_identity_batch_6-*.o"))}
     subprocess.run(command, cwd=WORK, env=env, check=True)
     if driver:
         with VECTORS.open("rb") as f:
             return subprocess.check_output([WORK / "out/release/evm_identity_batch_6"],
                                            stdin=f, cwd=WORK, env=env, text=True)
     selected = []
-    for p in DEPS.glob("evm_identity_batch_6-*.evm_identity_batch_6.*.rcgu.o"):
+    for p in sorted(DEPS.glob("evm_identity_batch_6-*.evm_identity_batch_6.*.rcgu.o")):
         if p.stat().st_mtime_ns != before.get(p):
             result = extract(p)
             if result:
                 selected.append((p, result))
     (obj, (text, lsda, fields, name, cfa)), = selected
     prefix = obj.name.split(".")[0]
-    rings = ring_objects(list(DEPS.glob(prefix + ".*.o")), fields)
+    rings = ring_objects(list(sorted(DEPS.glob(prefix + ".*.o"))), fields)
     bitcode = obj.with_suffix(".thin-lto-after-pm.bc")
     ir = subprocess.check_output(["llvm-dis", bitcode, "-o", "-"], text=True)
     reserve, = [s for s, b in rings.items() if len(b) == 308]
