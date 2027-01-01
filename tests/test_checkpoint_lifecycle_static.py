@@ -34,7 +34,7 @@ class CheckpointLifecycleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             subject.generate(subject.TARGET, output)
-            for path in output.iterdir():
+            for path in sorted(output.iterdir()):
                 if path.name == 'native-tools.txt':
                     self.assertRegex(path.read_text(), r'^GNU objdump .+ [0-9]')
                 else:
