@@ -133,6 +133,7 @@ def build_delta(records, bodies_sha, census_sha):
     for j,r in enumerate(records):
         a = r["start"]
         require(r["end"] == a+SIZE and r["comparison"]["relocation_qualified"], "coverage")
+        require(r["source_offset"] >= 0, "negative source offset")
         windows.append(dict(
             id=WINDOW_PREFIX+f"{a:x}", target="node115", component="foundation", dependency="rust-alloc",
             label=f"BTreeSet::from_iter, 20-byte keys borrowed from {r['stride']}-byte rows ({a:#x})",
