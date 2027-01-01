@@ -146,7 +146,7 @@ def insert(holder, producer, resolver, consumer, events):
     # steps, so a refused spelling leaves both unrun.
     length = _qword(length)
     # Opaque non-integer tokens also represent non-null test allocations.
-    if isinstance(heap, int):
+    if (isinstance(heap, int) and not isinstance(heap, bool)):
         heap = _qword(heap) or None
     if heap is not None:
         events.append(("free", heap))
