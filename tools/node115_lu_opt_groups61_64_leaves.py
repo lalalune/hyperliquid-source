@@ -18,6 +18,25 @@ Environment overrides (used by the unit tests):
     the default prior roots (merged tree + hl-wt-calls* worktrees).
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import glob
 import hashlib
 import json
@@ -71,7 +90,7 @@ def num(x):
     # list unchecked; float/None bounds crashed in int(x, 16) with a
     # bare TypeError instead of a clear validation error.
     if type(x) is str:
-        return int(x, 16)
+        return _strict_int_base16(x)
     if type(x) is int:
         return x
     raise ValueError("range bound requires exact int or hex str")
@@ -101,7 +120,7 @@ def collect_ranges(obj, out, _in_exhibits=False, _top=True):
                 if isinstance(v, list):
                     out.append((num(v[0]), num(v[1])))
                 elif isinstance(v, str):
-                    out.append(tuple(int(x, 16) for x in v.split("..")))
+                    out.append(tuple(_strict_int_base16(x) for x in v.split("..")))
                 else:
                     raise ValueError("range requires [start, end] or "
                                      "'start..end' string")
@@ -138,7 +157,7 @@ def main():
     for line in rela_out.splitlines():
         m = re.match(r"\s*([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)", line)
         if m:
-            rel[int(m.group(1), 16)] = int(m.group(2), 16)
+            rel[_strict_int_base16(m.group(1))] = _strict_int_base16(m.group(2))
             n_relative += 1
     check(n_relative == 59534, ".rela.dyn RELATIVE count 59534 (got %d)" % n_relative)
     for name, node, hs, he, _kind in EXPECTED:
@@ -168,7 +187,7 @@ def main():
     for line in frames.splitlines():
         m = re.search(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if m:
-            fdes[int(m.group(1), 16)] = int(m.group(2), 16)
+            fdes[_strict_int_base16(m.group(1))] = _strict_int_base16(m.group(2))
     for name, _node, hs, he, _kind in EXPECTED:
         check(fdes.get(hs) == he, "%s FDE 0x%x..0x%x" % (name, hs, he))
 
@@ -207,7 +226,7 @@ def main():
         for l in txt.splitlines():
             m = re.match(r"\s*([0-9a-f]+):\t[0-9a-f ]+\t(j\w+|call)\s+([0-9a-f]+)", l)
             if m:
-                tgt = int(m.group(3), 16)
+                tgt = _strict_int_base16(m.group(3))
                 if m.group(2) == "call":
                     if tgt != 0x63f0d70:
                         bad.append(l.strip())
