@@ -183,7 +183,7 @@ def main(root):
         records.append(row)
     doc = dict(target_sha256=v.SHA, records=records, objects=hashes, peers=peers,
                source='research/work-items/RE-001-foundation-map-loaders/bodies.bin')
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', blob)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
