@@ -27,6 +27,7 @@ ARG SOURCE_DATE_EPOCH
 ARG USERNAME=hluser
 ARG USER_UID=10000
 ARG USER_GID=10000
+ENV HL_DATA_DIR=/home/${USERNAME}/hl/data
 
 RUN groupadd --gid "${USER_GID}" "${USERNAME}" \
     && useradd --uid "${USER_UID}" --gid "${USER_GID}" -m "${USERNAME}" \
@@ -39,7 +40,7 @@ COPY --from=builder /build/notices /usr/share/doc/hl-node
 
 USER "${USERNAME}"
 WORKDIR "/home/${USERNAME}"
-VOLUME ["/home/hluser/hl/data"]
+VOLUME ["${HL_DATA_DIR}"]
 
 EXPOSE 3001 4000-4010
 
@@ -51,6 +52,7 @@ STOPSIGNAL SIGKILL
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
     CMD ["/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3001 && printf 'GET /health HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q '\"status\":\"ok\"' <&3"]
 
-ENTRYPOINT ["/usr/local/bin/hl-node"]
+# exec keeps hl-node as PID 1 while expanding the data dir for the chosen user.
+ENTRYPOINT ["/bin/sh", "-c", "exec /usr/local/bin/hl-node \"$@\" --data-dir \"$HL_DATA_DIR\"", "hl-node"]
 # Serves local state only. Peer networking is disabled in this build.
-CMD ["--chain", "Testnet", "run-non-validator", "--replica-cmds-style", "recent-actions", "--serve-info", "--serve-evm-rpc", "--data-dir", "/home/hluser/hl/data", "--http-bind", "0.0.0.0:3001"]
+CMD ["--chain", "Testnet", "run-non-validator", "--replica-cmds-style", "recent-actions", "--serve-info", "--serve-evm-rpc", "--http-bind", "0.0.0.0:3001"]
