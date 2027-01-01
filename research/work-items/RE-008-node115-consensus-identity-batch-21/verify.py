@@ -79,7 +79,7 @@ FUNCTIONS = [
 def build(units=16):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         tmp = Path(tmp)
-        for source in (HERE / "source").iterdir():
+        for source in sorted((HERE / "source").iterdir()):
             shutil.copy(source, tmp)
         for args in (UPSTREAM, NODE):
             subprocess.run([a.replace("units=16", f"units={units}") for a in args[:2]] + [REMAP] + [a.replace("units=16", f"units={units}") for a in args[2:]], check=True, cwd=tmp)
