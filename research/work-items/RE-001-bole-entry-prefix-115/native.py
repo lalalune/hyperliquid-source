@@ -97,11 +97,11 @@ def stimuli():
  for aux in [0,1,cpu.U64]:
   for fbits in [0,1,1<<63,0x3ff0000000000000,0x7ff0000000000000,0xfff0000000000000,0x7ff8000000000042,cpu.U64]:
    for rep,maplen in [(0,0),(1<<63,0),(1<<63,1)]:add(1,2,[1,0],[1,0],rep,maplen,aux,fbits)
- return [json.loads(s) for s in dict.fromkeys(json.dumps(r,separators=(',',':')) for r in rows)]
+ return [json.loads(s) for s in dict.fromkeys(json.dumps(r,separators=(',',':'), sort_keys=True) for r in rows)]
 def corpus(im):
  inputs=[];expected=[];seen=set()
  for row in stimuli():
-  result,trace=evaluate(im,row);inputs.append(json.dumps(row,separators=(',',':'))+'\n');expected.append(json.dumps(result,separators=(',',':'))+'\n');seen|=trace
+  result,trace=evaluate(im,row);inputs.append(json.dumps(row,separators=(',',':'), sort_keys=True)+'\n');expected.append(json.dumps(result,separators=(',',':'), sort_keys=True)+'\n');seen|=trace
  return ''.join(inputs).encode(),''.join(expected).encode(),seen
 if __name__=='__main__':
  im=Image()
