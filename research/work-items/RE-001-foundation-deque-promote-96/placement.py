@@ -26,6 +26,10 @@ def placed(unwind, fde, lsda, start):
         original, = struct.unpack_from('<i', expected, offset)
         check(original > 0 if offset == 4 else original == 0, 'object link')
         value = sign * (target - (fde + offset))
+        if not -2**31 <= value < 2**31:
+            raise ValueError(
+                f"layout link at FDE+{offset} to {target:#x} does not fit "
+                f"in signed 32 bits: {value}")
         struct.pack_into('<i', expected, offset, value)
         links.append(dict(offset=offset, width=4, target=target, original=original, value=value))
     return bytes(expected), links
