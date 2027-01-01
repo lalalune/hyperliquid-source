@@ -140,6 +140,8 @@ def _scramble(acc):
 
 
 def _avalanche(x):
+    if type(x) is bool:
+        raise TypeError('numeric field is not an exact integer')
     _require_fields('MASK', 'PRIME_MIX')
     x &= MASK
     x ^= x >> 37
