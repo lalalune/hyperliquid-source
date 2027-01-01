@@ -141,7 +141,7 @@ def main():
             else:
                 print("site %#x caller NONE" % site)
         qwords = []
-        for off in range(0, len(data) - 8, 8):
+        for off in range(0, len(data) - 7, 8):
             if struct.unpack_from("<Q", data, off)[0] == target:
                 qwords.append(off)
         print("routine %#x: stored qwords (file offsets): %s"
