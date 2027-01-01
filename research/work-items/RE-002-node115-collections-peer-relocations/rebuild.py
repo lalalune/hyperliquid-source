@@ -128,7 +128,7 @@ def rebuild(base):
     report = dict(target_sha256=NODE, input_registry_sha256=BASE, sources=sources, algorithm_sha256=ALGORITHM,
                   placed_sha256=digest(placed), rejected_sha256=digest(rejected), region_cuts=peer["CUTS"],
                   stats=stats, counts=counts, totals=totals, local_calls=local)
-    header = json.dumps(report, indent=2)[:-2].encode()
+    header = json.dumps(report, indent=2, sort_keys=True)[:-2].encode()
     return {"placed.bin": placed, "rejected.bin": rejected,
             "previous.json": b"[\n" + lines(previous) + b"\n]\n",
             "comparison.json": header + b',\n  "witnesses": [\n' + lines(witness_rows)
