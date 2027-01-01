@@ -84,7 +84,7 @@ def extract(out):
         blob.extend(body)
     version = subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True)
     doc = dict(target_sha256=pair.SHA, rustc=version.splitlines(), bodies=records)
-    return bytes(blob), (json.dumps(doc, indent=1) + "\n").encode()
+    return bytes(blob), (json.dumps(doc, indent=1, sort_keys=True) + "\n").encode()
 
 
 def check_literals(build, records):
@@ -246,7 +246,7 @@ if __name__ == '__main__':
     doc = census(blob, meta)
     if args.build:
         check_literals(args.build, doc["records"])
-    for path, data in zip(paths, (blob, meta, (json.dumps(doc, indent=2)+'\n').encode())):
+    for path, data in zip(paths, (blob, meta, (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())):
         if args.write:
             path.write_bytes(data)
         require(path.read_bytes() == data, str(path))
