@@ -44,8 +44,8 @@ def _targets(words, kwargs):
         if folder in STOP or not folder.is_dir() or folder in seen:
             continue
         seen.add(folder)
-        yield from folder.rglob('*.o')
-        yield from folder.rglob('*.rlib')
+        yield from sorted(folder.rglob('*.o'))
+        yield from sorted(folder.rglob('*.rlib'))
 
 
 def _snapshot(words, kwargs):
