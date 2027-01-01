@@ -328,7 +328,7 @@ def main():
     print('limit 200 excludes 0x3ebfdb0 926 vs 1185 and 0x44ec410 386 vs 399')
     doc = dict(target_sha256=target.SHA256, source_sha256=pretty.sha((HERE/'probe.rs').read_bytes()),
                records=rows, auxiliary=aux)
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', bodies)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', bodies)]:
         path = HERE/name
         if sys.argv[1:] == ['--write']:
             path.write_bytes(data)
