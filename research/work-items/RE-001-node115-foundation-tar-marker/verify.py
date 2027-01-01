@@ -103,7 +103,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     require(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip() == RUST, "compiler")
     doc, raw = rebuild(load_image(), args.object.read_bytes())
-    for file, text in [("records.json", json.dumps(doc, indent=2)+"\n"), ("rebuilt.hex", raw.hex()+"\n")]:
+    for file, text in [("records.json", json.dumps(doc, indent=2, sort_keys=True)+"\n"), ("rebuilt.hex", raw.hex()+"\n")]:
         if args.save:
             (HERE/file).write_text(text)
         else:
