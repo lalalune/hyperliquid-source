@@ -25,7 +25,7 @@ def sequence(code, off, expected):
 
 
 def edge(code, off, op, dest):
-    require(off in code and code[off].mnemonic == op and
+    require(off in code and code[off].mnemonic == op and code[off].operands and
             code[off].operands[0].imm == dest and dest in code, f'{op} at {off:#x}')
     return off + code[off].size
 
