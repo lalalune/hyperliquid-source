@@ -23,7 +23,7 @@ class CompiledOperands(unittest.TestCase):
             listed = [line.split('  ', 1) for line in (packet / 'MANIFEST.sha256').read_text().splitlines()]
             for digest, name in listed:
                 self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
-            files = {str(p.relative_to(packet)) for p in packet.rglob('*')
+            files = {str(p.relative_to(packet)) for p in sorted(packet.rglob('*'))
                      if p.is_file() and '__pycache__' not in p.parts}
             self.assertEqual({name for _, name in listed}, files - {'MANIFEST.sha256'})
 
