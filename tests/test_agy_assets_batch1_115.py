@@ -30,7 +30,7 @@ class TestAgyAssetsBatch1Node115(unittest.TestCase):
             seen.add(rel)
         on_disk = {
             p.relative_to(WI).as_posix()
-            for p in WI.rglob("*")
+            for p in sorted(WI.rglob("*"))
             if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
         }
         self.assertEqual(seen, on_disk)
