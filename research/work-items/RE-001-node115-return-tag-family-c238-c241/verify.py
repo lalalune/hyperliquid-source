@@ -28,5 +28,5 @@ def main():
         if read(int(f["terminal"],16), len(bytes.fromhex(f["terminal_bytes"]))).hex() != f["terminal_bytes"]: die(f["id"]+" terminal mismatch")
     c = rec["families"][2]
     if read(int(c["terminal"],16), 3).hex() != "488903": die("store mismatch")
-    print(json.dumps({"target_sha256":SHA,"families_verified":4,"captured_code_executed_or_emulated":False}, indent=2))
+    print(json.dumps({"target_sha256":SHA,"families_verified":4,"captured_code_executed_or_emulated":False}, indent=2, sort_keys=True))
 if __name__ == "__main__": main()
