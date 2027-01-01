@@ -190,7 +190,7 @@ def scan_relative_relocations():
     found = {t: [] for t in TARGETS.values()}
     for line in out.splitlines():
         m = re.match(
-            r"([0-9a-f]+)\s+000000000008\s+R_X86_64_RELATIVE\s+([0-9a-f]+)",
+            r"([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)",
             line.strip())
         if not m:
             continue
