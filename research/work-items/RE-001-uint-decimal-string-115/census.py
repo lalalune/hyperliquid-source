@@ -43,6 +43,8 @@ def exec_segment(data):
         (p_type, p_flags, p_offset, p_vaddr, _p_paddr, p_filesz,
          _p_memsz, _p_align) = struct.unpack_from("<IIQQQQQQ", data, off)
         if p_type == 1 and p_flags & 1:
+            if _p_align > 1 and (p_vaddr - p_offset) % _p_align:
+                raise ValueError('executable LOAD vaddr %#x not congruent to offset %#x modulo p_align %#x' % (p_vaddr, p_offset, _p_align))
             return p_offset, p_vaddr, p_filesz
     raise SystemExit("no executable LOAD segment")
 
