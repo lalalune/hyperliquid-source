@@ -51,7 +51,7 @@ def crates():
             continue
         out = CRATES / f'{name}-{version}'
         out.mkdir()
-        for path in found[0].iterdir():
+        for path in sorted(found[0].iterdir()):
             if path.name not in ('.cargo-checksum.json', '.cargo-ok') and (used == version or path.name != 'Cargo.toml'):
                 (out / path.name).symlink_to(path)
         if used != version:
