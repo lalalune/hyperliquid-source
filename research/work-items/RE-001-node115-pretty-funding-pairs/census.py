@@ -307,7 +307,7 @@ if __name__ == "__main__":
                 build(args.build_root/sub/mode,mode=="compact")
     code, doc = check(args.build_root/"a")
     require((code,doc)==check(args.build_root/"b"),"repeat")
-    for name,data in [("bodies.bin",code),("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
+    for name,data in [("bodies.bin",code),("census.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE/name
         if args.write:
             path.write_bytes(data)
