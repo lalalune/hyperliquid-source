@@ -60,6 +60,9 @@ def fail(msg):
 
 
 def main():
+    if len(sys.argv) != 1:
+        print("usage: verify.py", file=sys.stderr)
+        raise SystemExit(2)
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
