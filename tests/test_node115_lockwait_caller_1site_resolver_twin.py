@@ -104,7 +104,7 @@ def main():
     rec = json.loads(orig_bytes.decode())
     rec["census"]["strict"] = 190
     with open(recp, "w") as f:
-        json.dump(rec, f, indent=2)
+        json.dump(rec, f, indent=2, sort_keys=True)
     r = run_verifier(tmp)
     check("strict-count change fails the temp-copy verifier",
           r.returncode != 0, "exit %d" % r.returncode)
@@ -132,7 +132,7 @@ def main():
     rec["exhibits"].append({"range": "0x6386540..0x638693a",
                             "kind": "injected overlap (tamper test)"})
     with open(recp, "w") as f:
-        json.dump(rec, f, indent=2)
+        json.dump(rec, f, indent=2, sort_keys=True)
     r = run_verifier(tmp)
     check("injected overlap fails the temp-copy verifier",
           r.returncode != 0, "exit %d" % r.returncode)
