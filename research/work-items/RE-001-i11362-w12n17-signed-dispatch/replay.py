@@ -150,7 +150,7 @@ with tempfile.TemporaryDirectory(prefix='.build-',dir=HERE) as td:
     got=[[int(v,16) for v in line.split()] for line in out.stdout.splitlines()]
     check(got==expected,'Rust full state mismatch')
 result=dict(target_sha256=SHA,bindings={'0x12':'0x546ba50','0x13':'0x546b6f0'},byte_corruption_controls=controls,table_controls=6,rust_cases=len(expected),null_underflow_cases=4,static_dataflow_cases=len(pairs)*2,semantic_mutant_detections={'unsigned':mutant_sign,'reversed':mutant_reverse,'non_strict':mutant_equal},comparisons=comparison,tools={'rustc':subprocess.check_output(['rustc','+1.95.0','--version'],text=True).strip(),'capstone':capstone.__version__},target_executed=False)
-if '--write' in sys.argv: (HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+if '--write' in sys.argv: (HERE/'results.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
 else:check(result==json.loads((HERE/'results.json').read_text()),'recorded results differ')
 print(json.dumps({k:v for k,v in result.items() if k!='comparisons'},sort_keys=True))
 print('Full-body comparisons:',[(r['name'],r['target_length'],r['source_length'],r['raw_equal']) for r in comparison])
