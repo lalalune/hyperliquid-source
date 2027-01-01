@@ -237,7 +237,7 @@ def main():
     assert set(old) <= set(helpers)
     print('Two builds per profile agree. Selected bytes', len(data))
     doc = dict(target_sha256=target.SHA256, records=records, excluded=twin, helpers=helpers)
-    for name, body in [('bodies.bin', data), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, body in [('bodies.bin', data), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(body)
         assert (HERE/name).read_bytes() == body
