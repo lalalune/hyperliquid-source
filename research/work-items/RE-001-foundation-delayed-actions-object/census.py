@@ -61,6 +61,8 @@ def units(path, n):
 
 
 def select(objects, codec):
+    if codec not in ("rmp_serde", "serde_json"):
+        raise ValueError('unknown codec: %r' % (codec,))
     result, = [(o, f) for o in objects for f in o.funcs if all(
         key in f[0] for key in ("MapVisitor", "visit_map", "DelayedAction", "4Time", codec, "MapAccess"))]
     return result
