@@ -1065,6 +1065,8 @@ def analyse(image, mutate=True):
 
 
 def tsv(header, rows):
+    if rows is not None and type(rows) is not list:
+        raise TypeError('record is not a list of rows')
     return ["\t".join(header)] + ["\t".join(str(cell) for cell in row) for row in rows]
 
 
