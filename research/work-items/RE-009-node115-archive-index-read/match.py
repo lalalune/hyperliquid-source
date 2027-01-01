@@ -186,7 +186,7 @@ def main():
         rec["section"] = name.split("17h")[0]
         open(BIN, "wb").write(body)
         with open(OUT, "w") as f:
-            json.dump(rec, f, indent=1)
+            json.dump(rec, f, indent=1, sort_keys=True)
             f.write("\n")
     rec = json.load(open(OUT))
     body = open(BIN, "rb").read()
