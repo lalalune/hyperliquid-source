@@ -91,7 +91,7 @@ def evaluate(data):
     # JSON-native representation is necessary for reproducible recorded comparison.
     import json
     return json.loads(json.dumps({'native_operands':o,'division_cases':len(seconds),'admission_cases':admission_cases,'boundary_cases':boundary_cases,
-      'counterfactuals':mutations,'limits':'Gregorian date helper is a prior-proven boundary whose raw zero/nonzero return is injected; this packet does not claim its complete arithmetic. Scalar helper statuses/consumption are boundary values, not reconstructed malformed-varint internals. Successful native descriptors and budget modes0/1 only; no captured code execution.'}))
+      'counterfactuals':mutations,'limits':'Gregorian date helper is a prior-proven boundary whose raw zero/nonzero return is injected; this packet does not claim its complete arithmetic. Scalar helper statuses/consumption are boundary values, not reconstructed malformed-varint internals. Successful native descriptors and budget modes0/1 only; no captured code execution.'}, sort_keys=True))
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--write',action='store_true');args=parser.parse_args()
     data=verify.TARGET.read_bytes();verify.require(verify.sha(data)==verify.DIGEST,'wrong target');text=verify.encoded(evaluate(data))
