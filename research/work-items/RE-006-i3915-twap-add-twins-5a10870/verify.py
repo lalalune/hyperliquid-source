@@ -725,10 +725,10 @@ def main() -> int:
         if args.write:
             (HERE / "bodies.bin").write_bytes(bodies)
             (HERE / "records.json").write_text(
-                json.dumps(records_doc, indent=2) + "\n", encoding="utf-8"
+                json.dumps(records_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
             )
             (HERE / "comparison.json").write_text(
-                json.dumps(comparison_doc, indent=2) + "\n", encoding="utf-8"
+                json.dumps(comparison_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
             )
             manifest_files = [
                 "README.md",
