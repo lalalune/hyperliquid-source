@@ -136,6 +136,8 @@ def location(view, va):
 
 
 def probe_object(out, section, offset, size):
+    if offset < 0 or size < 0 or offset + size > len(out["tables"][section]):
+        raise ValueError("probe outside section")
     blob = out["tables"][section][offset:offset + size]
     fields = {r["offset"] - offset: r for r in out["rela"](section) if offset <= r["offset"] < offset + size}
     return blob, fields
