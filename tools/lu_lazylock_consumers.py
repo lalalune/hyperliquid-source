@@ -28,6 +28,25 @@ every flagged exception; the retained `consumer-windows.txt`
 export is the window evidence each classification rests on, and
 this tool regenerates it byte for byte.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import struct
@@ -289,7 +308,7 @@ def fde_extents(data):
     extents = []
     import re
     for m in re.finditer(r'pc=0*([0-9a-f]+)\.\.0*([0-9a-f]+)', out):
-        extents.append((int(m.group(1), 16), int(m.group(2), 16)))
+        extents.append((_strict_int_base16(m.group(1)), _strict_int_base16(m.group(2))))
     return sorted(set(extents))
 
 
@@ -416,8 +435,8 @@ def analyze(data):
         kinds[s['kind']] = kinds.get(s['kind'], 0) + 1
     assert kinds == {'call': 100}, f'census kinds: {kinds}'
     site_vas = sorted(s['va'] for s in sites)
-    assert [int(k, 16) for k in sorted(
-        SITE_CONTEXT, key=lambda x: int(x, 16))] == site_vas, \
+    assert [_strict_int_base16(k) for k in sorted(
+        SITE_CONTEXT, key=lambda x: _strict_int_base16(x))] == site_vas, \
         'classification keys do not match the census'
     bodies = {}
     for s in sites:
@@ -556,18 +575,18 @@ def parse_insns(export):
     for line in export.splitlines():
         m = re.match(r'\s+([0-9a-f]+):\t', line)
         if m:
-            out.append((int(m.group(1), 16), line))
+            out.append((_strict_int_base16(m.group(1)), line))
     return out
 
 
 def windows(payload):
     chunks = []
     for c in payload['consumers']:
-        lo, hi = int(c['start'], 16), int(c['end'], 16)
+        lo, hi = _strict_int_base16(c['start']), _strict_int_base16(c['end'])
         insns = parse_insns(objdump_body(lo, hi))
         by_va = {va: n for n, (va, _) in enumerate(insns)}
         for s in c['sites']:
-            sva = int(s['site'], 16)
+            sva = _strict_int_base16(s['site'])
             idx = by_va[sva]
             chunks.append(f"# site {s['site']} body {c['start']} "
                           f"context {s['context']}")
@@ -583,13 +602,13 @@ def frames(payload):
                           'artifacts/node/115/hl-node'],
                          cwd=ROOT, capture_output=True,
                          text=True).stdout
-    want = {int(c['start'], 16) for c in payload['consumers']}
+    want = {_strict_int_base16(c['start']) for c in payload['consumers']}
     want |= {ACCESSOR[0], INIT_FN[0], TRIM_FN[0]}
     import re
     lines = []
     for line in out.splitlines():
         m = re.search(r'pc=0*([0-9a-f]+)\.\.', line)
-        if m and int(m.group(1), 16) in want:
+        if m and _strict_int_base16(m.group(1)) in want:
             lines.append(line)
     return '\n'.join(lines) + '\n'
 
