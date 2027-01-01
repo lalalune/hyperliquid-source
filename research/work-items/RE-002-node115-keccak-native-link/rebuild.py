@@ -121,7 +121,7 @@ def rebuild(args, scratch):
                   section_va=TEXT_VA, length=len(linked), raw_equal_bytes=len(linked),
                   before_raw_equal_bytes=sum(a == b for a, b in zip(original, target)), records=records,
                   unwind=check_unwind(node, obj, records), negatives=negatives)
-    return {"linked-text.bin": linked, "linked-comparison.json": (json.dumps(report, indent=2) + "\n").encode()}
+    return {"linked-text.bin": linked, "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()}
 
 
 def main():
