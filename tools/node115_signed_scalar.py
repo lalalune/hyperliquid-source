@@ -1,4 +1,23 @@
 """Bind one Node115 signed-scalar family to native bytes; never execute the capture."""
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import hashlib
 import json
@@ -107,7 +126,7 @@ def capstone_rows(text):
     for line in text.splitlines():
         fields = line.split("\t")
         need(len(fields) == 4, "Capstone row fields")
-        rows.append((int(fields[0], 16), bytes.fromhex(fields[1])))
+        rows.append((_strict_int_base16(fields[0]), bytes.fromhex(fields[1])))
     return rows
 
 
@@ -117,7 +136,7 @@ def gnu_rows(text):
     for line in text.splitlines():
         match = re.match(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)\s*(\S.*)?$", line)
         if match:
-            rows.append((int(match[1], 16), bytes.fromhex(match[2])))
+            rows.append((_strict_int_base16(match[1]), bytes.fromhex(match[2])))
     return rows
 
 
