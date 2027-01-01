@@ -99,7 +99,7 @@ class ConstantsCrossCguCodecPlacementsTests(unittest.TestCase):
 
         stage_path = ROOT / "work/i3909/_unittest_stage_b2.json"
         stage_path.parent.mkdir(parents=True, exist_ok=True)
-        stage_path.write_text(json.dumps(bw), encoding="utf-8")
+        stage_path.write_text(json.dumps(bw, sort_keys=True), encoding="utf-8")
         try:
             cov = byte_progress.load_coverage(ROOT, stage_path, comp_doc["components"])
             cc = cov["components"]["constants"]
