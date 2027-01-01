@@ -24,7 +24,7 @@ def main():
     fdes = sorted((r["start"], r["end"]) for r in f.fde_extents(data)[1])
     starts = [a for a, b in fdes]
     want = dict((int(x, 16), []) for x in sys.argv[1:])
-    for m in re.finditer(rb"[\xe8\xe9]", data[TEXT_FILE_LO:TEXT_FILE_HI]):
+    for m in re.finditer(rb"[\xe8\xe9]", data[TEXT_FILE_LO:max(TEXT_FILE_LO, TEXT_FILE_HI - 4)]):
         i = m.start() + TEXT_FILE_LO
         dest = i + VA_DELTA + 5 + struct.unpack_from("<i", data, i + 1)[0]
         if dest in want:
