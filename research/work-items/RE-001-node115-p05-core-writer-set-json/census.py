@@ -29,7 +29,7 @@ def occupied():
 
     def hit(a, e):
         i = base.bisect.bisect_left(starts, e)
-        return a not in scope or any(y > a for _, y in taken[max(0, i - 3):i])
+        return a not in scope or any(y > a for _, y in taken[:i])
     return hit
 
 
