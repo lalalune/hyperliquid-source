@@ -1093,7 +1093,7 @@ def main(argv=()):
     # and any same-slug pinned/overlay copy must carry the same
     # packet slug and exhibit range (own copy only).
     work_items = os.path.join(ROOT, "research", "work-items")
-    slug_dirs = ([name for name in os.listdir(work_items) if name == SLUG]
+    slug_dirs = ([name for name in sorted(os.listdir(work_items)) if name == SLUG]
                  if os.path.isdir(work_items) else [])
     check("slug unique",
           slug_dirs == [SLUG] and os.path.isdir(PACKET_DIR))
