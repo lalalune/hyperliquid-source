@@ -227,6 +227,7 @@ def build_delta(records,bodies_sha,census_sha):
     windows = []
     for i,r in enumerate(records):
         va,end = r["start"],r["end"]
+        if end <= va: raise ValueError("inverted range")
         windows.append(dict(id=WINDOW_PREFIX+format(va,"x"),target="node115",component="foundation",
             dependency="vendored-crates",start=va,end=end,label=f"serde_json pretty SerializeStructVariant field {r['probe']} ({hex(va)})",
             source_kind="Rust 1.95.0 ThinLTO, serde 1.0.229 and serde_json 1.0.154",
