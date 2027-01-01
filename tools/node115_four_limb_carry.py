@@ -192,7 +192,7 @@ def manifest(out):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--binary', type=Path, default=TARGET)
     args = parser.parse_args()
