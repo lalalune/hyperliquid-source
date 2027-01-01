@@ -108,6 +108,9 @@ def main():
                                 if row["option_type"] else None),
                 "builder": row["builder"], "container": row["container"],
                 "entries": []})
+            if any(e["name"] == row["name"] for e in entry["entries"]):
+                raise ValueError(
+                    f"duplicate entry {row['name']!r} in registry {key}")
             entry["entries"].append({
                 "name": row["name"], "value": int(row["value"]),
                 "literal": row["literal"]})
