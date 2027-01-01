@@ -68,7 +68,7 @@ def main():
                target_body_sha256=bp.digest(dst), source_body_sha256=bp.digest(src),
                relocations=rels, **stats)
     result = dict(work_item=c.HERE.name, target_sha256=c.SHA, records=[row])
-    for name, data in [("records.json", (json.dumps(result, indent=2)+"\n").encode()),
+    for name, data in [("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()),
                        ("bodies.bin", src)]:
         path = c.HERE/name
         if sys.argv[1:] == ["--write"]:
