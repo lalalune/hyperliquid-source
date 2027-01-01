@@ -76,6 +76,28 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _exact_both_arith(value, other, op):
+    # True + 1 is 2, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field.
+    if type(value) is bool or type(other) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    if op == 'Add':
+        return value + other
+    if op == 'Sub':
+        return value - other
+    if op == 'Mult':
+        return value * other
+    if op == 'FloorDiv':
+        return value // other
+    if op == 'Mod':
+        return value % other
+    if op == 'BitOr':
+        return value | other
+    return value ^ other
+
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-state-construction'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -199,7 +221,7 @@ def pin(body, rel, expected, message):
 
 
 def call_target(body, rel, base):
-    return base + rel + 5 + struct.unpack_from('<i', body, rel + 1)[0]
+    return _exact_both_arith(base, rel, 'Add') + 5 + struct.unpack_from('<i', body, rel + 1)[0]
 
 
 def slot_at(body, rel, base):
