@@ -175,7 +175,7 @@ def name_list(data, rel, va, count):
         ptr = next((v for key, v in rel.items()
                     if type(key) is int and key == slot), None)
         length = struct.unpack('<Q', read_va(data, slot + 8, 8))[0]
-        if ptr is None:
+        if ptr is None or type(ptr) is not int or not 0 <= ptr < (1 << 64):
             raise ValueError(f'name list entry at {slot:#x} changed')
         names.append(read_va(data, ptr, length).decode())
     return tuple(names)
