@@ -69,6 +69,7 @@ def lea_sites(data: bytes, target: int) -> list[int]:
 
 
 def vtable(vaddr: int, slots: int, relocs: dict[int, int]) -> list[int | None]:
+    if slots < 0: raise ValueError("negative slot count")
     return [relocs.get(vaddr + 8 * s) for s in range(slots)]
 
 
