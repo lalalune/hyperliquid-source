@@ -19,7 +19,7 @@ with TemporaryDirectory(dir='work') as tmp:
     assert sha(s.encode()) == prior['digest']
     (d/'tree.rs').write_text(s)
     subprocess.run(cmd, cwd=d, check=True)
-    obj, = d.glob('*tree*-cgu.*.rcgu.o')
+    obj, = sorted(d.glob('*tree*-cgu.*.rcgu.o'))
     name = prior['key'][4]
     run('objcopy','--dump-section',name+'='+str(d/'helper'),obj)
     assert (d/'helper').read_bytes()==raw
