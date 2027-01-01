@@ -54,6 +54,9 @@ def main():
     frames = subprocess.run(
         ["readelf", "--debug-dump=frames", "work/hl-node-115.bin"],
         cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    missing = [r for r in FDE_RANGES if r not in frames]
+    if missing:
+        raise ValueError("FDE range not in frames dump: %s" % missing[0])
     lines = [ln for ln in frames.splitlines()
              if any(r in ln for r in FDE_RANGES)]
     with open(os.path.join(outdir, "frames.txt"), "w") as fh:
