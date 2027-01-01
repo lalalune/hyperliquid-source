@@ -202,6 +202,7 @@ def check(path):
 
 
 def build_delta(records,bodies_sha,census_sha):
+    if not bodies_sha or not census_sha: raise ValueError("empty evidence sha")
     ev, src = REL + "/census.json", REL + "/bodies.bin"
     windows = []
     for i,r in enumerate(records):
