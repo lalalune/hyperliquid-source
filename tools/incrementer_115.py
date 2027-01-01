@@ -86,6 +86,8 @@ def site_disposition(obj, lookup_result):
     binary stores it at [rbp-0x540] and never reads it again in
     the caller function.
     """
+    if obj is not None and type(obj) is not dict:
+        raise TypeError('record is not an exact dict')
     if _native(lookup_result, MASK64, "lookup result") == 0:
         return increment_field70(obj)
     return None
