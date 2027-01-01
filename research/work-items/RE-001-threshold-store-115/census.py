@@ -62,6 +62,8 @@ def scan_rela(data, off, size, target):
 
 
 def main():
+    if len(sys.argv) != 2:
+        raise SystemExit('usage: census.py <binary-path>')
     path = sys.argv[1]
     data = open(path, "rb").read()
     for name, target in WINDOWS.items():
