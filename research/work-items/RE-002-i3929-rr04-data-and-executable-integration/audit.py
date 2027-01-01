@@ -667,7 +667,7 @@ def main(argv: list[str]) -> int:
     controls = run_negative_controls(doc)
 
     if write_mode:
-        (HERE / 'rr04_audit.json').write_text(json.dumps(doc, indent=2) + '\n', encoding='utf-8')
+        (HERE / 'rr04_audit.json').write_text(json.dumps(doc, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     else:
         committed = json.loads((HERE / 'rr04_audit.json').read_text(encoding='utf-8'))
         assert_invariants(committed)
