@@ -81,6 +81,8 @@ def parse_instructions(text):
             if rest == "" and last is not None:
                 out[last] += raw
             else:
+                if last is not None and va < last + len(out[last]) // 2:
+                    raise ValueError("instruction overlaps the previous one at %#x" % va)
                 out[va] = raw
                 last = va
             continue
