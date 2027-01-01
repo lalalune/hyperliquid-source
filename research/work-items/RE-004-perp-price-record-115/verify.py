@@ -27,7 +27,7 @@ FIELDS = [
 
 def load(directory):
     found = []
-    for path in directory.glob("*.o"):
+    for path in sorted(directory.glob("*.o")):
         with path.open("rb") as stream:
             elf = ELFFile(stream)
             for section in elf.iter_sections():
