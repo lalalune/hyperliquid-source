@@ -17,6 +17,17 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _exact_percent(fmt, value):
+    # '%02x' % True is '01', so a bool flag renders as the
+    # integer field it does not spell instead of refusing
+    # like any other non-integer field.
+    values = value if type(value) is tuple else (value,)
+    if any(type(item) is bool for item in values):
+        raise TypeError('numeric field is not an exact integer')
+    return fmt % value
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import decimal_scaled_u64 as cpu  # noqa: E402
@@ -468,7 +479,7 @@ def caller_case(rng, index):
 
 
 def tag_name(t):
-    return {OK_TAG: "ok", ERR_TAG: "err"}.get(t, "tag%#x" % t)
+    return {OK_TAG: "ok", ERR_TAG: "err"}.get(t, _exact_percent("tag%#x", t))
 
 
 def program_extents(image, data):
