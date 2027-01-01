@@ -20,5 +20,7 @@ text = subprocess.run(
 # excerpt carries no machine-specific home-directory path; verify.py
 # applies the same normalization before comparing.
 text = text.replace(str(BIN), BIN.name)
+if '5d497e0' not in text:
+    raise ValueError('excerpt does not contain function start 0x5d497e0')
 (HERE / "main.txt").write_text(text)
 print(f"wrote main.txt ({len(text.splitlines())} lines)")
