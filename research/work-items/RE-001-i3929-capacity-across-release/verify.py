@@ -129,6 +129,7 @@ funcs = {stable(k): (b, [dict(f, symbol=stable(f["symbol"])) for f in fields])
          for k, (b, fields) in funcs.items()}
 name, = funcs
 def code(addr):
+    check(addr >= 0, "negative decode address")
     return {i.address-addr:i for i in decoder.disasm(data(addr),addr)}
 rows = [
     (0x5a43e70,[0x64e5be0,0x64df4a0,0x64df4a0,0x64df4a0,0x63f0a50],[
