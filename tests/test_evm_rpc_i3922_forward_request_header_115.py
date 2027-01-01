@@ -12,6 +12,8 @@ D = ROOT / 'research/work-items/RE-011-i3922-forward-request-header'
 
 class ForwardHeader115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-forward-request-header/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'behavior.log', 'behavior.rs', 'build.sh', 'check-behavior.sh', 'compiler.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/lib.rs', 'harness/src/main.rs', 'object.bin', 'offline.log', 'records.json', 'verify.py'])
         entries = (D / 'MANIFEST.sha256').read_text().splitlines()
         self.assertGreaterEqual(len(entries), 12)
         for line in entries:
