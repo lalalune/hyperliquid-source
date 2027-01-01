@@ -88,6 +88,8 @@ def parse_bytes(text):
         m = ADDR_RE.match(line)
         if m:
             cur = int(m.group(1), 16)
+            if cur in out:
+                raise ValueError("duplicate instruction address %#x" % cur)
             rest = m.group(2)
             parts = rest.split("\t")
             hexpart = parts[0].strip()
