@@ -47,7 +47,7 @@ def scan(target):
 
 def confirmed(raw, target):
     pat = re.compile(
-        r"^\s*([0-9a-f]+):\s+[0-9a-f ]+\t(call|jmp)\s+%x\s"
+        r"^\s*([0-9a-f]+):\s+[0-9a-f ]+\t(call|jmp)\s+%x(?:\s|$)"
         % target)
     seen = {}
     proc = subprocess.Popen(
