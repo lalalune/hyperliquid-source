@@ -136,5 +136,5 @@ def main():
     rendered=json.dumps(report,indent=2,sort_keys=True)+'\n';out=P/'observations.json'
     if out.exists():check(out.read_text()==rendered,'stored observations/path drift')
     else:out.write_text(rendered)
-    print(json.dumps(report['results'],indent=2)); print(testlog)
+    print(json.dumps(report['results'],indent=2, sort_keys=True)); print(testlog)
 if __name__=='__main__':main()
