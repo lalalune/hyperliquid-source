@@ -168,7 +168,7 @@ def main(first, second, before_a):
                   cfi=cfi, lsda=lsda, source_offset=0, relocations=rel, references=refs, helpers=helpers,
                   source_body_sha256=v.sha(body), target_body_sha256=v.sha(target))
     doc = dict(target_sha256=v.SHA, records=[record])
-    for name, b in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
+    for name, b in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)]:
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
