@@ -240,14 +240,14 @@ def edit_registry(text, digests, shard):
         if old.search(text):
             text = old.sub(lambda m: m.group(1) + '"' + value + '"', text)
         elif pretty:
-            text = re.sub('("evidence_sha256": \\{\n' + ')(?=( *))', lambda m: m.group(1) + m.group(2) + json.dumps(path) + ': ' + json.dumps(value) + ',' + NEWLINE, text, count=1)
+            text = re.sub('("evidence_sha256": \\{\n' + ')(?=( *))', lambda m: m.group(1) + m.group(2) + json.dumps(path, sort_keys=True) + ': ' + json.dumps(value, sort_keys=True) + ',' + NEWLINE, text, count=1)
         else:
-            text = text.replace('"evidence_sha256":{', '"evidence_sha256":{' + json.dumps(path) + ':' + json.dumps(value) + ',', 1)
+            text = text.replace('"evidence_sha256":{', '"evidence_sha256":{' + json.dumps(path, sort_keys=True) + ':' + json.dumps(value, sort_keys=True) + ',', 1)
     if shard not in document['shards']:
         if pretty:
-            text = re.sub('("shards": \\[\n' + ')(?=( *))', lambda m: m.group(1) + m.group(2) + json.dumps(shard) + ',' + NEWLINE, text, count=1)
+            text = re.sub('("shards": \\[\n' + ')(?=( *))', lambda m: m.group(1) + m.group(2) + json.dumps(shard, sort_keys=True) + ',' + NEWLINE, text, count=1)
         else:
-            text = text.replace('"shards":[', '"shards":[' + json.dumps(shard) + ',', 1)
+            text = text.replace('"shards":[', '"shards":[' + json.dumps(shard, sort_keys=True) + ',', 1)
     after = json.loads(text)
     require(after['shards'].count(shard) == 1 and all(after['evidence_sha256'][k] == v for k, v in digests.items()), 'registry edit')
     return text
@@ -261,7 +261,7 @@ def register(directory, image, records, packet):
     rows = windows(image, records, packet, rel)
     kept = [w for w in shard['windows'] if not w['source']['path'].startswith(rel + '/')]
     shard['windows'] = sorted(kept + rows, key=lambda w: w['start'])
-    path.write_text(json.dumps(shard, indent=1) + NEWLINE)
+    path.write_text(json.dumps(shard, indent=1, sort_keys=True) + NEWLINE)
     digests = {f'{rel}/{name}': digest((directory / name).read_bytes()) for name in ('bodies.bin', 'records.json')}
     registry.write_text(edit_registry(registry.read_text(), digests, shard_path))
     return rows
@@ -280,7 +280,7 @@ def main(directory):
     if args.build:
         taken = occupied(directory.relative_to(ROOT).as_posix())
         records, data = store(search(image, build(directory, args.build, packet), packet, taken))
-        text = json.dumps(dict(target_sha256=S.SHA, records=records), separators=(',', ':')) + NEWLINE
+        text = json.dumps(dict(target_sha256=S.SHA, records=records), separators=(',', ':'), sort_keys=True) + NEWLINE
         if args.write:
             records_path.write_text(text)
             bodies_path.write_bytes(data)
