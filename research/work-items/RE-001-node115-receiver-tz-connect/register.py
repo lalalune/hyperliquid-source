@@ -16,7 +16,7 @@ if sys.argv[1:]:
     n = len(delta["windows"])
     require(reg["windows"][-n:] == delta["windows"], "delta")
     del reg["windows"][-n:]
-    index.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+    index.write_text(json.dumps(reg, separators=(",", ":"), sort_keys=True) + "\n")
 for dep, suffix in (("rust-std", ""), ("rust-core", "-02")):
     shard = ROOT/f"research/byte-windows/dep-{dep}{suffix}.json"
     require(shard.relative_to(ROOT).as_posix() in reg["shards"], "shard")
@@ -24,7 +24,7 @@ for dep, suffix in (("rust-std", ""), ("rust-core", "-02")):
     want = [w for w in delta["windows"] if w["dependency"] == dep]
     if sys.argv[1:]:
         owner["windows"].extend(want)
-        shard.write_text(json.dumps(owner, separators=(",", ":")) + "\n")
+        shard.write_text(json.dumps(owner, separators=(",", ":"), sort_keys=True) + "\n")
     rows = [w for w in owner["windows"] if w["id"].startswith(WINDOW_PREFIX)]
     require(sorted(rows, key=lambda w: w["start"]) == want, "rows")
     print(dep, len(rows), "windows", sum(w["end"]-w["start"] for w in rows), "bytes")
