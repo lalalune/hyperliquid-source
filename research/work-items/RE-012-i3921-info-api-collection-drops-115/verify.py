@@ -117,7 +117,7 @@ def build(control=False):
         (path / "src").mkdir()
         (path / "src/main.rs").write_text(src)
         subprocess.run(BUILD, cwd=path, check=True)
-        for obj in (path / "objects").glob("*.o"):
+        for obj in sorted((path / "objects").glob("*.o")):
             elf = ELFFile(io.BytesIO(obj.read_bytes()))
             table = elf.get_section_by_name(".symtab")
             for sym in table.iter_symbols():
