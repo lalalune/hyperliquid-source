@@ -426,6 +426,12 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if (byte == 0x0F and opsize and not rep and not repne
+            and window[pos] == 0x3A and window[pos + 1] == 0x20):
+        pos += 2
+        reg, rm = modrm()
+        value = immediate(1) & 0xFF
+        return finish("pinsrb", ("x", reg), rm, w=16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1257,6 +1263,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "pinsrb":
+            shift = 8 * (row.target & 15)
+            lane = self.get(row.b, 4) & 0xFF
+            self.xmm[row.a[1]] = ((self.xmm[row.a[1]] & ~(0xFF << shift))
+                                  | lane << shift)
         else:
             self.step_vector(row, op)
         return row.next
