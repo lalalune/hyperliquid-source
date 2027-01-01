@@ -8,6 +8,25 @@ Exit 0 when every check passes, non-zero otherwise. Each check prints
 PASS or FAIL; a summary line prints the totals.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import bisect
 import hashlib
 import json
@@ -347,7 +366,7 @@ def parse_addr(line):
     addr_text = m.group(1)
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % line)
-    return _va(int(addr_text, 16), "instruction address")
+    return _va(_strict_int_base16(addr_text), "instruction address")
 
 
 def _leb(data, off, signed):
@@ -706,7 +725,7 @@ def _insn_line(line):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % line)
-    addr = _va(int(addr_text, 16), "instruction address")
+    addr = _va(_strict_int_base16(addr_text), "instruction address")
     nbytes = len(byte_text.split(" "))
     if nbytes > 15:
         raise ValueError("instruction byte column overlong: %r" % line)
@@ -735,11 +754,11 @@ def strict_lines(text):
         if m:
             if label_addr is not None or out:
                 raise ValueError("objdump label out of place: %r" % line)
-            label_addr = int(m.group(1), 16)
+            label_addr = _strict_int_base16(m.group(1))
             continue
         m = _CONT_RE.match(line)
         if m and not _INSN_RE.match(line):
-            addr = int(m.group(1), 16)
+            addr = _strict_int_base16(m.group(1))
             if expect is None or addr != expect:
                 raise ValueError("continuation bytes do not tile: %r" % line)
             expect = addr + len(m.group(2).split(" "))
@@ -769,7 +788,7 @@ def _direct_target(operands, what):
     if not m:
         raise ValueError("%s target is not direct and exact: %r"
                          % (what, operands))
-    return _va(int(m.group(1), 16), what + " target")
+    return _va(_strict_int_base16(m.group(1)), what + " target")
 
 
 def main(argv):
