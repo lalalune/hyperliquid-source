@@ -1,4 +1,8 @@
 set -eu
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != --implicit ]; }; then
+    echo "usage: $0 <arg1> [--implicit]" >&2
+    exit 2
+fi
 root=$1
 here=$(cd "$(dirname "$0")" && pwd)
 src=$here/worker.rs
