@@ -110,6 +110,8 @@ def census(data, by_name):
     """Every-position scan over .text: 0 direct E8 callers of the grant FDE
     and 66 GOT-indirect (call/jmp [rip+disp]) sites resolving to 0x64e1000.
     Returns (e8, got_sites, got_calls, got_jmps, site_set)."""
+    if type(by_name) is dict and '.text' in by_name and by_name['.text'] is not None and type(by_name['.text']) is not list:
+        raise TypeError('record is not a list of rows')
     (t_addr, t_off, t_size, _t) = by_name[".text"]
     text = data[t_off:t_off + t_size]
     base = t_addr
