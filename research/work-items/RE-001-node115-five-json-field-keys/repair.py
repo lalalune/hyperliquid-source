@@ -87,12 +87,12 @@ def write(check=False):
     by = dict(sorted(collections.Counter(r["component"] for r in records).items()))
     doc = {"schema_version": 1, "target_sha256": E.SHA256, "object_sha256": sha(lzma.decompress((HERE / "keys.o.xz").read_bytes())), "windows": len(records), "by_component": by,
            "destinations": "read from #115: the key is compared as text, the call and the slot are filled and not shown to be right here", "records": records}
-    text = json.dumps(doc, indent=1) + "\n"
+    text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     if not check:
         (HERE / "placed.bin").write_bytes(placed)
         (HERE / "comparison.json").write_text(text)
     need((HERE / "placed.bin").read_bytes() == placed and (HERE / "comparison.json").read_text() == text, "the stored files are stale")
-    print("repair: %d windows compiled with their field name, all raw-equal: %s" % (len(records), json.dumps(by)))
+    print("repair: %d windows compiled with their field name, all raw-equal: %s" % (len(records), json.dumps(by, sort_keys=True)))
     if check:
         controls(image, want, made)
 
@@ -120,7 +120,7 @@ def controls(image, want, made):
             bad[i] ^= 1
             refused("a flipped byte outside the operands", {start: want[start]}, {key: (symbol, bytes(bad))})
         refused("a window moved by 16 bytes", {start + 16: want[start]}, made)
-    print("controls refused: " + json.dumps(dict(sorted(n.items()))))
+    print("controls refused: " + json.dumps(dict(sorted(n.items())), sort_keys=True))
 
 
 def rows(path):
@@ -145,7 +145,7 @@ def rows(path):
             new["boundary_basis"] = "Exact node #115 .text FDE; serde_json 1.0.154 rebuilt with the real field name, its operands placed as in #115"
             out.setdefault(shard, []).append(new)
     need(not todo, "not in the registry: " + ", ".join(todo))
-    Path(path).write_text(json.dumps(out))
+    Path(path).write_text(json.dumps(out, sort_keys=True))
     print("rows: %d in %s" % (sum(map(len, out.values())), ", ".join("%s (%d)" % (k, len(v)) for k, v in sorted(out.items()))))
 
 
