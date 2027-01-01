@@ -104,7 +104,7 @@ def main():
                     'src/node115-token-id/name-gate/Cargo.toml','--target-dir',str(out),'-j2'],env=env,check=True)
     record,dis=inspect(extract(out))
     if sys.argv[1:]==['--record']:
-        (P/'records.json').write_text(json.dumps(record,indent=2)+'\n');(P/'observations.asm').write_text(dis)
+        (P/'records.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n');(P/'observations.asm').write_text(dis)
     else:
         need(not sys.argv[1:],'no arguments required')
         need(record==json.loads((P/'records.json').read_text()),'record replay')
