@@ -20,6 +20,9 @@ def main():
 
 
 def export_snapshot(image, snapshot):
+    overlap = verify.BODIES.keys() & verify.SUPPORT.keys()
+    if overlap:
+        raise ValueError(f'export name in both BODIES and SUPPORT: {sorted(overlap)}')
     for name, bounds in {**verify.BODIES, **verify.SUPPORT}.items():
         begin, end = bounds[:2]
         fs, fe = (begin, end) if name in verify.BODIES else bounds[2:]
