@@ -18,8 +18,8 @@ WI = ROOT / 'research' / 'work-items'
 
 def main():
     fdes = set(int(r['function'], 16) for r in csv.DictReader(
-        open(WI / 'RE-002-node115-unwind-data-windows' / 'records.tsv'), delimiter='\t'))
-    rows = list(csv.reader(open(WI / 'RE-002-node115-unwind-comparison' / 'results.tsv'), delimiter='\t'))
+        open(WI / 'RE-002-node115-unwind-data-windows' / 'records.tsv'), delimiter='\t', strict=True))
+    rows = list(csv.reader(open(WI / 'RE-002-node115-unwind-comparison' / 'results.tsv'), delimiter='\t', strict=True))
     result = {int(r[0], 16): r[1] for r in rows[1:]}
     cov = json.load(open(ROOT / 'research' / 'catalogue' / 'byte-coverage.json'))
     out, have = [], Counter()
