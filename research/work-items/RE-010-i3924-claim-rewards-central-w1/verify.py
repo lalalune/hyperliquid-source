@@ -128,7 +128,7 @@ def build_variant(target_dir: Path, extra_rustflags: str = "") -> tuple[dict, st
     env["RUSTFLAGS"] = rf
     deps_dir = target_dir / "release" / "deps"
     if deps_dir.is_dir():
-        for p in deps_dir.glob("hl_re004_moves_bin*"):
+        for p in sorted(deps_dir.glob("hl_re004_moves_bin*")):
             if p.is_file():
                 p.unlink()
     cmd = [
@@ -241,7 +241,7 @@ def verify_all(write_outputs: bool) -> dict:
         (HERE / "offline.log").write_text(log_txt)
         manifest_files = sorted(
             str(p.relative_to(HERE))
-            for p in HERE.rglob("*")
+            for p in sorted(HERE.rglob("*"))
             if p.is_file() and p.name != "MANIFEST.sha256" and "target" not in p.parts
         )
         lines = [f"{sha256_hex((HERE / rel).read_bytes())}  {rel}" for rel in manifest_files]
