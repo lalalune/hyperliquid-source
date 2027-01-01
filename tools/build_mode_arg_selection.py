@@ -669,6 +669,9 @@ def generate(binary, outdir):
 
 
 def main():
+    if sys.argv[1:] not in ([], ['generate']):
+        print('usage: build_mode_arg_selection.py [generate]', file=sys.stderr)
+        return 2
     if len(sys.argv) > 1 and sys.argv[1] == 'generate':
         generate(TARGET, PACKET)
         print(f'packet written to {PACKET}')
