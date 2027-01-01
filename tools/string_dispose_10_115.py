@@ -38,6 +38,8 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read the +0x10 capacity field at native qword width."""
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Exact int only: an int subclass can lie through __and__
     # about the capacity qword the sized delete is sized by.
     if type(value) is not int:
