@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import struct
 import sys
 
@@ -46,7 +47,7 @@ def callers(t):
 
 def select(directory):
     (obj, fn), = [(o, fn) for o in map(c.Obj, sorted(directory.glob('app.app.*rcgu.o')))
-                  for fn in o.funcs if '5cycle' in fn[0] and 'drop_in_place' in fn[0]]
+                  for fn in o.funcs if re.search(r'(?<!\d)5cycle', fn[0]) and 'drop_in_place' in fn[0]]
     assert fn[4] == 0 and obj.bytes(fn[3]) == fn[1] and len(fn[1]) == END-ROOT
     return obj, fn
 
