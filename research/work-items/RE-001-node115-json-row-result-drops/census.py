@@ -213,7 +213,7 @@ def main(first, second, write):
     print(stats)
     print("duplicate CGUs, CFI, LSDA, caller and operand checks passed, shifts and one-bit mutations rejected")
     doc = dict(target_sha256=SHA, summary=stats, records=records, controls=controls)
-    for path, data in [(HERE/"bodies.bin", blob), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, data in [(HERE/"bodies.bin", blob), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             path.write_bytes(data)
         require(path.read_bytes() == data, path.name)
