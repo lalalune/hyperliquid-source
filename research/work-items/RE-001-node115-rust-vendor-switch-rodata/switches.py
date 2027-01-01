@@ -156,7 +156,7 @@ def register(results, write):
     print("node #115", scan.SHA256)
     print(stats, digest(data))
     report = (json.dumps(dict(target_sha256=scan.SHA256, builds=BUILDS, metrics=stats,
-                              sections=records), indent=1)+"\n").encode()
+                              sections=records), indent=1, sort_keys=True)+"\n").encode()
     index = json.loads((ROOT / INDEX).read_bytes(), object_pairs_hook=bp.unique_object)
     require(index["targets"]["node115"]["sha256"] == scan.SHA256, "target")
     shards = {}
@@ -172,10 +172,10 @@ def register(results, write):
         (ROOT / REPORT).write_bytes(report)
         index["evidence_sha256"].update({SOURCE:digest(data), REPORT:digest(report)})
         for path, shard in sorted(shards.items()):
-            (ROOT / path).write_text(json.dumps(shard, separators=(",", ":"))+"\n")
+            (ROOT / path).write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True)+"\n")
             if path not in index.setdefault("shards", []):
                 index["shards"].append(path)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2)+"\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2, sort_keys=True)+"\n")
     require((ROOT / SOURCE).read_bytes() == data and (ROOT / REPORT).read_bytes() == report
             and all(bp.load_registry(ROOT, path) == shard and path in index["shards"]
                     for path, shard in shards.items()), "replay")
