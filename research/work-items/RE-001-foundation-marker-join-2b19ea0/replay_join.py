@@ -29,9 +29,14 @@ SLOTS = [
 
 
 def task_table(t, obj, key):
-    j, = [j for j, fields in obj.relocs.items()
-          if obj.sections[j].name.startswith('.data.rel.ro.') and 0 in fields
-          and symbol(obj, fields[0][1]) == key]
+    matches = [j for j, fields in obj.relocs.items()
+               if obj.sections[j].name.startswith('.data.rel.ro.')
+               and 0 in fields and symbol(obj, fields[0][1]) == key]
+    if len(matches) != 1:
+        raise AssertionError(
+            f"expected exactly one .data.rel.ro section for {key}, "
+            f"found {len(matches)}: {matches}")
+    j = matches[0]
     data = obj.bytes(j)
     assert len(data) == 80 and data[56:] == t.read(TABLE+56, 24) == struct.pack('<3Q', 88, 32, 48)
     assert sorted(obj.relocs[j]) == list(range(0, 56, 8))
