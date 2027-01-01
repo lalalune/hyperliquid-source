@@ -455,6 +455,16 @@ class XXH3State:
         self._check_live()
         if data is None:
             return 0
+        # Snapshot/validate before any state moves: a str or list
+        # input used to raise only at the buffer assignment, after
+        # total_len had already grown, corrupting every later digest.
+        if type(data) in (bytes, bytearray):
+            data = bytes(data)
+        elif type(data) is memoryview and data.ndim == 1 \
+                and data.c_contiguous and data.itemsize == 1:
+            data = data.tobytes()
+        else:
+            raise ValueError('update input must be a contiguous byte buffer')
         secret = self.secret()
         n = len(data)
         self.total_len += n
