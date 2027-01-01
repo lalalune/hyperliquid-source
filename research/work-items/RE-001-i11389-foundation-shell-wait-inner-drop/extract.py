@@ -39,7 +39,7 @@ def main(target_dir):
         raise SystemExit('expected exactly one definition, found %d' % len(hits))
     obj, name, body, rels = hits[0]
     (HERE / 'bodies.bin').write_bytes(body)
-    (HERE / 'probe.json').write_text(json.dumps(dict(functions=[dict(symbol=name, object=obj, offset=0, length=len(body), relocations=rels)]), indent=1) + '\n')
+    (HERE / 'probe.json').write_text(json.dumps(dict(functions=[dict(symbol=name, object=obj, offset=0, length=len(body), relocations=rels)]), indent=1, sort_keys=True) + '\n')
     print('%s %s %d B relocations %s' % (obj, name, len(body), [(r['offset'], r['type'], r['symbol'], r['addend']) for r in rels]))
     print('bodies.bin', body.hex())
 
