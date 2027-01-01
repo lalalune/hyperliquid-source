@@ -190,6 +190,8 @@ def _slot(obj, name):
 
 def fallback_decision(lock_slot_null, lock_flag_set):
     """Fallback throws: 1 for a null slot, 0x23 for a set flag, else None."""
+    if type(lock_flag_set) is not bool:
+        raise TypeError('flag field is not an exact boolean')
     # The null test is a pointer comparison and the flag a byte:
     # only exact bools spell them. The flag is read only on the
     # non-null arm, so it is validated only there.
