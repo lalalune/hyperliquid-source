@@ -96,7 +96,7 @@ def run():
         exe=tmp/'tests'
         subprocess.run(['rustc','+1.95.0','--edition=2024','--test','-Copt-level=3','-Coverflow-checks=yes',str(P/'probe.rs'),'-o',str(exe)],check=True)
         subprocess.run([str(exe)],check=True)
-    result=json.loads(json.dumps(results[0]))
+    result=json.loads(json.dumps(results[0], sort_keys=True))
     assert result==json.loads((P/'observations.json').read_text())
-    print(json.dumps({'status':'pass','target':SHA,'functions':2,'bytes':446,'mutations':446,'fresh_builds':2}))
+    print(json.dumps({'status':'pass','target':SHA,'functions':2,'bytes':446,'mutations':446,'fresh_builds':2}, sort_keys=True))
 if __name__=='__main__':run()
