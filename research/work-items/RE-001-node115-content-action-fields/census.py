@@ -310,6 +310,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         a, end = r["start"], r["end"]
+        if end <= a:
+            raise ValueError("inverted window")
         windows.append(dict(
             id=WINDOW_PREFIX + f"{a:x}", label=("serde_core " if "11collect_seq" in r["symbol"] else "serde ") + "1.0.229 " + CASES[a][-1],
             component="action-wire", dependency="vendored-crates",
