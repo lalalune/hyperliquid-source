@@ -32,6 +32,8 @@ WINDOWS = [
 
 def main():
     for name, start, stop in WINDOWS:
+        if os.path.basename(name) != name:
+            raise ValueError("excerpt name must be a plain file name: %r" % name)
         out = subprocess.run(
             ["objdump", "-d", "--start-address=" + start,
              "--stop-address=" + stop, BIN],
