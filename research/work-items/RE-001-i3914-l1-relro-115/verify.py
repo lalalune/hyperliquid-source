@@ -244,7 +244,7 @@ def outputs(image, obj):
     keys = compare_words(image, rel, sites)
     record = dict(issue=3914, target_sha256=SHA, probe_sha256=digest(probe),
                   objects=methods, tables=tables, keys=keys)
-    return {"probe.bin": probe, "records.json": (json.dumps(record, indent=2)+"\n").encode()}
+    return {"probe.bin": probe, "records.json": (json.dumps(record, indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
