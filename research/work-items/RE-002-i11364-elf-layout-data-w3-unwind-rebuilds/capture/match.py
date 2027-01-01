@@ -33,8 +33,8 @@ def match(cap, name, packet, out):
     res = m.add_objects(name, blobs)
     doc = dict(res, packet=packet, found=len(m.rows), seconds=round(time.time() - t0), records=[m.rows[s] for s in sorted(m.rows)])
     if m.rows:
-        (out / (X.extract.slug(name) + '.json')).write_text(json.dumps(doc) + '\n')
+        (out / (X.extract.slug(name) + '.json')).write_text(json.dumps(doc, sort_keys=True) + '\n')
     return doc
 if __name__ == '__main__':
     d = match(*sys.argv[1:5])
-    print(json.dumps({k: v for k, v in d.items() if k != 'records'}))
+    print(json.dumps({k: v for k, v in d.items() if k != 'records'}, sort_keys=True))
