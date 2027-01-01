@@ -148,7 +148,7 @@ def compare(t, target, frames, directory, previous):
         raise AssertionError('undetected operand change')
     doc = dict(target_sha256=census.SHA, windows_total=1, bytes_total=len(body),
                raw_equal_bytes=status['raw_equal_bytes'], windows=[checks[VA]], control=checks[CONTROL])
-    return body, json.dumps(doc, indent=2).encode()+b'\n'
+    return body, json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n'
 
 
 if __name__ == '__main__':
