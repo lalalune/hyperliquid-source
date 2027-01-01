@@ -76,6 +76,8 @@ def names(t, obj, sym):
 
 
 def fields(fn):
+    if any(x < 0 for x, k, _, d in fn[2]):
+        raise ValueError('negative field offset')
     return [dict(offset=x, width=4, kind=k, addend=d) for x, k, _, d in fn[2]]
 
 
