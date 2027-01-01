@@ -91,7 +91,7 @@ def proposal(im, fdes, rows):
     summary = dict(target_sha256=own.SHA, revision=REV, catalogue_sha256=digest,
                    distinct_shapes=len(shapes), proposed=len(lines)-1, open_frontier=len(all_open),
                    components=stats)
-    return {'members.tsv': '\n'.join(lines)+'\n', 'summary.json': json.dumps(summary, indent=2)+'\n'}
+    return {'members.tsv': '\n'.join(lines)+'\n', 'summary.json': json.dumps(summary, indent=2, sort_keys=True)+'\n'}
 
 
 if __name__ == '__main__':
