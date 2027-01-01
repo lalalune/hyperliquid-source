@@ -126,7 +126,7 @@ def compile_records():
                     if obj.section(idx) == body and [r[:3] for r in sorted(obj.rel[idx])] == want]
             check(hits and all(h == hits[0] for h in hits), f"compiled function for {start:#x}")
             rows.append(dict(start=hex(start), size=len(body), build=build, **hits[0]))
-    return json.loads(json.dumps(rows))
+    return json.loads(json.dumps(rows, sort_keys=True))
 
 
 def linked_program(row):
@@ -228,7 +228,7 @@ def main():
         rows = compile_records()
         if args.write:
             path.write_text(json.dumps(dict(target_sha256="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-                                            windows=rows), indent=1) + "\n")
+                                            windows=rows), indent=1, sort_keys=True) + "\n")
         check(json.loads(path.read_bytes())["windows"] == rows, "rebuild differs from records.json")
     rows, records = json.loads(path.read_bytes())["windows"], Records()
     for row in rows:
@@ -238,7 +238,7 @@ def main():
         check(all(result.values()), row["start"])
     print(f"PASS {len(rows)} windows, {sum(r['size'] for r in rows)} code bytes,",
           f"{sum(len(linked_program(r)) for r in rows)} program bytes, {sum(len(r['lsda']) // 2 for r in rows)} LSDA bytes;",
-          "rejected", json.dumps(records.controls(rows)))
+          "rejected", json.dumps(records.controls(rows), sort_keys=True))
 
 
 if __name__ == "__main__":
