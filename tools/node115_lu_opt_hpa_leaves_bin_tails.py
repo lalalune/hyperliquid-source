@@ -16,6 +16,28 @@ directories) overrides the prior-record scan roots; without it the
 verifier scans the merged tree plus packets #183-#263 worktrees.
 """
 
+
+def _strict_manifest_path(base, rel):
+    """Resolve a MANIFEST entry under base, refusing escapes from the repo.
+
+    os.path.join silently discards base for an absolute entry, and
+    normpath(join(base, rel)) happily collapses ".." components past
+    the packet and the repo root, so a MANIFEST line naming an
+    absolute path or ../../../../etc/passwd hash-verifies that outside
+    file instead of a packet/repo file. Entries may reach the repo
+    root three parents above the packet (../../../tools/..., the
+    recorded manifest shape) but no further, and never be absolute.
+    """
+    if os.path.isabs(rel):
+        raise ValueError("MANIFEST entry is absolute: %r" % (rel,))
+    base_abs = os.path.abspath(base)
+    root = os.path.normpath(os.path.join(base_abs, "..", "..", ".."))
+    full = os.path.normpath(os.path.join(base_abs, rel))
+    if os.path.commonpath([full, root]) != root:
+        raise ValueError("MANIFEST entry escapes the repo: %r" % (rel,))
+    return full
+
+
 import hashlib
 import json
 import os
@@ -379,7 +401,7 @@ def main():
     for line in man:
         h, path = line.split(None, 1)
         path = path.strip()
-        full = os.path.normpath(os.path.join(packet_dir, path))
+        full = _strict_manifest_path(packet_dir, path)
         check(os.path.exists(full), "MANIFEST missing file %s" % path)
         if os.path.exists(full):
             got = hashlib.sha256(open(full, "rb").read()).hexdigest()
