@@ -59,6 +59,8 @@ WINDOWS = [
 
 
 def main():
+    if not WINDOWS:
+        raise ValueError("no excerpt windows configured")
     for name, start, stop in WINDOWS:
         text = subprocess.run(
             ["objdump", "-d", "--start-address=%#x" % start,
