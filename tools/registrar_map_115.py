@@ -149,9 +149,9 @@ class Memory:
         addr = _addr(addr)
         size = _size(size, "free size")
         if addr not in self.cells:
-            raise AssertionError("free of unknown address %#x" % addr)
+            raise ValueError("free of unknown address %#x" % addr)
         if self.cells[addr] != size:
-            raise AssertionError(
+            raise ValueError(
                 "free size mismatch at %#x: got %d, expected %d"
                 % (addr, size, self.cells[addr]))
         del self.cells[addr]
