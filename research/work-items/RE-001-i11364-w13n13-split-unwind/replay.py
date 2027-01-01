@@ -37,7 +37,7 @@ def main():
     results=[]
     for variant in ('split','round'):
         folder=out/variant; folder.mkdir(exist_ok=True)
-        for old in folder.glob('*.o'): old.unlink()
+        for old in sorted(folder.glob('*.o')): old.unlink()
         source=ROOT/'research/work-items/RE-009-node115-abci-history-split-off/probe'/ (variant+'.rs')
         subprocess.run(['rustc','+1.95.0','--edition=2024','-Copt-level=3',
                         '-Coverflow-checks=yes','-Awarnings','-Ccodegen-units=16',
