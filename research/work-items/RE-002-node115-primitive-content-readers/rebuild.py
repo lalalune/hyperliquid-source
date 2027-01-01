@@ -230,7 +230,7 @@ def generate(base,objects):
     print("2 previous HSE2 rows, 372 to 374 of 394 raw, 374/374 literals, 5 unresolved fields")
     print("3 direct incoming calls, 4 displacement-only peers, two borrowed aliases rejected")
     print("Rejected 374 corruptions, 5 missing operands, 5 reference changes and 4 shifted starts")
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),
             "bodies.bin":produced}
 
 
