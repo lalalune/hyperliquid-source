@@ -59,7 +59,7 @@ def extract():
     for folder in sorted((ROOT / 'work/l1s-objects').iterdir()):
         rows = ex.records([p.read_bytes() for p in sorted(folder.iterdir())], wanted, target)
         if rows:
-            (R.EXTRACT / f'{folder.name}.json').write_text(json.dumps(dict(harness=folder.name, records=[rows[s] for s in sorted(rows)])) + '\n')
+            (R.EXTRACT / f'{folder.name}.json').write_text(json.dumps(dict(harness=folder.name, records=[rows[s] for s in sorted(rows)]), sort_keys=True) + '\n')
             for ident in {r['record'] for r in rows.values()}:
                 wanted[ident] = [s for s in wanted[ident] if s not in rows]
         print(folder.name, len(rows), ' '.join(hex(s) for s in sorted(rows)), flush=True)
