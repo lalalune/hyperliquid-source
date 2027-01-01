@@ -162,6 +162,8 @@ def _field(obj, name):
 
 
 def _i64(value):
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
     value &= U64
     return value - (1 << 64) if value >= (1 << 63) else value
 
