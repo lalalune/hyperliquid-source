@@ -335,7 +335,7 @@ def main():
     with open(os.path.join(a.outdir, "verification.json"), "w", newline="\n") as f:
         json.dump(res, f, indent=1, sort_keys=True)
         f.write("\n")
-    print(json.dumps(res["totals"]), json.dumps(res["controls"]))
+    print(json.dumps(res["totals"], sort_keys=True), json.dumps(res["controls"], sort_keys=True))
     sys.exit(1 if bad else 0)
 
 
