@@ -225,7 +225,7 @@ def run(out):
     out.mkdir(parents=True, exist_ok=True)
     for name, body in [("unlinked.bin", before), ("linked.bin", after)]:
         (out / name).write_bytes(body)
-    (out / "comparison.json").write_text(json.dumps(report, indent=2)+"\n")
+    (out / "comparison.json").write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
