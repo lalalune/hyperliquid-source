@@ -1197,7 +1197,7 @@ def expect(kind, case, items, words, bad=None):
 def norm_log(log, items_n):
     out = []
     for ev in log:
-        if ev[0] in ('key', 'val') and isinstance(ev[2], int):
+        if ev[0] in ('key', 'val') and (isinstance(ev[2], int) and not isinstance(ev[2], bool)):
             out.append((ev[0], ev[1], ev[2]))
         else:
             out.append(ev)
