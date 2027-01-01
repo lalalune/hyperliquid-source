@@ -383,6 +383,31 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x9F == 0x92 and window[pos + 1] & 0x87 == 0x86 and window[pos + 2] == 0x40 and window[pos + 3] == 0x27 and window[pos + 4] >> 6 == 3:
+        # AVX512DQ vptestnmq (EVEX.512.F3.0F38.W1 27 /r),
+        # register-source form, first source zmm16-31,
+        # k destination: dest k0-k7 in ModRM reg
+        # (EVEX.R and EVEX.R' set, no extension), first
+        # source in EVEX.vvvv inverted low bits plus
+        # EVEX.V' clear giving +16 (hence above 15),
+        # second source r/m zmm0-31 via inverted EVEX.X
+        # (+16) and EVEX.B (+8), m-mmmm=10, pp=F3
+        # (10), W=1, U=1, EVEX.512 (L'L=10), b=0,
+        # aaa=0 (no writemask), z=0 (P2 == 0x40), mod
+        # == 3, no imm8 (size 6), reserved P0 bits 0.
+        # First source 0-15 (V' set), writemask aaa!=0,
+        # memory form, z/b set, L'L!=10, W/U/pp/mm or
+        # opcode mismatch, R/R' cleared, legacy/REX
+        # before EVEX fall through. Width 64, cc packs
+        # first source register.
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1] >> 3) & 15) | 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        return finish("vptestnmq", ("k", reg), ("x", rm | evex_x | evex_b), 64, cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -798,7 +823,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -892,7 +917,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1457,6 +1482,36 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vptestnmq":
+            # AVX512DQ packed qword AND-zero test into
+            # k (EVEX.512.F3.0F38.W1 27 /r), register
+            # source form first source zmm16-31 (row.cc
+            # packs first source, width 64, aaa=0 no
+            # writemask, z=0, b=0, EVEX.512). Dest k
+            # bit i (i in 0..7) is 1 exactly when the
+            # AND of qword lane i of first source
+            # zmm[row.cc] and second source row.b is
+            # zero (NAND per qword); bits above 7 zero,
+            # no merging of old dest. Sources read
+            # before dest write. Vector file widened
+            # to 32, zmm file present (seeded from xmm
+            # low 128 when newly created), k file
+            # present.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            if not hasattr(self, "zmm"):
+                self.zmm = [v & ((1 << 128) - 1) for v in self.xmm]
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            src1 = self.zmm[row.cc & 31]
+            src2 = self.zmm[row.b[1]]
+            result = 0
+            for i in range(8):
+                if not ((src1 >> (64 * i)) & (src2 >> (64 * i)) & 0xFFFFFFFFFFFFFFFF):
+                    result |= 1 << i
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
