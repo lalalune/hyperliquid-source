@@ -32,7 +32,7 @@ def baseline():
         (base / "research").symlink_to(ROOT / "research", target_is_directory=True)
         src = base / "src"
         src.mkdir()
-        for crate in (ROOT / "src").iterdir():
+        for crate in sorted((ROOT / "src").iterdir()):
             if crate.name != "hl-node":
                 (src / crate.name).symlink_to(crate)
         node = src / "hl-node"
