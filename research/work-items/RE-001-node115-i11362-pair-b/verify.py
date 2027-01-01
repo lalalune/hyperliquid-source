@@ -36,7 +36,7 @@ groups = {
 }
 outer, fields, expected = map(set, zip(*groups.values()))
 with (prior / "payload-evidence.tsv").open() as f:
-    rows = {r["type"]: r for r in csv.DictReader(f, delimiter="\t")}
+    rows = {r["type"]: r for r in csv.DictReader(f, delimiter="\t", strict=True)}
 callers = lambda name: set(int(a, 16) for a in rows[name]["direct_callers_of_decoders"].split())
 roots = callers(wrapper)
 assert len(roots) == 13 and callers(vote) == roots | outer
@@ -46,7 +46,7 @@ arms = {45: (vote, keys, 0x46cc8b0), 83: (wrapper, ["action"], 0x421cde0)}
 focus = groups.keys() | fields | expected
 starts = focus | roots | outer | {writer, 0x46cc8b0, 0x421cde0}
 with gzip.open(prior / "owners.tsv.gz", "rt") as f:
-    old = {int(r[0], 16): r for r in csv.reader(f, delimiter="\t")
+    old = {int(r[0], 16): r for r in csv.reader(f, delimiter="\t", strict=True)
            if r[0].startswith("0x") and int(r[0], 16) in starts}
 
 # Resolve only the requested FDEs. Header entries are data-relative, FDE PCs PC-relative.
