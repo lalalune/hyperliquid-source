@@ -228,7 +228,7 @@ def main():
                   comparison=result, bindings=[dict(**r, target_va=PINS[r['offset']][2],
                   got_pointee=PINS[r['offset']][3]) for r in rows], negative_controls=27,
                   clean_builds=2, new_windows=0, identity_gate=False)
-    serialized = json.dumps(report, indent=2) + "\n"
+    serialized = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if args.write:
         (HERE / "comparison.json").write_text(serialized)
     else:
