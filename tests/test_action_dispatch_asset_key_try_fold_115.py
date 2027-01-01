@@ -64,7 +64,7 @@ class AssetKeyTryFold(unittest.TestCase):
         self.assertNotEqual(v.place(self.frames, names, stubs, start, v.TIMED, row), self.frames.read(start, 444))
 
     def test_registered_windows(self):
-        paths = [ROOT / "research/byte-windows.json", *(ROOT / "research/byte-windows").glob("*.json")]
+        paths = [ROOT / "research/byte-windows.json", *sorted((ROOT / "research/byte-windows").glob("*.json"))]
         shard = [w for p in paths for w in json.loads(p.read_text())["windows"]]
         self.assertLessEqual({(r["start"], r["end"]) for r in self.records}, {(w["start"], w["end"]) for w in shard})
 
