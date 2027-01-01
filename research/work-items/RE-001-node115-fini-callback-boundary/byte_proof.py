@@ -80,6 +80,6 @@ def main():
         else:raise AssertionError('missed mutation '+label)
     assert derive(data)==observed
     result={'target':str(TARGET),'sha256':SHA,'observation':observed,'controls':controls,'identical_input_equal':True,'target_executed':False}
-    Path(__file__).with_name('byte-proof.json').write_text(json.dumps(result,indent=2)+'\n')
-    print(json.dumps(result,indent=2))
+    Path(__file__).with_name('byte-proof.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
+    print(json.dumps(result,indent=2, sort_keys=True))
 if __name__=='__main__':main()
