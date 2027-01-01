@@ -1,3 +1,22 @@
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 from varint_size_state_115 import *
 import capstone
 blob=TARGET.read_bytes();assert len(blob)==105896032 and hashlib.sha256(blob).hexdigest()==SHA
@@ -19,7 +38,7 @@ for which,(a,b,width,abi) in enumerate(SITES):
    for flag in [0,1,2,128,255] if abi=='direct-rcx' else [0]:
     result,trace=evaluate(image,which,value,count,flag);assert result==model(value,count),(which,value,count,flag,result);seen.update(trace);logical.add((width,value,count));inputs.append(f'{which}\t{value}\t{count}\t{flag}\n');outputs.append(result+'\n')
  parts.append(len(inputs)-before)
-assert seen=={int(x['va'],16) for o in owners for x in o['instructions']} - {b-6 for a,b,w,abi in SITES}
+assert seen=={_strict_int_base16(x['va']) for o in owners for x in o['instructions']} - {b-6 for a,b,w,abi in SITES}
 controls=[]
 for name,va,new,args in [('u64-threshold',0x29360e4,252,(0,251,0,0)),('inline-u32-precommit',0x582210d,2,(1,251,cpu.U64-1,0)),('indirect-u32-threshold',0x5822169,252,(2,251,0,0)),('u64-overflow',0x58228e4,0xf8,(3,1<<32,cpu.U64-8,0)),('u64-sibling-precommit',0x5822bcf+3,0xfe,(4,251,cpu.U64-2,0))]:
  private=bytearray(blob);off=image.file_offset(va);old=private[off];private[off]=new;original,_=evaluate(image,*args);changed,_=evaluate(cpu.Image(bytes(private)),*args);assert changed!=original,(name,original,changed)
