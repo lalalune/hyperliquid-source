@@ -23,7 +23,7 @@ def build_delta(records,bodies_sha,census_sha):
     src,ev=prefix+'bodies.bin',prefix+'census.json'
     windows=[]
     for j,(a,r) in enumerate(zip(ROWS,records,strict=True)):
-        assert a==r['start'] and r['end']-a==(179,448)[j]
+        assert a==r['start'] and r['end']-a==(179,448)[j] and r['source_offset']>=0
         windows.append(dict(id=WINDOW_PREFIX+f'{a:x}',component='consensus',target='node115',
             label=f'Consensus replay {ROWS[a][0]} writer ({a:#x})',start=a,end=r['end'],
             target_body_sha256=r['target_body_sha256'],source_kind='first-party clean-room rebuild',
