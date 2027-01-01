@@ -83,6 +83,8 @@ def extract_from_rcgu(obj_path: Path) -> dict[str, tuple[bytes, list[dict]]]:
     relas: dict[int, list[dict]] = {}
     for nm, st, fo, sz, lk, inf, es in shs:
         if st == 4:
+            if es == 0:
+                raise ValueError(f"rela section {nm} has zero entry size")
             rs = []
             for pp in range(fo, fo + sz, es):
                 ro, ri, ra = struct.unpack_from("<QQq", ob, pp)
