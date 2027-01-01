@@ -140,11 +140,11 @@ class Wave20RmpSerdeB115(unittest.TestCase):
             self.assertNotIn('unsafe ', src)
 
     def _verify_mutated(self, mutate_doc, bodies=None):
-        doc = json.loads(json.dumps(self.doc))
+        doc = json.loads(json.dumps(self.doc, sort_keys=True))
         mutate_doc(doc)
         with tempfile.TemporaryDirectory() as td:
             wpath = Path(td) / 'windows.json'
-            wpath.write_text(json.dumps(doc))
+            wpath.write_text(json.dumps(doc, sort_keys=True))
             bpath = None
             if bodies is not None:
                 bpath = Path(td) / 'bodies.bin'
