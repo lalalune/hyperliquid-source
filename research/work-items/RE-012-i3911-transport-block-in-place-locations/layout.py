@@ -124,7 +124,7 @@ def tree(ROOT, top, copies, edits=None):
 
     def copy(rel):
         (top / rel).mkdir(parents=True, exist_ok=True)
-        for entry in os.scandir(ROOT / rel):
+        for entry in sorted(os.scandir(ROOT / rel), key=lambda entry: entry.name):
             here = rel / entry.name
             if entry.is_dir(follow_symlinks=False) and entry.name not in ('vendor', 'target'):
                 copy(here)
@@ -135,7 +135,7 @@ def tree(ROOT, top, copies, edits=None):
 
     (top / items).mkdir(parents=True)
     (top / 'src').mkdir()
-    for entry in os.scandir(ROOT / 'src'):
+    for entry in sorted(os.scandir(ROOT / 'src'), key=lambda entry: entry.name):
         if Path('src') / entry.name not in real:
             (top / 'src' / entry.name).symlink_to(ROOT / 'src' / entry.name)
     for rel in real:
