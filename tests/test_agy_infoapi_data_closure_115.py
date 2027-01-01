@@ -25,7 +25,7 @@ class AgyInfoApiDataClosure115Tests(unittest.TestCase):
         for want, name in rows:
             got = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
             self.assertEqual(got, want, f"digest mismatch for {name}")
-        files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+        files = {p.relative_to(PACKET).as_posix() for p in sorted(PACKET.rglob("*")) if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
 
     def test_shard_schema_and_counts(self):
