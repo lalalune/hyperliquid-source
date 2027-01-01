@@ -78,6 +78,8 @@ def sha256_file(path):
 
 
 def call_sites(data, target):
+    if len(data) < TEXT_OFF + TEXT_SIZE:
+        raise ValueError('truncated capture: .text segment incomplete')
     seg = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     sites = set()
     i = 0
