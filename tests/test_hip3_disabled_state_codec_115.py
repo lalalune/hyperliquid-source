@@ -27,7 +27,7 @@ def packet_files():
         if p.name == '__pycache__' or p.name == 'MANIFEST.sha256':
             continue
         if p.is_dir():
-            inside = {q.name for q in p.iterdir()} - {'__pycache__', 'MANIFEST.sha256'}
+            inside = {q.name for q in sorted(p.iterdir())} - {'__pycache__', 'MANIFEST.sha256'}
             if inside not in ({'README.md', 'offline.txt', 'probe.rs', 'replay.py'}, {'README.md', 'offline.txt', 'replay.py'}):
                 raise AssertionError('%s is not a complete nested packet: %s' % (p.name, sorted(inside)))
             continue
