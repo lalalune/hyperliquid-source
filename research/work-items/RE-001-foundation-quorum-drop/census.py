@@ -202,7 +202,7 @@ def main():
                             relocations=rels, references=refs, cfi=cfi, lsda=lsda, comparison=stats))
         bodies += code
     assert records[0]["source_body_sha256"] != records[1]["source_body_sha256"]
-    info = json.dumps(dict(target_sha256=SHA, records=records), indent=2)+"\n"
+    info = json.dumps(dict(target_sha256=SHA, records=records), indent=2, sort_keys=True)+"\n"
     for name, data in [("census.json", info.encode()), ("bodies.bin", bodies)]:
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(data)
