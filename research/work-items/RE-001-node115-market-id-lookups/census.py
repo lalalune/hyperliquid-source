@@ -90,7 +90,7 @@ def check():
     target = unwind.Image(t.b, unwind.TARGET_NAMES)
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     with (ITEMS / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as file:
-        rows = list(csv.reader(file, delimiter="\t"))
+        rows = list(csv.reader(file, delimiter="\t", strict=True))
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         src = HERE / "lookup.rs"
         data = []
