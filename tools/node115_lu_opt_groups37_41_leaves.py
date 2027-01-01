@@ -16,6 +16,28 @@ Group 36 (opt/tcache) is explicitly NOT claimed here: packet #261
 question wrongly named as the next group. The verifier fails if any claimed
 window overlaps that window.
 """
+
+
+def _strict_manifest_path(base, rel):
+    """Resolve a MANIFEST entry under base, refusing escapes from the repo.
+
+    os.path.join silently discards base for an absolute entry, and
+    normpath(join(base, rel)) happily collapses ".." components past
+    the packet and the repo root, so a MANIFEST line naming an
+    absolute path or ../../../../etc/passwd hash-verifies that outside
+    file instead of a packet/repo file. Entries may reach the repo
+    root three parents above the packet (../../../tools/..., the
+    recorded manifest shape) but no further, and never be absolute.
+    """
+    if os.path.isabs(rel):
+        raise ValueError("MANIFEST entry is absolute: %r" % (rel,))
+    base_abs = os.path.abspath(base)
+    root = os.path.normpath(os.path.join(base_abs, "..", "..", ".."))
+    full = os.path.normpath(os.path.join(base_abs, rel))
+    if os.path.commonpath([full, root]) != root:
+        raise ValueError("MANIFEST entry escapes the repo: %r" % (rel,))
+    return full
+
 import glob
 import hashlib
 import json
@@ -414,7 +436,7 @@ def main():
         man = [l.split() for l in f if l.strip()]
     ok(len(man) == 15, "MANIFEST entries %d != 15" % len(man))
     for h, relpath in man:
-        p = os.path.normpath(os.path.join(PACKET, relpath))
+        p = _strict_manifest_path(PACKET, relpath)
         with open(p, "rb") as f:
             ok(hashlib.sha256(f.read()).hexdigest() == h,
                "MANIFEST hash mismatch for %s" % relpath)
