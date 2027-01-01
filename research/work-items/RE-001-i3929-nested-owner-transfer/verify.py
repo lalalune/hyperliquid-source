@@ -129,7 +129,9 @@ funcs = {stable(k): (b, [dict(f, symbol=stable(f["symbol"])) for f in fields])
          for k, (b, fields) in funcs.items()}
 name, = funcs
 def code(addr):
-    return {i.address-addr:i for i in decoder.disasm(data(addr),addr)}
+    insns = list(decoder.disasm(data(addr), addr))
+    check(len({i.address for i in insns}) == len(insns), "duplicate instruction address")
+    return {i.address-addr:i for i in insns}
 rows = [
     (0x5a4a380,[0x5a4a630,0x5a41000,0x5a41000,0x5a44990,0x63f0a50],[
         (0x5a49ed0,114),(0x5a49fd0,169),(0x5a82670,6871),(0x5a82670,9200),
