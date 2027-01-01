@@ -148,7 +148,7 @@ class VaultsRmpSerializersWave1Tests(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
         ) as tf_base:
-            json.dump(base_scoped, tf_base)
+            json.dump(base_scoped, tf_base, sort_keys=True)
             tf_base.flush()
             base_cov = bp.load_coverage(ROOT, str(Path(tf_base.name).relative_to(ROOT)), comps)
         base_vaults = base_cov["components"]["vaults"]
@@ -160,7 +160,7 @@ class VaultsRmpSerializersWave1Tests(unittest.TestCase):
             )
             return
 
-        staged = json.loads(json.dumps(base_scoped))
+        staged = json.loads(json.dumps(base_scoped, sort_keys=True))
         staged["evidence_sha256"][
             "research/work-items/RE-001-i3925-vaults-rmp-serializers-wave1/records.json"
         ] = _sha256_file(RECORDS_JSON)
@@ -172,7 +172,7 @@ class VaultsRmpSerializersWave1Tests(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
         ) as tf:
-            json.dump(staged, tf)
+            json.dump(staged, tf, sort_keys=True)
             tf.flush()
             cov = bp.load_coverage(ROOT, str(Path(tf.name).relative_to(ROOT)), comps)
             vaults_cov = cov["components"]["vaults"]
