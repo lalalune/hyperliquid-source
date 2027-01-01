@@ -200,7 +200,7 @@ def main():
                 data += body
             blob.write_bytes(data)
             doc = {'target_sha256': NODE_SHA, 'windows': rows, 'callees': callees(target, defined, rows)}
-            path.write_text(json.dumps(doc, indent=1) + '\n')
+            path.write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
         doc = json.loads(path.read_text())
         for w in doc['windows']:
             _, body, relocations = found[w['start']]
