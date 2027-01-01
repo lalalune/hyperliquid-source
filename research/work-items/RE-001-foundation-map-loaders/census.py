@@ -183,7 +183,7 @@ def main(root):
         row.update(source_offset=0, callers=sites)
         records.append(row)
     doc = dict(target_sha256=v.SHA, records=records, objects=hashes, peers=peers, controls=controls)
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', blob)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
