@@ -657,7 +657,7 @@ def replacement_release(old_word):
     if type(old_word) is not int:
         raise ValueError('replacement_release requires exact int old_word')
     """Zero test after the selected 64-bit LEA doubles the old first word."""
-    if not isinstance(old_word, int) or not 0 <= old_word < (1 << 64):
+    if not (isinstance(old_word, int) and not isinstance(old_word, bool)) or not 0 <= old_word < (1 << 64):
         raise ValueError('invalid synthetic 64-bit word')
     return ((old_word * 2) & ((1 << 64) - 1)) != 0
 
@@ -666,7 +666,7 @@ def map_update_model(pairs, key, length):
     if type(pairs) not in (list, tuple) or type(key) is not int or type(length) is not int:
         raise ValueError('map_update_model requires exact list/tuple pairs and exact int key/length')
     """Finite ordered-map model for the selected replace or new-key handoff."""
-    if not 0 <= key <= 3 or not isinstance(length, int) or not 0 <= length < (1 << 63):
+    if not 0 <= key <= 3 or not (isinstance(length, int) and not isinstance(length, bool)) or not 0 <= length < (1 << 63):
         raise ValueError('invalid synthetic key or value length')
     keys = [k for k, _ in pairs]
     if keys != sorted(set(keys)) or any(not 0 <= k <= 3 for k in keys):
@@ -723,7 +723,7 @@ def handoff_model(current_word, returned_word):
     if type(current_word) is not int or type(returned_word) is not int:
         raise ValueError('handoff_model requires exact int current_word/returned_word')
     """Selected normal paths after the state-handoff input helper returns."""
-    if any(not isinstance(v, int) or not 0 <= v < (1 << 64)
+    if any(not (isinstance(v, int) and not isinstance(v, bool)) or not 0 <= v < (1 << 64)
            for v in (current_word, returned_word)):
         raise ValueError('invalid synthetic state word')
     missing = 1 << 63
@@ -739,9 +739,9 @@ def consumer_model(tag, flag, fail_a=False, fail_b=False, zero_result=False):
     if type(tag) is not int or type(flag) is not int or type(fail_a) is not bool or type(fail_b) is not bool or type(zero_result) is not bool:
         raise ValueError('consumer_model requires exact int tag/flag and exact bool fail_a/fail_b/zero_result')
     """Selected tag/flag flow with externally supplied comparison outcomes."""
-    if not isinstance(tag, int) or not 0 <= tag < (1 << 64):
+    if not (isinstance(tag, int) and not isinstance(tag, bool)) or not 0 <= tag < (1 << 64):
         raise ValueError('invalid synthetic state tag')
-    if not isinstance(flag, int) or not 0 <= flag <= 255:
+    if not (isinstance(flag, int) and not isinstance(flag, bool)) or not 0 <= flag <= 255:
         raise ValueError('invalid synthetic flag')
     if tag != 2:
         if tag & 0xffffffff == 3:
