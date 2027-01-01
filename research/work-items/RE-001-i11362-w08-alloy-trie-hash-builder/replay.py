@@ -158,5 +158,5 @@ def main():
         try:analyze(corrupted)
         except AssertionError as e:assert str(e)=='artifact digest mismatch'
         else:raise AssertionError('corruption accepted')
-    print(json.dumps({'result':'PASS','mode':'write' if '--write' in sys.argv else 'compare + corruption rejection','fde':result['fde'],'paths':len(result['path_references']),'calls':result['call_counts'],'callers':result['callers'],'pointers':result['pointer_references']},indent=2))
+    print(json.dumps({'result':'PASS','mode':'write' if '--write' in sys.argv else 'compare + corruption rejection','fde':result['fde'],'paths':len(result['path_references']),'calls':result['call_counts'],'callers':result['callers'],'pointers':result['pointer_references']},indent=2, sort_keys=True))
 if __name__=='__main__':main()
