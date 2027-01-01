@@ -113,7 +113,7 @@ def census(build):
                   helpers=helpers(node, build/"normal", fields))
     h = ITEMS/"RE-006-i3921-l4-snapshot-serialize/harness"
     inputs = [HERE/"build.sh", ITEMS/"RE-002-node115-rmp-collection-fields/typed.rs"]
-    inputs += sorted(p for p in h.rglob("*") if p.suffix in {".rs", ".toml", ".lock"})
+    inputs += sorted(p for p in sorted(h.rglob("*")) if p.suffix in {".rs", ".toml", ".lock"})
     inputs += [Path(m["__file__"]).resolve() for m in (prev, prev["old"], base, base["timing"], q)]
     report = dict(target_sha256=q["SHA"], records=[record],
                   sources={str(f.relative_to(ROOT)): sha(f.read_bytes()) for f in inputs},
