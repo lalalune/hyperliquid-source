@@ -53,6 +53,8 @@ class TestEvmCrate115(unittest.TestCase):
                 continue
             want, rel = line.split("  ", 1)
             got = hashlib.sha256((PACKET_DIR / rel).read_bytes()).hexdigest()
+            import pathlib
+            self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-node115-evm-crate-and-precompiles/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'evidence.json'])
             self.assertEqual(got, want, f"MANIFEST mismatch for {rel}")
 
     def test_all_9_evm_panic_locations_match_binary(self):
