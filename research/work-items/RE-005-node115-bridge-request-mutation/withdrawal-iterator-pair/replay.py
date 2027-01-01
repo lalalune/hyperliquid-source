@@ -177,4 +177,4 @@ for (name, start, size, caller, edge, edge_size), (raw, fixes) in zip(cases, bui
         inputs={p: sha((src / p).read_bytes()) for p in ("probe.rs", "policy.rs")}))
     combined += raw
 (d / "compiler.hex").write_text(combined.hex() + "\n")
-(d / "records.json").write_text(json.dumps(records, indent=2) + "\n")
+(d / "records.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
