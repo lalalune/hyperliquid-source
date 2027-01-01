@@ -44,6 +44,8 @@ class EvidenceError(ValueError):
 
 
 def _require(condition: bool, message: str) -> None:
+    if condition is not None and type(condition) is not bool:
+        raise TypeError('flag field is not an exact bool')
     if not condition:
         raise EvidenceError(message)
 
