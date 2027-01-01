@@ -174,7 +174,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
                     "-Csave-temps", "-Clinker=true"], check=True,
                    env=dict(os.environ, RUSTFLAGS="-Csymbol-mangling-version=v0", CARGO_INCREMENTAL="0",
                             CARGO_TARGET_DIR=str((p / "target").resolve())))
-    for obj in (p / "target" / triple / "release/deps").glob("app-*.app.*rcgu.o"):
+    for obj in sorted((p / "target" / triple / "release/deps").glob("app-*.app.*rcgu.o")):
         for k, (b, fields) in extract(obj, "L1Map").items():
             if len(b) != 179:
                 continue
