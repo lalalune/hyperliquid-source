@@ -67,6 +67,8 @@ def _exact_bytes(value, name):
 
 def _exact(value, name, mask):
     """Read a native field/operand at its exact integer width."""
+    if mask is not None and type(mask) is not int:
+        raise TypeError('numeric field is not an exact integer')
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value & mask
