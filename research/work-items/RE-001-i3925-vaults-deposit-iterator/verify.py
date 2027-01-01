@@ -185,7 +185,7 @@ def main():
     built = build()
     assert built == build(), "clean builds differ"
     blob, doc = packet(data, built)
-    for name, payload in [("records.json", (json.dumps(doc, indent=2)+"\n").encode()),
+    for name, payload in [("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()),
                           ("bodies.bin", blob)]:
         path = HERE / name
         if args.write:
