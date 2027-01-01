@@ -427,7 +427,7 @@ def _collect_sources(image, fde_map: dict[int, int]):
         p = ROOT / p_rel
         if not p.exists():
             continue
-        for f in p.rglob("*.rs"):
+        for f in sorted(p.rglob("*.rs")):
             if "/vendor/" in f.as_posix() or "/target/" in f.as_posix():
                 continue
             rel_f = f.relative_to(ROOT).as_posix()
