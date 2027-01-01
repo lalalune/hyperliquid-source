@@ -116,8 +116,14 @@ def build_delta(records, bodies_sha, census_sha):
     packet = "research/work-items/" + HERE.name + "/"
     src, doc = packet + "bodies.bin", packet + "census.json"
     windows = []
+    seen = set()
     for i, row in enumerate(records):
         start = row["start"]
+        # An inverted extent produced a negative source length and a
+        # repeated start produced two windows with the same id; both
+        # were written into the delta as if they were valid windows.
+        require(row["end"] > start and start not in seen, "window extent")
+        seen.add(start)
         windows.append(dict(
             id=WINDOW_PREFIX + f"{start:x}", target="node115", component="foundation",
             dependency="rust-alloc", label=f"{row['symbol']} (representative layout, {start:#x})",
