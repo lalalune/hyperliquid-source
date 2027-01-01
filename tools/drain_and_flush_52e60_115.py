@@ -73,6 +73,8 @@ def _pointer(value):
     The routine tests elements (0x5d52ed4, 0x5d52f4a) and successor
     links (0x5d53067, 0x5d531a0) as whole qwords against zero.
     """
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     if type(value) is int and value & MASK64 == 0:
         return None
     return value
