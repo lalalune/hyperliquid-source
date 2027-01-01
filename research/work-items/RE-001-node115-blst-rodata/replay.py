@@ -124,18 +124,18 @@ def main(args):
     print(len(rows), "blocks,", len(compiled), "bytes")
     print(digest(compiled), "compiled.bin")
     report = (json.dumps(dict(target_sha256=prior.TARGET, archive_sha256=prior.ARCHIVE,
-                              symbols=symbols, sections=records), indent=2)+"\n").encode()
+                              symbols=symbols, sections=records), indent=2, sort_keys=True)+"\n").encode()
     index = json.loads((ROOT / INDEX).read_bytes(), object_pairs_hook=bp.unique_object)
     require(index["targets"]["node115"]["sha256"] == prior.TARGET, "target")
     shard = dict(schema_version=1, windows=[], data_windows=rows)
     if write:
         (ROOT / SOURCE).write_bytes(compiled)
         (ROOT / REPORT).write_bytes(report)
-        (ROOT / SHARD).write_text(json.dumps(shard, indent=2)+"\n")
+        (ROOT / SHARD).write_text(json.dumps(shard, indent=2, sort_keys=True)+"\n")
         index["evidence_sha256"].update({SOURCE:digest(compiled), REPORT:digest(report)})
         if SHARD not in index.setdefault("shards", []):
             index["shards"].append(SHARD)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2)+"\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2, sort_keys=True)+"\n")
     require((ROOT / SOURCE).read_bytes() == compiled and (ROOT / REPORT).read_bytes() == report
             and bp.load_registry(ROOT, SHARD) == shard and SHARD in index["shards"], "replay")
     components = json.loads((ROOT / "research/components.json").read_bytes())["components"]
