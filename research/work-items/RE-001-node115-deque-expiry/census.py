@@ -326,6 +326,7 @@ def build_delta(records, bodies_sha, census_sha):
         if r["start"] not in REGISTER:
             continue
         check(r["relocation_qualified"], "unqualified")
+        check(all(w["start"] != r["start"] for w in windows), "duplicate window")
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
                             label="alloc VecDeque::retain_mut, " + (
                                 "408-byte rows with saturating expiry and 32-byte key collection"
