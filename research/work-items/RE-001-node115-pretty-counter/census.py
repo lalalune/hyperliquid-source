@@ -238,7 +238,7 @@ if __name__ == "__main__":
     print("generic field method",len(control[1]),sha(control[1]))
     code, doc = check(root/"a")
     require((code, doc) == check(root/"b"), "repeat comparison")
-    for name, data in [("bodies.bin",code),("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin",code),("census.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE / name
         if args.write:
             path.write_bytes(data)
