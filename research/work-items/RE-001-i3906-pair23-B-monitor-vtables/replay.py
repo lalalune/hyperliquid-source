@@ -326,7 +326,7 @@ def main():
     records = dict(target_sha256=SHA, inputs={str(p): digest(p.read_bytes()) for p in INPUTS},
                    driver_sha256=digest((HERE / "probe.rs").read_bytes()), probe=entries,
                    tables=tables, poll=poll, registered=windows, corruptions_rejected=n)
-    raw = json.dumps(records, indent=2) + "\n"
+    raw = json.dumps(records, indent=2, sort_keys=True) + "\n"
     if args.record:
         evidence.write_text(raw)
     else:
