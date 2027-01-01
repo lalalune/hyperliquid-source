@@ -316,6 +316,8 @@ def apply(options, name, value):
     accepted and ignored, enum names resolve through the enum map, and
     struct/shared-ptr entries need their custom parse function.
     """
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     found = lookup(name)
     if found is None:
         return (f"Unrecognized option: {name}", False, "unknown name")
