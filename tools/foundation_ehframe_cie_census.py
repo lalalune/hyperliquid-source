@@ -28,6 +28,17 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+
+def _exact_index(container, index):
+    # rows[True] is rows[1] and rows[-1] is the last row, so
+    # a bool or negative index reads as the row it does not
+    # spell instead of refusing like any other out-of-range
+    # index. Indexes are exact non-negative integers.
+    if type(index) is not int or index < 0:
+        raise ValueError('index is not an exact non-negative integer')
+    return container[index]
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 EVIDENCE = (ROOT / 'research' / 'work-items'
@@ -77,7 +88,7 @@ def _leb(buf, off, end, signed, what):
     while True:
         if off >= end:
             raise CheckError('truncated %s at 0x%x' % (what, start))
-        byte = buf[off]
+        byte = _exact_index(buf, off)
         off += 1
         if shift >= 64:
             raise CheckError('oversized %s at 0x%x' % (what, start))
