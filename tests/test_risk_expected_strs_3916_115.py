@@ -28,7 +28,7 @@ class RiskExpectedStrs115(unittest.TestCase):
     def test_probe_source_has_each_text(self):
         src = (PACKET / "probe-src/src/lib.rs").read_text()
         for r in json.loads((PACKET / "records.json").read_text())["records"]:
-            self.assertIn("&" + json.dumps(r["text"]) + " }", src)
+            self.assertIn("&" + json.dumps(r["text"], sort_keys=True) + " }", src)
 
     def test_owner_rule_snapshot(self):
         windows = {}
