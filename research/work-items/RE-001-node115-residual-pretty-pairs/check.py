@@ -214,7 +214,7 @@ if __name__ == '__main__':
     ap.add_argument('--register', action='store_true')
     args = ap.parse_args()
     doc, blob = check(args.root)
-    files = {P/'comparison.json': (json.dumps(doc, indent=2)+'\n').encode(), P/'bodies.bin': blob}
+    files = {P/'comparison.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode(), P/'bodies.bin': blob}
     if args.register:
         register(doc, files)
     else:
