@@ -846,6 +846,8 @@ def evaluate(image, cases, override=None, stop_on_first=False, trace=None, mut=f
 
 
 def model_controls(image, cases):
+    if image is not None and type(image) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     rows = []
     for mut in MODEL_MUTANTS:
         hit = None
