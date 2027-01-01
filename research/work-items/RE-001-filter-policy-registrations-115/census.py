@@ -211,7 +211,11 @@ def rela_dyn(data: bytes) -> dict[int, tuple[int, int, int]]:
 
 def cstr(data: bytes, va: int) -> bytes:
     # .rodata maps file offset == vaddr in this binary.
-    return data[va:va + 200].split(b"\x00")[0]
+    chunk = data[va:va + 200]
+    end = chunk.find(b"\x00")
+    if end < 0:
+        raise ValueError(f"unterminated string at {va:#x}")
+    return chunk[:end]
 
 
 def sections(data: bytes):
