@@ -16,6 +16,21 @@ Environment overrides (used by the unit tests):
     ~/workspace/hl-wt-calls*/research/work-items directory).
 """
 
+
+def _strict_expanduser(path):
+    """Expand a leading ~, refusing a path expanduser leaves unexpanded.
+
+    os.path.expanduser silently returns the path unchanged when HOME is
+    unset or the named user is unknown, so a literal "~" component is
+    then joined/globbed as a relative directory named "~" and the home
+    tree is silently never searched.
+    """
+    expanded = os.path.expanduser(path)
+    if expanded.startswith("~"):
+        raise ValueError("home path was not expanded: %r" % (path,))
+    return expanded
+
+
 import bisect
 import glob
 import hashlib
@@ -681,7 +696,7 @@ def prior_records():
             _path(d, "prior root")
     else:
         dirs = [os.path.join(ROOT, "research", "work-items")]
-        dirs += glob.glob(os.path.join(os.path.expanduser("~"), "workspace",
+        dirs += glob.glob(os.path.join(_strict_expanduser("~"), "workspace",
                                        "hl-wt-calls*", "research",
                                        "work-items"))
     found = []
@@ -826,7 +841,7 @@ def main(argv=()):
     roots = os.environ.get("HL278_PRIOR_ROOTS")
     dirs = roots.split(os.pathsep) if roots else [
         os.path.join(ROOT, "research", "work-items")] + glob.glob(
-        os.path.join(os.path.expanduser("~"), "workspace",
+        os.path.join(_strict_expanduser("~"), "workspace",
                       "hl-wt-calls*", "research", "work-items"))
     for d in dirs:
         cand = os.path.join(d, SLUG, "records.json")
