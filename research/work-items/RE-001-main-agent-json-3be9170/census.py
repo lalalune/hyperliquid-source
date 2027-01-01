@@ -37,6 +37,9 @@ class Case(NamedTuple):
 
 
 def case(name, start, end, caller, calls, reserve, slots, literals):
+    offsets = list(calls) + list(reserve) + list(slots) + list(literals) + ([0x70, 0x60] if name == 'ExtraAgent' else [])
+    if len(set(offsets)) != len(offsets):
+        raise ValueError('overlapping site offsets')
     direct = dict(zip(calls, [(0x46576f0, "serialize_entry"), (0x4713ba0, "serialize_key"),
                               (0x3ee7590, "serialize_raw")], strict=True))
     direct.update({o: (0x43bd910, "do_reserve_and_handle") for o in reserve})
