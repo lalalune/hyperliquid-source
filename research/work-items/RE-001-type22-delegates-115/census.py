@@ -91,7 +91,10 @@ def main() -> int:
                          capture_output=True, text=True, check=True).stdout
     for m in re.finditer(r"^([0-9a-f]{16})\s+[0-9a-f]{16}\s+R_X86_64_RELATIVE\s+([0-9a-f]+)",
                          out, re.M):
-        relocs[int(m.group(1), 16)] = int(m.group(2), 16)
+        offset = int(m.group(1), 16)
+        if offset in relocs:
+            raise ValueError("duplicate RELATIVE reloc offset %#x" % offset)
+        relocs[offset] = int(m.group(2), 16)
     rows = ["vtable\tslot\toffset\ttarget\tnote"]
     for slot, tgt in enumerate(vtable(0x64D39B8, 22, relocs)):
         rows.append(f"0x64d39b8\t{slot}\t{slot * 8:#x}\t{tgt if tgt is None else hex(tgt)}\t{'BBT Configurable vtable' if slot not in (12, 15) else 'slot 12 = 0x609de80 / slot 15 = GetId 0x5d32a30' if slot in (12, 15) else ''}")
