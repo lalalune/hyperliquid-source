@@ -135,7 +135,7 @@ class TestWave20SerdeCore115(unittest.TestCase):
                 shutil.copy(PACKET / f, dst / f)
             doc = json.loads((dst / 'windows.json').read_text())
             mutate(doc)
-            (dst / 'windows.json').write_text(json.dumps(doc))
+            (dst / 'windows.json').write_text(json.dumps(doc, sort_keys=True))
             here = self.mod.HERE
             self.mod.HERE = dst
             try:
