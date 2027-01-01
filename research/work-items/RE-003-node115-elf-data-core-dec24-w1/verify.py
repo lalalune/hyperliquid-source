@@ -81,7 +81,7 @@ def self_test(node, rows):
         return bytes(out)
     for kind in sorted({r[1] for r in rows}):
         address, _, blob, function, field, harness, owner, detail = row = \
-            max((r for r in rows if r[1] == kind), key=lambda r: len(r[2]) if len(r[2]) < 4096 else 0)
+            min((r for r in rows if r[1] == kind), key=lambda r: (-(len(r[2]) if len(r[2]) < 4096 else 0), r[0]))
         controls[f'{kind}: intact record accepted'] = not refused(check(row))
         controls[f'{kind}: every byte, one bit'] = all(
             refused(check((address, kind, flip(blob, at, at % 8), *row[3:]))) for at in range(len(blob)))
@@ -98,7 +98,7 @@ def self_test(node, rows):
             controls['jump: one bit in each case offset'] = all(
                 refused(check((*row[:7], ((start, (*cases[:i], c ^ 1, *cases[i + 1:])), *detail[1:]))))
                 for i, c in enumerate(cases))
-            several = max((r for r in rows if r[1] == kind), key=lambda r: len(r[7]))
+            several = min((r for r in rows if r[1] == kind), key=lambda r: (-len(r[7]), r[0]))
             shifted = tuple((s, tuple(c - s for c in cs)) for s, cs in several[7])
             joined = ((0, tuple(c + s for s, cs in several[7] for c in cs)),)
             controls['jump: several tables accepted'] = not refused(check(several))
