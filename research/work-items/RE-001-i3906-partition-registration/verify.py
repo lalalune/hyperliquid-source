@@ -111,7 +111,7 @@ def build(source):
                         "-Clto=thin", "-Ccodegen-units=4", "-Csave-temps", "probe.rs"], check=True, cwd=tmp)
         funcs = {}
 
-        for obj in path.glob("probe.probe.*.rcgu.o"):
+        for obj in sorted(path.glob("probe.probe.*.rcgu.o")):
             funcs.update(extract(obj,"partition_point"))
         return {key: pair for key, pair in funcs.items() if pair[0] and "vec_deque" in key}
 
