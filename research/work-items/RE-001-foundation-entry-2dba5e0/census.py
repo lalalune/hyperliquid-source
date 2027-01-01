@@ -36,6 +36,8 @@ def sha(data):
 
 
 def build_delta(records, bodies_sha, census_sha):
+    if not records:
+        raise ValueError('no records to build delta windows from')
     blob, doc = (str(HERE / f) for f in ('bodies.bin', 'census.json'))
     windows = []
     for i, r in enumerate(records):
