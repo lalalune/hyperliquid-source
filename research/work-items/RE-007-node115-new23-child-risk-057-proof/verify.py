@@ -69,8 +69,8 @@ def build(target, registered):
                         "--bin", "recon", "--", "--emit=obj"], cwd=CRATE, check=True,
                        env=dict(os.environ, CARGO_TARGET_DIR=tmp))
         deps = Path(tmp) / "release/deps"
-        obj, = deps.glob("recon-*.o")
-        lib, = deps.glob("libside_margin_l1-*.rlib")
+        obj, = sorted(deps.glob("recon-*.o"))
+        lib, = sorted(deps.glob("libside_margin_l1-*.rlib"))
         _, main, refs = section(obj.read_bytes(), "5recon4main")
         member, = [m for m in subprocess.check_output(["ar", "t", lib], text=True)
                    .splitlines() if m.endswith(".o")]
