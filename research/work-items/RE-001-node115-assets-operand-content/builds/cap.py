@@ -19,7 +19,7 @@ def windows():
     f = D / 'windows.json.gz'
     if not f.exists():
         import engine as E
-        img = E.Image(); f.write_bytes(gzip.compress(json.dumps([[r['start'], img.read(r['start'], r['end'] - r['start']).hex()] for r in json.loads(gzip.open(D / 'rows.json.gz').read())['rows']]).encode()))
+        img = E.Image(); f.write_bytes(gzip.compress(json.dumps([[r['start'], img.read(r['start'], r['end'] - r['start']).hex()] for r in json.loads(gzip.open(D / 'rows.json.gz').read())['rows']], sort_keys=True).encode()))
     by = defaultdict(list)
     for a, h in json.loads(gzip.decompress(f.read_bytes())): by[len(h) // 2].append((a, bytes.fromhex(h)))
     return by
@@ -89,7 +89,7 @@ def run(tag, paths):
                 if mask(b, holes) == m:
                     c.level = 0; hits[a].append([f[0], c.function(o, f)[1]])
     c.drain(); out = Path(os.environ.get('CAPS', D / 'caps')); out.mkdir(exist_ok=True)
-    (out / f'{tag}.json.gz').write_bytes(gzip.compress(json.dumps({'tag': tag, 'objects': len(objs), 'hits': {str(a): v for a, v in sorted(hits.items())}, 'fns': c.fns}).encode(), 6))
+    (out / f'{tag}.json.gz').write_bytes(gzip.compress(json.dumps({'tag': tag, 'objects': len(objs), 'hits': {str(a): v for a, v in sorted(hits.items())}, 'fns': c.fns}, sort_keys=True).encode(), 6))
     print(f'cap {tag}: {len(objs)} objects, {len(hits)} windows of 793, {len(c.fns)} functions kept', flush=True)
 
 
