@@ -109,9 +109,9 @@ def build():
         # stale objects are then kept as this spec's. Only objects
         # this build created or rewrote are this spec's.
         before = {p: (p.stat().st_mtime_ns, p.stat().st_size)
-                  for p in deps.glob("dg-*.dg.*-cgu.*.rcgu.o")} if deps.is_dir() else {}
+                  for p in sorted(deps.glob("dg-*.dg.*-cgu.*.rcgu.o"))} if deps.is_dir() else {}
         subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked"], cwd=h, env=env, check=True)
-        new = [p for p in deps.glob("dg-*.dg.*-cgu.*.rcgu.o")
+        new = [p for p in sorted(deps.glob("dg-*.dg.*-cgu.*.rcgu.o"))
                if before.get(p) != (p.stat().st_mtime_ns, p.stat().st_size)]
         assert new, "no objects from " + spec.name
         for p in new: shutil.copy(p, h / "objects" / p.name.split(".", 2)[2])
