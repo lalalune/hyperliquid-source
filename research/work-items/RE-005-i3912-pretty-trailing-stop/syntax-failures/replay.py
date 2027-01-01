@@ -57,7 +57,7 @@ def metadata(im, va, i):
 def extract(folder, names):
     result = {}
     for crate in ("core", "alloc", "std"):
-        path, = folder.glob("tagged_arm_rmp."+crate+"-*.rcgu.o")
+        path, = sorted(folder.glob("tagged_arm_rmp."+crate+"-*.rcgu.o"))
         with path.open("rb") as stream:
             elf = ELFFile(stream)
             for sec in elf.iter_sections():
