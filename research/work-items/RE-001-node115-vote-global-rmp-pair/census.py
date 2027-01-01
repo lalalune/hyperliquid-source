@@ -55,6 +55,8 @@ def cfi(path, name, image, frame):
 
 
 def check_body(a, source, raw, fields, addresses):
+    if not fields:
+        raise ValueError("no fields to check")
     result = LIB["compare"](source, raw, fields)
     check(result["relocation_qualified"], "instructions")
     for f, dest in zip(fields, addresses, strict=True):
