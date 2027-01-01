@@ -36,6 +36,7 @@ def build(doc):
     for name, c in sorted(prog['components'].items()):
         h = byc.get(name, dict())
         pl = [placed['rows'].get('component:%s|%s' % (name, k), dict()) for k in ('placed', 'linked')]
+        missing = [k for k in ('placed', 'linked') if 'component:%s|%s' % (name, k) not in placed['rows']]
         r = dict(component=name, gates=c['gates'], total_function_windows=c.get('total_function_windows'),
                  readiness_blockers=rb.get(name, ['not in readiness snapshot']),
                  rule_h_different=h.get('different', [0, 0]), rule_h_ambiguous=h.get('ambiguous', [0, 0]),
@@ -45,6 +46,8 @@ def build(doc):
         b = []
         if r['total_function_windows'] is None:
             b.append('total_function_windows is null')
+        if missing:
+            b.append('placed census missing: ' + ', '.join(missing))
         b += ['readiness: ' + x for x in r['readiness_blockers'] if x != 'total_function_windows is null']
         if r['rule_h_different'][0]:
             b.append('rule (h): %d windows / %d B reach different code or data' % tuple(r['rule_h_different']))
