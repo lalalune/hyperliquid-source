@@ -70,7 +70,7 @@ class PacketIdentity(unittest.TestCase):
         self.assertEqual(summary['ordinal'], 55)
 
     def write_packet(self, root, mutate):
-        files = {p.name: p.read_bytes() for p in PACKET.iterdir()}
+        files = {p.name: p.read_bytes() for p in sorted(PACKET.iterdir())}
         mutate(files)
         for name, blob in files.items():
             (root / name).write_bytes(blob)
