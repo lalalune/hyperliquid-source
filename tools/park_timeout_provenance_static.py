@@ -560,6 +560,8 @@ def _verified_sites(data, extents, sites, kind_mask):
     confirm, from that body's own disassembly, that the
     site is exactly one instruction there (call/jump kind
     per kind_mask bit 0 = call, bit 1 = jmp)."""
+    if sites is not None and type(sites) is not list:
+        raise TypeError('record is not a list of rows')
     owners = {}
     for start, end in extents:
         for va in sites:
