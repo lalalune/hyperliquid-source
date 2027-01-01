@@ -1,4 +1,23 @@
 """Static checksum bindings and interpretation of only newly compiled own Rust."""
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 from pathlib import Path
 import hashlib,json,struct,subprocess,time
 import evm_amount_scale as engine
@@ -196,7 +215,7 @@ def native_record(data,listing=None):
         lines=['Original node115 static evidence. ELF VAs, no masks; captured code is never run.',
                'SHA-256 '+SHA256,'Complete checksum leaf plus wrapper context; only selector2 is closed.']
         for row in owners:
-            start,end=int(row['start'],16),int(row['end'],16)
+            start,end=_strict_int_base16(row['start']),_strict_int_base16(row['end'])
             ins=list(cs.disasm(im.read(start,end-start),start))
             if sum(i.size for i in ins)!=end-start:raise ValueError('Incomplete original decoding')
             if any(a.address+a.size!=b.address for a,b in zip(ins,ins[1:])):raise ValueError('Original decoding gap')
