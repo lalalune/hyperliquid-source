@@ -62,6 +62,8 @@ def _pinned_identity(name, expected):
 
 def _phase_b(counter, ops, slot_c8, waiter_byte):
     """Run phase B; return (counter, exit, ops)."""
+    if waiter_byte is not None and type(waiter_byte) is not int:
+        raise TypeError('numeric field is not an exact integer')
     _pinned_identity("KNOWN_HANDLER", 0x5D48960)
     if _qword(slot_c8, "slot_c8") != KNOWN_HANDLER:
         # Direct-call arm: the waiter byte is never read.
