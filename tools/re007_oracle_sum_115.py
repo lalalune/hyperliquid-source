@@ -3273,7 +3273,7 @@ def generate(output):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--out", required=True)
     arguments = parser.parse_args()
     print(json.dumps(generate(arguments.out), sort_keys=True))
