@@ -146,7 +146,7 @@ def build(args):
     print(json.dumps({'status': 'PASS', 'cases': static['cases'], 'profiles': 3, 'compiled_mutants': len(mutants), 'operand_controls': 2}))
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--binary', type=Path, default=ROOT/'artifacts/node/115/hl-node')
     parser.add_argument('--rustc', required=True, type=Path)
     parser.add_argument('--linker', required=True, type=Path)
