@@ -49,6 +49,7 @@ def normalize(d):
 def combine(found):
     # Distinct monomorphizations may agree on all data but call different
     # destructors. Require agreement on everything except these call names.
+    require(found, 'no reader bodies to combine')
     result = found[0]
     for fields in zip(*(f["fields"] for f in found), strict=True):
         _, _, _, desc = fields[0]
