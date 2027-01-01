@@ -25,6 +25,8 @@ FRAME_PREFIXES = ["00745c7c "]
 
 def main():
     for name, start, stop in EXCERPTS:
+        if int(start, 16) >= int(stop, 16):
+            raise ValueError("empty or reversed routine window: %s" % name)
         out = subprocess.run(
             ["objdump", "-d",
              "--start-address=" + start, "--stop-address=" + stop,
