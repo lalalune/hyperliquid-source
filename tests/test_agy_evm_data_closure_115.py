@@ -35,7 +35,7 @@ class TestAgyEvmDataClosure115(unittest.TestCase):
             self.assertEqual(got, want, f"digest mismatch for {rel}")
         actual = {
             p.relative_to(PACKET).as_posix()
-            for p in PACKET.rglob("*")
+            for p in sorted(PACKET.rglob("*"))
             if p.is_file() and "__pycache__" not in p.parts
         }
         self.assertEqual({rel for _, rel in rows}, actual - {"MANIFEST.sha256"})
