@@ -194,7 +194,7 @@ def main():
              analogue=sibling,analogue_normalized_sha256=sha(x),frame=f,cie=cie.hex(),fde=frame.hex(),
              lsda=lsda.hex(),**stats))
         buf.extend(code)
-    for filename,data in [('bodies.bin',buf),('windows.json',(json.dumps(doc,indent=1)+'\n').encode())]:
+    for filename,data in [('bodies.bin',buf),('windows.json',(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/filename).write_bytes(data)
         require((HERE/filename).read_bytes()==data,filename)
