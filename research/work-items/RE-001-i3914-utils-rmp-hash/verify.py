@@ -145,6 +145,8 @@ def sha256_hex(data: bytes) -> str:
 
 
 def va_to_text_off(va: int) -> int:
+    if va < TEXT_VA:
+        raise ValueError(f"address {va:#x} below .text")
     return TEXT_OFF + (va - TEXT_VA)
 
 
