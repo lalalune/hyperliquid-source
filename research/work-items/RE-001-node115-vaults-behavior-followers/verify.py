@@ -974,7 +974,7 @@ def main():
         ),
     }
     result = {"target_sha256": x.SHA256, "sections": sections}
-    text = json.dumps(result, indent=1) + "\n"
+    text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if write:
         RESULT.write_text(text)
     elif RESULT.read_text() != text:
