@@ -166,11 +166,11 @@ def main():
 
     # 5. excerpts regenerate byte-for-byte.
     before = {p.name: sha256_file(p)
-              for p in (PACKET / "excerpts").glob("*.objdump.txt")}
+              for p in sorted((PACKET / "excerpts").glob("*.objdump.txt"))}
     subprocess.run([sys.executable, str(PACKET / "export_excerpts.py")],
                    cwd=ROOT, check=True, capture_output=True)
     after = {p.name: sha256_file(p)
-             for p in (PACKET / "excerpts").glob("*.objdump.txt")}
+             for p in sorted((PACKET / "excerpts").glob("*.objdump.txt"))}
     check("excerpts regenerate byte-for-byte",
           before == after, f"{len(before)} excerpts")
 
