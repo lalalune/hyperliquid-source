@@ -116,7 +116,7 @@ def classify(sym):
 def inspect(root, target, u):
     release = root/"release"
     exe = vt.Image(release/"hl_hf_probe")
-    paths = [p for p in (release/"deps").glob("hl_hf_probe-*.rcgu.o") if b"8try_send17h" in p.read_bytes()]
+    paths = [p for p in sorted((release/"deps").glob("hl_hf_probe-*.rcgu.o")) if b"8try_send17h" in p.read_bytes()]
     rows = vt.objects(paths, classify)
     (obj, code), = [(o, b) for o, b in rows if o["family"] == "try_send"]
     v, = [v for v, names in exe.names.items() if obj["symbol"] in names]
