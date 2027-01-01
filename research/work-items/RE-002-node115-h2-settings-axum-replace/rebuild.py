@@ -391,7 +391,7 @@ def select(target, directory):
     chosen = {}
     for start, builds in found.items():
         unit = min(builds, key=UNITS.index)
-        chosen[start] = (unit, *min(builds[unit], key=lambda e: e[0]))
+        chosen[start] = (unit, *min(builds[unit], key=lambda e: (e[0], e[1])))
     return assemble(target, chosen), rejected
 
 
