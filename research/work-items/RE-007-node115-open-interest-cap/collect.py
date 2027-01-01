@@ -517,7 +517,7 @@ def compare_packet(output, expected=None):
                     for suffix in ('objdump.txt', 'stderr')}
     wanted = native_names | {'records.json', 'commands.json',
                              'objdump-version.txt', 'objdump-version.stderr'}
-    actual = {str(p.relative_to(output)) for p in output.rglob('*') if p.is_file()}
+    actual = {str(p.relative_to(output)) for p in sorted(output.rglob('*')) if p.is_file()}
     require(actual == wanted, 'generated artifact set mismatch')
     for name in wanted:
         require((expected / name).is_file(), 'missing committed artifact: ' + name)
