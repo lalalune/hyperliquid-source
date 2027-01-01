@@ -100,6 +100,8 @@ def exec_segments(data):
             out.append((p_offset, p_vaddr, p_filesz))
     if not out:
         raise SystemExit("no executable LOAD segment")
+    if len(set(out)) != len(out):
+        raise SystemExit("duplicate executable LOAD segment")
     return out
 
 
