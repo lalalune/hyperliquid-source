@@ -66,7 +66,7 @@ def compile_sources():
         subprocess.run(["cargo", "+1.95.0", "build", "--quiet", "--locked", "--release", "--offline", "-p", "probe"],
                        cwd=base.HARNESS, check=True, env=dict(os.environ, CARGO_TARGET_DIR=str(tmp / "deps")))
         deps = tmp / "deps/release/deps"
-        lib, = deps.glob("libtikv_jemallocator-*.rlib")
+        lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
         for copy in sorted(set(map(base.copy_of, TARGETS))):
             out = tmp / copy
             out.mkdir()
