@@ -27,5 +27,5 @@ ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo
 ENV PATH="/opt/cargo/bin:${PATH}"
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup.sh \
     && sh /tmp/rustup.sh -y --profile minimal --default-toolchain 1.94.1 \
-    && rustup toolchain install 1.95.0 --profile minimal \
+    && rustup toolchain install 1.95.0 --profile minimal --component rustfmt,clippy \
     && rm /tmp/rustup.sh
