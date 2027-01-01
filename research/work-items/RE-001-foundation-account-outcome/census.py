@@ -49,7 +49,7 @@ def build_delta(records, bodies_sha, census_sha):
         label="serde_json StrRead deserialize_struct for SubAccount (0x1f70680)",
         component="foundation", dependency="vendored-crates", target="node115",
         target_body_sha256=r["target_body_sha256"], evidence=info,
-        source=dict(path=body, encoding="binary", offset=0, length=3958,
+        source=dict(path=body, encoding="binary", offset=r["source_offset"], length=3958,
                     body_sha256=r["source_body_sha256"]),
         source_kind="Rust state decoder with serde_json 1.0.154, rustc 1.95.0 ThinLTO",
         boundary_basis="Full #115 .text FDE, incoming call, CFI and LSDA checked",
