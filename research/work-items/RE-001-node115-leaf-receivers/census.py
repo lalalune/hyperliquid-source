@@ -269,6 +269,7 @@ if __name__=="__main__":
 
 
 def build_delta(records, bodies_sha, census_sha):
+    require(bool(bodies_sha) and bool(census_sha), "empty evidence sha")
     delta = historical_delta(records, bodies_sha, census_sha)
     delta["windows"] = [w for w in delta["windows"] if w["start"] == DONE]
     require(len(delta["windows"]) == 1, "unexpected receiver delta")
