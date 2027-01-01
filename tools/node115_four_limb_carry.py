@@ -73,6 +73,8 @@ def sections(data):
 
 
 def read_va(data, sec, address, size):
+    if address is not None and type(address) is not int:
+        raise TypeError('numeric field is not an exact integer')
     require(sec['address'] <= address and address + size <= sec['address'] + sec['size'], 'address outside section')
     p = sec['offset'] + address - sec['address']
     return bytes(data[p:p + size])
