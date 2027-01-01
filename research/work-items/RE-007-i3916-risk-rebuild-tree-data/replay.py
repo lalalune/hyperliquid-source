@@ -206,7 +206,7 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('--write',action='store_true');args=ap.parse_args()
     (ROOT/'work').mkdir(exist_ok=True)
     placed,record=measure()
-    for name,content in [('comparison.json',json.dumps(record,indent=2)+'\n'),('placed.hex',placed.hex()+'\n')]:
+    for name,content in [('comparison.json',json.dumps(record,indent=2, sort_keys=True)+'\n'),('placed.hex',placed.hex()+'\n')]:
         if args.write:(HERE/name).write_text(content)
         require((HERE/name).read_text()==content,name+' drift')
     print('PASS: 1413/1429 independently placed bytes; 1429/1429 with four observed data bindings; 64/64 jump-table bytes')
