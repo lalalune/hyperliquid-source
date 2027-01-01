@@ -107,12 +107,12 @@ def compile_graph(tmp, lead=False):
             "--locked", "--manifest-path", ROOT / "Cargo.toml", "--features", "node-json",
             "--config", 'profile.release.lto="thin"', "--target-dir", tmp)
         rel = tmp / "release"
-        fp = json.loads(one(rel.glob(".fingerprint/strum-*/lib-strum.json")).read_text())
+        fp = json.loads(one(sorted(rel.glob(".fingerprint/strum-*/lib-strum.json"))).read_text())
         assert json.loads(fp["features"]) == ["default", "std"]
         dep = rel / "deps"
         args += ["--cfg", "aws", "-L", f"dependency={dep}"]
         for name in ["global_constants", "strum"]:
-            args += ["--extern", f"{name}={one(dep.glob('lib'+name+'-*.rlib'))}"]
+            args += ["--extern", f"{name}={one(sorted(dep.glob('lib'+name+'-*.rlib')))}"]
         pattern = "probe.global_constants*.o"
     else:
         archive = Path(sys.argv[1])
@@ -125,7 +125,7 @@ def compile_graph(tmp, lead=False):
         args += ["--extern", f"strum={tmp}/libstrum.rlib"]
         pattern = "probe.probe*.o"
     run(*args)
-    return one(g for p in tmp.glob(pattern) if (g := object_graph(p, not lead)))
+    return one(g for p in sorted(tmp.glob(pattern)) if (g := object_graph(p, not lead)))
 
 
 def read(addr, size):
