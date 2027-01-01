@@ -80,6 +80,25 @@ static or its getter occurs in the artifact: the only naming
 evidence is the module path `base/src/build_mode.rs` and the
 assertion's local name `arg`.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import struct
@@ -332,7 +351,7 @@ def fde_extents(data):
     extents = []
     import re
     for m in re.finditer(r'pc=0*([0-9a-f]+)\.\.0*([0-9a-f]+)', out):
-        extents.append((int(m.group(1), 16), int(m.group(2), 16)))
+        extents.append((_strict_int_base16(m.group(1)), _strict_int_base16(m.group(2))))
     return sorted(set(extents))
 
 
@@ -624,8 +643,8 @@ def frames(payload):
     import re
     for line in out.splitlines():
         m = re.search(r'pc=0*([0-9a-f]+)\.\.0*([0-9a-f]+)', line)
-        if m and (hex(int(m.group(1), 16)),
-                  hex(int(m.group(2), 16))) in wanted:
+        if m and (hex(_strict_int_base16(m.group(1))),
+                  hex(_strict_int_base16(m.group(2)))) in wanted:
             lines.append(line)
     return '\n'.join(lines) + '\n'
 
