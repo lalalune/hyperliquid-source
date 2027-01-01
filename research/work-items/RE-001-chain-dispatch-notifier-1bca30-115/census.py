@@ -39,7 +39,7 @@ def main():
         stdout=subprocess.PIPE, text=True)
     found = {"call": set(), "jmp": set()}
     pattern = re.compile(
-        r"\s*([0-9a-f]+):\s+[0-9a-f ]+\t(call|jmp)\s+61bca30\b")
+        r"\s*([0-9a-f]+):\s+[0-9a-f ]+\t(call|jmp)q?\s+61bca30\b")
     for line in proc.stdout:
         match = pattern.match(line)
         if match:
