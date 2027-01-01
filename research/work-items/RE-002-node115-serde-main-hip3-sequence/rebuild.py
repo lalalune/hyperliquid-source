@@ -225,7 +225,7 @@ def generate(base,objects):
     print("2 historical rows, 316 to 322 of 352 raw, 320/320 literals, 8 unresolved fields")
     print("Three caller paths and enum tables, 2 displacement-only peer checks")
     print("Rejected 320 corruptions, 8 missing operands, 8 reference changes and 4 shifted starts")
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),
             "bodies.bin":body}
 
 
