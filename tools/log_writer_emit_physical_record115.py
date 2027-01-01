@@ -992,14 +992,14 @@ def main(argv=None):
         return 0
     if args.live_check:
         result = live_check()
-        print(json.dumps(result, indent=1, default=str))
+        print(json.dumps(result, indent=1, default=str, sort_keys=True))
         ok = all(v is True or isinstance(v, (int, list))
                  for v in result.values()
                  if isinstance(v, bool))
         return 0 if ok else 1
     result = live_check()
     print(json.dumps({k: v for k, v in result.items()
-                      if k != "wal_records"}, indent=1, default=str))
+                      if k != "wal_records"}, indent=1, default=str, sort_keys=True))
     return 0
 
 
