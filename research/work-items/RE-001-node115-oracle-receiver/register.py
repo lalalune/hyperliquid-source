@@ -19,7 +19,7 @@ assert delta['evidence_sha256'].items() <= reg['evidence_sha256'].items()
 if sys.argv[1:]:
     assert reg['windows'][-len(delta["windows"]):] == delta['windows']
     del reg['windows'][-len(delta["windows"]):]
-    index.write_text(json.dumps(reg,separators=(',',':'))+'\n')
+    index.write_text(json.dumps(reg,separators=(',',':'), sort_keys=True)+'\n')
 for owner, stem in OWNERS.items():
     path = f'research/byte-windows/{stem}.json'
     assert path in reg['shards']
@@ -27,6 +27,6 @@ for owner, stem in OWNERS.items():
     subset = [row for row in delta['windows'] if row['dependency'] == owner and row['start'] not in SUPERSEDED]
     if sys.argv[1:]:
         shard['windows'].extend(subset)
-        Path(path).write_text(json.dumps(shard,separators=(',',':'))+'\n')
+        Path(path).write_text(json.dumps(shard,separators=(',',':'), sort_keys=True)+'\n')
     assert [r for r in shard['windows'] if r['id'].startswith(WINDOW_PREFIX)] == subset
     print(path, len(subset))
