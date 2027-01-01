@@ -2550,7 +2550,7 @@ def write_outputs(folder, files):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     parser.add_argument("--out", required=True, help="output folder")
     options = parser.parse_args(argv)
     files = render(analyse(load_image()))
