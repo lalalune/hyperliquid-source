@@ -1,3 +1,14 @@
+
+
+def _exact_index(container, index):
+    # rows[True] is rows[1] and rows[-1] is the last row, so
+    # a bool or negative index reads as the row it does not
+    # spell instead of refusing like any other out-of-range
+    # index. Indexes are exact non-negative integers.
+    if type(index) is not int or index < 0:
+        raise ValueError('index is not an exact non-negative integer')
+    return container[index]
+
 """Model of node #115 routine 0x5d52c80: guarded element conversion.
 
 Pinned from the digest-verified node #115 binary
@@ -96,7 +107,7 @@ def _owner_field(owner, name):
 
 def _load(memory, address):
     try:
-        return _exact(memory[address], "memory qword") & MASK64
+        return _exact(_exact_index(memory, address), "memory qword") & MASK64
     except KeyError:
         raise _UnmappedAddress("dereference of an unmapped address %#x" % address)
 
