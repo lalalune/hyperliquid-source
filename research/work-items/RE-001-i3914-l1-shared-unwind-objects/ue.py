@@ -212,7 +212,7 @@ def main():
         rows = compare(Path(a.objdir), spec)
         live = dict(schema_version=1, issue=3914, target_sha256=SHA, records=rows)
         if a.write:
-            path.write_text(json.dumps(live, indent=1) + "\n")
+            path.write_text(json.dumps(live, indent=1, sort_keys=True) + "\n")
         if json.loads(path.read_text()) != live:
             raise ValueError("records.json differs from the objects")
     rec = json.loads(path.read_text())
