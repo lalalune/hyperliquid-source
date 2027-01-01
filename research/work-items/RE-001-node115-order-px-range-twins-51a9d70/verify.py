@@ -605,7 +605,7 @@ def verify(rebuild: bool = False, controls: bool = False, write: bool = False, q
                 ],
                 "comparison": tr["comparison"],
             }
-        ev_path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        ev_path.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     rejected = run_controls(twin_ctrl_data, rela_map, fde_starts) if controls else 0
 
