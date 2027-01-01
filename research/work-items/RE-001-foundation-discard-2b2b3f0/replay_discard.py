@@ -131,7 +131,7 @@ def compare(t, target, frames, directory):
                exception_table=table, **{k: f[k] for k in ('cie', 'fde', 'lsda')}, **stats)
     doc = dict(target_sha256=c.SHA, windows_total=1, bytes_total=len(body),
                raw_equal_bytes=row['raw_equal_bytes'], windows=[row])
-    return body, json.dumps(doc, indent=2).encode()+b'\n'
+    return body, json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n'
 
 
 def controls(body, code, rel):
