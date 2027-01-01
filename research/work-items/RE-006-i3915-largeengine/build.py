@@ -242,7 +242,7 @@ def main():
                   boundary_basis="Full #115 .text FDE, 5 direct callers, Rust STT_FUNC and CFI. Nine RELAs via removal and pending siblings and existing sysroot rebuilds.",
                   source=dict(path=folder+"/placed.bin", encoding="binary", offset=0, length=len(placed),
                               body_sha256=digest(placed)), evidence=folder+"/README.md", relocations=None)
-    shard = (json.dumps(dict(schema_version=1, windows=[window]), indent=1)+"\n").encode()
+    shard = (json.dumps(dict(schema_version=1, windows=[window]), indent=1, sort_keys=True)+"\n").encode()
     for path, payload in [(OUT, shard), (HERE/"placed.bin", placed), (HERE/"object.bin", raw)]:
         if "--write" in sys.argv:
             path.write_bytes(payload)
