@@ -57,6 +57,9 @@ def main():
         index = hit + 1
     relative = [line for line in relocations.splitlines()
                 if ("%x" % TARGET) in line and "RELATIVE" in line]
+    if len(found["call"]) != 1 or found["jmp"] or qwords or relative:
+        raise AssertionError("unexpected census counts: call=%s jmp=%s qwords=%d relative=%d"
+                             % (sorted(found["call"]), sorted(found["jmp"]), len(qwords), len(relative)))
     print("leaf %#x: direct calls: %s"
           % (TARGET, [hex(c) for c in sorted(found["call"])]))
     print("leaf %#x: tail jumps: %s"
