@@ -159,7 +159,7 @@ def main(first, second, write):
     im = u.Image(t.b, u.TARGET_NAMES)
     print("RE-001 #3929 node115", SHA)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        ledger = {a: (b, n, loc, owner) for a, b, n, loc, _, owner in csv.reader(f, delimiter="\t")}
+        ledger = {a: (b, n, loc, owner) for a, b, n, loc, _, owner in csv.reader(f, delimiter="\t", strict=True)}
     require(ledger[hex(ROOT_VA)] == ("0x44da780", "64", "", "") and
             ledger[hex(LOOP)] == ("0x3d9788c", "572", "0x30a4f8", ""), "S3")
     callers = parents(t)
