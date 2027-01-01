@@ -5,6 +5,25 @@ Byte reads only; the node binary is never executed. All exhibits are
 .text windows; .text file offset = VA - 0x1000. .hex files contain raw
 binary bytes (not hex text), matching packets #255/#256.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import hashlib
 import json
@@ -175,7 +194,7 @@ def main():
     for line in out.splitlines():
         m = re.match(r"\s*([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)", line)
         if m:
-            rela[int(m.group(1), 16)] = int(m.group(2), 16)
+            rela[_strict_int_base16(m.group(1))] = _strict_int_base16(m.group(2))
 
     def node(va):
         fl, nf, cnt, cf, hf = struct.unpack_from("<QQQQQ", data, va - 0x2000)
@@ -223,7 +242,7 @@ def main():
                 ex = excluded or k in ("census", "cited_only_not_claimed")
                 if k in ("range", "fde") and not ex and isinstance(v, (list, tuple)) and len(v) == 2:
                     try:
-                        lo, hi = int(str(v[0]), 16), int(str(v[1]), 16)
+                        lo, hi = _strict_int_base16(str(v[0])), _strict_int_base16(str(v[1]))
                     except ValueError:
                         pass
                     else:
