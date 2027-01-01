@@ -169,7 +169,7 @@ def register_shard():
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("build",type=Path)
     parser.add_argument("--write",action="store_true")
     parser.add_argument("--register",action="store_true")
