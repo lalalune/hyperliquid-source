@@ -53,6 +53,8 @@ def scan_qwords(data, target):
 
 
 def scan_rela(data, off, size, target):
+    if off < 0 or size < 0 or off + size > len(data):
+        raise ValueError('relocation range beyond data')
     out = []
     for i in range(off, off + size, 24):
         r_off, r_info, r_add = struct.unpack_from("<QQq", data, i)
