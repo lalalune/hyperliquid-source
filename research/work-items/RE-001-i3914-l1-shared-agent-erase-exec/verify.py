@@ -112,6 +112,7 @@ def sip13(k0, k1, data):
 
 
 def signed32(x):
+    x &= 0xFFFFFFFF
     return x - (1 << 32) if x & 0x80000000 else x
 
 
