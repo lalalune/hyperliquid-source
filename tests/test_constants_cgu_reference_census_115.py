@@ -53,13 +53,13 @@ class ConstantsCguReferenceCensus115(unittest.TestCase):
             self.v.check_committed(self.rec, bytes(bad))
 
     def test_wrong_reference_target_is_rejected(self):
-        rec = json.loads(json.dumps(self.rec))
+        rec = json.loads(json.dumps(self.rec, sort_keys=True))
         rec['references'][0]['node_target'] = hex(int(rec['references'][0]['node_target'], 16) + 8)
         with self.assertRaises(AssertionError):
             self.v.check_committed(rec, self.blob)
 
     def test_wrong_got_relocation_is_rejected(self):
-        rec = json.loads(json.dumps(self.rec))
+        rec = json.loads(json.dumps(self.rec, sort_keys=True))
         rec['targets']['0x64df508']['node_reloc'][1] = 'memmove'
         with self.assertRaises(AssertionError):
             self.v.check_committed(rec, self.blob)
