@@ -114,7 +114,7 @@ if "5d532e0" in relocs:
 
 # 8. Semantic records only.
 records = json.loads((HERE / "records.json").read_text())
-blob = json.dumps(records)
+blob = json.dumps(records, sort_keys=True)
 if "mnemonic" in blob or "instructions" in blob:
     fail("records.json carries instruction-level detail")
 for key in ("target", "routines", "census", "consumers", "algorithm"):
