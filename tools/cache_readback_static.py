@@ -496,7 +496,7 @@ def movabs_census(data, secs):
                 or sec.get("type") == 8:
             continue
         blob = data[sec["offset"]:sec["offset"] + sec["size"]]
-        for value in wanted:
+        for value in sorted(wanted):
             pat = struct.pack("<Q", value)
             i = 0
             while True:
