@@ -71,12 +71,15 @@ EXCERPTS = [
 
 
 def main():
+    rendered = []
     for name, start, stop in EXCERPTS:
         out = subprocess.run(
             ["objdump", "-d", f"--start-address={start:#x}",
              f"--stop-address={stop:#x}", BIN],
             cwd=ROOT, capture_output=True, text=True, check=True,
         ).stdout
+        rendered.append((name, start, stop, out))
+    for name, start, stop, out in rendered:
         (HERE / "excerpts" / name).write_text(out)
         print(f"wrote excerpts/{name} ({start:#x}..{stop:#x})")
     return 0
