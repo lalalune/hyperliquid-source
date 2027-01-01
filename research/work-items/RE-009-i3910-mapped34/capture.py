@@ -92,9 +92,9 @@ def main(work, dest):
     lib = placer.library()
     results = []
     for key, paths, rows in [
-        ('parse', deps.glob('hl_assets_nameparse_bin-*.o'), prior[:2]),
-        ('pair', deps.glob('hl_i3908_p02a_bin-*.o'), prior[2:3]),
-        ('map', (work/'maps/link').glob('retain.*.o'), prior[3:]),
+        ('parse', sorted(deps.glob('hl_assets_nameparse_bin-*.o')), prior[:2]),
+        ('pair', sorted(deps.glob('hl_i3908_p02a_bin-*.o')), prior[2:3]),
+        ('map', sorted((work/'maps/link').glob('retain.*.o')), prior[3:]),
     ]:
         results.append(capture(work, key, paths, rows, lib))
     Path(dest).write_text(json.dumps(results, sort_keys=True, indent=2, default=bytes.hex) + '\n')
