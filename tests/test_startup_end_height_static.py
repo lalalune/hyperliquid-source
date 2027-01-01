@@ -35,7 +35,7 @@ class StartupEndHeightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             subject.generate(subject.TARGET, output)
-            for path in output.iterdir():
+            for path in sorted(output.iterdir()):
                 self.assertEqual(path.read_bytes(), (subject.PACKET / path.name).read_bytes())
 
     def test_unsigned_maximum_boundary_permutations(self):
