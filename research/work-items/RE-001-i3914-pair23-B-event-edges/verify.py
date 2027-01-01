@@ -42,6 +42,8 @@ def digest(data):
 def tab(rows):
     out = io.StringIO()
     writer = csv.DictWriter(out, fieldnames=rows[0], delimiter="\t", lineterminator="\n")
+    if any(set(row) != set(rows[0]) for row in rows):
+        raise ValueError('ragged TSV rows')
     writer.writeheader()
     writer.writerows(rows)
     return out.getvalue()
