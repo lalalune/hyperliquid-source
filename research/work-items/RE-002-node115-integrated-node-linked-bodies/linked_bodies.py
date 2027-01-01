@@ -299,7 +299,7 @@ def origin(symbol, first_party):
 def local_crates():
     """Crate names of every non-vendored manifest under src/."""
     names = set()
-    for manifest in (ROOT / 'src').rglob('Cargo.toml'):
+    for manifest in sorted((ROOT / 'src').rglob('Cargo.toml')):
         if any(part.startswith('vendor') for part in manifest.parts):
             continue
         for name in re.findall(r'^name\s*=\s*"([^"]+)"', manifest.read_text(), re.M):
