@@ -508,7 +508,7 @@ def decode(read, va):
         vex_v = ~p1 >> 3 & 15
         vex_l, vex_pp = 0, p1 & 3
         evex_mask = p2 & 7
-        if evex_ext != 0 or p2 >> 5 & 3 != 2 or p2 & 7 or p2 >> 7 or not p2 >> 4 & 1 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
+        if evex_ext != 0 or p2 >> 5 & 3 != 2 or p2 >> 7 or not p2 >> 4 & 1 or not p2 >> 3 & 1 or not p0 >> 4 & 1:
             raise EvidenceError("unsupported EVEX form at %#x" % va)
         rex = vex_w << 3 | (1 - vex_r) << 2 | (1 - vex_x) << 1 | (1 - vex_b)
         opcode = window[pos]
@@ -2049,10 +2049,12 @@ class Machine:
             b = set(lane_values(src2, size, 64))
             if not hasattr(self, "kregs"):
                 self.kregs = [0] * 8
-            while len(self.kregs) <= row.a[1]:
+            second = row.target >> 24 & 7
+            while len(self.kregs) <= max(row.a[1], second):
                 self.kregs.append(0)
-            self.kregs[row.a[1]] = sum(1 << i for i, v in enumerate(a)
-                                       if v in b)
+            inter = sum(1 << i for i, v in enumerate(a) if v in b)
+            self.kregs[row.a[1]] = inter
+            self.kregs[second] = ~inter & ((1 << len(a)) - 1)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 

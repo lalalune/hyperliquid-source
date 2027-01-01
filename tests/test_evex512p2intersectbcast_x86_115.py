@@ -150,3 +150,14 @@ class Evex512p2intersectbcastTests(unittest.TestCase):
                 xmm3=(lanes(8, *([0] * n))) & ((1 << 128) - 1))
         got = m.kregs[2]
         self.assertEqual(got, 1)
+
+    def test_vp2intersectd_bcast_writes_complement_mask(self):
+        n = 64 // 4
+        raw = evexb_mask(evexb(2, 1, 0, 2, 0x68, 1, ll=2), 3)
+        m = run(raw, mem=lanes(4, 1), kregs=[0, 0, 0, 0],
+                zmm={1: 0, 2: lanes(4, *range(n)), 3: 0},
+                ymm={1: 0, 2: lanes(4, *range(n)), 3: 0},
+                xmm1=0, xmm2=lanes(4, *range(n)) & ((1 << 128) - 1), xmm3=0)
+        self.assertEqual(m.kregs[1], 2)
+        self.assertEqual(m.kregs[3], ((1 << n) - 1) ^ 2)
+
