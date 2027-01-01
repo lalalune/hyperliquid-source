@@ -95,7 +95,7 @@ def check(path):
     t = reader.Target()
     image = unwind.Image(t.b,unwind.TARGET_NAMES)
     with (ITEMS / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        ledger = {int(r[0],16): r for r in csv.reader(f,delimiter="\t") if r[0].startswith("0x")}
+        ledger = {int(r[0],16): r for r in csv.reader(f,delimiter="\t", strict=True) if r[0].startswith("0x")}
     funcs = list(objects(path))
     rows = [f for f in funcs if "success_fields4data17h" in f[0]]
     require(len(rows)==3,"data specializations")
