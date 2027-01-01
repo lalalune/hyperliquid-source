@@ -410,7 +410,7 @@ def generate():
             if tier:
                 cands.append((TIERS.index(tier),
                               len(t['hits']), tk, tier))
-        best = min(tks, key=lambda tk: (len(templates[tk]['hits']), tk[0]))
+        best = min(tks, key=lambda tk: (len(templates[tk]['hits']), tk))
         rsym = label_symbol(templates[best]['syms'])[1]
         if not cands:
             reasons['no_tier'] += 1
@@ -422,7 +422,7 @@ def generate():
             reason_bytes['class_ambiguous_or_harness'] += e - s
             rejected.append([s, e, 'class_ambiguous_or_harness', len(templates[best]['hits']), rsym[:160]])
             continue
-        cands.sort(key=lambda c: (c[0], c[1], c[2][0]))
+        cands.sort(key=lambda c: (c[0], c[1], c[2]))
         _, _, tk, tier = cands[0]
         t = templates[tk]
         locs = location_gate(data, text, loc_by_va, s, t['rels'])
