@@ -208,7 +208,7 @@ def build_route_release(tmp_root, target, lib, cgu, windows, extra_cfg=None, sha
     obj_dir.mkdir(parents=True)
     deps_dir = target_dir / "release/deps"
     if deps_dir.exists():
-        for old in deps_dir.glob("route_tree*.o"):
+        for old in sorted(deps_dir.glob("route_tree*.o")):
             old.unlink()
     env = base_cargo_env(cargo_home, target_dir)
     extra_args = ["-C", "save-temps", "-C", f"codegen-units={cgu}", "-C", "linker=true"]
@@ -230,7 +230,7 @@ def build_route_release(tmp_root, target, lib, cgu, windows, extra_cfg=None, sha
             "--bin", "route-tree", "--", "-C", "save-temps", "-C", "linker=true",
         ]
     run_cmd(cmd, env=env)
-    objs = sorted(p for p in deps_dir.glob("route_tree*.rcgu.o") if not p.name.endswith(".no-opt.rcgu.o"))
+    objs = sorted(p for p in sorted(deps_dir.glob("route_tree*.rcgu.o")) if not p.name.endswith(".no-opt.rcgu.o"))
     require(objs, f"no route_tree .rcgu.o in {deps_dir}")
     for o in objs:
         (obj_dir / o.name).symlink_to(o)
@@ -253,7 +253,7 @@ def build_shared_callees(tmp_root, target, lib, extra_cfg=None, shared_target=No
     obj_dir.mkdir(parents=True)
     deps_dir = target_dir / "release/deps"
     if deps_dir.exists():
-        for old in deps_dir.glob("storage_shared_callees*.o"):
+        for old in sorted(deps_dir.glob("storage_shared_callees*.o")):
             old.unlink()
     env = base_cargo_env(cargo_home, target_dir)
     extra_args = ["-C", "save-temps", "-C", "codegen-units=2"]
@@ -266,7 +266,7 @@ def build_shared_callees(tmp_root, target, lib, extra_cfg=None, shared_target=No
     ]
     run_cmd(cmd, env=env)
     objs = sorted(
-        p for p in deps_dir.glob("storage_shared_callees*.rcgu.o")
+        p for p in sorted(deps_dir.glob("storage_shared_callees*.rcgu.o"))
         if not p.name.endswith(".no-opt.rcgu.o")
     )
     require(objs, f"no storage_shared_callees .rcgu.o in {deps_dir}")
