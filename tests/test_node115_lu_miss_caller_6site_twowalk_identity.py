@@ -194,12 +194,12 @@ class IdentityTests(unittest.TestCase):
             shutil.copytree(PACKET, packet)
             tampered = json.loads(raw)
             tampered["scan"]["reversed_operand_compares"] = 7
-            (packet / "records.json").write_text(json.dumps(tampered))
+            (packet / "records.json").write_text(json.dumps(tampered, sort_keys=True))
             with self.assertRaisesRegex(ValueError, "not exact"):
                 ins._check_packet(packet)
             tampered = json.loads(raw)
             tampered["window"]["bytes"] = True
-            (packet / "records.json").write_text(json.dumps(tampered))
+            (packet / "records.json").write_text(json.dumps(tampered, sort_keys=True))
             with self.assertRaisesRegex(ValueError, "exact dict/list"):
                 ins._check_packet(packet)
 
