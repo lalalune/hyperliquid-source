@@ -351,7 +351,7 @@ def main():
     rows = data["inventory"]
     data["registry_snapshot"] = registry(t, rows) if args.write or args.registry else old["registry_snapshot"]
     if args.write:
-        records.write_text(json.dumps(data, indent=1) + "\n")
+        records.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
     else:
         require(data == old, "record drift")
     print("node #115", SHA, COMPILER)
