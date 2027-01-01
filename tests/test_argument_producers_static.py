@@ -34,7 +34,7 @@ class ArgumentProducersStaticTest(unittest.TestCase):
             for name in ('records.json', 'frames.txt'):
                 self.assertEqual((Path(tmp) / name).read_bytes(),
                                  (PACKET / name).read_bytes(), name)
-            exports = sorted(p.name for p in PACKET.glob('*_objdump.txt'))
+            exports = sorted(p.name for p in sorted(PACKET.glob('*_objdump.txt')))
             self.assertEqual(len(exports), 16)
             for name in exports:
                 self.assertEqual((Path(tmp) / name).read_bytes(),
