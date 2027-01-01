@@ -24,6 +24,16 @@ from __future__ import annotations
 
 from types import MappingProxyType
 
+
+def _exact_sub(value, other):
+    # True - 1 is 0, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field. Integer fields are exact.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value - other
+
+
 # The four map entries inserted by the initializer 0x6206ef0.
 # Read-only: these pin the initializer's inserts, so an importer
 # must not rewrite a key/pack/flags/site before lookup reads it.
@@ -58,7 +68,7 @@ def _exact(value, bits, name):
 
 def _signed(value, bits, name):
     value = _exact(value, bits, name)
-    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+    return value - (1 << bits) if value >= (1 << (_exact_sub(bits, 1))) else value
 
 
 def _key_name(value):
