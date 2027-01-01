@@ -148,7 +148,7 @@ def main():
               'qualified' if h.get('relocation_qualified') else 'extent mismatch')
     doc = dict(target_sha256=SHA, lock_sha256=LOCK, openssl_rs_sha256=SOURCE,
                records=[record], control=ctrl, changes=diff)
-    for name, buf in [('records.json', (json.dumps(doc, indent=1)+'\n').encode()),
+    for name, buf in [('records.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()),
                       ('poll.bin', body), ('baseline.bin', bad)]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(buf)
