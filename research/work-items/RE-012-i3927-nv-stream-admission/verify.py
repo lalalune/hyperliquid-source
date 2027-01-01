@@ -71,7 +71,7 @@ def compile_one(tmp):
                     "--manifest-path", tmp/"harness/Cargo.toml", "--target", "x86_64-unknown-linux-gnu",
                     "--target-dir", tmp/"t"], check=True, env=env, cwd=ROOT)
     hits = []
-    for path in (tmp/"t").glob("*/release/deps/node_runtime_dec24_wave41-*.home-*.rcgu.o"):
+    for path in sorted((tmp/"t").glob("*/release/deps/node_runtime_dec24_wave41-*.home-*.rcgu.o")):
         obj = Object(path.read_bytes())
         for fn in obj.functions():
             if "Stream5admit" not in fn[0][0]:
