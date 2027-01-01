@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # MIT. Compile only. Run at repository root with a fresh output path.
 set -eu
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != native ]; }; then
+    echo "usage: $0 <arg1> [native]" >&2
+    exit 2
+fi
 p=$(dirname "$0")
 out=$1
 cfg=()
