@@ -86,7 +86,7 @@ class Wave20RmpSerdeC115(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             bpath = Path(td) / 'bodies.bin'
             bpath.write_bytes(bytes(bad))
-            doc = json.loads(json.dumps(self.doc))
+            doc = json.loads(json.dumps(self.doc, sort_keys=True))
             doc['summary']['bodies_bin_sha256'] = hashlib.sha256(bytes(bad)).hexdigest()
             for x in doc['windows']:
                 if x['source']['offset'] == w['source']['offset']:
@@ -95,17 +95,17 @@ class Wave20RmpSerdeC115(unittest.TestCase):
             for x, r in zip(doc['windows'], doc['records']):
                 r['source_body_sha256'] = x['source']['body_sha256']
             wpath = Path(td) / 'windows.json'
-            wpath.write_text(json.dumps(doc))
+            wpath.write_text(json.dumps(doc, sort_keys=True))
             with self.assertRaises(SystemExit):
                 self.census.verify(windows_path=wpath, bodies_path=bpath, quiet=True)
 
     def test_target_shift_control(self):
         # A window shifted by one byte must not be a complete FDE / must fail compare.
-        doc = json.loads(json.dumps(self.doc))
+        doc = json.loads(json.dumps(self.doc, sort_keys=True))
         doc['windows'][0]['start'] += 1
         with tempfile.TemporaryDirectory() as td:
             wpath = Path(td) / 'windows.json'
-            wpath.write_text(json.dumps(doc))
+            wpath.write_text(json.dumps(doc, sort_keys=True))
             with self.assertRaises(SystemExit):
                 self.census.verify(windows_path=wpath, quiet=True)
 
