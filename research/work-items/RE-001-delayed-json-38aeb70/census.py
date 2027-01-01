@@ -203,6 +203,7 @@ def dispatch(frames, read):
         assert ins[55].mnemonic == "movsxd" and ins[55].op_str == "rax, dword ptr [rcx + rax*4]"
         assert ins[59].op_str == "rax, rcx" and ins[62].mnemonic == "jmp" and ins[62].op_str == "rax"
         raw = read(table, 90*4)
+        assert len(raw) == 90*4, 'jump table truncated'
         targets = [table+x for x in struct.unpack("<90i", raw)]
         assert all(x-start in ins for x in targets)
         assert targets[4] == ins[39].operands[0].imm
