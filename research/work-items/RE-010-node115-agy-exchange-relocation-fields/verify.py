@@ -477,7 +477,7 @@ def main() -> int:
 
     if args.write:
         (HERE / "placed.bin").write_bytes(blob)
-        (HERE / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
         s = doc["summary"]
         print(f"WROTE {s['windows']} windows ({len(blob)} B, {s['relocations']} relocations, {s['gottpoff_ie_le_relaxations']} gottpoff-ie-le)")
 
