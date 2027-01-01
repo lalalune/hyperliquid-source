@@ -407,7 +407,7 @@ def generate(build_root: Path, delta_out: Path = None):
         'records': records,
         'windows': windows,
     }
-    census_bytes = (json.dumps(doc, indent=2) + '\n').encode('utf-8')
+    census_bytes = (json.dumps(doc, indent=2, sort_keys=True) + '\n').encode('utf-8')
     (HERE / 'bodies.bin').write_bytes(bodies_bytes)
     (HERE / 'census.json').write_bytes(census_bytes)
     census_sha = sha(census_bytes)
@@ -424,13 +424,13 @@ def generate(build_root: Path, delta_out: Path = None):
             'windows': windows,
         }
         delta_out.parent.mkdir(parents=True, exist_ok=True)
-        delta_out.write_text(json.dumps(delta, indent=2) + '\n', encoding='utf-8')
+        delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     print(
         f'GENERATED: {len(records)} FDEs, {total_bytes:,} B ({raw_equal_bytes:,} raw-equal, '
         f'{raw_equal_windows} full, {loc_proven} Location-proven, {len(body_offsets)} unique bodies, '
         f'rejected_non_sysroot_loc={rejected_loc})'
     )
-    print(json.dumps(doc['summary'], indent=2))
+    print(json.dumps(doc['summary'], indent=2, sort_keys=True))
 
 
 def verify(rebuild=False, rebuild_dir: Path = None):
