@@ -47,7 +47,7 @@ def build():
         out = {}
         for name in CFG["crates"]:
             # The library CGUs are code-generated inside the binary ThinLTO as <bin>-*.rcgu.o.rcgu.o.
-            objs = list((Path(tmp) / "release/deps").glob(f"{name}-*.rcgu.o"))
+            objs = list(sorted((Path(tmp) / "release/deps").glob(f"{name}-*.rcgu.o")))
             for k, v in objects(sorted(objs)).items():
                 out.setdefault(k, []).extend(v)
         return out
