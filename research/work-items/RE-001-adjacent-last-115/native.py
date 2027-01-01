@@ -23,6 +23,7 @@ class Machine(cpu.Machine):
  def __init__(self,im,n):
   super().__init__(im);self.regions=[(OBJ,OBJ+24),(BUFFER,BUFFER+n*32),(SP,SP+8)];self.writes=set();self.reads=set();self.record=False
  def bounds(self,a,n):
+  if n<0:raise ValueError('negative access length %d at %#x'%(n,a))
   if not any(lo<=a and a+n<=hi for lo,hi in self.regions):raise ValueError('adjacent footprint '+hex(a))
  def load(self,a,n):
   self.bounds(a,n)
