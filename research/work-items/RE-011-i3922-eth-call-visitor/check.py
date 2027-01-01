@@ -49,7 +49,7 @@ def compare(d, image, target, elf):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         extract.main(str(deps / "evm_rpc_api-*.rcgu.o"), tmp, [A])
         nodes, blob = load(tmp)
-        graph = {p.name: digest(p.read_bytes()) for p in Path(tmp).glob("objects.*")}
+        graph = {p.name: digest(p.read_bytes()) for p in sorted(Path(tmp).glob("objects.*"))}
     linked, = macro.rows(elf, nodes, blob, [A])
     require(linked["source_offset"] == 0 and linked["source_body_sha256"] == digest(body)
             and body == blob[:6175] and linked["target_body_sha256"] == digest(code), "graph identity")
