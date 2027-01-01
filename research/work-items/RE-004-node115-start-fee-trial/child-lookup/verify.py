@@ -53,7 +53,7 @@ def build(control=False):
         subprocess.run(["cargo", "+1.95.0", "rustc", "--locked", "--offline", "--release",
                         "--quiet", "--target-dir", tmp, "--", "--emit=obj"],
                        cwd=cwd, env=dict(os.environ, RUSTFLAGS=flags), check=True)
-        obj, = (Path(tmp) / "release/deps").glob("probe-*.o")
+        obj, = sorted((Path(tmp) / "release/deps").glob("probe-*.o"))
         return d.Object(obj.read_bytes())
 
 
