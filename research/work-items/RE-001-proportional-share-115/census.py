@@ -64,7 +64,7 @@ def main():
         "tail_jumps": scan_branch(text, 0xE9),
         "qword_hits": qword,
         "relative_addend_hits": rela_hits,
-    }, indent=1))
+    }, indent=1, sort_keys=True))
 
 
 if __name__ == "__main__":
