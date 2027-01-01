@@ -109,6 +109,7 @@ def build_delta(records, bodies_sha, census_sha):
     src = (HERE/"bodies.bin").relative_to(ROOT).as_posix()
     ev = (HERE/"census.json").relative_to(ROOT).as_posix()
     require(r["start"] == A and r["comparison"]["relocation_qualified"], "registration")
+    if not r["target_body_sha256"]: raise ValueError("empty target body sha")
     w = dict(id=WINDOW_PREFIX+"24a77e0", target="node115", component="foundation",
              dependency="rust-core", source_kind="Rust reference formatter probe",
              label="core::fmt::Debug for &&User, 20-byte address layout (0x24a77e0)",
