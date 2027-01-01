@@ -95,6 +95,8 @@ def _need(mapping, field):
 
 
 def _int_field(name, value):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Raw byte/qword fields are native-width integers: only an
     # exact int models one. Bool must not alias 1/0, an int
     # subclass must not alias the plain field (its overridden
