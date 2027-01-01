@@ -19,7 +19,7 @@ def require(check, reason):
 
 
 def compile_result(path):
-    obj, = Path(path).glob("row.row.*.rcgu.o")
+    obj, = sorted(Path(path).glob("row.row.*.rcgu.o"))
     body, rel = elf.functions(obj.read_bytes())["collect_rows"]
     with obj.open("rb") as f:
         binary = ELFFile(f)
