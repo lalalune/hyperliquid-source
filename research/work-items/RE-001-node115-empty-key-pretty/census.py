@@ -172,6 +172,8 @@ def build_delta(records, bodies_sha, census_sha):
     for i, r in enumerate(records):
         addr = r['start']
         # Retain independent evidence for copies already on main.
+        if addr not in CASES:
+            raise ValueError('unknown record start')
         if addr in {0x45f6db0}:
             continue
         rows.append(dict(id=WINDOW_PREFIX + format(addr, 'x'), start=addr, end=r['end'],
