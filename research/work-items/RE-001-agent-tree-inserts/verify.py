@@ -294,7 +294,7 @@ def main():
     print("recursive insertion VA / leaf allocation / internal allocation")
     for va, sizes in ALLOCATIONS.items():
         print(hex(va), *sizes)
-    for name, data in (("bodies.bin", bodies), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, data in (("bodies.bin", bodies), ("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if args.growth:
             name = "growth-" + name
         if args.write:
