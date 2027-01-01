@@ -206,7 +206,7 @@ def helper_texts(t, fn, start):
         h = start + o + 4 + struct.unpack('<i', t.read(start + o, 4))[0]
         if h not in t.fde or not 60 <= t.fde[h] - h <= 180:
             continue
-        for m in re.finditer(rb'\x48\x8d[\x05\x0d\x15\x35\x3d](....)', t.read(h, t.fde[h] - h), re.S):
+        for m in re.finditer(rb'\x48\x8d[\x05\x0d\x15\x1d\x35\x3d](....)', t.read(h, t.fde[h] - h), re.S):
             at = h + m.end() + struct.unpack('<i', m[1])[0]
             if ro[0] <= at < ro[0] + ro[2]:
                 out += [x for x in expecting(t, at) if x.startswith((b'struct ', b'tuple ', b'enum '))]
