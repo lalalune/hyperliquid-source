@@ -42,7 +42,7 @@ def build(cfg=None):
     with tempfile.TemporaryDirectory(dir=WORK) as tmp:
         args = FLAGS + (["--cfg", cfg] if cfg else []) + [HERE / "probe.rs"]
         subprocess.run(args, check=True, cwd=tmp)
-        obj, = Path(tmp).glob("probe.probe.*.rcgu.o")
+        obj, = sorted(Path(tmp).glob("probe.probe.*.rcgu.o"))
         data = obj.read_bytes()
         report = subprocess.check_output(["readelf", "-sWr", obj], text=True)
     code = section(data, ".text.release")
