@@ -305,8 +305,12 @@ def clock(objects, doc):
 def build_delta(records, bodies_sha, census_sha):
     src, ev = REL + "/bodies.bin", REL + "/census.json"
     windows = []
+    _seen = set()
     for i, r in enumerate(records):
         a = r["start"]
+        if a in _seen:
+            raise ValueError("duplicate forwarder start: %#x" % a)
+        _seen.add(a)
         require(r["comparison"]["relocation_qualified"], "qualified")
         label = ("packed-time leaf constructor" if a == CLOCK else
                  "leaf " + r["role"] + " forwarder to " + r["destination"])
