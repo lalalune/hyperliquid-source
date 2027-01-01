@@ -354,7 +354,7 @@ def main():
         blob, rows = outcome(target, windows, records, content)
         (HERE / "placed.bin").write_bytes(blob)
         (HERE / "content.json").write_text(json.dumps(content, indent=0, sort_keys=True) + "\n")
-        (HERE / "records.json").write_text(json.dumps(dict(schema_version=1, target_sha256=SHA, records=rows), indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(dict(schema_version=1, target_sha256=SHA, records=rows), indent=1, sort_keys=True) + "\n")
     stored = json.loads((HERE / "records.json").read_text())["records"]
     known = json.loads((HERE / "content.json").read_text())
     if a.extract:
