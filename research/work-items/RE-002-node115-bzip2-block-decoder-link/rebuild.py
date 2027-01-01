@@ -210,7 +210,7 @@ def build(args, tmp):
                   wrong_jump_entries=wrong_entries)
     result = dict(target_sha256=TARGET, crate_sha256=CRATE, records=[record])
     return {"linked-code.bin":linked, "linked-switch.bin":table,
-            "linked-comparison.json":(json.dumps(result,indent=2) + "\n").encode()}
+            "linked-comparison.json":(json.dumps(result,indent=2, sort_keys=True) + "\n").encode()}
 
 
 def main():
