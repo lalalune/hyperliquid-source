@@ -323,11 +323,11 @@ def run_negative_controls(
             tdir = Path(tmp) / f"t_{nc['name']}"
             # Copy compiled third-party deps to keep each control fast while rebuilding workspace crates cleanly
             shutil.copytree(base_target_dir, tdir)
-            for old_o in (tdir / "release" / "deps").glob(f"{nc['pkg']}-*"):
+            for old_o in sorted((tdir / "release" / "deps").glob(f"{nc['pkg']}-*")):
                 old_o.unlink()
-            for old_fp in (tdir / "release" / ".fingerprint").glob(f"{nc['pkg']}-*"):
+            for old_fp in sorted((tdir / "release" / ".fingerprint").glob(f"{nc['pkg']}-*")):
                 shutil.rmtree(old_fp, ignore_errors=True)
-            for old_fp in (tdir / "release" / ".fingerprint").glob("l_idx-*"):
+            for old_fp in sorted((tdir / "release" / ".fingerprint").glob("l_idx-*")):
                 shutil.rmtree(old_fp, ignore_errors=True)
             try:
                 build_workspace(cargo_prefix, ws, tdir, [nc["pkg"]])
