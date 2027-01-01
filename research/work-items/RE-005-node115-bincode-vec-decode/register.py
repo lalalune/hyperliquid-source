@@ -48,14 +48,14 @@ def main():
                             if rec['relocations'] else None)})
         added += 1
     registry['windows'] = kept
-    registry_path.write_text(json.dumps(registry, separators=(',', ':'), ensure_ascii=False) + '\n')
+    registry_path.write_text(json.dumps(registry, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
 
     components_path = Path('research/components.json')
     components = json.loads(components_path.read_text())
     owner = next(c for c in components['components'] if c['id'] == COMPONENT)
     if CRATE not in owner['implementation_paths']:
         owner['implementation_paths'].append(CRATE)
-    components_path.write_text(json.dumps(components, indent=2, ensure_ascii=False) + '\n')
+    components_path.write_text(json.dumps(components, indent=2, ensure_ascii=False, sort_keys=True) + '\n')
     print(f'registered {added} windows, skipped {skipped}')
 
 
