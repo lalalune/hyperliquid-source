@@ -124,9 +124,9 @@ def main():
                 compile_command=cmd,repeat_build_equal=True,archive_sha256=sha(builds[0]),records=output,
                 versions=dict(rustc=run(['rustc','+1.95.0','-vV']),python=sys.version,readelf=run(['readelf','--version']).splitlines()[0]))
     dest=HERE/'measurements.json'
-    if '--write' in sys.argv: dest.write_text(json.dumps(result,indent=2)+'\n')
+    if '--write' in sys.argv: dest.write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else:
-        expected=json.loads(dest.read_text()); actual=json.loads(json.dumps(result))
+        expected=json.loads(dest.read_text()); actual=json.loads(json.dumps(result, sort_keys=True))
         # The rlib's Rust metadata embeds the temporary build directory. All
         # selected ELF object hashes and raw comparisons remain mandatory.
         expected.pop('archive_sha256'); actual.pop('archive_sha256')
