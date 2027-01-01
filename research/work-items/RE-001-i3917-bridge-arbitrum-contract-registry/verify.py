@@ -45,6 +45,8 @@ def sha(b):
 def demangle(names):
     out = subprocess.run(["c++filt", "-s", "rust"], input="\n".join(names) + "\n", text=True,
                          capture_output=True, check=True).stdout.splitlines()
+    if len(out) != len(names):
+        raise ValueError("demangle output count")
     return [re.sub(r"\[[0-9a-f]{16}\]", "", x) for x in out]
 
 
