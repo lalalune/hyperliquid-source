@@ -100,7 +100,7 @@ def scan():
                         target_body_sha256=digest(body)))
         print(hex(va), SIZE, 'B init', hex(init), w['component'], w['id'], 'readers',
               ' '.join('%s:%s' % (hex(r), windows[r]['component']) for r in refs), 'body', body.hex())
-    (HERE / 'target.json').write_text(json.dumps(dict(target_sha256=SHA, records=out), indent=1) + NL)
+    (HERE / 'target.json').write_text(json.dumps(dict(target_sha256=SHA, records=out), indent=1, sort_keys=True) + NL)
     print(len(out), 'statics', COUNT * SIZE, 'B')
 
 
@@ -169,7 +169,7 @@ def objects(directory):
         blob += p['body']
     (HERE / 'probe.bin').write_bytes(blob)
     (HERE / 'records.json').write_text(json.dumps(dict(target_sha256=SHA, probe_sha256=digest(blob), records=rows),
-                                                  indent=1) + NL)
+                                                  indent=1, sort_keys=True) + NL)
     print('probe statics', len(found), 'for', len(rows), '#115 records')
 
 
@@ -226,14 +226,14 @@ def register():
             boundary_basis='32-byte LazyLock object (RELATIVE fn pointer, 16 zero bytes of the value union, Once state); the probe emits it as a complete input section',
             evidence=REL + '/records.json',
             relocations=dict(path=REL + '/records.json', pointer=['records', i, 'relocations'])))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':')) + NL)
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':'), sort_keys=True) + NL)
     path = ROOT / 'research/data-windows.json'
     reg = json.loads(path.read_text())
     if SHARD not in reg['shards']:
         reg['shards'].append(SHARD)
     for name in ('probe.bin', 'records.json'):
         reg['evidence_sha256'][REL + '/' + name] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(reg, indent=2) + NL)
+    path.write_text(json.dumps(reg, indent=2, sort_keys=True) + NL)
     print('registered', len(windows), 'data windows', SIZE * len(windows), 'B')
 
 
