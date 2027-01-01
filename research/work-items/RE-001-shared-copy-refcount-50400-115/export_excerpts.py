@@ -42,6 +42,9 @@ def normalize(text):
 
 
 def main():
+    names = [name for name, _, _ in EXCERPTS]
+    if len(set(names)) != len(names):
+        raise ValueError("duplicate excerpt name")
     outdir = sys.argv[1] if len(sys.argv) > 1 else HERE
     for name, start, stop in EXCERPTS:
         out = subprocess.run(
