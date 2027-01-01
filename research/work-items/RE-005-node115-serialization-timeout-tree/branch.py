@@ -263,7 +263,7 @@ def main():
           len({row['sha256'] for row in rows}))
     for x in rec['rejected']+rec['controls']:
         print('reject', x['start'], x['size'], x['target_size'])
-    raw = (json.dumps(rec, indent=1)+'\n').encode()
+    raw = (json.dumps(rec, indent=1, sort_keys=True)+'\n').encode()
     path = HERE/'records.json'
     if args.write:
         path.write_bytes(raw)
