@@ -49,6 +49,8 @@ def scan(path="work/hl-node-115.bin"):
     for k in range(RELA_SIZE // 24):
         ro, info, add = struct.unpack_from("<QQq", data, RELA_OFF + k * 24)
         if (info & 0xFFFFFFFF) == 8 and add in slots:
+            if any(ro in seen for seen in slots.values()):
+                raise ValueError('duplicate RELATIVE slot %#x' % ro)
             slots[add].append(ro)
     return calls, tails, hits, slots
 
