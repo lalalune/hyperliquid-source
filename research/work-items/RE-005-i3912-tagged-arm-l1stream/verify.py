@@ -293,7 +293,7 @@ def generate(build_dir: Path, delta_path: Path) -> None:
         },
     }
     rec_path = PACKET / "records.json"
-    rec_path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    rec_path.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     # Emit delta JSON for @git-sync (matching research/byte-windows.json schema)
     rec_rel = str(rec_path.relative_to(ROOT))
@@ -338,7 +338,7 @@ def generate(build_dir: Path, delta_path: Path) -> None:
         "windows": delta_windows,
     }
     delta_path.parent.mkdir(parents=True, exist_ok=True)
-    delta_path.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+    delta_path.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Generated {rec_path}, {rebuilt_path}, and {delta_path}")
 
 
