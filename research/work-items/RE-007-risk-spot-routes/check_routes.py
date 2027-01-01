@@ -236,7 +236,7 @@ def main():
     print("drop",name,drop.hex(),fields,raw.hex(),metrics)
     print("placed",linked.hex(),"CIE",ft["cie"].hex(),"CFA",ft["cfa"].hex(),"67 controls")
     result=dict(target="node115",sha256=elf.TARGET_SHA256,records=records)
-    for name,blob in [("bodies.bin",payload),("records.json",(json.dumps(result,indent=2)+"\n").encode())]:
+    for name,blob in [("bodies.bin",payload),("records.json",(json.dumps(result,indent=2, sort_keys=True)+"\n").encode())]:
         path=HERE/name
         if args.write:
             path.write_bytes(blob)
