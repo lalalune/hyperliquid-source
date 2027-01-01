@@ -54,7 +54,7 @@ def build(dest):
     # Use the same base crate and value type with one codegen unit to check the default helper.
     rustc = ["rustc", "+1.95.0", "--edition=2024", "--crate-type=lib", "-Copt-level=3",
              "-Coverflow-checks=yes", "-Csymbol-mangling-version=v0", "-Ccodegen-units=1", "--emit=obj"]
-    library, = (dest / "release/deps").glob("libbase-*.rlib")
+    library, = sorted((dest / "release/deps").glob("libbase-*.rlib"))
     subprocess.run(rustc + ["--extern", f"base={library}", "-o", str(dest / "layout.o"),
                             str(HERE / "layout.rs")], env=env, cwd=work, check=True)
 
