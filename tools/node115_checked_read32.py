@@ -114,6 +114,8 @@ def scan_callers(data, text_offset):
 
 def model(mode, count, limit, remaining, payload):
     """Model observable writes, assuming nonoverlapping, valid native memory."""
+    if payload is not None and type(payload) is not dict:
+        raise TypeError('record is not an exact dict')
     max64 = (1 << 64) - 1
     if any(type(v) is not int for v in (mode, count, remaining)):
         raise ValueError('integer input required')
