@@ -3114,7 +3114,7 @@ def generate(image, folder, cases_per_body=CASES_PER_BODY):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--out", type=pathlib.Path, required=True)
     args = parser.parse_args(argv)
     image = load_image()
