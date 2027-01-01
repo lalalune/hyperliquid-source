@@ -34,7 +34,7 @@ def path(name):
 
 def prepare(work):
     d = work / 'probe'
-    files = sorted(p for p in HARNESS.rglob('*') if p.is_file() and 'target' not in p.parts)
+    files = sorted(p for p in sorted(HARNESS.rglob('*')) if p.is_file() and 'target' not in p.parts)
     tree = b''.join(str(p.relative_to(HARNESS)).encode() + b'\0' + hashlib.sha256(p.read_bytes()).digest() for p in files)
     check(digest(tree) == '2466197d457ab2f00bdedae2be0c601c3066047705875a07480b129c8feacec1', 'batch 10 inputs')
     check(digest(JEM.read_bytes()) == '6fb976a2ad2daf0c8ae5d74f4ee4c9d7c6da5dff2d17f674e2d26ce7757d772b', 'allocator ABI')
