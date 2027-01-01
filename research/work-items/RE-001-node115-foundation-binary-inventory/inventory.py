@@ -77,7 +77,7 @@ class Decider:
     def owner_of_file(self, f):
         if f not in self.files:
             short = f.replace('/src/', '/', 1)
-            self.files[f] = max(((len(p), c) for p, c in self.patterns if fnmatch.fnmatch(short, p)), default=(0, 'nobody'))[1]
+            self.files[f] = max(((len(p), c) for p, c in self.patterns if fnmatch.fnmatchcase(short, p)), default=(0, 'nobody'))[1]
         return self.files[f]
 
     def base_only(self, a):
