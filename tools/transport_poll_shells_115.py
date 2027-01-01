@@ -12,6 +12,16 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _exact_sub(value, other):
+    # True - 1 is 0, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field. Integer fields are exact.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value - other
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import elf_index  # noqa: E402
@@ -98,7 +108,7 @@ def function_extents(data):
 # ---------------------------------------------------------------- decoding
 
 def sx(value, bits):
-    return value - (1 << bits) if value >> (bits - 1) else value
+    return value - (1 << bits) if value >> (_exact_sub(bits, 1)) else value
 
 
 class Insn:
