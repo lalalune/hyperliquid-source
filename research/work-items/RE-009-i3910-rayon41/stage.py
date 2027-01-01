@@ -23,16 +23,16 @@ def stage():
     src=Path(os.environ.get("CARGO_HOME", Path.home()/".cargo"))
     for n in ("Cargo.toml","Cargo.lock","user-state/Cargo.toml","user-state/src/lib.rs"):
         copy(output,H/n,Path("."))
-    for path in (src/"registry/index").glob("*/config.json"):
+    for path in sorted((src/"registry/index").glob("*/config.json")):
         copy(cache,path,src)
     for row in tomllib.loads((H/"Cargo.lock").read_text())["package"]:
         if "checksum" not in row:
             continue
         name,version=row["name"],row["version"]
         prefix=name[:2]+"/"+name[2:4] if len(name)>3 else "3/"+name[0] if len(name)==3 else str(len(name))
-        for path in (src/"registry/index").glob("*/.cache/"+prefix+"/"+name):
+        for path in sorted((src/"registry/index").glob("*/.cache/"+prefix+"/"+name)):
             copy(cache,path,src)
-        files=list((src/"registry/cache").glob("*/"+name+"-"+version+".crate"))
+        files=list(sorted((src/"registry/cache").glob("*/"+name+"-"+version+".crate")))
         if not files:
             raise ValueError("missing cached archive "+name+" "+version)
         for path in files:
@@ -55,7 +55,7 @@ def edit(path,expr,repl,count):
 def patch():
     base=output/H
     for lib in ("rayon-1.10.0","rayon-core-1.12.1"):
-        (d,)=list((cache/"registry/src").glob("*/"+lib))
+        (d,)=list(sorted((cache/"registry/src").glob("*/"+lib)))
         shutil.copytree(d,base/"local"/lib)
     with (base/"Cargo.toml").open("a") as f:
         f.write('\n[patch.crates-io]\nrayon = {path="local/rayon-1.10.0"}\n'
