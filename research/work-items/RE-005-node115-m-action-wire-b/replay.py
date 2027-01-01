@@ -169,7 +169,7 @@ def main():
     (work/"vtables.bin").write_bytes(output)
     for filename, data in [("records.json", dict(target_sha256=digest, tables=records)),
                            ("candidates.json", dict(schema_version=1, windows=[], data_windows=rows))]:
-        (work/filename).write_text(json.dumps(data, indent=1)+"\n")
+        (work/filename).write_text(json.dumps(data, indent=1, sort_keys=True)+"\n")
     for filename in ("vtables.bin", "records.json", "candidates.json"):
         assert (packet/filename).read_bytes() == (work/filename).read_bytes(), filename
 
