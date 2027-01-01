@@ -23,6 +23,7 @@ def build_delta(records, bodies_sha, census_sha):
             raise ValueError('wrong extent or source')
         if not r['comparison']['relocation_qualified'] or len(r['relocations']) != fields:
             raise ValueError('wrong comparison')
+        if not r['source_body_sha256']: raise ValueError('empty source sha')
         profile = '16 CGUs, indexmap 2.7.1'
         windows.append(dict(
             id=WINDOW_PREFIX+f'{va:x}', component='abci', target='node115', dependency=owner,
