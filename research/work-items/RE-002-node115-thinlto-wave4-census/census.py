@@ -419,8 +419,8 @@ def generate(builds=None):
         },
         'records': records,
     }
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
-    print(json.dumps(out['summary']['by_dependency'], indent=1))
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
+    print(json.dumps(out['summary']['by_dependency'], indent=1, sort_keys=True))
     print(f"TOTAL: {out['summary']['total_windows']} windows, {out['summary']['total_bytes']:,} B, {out['summary']['crates_matched']} crates")
 
 
