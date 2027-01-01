@@ -18,7 +18,7 @@ def sha(path):
 
 
 def main():
-    proof = json.loads((HERE / "bindings.json").read_text())
+    proof = json.loads((HERE / "bindings.json").read_text(encoding="utf-8"))
     record, nxt = proof["records"]
     window = dict(
         id="node115-node-runtime-computed-ips-collect-5b95f50",
@@ -57,13 +57,13 @@ def main():
         evidence=REL + "/bindings.json",
         relocations=dict(path=REL + "/bindings.json", pointer=["records", 1, "relocations"]),
     )
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[window, window_next]), separators=(",", ":")) + "\n")
-    index = json.loads(INDEX.read_text())
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[window, window_next]), separators=(",", ":")) + "\n", encoding="utf-8")
+    index = json.loads(INDEX.read_text(encoding="utf-8"))
     if SHARD not in index["shards"]:
         index["shards"].append(SHARD)
     for name in ("rebuilt.hex", "bindings.json"):
         index["evidence_sha256"][REL + "/" + name] = sha(REL + "/" + name)
-    INDEX.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    INDEX.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
     for w in (window, window_next):
         print("registered", w["id"], hex(w["start"]), w["end"] - w["start"], "bytes")
 
