@@ -45,7 +45,7 @@ def export_snapshot(image, snapshot):
         match = re.match(r'([0-9a-f]+) .*FDE ', chunk)
         if match and int(match[1], 16) in wanted:
             selected.append(chunk)
-    verify.require(len(selected) == len(wanted), 'missing readelf FDE')
+    verify.require(len(selected) == len(wanted) and {int(re.match(r'([0-9a-f]+) .*FDE ', c).group(1), 16) for c in selected} == wanted, 'missing readelf FDE')
     (verify.PACKET / 'fdes.readelf.txt').write_text('\n\n'.join(selected) + '\n')
 
 
