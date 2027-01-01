@@ -20,8 +20,8 @@ def table(packet):
             for r in d if isinstance(d, list) else ():
                 if not isinstance(r, dict): continue
                 s = r.get('start', r.get('start_hex', r.get('address'))); s = int(s, 16) if isinstance(s, str) and s.startswith('0x') else s
-                v = next((r[k] for k, _ in KEYS if isinstance(r.get(k), str)), None)
-                if s is not None and v and name(v) and name(v) != packet: _c[packet][s] = name(v), (r.get('units') if 'harness' in r else None)
+                v = next((r[k] for k, _ in KEYS if isinstance(r.get(k), str) and name(r[k]) and name(r[k]) != packet), None)
+                if s is not None and v: _c[packet][s] = name(v), (r.get('units') if 'harness' in r else None)
         f = R / packet / 'historical.json'
         for r in json.loads(f.read_bytes()) if f.exists() else ():
             v = r['source']['path']
