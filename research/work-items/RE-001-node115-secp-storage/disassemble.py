@@ -41,8 +41,8 @@ def main():
     result = {'gnu': subprocess.check_output(['objdump', '--version'], text=True).splitlines()[0],
               'capstone': cs.__version__, 'mode': 'objdump -w -d -Mintel; complete recorded extents',
               'comparison': comparisons}
-    (args.output / 'decoder-crosscheck.json').write_text(json.dumps(result, indent=2) + '\n')
-    print(json.dumps(result))
+    (args.output / 'decoder-crosscheck.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+    print(json.dumps(result, sort_keys=True))
 
 
 if __name__ == '__main__':
