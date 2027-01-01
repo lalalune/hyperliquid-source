@@ -64,14 +64,14 @@ CALL = {0x283f110: "visit_bytes", 0x284f780: "visit_i8", 0x1c49f40: "any_inner",
 def build(deps):
     args = RUST.split() + ["-L", f"dependency={deps}"]
     for name in ("serde", "rmp_serde", "tikv_jemallocator"):
-        path, = deps.glob("lib" + name + "-*.rlib")
+        path, = sorted(deps.glob("lib" + name + "-*.rlib"))
         args += ["--extern", f"{name}={path}"]
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         args += ["--out-dir", tmp]
         subprocess.run(args + LIB.split() + ["probe.rs"], cwd=HERE, check=True)
         subprocess.run(args + BIN.split() + ["--extern", f"probe={tmp}/libprobe.rlib", "root.rs"],
                        cwd=HERE, check=True)
-        return {p.name: p.read_bytes() for p in Path(tmp).glob("root.probe.*.rcgu.o")}
+        return {p.name: p.read_bytes() for p in sorted(Path(tmp).glob("root.probe.*.rcgu.o"))}
 
 
 def unwind(elf, sym, frame, data):
