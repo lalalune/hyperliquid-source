@@ -8,6 +8,20 @@ from pathlib import Path
 from registry_history import packet_row
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _loads_unique(data):
+    """Parse JSON, refusing duplicate object keys instead of keeping the last."""
+    def hook(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                raise ValueError(f"duplicate JSON key: {key!r}")
+            obj[key] = value
+        return obj
+    return json.loads(data, object_pairs_hook=hook)
+
+
 WORK = ROOT / "research/work-items"
 sys.path.insert(0, str(ROOT / "tools"))
 try:
@@ -48,7 +62,7 @@ def check_owner(case, packet, row, owner_id, source_packet, offset, record_index
     case.assertEqual(ROOT / window["evidence"], refs)
     case.assertEqual(window["relocations"], {"path": str(refs.relative_to(ROOT)),
                                              "pointer": ["records", record_index, "relocations"]})
-    live = json.loads(refs.read_bytes())["records"][record_index]
+    live = _loads_unique(refs.read_bytes())["records"][record_index]
     for key in ("start", "end", "source_body_sha256", "relocations"):
         case.assertEqual(live[key], row[key], key)
     case.assertEqual(live["source_offset"], offset)
@@ -58,7 +72,7 @@ def check_owner(case, packet, row, owner_id, source_packet, offset, record_index
 def check_failed_candidate(case, row, archive, index):
     """Replay the original rejected census even if its row has left the registry."""
     path = WORK / archive
-    original = json.loads((path / "census.json").read_bytes())["records"][index]
+    original = _loads_unique((path / "census.json").read_bytes())["records"][index]
     for key in ("id", "start", "end"):
         case.assertEqual(original[key], row[key])
     case.assertFalse(original["relocation_qualified"])
