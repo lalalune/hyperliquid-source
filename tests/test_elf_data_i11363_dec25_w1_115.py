@@ -13,7 +13,7 @@ class ElfData11363Dec25W1(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
         self.assertEqual({line.split()[1] for line in lines},
-                         {p.name for p in PACKET.iterdir() if p.is_file()} - {'MANIFEST.sha256'})
+                         {p.name for p in sorted(PACKET.iterdir()) if p.is_file()} - {'MANIFEST.sha256'})
         for line in lines:
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
