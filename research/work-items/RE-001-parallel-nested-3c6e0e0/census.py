@@ -129,6 +129,8 @@ def inspect(directory, frames, read):
 
 def build_delta(records, bodies_sha, census_sha):
     row, = records
+    if row.get("start", ROOT) != ROOT:
+        raise ValueError('parallel-nested record start ' + hex(row["start"]) + ' != ' + hex(ROOT))
     packet = ITEMS / HERE.name
     src, doc = str(packet/"bodies.bin"), str(packet/"census.json")
     w = dict(id=WINDOW_PREFIX+"3c6e0e0", target="node115", component="foundation",
