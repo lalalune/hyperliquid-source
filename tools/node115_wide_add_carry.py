@@ -78,6 +78,8 @@ def model(a, b):
 
 
 def rel32_candidates(data, text_section):
+    if data is not None and type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     if type(data) not in (bytes, bytearray) or type(
             text_section) is not dict or any(
             type(text_section.get(k)) is not int
