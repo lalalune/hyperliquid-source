@@ -163,7 +163,7 @@ def main():
     args = parser.parse_args()
     path = PACKET / 'records.json'
     if args.write:
-        path.write_text(json.dumps(build()) + '\n')
+        path.write_text(json.dumps(build(), sort_keys=True) + '\n')
     records = json.loads(path.read_text())
     live = build(records['windows'])
     check(records, live)
