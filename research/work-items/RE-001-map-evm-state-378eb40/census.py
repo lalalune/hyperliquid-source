@@ -35,6 +35,8 @@ SITES = {
 def build_delta(records, bodies_sha, census_sha):
     prefix = "research/work-items/" + HERE.name + "/"
     src, doc = prefix + "bodies.bin", prefix + "census.json"
+    if any(len(s) != 64 or any(c not in "0123456789abcdef" for c in s) for s in (bodies_sha, census_sha)):
+        raise ValueError("evidence sha256 must be 64 hex chars")
     windows = []
     for i, r in enumerate(records):
         start = r["start"]
