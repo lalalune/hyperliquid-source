@@ -320,7 +320,7 @@ class Evidence(unittest.TestCase):
             digest, name = line.split("  ", 1)
             names.add(name)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
-        on_disk = {p.name for p in PACKET.iterdir() if p.name != "MANIFEST.sha256"}
+        on_disk = {p.name for p in sorted(PACKET.iterdir()) if p.name != "MANIFEST.sha256"}
         self.assertEqual(names, on_disk)
 
     def test_summary_numbers(self):
