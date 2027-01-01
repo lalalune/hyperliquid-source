@@ -194,7 +194,7 @@ def run(args):
     if args.slice_control:
         assert not args.write and (HERE / 'bodies.bin').read_bytes() == pool
         return
-    for filename, data in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for filename, data in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE / filename).write_bytes(data)
         else:
