@@ -212,7 +212,7 @@ def main():
         ident = f"node115-i3920-vault-{start:x}"
         result.update(target_sha256=digest(data), start=start, end=end, compiler=compiler, flags=FLAGS,
                       id=ident, table=table, caller=caller, arm=arm, call=call)
-        records = (json.dumps(result, indent=2) + "\n").encode()
+        records = (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
         overlaps = [w for w in registry["windows"] if w["target"] == "node115"
                     and w["start"] < end and start < w["end"]]
         require(len(overlaps) == int(not args.prepare), "unexpected overlap")
