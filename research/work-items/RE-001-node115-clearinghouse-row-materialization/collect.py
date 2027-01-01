@@ -71,6 +71,7 @@ def anchors(data):
         base = int(table['va'], 16)
         raw = read(data, base, len(bytes.fromhex(table['raw'])))[1]
         require(raw.hex() == table['raw'], 'changed dispatch data')
+        require(len(raw) % 4 == 0, 'partial dispatch entry')
         targets = [hex(base + offset) for (offset,) in struct.iter_unpack('<i', raw)]
         require(targets == table['targets'], 'inconsistent relative dispatch targets')
     return dict(CONFIG['facts'])
