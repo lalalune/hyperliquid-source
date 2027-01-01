@@ -220,7 +220,7 @@ def main():
             if sm and sm.group(1) in pending:
                 pairs.append((pending.pop(sm.group(1)),
                               int(sm.group(2), 16) - 0x70))
-        return sorted(pairs, key=lambda p: p[1])
+        return sorted(pairs, key=lambda p: (p[1], p[0]))
 
     def read_vaddr(addr, size):
         off = vaddr_to_offset(loads, addr, size)
