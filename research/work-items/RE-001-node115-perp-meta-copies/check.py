@@ -259,7 +259,7 @@ for v in (DEQUE,GUARD,ROW,ITER):
     print(hex(v),n,'raw',result['raw_equal_bytes'],'fixed',result['non_relocation_bytes'],
           'fields',len(fields),'matches',list(map(hex,matches)),'of',len(lengths))
 
-for fn, data in [('bodies.bin',bodies), ('census.json',json.dumps(doc,indent=2,default=bytes.hex).encode()+b'\n')]:
+for fn, data in [('bodies.bin',bodies), ('census.json',json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True).encode()+b'\n')]:
     if sys.argv[2:]:
         (HERE/fn).write_bytes(data)
     assert (HERE/fn).read_bytes()==data
