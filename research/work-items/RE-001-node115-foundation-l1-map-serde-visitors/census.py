@@ -101,7 +101,7 @@ def write(objdir):
            'callee_bodies_compared': sum(w['callee_bodies']['compared'] for w in windows),
            'callee_bodies_equal': sum(w['callee_bodies']['equal'] for w in windows),
            'not_selected': dict(skipped), 'windows': windows}
-    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
     print({k: v for k, v in doc.items() if k != 'windows'})
 
 
