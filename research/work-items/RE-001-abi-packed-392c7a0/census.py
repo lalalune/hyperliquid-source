@@ -33,7 +33,15 @@ DATA = {0x79ec09: b'offset (usize)', 0x455d40: b'0123456789abcdef', 0x4503b0: by
 
 def entry(image, caller_size, offset_size):
     table = image.elf.get_section_by_name('.symtab')
-    funcs = {s['st_value']: s for s in table.iter_symbols() if s['st_info']['type'] == 'STT_FUNC'}
+    funcs = {}
+    for s in table.iter_symbols():
+        if s['st_info']['type'] != 'STT_FUNC':
+            continue
+        if s['st_value'] in funcs:
+            raise ValueError(
+                f"duplicate function address {s['st_value']:#x}: "
+                f"{funcs[s['st_value']].name} and {s.name}")
+        funcs[s['st_value']] = s
     caller, = [v for v, f in funcs.items() if '9d_38d349017' in f.name]
     start, = [v for v, f in funcs.items() if 'PackedSeqToken' in f.name and '11decode_from17' in f.name]
     offset, = [v for v, f in funcs.items() if '9as_offset17' in f.name]
