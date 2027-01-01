@@ -121,6 +121,8 @@ def objdump_range(start, stop):
     for line in out.splitlines():
         m = INSN.match(line)
         if m:
+            if int(m.group(1), 16) in ins:
+                raise ValueError("duplicate objdump address " + m.group(1))
             ins[int(m.group(1), 16)] = (m.group(2).strip(),
                                          m.group(3).strip())
     return ins
