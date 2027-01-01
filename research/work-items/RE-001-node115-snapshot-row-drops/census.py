@@ -309,6 +309,7 @@ def build_delta(records, bodies_sha, census_sha):
         if r["start"] not in REGISTER:
             continue
         check(r["relocation_qualified"], "unqualified")
+        if r["source_offset"] < 0: raise ValueError("negative source offset")
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
                             label="core drop_in_place, snapshot row layout, " +
                                   ("24-byte prefix" if CASES[i][2] == "Entry" else "no prefix"),
