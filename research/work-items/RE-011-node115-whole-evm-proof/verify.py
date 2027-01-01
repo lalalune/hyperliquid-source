@@ -16,6 +16,16 @@ from elftools.elf.elffile import ELFFile
 sys.path.insert(0, "tools")
 from fde_extents import fde_extents
 
+def _strict_object_pairs_263_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 # Consumer FDE, source LEA, RETURN, REVERT, shared exit helper
@@ -195,7 +205,7 @@ def decode(a):
 
 
 with open("research/catalogue/byte-coverage.json") as f:
-    windows = {w["start"]: w for w in json.load(f)["windows"] if w["target"] == "node115"}
+    windows = {w["start"]: w for w in json.load(f, object_pairs_hook=_strict_object_pairs_263_2304)["windows"] if w["target"] == "node115"}
 with (HERE.parent / "RE-011-node115-evm-mapped-inventory/inventory.tsv").open() as f:
     mapped = {int(r["start"], 16): r["ownership_status"] for r in csv.DictReader(f, delimiter="\t")}
 targets = set().union(*(table(*row) for row in ROWS))
