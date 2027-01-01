@@ -1368,7 +1368,7 @@ def is_rmp_path(path: str) -> bool:
 
 
 def json_escape_str(s: str) -> str:
-    return json.dumps(s, ensure_ascii=False)
+    return json.dumps(s, ensure_ascii=False, sort_keys=True)
 
 
 def format_delay_json_line(ts: dict, sorted_rows: list[tuple[str, int, int, int]]) -> str:
