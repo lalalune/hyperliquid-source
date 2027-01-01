@@ -1,3 +1,13 @@
+
+
+def _exact_add(value, other):
+    # True + 1 is 2, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field. Integer fields are exact.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value + other
+
 """Model of node #115 pair introsort loop, 0x5d4a3f0..0x5d4a698, with
 its adjust-heap helper 0x5d49530..0x5d496cd (RE-001).
 
@@ -180,7 +190,7 @@ def _partition(pairs, lo, hi):
     """
     a = pairs
     pivot = a[lo]
-    i = lo + 1
+    i = _exact_add(lo, 1)
     j = hi
     while True:
         while a[i] < pivot:
