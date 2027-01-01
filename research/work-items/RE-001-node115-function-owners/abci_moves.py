@@ -148,8 +148,8 @@ def main():
                 changed = True
         if changed:
             compact = not text.startswith('{\n')
-            p.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False) + '\n' if compact
-                         else json.dumps(doc, indent=2, ensure_ascii=False) + '\n')
+            p.write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n' if compact
+                         else json.dumps(doc, indent=2, ensure_ascii=False, sort_keys=True) + '\n')
     with (HERE / 'moved-windows.tsv').open('a') as fh:
         for i in sorted(todo, key=lambda i: want[i][0]['start']):
             w, owner = want[i]
