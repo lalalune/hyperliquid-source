@@ -292,7 +292,7 @@ def main():
                             relocations=[dict(offset=o, width=4, kind=t, addend=a) for o, t, a, *_ in edges],
                             bindings=[dict(offset=e[0], source=e[3], target=facts[e[0]]) for e in edges],
                             data_hex={str(e[0]): e[4].hex() for e in edges if e[4]}))
-    text = json.dumps(dict(target_sha256=SHA, functions=records), indent=2) + "\n"
+    text = json.dumps(dict(target_sha256=SHA, functions=records), indent=2, sort_keys=True) + "\n"
     print(text, end="")
     for name, content in [("body.bin", bodies), ("records.json", text.encode())]:
         if "--write" in sys.argv:
