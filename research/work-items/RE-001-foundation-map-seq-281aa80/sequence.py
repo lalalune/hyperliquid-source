@@ -130,6 +130,11 @@ def annotation(t, a, deps):
 
 
 def controls(t, a, body, target, rel, want, alternate):
+    for r in rel:
+        if not 0 <= r['offset'] <= len(body) - 4:
+            raise ValueError(
+                f"relocation offset {r['offset']} outside "
+                f"{len(body)}-byte body")
     mask = {r['offset']+i for r in rel for i in range(4)}
     assert len(mask) == 4*len(rel) and not any(body[i] for i in mask)
 
