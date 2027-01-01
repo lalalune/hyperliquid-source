@@ -2819,7 +2819,7 @@ def driver_spec(c, flaws=()):
     pos = ret[1] - BOUT_REL
     events = []
     for event in log:
-        if event[0] == "copy" and isinstance(event[1], int) and BOUT_REL <= event[1] < BOUT_REL + BOUT_SIZE:
+        if event[0] == "copy" and (isinstance(event[1], int) and not isinstance(event[1], bool)) and BOUT_REL <= event[1] < BOUT_REL + BOUT_SIZE:
             event = (event[0], event[1] - BOUT_REL + ITEMS_REL) + event[2:]
         events.append(event)
     if "closure_kept" not in flaws:
@@ -3112,7 +3112,7 @@ def range_controls(image):
     for rule in RULES:
         function, site, kind, expected_value, text = rule
         attempt("rule %#x moved one byte" % site, lambda rule=rule: check_rule(image, (rule[0], rule[1] + 1) + rule[2:]))
-        wrong = expected_value ^ 2 if isinstance(expected_value, int) else "mov" if expected_value != "mov" else "cmp"
+        wrong = expected_value ^ 2 if (isinstance(expected_value, int) and not isinstance(expected_value, bool)) else "mov" if expected_value != "mov" else "cmp"
         attempt("rule %#x with another expectation" % site, lambda rule=rule, wrong=wrong: check_rule(image, rule[:3] + (wrong,) + rule[4:]))
     return rows
 
@@ -3278,7 +3278,7 @@ def render(result, image):
     files["functions.tsv"] = tsv(("function", "end", "bytes", "instructions", "reached_instructions", "name", "role"), rows)
     files["stubs.tsv"] = tsv(("target", "kind", "contract"), [(hex(a), b, c) for a, b, c in CONTRACTS])
     files["gates.tsv"] = tsv(("function", "site", "kind", "expected", "rule"),
-                             [(hex(r[0]), hex(r[1]), r[2], hex(r[3]) if isinstance(r[3], int) else r[3], r[4]) for r, _ in result["pins"]])
+                             [(hex(r[0]), hex(r[1]), r[2], hex(r[3]) if (isinstance(r[3], int) and not isinstance(r[3], bool)) else r[3], r[4]) for r, _ in result["pins"]])
     rows = []
     for target in OWN:
         counts = collections.Counter()
