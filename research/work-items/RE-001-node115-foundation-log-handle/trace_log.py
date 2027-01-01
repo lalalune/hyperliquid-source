@@ -94,7 +94,10 @@ class Open(Machine):
                     raise Fault
             return super().step(row)
         except Fault:
-            entry, = [x for x in self.sites if x["start"] < row.next <= x["end"]]
+            entries = [x for x in self.sites if x["start"] < row.next <= x["end"]]
+            if len(entries) != 1:
+                raise
+            entry = entries[0]
             require(entry["landing"] is not None, "missing landing pad")
             self.regs[RSP], self.regs[RAX] = sp, EXCEPTION
             return entry["landing"]
