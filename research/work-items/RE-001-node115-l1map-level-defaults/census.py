@@ -38,6 +38,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         a, end = r['start'], r['end']
+        if not r['method'].strip(): raise ValueError('empty method')
         windows.append(dict(
             id=WINDOW_PREFIX + format(a, 'x'), target='node115', component='foundation',
             label=f"foundation L1Map Entry::{r['method']} (0x{a:x}, layout witnesses)",
