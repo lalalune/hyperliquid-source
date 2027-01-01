@@ -41,6 +41,10 @@ def normalize(text):
 
 
 def main():
+    ranges = [(int(r.split("..")[0], 16), int(r.split("..")[1], 16)) for r in FDE_RANGES[1:]]
+    for site in SITES:
+        if not any(lo <= site < hi for lo, hi in ranges):
+            raise ValueError("caller site %#x outside caller FDE ranges" % site)
     outdir = sys.argv[1] if len(sys.argv) > 1 else HERE
     out = subprocess.run(
         ["objdump", "-d", "--start-address=0x5d590c0",
