@@ -34,6 +34,8 @@ def _qword(name, value):
 
 
 def _exact_dict(obj, name="obj"):
+    if name is not None and type(name) is not str:
+        raise TypeError('field is not the exact type its default declares')
     # Exact dict only: a subclass lying through __contains__/
     # __getitem__ could spell a begin/capacity qword the object
     # does not hold, and one lying through __setitem__ could
