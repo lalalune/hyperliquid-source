@@ -43,7 +43,7 @@ class Table(unittest.TestCase):
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split()
             listed[name] = digest
-        files = {p.name for p in PACKET.iterdir() if p.is_file()} - {'MANIFEST.sha256'}
+        files = {p.name for p in sorted(PACKET.iterdir()) if p.is_file()} - {'MANIFEST.sha256'}
         self.assertEqual(set(listed), files)
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
