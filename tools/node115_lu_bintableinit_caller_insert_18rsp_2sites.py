@@ -4,6 +4,25 @@
 Byte reads only; never executes the node binary. ROOT is the worktree root
 (tools/ sits one level below it).
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import bisect
 import glob
 import hashlib
@@ -256,7 +275,7 @@ def _insn_line(line):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % line)
-    addr = _va(int(addr_text, 16), "instruction address")
+    addr = _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % line)
     return addr, mnemonic, operands or ""
@@ -275,7 +294,7 @@ def strict_lines(text):
             continue
         cont = _CONT_RE.match(line)
         if cont:
-            addr = _va(int(cont.group(1), 16), "continuation address")
+            addr = _va(_strict_int_base16(cont.group(1)), "continuation address")
             if addr <= last_addr:
                 raise ValueError("objdump addresses are not increasing")
             last_addr = addr
@@ -460,7 +479,7 @@ def parse_line(l):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % l)
-    _va(int(addr_text, 16), "instruction address")
+    _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % l)
     return addr_text, byte_text, mnemonic, operands or ""
@@ -478,14 +497,14 @@ def _strict_tuples(lines):
             continue
         cont = _CONT_RE.match(line)
         if cont:
-            addr = _va(int(cont.group(1), 16), "continuation address")
+            addr = _va(_strict_int_base16(cont.group(1)), "continuation address")
             nbytes = len(line.split("\t")[1].strip().split(" "))
             if expect is None or addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             expect = addr + nbytes
             continue
         parsed = parse_line(line)
-        addr = int(parsed[0], 16)
+        addr = _strict_int_base16(parsed[0])
         if expect is not None and addr != expect:
             raise ValueError("instruction addresses do not tile: %r" % line)
         expect = addr + len(parsed[1].split(" "))
@@ -754,9 +773,9 @@ def parse_num(v):
     if type(v) is str:
         text = v.strip()
         if re.fullmatch(r"0x[0-9a-fA-F]+", text):
-            value = int(text, 16)
+            value = _strict_int_base16(text)
         elif re.fullmatch(r"[0-9a-fA-F]+", text):
-            value = int(text, 16)
+            value = _strict_int_base16(text)
         else:
             return None
         return value if value <= _U64 else None
@@ -767,7 +786,7 @@ def parse_range_val(v):
     if type(v) is str:
         match = _RANGE_RE.match(v)
         if match:
-            lo, hi = int(match.group(1), 16), int(match.group(2), 16)
+            lo, hi = _strict_int_base16(match.group(1)), _strict_int_base16(match.group(2))
             if match.group(3) is not None and match.group(3) != str(hi - lo):
                 return None
             return (lo, hi) if 0 <= lo < hi <= _U64 + 1 else None
@@ -952,7 +971,7 @@ def main(argv=()):
         if type(addr_hex) is not str or not re.fullmatch(
                 r"[0-9a-f]+", addr_hex):
             raise ValueError("rel32 site is not exact: %r" % (addr_hex,))
-        a = int(addr_hex, 16)
+        a = _strict_int_base16(addr_hex)
         for p in strict:
             if p[0] == addr_hex:
                 byts = bytes.fromhex(p[1].replace(" ", ""))
@@ -997,16 +1016,16 @@ def main(argv=()):
     check("no jump targets site1 block", "63d4314" not in branch_targets)
     check("no jump targets site2 block", "63d4350" not in branch_targets)
     check("all branch targets inside window",
-          all(W_START <= int(t, 16) < W_END for t in branch_targets),
+          all(W_START <= _strict_int_base16(t) < W_END for t in branch_targets),
           "outside: %s" % [t for t in branch_targets
-                           if not (W_START <= int(t, 16) < W_END)])
+                           if not (W_START <= _strict_int_base16(t) < W_END)])
     jmps = [(a, op.split(" ", 1)[0]) for a, b, mn, op in strict
             if mn == "jmp"]
     check("unconditional jmps all inside",
-          all(W_START <= int(t, 16) < W_END for a, t in jmps),
+          all(W_START <= _strict_int_base16(t) < W_END for a, t in jmps),
           "jmps: %s" % jmps)
     check("no tail-jump exits", len([(a, t) for a, t in jmps
-          if not (W_START <= int(t, 16) < W_END)]) == 0)
+          if not (W_START <= _strict_int_base16(t) < W_END)]) == 0)
 
     # frame + canary
     check("canary store", has("63d42a7", "mov", "0x198(%rsp)"))
