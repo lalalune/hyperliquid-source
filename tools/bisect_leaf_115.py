@@ -89,6 +89,8 @@ def _u64(value):
 
 
 def _s64(value):
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
     value &= MASK64
     return value - (1 << 64) if value >> 63 else value
 
