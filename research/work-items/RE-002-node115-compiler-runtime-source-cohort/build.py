@@ -174,9 +174,9 @@ def main():
                     objdump_version=subprocess.check_output([tools["objdump"], "--version"], text=True).splitlines()[0],
                     records=builds[0]["records"], builds=builds)
     args.output.mkdir(parents=True)
-    (args.output / "build-results.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    (args.output / "build-results.json").write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
     ref_doc = {"rust_release": "1.95.0", "references": references[0]}
-    (args.output / "source-referents.json").write_text(json.dumps(ref_doc, indent=2) + "\n")
+    (args.output / "source-referents.json").write_text(json.dumps(ref_doc, indent=2, sort_keys=True) + "\n")
     (args.output / "bodies.bin").write_bytes(blobs[0])
     (args.output / "control-1.94.1.bin").write_bytes(blobs[2])
 
