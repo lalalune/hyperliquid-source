@@ -263,7 +263,7 @@ def main():
         print('sibling binding differences', changes)
     doc = dict(target_sha256=census.SHA, windows_total=len(records), bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in records), windows=records)
-    for name, blob in [('bodies.bin', pool), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
+    for name, blob in [('bodies.bin', pool), ('census.json', json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(blob)
         assert (HERE / name).read_bytes() == blob
