@@ -22,6 +22,18 @@ import pathlib
 import struct
 import sys
 
+
+import struct as _exact_struct
+
+def _exact_pack(fmt, *args):
+    # struct.pack('<B', True) is b'\x01', so a bool flag
+    # packs as the integer field it does not spell instead
+    # of refusing like any other non-integer field.
+    if any(type(arg) is bool for arg in args):
+        raise TypeError('packed field is not an exact integer')
+    return _exact_struct.pack(fmt, *args)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -175,7 +187,7 @@ def to_float(bits):
 
 
 def to_bits(value):
-    return struct.unpack("<Q", struct.pack("<d", value))[0]
+    return struct.unpack("<Q", _exact_pack("<d", value))[0]
 
 
 class Insn:
