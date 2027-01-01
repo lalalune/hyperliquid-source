@@ -587,7 +587,7 @@ def run_staged_coverage_check(delta: dict) -> dict:
     stage_dir = ROOT / "work/i3925"
     stage_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile("w", suffix=".json", dir=stage_dir, delete=False) as tf:
-        json.dump(bw, tf)
+        json.dump(bw, tf, sort_keys=True)
         staged_path = Path(tf.name)
     try:
         cov = bp.load_coverage(ROOT, str(staged_path.relative_to(ROOT)), comps)
@@ -671,8 +671,8 @@ def main() -> None:
         }
         if args.write:
             (PACKET_DIR / "bodies.bin").write_bytes(bodies1)
-            (PACKET_DIR / "records.json").write_text(json.dumps(payload, indent=2) + "\n")
-        bodies, records, records_sha = bodies1, records1, sha256_bytes((json.dumps(payload, indent=2) + "\n").encode())
+            (PACKET_DIR / "records.json").write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+        bodies, records, records_sha = bodies1, records1, sha256_bytes((json.dumps(payload, indent=2, sort_keys=True) + "\n").encode())
     else:
         bodies = (PACKET_DIR / "bodies.bin").read_bytes()
         rec_bytes = (PACKET_DIR / "records.json").read_bytes()
@@ -702,7 +702,7 @@ def main() -> None:
     delta = make_delta(records, records_sha, sha256_bytes(bodies))
     if args.delta_out:
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n")
 
     stage_summary = ""
     if args.stage_check:
