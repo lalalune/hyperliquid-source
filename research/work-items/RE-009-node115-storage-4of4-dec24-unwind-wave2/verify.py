@@ -206,7 +206,7 @@ def restore(out, env):
     shutil.copytree(WI / 'RE-009-node115-storage-4of4-dec24-data-wave2/harness/restore-mode-dispatch', root)
     text = (root / 'Cargo.toml').read_text().replace('../../../RE-009-node115-restore-mode-dispatch/', '')
     (root / 'Cargo.toml').write_text(absolute(text))
-    for path in source.glob('*.rs'):
+    for path in sorted(source.glob('*.rs')):
         text = absolute(path.read_text())
         (root / path.name).write_text(with_probe(text, BOX) if path.name == 'hub.rs' else text)
     return [closure.cargo(root, out / 'target', env)]
