@@ -121,7 +121,7 @@ result={'target_sha256':DIGEST,'coordinate_system':'ELF virtual addresses','func
         'normalization_masks':[], 'body_size_delta':58,'initial_mnemonic_agreement_count':336,
         'mnemonic_alignment_not_equivalence':alignment,'mutation_controls':controls,
         'tools':{'python':sys.version.split()[0],'capstone':cs.__version__,'pyelftools':elftools.__version__}}
-outputs={'measurements.json':json.dumps(result,indent=2)+'\n','raw.txt':'\n'.join(raw)+'\n'}
+outputs={'measurements.json':json.dumps(result,indent=2, sort_keys=True)+'\n','raw.txt':'\n'.join(raw)+'\n'}
 for name,content in outputs.items():
     if '--write' in sys.argv: (P/name).write_text(content)
     else: assert (P/name).read_text()==content, name+' drift'
