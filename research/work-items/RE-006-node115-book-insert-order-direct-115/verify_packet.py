@@ -84,7 +84,7 @@ def verify_manifest(root, manifest_path, allow_extra=False):
     if not allow_extra:
         actual_files = {
             str(p.relative_to(root))
-            for p in root.rglob("*")
+            for p in sorted(root.rglob("*"))
             if p.is_file() and p != manifest_path
             and "__pycache__" not in p.parts
             and p.suffix not in (".pyc", ".pyo")
@@ -113,7 +113,7 @@ def verify_packet(root_arg=None):
         return {"ok": False, "failures": ["root manifest error: %s" % exc]}
 
     check(not (root / "artifact").exists(), "tracked/on-disk artifact/ directory must not exist")
-    for p in root.rglob("*"):
+    for p in sorted(root.rglob("*")):
         if p.is_file() and p.stat().st_size > 0:
             with open(p, "rb") as fh:
                 head = fh.read(4)
