@@ -127,6 +127,9 @@ def graph(image, body, tables):
 
 
 def aliases(reg):
+    _low = {'sil': 'rsi', 'dil': 'rdi', 'spl': 'rsp', 'bpl': 'rbp'}
+    if reg in _low:
+        reg = _low[reg]
     if reg[1:].isdigit():
         return {reg + suffix for suffix in ("", "d", "w", "b")}
     low = reg[1:]
