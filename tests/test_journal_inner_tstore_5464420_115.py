@@ -45,7 +45,7 @@ class JournalInnerTstore5464420(unittest.TestCase):
         self.assertEqual(comp["non_standard_llvm_args"], 0)
         harness = PACKET / "harness"
         self.assertNotIn("source =", (harness / "Cargo.lock").read_text())
-        for src in harness.glob("*/src/*.rs"):
+        for src in sorted(harness.glob("*/src/*.rs")):
             self.assertTrue(src.read_text().startswith("#![forbid(unsafe_code)]"))
 
     def test_lfs_pointer_and_bad_image(self):
