@@ -17,7 +17,7 @@ mod order_id;
 
 def prepare(h):
     assert h.is_relative_to((Path.cwd() / 'work').resolve())
-    for p in (h / 'l/src').glob('*.rs'):
+    for p in sorted((h / 'l/src').glob('*.rs')):
         text = p.read_text().replace('pub fn run(b:', 'pub(crate) fn run(b:')
         if p.name == 'lib.rs':
             text = text[:text.index('pub fn exercise_all(b:')] + ROOTS
