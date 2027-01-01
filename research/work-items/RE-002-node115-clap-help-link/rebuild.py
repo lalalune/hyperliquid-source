@@ -310,7 +310,7 @@ def generate(base, directory, image):
                   reference_groups=references, witnesses={v: witnesses[v] for v in sorted(used)}, aliases={},
                   support=support, data=data)
     return {"source-code.bin": sources, "linked-code.bin": outputs,
-            "linked-comparison.json": (json.dumps(report, indent=2)+"\n").encode()}
+            "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()}
 
 
 def main():
