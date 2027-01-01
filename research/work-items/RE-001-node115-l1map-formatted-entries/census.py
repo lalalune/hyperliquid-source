@@ -277,7 +277,7 @@ def main():
                          source_offset=len(blob), source_body_sha256=sha(code), target_body_sha256=sha(target),
                          relocations=fields, destinations=dests, symbols=names, frame=frame, unwind=cfi))
         blob += code
-    doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2)+'\n'
+    doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2, sort_keys=True)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
