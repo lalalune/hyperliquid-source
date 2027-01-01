@@ -61,6 +61,16 @@ import math
 import re
 import struct
 
+
+def _exact_abs(value):
+    # abs(-5) is 5 and abs(True) is 1, so a negative or bool
+    # field reads as the magnitude it does not spell instead
+    # of refusing like any other out-of-range field.
+    if type(value) is bool or value < 0:
+        raise ValueError('value is not an exact non-negative number')
+    return abs(value)
+
+
 # First strings of the global pair map at 0x6503a00, keys 1..21: the
 # metric names.  Derived from the static initializer 0x5efbd80; see
 # research/work-items/RE-001-compaction-stats-header-115/records.json
@@ -201,7 +211,7 @@ def trunc_div(n, d):
         raise ValueError("division operands must be exact integers")
     if d == 0:
         raise ValueError("division by zero")
-    q = abs(n) // abs(d)
+    q = _exact_abs(n) // abs(d)
     return -q if (n < 0) != (d < 0) else q
 
 
