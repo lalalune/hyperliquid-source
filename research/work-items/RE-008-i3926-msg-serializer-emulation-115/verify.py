@@ -1012,14 +1012,14 @@ def verify_rust_mutants() -> None:
         tmp_src = tmp / "src"
         tmp_src.mkdir()
         (tmp / "research").symlink_to(ROOT / "research")
-        for sibling in (ROOT / "src").iterdir():
+        for sibling in sorted((ROOT / "src").iterdir()):
             if sibling.name == "node115-consensus":
                 continue
             (tmp_src / sibling.name).symlink_to(sibling)
 
         tmp_crate = tmp_src / "node115-consensus"
         tmp_crate.mkdir()
-        for item in CRATE_DIR.iterdir():
+        for item in sorted(CRATE_DIR.iterdir()):
             if item.name in ("target", "src"):
                 continue
             if item.name == "vendor":
