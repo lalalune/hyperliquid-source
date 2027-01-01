@@ -134,7 +134,7 @@ def checkpoint(name, root, packet, out, dst, env):
         args = ["--extern", "record=librecord.rlib"]
         cgu = 12
     for lib in ("rayon", "node115_abci"):
-        file, = deps.glob("lib" + lib + "-*.rlib")
+        file, = sorted(deps.glob("lib" + lib + "-*.rlib"))
         args += ["--extern", lib + "=" + str(file)]
     run(rustc + ["--crate-type=staticlib", "-Clto=thin", f"-Ccodegen-units={cgu}", "--cfg", name.split("-")[1],
                  "-L", "dependency=" + str(deps)] + args + ["batch.rs", "-o", "libbatch.a"], cwd=dst, env=env)
@@ -219,17 +219,17 @@ def main():
             run([sys.executable, "-B", HERE / "capture.py", dest, folder], env=env)
             if folder == out / "target" / TRIPLE:
                 for pattern in ("*.bc", "*.rcgu.o"):
-                    for path in folder.rglob(pattern):
+                    for path in sorted(folder.rglob(pattern)):
                         path.unlink()
         if name == "tracker":
             area = out / "target" / TRIPLE / "release"
             marker = out / "jemallocator.txt"
             if not marker.exists():
-                jem, = (area / "deps").glob("libtikv_jemallocator-*.rlib")
+                jem, = sorted((area / "deps").glob("libtikv_jemallocator-*.rlib"))
                 marker.write_text(jem.name)
             jem = area / "deps" / marker.read_text()
             if "JEMALLOC_OVERRIDE" not in env:
-                lib, = (area / "build").glob("*/out/lib/libjemalloc_pic.a")
+                lib, = sorted((area / "build").glob("*/out/lib/libjemalloc_pic.a"))
                 env["JEMALLOC_OVERRIDE"] = str(lib)
 
 
