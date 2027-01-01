@@ -1095,7 +1095,7 @@ def generate(data):
 
 def main():
     import argparse
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--generate', action='store_true')
     args = parser.parse_args()
     data = TARGET.read_bytes()
