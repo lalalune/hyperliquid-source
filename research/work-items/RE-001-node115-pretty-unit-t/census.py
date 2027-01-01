@@ -159,6 +159,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         a, end = r["start"], r["end"]
+        if end <= a: raise ValueError("inverted range")
         windows.append(dict(
             id=WINDOW_PREFIX + f"{a:x}", label="serde_json 1.0.154 pretty quoted unit tag writer (t)",
             component="action-wire", dependency="vendored-crates",
