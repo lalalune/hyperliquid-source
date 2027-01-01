@@ -19,6 +19,25 @@ observation, held to its exact recorded type and value. Explanatory strings
 are held to their recorded identity, not re-derived. The callee identity is
 prior RE-011 interpretation only, not a recovered symbol.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import hashlib
 import json
 import os
@@ -202,8 +221,8 @@ def parse_section_headers(stdout):
                 return None
             names.add(name)
         rows[name] = (
-            stype, int(addr, 16), int(off, 16), int(size, 16),
-            int(entsize, 16), flags, int(link), int(info), align_value,
+            stype, _strict_int_base16(addr), _strict_int_base16(off), _strict_int_base16(size),
+            _strict_int_base16(entsize), flags, int(link), int(info), align_value,
         )
     if count is None or expected_index != count or not rows:
         return None
@@ -260,11 +279,11 @@ def fde_record_from(stdout):
         if match is None or found is not None:
             return None
         offset, length, cie_pointer, cie, pc_start, pc_end = match.groups()
-        offset = int(offset, 16)
-        length = int(length, 16)
-        cie_pointer = int(cie_pointer, 16)
-        cie = int(cie, 16)
-        if int(pc_start, 16) != WINDOW_START or int(pc_end, 16) != WINDOW_END:
+        offset = _strict_int_base16(offset)
+        length = _strict_int_base16(length)
+        cie_pointer = _strict_int_base16(cie_pointer)
+        cie = _strict_int_base16(cie)
+        if _strict_int_base16(pc_start) != WINDOW_START or _strict_int_base16(pc_end) != WINDOW_END:
             return None
         # The stored CIE pointer is relative to its own field at offset+4.
         if cie >= offset or cie_pointer != offset + 4 - cie:
