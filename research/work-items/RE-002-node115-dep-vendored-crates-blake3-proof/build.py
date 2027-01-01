@@ -28,7 +28,7 @@ for pkg in tomllib.loads(lock.read_text())["package"]:
     with tarfile.open(archive) as crate:
         crate.extractall(vendor, filter="data")
     (vendor / folder / ".cargo-checksum.json").write_text(json.dumps(
-        {"files": {}, "package": pkg["checksum"]}))
+        {"files": {}, "package": pkg["checksum"]}, sort_keys=True))
 (work / "Cargo.toml").write_text("""[package]
 name = "expand_probe"
 version = "0.0.0"
