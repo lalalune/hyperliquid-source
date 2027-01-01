@@ -143,7 +143,7 @@ def main(root):
                iterator=it_rec, row=active, alternate=alternate, queue=queue, nested_gaps=gaps,
                pending_symbol=pending[1][0], pending_sha256=v.sha(pending[1][1]),
                wide_control=miss, wide_source=other[1].hex(), wide_objects=wide_hashes)
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', code)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', code)]:
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(data)
         assert (PACKET/name).read_bytes() == data
