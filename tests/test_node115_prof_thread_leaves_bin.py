@@ -173,7 +173,7 @@ class TestPacket262(unittest.TestCase):
                 rec = json.load(f)
             rec["exhibits"][0]["strict"] += 1
             with open(p, "w") as f:
-                json.dump(rec, f, indent=1)
+                json.dump(rec, f, indent=1, sort_keys=True)
             self.assertNotEqual(run_verifier(tmp).returncode, 0)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
@@ -205,7 +205,7 @@ class TestPacket262(unittest.TestCase):
                                     "bytes": e - s,
                                     "strict": strict_count(stored)})
             with open(p, "w") as f:
-                json.dump(rec, f, indent=1)
+                json.dump(rec, f, indent=1, sort_keys=True)
             manifest = os.path.join(pkt_t, "MANIFEST.sha256")
             with open(manifest) as f:
                 names = [line.split()[1] for line in f if line.strip()]
