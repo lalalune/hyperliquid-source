@@ -352,11 +352,11 @@ def main():
         summary["catalogue_sha256"] = catalogue_sha
         if args.check_compilers:
             comp = check_compiler_rules()
-            (HERE / "compiler_rule.json").write_text(json.dumps(comp, indent=1) + "\n")
+            (HERE / "compiler_rule.json").write_text(json.dumps(comp, indent=1, sort_keys=True) + "\n")
             summary["compiler_rule_verified"] = True
         (HERE / "boundaries.tsv").write_text(format_tsv(BOUNDARY_COLS, b_rows))
         (HERE / "spans.tsv").write_text(format_tsv(SPAN_COLS, s_rows))
-        (HERE / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+        (HERE / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
         print(f"Wrote {len(b_rows)} boundaries and {len(s_rows)} spans (catalogue {catalogue_sha[:12]})")
 
     b_rows = parse_tsv((HERE / "boundaries.tsv").read_text(), BOUNDARY_COLS)
@@ -371,7 +371,7 @@ def main():
         saved = json.loads((HERE / "compiler_rule.json").read_text())
         unwind.require(comp["llvm_sysroot"] == saved["llvm_sysroot"], "LLVM sysroot rule drift")
         unwind.require(comp["gcc_synthetic_c_cpp"] == saved["gcc_synthetic_c_cpp"], "GCC padding rule drift")
-        print("Verified LLVM sysroot and GCC/G++ 13.3.0 padding rules:", json.dumps(comp))
+        print("Verified LLVM sysroot and GCC/G++ 13.3.0 padding rules:", json.dumps(comp, sort_keys=True))
 
     ctrl = run_controls(target, b_rows, s_rows, summary, catalogue_sha, owners)
     for name, outcome in ctrl:
