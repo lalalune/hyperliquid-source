@@ -58,7 +58,8 @@ def peer(t, frames):
 
 
 def units(base, n):
-    files = sorted(Path(base).glob("map_rows_bin-*.map_rows-*.map_rows.*.rcgu.o.rcgu.o"))
+    files = [p for p in sorted(Path(base).glob("map_rows_bin-*.map_rows-*.map_rows.*.rcgu.o.rcgu.o"))
+             if p.is_file()]
     assert len(files) == n
     return files
 
