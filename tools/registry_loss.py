@@ -227,7 +227,7 @@ def report(label, old, new):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False)
     ap.add_argument("revs", nargs="*")
     ap.add_argument("--merge")
     ap.add_argument("--files", action="store_true", help="with --merge: also check every file by blob")
