@@ -635,7 +635,7 @@ def generate(builds=None):
         if not is_permissive_license(lic):
             raise RuntimeError(f'Non-permissive license for {pkg_key}: {lic}')
         licenses[pkg_key] = lic
-    (HERE / 'licenses.json').write_text(json.dumps(licenses, indent=2) + '\n')
+    (HERE / 'licenses.json').write_text(json.dumps(licenses, indent=2, sort_keys=True) + '\n')
 
     blob = bytearray()
     for r in records:
@@ -698,10 +698,10 @@ def generate(builds=None):
         },
         'records': records,
     }
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
-    print('BY DEPENDENCY:', json.dumps(out['summary']['by_dependency'], indent=1))
-    print('BY TIER:', json.dumps(out['summary']['by_tier'], indent=1))
-    print('BY BUILD:', json.dumps(out['summary']['by_build'], indent=1))
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
+    print('BY DEPENDENCY:', json.dumps(out['summary']['by_dependency'], indent=1, sort_keys=True))
+    print('BY TIER:', json.dumps(out['summary']['by_tier'], indent=1, sort_keys=True))
+    print('BY BUILD:', json.dumps(out['summary']['by_build'], indent=1, sort_keys=True))
     print('BY CRATE (top 30):')
     for ck, cv in list(out['summary']['by_crate'].items())[:30]:
         print(f"  {ck:40s}: {cv['windows']:3d}w = {cv['bytes']:8,d} B (tls={cv['tls_relaxed_windows']:2d}, raw={cv['raw_equal_windows']})")
