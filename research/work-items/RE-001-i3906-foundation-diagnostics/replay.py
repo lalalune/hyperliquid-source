@@ -254,8 +254,8 @@ def main():
     args = parser.parse_args()
     print("Node #115", SHA)
     blob, doc = measure(args.twice)
-    files = {HERE/"probe.bin": blob, HERE/"records.json": (json.dumps(doc, indent=1)+"\n").encode(),
-             SHARD: (json.dumps(shard(doc["records"]), separators=(",", ":"))+"\n").encode()}
+    files = {HERE/"probe.bin": blob, HERE/"records.json": (json.dumps(doc, indent=1, sort_keys=True)+"\n").encode(),
+             SHARD: (json.dumps(shard(doc["records"]), separators=(",", ":"), sort_keys=True)+"\n").encode()}
     for path, expected in files.items():
         if args.write:
             path.write_bytes(expected)
