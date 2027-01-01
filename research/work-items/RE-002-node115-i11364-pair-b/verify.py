@@ -44,13 +44,13 @@ def inputs():
                                body_sha256=r['target_body_sha256'], source_sha256=r['source']['body_sha256'])
     require(rows.keys() == CALLERS.keys(), 'registry coverage')
     with (BULK / 'results.tsv').open() as f:
-        ledger = [r for r in csv.DictReader(f, delimiter='\t') if int(r['start'], 16) in CALLERS]
+        ledger = [r for r in csv.DictReader(f, delimiter='\t', strict=True) if int(r['start'], 16) in CALLERS]
     require(len(ledger) == 6 and {int(r['start'], 16) for r in ledger} == rows.keys(), 'ledger')
     for r in ledger:
         require((r['result'], r['record'], r['harness'], r['symbol'], r['literal']) ==
                 ('padding', 'abb006aabe9d95f1', '1238', '11660', '322'), 'prior mismatch')
     with (BULK / 'symbols.tsv').open() as f:
-        symbol, = [name for i, name in csv.reader(f, delimiter='\t') if i == '11660']
+        symbol, = [name for i, name in csv.reader(f, delimiter='\t', strict=True) if i == '11660']
     with (BULK / 'harnesses.tsv').open() as f:
         require(any(line.startswith(f"1238\t{PROBE.relative_to(ROOT)}@16\t") for line in f), 'harness')
     return rows, symbol
