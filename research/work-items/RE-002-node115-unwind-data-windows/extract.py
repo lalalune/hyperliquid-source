@@ -205,7 +205,7 @@ def checkout_needed(folder, names):
     while todo:
         seen = set()
         for path in todo:
-            files = [path] if path.is_file() else [f for f in path.rglob('*') if f.is_file() and f.suffix in
+            files = [path] if path.is_file() else [f for f in sorted(path.rglob('*')) if f.is_file() and f.suffix in
                                                     ('.toml', '.rs', '.c', '.cc', '.h', '.lock', '') and f.stat().st_size < 1 << 20]
             for f in files:
                 seen |= set(re.findall(r'[A-Za-z0-9][\w.-]+', f.read_text(errors='replace'))) & names
@@ -220,7 +220,7 @@ def build(name, target_dir):
     if name.startswith('sysroot/'):
         base = subprocess.run([compare.RUSTC, '+1.95.0', '--print', 'sysroot'], capture_output=True, text=True, check=True)
         lib = Path(base.stdout.strip()) / 'lib/rustlib' / TRIPLE / 'lib'
-        path = [p for p in lib.glob('*.rlib') if 'sysroot/' + p.name.rsplit('-', 1)[0] + '.rlib' == name]
+        path = [p for p in sorted(lib.glob('*.rlib')) if 'sysroot/' + p.name.rsplit('-', 1)[0] + '.rlib' == name]
         return (list(compare.archive(path[0])) if path else []), ('' if path else 'no such rlib')
     if variant(name)[0].endswith('.rs'):  # a single file; a variant suffix does not change its build here
         with tempfile.TemporaryDirectory(dir=OUT.parent) as folder:
@@ -242,13 +242,13 @@ def build(name, target_dir):
     note = cargo_build(crate, env)
     blobs = list(compare.objects(target_dir / TRIPLE))
     for pattern in ('*.o', '*.bc'):
-        for path in (target_dir / TRIPLE).rglob(pattern):
+        for path in sorted((target_dir / TRIPLE).rglob(pattern)):
             path.unlink()
     # As in the comparison: forget the harness packages so that a later harness with the same
     # relative package path is compiled again. Native crates' outputs were deleted with the objects.
-    for manifest in crate.rglob('Cargo.toml'):
+    for manifest in sorted(crate.rglob('Cargo.toml')):
         package = re.search(r'^\[package\][^\[]*?^name\s*=\s*"([^"]+)"', manifest.read_text(), re.M | re.S)
-        for folder in target_dir.rglob(f'.fingerprint/{package[1]}-*') if package else ():
+        for folder in sorted(target_dir.rglob(f'.fingerprint/{package[1]}-*')) if package else ():
             shutil.rmtree(folder)
     return blobs, note
 
@@ -258,7 +258,7 @@ def run(target, limit, only=None):
     began, plan_rows, per_harness = time.time(), plan(target), assignments()
     OUT.mkdir(parents=True, exist_ok=True)
     found, names = set(), packets()
-    for path in OUT.glob('*.json'):
+    for path in sorted(OUT.glob('*.json')):
         found |= {r['start'] for r in json.loads(path.read_text())['records']}
     for _, count, _, name in plan_rows:
         path = OUT / (slug(name) + '.json')
