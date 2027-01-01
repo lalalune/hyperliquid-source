@@ -43,6 +43,8 @@ for start, key, value, advance, payload, guard in [
 
 
 def context(image, start):
+    if start not in (0x393bb00, 0x393bd90, 0x393dc20, 0x393f740):
+        raise ValueError('unknown vector-drain start: %#x' % start)
     owner, pc = {
         0x393bb00: (0x3932670, 0x39326c6), 0x393bd90: (0x44e0040, 0x44e00d6),
         0x393dc20: (0x392f720, 0x392f776), 0x393f740: (0x3932b00, 0x3932b56)
