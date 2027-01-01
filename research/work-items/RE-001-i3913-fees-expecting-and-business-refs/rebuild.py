@@ -676,8 +676,8 @@ def run_build(registry_path: Path, write: bool, delta_path: Path | None) -> dict
         "records": records,
     }
 
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
-    prev_bytes = (json.dumps(previous_entries, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    prev_bytes = (json.dumps(previous_entries, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     if write:
         PLACED_BIN.write_bytes(placed_blob)
@@ -701,7 +701,7 @@ def run_build(registry_path: Path, write: bool, delta_path: Path | None) -> dict
     }
     if delta_path is not None:
         delta_path.parent.mkdir(parents=True, exist_ok=True)
-        delta_path.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        delta_path.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     # Validate merged coverage via tools/byte_progress.load_coverage() using a temp file under work/i3913/!
     if write or delta_path is not None:
@@ -715,13 +715,13 @@ def run_build(registry_path: Path, write: bool, delta_path: Path | None) -> dict
                 merged["windows"].append(w)
         tmp_reg = REPO_ROOT / "work" / "i3913" / "validate-batch1-byte-windows.json"
         tmp_reg.parent.mkdir(parents=True, exist_ok=True)
-        tmp_reg.write_text(json.dumps(merged) + "\n", encoding="utf-8")
+        tmp_reg.write_text(json.dumps(merged, sort_keys=True) + "\n", encoding="utf-8")
         comps = json.loads(COMPONENTS_JSON.read_text(encoding="utf-8"))["components"]
         cov = byte_progress.load_coverage(REPO_ROOT, tmp_reg, comps)
         fees_cov = cov["components"]["fees"]
-        print("Validated merged fees coverage:", json.dumps(fees_cov))
+        print("Validated merged fees coverage:", json.dumps(fees_cov, sort_keys=True))
 
-    print(json.dumps(comparison["summary"], indent=2))
+    print(json.dumps(comparison["summary"], indent=2, sort_keys=True))
     return comparison
 
 
