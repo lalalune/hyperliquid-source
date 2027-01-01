@@ -7,7 +7,7 @@ import tarfile
 
 
 def filesystem(root):
-    for path in root.rglob("*"):
+    for path in sorted(root.rglob("*")):
         if path.is_symlink():
             yield path.relative_to(root).as_posix(), b"link", os.fsencode(os.readlink(path))
         elif path.is_file():
