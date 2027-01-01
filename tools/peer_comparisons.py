@@ -228,7 +228,7 @@ def validate_overlap(data):
 
 
 def owned_bodies(root, prefix, registry=None):
-    if not isinstance(prefix, str) or not prefix:
+    if not (type(prefix) is str) or not prefix:
         raise ValueError("owned-body prefix is not a non-empty string")
     if registry is None:
         root = Path(root)
