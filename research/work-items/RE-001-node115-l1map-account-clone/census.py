@@ -208,7 +208,7 @@ def main():
                                unequal_common_nonfield=mismatch)
     doc = dict(target_sha256=c.TARGET, records=[record], context=context_data, related=related,
                control=dict(symbol=ctrl[0], source=ctrl[1].hex(), ops=ctrl[2], differences=diff))
-    for path, data in [(HERE/"bodies.bin", func[1]), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, data in [(HERE/"bodies.bin", func[1]), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--save"]:
             path.write_bytes(data)
         require(path.read_bytes() == data, "archive "+path.name)
