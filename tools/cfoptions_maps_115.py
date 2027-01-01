@@ -40,6 +40,16 @@ Usage: python3 -m tools.cfoptions_maps_115
 import math
 import re
 
+
+def _exact_len(value):
+    # len(text) and len(record) count characters and keys, so
+    # a respelled record reads as a row count it does not
+    # hold instead of refusing like any other non-record.
+    if type(value) in (str, bytes, bytearray, dict, set, frozenset):
+        raise TypeError('record is not a list of rows')
+    return len(value)
+
+
 if __package__:
     from . import optiontypeinfo_maps_115 as option
 else:
@@ -451,7 +461,7 @@ def _parse_lines(map_name, lines, i, values, ignored):
     this section and returns the index for the caller to try. Only
     the top level rejects what is left over (see parse_section).
     """
-    while i < len(lines):
+    while i < _exact_len(lines):
         line = lines[i].strip()
         if not line or line.startswith("#"):
             i += 1
