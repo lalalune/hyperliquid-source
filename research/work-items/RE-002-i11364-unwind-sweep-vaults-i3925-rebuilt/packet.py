@@ -104,7 +104,7 @@ def stage(name, folder):
         f.write_text(s)
     if any("jemallocator" in f.read_text() for f in manifests):
         jem = folder / "jemalloc-sys"
-        shutil.copytree(next(VENDOR.glob("tikv-jemalloc-sys-*")), jem, ignore=shutil.ignore_patterns("jemalloc", "configure", "tests"))
+        shutil.copytree(next(sorted(VENDOR.glob("tikv-jemalloc-sys-*"))), jem, ignore=shutil.ignore_patterns("jemalloc", "configure", "tests"))
         (jem / "build.rs").write_text('fn main() {\n    println!("cargo:rustc-cfg=prefixed");\n}\n')
         s = re.sub(r"(?m)^tikv-jemalloc-sys = .*\n", "", (h / "Cargo.toml").read_text())
         have = set(re.findall(r"(?m)^([\w-]+) = \{ path", s))
