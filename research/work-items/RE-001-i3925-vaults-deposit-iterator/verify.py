@@ -143,6 +143,7 @@ def target_checks(data, built):
 
 
 def destinations(start, target, rels):
+    assert all(0 <= r["offset"] and r["offset"] + 4 <= len(target) for r in rels), "relocation offset outside body"
     return [start + r["offset"] + 4 + struct.unpack_from("<i", target, r["offset"])[0]
             for r in rels]
 
