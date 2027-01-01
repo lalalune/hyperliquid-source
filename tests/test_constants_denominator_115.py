@@ -39,7 +39,7 @@ class ConstantsDenominator115(unittest.TestCase):
                               self.store["component_snapshot"], self.text_rows)
 
     def test_records_reproduce_byte_for_byte(self):
-        blob = (json.dumps(self.run_audit(), indent=1) + "\n").encode()
+        blob = (json.dumps(self.run_audit(), indent=1, sort_keys=True) + "\n").encode()
         self.assertEqual(blob, (PACKET / "records.json").read_bytes())
 
     def test_window_set_is_exact_and_disjoint(self):
