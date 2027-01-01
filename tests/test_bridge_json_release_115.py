@@ -25,7 +25,7 @@ class BridgeJsonRelease(unittest.TestCase):
         for digest, name in listed:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         self.assertEqual({name for _, name in listed},
-                         {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts} - {'MANIFEST.sha256'})
+                         {str(p.relative_to(PACKET)) for p in sorted(PACKET.rglob('*')) if p.is_file() and '__pycache__' not in p.parts} - {'MANIFEST.sha256'})
 
     @unittest.skipUnless((ROOT / 'artifacts/node/115/hl-node').is_file(), 'needs node #115')
     def test_compiled_bodies_and_records_against_the_node(self):
