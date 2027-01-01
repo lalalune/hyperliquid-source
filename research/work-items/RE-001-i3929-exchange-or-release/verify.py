@@ -62,6 +62,7 @@ shift = sec[".text"]["offset"] - sec[".text"]["address"]
 
 
 def data(s):
+    check(ends[s] + shift <= len(elf), "function extends past end of file")
     return elf[s+shift:ends[s]+shift]
 
 
