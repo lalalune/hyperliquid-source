@@ -124,5 +124,5 @@ def main():
                     candidate_sha256=sha(candidate),candidate_hex=candidate.hex(),relocations=relocations,
                     target_sha256_body=sha(body),tools=dict(rustc=tool,capstone=__import__('capstone').__version__,pyelftools=__import__('elftools').__version__),
                     independent_build_paths_equal=True,lsda_callsites=callsites,target_byte_corruptions_rejected=len(body),source_mutants_rejected=controls)
-        print(json.dumps(report,indent=2))
+        print(json.dumps(report,indent=2, sort_keys=True))
 if __name__=='__main__': main()
