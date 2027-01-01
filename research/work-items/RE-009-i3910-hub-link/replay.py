@@ -457,7 +457,7 @@ def main(record=False):
     rows, data, code, metadata = compare_all(im, src, first)
     doc = dict(target="node115", sha256=SHA, compiler_sha256=digest(src_raw), fills=[85, 170],
                inference=first[2], rejected_inputs=negatives, records=rows, data=data)
-    files = {"comparison.json": json.dumps(doc, indent=2).encode()+b"\n",
+    files = {"comparison.json": json.dumps(doc, indent=2, sort_keys=True).encode()+b"\n",
              "placed.bin": code, "frames.bin": metadata}
     for name, raw in files.items():
         path = HERE / name
