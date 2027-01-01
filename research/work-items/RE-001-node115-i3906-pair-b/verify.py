@@ -244,7 +244,7 @@ def run():
                   rejected_data_shifts=len(result)*len(data), corroborated_rodata_bytes=sum(len(r["node"])//2 for r in objects.values()))
     report = dict(target_sha256=SHA, compiler=meta, header=hex(h), cie_va=hex(base),
                   windows=result, rodata=objects, totals=totals)
-    (WORK / "records.json").write_text(json.dumps(report, indent=2)+"\n")
+    (WORK / "records.json").write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
     print("ThinLTO x2", meta["object_sha256"], "direct control", neg_sha)
     for pc, r in result.items():
         print(pc, "frame", r["fde_va"], "index", r["index_va"], "direct mismatches", r["direct_control_differences"])
