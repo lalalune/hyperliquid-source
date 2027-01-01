@@ -16,6 +16,25 @@ Location, byte pin or message fails verification rather
 than silently rewriting the packet.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import re
@@ -282,7 +301,7 @@ def fde_table():
     for line in text.splitlines():
         m = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
         if m:
-            table.append((int(m.group(1), 16), int(m.group(2), 16)))
+            table.append((_strict_int_base16(m.group(1)), _strict_int_base16(m.group(2))))
     table.sort()
     return table
 
@@ -341,7 +360,7 @@ def rela_map():
         parts = line.split()
         if len(parts) >= 4 and parts[2].startswith('R_X86_64'):
             try:
-                off = int(parts[0], 16)
+                off = _strict_int_base16(parts[0])
             except ValueError:
                 continue
             kind = parts[2]
@@ -410,14 +429,14 @@ def analyze(data):
         check(got is not None, f'slot {slot:#x} missing')
         if want[0] == 'relative':
             check(got[0] == 'relative' and
-                  int(got[1], 16) == int(want[1], 16),
+                  _strict_int_base16(got[1]) == _strict_int_base16(want[1]),
                   f'slot {slot:#x}: {got} != {want}')
         else:
             check(got == want, f'slot {slot:#x}: {got} != {want}')
         slot_records[hex(slot)] = {'kind': got[0], 'value': got[1]}
     addend_hits = sorted(
         hex(off) for off, (kind, val) in rela.items()
-        if kind == 'relative' and int(val, 16) in needles)
+        if kind == 'relative' and _strict_int_base16(val) in needles)
     check(not addend_hits, f'rela addend names a needle: {addend_hits}')
 
     messages = {}
@@ -431,7 +450,7 @@ def analyze(data):
         ptr_off = None
         for off, (kind, val) in rela.items():
             if off == struct_va and kind == 'relative':
-                ptr_off = int(val, 16)
+                ptr_off = _strict_int_base16(val)
         check(ptr_off is not None,
               f'no rela file pointer for Location {struct_va:#x}')
         raw = va_slice(data, secs, ptr_off, len(path))
