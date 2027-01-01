@@ -52,6 +52,7 @@ def confirmed(raw):
             r"^\s*([0-9a-f]+):\s+[0-9a-f ]+\t(call|jmp)\s+([0-9a-f]+)",
             text, re.M)
         if (m and int(m.group(1), 16) == va
+                and m.group(2) == ("call" if op == 0xE8 else "jmp")
                 and int(m.group(3), 16) == TARGET):
             out.append((va, "call" if op == 0xE8 else "jmp"))
     return out
