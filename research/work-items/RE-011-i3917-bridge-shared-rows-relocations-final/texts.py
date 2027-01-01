@@ -38,7 +38,7 @@ def folders(name):
         if not (packet or parts[0] == "src" and len(parts) > 1) or "vendor" in parts:
             continue
         seen.append(d)
-        for f in [*d.rglob("Cargo.toml"), *d.glob("*.py"), *d.glob("*.sh"), *d.glob("README.md")]:
+        for f in [*sorted(d.rglob("Cargo.toml")), *sorted(d.glob("*.py")), *sorted(d.glob("*.sh")), *sorted(d.glob("README.md"))]:
             if "vendor" in f.parts:
                 continue
             text = f.read_text("utf-8", "replace")
@@ -55,7 +55,7 @@ def folders(name):
 def words(name):
     found = set()
     for d in folders(name):
-        for f in d.rglob("*.rs"):
+        for f in sorted(d.rglob("*.rs")):
             if "vendor" not in f.parts and f.stat().st_size < 5_000_000:
                 found.update(re.findall(r"[A-Za-z_]\w*", f.read_text("utf-8", "replace")))
     camel = {re.sub(r"_(\w)", lambda m: m[1].upper(), w) for w in found}
