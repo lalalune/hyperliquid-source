@@ -50,7 +50,7 @@ def build(folder):
         check([(r['r_offset'], r['r_info_type'], r['r_addend']) for r in entries]
               == [(i*8, 1, 0) for i in range(5)], 'absolute pointers')
         strings = [referenced(r).data().decode() for r in entries]
-        check(tuple(map(len, strings)) == lens, 'string lengths')
+        check(tuple(len(s.encode()) for s in strings) == lens, 'string lengths')
         return code.data(), reloc, lens, strings
 
 
