@@ -201,7 +201,7 @@ def prologue(img, start):
     for form, parts in FORMS:
         p, vals, lea_end = 0, [], None
         for part in parts:
-            if isinstance(part, int):
+            if (isinstance(part, int) and not isinstance(part, bool)):
                 vals.append(struct.unpack_from('<i', b, p)[0])
                 p += 4
                 if len(vals) == 3:
@@ -523,7 +523,7 @@ def effect_text(eff):
     def part(x):
         if isinstance(x, tuple):
             return ':'.join(part(y) for y in x)
-        if isinstance(x, int):
+        if (isinstance(x, int) and not isinstance(x, bool)):
             return '%#x' % x if x > 9 or x < 0 else str(x)
         return str(x)
     return ' '.join(part(x) for x in eff)
