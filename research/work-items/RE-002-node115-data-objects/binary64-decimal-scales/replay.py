@@ -108,7 +108,7 @@ def main():
                           object=digest(obj), compiler_output=rel, data=digest(data),
                           linked=link(dest).hex(), native=actual.hex(), wrong_copy=link(windows[9]['address']).hex(),
                           single_round_differences=rounded_once, shifted_and_bit_controls_rejected=40,
-                          raw_equal_bytes=10*len(data), windows=windows), indent=2))
+                          raw_equal_bytes=10*len(data), windows=windows), indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
