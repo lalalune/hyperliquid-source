@@ -43,6 +43,10 @@ import subprocess
 import sys
 import tempfile
 
+
+def _raise_walk_error(error):
+    raise error
+
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 
@@ -373,7 +377,7 @@ def selftest(elf, pk, packet, pins_file):
 
 def snapshot(packet):
     state = {}
-    for root, dirs, files in os.walk(packet):
+    for root, dirs, files in os.walk(packet, onerror=_raise_walk_error):
         dirs.sort()
         for name in sorted(files):
             path = os.path.join(root, name)
