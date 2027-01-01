@@ -128,7 +128,7 @@ def rebuild(image, directory):
     require(fixture == b"".join(f"{n} {n}\n".encode() for n in heights), "decimal sample")
     print(len(heights), "formatter cases")
     deps = directory / "release/deps"
-    stem, = [p.name for p in deps.glob("restore_height-*") if p.samefile(deps.parent/"restore-height")]
+    stem, = [p.name for p in sorted(deps.glob("restore_height-*")) if p.samefile(deps.parent/"restore-height")]
     units = []
     for f in sorted(deps.glob(stem+".restore_height.*.o")):
         raw = f.read_bytes()
