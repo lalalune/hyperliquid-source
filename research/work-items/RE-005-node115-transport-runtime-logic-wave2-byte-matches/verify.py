@@ -510,7 +510,7 @@ def write_packet_artifacts(bodies: bytes, records: list[dict]) -> None:
         },
         "windows": records,
     }
-    RECORDS_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    RECORDS_PATH.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def verify_records(bin_data: bytes, text_sec: dict, fdes: dict[int, int]) -> dict:
