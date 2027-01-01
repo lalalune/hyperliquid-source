@@ -13,7 +13,7 @@ PACKET = ROOT / 'research/work-items/RE-009-i3910-storage-reference-check'
 class StorageReferenceCheck(unittest.TestCase):
     def test_manifest(self):
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
-        self.assertEqual({n for _, n in rows}, {p.name for p in PACKET.iterdir() if p.is_file()} - {'MANIFEST.sha256'})
+        self.assertEqual({n for _, n in rows}, {p.name for p in sorted(PACKET.iterdir()) if p.is_file()} - {'MANIFEST.sha256'})
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
