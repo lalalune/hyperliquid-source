@@ -754,7 +754,7 @@ def main():
         ],
     }
     with open(PACKET / "records.json", "w") as handle:
-        json.dump(records, handle, indent=2)
+        json.dump(records, handle, indent=2, sort_keys=True)
         handle.write("\n")
     print("wrote records.json")
     print("targets in census:", len(census))
