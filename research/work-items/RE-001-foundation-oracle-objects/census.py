@@ -42,6 +42,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         a = r['start']
+        if a not in TARGETS:
+            raise ValueError('unknown record start: %#x' % a)
         windows.append(dict(
             id=WINDOW_PREFIX+f'{a:x}', target='node115', component='foundation',
             label='L1Map consuming Content map visitor, reference oracle changes, ' + ('MessagePack' if a == RMP else 'JSON'),
