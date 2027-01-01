@@ -665,7 +665,7 @@ def selftest(image, pins, outdir, flips=True, meta=True):
         return ok
 
     def clone():
-        return json.loads(json.dumps(pins))
+        return json.loads(json.dumps(pins, sort_keys=True))
 
     results = []
     p = clone(); p["elf_sha256"] = "0" * 64
