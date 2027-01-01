@@ -156,7 +156,7 @@ def main():
         s['named'] = kept
     sites = sorted((s for s in sites if s['named']), key=lambda s: s['start'])
     (HERE / 'candidates.json').write_text(json.dumps(
-        {'target_sha256': lib.SHA, 'registry_revision': commit.revision, 'libraries': libraries, 'sites': sites}))
+        {'target_sha256': lib.SHA, 'registry_revision': commit.revision, 'libraries': libraries, 'sites': sites}, sort_keys=True))
     print(len(sites), 'windows', sum(len(s['named']) for s in sites), 'named fields', len(libraries), 'library functions')
     for reason, number in sorted(skipped.items()):
         print('left out: %s (%d)' % (reason, number))
