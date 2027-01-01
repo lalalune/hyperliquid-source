@@ -126,7 +126,7 @@ def main():
         if entry.removeprefix('research/work-items/') in done:
             continue
         built = out / 'cargo-target'
-        if built.exists() and sum(p.stat().st_size for p in built.rglob('*') if p.is_file()) > 18e8:
+        if built.exists() and sum(p.stat().st_size for p in sorted(built.rglob('*')) if p.is_file()) > 18e8:
             shutil.rmtree(built)
         crate(ledger, entry) if args.kind == 'crates' else replay(ledger, entry, out, args.limit)
         ledger.save()
