@@ -26,7 +26,7 @@ idx=np.arange(n)
 tgt=text["address"]+idx+5+rel
 op=b[:n]
 win=[]
-for f in glob.glob("research/byte-windows/*.json")+["research/byte-windows.json"]:
+for f in sorted(glob.glob("research/byte-windows/*.json"))+["research/byte-windows.json"]:
     for w in json.load(open(f)).get("windows",[]):
         if w.get("target")=="node115": win.append((w["start"],w["end"],w["component"],w["id"]))
 win.sort(); ws=[w[0] for w in win]
