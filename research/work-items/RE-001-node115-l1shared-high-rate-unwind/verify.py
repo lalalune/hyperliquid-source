@@ -134,7 +134,7 @@ def main():
              rustc=subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip())
     path = HERE/'records.json'
     if args.write:
-        path.write_text(json.dumps(a, indent=2)+'\n')
+        path.write_text(json.dumps(a, indent=2, sort_keys=True)+'\n')
     else:
         require(json.loads(path.read_text()) == a, 'saved evidence differs')
     print('Node #115 '+rates.tag3.SHA)
