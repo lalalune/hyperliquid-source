@@ -161,7 +161,7 @@ def collect(binary, packet, objdump):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--binary", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     parser.add_argument("--packet", type=Path, default=PACKET)
     parser.add_argument("--collect", action="store_true")
