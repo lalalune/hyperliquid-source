@@ -28,6 +28,8 @@ def main():
             ["objdump", "-d", "--start-address=%#x" % start,
              "--stop-address=%#x" % stop, "work/hl-node-115.bin"],
             capture_output=True, text=True, check=True, cwd=ROOT).stdout
+        if "%x" % start not in text:
+            raise ValueError("excerpt %s does not contain routine start %#x" % (name, start))
         (PACKET / name).write_text(text)
         print("wrote %s (%d bytes)" % (name, len(text)))
 
