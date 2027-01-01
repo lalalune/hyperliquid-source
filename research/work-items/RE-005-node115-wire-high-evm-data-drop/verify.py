@@ -137,7 +137,7 @@ def main():
             results.append(replay(Path(d),node))
     v.require(results[0] == results[1], 'build drift')
     body,doc = results[0]
-    for name,payload in [('bodies.bin',body),('records.json',(json.dumps(doc,indent=1)+'\n').encode())]:
+    for name,payload in [('bodies.bin',body),('records.json',(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode())]:
         path = HERE/name
         if args.write:
             path.write_bytes(payload)
