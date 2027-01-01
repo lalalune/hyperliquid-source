@@ -910,7 +910,7 @@ def compare_historical(current, historical):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out', required=True, type=Path, help='directory for deterministic generated evidence')
     parser.add_argument('--compare-94', type=Path, help='optional separately authenticated historical capture')
     args = parser.parse_args(argv)
