@@ -114,7 +114,7 @@ class TestWriteSurface(unittest.TestCase):
             fake_root = os.path.join(tmp, "root")
             fake_packet = os.path.join(fake_root, "research", "work-items", PACKET)
             os.makedirs(fake_packet)
-            for fn in os.listdir(PDIR):
+            for fn in sorted(os.listdir(PDIR)):
                 shutil.copy(os.path.join(PDIR, fn), os.path.join(fake_packet, fn))
             raw = bytearray(open(os.path.join(fake_packet, "pred_thunk.hex"), "rb").read())
             raw[0] ^= 0xFF
