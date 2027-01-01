@@ -148,8 +148,8 @@ def main():
     result=dict(comparisons=len(rows),rust_optimization_levels=[0,3],compiled_candidate=compiled,controls=controls,
                 writer_instruction_addresses=[hex(a) for a in sorted(seen) if ENTRY<=a<0x2cd8368])
     if '--record' in sys.argv:
-        (HERE/'static.json').write_text(json.dumps(evidence,indent=2)+'\n')
-        (HERE/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+        (HERE/'static.json').write_text(json.dumps(evidence,indent=2, sort_keys=True)+'\n')
+        (HERE/'results.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
         (HERE/'vectors.txt').write_text('\n'.join(rows)+'\n')
     else:
         check(result==json.loads((HERE/'results.json').read_text()),'result drift')
