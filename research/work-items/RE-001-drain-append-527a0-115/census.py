@@ -61,6 +61,8 @@ def main():
     print("tail jumps: %s" % [hex(c) for c in sorted(found["jmp"])])
     print("stored qwords: %s" % [hex(q) for q in qwords])
     print("RELATIVE addends: %d" % len(relative))
+    if len(found["call"]) != 2 or found["jmp"] or qwords or relative:
+        raise AssertionError("census mismatch vs recorded expectation")
     return 0
 
 
