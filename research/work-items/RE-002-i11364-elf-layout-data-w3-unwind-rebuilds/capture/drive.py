@@ -63,7 +63,7 @@ def main():
         done = {json.loads(l)['packet'] for l in logp.read_text().splitlines()}
     env = dict(os.environ, PATH=f'{HERE}:' + os.environ['PATH'], W13_CAPTURE=str(CAP),
                RUSTC_WRAPPER=str(HERE / 'rustc'), CARGO_BUILD_JOBS='8', PYTHONDONTWRITEBYTECODE='1')
-    for packet, k in order.most_common(n):
+    for packet, k in sorted(order.items(), key=lambda kv: (-kv[1], kv[0]))[:n]:
         if packet in done or packet in SKIP or (W / 'STOP').exists(): continue
         if shutil.disk_usage('/').free < 6e9:
             print('low disk, stop'); return
