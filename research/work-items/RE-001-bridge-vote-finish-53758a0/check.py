@@ -88,7 +88,12 @@ class Object:
 
     def body(self, sym):
         index, lo, size = sym['st_shndx'], sym['st_value'], sym['st_size']
-        return self.elf.get_section(index).data()[lo:lo + size], self.rows(index, lo, size)
+        if lo < 0 or size < 0:
+            raise ValueError('symbol body extent is negative')
+        body = self.elf.get_section(index).data()[lo:lo + size]
+        if len(body) != size:
+            raise ValueError('symbol body truncated: %d of %d bytes' % (len(body), size))
+        return body, self.rows(index, lo, size)
 
 
 def functions(deps):
