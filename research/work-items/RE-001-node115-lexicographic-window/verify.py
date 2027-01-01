@@ -26,7 +26,7 @@ def main():
     for name,digest in entries.items():
         if hashlib.sha256((HERE/name).read_bytes()).hexdigest() != digest:
             raise ValueError('manifest hash mismatch: '+name)
-    expected = json.dumps(bind.analyze(bind.TARGET),indent=2)+'\n'
+    expected = json.dumps(bind.analyze(bind.TARGET),indent=2, sort_keys=True)+'\n'
     if (HERE/'records.json').read_text(encoding='utf-8') != expected:
         raise ValueError('regenerated records differ')
     print('Packet whitelist, hashes and authenticated records verified.')
