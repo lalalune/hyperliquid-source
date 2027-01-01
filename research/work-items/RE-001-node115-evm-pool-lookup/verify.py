@@ -141,7 +141,7 @@ def inventory(t, g):
         finally:
             sys.argv.pop()
         with (Path(tmp) / "members.tsv").open() as f:
-            table = list(csv.reader(f, delimiter="\t"))
+            table = list(csv.reader(f, delimiter="\t", strict=True))
     header, rows = table[0], table[1:]
     row, = [r for r in rows if r[0] == hex(LOOKUP)]
     assert row[1:4] == ["0x4210f91", "evm", "open"] and row[5] == "-"
