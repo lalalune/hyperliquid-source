@@ -13,6 +13,16 @@ import capstone as cs
 import elftools
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 BASE = Path(__file__).resolve().parent
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 PINS = {
@@ -61,7 +71,7 @@ md.detail = True
 starts = {0x4740320, 0x4740630, 0x4740700, 0x474f6a0, 0x474b310, 0x474b5a0,
           0x474fb00, 0x474fcb0, 0x474eb40, 0x474f800, 0x1457500, 0x14574a0, 0x4752f70,
           0x1681da0, 0x167bbb6}
-catalogue = {w['start']: w for w in json.load(open('research/catalogue/byte-coverage.json'))['windows']
+catalogue = {w['start']: w for w in json.load(open('research/catalogue/byte-coverage.json'), object_pairs_hook=_strict_object_pairs_262_2234)['windows']
              if w['start'] in starts}
 code = {}
 refs = {}
