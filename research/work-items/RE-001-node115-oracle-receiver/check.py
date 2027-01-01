@@ -232,7 +232,7 @@ mask = [dict(offset=k-pos,width=4,kind=kind,addend=add)
 result = compare(code,t.body(tree),mask)
 assert result['equal_non_relocation_bytes']==807 and not result['relocation_qualified']
 doc['gaps'][-1].update(source_hex=code.hex(),comparison=result,relocations=mask)
-for file,data in [('bodies.bin',bodies),('census.json',json.dumps(doc,indent=2,default=bytes.hex).encode()+b'\n')]:
+for file,data in [('bodies.bin',bodies),('census.json',json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True).encode()+b'\n')]:
     if sys.argv[3:]:
         (HERE/file).write_bytes(data)
     assert (HERE/file).read_bytes()==data
