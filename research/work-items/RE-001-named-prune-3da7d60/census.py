@@ -171,6 +171,8 @@ WINDOW_PREFIX = "node115-i3914-named-prune-fold-"
 def build_delta(records, bodies_sha, census_sha):
     rec = records[2]
     require(rec["start"] == FOLD and rec["comparison"]["relocation_qualified"], "fold")
+    if rec["end"] - FOLD != SIZES[FOLD]:
+        raise ValueError('fold record length ' + str(rec["end"] - FOLD) + ' != ' + str(SIZES[FOLD]))
     path = HERE.relative_to(ROOT).as_posix()
     binary, evidence = path + "/bodies.bin", path + "/census.json"
     window = dict(
