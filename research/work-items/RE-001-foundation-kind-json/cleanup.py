@@ -18,7 +18,12 @@ def main(first, second):
             assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
             print("equal", p.name, v.sha(p.read_bytes()))
             obj = v.state.Obj(p)
-            funcs.update({fn[0]: (obj, fn) for fn in obj.funcs})
+            for fn in obj.funcs:
+                if fn[0] in funcs:
+                    raise ValueError(
+                        f"duplicate function {fn[0]} in {p.name}; "
+                        "refusing to overwrite the earlier definition")
+                funcs[fn[0]] = (obj, fn)
         symbol, = [s for s in funcs if "5alloc3vec" in s and "4Drop4drop" in s]
         obj, fn = funcs[symbol]
         a = 0x23280f0
