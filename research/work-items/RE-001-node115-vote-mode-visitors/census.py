@@ -229,6 +229,7 @@ def build_delta(records,bodies_sha,census_sha):
     windows = []
     for i,r in enumerate(records):
         va,end = r["start"],r["end"]
+        if not r["source_body_sha256"]: raise ValueError("empty source body sha")
         windows.append(dict(id=WINDOW_PREFIX+format(va,"x"),target="node115",component="action-wire",
             start=va,end=end,label=f"VoteGlobalAction {r['route']['tag']} buffered mode visit_enum ({r['error']})",
             source_kind="Rust 1.95.0 serde 1.0.229 derive, ThinLTO import limit 35",
