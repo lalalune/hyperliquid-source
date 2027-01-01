@@ -76,7 +76,7 @@ def inventory(t,g):
     summary = json.loads((PREV/"records.json").read_bytes())
     assert summary["target_sha256"] == base.SHA
     assert summary["inventory"]["members_sha256"] == sha(old)
-    header,*rows = csv.reader(old.decode().splitlines(),delimiter="\t")
+    header,*rows = csv.reader(old.decode().splitlines(),delimiter="\t", strict=True)
     assert len(rows) == len({r[0] for r in rows}) == 3634
     for r in rows:
         assert g.end[int(r[0],16)] == int(r[1],16)
