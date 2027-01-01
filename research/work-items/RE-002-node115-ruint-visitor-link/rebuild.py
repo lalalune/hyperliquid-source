@@ -168,7 +168,7 @@ def compare(args):
     fixes.append(external(obj,refs[-1][3]))
     emit(DEBUG,va,obj,sym,fixes)
     report = dict(target_sha256=TARGET,inputs=build,rejected_expected=controls,records=records)
-    return {"linked-code.bin":bytes(output),"linked-comparison.json":(json.dumps(report,indent=2)+"\n").encode()}
+    return {"linked-code.bin":bytes(output),"linked-comparison.json":(json.dumps(report,indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__=="__main__":
