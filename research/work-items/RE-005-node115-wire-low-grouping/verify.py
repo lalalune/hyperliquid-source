@@ -199,7 +199,7 @@ def main():
         print('Rejected 20 linked kinds, 20 addends and 20 displacements per ELF')
         if args.write:
             archive.write_bytes(body)
-            path.write_text(json.dumps(doc, indent=2)+'\n')
+            path.write_text(json.dumps(doc, indent=2, sort_keys=True)+'\n')
         require(body == archive.read_bytes() and doc == json.loads(path.read_text()), 'rebuild drift')
     replay(node, archive.read_bytes(), json.loads(path.read_text()))
     print('PASS 20 target operand shifts and 414 instruction mutations')
