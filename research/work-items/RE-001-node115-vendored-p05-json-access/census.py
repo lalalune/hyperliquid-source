@@ -38,7 +38,7 @@ plain_attribution = base.attribution
 
 def attribution(symbol, plan, text):
     """`impl DeserializeSeed for PhantomData` is serde_core code although its symbol starts with `core::`."""
-    if symbol.startswith("<core::marker::PhantomData<T> as serde_core::"):
+    if symbol.startswith("<core::marker::PhantomData<T> as serde_core::de::DeserializeSeed"):
         return "foundation", "vendored-crates"
     return plain_attribution(symbol, plan, text)
 
