@@ -20,7 +20,7 @@ def build(constructor=False):
     (ROOT / "work").mkdir(exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="frame-", dir=ROOT / "work"))
     out = work / "harness"
-    for file in SOURCE.rglob("*"):
+    for file in sorted(SOURCE.rglob("*")):
         rel = file.relative_to(SOURCE)
         if file.is_file() and "target" not in rel.parts and (
                 file.name in ("Cargo.toml", "Cargo.lock") or file.suffix == ".rs"):
@@ -70,7 +70,7 @@ def build(constructor=False):
 
 def compare(folder):
     found = []
-    for path in folder.glob("app-*.net.*.rcgu.o"):
+    for path in sorted(folder.glob("app-*.net.*.rcgu.o")):
         obj = u.Object(path.read_bytes())
         for names, section, pos, size in obj.functions():
             if any(n.endswith("3net5table9broadcast") for n in names):
