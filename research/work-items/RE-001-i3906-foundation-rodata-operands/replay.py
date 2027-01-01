@@ -252,8 +252,8 @@ if __name__ == '__main__':
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     blob, result = measure()
-    for path, data in [(HERE/'placed.bin', blob), (HERE/'records.json', (json.dumps(result, indent=2)+'\n').encode()),
-                       (SHARD, (json.dumps(shard(result), separators=(',', ':'))+'\n').encode())]:
+    for path, data in [(HERE/'placed.bin', blob), (HERE/'records.json', (json.dumps(result, indent=2, sort_keys=True)+'\n').encode()),
+                       (SHARD, (json.dumps(shard(result), separators=(',', ':'), sort_keys=True)+'\n').encode())]:
         if args.write:
             path.write_bytes(data)
         require(data == path.read_bytes(), f'different {path.name}')
