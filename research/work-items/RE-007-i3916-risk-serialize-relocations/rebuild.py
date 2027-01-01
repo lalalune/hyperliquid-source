@@ -622,7 +622,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         "records": records,
     }
 
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
     delta = {
         "schema_version": 1,
         "issue": ISSUE,
@@ -644,7 +644,7 @@ def main() -> None:
     ap.add_argument("--registry", type=Path, default=REPO_ROOT / "research/byte-windows.json")
     args = ap.parse_args()
     placed, rejected, comp, _ = run_placement(REPO_ROOT, args.registry)
-    comp_bytes = (json.dumps(comp, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comp, indent=2, sort_keys=True) + "\n").encode("utf-8")
     s = comp["summary"]
     print(
         f"{PACKET_NAME}: upgraded={s['upgraded_windows']}/{s['total_eligible_uncovered_windows_scanned']} "
