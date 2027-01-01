@@ -923,6 +923,8 @@ def result_text(got):
 
 
 def event_text(got):
+    if type(got) is dict and 'events' in got and got['events'] is not None and type(got['events']) is not list:
+        raise TypeError('record is not a list of rows')
     if type(got) is not dict:
         raise ValueError('event_text requires exact dict got')
     if "error" in got:
