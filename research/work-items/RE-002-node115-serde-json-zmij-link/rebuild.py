@@ -29,7 +29,7 @@ def compare(args):
     require(digest(code) == writer["code_sha256"], "writer bytes")
     text = p.text
     p.text = C["HeldText"](text, p.rows)
-    syms, _ = P["T"]["objects"](args.deps.glob("hl_node115_sjb_bin-*.zmij-*rcgu.o"))
+    syms, _ = P["T"]["objects"](sorted(args.deps.glob("hl_node115_sjb_bin-*.zmij-*rcgu.o")))
     p.symbols.update(syms)
     plans = C["furnish"](p, sources)
     plan_hash, full = C["build_predictions"](p.rows, sources, plans)
