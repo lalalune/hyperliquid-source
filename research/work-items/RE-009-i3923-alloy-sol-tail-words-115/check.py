@@ -144,7 +144,7 @@ def main():
                 source_body_sha256=hashlib.sha256(body).hexdigest(), target_body_sha256=hashlib.sha256(t).hexdigest(),
                 relocations=recs, bytes=len(t), raw_equal_bytes=raw_eq, relocation_bytes=len(mask),
                 non_relocation_bytes=len(t) - len(mask), equal_non_relocation_bytes=len(t) - len(mask))])
-            (HERE / "records.json").write_text(json.dumps(doc, indent=1) + chr(10))
+            (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + chr(10))
         else:
             doc = json.loads((HERE / "records.json").read_text())
             assert [(x["offset"], x["type"], x["addend"]) for x in rows] == \
