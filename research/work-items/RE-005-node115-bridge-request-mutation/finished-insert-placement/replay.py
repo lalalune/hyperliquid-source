@@ -169,4 +169,4 @@ with tempfile.TemporaryDirectory(dir="work") as a, tempfile.TemporaryDirectory(d
     result = build(a)
     assert result == build(b)
 print("two builds identical")
-print(json.dumps(dict(node115=digest, probe_sha256=sha(probe.read_bytes()), bodies=result)))
+print(json.dumps(dict(node115=digest, probe_sha256=sha(probe.read_bytes()), bodies=result), sort_keys=True))
