@@ -63,8 +63,8 @@ class PacketStaticTests(unittest.TestCase):
         listed = set(names)
         on_disk = {n for n in os.listdir(PACKET) if n != "MANIFEST.sha256"}
         self.assertEqual(on_disk, listed,
-                         f"MANIFEST/dir drift: only_disk={on_disk - listed} "
-                         f"only_manifest={listed - on_disk}")
+                         f"MANIFEST/dir drift: only_disk={sorted(on_disk - listed)} "
+                         f"only_manifest={sorted(listed - on_disk)}")
         for m in rows:
             want, rel = m.group(1), m.group(2)
             path = os.path.join(PACKET, rel)
