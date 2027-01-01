@@ -216,11 +216,11 @@ def collect(image, output):
         ]
     }
     output.mkdir(parents=True, exist_ok=True)
-    (output / 'records.json').write_text(json.dumps(record, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
     (output / 'xref-instructions.txt').write_text('\n'.join(
         f"{row['site']} {row['instruction_bytes']} {row['instruction']} -> {row['slot']} FDE {row['fde_start']}..{row['fde_end']}"
         for row in xrefs) + '\n')
-    (output / 'tool-versions.json').write_text(json.dumps({'objdump': version, 'readelf': readelf_version}, indent=2) + '\n')
+    (output / 'tool-versions.json').write_text(json.dumps({'objdump': version, 'readelf': readelf_version}, indent=2, sort_keys=True) + '\n')
     return record
 
 
@@ -237,4 +237,4 @@ if __name__ == '__main__':
                       'direct_references': len(result['direct_references']),
                       'callback_targets': len(result['callback_targets']),
                       'unique_fde_extents': len(result['unique_fde_extents']),
-                      'target_executed': False, 'record_check': args.check}))
+                      'target_executed': False, 'record_check': args.check}, sort_keys=True))
