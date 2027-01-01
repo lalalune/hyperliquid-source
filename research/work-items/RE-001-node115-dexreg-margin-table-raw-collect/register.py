@@ -38,13 +38,13 @@ def main():
             for row in rows():
                 if other["start"] < row["end"] and row["start"] < other["end"]:
                     raise ValueError("overlap with " + other["id"])
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=rows()), separators=(",", ":")) + "\n")
+    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=rows()), separators=(",", ":"), sort_keys=True) + "\n")
     doc = json.loads(index.read_text())
     if SHARD not in doc["shards"]:
         doc["shards"].append(SHARD)
     for name in ("rebuilt.hex", "records.json"):
         doc["evidence_sha256"][PACKET + "/" + name] = digest((HERE / name).read_bytes())
-    index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n")
+    index.write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
