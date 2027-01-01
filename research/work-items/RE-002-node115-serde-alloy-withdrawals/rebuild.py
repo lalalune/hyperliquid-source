@@ -253,7 +253,7 @@ def generate(base,objects):
     print("2 HSE1 rows, 780 to 784 of 846 raw, 782/782 literals, 16 unresolved fields")
     print("Two callers, two four-key tables, 20 diagnostics, unequal 3058-byte reader retained")
     print("Rejected 782 corruptions, 16 missing operands, 16 reference changes and 4 shifted starts")
-    return {"comparison.json":(json.dumps(report,separators=(",",":"))+"\n").encode(),
+    return {"comparison.json":(json.dumps(report,separators=(",",":"), sort_keys=True)+"\n").encode(),
             "bodies.bin":body}
 
 
