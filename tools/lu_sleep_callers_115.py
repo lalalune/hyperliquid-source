@@ -175,6 +175,8 @@ def slot_calls(data, slot):
 
 
 def _exact_field(record, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # A modelled field must be stored under its exact name: a
     # str-subclass key hash-equal to the field name in the fde
     # record was read through dict lookup as if it were the
