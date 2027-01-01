@@ -144,7 +144,7 @@ def replay(deps):
     print(dict(summary))
     doc = dict(target_sha256=P['TARGET'], linked_sha256=digest(linked), summary=dict(summary),
                records=records, rejected=rejected, short_failures=short_failures)
-    return {'linked-code.bin': bytes(linked), 'linked-comparison.json': (json.dumps(doc, indent=1)+'\n').encode()}
+    return {'linked-code.bin': bytes(linked), 'linked-comparison.json': (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode()}
 
 
 if __name__ == '__main__':
