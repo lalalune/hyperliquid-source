@@ -387,7 +387,7 @@ def generate():
         'unmatched_attempts': sorted(unmatched, key=lambda u: (u['target_start'], u['compiled_symbol'])),
     }
     (HERE / 'bodies.bin').write_bytes(bytes(bodies))
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
     print(f'GENERATED {len(windows)} windows / {total} B ({raw} raw-equal), {len(index)} unique bodies, '
           f'{len(unmatched)} unmatched attempts')
     for c in confirms:
