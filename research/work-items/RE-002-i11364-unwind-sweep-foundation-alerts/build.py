@@ -28,14 +28,14 @@ def build(out, name):
     manifest = source / 'Cargo.toml'
     header = '[patch.crates-io]'
     patch = f'native-tls = {{ path = "{fixed}/vendor/native-tls-0.2.12" }}'
-    text = manifest.read_text()
+    text = manifest.read_text(encoding="utf-8")
     if text.count(header) != 1:
         raise ValueError('patch header')
-    manifest.write_text(text.replace(header, header + '\n' + patch))
+    manifest.write_text(text.replace(header, header + '\n' + patch), encoding="utf-8")
     lock = source / 'Cargo.lock'
     def versions():
         return {(pkg['name'], pkg['version'], pkg.get('checksum'))
-                for pkg in tomllib.loads(lock.read_text())['package']}
+                for pkg in tomllib.loads(lock.read_text(encoding="utf-8"))['package']}
     before = versions()
     fixed.symlink_to(source)
     try:
