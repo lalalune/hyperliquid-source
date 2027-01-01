@@ -353,7 +353,7 @@ def generate(base, directory, image, masked=False):
             if field[0] in saved:
                 require(saved[field[0]] == dest, "independent historical assignment")
                 ref["method"] = "independently confirmed peer"
-    results["linked-comparison.json"] = (json.dumps(output, separators=(",", ":"))+"\n").encode()
+    results["linked-comparison.json"] = (json.dumps(output, separators=(",", ":"), sort_keys=True)+"\n").encode()
     return results
 
 
