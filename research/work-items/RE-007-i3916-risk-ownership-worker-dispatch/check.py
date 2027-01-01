@@ -268,7 +268,7 @@ def main():
                 closure_word_provenance=routes, closure_copy_qword_offsets=copies, controls=controls,
                 claim='static ownership and closure construction; no execution, byte identity, or complete scheduler proof')
     if '--write' in sys.argv:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
         (HERE/'instructions.tsv').write_text('va\tbytes\tmnemonic\toperands\n'+'\n'.join(selected)+'\n')
     else:
         saved=json.loads((HERE/'observations.json').read_text())
