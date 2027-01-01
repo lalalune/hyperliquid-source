@@ -72,6 +72,7 @@ def walk(code, start, end, taken, calls):
     seen = []
     pc = start
     while pc != end:
+        check(pc in code, f"pc {pc:#x} outside decoded code")
         check(pc not in path, "loop")
         path.add(pc)
         ins = code[pc]
