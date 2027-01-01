@@ -276,11 +276,11 @@ def write(packet, outputs):
     packet = Path(packet)
     packet.mkdir(parents=True, exist_ok=True)
     evidence, frames, edges, window, tools = outputs
-    (packet / 'evidence.json').write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
+    (packet / 'evidence.json').write_text(json.dumps(evidence, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     (packet / 'frames.txt').write_text(frames, encoding='utf-8')
     (packet / 'edges.tsv').write_text(edges, encoding='utf-8')
     (packet / 'window.txt').write_text(window, encoding='utf-8')
-    (packet / 'tools.json').write_text(json.dumps(tools, indent=2) + '\n', encoding='utf-8')
+    (packet / 'tools.json').write_text(json.dumps(tools, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     (packet / 'MANIFEST.sha256').write_text(manifest(packet), encoding='utf-8')
 
 
@@ -323,7 +323,7 @@ def self_test():
         shutil.copytree(PACKET, clone)
         saved = json.loads((clone / 'evidence.json').read_text(encoding='utf-8'))
         saved['fdes'][0]['body_sha256'] = '0' * 64
-        (clone / 'evidence.json').write_text(json.dumps(saved, indent=2) + '\n', encoding='utf-8')
+        (clone / 'evidence.json').write_text(json.dumps(saved, indent=2, sort_keys=True) + '\n', encoding='utf-8')
         (clone / 'MANIFEST.sha256').write_text(manifest(clone), encoding='utf-8')
         try:
             verify(clone)
