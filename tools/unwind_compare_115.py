@@ -52,7 +52,13 @@ def require(ok, message):
 def plain(name):
     """The routine a DW.ref slot names; rustc 1.95.0 mangles the personality in the v0 scheme."""
     name = name.removeprefix('DW.ref.')
-    return 'rust_eh_personality' if name.endswith('rust_eh_personality') else name
+    # Only the exact name, or the length-prefixed mangled component
+    # (17 = len('rust_eh_personality')), is the personality; a plain
+    # suffix would alias a different routine such as
+    # 'my_rust_eh_personality' and report two records as matching.
+    if name == 'rust_eh_personality' or name.endswith('17rust_eh_personality'):
+        return 'rust_eh_personality'
+    return name
 
 
 def action_chain(data, table, limit, action):
