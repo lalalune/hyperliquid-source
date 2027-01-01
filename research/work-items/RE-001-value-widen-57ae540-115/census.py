@@ -62,6 +62,8 @@ def any_segment_voff(data, vaddr):
             struct.unpack_from("<IIQQQQI", data,
                                e_phoff + i * e_phentsize)
         if p_type == 1 and p_vaddr <= vaddr < p_vaddr + p_filesz:
+            if p_offset + p_filesz > len(data):
+                raise ValueError('LOAD segment extends past end of file')
             return vaddr - p_vaddr + p_offset
     raise ValueError("vaddr %#x not in any LOAD" % vaddr)
 
