@@ -173,5 +173,5 @@ def replay(node,windows,objects):
             offset=len(blob),length=1772,body_sha256=sha(placed)),relocations=None))
         blob.extend(placed)
     report = dict(node=SHA,object=objects,records=records,helpers=helpers)
-    return [(HERE/"callbacks.json",(json.dumps(report,indent=2)+"\n").encode()),
+    return [(HERE/"callbacks.json",(json.dumps(report,indent=2, sort_keys=True)+"\n").encode()),
             (HERE/"callbacks.bin",bytes(blob))]
