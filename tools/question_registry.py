@@ -1,5 +1,24 @@
 #!/usr/bin/env python3
 """Validate and render the bounded #115 checkpoint/replay question pilot."""
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 from collections import deque
 from datetime import datetime, timezone
@@ -271,9 +290,9 @@ def find_binary_overlaps(questions):
             if not right_ranges:
                 continue
             for l_range in left_ranges:
-                l_start, l_end = int(l_range["start"], 16), int(l_range["end"], 16)
+                l_start, l_end = _strict_int_base16(l_range["start"]), _strict_int_base16(l_range["end"])
                 for r_range in right_ranges:
-                    r_start, r_end = int(r_range["start"], 16), int(r_range["end"], 16)
+                    r_start, r_end = _strict_int_base16(r_range["start"]), _strict_int_base16(r_range["end"])
                     start = max(l_start, r_start)
                     end = min(l_end, r_end)
                     if start < end:
@@ -431,7 +450,7 @@ def load_questions(root=ROOT):
                         or not isinstance(entry["end"], str) or not HEX_ADDR.fullmatch(entry["end"])
                         or not isinstance(entry["purpose"], str) or not entry["purpose"].strip()):
                     raise ValueError(f"{path.name}: invalid binary range entry")
-                if int(entry["start"], 16) >= int(entry["end"], 16):
+                if _strict_int_base16(entry["start"]) >= _strict_int_base16(entry["end"]):
                     raise ValueError(f"{path.name}: binary range start must be less than end")
         if "contradictions" in row:
             if not isinstance(row["contradictions"], list):
