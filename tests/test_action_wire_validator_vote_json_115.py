@@ -38,7 +38,7 @@ class ValidatorVoteJson(unittest.TestCase):
             self.assertEqual(result, rec['comparison'])
             frame = self.node.frame(va)
             for key in FIELDS:
-                self.assertEqual(json.loads(json.dumps(frame[key], default=bytes.hex)), rec['frame'][key])
+                self.assertEqual(json.loads(json.dumps(frame[key], default=bytes.hex, sort_keys=True)), rec['frame'][key])
             for item in rec['target']['data'] + rec['target']['calls']:
                 off = item['offset']
                 self.assertEqual(va+off+4+struct.unpack_from('<i', code, off)[0], int(item['dest'], 16))
