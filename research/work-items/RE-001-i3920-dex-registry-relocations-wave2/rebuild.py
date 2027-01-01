@@ -318,7 +318,7 @@ def run_rebuild(repo_root: Path, write: bool = False, self_test: bool = True) ->
     if write:
         (PACKET_DIR / "placed.bin").write_bytes(placed_final)
         (PACKET_DIR / "rejected.bin").write_bytes(rejected_final)
-        (PACKET_DIR / "comparison.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        (PACKET_DIR / "comparison.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return placed_final, rejected_final, doc
 
 
