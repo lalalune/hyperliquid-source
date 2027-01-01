@@ -211,7 +211,7 @@ def run(reg_path):
             "target_sha256": sha(blob), "finish_literals": {k: hex(v) for k, v in finish.items()},
             "finish_witness_rule": "all non-vaults raw-equal windows loading the two literals agree; at least 28 required", "source_slots_sha256": sha((PACKET_DIR / "source_slots.json").read_bytes()),
             "records": records}
-    return bytes(placed), (json.dumps(comp, indent=2) + "\n").encode(), delta
+    return bytes(placed), (json.dumps(comp, indent=2, sort_keys=True) + "\n").encode(), delta
 
 
 def main():
@@ -229,7 +229,7 @@ def main():
         while first.get("prior_candidate"):
             first = first["prior_candidate"]
         slots = recompile(source_bytes(first))
-        blob = json.dumps(slots, indent=2) + "\n"
+        blob = json.dumps(slots, indent=2, sort_keys=True) + "\n"
         if a.check:
             assert (PACKET_DIR / "source_slots.json").read_text() == blob, "source_slots.json drift"
         else:
