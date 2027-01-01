@@ -139,7 +139,7 @@ def main():
     require(sizes == [432, 148], "unwind control")
     print("Rejected unwind-capable rows and plain releases", sizes)
     doc = dict(target_sha256=SHA256, source_sha256=digest(source), compiler=FLAGS, records=records)
-    files["records.json"] = (json.dumps(doc, indent=2) + "\n").encode()
+    files["records.json"] = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()
     for name, data in files.items():
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(data)
