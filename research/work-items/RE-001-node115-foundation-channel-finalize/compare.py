@@ -130,7 +130,7 @@ def main():
         raise SystemExit("Use python3 compare.py [--register] with assertions enabled")
     body, record = compare()
     ev, binary = HERE / "windows.json", HERE / "bodies.bin"
-    files = {ev: (json.dumps(record, indent=2)+"\n").encode(), binary: body}
+    files = {ev: (json.dumps(record, indent=2, sort_keys=True)+"\n").encode(), binary: body}
     pins = {str(k): digest(v) for k, v in files.items()}
     row = dict(id="node115-foundation-channel-finalize-5a8c3e0",
                label="Arc::drop_slow for Tokio channel of shared buffers (layout witness)",
