@@ -329,7 +329,7 @@ def main():
     doc = dict(target_sha256=elf.TARGET_SHA256, records=records, controls=negative,
                fixtures_sha256=elf.sha(stream))
     for name, raw in [('body.bin', bodies), ('frames.bin', frames),
-                      ('records.json', (json.dumps(doc, indent=2) + '\n').encode())]:
+                      ('records.json', (json.dumps(doc, indent=2, sort_keys=True) + '\n').encode())]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(raw)
         need((HERE / name).read_bytes() == raw, 'drift ' + name)
