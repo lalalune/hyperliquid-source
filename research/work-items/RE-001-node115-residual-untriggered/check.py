@@ -161,7 +161,7 @@ def check(root, original):
         tags.append(dict(slot=slot, address=addr, name=chr(name)))
     frames = {r['start']: r for r in lib['eh_frame_records'](data)[1]}
     with (BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv').open() as f:
-        rows = {int(r[0], 16): r for r in list(csv.reader(f, delimiter='\t'))[1:]}
+        rows = {int(r[0], 16): r for r in list(csv.reader(f, delimiter='\t', strict=True))[1:]}
     for va, *_ in CASES:
         assert int(rows[va][1], 16) == frames[va]['end'] == va+256 and not rows[va][-1]
     doc, body = measure(root/'first', original/'first', data, frames)
