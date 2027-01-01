@@ -64,7 +64,7 @@ def callees(t, obj, fn, start, crate, objdir):
 
 def main(objdir, save):
     census.HERE = HERE
-    plan = json.loads((HERE / 'plan.json').read_text())
+    plan = json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))
     select = {int(a, 16): name for name, rows in plan['select'].items() for a in rows}
     t = census.Target()
     taken = census.occupied()
