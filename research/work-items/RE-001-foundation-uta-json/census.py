@@ -30,6 +30,8 @@ def build_delta(records, bodies_sha, census_sha):
     for i, (row, a) in enumerate(zip(records, CASES, strict=True)):
         size, label = 752, PLAN[a][0]
         assert row["start"] == a and row["end"] == a + size
+        if not row.get("source_body_sha256"):
+            raise ValueError('empty source_body_sha256')
         windows.append(dict(id=WINDOW_PREFIX + f"{a:x}", start=a, end=a+size,
             label=f"L1Map JSON Rows::visit_map, User to (usize, {label}) ({a:#x})",
             component="foundation", target="node115",
