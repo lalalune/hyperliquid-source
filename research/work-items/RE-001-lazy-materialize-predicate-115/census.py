@@ -61,7 +61,9 @@ def main():
     print("tail jumps:", [hex(j) for j in sorted(set(jumps))])
     print("stored qwords:", [hex(q) for q in qwords])
     print("RELATIVE addends:", len(relative))
-    return 0
+    ok = (calls == [0x5F773AE, 0x5F774ED] and not jumps
+          and not qwords and not relative)
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
