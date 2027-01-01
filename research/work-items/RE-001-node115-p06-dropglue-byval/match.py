@@ -171,7 +171,7 @@ def match():
         if not hits:
             if nq: refused.append({"start": hex(va), "bytes": n, "qualified_bodies": nq})
             continue
-        _, _, name, b, rr, rows = min(hits, key=lambda h: h[:3]); key = h256(b)
+        _, _, name, b, rr, rows = min(hits, key=lambda h: h[:3] + (h[3],)); key = h256(b)
         if key not in at: at[key] = len(blob); blob += b
         recs.append({"start": va, "end": end, "type": short(name), "agreeing_types": len({h[2] for h in hits}), "source_offset": at[key],
                      "source_body_sha256": key, "target_body_sha256": h256(tb), "raw_equal_bytes": equal(b, tb, rr)["raw_equal_bytes"], "relocations": rr, "destinations": rows})
