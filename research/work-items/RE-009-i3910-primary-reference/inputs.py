@@ -29,7 +29,7 @@ def inputs():
     paths += sorted(Path('research/byte-windows').glob('*native-librar*.json'))
     cross = WI / 'RE-009-i3910-archive-cross'
     evm = WI / 'RE-011-node115-evm-block-writers/harness'
-    paths += [cross / 'link.sh', *cross.glob('*.rs'), evm,
+    paths += [cross / 'link.sh', *sorted(cross.glob('*.rs')), evm,
               WI / 'RE-011-evm-archive-rmp-5af60d0/evm.patch',
               WI / 'RE-012-node115-tuple-line-writers/probe/base',
               WI / 'RE-009-i3910-storage-dec24-block-write/harness/row/src/put.rs']
@@ -48,7 +48,7 @@ def main():
         if path.is_file():
             print(f'{path}\t1\t{sha256(path.read_bytes()).hexdigest()}')
         else:
-            files = sorted(f for f in path.rglob('*') if f.is_file())
+            files = sorted(f for f in sorted(path.rglob('*')) if f.is_file())
             if not files:
                 raise ValueError(path)
             tree = ''.join(f'{sha256(f.read_bytes()).hexdigest()}  {f.relative_to(path)}\n' for f in files)
