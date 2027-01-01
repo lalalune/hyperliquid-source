@@ -592,8 +592,8 @@ def main() -> int:
 
         if args.write:
             (HERE / "bodies.bin").write_bytes(placed)
-            (HERE / "records.json").write_text(json.dumps(records_doc, indent=2) + "\n", encoding="utf-8")
-            (HERE / "comparison.json").write_text(json.dumps(comparison_doc, indent=2) + "\n", encoding="utf-8")
+            (HERE / "records.json").write_text(json.dumps(records_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            (HERE / "comparison.json").write_text(json.dumps(comparison_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             write_manifest([
                 "README.md",
                 "bodies.bin",
