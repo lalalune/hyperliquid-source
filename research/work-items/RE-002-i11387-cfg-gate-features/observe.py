@@ -121,11 +121,11 @@ def literals(gated):
 def blobs(found):
     text = collections.defaultdict(list)
     for (crate, _), root in found.items():
-        for p in root.rglob('*'):
+        for p in sorted(root.rglob('*')):
             if p.suffix in ('.rs', '.c', '.h', '.cc', '.cpp') and p.is_file():
                 text[crate].append(p.read_bytes())
     sysroot = subprocess.run(['rustc', '--print', 'sysroot'], capture_output=True, text=True, check=True).stdout.strip()
-    for p in Path(sysroot).glob('lib/rustlib/x86_64-unknown-linux-gnu/lib/*.rlib'):
+    for p in sorted(Path(sysroot).glob('lib/rustlib/x86_64-unknown-linux-gnu/lib/*.rlib')):
         text['std'].append(p.read_bytes())
     return {k: b'\n'.join(v) for k, v in text.items()}
 
