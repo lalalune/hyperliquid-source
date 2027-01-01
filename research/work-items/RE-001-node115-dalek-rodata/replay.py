@@ -55,7 +55,7 @@ def literals(archive):
 def main(out, archive, write):
     node = scan.Node()
     names, crate_hash = literals(archive)
-    lib, = (out/"rlib/x86_64-unknown-linux-gnu/release/deps").glob("libcurve25519_dalek_ng-*.rlib")
+    lib, = sorted((out/"rlib/x86_64-unknown-linux-gnu/release/deps").glob("libcurve25519_dalek_ng-*.rlib"))
     paths = [lib, *sorted((out/"objs").glob("curve_probe.curve25519_dalek_ng-*.rcgu.o.rcgu.o"))]
     by_hash = {}
     inputs = list(objects.load(paths))
