@@ -452,6 +452,8 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
+    if args.output is not None and not args.output.parts:
+        parser.error('--output must not be empty')
     report = export(args.binary, args.output) if args.output else analyze(args.binary.read_bytes())
     if args.check:
         expected = json.loads((PACKET / 'records.json').read_text(), object_pairs_hook=unique)
