@@ -1478,6 +1478,8 @@ def who(v):
 
 
 def text_at(m, ptr, n):
+    if n is not None and type(n) is not int:
+        raise TypeError('numeric field is not an exact integer')
     if n > 64:
         return ("long", ptr, n)
     try:
