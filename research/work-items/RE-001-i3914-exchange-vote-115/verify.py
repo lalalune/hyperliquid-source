@@ -43,6 +43,7 @@ def fields(raw, refs):
 def imports(image):
     rel = image.secs[".rela.dyn"]
     records = image.data[rel["offset"]:rel["offset"]+rel["size"]]
+    check(rel["size"] % 24 == 0 and len(records) == rel["size"], "truncated .rela.dyn")
     symbols = list(image._symtab(".dynsym", ".dynstr"))
     for slot, (_, expected) in GOT.items():
         if isinstance(expected, int):
