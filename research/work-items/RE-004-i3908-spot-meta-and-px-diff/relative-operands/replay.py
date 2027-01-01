@@ -36,7 +36,7 @@ def rebuild(directory):
                     "--release", "--offline", "--locked", "--target", "x86_64-unknown-linux-gnu",
                     "--target-dir", directory], check=True,
                    env=dict(os.environ, RUSTFLAGS="-C save-temps"))
-    objects = Path(directory).rglob("*bin*l1*.rcgu.o.rcgu.o")
+    objects = sorted(Path(directory).rglob("*bin*l1*.rcgu.o.rcgu.o"))
     obj, = [f for f in objects if b"apply_relative_diff_checked_" in f.read_bytes()
             and any("apply_relative_diff_checked_" in s and ".text." in s
                     for s in output("objdump", "-h", f))]
