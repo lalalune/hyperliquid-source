@@ -30,6 +30,8 @@ def elf_sections(data):
     out = []
     for name, typ, flags, addr, off, size in raw:
         end = table.find(b"\0", name)
+        if not 0 <= name < len(table) or end < 0:
+            raise ValueError('section name offset %d is not NUL-terminated in the string table' % name)
         out.append(dict(name=table[name:end].decode(), type=typ, flags=flags,
                         address=addr, offset=off, size=size))
     return out
