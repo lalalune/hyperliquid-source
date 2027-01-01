@@ -205,6 +205,8 @@ def check_census():
     data = BINARY.read_bytes()
     for address, target in SPOT_CALLS.items():
         raw = data[address - 0x1000:address - 0x1000 + 5]
+        if len(raw) != 5:
+            fail("short spot call read at %#x" % address)
         if raw[0] != 0xE8:
             fail("spot call at %#x is not a direct call" % address)
         rel = int.from_bytes(raw[1:5], "little", signed=True)
@@ -212,6 +214,8 @@ def check_census():
             fail("spot call at %#x does not target %#x" % (address, target))
     for address, target in SPOT_JUMPS.items():
         raw = data[address - 0x1000:address - 0x1000 + 5]
+        if len(raw) != 5:
+            fail("short spot jump read at %#x" % address)
         if raw[0] != 0xE9:
             fail("spot jump at %#x is not a direct jump" % address)
         rel = int.from_bytes(raw[1:5], "little", signed=True)
