@@ -23,4 +23,4 @@ result={'reference_commit':REV,'registry_file_hashes':hashes,'registry_windows_s
 out=json.dumps(result,indent=2,sort_keys=True)+'\n'
 if '--write' in sys.argv:(HERE/'registry-audit.json').write_text(out)
 else:assert (HERE/'registry-audit.json').read_text()==out
-print(json.dumps({'status':'PASS','revision':REV,'overlapping_windows':hits}))
+print(json.dumps({'status':'PASS','revision':REV,'overlapping_windows':hits}, sort_keys=True))
