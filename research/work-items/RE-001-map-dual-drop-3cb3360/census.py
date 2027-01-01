@@ -150,7 +150,7 @@ def main():
     body, row = inspect(args.builds[0], image, frame)
     require(inspect(args.builds[1], image, frame) == (body, row), "build drift")
     doc = dict(target_sha256=model.SHA, records=[row])
-    for name, data in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
+    for name, data in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", body)]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, "retained " + name)
