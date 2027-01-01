@@ -171,6 +171,8 @@ def main() -> None:
     parser.add_argument("--binary", type=Path, default=TARGET)
     parser.add_argument("--out", type=Path, default=TASK)
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     print(json.dumps(write_outputs(args.binary.read_bytes(), args.out), indent=2))
 
 
