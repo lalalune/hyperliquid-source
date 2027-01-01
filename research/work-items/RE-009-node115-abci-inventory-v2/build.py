@@ -45,7 +45,7 @@ def registry(root=ROOT):
 
 def old_inventory(path=OLD):
     with open(path) as f:
-        return {int(r["start_va"], 16) for r in csv.DictReader(f, delimiter="\t")}
+        return {int(r["start_va"], 16) for r in csv.DictReader(f, delimiter="\t", strict=True)}
 
 
 def build(own, reg, old):
@@ -98,7 +98,7 @@ def write_tsv(path, header, rows):
 
 def read_tsv(path):
     with open(path) as f:
-        return [r for r in csv.reader(f, delimiter="\t")][1:]
+        return [r for r in csv.reader(f, delimiter="\t", strict=True)][1:]
 
 
 def main(argv=None):
