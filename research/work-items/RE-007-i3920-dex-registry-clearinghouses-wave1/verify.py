@@ -377,7 +377,7 @@ def run_build_and_verify(
         },
         "records": records,
     }
-    doc_bytes = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+    doc_bytes = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
     delta = {
         "evidence_sha256": {
             f"{PACKET_REL}/bodies.bin": sha256_bytes(bodies_final),
