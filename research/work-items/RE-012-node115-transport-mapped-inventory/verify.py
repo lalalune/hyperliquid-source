@@ -372,7 +372,7 @@ def build_inventory() -> tuple[dict, str, str, str, str]:
     cited_map: dict[int, set[str]] = collections.defaultdict(set)
     for rel in transport_comp["implementation_paths"]:
         p = ROOT / rel
-        for f in p.rglob("*"):
+        for f in sorted(p.rglob("*")):
             if f.is_file() and f.suffix in (".rs", ".md", ".toml", ".tsv", ".json"):
                 if "target" in f.parts:
                     continue
