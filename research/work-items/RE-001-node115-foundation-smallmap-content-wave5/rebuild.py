@@ -428,8 +428,8 @@ def cmd_emit(target_dir: Path, cargo_home: Path) -> None:
         "bodies_sha256": sha256_bytes(bytes(bodies)),
         "records": records,
     }
-    RECORDS_PATH.write_text(json.dumps(payload, indent=2) + "\n")
-    SHARD_PATH.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":")) + "\n")
+    RECORDS_PATH.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    SHARD_PATH.write_text(json.dumps({"schema_version": 1, "windows": windows}, separators=(",", ":"), sort_keys=True) + "\n")
     print(
         f"EMITTED {len(records)} FDEs / {payload['total_bytes']:,} B "
         f"(FP={payload['first_party_count']} / {payload['first_party_bytes']:,} B, "
