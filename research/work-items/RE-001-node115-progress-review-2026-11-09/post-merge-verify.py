@@ -151,12 +151,12 @@ def main():
         need(got == want, 'post-merge snapshot differs from committed evidence')
     else:
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps(report, indent=2) + '\n')
+        args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
     print(json.dumps({'commit': COMMIT, 'tree': TREE,
                       'inventory': report['main']['inventory'],
                       'percentages': report['main']['percentages'],
                       'comparisons': report['main']['comparisons'],
-                      'controls': report['historical_controls_replayed']}, indent=2))
+                      'controls': report['historical_controls_replayed']}, indent=2, sort_keys=True))
 
 if __name__ == '__main__':
     main()
