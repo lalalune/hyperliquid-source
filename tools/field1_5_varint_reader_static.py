@@ -29,6 +29,22 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _exact_compare(value, other, op):
+    # True < 2 is True, so a bool flag passes an integer
+    # range check as the value 1 it does not spell instead
+    # of refusing like any other non-integer field.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    if op == 'Lt':
+        return value < other
+    if op == 'LtE':
+        return value <= other
+    if op == 'Gt':
+        return value > other
+    return value >= other
+
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-field1-5-varint-reader'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -257,7 +273,7 @@ def slow_semantics(data):
 
 
 def fast_marker_outcome(marker):
-    if marker < 251:
+    if _exact_compare(marker, 251, 'Lt'):
         return {'outcome': 'value', 'payload': 'marker itself',
                 'consumed': 1}
     if marker == 251:
