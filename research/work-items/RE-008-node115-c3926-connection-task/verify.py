@@ -88,7 +88,7 @@ def model_states(obj, index):
     elf = ELFFile(io.BytesIO(bytes(obj.data)))
     symbols = elf.get_section_by_name(".symtab")
     rows = next(s for s in elf.iter_sections() if s["sh_type"] == "SHT_RELA" and s["sh_info"] == index)
-    first = min(rows.iter_relocations(), key=lambda r: r["r_offset"])
+    first = min(rows.iter_relocations(), key=lambda r: (r["r_offset"], r["r_info_sym"], r["r_addend"], r["r_info_type"]))
     symbol = symbols.get_symbol(first["r_info_sym"])
     table, start = symbol["st_shndx"], symbol["st_value"]+first["r_addend"]+4
     rows = next(s for s in elf.iter_sections() if s["sh_type"] == "SHT_RELA" and s["sh_info"] == table)
