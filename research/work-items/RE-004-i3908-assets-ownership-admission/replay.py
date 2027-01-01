@@ -100,7 +100,7 @@ def main():
             assert subprocess.check_output([str(exe)],input=inp)==expected
     obs['projection']={'fixtures':len(rows),'words_per_fixture':6,'categories':counts,'input_sha256':sha(inp),'output_sha256':sha(expected),'opt_levels':[0,3]}
     if record:
-        (HERE/'selected.asm').write_text(raw);(HERE/'observations.json').write_text(json.dumps(obs,indent=2)+'\n')
+        (HERE/'selected.asm').write_text(raw);(HERE/'observations.json').write_text(json.dumps(obs,indent=2, sort_keys=True)+'\n')
     else:assert json.loads((HERE/'observations.json').read_text())==obs
     print('PASS static FDE, full decode, selected instructions, six resolved calls, nine corruption controls')
     print(json.dumps(obs['projection'],sort_keys=True))
