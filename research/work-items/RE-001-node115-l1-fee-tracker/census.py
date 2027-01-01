@@ -43,7 +43,7 @@ def main():
         root = Path(tmp)
         index = root/'research/byte-windows.json'
         index.parent.mkdir()
-        index.write_text(json.dumps(dict(windows=reg['windows'],evidence_sha256={})))
+        index.write_text(json.dumps(dict(windows=reg['windows'],evidence_sha256={}), sort_keys=True))
         census.ROOT = root
         packet = root/'delta'
         packet.mkdir()
@@ -67,7 +67,7 @@ def main():
                 raise ValueError(file)
         else:
             shard['windows'].extend(new)
-            path.write_text(json.dumps(shard,separators=(',',':'))+'\n')
+            path.write_text(json.dumps(shard,separators=(',',':'), sort_keys=True)+'\n')
     if not prior:
         replace_windows(ROOT,{},reg['evidence_sha256']|pins)
 
