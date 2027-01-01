@@ -72,6 +72,7 @@ def unwind(img, addr, personality):
 def joint(node, img, tab, edges, personality, functions):
     """Connect the two callers through the same cursor, drop and hash bodies."""
     fn, = [s for s in functions if "8maintain17" in s.name]
+    require(edges.get(m.START, fn["st_value"]) == fn["st_value"], "joint start")
     edges[m.START] = fn["st_value"]
     rels = list(img.elf.get_section_by_name(".rela.text").iter_relocations())
     rows = []
