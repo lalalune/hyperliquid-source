@@ -133,10 +133,10 @@ class CapEvidenceTests(unittest.TestCase):
                 shutil.copyfile(PACKET / name, output / name)
             record = json.loads((output / 'records.json').read_text())
             record['tool_sha256'] = '0' * 64
-            (output / 'records.json').write_text(json.dumps(record))
+            (output / 'records.json').write_text(json.dumps(record, sort_keys=True))
             self.assertTrue(collector.compare_packet(output)['semantic_records_equal'])
             record['bodies'][0]['rows'][0]['raw'] = '90'
-            (output / 'records.json').write_text(json.dumps(record))
+            (output / 'records.json').write_text(json.dumps(record, sort_keys=True))
             with self.assertRaisesRegex(ValueError, 'record mismatch'):
                 collector.compare_packet(output)
 
