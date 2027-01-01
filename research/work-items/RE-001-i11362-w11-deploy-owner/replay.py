@@ -101,4 +101,4 @@ result={"artifact_sha256":SHA,"tools":{"python":platform.python_version(),"capst
 serialized=json.dumps(result,indent=2,sort_keys=True)+"\n"
 if "--write" in sys.argv: (HERE/"measurements.json").write_text(serialized)
 else: assert (HERE/"measurements.json").read_text()==serialized,"measurement drift"
-print(json.dumps({"result":"PASS","main_size":bodies[hex(MAIN)]["size"],"main_calls":len(bodies[hex(MAIN)]["calls"]),"main_locations":len(bodies[hex(MAIN)]["locations"]),"incoming_edges":candidates,"twin_byte_different_instructions":len(changes)},indent=2))
+print(json.dumps({"result":"PASS","main_size":bodies[hex(MAIN)]["size"],"main_calls":len(bodies[hex(MAIN)]["calls"]),"main_locations":len(bodies[hex(MAIN)]["locations"]),"incoming_edges":candidates,"twin_byte_different_instructions":len(changes)},indent=2, sort_keys=True))
