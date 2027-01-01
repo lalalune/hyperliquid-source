@@ -1246,6 +1246,8 @@ def main(argv=None):
     parser.add_argument("--binary", default=str(TARGET))
     parser.add_argument("--output", required=True)
     args = parser.parse_args(argv)
+    if not Path(args.output).parts:
+        parser.error('--output must not be empty')
     generate(args.binary, args.output)
     return 0
 
