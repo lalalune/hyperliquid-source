@@ -64,7 +64,10 @@ def instructions(output):
         if len(fields) < 3:
             continue
         raw = bytes.fromhex(fields[1].strip().replace(' ', ''))
-        found[int(address, 16)] = {'bytes': raw, 'text': fields[2].strip()}
+        _addr = int(address, 16)
+        if _addr in found:
+            raise ValueError('duplicate instruction address: %#x' % _addr)
+        found[_addr] = {'bytes': raw, 'text': fields[2].strip()}
     return found
 
 
