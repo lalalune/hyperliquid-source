@@ -148,7 +148,7 @@ def classify(objects, profiles, library, target, compiler, directory, prefix):
             rows.append(row)
     rows.sort(key=lambda r: int(r['start'], 16))
     print(summary(rows))
-    text = '[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in rows) + '\n]\n'
+    text = '[\n' + ',\n'.join(json.dumps(r, separators=(',', ':'), sort_keys=True) for r in rows) + '\n]\n'
     (directory / (prefix + 'records.json')).write_text(text)
     print(digest(text.encode()), prefix + 'records.json')
 
