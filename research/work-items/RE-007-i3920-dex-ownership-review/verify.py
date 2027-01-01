@@ -554,7 +554,7 @@ def rust_sources(path):
         names = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "-z", REVIEW, "--", path])
         return [Path(name) for name in names.decode().split("\0") if name.endswith(".rs")]
     require(Path(path).is_dir(), "implementation path " + path)
-    return Path(path).rglob("*.rs")
+    return sorted(Path(path).rglob("*.rs"))
 
 
 def screen(t, selected, starts, leads):
