@@ -134,7 +134,7 @@ def main():
     mode, out = sys.argv[1:]
     assert mode in ("--record", "--register", "--check")
     raw, doc = run(out)
-    record = (json.dumps(doc, indent=2)+"\n").encode()
+    record = (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
