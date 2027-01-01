@@ -207,7 +207,7 @@ def main():
         print(hex(h['start']), len(h['source_hex'])//2, 'bytes, residuals', len(h.get('mismatches', [])))
     doc = dict(target_sha256=target.SHA256, records=[rec], helpers=helpers,
                tables=tables, control=dict(source_hex=bad.hex(), **row['hashes'](bad, dst)), copies=copies)
-    for name, data in [('bodies.bin', src), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, data in [('bodies.bin', src), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
