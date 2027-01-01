@@ -808,7 +808,7 @@ def run_negative_controls(root: Path, placed: bytes, doc: dict) -> dict:
 def write_manifest(pkt_dir: Path) -> None:
     files = sorted(
         p.relative_to(pkt_dir).as_posix()
-        for p in pkt_dir.rglob("*")
+        for p in sorted(pkt_dir.rglob("*"))
         if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
     )
     lines = [f"{sha256_bytes((pkt_dir / rel).read_bytes())}  {rel}\n" for rel in files]
