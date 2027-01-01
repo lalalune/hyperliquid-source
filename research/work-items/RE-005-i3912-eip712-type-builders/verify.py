@@ -217,7 +217,7 @@ def generate(build: Path, delta: Path) -> None:
         'rebuilt_sha256': sha(bytes(rebuilt)), 'rebuilt_bytes': len(rebuilt), 'records': records, 'summary': summary,
     }
     rec = PACKET / 'records.json'
-    rec.write_text(json.dumps(doc, indent=1) + '\n', encoding='utf-8')
+    rec.write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n', encoding='utf-8')
     rr, br = str(rec.relative_to(ROOT)), str((PACKET / 'rebuilt.bin').relative_to(ROOT))
     basis = ('Exact node #115 .text FDE extent (LSDA not compared) matched by an independent rustc 1.95.0 ThinLTO clean-room rebuild '
              'with bound rodata, format-argument, GOT and callee relocations')
@@ -231,7 +231,7 @@ def generate(build: Path, delta: Path) -> None:
     delta.parent.mkdir(parents=True, exist_ok=True)
     body = {'schema_version': 1, 'work_item': WORK_ITEM, 'issue': 3912,
             'evidence_sha256': {rr: sha(rec.read_bytes()), br: sha(bytes(rebuilt))}, 'windows': windows}
-    delta.write_text(json.dumps(body, indent=1) + '\n', encoding='utf-8')
+    delta.write_text(json.dumps(body, indent=1, sort_keys=True) + '\n', encoding='utf-8')
     print(f'generated {len(records)} records')
 
 
