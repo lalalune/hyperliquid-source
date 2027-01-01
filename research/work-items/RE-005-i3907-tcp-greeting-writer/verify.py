@@ -156,7 +156,7 @@ def main():
         require(rebuild(image, out / "second") == result, "two-build comparison")
     placed, record = result
     for name, data in (("placed.bin", placed),
-                       ("records.json", (json.dumps(record, indent=2) + "\n").encode())):
+                       ("records.json", (json.dumps(record, indent=2, sort_keys=True) + "\n").encode())):
         if args.write:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, name + " differs from rebuild")
