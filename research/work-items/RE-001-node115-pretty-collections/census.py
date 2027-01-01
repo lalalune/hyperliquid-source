@@ -158,6 +158,7 @@ def build_delta(records, bodies_sha, census_sha):
     rows = []
     for i, r in enumerate(records):
         addr = r['start']
+        if r['end'] <= addr: raise ValueError('inverted range')
         rows.append(dict(id=WINDOW_PREFIX + format(addr, 'x'), start=addr, end=r['end'],
                          component='foundation' if addr == START else 'assets', dependency='vendored-crates', target='node115',
                          dependency_identity='vendored-crates:serde_core',
