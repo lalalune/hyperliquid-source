@@ -53,6 +53,8 @@ def _is_null_qword(value):
     the heads, `test %r12,%r12` at 0x5d501d5/0x5d5023a on +0x10,
     and `test %rdi,%rdi` at 0x5d4cfd0 on the +0x18 child.
     """
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
