@@ -38,7 +38,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 def candidates(root, run, node):
     """Every compiled body of the wanted name whose length is the target's."""
-    objs = Objects(p for p in (WORK / f'{root["harness"]}-{run}/release/deps').glob('*.rcgu.o')
+    objs = Objects(p for p in sorted((WORK / f'{root["harness"]}-{run}/release/deps').glob('*.rcgu.o'))
                    if p.name.endswith('.rcgu.o.rcgu.o'))
     got = {}
     for o in objs.find(*root['parts'], size=node.size(root['va'])):
