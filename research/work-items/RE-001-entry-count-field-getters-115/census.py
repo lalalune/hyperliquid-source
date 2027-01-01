@@ -63,7 +63,7 @@ def main():
             s = i + 1
         rel_addends = []
         for sec in elf_sections(data):
-            if "rela" not in sec["name"]:
+            if not sec["name"].startswith(".rela"):
                 continue
             for i in range(sec["size"] // 24):
                 off, info, add = struct.unpack_from("<QQq", data, sec["offset"] + i * 24)
