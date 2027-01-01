@@ -26,7 +26,9 @@ def call(image, start, end, dest):
     image.extent(start, end-start)
     code = image.read(start, end-start)
     _, refs = frames.decode(code, start)
-    site, = [start+i for i, op, v in refs.values() if op == 'call' and v == dest]
+    sites = [start+i for i, op, v in refs.values() if op == 'call' and v == dest]
+    require(len(sites) == 1, 'call site count')
+    site = sites[0]
     return dict(start=start, end=end, site=site, call_hex=image.read(site, 5).hex(), sha256=digest(code))
 
 
