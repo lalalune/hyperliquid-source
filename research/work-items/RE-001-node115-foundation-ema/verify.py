@@ -145,7 +145,7 @@ if __name__ == "__main__":
         print(f"{item['destination']:#x} {item['comparison']['bytes']} bytes, relocation-qualified")
     print("Update unmatched", doc["unmatched"]["size"], "versus", doc["unmatched"]["target_size"])
     controls(image)
-    data = json.dumps(doc, indent=2) + "\n"
+    data = json.dumps(doc, indent=2, sort_keys=True) + "\n"
     path = HERE / "records.json"
     if args.save:
         path.write_text(data)
