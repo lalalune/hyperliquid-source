@@ -57,8 +57,8 @@ def compiled(path, name):
 
 def compare(args):
     # Read both actual compiler sections before opening any comparison image.
-    physical, = (args.build/"release/deps").glob("node115_transient_rollback_physical-*.o")
-    matrix, = (args.matrix/"thinlto_w3_matrix").glob("**/deps/"+MATRIX)
+    physical, = sorted((args.build/"release/deps").glob("node115_transient_rollback_physical-*.o"))
+    matrix, = sorted((args.matrix/"thinlto_w3_matrix").glob("**/deps/"+MATRIX))
     code = compiled(physical, SYMBOL)
     other = compiled(matrix, TABLE)
     require(code == other and digest(code) == EXPECTED, "release and ThinLTO agreement")
