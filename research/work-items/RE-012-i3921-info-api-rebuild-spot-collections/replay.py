@@ -132,7 +132,7 @@ def main():
  assert builds[0]==builds[1]
  import capstone,elftools
  report=dict(target=SHA,byte_controls=1304,relocation_controls=29,boundary_controls=6,rust_tests=3,builds=builds,tools=dict(rustc=subprocess.check_output(['rustc','+1.95.0','-vV'],text=True),binutils=subprocess.check_output(['ld','--version'],text=True).splitlines()[0],capstone=capstone.__version__,pyelftools=elftools.__version__),masks=[])
- (out/'comparison.json').write_text(json.dumps(report,indent=2)+'\n');(out/'observations.txt').write_text('\n'.join(observations)+'\n')
+ (out/'comparison.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n');(out/'observations.txt').write_text('\n'.join(observations)+'\n')
  print('PASS two fresh builds, three full FDEs:',sum(r['end']-r['start'] for r in records),'placed bytes;',sum(len(r['bindings']) for r in records),'actual ELF relocations')
  print('Results:',out.relative_to(ROOT))
 if __name__=='__main__':main()
