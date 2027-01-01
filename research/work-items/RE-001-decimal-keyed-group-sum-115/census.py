@@ -69,6 +69,8 @@ def main():
         rela = []
         for off, length in ((0x6BE8, 0x163CC8), (0x16A8B0, 0x1A10)):
             for i in range(off, off + length, 24):
+                if i + 24 > len(data):
+                    break
                 _offset, _info, addend = struct.unpack_from("<QQQ", data, i)
                 if addend == target:
                     rela.append(hex(i))
