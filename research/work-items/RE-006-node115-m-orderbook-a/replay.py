@@ -197,7 +197,7 @@ def main():
                       source_body_sha256=source["body_sha256"])
     for name, data in [('bodies.bin', blob), ('records.json', dict(target_sha256=SHA, records=records)),
                        ('candidates.json', dict(schema_version=1, windows=windows))]:
-        raw = data if isinstance(data, bytes) else (json.dumps(data, indent=2)+'\n').encode()
+        raw = data if isinstance(data, bytes) else (json.dumps(data, indent=2, sort_keys=True)+'\n').encode()
         if sys.argv[1:] == ['--write']:
             (D/name).write_bytes(raw)
         else:
