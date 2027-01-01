@@ -209,7 +209,7 @@ def parse_obj_dir(obj_dir: Path) -> tuple[dict[str, tuple[bytes, list[dict]]], d
         for i in range(e_shnum):
             if names[i].startswith(".text.") and i in sec_data:
                 body = sec_data[i]
-                rels = sorted(sec_rels.get(i, []), key=lambda x: x["offset"])
+                rels = sorted(sec_rels.get(i, []), key=lambda x: (x["offset"], x["kind"], x["addend"], str(x["symbol"])))
                 by_sec[names[i]] = (body, rels)
                 z = bytearray(body)
                 for rr in rels:
