@@ -19,7 +19,12 @@ def comparable_export(path):
             text = raw.decode()
         except UnicodeDecodeError:
             raise ValueError('export manifest is not valid UTF-8') from None
-        lines = text.splitlines()
+        # Split on LF only: splitlines() also breaks at vertical tabs,
+        # form feeds and Unicode line separators, so a manifest
+        # respelled with those bytes authenticates as the LF one.
+        lines = text.split('\n')
+        if lines and lines[-1] == '':
+            lines.pop()
         # An empty manifest authenticates nothing: two empty exports
         # would compare as the same evidence.
         if not lines:
