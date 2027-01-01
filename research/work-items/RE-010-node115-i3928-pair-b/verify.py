@@ -244,9 +244,9 @@ def main():
     print(result['metrics'])
     dest = HERE/'records.json'
     if sys.argv[1:] == ['--write']:
-        dest.write_text(raw)
+        dest.write_text(raw, encoding="utf-8")
     else:
-        require(not sys.argv[1:] and dest.read_text() == raw, 'records differ')
+        require(not sys.argv[1:] and dest.read_text(encoding="utf-8") == raw, 'records differ')
         print('PASS: repeat builds, placement, controls, committed records')
 
 
