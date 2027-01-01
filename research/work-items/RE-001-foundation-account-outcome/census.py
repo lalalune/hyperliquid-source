@@ -243,7 +243,7 @@ def main(first, second):
     del control_map["source_offset"]
     assert control_map["source_body_sha256"] == "d24e4af578433aedd92e9283a980a4b8bfc9f7d2d978c0a324a66091b73c818b"
     doc = dict(target_sha256=v.SHA, records=records, unregistered_control=control_map)
-    for name, b in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", bodies)]:
+    for name, b in [("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()), ("bodies.bin", bodies)]:
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
