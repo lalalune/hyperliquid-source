@@ -51,7 +51,7 @@ def main():
         explanation='positive error < 1/400 cannot cross a residue step; negative signed-floor plus one yields truncation; Euclidean correction bounds the table index'),
         sampled_integer_identities=rows,table_rows=table_rows,table_sha256=hashlib.sha256(table).hexdigest(),
         counterfactual=dict(immediate_va='0x1628dd7',original=C,changed=changed,witness=400,expected=trunc400(400),changed_quotient=quotient(400,changed)),
-        captured_binary_executed=False,limits='Scalar integer identities and table records only; no full constructor evaluator, valid-calendar or native behavior claim'),indent=2))
+        captured_binary_executed=False,limits='Scalar integer identities and table records only; no full constructor evaluator, valid-calendar or native behavior claim'),indent=2, sort_keys=True))
 
 
 if __name__=='__main__':main()
