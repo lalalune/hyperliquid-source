@@ -76,7 +76,7 @@ def staged(out, packet, edits):
     tree = out / 'tree'
     stage.link_tree(tree, ITEMS / packet)
     folder = tree / ITEMS / packet
-    for link in list(folder.iterdir()):
+    for link in list(sorted(folder.iterdir())):
         link.unlink()
     for name in subprocess.run(['git', 'ls-files', '.'], cwd=ROOT / ITEMS / packet, check=True, capture_output=True, text=True).stdout.split():
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
