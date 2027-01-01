@@ -47,15 +47,24 @@ def fail(msg):
     sys.exit(1)
 
 
+def _strict_object_pairs_261_2204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 def main():
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
-    prov = json.load(open(os.path.join(ROOT, "provenance/artifacts.json")))
+    prov = json.load(open(os.path.join(ROOT, "provenance/artifacts.json")), object_pairs_hook=_strict_object_pairs_261_2204)
     paths = [f for f in prov["files"] if f["path"] == "artifacts/node/115/hl-node"]
     if not paths or paths[0]["sha256"] != DIGEST:
         fail("provenance digest mismatch")
-    records = json.load(open(os.path.join(HERE, "records.json")))
+    records = json.load(open(os.path.join(HERE, "records.json")), object_pairs_hook=_strict_object_pairs_261_2204)
     if records["window"]["artifact_sha256"] != DIGEST:
         fail("records digest mismatch")
     # MANIFEST
