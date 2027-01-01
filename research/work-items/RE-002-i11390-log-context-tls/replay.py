@@ -60,7 +60,7 @@ def build(flags):
         (root / "context.rs").write_bytes((HERE / "context.rs").read_bytes())
         subprocess.run(flags, cwd=root, check=True)
         results = []
-        for path in root.glob("context.context.*.rcgu.o"):
+        for path in sorted(root.glob("context.context.*.rcgu.o")):
             obj = Object(path.read_bytes())
             for names, sec, off, n in obj.functions():
                 if n <= 100 or not any("16get_or_init_slow" in name for name in names):
