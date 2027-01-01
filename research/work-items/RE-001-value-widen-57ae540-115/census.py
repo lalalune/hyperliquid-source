@@ -68,6 +68,8 @@ def any_segment_voff(data, vaddr):
 
 def disasm_window(start, stop):
     """objdump disassembly of [start, stop) as {addr: (mnemonic, rest)}."""
+    if stop <= start:
+        raise ValueError("empty disassembly window %#x..%#x" % (start, stop))
     text = subprocess.run(
         ["objdump", "-d", "--start-address=%#x" % start,
          "--stop-address=%#x" % stop, "work/hl-node-115.bin"],
