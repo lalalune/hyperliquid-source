@@ -38,7 +38,13 @@ def provider_object(version, archives, root, clang, readelf):
     with tarfile.open(archive) as tar:
         # Both independently verified packages ship the generator and its translator together.
         for name in ("keccak1600-x86_64.pl", "x86_64-xlate.pl"):
-            with tar.extractfile(f"{package}/cryptogams/x86_64/{name}") as source:
+            try:
+                member = tar.extractfile(f"{package}/cryptogams/x86_64/{name}")
+            except KeyError:
+                member = None
+            if member is None:
+                raise ValueError(f"{package} tarball is missing cryptogams/x86_64/{name}")
+            with member as source:
                 (root / name).write_bytes(source.read())
     subprocess.run(["perl", "./keccak1600-x86_64.pl", "elf", "keccak.S"], cwd=root, check=True)
     subprocess.run([clang, "--target=x86_64-unknown-linux-gnu", "-c", "keccak.S",
