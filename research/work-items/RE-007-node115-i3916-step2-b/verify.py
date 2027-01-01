@@ -529,7 +529,7 @@ def main():
                    controls=controls, repeated_objects=len(objhashes), fixture_input=stdin,
                    fixture_output=expected)
     def encode(x):
-        return (json.dumps(x, indent=2)+"\n").encode()
+        return (json.dumps(x, indent=2, sort_keys=True)+"\n").encode()
     payload = encode(records)
     print("saved scratch", report["scratch"]["mismatches"])
     print("pricing adapter and caller markers", report["pricing_edge"]["marker"],
