@@ -47,6 +47,8 @@ def scan_branch(text, opcode, target):
 
 def main():
     data = BINARY.read_bytes()
+    if len(data) < max(TEXT_OFF + TEXT_SIZE, 0x16A8B0 + 0x1A10):
+        raise ValueError('truncated binary: %d bytes' % len(data))
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     result = {}
     for target in TARGETS:
