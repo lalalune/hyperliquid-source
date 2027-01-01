@@ -143,8 +143,8 @@ def main():
   require(caught,'wrong Rust value layout')
   result['wrong_rust_candidate']={'body_hex':wrong.hex(),'length':len(wrong),'rejected':caught,'relocations':wr}
   result['controls']=controls+['shortened_body_rejected','extended_body_rejected','wrong_Rust_value_layout_rejected']
- result=json.loads(json.dumps(result))
+ result=json.loads(json.dumps(result, sort_keys=True))
  if (P/'observations.json').exists():require(json.loads((P/'observations.json').read_text())==result,'saved observations')
- else:(P/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+ else:(P/'observations.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
  print(f'PASS {len(result["cases"])} ownership fixtures; {len(result["controls"])} corruption controls; two identical builds; complete candidate mismatch {len(body)} vs {len(candidate)} bytes')
 if __name__=='__main__':main()
