@@ -213,7 +213,7 @@ def main():
                         pointer=["windows", len(doc["windows"]), "relocations"]), "new binding")
         bodies.extend(obj[method][1])
         doc["windows"].append(record)
-    for name, blob in [("records.json", (json.dumps(doc, indent=2)+"\n").encode()),
+    for name, blob in [("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()),
                        ("bodies.bin", bodies)]:
         if args.prepare:
             (HERE / name).write_bytes(blob)
