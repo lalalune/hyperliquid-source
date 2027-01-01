@@ -127,7 +127,7 @@ def build(source,output,test=False):
 
 def main():
     ev=inspect()
-    if RECORD:(P/'evidence.json').write_text(json.dumps(ev,indent=2)+'\n')
+    if RECORD:(P/'evidence.json').write_text(json.dumps(ev,indent=2, sort_keys=True)+'\n')
     else:require(ev==json.loads((P/'evidence.json').read_text()),'frozen evidence')
     # Evidence fingerprint controls only: distinct from the behavioral mutants.
     body=b''.join(bytes.fromhex(x[1]) for x in ev['instructions'])
@@ -160,7 +160,7 @@ def main():
         require(mismatches,f'survived {name}')
         i=mismatches[0];logs.append({'mutant':name,'mismatches':len(mismatches),'first_input':cs[i],'expected':want[i],'actual':bad[i]})
     print(f'PASS {len(logs)} semantic source mutants rejected')
-    if RECORD:(P/'mutations.json').write_text(json.dumps(logs,indent=2)+'\n')
+    if RECORD:(P/'mutations.json').write_text(json.dumps(logs,indent=2, sort_keys=True)+'\n')
     # Fresh native compilation comparison, with no operand masks or transplantation.
     with open(S/'candidate','rb') as stream:
         elf=ELFFile(stream);sym=next(s for s in elf.get_section_by_name('.symtab').iter_symbols() if s.name=='decode_map')
@@ -168,8 +168,8 @@ def main():
     comparison={'target_bytes':len(body),'candidate_bytes':len(compiled),'target_sha256':sha(body),'candidate_sha256':sha(compiled),
                 'raw_equal':body==compiled,'comparison':'complete extent; no masks; safe adapter ABI differs from native',
                 'compiler':run(['rustc','+1.95.0','--version']).strip(),'flags':['--edition=2024','-C','opt-level=2','--remap-path-prefix','<repository-root>=.']}
-    print(json.dumps(comparison))
-    if RECORD:(P/'compiled-comparison.json').write_text(json.dumps(comparison,indent=2)+'\n')
+    print(json.dumps(comparison, sort_keys=True))
+    if RECORD:(P/'compiled-comparison.json').write_text(json.dumps(comparison,indent=2, sort_keys=True)+'\n')
     else:require(comparison==json.loads((P/'compiled-comparison.json').read_text()),'fresh compiler/path drift')
     # Python source/path independence check, not a Cargo or registry hash.
     require('/home/user/' not in src and str(R) not in src,'machine path in Rust')
