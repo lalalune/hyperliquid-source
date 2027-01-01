@@ -140,7 +140,7 @@ if __name__ == "__main__":
     doc = dict(target_sha256=SHA,records=[row])
     print("node115",SHA,hex(A),row["source_symbol"])
     print(row["target_hex"],compiled[0].hex(),row["comparison"])
-    for name,data in [("bodies.bin",compiled[0]),("census.json",(json.dumps(doc,indent=2)+"\n").encode())]:
+    for name,data in [("bodies.bin",compiled[0]),("census.json",(json.dumps(doc,indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data,name)
