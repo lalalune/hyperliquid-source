@@ -77,6 +77,8 @@ def strict_count(lines):
 
 def strip_header(lines):
     """Drop the objdump file-format line (embeds the invoked path)."""
+    if type(lines) in (str, bytes, bytearray, dict, set, frozenset):
+        raise TypeError('record is not a list of rows')
     return [l for l in lines if "file format" not in l]
 
 
