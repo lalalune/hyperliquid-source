@@ -38,6 +38,8 @@ def main():
             break
         if in_block:
             block.append(line)
+    if not block:
+        raise ValueError('frames block 61c38a0 not found')
     with open(os.path.join(HERE, "frames.txt"), "w") as fh:
         fh.write("\n".join(block) + "\n")
     print("wrote frames.txt", len(block), "lines")
