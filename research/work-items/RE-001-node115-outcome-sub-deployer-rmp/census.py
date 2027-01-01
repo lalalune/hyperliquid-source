@@ -51,7 +51,9 @@ def frame(data, name, target):
 
 
 def fields(rels):
-    return [dict(offset=q, width=4, kind=k, addend=a) for q,k,a,_ in rels]
+    rows = [dict(offset=q, width=4, kind=k, addend=a) for q,k,a,_ in rels]
+    if any(r['offset'] < 0 for r in rows): raise ValueError('negative relocation offset')
+    return rows
 
 
 BORROWED, OWNED = 0x469d780, 0x469d9d0
