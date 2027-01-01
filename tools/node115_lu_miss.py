@@ -20,6 +20,25 @@ va - 0x1000 mapping is checked against .text instead of assumed,
 and symlinked exhibit/binary/manifest paths are refused.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import os
@@ -332,7 +351,7 @@ def _insn_line(line):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % line)
-    addr = _va(int(addr_text, 16), "instruction address")
+    addr = _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % line)
     return addr, mnemonic, operands or ""
@@ -364,7 +383,7 @@ def parse_line(l):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % l)
-    _va(int(addr_text, 16), "instruction address")
+    _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % l)
     return addr_text, byte_text, mnemonic, operands or ""
@@ -387,7 +406,7 @@ def _strict_tuples(lines):
             continue
         cont = _CONT_RE.match(line)
         if cont:
-            addr = _va(int(cont.group(1), 16), "continuation address")
+            addr = _va(_strict_int_base16(cont.group(1)), "continuation address")
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
@@ -397,7 +416,7 @@ def _strict_tuples(lines):
             expect = addr + nbytes
             continue
         parsed = parse_line(line)
-        addr = int(parsed[0], 16)
+        addr = _strict_int_base16(parsed[0])
         if expect is not None and addr != expect:
             raise ValueError("instruction addresses do not tile: %r" % line)
         expect = addr + len(parsed[1].split(" "))
@@ -857,12 +876,12 @@ def _exhibit_tuples(lines, start, stop, claimed):
         strict.append(parsed)
     expect = start
     for i, (addr_text, byte_text, _mn, _op) in enumerate(strict):
-        addr = int(addr_text, 16)
+        addr = _strict_int_base16(addr_text)
         if addr != expect:
             raise ValueError("instruction addresses do not tile: "
                              "%#x != %#x" % (addr, expect))
         shown = bytes.fromhex(byte_text.replace(" ", ""))
-        nxt = (int(strict[i + 1][0], 16) if i + 1 < len(strict)
+        nxt = (_strict_int_base16(strict[i + 1][0]) if i + 1 < len(strict)
                else stop)
         if nxt <= addr or nxt > stop:
             raise ValueError("instruction range escapes the excerpt")
@@ -1080,7 +1099,7 @@ def _validate_records(rec):
                 or not re.fullmatch(r"0x[1-9a-f][0-9a-f]*", site)):
             raise ValueError("records census site spelling is not "
                              "exact: %r" % (site,))
-        values.append(int(site, 16))
+        values.append(_strict_int_base16(site))
     if values != sorted(values) or len(set(values)) != len(values):
         raise ValueError("records census_e8_sites is not sorted/unique")
     return rec
@@ -1102,7 +1121,7 @@ def check_census(data):
     rec = _validate_records(
         _read_records(_read_file(PACKET / "records.json",
                                  "records.json")))
-    listed = [int(s, 16) for s in rec["census_e8_sites"]]
+    listed = [_strict_int_base16(s) for s in rec["census_e8_sites"]]
     _require(listed == sorted(e8),
              "records.json census_e8_sites != byte-scan sites")
     # .rela.dyn addends: no entry may name the handler.
