@@ -220,6 +220,8 @@ def build_delta(records, bodies_sha, census_sha):
         if r["start"] not in REGISTER:
             continue
         check(r["relocation_qualified"], "unqualified")
+        if r["bytes"] != r["end"] - r["start"]:
+            raise ValueError("record byte length mismatch: %r != %r" % (r["bytes"], r["end"] - r["start"]))
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
                             label=f"ABCI snapshot BLAKE3 leaf constructor via descriptor {r['descriptor']['address']:#x}",
                             component="abci", target="node115", start=r["start"], end=r["end"],
