@@ -187,6 +187,9 @@ def check_tests():
 
 
 def main():
+    if len(sys.argv) != 1:
+        print("usage: verify.py", file=sys.stderr)
+        raise SystemExit(2)
     check_digest()
     check_manifest()
     check_excerpts()
