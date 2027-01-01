@@ -112,6 +112,8 @@ def destroy(head, events=None):
 
 
 def _destroy_chain(head, events, seen):
+    if events is not None and type(events) is not list:
+        raise TypeError('record is not a list of rows')
     # Explicit stack, not recursion on the child link: the binary
     # recurses natively for child chains past its six unrolled
     # levels, but a recursive model dies with RecursionError on a
