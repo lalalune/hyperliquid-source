@@ -33,6 +33,8 @@ GAPS = {0x1db99f0: (491, 265), 0x1d77470: (419, 419), 0x43bbe20: (88, 100),
 
 
 def build_delta(records, bodies_sha, census_sha):
+    if not bodies_sha or not census_sha:
+        raise ValueError('empty evidence sha')
     info, body = (str(PACKET / name) for name in ("census.json", "bodies.bin"))
     windows = []
     for i, (row, a) in enumerate(zip(records, CASES, strict=True)):
