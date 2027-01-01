@@ -249,7 +249,7 @@ def main():
     check(rec['gaps']['0x4f383e0']['size'] == 295, 'three-unit long sort')
     check(rec['gaps']['0x4e7dce0']['size'] == 1524, 'eight-unit quicksort')
     print('rejected one bit flip per byte, truncations, frame changes and vector twin')
-    payload = (json.dumps(rec, indent=2)+'\n').encode()
+    payload = (json.dumps(rec, indent=2, sort_keys=True)+'\n').encode()
     path = HERE/'records.json'
     if args.write:
         path.write_bytes(payload)
