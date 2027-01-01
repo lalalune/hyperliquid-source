@@ -37,6 +37,8 @@ def select(objects):
 
 
 def edge(objects, pair, i):
+    if i < 0:
+        raise ValueError('negative edge index: %r' % (i,))
     owner, fn = pair
     _, kind, sym, add = fn[2][i]
     assert kind == 4 and add == -4
