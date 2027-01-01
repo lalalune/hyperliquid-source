@@ -36,7 +36,7 @@ class LicensedInputs(unittest.TestCase):
         provenance = json.loads((PACKET / 'source-provenance.json').read_text())
         doc = json.loads(gzip.decompress((PACKET / 'licensed-build-inputs.json.gz').read_bytes()))
         entry = doc['entries']['downloads/mio-1.0.2.crate']
-        source = io.BytesIO(base64.b64decode(entry['base64'])); dest = io.BytesIO(); changed = False
+        source = io.BytesIO(base64.b64decode(entry['base64'], validate=True)); dest = io.BytesIO(); changed = False
         with tarfile.open(fileobj=source, mode='r:gz') as original, tarfile.open(fileobj=dest, mode='w:gz') as replacement:
             for member in original.getmembers():
                 item = copy.copy(member)
