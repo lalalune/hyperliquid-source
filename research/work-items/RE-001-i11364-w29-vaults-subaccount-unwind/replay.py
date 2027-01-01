@@ -17,8 +17,10 @@ def norm(b):
 def frames(elf):
     sec=elf.get_section_by_name('.eh_frame'); data=sec.data(); out=[]; cies={}; pos=0
     while pos<len(data):
+        if pos+4>len(data): raise ValueError('truncated eh_frame record header')
         n=struct.unpack_from('<I',data,pos)[0]
         if n==0: break
+        if n<4: raise ValueError('eh_frame record shorter than its CIE id')
         assert n!=0xffffffff and pos+n+4<=len(data)
         raw=data[pos:pos+n+4]; cid=struct.unpack_from('<I',raw,4)[0]
         if cid==0: cies[pos]=raw
