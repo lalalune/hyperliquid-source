@@ -383,7 +383,7 @@ class IdentityTests(unittest.TestCase):
             rec_path = packet / "records.json"
             rec = json.loads(rec_path.read_text())
             rec["merge"]["end"] = "0x4ca2916"
-            rec_path.write_text(json.dumps(rec))
+            rec_path.write_text(json.dumps(rec, sort_keys=True))
             with self.assertRaises(ValueError):
                 ins._check_packet(packet)
 
