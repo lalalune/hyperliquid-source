@@ -82,6 +82,8 @@ def exec_segments(data):
         (p_type, p_flags, p_offset, p_vaddr, _p_paddr, p_filesz,
          _p_memsz, _p_align) = struct.unpack_from("<IIQQQQQQ", data, off)
         if p_type == 1 and p_flags & 1:
+            if p_offset + p_filesz > len(data):
+                raise ValueError("executable LOAD extends past end of file")
             out.append((p_offset, p_vaddr, p_filesz))
     if not out:
         raise SystemExit("no executable LOAD segment")
