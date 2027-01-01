@@ -331,4 +331,4 @@ if "--write" in sys.argv[2:]:
             "No whole-module or component identity gate is claimed.",
         ],
     }
-    (packet / "records.json").write_text(json.dumps(document, indent=2) + "\n")
+    (packet / "records.json").write_text(json.dumps(document, indent=2, sort_keys=True) + "\n")
