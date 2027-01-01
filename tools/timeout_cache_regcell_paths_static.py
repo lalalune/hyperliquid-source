@@ -339,6 +339,8 @@ def pt_loads(data):
 
 def rela_map(data, secs):
     """Return ({offset: addend} RELATIVE, {offset: symidx} GLOB_DAT)."""
+    if data is not None and type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     rel, glob = {}, {}
     for _name, (typ, _a, offset, size, _l, entsize) in secs.items():
         if typ != 4:  # SHT_RELA
