@@ -45,6 +45,8 @@ LITERALS = {
 
 
 def read_rodata_str(data, vaddr, limit=200):
+    if vaddr < 0:
+        raise ValueError('negative rodata vaddr')
     raw = data[vaddr:vaddr + limit]
     end = raw.find(b"\x00")
     return raw[:end if end >= 0 else limit].decode("latin1")
