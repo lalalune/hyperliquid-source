@@ -31,7 +31,7 @@ def extract(directory):
     models = {m['role']: m for m in readers.Objects(files).functions()
               if m['role'].startswith('from_trait::<StrRead, at_')}
     found = {}
-    for path in files.glob('*.o'):
+    for path in sorted(files.glob('*.o')):
         data = path.read_bytes()
         if b'from_trait' not in data or b'ParamsObject' not in data:
             continue
