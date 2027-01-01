@@ -10,6 +10,16 @@ from pathlib import Path
 
 import capstone as cs
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     raise SystemExit("run without -O")
 HERE = Path(__file__).resolve().parent
@@ -36,7 +46,7 @@ def digest(b):
 
 def load(path):
     with open(path) as f:
-        return json.load(f)
+        return json.load(f, object_pairs_hook=_strict_object_pairs_262_2234)
 
 
 def sections(b, kind):
