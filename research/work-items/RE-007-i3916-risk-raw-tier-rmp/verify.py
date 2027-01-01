@@ -217,7 +217,7 @@ def main():
     reject("same code, wrong symbols", compare, ROW, ROW_EDGES, (row[0], twin[1]), target, literals)
     record = dict(component="risk", target_sha256=SHA, callers=CALLS,
                   **results[0], newtype_dependency=results[1])
-    encoded = (json.dumps(record, indent=2) + "\n").encode()
+    encoded = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode()
     print(encoded.decode())
     for name, contents in [("tier.bin", row[0]), ("records.json", encoded)]:
         if "--write" in sys.argv:
