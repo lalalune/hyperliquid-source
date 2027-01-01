@@ -815,7 +815,7 @@ def check(root, evidence_path, out=print):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--root", default=".")
     parser.add_argument("--evidence", default=None)
     args = parser.parse_args(argv)
