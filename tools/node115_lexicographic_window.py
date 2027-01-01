@@ -188,6 +188,8 @@ def main():
     p.add_argument('--binary',type=Path,default=TARGET)
     p.add_argument('--out',type=Path,required=True)
     args=p.parse_args()
+    if args.out is not None and not args.out.parts:
+        p.error('--out must not be empty')
     records=analyze(args.binary)
     args.out.mkdir(parents=True,exist_ok=True)
     (args.out/'records.json').write_text(json.dumps(records,indent=2)+'\n',encoding='utf-8')
