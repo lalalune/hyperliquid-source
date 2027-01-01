@@ -28,7 +28,9 @@ def path_of(symbol):
     rest = re.search(r"Cs[0-9A-Za-z]+_(\d.*)", symbol).group(1)
     parts = []
     while (m := re.match(r"(?:s_|s[0-9a-zA-Z]+_)?(\d+)_?", rest)):
-        n = int(m.group(1)); rest = rest[m.end():]; parts.append(rest[:n]); rest = rest[n:]
+        n = int(m.group(1)); rest = rest[m.end():]
+        if len(rest) < n: raise ValueError('truncated v0 path component')
+        parts.append(rest[:n]); rest = rest[n:]
     return "::".join(parts)
 
 def kind_of(symbol):
