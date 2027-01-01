@@ -101,7 +101,7 @@ def main():
         bp.require(r['start'] in linked or r['helper_callers'], f"{r['va']} has no matched dex-registry caller")
     own = [r for r in rows if 'dependency' not in r]
     result = dict(work_item=HERE.name, target_sha256=b4.SHA, records=rows, totals=bp.summarize(rows), first_party=bp.summarize(own))
-    for path, data in [(HERE / 'records.json', b4.stable(json.dumps(result, indent=1) + '\n').encode()), (HERE / 'bodies.bin', bytes(blob))]:
+    for path, data in [(HERE / 'records.json', b4.stable(json.dumps(result, indent=1, sort_keys=True) + '\n').encode()), (HERE / 'bodies.bin', bytes(blob))]:
         if '--write' in sys.argv: path.write_bytes(data)
         else: bp.require(path.read_bytes() == data, 'stale ' + path.name)
     print(HERE.name, 'all', result['totals'], 'first-party', result['first_party'], controls, 'controls rejected')
