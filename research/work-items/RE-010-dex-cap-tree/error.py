@@ -41,17 +41,17 @@ def build(out, deps, expanded, model=None, chrono=None, primitive=None, support_
     support = out/'support.rs'
     support.write_text(model if model is not None else tags+'\n'+(HERE/'format.rs').read_text())
     def external(lib):
-        path, = deps.glob('lib'+lib+'-*.rlib')
+        path, = sorted(deps.glob('lib'+lib+'-*.rlib'))
         return ['--extern',lib+'='+str(path)]
     flags = ['rustc','+1.95.0','-Copt-level=3','-Coverflow-checks=yes','-L','dependency='+str(deps)]
     libs = sum((external(lib) for lib in ('anyhow','rmp_serde','bytes','serde_json')),[])
     if chrono is not None:
         flags += ['-L','dependency='+str(chrono)]
-        lib, = chrono.glob('libchrono-*.rlib')
+        lib, = sorted(chrono.glob('libchrono-*.rlib'))
         libs += ['--extern','chrono='+str(lib)]
     if primitive is not None:
         flags += ['-L','dependency='+str(primitive)]
-        lib, = primitive.glob('libprimitive_types-*.rlib')
+        lib, = sorted(primitive.glob('libprimitive_types-*.rlib'))
         libs += ['--extern','primitive_types='+str(lib)]
     units = ['-Ccodegen-units='+str(support_units)] if support_units else []
     subprocess.run(flags+libs+units+['--edition=2021','--crate-type=rlib','-Awarnings','-Cembed-bitcode=yes',
@@ -63,7 +63,7 @@ def build(out, deps, expanded, model=None, chrono=None, primitive=None, support_
     if primitive is not None:
         patterns.extend(['caps.chrono-*.rcgu.o','caps.primitive_types-*.rcgu.o','caps.core-*.rcgu.o'])
     for pattern in patterns:
-        for path in out.glob(pattern):
+        for path in sorted(out.glob(pattern)):
             obj = ELFFile(io.BytesIO(path.read_bytes()))
             for s in obj.get_section_by_name('.symtab').iter_symbols():
                 if s['st_info']['type']=='STT_FUNC' and s['st_size']:
