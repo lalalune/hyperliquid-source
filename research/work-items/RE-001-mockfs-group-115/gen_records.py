@@ -410,7 +410,7 @@ def main() -> None:
             "Which code reads the group name at runtime (the map serializer 0x6097630 and apply loop 0x609c8c0 read only element+0x20/+0x28, per #4372).",
         ],
     }
-    (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
     print("wrote records.json")
 
 
