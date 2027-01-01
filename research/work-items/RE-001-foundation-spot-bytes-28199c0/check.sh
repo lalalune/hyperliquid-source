@@ -1,5 +1,9 @@
 #!/bin/bash
 set -eu
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != --replay ]; }; then
+    echo "usage: $0 <arg1> [--replay]" >&2
+    exit 2
+fi
 p=research/work-items/RE-001-foundation-spot-bytes-28199c0
 src=research/work-items/RE-001-node115-spot-levels-27ccc70
 base=$1
