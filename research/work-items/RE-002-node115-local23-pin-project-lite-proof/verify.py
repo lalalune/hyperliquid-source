@@ -40,7 +40,7 @@ def read(addr, size):
 
 def archive(name, sha, file):
     home = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo"))
-    path = next(p for p in (home / "registry/cache").glob(f"*/{name}.crate")
+    path = next(p for p in sorted((home / "registry/cache").glob(f"*/{name}.crate"))
                 if digest(p.read_bytes()) == sha)
     with tarfile.open(path) as tar:
         return tar.extractfile(f"{name}/{file}").read()
@@ -56,11 +56,11 @@ def build():
     h = Path("work/l23/h")
     if not h.exists():
         shutil.copytree(orig, h)
-    for f in orig.rglob("*"):
+    for f in sorted(orig.rglob("*")):
         if f.is_file() and f.name != "Cargo.lock":
             assert f.read_bytes() == (h / f.relative_to(orig)).read_bytes()
-    assert sorted(p.relative_to(h) for p in (h / "src").rglob("*.rs")) == sorted(
-        p.relative_to(orig) for p in (orig / "src").rglob("*.rs"))
+    assert sorted(p.relative_to(h) for p in sorted((h / "src").rglob("*.rs"))) == sorted(
+        p.relative_to(orig) for p in sorted((orig / "src").rglob("*.rs")))
     old = orig / "Cargo.lock"
     assert "pin-project-lite" in packages(old)["futures-util"]["dependencies"]
     assert "pin-project-lite" in packages(NET / "Cargo.lock")["futures-util"]["dependencies"]
@@ -95,9 +95,9 @@ def build():
         "name": "pin-project-lite", "version": "0.2.19"}
     deps = h / "target/release/deps"
     assert any(str(PIN.resolve() / "src/lib.rs") in p.read_text()
-               for p in deps.glob("pin_project_lite-*.d"))
+               for p in sorted(deps.glob("pin_project_lite-*.d")))
     found = []
-    for path in deps.glob("*.rcgu.o"):
+    for path in sorted(deps.glob("*.rcgu.o")):
         with path.open("rb") as f:
             obj = ELFFile(f)
             for s in obj.iter_sections():
