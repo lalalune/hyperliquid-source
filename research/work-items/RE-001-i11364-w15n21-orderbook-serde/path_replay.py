@@ -14,7 +14,7 @@ inputs = json.loads((HERE / 'inputs.json').read_text())
 with tempfile.TemporaryDirectory(prefix='.paths-', dir=HERE) as tmp:
     for suffix in ('a', 'deep/b'):
         isolated = Path(tmp) / suffix
-        for path in HERE.rglob('*'):
+        for path in sorted(HERE.rglob('*')):
             rel = path.relative_to(HERE)
             if not path.is_file() or any(part.startswith('.') for part in rel.parts):
                 continue
