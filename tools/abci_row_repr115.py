@@ -1016,6 +1016,8 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--historical', type=Path, help='optional separately authenticated node #94')
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     if args.historical is not None:
         verify_historical(args.historical.read_bytes())
     generate(TARGET.read_bytes(), args.out)
