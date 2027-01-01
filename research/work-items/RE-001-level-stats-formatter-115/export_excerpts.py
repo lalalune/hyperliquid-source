@@ -23,6 +23,8 @@ WINDOWS = {
 
 def main():
     for name, (start, stop) in WINDOWS.items():
+        if stop <= start:
+            raise ValueError('invalid window %s: %#x..%#x' % (name, start, stop))
         text = subprocess.check_output(
             ["objdump", "-d", f"--start-address={hex(start)}",
              f"--stop-address={hex(stop)}", str(BIN)], text=True)
