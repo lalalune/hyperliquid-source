@@ -166,7 +166,7 @@ def build_bom(repo_root: Path) -> dict:
 
     # Every first-party Cargo.lock under src/ (not only hl-node's) must resolve offline.
     first_party_locks = sorted(
-        lock for lock in src_dir.rglob('Cargo.lock')
+        lock for lock in sorted(src_dir.rglob('Cargo.lock'))
         if 'vendor' not in lock.parts and 'target' not in lock.parts
     )
     first_party_lock_external_sources = []
@@ -219,7 +219,7 @@ def build_bom(repo_root: Path) -> dict:
             for f in m.parent.iterdir()
             if f.is_file() and any(tok in f.name.lower() for tok in LICENSE_FILE_TOKENS)
         ) or sorted(  # REUSE layout: LICENSES/<SPDX id>.txt
-            f.relative_to(m.parent).as_posix() for f in m.parent.glob('LICENSES/*.txt')
+            f.relative_to(m.parent).as_posix() for f in sorted(m.parent.glob('LICENSES/*.txt'))
         )
 
         if is_vendored:
