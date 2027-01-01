@@ -65,7 +65,7 @@ def main():
             subprocess.run(["bash", ITEMS / REPLIES[va] / "build.sh", out], cwd=ROOT,
                            stdout=sys.stderr, check=True)
             records.append(inspect(va, target, out / "obj"))
-    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2) + "\n"
+    data = json.dumps(dict(target_sha256=uc.SHA256, records=records), default=bytes.hex, indent=2, sort_keys=True) + "\n"
     if args.stdout:
         print(data, end="")
     else:
