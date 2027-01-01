@@ -625,14 +625,17 @@ class Machine:
 
     def cond(self, cc):
         f = self.flags
+        if cc in ('o', 'no', 'l', 'ge', 'le', 'g') and f['of'] is None:
+            raise Fault('overflow flag read after a shift that leaves OF undefined')
+        of = f['of'] if f['of'] is not None else 0
         table = {
-            'o': f['of'], 'no': 1 - f['of'], 'b': f['cf'], 'ae': 1 - f['cf'],
+            'o': of, 'no': 1 - of, 'b': f['cf'], 'ae': 1 - f['cf'],
             'e': f['zf'], 'ne': 1 - f['zf'], 'be': f['cf'] | f['zf'],
             'a': 1 - (f['cf'] | f['zf']), 's': f['sf'], 'ns': 1 - f['sf'],
             'p': f['pf'], 'np': 1 - f['pf'],
-            'l': int(f['sf'] != f['of']), 'ge': int(f['sf'] == f['of']),
-            'le': f['zf'] | int(f['sf'] != f['of']),
-            'g': 1 - (f['zf'] | int(f['sf'] != f['of'])),
+            'l': int(f['sf'] != of), 'ge': int(f['sf'] == of),
+            'le': f['zf'] | int(f['sf'] != of),
+            'g': 1 - (f['zf'] | int(f['sf'] != of)),
         }
         if cc not in table:
             raise Fault('bad condition')
@@ -873,6 +876,8 @@ class Machine:
                         self.flags['of'] = int(bool(v >> (bits - 1) & 1))
                     else:
                         self.flags['of'] = 0
+                elif n > 1:
+                    self.flags['of'] = None
             self.write(ins.dst, bits, res)
             return nxt
         if op == 'cmov':
