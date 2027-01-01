@@ -39,6 +39,7 @@ def digest(blob):
 def uleb(data, at):
     value = shift = 0
     while True:
+        check(0 <= at < len(data) and shift < 64, "truncated or overlong ULEB")
         byte = data[at]
         at += 1
         value |= (byte & 127) << shift
