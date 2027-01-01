@@ -76,7 +76,7 @@ if __name__ == '__main__':
     parser.add_argument('folder', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    text = json.dumps(recover(args.folder), indent=2)+'\n'
+    text = json.dumps(recover(args.folder), indent=2, sort_keys=True)+'\n'
     path = HERE/'objects.json'
     if args.write:
         path.write_text(text)
