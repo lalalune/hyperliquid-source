@@ -64,6 +64,10 @@ def main():
     print("routine %#x: stored qwords: %s"
           % (TARGET, [hex(q) for q in qwords]))
     print("routine %#x: RELATIVE addends: %d" % (TARGET, len(relative)))
+    assert found["call"] == {0x5F76388, 0x5FA1796}, found["call"]
+    assert found["jmp"] == set(), found["jmp"]
+    assert qwords == [], qwords
+    assert relative == [], relative
     return 0
 
 
