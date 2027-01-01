@@ -262,7 +262,7 @@ def run_negative_controls(
             src_file.write_text(txt.replace(ctl["old"], ctl["new"], 1))
             # Clear stale rcgu.o for only the mutated package while reusing prebuilt jemalloc
             deps_dir = shared_target_dir / "release" / "deps"
-            for old_obj in deps_dir.glob(f"*{spec['crate']}*.rcgu.o"):
+            for old_obj in sorted(deps_dir.glob(f"*{spec['crate']}*.rcgu.o")):
                 old_obj.unlink()
             build_workspace(h_copy, shared_target_dir, cargo_cmd, packages=[spec["crate"]])
             extracted = extract_from_deps(shared_target_dir, [spec])
