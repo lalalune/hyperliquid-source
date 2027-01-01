@@ -179,7 +179,7 @@ def check(path):
     frames = unwind.Image(t.b,unwind.TARGET_NAMES)
     callers = incoming(t)
     with (ITEMS / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        ledger = {int(row[0],16):row for row in csv.reader(f,delimiter="\t") if row[0].startswith("0x")}
+        ledger = {int(row[0],16):row for row in csv.reader(f,delimiter="\t", strict=True) if row[0].startswith("0x")}
     lengths = {t.fde[a]-a:a for a in TARGETS if a!=FUNDING}
     require(len(lengths)==len(TARGETS)-1,"ambiguous size")
     candidates = {a:[] for a in TARGETS}
