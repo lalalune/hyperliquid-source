@@ -21,7 +21,9 @@ def make(b):
     seen = collections.defaultdict(list)
     with lzma.open(AUDIT, 'rt') as f:
         for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
-            seen[int(r['window'], 16)].append((CLASS[r['class']], r['field']))
+            row = (CLASS[r['class']], r['field'])
+            if row not in seen[int(r['window'], 16)]:
+                seen[int(r['window'], 16)].append(row)
     out = []
     for a in M.owned():
         got = seen.get(a)
