@@ -80,7 +80,7 @@ def placed_window(args):
 def encode(found):
     """The three files as bytes."""
     rows = [row for _, row in found]
-    lines = [json.dumps(dict(r, fields=0, surviving_relocations=0))[:-1].replace(
+    lines = [json.dumps(dict(r, fields=0, surviving_relocations=0), sort_keys=True)[:-1].replace(
         '"fields": 0, "surviving_relocations": 0', '"fields": [\n  ' + ',\n  '.join(map(json.dumps, r['fields'])) +
         '],\n "surviving_relocations": [\n  ' + ',\n  '.join(map(json.dumps, r['surviving_relocations'])) + ']') + '}' for r in rows]
     return (b''.join(body for body, _ in found),
