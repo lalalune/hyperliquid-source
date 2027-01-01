@@ -392,7 +392,7 @@ def verify_against_node(
 def write_manifest() -> None:
     files = sorted(
         p.relative_to(PACKET).as_posix()
-        for p in PACKET.rglob("*")
+        for p in sorted(PACKET.rglob("*"))
         if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
     )
     lines = [f"{sha256_bytes((PACKET / f).read_bytes())}  {f}" for f in files]
