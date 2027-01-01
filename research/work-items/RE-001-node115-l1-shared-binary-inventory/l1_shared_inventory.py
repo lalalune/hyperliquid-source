@@ -187,7 +187,7 @@ def patterns():
 
 
 def component(path, rules):
-    return max(((len(p), c) for p, c in rules if fnmatch.fnmatch(path.replace('/src/', '/', 1), p)), default=(0, ''))[1]
+    return max(((len(p), c) for p, c in rules if fnmatch.fnmatchcase(path.replace('/src/', '/', 1), p)), default=(0, ''))[1]
 
 
 def decide(b, facts, owners, hands, packets):
