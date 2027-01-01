@@ -55,4 +55,4 @@ results=list(map(json.loads,raw.splitlines()))
 assert [expected(v) for v in cases]==results
 controls=[sum(expected(v,m)!=o for v,o in zip(cases,results)) for m in range(1,5)]
 assert all(controls)
-print(json.dumps(dict(equal=len(results),changed=controls,raw_sha256=hashlib.sha256(raw).hexdigest())))
+print(json.dumps(dict(equal=len(results),changed=controls,raw_sha256=hashlib.sha256(raw).hexdigest()), sort_keys=True))
