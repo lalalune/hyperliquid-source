@@ -59,7 +59,7 @@ def check(folder):
     assert elf.get_section(plt["sh_link"]).get_symbol(imp["r_info_sym"]).name == "_Unwind_Resume"
     ledger = ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv"
     with ledger.open() as f:
-        scope = {r[0]: r for r in csv.reader(f, delimiter="\t") if not r[-1]}
+        scope = {r[0]: r for r in csv.reader(f, delimiter="\t", strict=True) if not r[-1]}
 
     def compare(sub):
         funcs = row.functions(folder/sub)
