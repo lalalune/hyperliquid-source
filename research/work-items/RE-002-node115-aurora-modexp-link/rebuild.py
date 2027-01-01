@@ -216,7 +216,7 @@ def compare(deps):
         output.extend(linked)
     report = dict(target_sha256=TARGET,lock_sha256=digest((PACKET.parent/A["LOCK"]).read_bytes()),
                   pooled_zero_reference_counts=zeros,records=records)
-    return {"linked-code.bin":bytes(output),"linked-comparison.json":(json.dumps(report,indent=2)+"\n").encode()}
+    return {"linked-code.bin":bytes(output),"linked-comparison.json":(json.dumps(report,indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__=="__main__":
