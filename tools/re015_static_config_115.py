@@ -1007,7 +1007,7 @@ def collect(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--compare-94',type=Path,help='optionally compare an authenticated historical capture')
     args = parser.parse_args()
