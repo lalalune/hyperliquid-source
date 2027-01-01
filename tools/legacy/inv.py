@@ -12,6 +12,9 @@ import re
 import struct
 import sys
 
+if len(sys.argv) != 3:
+    print("usage: python3 -I inv.py BINARY OUT_JSON", file=sys.stderr)
+    raise SystemExit(2)
 path, out_path = sys.argv[1], sys.argv[2]
 data = open(path, "rb").read()
 assert data[:4] == b"\x7fELF" and data[4] == 2 and data[5] == 1, "expect ELF64 LE"
