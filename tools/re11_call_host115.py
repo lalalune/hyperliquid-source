@@ -714,7 +714,7 @@ def generate(out_dir, n_cases=6400, pool=300):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
     print(json.dumps(generate(args.out), sort_keys=True))
