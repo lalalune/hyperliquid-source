@@ -21,7 +21,7 @@ import vaults_registry_i3925 as registry
 DOC, BIN = HERE/"records.json", HERE/"rows.bin"
 HARNESS = PACKETS/"RE-011-i3922-store-range/harness"
 CACHE = ROOT/"work/fee-range-drop-deps"
-INPUTS = [HERE/"outer.rs", HERE/"arc.rs", *sorted(p for p in HARNESS.rglob("*") if p.is_file()
+INPUTS = [HERE/"outer.rs", HERE/"arc.rs", *sorted(p for p in sorted(HARNESS.rglob("*")) if p.is_file()
           and "target" not in p.parts), Path(plain.__file__), Path(batch6.__file__), Path(unwind.__file__)]
 GOT = {0x64df4a0: 0x635de30, 0x64df4c0: 0x1680cab, 0x64e20f0: 0x1697b60}
 COMMON = {"mybin..history..": 0x29eaf30, "_rjem_sdallocx": 0x64df4a0, "panic_in_cleanup": 0x64df4c0,
