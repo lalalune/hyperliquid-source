@@ -137,7 +137,7 @@ def main():
                             dests=dests,comparison=stats))
     result=dict(target=digest,flags=flags,source_sha256=sha(model.encode()),caller=call.hex(),
                 bindings=lines,records=records,prior=dict(body=prior.hex(),rel=pr,comparison=before))
-    encoded=json.dumps(result,indent=2)+"\n"
+    encoded=json.dumps(result,indent=2, sort_keys=True)+"\n"
     if sys.argv[1:]==["--emit"]:
         (packet/"records.json").write_text(encoded)
     else:
