@@ -507,5 +507,8 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--binary',type=Path,default=TARGET)
     p.add_argument('--output',type=Path,default=ROOT/'work/priority-prefix-dl-route115')
-    args=p.parse_args();report=generate(args.binary,args.output)
+    args=p.parse_args()
+    if args.output is not None and not args.output.parts:
+        p.error('--output must not be empty')
+    report=generate(args.binary,args.output)
     print(json.dumps({'owners':len(report['owners']),'bytes':sum(x['bytes'] for x in report['owners']),'executed':False}))
