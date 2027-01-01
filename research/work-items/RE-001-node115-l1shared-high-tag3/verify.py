@@ -225,7 +225,7 @@ def main():
     record["negative_controls"] = controls(source, node.function(START, SIZE), record)
     print(record["comparison"])
     print("rejected mutations", record["negative_controls"])
-    for name, data in [("body.bin", source), ("records.json", (json.dumps(record, indent=2)+"\n").encode())]:
+    for name, data in [("body.bin", source), ("records.json", (json.dumps(record, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(data)
         else:
