@@ -163,7 +163,7 @@ if __name__ == '__main__':
         source = extract(first)
         require(first.resolve() != second.resolve() and source == extract(second), 'probe drift')
         if '--write' in sys.argv:
-            path.write_text(json.dumps(dict(source=source, result=replay(source)), indent=2)+'\n')
+            path.write_text(json.dumps(dict(source=source, result=replay(source)), indent=2, sort_keys=True)+'\n')
         require(source == json.loads(path.read_bytes())['source'], 'source drift')
     saved = json.loads(path.read_bytes())
     result = replay(saved['source'])
