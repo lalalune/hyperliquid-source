@@ -250,7 +250,7 @@ def main():
             print(name, hex(row["reader"]["start"]), b["mir"], len(b["source"])//2,
                   len(row["target"])//2, b.get("raw_equal"), b.get("outside_fields"),
                   len(b["mismatches"]) if b["extent_equal"] else "extent mismatch")
-    out = (json.dumps(dict(sha256=pair.SHA, records=rows), indent=2)+"\n").encode()
+    out = (json.dumps(dict(sha256=pair.SHA, records=rows), indent=2, sort_keys=True)+"\n").encode()
     path = here/"records.json"
     if sys.argv[3:] == ["--write"]:
         path.write_bytes(out)
