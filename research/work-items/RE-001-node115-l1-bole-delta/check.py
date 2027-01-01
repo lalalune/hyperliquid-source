@@ -284,7 +284,7 @@ def main(left,right):
     doc = dict(target=dict(path='artifacts/node/115/hl-node',sha256=v.TARGET),records=records,
                windows=[w],unwind=frames,callers=callers,controls=negatives,search=digest(search_body))
     save('bodies.bin',code)
-    save('windows.json',(json.dumps(doc,indent=1)+'\n').encode())
+    save('windows.json',(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode())
 
 
 if __name__=='__main__':
