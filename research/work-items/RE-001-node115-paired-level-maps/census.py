@@ -332,6 +332,7 @@ def build_delta(records, bodies_sha, census_sha):
         if r["start"] not in REGISTER:
             continue
         check(r["relocation_qualified"], "unqualified")
+        check(r["end"] > r["start"], "inverted range")
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
                             label=("core drop_in_place, BTreeMap IntoIter with 136-byte level entries" if r["start"] == ITER
                                    else "core drop_in_place, array of two L1Map layouts with 136-byte entries"),
