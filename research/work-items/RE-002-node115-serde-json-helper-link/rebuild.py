@@ -29,7 +29,7 @@ def cohort(p,args):
         require(digest(report)==sha,"wave 20 B "+mode)
         exclude.update(r["id"] for r in json.loads(report)["records"])
     require(len(exclude)==1278,"earlier cohort")
-    files = [f for f in args.deps.glob("w7_serde_json_rmp_exact-*.rcgu.o") if
+    files = [f for f in sorted(args.deps.glob("w7_serde_json_rmp_exact-*.rcgu.o")) if
              f.name.split(".")[1].startswith(("w7_serde_json_rmp_exact","serde_json","serde_core",
                                                "std-","core","alloc","itoa","ryu"))
              and f.read_bytes()[:4]==b"\x7fELF"]
@@ -74,7 +74,7 @@ def read_support(p,cache,reg):
     documents = []
     for version in ("140","154"):
         crate = f"serde_json-1.0.{version}"
-        blob = next(cache.glob("*/"+crate+".crate")).read_bytes()
+        blob = next(sorted(cache.glob("*/"+crate+".crate"))).read_bytes()
         require(digest(blob)==X["CRATES"][version],"archived reader source")
         with tarfile.open(fileobj=BytesIO(blob),mode="r:gz") as archive:
             documents.append(archive.extractfile(crate+"/src/read.rs").read().splitlines())
