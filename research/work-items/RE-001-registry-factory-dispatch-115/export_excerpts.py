@@ -28,7 +28,7 @@ def main() -> None:
             ["objdump", "-d",
              f"--start-address={start:#x}", f"--stop-address={end:#x}",
              BIN],
-            cwd=ROOT, capture_output=True, text=True, check=True).stdout.replace("artifacts/node/115/hl-node", "work/hl-node-115.bin")
+            cwd=ROOT, capture_output=True, text=True, check=True).stdout.replace("artifacts/node/115/hl-node", "work/hl-node-115.bin", 1)
         (HERE / f"fn-{name}.objdump.txt").write_text(out)
     print(f"wrote {len(FUNCTIONS)} excerpts")
 
