@@ -16,7 +16,7 @@ class VaultsSubAccountModifyCleanupTests(unittest.TestCase):
         manifest = PACKET / "MANIFEST.sha256"
         entries = [line.split(None, 1) for line in manifest.read_text().splitlines() if line.strip()]
         paths = {rel.strip() for _, rel in entries}
-        expected = {str(path.relative_to(PACKET)) for path in PACKET.rglob("*")
+        expected = {str(path.relative_to(PACKET)) for path in sorted(PACKET.rglob("*"))
                     if path.is_file() and path.name != "MANIFEST.sha256"}
         self.assertEqual(paths, expected)
         for digest, rel in entries:
