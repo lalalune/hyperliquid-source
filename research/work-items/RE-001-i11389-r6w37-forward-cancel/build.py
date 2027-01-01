@@ -30,4 +30,4 @@ def build():
 if __name__=='__main__':
     import json
     for name,(code,refs) in build().items():
-        if 'drop_in_place' in name:print(name,len(code),json.dumps(refs))
+        if 'drop_in_place' in name:print(name,len(code),json.dumps(refs, sort_keys=True))
