@@ -143,7 +143,7 @@ class DexRegistryI3920ClearinghousesWave2Test(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
         ) as tf_base:
-            json.dump(base_scoped, tf_base)
+            json.dump(base_scoped, tf_base, sort_keys=True)
             tf_base.flush()
             base_cov = bp.load_coverage(ROOT, str(Path(tf_base.name).relative_to(ROOT)), comps)
         base_dex = base_cov["components"]["dex-registry"]
@@ -152,14 +152,14 @@ class DexRegistryI3920ClearinghousesWave2Test(unittest.TestCase):
             self.assertEqual(base_dex["windows"] - base_dex["relocation_qualified_windows"], _same_extent_candidates(base_scoped))
             return
 
-        staged = json.loads(json.dumps(base_scoped))
+        staged = json.loads(json.dumps(base_scoped, sort_keys=True))
         staged["evidence_sha256"].update(delta["evidence_sha256"])
         staged["windows"].extend(net_new)
 
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
         ) as tf:
-            json.dump(staged, tf)
+            json.dump(staged, tf, sort_keys=True)
             tf.flush()
             cov = bp.load_coverage(ROOT, str(Path(tf.name).relative_to(ROOT)), comps)
             dex_cov = cov["components"]["dex-registry"]
