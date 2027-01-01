@@ -26,7 +26,8 @@ class Image:
  def read(self,a,n):
   o=self.offset(a,n);return self.b[o:o+n]
 def obligations(im,only=None):
- scope=json.loads((PACKET/'scope.json').read_text());require(scope['target_sha256']==SHA,'wrong scope target')
+ scope=json.loads((PACKET/'scope.json').read_text())
+ require('target_sha256' in scope and 'pins' in scope and 'data_pins' in scope,'missing scope field');require(scope['target_sha256']==SHA,'wrong scope target')
  if only is not None:require(sum(p['name']==only for p in scope['pins']+scope['data_pins'])==1,'unknown obligation')
  for p in scope['pins']+scope['data_pins']:
   if only is not None and p['name']!=only:continue
