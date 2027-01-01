@@ -350,7 +350,7 @@ def main():
         check(build() == witness == build(), "two independent object extractions")
         print("Two clean Rust 1.95.0 x86_64-unknown-linux-gnu object extractions match compiler.json")
     linked, result = replay(witness)
-    outputs = {"linked.bin": linked, "comparison.json": (json.dumps(result, indent=2)+"\n").encode()}
+    outputs = {"linked.bin": linked, "comparison.json": (json.dumps(result, indent=2, sort_keys=True)+"\n").encode()}
     if opts.emit:
         opts.emit.mkdir()
     for name, data in outputs.items():
