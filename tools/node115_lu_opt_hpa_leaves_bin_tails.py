@@ -16,6 +16,25 @@ directories) overrides the prior-record scan roots; without it the
 verifier scans the merged tree plus packets #183-#263 worktrees.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import os
@@ -123,7 +142,7 @@ def collect_ranges(node, out, in_exhibits=False):
                             # with a bare TypeError instead of a clear
                             # validation error.
                             if type(x) is str:
-                                return int(x, 16)
+                                return _strict_int_base16(x)
                             if type(x) is int:
                                 return x
                             raise ValueError(
@@ -135,7 +154,7 @@ def collect_ranges(node, out, in_exhibits=False):
                                 out.append((num(r[0]), num(r[1])))
                             else:
                                 a, b = r.split("..")
-                                out.append((int(a, 16), int(b, 16)))
+                                out.append((_strict_int_base16(a), _strict_int_base16(b)))
                         elif "start" in e and "end" in e:
                             out.append((num(e["start"]), num(e["end"])))
                 collect_ranges(val, out, in_exhibits=True)
@@ -173,8 +192,8 @@ def main():
     claimed = []
     for e in exhibits:
         name = e["name"]
-        s = int(e["range"].split("..")[0], 16)
-        en = int(e["range"].split("..")[1], 16)
+        s = _strict_int_base16(e["range"].split("..")[0])
+        en = _strict_int_base16(e["range"].split("..")[1])
         check(e["start"] == s and e["end"] == en,
               "%s: start/end mismatch" % name)
         check(en - s == e["size"], "%s: size mismatch" % name)
@@ -239,8 +258,8 @@ def main():
     check(len(leaves) == 5, "expected 5 leaves")
     prev_slot = None
     for leaf in leaves:
-        node = int(leaf["node"], 16)
-        handler = int(leaf["handler"].split("..")[0], 16)
+        node = _strict_int_base16(leaf["node"])
+        handler = _strict_int_base16(leaf["handler"].split("..")[0])
         check(rela.get(node + 0x20) == handler,
               "%s: node+0x20 addend != handler" % leaf["leaf"])
         nameva = rela.get(node + 0x08)
@@ -318,7 +337,7 @@ def main():
                       "%s: indirect jump in window" % e["name"])
                 tok = operand.split()[0] if operand.split() else ""
                 try:
-                    tgt = int(tok, 16)
+                    tgt = _strict_int_base16(tok)
                 except ValueError:
                     fail("%s: unparsable jump target %r" % (e["name"], tok))
                     continue
