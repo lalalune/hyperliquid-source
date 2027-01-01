@@ -39,7 +39,11 @@ TWINS = {0x21e6a90: [0x3b74a40, 0x57b08b0], 0x21e6e40: [0x3b75180]}
 def build_delta(records, bodies_sha, census_sha):
     info, body = (str(PACKET / name) for name in ("census.json", "bodies.bin"))
     windows = []
+    seen = set()
     for i, (row, a) in enumerate(zip(records, CASES, strict=True)):
+        if row["source_offset"] in seen:
+            raise ValueError('duplicate source_offset: %r' % (row["source_offset"],))
+        seen.add(row["source_offset"])
         size, label = [466, 446, 626, 617, 603][i], PLAN[a][0]
         assert row["start"] == a and row["end"] == a + size
         role = "serde MapDeserializer::next_entry_seed" if a in TWINS else "L1Map MapVisitor::visit_map"
