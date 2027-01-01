@@ -34,11 +34,11 @@ class MultiSigPayload20f00b0Test(unittest.TestCase):
         listed = {rel for _, rel in rows}
         actual = {
             str(p.relative_to(PACKET))
-            for p in PACKET.rglob("*")
+            for p in sorted(PACKET.rglob("*"))
             if p.is_file() and "__pycache__" not in p.parts
         } - {"MANIFEST.sha256"}
         self.assertEqual(listed, actual, "MANIFEST.sha256 must pin 100% of committed packet files")
-        self.assertEqual(list(PACKET.rglob("__pycache__")), [], "no __pycache__ allowed inside packet")
+        self.assertEqual(list(sorted(PACKET.rglob("__pycache__"))), [], "no __pycache__ allowed inside packet")
         for digest, rel in rows:
             self.assertEqual(sha256_file(PACKET / rel), digest, rel)
 
