@@ -74,7 +74,7 @@ class CreateSubAccount(unittest.TestCase):
 
     def test_registered_window(self):
         # Another packet may hold the window for the same function.
-        paths = [ROOT / "research/byte-windows.json", *(ROOT / "research/byte-windows").glob("*.json")]
+        paths = [ROOT / "research/byte-windows.json", *sorted((ROOT / "research/byte-windows").glob("*.json"))]
         shard = [w for p in paths for w in json.loads(p.read_text())["windows"]]
         self.assertLessEqual({(r["start"], r["end"]) for r in self.records}, {(w["start"], w["end"]) for w in shard})
 
