@@ -45,6 +45,8 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
         module = load("bridge_eth_event_wire_115")
         self.check(module, "rol")
         self.check(module, "shl")
+        self.check(module, "rcl")
+        self.check(module, "rcr")
 
 
 if __name__ == "__main__":

@@ -968,6 +968,10 @@ class Machine:
                             self.of = bool(result & SIGN[width]) != self.cf
                         else:
                             self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                    else:
+                        # OF is undefined for a masked count > 1; poison
+                        # it instead of retaining the stale previous OF.
+                        self.of = None
             self.put(row.a, width, result)
         elif op == "calli":
             target = self.get(row.a, 8)
