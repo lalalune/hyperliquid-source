@@ -9,6 +9,16 @@ from abci_preflight_result115 import read_va
 from elf_index import sections
 from fde_extents import fde_extents
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 NODE = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 # Half-open virtual address intervals around the new branch observations.
@@ -28,7 +38,7 @@ def main():
     index = sections(node)
     frames = {r["start"]: r for r in fde_extents(node)[1] if r["section"] == ".text"}
     with open("research/byte-windows.json") as handle:
-        entries = {r["start"]: r for r in json.load(handle)["windows"]}
+        entries = {r["start"]: r for r in json.load(handle, object_pairs_hook=_strict_object_pairs_262_2234)["windows"]}
     with (HERE / "review.tsv").open() as handle:
         rows = list(csv.DictReader(handle, delimiter="\t"))
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
