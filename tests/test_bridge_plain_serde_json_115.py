@@ -27,7 +27,7 @@ class PlainSerdeJson(unittest.TestCase):
 
     def test_manifest(self):
         rows = dict(line.split("  ")[::-1] for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
-        files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+        files = {p.relative_to(PACKET).as_posix() for p in sorted(PACKET.rglob("*")) if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual(set(rows), files - {"MANIFEST.sha256"})
         for name, digest in rows.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
@@ -44,7 +44,7 @@ class PlainSerdeJson(unittest.TestCase):
         listed = dict(line.split("  ")[::-1] for line in (PACKET / "library.sha256").read_text().splitlines())
         for crate, folder in CRATES.items():
             base = ROOT / folder / crate
-            files = {p.relative_to(base).as_posix() for p in base.glob("src/**/*.rs")}
+            files = {p.relative_to(base).as_posix() for p in sorted(base.glob("src/**/*.rs"))}
             self.assertEqual(files, {n.split("/", 1)[1] for n in listed if n.startswith(crate + "/src/")})
             for name in files:
                 self.assertEqual(hashlib.sha256((base / name).read_bytes()).hexdigest(), listed[crate + "/" + name], name)
@@ -53,7 +53,7 @@ class PlainSerdeJson(unittest.TestCase):
         text = (PACKET / "build.sh").read_text()
         self.assertNotIn("-Cpasses", text)
         self.assertEqual(re.findall(r"llvm-args=\S+", text), ["llvm-args=-import-instr-evolution-factor=0.45"])
-        for path in PACKET.glob("harness/**/*"):
+        for path in sorted(PACKET.glob("harness/**/*")):
             if path.is_file():
                 self.assertNotRegex(path.read_text(), r"#\[inline", path.name)
         self.assertNotIn("registry+", (PACKET / "harness/Cargo.lock").read_text())
