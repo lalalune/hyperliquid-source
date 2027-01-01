@@ -46,6 +46,8 @@ def encode(value):
 
 
 def slots(body, s, rel):
+    offs = sorted(r["offset"] for r in rel)
+    check(all(b - a >= 4 for a, b in zip(offs, offs[1:])), "overlapping relocation slots")
     return [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
 
 
