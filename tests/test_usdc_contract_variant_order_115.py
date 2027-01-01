@@ -27,7 +27,7 @@ class Order(unittest.TestCase):
     def test_manifest(self):
         lines = (P / 'MANIFEST.sha256').read_text().splitlines()
         self.assertEqual({x.split('  ', 1)[1] for x in lines},
-                         {p.name for p in P.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256'})
+                         {p.name for p in sorted(P.iterdir()) if p.is_file() and p.name != 'MANIFEST.sha256'})
         for line in lines:
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((P / rel).read_bytes()).hexdigest(), digest, rel)
