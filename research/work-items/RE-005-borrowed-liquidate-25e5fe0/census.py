@@ -19,7 +19,7 @@ def candidate(folder, name, control=False):
     sym, = [s for s in image.elf.get_section_by_name(".symtab").iter_symbols()
             if name in s.name and "9serialize" in s.name and s["st_size"]]
     section = ".text." + sym.name
-    obj, = [arms.ELFFile(arms.BytesIO(o.read_bytes())) for o in folder.glob("borrowed.borrowed.*.rcgu.o")
+    obj, = [arms.ELFFile(arms.BytesIO(o.read_bytes())) for o in sorted(folder.glob("borrowed.borrowed.*.rcgu.o"))
             if (section + "\0").encode() in o.read_bytes()]
     raw = obj.get_section_by_name(section).data()
     assert len(raw) == sym["st_size"] == len(image.body(sym["st_value"]))
@@ -131,7 +131,7 @@ def helpers(node, im, folder, rows, linked):
     for va, destinations in EDGES.items():
         start = addresses[va]
         section = (".text." if va in (0x21f3f50, 0x21f4ef0, 0x2277b70) else ".text.unlikely.") + symbols[va]
-        obj, = [arms.ELFFile(arms.BytesIO(o.read_bytes())) for o in folder.glob("*.rcgu.o")
+        obj, = [arms.ELFFile(arms.BytesIO(o.read_bytes())) for o in sorted(folder.glob("*.rcgu.o"))
                 if (section + "\0").encode() in o.read_bytes()]
         body = obj.get_section_by_name(section).data()
         tab = obj.get_section_by_name(".rela" + section)
