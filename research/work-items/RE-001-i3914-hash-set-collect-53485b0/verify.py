@@ -118,7 +118,7 @@ def main():
     record = dict(sha256=SHA, start=START, end=START + SIZE, flags=FLAGS, source_body_sha256=digest(body),
                   target_sha256=digest(code), relocations=rows, comparison=result)
     # symbol hashes depend on the checkout path
-    out = re.sub(r"17h[0-9a-f]{16}E", "17h<path-hash>E", json.dumps(record, indent=1) + "\n").encode()
+    out = re.sub(r"17h[0-9a-f]{16}E", "17h<path-hash>E", json.dumps(record, indent=1, sort_keys=True) + "\n").encode()
     for path, content in ((HERE / "body.bin", body), (HERE / "records.json", out)):
         if "--write" in sys.argv:
             path.write_bytes(content)
