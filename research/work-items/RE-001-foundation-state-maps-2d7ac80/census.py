@@ -52,6 +52,8 @@ WIDE_BINDINGS = [
 def build_delta(records, bodies_sha, census_sha):
     blob, doc = (str(HERE / f) for f in ('bodies.bin', 'census.json'))
     r, wide = records
+    if wide['start'] != WIDE:
+        raise ValueError('unexpected wide record start: %#x' % wide['start'])
     window = dict(id=WINDOW_PREFIX+'2d7ac80', target='node115', component='foundation',
                   label='SmallMap JSON reader with a 20-byte key and 32-byte set-bearing value model',
                   start=READER, end=r['end'], target_body_sha256=r['target_body_sha256'],
