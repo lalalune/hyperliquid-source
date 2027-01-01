@@ -126,7 +126,7 @@ def run(tmp):
                fde=fde["fde"], fde_hex=frame.hex(), cie_hex=cie.hex(), cfi=rules(source), lsda=None,
                target_body_sha256=sha(native), source_body_sha256=sha(raw), relocations=fields,
                comparison=metrics)], callers=callers, helpers=helpers)
-    return raw, (json.dumps(doc, indent=2)+"\n").encode()
+    return raw, (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
 
 
 def main(mode, out):
