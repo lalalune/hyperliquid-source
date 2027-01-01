@@ -95,7 +95,7 @@ def compiled_facts():
             rows.append(dict(start=hex(va), label=label, codegen_units=units, element=element and dict(align=align, size=element),
                              source_offset=len(bodies), size=size, source_sha256=sha(body), relocations=rels))
             bodies += body
-    return json.loads(json.dumps(dict(windows=rows))), bodies
+    return json.loads(json.dumps(dict(windows=rows), sort_keys=True)), bodies
 
 
 class Linker:
@@ -244,16 +244,16 @@ def main():
         facts, bodies = json.loads((HERE / "facts.json").read_bytes()), (HERE / "source-code.bin").read_bytes()
     else:
         facts, bodies = compiled_facts()
-    report, linked = Linker(json.loads(json.dumps(facts)), bodies).link()
-    for name, data in (("facts.json", (json.dumps(facts, indent=1) + "\n").encode()), ("source-code.bin", bodies),
-                       ("linked-comparison.json", (json.dumps(report, indent=1) + "\n").encode()), ("linked-code.bin", linked)):
+    report, linked = Linker(json.loads(json.dumps(facts, sort_keys=True)), bodies).link()
+    for name, data in (("facts.json", (json.dumps(facts, indent=1, sort_keys=True) + "\n").encode()), ("source-code.bin", bodies),
+                       ("linked-comparison.json", (json.dumps(report, indent=1, sort_keys=True) + "\n").encode()), ("linked-code.bin", linked)):
         if args.write:
             (HERE / name).write_bytes(data)
         check((HERE / name).read_bytes() == data, f"{name} differs from committed output")
     for w in report["windows"]:
         done = sum(s["destination"] is not None for s in w["sites"])
         print(w["start"], w["bytes"], "raw_equal" if w["raw_equal"] else "open fields masked", f"{done}/{len(w['sites'])} placed")
-    print("PASS rejected controls", json.dumps(report["controls"]))
+    print("PASS rejected controls", json.dumps(report["controls"], sort_keys=True))
 
 
 if __name__ == "__main__":
