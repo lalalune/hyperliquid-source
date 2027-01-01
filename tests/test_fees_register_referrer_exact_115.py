@@ -80,7 +80,7 @@ class RegisterReferrer(unittest.TestCase):
         lock = (PACKET / 'harness/Cargo.lock').read_text()
         self.assertNotIn('registry+', lock)
         self.assertIn('#![forbid(unsafe_code)]', (PACKET / 'harness/src/lib.rs').read_text())
-        for path in (PACKET / 'harness').rglob('*.rs'):
+        for path in sorted((PACKET / 'harness').rglob('*.rs')):
             self.assertNotIn('include_bytes!', path.read_text())
 
 
