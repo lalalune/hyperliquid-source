@@ -259,7 +259,7 @@ def candidates(t, objdir, crate, wanted):
                 continue
             if len(body) not in bylen:
                 continue
-            masked = {o + i for o, k, *_ in rel for i in range(-3 if k == TLS_IE else 0, 4)}
+            masked = {o + i for o, k, *_ in rel for i in range(-3 if k == TLS_IE else 0, 4) if 0 <= o + i < len(body)}
             if len(body) - len(masked) < MIN_UNMASKED:
                 continue
             key = bytes(0 if i in masked else x for i, x in enumerate(body))
