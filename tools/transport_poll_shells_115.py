@@ -1382,7 +1382,7 @@ def main(argv=None):
                 arg.encode("utf-8")
         except UnicodeEncodeError:
             raise ValueError("main requires an exact argv list of strings")
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument('--out', required=True, type=Path)
     args = ap.parse_args(argv)
     result = run()
