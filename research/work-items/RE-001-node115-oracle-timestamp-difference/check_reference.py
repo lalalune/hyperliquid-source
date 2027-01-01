@@ -22,7 +22,7 @@ assert hashlib.sha256(archive.read_bytes()).hexdigest() == digest
 root = Path.cwd()
 vendor = root / "src/node-runtime/vendor"
 def local(path):
-    return "{ path = " + json.dumps(str(path)) + " }"
+    return "{ path = " + json.dumps(str(path), sort_keys=True) + " }"
 
 with tempfile.TemporaryDirectory() as directory:
     work = Path(directory)
