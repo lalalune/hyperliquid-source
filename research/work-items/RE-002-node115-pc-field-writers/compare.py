@@ -123,7 +123,7 @@ def windows(doc):
 
 
 def encoded(doc):
-    return (json.dumps(doc, indent=1) + '\n').encode()
+    return (json.dumps(doc, indent=1, sort_keys=True) + '\n').encode()
 
 
 def check_symbols(doc):
