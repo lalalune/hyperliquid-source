@@ -143,6 +143,7 @@ def context(im, rows, loc):
 def build_delta(records, bodies_sha, census_sha):
     rec, = records
     require((rec["start"], rec["end"]) == (START, END), "extent")
+    require(rec.get("source_offset", 0) == 0, "source offset")
     path = HERE.relative_to(ROOT).as_posix()
     data, body = path+"/census.json", path+"/bodies.bin"
     window = dict(id=WINDOW_PREFIX+"3f47190", start=START, end=END, target="node115", component="fees",
