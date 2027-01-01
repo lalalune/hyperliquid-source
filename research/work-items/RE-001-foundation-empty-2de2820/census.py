@@ -400,7 +400,7 @@ def main():
     assert reader(roots[1], read, frames, decoder, body, small, mapped) == result
     body += result[0]
     doc = dict(target_sha256=SHA, records=[row, result[1]], control=control)
-    for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', body)]:
+    for name, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', body)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data
