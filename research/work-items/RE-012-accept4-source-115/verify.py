@@ -45,7 +45,7 @@ def check_inventory(root, packet, manifest):
     expected_files = {name[len(prefix):] for name in manifest if name.startswith(prefix)}
     expected_files.add('MANIFEST.sha256')
     files, directories = set(), set()
-    for path in packet.rglob('*'):
+    for path in sorted(packet.rglob('*')):
         mode = path.lstat().st_mode
         relative = path.relative_to(packet).as_posix()
         if stat.S_ISDIR(mode):
