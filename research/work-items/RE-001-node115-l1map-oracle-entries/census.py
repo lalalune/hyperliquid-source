@@ -282,6 +282,7 @@ def build_delta(records, bodies_sha, census_sha):
     for i, (row, addr, size, role) in enumerate(zip(records, (DUR, REF), (994, 940),
             ("duration, 48-byte row", "nested reference map, 72-byte row"), strict=True)):
         require((row["start"], row["end"]) == (addr, addr+size), "range")
+        require(bool(row["target_body_sha256"]), "empty target sha")
         windows.append(dict(id=WINDOW_PREFIX+format(addr, "x"), target="node115", component="foundation",
                   label="L1Map entry for oracle key, "+role,
                   start=addr, end=addr+size, target_body_sha256=row["target_body_sha256"],
