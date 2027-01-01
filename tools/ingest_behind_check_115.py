@@ -1,3 +1,14 @@
+
+
+def _exact_index(container, index):
+    # rows[True] is rows[1] and rows[-1] is the last row, so
+    # a bool or negative index reads as the row it does not
+    # spell instead of refusing like any other out-of-range
+    # index. Indexes are exact non-negative integers.
+    if type(index) is not int or index < 0:
+        raise ValueError('index is not an exact non-negative integer')
+    return container[index]
+
 """Node #115 ingest-behind admission gate (0x5ebd1c0) with its status builder.
 
 RE-001 work item. The gate is a complete behavior, not a lone-window
@@ -125,7 +136,7 @@ def _field(container, key, name):
     # raw KeyError escaping mid-gate (after the selector oracle
     # has already run, for the record-array read).
     try:
-        return container[key]
+        return _exact_index(container, key)
     except KeyError:
         raise ValueError("%s is missing field %r" % (name, key)) \
             from None
