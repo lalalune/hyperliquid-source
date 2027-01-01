@@ -142,6 +142,8 @@ def append(holder):
 
 
 def _is_null_qword(value):
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     # 0x5d54ba7 / 0x5d54bdf: test %rax,%rax and test %rdi,%rdi treat 64-bit zero pointers as null.
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
