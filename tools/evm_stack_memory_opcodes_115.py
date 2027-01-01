@@ -265,6 +265,8 @@ def _check_int(value, label, lo=0, hi=M64):
 
 
 def _check_bytes(value, label, size):
+    if label is not None and type(label) is not str:
+        raise TypeError('text field is not exact text')
     if type(value) is not bytes or len(value) != size:
         raise ValueError(f"{label} must be exact bytes of length {size}")
     return value
