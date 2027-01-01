@@ -78,7 +78,7 @@ record=dict(target_sha256=digest,va='0x4586c60',label='copy_primary',dependency=
             target_size=len(target_body),target_body_sha256=sha(target_body),source_offset=0,
             source_size=len(code),source_sha256=sha(code),raw_result='extent-mismatch')
 if '--record' in sys.argv:
-    (here/'records.json').write_text(json.dumps([record],indent=2)+'\n')
+    (here/'records.json').write_text(json.dumps([record],indent=2, sort_keys=True)+'\n')
 assert json.loads((here/'records.json').read_text())==[record]
 
 for level in [0,3]:
