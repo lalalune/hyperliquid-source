@@ -107,9 +107,9 @@ def main():
     report=dict(source_mutations=mutant_results,target_sha256=r.TARGET_SHA256,target_start=hex(START),target_end=hex(START+808),target_length=808,target_body_sha256=sha(b),source_length=len(body),source_body_sha256=sha(body),comparison='extent-mismatch' if len(body)!=len(b) else 'same-extent-unmatched',raw_equal=body==b,normalization_masks=[],source_relocations=rel,two_fresh_builds_equal=True,rustc=version,target_instructions=len(ins),target_direct_branches=branches,contract_assertions=len(CONTRACT),closure_routes=4,negative_controls=10,caller_edges=['0x2951da8','0x2951f82'],got=got,reader_sha256=sha(Path(r.__file__).read_bytes()),ownership_reader_sha256=sha(Path(old.__file__).read_bytes()))
     excerpt='va\tbytes\tmnemonic\toperands\n'+'\n'.join(f'{a:#x}\t{ins[a].bytes.hex()}\t{ins[a].mnemonic}\t{ins[a].op_str}'.rstrip() for a in CONTRACT)+'\n'
     if '--write' in sys.argv:
-        (HERE/'comparison.json').write_text(json.dumps(report,indent=2)+'\n');(HERE/'observations.tsv').write_text(excerpt)
+        (HERE/'comparison.json').write_text(json.dumps(report,indent=2, sort_keys=True)+'\n');(HERE/'observations.tsv').write_text(excerpt)
     else:
         assert report==json.loads((HERE/'comparison.json').read_text());assert excerpt==(HERE/'observations.tsv').read_text()
-    print(json.dumps(report,indent=2))
+    print(json.dumps(report,indent=2, sort_keys=True))
     print('PASS: complete target FDE checked; six own-Rust tests; two fresh builds; ten controls. No target execution or byte identity.')
 if __name__=='__main__':main()
