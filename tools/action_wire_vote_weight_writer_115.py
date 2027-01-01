@@ -1171,7 +1171,7 @@ def build(data):
                 if fi == 0 and i % STRIDES[kind] == 0:
                     stored[kind].append((p, got))
                 if i % 397 == 0:
-                    sample_rows.append((kind, fi + 1, ' '.join('%x' % x if isinstance(x, int) and x > 9 else str(x)
+                    sample_rows.append((kind, fi + 1, ' '.join('%x' % x if (isinstance(x, int) and not isinstance(x, bool)) and x > 9 else str(x)
                                                                for x in p), got[0], got[1] if got[0] == 'ok' else '',
                                         got[2] if got[0] == 'ok' else '', verdict(got, exp)))
     cases = sum(t[0] for t in totals.values())
