@@ -11,6 +11,16 @@ import tarfile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 BASE = 0x5cd6460
 NODE = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -28,7 +38,7 @@ def sha(data):
 def inputs(tmp):
     archive = HERE.parent / 'RE-012-blst-threadpool-115/source-archive.json.gz'
     with gzip.open(archive) as stream:
-        src, = [base64.b64decode(x['base64']) for x in json.load(stream)['files']
+        src, = [base64.b64decode(x['base64']) for x in json.load(stream, object_pairs_hook=_strict_object_pairs_262_2234)['files']
                 if x['path'] == 'lib-1.8.1.rs']
     require(sha(src) == 'ca973733471524ebca5c1c975f8a10a0c2394008b90e24db2fe37b0be7943b20', 'source')
     (tmp / 'lib.rs').write_bytes(src)
@@ -138,7 +148,7 @@ def verify():
         print('receiver expect', line, col, msg.decode())
         sentinel = read('.text', 0x5cd6a20, 79)
     print('node', digest, 'FDE', hex(frame_va), 'CIE', hex(cie), 'LSDA', hex(ptr(17)))
-    obj = json.loads((HERE / 'object.json').read_text())
+    obj = json.loads((HERE / 'object.json').read_text(), object_pairs_hook=_strict_object_pairs_262_2234)
     raw = bytes.fromhex(obj['code'])
     source = bytes.fromhex(obj['frame'])
     refs = obj['refs']
@@ -153,7 +163,7 @@ def verify():
     registry = {}
     for kind in ['rust-std','rust-core-01','rust-core-02','vendored-crates-01']:
         path = Path('research/byte-windows/dep-' + kind + '.json')
-        for row in json.loads(path.read_text())['windows']:
+        for row in json.loads(path.read_text(), object_pairs_hook=_strict_object_pairs_262_2234)['windows']:
             if BASE - 0x3000 <= row['start'] < BASE + 0x2000:
                 registry[row['start']] = row
     require(sha(code) == registry[BASE]['target_body_sha256']
