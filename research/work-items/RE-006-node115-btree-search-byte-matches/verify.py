@@ -167,7 +167,7 @@ def main():
     a = ap.parse_args()
     binary = BINARY.read_bytes()
     rec = build(binary)
-    text = json.dumps(rec, indent=2) + "\n"
+    text = json.dumps(rec, indent=2, sort_keys=True) + "\n"
     if a.write:
         RECORDS.write_text(text, encoding="utf-8")
     elif RECORDS.read_text(encoding="utf-8") != text:
