@@ -72,7 +72,7 @@ def candidates(folders, target, starts):
     """window start -> records of every compiled function with its code, in a fixed order."""
     want, found = {s: target.frame(s) for s in starts}, {s: [] for s in starts}
     sizes = {w['range'] for w in want.values()}
-    for path in sorted({p for f in folders for p in Path(f).rglob('*.o') if 'no-opt' not in p.name}):
+    for path in sorted({p for f in folders for p in sorted(Path(f).rglob('*.o')) if 'no-opt' not in p.name}):
         data = path.read_bytes()
         if data[:4] != b'\x7fELF' or struct.unpack_from('<HH', data, 16) != (1, 62):
             continue
