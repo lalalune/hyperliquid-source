@@ -1298,7 +1298,7 @@ def generate(im, out):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--compare-94', type=Path, help='optional separately authenticated historical capture')
     args = p.parse_args()
