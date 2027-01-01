@@ -698,7 +698,7 @@ def main():
     args = parser.parse_args()
     if args.write:
         doc = build()
-        RECORDS.write_text(json.dumps(doc, indent=1) + '\n')
+        RECORDS.write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
     else:
         recorded = json.loads(RECORDS.read_text())
         doc = build([r['id'] for r in recorded['windows']])
