@@ -68,7 +68,7 @@ def writer(source, deps, out):
     libs = ["serde_json"] if source.name == "pretty.rs" else ["rmp", "rmp_serde"]
     args = []
     for name in [*libs, "chrono", "serde"]:
-        path, = deps.glob(f"lib{name}-*.rlib")
+        path, = sorted(deps.glob(f"lib{name}-*.rlib"))
         args.extend(["--extern", f"{name}={path}"])
     if source.parent.name.endswith("pretty-pairs"):
         subprocess.run([*flags, "-Cembed-bitcode=yes", "--crate-name=hex_text", "--crate-type=rlib",
@@ -140,7 +140,7 @@ def exchange_frames(target, work):
     # a String wrapper in this probe. Only the temporary copy is changed.
     variant = work / "parts-drop"
     variant.mkdir()
-    for src in folder.glob("*.rs"):
+    for src in sorted(folder.glob("*.rs")):
         shutil.copyfile(src, variant / src.name)
     edit(variant / "base_crate.rs", "Parts(Vec<(String, String)>)", "Parts(Vec<(String, SlotInner)>)")
     exchange(variant, variant)
