@@ -22,7 +22,7 @@ class Image:
  def __init__(self,b):self.b=b;self.ss=sections(b)
  def offset(self,a,n):
   hits=[s for s in self.ss if s['type']!=8 and s['address']<=a and a+n<=s['address']+s['size']]
-  require(n>=0 and len(hits)==1,'ambiguous VA');s=hits[0];return s['offset']+a-s['address']
+  require(n>0 and len(hits)==1,'ambiguous VA');s=hits[0];return s['offset']+a-s['address']
  def read(self,a,n):
   o=self.offset(a,n);return self.b[o:o+n]
 def obligations(im,only=None):
