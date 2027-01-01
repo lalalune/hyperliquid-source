@@ -182,13 +182,13 @@ def evidence(image, seen):
 
 def references(frames):
     with (HERE.parent / "RE-012-i11360-live-connection-wire/transcript.tsv").open() as f:
-        b1, = [x for x in csv.DictReader(f, delimiter="\t") if x["step"] == "B1"]
+        b1, = [x for x in csv.DictReader(f, delimiter="\t", strict=True) if x["step"] == "B1"]
     assert frames[0, 17, 18] == bytes.fromhex(b1["frame"])
     cases = {"limits/connections": (2, 0, 0), "limits/block-rate": (0, 1, 100),
              "limits/stranger": (0, 1, 100), "limits/request-rate": (1, 0, 0),
              "sync/status": (2, 0, 0), "sync/blocks-1-3": (0, 1, 3), "sync/blocks-4-5": (0, 4, 5)}
     with (HERE.parent / "RE-012-i11360-client-records-between-processes/wire.tsv").open() as f:
-        for name, port, side, wire in csv.reader(f, delimiter="\t"):
+        for name, port, side, wire in csv.reader(f, delimiter="\t", strict=True):
             if port == "4002" and side == "dialer":
                 assert frames[cases.pop(name)] == bytes.fromhex(wire), name
     assert not cases
