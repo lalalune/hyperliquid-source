@@ -77,7 +77,7 @@ def configs(path):
 
 def source_graph(root, expected):
     need(root.is_dir() and not root.is_symlink(), 'source directory required')
-    paths = list(root.rglob('*'))
+    paths = list(sorted(root.rglob('*')))
     need(not any(p.is_symlink() for p in paths), 'source symlink')
     need({str(p.relative_to(root)) for p in paths if p.is_file()} == set(expected), 'exact five-file source graph required')
     return {name: read_pin(root / name, pin) for name, pin in expected.items()}
