@@ -40,6 +40,8 @@ def sections(data):
             r"\s*\[\s*\d+\]\s+(\S+)\s+(\S+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)",
             line)
         if m:
+            if m.group(1) in secs:
+                raise ValueError("duplicate section name %s" % m.group(1))
             secs[m.group(1)] = (int(m.group(3), 16),
                                 int(m.group(4), 16), int(m.group(5), 16))
     return secs
