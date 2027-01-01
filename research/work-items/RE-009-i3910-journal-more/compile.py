@@ -27,7 +27,7 @@ def external(name, directory=DEPS, path=None):
     if name == "serde":
         path = Path((OUT / "serde").read_text().strip())
     if path is None:
-        path, = directory.glob(f"lib{name}-*.rlib")
+        path, = sorted(directory.glob(f"lib{name}-*.rlib"))
     return ["--extern", f"{name}={path}"]
 
 
@@ -79,7 +79,7 @@ def revm():
     packages = tomllib.loads((OUT / "probe/Cargo.lock").read_text())["package"]
     for name in ("bitvec-1.1.1", "revm-primitives-41.0.0", "revm-bytecode-41.0.0"):
         checksum, = [r["checksum"] for r in packages if r["name"] + "-" + r["version"] == name]
-        archive, = cache.glob(f"*/{name}.crate")
+        archive, = sorted(cache.glob(f"*/{name}.crate"))
         if sha256(archive.read_bytes()).hexdigest() != checksum:
             raise ValueError(archive.name)
         print(name, checksum, flush=True)
