@@ -1,5 +1,9 @@
 #!/bin/bash
 set -eu
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 p=$(dirname "$0")
 items=research/work-items
 for mode in a b empty high; do
