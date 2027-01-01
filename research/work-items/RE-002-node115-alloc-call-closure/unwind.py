@@ -71,12 +71,12 @@ def main():
             rows.append("%s\t%s\t%d\t%s\t%s\t%s" % (hex(s), hex(e), e - s, k, wid, pk))
     summary = dict(target_sha256=closure.TARGET_SHA, survey_sha256=digests, windows=len(wins), bytes=sum(e - s for s, e, _ in wins),
                    by_status=dict((k, dict(windows=count[k], bytes=size[k])) for k in sorted(count)))
-    out_s = json.dumps(summary, indent=1) + "\n"
+    out_s = json.dumps(summary, indent=1, sort_keys=True) + "\n"
     out_o = "start\tend\tbytes\tstatus\tid\tsurvey_packet\n" + "".join(r + "\n" for r in rows)
     if args.refresh:
         (PACKET / "unwind-summary.json").write_text(out_s)
         (PACKET / "unwind-open.tsv").write_text(out_o)
-        print(json.dumps(summary))
+        print(json.dumps(summary, sort_keys=True))
     else:
         ok = (PACKET / "unwind-summary.json").read_text() == out_s and (PACKET / "unwind-open.tsv").read_text() == out_o
         print("unwind.py: " + ("OK" if ok else "MISMATCH"))
