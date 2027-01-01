@@ -272,7 +272,7 @@ def generate(double_build: bool) -> dict:
         },
         "records": records,
     }
-    (PACKET / "comparison.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    (PACKET / "comparison.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     manifest_files = [
         "Cargo.lock",
@@ -363,10 +363,10 @@ def main() -> int:
     ap.add_argument("--double-build", action="store_true")
     args = ap.parse_args()
     if args.check:
-        print(json.dumps(check(), indent=2))
+        print(json.dumps(check(), indent=2, sort_keys=True))
         return 0
     doc = generate(double_build=args.double_build)
-    print(json.dumps({"status": "BUILD_PASS", "summary": doc["summary"]}, indent=2))
+    print(json.dumps({"status": "BUILD_PASS", "summary": doc["summary"]}, indent=2, sort_keys=True))
     return 0
 
 
