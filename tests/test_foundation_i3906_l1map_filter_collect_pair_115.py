@@ -184,7 +184,7 @@ class TestFoundationI3906L1MapFilterCollectPair(unittest.TestCase):
                 shutil.copy2(RECORDS_PATH, dst_pkt / "records.json")
                 shutil.copy2(BODIES_PATH, dst_pkt / "bodies.bin")
                 sp = td_path / "staged.json"
-                sp.write_text(json.dumps(staged), encoding="utf-8")
+                sp.write_text(json.dumps(staged, sort_keys=True), encoding="utf-8")
                 cov = byte_progress.load_coverage(td_path, "staged.json", comps)
                 f = cov["components"]["foundation"]
                 self.assertEqual(f["windows"], 2)
