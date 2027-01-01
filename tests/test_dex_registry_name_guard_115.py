@@ -30,6 +30,8 @@ class DexRegistryNameGuard115Tests(unittest.TestCase):
         self.components = json.loads((ROOT / "research" / "components.json").read_text(encoding="utf-8"))["components"]
 
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-dex-registry-name-guard/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'ext.rs', 'main.rs', 'negatives.py', 'offline.log', 'rebuild.py', 'records.json'])
         lines = [
             line.strip()
             for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
