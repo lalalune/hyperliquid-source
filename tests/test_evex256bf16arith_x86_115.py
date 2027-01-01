@@ -150,3 +150,28 @@ class Evex256bf16arithTests(unittest.TestCase):
                 xmm3=(lanes(2, *([0x4080] * n))) & ((1 << 128) - 1))
         got = m.zmm[1] if 1 == 2 else m.ymm[1] if 1 == 1 else m.xmm[1]
         self.assertEqual(got, lanes(2, *([0x40C0] * n)))
+
+    def test_vminbf16_nan_and_signed_zero_second_operand(self):
+        n = 32 // 2
+        xs = [0x7FC0, 0x3F80, 0x0000, 0x8000] + [0x3F80] * (n - 4)
+        ys = [0x3F80, 0x7FC0, 0x8000, 0x0000] + [0x4000] * (n - 4)
+        m = run(evex(1, 1, 0, 2, 0x5D, 1, 3, ll=1, ext=1), kregs=[0, 0],
+                zmm={1: 0, 2: lanes(2, *xs), 3: lanes(2, *ys)},
+                ymm={1: 0, 2: lanes(2, *xs), 3: lanes(2, *ys)},
+                xmm1=0, xmm2=lanes(2, *xs) & ((1 << 128) - 1),
+                xmm3=lanes(2, *ys) & ((1 << 128) - 1))
+        want = [0x3F80, 0x7FC0, 0x8000, 0x0000] + [0x3F80] * (n - 4)
+        self.assertEqual(m.ymm[1], lanes(2, *want))
+
+    def test_vmaxbf16_nan_and_signed_zero_second_operand(self):
+        n = 32 // 2
+        xs = [0x7FC0, 0x3F80, 0x0000, 0x8000] + [0x3F80] * (n - 4)
+        ys = [0x4000, 0x7FC0, 0x8000, 0x0000] + [0x4000] * (n - 4)
+        m = run(evex(1, 1, 0, 2, 0x5F, 1, 3, ll=1, ext=1), kregs=[0, 0],
+                zmm={1: 0, 2: lanes(2, *xs), 3: lanes(2, *ys)},
+                ymm={1: 0, 2: lanes(2, *xs), 3: lanes(2, *ys)},
+                xmm1=0, xmm2=lanes(2, *xs) & ((1 << 128) - 1),
+                xmm3=lanes(2, *ys) & ((1 << 128) - 1))
+        want = [0x4000, 0x7FC0, 0x8000, 0x0000] + [0x4000] * (n - 4)
+        self.assertEqual(m.ymm[1], lanes(2, *want))
+

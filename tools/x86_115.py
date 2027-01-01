@@ -2053,11 +2053,11 @@ class Machine:
                 elif opcode == 0x5C:
                     r = x - y
                 elif opcode == 0x5D:
-                    r = min(x, y)
+                    r = x if x < y else y
                 elif opcode == 0x5E:
                     r = x / y if y else math.copysign(math.inf, x * y)
                 else:
-                    r = max(x, y)
+                    r = x if x > y else y
                 out.append(bf16_bits(r))
             result = pack_lanes(out, 2)
             size = 2
