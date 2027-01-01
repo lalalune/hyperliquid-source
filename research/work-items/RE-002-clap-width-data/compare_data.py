@@ -182,7 +182,7 @@ def main():
         results.append(rec)
     assert len(sites) == len(results) == 72 and sum(map(len, sites.values())) == 217
     assert stats["vendor"] == 33 and stats["anyarg_fields"] == 125
-    print(json.dumps(dict(sha256=SHA, stats=stats, records=results), indent=1))
+    print(json.dumps(dict(sha256=SHA, stats=stats, records=results), indent=1, sort_keys=True))
 
 
 if __name__ == "__main__":
