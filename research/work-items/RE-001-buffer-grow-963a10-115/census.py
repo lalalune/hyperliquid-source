@@ -59,7 +59,8 @@ def confirmed(raw, target):
         m = pat.match(line)
         if m:
             seen[int(m.group(1), 16)] = m.group(2)
-    proc.wait()
+    if proc.wait() != 0:
+        raise RuntimeError('objdump failed while confirming call sites')
     out = []
     for va, op in raw:
         kind = "call" if op == 0xE8 else "jmp"
