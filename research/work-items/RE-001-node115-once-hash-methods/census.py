@@ -65,6 +65,8 @@ def build(root):
 
 
 def resolve(base, buf, pos):
+    if pos < 0 or pos + 4 > len(buf):
+        raise ValueError('truncated rel32 operand')
     return base + pos + 4 + struct.unpack_from("<i", buf, pos)[0]
 
 
