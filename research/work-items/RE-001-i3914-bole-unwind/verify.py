@@ -105,6 +105,7 @@ def outputs(rows, layout):
         for section, va, data, _, _, fields in lines:
             if va in EXISTING:
                 continue
+            check(not any(w['address'] == va for w in windows), 'duplicate data window %#x' % va)
             digest = sha256(data).hexdigest()
             windows.append(dict(id=f"node115-bole-unwind-{va:x}", target="node115", component="l1-shared",
                 label=f"BOLE reserve change {pc:#x} {section}", section=section, address=va,
