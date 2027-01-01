@@ -109,6 +109,7 @@ def model(value,count):
  if count>cpu.U64-length:return f'P\t{count+1}'
  return f'O\t{count+length}'
 if __name__=='__main__':
+ if len(sys.argv)!=1: raise SystemExit(2)
  data=TARGET.read_bytes();assert hashlib.sha256(data).hexdigest()==SHA;image=cpu.Image(data)
  for which,(_,_,width,_) in enumerate(SITES):
   for value in [0,250,251,65535,65536,(1<<width)-1]:
