@@ -502,7 +502,7 @@ def run_negative_controls(target_bytes: bytes, doc: dict, bodies: bytes):
         rejected += 1
 
     # 2. Truncated FDE extent -> MUST fail verify_records
-    bad_doc = json.loads(json.dumps(doc))
+    bad_doc = json.loads(json.dumps(doc, sort_keys=True))
     bad_doc["records"][0]["end"] -= 1
     bad_doc["records"][0]["size"] -= 1
     try:
@@ -513,7 +513,7 @@ def run_negative_controls(target_bytes: bytes, doc: dict, bodies: bytes):
         raise AssertionError("Negative control failed: truncated FDE accepted")
 
     # 3. Corrupted .rodata anchor string -> MUST fail verify_records
-    bad_doc2 = json.loads(json.dumps(doc))
+    bad_doc2 = json.loads(json.dumps(doc, sort_keys=True))
     first_key = next(iter(bad_doc2["records"][0]["rodata_anchors"]))
     bad_doc2["records"][0]["rodata_anchors"]["not_a_real_bridge_field"] = bad_doc2["records"][0]["rodata_anchors"].pop(first_key)
     try:
@@ -580,7 +580,7 @@ def write_delta(doc: dict, delta_path: Path):
         "windows": windows,
     }
     delta_path.parent.mkdir(parents=True, exist_ok=True)
-    delta_path.write_text(json.dumps(delta, indent=2) + "\n")
+    delta_path.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n")
 
 
 def main():
@@ -598,7 +598,7 @@ def main():
         doc, bodies = build_and_extract(args.target_dir, target_bytes)
         verify_records(target_bytes, doc, bodies)
         (PACKET_DIR / "bodies.bin").write_bytes(bodies)
-        (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2) + "\n")
+        (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
         print(f"WROTE bodies.bin ({len(bodies)} B, sha256={doc['summary']['bodies_bin_sha256']}) and records.json ({doc['summary']['windows']} windows)")
     else:
         doc = json.loads((PACKET_DIR / "records.json").read_text())
