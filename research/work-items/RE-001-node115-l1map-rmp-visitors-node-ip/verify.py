@@ -79,7 +79,8 @@ class Objects:
             table = e.get_section_by_name('.symtab')
             for s in table.iter_symbols() if table else ():
                 if s['st_info']['type'] == 'STT_FUNC' and s['st_size']:
-                    self.fn.setdefault(s.name, (e, s))
+                    need(s.name not in self.fn, 'duplicate function symbol: ' + s.name)
+                    self.fn[s.name] = (e, s)
 
     def get(self, name):
         """Code, relocations [(offset, kind, addend, name)] and exception table of one function."""
