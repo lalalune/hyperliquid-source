@@ -248,7 +248,7 @@ def analyse(node, path, *, exact_unwind=False):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
