@@ -120,7 +120,7 @@ def compare(root, t, sites, frames):
     doc = dict(target_sha256=c.SHA, crate='probe', windows_total=4, bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows),
                unique_bodies=4, windows=windows)
-    return {'bodies.bin': pool, 'census.json': (json.dumps(doc, indent=2)+'\n').encode()}
+    return {'bodies.bin': pool, 'census.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()}
 
 
 if __name__ == '__main__':
