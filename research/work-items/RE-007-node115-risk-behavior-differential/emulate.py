@@ -607,7 +607,7 @@ def build_vectors(emu: RiskEmu) -> list[dict]:
             "entrypoint": ep,
             "fde_start": hex(ENTRYPOINTS[ep]),
             "case_id": case_id,
-            "params_json": json.dumps(params, separators=(",", ":")),
+            "params_json": json.dumps(params, separators=(",", ":"), sort_keys=True),
             "emulated_output": out,
         })
 
@@ -1055,7 +1055,7 @@ def main() -> int:
             "mutation_controls_count": len(mut_results),
             "mutation_controls": mut_results,
         }
-        SUMMARY_PATH.write_text(json.dumps(summary, indent=2) + "\n")
+        SUMMARY_PATH.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
 
     if args.self_test or not args.write:
         committed_tsv = VECTORS_PATH.read_text()
