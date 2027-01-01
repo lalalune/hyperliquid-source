@@ -26,7 +26,7 @@ if "--write" in sys.argv:
     body = json.loads(shard.read_bytes())
     body["windows"].append(window)
     for path, doc in [(shard, body), (index, reg)]:
-        path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+        path.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
 
 reg = json.loads(index.read_bytes())
 c.require(str(shard.relative_to(ROOT)) in reg["shards"], "shard")
