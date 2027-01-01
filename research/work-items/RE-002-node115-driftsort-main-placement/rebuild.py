@@ -195,7 +195,7 @@ def generate(deps, cc):
                   fixed_bindings=fixed, allocator_helpers=helpers, wrapper_sha256=digest(wrapper),
                   sort_pairs=pairs, excluded=excluded, records=records)
     return {"finite-code.bin": bytes(archive),
-            "finite-comparison.json": (json.dumps(report, indent=2) + "\n").encode()}
+            "finite-comparison.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()}
 
 
 def main():
