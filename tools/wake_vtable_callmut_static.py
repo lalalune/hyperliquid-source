@@ -439,6 +439,9 @@ def analyze(data, artifact_path=None):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 2:
+        print('usage: wake_vtable_callmut_static.py [binary]', file=sys.stderr)
+        raise SystemExit(2)
     p = Path(sys.argv[1]) if len(sys.argv) > 1 else (
         Path(__file__).resolve().parents[1]
         / 'artifacts' / 'node' / '115' / 'hl-node')
