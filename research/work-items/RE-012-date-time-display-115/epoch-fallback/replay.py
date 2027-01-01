@@ -75,7 +75,7 @@ def replay(packet,extra=()):
             print(src,sha256(src.read_bytes()).hexdigest())
         run("cargo","build","--manifest-path",manifest,"--offline","--locked","--release","-p","chrono","--target-dir",root)
         libs=root/"release/deps"
-        chrono,=libs.glob("libchrono-*.rlib")
+        chrono,=sorted(libs.glob("libchrono-*.rlib"))
         flags=["rustc","--edition=2024","-O","-C","overflow-checks=yes","-L",root,"-L",libs]
         deps=[]
         names=("node115_daycount_date","signed_days","clock_shift","clock_writer","date_writer","stamp_writer","stamp_subtract","epoch_fallback",*extra)
