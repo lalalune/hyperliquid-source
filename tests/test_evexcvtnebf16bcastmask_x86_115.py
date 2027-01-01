@@ -140,3 +140,15 @@ class Evexcvtnebf16bcastmaskTests(unittest.TestCase):
                 zmm={1: lanes(2, *([9] * 8))}, ymm={1: lanes(2, *([9] * 8))},
                 xmm1=(lanes(2, *([9] * 8))) & ((1 << 128) - 1))
         self.assertEqual(m.xmm[1], lanes(2, 0xC020, 0, 0, 0, 0, 0, 0, 0))
+
+    def test_broadcast_dword_at_heap_end(self):
+        machine = x86_115.Machine(None)
+        end = HEAP + x86_115.HEAP_SIZE
+        machine.regs[0] = end - 4
+        machine.memory.write(end - 4, 4, singles(1.5))
+        machine.kregs = [0, sum(1 << i for i in range(0, 8, 2))]
+        machine.xmm[1] = lanes(2, *([9] * 8))
+        machine.ymm = {1: lanes(2, *([9] * 8))}
+        machine.zmm = {1: lanes(2, *([9] * 8))}
+        machine.step(x86_115.decode(window(evexb_mask(evexb(2, 2, 0, 0, 0x72, 1, ll=1), 1)), 0))
+        self.assertEqual(machine.xmm[1], lanes(2, 0x3FC0, 9, 0x3FC0, 9, 0x3FC0, 9, 0x3FC0, 9))
