@@ -143,7 +143,7 @@ def main():
               'tools': {'rustc': run(['rustc', '-Vv']), 'python': sys.version.split()[0],
                         'pyelftools': elftools.__version__, 'readelf': run(['readelf', '--version']).splitlines()[0]},
               'rustc_options': FLAGS, 'records': sorted(fields, key=lambda r:r['offset'])}
-    output = json.dumps(result, indent=2)+'\n'
+    output = json.dumps(result, indent=2, sort_keys=True)+'\n'
     if args.record:
         (PACKET/'measurements.json').write_text(output)
         (PACKET/'rebuilt.bin').write_bytes(candidate)
@@ -153,6 +153,6 @@ def main():
         assert json.loads((PACKET/'measurements.json').read_text()) == result, 'measurement drift'
         assert (PACKET/'rebuilt.bin').read_bytes() == candidate, 'rebuilt bytes drift'
     print(json.dumps({k: result[k] for k in ['section', 'size', 'libraries', 'versions', 'comparison',
-                                            'two_builds_identical', 'target_relocations', 'object_relocations']}))
+                                            'two_builds_identical', 'target_relocations', 'object_relocations']}, sort_keys=True))
 
 if __name__ == '__main__': main()
