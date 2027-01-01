@@ -154,8 +154,8 @@ result={'target_sha256':sha(raw),'roots':[{'start':hex(a),'end':hex(frames[a]),'
         'verdict':'exact copy rejected; literal objections corrected; no promotion',
         'controls':'PASS: all literal bytes, adjacent bytes, first/final body bytes, incomplete decode, invalid and cross-section reads'}
 if sys.argv[1:] == ['--record']:
-    (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+    (HERE/'observations.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
 else:
     assert not sys.argv[1:]
     assert result == json.loads((HERE/'observations.json').read_text())
-print(json.dumps(result,indent=2))
+print(json.dumps(result,indent=2, sort_keys=True))
