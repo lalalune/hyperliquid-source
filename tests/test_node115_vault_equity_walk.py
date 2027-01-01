@@ -28,7 +28,7 @@ def path_dependencies(crate):
     found, todo = {}, [crate.resolve()]
     while todo:
         current = todo.pop()
-        for manifest in current.rglob("Cargo.toml"):
+        for manifest in sorted(current.rglob("Cargo.toml")):
             if "target" in manifest.relative_to(current).parts:
                 continue
             for rel in re.findall(r"path\s*=\s*\"([^\"]+)\"", manifest.read_text()):
