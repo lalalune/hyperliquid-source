@@ -316,7 +316,7 @@ def main():
         bodies += body
         lines.append("%s: %d/%d raw equal; %d/%d outside %d relocation fields" % (
             f["key"], n - len(diffs), n, n - 4 * len(edges), n - 4 * len(edges), len(edges)))
-    text = json.dumps(dict(target_sha256=SHA, functions=records), indent=2) + "\n"
+    text = json.dumps(dict(target_sha256=SHA, functions=records), indent=2, sort_keys=True) + "\n"
     print(text, end="")
     for name, content in [("bodies.bin", bodies), ("records.json", text.encode())]:
         if "--write" in sys.argv:
