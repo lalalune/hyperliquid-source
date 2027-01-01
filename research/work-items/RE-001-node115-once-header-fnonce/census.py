@@ -75,7 +75,7 @@ def analyze(data, first, second):
     im = unwind.Image(t.b, unwind.TARGET_NAMES)
     obj = unwind.Object(data)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        row, = (r for r in csv.reader(f, delimiter="\t") if r[0] == hex(SHIM))
+        row, = (r for r in csv.reader(f, delimiter="\t", strict=True) if r[0] == hex(SHIM))
     require(row[1:4] == ["0x435439e", "62", ""] and not row[-1], "residual")
     call = t.read(0x43058d7, 5)
     require(0x43058d7 < t.fde[0x4305850] and call[0] == 0xe8 and
