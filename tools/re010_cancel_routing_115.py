@@ -501,7 +501,7 @@ def within_function(site, size, selected):
 def divide_magic(value, multiplier):
     if type(value) is not int or type(multiplier) is not int:
         raise ValueError('divide_magic requires exact int value/multiplier')
-    if not isinstance(value, int) or not 0 <= value <= 0xffffffff:
+    if not (isinstance(value, int) and not isinstance(value, bool)) or not 0 <= value <= 0xffffffff:
         raise ValueError('selected quotient model requires a u32')
     return (value * multiplier) >> 75
 
@@ -510,7 +510,7 @@ def candidate_partition(value, low, middle, high):
     if type(value) is not int or type(low) is not int or type(middle) is not int or type(high) is not int:
         raise ValueError('candidate_partition requires exact int value/low/middle/high')
     """Model the four range branches before state-dependent lookup."""
-    if not isinstance(value, int) or not 0 <= value <= 0xffffffff:
+    if not (isinstance(value, int) and not isinstance(value, bool)) or not 0 <= value <= 0xffffffff:
         raise ValueError('candidate input is not a u32')
     if value < low:
         return 0, value
@@ -531,7 +531,7 @@ def item_check_model(status, kind, candidate, expected_group, success, forbidden
         return forbidden, None
     if kind != 0:
         raise ValueError('classifier kind outside selected normal outcomes')
-    if not isinstance(expected_group, int) or not 0 <= expected_group < 1 << 64:
+    if not (isinstance(expected_group, int) and not isinstance(expected_group, bool)) or not 0 <= expected_group < 1 << 64:
         raise ValueError('expected group is not a u64')
     if divide_magic(candidate, magic) != expected_group:
         return wrong_group, None
@@ -542,7 +542,7 @@ def preflight_model(length, items, limit, success, forbidden, magic):
     if type(length) is not int or type(items) not in (tuple, list) or type(limit) is not int or type(success) is not int or type(forbidden) is not int or type(magic) is not int:
         raise ValueError('preflight_model requires exact int operands and tuple/list items')
     """Abstract normal-return model, with classifier outputs supplied by caller."""
-    if not isinstance(length, int) or length < 0:
+    if not (isinstance(length, int) and not isinstance(length, bool)) or length < 0:
         raise ValueError('invalid length')
     if length >= limit:
         return 0x158, ()
@@ -585,7 +585,7 @@ def clear_model(found_first, first_word, found_second, second_word):
     if type(found_first) is not bool or type(first_word) is not int or type(found_second) is not bool or type(second_word) is not int:
         raise ValueError('clear_model requires exact bool flags and int words')
     """Model two selected normal-return stores, with lookups supplied as inputs."""
-    if not isinstance(first_word, int) or not isinstance(second_word, int):
+    if not (isinstance(first_word, int) and not isinstance(first_word, bool)) or not (isinstance(second_word, int) and not isinstance(second_word, bool)):
         raise ValueError('link word is not an integer')
     if not (0 <= first_word < 1 << 64 and 0 <= second_word < 1 << 64):
         raise ValueError('link word is not a u64')
@@ -600,7 +600,7 @@ def guarded_state_word_model(before, after_callback):
         raise ValueError('guarded_state_word_model requires exact int before/after_callback')
     """Model the two selected stores with the intervening callback word supplied."""
     maximum = (1 << 64) - 1
-    if any(not isinstance(v, int) or not 0 <= v <= maximum for v in (before, after_callback)):
+    if any(not (isinstance(v, int) and not isinstance(v, bool)) or not 0 <= v <= maximum for v in (before, after_callback)):
         raise ValueError('state word is not a u64')
     return min(maximum, before + 1), max(0, after_callback - 1)
 
@@ -610,7 +610,7 @@ def counter_model(length, old_batch, old_success, successful, limit, success):
         raise ValueError('counter_model requires exact int operands')
     """Abstract normal-return counter model; item statuses are caller inputs."""
     maximum = (1 << 64) - 1
-    if any(not isinstance(v, int) or v < 0 for v in (length, old_batch, old_success, successful)):
+    if any(not (isinstance(v, int) and not isinstance(v, bool)) or v < 0 for v in (length, old_batch, old_success, successful)):
         raise ValueError('invalid counter input')
     if old_batch > maximum or old_success > maximum or successful > length:
         raise ValueError('counter input outside model domain')
