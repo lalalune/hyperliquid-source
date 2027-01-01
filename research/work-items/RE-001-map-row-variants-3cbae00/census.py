@@ -29,6 +29,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         start = r["start"]
+        if r.get("stride") not in {v[0] for v in SITES.values()}:
+            raise ValueError('unknown pair stride: %r' % (r.get("stride"),))
         label = "L1Map construction with " + ("u64 key" if r["stride"] == 40 else "tagged key")
         windows.append(dict(
             id=WINDOW_PREFIX + f"{start:x}", target="node115", component="foundation",
