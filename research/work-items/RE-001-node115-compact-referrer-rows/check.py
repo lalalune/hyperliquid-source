@@ -44,7 +44,7 @@ def inspect(left, right):
     for caller, site, dest in edges:
         assert (site, dest) in base["calls"](img, fs, caller)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as src:
-        scope = {r[0]: r[1:] for r in csv.reader(src, delimiter="\t") if not r[-1]}
+        scope = {r[0]: r[1:] for r in csv.reader(src, delimiter="\t", strict=True) if not r[-1]}
     candidates = base["extract"](left)
     repeat = base["extract"](right)
     for _, length, _, _ in ROWS:
