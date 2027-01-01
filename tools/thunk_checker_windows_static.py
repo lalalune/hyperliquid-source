@@ -77,6 +77,25 @@ Section mapping: .rodata identity, .text VA-0x1000,
 .data.rel.ro VA-0x2000 (via the section table).
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import re
@@ -254,7 +273,7 @@ def fde_extents(data):
             continue
         needle = line.split('pc=')[1].split()[0]
         lo, hi = needle.split('..')
-        extents.add((int(lo, 16), int(hi, 16)))
+        extents.add((_strict_int_base16(lo), _strict_int_base16(hi)))
     return extents
 
 
@@ -345,7 +364,7 @@ def disasm_rows(data, start, end):
     for line in text.splitlines():
         m = pat.match(line)
         if m:
-            rows.append((int(m.group(1), 16),
+            rows.append((_strict_int_base16(m.group(1)),
                          m.group(3).strip()))
     return rows
 
@@ -449,7 +468,7 @@ def branch_census(data, targets):
             want[tgt].append({'site': hex(va0 + i),
                               'kind': 'jcc8' if buf[i] != 0xEB
                               else 'jmp8'})
-    return {hex(t): sorted(v, key=lambda e: int(e['site'], 16))
+    return {hex(t): sorted(v, key=lambda e: _strict_int_base16(e['site']))
             for t, v in want.items()}
 
 
@@ -644,7 +663,7 @@ def dispatcher_loop(data):
         m = re.match(r'^(j[a-z]+)\s+([0-9a-f]+)(?:\s*<.*>)?$',
                      text)
         if m:
-            tgt = int(m.group(2), 16)
+            tgt = _strict_int_base16(m.group(2))
             if tgt < va:
                 spans.append((tgt, va))
             if va == 0x2AE21FF:
