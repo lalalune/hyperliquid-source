@@ -143,7 +143,7 @@ def resolve_unwind_resume_plt_zero_peeking(elf: bytes, secs: dict[str, tuple[int
 
     # Scan .plt for `ff 25 <disp32>` indirect jump referencing `got_slot_va`
     plt_bytes = elf[plt_off : plt_off + plt_sz]
-    for off in range(0, plt_sz - 6):
+    for off in range(0, plt_sz - 5):
         if plt_bytes[off] == 0xFF and plt_bytes[off + 1] == 0x25:
             disp = struct.unpack_from("<i", plt_bytes, off + 2)[0]
             if plt_va + off + 6 + disp == got_slot_va:
