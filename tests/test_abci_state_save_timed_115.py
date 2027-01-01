@@ -377,7 +377,7 @@ class CommittedEvidence(Base):
 
     def test_packet_carries_no_server_paths(self):
         banned = [b"/" + word + b"/" for word in (b"home", b"mnt", b"srv", b"root", b"tmp", b"opt", b"var", b"etc")]
-        for path in (EVIDENCE.glob("*"), ):
+        for path in (sorted(EVIDENCE.glob("*")), ):
             for item in path:
                 blob = item.read_bytes()
                 self.assertFalse(any(b in blob for b in banned), item.name)
