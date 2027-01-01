@@ -205,7 +205,7 @@ def main():
               f"exception table {f'{len(lsda)} bytes equal' if lsda else 'none in both'}, {rejected} bit flips rejected")
         for r in rows:
             print(f"  +{r['offset']:#05x} -> {r['target_destination']:#x} {r['check']}")
-    inputs = sorted(p for p in (HERE / 'harness').rglob('*') if p.is_file())
+    inputs = sorted(p for p in sorted((HERE / 'harness').rglob('*')) if p.is_file())
     doc = json.dumps(dict(node_sha256=SHA, build=f'RUSTFLAGS="{FLAGS}" ' + ' '.join(CARGO + BUILD), records=records,
                           inputs={p.relative_to(HERE / 'harness').as_posix(): sha(p.read_bytes()) for p in inputs}),
                      indent=1).encode() + b'\n'
