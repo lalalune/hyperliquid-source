@@ -120,10 +120,10 @@ class Node:
                 elif self.i.section(q) == '.text': out.append('fn %#x' % q)
                 else:
                     t = printable(self.read(q, n)) if n and n < 300 and self.read(q, n) else None
-                    out.append(json.dumps(t, ensure_ascii=False) if t else '&%#x' % q)
+                    out.append(json.dumps(t, ensure_ascii=False, sort_keys=True) if t else '&%#x' % q)
             return 'object [%s]' % ', '.join(out)
         if size is None:
             j = bisect.bisect_right(self.lows, va) - 1
             size = self.parts[j][0] + self.parts[j][1] - va if j >= 0 and va < self.parts[j][0] + self.parts[j][1] else 16
         raw = self.read(va, min(size, 120)); t = printable(raw)
-        return json.dumps(t, ensure_ascii=False) if t else 'hex:' + raw[:48].hex() + ('...' if size > 48 else '')
+        return json.dumps(t, ensure_ascii=False, sort_keys=True) if t else 'hex:' + raw[:48].hex() + ('...' if size > 48 else '')
