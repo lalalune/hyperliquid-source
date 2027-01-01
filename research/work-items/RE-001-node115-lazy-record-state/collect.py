@@ -142,8 +142,8 @@ def export(data,objdump):
                     rips.append(dict(site=hex(va),raw=raw.hex(),target=hex(va+7+struct.unpack('<i',raw[3:])[0])))
         require(covered=={v for a,b,_ in SPEC['ranges'] for v in range(a,b)},'complete FDE native coverage')
     record.update(instruction_rows=len(lines),edges=edges,rip_references=rips,native_tool_version=subprocess.run([str(objdump),'--version'],check=True,capture_output=True,text=True).stdout.strip(),python_version=sys.version.split()[0])
-    native['evidence.json']=json.dumps(record,indent=2)+'\n'
-    native['frames.json']=json.dumps(record['frames'],indent=2)+'\n'
+    native['evidence.json']=json.dumps(record,indent=2, sort_keys=True)+'\n'
+    native['frames.json']=json.dumps(record['frames'],indent=2, sort_keys=True)+'\n'
     return native,record
 
 
@@ -222,12 +222,12 @@ def main():
         outputs,record=export(data,args.objdump)
         args.output.mkdir(parents=True)
         for name,text in outputs.items(): (args.output/name).write_text(text)
-        print(json.dumps(dict(captured_binary_executed=False,instruction_rows=record['instruction_rows'],output_files=list(outputs)),indent=2))
+        print(json.dumps(dict(captured_binary_executed=False,instruction_rows=record['instruction_rows'],output_files=list(outputs)),indent=2, sort_keys=True))
     else:
         elf,saved=verify(data)
         result=dict(identity='PASS',structural='PASS',instruction_rows=saved['instruction_rows'],captured_binary_executed=False,full_required_suite_run=False)
         if args.negative_controls: result['controls']=controls(data,elf)
-        print(json.dumps(result,indent=2))
+        print(json.dumps(result,indent=2, sort_keys=True))
 
 
 if __name__=='__main__': main()
