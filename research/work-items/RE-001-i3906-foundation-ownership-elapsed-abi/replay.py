@@ -94,7 +94,7 @@ def main():
     raw='\n'.join(f'{i.address:x} {bytes(i.bytes).hex()} {i.mnemonic} {i.op_str}' for i in instructions)+'\n\nSelected callers (bounded slices):\n'+'\n'.join(excerpts)+'\n'
     raw='\n'.join(line.rstrip() for line in raw.splitlines())+'\n'
     if record:
-        (P/'observations.json').write_text(json.dumps(result,indent=2)+'\n');(P/'target-disassembly.txt').write_text(raw);(P/'compiler-disassembly.txt').write_text(compiler_dis)
+        (P/'observations.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n');(P/'target-disassembly.txt').write_text(raw);(P/'compiler-disassembly.txt').write_text(compiler_dis)
     else:
         need(json.loads((P/'observations.json').read_text())==result,'frozen full observations')
         need((P/'target-disassembly.txt').read_text()==raw,'original instructions')
