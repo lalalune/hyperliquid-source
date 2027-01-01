@@ -182,7 +182,7 @@ for dst,rows in incoming.items():
 assert [r[2] for r in incoming[RESULT]]==['0x3fcf648','0x3fcf657']
 assert {d for _,d in edges(0x3fcf3f0).values()} >= {0x38b1700,0x3ef3560,IO,ROW,RESULT}
 doc['incoming'] = {hex(k):v for k,v in incoming.items()}
-for file,data in [('bodies.bin',bodies),('census.json',json.dumps(doc,indent=2,default=bytes.hex).encode()+b'\n')]:
+for file,data in [('bodies.bin',bodies),('census.json',json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True).encode()+b'\n')]:
     if sys.argv[2:]:
         (HERE/file).write_bytes(data)
     assert (HERE/file).read_bytes()==data
