@@ -141,7 +141,7 @@ def main():
         block, old = compiler_sections(obj)
     result = comparison(block, old)
     outputs = {"bodies.bin": block[0x46][0], "control.bin": old,
-               "records.json": (json.dumps(result, indent=2) + "\n").encode()}
+               "records.json": (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()}
     for name, data in outputs.items():
         if args.output_dir:
             args.output_dir.mkdir(exist_ok=True, parents=True)
