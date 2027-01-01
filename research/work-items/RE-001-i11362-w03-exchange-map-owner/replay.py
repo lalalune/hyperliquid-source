@@ -105,4 +105,4 @@ result={'target_sha256':DIGEST,'tools':{'python':sys.version.split()[0],'capston
 out=json.dumps(result,indent=2,sort_keys=True)+'\n'
 if '--record' in sys.argv:(P/'measurements.json').write_text(out)
 else:assert json.loads((P/'measurements.json').read_text())==result
-print(json.dumps({'instructions':len(ins),'calls':len(calls),'refs':len(refs),'panic_locations':paths,'direct_callers':callers},indent=2))
+print(json.dumps({'instructions':len(ins),'calls':len(calls),'refs':len(refs),'panic_locations':paths,'direct_callers':callers},indent=2, sort_keys=True))
