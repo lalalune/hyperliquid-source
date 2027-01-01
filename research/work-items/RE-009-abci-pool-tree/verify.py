@@ -115,7 +115,7 @@ def replay(t,tmp,deps):
         dst = tmp/name
         dst.mkdir()
         (dst/'run.rs').write_text(model)
-        alloc, = deps.glob('libtikv_jemallocator-*.rlib')
+        alloc, = sorted(deps.glob('libtikv_jemallocator-*.rlib'))
         subprocess.run([*fold.base.BASE,'-Ccodegen-units=8','-Crelocation-model=pie',
                         '--crate-type=bin','-Clto=thin','-Csave-temps','-Clinker=true',
                         '-L',f'dependency={deps}','--extern',f'tikv_jemallocator={alloc}',
