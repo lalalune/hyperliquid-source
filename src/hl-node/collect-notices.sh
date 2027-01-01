@@ -34,8 +34,21 @@ tree=$(cargo tree --offline --locked --manifest-path src/hl-node/Cargo.toml \
 printf '%s\n' "$tree" | sed -n 's/^.* (\(.*\/vendor\/[^/)]*\)).*$/\1/p' | LC_ALL=C sort -u > "$out/crate-paths"
 [ -s "$out/crate-paths" ] || { echo "collect-notices: no vendored package found" >&2; exit 1; }
 
+seen_names=
 while IFS= read -r crate; do
     name=${crate##*/}
+    # Two vendored copies of one crate version (different vendor/ parents)
+    # share this basename; copying both into $out/$name would silently
+    # overwrite the first copy's licence files with the second's.
+    case "
+$seen_names
+" in
+        *"
+$name
+"*) echo "collect-notices: duplicate crate directory name $name ($crate)" >&2; exit 1 ;;
+    esac
+    seen_names="$seen_names
+$name"
     files=$(cd "$crate" && find . -type f \( -iname 'licen[sc]e*' -o -iname 'copying*' -o -iname 'copyright*' \
         -o -iname 'notice*' -o -iname 'unlicense*' -o -ipath './licenses/*' \) ! -name '*.rs' | LC_ALL=C sort)
     [ -n "$files" ] || { echo "collect-notices: $crate has no licence file" >&2; exit 1; }
