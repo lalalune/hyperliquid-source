@@ -236,6 +236,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     result = produce(args.out)
     print('Bound %#x: %d bytes, %d instructions, %d rel32 candidates' %
           (START, result['window']['size'], len(result['instructions']), len(result['direct_rel32_candidates'])))
