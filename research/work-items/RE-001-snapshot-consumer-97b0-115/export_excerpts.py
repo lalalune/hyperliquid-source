@@ -45,6 +45,9 @@ EXCERPTS = {
 
 
 def main():
+    spans = list(EXCERPTS.values())
+    if len(set(spans)) != len(spans):
+        raise ValueError("duplicate excerpt window range")
     for name, (start, stop) in EXCERPTS.items():
         out = subprocess.run(
             ["objdump", "-d",
