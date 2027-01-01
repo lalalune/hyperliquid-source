@@ -226,7 +226,7 @@ def main():
                 raise ValueError(f'accepted mutation at {off}')
         print('two identical builds, 36 code and 12 jump-table mutations rejected')
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(rec, indent=2) + '\n')
+        (HERE/'records.json').write_text(json.dumps(rec, indent=2, sort_keys=True) + '\n')
         (HERE/'bodies.bin').write_bytes(code)
     check(rec == json.loads((HERE/'records.json').read_text()) and
           code == (HERE/'bodies.bin').read_bytes(), 'committed evidence differs')
