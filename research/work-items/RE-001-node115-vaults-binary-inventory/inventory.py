@@ -368,8 +368,8 @@ def write():
     for name, found in zip(('counted here, not there', 'counted there, not here'), differences(rows)):
         print(name, len(found), ' '.join(sorted(found)))
     summary = summarize(rows) | {'users_of_owned_functions_without_a_window': users_without_window(b, d, rows, reg)}
-    (HERE / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
-    print(json.dumps(summary, indent=2))
+    (HERE / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')
+    print(json.dumps(summary, indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
