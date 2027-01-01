@@ -43,7 +43,7 @@ class RiskBinaryInventory115Test(unittest.TestCase):
             digest, rel = line.split(None, 1)
             listed.add(rel)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
-        self.assertEqual(listed, {p.relative_to(PKT).as_posix() for p in PKT.rglob("*") if p.is_file() and "__pycache__" not in p.parts} - {"MANIFEST.sha256"})
+        self.assertEqual(listed, {p.relative_to(PKT).as_posix() for p in sorted(PKT.rglob("*")) if p.is_file() and "__pycache__" not in p.parts} - {"MANIFEST.sha256"})
 
     def test_totals_follow_from_the_table(self) -> None:
         self.assertEqual(len({r["start"] for r in self.rows}), len(self.rows))
