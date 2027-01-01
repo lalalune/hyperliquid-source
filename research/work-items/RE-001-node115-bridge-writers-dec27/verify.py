@@ -429,7 +429,7 @@ def main():
               count, "witness references")
         print("before comparison placed.bin", sha(output))
         compare(root, work, elf, bodies, result, wrong)
-    files = {"placed.bin": output, "records.json": (json.dumps(result, separators=(",", ":"))+"\n").encode()}
+    files = {"placed.bin": output, "records.json": (json.dumps(result, separators=(",", ":"), sort_keys=True)+"\n").encode()}
     for name, data in files.items():
         if args.write:
             (HERE/name).write_bytes(data)
