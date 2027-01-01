@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Use the same dependencies and compiler options as the successful probe.
 set -eu
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 root=$1
 p=$(dirname "$0")
 for variant in repeat swapped; do
