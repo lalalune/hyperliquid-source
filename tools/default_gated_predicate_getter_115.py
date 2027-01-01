@@ -77,6 +77,8 @@ def _field(record, name):
 
 def default_predicate(obj, arg):
     """Default implementation 0x5d89610: returns 0, ignores args."""
+    if obj is not None and type(obj) is not dict:
+        raise TypeError('record is not an exact dict')
     return 0
 
 
