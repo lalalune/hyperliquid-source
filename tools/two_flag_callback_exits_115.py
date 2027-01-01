@@ -157,6 +157,8 @@ def _lock(log, lock_fail, addr):
 def _unwind(log, held, outer_mutex):
     """Landing-pad unlock sequence: held sub-mutexes in reverse
     acquisition order, then the outer mutex."""
+    if outer_mutex is not None and type(outer_mutex) is not float:
+        raise TypeError('numeric field is not an exact float')
     for addr in reversed(held):
         log.append(("unlock", addr))
     log.append(("unlock", outer_mutex))
