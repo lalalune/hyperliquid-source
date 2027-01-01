@@ -27,6 +27,8 @@ FUNCTIONS = {
 
 
 def va_to_offset(data, secs, va, size=1):
+    if data is not None and type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     if type(data) not in (bytes, bytearray) or type(secs) not in (list, tuple) or type(va) is not int or type(size) is not int:
         raise ValueError('va_to_offset requires exact bytes/bytearray data, list/tuple secs and int va/size')
     hits = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
