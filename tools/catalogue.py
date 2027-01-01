@@ -314,7 +314,7 @@ def implementation_inventory(root):
         raw = subprocess.check_output(['git', '-C', str(root), 'ls-files', '-z', '--', 'src', 'research/work-items'], env=dict(os.environ, GIT_OPTIONAL_LOCKS='0'))
         paths = [os.fsdecode(n).split('/') for n in raw.split(b'\0') if n and (root / os.fsdecode(n)).is_file()]
     else:
-        paths = [p.relative_to(root).parts for area in ('src', 'research/work-items') for p in (root / area).rglob('*') if p.is_file()]
+        paths = [p.relative_to(root).parts for area in ('src', 'research/work-items') for p in sorted((root / area).rglob('*')) if p.is_file()]
     rust_paths = {f'src/{p[1]}' for p in paths if p[0] == 'src' and len(p) >= 3 and p[-1].endswith('.rs')}
     return {'rust_areas': len(rust_paths), 'rust_paths': rust_paths,
             'cargo_manifests': sum(p[0] == 'src' and len(p) == 3 and p[-1] == 'Cargo.toml' for p in paths),
