@@ -287,7 +287,7 @@ def one_destination(image, stored, free):
             fields = stored['functions'][r['function']]['relocations']
             sets[r['function']][tuple(image.destination(r['start'], f) for f in fields)].append(w)
     return [w for group in sets.values()
-            for w in max(group.values(), key=lambda ws: (sum(w['start'] in called for w in ws), -ws[0]['start']))]
+            for w in min(group.values(), key=lambda ws: (-sum(w['start'] in called for w in ws), min(w['start'] for w in ws), tuple(sorted(w['start'] for w in ws))))]
 
 
 def register(image, stored):
