@@ -602,7 +602,7 @@ def main(argv=None):
         except UnicodeEncodeError:
             raise ValueError('main requires an exact argv list of strings')
     parser = argparse.ArgumentParser(
-        description='Reconstruct node #115 BijectiveHash2x64.')
+        description='Reconstruct node #115 BijectiveHash2x64.', allow_abbrev=False)
     parser.add_argument('--verify', action='store_true',
                         help='verify the pinned bytes against the binary')
     parser.add_argument('--out', type=Path, default=None,
