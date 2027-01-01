@@ -49,7 +49,7 @@ def main():
                         out[name]["sites_outside_fdes"].append(hex(p))
     for v in out.values():
         v["sites_outside_fdes"] = sorted(set(v["sites_outside_fdes"]))
-    blob = (json.dumps(out, indent=1) + "\n").encode()
+    blob = (json.dumps(out, indent=1, sort_keys=True) + "\n").encode()
     if "--write" in sys.argv:
         (HERE / "owners.json").write_bytes(blob)
     elif (HERE / "owners.json").read_bytes() != blob:
