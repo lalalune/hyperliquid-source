@@ -89,7 +89,7 @@ class SerializationVecDecode115Test(unittest.TestCase):
             for rec in doc["records"]:
                 for s, e, oid in others:
                     self.assertFalse(rec["start"] < e and s < rec["end"], f"{rec['id']} overlaps {oid}")
-            merged = json.loads(json.dumps(bw))
+            merged = json.loads(json.dumps(bw, sort_keys=True))
             merged.setdefault("evidence_sha256", {})
             merged["evidence_sha256"][REL_BODIES] = doc["bodies_sha256"]
             merged["evidence_sha256"][REL_RECORDS] = hashlib.sha256((PACKET / "records.json").read_bytes()).hexdigest()
@@ -98,7 +98,7 @@ class SerializationVecDecode115Test(unittest.TestCase):
             staged_dir.mkdir(parents=True, exist_ok=True)
             with tempfile.NamedTemporaryFile(mode="w", suffix=".json", dir=staged_dir, delete=True,
                                              encoding="utf-8") as tmp:
-                json.dump(merged, tmp)
+                json.dump(merged, tmp, sort_keys=True)
                 tmp.flush()
                 cov = byte_progress.load_coverage(ROOT, str(Path(tmp.name).relative_to(ROOT)), comps)
         by_id = {w["id"]: w for w in cov["windows"]}
