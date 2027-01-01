@@ -114,7 +114,7 @@ def main():
                              offline=True, locked=True, execution="compile only; neither ELF executed",
                              rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip()))
     outputs = {"bodies.bin": body,
-               "records.json": (json.dumps(report, indent=2) + "\n").encode()}
+               "records.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()}
     for name, value in outputs.items():
         path = HERE / name
         if args.write:
@@ -124,7 +124,7 @@ def main():
         (HERE / "offline.log").write_bytes(offline)
     print(json.dumps(dict(window=report["function"]["start"] + ".." + report["function"]["end"],
                           comparison=qualified, direct_call=hex(destination),
-                          negative_controls=report["function"]["negative_controls"]), indent=2))
+                          negative_controls=report["function"]["negative_controls"]), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
