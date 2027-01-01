@@ -174,7 +174,7 @@ def compare(t, target, frame, path):
                **{k: frame[k] for k in ('cie', 'fde', 'lsda')}, **stats)
     doc = dict(target_sha256=c.SHA, windows_total=1, bytes_total=742, raw_equal_bytes=654,
                windows=[row])
-    return body, json.dumps(doc, indent=2).encode()+b'\n'
+    return body, json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n'
 
 
 STAGE, READ, RELEASE = 0x2aae1b0, 0x2b15630, 0x2b19230
@@ -362,7 +362,7 @@ def bundle(t, target, frames, directory):
         rows.append(row)
     doc = dict(target_sha256=c.SHA, windows_total=len(rows), bytes_total=len(pool),
                raw_equal_bytes=sum(r['raw_equal_bytes'] for r in rows), windows=rows)
-    return bytes(pool), json.dumps(doc, indent=2).encode()+b'\n'
+    return bytes(pool), json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n'
 
 
 def main():
