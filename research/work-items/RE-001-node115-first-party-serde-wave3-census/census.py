@@ -230,6 +230,8 @@ def _build_merged(intervals):
 
 
 def _overlaps(merged, starts, s, e):
+    if e <= s:
+        return False
     i = bisect.bisect_right(starts, s)
     if i > 0 and merged[i - 1][1] > s:
         return True
