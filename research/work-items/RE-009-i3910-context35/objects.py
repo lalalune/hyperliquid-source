@@ -43,7 +43,7 @@ def diagnostic(elf, obj):
 def capture(deps):
     result = {}
     for i in (11, 9):
-        file = one(deps.glob(f"alt_evm_decode_bin-*.alt_evm_decode-*.alt_evm_decode.*-cgu.{i:02}.rcgu.o.rcgu.o"))
+        file = one(sorted(deps.glob(f"alt_evm_decode_bin-*.alt_evm_decode-*.alt_evm_decode.*-cgu.{i:02}.rcgu.o.rcgu.o")))
         print(file.name, sha(file.read_bytes()))
         with file.open("rb") as h:
             elf = ELFFile(h)
