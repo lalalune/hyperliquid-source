@@ -149,6 +149,8 @@ def load_target():
 
 
 def tslice(data, text, s, n):
+    if s < text['address'] or n < 0:
+        raise ValueError("slice outside .text")
     o = text['offset'] + (s - text['address'])
     return data[o:o + n]
 
