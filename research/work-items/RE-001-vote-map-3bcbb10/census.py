@@ -116,6 +116,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, row in enumerate(records):
         a, end = row["start"], row["end"]
+        if end <= a:
+            raise ValueError('window end %#x is not after start %#x' % (end, a))
         windows.append(dict(id=WINDOW_PREFIX+format(a, "x"), target="node115", component="foundation",
             label=f"L1Map::from_iter from BTreeMap, {row['stride']}-byte rows (representative layout, {hex(a)})",
             start=a, end=end, target_body_sha256=row["target_body_sha256"],
