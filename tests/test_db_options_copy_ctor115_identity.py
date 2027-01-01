@@ -339,7 +339,7 @@ class TableAndLedgerIdentity(unittest.TestCase):
         variants.append("\n".join(nan) + "\n")
         spaced = list(lines)
         cells = spaced[1].split("\t")
-        cells[2] = json.dumps(json.loads(cells[2]))  # not sort_keys order
+        cells[2] = json.dumps(json.loads(cells[2]), sort_keys=True)  # not sort_keys order
         if cells[2] == lines[1].split("\t")[2]:
             cells[2] = cells[2].replace(": ", ":  ", 1)
         spaced[1] = "\t".join(cells)
