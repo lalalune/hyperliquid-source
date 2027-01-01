@@ -158,7 +158,7 @@ def main():
         for field in ('body_hex','key_hex'):
             original=bytes.fromhex(r[field])
             for at in range(len(original)):
-                bad=json.loads(json.dumps(expected)); rr=bad['records'][0 if r['start']==A else 1]
+                bad=json.loads(json.dumps(expected, sort_keys=True)); rr=bad['records'][0 if r['start']==A else 1]
                 bb=bytearray(original);bb[at]^=1;rr[field]=bb.hex()
                 try:check_snapshot(bad,expected)
                 except AssertionError:count+=1
@@ -168,11 +168,11 @@ def main():
         for at in range(len(raw)):
             bad=bytearray(raw);bad[at]^=1
             # The exact captured record is pinned, including the coordinates masked only for pair comparison.
-            changed=json.loads(json.dumps(expected));changed['records'][0]['frame'][field]=bad.hex()
+            changed=json.loads(json.dumps(expected, sort_keys=True));changed['records'][0]['frame'][field]=bad.hex()
             try:check_snapshot(changed,expected)
             except AssertionError:count+=1
             else:raise AssertionError(('accepted CFI mutation',field,at))
-    truncated=json.loads(json.dumps(expected));truncated['records'][0]['body_hex']=truncated['records'][0]['body_hex'][:-2]
+    truncated=json.loads(json.dumps(expected, sort_keys=True));truncated['records'][0]['body_hex']=truncated['records'][0]['body_hex'][:-2]
     try:check_snapshot(truncated,expected)
     except AssertionError:count+=1
     else:raise AssertionError('accepted truncation')
