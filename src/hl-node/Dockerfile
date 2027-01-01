@@ -39,7 +39,7 @@ COPY --from=builder /build/notices /usr/share/doc/hl-node
 
 USER "${USERNAME}"
 WORKDIR "/home/${USERNAME}"
-VOLUME ["/home/hluser/hl/data"]
+VOLUME /home/${USERNAME}/hl/data
 
 EXPOSE 3001 4000-4010
 
@@ -53,4 +53,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
 
 ENTRYPOINT ["/usr/local/bin/hl-node"]
 # Serves local state only. Peer networking is disabled in this build.
-CMD ["--chain", "Testnet", "run-non-validator", "--replica-cmds-style", "recent-actions", "--serve-info", "--serve-evm-rpc", "--data-dir", "/home/hluser/hl/data", "--http-bind", "0.0.0.0:3001"]
+CMD ["--chain", "Testnet", "run-non-validator", "--replica-cmds-style", "recent-actions", "--serve-info", "--serve-evm-rpc", "--data-dir", "hl/data", "--http-bind", "0.0.0.0:3001"]
