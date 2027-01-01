@@ -1,0 +1,68 @@
+"""exchange-freeze-115-shift-amount-bool-spelling: regression test (seri230)."""
+import ast, bisect, collections, copy, hashlib, json, os, re, struct, sys, tempfile, types, unittest
+from collections import Counter, deque
+from decimal import Decimal
+from fractions import Fraction
+from pathlib import Path
+TARGET = Path(__file__).resolve().parents[1] / 'tools/exchange_freeze_115.py'
+FUNC = '_word'
+def _extract():
+    src = TARGET.read_text(encoding='utf-8'); tree = ast.parse(src)
+    def fail(m): raise ValueError(m)
+    def need(c, m='requirement failed'):
+        if not c: raise ValueError(m)
+    class _Err(ValueError): pass
+    ns = {'__file__': str(TARGET), 'Path': Path, 'struct': struct, 'hashlib': hashlib,
+          'json': json, 're': re, 'os': os, 'sys': sys, 'bisect': bisect,
+          'collections': collections, 'Counter': Counter, 'deque': deque,
+          'Decimal': Decimal, 'Fraction': Fraction, 'tempfile': tempfile,
+          'fail': fail, 'need': need, 'require': need, 'demand': need,
+          'EvidenceError': _Err, 'Reject': _Err, 'DecodeError': _Err,
+          'PacketError': _Err, 'ToolError': _Err, 'ROOT': Path('.'), 'TARGET': Path('.')}
+    for n in tree.body:
+        if isinstance(n, (ast.Import, ast.ImportFrom)):
+            if isinstance(n, ast.ImportFrom) and n.module and n.module.split('.')[0] in ('elf_index', 'fde_extents'):
+                continue
+            try: exec(compile(ast.Module(body=[n], type_ignores=[]), '<i>', 'exec'), ns)
+            except BaseException: pass
+    def const(node):
+        if isinstance(node, ast.Constant): return True
+        if isinstance(node, (ast.Tuple, ast.List, ast.Set)): return all(const(e) for e in node.elts)
+        if isinstance(node, ast.Dict): return all(const(k) and const(v) for k, v in zip(node.keys, node.values) if k)
+        if isinstance(node, ast.UnaryOp): return const(node.operand)
+        if isinstance(node, ast.BinOp): return const(node.left) and const(node.right)
+        if isinstance(node, ast.Name): return True
+        return False
+    for n in tree.body:
+        if isinstance(n, ast.Assign) and ((const(n.value) and all(isinstance(t, (ast.Name, ast.Tuple)) for t in n.targets)) or (isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Attribute) and n.value.func.attr == 'compile')):
+            try: exec(compile(ast.Module(body=[n], type_ignores=[]), '<c>', 'exec'), ns)
+            except BaseException: pass
+    defs = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
+    wanted = {FUNC}; frontier = [defs[FUNC]]
+    while frontier:
+        node = frontier.pop()
+        for sub in ast.walk(node):
+            if isinstance(sub, ast.Name) and sub.id in defs and sub.id not in wanted:
+                wanted.add(sub.id); frontier.append(defs[sub.id])
+    nodes = copy.deepcopy([defs[k] for k in wanted])
+    for n in nodes:
+        if hasattr(n, 'decorator_list'): n.decorator_list = []
+        if isinstance(n, ast.ClassDef):
+            for m in n.body:
+                if hasattr(m, 'decorator_list'):
+                    m.decorator_list = [d for d in m.decorator_list if isinstance(d, ast.Name) and d.id in ('property', 'staticmethod', 'classmethod')]
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), '<fn>', 'exec'), ns)
+    return ns
+class Sub(list): pass
+class SubT(tuple): pass
+class SubB(bytes): pass
+class SubS(str): pass
+
+class RegressionTests(unittest.TestCase):
+    def test_well_formed(self):
+        _extract()[FUNC](*[2, 2, 2])
+    def test_respelled_rejected(self):
+        with self.assertRaises(Exception):
+            _extract()[FUNC](*[2, True, 2])
+if __name__ == '__main__':
+    unittest.main()
