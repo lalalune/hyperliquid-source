@@ -3,11 +3,21 @@
 import json,sys,struct
 from pathlib import Path
 from elf import Elf,sha
+
+def _strict_object_pairs_263_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 P=Path(__file__).resolve().parent
 E=Elf('artifacts/node/115/hl-node','a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
-x=json.load(open('research/byte-windows.json'));rows=x['windows'][:]
+x=json.load(open('research/byte-windows.json'), object_pairs_hook=_strict_object_pairs_263_2304);rows=x['windows'][:]
 for p in x['shards']:
- d=json.load(open(p));rows+=d if isinstance(d,list) else d['windows']
+ d=json.load(open(p), object_pairs_hook=_strict_object_pairs_263_2304);rows+=d if isinstance(d,list) else d['windows']
 selected=[]
 for a in [0x17a6930,0x17aad90]:
  r=next(r for r in rows if r['start']==a)
