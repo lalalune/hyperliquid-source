@@ -34,7 +34,7 @@ record = dict(target_sha256=state.SHA, start=a, end=target.fde[a],
               raw_equal_bytes=row[6], equal_non_relocation_bytes=row[7],
               frame=row[10], relocations=relocs,
               direct_calls={hex(x): hex(d) for x, d in calls.items() if a <= x < target.fde[a]})
-data = (json.dumps(record, indent=2)+"\n").encode()
+data = (json.dumps(record, indent=2, sort_keys=True)+"\n").encode()
 print(state.SHA, hex(a), len(body), row[6], row[7], digest(body), digest(data))
 if mode == "--record":
     binary.write_bytes(body)
