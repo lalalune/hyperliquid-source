@@ -232,7 +232,7 @@ def main():
     require(len({r['placed_sha256'] for r in records}) == len(records), 'duplicate body')
     result = dict(target_sha256=V.insert.SHA, frames={n: c[2] for n,c in compiled.items()}, records=records)
     pins = {}
-    for filename, data in [('placed.bin', output), ('comparison.json', (json.dumps(result, indent=1)+'\n').encode())]:
+    for filename, data in [('placed.bin', output), ('comparison.json', (json.dumps(result, indent=1, sort_keys=True)+'\n').encode())]:
         path = HERE/filename
         if args.write:
             path.write_bytes(data)
