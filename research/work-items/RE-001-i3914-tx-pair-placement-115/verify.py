@@ -119,6 +119,7 @@ def link(raw, fields, resolve):
         check(kind in (2, 4, 9) and addend == -4 and pos >= end and raw[pos:pos+4] == bytes(4),
               "invalid relocation")
         dest, reason = resolve(kind, name)
+        check(-(1 << 31) <= dest + addend - (START + pos) < (1 << 31), "destination out of PC32 range")
         struct.pack_into("<i", out, pos, dest + addend - (START + pos))
         log.append(dict(offset=pos, kind=kind, destination=hex(dest), basis=reason))
         end = pos + 4
