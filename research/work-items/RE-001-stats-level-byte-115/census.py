@@ -83,7 +83,7 @@ def fde_map():
 
 def is_marker_ref(text):
     for mk in MARKER_HEX:
-        if mk in text:
+        if re.search(r"(?<![0-9a-f])" + mk + r"(?![0-9a-f])", text):
             return True
     return False
 
