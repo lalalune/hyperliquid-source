@@ -20,7 +20,7 @@ if not __debug__:
     raise RuntimeError('run without -O')
 print(digest, sys.version.split()[0], 'capstone', cs.__version__)
 frames = {f['start']: f for f in eh_frame_records(image)[1]}
-catalogue = json.loads(Path('research/catalogue/byte-coverage.json').read_text())
+catalogue = json.loads(Path('research/catalogue/byte-coverage.json').read_text(encoding="utf-8"))
 windows = {w['start']: w for w in catalogue['windows'] if w['target'] == 'node115'}
 with gzip.open(Path(__file__).resolve().parents[1] / 'owners.tsv.gz', 'rt') as stream:
     owners = {int(r['start_va'], 16): r for r in csv.DictReader(stream, delimiter='\t')}
