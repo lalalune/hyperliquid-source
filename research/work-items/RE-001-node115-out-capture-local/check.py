@@ -124,7 +124,7 @@ def main():
             assert (arc.OUT/run/rs).read_bytes() == (prior.HERE/rs).read_bytes()
     md = arc.capstone.Cs(arc.capstone.CS_ARCH_X86, arc.capstone.CS_MODE_64)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        selected = {r[0]:r for r in csv.reader(f, delimiter="\t") if r[0] in {hex(a) for a in CASES}}
+        selected = {r[0]:r for r in csv.reader(f, delimiter="\t", strict=True) if r[0] in {hex(a) for a in CASES}}
     rows, records = [], []
     binary, ev = HERE/"body.bin", HERE/"windows.json"
     for va, (end, helpers, parents) in CASES.items():
