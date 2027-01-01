@@ -24,3 +24,23 @@ execution approval; do not make a broad completion claim for a partial task.
 ## Ownership / files
 
 Intended files and overlap with other work.
+
+## Evidence packet
+
+Target SHA-256/release, component and bounded question; source and
+reference revisions; original addresses and their coordinate system; tool
+versions and analysis options; exact commands; observations with
+supporting files; inferences kept separate from observations; negative
+controls; limitations and a next step.
+
+## Validation
+
+Exact commands run and their outcomes, including failed, skipped or
+blocked checks. Static analysis is the default; executing the captured
+node or visor requires separate authorization.
+
+## Disclosure
+
+Provider:
+Model:
+Client:
