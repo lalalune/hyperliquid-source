@@ -172,7 +172,7 @@ def probe(root):
                 and "revm-state" in context["dependencies"] and "bitflags" in state["dependencies"]
                 and flags["version"] == manifest["version"]
                 and flags["checksum"] == checks["package"], "comparison graph")
-        for path in (root / "src").rglob("*.rs"):
+        for path in sorted((root / "src").rglob("*.rs")):
             require(digest(path.read_bytes()) == checks["files"][path.relative_to(root).as_posix()],
                     "vendor source checksum")
         print("comparison lock revm-context-interface -> revm-state -> bitflags", flags["checksum"])
