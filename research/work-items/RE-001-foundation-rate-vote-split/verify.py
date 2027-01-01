@@ -284,7 +284,7 @@ def stable_export(data):
         if isinstance(obj, dict):
             result = {key: visit(v) for key, v in obj.items()}
             if 'symbol' in obj:
-                symbol = re.sub(FN_HASH + '$', '17h{rustc}E', obj['symbol'])
+                symbol = re.sub(FN_HASH + '$', '17h{rustc}E', obj['symbol']) if obj['symbol'].startswith(('_ZN', '.text._ZN')) else obj['symbol']
                 if re.fullmatch(r'anon\.[0-9a-f]{32}\.\d+\.llvm\.\d+', symbol):
                     require(obj.get('literal') == DATE.hex(), 'anonymous date literal')
                     symbol = 'anon.{date}'
