@@ -423,7 +423,7 @@ def main():
         ],
     }
     with open(os.path.join(HERE, "records.json"), "w") as fh:
-        json.dump(records, fh, indent=1)
+        json.dump(records, fh, indent=1, sort_keys=True)
         fh.write("\n")
     print("wrote records.json")
     return 0
