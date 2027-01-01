@@ -47,8 +47,8 @@ def commands(packet):
         if tuple(c) not in seen: seen.add(tuple(c)); out.append(c)
     return out[:4]
 def restore():
-    subprocess.run(['git', 'checkout', '-q', '--', '.'], cwd=ROOT)
-    subprocess.run(['git', 'clean', '-fdq'], cwd=ROOT)
+    subprocess.run(['git', 'checkout', '-q', '--', '.'], cwd=ROOT, check=True)
+    subprocess.run(['git', 'clean', '-fdq'], cwd=ROOT, check=True)
     for p in (ROOT / 'work').iterdir():
         if p.name not in WORK0:
             shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink()
