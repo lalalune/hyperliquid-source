@@ -48,6 +48,8 @@ for addr, (tail, head) in CHILDREN.items():
 def select(objects, a):
     tags = {BULK: ('9bulk_push', '5Value'), SET: ('drop_in_place', 'DedupSortedIter', '5Value'),
             ITER: ('drop_in_place', 'DedupSortedIter', '6Record')}
+    if a not in tags and a != RECORD:
+        raise ValueError('unknown cleanup address: %#x' % a)
     need = tags.get(a, ('drop_in_placeNt', '6Record'))
     result, = [(o, f) for o in objects for f in o.funcs if all(s in f[0] for s in need)]
     return result
