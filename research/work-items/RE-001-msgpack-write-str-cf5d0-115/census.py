@@ -29,6 +29,8 @@ TARGET = 0x57CF5D0
 
 
 def scan(target):
+    if target <= 0:
+        raise ValueError('non-positive scan target: %r' % (target,))
     data = (BIN).read_bytes()[EXEC_OFF:EXEC_OFF + EXEC_SIZE]
     raw = []
     for op in (0xE8, 0xE9):
