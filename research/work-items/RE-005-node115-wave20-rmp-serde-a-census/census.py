@@ -341,7 +341,7 @@ def generate(deps: Path):
         'records': records,
     }
     (HERE / 'bodies.bin').write_bytes(bytes(bodies))
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
     print(f'GENERATED {len(windows)} windows / {total} B ({raw} raw-equal), {len(index)} bodies '
           f'({len(bodies)} B), rejected_first_party_location={rejected_loc}')
 
