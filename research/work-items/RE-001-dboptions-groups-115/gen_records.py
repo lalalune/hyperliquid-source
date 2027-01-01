@@ -201,7 +201,7 @@ def main() -> None:
             "The contents of the .bss maps at 0x6506dc0 / 0x6506d80 beyond their entry counts from #4237 (file-unbacked; only addresses are pinned).",
         ],
     }
-    (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
     print("wrote records.json")
 
 
