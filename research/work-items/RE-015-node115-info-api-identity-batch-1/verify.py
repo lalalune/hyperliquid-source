@@ -78,7 +78,7 @@ class Node:
 
 def build(target_dir):
     env = dict(os.environ, CARGO_TARGET_DIR=str(target_dir))
-    for old in (target_dir / "release/deps").glob("my*"):
+    for old in sorted((target_dir / "release/deps").glob("my*")):
         old.unlink()
     for source in ("mylib/src/lib.rs", "mybin/src/main.rs"):
         (HERE / "harness" / source).touch()
