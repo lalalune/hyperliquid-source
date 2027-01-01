@@ -46,6 +46,8 @@ MAP_CLEAR_SITES = {
 
 
 def call_sites(data: bytes, target: int) -> list[int]:
+    if len(data) < TEXT_OFF + TEXT_SIZE:
+        raise ValueError("truncated binary: %d bytes" % len(data))
     seg = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     sites = []
     i = 0
