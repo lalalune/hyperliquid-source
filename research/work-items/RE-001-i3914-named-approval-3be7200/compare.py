@@ -167,7 +167,7 @@ def main():
         require(not options.write, "--write needs both builds")
         code, relocs = blob.read_bytes(), json.loads(record.read_text())["relocations"]
     result = report(node, code, relocs)
-    rows = json.dumps(result, indent=2) + "\n"
+    rows = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if options.write:
         blob.write_bytes(code)
         record.write_text(rows)
