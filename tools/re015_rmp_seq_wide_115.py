@@ -19,6 +19,16 @@ import json
 import pathlib
 import sys
 
+
+def _exact_hex_bytes(value, *args, **kwargs):
+    # bytearray(b'\xaa').hex() is 'aa', so a mutable
+    # respelling of the evidence bytes renders as the exact
+    # bytes it does not spell. Evidence bytes are exact.
+    if type(value) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
+    return value.hex(*args, **kwargs)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import re015_rmp_seq_newtype_115 as seq  # noqa: E402
@@ -387,7 +397,7 @@ def controls_b(image, ext, rows, results, writers):
 
 # ---------------------------------------------------------------- generation
 def hexs(b):
-    return b.hex() if b else "-"
+    return _exact_hex_bytes(b) if b else "-"
 
 
 def generate(out, per_body=PER_BODY, per_uint=PER_UINT):
