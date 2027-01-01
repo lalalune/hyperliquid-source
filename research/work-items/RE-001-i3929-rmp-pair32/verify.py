@@ -164,7 +164,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
                     "--quiet", "--", "-Cllvm-args=-inline-threshold=240", "-Cllvm-args=-inlinehint-threshold=275",
                     "-Clinker=true"], check=True, env=dict(os.environ, RUSTFLAGS="-Csave-temps",
                     CARGO_INCREMENTAL="0", CARGO_TARGET_DIR=str((p / "target").resolve())))
-    for obj in (p / "target" / triple / "release/deps").glob("p19_app-*.p19_g2-*.rcgu.o"):
+    for obj in sorted((p / "target" / triple / "release/deps").glob("p19_app-*.p19_g2-*.rcgu.o")):
         for k, (body, fields) in extract(obj, "serialize_newtype_struct").items():
             if len(body) != 498:
                 continue
