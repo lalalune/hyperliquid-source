@@ -191,7 +191,7 @@ def main(root):
     assert len(offsets) == 3 and len(blob) == 3509
     assert records[0]['source_offset'] == records[3]['source_offset']
     report = dict(target_sha256=v.SHA, objects=hashes, records=records, secondary=secondary)
-    for name, b in [('census.json', (json.dumps(report, indent=2)+'\n').encode()), ('bodies.bin', blob)]:
+    for name, b in [('census.json', (json.dumps(report, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(b)
         assert (PACKET/name).read_bytes() == b
