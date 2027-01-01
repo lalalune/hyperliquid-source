@@ -128,6 +128,8 @@ def unique_sections(data):
 
 
 def file_offset(secs, va, size):
+    if type(va) is not int or type(size) is not int or va < 0 or size < 0:
+        raise ValueError('file_offset requires exact non-negative int va/size')
     for sec in secs.values():
         if not (sec.get('flags', 2) & 2):
             continue
