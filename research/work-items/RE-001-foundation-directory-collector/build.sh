@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Offline Linux fixture, no process or node execution in the measured path.
 set -euo pipefail
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 here=$(cd "$(dirname "$0")" && pwd)
 repo=${REPO_ROOT:-$(cd "$here/../../.." && pwd)}
 out=$(realpath "${1:?choose a new output directory under work/}")
