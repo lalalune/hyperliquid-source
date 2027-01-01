@@ -67,7 +67,7 @@ def read_fields():
 def without_support():
     """(window, offset) of every read field for which no earlier packet has a value placed blind."""
     whole, some = set(), set()
-    for path in WI.glob('RE-006-node115-transport-4of4-dec24-raw-equal-wave*/records.json'):
+    for path in sorted(WI.glob('RE-006-node115-transport-4of4-dec24-raw-equal-wave*/records.json')):
         whole |= {int(r['start'], 16) for r in json.loads(path.read_text())}
     for kind in ('own', 'rate'):
         for row in json.loads((WI / f'RE-006-i3911-transport-dec24-{kind}-window-placement/records.json').read_text())['records']:
@@ -105,7 +105,7 @@ def compile_harness(name, out, env):
 def programs(folders):
     """Relocatable objects by the program or library they belong to."""
     out = defaultdict(list)
-    for path in sorted({p for f in folders for p in Path(f).rglob('*.o') if 'no-opt' not in p.name}):
+    for path in sorted({p for f in folders for p in sorted(Path(f).rglob('*.o')) if 'no-opt' not in p.name}):
         data = path.read_bytes()
         if data[:4] == b'\x7fELF' and struct.unpack_from('<HH', data, 16) == (1, 62):
             out[str(path.parent), path.name.split('.')[0]].append(data)
