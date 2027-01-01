@@ -791,7 +791,7 @@ def run_placement(root: Path, reg_path: Path):
         },
         "records": records,
     }
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
     delta = {
         "evidence_sha256": {
             f"{PACKET_REL}/placed.bin": sha256_bytes(placed_all),
@@ -826,7 +826,7 @@ def main() -> None:
 
     if args.delta_out:
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
-        args.delta_out.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.delta_out.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     if args.apply:
         reg_path = REPO_ROOT / "research/byte-windows.json"
@@ -849,7 +849,7 @@ def main() -> None:
         stage_dir = REPO_ROOT / "work/i3925"
         stage_dir.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile("w", suffix=".json", dir=stage_dir, delete=False) as tf:
-            json.dump(reg, tf)
+            json.dump(reg, tf, sort_keys=True)
             spath = Path(tf.name)
         try:
             cov = bp.load_coverage(REPO_ROOT, str(spath.relative_to(REPO_ROOT)), comps)
