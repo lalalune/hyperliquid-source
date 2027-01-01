@@ -33,7 +33,14 @@ EXPECTED_RELOCS = {
 }
 
 
+def validate_targets(targets):
+    if len(set(targets)) != len(targets):
+        raise ValueError('duplicate census targets')
+    return list(targets)
+
+
 def main() -> None:
+    validate_targets(TARGETS)
     data = open(BIN, "rb").read()
     ok = True
     for target in TARGETS:
