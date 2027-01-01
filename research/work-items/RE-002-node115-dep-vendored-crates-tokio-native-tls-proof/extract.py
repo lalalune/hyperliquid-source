@@ -34,6 +34,6 @@ for path in Path(sys.argv[1]).glob('hl_hf*.o'):
                           lsda=obj.get_section_by_name('.gcc_except_table.' + symbol).data().hex(),
                           fde=eh[start:start+size].hex(),
                           frame_relocations=[[off-start, *rest] for off, *rest in matches])
-            print(json.dumps(result, indent=2))
+            print(json.dumps(result, indent=2, sort_keys=True))
 if found != 1:
     raise ValueError(f'expected one connector drop object, got {found}')
