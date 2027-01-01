@@ -5,6 +5,21 @@ Byte reads only; never executes the binary. Exit 0 iff every check passes.
 Env override: HL268_PRIOR_ROOTS (colon-separated) replaces the prior-record
 roots, used by the tamper test to inject a fake overlapping prior record.
 """
+
+
+def _strict_environ_get(name, default):
+    """Return the environment override, refusing a set-but-empty value.
+
+    os.environ.get(name, default) returns "" when the variable is set
+    but empty, so the declared default path is silently bypassed and
+    an empty path (the current directory for Path/open joins) is used
+    instead of either the override or the default.
+    """
+    value = os.environ.get(name)
+    if value == "":
+        raise ValueError("environment override %s is set but empty" % (name,))
+    return default if value is None else value
+
 import hashlib
 import json
 import os
@@ -14,13 +29,9 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PACKET = os.environ.get(
-    "HL268_PACKET_DIR",
-    os.path.join(ROOT, "research", "work-items",
+PACKET = _strict_environ_get("HL268_PACKET_DIR", os.path.join(ROOT, "research", "work-items",
                  "RE-001-node115-lu-opt-groups26-30-leaves"))
-BINARY = os.environ.get(
-    "HL268_BINARY",
-    os.path.join(ROOT, "artifacts", "node", "115", "hl-node"))
+BINARY = _strict_environ_get("HL268_BINARY", os.path.join(ROOT, "artifacts", "node", "115", "hl-node"))
 BINARY_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 BINARY_SIZE = 105896032
 BASE = "05bc2de303c05525b71e7e257426e741bc66a390"
