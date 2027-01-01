@@ -211,7 +211,7 @@ def main():
             runs = {k: m.get() for (k, _), m in zip(jobs, measured)}
         records.write_text(json.dumps({'schema_version': 1, 'target_sha256': lb.TARGET_SHA256,
                                        'registered_windows': {'first_party': len(windows[0]), 'dependency': len(windows[1])},
-                                       'runs': runs}, separators=(',', ':')) + '\n')
+                                       'runs': runs}, separators=(',', ':'), sort_keys=True) + '\n')
     doc = json.loads(records.read_text())
     print(f'{replay(lb, target, doc)} recorded first-party placements replayed on #115')
     found = shims(lb, target, SHIMS)
