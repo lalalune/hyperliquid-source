@@ -47,10 +47,13 @@ def scan(target):
 def confirmed(raw, target):
     out = []
     for va, op in raw:
-        text = subprocess.run(
+        result = subprocess.run(
             ["objdump", "-d", f"--start-address={va}",
              f"--stop-address={va + 8}", str(BIN)],
-            capture_output=True, text=True).stdout
+            capture_output=True, text=True)
+        if result.returncode != 0:
+            raise RuntimeError(f"objdump failed at {va:#x}: {result.stderr.strip()}")
+        text = result.stdout
         m = re.search(
             r"^\s*([0-9a-f]+):\s+[0-9a-f ]+\t(call|jmp)\s+([0-9a-f]+)",
             text, re.M)
