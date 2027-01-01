@@ -12,6 +12,7 @@ Run from the repository root.
 
 Usage: python3 census.py  (prints the census; exits non-zero on surprise)
 """
+import re
 import struct
 import subprocess
 import sys
@@ -49,8 +50,7 @@ def main() -> None:
                  f"--stop-address={va + 6:#x}", BIN],
                 capture_output=True, text=True).stdout
             for line in out.splitlines():
-                if (f"{va:x}:" in line and f"{target:x}" in line
-                        and ("call" in line or "jmp" in line)):
+                if re.match(rf"\s*{va:x}:.*\b(?:call|jmp)\s+{target:x}\b", line):
                     confirmed.append((va, "call" if op == 0xE8 else "jmp"))
         print(f"{target:#x}: {len(confirmed)} sites")
         for va, kind in confirmed:
