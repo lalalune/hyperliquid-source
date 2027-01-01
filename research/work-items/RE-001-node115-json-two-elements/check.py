@@ -172,7 +172,7 @@ if __name__ == "__main__":
     code, doc = build(a)
     assert (code, doc) == build(b)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        ledger = [r for r in csv.reader(f, delimiter="\t") if r[0] in {hex(i) for i in CASES}]
+        ledger = [r for r in csv.reader(f, delimiter="\t", strict=True) if r[0] in {hex(i) for i in CASES}]
     for va, r in zip(CASES, ledger, strict=True):
         assert r[:4] == [hex(va),hex(va+238),"238",""] and not r[-1]
     doc.update(target_sha256=u.SHA256, amount=verify_amount())
