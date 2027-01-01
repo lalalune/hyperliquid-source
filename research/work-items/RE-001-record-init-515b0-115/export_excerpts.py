@@ -39,6 +39,7 @@ def normalize(text):
 
 def main():
     outdir = sys.argv[1] if len(sys.argv) > 1 else HERE
+    os.makedirs(outdir, exist_ok=True)
     for name, start, stop in EXCERPTS:
         out = subprocess.run(
             ["objdump", "-d", "--start-address=" + start,
