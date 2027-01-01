@@ -58,7 +58,7 @@ if "--archives" in sys.argv:
         ("log-0.4.35", "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"),
         ("log4rs-1.3.0", "0816135ae15bd0391cf284eab37e6e3ee0a6ee63d2ceeb659862bd8d0a984ca6"),
     ]:
-        path = next(Path.home().glob(".cargo/registry/cache/*/"+crate+".crate"))
+        path = next(sorted(Path.home().glob(".cargo/registry/cache/*/"+crate+".crate")))
         data = path.read_bytes()
         assert sha(data) == checksum
         with tarfile.open(fileobj=io.BytesIO(data)) as ar:
