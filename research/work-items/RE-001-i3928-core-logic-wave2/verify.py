@@ -411,7 +411,7 @@ def write_packet(cargo_target_dir: Path) -> None:
         },
         "records": records,
     }
-    (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    (PACKET_DIR / "records.json").write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Wrote bodies.bin ({len(bodies_bytes)} B) and records.json ({len(records)} FDEs)")
 
 
