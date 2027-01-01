@@ -427,7 +427,7 @@ def build_and_verify(write_outputs: bool) -> dict:
     }
 
     bodies_bytes = bytes(bodies)
-    records_text = json.dumps(payload, indent=2) + "\n"
+    records_text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
 
     lines = [
         f"target_sha256: {NODE115_SHA256}",
