@@ -136,7 +136,7 @@ def main():
         # The path's address is the only value read from #115; check() compares the text there with the compiled path.
         rows['location']['relocations'] = [{'offset': 0, 'kind': 8, 'width': 8, 'addend': image.pointer[LOCATION]}]
         if '--write' in sys.argv:
-            path.write_text(json.dumps(rows, indent=1) + '\n')
+            path.write_text(json.dumps(rows, indent=1, sort_keys=True) + '\n')
             (HERE / 'compiled.bin').write_bytes(bytes.fromhex(rows['location']['raw']))
         require(json.loads(path.read_text()) == rows, 'rebuilt items differ from records.json')
         print('rebuilt items equal records.json')
