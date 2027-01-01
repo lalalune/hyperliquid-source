@@ -119,6 +119,8 @@ def scan(sites, target):
 
 def qwords(data, target):
     """File offsets holding target as an 8-byte-aligned qword."""
+    if not 0 <= target < 1 << 64:
+        raise ValueError("target out of qword range")
     needle = struct.pack("<Q", target)
     found = []
     pos = data.find(needle)
