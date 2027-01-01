@@ -83,6 +83,8 @@ def get_text_section(elf: bytes) -> tuple[int, int, int]:
         end = elf.index(b"\0", str_off + sh_name)
         if elf[str_off + sh_name : end] == b".text":
             _ty, _fl, va, foff, sz = struct.unpack_from("<IQQQQ", elf, off + 4)
+            if foff + sz > len(elf):
+                raise RuntimeError(f".text section outside file: offset {foff} size {sz} file {len(elf)}")
             return va, foff, sz
     raise RuntimeError(".text section not found")
 
