@@ -170,7 +170,7 @@ def run_negative_controls(target_bytes: bytes, doc: dict, bodies: bytes):
         controls['NC5_corrupted_target_digest_rejected'] = True
 
     # NC6: corrupted rodata anchor in 0x44d27a0 must raise ValueError
-    bad_doc = json.loads(json.dumps(doc))
+    bad_doc = json.loads(json.dumps(doc, sort_keys=True))
     bad_doc['records'][0]['rodata_anchors'][0]['field'] = 'eth_id_to_deposit_voteX'
     try:
         verify_records(target_bytes, bad_doc, bodies)
@@ -249,7 +249,7 @@ def main():
         'vendored_bytes': doc['summary']['vendored_bytes'],
         'negative_controls': controls,
         'rebuilt': bool(args.rebuild),
-    }, indent=2))
+    }, indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
