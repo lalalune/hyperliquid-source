@@ -41,7 +41,7 @@ def build(tmp):
     subprocess.run(["cargo", "+1.95.0", "rustc", "-q", "-j4", "--offline", "--locked", "--release",
                     "--lib", "--target-dir", str(tmp), "--", *FLAGS], check=True, cwd=HERE, env=env)
     objects = {}
-    for path in (tmp / "release/deps").glob("bridge_deposit_step-*.rcgu.o"):
+    for path in sorted((tmp / "release/deps").glob("bridge_deposit_step-*.rcgu.o")):
         raw = path.read_bytes()
         secs, data = sections(raw), tables(raw)
         syms = list(struct.iter_unpack("<IBBHQQ", data[".symtab"]))
