@@ -60,7 +60,7 @@ class ActionErrorDescribeTests(unittest.TestCase):
             self.assertTrue(t["relocation_qualified"])
             self.assertTrue(t["jump_table_equal"])
             self.assertFalse(t["credited"])
-        shards = [json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "research/byte-windows").glob("*.json")]
+        shards = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "research/byte-windows").glob("*.json"))]
         for t in self.rec["twins"]:
             va = int(t["start"], 16)
             self.assertFalse(any(w["start"] <= va < w["end"] and w.get("target") == "node115" and "RE-015-node115-action-error-describe" in w["source"]["path"]
