@@ -166,7 +166,7 @@ def compare(result):
 if __name__=='__main__':
  if not __debug__: raise SystemExit('run with Python assertions enabled')
  assert not sys.argv[1:];result=check()
- (ROOT/'work/assets-filter-next-fresh.json').write_text(json.dumps(result,indent=2)+'\n')
+ (ROOT/'work/assets-filter-next-fresh.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
  compare(result)
  print(f'PASS: target digest/FDE/CFG; {len(result["semantic_corruption_rejections"])} operand corruption rejections; direct caller chain; existing 548-byte fallback source equality; two fresh identical Rust objects; 9 tests, including 6144 sequence/split cases.')
  print('UNMATCHED candidate:',json.dumps(result['comparison'],sort_keys=True))
