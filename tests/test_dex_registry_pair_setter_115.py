@@ -40,7 +40,7 @@ class PairSetter(unittest.TestCase):
                          [(w["start"], w["end"]) for w in stored if w["start"] not in superseded])
         self.assertEqual({w["start"]: w.get("dependency") for w in rows},
                          {0x234d370: "rust-alloc", 0x5b97860: "rust-alloc"})
-        reg = [w for f in (ROOT / "research/byte-windows").glob("*.json")
+        reg = [w for f in sorted((ROOT / "research/byte-windows").glob("*.json"))
                for w in json.loads(f.read_text())["windows"] if w.get("target") == "node115"]
         for start in superseded:
             hits = [w for w in reg if w["start"] == start]
