@@ -1,5 +1,9 @@
 #!/bin/bash
 set -eu
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 template=research/work-items/RE-002-node115-alloc-ring-row-units/probe.rs
 source=src/node115-base/src/l1_map.rs
 root=$1
