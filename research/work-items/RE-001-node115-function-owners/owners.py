@@ -573,7 +573,7 @@ def tables(rules, out, score, miss):
         'moves': dict(sorted(collections.Counter(r[6] for r in moves).items())),
         'type_basis': dict(sorted(collections.Counter(t['basis'] for t in rules.types.values()).items())),
     }
-    files['summary.json'] = json.dumps(summary, indent=1) + '\n'
+    files['summary.json'] = json.dumps(summary, indent=1, sort_keys=True) + '\n'
     return files, summary
 
 
@@ -613,7 +613,7 @@ def main():
             (PACKET / (name + '.gz')).write_bytes(gzip.compress(text.encode(), 9, mtime=0))
         else:
             (PACKET / name).write_text(text)
-    print(json.dumps(summary, indent=1))
+    print(json.dumps(summary, indent=1, sort_keys=True))
 
 
 if __name__ == '__main__':
