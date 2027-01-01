@@ -89,7 +89,7 @@ doc = {"target_sha256": SHA, "rustc": run("rustc", "-V").strip(),
                 "CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=true, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1, "
                 "chrono path dependency src/node115-base/vendor/chrono-0.4.38",
        "records": records}
-text_doc = json.dumps(doc, indent=1) + "\n"
+text_doc = json.dumps(doc, indent=1, sort_keys=True) + "\n"
 if "--write" in sys.argv:
     (HERE / "bodies.bin").write_bytes(bodies)
     (HERE / "windows.json").write_text(text_doc)
