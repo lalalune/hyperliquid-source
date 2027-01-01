@@ -139,7 +139,7 @@ def run(root):
                bytes_total=sum(r['end']-r['start'] for r in rows),
                raw_equal_bytes=sum(r['raw_equal_bytes'] for r in rows),
                unique_bodies=1, windows=rows)
-    return {'bodies.bin': fn[1], 'census.json': (json.dumps(doc, indent=2)+'\n').encode()}
+    return {'bodies.bin': fn[1], 'census.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()}
 
 
 if __name__ == '__main__':
