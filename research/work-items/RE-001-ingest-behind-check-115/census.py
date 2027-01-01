@@ -93,7 +93,7 @@ def main():
         }
         for name in TARGETS
     }
-    print(json.dumps(summary, indent=2))
+    print(json.dumps(summary, indent=2, sort_keys=True))
     return summary
 
 
