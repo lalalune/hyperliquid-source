@@ -804,6 +804,8 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--historical-node', type=Path)
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     data = TARGET.read_bytes()
     output = render(data)  # authenticate and validate everything before writing
     if args.historical_node is not None:
