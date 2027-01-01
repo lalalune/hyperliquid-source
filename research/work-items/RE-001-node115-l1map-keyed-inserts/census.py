@@ -348,7 +348,7 @@ def main():
         print('two builds agree', cfg, row['raw_equal'], '/', len(code), 'raw')
     assert set(MATCHES) == {r['start'] for row in rows for r in [row, *row['helpers']]
                             if r['status'] == 'relocation-qualified'}
-    doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2)+'\n'
+    doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2, sort_keys=True)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
