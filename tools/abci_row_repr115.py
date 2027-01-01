@@ -466,6 +466,8 @@ def _exact_tsv(headers, rows):
 
 
 def _exact_json_value(value, active=()):
+    if active is not None and type(active) is not bool:
+        raise TypeError('flag field is not an exact bool')
     # Containers on the current path are tracked, so a cyclic
     # exact dict/list refuses with ValueError instead of
     # recursing until RecursionError; a shared acyclic
