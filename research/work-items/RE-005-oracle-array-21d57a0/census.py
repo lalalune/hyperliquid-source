@@ -239,6 +239,6 @@ if __name__ == "__main__":
         assert (blob, doc) == collect(b)
         if args.write:
             body.write_bytes(blob)
-            meta.write_text(json.dumps(doc, indent=1)+"\n")
+            meta.write_text(json.dumps(doc, indent=1, sort_keys=True)+"\n")
         assert (blob, doc) == (body.read_bytes(), json.loads(meta.read_text()))
     verify(body.read_bytes(), json.loads(meta.read_text()))
