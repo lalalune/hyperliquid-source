@@ -65,7 +65,9 @@ def resolve(pc):
 
 def fallback(rec):
     cur = resolve(rec.get('prior_candidate'))
-    while cur:
+    seen = set()
+    while cur and id(cur) not in seen:
+        seen.add(id(cur))
         if method(cur['source']) == 'unplaced':
             return cur
         cur = resolve(cur.get('prior_candidate'))
