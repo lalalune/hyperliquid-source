@@ -97,7 +97,7 @@ def main():
     r = subprocess.run([sys.executable, '-B', str(HERE / 'join.py'), '--check'], capture_output=True, text=True)
     print(r.stdout.strip())
     check(r.returncode == 0, 'join.json')
-    print(json.dumps(json.loads((HERE / 'join.json').read_text())['summary']))
+    print(json.dumps(json.loads((HERE / 'join.json').read_text())['summary'], sort_keys=True))
     return bool(FAIL)
 
 
