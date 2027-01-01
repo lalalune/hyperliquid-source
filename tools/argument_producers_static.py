@@ -3671,9 +3671,9 @@ def _e8_sites_in(rows, target):
 def _fmt_memcpy(entry):
     a, d, s, n = entry
     return {'site': _hx(a),
-            'dst': _hx(d) if isinstance(d, int) else d,
-            'src': _hx(s) if isinstance(s, int) else s,
-            'size': _hx(n) if isinstance(n, int) else n}
+            'dst': _hx(d) if (isinstance(d, int) and not isinstance(d, bool)) else d,
+            'src': _hx(s) if (isinstance(s, int) and not isinstance(s, bool)) else s,
+            'size': _hx(n) if (isinstance(n, int) and not isinstance(n, bool)) else n}
 
 
 def _fmt_stores(stores):
