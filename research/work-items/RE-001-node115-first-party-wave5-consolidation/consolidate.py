@@ -287,7 +287,7 @@ def generate():
         },
         'records': records,
     }
-    (HERE / 'census.json').write_text(json.dumps(out, indent=1) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
     print(f"CONSOLIDATED: {len(records)} windows, {len(blob):,} B across {len(by_comp)} components from {len(packet_stats)} peer packets!")
     for k, v in out['summary']['by_component'].items():
         print(f"  {k:16s}: {v['windows']:4d} w | {v['bytes']:7,d} B | raw={v['raw_equal_windows']}")
