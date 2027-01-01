@@ -16,7 +16,7 @@ C.HERE = HERE
 def objects(objdir, crate):
     """Every post-ThinLTO ELF object of the harness binary (library and binary units; bitcode is skipped)."""
     paths = [Path(p) for d in str(objdir).split(",") for p in sorted(glob.glob(f"{d}/*.rcgu.o"))]
-    return [p for p in paths if p.read_bytes()[:4] == b"\x7fELF"]
+    return [p for p in paths if p.is_file() and p.read_bytes()[:4] == b"\x7fELF"]
 
 
 def attribution(symbol, plan, text):
