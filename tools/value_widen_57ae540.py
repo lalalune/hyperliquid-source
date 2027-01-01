@@ -80,6 +80,8 @@ _MASK64 = (1 << 64) - 1
 
 def _residue(value, out_tag):
     """rax after `mov al, out_tag` on a fully loaded rax."""
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     return ((value & ~0xFF) | out_tag) & _MASK64
 
 
