@@ -132,8 +132,8 @@ def main():
     controls.append({'resume_redirect':'0x5a61052','detected':True})
     result={'cases':raw,'controls':controls,'visited':list(map(hex,sorted(visited)))}
     if record:
-        (P/'inputs.json').write_text(json.dumps(inputs,indent=2)+'\n')
-        (P/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+        (P/'inputs.json').write_text(json.dumps(inputs,indent=2, sort_keys=True)+'\n')
+        (P/'results.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else: assert result==json.loads((P/'results.json').read_text())
     print(f'{len(cases)} sequences, {len(actual)} polls; Rust O0/O3 and target agree; {len(controls)} controls detected')
     print('Target ELF read only; encode, inner poll, drop and deallocation are explicit hooks; parent + gate instructions interpreted')
