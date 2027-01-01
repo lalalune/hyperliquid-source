@@ -275,7 +275,7 @@ def main(left,right):
         evidence=evidence,relocations=dict(path=evidence,pointer=['records',1,'relocations']))
     doc = dict(target=dict(path='artifacts/node/115/hl-node',sha256=v.TARGET),windows=[window],
                calls=incoming,records=records,controls=edges,objects=list(map(v.digest,objs)))
-    for name,data in [('windows.json',(json.dumps(doc,indent=1)+'\n').encode()),
+    for name,data in [('windows.json',(json.dumps(doc,indent=1, sort_keys=True)+'\n').encode()),
                       ('bodies.bin',bytes.fromhex(rec['body']))]:
         f = HERE/name
         if '--write' in sys.argv:
