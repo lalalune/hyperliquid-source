@@ -63,7 +63,7 @@ def main() -> None:
         hits = []
         for ln in relocs.splitlines():
             f = ln.split()
-            if len(f) >= 4 and f[-1] == f"{target:x}":
+            if len(f) >= 4 and f[2] == "R_X86_64_RELATIVE" and f[-1] == f"{target:x}":
                 try:
                     hits.append((int(f[0], 16), int(f[-1], 16)))
                 except ValueError:
