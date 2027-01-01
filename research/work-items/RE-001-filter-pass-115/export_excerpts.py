@@ -20,15 +20,18 @@ WINDOWS = {
 
 def main():
     outdir = os.path.join(HERE, "excerpts")
-    os.makedirs(outdir, exist_ok=True)
+    outputs = []
     for name, (start, stop) in WINDOWS.items():
         proc = subprocess.run(
             ["objdump", "-d",
              "--start-address=%#x" % start, "--stop-address=%#x" % stop,
              "work/hl-node-115.bin"],
             capture_output=True, text=True, check=True)
+        outputs.append((name, proc.stdout))
+    os.makedirs(outdir, exist_ok=True)
+    for name, text in outputs:
         with open(os.path.join(outdir, name), "w") as f:
-            f.write(proc.stdout)
+            f.write(text)
         print("wrote", name)
 
 
