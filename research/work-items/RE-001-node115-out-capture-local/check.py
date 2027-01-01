@@ -153,7 +153,7 @@ def main():
     assert len({r["target_body_sha256"] for r in records}) == 2
     assert [i for i, (a,b) in enumerate(zip(*[r["bindings"] for r in records], strict=True))
             if a != b] == [5,9,11,17,19,20,22]
-    files = {ev:(json.dumps(dict(target_sha256=arc.SHA,windows=records),indent=2)+"\n").encode(),
+    files = {ev:(json.dumps(dict(target_sha256=arc.SHA,windows=records),indent=2, sort_keys=True)+"\n").encode(),
              binary:code}
     for path, blob in files.items():
         if "--write" in sys.argv:
