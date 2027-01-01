@@ -146,6 +146,7 @@ for pc, reg in [(0x47762eb, "rax"), (0x4776350, "rcx")]:
 
 
 def recover(span):
+    check(span >= 0 and span % 48 == 0, "span is not a whole number of 48-byte strides")
     return ((span >> 4)*inverse) % (1 << 64)
 
 
