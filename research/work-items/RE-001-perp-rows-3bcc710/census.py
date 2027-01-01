@@ -78,6 +78,8 @@ def inspect(folder, frames, read):
 
 def build_delta(records, bodies_sha, census_sha):
     row, = records
+    if row["end"] - ROOT != 295:
+        raise ValueError('perp-rows record length ' + str(row["end"] - ROOT) + ' != 295')
     src, doc = str(HERE/"bodies.bin"), str(HERE/"census.json")
     w = dict(id=WINDOW_PREFIX+"3bcc710", target="node115", component="foundation",
              label="L1Map::from_iter, 40-byte perp asset rows from a mapped range",
