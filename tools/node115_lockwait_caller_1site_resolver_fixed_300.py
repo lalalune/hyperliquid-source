@@ -1,3 +1,22 @@
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import bisect
 import glob
 import hashlib
@@ -119,7 +138,7 @@ def strict_lines(text):
 
 
 def addr_of(line):
-    return int(line.split(":", 1)[0].strip(), 16)
+    return _strict_int_base16(line.split(":", 1)[0].strip())
 
 
 def mnemonic_of(line):
@@ -196,7 +215,7 @@ def parse_int(v):
     if type(v) is int and v >= 0:
         return v
     if type(v) is str and re.fullmatch(r"0x[0-9a-fA-F]+", v):
-        return int(v, 16)
+        return _strict_int_base16(v)
     raise ValueError("range bound requires exact int or 0x hex str")
 
 
@@ -213,7 +232,7 @@ def parse_range(v):
             r"(?:\s*\(([0-9]+) bytes\))?\s*", v)
         if not m:
             raise ValueError("range requires exact 0x lo..hi hex str")
-        lo, hi = int(m.group(1), 16), int(m.group(2), 16)
+        lo, hi = _strict_int_base16(m.group(1)), _strict_int_base16(m.group(2))
         if m.group(3) is not None and int(m.group(3)) != hi - lo:
             raise ValueError("range byte annotation mismatch")
     elif type(v) is list and len(v) == 2:
@@ -609,7 +628,7 @@ def main():
     for l in calls:
         m = re.search(r"\tcall\s+([0-9a-f]+)", l)
         if m:
-            t = int(m.group(1), 16)
+            t = _strict_int_base16(m.group(1))
             tgt[t] = tgt.get(t, 0) + 1
     indirect = [l for l in calls
                 if re.search(r"\tcall\s+\*", l)]
@@ -721,7 +740,7 @@ def main():
 
     def jump_target(line):
         m = re.search(r"\s([0-9a-f]{6,})\s*<", line)
-        return int(m.group(1), 16) if m else None
+        return _strict_int_base16(m.group(1)) if m else None
 
     outside = []
     for l in jmps:
@@ -1001,7 +1020,7 @@ def main():
     # fall through except noreturn PLT calls; ret is terminal).
     def call_target(line):
         m = re.search(r"\tcall\s+([0-9a-f]+)", line)
-        return int(m.group(1), 16) if m else None
+        return _strict_int_base16(m.group(1)) if m else None
 
     NORETURN = {0x63F0D70}
     succ = {}
