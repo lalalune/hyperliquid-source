@@ -136,7 +136,7 @@ def main():
     a, rec = compare(src, repeat, target)
     binary, ev = HERE / "body.bin", HERE / "windows.json"
     result = dict(target_sha256=arc.SHA, windows=[rec])
-    files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: a}
+    files = {ev: (json.dumps(result, indent=2, sort_keys=True)+"\n").encode(), binary: a}
     row = dict(id="node115-foundation-out-capture-5a4e800",
                label="out_recver ordered capture teardown, layout witness",
                component="foundation", dependency="rust-core", target="node115",
