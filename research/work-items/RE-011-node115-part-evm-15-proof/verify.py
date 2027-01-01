@@ -26,8 +26,8 @@ def sha(data):
 
 
 def compiled(folder):
-    obj, = (folder / "release/deps").glob(
-        "node115_l1_block_number_precompile.node115_l1_block_number_precompile.*-cgu.0.rcgu.o")
+    obj, = sorted((folder / "release/deps").glob(
+        "node115_l1_block_number_precompile.node115_l1_block_number_precompile.*-cgu.0.rcgu.o"))
     elf = ELFFile(io.BytesIO(obj.read_bytes()))
     section = elf.get_section_by_name
     text, = [s.name for s in elf.iter_sections()
