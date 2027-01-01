@@ -159,7 +159,7 @@ def main():
         doc['windows'] = measure(node, body, doc)
         if args.write:
             archive.write_bytes(body)
-            path.write_text(json.dumps(doc, indent=2)+'\n')
+            path.write_text(json.dumps(doc, indent=2, sort_keys=True)+'\n')
         require(doc == json.loads(path.read_text()) and archive.read_bytes() == body, 'build drift')
     else:
         doc = json.loads(path.read_text())
