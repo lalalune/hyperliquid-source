@@ -187,7 +187,7 @@ def build_and_extract(target_dir: Path) -> tuple[bytes, list[dict]]:
 
     objs = [
         Path(p)
-        for p in glob.glob(str(target_dir / "release/deps/foundation_wave2_app-*.rcgu.o"))
+        for p in sorted(glob.glob(str(target_dir / "release/deps/foundation_wave2_app-*.rcgu.o")))
         if ".foundation_wave2_app." in p and not p.endswith(".rcgu.o.rcgu.o")
     ]
     if not objs:
