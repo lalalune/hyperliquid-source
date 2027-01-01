@@ -215,7 +215,7 @@ def main():
         need((P / 'verification.json').read_text() == text, 'verification.json drift')
     print(json.dumps({'rows': len(rows), 'debug': result['debug']['test_results'],
                       'release': result['release']['test_results'],
-                      'mutants': {k: len(v['failing_rows']) for k, v in result['compiled_mutants'].items()}}))
+                      'mutants': {k: len(v['failing_rows']) for k, v in result['compiled_mutants'].items()}}, sort_keys=True))
 
 
 if __name__ == '__main__':
