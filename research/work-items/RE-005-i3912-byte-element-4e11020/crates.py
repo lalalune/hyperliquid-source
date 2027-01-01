@@ -23,7 +23,7 @@ CRATES = {
 
 
 def tree(folder):
-    files = {p.relative_to(folder).as_posix(): sha256(p.read_bytes()).hexdigest() for p in (folder / 'src').rglob('*') if p.is_file()}
+    files = {p.relative_to(folder).as_posix(): sha256(p.read_bytes()).hexdigest() for p in sorted((folder / 'src').rglob('*')) if p.is_file()}
     return sha256(''.join(f'{d}  {name}\n' for name, d in sorted(files.items())).encode()).hexdigest()
 
 
