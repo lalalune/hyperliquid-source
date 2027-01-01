@@ -44,7 +44,7 @@ class ConstantsCguOrder115(unittest.TestCase):
         self.assertEqual(self.rec["positional"]["harness_fdes_in_region"], 40)
 
     def test_positional_swap_is_rejected(self):
-        rec = json.loads(json.dumps(self.rec))
+        rec = json.loads(json.dumps(self.rec, sort_keys=True))
         rows = rec["positional"]["rows"]
         rows[3]["our_va"], rows[4]["our_va"] = rows[4]["our_va"], rows[3]["our_va"]
         with self.assertRaises(AssertionError):
@@ -64,14 +64,14 @@ class ConstantsCguOrder115(unittest.TestCase):
         self.assertTrue(sym["0x17782e0"] < sym["0x17783e0"] < sym["0x1778590"])
 
     def test_swapped_symbols_are_rejected(self):
-        rec = json.loads(json.dumps(self.rec))
+        rec = json.loads(json.dumps(self.rec, sort_keys=True))
         rows = rec["rows"]
         rows[1]["our_symbol"], rows[2]["our_symbol"] = rows[2]["our_symbol"], rows[1]["our_symbol"]
         with self.assertRaises(AssertionError):
             self.v.check_committed(rec)
 
     def test_foreign_node_address_is_rejected(self):
-        rec = json.loads(json.dumps(self.rec))
+        rec = json.loads(json.dumps(self.rec, sort_keys=True))
         rec["rows"][0]["node_va"] = "0x1772f84"
         with self.assertRaises(AssertionError):
             self.v.check_committed(rec)
