@@ -316,7 +316,7 @@ def compare(t, target, frames, path):
         rows.append(row)
     doc = dict(target_sha256=c.SHA, windows_total=len(rows), bytes_total=len(pool), task_slots=SLOTS,
                raw_equal_bytes=sum(r['raw_equal_bytes'] for r in rows), windows=rows)
-    return pool, json.dumps(doc, indent=2).encode()+b'\n'
+    return pool, json.dumps(doc, indent=2, sort_keys=True).encode()+b'\n'
 
 
 def main():
