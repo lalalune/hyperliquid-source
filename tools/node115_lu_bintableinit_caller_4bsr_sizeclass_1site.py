@@ -7,6 +7,25 @@ site-block shape, slot compares, canary, jump closure, rel32 targets, rela
 counts, raw-e8 tiers, disjointness over every exhibit range, slug uniqueness,
 MANIFEST.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import bisect
 import glob
 import hashlib
@@ -269,7 +288,7 @@ def _insn_line(line):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % line)
-    addr = _va(int(addr_text, 16), "instruction address")
+    addr = _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % line)
     return addr, mnemonic, operands or ""
@@ -380,7 +399,7 @@ def strict_lines(text):
             continue
         cont = _CONT_RE.match(line)
         if cont:
-            addr = _va(int(cont.group(1), 16), "continuation address")
+            addr = _va(_strict_int_base16(cont.group(1)), "continuation address")
             if addr <= last_addr:
                 raise ValueError("objdump addresses are not increasing")
             last_addr = addr
@@ -411,7 +430,7 @@ def parse_int(v):
     if type(v) is int:
         return _int(v, "recorded int", 0, _U64)
     if type(v) is str and _HEX_RE.match(v):
-        return _int(int(v, 16), "recorded int", 0, _U64)
+        return _int(_strict_int_base16(v), "recorded int", 0, _U64)
     raise ValueError("not an exact recorded int: %r" % (v,))
 
 
@@ -420,7 +439,7 @@ def parse_range(v):
         m = _RANGE_RE.match(v)
         if not m:
             raise ValueError("not an exact recorded range: %r" % (v,))
-        lo, hi = _range_pair(int(m.group(1), 16), int(m.group(2), 16))
+        lo, hi = _range_pair(_strict_int_base16(m.group(1)), _strict_int_base16(m.group(2)))
         if m.group(3) is not None and int(m.group(3)) != hi - lo:
             raise ValueError("range byte annotation mismatch: %r" % (v,))
         return (lo, hi)
@@ -740,7 +759,7 @@ def main(argv=()):
         for l in lines:
             m = re.search(r"\tcall\s+([0-9a-f]+)", l)
             if m:
-                out.append((addr_of(l), int(m.group(1), 16)))
+                out.append((addr_of(l), _strict_int_base16(m.group(1))))
         return out
 
     ct = call_targets(calls)
@@ -783,7 +802,7 @@ def main(argv=()):
     for l in lines:
         m = re.search(r"\t(jmp|je|jne|ja|jae|jb|jbe|jge|jl|jle|jg|jo|jno|js|jns|jp|jnp)\s+([0-9a-f]+)", l)
         if m:
-            jmps.append((addr_of(l), int(m.group(2), 16)))
+            jmps.append((addr_of(l), _strict_int_base16(m.group(2))))
     check("jump lines 43", len(jmps) == 43, str(len(jmps)))
     outside = [(a, t) for a, t in jmps
                if not (START <= t < END)]
