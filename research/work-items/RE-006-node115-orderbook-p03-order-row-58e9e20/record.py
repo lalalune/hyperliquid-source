@@ -166,7 +166,7 @@ def audit(out, write):
                             source_length=SIZE, source_body_sha256=sha(raw), codegen_units=CGU, stats=stats, relocations=rows, unwind=unwind))
         blob += raw
         print(hex(start), 'raw', stats['raw_equal_bytes'], '/', SIZE, 'fields', len(rows), 'placed', SIZE, '/', SIZE)
-        print('  unwind', json.dumps(unwind))
+        print('  unwind', json.dumps(unwind, sort_keys=True))
         print('  rejected', SIZE - len(mask), 'byte mutations and', len(rows), 'shifted destinations')
     controls = {}
     for key, (cgu, edits) in CONTROLS.items():
@@ -176,7 +176,7 @@ def audit(out, write):
             check(found[n][2].data() != blob[SIZE * list(ROWS).index(n):][:SIZE], 'control equals ' + key)
         print('(negative)', key, 'lengths', [v['length'] for v in controls[key].values()])
     result = dict(target_sha256=old.SHA, toolchain='rustc 1.95.0', records=records, controls=controls)
-    for name, data in (('bodies.bin', blob), ('compiled.json', (json.dumps(result, indent=1) + '\n').encode())):
+    for name, data in (('bodies.bin', blob), ('compiled.json', (json.dumps(result, indent=1, sort_keys=True) + '\n').encode())):
         if write:
             (HERE / name).write_bytes(data)
         check((HERE / name).read_bytes() == data, 'drift in ' + name)
