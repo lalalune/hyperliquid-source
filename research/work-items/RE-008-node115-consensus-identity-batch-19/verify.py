@@ -94,7 +94,7 @@ def build():
                        check=True, cwd=tmp, stderr=subprocess.DEVNULL)
         deps = "target/release/deps"
         tokio, = (tmp / deps).glob("libtokio-*.rlib")
-        for source in (HERE / "source").iterdir():
+        for source in sorted((HERE / "source").iterdir()):
             shutil.copy(source, tmp)
         for steps in BUILDS.values():
             for args in steps:
