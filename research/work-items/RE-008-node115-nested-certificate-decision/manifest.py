@@ -17,6 +17,10 @@ import hashlib
 import os
 import sys
 
+
+def _raise_walk_error(error):
+    raise error
+
 PACKET = "research/work-items/RE-008-node115-nested-certificate-decision"
 CRATE = "src/node115-nested-certificate-decision"
 
@@ -24,7 +28,7 @@ CRATE = "src/node115-nested-certificate-decision"
 def covered(root):
     paths = []
     for base in (PACKET, CRATE):
-        for d, dirs, files in os.walk(os.path.join(root, base)):
+        for d, dirs, files in os.walk(os.path.join(root, base), onerror=_raise_walk_error):
             dirs[:] = sorted(x for x in dirs if x != "target")
             for f in sorted(files):
                 rel = os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/")
