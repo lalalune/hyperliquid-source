@@ -146,6 +146,8 @@ def compiler_shard(path, packet):
 
 def as_registered(rows, packet):
     """Registry rows, with those that `packet` once registered as it left them."""
+    if rows is not None and type(rows) is not list:
+        raise TypeError('record is not a list of rows')
     prefix = f'research/work-items/{packet}/'
     result = []
     for row in rows:
