@@ -199,6 +199,12 @@ def _range_num(x):
     raise ValueError("range bound requires exact int or hex str")
 
 
+def _checked_range(start, end):
+    if start < 0 or end < start:
+        raise ValueError("range bounds must satisfy 0 <= start <= end")
+    return (start, end)
+
+
 def collect_ranges(obj, out):
     if isinstance(obj, dict):
         for k, v in obj.items():
@@ -213,12 +219,12 @@ def collect_ranges(obj, out):
                     if "range" in e:
                         r = e["range"]
                         if isinstance(r, list):
-                            out.append((_range_num(r[0]), _range_num(r[1])))
+                            out.append(_checked_range(_range_num(r[0]), _range_num(r[1])))
                         else:
                             a, b = r.split("..")
-                            out.append((int(a, 16), int(b, 16)))
+                            out.append(_checked_range(int(a, 16), int(b, 16)))
                     elif "start" in e and "end" in e:
-                        out.append((_range_num(e["start"]),
+                        out.append(_checked_range(_range_num(e["start"]),
                                     _range_num(e["end"])))
             else:
                 collect_ranges(v, out)
