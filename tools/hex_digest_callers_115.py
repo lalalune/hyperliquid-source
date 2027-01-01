@@ -58,6 +58,8 @@ MASK64 = (1 << 64) - 1
 
 
 def _exact_va(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Site/function addresses are qwords in the image: a bool/float
     # spelling hash- or slice-aliases a real address, a negative or
     # past-qword value wraps the window slice to unrelated bytes,
