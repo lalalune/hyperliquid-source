@@ -7,6 +7,21 @@ identity, exhibit bytes + strict mnemonic counts, objdump regeneration
 .rela.dyn leaf-handler slots, single-pass E8/E9 direct-entry census,
 disjointness against all prior packets, and MANIFEST hashes.
 """
+
+
+def _strict_expanduser(path):
+    """Expand a leading ~, refusing a path expanduser leaves unexpanded.
+
+    os.path.expanduser silently returns the path unchanged when HOME is
+    unset or the named user is unknown, so a literal "~" component is
+    then joined/globbed as a relative directory named "~" and the home
+    tree is silently never searched.
+    """
+    expanded = os.path.expanduser(path)
+    if expanded.startswith("~"):
+        raise ValueError("home path was not expanded: %r" % (path,))
+    return expanded
+
 import hashlib
 import json
 import os
@@ -218,7 +233,7 @@ def main():
     roots = [os.path.join(ROOT, "research", "work-items")]
     for wt in ("hl-wt-calls255-115", "hl-wt-calls256-115",
                "hl-wt-calls257-115", "hl-wt-calls258-115"):
-        roots.append(os.path.join(os.path.expanduser("~"), "workspace",
+        roots.append(os.path.join(_strict_expanduser("~"), "workspace",
                                   wt, "research", "work-items"))
     seen_slugs = set()
     others = []
