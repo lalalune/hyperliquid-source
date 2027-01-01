@@ -148,7 +148,7 @@ def rebuild(write):
         rec.update(built_bytes=len(mine), source_body_sha256=SHA(mine), relocations=relocs,
                    **{k: v for k, v in reloc_compare(mine, target, relocs).items()
                       if k not in ("raw_difference_offsets",)})
-        (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+        (HERE / "records.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     rec = json.loads((HERE / "records.json").read_text())["records"][0]
     # The link address of the rebuild moves when other linked code changes, so only the
     # relocation fields (displacements of the linked rebuild) may differ from bodies.bin.
