@@ -77,7 +77,7 @@ def main(argv):
             if r['state'] not in ('equal body', 'equal data'):
                 print('   ', hex(r['offset']), r['state'], hex(r['target']), r['symbol'])
     (HERE / 'functions.bin').write_bytes(blob)
-    (HERE / 'functions.json').write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+    (HERE / 'functions.json').write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
 
 
 if __name__ == '__main__':
