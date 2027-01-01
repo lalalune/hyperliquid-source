@@ -248,6 +248,6 @@ if __name__ == '__main__':
     linked = check(doc)
     if args.write:
         assert args.build
-        path.write_text(json.dumps(doc, separators=(',', ':')) + '\n')
+        path.write_text(json.dumps(doc, separators=(',', ':'), sort_keys=True) + '\n')
         (P / 'placed.bin').write_bytes(linked)
     assert json.loads(path.read_text()) == doc and (P / 'placed.bin').read_bytes() == linked
