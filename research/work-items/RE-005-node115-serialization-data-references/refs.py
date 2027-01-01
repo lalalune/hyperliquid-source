@@ -70,7 +70,7 @@ def describe(va, name):
     raw = read(va, 48)
     text = raw.split(b"\0")[0]
     if len(text) >= 4 and all(32 <= c < 127 for c in text):
-        return "text " + json.dumps(text.decode())
+        return "text " + json.dumps(text.decode(), sort_keys=True)
     return "raw " + raw[:24].hex()
 
 
