@@ -414,7 +414,7 @@ class LoaderEvidenceTests(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in first.iterdir()),
                              sorted(p.name for p in second.iterdir()))
             self.assertEqual(len(list(first.iterdir())), 16)
-            for path in first.iterdir():
+            for path in sorted(first.iterdir()):
                 self.assertEqual(path.read_bytes(), (second / path.name).read_bytes())
             with (first / 'edges.tsv').open(newline='', encoding='utf-8') as handle:
                 self.assertEqual(len(list(csv.DictReader(handle, delimiter='\t'))), 122)
