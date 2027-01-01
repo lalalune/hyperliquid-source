@@ -151,7 +151,7 @@ def compile_fields(out):
                         "--manifest-path", project / "Cargo.toml", "--target-dir", out / "target"],
                        env=dict(os.environ, RUSTFLAGS="-Csave-temps --cap-lints=allow"), check=True)
         funcs = {}
-        for obj in (out / "target" / triple / "release/deps").glob("app-*.app.*.rcgu.o"):
+        for obj in sorted((out / "target" / triple / "release/deps").glob("app-*.app.*.rcgu.o")):
             funcs.update(extract(obj, "serialize_field"))
         yield {k: v for k, v in funcs.items() if len(v[0]) == 95 and "rmp_serde" in k}
 
