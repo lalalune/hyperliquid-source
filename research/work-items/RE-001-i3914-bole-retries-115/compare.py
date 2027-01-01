@@ -25,7 +25,7 @@ class Probe:
         return va - ENTRY
 
     def __init__(self, target, *, maximum=None):
-        record = json.loads((HERE / "relocations.json").read_text())
+        record = json.loads((HERE / "relocations.json").read_text(encoding="utf-8"))
         require(record["target"] == SHA and len(record["fields"]) == 55, "object binding")
         self.blob = bytearray((HERE / "attempts.bin").read_bytes())
         self.tree, self.deque = ENTRY + 5686, ENTRY + 5832
