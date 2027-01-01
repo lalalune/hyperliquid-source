@@ -7,7 +7,7 @@ import sys
 
 os.chdir(sys.argv[1])
 root = subprocess.check_output(['rustc', '+1.95.0', '--print', 'sysroot'], text=True)
-lib, = (Path(root.strip()) / 'lib').glob('libLLVM.so.*')
+lib, = sorted((Path(root.strip()) / 'lib').glob('libLLVM.so.*'))
 llvm = c.CDLL(str(lib))
 ptr = c.c_void_p
 for name in ('CreateTargetMachine', 'CreatePassBuilderOptions', 'GetFirstFunction',
@@ -25,7 +25,7 @@ machine = ptr(llvm.LLVMCreateTargetMachine(target, triple, b'x86-64', b'', 3, 2,
 
 
 def read(unit):
-    path, = Path().glob(f'probe.probe.*-cgu.{unit}.rcgu.thin-lto-after-pm.bc')
+    path, = sorted(Path().glob(f'probe.probe.*-cgu.{unit}.rcgu.thin-lto-after-pm.bc'))
     buf, module = ptr(), ptr()
     if (llvm.LLVMCreateMemoryBufferWithContentsOfFile(bytes(path), c.byref(buf), None)
             or llvm.LLVMParseBitcode2(buf, c.byref(module))):
