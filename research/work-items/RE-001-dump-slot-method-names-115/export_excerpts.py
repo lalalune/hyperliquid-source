@@ -72,6 +72,8 @@ EXCERPTS = [
 
 def main():
     for name, start, stop in EXCERPTS:
+        if start >= stop:
+            raise ValueError("inverted excerpt window for " + name)
         out = subprocess.run(
             ["objdump", "-d", f"--start-address={start:#x}",
              f"--stop-address={stop:#x}", BIN],
