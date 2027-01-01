@@ -65,7 +65,7 @@ def validate(code, body, rows):
     require(len(code) == len(body) == SIZE and len(rows) == len(FIELDS), "extent or field count")
     for row, (kind, function, slot, role) in zip(rows, FIELDS):
         off = row["offset"]
-        require((row["kind"], row["addend"]) == (kind, -4) and any(r in row["symbol"] for r in role.split("|")), "field")
+        require((row["kind"], row["addend"]) == (kind, -4) and any(r and r in row["symbol"] for r in role.split("|")), "field")
         require(body[off:off + 4] == bytes(4), "placed operand")
         require(START + off + 4 + struct.unpack_from("<i", code, off)[0] == (slot or function), "destination")
     result = compare(body, code, rows)
