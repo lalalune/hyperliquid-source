@@ -57,7 +57,7 @@ def main():
             qwords.append(hit)
             index = hit + 1
         relative = [line for line in relocations.splitlines()
-                    if ("%x" % target) in line and "RELATIVE" in line]
+                    if re.search(r"\b%x\b" % target, line) and "RELATIVE" in line]
         calls = sorted(found[target]["call"])
         print("leaf %#x: direct calls: %s"
               % (target, ["%#x" % site for site in calls]))
