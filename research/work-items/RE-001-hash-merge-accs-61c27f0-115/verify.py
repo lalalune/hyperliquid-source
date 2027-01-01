@@ -139,7 +139,7 @@ def check_relocations():
         capture_output=True, text=True, check=True, cwd=ROOT).stdout
     for target in EXPECTED_CALLS:
         for line in text.splitlines():
-            check(not (("%x" % target) in line and "RELATIVE" in line),
+            check(not (re.search(r"(?<![0-9a-f])%x(?![0-9a-f])" % target, line) and "RELATIVE" in line),
                   "no RELATIVE record for %#x" % target)
     stored = (PACKET / "relocations.txt").read_text()
     check("no R_X86_64_RELATIVE record carries it as" in stored,
