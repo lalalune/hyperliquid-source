@@ -170,5 +170,5 @@ def capture(tag, out, paths, windows, raw=()):
                 if a in raw:
                     kept[n] = [body.hex(), sorted([off - f[4], k, o.syms[q][0] or o.secs[o.syms[q][3]][0], add] for off, k, q, add in o.rela(f[3]) if f[4] <= off < f[4] + f[5])]
     Path(out).mkdir(parents=True, exist_ok=True)
-    (Path(out) / (tag + ".json.gz")).write_bytes(gzip.compress(json.dumps({"tag": tag, "objects": len(objs), "nodes": b.nodes, "raw": {str(n): v for n, v in kept.items()}, "hits": {str(a): v for a, v in sorted(hits.items())}}, separators=(",", ":")).encode(), 6))
+    (Path(out) / (tag + ".json.gz")).write_bytes(gzip.compress(json.dumps({"tag": tag, "objects": len(objs), "nodes": b.nodes, "raw": {str(n): v for n, v in kept.items()}, "hits": {str(a): v for a, v in sorted(hits.items())}}, separators=(",", ":"), sort_keys=True).encode(), 6))
     print("capture %s: %d objects, %d windows, %d functions" % (tag, len(objs), len(hits), len(b.nodes)), flush=True)
