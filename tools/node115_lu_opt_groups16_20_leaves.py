@@ -7,6 +7,21 @@ location: tools/ -> parent.parent). HL266_BINARY overrides the binary path
 (used by the temp-copy test). HL266_PRIOR_ROOTS (colon-separated) overrides
 the prior-record roots used by the disjointness check.
 """
+
+
+def _strict_expanduser(path):
+    """Expand a leading ~, refusing a path expanduser leaves unexpanded.
+
+    os.path.expanduser silently returns the path unchanged when HOME is
+    unset or the named user is unknown, so a literal "~" component is
+    then joined/globbed as a relative directory named "~" and the home
+    tree is silently never searched.
+    """
+    expanded = os.path.expanduser(path)
+    if expanded.startswith("~"):
+        raise ValueError("home path was not expanded: %r" % (path,))
+    return expanded
+
 import glob
 import hashlib
 import json
@@ -419,7 +434,7 @@ def main():
         roots = prior_roots.split(":")
     else:
         roots = [os.path.join(ROOT, "research", "work-items")]
-        roots += glob.glob(os.path.join(os.path.expanduser("~"), "workspace",
+        roots += glob.glob(os.path.join(_strict_expanduser("~"), "workspace",
                                         "hl-wt-calls*", "research", "work-items"))
     priors = []
     ndirs = 0
