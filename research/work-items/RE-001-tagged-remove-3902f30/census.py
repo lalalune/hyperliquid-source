@@ -106,9 +106,12 @@ def build_delta(records, bodies_sha, census_sha):
 def check_imports(image):
     elf = ELFFile(io.BytesIO(image.data))
     table = elf.get_section_by_name(".rela.dyn")
-    found = {r["r_offset"]: elf.get_section(table["sh_link"]).get_symbol(r["r_info_sym"]).name
-             for r in table.iter_relocations() if r["r_offset"] in (MOVE, COPY)
-             and r["r_info_type"] == 6 and not r["r_addend"]}
+    found = {}
+    for r in table.iter_relocations():
+        if r["r_offset"] in (MOVE, COPY) and r["r_info_type"] == 6 and not r["r_addend"]:
+            if r["r_offset"] in found:
+                raise ValueError('duplicate GOT relocation at %#x' % r["r_offset"])
+            found[r["r_offset"]] = elf.get_section(table["sh_link"]).get_symbol(r["r_info_sym"]).name
     require(found == {MOVE: "memmove", COPY: "memcpy"}, "bulk imports")
 
 
