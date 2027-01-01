@@ -202,7 +202,7 @@ if __name__ == "__main__":
     print("node #115", SHA)
     src, row = inspect(t, frames, args.dirs[0])
     assert inspect(t, frames, args.dirs[1]) == (src, row)
-    doc = json.dumps(dict(target_sha256=SHA, records=[row]), indent=2).encode()+b"\n"
+    doc = json.dumps(dict(target_sha256=SHA, records=[row]), indent=2, sort_keys=True).encode()+b"\n"
     for name, raw in (("bodies.bin", src), ("census.json", doc)):
         if args.write:
             (HERE/name).write_bytes(raw)
