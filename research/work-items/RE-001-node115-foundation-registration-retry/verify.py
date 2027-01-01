@@ -228,7 +228,7 @@ if __name__ == '__main__':
     funcs, syms = objects(args.out)
     result, source = verify(image, funcs, syms)
     controls(image, funcs, syms, result)
-    for fn, contents in [('records.json', json.dumps(result, indent=2)+'\n'),
+    for fn, contents in [('records.json', json.dumps(result, indent=2, sort_keys=True)+'\n'),
                          ('rebuilt.hex', source.hex()+'\n')]:
         path = HERE / fn
         if args.save:
