@@ -162,7 +162,7 @@ def main():
     print("caller", hex(PARENT), image.frame(PARENT)["sites"])
     print("slice", hex(SLICE), image.frame(SLICE)["sites"])
     print("rejected mode at 232 and", swaps, "callee permutations")
-    for path, data in (("placed.bin", linked), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for path, data in (("placed.bin", linked), ("records.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if sys.argv[1:] == ["--write"]:
             (HERE / path).write_bytes(data)
         require((HERE / path).read_bytes() == data, path)
