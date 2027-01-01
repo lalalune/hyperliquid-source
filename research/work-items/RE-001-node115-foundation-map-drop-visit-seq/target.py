@@ -78,4 +78,4 @@ class Target:
                     for at in self.leas(fn):
                         out |= self.expected(at)
             self.known[start] = out
-        return self.known[start]
+        return set(self.known[start])
