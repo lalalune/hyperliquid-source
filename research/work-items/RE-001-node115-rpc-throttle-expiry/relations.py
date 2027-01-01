@@ -14,7 +14,9 @@ def operands(data):
       'flat_first_compare':ins(0x24c207a).mnemonic,'flat_rest_compare':ins(0x24c238d).mnemonic,
       'flat_first_flag':ins(0x24c20dd).operands[-1].imm,'flat_rest_flag':ins(0x24c23b4).operands[-1].imm}
 
-def signed32(x):return x if x<1<<31 else x-(1<<32)
+def signed32(x):
+    x&=0xffffffff
+    return x if x<1<<31 else x-(1<<32)
 
 def expired(now,deadline,o):
     if now[0]!=deadline[0]:
