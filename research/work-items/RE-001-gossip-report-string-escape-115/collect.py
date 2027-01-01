@@ -54,7 +54,9 @@ def imports(im):
    require(info&0xffffffff==6 and 0<index<syms['size']//24,'invalid import binding')
    so=syms['offset']+index*24;name=struct.unpack_from('<I',im.b,so)[0]
    require(name<strings['size'],'symbol name outside strings');start=strings['offset']+name;end=im.b.find(b'\0',start,strings['offset']+strings['size']);require(end>=0,'unterminated import')
-   actual=im.b[start:end].decode();require(actual==IMPORTS[a],'changed import '+hex(a))
+   try:actual=im.b[start:end].decode()
+   except UnicodeDecodeError:require(False,'non-utf8 import name '+hex(a))
+   require(actual==IMPORTS[a],'changed import '+hex(a))
    found[a]={'slot':hex(a),'name':actual,'info':info,'symbol_index':index,'weak':im.b[so+4]>>4==2,'symbol_file_offset':hex(so),'symbol_bytes':im.b[so:so+24].hex(),'rela_file_offset':hex(o),'rela_bytes':im.b[o:o+24].hex()}
  require(set(found)==set(IMPORTS),'missing imported writer');return list(found.values())
 
