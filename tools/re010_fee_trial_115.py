@@ -1422,7 +1422,7 @@ def read_packet(directory):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--out', type=Path)
     group.add_argument('--check', type=Path)
