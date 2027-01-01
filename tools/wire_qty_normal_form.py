@@ -218,6 +218,8 @@ def divisible_ten(x,inverse,bound):
 
 
 def _exact_domain(n,label='normal-form'):
+    if label is not None and type(label) is not str:
+        raise TypeError('field is not the exact type its default declares')
     # The raw RSI value is an exact unsigned low-63-bit integer:
     # bool/float spellings hash-compare inside the domain (True
     # returned (True, 8), 10.0 returned (1.0, 7)) and an int
