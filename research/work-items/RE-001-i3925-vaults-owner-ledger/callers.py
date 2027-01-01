@@ -3,6 +3,16 @@ Scans every rel32 in .text, confirms by decoding the containing FDE, follows REL
 import bisect, glob, json, struct, sys, os, pickle
 from pathlib import Path
 import numpy as np, capstone
+
+def _strict_object_pairs_263_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 ROOT=Path(__file__).resolve().parents[3]
 B=(ROOT/"artifacts/node/115/hl-node").read_bytes()
 def sections():
@@ -32,7 +42,7 @@ def windows():
     if _W is None:
         _W=[]
         for p in [ROOT/"research/byte-windows.json"]+sorted((ROOT/"research/byte-windows").glob("*.json")):
-            _W+= [w for w in json.load(open(p)).get("windows",[]) if w.get("target")=="node115"]
+            _W+= [w for w in json.load(open(p), object_pairs_hook=_strict_object_pairs_263_2304).get("windows",[]) if w.get("target")=="node115"]
         _W.sort(key=lambda w:w["start"])
     return _W
 _WS=None
