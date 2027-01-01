@@ -24,6 +24,17 @@ EXPECTED_RELOCS = {
 }
 
 
+def scan_candidates(seg, base, target):
+    out = []
+    for i in range(len(seg) - 4):
+        op = seg[i]
+        if op in (0xE8, 0xE9):
+            rel = struct.unpack_from("<i", seg, i + 1)[0]
+            if base + i + 5 + rel == target:
+                out.append((base + i, op))
+    return out
+
+
 def main() -> None:
     data = open(BIN, "rb").read()
     ok = True
@@ -31,12 +42,7 @@ def main() -> None:
         cands = []
         for off, base, size in EXEC:
             seg = data[off:off + size]
-            for i in range(len(seg) - 5):
-                op = seg[i]
-                if op in (0xE8, 0xE9):
-                    rel = struct.unpack_from("<i", seg, i + 1)[0]
-                    if base + i + 5 + rel == target:
-                        cands.append((base + i, op))
+            cands.extend(scan_candidates(seg, base, target))
         confirmed = []
         for va, op in cands:
             out = subprocess.run(
