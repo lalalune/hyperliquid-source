@@ -367,7 +367,7 @@ def generate(deps_dirs):
         'windows': windows,
         'records': records,
     }
-    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
+    (HERE / 'windows.json').write_text(json.dumps(doc, indent=1, sort_keys=True) + '\n')
     print(f'GENERATED {len(windows)} windows / {total} B ({raw} B raw-equal), '
           f'{len(index)} unique bodies ({len(buf)} B), rejected_fp_loc={rejected_fp}, by_harness={dict(by_harness)}')
 
