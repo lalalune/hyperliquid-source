@@ -262,7 +262,7 @@ def main():
             off += size
         (HERE / "bodies.bin").write_bytes(blob)
         (HERE / "records.json").write_text(json.dumps({"packet": REL, "target_sha256": TARGET_SHA256,
-                                                       "records": recs}, indent=1) + "\n")
+                                                       "records": recs}, indent=1, sort_keys=True) + "\n")
     doc = json.loads((HERE / "records.json").read_text())
     blob = (HERE / "bodies.bin").read_bytes()
     total = 0
