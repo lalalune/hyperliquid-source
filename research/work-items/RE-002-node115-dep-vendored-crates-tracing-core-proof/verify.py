@@ -11,6 +11,16 @@ import capstone as cs
 import elftools
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     sys.exit("assertions required")
 packet = Path(__file__).resolve().parent
@@ -63,7 +73,7 @@ base = report["st_value"]
 code = read(src, base, report["st_size"])
 assert len(code) == 351
 print("probe", report.name, hex(base), sha(code), code.hex())
-rows = {w["start"]: w for w in json.load(open("research/catalogue/byte-coverage.json"))["windows"]}
+rows = {w["start"]: w for w in json.load(open("research/catalogue/byte-coverage.json"), object_pairs_hook=_strict_object_pairs_262_2234)["windows"]}
 assert start not in rows
 for a in (0x2e6fce0, 0x2f1dd80, 0x2f1ea20, 0x5d00090, 0x5cffdc0,
           0x5d000d0, 0x5d004c0, 0x1680bd0, 0x1680500):
