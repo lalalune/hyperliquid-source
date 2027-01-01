@@ -187,7 +187,10 @@ def frame_ranges():
         capture_output=True, text=True, check=True).stdout
     ranges = []
     for match in re.finditer(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", text):
-        ranges.append((int(match.group(1), 16), int(match.group(2), 16)))
+        start, end = int(match.group(1), 16), int(match.group(2), 16)
+        if end <= start:
+            fail('reversed FDE range %#x..%#x' % (start, end))
+        ranges.append((start, end))
     return ranges
 
 
