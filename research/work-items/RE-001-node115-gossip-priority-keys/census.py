@@ -146,6 +146,7 @@ def build_delta(records, bodies_sha, census_sha):
     r, = records
     code, evidence = str(HERE / "bodies.bin"), str(HERE / "census.json")
     require(bodies_sha == r["source_body_sha256"] == r["target_body_sha256"], "hash")
+    require(r["start"] == 0x1839920, "window start")
     row = dict(id=WINDOW_PREFIX + "1839920", label="Gossip priority MessagePack byte-key visitor (0x1839920)",
                component="node-runtime", target="node115", start=r["start"], end=r["end"],
                target_body_sha256=bodies_sha, evidence=evidence,
