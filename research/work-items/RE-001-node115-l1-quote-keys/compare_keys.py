@@ -141,7 +141,7 @@ def main():
         controls[key] = c
     save('bodies.bin',bytes.fromhex(r['source_hex']))
     save('census.json',(json.dumps(dict(sha256=own.SHA,records=[r],helpers=helpers,controls=controls),
-                                   indent=2)+'\n').encode())
+                                   indent=2, sort_keys=True)+'\n').encode())
 
 
 if __name__=='__main__':
