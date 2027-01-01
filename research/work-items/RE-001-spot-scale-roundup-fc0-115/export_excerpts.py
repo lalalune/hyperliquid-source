@@ -42,6 +42,8 @@ def main():
             if line.startswith("Disassembly of section"):
                 lines = lines[i:]
                 break
+        else:
+            raise ValueError("objdump output missing Disassembly header: %s" % name)
         (HERE / name).write_text("".join(lines))
         print("wrote %s (%#x..%#x)" % (name, start, stop))
 
