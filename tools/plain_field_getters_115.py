@@ -32,6 +32,8 @@ MASK64 = (1 << 64) - 1
 
 
 def _exact(value, name="field"):
+    if name is not None and type(name) is not str:
+        raise TypeError('field is not the exact type its default declares')
     if type(value) is not int:
         # Static refusal: formatting the rejected value with %r
         # invoked its __repr__, so a raising repr replaced this
