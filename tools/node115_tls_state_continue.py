@@ -244,7 +244,7 @@ def main():
         else:
             ok(f"{name}: hex bytes match binary")
         odt = open(os.path.join(pkt, name + ".objdump.txt"),
-                   "r", errors="replace").read()
+                   "r", errors="strict").read()
         sc = strict_count(odt)
         if sc != ex["strict"]:
             fail(f"{name}: strict count {sc} != {ex['strict']}")
