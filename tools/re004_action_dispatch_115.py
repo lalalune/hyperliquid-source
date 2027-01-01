@@ -17,6 +17,19 @@ The interpreter below (ELF/FDE views, decoder, Memory, Machine) only reads ELF b
     python3 tools/re004_action_dispatch_115.py --out research/work-items/RE-004-action-dispatch-115
 """
 
+
+def _strict_ljust(value, width, fill=b" "):
+    """Pad value to exactly width, refusing over-width values.
+
+    bytes.ljust pads short values but returns a value already
+    longer than width unchanged, so a fixed-width field silently
+    overflows and shifts every following field in the layout.
+    """
+    if len(value) > width:
+        raise ValueError("value exceeds fixed field width")
+    return value.ljust(width, fill)
+
+
 import bisect
 import hashlib
 import math
@@ -2008,7 +2021,7 @@ def build_heap(case):
     mem = Mem(heap)
     mem.put(CTX, bytes(0x1400))
     mem.put(CTX + 0xB8, case["limit"].to_bytes(8, "little"))
-    mem.put(STR, case["string"].ljust(0x200, b"\x00"))
+    mem.put(STR, _strict_ljust(case["string"], 0x200, b"\x00"))
     mem.put(ACT, case["action"])
     mem.put(REC, case["record"])
     uni = case.get("universe")
