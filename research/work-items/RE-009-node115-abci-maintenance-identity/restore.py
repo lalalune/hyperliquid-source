@@ -19,7 +19,7 @@ def build(out):
     cmd = ["rustc", "+1.95.0", "--edition=2024", "-Copt-level=3", "-Coverflow-checks=yes",
            "-Ccodegen-units=1", "-Clto=off", "-L", f"dependency={deps}"]
     for lib in ("tikv_jemallocator", "anyhow"):
-        path, = deps.glob(f"lib{lib}-*.rlib")
+        path, = sorted(deps.glob(f"lib{lib}-*.rlib"))
         cmd.extend(["--extern", f"{lib}={path}"])
     bridge = out / "libstate_boundary.rlib"
     subprocess.run([*cmd, "--crate-type=rlib", "--crate-name", "bridge", "-Cembed-bitcode=yes",
@@ -34,7 +34,7 @@ def build(out):
             src.write_text(code.replace("let height = req.height;\n    let dir = req.dir;",
                                         "let Candidate { dir, height } = req;"))
             require(code != src.read_text(), "negative control")
-        for obj in dest.glob("boundary.boundary.*.rcgu.o"):
+        for obj in sorted(dest.glob("boundary.boundary.*.rcgu.o")):
             obj.unlink()
         subprocess.run([*cmd, "--extern", f"bridge={bridge}", "--crate-name", "boundary", src,
                         "-Csave-temps", "--out-dir", dest, "-Clto=thin"], cwd=ROOT, check=True)
