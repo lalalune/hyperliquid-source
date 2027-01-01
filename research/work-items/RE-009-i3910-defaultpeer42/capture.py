@@ -67,7 +67,7 @@ def linked(raw,obj,defs):
 
 
 def capture(folder,record):
-    files=[next((folder/'obj').glob('*.'+key+'-*.o')) for key in ('uses','revm_bytecode')]
+    files=[next(sorted((folder/'obj').glob('*.'+key+'-*.o'))) for key in ('uses','revm_bytecode')]
     uses,defs=[p.read_bytes()for p in files]
     for filename,blob in zip(('uses.bin','compiler.bin'),(uses,defs)):
         check((HERE/filename).read_bytes()==blob,'changed object '+filename)
