@@ -111,7 +111,7 @@ def analyze(blob):
     tables = models(obj)
     children = verify_children(t)
     with LEDGER.open() as f:
-        rows = [row for row in csv.DictReader(f, delimiter="\t") if row["size"] == "6"
+        rows = [row for row in csv.DictReader(f, delimiter="\t", strict=True) if row["size"] == "6"
                 and not row["same_neighbour_attribution_inference"]
                 and 0x3d05200 <= int(row["start_va"], 16) < 0x508dce0
                 and int(row["start_va"], 16) not in (0x474ab60, 0x4ece870)]  # anyhow Debug
@@ -211,7 +211,7 @@ def clock(objects, doc):
     t = Target()
     image = unwind.Image(t.b, unwind.TARGET_NAMES)
     with LEDGER.open() as f:
-        row, = (row for row in csv.reader(f, delimiter="\t") if row[0] == hex(CLOCK))
+        row, = (row for row in csv.reader(f, delimiter="\t", strict=True) if row[0] == hex(CLOCK))
     require(row[1:4] == [hex(CLOCK+298), "298", "0x306038"] and not row[-1], "clock residual")
     require(image.fdes[CLOCK]["lsda"] == 0x306038, "LSDA VA")
     slots = sorted(p for p, v in t.rela.items() if v == (8, 0, CLOCK))
