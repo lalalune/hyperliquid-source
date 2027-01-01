@@ -645,7 +645,7 @@ def write_evidence():
             "relocs": compiled["relocs"],
         },
     }
-    EVIDENCE_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    EVIDENCE_PATH.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Wrote {BODY_HEX_PATH.name} and {EVIDENCE_PATH.name}")
 
 
