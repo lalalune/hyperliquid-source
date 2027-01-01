@@ -147,7 +147,7 @@ def tag2(mode, index, flag_a, payload, rate, flag_c, scaled_v, length, row_kind,
         return 0, 0
     res = scaled_v if flag_c & 1 else 0
     if index != 1:
-        if index >= length:
+        if index < 0 or index >= length:
             raise Panic("none")
         if not (row_kind == 4 and row_name == HYPE):
             return min(res, CAP16), 0
