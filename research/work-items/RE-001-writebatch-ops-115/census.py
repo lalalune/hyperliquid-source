@@ -175,6 +175,10 @@ def relative_addends():
         typ = m.group(3)
         addend = m.group(4)
         if typ == "RELATIVE" and addend is not None:
+            # A second record for the same slot silently replaced
+            # the first, hiding a conflicting addend.
+            if off in out:
+                raise ValueError("duplicate RELATIVE offset %#x" % off)
             out[off] = int(addend, 16)
     return out
 
