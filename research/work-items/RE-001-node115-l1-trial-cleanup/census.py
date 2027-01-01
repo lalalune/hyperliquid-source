@@ -23,7 +23,7 @@ def build_delta(records,bodies_sha,census_sha):
     cases = [(0x30673b0,0x3068fcf,'UserFeeState','vendored-crates'),
              (0x31d8560,0x31d99bc,'FeeTrial','vendored-crates')]
     for i,((a,b,ty,owner),r) in enumerate(zip(cases,records,strict=True)):
-        if not (r['start']==a and r['end']==b and r['relocation_qualified'] and ty in r['symbol'] and 'any_inner' in r['symbol']):
+        if not (r['start']==a and r['end']==b and r['relocation_qualified'] and ty in r['symbol'] and '::any_inner' in r['symbol']):
             raise ValueError(ty)
         rows.append(dict(id=WINDOW_PREFIX+f'{a:x}',component='fees',dependency=owner,
             target='node115',start=a,end=b,target_body_sha256=r['target_body_sha256'],
