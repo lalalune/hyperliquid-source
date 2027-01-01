@@ -73,29 +73,29 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 
 | Module | Code matched | Functions matched | Known code |
 | --- | ---: | ---: | ---: |
-| [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
-| [Storage and snapshots](docs/COMPONENTS.md#storage) | **100%** | 130 of 130 | 112 KB |
-| [Network transport](docs/COMPONENTS.md#transport) | **100%** | 238 of 238 | 149 KB |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **100%** | 262 of 262 | 387 KB |
-| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
-| [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
-| [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 6,246 of 6,262 | 9,665 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **98%** | 6,515 of 6,543 | 4,918 KB |
-| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 753 of 762 | 841 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,012 of 1,029 | 1,180 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **91%** | 2,358 of 2,368 | 1,184 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **90%** | 745 of 748 | 1,367 KB |
-| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **90%** | 193 of 196 | 306 KB |
+| [Serialization fork](docs/COMPONENTS.md#serialization-fork) | **100%** | 192 of 192 | 101 KB |
+| [Storage and snapshots](docs/COMPONENTS.md#storage-and-snapshots) | **100%** | 130 of 130 | 112 KB |
+| [Network transport](docs/COMPONENTS.md#network-transport) | **100%** | 238 of 238 | 149 KB |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults-and-subaccounts) | **100%** | 262 of 262 | 387 KB |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge-and-withdrawals) | **100%** | 388 of 388 | 487 KB |
+| [Global configuration](docs/COMPONENTS.md#global-configuration) | **100%** | 58 of 58 | 47 KB |
+| [Fees and volume](docs/COMPONENTS.md#fees-and-volume) | **99%** | 486 of 488 | 736 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire-and-signing) | **98%** | 6,246 of 6,262 | 9,665 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation-utilities) | **98%** | 6,515 of 6,543 | 4,918 KB |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#remaining-l1-state-helpers) | **95%** | 856 of 864 | 1,577 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch-and-handlers) | **94%** | 753 of 762 | 841 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets-and-fixed-point-quantities) | **94%** | 1,012 of 1,029 | 1,180 KB |
+| [Block execution and state](docs/COMPONENTS.md#block-execution-and-state) | **91%** | 2,358 of 2,368 | 1,184 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking-and-validator-lifecycle) | **90%** | 745 of 748 | 1,367 KB |
+| [EVM JSON-RPC](docs/COMPONENTS.md#evm-json-rpc) | **90%** | 193 of 196 | 306 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **88%** | 667 of 684 | 451 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 915 of 954 | 1,128 KB |
-| [HyperEVM execution](docs/COMPONENTS.md#evm) | **86%** | 616 of 641 | 1,252 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#clearinghouses-and-risk) | **87%** | 915 of 954 | 1,128 KB |
+| [HyperEVM execution](docs/COMPONENTS.md#hyperevm-execution) | **86%** | 616 of 641 | 1,252 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **84%** | 599 of 634 | 900 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **83%** | 1,687 of 1,743 | 2,691 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **67%** | 1,181 of 1,321 | 3,326 KB |
+| [Order books and matching](docs/COMPONENTS.md#order-books-and-matching) | **83%** | 1,687 of 1,743 | 2,691 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange-orchestration) | **67%** | 1,181 of 1,321 | 3,326 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **60%** | 759 of 788 | 628 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **57%** | 872 of 933 | 1,236 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime-and-gossip) | **57%** | 872 of 933 | 1,236 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
@@ -105,7 +105,7 @@ See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and by
 
 ### Foundation on Linux node #115
 
-[Foundation](docs/COMPONENTS.md#foundation) has passed **3 of 4 gates**.
+[Foundation](docs/COMPONENTS.md#foundation-utilities) has passed **3 of 4 gates**.
 The [provisional list](research/work-items/RE-001-node115-foundation-binary-inventory/)
 has 5,247 functions. After placement, 5,240 match #115, including the
 [borrowed-row map](research/work-items/RE-002-i11364-unwind-sweep-foundation-ref-rows/)
@@ -306,7 +306,7 @@ and independent review.
 
 ### Storage on Linux node #115
 
-[Storage](docs/COMPONENTS.md#storage) has passed **3 of 4 gates**. The [comparison](research/work-items/RE-009-i3910-storage-integration/) matches all 114,795 bytes of 142 first-party functions and all 150,685 bytes of 457 dependency functions after placement, without masking. The identity gate stays open. Three dependency destinations still have unresolved address fields, and some indirect calls and data references remain unverified.
+[Storage](docs/COMPONENTS.md#storage-and-snapshots) has passed **3 of 4 gates**. The [comparison](research/work-items/RE-009-i3910-storage-integration/) matches all 114,795 bytes of 142 first-party functions and all 150,685 bytes of 457 dependency functions after placement, without masking. The identity gate stays open. Three dependency destinations still have unresolved address fields, and some indirect calls and data references remain unverified.
 
 The [Linux tests](research/work-items/RE-009-i3910-native-join/) restored a named EVM checkpoint from a local stream and checked that refusing a block leaves state unchanged. The [offline SST reader](research/work-items/RE-009-i3910-sstlookup45/) matched the reference results and read offsets for 2,798 single-table queries. These tests use local fixtures. Restoring a complete checkpoint from the live network remains unverified.
 
@@ -329,10 +329,10 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | --- | --- | --- |
 | Foundation utilities | [Current #115 evidence](#foundation-on-linux-node-115) and [provisional function list](research/work-items/RE-001-node115-foundation-binary-inventory/) | `node115-base` time, guards, short strings and addresses |
 | Serialization fork | All 192 functions in its declared scope, 103 byte-equal | `bincode-fork` for the node's own record formats, not #115's |
-| [Storage and snapshots](docs/COMPONENTS.md#storage) | 142 of 142 first-party functions match after placement | Local checkpoints, RocksDB archive writes and [offline SST lookups](research/work-items/RE-009-i3910-sstlookup45/) |
+| [Storage and snapshots](docs/COMPONENTS.md#storage-and-snapshots) | 142 of 142 first-party functions match after placement | Local checkpoints, RocksDB archive writes and [offline SST lookups](research/work-items/RE-009-i3910-sstlookup45/) |
 | Network transport | 240 functions; 5 core async TCP polls not yet aligned | LZ4 checkpoints and loopback sync only |
 | Consensus | 45% of known code; 474 candidate functions have no owner | Signer recovery only; no consensus protocol runs |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | [872 of 901 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [2 of 2,392 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Four methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime-and-gossip) | [872 of 901 functions in the runtime inventory match after placement](research/work-items/RE-012-node115-node-runtime-function-inventory/). [2 of 2,392 direct targets have no window](research/work-items/RE-012-node115-node-runtime-call-target-closure/). [All 125 inventoried trait tables match the data in #115](research/work-items/RE-012-node115-node-runtime-vtable-closure/). Four methods still lack function windows. Identity remains open. | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
 | Block execution and state | 2,156 functions, 513 byte-equal; 635 residual extents not compared | Apply guards, LtHash and a local reduction-tree root |
 | Action wire and signing | 4,028 functions; 874 have no owner | Signed-batch decoding, signer recovery, nonce and expiry checks |
 | Action dispatch and handlers | 658 functions, 29 byte-equal; router emulation passes 1,520 of 1,520 vectors | Its own planner, not #115's 92-arm router |
@@ -340,13 +340,13 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Order books and matching | 1,185 functions, mostly serializers; core matching has no comparison window | Local order books for replay |
 | Clearinghouses and risk | 873 functions | Spot and margin checks; liquidation only in tests |
 | Assets and fixed-point quantities | 747 functions, 120 byte-equal | Asset and quantity handling |
-| [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates. [Local block replay](research/work-items/RE-004-i3913-node-fees/) applies a supplied schedule, combines spot and perpetual volume and settles fee trials |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [262 functions match after placement (386,587 bytes)](research/work-items/RE-001-node115-agy-vaults-identity-closure/). The [operand audit](research/work-items/RE-001-node115-vaults-operand-content/#the-current-list-262-functions) verified 4,672 of 7,306 references by content, including all six in the [subaccount lookups](research/work-items/RE-001-node115-vaults-operand-content/records/tracker/). [Exchange owns the create and distribution handlers](research/work-items/RE-001-i3925-vaults-handler-owners/). [Seven library functions](research/work-items/RE-001-i3925-vaults-library-boundaries/) moved to Foundation. The identity gate remains open because [two helpers match multiple Rust declarations](research/work-items/RE-001-i3925-vaults-receiver-alternatives/). | [Creation and ledger events](research/work-items/RE-010-i3925-vaults-create-receivers/), subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). [Surviving trigger peers are unlinked](research/work-items/RE-010-i3925-vaults-trigger-peer/). [Cancelling a trigger preserves newer client ID mappings](research/work-items/RE-010-i3925-vaults-trigger-client/). [Equity queries value cross and isolated positions](research/work-items/RE-010-i3925-vaults-position-equity/). [Parent equity includes direct child accounts in key order](research/work-items/RE-010-i3925-vaults-parent-equity/). Local loan accounting and child netting remain open. |
-| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | [424 of 424 counted bodies and 388 of 388 first-party windows](research/work-items/RE-011-node115-agy-bridge-identity-closure/) match #115 after placement | [Signed deposit and withdrawal votes across validator changes and checkpoint restores](research/work-items/RE-011-i3917-bridge-block-epoch/), `withdraw3` |
+| [Fees and volume](docs/COMPONENTS.md#fees-and-volume) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates. [Local block replay](research/work-items/RE-004-i3913-node-fees/) applies a supplied schedule, combines spot and perpetual volume and settles fee trials |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults-and-subaccounts) | [262 functions match after placement (386,587 bytes)](research/work-items/RE-001-node115-agy-vaults-identity-closure/). The [operand audit](research/work-items/RE-001-node115-vaults-operand-content/#the-current-list-262-functions) verified 4,672 of 7,306 references by content, including all six in the [subaccount lookups](research/work-items/RE-001-node115-vaults-operand-content/records/tracker/). [Exchange owns the create and distribution handlers](research/work-items/RE-001-i3925-vaults-handler-owners/). [Seven library functions](research/work-items/RE-001-i3925-vaults-library-boundaries/) moved to Foundation. The identity gate remains open because [two helpers match multiple Rust declarations](research/work-items/RE-001-i3925-vaults-receiver-alternatives/). | [Creation and ledger events](research/work-items/RE-010-i3925-vaults-create-receivers/), subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). [Surviving trigger peers are unlinked](research/work-items/RE-010-i3925-vaults-trigger-peer/). [Cancelling a trigger preserves newer client ID mappings](research/work-items/RE-010-i3925-vaults-trigger-client/). [Equity queries value cross and isolated positions](research/work-items/RE-010-i3925-vaults-position-equity/). [Parent equity includes direct child accounts in key order](research/work-items/RE-010-i3925-vaults-parent-equity/). Local loan accounting and child netting remain open. |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge-and-withdrawals) | [424 of 424 counted bodies and 388 of 388 first-party windows](research/work-items/RE-011-node115-agy-bridge-identity-closure/) match #115 after placement | [Signed deposit and withdrawal votes across validator changes and checkpoint restores](research/work-items/RE-011-i3917-bridge-block-epoch/), `withdraw3` |
 | HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |
 | Staking and validator lifecycle | 736 functions, mostly serializers and drop code | Deposits, delegation, validator changes, epochs; no rewards or governance |
 | DEX registry | 622 functions; 117 known functions not compared | Main DEX only; HIP-3 actions don't run |
-| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | 854 first-party comparison windows, [eight owned functions still without comparisons](research/work-items/RE-001-i3914-bole-access-115/offline.log) | Chain, decimal, nonce and agent helpers, [borrow/lend access checks](research/work-items/RE-001-i3914-bole-access-115/) |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#remaining-l1-state-helpers) | 854 first-party comparison windows, [eight owned functions still without comparisons](research/work-items/RE-001-i3914-bole-access-115/offline.log) | Chain, decimal, nonce and agent helpers, [borrow/lend access checks](research/work-items/RE-001-i3914-bole-access-115/) |
 | Info API | 50% of known code | About 20 `/info` request types from local state |
 | EVM JSON-RPC | 154 functions; the core handler bodies aren't compared | Current-height code, storage, nonce and digest reads |
 | Global configuration | All 45 functions, 38 byte-equal; all four gates passed | Constants and data tables |
