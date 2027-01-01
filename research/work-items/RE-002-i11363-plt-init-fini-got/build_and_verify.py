@@ -518,7 +518,7 @@ def main() -> int:
         f"payload_bytes: {total_bytes}",
         f"payload_sha256: {payload_sha}",
         f"windows: {len(windows)}",
-        f"sections: {json.dumps(dict(sorted(by_sec.items())))}",
+        f"sections: {json.dumps(dict(sorted(by_sec.items())), sort_keys=True)}",
         f"live_rust_lld_probe: {json.dumps(probe_res, sort_keys=True)}",
         f"corruption_controls_rejected: {rejected}/5",
         "exact_match: True",
@@ -526,7 +526,7 @@ def main() -> int:
     summary_text = "\n".join(summary_lines) + "\n"
 
     if args.generate:
-        (pkt_dir / "source_shards.json").write_text(json.dumps(inputs["got_source_shards"], indent=2) + "\n")
+        (pkt_dir / "source_shards.json").write_text(json.dumps(inputs["got_source_shards"], indent=2, sort_keys=True) + "\n")
         (pkt_dir / BIN_NAME).write_bytes(payload)
         (pkt_dir / "offline.txt").write_text(summary_text)
         shard_obj = {
@@ -535,7 +535,7 @@ def main() -> int:
             "data_windows": windows,
         }
         shard_out.parent.mkdir(parents=True, exist_ok=True)
-        shard_out.write_text(json.dumps(shard_obj, indent=2) + "\n")
+        shard_out.write_text(json.dumps(shard_obj, indent=2, sort_keys=True) + "\n")
     elif args.check:
         disk_bin = (pkt_dir / BIN_NAME).read_bytes()
         require(disk_bin == payload, "checked-in plt_init_fini_got.bin does not match fresh Rust rebuild")
