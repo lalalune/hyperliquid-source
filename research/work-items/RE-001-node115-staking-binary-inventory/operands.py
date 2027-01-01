@@ -33,7 +33,7 @@ def judge(windows):
     """The audit of the five components, run on these windows only."""
     with tempfile.TemporaryDirectory() as tmp:
         cache = Path(tmp) / 'rows.json.gz'
-        cache.write_bytes(gzip.compress(json.dumps([[{**w, 'component': I.ME, 'scope': 'owned'} for w in windows], []]).encode(), 1))
+        cache.write_bytes(gzip.compress(json.dumps([[{**w, 'component': I.ME, 'scope': 'owned'} for w in windows], []]).encode(), 1, mtime=0))
         os.environ['REG_CACHE'], os.environ['CAPS'] = str(cache), str(Path(tmp) / 'none')
         sys.path.insert(0, str(AUDIT))
         import audit, records
