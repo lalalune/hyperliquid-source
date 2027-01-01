@@ -139,7 +139,7 @@ def main():
     print("Rejected 96 masked changes and 526 unmasked changes")
     result.update(target_sha256=digest(data), start=START, end=END, compiler=compiler,
                   flags=limits.FLAGS, id=ID, callers=[hex(s+0xFA7) for s, _, _ in CALLERS])
-    records = (json.dumps(result, indent=2) + "\n").encode()
+    records = (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
     registry = limits.bp.load_registry(ROOT)
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
                 and w["start"] < END and START < w["end"]]
