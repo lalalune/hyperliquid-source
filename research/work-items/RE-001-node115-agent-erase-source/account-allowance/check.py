@@ -43,7 +43,7 @@ for lanes,other,e in extra():
     assert row[0]==t.USER.hex() and row[5]==t.AGENT.hex()
     values=' '.join(f'{row[0]},{v},{other}' for v in lanes)
     entry(row,[3,values,''],e)
-    print(json.dumps([lanes,other,e]))
+    print(json.dumps([lanes,other,e], sort_keys=True))
 assert len(rows)==590
 def run(inputs):
     return subprocess.check_output(['work/agent-account'],input=raw['data'](inputs)).decode().splitlines()
@@ -56,4 +56,4 @@ for i,col,val in [(321,6,2),(576,7,''),(582,7,rows[574][7]),(589,7,rows[581][7])
     got=run([changed])[0]
     assert got!=expected[i],(i,got)
     print('changed',i,col,got)
-print(json.dumps(dict(decisions=407,writes=167,multi_map=16,bonus_checks=sum(x.startswith('bonus') for x in expected),changed=4,mismatches=0)))
+print(json.dumps(dict(decisions=407,writes=167,multi_map=16,bonus_checks=sum(x.startswith('bonus') for x in expected),changed=4,mismatches=0), sort_keys=True))
