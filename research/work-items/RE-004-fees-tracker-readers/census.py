@@ -107,7 +107,7 @@ def main():
         print(f'control {va:#x}: '
               + (f'same length, {min(diff)} other bytes differ' if diff else 'no body of this length'))
     doc = dict(target_sha256=SHA256, records=records)
-    for name, data in (('bodies.bin', blob), ('census.json', (json.dumps(doc, indent=1) + '\n').encode())):
+    for name, data in (('bodies.bin', blob), ('census.json', (json.dumps(doc, indent=1, sort_keys=True) + '\n').encode())):
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
         assert (HERE / name).read_bytes() == data, name
