@@ -91,7 +91,7 @@ def attribute():
             w["component"], w["dependency"] = o["component"], None
         print(hex(w["start"]), sorted(recs), "owner", o and (o["type"], o["component"], o["owner_class"]),
               "->", w["component"], w["dependency"])
-    path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 plain_register = base.register
@@ -113,7 +113,7 @@ def register():
         key = "0x%x" % w["start"]
         if key in plan.get("labels", dict()):
             w["label"] = plan["labels"][key] + " (" + key + ")"
-    path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
 base.occupied = occupied
