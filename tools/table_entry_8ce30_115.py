@@ -41,6 +41,8 @@ CONSUMER_SITE = 0x5D52B76
 
 
 def _field(owner, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Only an exact str key is the stored table slot: a
     # str-subclass key hash-equals the documented name, so
     # owner[name] spelled the +0x988/+0x990 pointer from a
