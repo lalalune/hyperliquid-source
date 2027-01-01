@@ -23,7 +23,7 @@ SYMBOLS = {CHANGE: "change_spec", ADDRESSES: "evm_read_precompile_addresses_set"
 
 def compile_probe(deps):
     deps = deps.resolve()
-    jemalloc, = deps.glob("libtikv_jemallocator-*.rlib")
+    jemalloc, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     version = subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip()
     check(version == V["RUSTC_VERSION"], "rustc")
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as build:
@@ -37,7 +37,7 @@ def compile_probe(deps):
         subprocess.run([str(out / "test")], check=True)
         subprocess.run(cmd + ["--crate-type=rlib", "--emit=obj", "--out-dir", build], check=True)
         functions = {}
-        for path in out.glob("*.o"):
+        for path in sorted(out.glob("*.o")):
             obj = V["Object"](path.read_bytes())
             for sym in obj.symbols:
                 if sym["type"] != 2:
