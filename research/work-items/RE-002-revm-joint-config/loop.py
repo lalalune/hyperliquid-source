@@ -8,7 +8,7 @@ from elftools.elf.elffile import ELFFile
 from joint import SHA, INIT, DIS, read, digest
 
 root = subprocess.check_output(['rustc', '+1.95.0', '--print', 'sysroot'], text=True).strip()
-lib, = Path(root, 'lib').glob('libLLVM.so.22*-rust-1.95.0-stable')
+lib, = sorted(Path(root, 'lib').glob('libLLVM.so.22*-rust-1.95.0-stable'))
 llvm = c.CDLL(str(lib))
 llvm.LLVMPrintModuleToString.restype = c.c_void_p
 
@@ -39,7 +39,7 @@ target = read(0x5beb600, 1201, '.text')
 print('0x5beb600', excerpt(target))
 for n in (15, 16):
     folder = Path('work/i22joint/abase', str(n)+'b')
-    obj, = folder.glob('*revm_precompile-*-cgu.01.rcgu.o.rcgu.o')
+    obj, = sorted(folder.glob('*revm_precompile-*-cgu.01.rcgu.o.rcgu.o'))
     last = Path('work/i16b/release/deps', obj.name)
     assert last.read_bytes() == obj.read_bytes()
     with obj.open('rb') as f:
