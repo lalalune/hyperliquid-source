@@ -704,7 +704,7 @@ def generate(binary, out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     demand(all(not p.is_symlink() for p in out.iterdir()), 'Refuse output symlinks')
-    demand({p.name for p in out.iterdir()} <= {*PACKET_FILES, 'MANIFEST.sha256'}, 'Unexpected output file')
+    demand({p.name for p in sorted(out.iterdir())} <= {*PACKET_FILES, 'MANIFEST.sha256'}, 'Unexpected output file')
     for name, payload in payloads.items():
         (out / name).write_bytes(payload)
     (out / 'MANIFEST.sha256').write_bytes(manifest_bytes(out))
