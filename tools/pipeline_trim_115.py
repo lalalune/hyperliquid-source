@@ -95,6 +95,8 @@ def trim_trailing_empty_groups(count, groups):
     index order. Only begin/end are consulted, as the native code
     reads only those two qwords.
     """
+    if groups is not None and type(groups) is not list:
+        raise TypeError('record is not a list of rows')
     count = _s32(count)
     trimmed = count
     index = _s32(count - 1)
