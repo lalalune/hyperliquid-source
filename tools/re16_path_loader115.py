@@ -27,6 +27,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_list_rows(value):
+    # list({'a': 1}) is ['a'] and list('ab') is ['a', 'b'],
+    # so a record or text spelling reads as the row list
+    # it does not hold instead of refusing like any other
+    # non-record.
+    if type(value) in (str, bytes, bytearray, dict, set, frozenset):
+        raise TypeError('record is not a list of rows')
+    return list(value)
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import re16_state_materialize115 as mat  # noqa: E402
@@ -380,7 +391,7 @@ def compare(want, got):
 
 def merge_eq(m, got):
     """Insert the traced eq rows after the matching resolve row so the trace is in program order."""
-    rows = list(got["calls"])
+    rows = _exact_list_rows(got["calls"])
     for k, row in enumerate(rows):
         if row[0] == "resolve" and m.eq_rows:
             rows.insert(k + 1, m.eq_rows[0])
