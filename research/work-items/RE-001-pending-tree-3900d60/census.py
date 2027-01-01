@@ -172,7 +172,7 @@ def main():
         raise ValueError("bad extent")
     rec["controls"] = dict(byte_flips=SIZE, extent_changes=2, prior_size=prior["symbol_size"])
     doc = dict(target_sha256=SHA, incoming=CALLERS, records=[rec])
-    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, name+" drift")
