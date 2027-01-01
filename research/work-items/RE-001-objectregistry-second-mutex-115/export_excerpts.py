@@ -61,6 +61,8 @@ WINDOWS = [
 
 def main():
     for name, start, stop in WINDOWS:
+        if int(start, 16) >= int(stop, 16):
+            raise ValueError('invalid window ' + name)
         out = subprocess.run(
             ["objdump", "-d", "--start-address=" + start,
              "--stop-address=" + stop, BIN],
