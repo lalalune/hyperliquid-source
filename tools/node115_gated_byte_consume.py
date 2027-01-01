@@ -163,6 +163,8 @@ def extract(data, authenticate=True):
 
 def model(mode, count, limit, remaining, byte=None):
     """Return (tag, counter, consumed, output byte, qword-at-output+8)."""
+    if byte is not None and type(byte) is not int:
+        raise TypeError('numeric field is not an exact integer')
     require(all(type(x) is int for x in (mode, count, limit, remaining)), 'input width')
     # Native widths: mode is the dword at [rsi] (cmp dword [rsi],1); count,
     # limit and remaining are the qwords at [rsi+0x20], [rsi+8] and [rsi+0x18].
