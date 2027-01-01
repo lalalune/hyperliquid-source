@@ -83,8 +83,12 @@ def fail(msg):
 
 
 def segments(data):
+    if len(data) < 0x38:
+        raise ValueError('truncated ELF header')
     e_phoff = struct.unpack_from("<Q", data, 0x20)[0]
     e_phentsize, e_phnum = struct.unpack_from("<HH", data, 0x36)
+    if e_phnum and (e_phentsize < 56 or e_phoff + e_phnum * e_phentsize > len(data)):
+        raise ValueError('truncated program header table')
     segs = []
     for i in range(e_phnum):
         off = e_phoff + i * e_phentsize
