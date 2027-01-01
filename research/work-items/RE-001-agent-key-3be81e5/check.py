@@ -242,7 +242,7 @@ def main():
           'equal outside', sum(r['relocation_bytes'] for r in rows)//4, 'fields')
     print(doc['rejected'], 'boundary and reference controls,',
           sum(h['rejected'] for h in doc['helpers']), 'helper mutations')
-    for name, data in [('body.bin', body), ('records.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, data in [('body.bin', body), ('records.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, 'drift ' + name)
