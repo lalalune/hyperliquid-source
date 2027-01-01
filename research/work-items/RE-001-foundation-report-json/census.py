@@ -24,6 +24,8 @@ GOT = {**v.GOT, 0x64e65a0: 0x43bd400}
 
 
 def build_delta(records, bodies_sha, census_sha):
+    if not bodies_sha or not census_sha:
+        raise ValueError('empty evidence sha')
     info, body = (str(PACKET / name) for name in ("census.json", "bodies.bin"))
     windows = []
     for i, (row, a) in enumerate(zip(records, CASES, strict=True)):
