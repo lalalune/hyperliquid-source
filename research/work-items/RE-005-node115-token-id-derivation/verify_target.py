@@ -423,17 +423,17 @@ def main():
         print('target mismatch: sha256 %s' % elf.sha256(), file=sys.stderr)
         return 1
     if args.regen_pins:
-        write_new(os.path.join(out, 'pins.json'), json.dumps(regen(elf, json.load(open(args.regen_pins))), indent=1) + '\n')
+        write_new(os.path.join(out, 'pins.json'), json.dumps(regen(elf, json.load(open(args.regen_pins))), indent=1, sort_keys=True) + '\n')
         print('wrote pins.json')
         return 0
     pins = json.load(open(args.pins))
     if args.selftest:
         report = selftest(elf, pins, out)
-        write_new(os.path.join(out, 'selftest.json'), json.dumps(report, indent=1) + '\n')
-        print(json.dumps(report['controls'], indent=1))
+        write_new(os.path.join(out, 'selftest.json'), json.dumps(report, indent=1, sort_keys=True) + '\n')
+        print(json.dumps(report['controls'], indent=1, sort_keys=True))
         return 0
     res = run_checks(elf, pins, args.elf, args.with_objdump)
-    write_new(os.path.join(out, 'verification.json'), json.dumps(res, indent=1) + '\n')
+    write_new(os.path.join(out, 'verification.json'), json.dumps(res, indent=1, sort_keys=True) + '\n')
     write_new(os.path.join(out, 'fde-table.tsv'), 'name\tstart\tend\tbytes\tsha256\n' + ''.join(
         '%s\t%s\t%s\t%d\t%s\n' % (f['name'], f['start'], f['end'], f['bytes'], f['sha256']) for f in pins['fde']))
     print('target sha256 ok; %s; %d instructions in windows; failures: %d' % (res['counts'], res['instructions'], len(res['failures'])))
