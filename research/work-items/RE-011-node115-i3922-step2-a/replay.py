@@ -67,7 +67,7 @@ def main():
             run(sys.executable, '-B', packet/'verify.py', d, d/'records.json')
             require((d/'records.json').read_bytes() == (packet/'records.json').read_bytes(),
                     'comparison records changed')
-            objects = {str(f.relative_to(d)): digest(f) for f in d.rglob('mybin.mybin.*.rcgu.o')}
+            objects = {str(f.relative_to(d)): digest(f) for f in sorted(d.rglob('mybin.mybin.*.rcgu.o'))}
             require(len(objects) == 17, 'missing compiler objects')
             if previous is not None:
                 require(objects == previous, 'compiler object drift')
@@ -75,7 +75,7 @@ def main():
             if j == 1:
                 # Keep all 17 input objects. Reclaim the temporary bitcode before
                 # compiling the local-handle control.
-                for path in d.rglob('mybin.*.bc'):
+                for path in sorted(d.rglob('mybin.*.bc')):
                     path.unlink()
                 run('bash', packet/'control.sh', d)
                 run(sys.executable, '-B', packet/'verify.py', '--control', d/'control', d/'control.json')
