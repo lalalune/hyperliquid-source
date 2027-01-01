@@ -186,7 +186,7 @@ def main():
         need(DYNAMIC.get(dest, dest) == addr, "helper edge")
     need(a[a[symbols[(2,)]][1][4]["symbol"]][0] == a[symbols[(1,)]][0], "shared insertion")
     data = dict(target="node115", sha256=elf.TARGET_SHA256, records=records)
-    for name, blob in [("bodies.bin", a[top][0]), ("records.json", (json.dumps(data, indent=2)+"\n").encode())]:
+    for name, blob in [("bodies.bin", a[top][0]), ("records.json", (json.dumps(data, indent=2, sort_keys=True)+"\n").encode())]:
         if args.write:
             (P/name).write_bytes(blob)
         need((P/name).read_bytes() == blob, name)
