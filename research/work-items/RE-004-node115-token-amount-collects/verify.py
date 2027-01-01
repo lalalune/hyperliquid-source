@@ -210,7 +210,7 @@ def main():
         for r in rows:
             print(f"  +{r['offset']:#05x} -> {r['target_destination']:#x} {r['check']}")
     doc = json.dumps(dict(node_sha256=SHA, build=' '.join(RUSTC + TARGET), records=records,
-                          inputs={f.name: sha(f.read_bytes()) for f in sorted([*(HERE / 'harness').iterdir(), ROOT / MAP], key=lambda f: f.name)}),
+                          inputs={f.name: sha(f.read_bytes()) for f in sorted([*(HERE / 'harness').iterdir(), ROOT / MAP], key=lambda f: (f.name, str(f)))}),
                      indent=1).encode() + b'\n'
     for name, data in (('bodies.bin', bytes(bodies)), ('census.json', doc)):
         if '--write' in sys.argv:
