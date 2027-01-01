@@ -23,7 +23,7 @@ def sha(data):
 
 def extract(root):
     funcs = []
-    for path in root.glob("probe.probe*.o"):
+    for path in sorted(root.glob("probe.probe*.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         syms = obj.get_section_by_name(".symtab")
         for s in syms.iter_symbols():
@@ -74,7 +74,7 @@ def inspect(mode, va, length, calls, size):
         site = decode(read(parent, pc+5-parent), parent)[-1]
         assert site.address == pc and site.mnemonic == "call" and site.operands[0].imm == va
         print("caller", hex(parent), hex(pc), site.bytes.hex())
-    sources = [{str(p.relative_to(r)): sha(p.read_bytes()) for p in (r/mode).rglob("*.rs")}
+    sources = [{str(p.relative_to(r)): sha(p.read_bytes()) for p in sorted((r/mode).rglob("*.rs"))}
                for r in roots]
     assert sources[0] == sources[1]
     print("input", sorted(sources[0].items()))
