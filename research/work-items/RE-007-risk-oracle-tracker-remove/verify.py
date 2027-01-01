@@ -191,7 +191,7 @@ def main():
     print('40-byte control', len(control), sha(control), control.hex())
     records[hex(VA)].update(control_sha256=sha(control), got=GOT,
                             data={p: d.hex() for p, d in refs.items()})
-    for file, content in [('erase.bin', remove[1]), ('records.json', (json.dumps(records, indent=2)+'\n').encode())]:
+    for file, content in [('erase.bin', remove[1]), ('records.json', (json.dumps(records, indent=2, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/file).write_bytes(content)
         require((HERE/file).read_bytes() == content, file)
