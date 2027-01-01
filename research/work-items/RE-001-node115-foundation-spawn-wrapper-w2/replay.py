@@ -181,7 +181,7 @@ doc = dict(target_sha256=SHA, rustc=run('rustc', '+1.95.0', '-V').strip(),
                          source_body_sha256=sha256(ours).hexdigest(),
                          target_body_sha256=sha256(target).hexdigest(), relocations=relocs,
                          fields=rows)])
-text = json.dumps(doc, indent=1) + '\n'
+text = json.dumps(doc, indent=1, sort_keys=True) + '\n'
 if '--write' in sys.argv:
     (HERE / 'windows.json').write_text(text)
     (HERE / 'bodies.bin').write_bytes(ours)
