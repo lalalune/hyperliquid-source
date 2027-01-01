@@ -52,7 +52,7 @@ def destination(b, pc, i):
 
 
 def extract(folder):
-    path, = folder.glob("probe.probe.*.o")
+    path, = sorted(folder.glob("probe.probe.*.o"))
     obj = ELFFile(io.BytesIO(path.read_bytes()))
     syms = obj.get_section_by_name(".symtab")
     func, = [s for s in syms.iter_symbols() if "6render17h" in s.name and s["st_size"]]
