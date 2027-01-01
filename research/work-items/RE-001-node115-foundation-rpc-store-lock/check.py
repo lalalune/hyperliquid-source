@@ -152,7 +152,7 @@ def main():
                source_kind="rustc 1.95.0 ThinLTO lock-snapshot source with opaque operation and nested drop",
                boundary_basis="Complete .text FDE with RPC caller, CFI instructions and LSDA checked",
                evidence=str(ev), relocations=dict(path=str(ev), pointer=["relocations"]))
-    files = {ev: (json.dumps(report, indent=2)+"\n").encode(), binary: code}
+    files = {ev: (json.dumps(report, indent=2, sort_keys=True)+"\n").encode(), binary: code}
     pins = {str(path): digest(value) for path, value in files.items()}
     registry = load()
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
