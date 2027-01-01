@@ -159,7 +159,7 @@ def main():
                       for w in registry.load()["windows"]), "occupied interval")
         print("pre-registration overlaps 0, interval free")
         BODY.write_text(body.hex() + "\n")
-        RECORD.write_text(json.dumps(evidence, indent=2) + "\n")
+        RECORD.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
         pins = {str(f.relative_to(ROOT)): digest(f.read_bytes()) for f in [BODY, RECORD]}
         check(registry.upsert_windows([row], evidence=pins) == (0, 1), "registration")
     check(json.loads(RECORD.read_text()) == evidence and bytes.fromhex(BODY.read_text()) == body,
