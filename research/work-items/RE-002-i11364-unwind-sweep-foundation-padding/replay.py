@@ -129,7 +129,7 @@ def main():
     results = HERE / 'results.tsv'
     if args.objects:
         records = extract(args.objects, target)
-        doc = json.dumps(dict(target_sha256=uc.SHA256, records=records), separators=(',', ':')) + '\n'
+        doc = json.dumps(dict(target_sha256=uc.SHA256, records=records), separators=(',', ':'), sort_keys=True) + '\n'
         text = check(records, target)
         if args.write:
             data.write_text(doc)
