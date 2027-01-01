@@ -84,7 +84,7 @@ class SerializationEncodeToVec115Tests(unittest.TestCase):
         # Pre-merge staging check: merge records into a temp copy inside work/i5391/
         staged_dir = ROOT / "work" / "i5391"
         staged_dir.mkdir(parents=True, exist_ok=True)
-        merged = json.loads(json.dumps(bw_orig))
+        merged = json.loads(json.dumps(bw_orig, sort_keys=True))
         merged["evidence_sha256"][
             "research/work-items/RE-005-i3929-serialization-encode-to-vec-and-u8x20/bodies.bin"
         ] = doc["bodies_sha256"]
@@ -126,7 +126,7 @@ class SerializationEncodeToVec115Tests(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=staged_dir, delete=True, encoding="utf-8"
         ) as tmp:
-            json.dump(merged, tmp)
+            json.dump(merged, tmp, sort_keys=True)
             tmp.flush()
             rel_tmp = Path(tmp.name).relative_to(ROOT)
             cov = byte_progress.load_coverage(ROOT, str(rel_tmp), comps)
