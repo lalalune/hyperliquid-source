@@ -52,6 +52,6 @@ if __name__ == '__main__':
     image = Image(TARGET.read_bytes())
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     with Path('work/eight-refs.jsonl').open('w') as out:
-        print(json.dumps([SHA, capstone.__version__]), file=out)
+        print(json.dumps([SHA, capstone.__version__], sort_keys=True), file=out)
         for start, end in load_fdes(image.data):
-            print(json.dumps(scan(image, start, end, decoder), separators=(',', ':')), file=out)
+            print(json.dumps(scan(image, start, end, decoder), separators=(',', ':'), sort_keys=True), file=out)
