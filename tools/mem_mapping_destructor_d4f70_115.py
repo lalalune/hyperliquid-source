@@ -1,3 +1,14 @@
+
+
+def _exact_bound(value):
+    # rows[:-1] drops the last row and rows[:True] keeps one
+    # row, so a negative or bool bound reads as a span it
+    # does not spell instead of refusing like any other
+    # out-of-range bound.
+    if type(value) is not int or value < 0:
+        raise ValueError('bound is not an exact non-negative integer')
+    return value
+
 """Model of node #115 routine 0x60d4f70: the guarded
 mem-mapping release.
 
@@ -73,7 +84,7 @@ differential answer it with a recording stub.
 def _rd64(mem, addr):
     if addr < 0 or addr + 8 > len(mem):
         raise ValueError("qword read outside model memory")
-    return int.from_bytes(mem[addr:addr + 8], "little")
+    return int.from_bytes(mem[_exact_bound(addr):addr + 8], "little")
 
 
 def mem_mapping_release(mem, pair, env):
