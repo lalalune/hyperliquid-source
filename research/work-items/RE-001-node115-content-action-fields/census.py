@@ -182,7 +182,7 @@ def measure():
     assert sha(node) == SHA
     fdes = {f["start"]: f for f in fde_extents(node)[1] if f["section"] == ".text"}
     with open("research/work-items/RE-001-node115-fde-residual-ledger-s3/residual.tsv") as f:
-        rows = list(csv.reader(f, delimiter="\t"))
+        rows = list(csv.reader(f, delimiter="\t", strict=True))
     for va, (end, lsda, caller, limit, site, _) in CASES.items():
         row, = [r for r in rows if r[0] == hex(va)]
         assert row[-1] == "" and int(row[1], 16) == fdes[va]["end"] == end
