@@ -36,7 +36,7 @@ TARGETS = {
     "global_pair_map": 0x6503A00,
 }
 
-FDE_RE = re.compile(r"pc=000000000([0-9a-f]+)\.\.000000000([0-9a-f]+)")
+FDE_RE = re.compile(r"pc=0*([0-9a-f]+)\.\.0*([0-9a-f]+)")
 CALL_RE = re.compile(
     r"^\s+([0-9a-f]+):\t[0-9a-f ]+\t(call|jmp)\s+([0-9a-f]+)", re.M)
 
