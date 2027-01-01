@@ -156,7 +156,7 @@ def check_manifest():
         got = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
         if got != digest:
             fail("manifest mismatch for %s" % name)
-    files = {p.name for p in PACKET.iterdir()
+    files = {p.name for p in sorted(PACKET.iterdir())
              if p.is_file() and p.name != "MANIFEST.sha256"}
     if seen != files:
         fail("manifest file set mismatch: extra=%s missing=%s"
