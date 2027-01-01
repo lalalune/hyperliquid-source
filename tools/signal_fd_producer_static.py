@@ -62,6 +62,25 @@ open edge of this packet, as are the source
 identities of the two table consumers.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import re
@@ -301,7 +320,7 @@ def fde_extents():
     extents = {}
     for m in re.finditer(
             r'pc=0*([0-9a-f]+)\.\.0*([0-9a-f]+)', text):
-        extents[int(m.group(1), 16)] = int(m.group(2), 16)
+        extents[_strict_int_base16(m.group(1))] = _strict_int_base16(m.group(2))
     _FDE_CACHE = extents
     return extents
 
@@ -481,7 +500,7 @@ def frame_lines(spans):
     keep = []
     for line in text.splitlines():
         m = re.search(r'pc=0*([0-9a-f]+)\.\.', line)
-        if m and int(m.group(1), 16) in spans:
+        if m and _strict_int_base16(m.group(1)) in spans:
             keep.append(line)
     return keep
 
