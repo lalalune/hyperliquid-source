@@ -108,6 +108,8 @@ def _exact_data(data):
 
 
 def _exact_pair(name, pair):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     if type(pair) is not tuple or len(pair) != 2:
         raise ToolError("case %s must be an exact (tag, value) pair" % name)
     return _exact_int(name + " tag", pair[0]), _exact_int(name + " value", pair[1])
