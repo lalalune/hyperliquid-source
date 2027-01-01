@@ -210,6 +210,7 @@ def build_delta(records, bodies_sha, census_sha):
                             boundary_basis="Complete #115 FDE and rustc STT_FUNC with corresponding CFI",
                             evidence=evidence,
                             relocations=dict(path=evidence, pointer=["records", i, "relocations"])))
+    check(windows or not records, "no registered record")
     return dict(windows=windows, evidence_sha256={code: bodies_sha, evidence: census_sha})
 
 
