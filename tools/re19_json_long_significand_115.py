@@ -41,6 +41,8 @@ def _exact_data(data):
 
 
 def _exact_cursor(data, cursor, allow_end=True):
+    if type(allow_end) is not bool:
+        raise TypeError('flag field is not an exact boolean')
     # The cursor is a byte offset into data. A bool leaks into the
     # result cursor, a float crashes raw on indexing, a negative
     # cursor reads the buffer from its tail, and a cursor past the
