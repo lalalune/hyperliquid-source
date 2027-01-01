@@ -34,7 +34,10 @@ def rows():
 
 def evidence(elf, start, size, typ):
     text = elf.get_section_by_name(".text")
-    code = text.data()[start - text["sh_addr"]:start - text["sh_addr"] + size]
+    lo = start - text["sh_addr"]
+    if lo < 0 or size < 0 or lo + size > len(text.data()):
+        return None
+    code = text.data()[lo:lo + size]
     ro = elf.get_section_by_name(".rodata")
     rob, roa = ro.data(), ro["sh_addr"]
     rel = elf.get_section_by_name(".data.rel.ro")
