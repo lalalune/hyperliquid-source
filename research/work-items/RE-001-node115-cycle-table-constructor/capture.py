@@ -76,8 +76,8 @@ def main():
     args.output.mkdir(parents=True)
     (args.output/'body.objdump.txt').write_text(body)
     (args.output/'frames.txt').write_text(frames)
-    (args.output/'evidence.json').write_text(json.dumps(record,indent=2)+'\n')
-    print(json.dumps(dict(bytes=end-start,FDEs=1,instruction_lines=count,indirect_calls=len(indirect),branch_edges=len(branches))))
+    (args.output/'evidence.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
+    print(json.dumps(dict(bytes=end-start,FDEs=1,instruction_lines=count,indirect_calls=len(indirect),branch_edges=len(branches)), sort_keys=True))
 
 
 if __name__ == '__main__':
