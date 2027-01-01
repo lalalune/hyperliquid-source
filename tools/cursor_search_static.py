@@ -68,6 +68,25 @@ inside its containing FDE, and the R_X86_64_RELATIVE census
 is re-derived from .rela.dyn (neither clone has a slot).
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import os
@@ -400,7 +419,7 @@ def decode_body(data, start, end):
     for line in output.splitlines():
         match = _LINE.match(line)
         if match:
-            texts[int(match.group(1), 16)] = match.group(2).strip()
+            texts[_strict_int_base16(match.group(1))] = match.group(2).strip()
     return rows, texts
 
 
