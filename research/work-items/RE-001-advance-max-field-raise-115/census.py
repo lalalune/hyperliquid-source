@@ -62,8 +62,17 @@ def main():
                 break
             qwords.append(hit)
             index = hit + 1
-        relative = [line for line in relocations.splitlines()
-                    if ("%x" % target) in line and "RELATIVE" in line]
+        relative = []
+        for line in relocations.splitlines():
+            fields = line.split()
+            if not any("RELATIVE" in f for f in fields):
+                continue
+            try:
+                addend = int(fields[-1], 16)
+            except (IndexError, ValueError):
+                continue
+            if addend == target:
+                relative.append(line)
         print("%s %#x: direct calls: %s" % (
             label, target,
             [hex(c) for c in sorted(found[target]["call"])]))
