@@ -126,7 +126,7 @@ class RiskI3916RelocationsTest(unittest.TestCase):
         self.assertEqual(rebuilt, self.comp)
         manifest = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         pinned = next(digest for digest, path in manifest if path == "comparison.json")
-        staged = json.loads(json.dumps(reg))
+        staged = json.loads(json.dumps(reg, sort_keys=True))
         staged["evidence_sha256"].update(delta["evidence_sha256"])
         staged["evidence_sha256"][f"{self.mod.PACKET_REL}/comparison.json"] = pinned
         by_id = {w["id"]: w for w in delta["windows"]}
@@ -142,7 +142,7 @@ class RiskI3916RelocationsTest(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
         ) as tf:
-            json.dump(staged, tf)
+            json.dump(staged, tf, sort_keys=True)
             tf.flush()
             rel_stage = str(Path(tf.name).relative_to(ROOT))
             cov = bp.load_coverage(ROOT, rel_stage, comps)
