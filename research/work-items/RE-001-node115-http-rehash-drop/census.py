@@ -33,6 +33,8 @@ def sha(data):
 
 
 def rel(a, b):
+    if len(b) < 4:
+        raise ValueError("relocation too short")
     return a + len(b) + struct.unpack("<i", b[-4:])[0]
 
 
