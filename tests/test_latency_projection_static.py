@@ -35,7 +35,7 @@ class LatencyProjectionTests(unittest.TestCase):
         self.assertEqual((self.report['bytes'],self.report['instructions']),(573,143))
         with tempfile.TemporaryDirectory() as directory:
             out=Path(directory);subject.generate(subject.TARGET,out)
-            for p in out.iterdir():self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
+            for p in sorted(out.iterdir()):self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
 
     def test_normalization_exact_rational_identity_and_finite_projection(self):
         for s in [-(1<<63),-2,-1,0,1,60,120,(1<<63)-1]:
