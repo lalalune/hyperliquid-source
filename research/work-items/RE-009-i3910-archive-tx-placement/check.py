@@ -44,7 +44,7 @@ def extract(deps):
     name, body, rels = prior.object_body(deps)
     visitor = one(r['symbol'] for r in rels if r['symbol'].startswith(CALLEE))
     out = {}
-    for path in Path(deps).glob('*.rcgu.o'):
+    for path in sorted(Path(deps).glob('*.rcgu.o')):
         with path.open('rb') as f:
             elf = ELFFile(f)
             for s in elf.iter_sections():
