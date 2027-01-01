@@ -160,5 +160,5 @@ def main():
     verify_manifest()
     result=collect()
     assert result==json.loads((P/'observations.json').read_text())
-    print(json.dumps(dict(status='pass',functions=2,raw_equal=751,bytes=751,byte_controls=751,extent_controls=4,interior_controls=2,fresh_builds=2,compiled_mutants_rejected=2)))
+    print(json.dumps(dict(status='pass',functions=2,raw_equal=751,bytes=751,byte_controls=751,extent_controls=4,interior_controls=2,fresh_builds=2,compiled_mutants_rejected=2), sort_keys=True))
 if __name__=='__main__': main()
