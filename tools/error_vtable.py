@@ -94,6 +94,25 @@ never references it); the two are connected by the shared
 encoding and the shared drop body, and the method's tag-0
 arm dereferences statics of exactly the 0x6400488 layout.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import hashlib
 import json
@@ -553,7 +572,7 @@ def _rip_refs(raw, tb, lo, hi, fdes, starts):
                          'kind': RIP_KINDS[raw[m.start()]],
                          'in_body': in_body(tb + m.start()),
                          'form': 'no_rex'})
-    refs.sort(key=lambda r: int(r['site'], 16))
+    refs.sort(key=lambda r: _strict_int_base16(r['site']))
     return refs
 
 
@@ -760,7 +779,7 @@ def decode_export(asm, start, end, blob):
     for line in asm.splitlines():
         m = re.match(r'\s*([0-9a-f]+):\t([0-9a-f ]+?)(?:\t|$)', line)
         if m:
-            starts.add(int(m.group(1), 16))
+            starts.add(_strict_int_base16(m.group(1)))
             total += len(m.group(2).split())
     require(total == len(blob), 'objdump byte total mismatch')
     for va in PIN_STARTS.get(
