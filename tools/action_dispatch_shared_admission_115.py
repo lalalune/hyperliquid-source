@@ -1,5 +1,26 @@
 #!/usr/bin/env python3
 """Verify pinned call and result-tag evidence for the 92 node #115 action handlers."""
+
+
+def _strict_dict_rows(handle, **kwargs):
+    """Read TSV/CSV dict rows, refusing malformed row shapes.
+
+    Plain csv.DictReader parks surplus fields under the None key,
+    pads missing fields with None, and lets a duplicated header
+    column silently overwrite the first column's values, so a
+    malformed evidence row is accepted instead of refused.
+    """
+    reader = csv.DictReader(handle, **kwargs)
+    if reader.fieldnames is None:
+        raise ValueError("dict rows require a header row")
+    if len(set(reader.fieldnames)) != len(reader.fieldnames):
+        raise ValueError("duplicate dict-row header column")
+    rows = list(reader)
+    for row in rows:
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError("malformed dict-row field count")
+    return rows
+
 import argparse
 import csv
 import hashlib
@@ -188,7 +209,7 @@ def load_rows(path=TABLE):
     if not isinstance(path, Path):
         raise ValueError('row load requires an exact Path')
     with path.open(newline='') as handle:
-        rows = list(csv.DictReader(handle, delimiter='\t'))
+        rows = _strict_dict_rows(handle, delimiter='\t')
     required = {'index', 'tag', 'handler_va', 'fde_end', 'calls_to_second_gate', 'code120_sites', 'tag0f_sites'}
     if not rows or set(rows[0]) != required:
         raise EvidenceError('handler table has an unexpected schema')
