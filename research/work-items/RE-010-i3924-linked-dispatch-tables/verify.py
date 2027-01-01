@@ -57,7 +57,7 @@ def build(folder):
                        cwd=folder, check=True)
     subprocess.run(RUST + vn.FLAGS + ["--crate-type=bin", "--crate-name=vn", "--emit=obj",
                    "--out-dir", folder, "-Csave-temps", "-Awarnings", VENUE / "main.rs"], cwd=ROOT, check=True)
-    obj, = [p for p in folder.glob("vn.vn.*.rcgu.o") if b"venue_name_handler_a17" in p.read_bytes()
+    obj, = [p for p in sorted(folder.glob("vn.vn.*.rcgu.o")) if b"venue_name_handler_a17" in p.read_bytes()
             and any(vn.SYMBOL.fullmatch(names[0]) for names, *_ in unwind.Object(p.read_bytes()).functions())]
     obj.rename(folder / "venue.o")
 
