@@ -8,7 +8,7 @@ from elftools.elf.elffile import ELFFile
 
 
 def obj(pattern):
-    path, = Path(sys.argv[1]).glob('w5*.' + pattern + '*.rcgu.o.rcgu.o')
+    path, = sorted(Path(sys.argv[1]).glob('w5*.' + pattern + '*.rcgu.o.rcgu.o'))
     elf = ELFFile(path.open('rb'))
     assert elf['e_type'] == 'ET_REL' and elf['e_machine'] == 'EM_X86_64'
     return elf
