@@ -245,7 +245,7 @@ def corpus():
             limit = 19 - la - lb  # longest c that still fits after a and b
             for lc in (limit - 1, limit, limit + 1):
                 if 0 <= lc <= 8:
-                    for c in {n_bytes_min(lc), n_bytes_max(lc)}:
+                    for c in sorted({n_bytes_min(lc), n_bytes_max(lc)}):
                         add("overlay-fit", 0, n_bytes_max(la), n_bytes_max(lb), c)
     for mode, a in ((3, 0x100), (3, 0x0D377BE1), (3, 1 << 32), (2, 0x0DF59BC0)):
         b, c = 0x11223344, 0x55
