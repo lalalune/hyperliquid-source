@@ -115,10 +115,10 @@ with tempfile.TemporaryDirectory(prefix='w12n47-',dir=P) as tmp:
         'build_flags':flags,
     }
     # Canonicalize tuples so a default replay compares JSON values exactly.
-    result=json.loads(json.dumps(result))
+    result=json.loads(json.dumps(result, sort_keys=True))
     expected=P/'observations.json'
-    if sys.argv[1:]==['--record']: expected.write_text(json.dumps(result,indent=2)+'\n')
+    if sys.argv[1:]==['--record']: expected.write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else:
         assert not sys.argv[1:], 'Unknown option'
         assert result==json.loads(expected.read_text()), 'recorded evidence differs'
-    print(json.dumps({k:result[k] for k in ['function','extent','raw_equal_bytes','normalized_equal_bytes','target_helper','controls_rejected','two_objects_equal']},indent=2))
+    print(json.dumps({k:result[k] for k in ['function','extent','raw_equal_bytes','normalized_equal_bytes','target_helper','controls_rejected','two_objects_equal']},indent=2, sort_keys=True))
