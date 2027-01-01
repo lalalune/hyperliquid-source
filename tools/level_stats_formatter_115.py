@@ -1,3 +1,15 @@
+
+
+def _exact_shift_amount(value, amount, op):
+    # 1 << True is 2, so a bool flag reads as the shift
+    # count it does not spell instead of refusing like any
+    # other non-integer count.
+    if type(amount) is bool:
+        raise TypeError('shift count is not an exact integer')
+    if op == 'LShift':
+        return value << amount
+    return value >> amount
+
 """Node #115 level-stats formatter 0x5eecbb0 with its group sum 0x5f6c300
 and leaf 0x5da4de0.
 
@@ -57,7 +69,7 @@ MAX_STRING_SIZE = 0x3FFFFFFFFFFFFFFF
 def _exact(value, bits, name):
     if type(value) is not int:
         raise ValueError(f"{name} must be an exact {bits}-bit integer")
-    return value & ((1 << bits) - 1)
+    return value & ((_exact_shift_amount(1, bits, 'LShift')) - 1)
 
 
 def _signed32(value):
