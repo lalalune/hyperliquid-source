@@ -228,8 +228,8 @@ def main():
                   target_frame=[t for t in tins if t.startswith("sub rsp")][0],
                   rebuild_frame=[p for p in pins if p.startswith("sub rsp")][0])
     if "--probe" in sys.argv:
-        print(json.dumps(result))
-        print(json.dumps(masked, indent=1))
+        print(json.dumps(result, sort_keys=True))
+        print(json.dumps(masked, indent=1, sort_keys=True))
         return
     require(result == EXPECTED, "result changed %r" % result)
     require([m["index"] for m in masked] == EXPECTED_MASKED, "stack-masked residue changed")
@@ -247,7 +247,7 @@ def main():
         # Both linked bodies were checked independently. Compare every saved report field.
         report["source_body_sha256"] = digest(original)
         body = original
-    for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
+    for name, value in [("records.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()), ("body.bin", body)]:
         path = HERE / name
         if write:
             path.write_bytes(value)
