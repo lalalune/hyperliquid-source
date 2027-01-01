@@ -46,6 +46,8 @@ def relocs(w):
     if isinstance(r, dict):
         d = json.loads((ROOT / r["path"]).read_text())
         for p in r["pointer"]:
+            if isinstance(p, int) and p < 0:
+                raise ValueError("negative pointer index")
             d = d[p]
         r = d
     return copy.deepcopy(r or [])
