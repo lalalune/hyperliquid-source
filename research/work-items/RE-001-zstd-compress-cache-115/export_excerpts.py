@@ -61,6 +61,10 @@ def main():
                 break
             if in_block:
                 block.append(line)
+        if not block:
+            # A prefix that no longer matches wrote an empty block
+            # and the export still reported success.
+            raise ValueError("frame prefix not found: " + prefix.strip())
         blocks.extend(block)
         blocks.append("")
     with open(os.path.join(HERE, "frames.txt"), "w") as fh:
