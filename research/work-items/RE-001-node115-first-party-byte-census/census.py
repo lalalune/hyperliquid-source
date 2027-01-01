@@ -223,9 +223,13 @@ def load_all_specs():
 def verify_expecting_rodata_target(data: bytes, all_secs, va: int, body: bytes, expected_str: str):
     """For 25-byte Visitor::expecting FDEs, verify RIP-relative .rodata pointer matches exact string."""
     import struct
-    pos_lea = body.find(b'\x48\x8d\x35')
-    if pos_lea == -1 or pos_lea + 12 > len(body) or body[pos_lea + 7] != 0xba:
-        raise ValueError(f'expecting FDE at {va:#x} missing lea rsi / mov edx pattern')
+    pos_lea = -1
+    while True:
+        pos_lea = body.find(b'\x48\x8d\x35', pos_lea + 1)
+        if pos_lea == -1 or pos_lea + 12 > len(body):
+            raise ValueError(f'expecting FDE at {va:#x} missing lea rsi / mov edx pattern')
+        if body[pos_lea + 7] == 0xba:
+            break
     pos_mov = pos_lea + 7
     disp = struct.unpack('<i', body[pos_lea + 3:pos_lea + 7])[0]
     str_va = va + pos_lea + 7 + disp
