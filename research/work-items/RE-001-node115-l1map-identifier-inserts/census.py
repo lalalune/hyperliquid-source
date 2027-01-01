@@ -294,7 +294,7 @@ def main():
     assert not c.prior.equal(right['start'], read(right['start'], 996), code,
                              left['relocations'], left['destinations'])
     print('crossed destination control rejected')
-    doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2)+'\n'
+    doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2, sort_keys=True)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
