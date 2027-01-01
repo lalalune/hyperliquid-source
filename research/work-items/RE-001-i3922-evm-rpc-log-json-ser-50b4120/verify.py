@@ -194,6 +194,8 @@ def check_data_and_got_witnesses(data: bytes, secs: dict) -> dict:
     sec = secs[".rela.dyn"]
     for o in range(sec["offset"], sec["offset"] + sec["size"], 24):
         r_offset, r_info, r_addend = struct.unpack_from("<QQq", data, o)
+        if r_offset in rela:
+            raise ValueError(f"Duplicate .rela.dyn offset 0x{r_offset:x}")
         rela[r_offset] = (r_info & 0xFFFFFFFF, r_addend)
 
     def read(section: str, va: int, n: int) -> bytes:
