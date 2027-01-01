@@ -23,7 +23,7 @@ RE010 = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RE010)
 sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import load_registry  # noqa: E402
-PLAN = json.loads((HERE / 'plan.json').read_text())
+PLAN = json.loads((HERE / 'plan.json').read_text(encoding="utf-8"))
 PREFIX = 'node115-p15-fill-side-check-'
 
 
@@ -148,7 +148,7 @@ def register(doc):
     prior = {w['id']: w for w in load_registry(ROOT)['windows'] if w['id'] in replaced}
     others = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
                     if w['target'] == 'node115' and not w['id'].startswith(PREFIX) and w['id'] not in replaced)
-    shard = json.loads(SHARD.read_text()) if SHARD.exists() else dict(schema_version=1, windows=[])
+    shard = json.loads(SHARD.read_text(encoding="utf-8")) if SHARD.exists() else dict(schema_version=1, windows=[])
     for w in shard['windows']:
         if w['id'].startswith(PREFIX) and w.get('prior_candidate', {}).get('id') in replaced:
             prior.setdefault(w['prior_candidate']['id'], w['prior_candidate'])
@@ -180,25 +180,25 @@ def register(doc):
             w['prior_candidate'] = old
         shard['windows'].append(w)
         added += 1
-    SHARD.write_text(json.dumps(shard, separators=(',', ':')) + chr(10))
+    SHARD.write_text(json.dumps(shard, separators=(',', ':')) + chr(10), encoding="utf-8")
     for path in sorted((ROOT / 'research/byte-windows').glob('*.json')):
         if path == SHARD:
             continue
-        other = json.loads(path.read_text())
+        other = json.loads(path.read_text(encoding="utf-8"))
         kept = [w for w in other['windows'] if w['id'] not in replaced]
         if len(kept) != len(other['windows']):
             print('replaced', len(other['windows']) - len(kept), 'in', path.name)
             other['windows'] = kept
-            path.write_text(json.dumps(other, separators=(',', ':')) + chr(10))
+            path.write_text(json.dumps(other, separators=(',', ':')) + chr(10), encoding="utf-8")
     index, name = ROOT / 'research/byte-windows.json', SHARD.relative_to(ROOT).as_posix()
-    old = index.read_text()
+    old = index.read_text(encoding="utf-8")
     top = json.loads(old)
     require(json.dumps(top, separators=(',', ':')) + chr(10) == old, 'unknown index format')
     if name not in top['shards']:
         top['shards'] = sorted(top['shards'] + [name])
     for file in ('bodies.bin', 'comparison.json'):
         top['evidence_sha256'][f'{REL}/{file}'] = digest((HERE / file).read_bytes())
-    index.write_text(json.dumps(top, separators=(',', ':')) + chr(10))
+    index.write_text(json.dumps(top, separators=(',', ':')) + chr(10), encoding="utf-8")
     return added
 
 
@@ -212,9 +212,9 @@ def main():
     if a.build:
         doc, blob = build_doc(img, a.build)
         if a.write:
-            (HERE / 'comparison.json').write_text(json.dumps(doc, indent=1) + chr(10))
+            (HERE / 'comparison.json').write_text(json.dumps(doc, indent=1) + chr(10), encoding="utf-8")
             (HERE / 'bodies.bin').write_bytes(blob)
-    doc = json.loads((HERE / 'comparison.json').read_text())
+    doc = json.loads((HERE / 'comparison.json').read_text(encoding="utf-8"))
     print('verified', json.dumps(measure(img, doc, (HERE / 'bodies.bin').read_bytes())))
     for r in doc['records']:
         print(hex(r['start']), r['key'], r['end'] - r['start'], 'bytes, relocation bytes', r['masked_bytes'],
