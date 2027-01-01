@@ -1,3 +1,14 @@
+
+
+def _exact_index(container, index):
+    # rows[True] is rows[1] and rows[-1] is the last row, so
+    # a bool or negative index reads as the row it does not
+    # spell instead of refusing like any other out-of-range
+    # index. Indexes are exact non-negative integers.
+    if type(index) is not int or index < 0:
+        raise ValueError('index is not an exact non-negative integer')
+    return container[index]
+
 """Python model of node #115's guard value-exchange chain: the
 acquire wrapper 0x607c700, the release wrapper 0x607c720, the
 exchange core 0x607c3b0, the exchange 0x6078810 and the gated
@@ -77,7 +88,7 @@ def _field(record, name, owner):
     # a closed flag never reads field30).
     if name not in record:
         raise ValueError("%s is missing field %r" % (owner, name))
-    return record[name]
+    return _exact_index(record, name)
 
 
 def gated_object(state):
