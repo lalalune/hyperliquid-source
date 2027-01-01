@@ -130,8 +130,8 @@ def main():
     img = ownership.Image(ownership.TARGET.read_bytes())
     rows, refused, psha, gid = build(img)
     text = json.dumps(dict(target_sha256=ownership.SHA, issue=3906, probe=PROBE, probe_offset=PROBE_OFFSET,
-                           probe_sha256=psha, empty_group_window=gid, tables=rows, refused=refused), indent=1) + '\n'
-    doc = json.dumps(shard(rows, gid), indent=1) + '\n'
+                           probe_sha256=psha, empty_group_window=gid, tables=rows, refused=refused), indent=1, sort_keys=True) + '\n'
+    doc = json.dumps(shard(rows, gid), indent=1, sort_keys=True) + '\n'
     if args.write:
         (HERE / 'records.json').write_text(text)
         SHARD.write_text(doc)
