@@ -126,6 +126,7 @@ def object_set(paths):
     roots = {}
     for name, (path, body, refs) in defs.items():
         if "SerializeSeq$GT$3end" in name:
+            check(0 not in roots, "duplicate SerializeSeq end")
             roots[0] = name
         elif "u5b$T$u3b$$u20$2$u5d" in name and "9serialize" in name:
             for label, stride in [("..Levels$", 32), ("..Leg$", 16)]:
