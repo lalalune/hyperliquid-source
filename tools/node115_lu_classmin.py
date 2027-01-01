@@ -42,6 +42,25 @@ Usage: python3 tools/node115_lu_classmin.py
 (exit 0 = all pass)
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import os
@@ -381,7 +400,7 @@ def _insn_line(line):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % line)
-    addr = _va(int(addr_text, 16), "instruction address")
+    addr = _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % line)
     return addr, mnemonic, operands or ""
@@ -413,7 +432,7 @@ def parse_line(l):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % l)
-    _va(int(addr_text, 16), "instruction address")
+    _va(_strict_int_base16(addr_text), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % l)
     return addr_text, byte_text, mnemonic, operands or ""
@@ -440,7 +459,7 @@ def _strict_tuples(lines):
             continue
         cont = _CONT_RE.match(line)
         if cont:
-            addr = _va(int(cont.group(1), 16), "continuation address")
+            addr = _va(_strict_int_base16(cont.group(1)), "continuation address")
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
@@ -450,7 +469,7 @@ def _strict_tuples(lines):
             expect = addr + nbytes
             continue
         parsed = parse_line(line)
-        addr = int(parsed[0], 16)
+        addr = _strict_int_base16(parsed[0])
         if expect is not None and addr != expect and not (
                 prev_shown == 7 and expect < addr <= expect + 8):
             raise ValueError("instruction addresses do not tile: %r" % line)
@@ -1048,9 +1067,9 @@ def _exhibit_tuples(lines, start, stop, claimed):
             if not strict:
                 raise ValueError("continuation has no instruction")
             addr_text, byte_text, mnemonic, operands = strict[-1]
-            addr = int(addr_text, 16)
+            addr = _strict_int_base16(addr_text)
             shown = byte_text.split(" ")
-            cont_addr = int(cont.group(1), 16)
+            cont_addr = _strict_int_base16(cont.group(1))
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical")
             if cont_addr != addr + len(shown):
@@ -1067,7 +1086,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
     expect = start
     rows = []
     for i, (addr_text, byte_text, mn, op) in enumerate(strict):
-        addr = int(addr_text, 16)
+        addr = _strict_int_base16(addr_text)
         if addr != expect and not (
                 rows and len(rows[-1][1].split(" ")) == 7
                 and expect < addr <= expect + 8):
@@ -1077,7 +1096,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
             # Previous column was truncated at seven bytes; expand
             # it to the full instruction, verified against the hex.
             p_addr, _p_bytes, p_mn, p_op = rows[-1]
-            full = claimed[int(p_addr, 16) - start:addr - start]
+            full = claimed[_strict_int_base16(p_addr) - start:addr - start]
             if len(full) > 15:
                 raise ValueError("instruction overlong at %s" % p_addr)
             rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
@@ -1096,7 +1115,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
         raise ValueError("objdump exhibit does not tile its range")
     if expect != stop:
         p_addr, _p_bytes, p_mn, p_op = rows[-1]
-        full = claimed[int(p_addr, 16) - start:stop - start]
+        full = claimed[_strict_int_base16(p_addr) - start:stop - start]
         rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
                     p_mn, p_op)
     return rows
@@ -1175,13 +1194,13 @@ def strict_count(objdump_path):
             break
     if first is None:
         raise ValueError("objdump exhibit has no instruction")
-    start = int(first[0], 16)
+    start = _strict_int_base16(first[0])
     # Recover the end from the last instruction/continuation line.
     end = None
     for line in lines:
         cont = _CONT_RE.match(line)
         if cont:
-            end = int(cont.group(1), 16) + len(
+            end = _strict_int_base16(cont.group(1)) + len(
                 line.split("\t")[1].strip().split(" "))
             continue
         parsed = parse_line(line)
@@ -1190,7 +1209,7 @@ def strict_count(objdump_path):
                 continue
             raise ValueError("objdump exhibit line is not an "
                              "instruction: %r" % (line,))
-        end = int(parsed[0], 16) + len(parsed[1].split(" "))
+        end = _strict_int_base16(parsed[0]) + len(parsed[1].split(" "))
     # The claimed hex exhibit is not known from the path alone, so
     # tile the tuples against a zero claim of the right length by
     # checking addresses/lengths through _strict_tuples instead.
@@ -1339,7 +1358,7 @@ def _site_list(values, what):
                 or not re.fullmatch(r"0x[1-9a-f][0-9a-f]*", site)):
             raise ValueError("%s site spelling is not exact: %r"
                              % (what, site))
-        out.append(int(site, 16))
+        out.append(_strict_int_base16(site))
     if out != sorted(set(out)):
         raise ValueError("%s is not sorted/unique" % what)
     return out
@@ -1591,7 +1610,7 @@ def _fde_rows(lines, claimed):
     rows = _exhibit_tuples(lines, FDE_START, FDE_END, claimed)
     rets, calls, jumps = [], [], []
     for addr_text, _bytes, mnemonic, operands in rows:
-        addr = int(addr_text, 16)
+        addr = _strict_int_base16(addr_text)
         if mnemonic == "ret":
             rets.append(addr)
         elif mnemonic in ("call", "callq"):
@@ -1601,7 +1620,7 @@ def _fde_rows(lines, claimed):
             if not re.fullmatch(r"[0-9a-f]+", target_text):
                 raise ValueError("jump target is not exact: %r"
                                  % operands)
-            jumps.append((addr, int(target_text, 16)))
+            jumps.append((addr, _strict_int_base16(target_text)))
     return rets, calls, jumps
 
 
