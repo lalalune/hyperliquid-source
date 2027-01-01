@@ -1471,13 +1471,13 @@ def run_rust_mutants():
         tmp = pathlib.Path(tmpdir)
         tmp_src = tmp / "src"
         tmp_src.mkdir()
-        for entry in (ROOT / "src").iterdir():
+        for entry in sorted((ROOT / "src").iterdir()):
             if entry.name == "node115-db":
                 continue
             (tmp_src / entry.name).symlink_to(entry)
         tmp_db = tmp_src / "node115-db"
         tmp_db.mkdir()
-        for entry in (ROOT / "src" / "node115-db").iterdir():
+        for entry in sorted((ROOT / "src" / "node115-db").iterdir()):
             if entry.name == "archive-block":
                 continue
             (tmp_db / entry.name).symlink_to(entry)
