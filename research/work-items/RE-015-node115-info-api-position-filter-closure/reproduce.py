@@ -114,7 +114,7 @@ def run(name):
             text = f.read_text()
             assert text.count(old) == (2 if f is main else 1), (name, old[:60])
             f.write_text(text.replace(old, new))
-        for rs in h.rglob("*.rs"):
+        for rs in sorted(h.rglob("*.rs")):
             rs.touch()
         (TARGET_DIR / "release/mybin").unlink(missing_ok=True)
         env = dict(os.environ, CARGO_TARGET_DIR=str(TARGET_DIR))
