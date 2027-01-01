@@ -82,7 +82,7 @@ def caller(im):
 
 def nested(im, rel, fs, root, names):
     shared = {}
-    for path in (root/R.TRIPLE/'release/deps').glob('alt_action_harness-*.o'):
+    for path in sorted((root/R.TRIPLE/'release/deps').glob('alt_action_harness-*.o')):
         if path.read_bytes()[:4] == b'\x7fELF':
             shared.update(R.read_object(path)[1])
     expected = {
