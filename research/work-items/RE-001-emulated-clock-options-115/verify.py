@@ -194,7 +194,7 @@ def main() -> None:
 
     # 10. semantic-only records, full digest
     rec = json.loads((HERE / "records.json").read_text())
-    blob = json.dumps(rec)
+    blob = json.dumps(rec, sort_keys=True)
     check("records bound to full node #115 digest",
           rec.get("target", {}).get("sha256", "") == DIGEST)
     check("records have no mnemonic list",
