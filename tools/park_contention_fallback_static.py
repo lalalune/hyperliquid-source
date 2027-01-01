@@ -643,6 +643,8 @@ def chain_rela_hits(data):
 
 
 def raw_pointer_hits(data, va):
+    if data is not None and type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     needle = struct.pack('<Q', va)
     out = []
     pos = 0
