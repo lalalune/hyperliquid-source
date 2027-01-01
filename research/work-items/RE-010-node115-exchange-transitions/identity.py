@@ -99,7 +99,7 @@ def main():
     proof = verify(image, compile_probe(WORK / "abi-a"))
     require(proof == verify(image, compile_probe(WORK / "abi-b")), "second build differs")
     records, code = proof
-    for name, value in (("bindings.json", json.dumps(records, indent=2)), ("rebuilt.hex", code.hex())):
+    for name, value in (("bindings.json", json.dumps(records, indent=2, sort_keys=True)), ("rebuilt.hex", code.hex())):
         if args.save:
             (HERE / name).write_text(value + "\n")
         require((HERE / name).read_text() == value + "\n", "archived comparison changed")
