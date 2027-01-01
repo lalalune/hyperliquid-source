@@ -45,8 +45,8 @@ GROWTH = HERE.parent / "RE-002-node115-vecdeque-growth-link"
 
 def build(tmp, deps, control=None):
     out = Path(tmp)
-    chrono, = deps.glob("libchrono-*.rlib")
-    support, = deps.glob("libsupport-*.rlib")
+    chrono, = sorted(deps.glob("libchrono-*.rlib"))
+    support, = sorted(deps.glob("libsupport-*.rlib"))
     flags = ["-L", f"dependency={deps}", "--extern", f"chrono={chrono}"]
     if control == "local_growth":
         extra = ["--cfg", "local_growth"]
@@ -69,7 +69,7 @@ def build(tmp, deps, control=None):
                 matches.append((obj, sym.name, sym["st_size"]))
     check(len({r[2] for r in matches}) == len(matches), "duplicate retain size")
     constants = {}
-    for path in out.glob("probe.support*.rcgu.o"):
+    for path in sorted(out.glob("probe.support*.rcgu.o")):
         elf = ELFFile(BytesIO(path.read_bytes()))
         for sym in elf.get_section_by_name(".symtab").iter_symbols():
             if sym["st_size"] == 12 and sym.name.startswith("anon.") and isinstance(sym["st_shndx"], int):
