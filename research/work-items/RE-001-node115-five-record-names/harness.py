@@ -79,7 +79,7 @@ def stage(build, to):
     if to.exists():
         shutil.rmtree(to)
     shutil.copytree(ITEMS / source, to, ignore=shutil.ignore_patterns("*.json", "*.bin", "*.md", "*.sha256", "verify.py", "target", "__pycache__"))
-    for f in to.rglob("Cargo.toml"):                    # vendored crates are named relative to the harness
+    for f in sorted(to.rglob("Cargo.toml")):                    # vendored crates are named relative to the harness
         base = ITEMS / source / f.parent.relative_to(to)
         f.write_text(re.sub(r'path = "((?:\.\./)+(?:src|RE-)[^"]*)"', lambda m: 'path = "%s"' % (base / m[1]).resolve(), f.read_text()))
     rust, table = sorted(to.rglob("*.rs")), names()[build]
