@@ -228,14 +228,14 @@ def main():
                   rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip())
     files = {"dispatcher.o.bin": body, "dispatcher.placed.bin": placed,
              "jumptable.o.bin": jt, "jumptable.placed.bin": jplaced,
-             "records.json": (json.dumps(report, indent=2) + "\n").encode()}
+             "records.json": (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()}
     for fname, value in files.items():
         path = HERE / fname
         if args.write:
             path.write_bytes(value)
         require(path.read_bytes() == value, fname + " drift")
     print(json.dumps(dict(function=final, relocations=len(rows), shifts_rejected=shifts,
-                          jump_table_equal=True, negative_control=control), indent=1))
+                          jump_table_equal=True, negative_control=control), indent=1, sort_keys=True))
 
 
 if __name__ == "__main__":
