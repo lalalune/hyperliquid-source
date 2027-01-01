@@ -86,7 +86,7 @@ def main():
                "total": len(rows)}
     if "--sites" in sys.argv:
         payload["sites"] = [[hex(va), kind] for va, kind in rows]
-    print(json.dumps(payload))
+    print(json.dumps(payload, sort_keys=True))
 
 
 if __name__ == "__main__":
