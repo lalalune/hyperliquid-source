@@ -158,7 +158,7 @@ def main():
               c["equal_non_relocation_bytes"], "outside", len(r["fields"]), "fields", r["rejected"], "rejected")
     print(18 + len(doc["records"]), "distinct target bodies", doc["totals"])
     stem = "allocator" if args.allocator else "rehash"
-    for name, data in ((stem + ".bin", bodies), (stem + ".json", (json.dumps(doc, indent=2)+"\n").encode())):
+    for name, data in ((stem + ".bin", bodies), (stem + ".json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())):
         if args.write:
             (trees.HERE / name).write_bytes(data)
         require((trees.HERE / name).read_bytes() == data, "drift " + name)
