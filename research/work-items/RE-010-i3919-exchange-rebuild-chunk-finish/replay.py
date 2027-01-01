@@ -102,7 +102,7 @@ assert calls[2]['slot']=='0x64df490'
 bindings=json.loads((P/'bindings.json').read_text())
 assert calls==bindings
 for index in [0,1,2,6,7]:
-    bad=json.loads(json.dumps(calls));bad[index]['addend']='0x0'
+    bad=json.loads(json.dumps(calls, sort_keys=True));bad[index]['addend']='0x0'
     assert bad != bindings
 
 def build(out):
