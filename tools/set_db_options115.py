@@ -98,6 +98,25 @@ target binary is never executed. Status state_ buffers are
 deterministic heap ids, not real pointers.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import copy
 import hashlib
 import json
@@ -323,7 +342,7 @@ class Status:
         buf[1] = self.subcode
         buf[2] = self.severity
         struct.pack_into("<Q", buf, 8, 0 if self.state is None else
-                         int(self.state_id()[6:], 16))
+                         _strict_int_base16(self.state_id()[6:]))
         return bytes(buf)
 
     def as_dict(self):
@@ -1696,7 +1715,7 @@ def _sections(data):
     for line in out.splitlines():
         p = line.split()
         if p and p[0] == "LOAD":
-            secs[int(p[2], 16)] = (int(p[1], 16), int(p[4], 16))
+            secs[_strict_int_base16(p[2])] = (_strict_int_base16(p[1]), _strict_int_base16(p[4]))
     return secs
 
 
@@ -1886,9 +1905,9 @@ def _eh_frame_record(data, target):
             continue
         p = line.split("]", 1)[1].split()
         if len(p) >= 5 and p[0] == ".eh_frame":
-            eh_va = int(p[2], 16)
-            off = int(p[3], 16)
-            size = int(p[4], 16)
+            eh_va = _strict_int_base16(p[2])
+            off = _strict_int_base16(p[3])
+            size = _strict_int_base16(p[4])
             break
     assert off is not None and eh_va is not None and size is not None
     i = 0
