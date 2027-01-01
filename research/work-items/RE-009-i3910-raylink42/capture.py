@@ -54,7 +54,7 @@ def extract(folder):
               'all match' if mode=='normal' else 'all rejected')
     by_id = {j:a for a,j in MAP.items()}
     links = {}
-    for name,o,s,b in functions((folder/'maps').glob('*.o')):
+    for name,o,s,b in functions(sorted((folder/'maps').glob('*.o'))):
         if not name.startswith('map_') or int(name[4:]) not in by_id:
             continue
         a = by_id[int(name[4:])]
