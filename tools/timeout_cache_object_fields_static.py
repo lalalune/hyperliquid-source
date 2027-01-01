@@ -223,6 +223,8 @@ def va2off(loads, va):
 
 def rela_map(data):
     """Return ({offset: addend} for RELATIVE, {offset: name} for GLOB_DAT)."""
+    if data is not None and type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
     shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     shnum = struct.unpack_from('<H', data, 0x3c)[0]
