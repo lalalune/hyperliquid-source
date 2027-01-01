@@ -148,7 +148,7 @@ def run(directory):
     summary = summarize([r["comparison"] for r in records])
     print(sha(blob), summary)
     doc = dict(target_sha256=prior.SHA, summary=summary, records=records, uncredited_controls=controls)
-    return bytes(blob), (json.dumps(doc, indent=2)+"\n").encode()
+    return bytes(blob), (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
 
 
 def registry(register):
