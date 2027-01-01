@@ -107,7 +107,7 @@ def reconcile(im, ranges, rows):
             print(hex(a),first['raw_equal_bytes'],first['equal_non_relocation_bytes'],first['destinations'])
     check(results[0]['source_hex']==results[1]['source_hex'] and
           all(x!=y for x,y in zip(*(r['destinations'] for r in results),strict=True)),'placement')
-    save('seeds.json',(json.dumps(dict(target=own.SHA,ledger_sha256=sha(raw),methods=methods,records=results),indent=2)+'\n').encode())
+    save('seeds.json',(json.dumps(dict(target=own.SHA,ledger_sha256=sha(raw),methods=methods,records=results),indent=2, sort_keys=True)+'\n').encode())
     proposal = typed | {int(m['start'],16) for m in methods}
     count = Counter(reg[a][1] if a in reg else 'open' for a in proposal)
     check(count=={'raw':67,'reloc':110,'open':23},count)
