@@ -48,6 +48,8 @@ def digest(b):
 
 
 def displacement(code, offset, start=START):
+    if offset < 0:
+        raise ValueError('negative displacement offset: %r' % (offset,))
     return start + offset + 4 + struct.unpack_from("<i", code, offset)[0]
 
 
