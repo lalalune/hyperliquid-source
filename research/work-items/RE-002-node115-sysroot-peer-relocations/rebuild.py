@@ -212,7 +212,7 @@ def compare(rows, raw, peers, witness, plans, captured, registry, frames):
 
 
 def lines(rows):
-    return (",\n".join(json.dumps(r, separators=(",", ":")) for r in rows)).encode()
+    return (",\n".join(json.dumps(r, separators=(",", ":"), sort_keys=True) for r in rows)).encode()
 
 
 def rebuild(base):
@@ -262,7 +262,7 @@ def rebuild(base):
     report = dict(target_sha256=NODE, input_registry_sha256=BASE, census_sha256=CENSUS,
                   unlinked_sha256=digest(blob), placed_sha256=digest(placed), rejected_sha256=digest(rejected),
                   region_cuts=CUTS, stats=stats, counts=counts)
-    header = json.dumps(report, indent=2)[:-2].encode()
+    header = json.dumps(report, indent=2, sort_keys=True)[:-2].encode()
     return {"placed.bin": placed, "rejected.bin": rejected,
             "previous.json": b"[\n" + lines(previous) + b"\n]\n",
             "comparison.json": header + b',\n  "witnesses": [\n' + lines(witness_rows)
