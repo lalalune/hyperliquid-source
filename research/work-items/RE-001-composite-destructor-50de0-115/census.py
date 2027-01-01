@@ -85,7 +85,7 @@ def main():
     for target in TARGETS:
         found = {"call": set(), "jmp": set()}
         rejected = []
-        for off in range(seg_offset, seg_offset + seg_filesz - 5):
+        for off in range(seg_offset, seg_offset + seg_filesz - 4):
             op = data[off]
             if op not in (0xE8, 0xE9):
                 continue
