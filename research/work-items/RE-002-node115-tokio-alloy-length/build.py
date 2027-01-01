@@ -77,7 +77,7 @@ def compile_pair(archives,out,version,lock,jem):
         ext = []
         libs = {}
         for name in ("alloy_consensus","alloy_primitives","alloy_rlp"):
-            path, = deps.glob(f"lib{name}-*.rlib")
+            path, = sorted(deps.glob(f"lib{name}-*.rlib"))
             ext.extend(["--extern",f"{name}={path}"])
             libs[path.name] = digest(path.read_bytes())
         flags = ["rustc","+1.95.0","--edition=2021","-Copt-level=3","-Coverflow-checks=yes",
