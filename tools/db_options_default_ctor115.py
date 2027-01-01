@@ -1107,7 +1107,7 @@ def _reparse_image(data, secs):
             off = int(mm.group(1), 16)
             if masked[off]:
                 continue  # runtime address slot (env / string ptr)
-            if isinstance(rax, int):
+            if (isinstance(rax, int) and not isinstance(rax, bool)):
                 _put_u64(image, off, rax)
             continue
         mm = re.match(r"mov\s+%r12,0x([0-9a-f]+)\(%rbx\)", insn)
