@@ -175,6 +175,8 @@ def build(data):
 
 def search(root, depth, query, nodes):
     """Model valid memory: nodes map addresses to (keys, children). Returns value address or zero."""
+    if depth is not None and type(depth) is not int:
+        raise TypeError('numeric field is not an exact integer')
     # Exact qword shapes: a bool/float root, depth or query spelled
     # the registers, a dict/list subclass spelled the nodes/keys/
     # children it yields, a bool dict key aliased address 1, and a
