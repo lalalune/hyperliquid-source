@@ -7,6 +7,16 @@ import collections, hashlib, json, sys
 from link import HERE, Linker, load, place, plain
 from target import Target
 
+def _strict_object_pairs_263_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 
 def rows(T, N, blob, addresses):
     L = Linker(T, N, blob)
@@ -52,7 +62,7 @@ def controls(T, N, blob, addresses, good):
         f = next(d for d in N if d['code'] and d['offset'] == r['source_offset'])
         k = next((k for k, x in enumerate(f['relocations']) if x[1] == 'pc32' and x[4] is not None), None)
         if k is not None:
-            M = json.loads(json.dumps(N))
+            M = json.loads(json.dumps(N), object_pairs_hook=_strict_object_pairs_263_2304)
             g = next(d for d in M if d['code'] and d['offset'] == r['source_offset'])
             g['relocations'][k][5] += 8
             res.append(('one call reference moved by eight bytes', lost(M, blob)))
@@ -61,7 +71,7 @@ def controls(T, N, blob, addresses, good):
     b = bytearray(blob)
     b[f['offset']] ^= 1
     res.append(('one code byte changed', lost(N, bytes(b))))
-    M = json.loads(json.dumps(N))
+    M = json.loads(json.dumps(N), object_pairs_hook=_strict_object_pairs_263_2304)
     hit = next((d for r in good for d in M if d['code'] and d['offset'] == r['source_offset']
                 and len({q[4] for q in d['relocations'] if q[4] is not None and q[4] >= 0 and not N[q[4]]['code']}) > 1), None)
     if hit is None:
@@ -84,7 +94,7 @@ def main():
     if '--write' in sys.argv:
         with open(path, 'w') as f:
             f.write('{"records":[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in got) + '\n]}\n')
-    assert json.load(open(path))['records'] == got, 'records.json is not reproduced'
+    assert json.load(open(path), object_pairs_hook=_strict_object_pairs_263_2304)['records'] == got, 'records.json is not reproduced'
     c = collections.Counter(q['result'] for r in got for q in r['relocations'])
     raw = sum(not r['relocations'] for r in got)
     print('functions', len(got), 'of', len(addresses), 'bytes', sum(r['end'] - r['start'] for r in got))
