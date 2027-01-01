@@ -155,7 +155,7 @@ def move(top, moves):
     """Put the moved items under top/at. Returns the remap flags."""
     flags, seen = [], set()
     for i, (source, group) in enumerate(sorted(moves.items())):
-        for target in {t for t, *_ in group}:
+        for target in sorted({t for t, *_ in group}):
             crate = source.rpartition('/src/')[0]
             if (crate, target) in seen:
                 raise ValueError(f'{target} twice in {crate}')
