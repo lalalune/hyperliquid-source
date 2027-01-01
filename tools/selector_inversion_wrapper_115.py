@@ -61,6 +61,8 @@ def _wrap64(value):
 
 
 def _signed32(value):
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
     value &= MASK32
     return value - (1 << 32) if value >> 31 else value
 
