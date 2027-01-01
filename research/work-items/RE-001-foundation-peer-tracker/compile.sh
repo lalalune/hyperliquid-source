@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Compile the peer operation against the two sets of rlibs from build.sh.
 set -euo pipefail
+if [ "$#" -ne 1 ]; then
+    echo "usage: $0 <arg1>" >&2
+    exit 2
+fi
 here=$(cd "$(dirname "$0")" && pwd)
 out=$(cd "$1" && pwd)
 dep=$out/tracker/target/release/deps
