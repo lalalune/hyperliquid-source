@@ -309,7 +309,7 @@ def run(target, limit, only):
     todo, rows = plan(target)
     OUT.mkdir(parents=True, exist_ok=True)
     found = set()
-    for path in OUT.glob('*.json'):
+    for path in sorted(OUT.glob('*.json')):
         found |= {r['start'] for r in json.loads(path.read_text())['records']}
     compare.WORK = DATA / os.environ.get('W5_BUILD', 'build')  # its own target folder: other builds keep theirs
     for _, _, packet, crate_list in rows:
@@ -347,7 +347,7 @@ def read_objects(target, folder, recipe):
     todo, _ = plan(target)
     OUT.mkdir(parents=True, exist_ok=True)
     found = set()
-    for path in OUT.glob('*.json'):
+    for path in sorted(OUT.glob('*.json')):
         found |= {r['start'] for r in json.loads(path.read_text())['records']}
     matcher = Matcher(target, todo, found)
     t0 = time.time()
