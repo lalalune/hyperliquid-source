@@ -81,6 +81,11 @@ def unwind(obj, fn, t, frame):
 
 
 def fields(fn):
+    seen = set()
+    for x, *_ in fn[2]:
+        if x in seen:
+            raise ValueError('duplicate relocation offset: %#x' % x)
+        seen.add(x)
     return [dict(offset=x, width=4, kind=k, addend=d) for x, k, _, d in fn[2]]
 
 
