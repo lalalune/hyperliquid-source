@@ -11,6 +11,25 @@ when objdump is GNU; the output says when it was not.
 Exit 0 on success, 1 on any failure. No pipes are involved.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import os
 import re
@@ -158,7 +177,7 @@ def exhibit_bytes(lines, start):
     shown = b""
     for line in lines:
         addr, row = line.split("\t")[:2]
-        if int(addr.strip().removesuffix(":"), 16) != start + len(shown):
+        if _strict_int_base16(addr.strip().removesuffix(":")) != start + len(shown):
             raise ValueError("row does not follow the previous one: %r" % line)
         shown += bytes.fromhex(row)
     return shown
