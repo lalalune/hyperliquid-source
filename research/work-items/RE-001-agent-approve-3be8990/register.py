@@ -16,6 +16,9 @@ SHARD = "research/byte-windows/fp-l1-shared.json"
 
 
 def main():
+    if len(sys.argv) != 1:
+        print("usage: register.py", file=sys.stderr)
+        raise SystemExit(2)
     index = ROOT / INDEX
     before = json.loads(index.read_text())
     register(HERE)
