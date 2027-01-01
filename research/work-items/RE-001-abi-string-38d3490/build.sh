@@ -1,5 +1,9 @@
 #!/bin/bash
 set -eu
+if [ "$#" -ne 2 ]; then
+    echo "usage: $0 <arg1> <arg2>" >&2
+    exit 2
+fi
 here=$(dirname "$0")
 base=research/work-items/RE-001-abi-error-3897e00
 mkdir -p "$2"
