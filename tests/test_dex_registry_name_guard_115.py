@@ -70,7 +70,7 @@ class DexRegistryNameGuard115Tests(unittest.TestCase):
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as td:
             staged = Path(td) / "staged-byte-windows.json"
-            staged.write_text(json.dumps(merged), encoding="utf-8")
+            staged.write_text(json.dumps(merged, sort_keys=True), encoding="utf-8")
             cov = byte_progress.load_coverage(ROOT, str(staged.relative_to(ROOT)), self.components)
         by_id = {w["id"]: w for w in cov["windows"]}
         for spec in self.mod.WINDOW_SPECS:
