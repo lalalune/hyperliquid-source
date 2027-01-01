@@ -125,6 +125,10 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, row in enumerate(records):
         start = row["start"]
+        # A negative source_offset points before the start of
+        # bodies.bin; it was copied into the window verbatim, so the
+        # delta referenced bytes that cannot exist in the source.
+        require(row["source_offset"] >= 0, "source offset")
         windows.append(dict(
             id=WINDOW_PREFIX + f"{start:x}", target="node115", component="foundation",
             dependency="rust-alloc", label=f"{row['symbol']} (representative layout, {start:#x})",
