@@ -1,5 +1,24 @@
 #!/usr/bin/env python3
 """Generate node #115 scope and evidence tables from authenticated inputs."""
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import argparse
 import bisect
 import csv
@@ -483,7 +502,7 @@ def _inventory_entries(root, path):
                 or not re.fullmatch(r'[0-9]+', size_text):
             raise invalid(f'inventory.tsv line {number} needs 0x start/end '
                           'and a decimal size')
-        start, end, size = int(start_text, 16), int(end_text, 16), int(size_text)
+        start, end, size = _strict_int_base16(start_text), _strict_int_base16(end_text), int(size_text)
         if size <= 0 or end - start != size:
             raise invalid(f'inventory.tsv line {number} size {size} does not '
                           f'match its extent {start_text}..{end_text}')
