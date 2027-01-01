@@ -184,7 +184,7 @@ def main():
                     BASE / 'verify.py', ROOT / 'tools/byte_progress.py', ROOT / 'tools/fde_extents.py']
     source_paths += sorted((ROOT / 'src/node115-alt-trading-action-deserialize').rglob('*.rs'))
     doc['source_inputs'] = {str(p.relative_to(ROOT)): v.sha(p.read_bytes()) for p in source_paths}
-    for name, payload in [('bodies.bin', body), ('records.json', (json.dumps(doc, indent=1) + '\n').encode())]:
+    for name, payload in [('bodies.bin', body), ('records.json', (json.dumps(doc, indent=1, sort_keys=True) + '\n').encode())]:
         path = HERE / name
         if args.write:
             path.write_bytes(payload)
