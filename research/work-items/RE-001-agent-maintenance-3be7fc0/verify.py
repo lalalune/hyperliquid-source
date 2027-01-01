@@ -77,6 +77,7 @@ def frame(img, base):
 def location(img, va):
     length, line, col = struct.unpack("<QII", img.read(va+8, 16))
     require(0 < length < 256, "path length")
+    require(va in img.relative, 'missing location slot')
     path = img.read(img.relative[va], length).decode()
     for dep in ("indexmap", "hashbrown", "chrono"):
         if "/" + dep in path:
