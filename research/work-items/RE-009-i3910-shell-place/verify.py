@@ -562,7 +562,7 @@ def main():
           f"outside fields {before['equal_non_relocation_bytes']}/{before['non_relocation_bytes']}, "
           f"placed {after['raw_equal_bytes']}/{N}, no masks")
     print("unwind: complete FDE range, CIE, CFA, personality and 17 LSDA sites equal")
-    print("rejected +/-1 shifts and controls", json.dumps(tests))
+    print("rejected +/-1 shifts and controls", json.dumps(tests, sort_keys=True))
     row = dict(start=T, end=T + N, source_offset=0, source_length=N, source_body_sha256=sha(placed),
                target_body_sha256=sha(truth), compiled_symbol=SYMBOL, relocations=[], raw=before,
                placed=after, placement=report, unwind=frame, controls=tests)
