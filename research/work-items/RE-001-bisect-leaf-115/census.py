@@ -53,7 +53,7 @@ def scan_qwords(data, target):
 
 def scan_rela(data, off, size, target):
     out = []
-    for i in range(off, off + size, 24):
+    for i in range(off, off + size - 23, 24):
         r_off, r_info, r_add = struct.unpack_from("<QQq", data, i)
         if (r_info & 0xFFFFFFFF) == 8 and r_add == target:  # R_X86_64_RELATIVE
             out.append(r_off)
