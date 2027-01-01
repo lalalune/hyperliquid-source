@@ -225,7 +225,7 @@ if __name__ == "__main__":
     for row in records["records"]:
         print(hex(row["start"]), hex(row["table"]), row["mode"], len(row["fields"]),
               row["before"], "->", row["size"], "LSDA", hex(row["lsda"]))
-    for name, data in [("records.json", (json.dumps(records, indent=2)+"\n").encode()),
+    for name, data in [("records.json", (json.dumps(records, indent=2, sort_keys=True)+"\n").encode()),
                        ("linked.bin", image)]:
         path = HERE / name
         if args.write:
