@@ -224,6 +224,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         check(r["relocation_qualified"], "unqualified")
+        if r["source_offset"] < 0: raise ValueError("negative source offset")
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
                             label=LABELS[r["start"]],
                             component="foundation", dependency="rust-core" if r["start"] in (JOB, STAGE) else "vendored-crates", target="node115",
