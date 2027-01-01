@@ -140,7 +140,7 @@ def classify(dsym: str):
 
 
 def parse_templates(deps_dir: Path):
-    objs = sorted(p for p in deps_dir.glob(f'*{HARNESS_BIN}*.rcgu.o'))
+    objs = sorted(p for p in sorted(deps_dir.glob(f'*{HARNESS_BIN}*.rcgu.o')))
     if not objs:
         raise SystemExit(f'No {HARNESS_BIN} .rcgu.o files in {deps_dir}')
     raw = []
@@ -380,7 +380,7 @@ def rebuild_harness() -> Path:
     subprocess.run(['cargo', '+1.95.0', 'clean', '--release', '--offline', '--manifest-path', manifest,
                     '-p', HARNESS_LIB, '-p', HARNESS_BIN], env=env, check=True)
     deps = target_dir / 'release/deps'
-    for stale in deps.glob(f'*{HARNESS_BIN}*.rcgu.o'):
+    for stale in sorted(deps.glob(f'*{HARNESS_BIN}*.rcgu.o')):
         stale.unlink()
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked',
                     '--manifest-path', manifest], env=env, check=True)
