@@ -276,7 +276,7 @@ def main():
                raw_equal=len(body) - len(diffs), outside_fields=outside, outside_fields_equal=outside,
                unwind=frame, replay=replay, controls_rejected=rejected, relocations=relocations,
                built=[dict(offset=o, name=n) for o, _, n in clean(fields)], destinations=facts)
-    text = json.dumps(dict(records=[row]), indent=1) + "\n"
+    text = json.dumps(dict(records=[row]), indent=1, sort_keys=True) + "\n"
     print("object", body.hex())
     print("target", captured.hex())
     print(text, end="")
