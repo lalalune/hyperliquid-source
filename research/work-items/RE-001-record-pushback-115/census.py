@@ -148,6 +148,8 @@ def relative_records():
         typ = m.group(3)
         addend = m.group(4)
         if typ == "RELATIVE" and addend is not None:
+            if off in out:
+                raise ValueError('duplicate RELATIVE offset: %#x' % off)
             out[off] = int(addend, 16)
             lines.append(line)
     return out, lines
