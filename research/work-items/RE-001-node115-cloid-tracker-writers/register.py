@@ -11,7 +11,7 @@ SHARDS = {"orderbook": Path("research/byte-windows/fp-orderbook.json")}
 
 
 def write(path, data):
-    path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(data, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 if sys.argv[1:] == ["--register"]:
