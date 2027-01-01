@@ -183,7 +183,7 @@ def main():
     assert a == b
     doc = dict(target_sha256=SHA, parent_sha256=parent.sha(data), records=a[0], mismatch=a[1])
     saved = HERE / 'helpers.json'
-    raw = (json.dumps(doc, indent=2) + '\n').encode()
+    raw = (json.dumps(doc, indent=2, sort_keys=True) + '\n').encode()
     if '--write' in sys.argv:
         saved.write_bytes(raw)
     assert raw == saved.read_bytes()
