@@ -618,7 +618,7 @@ def generate(sysroot: Path, specs):
             'reproduction of that function body from the candidate crate version(s).',
         ],
     }
-    (HERE / 'census.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    (HERE / 'census.json').write_text(json.dumps(out, separators=(',', ':'), sort_keys=True) + '\n')
     tot_b = sum(s['bytes'] for s in summary.values())
     tot_raw = sum(s['raw_equal_windows'] for s in summary.values())
     print(f'GENERATED: {len(admitted_records)} windows, {tot_b:,} B, {tot_raw} raw-equal across {len(summary)} crates')
