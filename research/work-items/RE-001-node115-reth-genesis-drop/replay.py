@@ -131,7 +131,7 @@ def main():
     action, directory = sys.argv[1:]
     assert action in ("--record", "--check", "--register")
     raw, doc = probe(directory)
-    artifact = (json.dumps(doc, indent=2)+"\n").encode()
+    artifact = (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
     if action == "--record":
         DATA.write_bytes(raw)
         DOC.write_bytes(artifact)
