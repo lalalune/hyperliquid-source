@@ -173,7 +173,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.write or args.rebuild:
         code, doc = measure()
-        text = json.dumps(doc, indent=2) + "\n"
+        text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
         if args.write:
             (HERE / "bodies.bin").write_bytes(code)
             (HERE / "records.json").write_text(text)
