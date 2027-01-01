@@ -114,6 +114,25 @@ load-bearing site.  Section mapping via the
 section table (tools/elf_index).
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import re
@@ -591,8 +610,8 @@ def fde_extents():
             continue
         needle = line.split('pc=')[1].split()[0]
         lo, hi = needle.split('..')
-        if int(lo, 16):
-            extents.append((int(lo, 16), int(hi, 16)))
+        if _strict_int_base16(lo):
+            extents.append((_strict_int_base16(lo), _strict_int_base16(hi)))
     return extents
 
 
@@ -620,7 +639,7 @@ def disasm_rows(data, start, end):
     for line in text.splitlines():
         match = pattern.match(line)
         if match:
-            va = int(match.group(1), 16)
+            va = _strict_int_base16(match.group(1))
             raw = bytes.fromhex(match.group(2))
             rows[va] = (raw, match.group(3).strip())
     return rows
@@ -828,7 +847,7 @@ def tag3_store_census(data):
         hits.append(hex(start + idx))
         pos = idx + 1
     rows = disasm_rows(data, start, end)
-    return [h for h in hits if int(h, 16) in rows]
+    return [h for h in hits if _strict_int_base16(h) in rows]
 
 
 def _writes_reg(text, regs):
@@ -1018,7 +1037,7 @@ def frame_lines(spans):
             continue
         needle = line.split('pc=')[1].split()[0]
         lo, hi = needle.split('..')
-        if (int(lo, 16), int(hi, 16)) in spans:
+        if (_strict_int_base16(lo), _strict_int_base16(hi)) in spans:
             lines.append(line)
     return lines
 
