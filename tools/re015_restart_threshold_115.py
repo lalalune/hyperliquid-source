@@ -617,6 +617,8 @@ def main(argv=None):
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--compare-94', type=Path)
     args = parser.parse_args(argv)
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     data = BINARY.read_bytes()
     # Check the primary identity before reading any optional historical input.
     require_digest(data)
