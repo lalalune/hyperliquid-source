@@ -160,7 +160,7 @@ def compare(measured, read, fixed, refs, weak, arc, broad, paired, metadata):
             report.update(witness_report_sha256=digest(outputs["linked-comparison.json"]),
                           deque_candidates=broad, arc_candidates=arc)
         outputs[mode + "-code.bin"] = bytes(archive)
-        outputs[mode + "-comparison.json"] = (json.dumps(report, indent=2) + "\n").encode()
+        outputs[mode + "-comparison.json"] = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
     return outputs
 
 def generate(root, deps, cc):
