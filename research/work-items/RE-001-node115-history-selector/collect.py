@@ -158,6 +158,8 @@ def check_unwind(src, dst, mapping):
 
 
 def stack_text(offset):
+    if offset < 0:
+        raise ValueError("negative stack offset")
     if not offset:
         return "[rsp]"
     return f"[rsp + {hex(offset) if offset >= 10 else offset}]"
