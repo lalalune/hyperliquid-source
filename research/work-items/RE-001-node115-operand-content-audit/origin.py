@@ -42,5 +42,5 @@ if __name__=='__main__':
             if f=='rip' and img.section(w['start']+end+struct.unpack_from('<i',code,off)[0]) in ('.rodata','.data.rel.ro','.data','.bss'): k+=1
         c[o]+=k; n[o]+=1; comp[o].add(w['component'])
     print(len(c),sum(c.values()))
-    json.dump({k:[n[k],c[k],sorted(comp[k])] for k in n},open('origins.json','w'),indent=0)
+    json.dump({k:[n[k],c[k],sorted(comp[k])] for k in n},open('origins.json','w'),indent=0, sort_keys=True)
     for k,v in c.most_common(150): print(v,n[k],k,','.join(sorted(comp[k])))
