@@ -188,7 +188,7 @@ def replay(folder, write=False):
         raw.write_text(json.dumps(records, indent=2, sort_keys=True)+"\n")
     elif folder:
         require(stable_names(records) == stable_names(saved), "cold build changed")
-    for name, data in [("placed.bin", placed), ("records.json", (json.dumps(result, indent=2)+"\n").encode())]:
+    for name, data in [("placed.bin", placed), ("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/name).write_bytes(data)
         require((HERE/name).read_bytes() == data, name)
