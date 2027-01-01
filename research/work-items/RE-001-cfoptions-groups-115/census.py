@@ -21,6 +21,7 @@ BIN = ROOT / "artifacts" / "node" / "115" / "hl-node"
 TEXT_VA, TEXT_OFF = 0x1419300, 0x1418300
 
 TARGET = 0x6099CE0
+TEXT_SIZE = 0x4FD7700
 
 # Sites analysed in this packet (ConfigurableCFOptions ctor 0x6086e00).
 ANALYSED = {
@@ -46,7 +47,7 @@ LEA_TARGETS = {
 
 
 def scan_callers(data: bytes, target: int) -> list[int]:
-    seg = data[TEXT_OFF:]
+    seg = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     hits, idx = [], 0
     while True:
         i = seg.find(b"\xe8", idx)
@@ -62,7 +63,7 @@ def scan_callers(data: bytes, target: int) -> list[int]:
 
 
 def scan_lea(data: bytes, target: int) -> list[int]:
-    seg = data[TEXT_OFF:]
+    seg = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     hits, i = [], 0
     while True:
         i = seg.find(b"\x8d", i)
