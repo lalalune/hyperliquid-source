@@ -102,7 +102,7 @@ def calls_to(callee):
         if name == b'.text':
             addr, off, size = sec[3], sec[4], sec[5]
     hits = []
-    for i in range(off, off + size - 5):
+    for i in range(off, off + size - 4):
         if data[i] == 0xe8:
             va = addr + i - off
             rel, = struct.unpack_from('<i', data, i + 1)
