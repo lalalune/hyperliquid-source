@@ -69,7 +69,7 @@ def build():
             names = [s for s in files if s.startswith("node115_error_drop-") and ".node115_error_drop." in s]
             assert names
             subprocess.run(["ar", "x", lib, *names], cwd=dest, check=True)
-            return drop.extract(dest.glob("*.o"), label == "control")
+            return drop.extract(sorted(dest.glob("*.o")), label == "control")
 
         first = objects("first")
         cargo("clean", "-p", "node115_error_drop")
