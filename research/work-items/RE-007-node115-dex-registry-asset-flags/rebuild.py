@@ -449,7 +449,7 @@ def main() -> int:
         if args.write:
             doc, bodies = generate_artifacts(bin_data, fdes, live_units, rustc_ver)
             BODIES_PATH.write_bytes(bodies)
-            RECORDS_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+            RECORDS_PATH.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     doc = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
     bodies = BODIES_PATH.read_bytes()
@@ -477,7 +477,7 @@ def main() -> int:
     if args.write_delta is not None:
         args.write_delta.parent.mkdir(parents=True, exist_ok=True)
         delta = build_delta(doc)
-        args.write_delta.write_text(json.dumps(delta, indent=2) + "\n", encoding="utf-8")
+        args.write_delta.write_text(json.dumps(delta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     print(
         f"PASS: {sm['window_count']}/{len(WINDOW_SPECS)} dex-registry asset-flags FDEs verified "
