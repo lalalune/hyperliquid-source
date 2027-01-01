@@ -70,6 +70,25 @@ Answers, all static and re-derived by analyze() below:
     payload_drop_x5's pad stores 0 into the state word at
     0x5cfc4da before any unwind can reach it.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import bisect
 import hashlib
 import json
@@ -717,7 +736,7 @@ def lsda_tables(data):
 
 def covering(entries, site):
     for e in entries:
-        if int(e['start'], 16) <= site < int(e['end'], 16):
+        if _strict_int_base16(e['start']) <= site < _strict_int_base16(e['end']):
             return e
     return None
 
@@ -750,7 +769,7 @@ def body_branches(text):
             continue
         mm = _BRANCH.match(m.group(2).strip())
         if mm:
-            out.append((int(m.group(1), 16), mm.group(1), mm.group(2)))
+            out.append((_strict_int_base16(m.group(1)), mm.group(1), mm.group(2)))
     return out
 
 
@@ -776,7 +795,7 @@ FAMILIES = {
 
 def _direct_target(operand):
     try:
-        return int(operand.split(' ')[0], 16)
+        return _strict_int_base16(operand.split(' ')[0])
     except (ValueError, IndexError):
         return None
 
@@ -806,7 +825,7 @@ def unwind_audit(data, census, lsda):
         # covering the drain call ends (the shared tail)
         drain_entry = covering(glue_entries, p['drain_call'])
         check(drain_entry is not None, f'{fam}: drain call uncovered')
-        pad_end = int(drain_entry['end'], 16)
+        pad_end = _strict_int_base16(drain_entry['end'])
         check(p['pad'] <= p['drain_call'] < pad_end,
               f'{fam}: drain call outside its pad')
 
