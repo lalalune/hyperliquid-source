@@ -92,6 +92,7 @@ def cases():
 def vector(case, output):
     # Store an exact split around the name, including its node-emitted length prefix.
     ts = case['valid_until']
+    require(case['name_repeat'] >= 0, 'name repeat')
     raw = [ts[k] for k in ('ymdf', 'secs', 'frac')] if ts else [0, 0, 0]
     name = bytes.fromhex(case['name_hex'])*case['name_repeat']
     first, last = output, b''
