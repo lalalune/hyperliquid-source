@@ -49,7 +49,7 @@ def build(tmp):
     subprocess.run(['rustc', '+1.95.0', '--edition=2021', '-O', '-Clto=thin',
                     '-Ccodegen-units=1', '-Crelocation-model=pie', '-Csave-temps',
                     '--out-dir', tmp, str(D / 'probe.rs')], check=True)
-    objpath, = tmp.glob('probe.probe.*.rcgu.o')
+    objpath, = sorted(tmp.glob('probe.probe.*.rcgu.o'))
     obj = ELFFile(io.BytesIO(objpath.read_bytes()))
     pie = ELFFile(io.BytesIO((tmp / 'probe').read_bytes()))
     assert obj['e_type'] == 'ET_REL' and pie['e_type'] == 'ET_DYN'
@@ -186,7 +186,7 @@ print('adjacent identical bytes, wrong method rejected:', controls)
 if '--check-registry' in sys.argv:
     ordered = sorted(tables)
     count = 0
-    for path in [Path('research/data-windows.json'), *Path('research/data-windows').glob('*.json')]:
+    for path in [Path('research/data-windows.json'), *sorted(Path('research/data-windows').glob('*.json'))]:
         for row in load(path).get('data_windows', []):
             if row['target'] == 'node115':
                 count += 1
