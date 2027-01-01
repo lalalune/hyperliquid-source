@@ -28,6 +28,25 @@ Usage: python3 tools/node115_value_leaves_bin.py [worktree-root]
 Exit 0 on PASS, 1 on any FAIL. Scan roots for check 7 can be overridden
 with the HL261_SCAN_ROOTS environment variable (colon-separated) for tests.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import glob
 import hashlib
 import json
@@ -68,7 +87,7 @@ def _bound(v):
     if type(v) is int:
         return v
     if type(v) is str:
-        return int(v, 16)
+        return _strict_int_base16(v)
     raise ValueError("range bound requires exact int or hex str")
 
 
@@ -77,7 +96,7 @@ def parse_range(s):
         return _bound(s[0]), _bound(s[1])
     if isinstance(s, str) and ".." in s:
         a, b = s.split("..")
-        return int(a, 16), int(b, 16)
+        return _strict_int_base16(a), _strict_int_base16(b)
     raise ValueError("unparseable range: %r" % (s,))
 
 
@@ -174,9 +193,9 @@ def main():
     if not m:
         fail("cannot locate .text section")
     else:
-        text_va, text_off, text_size = (int(m.group(1), 16),
-                                        int(m.group(2), 16),
-                                        int(m.group(3), 16))
+        text_va, text_off, text_size = (_strict_int_base16(m.group(1)),
+                                        _strict_int_base16(m.group(2)),
+                                        _strict_int_base16(m.group(3)))
         expected = {
             0x63737c0: (0, 0), 0x63721c0: (0, 0), 0x6377dc0: (0, 0),
             0x63749f0: (0, 0), 0x637b190: (0, 0),
@@ -212,7 +231,7 @@ def main():
         pat = re.compile(r"^%012x\s+\d+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)"
                          % slot, re.M)
         mm = pat.search(rela)
-        if not mm or int(mm.group(1), 16) != handler:
+        if not mm or _strict_int_base16(mm.group(1)) != handler:
             fail("rela slot %s != handler %s" % (hex(slot), hex(handler)))
         else:
             ok("rela slot %s -> %s" % (hex(slot), hex(handler)))
