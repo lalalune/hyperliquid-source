@@ -40,10 +40,15 @@ def main():
                             check=True).stdout
     wanted = {(start, stop) for _, start, stop in WINDOWS}
     kept = []
+    seen = set()
     for block in frames.split("\n\n"):
         match = re.search(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", block)
         if match and (int(match.group(1), 16),
                       int(match.group(2), 16)) in wanted:
+            rng = (int(match.group(1), 16), int(match.group(2), 16))
+            if rng in seen:
+                raise ValueError('duplicate FDE block for ' + hex(rng[0]))
+            seen.add(rng)
             kept.append(block.strip())
     assert len(kept) == 2, "expected 2 FDE blocks, got %d" % len(kept)
     (PACKET / "frames.txt").write_text("\n\n".join(kept) + "\n")
