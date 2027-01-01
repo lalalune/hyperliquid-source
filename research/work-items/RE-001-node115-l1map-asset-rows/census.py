@@ -167,7 +167,7 @@ def build_delta(records, bodies_sha, census_sha):
             evidence=census, source=dict(path=bodies, encoding="binary", offset=row["source_offset"],
                                          body_sha256=row["source_body_sha256"]),
             relocations=dict(path=census, pointer=["records", i, "relocations"])))
-    windows[0].pop("dependency")
+    if windows and windows[0].get("dependency") is None: windows[0].pop("dependency")
     return dict(windows=windows, evidence_sha256={bodies: bodies_sha, census: census_sha})
 
 
