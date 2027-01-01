@@ -31,6 +31,8 @@ GOT = {0x64df4c0: 0x1680cab, 0x64df4a0: 0x635de30, 0x64df830: 0x1680c10}
 def build_delta(records, bodies_sha, census_sha):
     packet = "research/work-items/" + HERE.name + "/"
     src, doc = packet + "bodies.bin", packet + "census.json"
+    extents = sorted((row["source_offset"], row["source_offset"] + row["end"] - row["start"]) for row in records)
+    require(all(a[1] <= b[0] for a, b in zip(extents, extents[1:])), "overlapping source extents")
     windows = []
     for i, row in enumerate(records):
         start = row["start"]
