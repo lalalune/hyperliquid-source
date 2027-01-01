@@ -28,6 +28,8 @@ def build_delta(records,bodies_sha,census_sha):
     for i,((a,b,ty,owner),r) in enumerate(zip(cases,records,strict=True)):
         if not (r['start']==a and r['end']==b and r['relocation_qualified'] and 'FeeUserState' in r['symbol']):
             raise ValueError(ty)
+        if r['source_offset'] < 0:
+            raise ValueError('negative source offset')
         rows.append(dict(id=WINDOW_PREFIX+f'{a:x}',component='fees',dependency=owner,
             target='node115',start=a,end=b,target_body_sha256=r['target_body_sha256'],
             label=f'{ty}, User and FeeUserState model ({a:#x})',
