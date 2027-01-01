@@ -47,7 +47,7 @@ def frame(obj, sym, target):
 def inspect(t, root):
     image = unwind.Image(t.b, unwind.TARGET_NAMES)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        rows = {r[0]: r for r in csv.reader(f, delimiter="\t") if not r[-1]}
+        rows = {r[0]: r for r in csv.reader(f, delimiter="\t", strict=True) if not r[-1]}
     sources = {n: get(root, n) for n in (6, 4)}
     blob = sources[6][1] + sources[4][1]
     records = []
