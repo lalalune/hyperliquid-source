@@ -7,7 +7,9 @@ class View:
   b=self.b;shoff=struct.unpack_from('<Q',b,0x28)[0];ent,n,sidx=struct.unpack_from('<HHH',b,0x3a);rows=[struct.unpack_from('<IIQQQQIIQQ',b,shoff+j*ent) for j in range(n)];names=rows[sidx][4];self.sections={}
   for r in rows:
    if r[1]==8:continue
-   key=b[names+r[0]:b.find(b'\0',names+r[0])].decode();self.sections[key]=(r[3],r[4],r[5])
+   key=b[names+r[0]:b.find(b'\0',names+r[0])].decode()
+   if key in self.sections:raise ValueError('duplicate section name %r'%key)
+   self.sections[key]=(r[3],r[4],r[5])
  def offset(self,va):
   for addr,off,n in self.sections.values():
    if addr and addr<=va<addr+n:return off+va-addr
