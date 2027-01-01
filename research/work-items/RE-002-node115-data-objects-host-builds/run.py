@@ -34,7 +34,7 @@ def one(tag, command, rerun, target):
         run = subprocess.run(['bash', '-c', 'ulimit -f 4000000; ' + command.replace('{}', f'work/dv-{tag}')], cwd=ROOT, timeout=2400,
                              capture_output=True, text=True, env=dict(os.environ, JOBS=JOBS, CARGO_BUILD_JOBS=JOBS, CARGO_NET_OFFLINE='true'))
         # a recipe that stops at its final link has written its objects before
-        paths = sorted({p.parent for p in store.rglob('*.o')})
+        paths = sorted({p.parent for p in sorted(store.rglob('*.o'))})
         paths = [p for p in paths if '/build/' not in str(p) and '/rustc' not in str(p)]
         for path in paths[:14]:
             name = tag if len(paths) == 1 else tag + '.' + '_'.join(path.relative_to(store).parts)
