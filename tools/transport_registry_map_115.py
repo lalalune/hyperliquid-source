@@ -17,6 +17,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_percent(fmt, value):
+    # '%02x' % True is '01', so a bool flag renders as the
+    # integer field it does not spell instead of refusing
+    # like any other non-integer field.
+    values = value if type(value) is tuple else (value,)
+    if any(type(item) is bool for item in values):
+        raise TypeError('numeric field is not an exact integer')
+    return fmt % value
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -2280,7 +2291,7 @@ def table_sizes(rng):
 
 
 def compare_result(label, ok, detail):
-    return ok, "%s:%s" % (label, detail)
+    return ok, _exact_percent("%s:%s", (label, detail))
 
 
 def check_hash(rig, rng, number, strings):
