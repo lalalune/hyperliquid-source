@@ -239,7 +239,7 @@ def main(mode):
     node = Node()
     if mode in ('--write', '--check'):
         bodies, doc = build(node)
-        text = json.dumps(doc, indent=1) + chr(10)
+        text = json.dumps(doc, indent=1, sort_keys=True) + chr(10)
         if mode == '--write':
             (HERE / 'bodies.bin').write_bytes(bodies)
             (HERE / 'records.json').write_text(text)
