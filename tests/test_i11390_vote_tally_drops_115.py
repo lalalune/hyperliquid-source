@@ -30,7 +30,7 @@ class VoteTallyDrops(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             for name in ("bodies.bin", "plan.json"):
                 shutil.copy(PACKET / name, tmp)
-            (Path(tmp) / "census.json").write_text(json.dumps(doc))
+            (Path(tmp) / "census.json").write_text(json.dumps(doc, sort_keys=True))
             p = verify(tmp)
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("'addend', '0x2435b10'", p.stderr)
