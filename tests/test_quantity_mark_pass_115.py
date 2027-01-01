@@ -242,7 +242,7 @@ class Guards(unittest.TestCase):
             cpu.Machine.step(machine, row)
 
     def test_no_server_paths_in_packet_files(self):
-        files = [Path(q.__file__), Path(cpu.__file__), Path(__file__)] + [p for p in EVIDENCE.iterdir() if p.is_file()]
+        files = [Path(q.__file__), Path(cpu.__file__), Path(__file__)] + [p for p in sorted(EVIDENCE.iterdir()) if p.is_file()]
         for path in files:
             text = path.read_text()
             for marker in FORBIDDEN:
