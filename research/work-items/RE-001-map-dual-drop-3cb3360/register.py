@@ -19,12 +19,12 @@ if len(rows) != 1:
 with tempfile.TemporaryDirectory(dir="work") as temp:
     root = Path(temp)
     (root/index.parent).mkdir()
-    (root/index).write_text(json.dumps(dict(schema_version=1, windows=rows)))
+    (root/index).write_text(json.dumps(dict(schema_version=1, windows=rows), sort_keys=True))
     if shard_registry(root)["shards"] != [str(target)] or str(target) not in doc["shards"]:
         raise ValueError("foundation shard")
     shard = json.loads(target.read_text())
     shard["windows"].extend(json.loads((root/target).read_text())["windows"])
-    target.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
+    target.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n")
 for row in rows:
     doc["windows"].remove(row)
-index.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+index.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
