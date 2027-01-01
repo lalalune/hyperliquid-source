@@ -115,7 +115,7 @@ def main():
         'RUSTFLAGS':'unset','CARGO_ENCODED_RUSTFLAGS':'unset','profile':{'opt-level':3,'lto':'thin','codegen-units':16,'overflow-checks':True},'captured_binary_executed':False}
     inputs=[P/'harness/Cargo.toml',P/'harness/Cargo.lock',P.parent/'RE-010-node115-nonce-check-identity/probe/src/main.rs']
     for base in ['src/node115-base/vendor/chrono-0.4.38','src/node-runtime/vendor/num-traits-0.2.19','src/node115-l1-block-number-precompile/vendor/autocfg-1.5.2']:
-        inputs.extend(p for p in (R/base).rglob('*') if p.is_file())
+        inputs.extend(p for p in sorted((R/base).rglob('*')) if p.is_file())
     result['inputs_sha256']={str(p.relative_to(R)):sha(p.read_bytes()) for p in sorted(inputs)}
     out=P/'measurements.json'
     if a.write:out.write_text(json.dumps(result,indent=2)+'\n')
