@@ -68,6 +68,8 @@ FAILURE_SLOT = 0x64DF498
 FAILURE_ENTRY = 0x141E264
 
 def _exact(value, name, mask=MASK64):
+    if mask is not None and type(mask) is not int:
+        raise TypeError('numeric field is not an exact integer')
     # A native field read exactly: bool/float spellings never alias,
     # wide values wrap to the field width.
     if type(value) is not int:
