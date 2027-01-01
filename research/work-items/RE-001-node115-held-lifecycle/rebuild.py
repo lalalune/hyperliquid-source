@@ -26,7 +26,7 @@ def build(out):
                     "--target", TRIPLE, "--manifest-path", MANIFEST, "-p", "tikv-jemallocator",
                     "--target-dir", deps], cwd=ROOT, env=env, check=True)
     deps = deps/TRIPLE/"release/deps"
-    rlib, = deps.glob("libtikv_jemallocator-*.rlib")
+    rlib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     thin = out/"thin"
     thin.mkdir(exist_ok=True)
     subprocess.run(["rustc", "+1.95.0", *FLAGS, "-L", f"dependency={deps}", "--extern",
@@ -146,7 +146,7 @@ def run(out):
                 objects["destroy"] = obj, sym
             if sym[1] == 2 and sym[4] == 244 and "LocalKey" in sym[0]:
                 objects[sym[0]] = obj, sym
-    p, = thin.glob("jem_held.std-*.rcgu.o")
+    p, = sorted(thin.glob("jem_held.std-*.rcgu.o"))
     std = Object(p.read_bytes())
     objects["register"] = std, std.function("destructors10linux_like8register")
     objects["access_fmt"] = std, std.function("11AccessErrorNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt")
