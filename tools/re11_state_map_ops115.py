@@ -23,6 +23,17 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_bound(value):
+    # rows[:-1] drops the last row and rows[:True] keeps one
+    # row, so a negative or bool bound reads as a span it
+    # does not spell instead of refusing like any other
+    # out-of-range bound.
+    if type(value) is not int or value < 0:
+        raise ValueError('bound is not an exact non-negative integer')
+    return value
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import fde_extents  # noqa: E402
@@ -175,7 +186,7 @@ def fold(a, b):
 def w64(d, at):
     if type(d) not in (bytes, bytearray) or type(at) is not int:
         raise ValueError('w64 requires exact bytes/bytearray d and exact int at')
-    return int.from_bytes(d[at:at + 8], "little")
+    return int.from_bytes(d[_exact_bound(at):at + 8], "little")
 
 
 def hash_key(key, seed, g, mut=frozenset()):
