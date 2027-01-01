@@ -159,7 +159,7 @@ def main():
     for a, b in [('base-15', 'hint-15'), ('late-15', 'latehint-15')]:
         for key in ('packages', 'lock_sha256', 'roots'):
             assert results[a][key] == results[b][key]
-    files['records.json'] = (json.dumps(dict(target_sha256=SHA, builds=results), separators=(',', ':'))+'\n').encode()
+    files['records.json'] = (json.dumps(dict(target_sha256=SHA, builds=results), separators=(',', ':'), sort_keys=True)+'\n').encode()
     for name, data in files.items():
         if sys.argv[1:]:
             (HERE/name).write_bytes(data)
