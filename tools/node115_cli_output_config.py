@@ -363,7 +363,7 @@ def main():
     result = generate(args.out, objdump=args.objdump)
     print(json.dumps({'primary_bytes': result['new_primary_bytes'],
                       'output_byte_span': result['observations']['output_byte_span'],
-                      'context_bytes': result['context_bytes'], 'captured_execution': False}))
+                      'context_bytes': result['context_bytes'], 'captured_execution': False}, sort_keys=True))
 
 
 if __name__ == '__main__':
