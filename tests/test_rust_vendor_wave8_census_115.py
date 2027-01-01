@@ -106,10 +106,10 @@ class RustVendorWave8Census115Tests(unittest.TestCase):
 
             def reserved(peer_row, listing, held, item=helper):
                 (root / 'research/work-items' / helper / 'records.json').write_text(
-                    json.dumps({'windows': [peer_row]}))
+                    json.dumps({'windows': [peer_row]}, sort_keys=True))
                 (root / peer_comparisons.OVERLAP).write_text(json.dumps(
                     {'registry': 'research/byte-windows.json', 'registry_node115_windows': 1,
-                     'packets': [{'work_item': item, 'rows': [listing]}]}))
+                     'packets': [{'work_item': item, 'rows': [listing]}]}, sort_keys=True))
                 with patch.object(self.mod, 'ROOT', root), \
                         patch.object(self.mod, 'owned_bodies', lambda *_: held):
                     return self.mod.collect_peer_intervals()
