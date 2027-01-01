@@ -109,5 +109,5 @@ def main():
     rendered=json.dumps(result,sort_keys=True,separators=(',',':'))+'\n'
     if '--record' in sys.argv:(P/'results.json').write_text(rendered)
     else:assert (P/'results.json').read_text()==rendered,'evidence drift'
-    print(json.dumps({'status':'PASS','differential_cases':len(rows),'corruption_controls':len(controls),'profiles':['opt0','opt3']}))
+    print(json.dumps({'status':'PASS','differential_cases':len(rows),'corruption_controls':len(controls),'profiles':['opt0','opt3']}, sort_keys=True))
 if __name__=='__main__':main()
