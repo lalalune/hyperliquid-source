@@ -177,7 +177,7 @@ fn keep_model() {
                     "--quiet", "--", "-Cllvm-args=-import-instr-limit=50",
                     "-Clinker=true"], check=True, env=dict(os.environ, RUSTFLAGS="-Csave-temps",
                     CARGO_INCREMENTAL="0", CARGO_TARGET_DIR=str((p / "target").resolve())))
-    for obj in (p / "target" / triple / "release/deps").glob("p19_app-*.rcgu.o"):
+    for obj in sorted((p / "target" / triple / "release/deps").glob("p19_app-*.rcgu.o")):
         for k, (body, fields) in extract(obj, "OpenOrderTracker").items():
             check([f["offset"] for f in fields] == [48, 92, 116, 129, 149], fields)
             for f, fragment in zip(fields, ("write_map_len", "write_array_len", "rodata", "write_str", "collect_seq")):
