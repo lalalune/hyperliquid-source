@@ -1,7 +1,17 @@
 import json,sys,collections
 sys.path.insert(0,'tools')
 from byte_progress import load_registry
-d=json.load(open('research/work-items/RE-001-node115-foundation-fde-twins/windows.json'))
+
+def _strict_object_pairs_263_2304(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+d=json.load(open('research/work-items/RE-001-node115-foundation-fde-twins/windows.json'), object_pairs_hook=_strict_object_pairs_263_2304)
 W=[w for w in load_registry('.')['windows'] if w['target']=='node115']
 by=collections.defaultdict(list)
 for w in W: by[w['start']].append(w)
