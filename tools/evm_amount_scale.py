@@ -128,6 +128,8 @@ _MISSING = object()
 
 
 def _require_fields(obj, *names):
+    if obj is not None and type(obj) is not dict:
+        raise TypeError('record is not an exact dict')
     # A field deleted after construction used to crash the read
     # path with a raw AttributeError instead of a clean refusal.
     # Preflight before reading.
