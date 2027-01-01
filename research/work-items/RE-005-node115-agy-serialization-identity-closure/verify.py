@@ -437,7 +437,7 @@ def main() -> int:
 
     audit = compute_audit(ROOT)
     if args.write:
-        RECORDS_PATH.write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(audit, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"Wrote {RECORDS_PATH.relative_to(ROOT)}")
 
     if args.check:
