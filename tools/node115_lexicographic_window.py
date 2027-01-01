@@ -96,6 +96,8 @@ def frame(data):
 
 
 def caller_scan(data):
+    if data is not None and type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     # Exhaustive byte-aligned candidate scan, including potential embedded opcodes.
     start = TEXT_OFFSET
     end = start + TEXT_END-TEXT_START
