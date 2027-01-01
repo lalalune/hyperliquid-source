@@ -147,7 +147,7 @@ def main():
                 code = run([*cargo, '--locked', '-p', package], ROOT / folder, env, log)
                 libs, extern = objects, []
                 for name in crates:
-                    file, = libs.glob(f'lib{name}-*.rlib')
+                    file, = sorted(libs.glob(f'lib{name}-*.rlib'))
                     extern += ['--extern', f'{name}={file}']
                 objects = target / 'single'
                 objects.mkdir(parents=True)
@@ -163,7 +163,7 @@ def main():
                     (source, args), cwd = SINGLE[tag], ROOT
                 args = [*args, '-o', objects / 'single.o'] if '--emit=obj' in args else [*args, '-o', objects / 'single']
                 code = run([*rustc, *args, source], cwd, env, log)
-        for file in target.rglob('*.bc'):
+        for file in sorted(target.rglob('*.bc')):
             file.unlink()
         print(tag, 'exit', code, f'{time.time() - start:.0f}s', flush=True)
         subprocess.run([sys.executable, '-B', str(HERE / 'objects115.py'), '--capture', tag, str(out), str(objects)], check=True)
