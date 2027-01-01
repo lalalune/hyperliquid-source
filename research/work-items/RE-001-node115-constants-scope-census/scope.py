@@ -57,12 +57,12 @@ def main():
            "static_config_consumers_outside_scope": tally(consumers),
            "static_config_consumers_registered": tally([r for r in consumers if r["registered"]]),
            "rows": rows}
-    blob = (json.dumps(out, indent=1) + "\n").encode()
+    blob = (json.dumps(out, indent=1, sort_keys=True) + "\n").encode()
     if "--write" in sys.argv:
         (HERE / "scope.json").write_bytes(blob)
     elif (HERE / "scope.json").read_bytes() != blob:
         sys.exit("scope.json mismatch")
-    print(json.dumps({k: v for k, v in out.items() if k != "rows"}))
+    print(json.dumps({k: v for k, v in out.items() if k != "rows"}, sort_keys=True))
 
 
 if __name__ == "__main__":
