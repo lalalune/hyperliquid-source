@@ -257,7 +257,7 @@ def candidates():
                relocations=dict(path=file, pointer=["records", 0, "relocations"]))
     for filename, windows in (("candidate-unlinked.json", [row]), ("helpers-candidate.json", [])):
         (c.ROOT / "work" / filename).write_text(
-            json.dumps(dict(schema_version=1, windows=windows), indent=2) + "\n")
+            json.dumps(dict(schema_version=1, windows=windows), indent=2, sort_keys=True) + "\n")
 
 
 def main():
@@ -297,7 +297,7 @@ def main():
         result = dict(target_sha256=SHA, summary=summary, profiles=links,
                       controls=mutations, witnesses=witnesses, records=records)
         if args.write:
-            report.write_text(json.dumps(result, indent=1) + "\n")
+            report.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
             for f, data in zip(files, blobs, strict=True):
                 f.write_bytes(data)
     doc = json.loads(report.read_text())
