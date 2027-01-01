@@ -144,7 +144,7 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser(); ap.add_argument('--record',action='store_true'); ap.add_argument('--census',action='store_true')
     args=ap.parse_args(); result,raw=run(args.census)
     if args.record:
-        (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+        (HERE/'observations.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
         (HERE/'selected-disassembly.txt').write_text(raw)
     else:
         saved=json.loads((HERE/'observations.json').read_text())
@@ -155,4 +155,4 @@ if __name__=='__main__':
             saved.pop('direct_xrefs',None)
         require(result==saved,'recorded evidence changed')
         require(raw==(HERE/'selected-disassembly.txt').read_text(),'raw disassembly changed')
-    print(json.dumps({'status':'pass','fdes':len(FDE),'anchors':len(ANCHORS),'rejected_controls':result['rejected_controls'],'census':args.census}))
+    print(json.dumps({'status':'pass','fdes':len(FDE),'anchors':len(ANCHORS),'rejected_controls':result['rejected_controls'],'census':args.census}, sort_keys=True))
