@@ -73,7 +73,10 @@ def place(start, src, fields, targets):
     for field, dst in zip(fields, targets, strict=True):
         off = field["offset"]
         assert end <= off <= len(src)-4 and src[off:off+4] == bytes(4)
-        struct.pack_into("<i", out, off, dst + field["addend"] - start - off)
+        disp = dst + field["addend"] - start - off
+        if not -2**31 <= disp < 2**31:
+            raise ValueError('relocation displacement out of i32 range')
+        struct.pack_into("<i", out, off, disp)
         end = off+4
     return bytes(out)
 
