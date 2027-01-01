@@ -130,6 +130,17 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _exact_index(container, index):
+    # rows[True] is rows[1] and rows[-1] is the last row, so
+    # a bool or negative index reads as the row it does not
+    # spell instead of refusing like any other out-of-range
+    # index. Indexes are exact non-negative integers.
+    if type(index) is not int or index < 0:
+        raise ValueError('index is not an exact non-negative integer')
+    return container[index]
+
+
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
 START = 0x6052800
@@ -852,7 +863,7 @@ def _uleb(data, pos):
     while True:
         if pos >= len(data):
             raise ValueError("truncated ULEB128")
-        byte = data[pos]
+        byte = _exact_index(data, pos)
         pos += 1
         if shift >= 64 or (shift == 63 and (byte & 0x7F) > 1):
             raise ValueError("ULEB128 overflow")
