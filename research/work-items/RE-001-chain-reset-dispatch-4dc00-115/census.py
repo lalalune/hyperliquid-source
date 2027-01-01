@@ -102,6 +102,8 @@ def rela_relative(data):
         entry_off, info, addend = struct.unpack(
             "<QQq", data[offset + i: offset + i + 24])
         if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
+            if entry_off in relative:
+                raise ValueError('duplicate RELATIVE slot %#x' % entry_off)
             relative[entry_off] = (addend, offset + i)
     return relative
 
