@@ -55,7 +55,7 @@ def build():
         env = dict(os.environ, CARGO_TARGET_DIR=tmp, RUSTFLAGS='-C save-temps')
         subprocess.run(['cargo', '+1.95.0', 'build', '--offline', '--locked', '--release',
                         '-j', '5'], cwd=HERE, env=env, check=True)
-        objects = Path(tmp, 'release/deps').glob('fees_daily.fees_daily*.rcgu.o')
+        objects = sorted(Path(tmp, 'release/deps').glob('fees_daily.fees_daily*.rcgu.o'))
         (candidate,) = [result for obj in objects if (result := extract(obj))]
         return candidate
 
