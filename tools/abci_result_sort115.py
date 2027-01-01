@@ -14,6 +14,16 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _exact_len(value):
+    # len(text) and len(record) count characters and keys, so
+    # a respelled record reads as a row count it does not
+    # hold instead of refusing like any other non-record.
+    if type(value) in (str, bytes, bytearray, dict, set, frozenset):
+        raise TypeError('record is not a list of rows')
+    return len(value)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index
@@ -593,7 +603,7 @@ def ring_lookup_model(capacity, head, keys, key):
         raise ValueError('invalid synthetic capacity')
     if type(head) is not int or head < 0 or (head >= capacity if capacity else head != 0):
         raise ValueError('invalid synthetic head')
-    if len(keys) > capacity or type(key) is not int or not 0 <= key <= U64_MAX:
+    if _exact_len(keys) > capacity or type(key) is not int or not 0 <= key <= U64_MAX:
         raise ValueError('invalid synthetic lookup input')
     validate_sorted_rows([(item, i) for i, item in enumerate(keys)])
     if not keys:
@@ -601,15 +611,15 @@ def ring_lookup_model(capacity, head, keys, key):
     physical = [None] * capacity
     for i, item in enumerate(keys):
         physical[(head + i) % capacity] = item
-    first_count = min(len(keys), capacity - head)
-    if len(keys) <= first_count:
+    first_count = min(_exact_len(keys), capacity - head)
+    if _exact_len(keys) <= first_count:
         start, length, logical_base = head, first_count, 0
     else:
         boundary_key = physical[0]
         if boundary_key == key:
             return 0, first_count
         if boundary_key < key:
-            start, length, logical_base = 0, len(keys) - first_count, first_count
+            start, length, logical_base = 0, _exact_len(keys) - first_count, first_count
         else:
             start, length, logical_base = head, first_count, 0
     index, remaining = 0, length
