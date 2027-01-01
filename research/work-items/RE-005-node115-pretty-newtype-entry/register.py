@@ -19,10 +19,10 @@ for i, r in enumerate(recs):
     W.append(w)
 W.sort(key=lambda x: x["start"])
 raw = open(P).read()
-open(P, "w").write(json.dumps(d, indent=1, ensure_ascii=False) + "\n" if raw.startswith("{\n") else json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n")
+open(P, "w").write(json.dumps(d, indent=1, ensure_ascii=False, sort_keys=True) + "\n" if raw.startswith("{\n") else json.dumps(d, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 M = "research/byte-windows.json"; m = json.load(open(M))
 h = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
 for f in ("bodies.bin", "records.json"):
     m["evidence_sha256"][D + "/" + f] = h(D + "/" + f)
-open(M, "w").write(json.dumps(m, separators=(",", ":"), ensure_ascii=False) + "\n")
+open(M, "w").write(json.dumps(m, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 print("ok", len(W))
