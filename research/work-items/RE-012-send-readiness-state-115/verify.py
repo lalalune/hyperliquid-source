@@ -189,7 +189,7 @@ def main():
         require((PACKET / 'records.json').read_bytes() == encoded.encode(), 'record regeneration mismatch')
         require((PACKET / 'disassembly.txt').read_bytes() == listing.encode(), 'disassembly regeneration mismatch')
     print(json.dumps({'matches': True, 'bytes': records['byte_count'],
-                      'instructions': records['instruction_count'], 'controls': records['controls']}))
+                      'instructions': records['instruction_count'], 'controls': records['controls']}, sort_keys=True))
 
 
 if __name__ == '__main__':
