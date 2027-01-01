@@ -162,6 +162,6 @@ print([(v["raw_equal"],v["placed_equal"]) for v in bodies])
 result = dict(target_sha256=digest,inputs=inputs,bodies=bodies)
 print("one-bit negatives",sum(v["corruptions_rejected"] for v in bodies))
 out = Path(__file__).with_name("bodies.json")
-if not out.exists(): out.write_text(json.dumps(result,indent=2)+"\n")
+if not out.exists(): out.write_text(json.dumps(result,indent=2, sort_keys=True)+"\n")
 assert json.loads(out.read_text()) == result
 print(sha(out.read_bytes()),out.name)
