@@ -471,8 +471,8 @@ def main():
         selected = [w for w in shard['data_windows'] if w.get('dependency', w['component']) == group]
         print(group, len(selected), 'objects,', sum(w['size'] for w in selected), 'B')
     files = {HERE / 'probe.bin': blob,
-             HERE / 'records.json': (json.dumps(result, indent=2) + '\n').encode(),
-             ROOT / SHARD: (json.dumps(shard, indent=2) + '\n').encode()}
+             HERE / 'records.json': (json.dumps(result, indent=2, sort_keys=True) + '\n').encode(),
+             ROOT / SHARD: (json.dumps(shard, indent=2, sort_keys=True) + '\n').encode()}
     for path, body in files.items():
         if args.write:
             path.write_bytes(body)
