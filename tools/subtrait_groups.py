@@ -18,6 +18,25 @@ Usage:
     python3 tools/subtrait_groups.py check
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import struct
@@ -433,7 +452,7 @@ def analyze(data: bytes) -> dict:
             if glue5["first_call_target"] is not None \
                     and not glue5["drops_array_field"] \
                     and glue5["body_bytes"] <= 70:
-                called = int(glue5["first_call_target"], 16)
+                called = _strict_int_base16(glue5["first_call_target"])
                 ok = called in drops_by_tid.get(nxt_tid, set())
                 require(ok,
                         f"call-form slot-5 at {hx(base)} group {g} "
