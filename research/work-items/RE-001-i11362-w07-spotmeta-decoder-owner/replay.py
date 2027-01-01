@@ -133,5 +133,5 @@ def main():
         assert rejected==4
         print('PASS: 4/4 saved-evidence corruption controls rejected (digest, FDE, caller, data pointer).')
         print('PASS: target SHA, actual FDE, complete target decode, calls, rel32 callers, relocated data and strings replayed.')
-    print(json.dumps({'extent':[result['target']['start'],result['target']['end']], 'calls':len(result['target']['calls']),'callers':result['incoming_rel32'],'locations':sorted({x['text'] for x in result['target']['locations']}),'strings':sorted({x['text'] for x in result['target']['strings']})},indent=2))
+    print(json.dumps({'extent':[result['target']['start'],result['target']['end']], 'calls':len(result['target']['calls']),'callers':result['incoming_rel32'],'locations':sorted({x['text'] for x in result['target']['locations']}),'strings':sorted({x['text'] for x in result['target']['strings']})},indent=2, sort_keys=True))
 if __name__=='__main__': main()
