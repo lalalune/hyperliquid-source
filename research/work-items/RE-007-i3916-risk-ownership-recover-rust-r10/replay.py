@@ -160,7 +160,7 @@ def main():
       'rust_mutations_rejected':[x[0] for x in mutations]}
     assert len(bytes.fromhex(record['functions']['recover']['bytes']))!=len(body)
     original=''.join(f'{a:#x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str}\n' for a,i in ins.items())
-    for name,data in [('comparison.json',json.dumps(result,indent=2)+'\n'),('comparison.tsv','TARGET\n'+original+'SOURCE\n'+excerpt)]:
+    for name,data in [('comparison.json',json.dumps(result,indent=2, sort_keys=True)+'\n'),('comparison.tsv','TARGET\n'+original+'SOURCE\n'+excerpt)]:
         if '--write' in sys.argv: (HERE/name).write_text(data)
         else: assert (HERE/name).read_text()==data,name+' drift'
     print('PASS: original helper unchanged; two identical offline Rust object builds; target/static controls',len(t['static_controls']))
