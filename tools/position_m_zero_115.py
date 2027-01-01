@@ -147,6 +147,8 @@ M_DEFAULT = 0x14
 
 
 def _exact_int(value, name, lo, hi):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Native addresses/indices are exact integers in range: bool, float
     # and int-subclass spellings must not alias a different field.
     if type(value) is not int or not lo <= value <= hi:
