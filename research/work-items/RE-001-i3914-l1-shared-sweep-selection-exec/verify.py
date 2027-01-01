@@ -63,6 +63,8 @@ def model(case):
     kept, trace = list(case["initial"]), []
     for i, row in enumerate(case["rows"]):
         key = row["key"]
+        if len(key) != 20:
+            raise ValueError("sweep key must be 20 bytes")
         if int.from_bytes(key[12:20], "little") % 40 != case["counter"]:
             kept.append(key)
             continue
