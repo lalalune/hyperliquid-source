@@ -30,4 +30,4 @@ for name,change in [('baseline',None),*cases.items()]:
  (WORK/(name+'.log')).write_text(run.stdout+run.stderr)
  assert (run.returncode==0)==(change is None),(name,run.stdout,run.stderr)
  results.append({'case':name,'exit_code':run.returncode,'source_sha256':hashlib.sha256(text.encode()).hexdigest()})
-print(json.dumps(results,indent=2))
+print(json.dumps(results,indent=2, sort_keys=True))
