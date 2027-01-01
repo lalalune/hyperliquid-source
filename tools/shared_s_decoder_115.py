@@ -119,6 +119,8 @@ TWIN_SLOT_OFFSETS = (0x75a, 0x7ab)
 
 
 def _exact_int(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Native addresses/lengths are exact integers: a bool spelling
     # aliases va 1 / size 1, a float crashes raw on the slice, and
     # an int subclass can spell a different address via __index__.
