@@ -20,6 +20,8 @@ def require(ok, message):
         raise ValueError(message)
 
 def read_va(blob, secs, address, size):
+    if blob is not None and type(blob) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     # Exact ints only: bool/int subclasses spell an address/size
     # (size=True reads one byte) the caller never named as ints.
     require(type(address) is int and type(size) is int and size >= 0,
