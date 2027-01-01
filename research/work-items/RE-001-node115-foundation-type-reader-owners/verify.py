@@ -164,8 +164,8 @@ def main():
     summary = {'target_sha256': SHA, 'verified_rows_at_their_owner': sum(r.get('applied') == 'yes' for r in rows), 'placeholders_listed': len(moves), 'verdicts': dict(sorted(tally.items())),
                'verified_windows': len(verified), 'verified_bytes': sum(w['end'] - w['start'] for _, w, _, _ in verified),
                'verified_per_owner': {k: {'windows': v[0], 'bytes': v[1]} for k, v in sorted(per.items())}}
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
-    print(json.dumps(summary))
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    print(json.dumps(summary, sort_keys=True))
     if apply:
         touched, moved = set(), []
         for (p, i), w, t, owner in verified:
@@ -179,7 +179,7 @@ def main():
             w['label'] = '%s of %s%s (%s)' % (m[1], t, m[2] or '', m[3])
             touched.add(p)
         for p in sorted(touched):
-            (ROOT / p).write_text(json.dumps(shards[p], separators=(',', ':')) + '\n')
+            (ROOT / p).write_text(json.dumps(shards[p], separators=(',', ':'), sort_keys=True) + '\n')
         if moved:
             (PACKET / 'moved.tsv').write_text('window_id\tstart_va\ttype\tcomponent\n' + ''.join(moved))
         print('rewrote', len(touched), 'shards; moved', len(moved))
