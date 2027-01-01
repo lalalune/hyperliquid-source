@@ -1,4 +1,8 @@
 """MIT. RE-001 #3906. Check the copied-byte specialization in the spot probe."""
+import sys as _sys
+if len(_sys.argv) not in (2, 3) or (len(_sys.argv) == 3 and _sys.argv[2] != "--write"):
+    print(f"usage: {_sys.argv[0]} <arg1> [--write]", file=_sys.stderr)
+    raise SystemExit(2)
 import capstone
 import json
 from pathlib import Path
