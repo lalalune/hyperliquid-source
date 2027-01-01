@@ -426,7 +426,7 @@ def rebuild(args, tmp):
     report.update(helpers=e.helpers, records=rows, previously_covered=existing, runs=runs,
                   code_bytes=len(data), code_sha256=digest(data), text_sha256=digest(text))
     return {"linked-code.bin": data, "linked-text.bin": text,
-            "linked-comparison.json": (json.dumps(report, indent=2)+"\n").encode()}
+            "linked-comparison.json": (json.dumps(report, indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__ == "__main__":
