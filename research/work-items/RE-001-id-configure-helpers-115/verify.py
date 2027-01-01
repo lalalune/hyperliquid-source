@@ -158,7 +158,7 @@ def main() -> int:
 
     # 7. Semantic records only.
     records = json.loads((HERE / "records.json").read_text())
-    blob = json.dumps(records)
+    blob = json.dumps(records, sort_keys=True)
     check("records are semantic only",
           '"mnemonic"' not in blob and '"instructions"' not in blob
           and '"opcodes"' not in blob)
