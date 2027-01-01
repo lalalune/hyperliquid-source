@@ -48,6 +48,10 @@ reads nothing.
 import hashlib
 import json
 import os
+
+
+def _strict_walk_onerror(error):
+    raise error
 import re
 import stat
 import struct
@@ -1989,7 +1993,7 @@ def main():
         _check_regular_path(
             os.path.join(search_root, SLUG, "records.json"),
             "records.json")
-        for dirpath, dirnames, files in os.walk(search_root):
+        for dirpath, dirnames, files in os.walk(search_root, onerror=_strict_walk_onerror):
             dirnames[:] = [d for d in dirnames
                            if not os.path.islink(
                                os.path.join(dirpath, d))]
