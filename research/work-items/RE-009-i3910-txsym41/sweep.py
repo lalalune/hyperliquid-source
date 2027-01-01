@@ -89,7 +89,7 @@ def invoke(folder, deps, index, link):
     args = ['rustc','+1.95.0','--edition=2024','--crate-name','txsym','-Copt-level=3',
             '-Ccodegen-units=1','-Coverflow-checks=yes','-L','dependency='+str(deps)]
     for name in ['alloy_consensus','alloy_primitives']:
-        path, = deps.glob('lib'+name+'-*.rlib')
+        path, = sorted(deps.glob('lib'+name+'-*.rlib'))
         args.extend(['--extern',name+'='+str(path)])
     args.append('-Csymbol-mangling-version=v0' if index=='v0' else f'-Cmetadata=trial{index}')
     subprocess.run(args+['--emit=obj,link' if link else '--emit=obj','probe.rs'],cwd=folder,check=True)
@@ -116,7 +116,7 @@ def main():
     out.mkdir()
     subprocess.run(['rustc','+1.95.0','-Vv'],check=True)
     for name in ['alloy_consensus','alloy_primitives']:
-        path, = deps.glob('lib'+name+'-*.rlib')
+        path, = sorted(deps.glob('lib'+name+'-*.rlib'))
         print(path.name,digest(path.read_bytes()),flush=True)
     print('probe.rs',digest((HERE/'probe.rs').read_bytes()),flush=True)
     rows = []
