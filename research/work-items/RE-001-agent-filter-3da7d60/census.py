@@ -97,7 +97,9 @@ def assertion(image, va, message):
 
 
 def plain_frame(image, va, size):
-    f, = [v for v in image.fdes if v["start"] == va]
+    hits = [v for v in image.fdes if v["start"] == va]
+    require(len(hits) == 1, "plain frame FDE missing or duplicated")
+    f = hits[0]
     require(f["end"] == va + size and f["lsda"] is None, "plain frame")
     for key in ("cie", "fde"):
         length, = struct.unpack("<I", image.read(f[key], 4))
