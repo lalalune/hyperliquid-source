@@ -59,6 +59,8 @@ def main(path="work/hl-node-115.bin"):
             hits[t].append(hex(j))
             start = j + 1
     slots = {t: [] for t in TARGETS}
+    if RELA_SIZE % 24:
+        raise ValueError('truncated relocation entry')
     for k in range(RELA_SIZE // 24):
         ro, info, add = struct.unpack_from("<QQq", data, RELA_OFF + k * 24)
         if (info & 0xFFFFFFFF) == 8 and add in slots:
