@@ -37,6 +37,10 @@ import struct
 import subprocess
 import sys
 
+
+def _raise_walk_error(error):
+    raise error
+
 HERE = os.path.dirname(os.path.realpath(__file__))
 PACKET = os.path.dirname(HERE)
 CRATE = os.path.realpath(os.path.join(PACKET, "..", "..", "..", "src", "node115-twap-cancel-signing-input"))
@@ -297,7 +301,7 @@ def refuse_outdir(outdir):
 def snapshot(*roots):
     seen = set()
     for root in roots:
-        for base, dirs, files in os.walk(root):
+        for base, dirs, files in os.walk(root, onerror=_raise_walk_error):
             seen.update(os.path.join(base, n) for n in dirs + files)
     return seen
 
