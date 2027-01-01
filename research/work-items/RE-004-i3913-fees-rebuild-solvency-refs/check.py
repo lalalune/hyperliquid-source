@@ -163,8 +163,8 @@ if (P/'comparison.json').exists():
  for key in ['compiler_body_sha256','placed_body_sha256','target_body_sha256','raw_equal_before','raw_equal_after','resolved_relocations','residual_relocations','unmasked_equal_bytes','predictions','residual']:
   assert archived[key]==record[key],key
  assert (P/'partial.bin').read_bytes()==placed
-(OUT/'comparison.json').write_text(json.dumps(record,indent=2)+'\n')
+(OUT/'comparison.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
 (OUT/'partial.bin').write_bytes(placed)
 (OUT/'observations.txt').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins if any(i.address <= START+r['offset'] < i.address+i.size for r in predicted))+'\n')
 (OUT/'target-disassembly.txt').write_text('\n'.join(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins)+'\n')
-print(json.dumps({k:record[k] for k in ['total_bytes','raw_equal_before','raw_equal_after','resolved_relocations','residual_relocations','unmasked_equal_bytes']},indent=2))
+print(json.dumps({k:record[k] for k in ['total_bytes','raw_equal_before','raw_equal_after','resolved_relocations','residual_relocations','unmasked_equal_bytes']},indent=2, sort_keys=True))
