@@ -167,6 +167,8 @@ def format_result(key_text, count, groups):
     formatter plus 0x5eebb20 assign would leave it in the output
     string.
     """
+    if count is not None and type(count) is not int:
+        raise TypeError('numeric field is not an exact integer')
     ok, total = keyed_group_sum(key_text, count, groups)
     if not ok:
         return None
