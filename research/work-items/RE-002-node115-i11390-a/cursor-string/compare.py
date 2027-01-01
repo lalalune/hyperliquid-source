@@ -12,13 +12,13 @@ prior = root/'cursor-decimal'
 with redirect_stdout(StringIO()) as log:
     c = run_path(str(prior/'compare.py'))
 require, e, std, code, node = (c[k] for k in ('require','e','std','code','node'))
-require(log.getvalue()==(prior/'offline.log').read_text())
+require(log.getvalue()==(prior/'offline.log').read_text(encoding="utf-8"))
 print('RE-002 #11390 Linux x86-64 #115',sha256(node).hexdigest(),
       'cursor-decimal',sha256(log.getvalue().encode()).hexdigest())
 src = root.parent/'RE-009-node115-db-shard-guards'
 r = json.loads((src/'records.json').read_bytes())['records'][10]
 k = r['source_offset']
-raw = bytes.fromhex((src/'rebuilt.hex').read_text())[k:k+r['source_size']]
+raw = bytes.fromhex((src/'rebuilt.hex').read_text(encoding="utf-8"))[k:k+r['source_size']]
 require(sha256(raw).hexdigest()==r['source_body_sha256'] and len(raw)==19)
 require(r['relocations']==[dict(offset=15,kind=9,addend=-4)])
 require(e['sec'][249].name=='.text.'+r['bindings'][0]['symbol'])
