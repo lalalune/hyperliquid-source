@@ -1277,7 +1277,7 @@ def _validate_packet(files):
             text = blob.decode('utf-8')
         except UnicodeDecodeError:
             raise ValueError(name + ' is not UTF-8')
-        rows = list(csv.reader(io.StringIO(text, newline=''), delimiter='\t'))
+        rows = list(csv.reader(io.StringIO(text, newline=''), delimiter='\t', strict=True))
         require(bool(rows) and rows[0] == header, name + ' header is not pinned')
         for row in rows:
             require(len(row) == len(header), name + ' row width drifted')
