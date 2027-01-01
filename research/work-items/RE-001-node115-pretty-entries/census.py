@@ -147,7 +147,7 @@ def census(blob, meta):
     t = pair.Target()
     ledger = ROOT / "research/work-items/RE-001-node115-fde-residual-ledger-s3/residual.tsv"
     with ledger.open() as f:
-        rows = list(csv.reader(f, delimiter="\t"))
+        rows = list(csv.reader(f, delimiter="\t", strict=True))
     index, writers = collections.defaultdict(list), {}
     def code(c):
         return blob[c["offset"]:][:c["length"]]
