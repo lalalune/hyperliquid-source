@@ -181,7 +181,7 @@ def main():
         controls={'body':3821,'relocation':74,'lsda':132,'caller':7,'extent':2,'valid_wrong_callee':1})
     path = HERE / 'observations.json'
     if sys.argv[1:] == ['--record']:
-        path.write_text(json.dumps(report, indent=2)+'\n')
+        path.write_text(json.dumps(report, indent=2, sort_keys=True)+'\n')
     else:
         need(not sys.argv[1:], 'no arguments required (author-only --record)')
         # Cargo can change the local crate disambiguator after relocating a checkout.
