@@ -105,7 +105,7 @@ class StaticPacketTests(unittest.TestCase):
             actual = collector.collect(self.data, output)
             self.assertEqual(actual, json.loads((PACKET / 'records.json').read_text()))
             for name in ['frames.txt', 'relocations.txt', 'records.json',
-                         *[p.name for p in PACKET.glob('*.objdump.txt')]]:
+                         *[p.name for p in sorted(PACKET.glob('*.objdump.txt'))]]:
                 with self.subTest(file=name):
                     self.assertEqual((output / name).read_bytes(), (PACKET / name).read_bytes())
 
