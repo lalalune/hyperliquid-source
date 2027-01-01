@@ -43,7 +43,7 @@ def compile_keys(out):
                     "-j", "4", "--manifest-path", MANIFEST, "-p", "rmp-serde"],
                    env=dict(os.environ, CARGO_TARGET_DIR=str(out.resolve())), check=True)
     deps = out / "release/deps"
-    lib, = deps.glob("librmp_serde-*.rlib")
+    lib, = sorted(deps.glob("librmp_serde-*.rlib"))
     cmd = ["rustc", "+1.95.0", "--edition=2021", "-O", "-C", "overflow-checks=on",
            "--extern", f"rmp_serde={lib}", "-L", f"dependency={deps}"]
     subprocess.run(cmd + ["--test", HERE / "keys.rs", "-o", out / "test"], check=True)
