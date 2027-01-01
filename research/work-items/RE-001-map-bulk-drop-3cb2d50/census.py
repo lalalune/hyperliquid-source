@@ -32,6 +32,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         start = r["start"]
+        if start not in SITES and start != VISITOR:
+            raise ValueError("unknown bulk-drop site %#x" % start)
         if start in (0x3CB6F00, VISITOR):  # Existing registrations, see README.
             continue
         label = "L1Map JSON sequence visitor" if start == VISITOR else "L1Map bulk construction"
