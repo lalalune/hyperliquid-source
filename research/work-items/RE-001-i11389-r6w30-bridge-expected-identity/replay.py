@@ -27,6 +27,7 @@ def normalized_equal(source, target, relocations):
     mask = set()
     for r in relocations:
         require(r['type'] in (2, 4, 9, 41, 42), 'unsupported relocation')
+        require(r['offset'] not in mask, 'duplicate relocation offset')
         require(0 <= r['offset'] <= len(source)-4, 'relocation bounds')
         mask.update(range(r['offset'], r['offset']+4))
     return all(a == b for i, (a, b) in enumerate(zip(source, target)) if i not in mask)
