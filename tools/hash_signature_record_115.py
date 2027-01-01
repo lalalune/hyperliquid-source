@@ -398,6 +398,8 @@ def build_tree(m, keys, fanout):
 
 
 def _exact_int(name, value, bits):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Native fields are fixed-width (qword height/flag, byte sealed/pred,
     # dword report code); bool/int subclasses and out-of-width values have
     # no native counterpart and must not silently wrap or compare equal.
