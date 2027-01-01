@@ -36,7 +36,7 @@ def signed(b, i):
 
 
 def archive(kind, pin):
-    path = one(lib.glob('lib' + kind + '-*.rlib'))
+    path = one(sorted(lib.glob('lib' + kind + '-*.rlib')))
     assert digest(path.read_bytes()) == pin
     member = one(x for x in run('ar', 't', path).decode().splitlines() if x.endswith('.o'))
     print(path.name, pin, member)
