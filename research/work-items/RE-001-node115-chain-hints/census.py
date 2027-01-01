@@ -159,7 +159,7 @@ def compare():
     report = dict(target_sha256=TARGET, compiler=RUST, builds=2,
                   probe_sha256=sha(source.encode()), records=records,
                   control_88_and_160_byte_rows=[dict(size=k, sha256=sha(v[1])) for k,v in sorted(control.items())])
-    return bodies, json.dumps(report, indent=2).encode() + b"\n"
+    return bodies, json.dumps(report, indent=2, sort_keys=True).encode() + b"\n"
 
 
 def build_delta(records, bodies_sha, census_sha):
@@ -195,7 +195,7 @@ def register():
     doc["windows"].extend(rows)
     del reg["windows"][-len(CASES):]
     for file, payload in [(shard, doc), (path, reg)]:
-        file.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+        file.write_text(json.dumps(payload, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
