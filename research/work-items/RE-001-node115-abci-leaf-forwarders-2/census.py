@@ -219,6 +219,8 @@ def build_delta(records, bodies_sha, census_sha):
     for i, r in enumerate(records):
         a = r["start"]
         require(r["comparison"]["relocation_qualified"], "qualified")
+        if not r.get("role") or not r.get("destination"):
+            raise ValueError("empty forwarder role or destination")
         label = "ABCI leaf %s forwarder to %s (%#x)" % (r["role"], r["destination"], a)
         windows.append(dict(id=WINDOW_PREFIX + format(a, "x"), component="abci", target="node115",
             start=a, end=r["end"], label=label, evidence=ev,
