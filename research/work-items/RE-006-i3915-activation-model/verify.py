@@ -8,7 +8,7 @@ RE-006-i3915-trigger-activation.
 
 Nothing is executed natively; cargo builds and tests the reconstruction offline.
 """
-import argparse,hashlib,json,re,struct,subprocess,sys
+import argparse,hashlib,json,os,re,struct,subprocess,sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[2]
@@ -19,7 +19,6 @@ TARGET="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SOURCE=ROOT/"research/work-items/RE-006-i3915-trigger-activation/vectors.tsv"
 COPY=ROOT/"src/exchange/tests/data/activate_trigger_115.tsv"
 MODEL=ROOT/"src/exchange/src/perp_activation.rs"
-CARGO="cd src/exchange && CARGO_TARGET_DIR=%s cargo test --offline --test whole_call_115 %s 2>&1"
 # Rust edits that must each make operations differ (name, original, edited).
 MUTATIONS=[
  ("owner lookup ignores the persistent user state","if !self.perp_books.get(&asset).is_some_and(|b| b.has_owner(&user)) {","if !self.open_orders.perp_stored.contains_key(&(asset, user)) {"),
@@ -90,7 +89,9 @@ def static(image):
 
 
 def cargo(target,filter=""):
-    r=subprocess.run(CARGO%(target,filter),shell=True,cwd=ROOT,capture_output=True,text=True)
+    argv=["cargo","test","--offline","--test","whole_call_115"]
+    if filter: argv.append(filter)
+    r=subprocess.run(argv,cwd=ROOT/"src/exchange",stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,env={**os.environ,"CARGO_TARGET_DIR":str(target)})
     return r.stdout
 
 
