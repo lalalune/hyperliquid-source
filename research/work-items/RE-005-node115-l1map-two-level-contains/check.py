@@ -129,7 +129,7 @@ def main():
     if "--write" in sys.argv:
         (HERE / "bodies.bin").write_bytes(bytes(bodies))
         (HERE / "records.json").write_text(json.dumps(dict(target=str(E.ELF.relative_to(ROOT)), sha256=E.SHA, source="bodies.bin",
-                                                           records=records), indent=1) + chr(10))
+                                                           records=records), indent=1, sort_keys=True) + chr(10))
     else:
         assert (HERE / "bodies.bin").read_bytes() == bytes(bodies), "bodies.bin differs from this build"
         print("bodies.bin equals the rebuilt bodies (%d bytes)" % len(bodies))
