@@ -115,7 +115,7 @@ def compare(root):
     doc = dict(target_sha256=c.SHA, crate='eth', windows_total=1,
                bytes_total=len(source), raw_equal_bytes=row['raw_equal_bytes'],
                unique_bodies=1, windows=[row])
-    return {'bodies.bin': source, 'census.json': (json.dumps(doc, indent=2)+'\n').encode()}
+    return {'bodies.bin': source, 'census.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()}
 
 
 if __name__ == '__main__':
