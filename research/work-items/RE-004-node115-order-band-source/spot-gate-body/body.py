@@ -81,4 +81,4 @@ if __name__ == "__main__":
         assert differences(bad) - mask == {j}
     print(json.dumps(dict(length=len(code), raw_equal=len(code)-len(diff),
                           masks=len(mask), unmasked_mutations=len(code)-len(mask),
-                          normalized_mismatches=len(diff-mask))))
+                          normalized_mismatches=len(diff-mask)), sort_keys=True))
