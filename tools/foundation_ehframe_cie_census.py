@@ -21,6 +21,25 @@ Exit 0 means every recorded value matched the target bytes. A mismatch, a
 missing packet or a corrupted input exits 1 with a reason on stderr.
 '''
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import hashlib
 import json
 import struct
@@ -454,7 +473,7 @@ def parse_eh_frame(buf, eh_va):
                 raise CheckError('FDE at 0x%x references unparsed CIE at 0x%x'
                                  % (pos, cie_offset))
             cursor = body + 4
-            enc = int(cie['fde_encoding'], 16) if cie['fde_encoding'] else 0
+            enc = _strict_int_base16(cie['fde_encoding']) if cie['fde_encoding'] else 0
             start_va, cursor = read_encoded(buf, cursor, enc,
                                             eh_va + cursor, end)
             fmt = enc & 0x0f
