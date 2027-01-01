@@ -477,7 +477,7 @@ def controls(target, bodies, document):
         raise Failed('control accepted: ' + kind)
 
     def edited(**change):
-        copy = json.loads(json.dumps(document))
+        copy = json.loads(json.dumps(document, sort_keys=True))
         copy['records'][0].update(change)
         return copy
     for r in document['records']:
@@ -522,21 +522,21 @@ def register(bodies, document):
             'boundary_basis': 'Complete #115 FDE equal to one compiler function outside its checked operands',
             'evidence': REL + '/records.json',
             'relocations': {'path': REL + '/records.json', 'pointer': ['records', i, 'relocations']}})
-    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': windows}, indent=1) + '\n')
+    (ROOT / SHARD).write_text(json.dumps({'schema_version': 1, 'windows': windows}, indent=1, sort_keys=True) + '\n')
     for name, stale in PLAN.get('replaces', {}).items():  # retire the near misses this packet supersedes
         path = ROOT / name
         rows = json.loads(path.read_bytes())
         kept = [w for w in rows['windows'] if w['id'] not in stale]
         if len(kept) != len(rows['windows']):
             rows['windows'] = kept
-            path.write_text(json.dumps(rows, separators=(',', ':'), ensure_ascii=False) + '\n')
+            path.write_text(json.dumps(rows, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
     path = ROOT / 'research/byte-windows.json'
     index = json.loads(path.read_bytes())
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     for name in ('bodies.bin', 'records.json'):
         index['evidence_sha256']['%s/%s' % (REL, name)] = sha((HERE / name).read_bytes())
-    path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False, sort_keys=True) + '\n')
 
 
 def main():
@@ -548,7 +548,7 @@ def main():
     if args.rebuild or args.write:
         bodies, records = rebuild(target)
         text = (json.dumps({'target_sha256': PLAN['target_sha256'], 'compiler': 'rustc 1.95.0 (59807616e 2026-04-14)',
-                            'records': records}, indent=1) + '\n').encode()
+                            'records': records}, indent=1, sort_keys=True) + '\n').encode()
         if args.write:
             (HERE / 'bodies.bin').write_bytes(bodies)
             (HERE / 'records.json').write_bytes(text)
