@@ -507,6 +507,16 @@ def decode(read, va):
                       and window[pos + 1] >> 3 & 7 == 4)
         if p0 & 7 == 1 and p2 == 72 and vex_pp == 1 and opcode in (0x71, 0x72, 0x73):
             reg, rm = modrm()
+            if reg not in (2, 4, 6):
+                raise EvidenceError(
+                    "invalid shift opcode extension /%d at %#x" % (reg, va))
+            if vex_w != (1 if opcode == 0x73 else 0):
+                raise EvidenceError(
+                    "EVEX.W mismatch for shift opcode %#x at %#x"
+                    % (opcode, va))
+            if not p0 >> 4 & 1:
+                raise EvidenceError(
+                    "R4 extension on shift opcode extension at %#x" % va)
             regfield = reg
             reg = reg + (16 if not p0 >> 4 & 1 else 0)
             if rm[0] == "r":
@@ -2161,8 +2171,11 @@ class Machine:
                     lanes.append(x >> count if count < 8 * size else 0)
                 elif regfield == 4:
                     lanes.append(signed_lane(x, size) >> min(count, 8 * size - 1))
-                else:
+                elif regfield == 6:
                     lanes.append(x << count if count < 8 * size else 0)
+                else:
+                    raise Halt("invalid shift opcode extension /%d at %#x"
+                               % (regfield, row.va))
             value = pack_lanes(lanes, size)
             vec_write(self, dest, 64, value)
         else:

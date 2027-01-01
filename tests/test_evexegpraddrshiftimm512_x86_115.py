@@ -189,3 +189,29 @@ class Evexegpraddrshiftimm512Tests(unittest.TestCase):
     def test_vpsllw_egpr_addr(self):
         m = run_egpr([98, 249, 117, 72, 113, 48, 3], regs={16: HEAP}, mem=21)
         self.assertEqual(m.xmm[1] & 0xFFFF, 168)
+
+    def test_invalid_regfield_rejected(self):
+        # Only /2 (VPSRL), /4 (VPSRA) and /6 (VPSLL) exist for
+        # 66 0F 71/72/73; the other extensions must not step as VPSLL.
+        for reg in (0, 1, 3, 5, 7):
+            with self.assertRaises(x86_115.EvidenceError):
+                run_egpr([98, 249, 117, 72, 113, reg << 3, 2],
+                         regs={16: HEAP}, mem=84)
+
+    def test_w_must_match_opcode(self):
+        # W=1 only for the Q forms (0F 73); 0F 71/72 require W=0.
+        for raw in ([98, 249, 117 | 128, 72, 113, 16, 2],
+                    [98, 249, 117 | 128, 72, 114, 16, 2],
+                    [98, 249, 117, 72, 115, 16, 2]):
+            with self.assertRaises(x86_115.EvidenceError):
+                run_egpr(raw, regs={16: HEAP}, mem=84)
+        m = run_egpr([98, 249, 117 | 128, 72, 115, 16, 2],
+                     regs={16: HEAP}, mem=84)
+        self.assertEqual(m.xmm[1] & 0xFFFF, 21)
+
+    def test_r4_extension_rejected(self):
+        # Clearing EVEX p0 bit 4 must not extend the opcode-extension
+        # field (/2 must not become regfield 18 and step as VPSLL).
+        with self.assertRaises(x86_115.EvidenceError):
+            run_egpr([98, 233, 117, 72, 113, 16, 2],
+                     regs={16: HEAP}, mem=84)
