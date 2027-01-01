@@ -117,7 +117,7 @@ def build(source):
                         "-Cllvm-args=-inline-threshold=225", "-Csave-temps", "probe.rs"], check=True, cwd=tmp)
         funcs = {}
 
-        for obj in path.glob("probe.probe.*.rcgu.o"):
+        for obj in sorted(path.glob("probe.probe.*.rcgu.o")):
             funcs.update(extract(obj,"first|drop_in_place"))
         return funcs
 
