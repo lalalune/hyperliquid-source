@@ -150,5 +150,5 @@ if __name__=='__main__':
               Counter(i['type'] for i in row['relocations']),len(row['sites']))
     check(records[0]['source_hex']==records[1]['source_hex'],'one object')
     doc = dict(sha256=own.SHA,records=records,control=dict(source_hex=b.hex(),relocations=canonical(r)))
-    save('comparison.json',(json.dumps(doc,indent=2)+'\n').encode())
+    save('comparison.json',(json.dumps(doc,indent=2, sort_keys=True)+'\n').encode())
     save('bodies.bin',bytes.fromhex(records[0]['source_hex']))
