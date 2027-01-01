@@ -114,6 +114,7 @@ def imports(image):
 
 def contains(image, section, address, size):
     s = image.elf.get_section_by_name(section)
+    require(s is not None, f'missing section {section}')
     require(s["sh_addr"] <= address < address+size <= s["sh_addr"]+s["sh_size"], section)
     if section == ".bss":
         require(s["sh_type"] == "SHT_NOBITS", "zero fill")
