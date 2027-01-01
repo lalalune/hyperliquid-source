@@ -165,6 +165,6 @@ def main():
         for entry in (HERE/'MANIFEST.sha256').read_text().splitlines():
             digest,name=entry.split('  ',1)
             require(hashlib.sha256((HERE/name).read_bytes()).hexdigest()==digest,'packet manifest '+name)
-    print(json.dumps({'status':'PASS','target_sha256':DIGEST,'functions':{k:{q:v[q] for q in ['size','instruction_count','call_count']} for k,v in facts['functions'].items()},'callers':accepted,'controls':len(facts['controls']),'python':sys.version.split()[0],'capstone':capstone.__version__},indent=2))
+    print(json.dumps({'status':'PASS','target_sha256':DIGEST,'functions':{k:{q:v[q] for q in ['size','instruction_count','call_count']} for k,v in facts['functions'].items()},'callers':accepted,'controls':len(facts['controls']),'python':sys.version.split()[0],'capstone':capstone.__version__},indent=2, sort_keys=True))
 
 if __name__=='__main__':main()
