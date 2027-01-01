@@ -77,7 +77,7 @@ def main():
         body, relocs = results[0]
         assert len(body) == 617 and len(target) == 649
         record = {'target_sha256': sha(data), 'target_start': '0x3694920', 'target_length': len(target), 'source_length': len(body), 'source_sha256': sha(body), 'target_body_sha256': sha(target), 'relocations_unqualified': relocs, 'comparison': 'extent-mismatch; no masks, no placement, no identity credit', 'fixture_rows': 761, 'layout_pairs': 9, 'comparisons_per_build': 6849}
-        encoded = json.dumps(record, indent=2) + '\n'
+        encoded = json.dumps(record, indent=2, sort_keys=True) + '\n'
         if '--write' in sys.argv:
             (HERE/'records.json').write_text(encoded)
             (HERE/'candidate.bin').write_bytes(body)
