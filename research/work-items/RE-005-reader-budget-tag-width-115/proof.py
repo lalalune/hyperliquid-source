@@ -60,7 +60,7 @@ def generate(objdump):
   for row,line in zip(native.stimuli(),expected.decode().splitlines()):
    if native.declared_prediction(report,*row)!=int(line):raise ValueError('corrected declaration/corpus mismatch')
   record=dict(target_sha256=native.SHA,base='05bc2de303c05525b71e7e257426e741bc66a390',rows=len(expected.splitlines()),input_sha256=hashlib.sha256(inputs).hexdigest(),expected_sha256=hashlib.sha256(expected).hexdigest(),owners=owners,spans=[[hex(s['start']),hex(s['end'])] for s in native.SPECS],selected_bytes=sum(s['end']-s['start'] for s in native.SPECS),selected_instructions=len(selected),visited_addresses=sorted(seen),observations=observed,captured_process_executed=False,normalization='two independently fresh readonly compute points; raw u64 tag/start/end, budget register at following continuation. No original enum/live-validity, whole-dispatcher, actual RET or later constructor/flag trace claimed; corpus collected after metadata correction, no pre-Rust seal or Rust claim')
-  p=native.PACKET;(p/'proof.json').write_text(json.dumps(record,indent=2)+'\n');(p/'native-controls.json').write_text(json.dumps(controls,indent=2)+'\n')
+  p=native.PACKET;(p/'proof.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n');(p/'native-controls.json').write_text(json.dumps(controls,indent=2, sort_keys=True)+'\n')
   for name,text in exports:(p/name).write_text(text)
   print('PROOF PASS',record['rows'],'inputs',record['selected_bytes'],'bytes',record['selected_instructions'],'starts',len(controls),'actualCOWcontrols; corrected metadata matches all rows')
  finally:im.close()
