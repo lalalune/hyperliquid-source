@@ -125,7 +125,7 @@ class StorageRelocationsWave3Test(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=staged_dir, delete=True, encoding="utf-8"
         ) as fh:
-            json.dump(st_bw, fh)
+            json.dump(st_bw, fh, sort_keys=True)
             fh.flush()
             cov = byte_progress.load_coverage(ROOT, str(Path(fh.name).relative_to(ROOT)), comps)
 
