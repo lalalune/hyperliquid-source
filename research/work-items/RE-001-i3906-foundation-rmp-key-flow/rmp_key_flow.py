@@ -21,10 +21,16 @@ def register(ins, op):
     for stem in ("a", "b", "c", "d"):
         if name in (stem + "l", "e" + stem + "x", stem + "x"):
             return "r" + stem + "x"
-    if name in ("ebp", "bpl"):
+    if name in ("ebp", "bpl", "bp"):
         return "rbp"
-    if name.startswith("r1"):
-        return name.rstrip("bdw")
+    if name in ("esp", "spl", "sp"):
+        return "rsp"
+    if name in ("esi", "sil", "si"):
+        return "rsi"
+    if name in ("edi", "dil", "di"):
+        return "rdi"
+    if name[:1] == "r" and name[1:].rstrip("bdw").isdigit():
+        return "r" + name[1:].rstrip("bdw")
     return name
 
 
