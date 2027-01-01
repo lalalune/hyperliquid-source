@@ -405,6 +405,8 @@ def generate_cases(seed=115):
     name-cache (200 cold, 200 warm, 100 acquire-zero, 100
     len-boundary).
     """
+    if seed is not None and type(seed) is not int:
+        raise TypeError('field is not the exact type its default declares')
     rng = random.Random(seed)
     cases = []
 
