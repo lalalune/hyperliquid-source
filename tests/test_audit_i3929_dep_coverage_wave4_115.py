@@ -116,7 +116,7 @@ class DepCoverageWave4Census115Tests(unittest.TestCase):
             base_doc.pop("shards", None)
             base_doc["windows"] = base_windows
             base_path = Path(td) / "base.json"
-            base_path.write_text(json.dumps(base_doc))
+            base_path.write_text(json.dumps(base_doc, sort_keys=True))
             staged_doc = dict(bw)
             staged_doc.pop("shards", None)
             staged_ev = dict(bw["evidence_sha256"])
@@ -125,7 +125,7 @@ class DepCoverageWave4Census115Tests(unittest.TestCase):
             staged_doc["evidence_sha256"] = staged_ev
             staged_doc["windows"] = staged_windows
             staged_path = Path(td) / "staged.json"
-            staged_path.write_text(json.dumps(staged_doc))
+            staged_path.write_text(json.dumps(staged_doc, sort_keys=True))
             # Coverage also loads the shared data registry, including non-foundation owners.
             comps = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
             base_cov = byte_progress.load_coverage(ROOT, base_path, comps)
