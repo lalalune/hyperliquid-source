@@ -61,6 +61,8 @@ def scan(path="work/hl-node-115.bin"):
                 break
             hits[t].append(j)
             start = j + 1
+    if RELA_SIZE % 24:
+        raise ValueError("partial RELA record")
     slots = {t: [] for t in TARGETS}
     for k in range(RELA_SIZE // 24):
         ro, info, add = struct.unpack_from("<QQq", data, RELA_OFF + k * 24)
