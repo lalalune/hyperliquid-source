@@ -73,9 +73,10 @@ def collect_assigns(start, stop):
         m = LEA_LIT_RE.search(line)
         if m:
             last_lit = int(m.group(1), 16)
-        if CALL_ASSIGN_RE.search(line) and start <= a < stop:
-            assert last_lit is not None, "assign without literal at %#x" % a
-            out.append((a, last_lit))
+        if CALL_ASSIGN_RE.search(line):
+            if start <= a < stop:
+                assert last_lit is not None, "assign without literal at %#x" % a
+                out.append((a, last_lit))
             last_lit = None
     return out
 
