@@ -433,7 +433,7 @@ def parse_lsda(data, secs, fde):
 
 def decimal_integer_model(value):
     """Conditional ASCII integer-only model; other JSON forms are out of scope."""
-    if not isinstance(value, bytes):
+    if not (type(value) is bytes):
         raise TypeError('expected bytes')
     s = value.strip(b' \t\n\r')
     if not s or any(x < 0x30 or x > 0x39 for x in s):
