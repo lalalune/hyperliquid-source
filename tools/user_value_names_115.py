@@ -185,6 +185,8 @@ def pair_names(data, rel):
 
 def windows(names, seq):
     """Slots where `seq` appears as consecutive (ptr, len) pairs, in any order of its members."""
+    if type(names) in (str, bytes, bytearray, dict, set, frozenset):
+        raise TypeError('record is not a list of rows')
     want = sorted(seq)
     hits = []
     for va in names:
