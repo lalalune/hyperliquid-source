@@ -289,7 +289,7 @@ def main():
     for c in rec['controls']:
         print(c['mode'], c['start'], c.get('size', 26), 'instead of',
               t.fdes[int(c['start'], 16)]['range'] if 'size' in c else 21)
-    raw = (json.dumps(rec, indent=1)+'\n').encode()
+    raw = (json.dumps(rec, indent=1, sort_keys=True)+'\n').encode()
     path = HERE/'records.json'
     if args.write:
         path.write_bytes(raw)
