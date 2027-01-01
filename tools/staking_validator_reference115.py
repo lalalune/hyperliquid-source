@@ -348,6 +348,36 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x02 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0xF7 == 0x40 and window[pos + 3] == 0xDC and window[pos + 4] >> 6 == 3:
+        # VAES vaesenc EVEX.512.66.0F38.W0 DC /r,
+        # register-source form, dest zmm16-31 via
+        # P0 bit4 (EVEX.R') clear. VAES has no
+        # writemask: aaa must be 000 and z 0
+        # (P2 & 0xF7 == 0x40; GNU as rejects
+        # masking for vaesenc), b=0, L'L=10,
+        # U=1, pp=01, mm=10, W=0. Src1 is
+        # EVEX.vvvv/V' (zmm0-31), src2 r/m zmm
+        # only (mod == 3, inverted X/B extend rm
+        # to zmm0-31), size 6, no imm8. Per
+        # 128-bit lane: one AES encryption round
+        # (ShiftRows, SubBytes, MixColumns) on
+        # the src1 lane xored with the src2 lane
+        # round key. Dest 0-15 (R' set), memory
+        # source, b=1, L'L!=10, aaa/z nonzero,
+        # W/U/pp/mm or opcode mismatch (DB is
+        # vaesenclast), legacy/REX before EVEX
+        # fall through. cc packs src1 << 4
+        # (aaa/z are zero); width 64.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 16
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1] >> 3) & 15) | (0 if window[pos + 2] & 8 else 16)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = ("x", rm | evex_x | evex_b)
+        return finish("vaesenc", ("x", reg | evex_r | 16), operand, 64, cc=src1 << 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -746,7 +776,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -840,7 +870,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1482,6 +1512,75 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vaesenc":
+            # VAES AES encryption round
+            # (EVEX.512.66.0F38.W0 DC), register
+            # source, dest zmm16-31 (row.cc packs
+            # src1 << 4, width 64, b=0, no
+            # writemask: aaa/z zero). Each 128-bit
+            # lane: ShiftRows, SubBytes and
+            # MixColumns on the src1 lane, xored
+            # with the src2 lane round key (AES
+            # state byte i is lane byte i, column
+            # major). Bits above 512 zeroed.
+            # Src1, src2 and old dest read before
+            # dest write (aliasing allowed).
+            # Vector file widened to 32, low 128
+            # synced to xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            def _mul(a, b):
+                r = 0
+                while b:
+                    if b & 1:
+                        r ^= a
+                    a = ((a << 1) ^ 0x1B) & 0xFF if a & 0x80 else a << 1
+                    b >>= 1
+                return r
+            def _sbox(x):
+                inv = 0
+                if x:
+                    inv = 1
+                    base, e = x, 254
+                    while e:
+                        if e & 1:
+                            inv = _mul(inv, base)
+                        base = _mul(base, base)
+                        e >>= 1
+                s = inv
+                for i in range(1, 5):
+                    s ^= ((inv << i) | (inv >> (8 - i))) & 0xFF
+                return s ^ 0x63
+            _S = [_sbox(i) for i in range(256)]
+            src1 = _full(row.cc >> 4 & 31)
+            src2 = _full(row.b[1])
+            result = 0
+            for lane in range(4):
+                st = [(src1 >> (128 * lane + 8 * i)) & 0xFF for i in range(16)]
+                key = [(src2 >> (128 * lane + 8 * i)) & 0xFF for i in range(16)]
+                sh = [0] * 16
+                for c in range(4):
+                    for r in range(4):
+                        sh[4 * c + r] = _S[st[4 * ((c + r) % 4) + r]]
+                out = [0] * 16
+                for c in range(4):
+                    a = sh[4 * c:4 * c + 4]
+                    out[4 * c] = _mul(a[0], 2) ^ _mul(a[1], 3) ^ a[2] ^ a[3]
+                    out[4 * c + 1] = a[0] ^ _mul(a[1], 2) ^ _mul(a[2], 3) ^ a[3]
+                    out[4 * c + 2] = a[0] ^ a[1] ^ _mul(a[2], 2) ^ _mul(a[3], 3)
+                    out[4 * c + 3] = _mul(a[0], 3) ^ a[1] ^ a[2] ^ _mul(a[3], 2)
+                for i in range(16):
+                    result |= (out[i] ^ key[i]) << (128 * lane + 8 * i)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
