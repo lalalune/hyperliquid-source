@@ -114,7 +114,7 @@ def main():
                   windows=rows)
     out = HERE / 'coverage-audit.json'
     if args.write:
-        out.write_text(json.dumps(result, indent=2) + '\n')
+        out.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
     else:
         assert json.loads(out.read_text()) == result, 'audit replay differs'
     assert not result['missing_records'] and not result['mismatches'], 'remaining gaps recorded'
