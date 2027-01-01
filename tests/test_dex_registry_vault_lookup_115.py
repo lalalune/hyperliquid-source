@@ -32,7 +32,7 @@ class VaultLookup(unittest.TestCase):
         (ROOT / "work").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
             path = Path(tmp) / "window.json"
-            path.write_text(json.dumps(reg))
+            path.write_text(json.dumps(reg, sort_keys=True))
             row, = probe.bp.load_coverage(ROOT, path.relative_to(ROOT), components)["windows"]
         self.assertEqual(row["bytes"], 777)
         self.assertGreaterEqual(row["raw_equal_bytes"], 715)
