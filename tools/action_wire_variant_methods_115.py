@@ -162,7 +162,7 @@ def generate(path, out):
 
 
 def main():
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument('--binary', type=Path, default=TARGET)
     p.add_argument('--out', type=Path, default=ROOT/'research/work-items/action-wire-variant-methods-115')
     a = p.parse_args()
