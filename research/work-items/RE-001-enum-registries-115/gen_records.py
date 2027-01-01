@@ -102,12 +102,20 @@ def main():
     with open(HERE / "registries.tsv") as f:
         for row in csv.DictReader(f, delimiter="\t"):
             key = row["registry"]
-            entry = registries.setdefault(key, {
-                "address": key, "enum": row["enum"],
-                "option_type": (int(row["option_type"])
-                                if row["option_type"] else None),
-                "builder": row["builder"], "container": row["container"],
-                "entries": []})
+            meta = (row["enum"],
+                    int(row["option_type"]) if row["option_type"] else None,
+                    row["builder"], row["container"])
+            entry = registries.get(key)
+            if entry is None:
+                entry = {"address": key, "enum": meta[0],
+                         "option_type": meta[1], "builder": meta[2],
+                         "container": meta[3], "entries": []}
+                registries[key] = entry
+            elif (entry["enum"], entry["option_type"], entry["builder"],
+                  entry["container"]) != meta:
+                raise ValueError(
+                    f"registry {key} has conflicting metadata {meta} after "
+                    f"{(entry['enum'], entry['option_type'], entry['builder'], entry['container'])}")
             entry["entries"].append({
                 "name": row["name"], "value": int(row["value"]),
                 "literal": row["literal"]})
