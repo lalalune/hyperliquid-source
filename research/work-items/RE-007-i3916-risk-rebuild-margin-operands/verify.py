@@ -224,7 +224,7 @@ def measure():
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--write',action='store_true');a=p.parse_args()
     body,doc=measure()
-    for name,content in [('placed.hex',body.hex()+'\n'),('comparison.json',json.dumps(doc,indent=2)+'\n')]:
+    for name,content in [('placed.hex',body.hex()+'\n'),('comparison.json',json.dumps(doc,indent=2, sort_keys=True)+'\n')]:
         if a.write:(HERE/name).write_text(content)
         require((HERE/name).read_text()==content,name+' drift')
     print('748/748 raw-equal bytes after 20 placements: 17 witnessed, 3 inferred; two identical builds')
