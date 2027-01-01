@@ -36,6 +36,8 @@ EXCERPTS = {
 
 def main():
     for name, (start, stop) in EXCERPTS.items():
+        if not name.endswith(".txt"):
+            raise ValueError("excerpt name must end in .txt: %r" % name)
         out = subprocess.run(
             ["objdump", "-d",
              "--start-address=%#x" % start,
