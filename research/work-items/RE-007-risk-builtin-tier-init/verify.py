@@ -305,7 +305,7 @@ def main(folder):
 if __name__ == "__main__":
     code, rec = main(Path(sys.argv[1]))
     for path, data in [("builtin.bin", code), ("records.json", (json.dumps(
-            rec, default=bytes.hex, indent=2) + "\n").encode())]:
+            rec, default=bytes.hex, indent=2, sort_keys=True) + "\n").encode())]:
         if "--write" in sys.argv:
             (HERE/path).write_bytes(data)
         assert (HERE/path).read_bytes() == data
