@@ -160,7 +160,7 @@ else: raise AssertionError('unallocated address accepted')
 assert hashlib.sha256(b[:64]+bytes([b[64]^1])+b[65:]).hexdigest()!=SHA
 assert 0x1850601 not in by
 res['controls']=['unallocated VA zero rejected','one-byte digest corruption rejected','entry+1 is not an FDE entry','all 60 dispatch destinations are decoded instruction boundaries']
-out=json.dumps(res,indent=1)+'\n'
+out=json.dumps(res,indent=1, sort_keys=True)+'\n'
 if '--write' in sys.argv:
  (P/'measurements.json').write_text(out)
 else:
