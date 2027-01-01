@@ -165,7 +165,7 @@ def main():
     r = rep['records'][0]
     print(f"REBUILT {r['start']:#x}..{r['end']:#x} {r['raw_equal_bytes']}/{r['bytes']} B raw-equal")
     if a.write:
-        rec_path.write_text(json.dumps(rep, indent=1) + '\n')
+        rec_path.write_text(json.dumps(rep, indent=1, sort_keys=True) + '\n')
         blob_path.write_bytes(linked)
         print('WROTE records.json bodies.bin')
     else:
