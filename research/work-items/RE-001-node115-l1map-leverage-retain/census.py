@@ -208,7 +208,7 @@ def main():
         negative[hex(addr)] = dict(symbol=tail[addr][0], body=ctrl.hex(), ops=tail[addr][2], changes=diffs)
     doc = dict(target_sha256=c.TARGET, records=records, helpers=helpers, gaps=gaps, controls=negative, data=data,
                caller=dict(row=rows[start], site=call.address, call=call.bytes.hex()))
-    for path, blob in [(HERE/"bodies.bin", bodies), (HERE/"census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for path, blob in [(HERE/"bodies.bin", bodies), (HERE/"census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         if sys.argv[1:] == ["--save"]:
             path.write_bytes(blob)
         require(path.read_bytes() == blob, "archive "+path.name)
