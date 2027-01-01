@@ -143,7 +143,7 @@ def disassembly_sites():
 def scan(sites, target):
     """(direct calls, tail jumps) for one target from a sites dict."""
     calls, jumps, _leas = sites.get(target, ([], [], []))
-    return calls, jumps
+    return list(calls), list(jumps)
 
 
 def qwords(data, target):
