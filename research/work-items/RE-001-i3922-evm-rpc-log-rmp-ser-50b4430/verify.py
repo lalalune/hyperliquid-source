@@ -172,6 +172,8 @@ def find_rela_dyn_refs(data: bytes, secs: dict, target_va: int) -> list:
 def check_rodata_literals(data: bytes, secs: dict) -> None:
     ro = secs[".rodata"]
     for va, want in RODATA_LITERALS:
+        if not (ro["address"] <= va and va + len(want) <= ro["address"] + ro["size"]):
+            raise ValueError(f".rodata 0x{va:x} outside section")
         off = ro["offset"] + (va - ro["address"])
         got = data[off:off + len(want)]
         if got != want:
