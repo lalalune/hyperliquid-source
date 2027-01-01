@@ -55,6 +55,8 @@ def _qword(name, value):
 
 
 def _field(node, name):
+    if node is not None and type(node) is not dict:
+        raise TypeError('record is not an exact dict')
     # Only an exact str key is the stored node field: a
     # str-subclass key hash-equals the documented name, so
     # node[name] spelled next/slot_id/handler from a field
