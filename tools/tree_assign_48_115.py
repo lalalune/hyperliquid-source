@@ -95,6 +95,8 @@ def _exact(name, value, mask):
 
 
 def _ptr(value):
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     # Links, siblings, children and roots are tested as whole
     # qwords (test %rdi,%rdi at 0x5d4cba0 and 0x5d4e184, test
     # %rax,%rax at 0x5d4e1c3 and 0x5d4de4d), so an exact int
