@@ -19,7 +19,7 @@ import sys
 import objects
 import scan
 
-REGISTRY = next((Path.home() / '.cargo/registry/src').glob('index.crates.io-*'))
+REGISTRY = next(sorted((Path.home() / '.cargo/registry/src').glob('index.crates.io-*')))
 OUT = scan.ROOT / 'work/dobj/native'
 CC = ['/usr/bin/clang', '--target=x86_64-unknown-linux-gnu', '-O2', '-w', '-ffreestanding', '-fPIC', '-c',
       '-fdata-sections', '-mno-sse4.2']
@@ -89,7 +89,7 @@ def main():
     found, missed, log = {}, [], []
     for crate, globs, includes, options in SETS:
         base = REGISTRY / crate
-        files = sorted({f for g in globs for f in base.glob(g)})
+        files = sorted({f for g in globs for f in sorted(base.glob(g))})
         built = failed = 0
         for file in files:
             out = OUT / crate / (file.name + '.o')
