@@ -31,6 +31,8 @@ def sha(data):
 
 
 def i32(b, offset):
+    if offset < 0:
+        raise ValueError('negative i32 offset: %r' % (offset,))
     return struct.unpack_from("<i", b, offset)[0]
 
 
