@@ -174,7 +174,8 @@ def resolve_sdallocx_got_from_witness(
 
 def canon_sym(name: str) -> str:
     idx = name.rfind("17h")
-    if idx != -1 and name.endswith("E"):
+    suffix = name[idx + 3:-1] if idx != -1 else ""
+    if idx != -1 and name.endswith("E") and len(suffix) == 16 and all(c in "0123456789abcdef" for c in suffix):
         return name[:idx]
     return name
 
