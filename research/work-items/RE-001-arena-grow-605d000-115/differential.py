@@ -113,9 +113,12 @@ def spec_geometry(spec):
     n = len(counts)
     map_size = spec["map_size"] if spec["map_size"] is not None else n
     chunks = [CHUNK_BASE + 0x10000 * i for i in range(n)]
+    start = spec["start_index"]
+    if start < 0 or start + n > map_size:
+        raise ValueError("spec start_index out of range")
     slots = [0] * map_size
     for i in range(n):
-        slots[spec["start_index"] + i] = chunks[i]
+        slots[start + i] = chunks[i]
     return chunks, slots, map_size
 
 
