@@ -22,7 +22,7 @@ class ResidualPlacement(unittest.TestCase):
 
     def test_committed_report(self):
         report, linked = self.linker.link(self.lines)
-        self.assertEqual(self.committed, json.loads(json.dumps(report)))
+        self.assertEqual(self.committed, json.loads(json.dumps(report, sort_keys=True)))
         self.assertEqual((PACKET / "linked-code.bin").read_bytes(), linked)
         self.assertEqual((13, 1691, 31), (len(report["windows"]), len(linked), sum(w["placed"] for w in report["windows"])))
         self.assertTrue(all(w["raw_equal"] for w in report["windows"]))
