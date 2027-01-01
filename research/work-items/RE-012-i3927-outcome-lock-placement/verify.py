@@ -170,7 +170,7 @@ def main():
         record = json.loads((HERE/"compiler.json").read_bytes())
     code, result = compare(image, record)
     for name, data in [("compiler.json", record), ("records.json", result), ("placed.bin", code)]:
-        content = data if isinstance(data, bytes) else (json.dumps(data, indent=2)+"\n").encode()
+        content = data if isinstance(data, bytes) else (json.dumps(data, indent=2, sort_keys=True)+"\n").encode()
         if args.write:
             (HERE/name).write_bytes(content)
         require((HERE/name).read_bytes() == content, name)
