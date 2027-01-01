@@ -211,7 +211,7 @@ def run():
     verify_node(node, src, record)
     doc = dict(target_sha256=SHA, component="foundation", total_function_windows=None,
                identity=False, records=[record])
-    for name, data in [("body.bin", src), ("records.json", (json.dumps(doc, indent=2) + "\n").encode())]:
+    for name, data in [("body.bin", src), ("records.json", (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode())]:
         if args.write:
             (HERE / name).write_bytes(data)
         else:
