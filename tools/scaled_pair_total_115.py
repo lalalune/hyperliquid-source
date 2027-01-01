@@ -32,6 +32,8 @@ SENTINEL = 0x5F04D70
 
 
 def _exact_qword(value, name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # Static refusal: never render the refused value, whose __repr__
     # may itself raise instead of the documented ValueError.
     if type(value) is not int:
