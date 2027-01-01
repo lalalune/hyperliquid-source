@@ -62,6 +62,8 @@ _MASK64 = (1 << 64) - 1
 
 
 def _wrap_signed(value):
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
     value &= _MASK64
     return value - (1 << 64) if value >= (1 << 63) else value
 
