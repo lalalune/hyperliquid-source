@@ -74,7 +74,7 @@ def compare():
     assert sha(node) == SHA
     fdes = {f["start"]: f for f in fde_extents(node)[1] if f["section"] == ".text"}
     with (HERE.parent / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        ledger = {int(a, 16): int(b, 16) for a, b, *_, owner in csv.reader(f, delimiter="\t") if not owner}
+        ledger = {int(a, 16): int(b, 16) for a, b, *_, owner in csv.reader(f, delimiter="\t", strict=True) if not owner}
     with Path("artifacts/node/115/hl-node").open("rb") as f:
         dyn = {r["r_offset"]: r["r_addend"] for r in ELFFile(f).get_section_by_name(".rela.dyn").iter_relocations()
                if r["r_info_type"] == 8}
