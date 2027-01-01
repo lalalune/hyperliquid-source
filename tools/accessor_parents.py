@@ -227,6 +227,8 @@ _SLOT_OFFSETS = (0x18, 0x20, 0x28, 0x30, 0x38, 0x40, 0x48, 0x50)
 
 
 def require(condition: bool, message: str) -> None:
+    if message is not None and type(message) is not str:
+        raise TypeError('text field is not exact text')
     if type(condition) is not bool:
         raise ValueError(f'requirement is not a boolean: {condition!r}')
     if not condition:
