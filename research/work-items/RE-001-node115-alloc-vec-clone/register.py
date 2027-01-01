@@ -68,7 +68,7 @@ def main():
         report = json.loads(Path(ITEM, "records.json").read_text())
         symbols = sorted({f["symbol"].split(":", 1)[1] for f in report["functions"]})
         Path(ITEM, "names.json").write_text(json.dumps(demangle(symbols), indent=1, sort_keys=True) + "\n")
-    shard = json.dumps({"schema_version": 1, "windows": windows()}, separators=(",", ":"), ensure_ascii=False) + "\n"
+    shard = json.dumps({"schema_version": 1, "windows": windows()}, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n"
     digests = {ITEM + "/records.json": hashlib.sha256(Path(ITEM, "records.json").read_bytes()).hexdigest(),
                ITEM + "/bodies.bin": hashlib.sha256(Path(ITEM, "bodies.bin").read_bytes()).hexdigest()}
     if "--write" in sys.argv:
@@ -77,7 +77,7 @@ def main():
         if SHARD not in reg["shards"]:
             reg["shards"].append(SHARD)
         reg["evidence_sha256"].update(digests)
-        Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
+        Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     reg = json.loads(Path("research/byte-windows.json").read_text())
     assert unchanged(SHARD, shard.encode()), "shard is stale"
     assert SHARD in reg["shards"] and all(reg["evidence_sha256"].get(k) == v for k, v in digests.items())
