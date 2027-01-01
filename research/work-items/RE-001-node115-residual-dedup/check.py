@@ -275,7 +275,7 @@ def measure():
 if __name__ == '__main__':
     assert __debug__ and sys.argv[1:] in ([], ['--register'])
     doc, blob = measure()
-    files = {P/'comparison.json': (json.dumps(doc, indent=2)+'\n').encode(), P/'bodies.bin': blob}
+    files = {P/'comparison.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode(), P/'bodies.bin': blob}
     if sys.argv[1:]:
         for path, data in files.items():
             path.write_bytes(data)
