@@ -18,6 +18,17 @@ u64-to-decimal conversion.
 import math
 import struct
 
+
+def _exact_percent(fmt, value):
+    # '%02x' % True is '01', so a bool flag renders as the
+    # integer field it does not spell instead of refusing
+    # like any other non-integer field.
+    values = value if type(value) is tuple else (value,)
+    if any(type(item) is bool for item in values):
+        raise TypeError('numeric field is not an exact integer')
+    return fmt % value
+
+
 MASK64 = (1 << 64) - 1
 
 
@@ -139,7 +150,7 @@ def format_pct(value):
     """
     if math.isnan(value):
         return "-nan" if math.copysign(1.0, value) < 0 else "nan"
-    return "%.6f" % value
+    return _exact_percent("%.6f", value)
 
 
 def build_map(snapshot, slot_now):
