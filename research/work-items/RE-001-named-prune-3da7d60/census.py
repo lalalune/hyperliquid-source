@@ -200,7 +200,7 @@ def main():
     require(first == second, "build drift")
     records, bodies, text_sha = first
     doc = dict(target_sha256=SHA, text_sha256=text_sha, callers=callers, records=records)
-    for name, data in [("bodies.bin", bodies), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", bodies), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE / name
         if args.write:
             path.write_bytes(data)
