@@ -1398,18 +1398,18 @@ def main(argv):
         hl_bin = Path(argv[idx + 1])
     if "--write" in argv:
         doc = build_audit(hl_node_bin=hl_bin)
-        AUDIT_PATH.write_text(json.dumps(doc, indent=2) + "\n")
+        AUDIT_PATH.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
         print("wrote", AUDIT_PATH)
     doc = json.loads(AUDIT_PATH.read_text())
     s = verify(doc)
     if hl_bin is not None and "--write" not in argv:
         needed_live, verneed_live = parse_elf_dynamic(NODE_PATH)
         rb = verify_rebuilt_hl_node_elf(hl_bin, needed_live, verneed_live)
-        print("verified rebuilt hl-node ELF:", json.dumps(rb["dt_needed"]))
+        print("verified rebuilt hl-node ELF:", json.dumps(rb["dt_needed"], sort_keys=True))
     if "--self-test" in argv:
         c = self_test(doc)
         print(f"self-test passed: {c}/10 negative controls rejected")
-    print("verified summary:", json.dumps(s, indent=2))
+    print("verified summary:", json.dumps(s, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
