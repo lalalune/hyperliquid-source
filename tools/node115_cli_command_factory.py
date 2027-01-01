@@ -198,7 +198,7 @@ def collect(blob, spec):
             'limits': 'Static producer record. Construction-order command association is supported by retained call-site dataflow; full parser/default/help behavior, address/IP grammar, allocation/formatter/error trait closure, arbitrary aliases, Rust ABI/build and node equivalence remain open. No gate changes; no target execution or emulation.'}
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--artifact', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
