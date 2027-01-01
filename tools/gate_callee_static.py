@@ -699,6 +699,8 @@ def _verify():
 def main(argv):
     if len(argv) == 3 and argv[1] == 'generate':
         artifact = ROOT / 'artifacts/node/115/hl-node'
+        if not Path(argv[2]).parts:
+            raise SystemExit('<out-dir> must not be empty')
         generate(artifact.read_bytes(), argv[2])
         return 0
     if len(argv) == 2 and argv[1] == 'verify':
