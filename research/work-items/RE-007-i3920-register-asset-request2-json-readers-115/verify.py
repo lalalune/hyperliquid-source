@@ -312,7 +312,7 @@ def main():
         (HERE / "bodies.bin").write_bytes(bytes(bodies))
         (HERE / "records.json").write_text(json.dumps(dict(schema_version=1, packet=PACKET, target="node115",
                                                              target_sha256=TARGET_SHA256, bodies_sha256=digest(bytes(bodies)),
-                                                             total_bytes=len(bodies), records=records), indent=1) + "\n")
+                                                             total_bytes=len(bodies), records=records), indent=1, sort_keys=True) + "\n")
     meta, bodies, facts = check(target)
     print(f"node #115 {TARGET_SHA256}")
     show(facts)
