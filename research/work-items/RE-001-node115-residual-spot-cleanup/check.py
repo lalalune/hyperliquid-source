@@ -35,7 +35,7 @@ def get(root):
 def inspect(t, root):
     image = unwind.Image(t.b, unwind.TARGET_NAMES)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        scope = {r[0]: r for r in csv.reader(f, delimiter="\t") if not r[-1]}
+        scope = {r[0]: r for r in csv.reader(f, delimiter="\t", strict=True) if not r[-1]}
     sym, code, ops, obj = get(root)
     mask = prior["fields"](ops)
     control = compare(code, body(t, 0x2c85af0), mask)
