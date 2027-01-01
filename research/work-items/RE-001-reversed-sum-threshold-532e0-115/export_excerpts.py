@@ -43,6 +43,8 @@ def main():
         m = re.search(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if m and "FDE cie=" in line and int(m.group(1), 16) in FDE_STARTS:
             lines.append(line)
+    if len(lines) != len(FDE_STARTS):
+        raise ValueError("frame start not found: %d of %d" % (len(lines), len(FDE_STARTS)))
     (HERE / "frames.txt").write_text("\n".join(lines) + "\n")
     print(f"wrote frames.txt ({len(lines)} lines)")
 
