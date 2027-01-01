@@ -63,7 +63,7 @@ def main(first, second, write):
     t = Target()
     print("RE-001 #3929 node115", SHA)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        r, = [r for r in csv.reader(f, delimiter="\t") if r[0] == hex(A)]
+        r, = [r for r in csv.reader(f, delimiter="\t", strict=True) if r[0] == hex(A)]
     require(r[1:4] == [hex(A+66), "66", ""] and not r[-1], "ledger")
     require(t.fde[CALLER] == 0x3c49212 and t.rela[SLOT] == (8, 0, A), "caller")
     ctx = t.read(SITE-8, 44)
