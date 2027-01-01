@@ -51,7 +51,7 @@ def main():
     p_off, p_va, p_sz = seg_params(data)
 
     direct_calls, direct_jmps = [], []
-    for off in range(p_off, p_off + p_sz - 5):
+    for off in range(p_off, p_off + p_sz - 4):
         op = data[off]
         if op not in (0xE8, 0xE9):
             continue
