@@ -586,12 +586,12 @@ def check_manifest(packet):
                             if name != 'MANIFEST.sha256')
     present = sorted(
         path.relative_to(packet).as_posix()
-        for path in packet.rglob('*')
+        for path in sorted(packet.rglob('*'))
         if path.is_file() and path.name != 'MANIFEST.sha256')
     if present != expected_names:
         raise AssertionError('manifest names %r != present files %r'
                              % (expected_names, present))
-    if any(path.is_symlink() for path in packet.rglob('*')):
+    if any(path.is_symlink() for path in sorted(packet.rglob('*'))):
         raise AssertionError('manifest packet contains a symlink')
     if not manifest.endswith('\n') or '\r' in manifest:
         raise AssertionError('malformed manifest line: %r' % manifest[-40:])
