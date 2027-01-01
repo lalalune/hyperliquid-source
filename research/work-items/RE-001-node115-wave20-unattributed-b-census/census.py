@@ -211,6 +211,8 @@ def overlaps_any(iv, s: int, e: int) -> bool:
 
 
 def mask_ok(body_len: int, rels: list) -> bool:
+    if any(r['offset'] < 0 or r['width'] <= 0 for r in rels):
+        raise ValueError("relocation offset/width must be positive")
     masked = {k for r in rels for k in range(r['offset'], min(r['offset'] + r['width'], body_len))}
     return body_len >= MIN_BYTES and body_len - len(masked) >= MIN_UNMASKED_BYTES and len(masked) * 2 <= body_len
 
