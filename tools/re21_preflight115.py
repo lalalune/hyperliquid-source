@@ -1081,7 +1081,7 @@ def legacy_check(data):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--legacy', type=Path)
     args = ap.parse_args()
