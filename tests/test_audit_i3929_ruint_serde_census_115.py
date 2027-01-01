@@ -165,7 +165,7 @@ class RuintSerdeCensus115Tests(unittest.TestCase):
         (ROOT / "work").mkdir(exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=ROOT / "work", suffix=".json", mode="w", delete=False) as tmp:
             tmp_path = Path(tmp.name)
-            json.dump(bw, tmp)
+            json.dump(bw, tmp, sort_keys=True)
         try:
             cov = byte_progress.load_coverage(ROOT, tmp_path.relative_to(ROOT).as_posix(), components)
         finally:
