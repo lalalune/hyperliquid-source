@@ -57,6 +57,8 @@ def cfi(path, name, image, frame):
 def check_body(a, source, raw, fields, addresses):
     result = LIB["compare"](source, raw, fields)
     check(result["relocation_qualified"], "instructions")
+    offsets = [f["offset"] for f in fields]
+    if len(set(offsets)) != len(offsets): raise ValueError("duplicate field offset")
     for f, dest in zip(fields, addresses, strict=True):
         COMMON["destination"](raw, a, f["offset"], dest)
     return result
