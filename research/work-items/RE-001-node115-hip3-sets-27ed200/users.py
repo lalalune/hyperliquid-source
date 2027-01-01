@@ -155,7 +155,7 @@ def run(args, packet, cases, key, grow, build, vector, anchors):
                unique_bodies=len({w['body_sha256'] for w in rows}), windows=rows)
     print('total', len(pool), 'raw', doc['raw_equal_bytes'], 'pool sha256', sha(pool))
     print('CFI, LSDA, opcode, value offset, stride and builder controls passed')
-    for filename, data in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for filename, data in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (packet / filename).write_bytes(data)
         else:
