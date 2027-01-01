@@ -380,7 +380,7 @@ def collect(data, output, objdump=None):
         if failure == 'launch-error':
             commands[-1]['launch_error_diagnostic'] = {
                 'file': diagnostic_name, 'sha256': digest(diagnostic), 'bytes': len(diagnostic)}
-        (output / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+        (output / 'commands.json').write_text(json.dumps(commands, indent=2, sort_keys=True) + '\n')
         require(failure is None and code == 0 and not stderr, 'GNU tool failure/nonempty stderr')
         return stdout
 
