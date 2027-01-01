@@ -38,7 +38,7 @@ class Node(census.Target):
 
 
 def load(folder):
-    paths = sorted(p for p in Path(folder).rglob('*.rcgu.o') if p.read_bytes()[:4] == b'\x7fELF')
+    paths = sorted(p for p in sorted(Path(folder).rglob('*.rcgu.o')) if p.read_bytes()[:4] == b'\x7fELF')
     objs = []
     for p in paths:
         objs.append(census.Obj(p))
