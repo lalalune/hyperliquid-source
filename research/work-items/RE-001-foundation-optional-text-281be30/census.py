@@ -37,8 +37,12 @@ ROLES = ['_rjem_malloc', 'handle_error', 'next_element_seed', 'grow_one',
 def build_delta(records, bodies_sha, census_sha):
     blob, doc = (str(HERE / f) for f in ('bodies.bin', 'census.json'))
     windows = []
+    seen = set()
     for i, r in enumerate(records):
         a = r['start']
+        if a in seen:
+            raise ValueError('duplicate record start: %#x' % a)
+        seen.add(a)
         codec = 'MessagePack' if a == RMP else 'JSON'
         tags = 'iii/ppp' if a == TWIN else 'ggg'
         windows.append(dict(
