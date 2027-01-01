@@ -45,6 +45,8 @@ def _is_null_pointer(value, name):
     1 << 64 are the null pointer; a bool is not a pointer
     spelling and is refused. Node/callable objects are non-null.
     """
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     if value is None:
         return True
     if type(value) is int:
