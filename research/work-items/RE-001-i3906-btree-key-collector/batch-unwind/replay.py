@@ -218,7 +218,7 @@ wrong[18] ^= 1
 assert covered(sites(wrong),0x11b)!=(0x1a2,0)
 output = dict(target=digest,source_sha256=sha(source.encode()),flags=flags,bindings=bindings,
               records=records,narrow_rest=bad.hex(),wrong_landing=wrong.hex())
-encoded = json.dumps(output,indent=2)+"\n"
+encoded = json.dumps(output,indent=2, sort_keys=True)+"\n"
 if sys.argv[1:]==["--emit"]:
     (here/"records.json").write_text(encoded)
 else:
