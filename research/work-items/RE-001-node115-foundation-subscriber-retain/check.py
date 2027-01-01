@@ -143,7 +143,7 @@ def main():
     registry = arc.load()
     valid = [w for w in registry["windows"] if w["target"] == "node115"]
     result = dict(target_sha256=arc.SHA, windows=records)
-    files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: bytes(bodies)}
+    files = {ev: (json.dumps(result, indent=2, sort_keys=True)+"\n").encode(), binary: bytes(bodies)}
     overlaps = [w for w in valid if any(w["start"] < r["end"] and w["end"] > r["start"] for r in rows)]
     pins = {str(k): arc.digest(v) for k, v in files.items()}
     if "--register" in sys.argv:
