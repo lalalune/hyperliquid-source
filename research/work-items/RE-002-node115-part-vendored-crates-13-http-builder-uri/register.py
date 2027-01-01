@@ -40,11 +40,11 @@ window = {
 shard = ROOT / SHARD
 rows = [w for w in json.loads(shard.read_text())["windows"] if w["id"] != WID] + [window]
 rows.sort(key=lambda w: w["start"])
-shard.write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(",", ":")) + "\n")
+shard.write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(",", ":"), sort_keys=True) + "\n")
 path = ROOT / "research/byte-windows.json"
 registry = json.loads(path.read_text())
 assert SHARD in registry["shards"]
 for name in ("objects.bin", "records.json"):
     registry["evidence_sha256"][REL + "/" + name] = sha((HERE / name).read_bytes())
-path.write_text(json.dumps(registry, separators=(",", ":")) + "\n")
+path.write_text(json.dumps(registry, separators=(",", ":"), sort_keys=True) + "\n")
 print("registered", WID, rec["end"] - rec["start"], "bytes in", SHARD)
