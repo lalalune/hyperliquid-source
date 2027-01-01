@@ -6,6 +6,12 @@
 # A not-yet-existing .venv/bin entry on PATH is harmless.
 PYTHON ?= $(if $(wildcard .venv/bin/python3),.venv/bin/python3,python3)
 export PATH := $(CURDIR)/.venv/bin:$(PATH)
+# Bare `make` must not run setup (submodule/LFS pull + pip install) by
+# accident: the first target is the default goal, so pin it to help.
+.DEFAULT_GOAL := help
+.PHONY: help
+help:
+	@echo "Targets: setup pull fetch verify test reproduce doctor index fde-index visor-index catalogue catalogue-check provenance rea-install rea-doctor rea-mcp rea-smoke rea-mcp-check rea-native-smoke question-ownership-refresh fde-gaps"
 .PHONY: setup pull fetch verify test reproduce doctor index fde-index visor-index catalogue catalogue-check provenance rea-install rea-doctor rea-mcp rea-smoke rea-mcp-check rea-native-smoke question-ownership-refresh
 setup:
 	./scripts/setup.sh
