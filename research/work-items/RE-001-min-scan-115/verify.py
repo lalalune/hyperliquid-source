@@ -72,8 +72,11 @@ def main():
     manifest = {}
     for line in open(os.path.join(HERE, "MANIFEST.sha256")):
         parts = line.split()
-        if len(parts) == 2:
-            manifest[parts[1]] = parts[0]
+        if len(parts) != 2:
+            fail("malformed manifest line: %r" % line)
+        if parts[1] in manifest:
+            fail("duplicate manifest entry for %s" % parts[1])
+        manifest[parts[1]] = parts[0]
     for name, want in manifest.items():
         got = hashlib.sha256(open(os.path.join(HERE, name), "rb").read()).hexdigest()
         if got != want:
