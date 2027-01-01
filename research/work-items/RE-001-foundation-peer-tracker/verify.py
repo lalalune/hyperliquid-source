@@ -58,6 +58,7 @@ DATA = {
 def import_slot(image, mappings, slot, kind, symbol):
     info, addend = mappings[slot]
     names = list(image._symtab(".dynsym", ".dynstr"))
+    require(0 <= (info >> 32) < len(names), "dynamic symbol index out of range")
     require((info & 0xffffffff, names[info >> 32][0], addend) == (kind, symbol, 0), "import slot")
 
 
