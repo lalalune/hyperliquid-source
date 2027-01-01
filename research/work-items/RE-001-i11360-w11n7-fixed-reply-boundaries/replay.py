@@ -155,5 +155,5 @@ def main():
     if '--record' in sys.argv: (P/'results.json').write_text(rendered)
     else: assert (P/'results.json').read_text()==rendered,'saved evidence drift'
     print(json.dumps({'status':'PASS','rust_target_cases':len(rows),'capacity_controls':len(capacities),
-                      'corruption_controls':len(controls),'profiles':['opt0','opt3']}))
+                      'corruption_controls':len(controls),'profiles':['opt0','opt3']}, sort_keys=True))
 if __name__=='__main__': main()
