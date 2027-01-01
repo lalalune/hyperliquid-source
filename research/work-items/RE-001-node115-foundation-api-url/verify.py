@@ -204,8 +204,8 @@ if __name__=='__main__':
     print("Display 129/129 and socket adapter 29/29 raw equal after placement")
     data,raw = verify(im,b,config)
     controls(im,b,config,data)
-    for name,content in [('placement.json',json.dumps(inputs,indent=2)+'\n'),
-                         ('placed.hex',placed.hex()+'\n'),('records.json',json.dumps(data,indent=2)+'\n'),('rebuilt.hex',raw.hex()+'\n')]:
+    for name,content in [('placement.json',json.dumps(inputs,indent=2, sort_keys=True)+'\n'),
+                         ('placed.hex',placed.hex()+'\n'),('records.json',json.dumps(data,indent=2, sort_keys=True)+'\n'),('rebuilt.hex',raw.hex()+'\n')]:
         path = HERE/name
         if args.save:
             path.write_text(content)
