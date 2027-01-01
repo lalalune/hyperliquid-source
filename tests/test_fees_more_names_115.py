@@ -44,7 +44,7 @@ class MoreNames(unittest.TestCase):
         image, seen = engine.Image(), set()
         for r in self.records:
             for x in r["relocations"]:
-                old = json.dumps(x)
+                old = json.dumps(x, sort_keys=True)
                 for new, former in ((b"SubBuilder", b"BuilderShare"), (b"MmFees", b"S2"), (b"StakeDiscount", b"S2")):
                     changed = old.replace(new.hex(), former.hex())
                     if changed != old:
