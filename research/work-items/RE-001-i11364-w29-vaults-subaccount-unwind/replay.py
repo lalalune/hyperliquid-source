@@ -18,7 +18,10 @@ def frames(elf):
     sec=elf.get_section_by_name('.eh_frame'); data=sec.data(); out=[]; cies={}; pos=0
     while pos<len(data):
         n=struct.unpack_from('<I',data,pos)[0]
-        if n==0: break
+        if n==0:
+            if any(data[pos+4:]):
+                raise ValueError('nonzero bytes after .eh_frame terminator')
+            break
         assert n!=0xffffffff and pos+n+4<=len(data)
         raw=data[pos:pos+n+4]; cid=struct.unpack_from('<I',raw,4)[0]
         if cid==0: cies[pos]=raw
