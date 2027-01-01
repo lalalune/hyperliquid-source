@@ -244,7 +244,7 @@ def main():
     for x in rec['rejected']+[rec['inner_only']]:
         diff = x['fixed_differences']
         print('reject', x['start'], x['size'], x['target_size'], len(diff) if diff else 'extent')
-    raw = (json.dumps(rec, indent=1)+'\n').encode()
+    raw = (json.dumps(rec, indent=1, sort_keys=True)+'\n').encode()
     path = HERE/'records.json'
     if args.write:
         path.write_bytes(raw)
