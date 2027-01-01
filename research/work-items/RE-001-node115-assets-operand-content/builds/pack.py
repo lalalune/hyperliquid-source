@@ -78,7 +78,7 @@ def main(caps, slim, rows):
         windows[hex(a)] = {'size': r['end'] - a, 'record': r['row']['id'], 'filled': late, 'builds': [[x[1], x[2], x] for x in take]}
     for w in windows.values(): w['builds'] = [[t, s, keep(x[3], x[4])] for t, s, x in w['builds']]
     d = {'target': hashlib.sha256((lib.ROOT / 'artifacts/node/115/hl-node').read_bytes()).hexdigest(), 'registry': R['rev'], 'windows': windows, 'fns': out}
-    d = json.loads(json.dumps(d))
+    d = json.loads(json.dumps(d, sort_keys=True))
     # names: every #115 function that the comparison asks for
     class Used(dict):
         def get(self, a, default=None):
@@ -90,7 +90,7 @@ def main(caps, slim, rows):
     zipped = lambda t: gzip.compress(t.encode(), 9, mtime=0)
     (K / 'names.tsv.gz').write_bytes(zipped(''.join('%#x\t%s\n' % x for x in lab.items())))
     (K / 'keys.tsv.gz').write_bytes(zipped(''.join('%s\t%s\n' % (l, C.KEYS[l] or '') for l in sorted(set(lab.values()) | {f[0] for f in out} | {n for f in out for _, _, x in f[3] or [] for n in imports(x)}))))
-    (K / 'compiled.json.gz').write_bytes(zipped(json.dumps(d, separators=(',', ':'))))
+    (K / 'compiled.json.gz').write_bytes(zipped(json.dumps(d, separators=(',', ':'), sort_keys=True)))
     print(len(windows), 'windows,', sum(bool(w['builds']) for w in windows.values()), 'with a build,', len(out), 'functions,', len(lab), 'names')
 
 
