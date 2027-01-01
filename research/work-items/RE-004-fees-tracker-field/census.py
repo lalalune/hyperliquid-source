@@ -213,7 +213,7 @@ def main():
     print('rejected', len(r['relocations']), 'shifted bindings', 8*SIZE, 'bit flips',
           len(corrupt), 'data and CFI changes and two shifted extents')
     doc = dict(records=[r], target_sha256=target.SHA256, source_sha256=pretty.sha((HERE/'field.rs').read_bytes()))
-    for filename, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', src)]:
+    for filename, data in [('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()), ('bodies.bin', src)]:
         path = HERE/filename
         if sys.argv[1:] == ['--write']:
             path.write_bytes(data)
