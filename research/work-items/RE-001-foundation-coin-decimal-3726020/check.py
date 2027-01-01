@@ -43,7 +43,14 @@ def symbol(obj, fn, index):
 
 
 def bindings(code, a, rel):
-    return [a+x['offset']+4+struct.unpack_from('<i', code, x['offset'])[0] for x in rel]
+    out = []
+    for x in rel:
+        off = x['offset']
+        if not 0 <= off <= len(code) - 4:
+            raise ValueError(
+                f"relocation offset {off} outside {len(code)}-byte code")
+        out.append(a+off+4+struct.unpack_from('<i', code, off)[0])
+    return out
 
 
 def compare(t, target, frame, base):
