@@ -1,6 +1,7 @@
 """RE-001 #3906. Map call sites, newtype names and fixed hash widths."""
 import argparse
 import json
+import re
 from pathlib import Path
 import struct
 import sys
@@ -50,7 +51,7 @@ def objects(folder):
 
 def reader(funcs, text):
     tag = str(len(text))+text
-    pair, = [p for name, p in funcs.items() if tag in name and '26deserialize_newtype_struct' in name
+    pair, = [p for name, p in funcs.items() if re.search(r'(?<!\d)' + re.escape(tag), name) and '26deserialize_newtype_struct' in name
              and '13ReadRefReader' in name]
     return pair
 
