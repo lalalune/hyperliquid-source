@@ -127,6 +127,8 @@ def _int(value, what, low, high):
 
 
 def _va(value, what="virtual address"):
+    if what is not None and type(what) is not str:
+        raise TypeError('field is not the exact type its default declares')
     return _int(value, what, 1, _U64)
 
 
