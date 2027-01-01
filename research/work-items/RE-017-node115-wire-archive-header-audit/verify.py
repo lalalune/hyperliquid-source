@@ -90,7 +90,7 @@ def compile_probe(repo, scratch, commit, header):
             expected_dir = member.isdir() and reader.startswith(member.name.rstrip("/") + "/")
             require((expected or expected_dir) and ".." not in parts
                     and (member.isfile() or member.isdir()), "unexpected source archive member")
-        archive.extractall(scratch)
+        archive.extractall(scratch, filter='data')
     shutil.copyfile(PACKET / "probe.rs", scratch / "probe.rs")
     (scratch / "Cargo.toml").write_text("""
 [package]
