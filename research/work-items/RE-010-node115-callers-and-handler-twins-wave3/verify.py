@@ -175,7 +175,7 @@ def _ensure_deps():
             env=dict(os.environ, CARGO_TARGET_DIR=str(target_w), CARGO_BUILD_JOBS="4"),
         )
     deps_w = target_w / "release/deps"
-    jem, = deps_w.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps_w.glob("libtikv_jemallocator-*.rlib"))
     return deps_w, jem
 
 def build_all():
@@ -205,10 +205,10 @@ def build_all():
             (tp / fn).write_bytes((sa / fn).read_bytes())
         args = ["rustc", "+1.95.0", *saver.FLAGS, "-Awarnings", "-L", f"dependency={deps_w}"]
         for cr in ("indexmap", "tikv_jemallocator"):
-            lib, = deps_w.glob(f"lib{cr}-*.rlib")
+            lib, = sorted(deps_w.glob(f"lib{cr}-*.rlib"))
             args += ["--extern", f"{cr}={lib}"]
         subprocess.run([*args, "main.rs"], cwd=tmp, check=True)
-        objs = [d.Object(p.read_bytes()) for p in tp.glob("probe.probe.*.rcgu.o")]
+        objs = [d.Object(p.read_bytes()) for p in sorted(tp.glob("probe.probe.*.rcgu.o"))]
         (obj, sym), = [(o, f[0]) for o in objs for f in o.functions if saver.SYMBOL.match(f[0])]
         built["timed-stream-caller-5863ab0"] = (obj.data[".text." + sym], list(obj.relocations(".text." + sym)), sym)
 
@@ -216,7 +216,7 @@ def build_all():
     w_dir = PACKETS / "RE-010-node115-wrapped-action-caller"
     w_args = ["rustc", "+1.95.0", *wver.FLAGS, "-Awarnings", "-L", f"dependency={deps_w}"]
     for cr in wver.CRATES:
-        lib, = deps_w.glob(f"lib{cr}-*.rlib")
+        lib, = sorted(deps_w.glob(f"lib{cr}-*.rlib"))
         w_args += ["--extern", f"{cr}={lib}"]
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         tp = Path(tmp)
@@ -227,7 +227,7 @@ def build_all():
         )
         (tp / "main.rs").write_text(ms)
         subprocess.run([*w_args, "main.rs"], cwd=tmp, check=True)
-        objs = [d.Object(p.read_bytes()) for p in tp.glob("probe.probe.*.rcgu.o")]
+        objs = [d.Object(p.read_bytes()) for p in sorted(tp.glob("probe.probe.*.rcgu.o"))]
         (obj, sym), = [(o, f[0]) for o in objs for f in o.functions if f[0].startswith(wver.SYMBOL)]
         built["timed-wrapped-caller-55f4d60"] = (obj.data[".text." + sym], list(obj.relocations(".text." + sym)), sym)
 
@@ -305,7 +305,7 @@ def build_all():
         (tp / "types.rs").write_text(types_rec)
         (tp / "main.rs").write_text(main_rec)
         subprocess.run([*w_args, "main.rs"], cwd=tmp, check=True)
-        objs = [d.Object(p.read_bytes()) for p in tp.glob("probe.probe.*.rcgu.o")]
+        objs = [d.Object(p.read_bytes()) for p in sorted(tp.glob("probe.probe.*.rcgu.o"))]
         (obj, sym), = [(o, f[0]) for o in objs for f in o.functions if f[0].startswith(wver.SYMBOL)]
         built["recording-wrapped-caller-55f4760"] = (obj.data[".text." + sym], list(obj.relocations(".text." + sym)), sym)
 
@@ -333,7 +333,7 @@ def build_all():
                 "-Copt-level=3", "-Coverflow-checks=yes", "-Ccodegen-units=16", "-Clto=thin",
                 "-Clink-arg=-Wl,--unresolved-symbols=ignore-all", "-Awarnings", "probe.rs",
             ], cwd=tmp, check=True)
-            objs = [d.Object(p.read_bytes()) for p in tp.glob("probe.probe.*.rcgu.o")]
+            objs = [d.Object(p.read_bytes()) for p in sorted(tp.glob("probe.probe.*.rcgu.o"))]
             (obj, sym), = [(o, f[0]) for o in objs for f in o.functions if "validator_action" in f[0]]
             built[key] = (obj.data[".text." + sym], list(obj.relocations(".text." + sym)), sym)
 
@@ -370,7 +370,7 @@ def build_all():
                 "-L", f"dependency={deps_w}", "--extern", f"tikv_jemallocator={jem}",
                 "--extern", f"dfl={rlib}", "send.rs",
             ], cwd=tmp, check=True)
-            objs = [d.Object(p.read_bytes()) for p in tp.glob("probe.probe.*.rcgu.o")]
+            objs = [d.Object(p.read_bytes()) for p in sorted(tp.glob("probe.probe.*.rcgu.o"))]
             (obj, sym), = [(o, f[0]) for o in objs for f in o.functions if "5probe4send" in f[0]]
             built[key] = (obj.data[".text." + sym], list(obj.relocations(".text." + sym)), sym)
 
