@@ -122,7 +122,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
 from map_probe_symbols import portable_name
 def stable(symbol):
     if re.fullmatch(r"anon\.[0-9a-f]{32}\.[0-9]+(?:\.llvm\.[0-9]+)?", symbol):
-        return "anon." + symbol.split(".")[2]
+        return "anon." + str(int(symbol.split(".")[2]))
     return portable_name(symbol)
 
 funcs = {stable(k): (b, [dict(f, symbol=stable(f["symbol"])) for f in fields])
