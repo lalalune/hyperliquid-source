@@ -62,7 +62,7 @@ def linked_image(tables):
     with LINKAGE.open() as f:
         next(f)
         calls = {int(r[1], 16) + 1 - start: int(r[4], 16)
-                 for r in csv.reader(f, delimiter='\t') if int(r[0], 16) == start}
+                 for r in csv.reader(f, delimiter='\t', strict=True) if int(r[0], 16) == start}
     patched = bytearray(reference)
     data_refs = {}
     for field in row['relocations']:
