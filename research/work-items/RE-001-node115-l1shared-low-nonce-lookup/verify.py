@@ -152,7 +152,7 @@ def main():
     print("NO CREDIT: two panic Location operands reference a different source path")
     path = HERE / "records.json"
     if args.write:
-        path.write_text(json.dumps(result, indent=2) + "\n")
+        path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     else:
         require(json.loads(path.read_bytes()) == result, "record drift")
 
