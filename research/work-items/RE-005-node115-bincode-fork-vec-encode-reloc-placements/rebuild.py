@@ -277,7 +277,7 @@ def main():
     facts = json.loads((HERE / "facts.json").read_bytes()) if args.check else compiled_facts()
     report, linked = Linker(facts).link()
     for name, data in (("facts.json", (json.dumps(facts, indent=1, sort_keys=True) + "\n").encode()),
-                       ("linked-comparison.json", (json.dumps(report, indent=1) + "\n").encode()),
+                       ("linked-comparison.json", (json.dumps(report, indent=1, sort_keys=True) + "\n").encode()),
                        ("linked-code.bin", linked)):
         if args.write:
             (HERE / name).write_bytes(data)
@@ -285,7 +285,7 @@ def main():
     for w in report["windows"]:
         done = sum(s["destination"] is not None for s in w["sites"])
         print(w["start"], w["bytes"], "raw_equal" if w["raw_equal"] else "open fields masked", f"{done}/{len(w['sites'])} placed")
-    print("PASS rejected controls", json.dumps(report["controls"]))
+    print("PASS rejected controls", json.dumps(report["controls"], sort_keys=True))
 
 
 if __name__ == "__main__":
