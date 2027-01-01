@@ -635,7 +635,7 @@ def jcc_sites(image, body):
     sites, va, end = [], t["entry"], t["entry"] + t["size"]
     while va < end:
         insn = image.fetch(va)
-        if (isinstance(insn.key, int) and 0x70 <= insn.key <= 0x7f and image.data[image.file_offset(va)] == insn.key
+        if ((isinstance(insn.key, int) and not isinstance(insn.key, bool)) and 0x70 <= insn.key <= 0x7f and image.data[image.file_offset(va)] == insn.key
                 and va in COVER[body]):
             sites.append(va)
         va += insn.size
