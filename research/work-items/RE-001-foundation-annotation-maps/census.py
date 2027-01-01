@@ -86,6 +86,8 @@ def trace(t, frames):
 
 
 def visitor(objects, codec):
+    if codec not in ("JSON", "MessagePack"):
+        raise ValueError('unknown codec: %r' % (codec,))
     pair, = [(o, f) for o in objects for f in o.funcs
              if all(word in f[0] for word in ("MapVisitor", "visit_map", "Perp", "Annotation"))
              and ("StrRead" in f[0]) == (codec == "JSON")]
