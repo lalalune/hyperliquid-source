@@ -155,12 +155,12 @@ if __name__=='__main__':
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     W.mkdir(parents=True,exist_ok=True)
     observation,assembly=static();comparison,compiled,raw=compile_candidate()
-    files={'observations.json':json.dumps(observation,indent=2)+'\n','comparison.json':json.dumps(comparison,indent=2)+'\n',
+    files={'observations.json':json.dumps(observation,indent=2, sort_keys=True)+'\n','comparison.json':json.dumps(comparison,indent=2, sort_keys=True)+'\n',
            'target.asm':assembly,'compiled.hex':compiled}
     for name,content in files.items():
         if args.write: (P/name).write_text(content)
         else: assert (P/name).read_text()==content,name
     (W/'compiled-objdump.txt').write_text(raw)
     print('PASS static FDE/CFG/caller/RELA/data anchors and 8 byte-corruption controls')
-    print('Compiler comparison: '+json.dumps(comparison))
+    print('Compiler comparison: '+json.dumps(comparison, sort_keys=True))
     behavior()
