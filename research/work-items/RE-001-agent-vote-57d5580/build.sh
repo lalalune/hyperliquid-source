@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -eu
+if [ "$#" -ne 0 ]; then
+    echo "usage: $0" >&2
+    exit 2
+fi
 D=research/work-items/RE-001-node115-alt-vote-ordering
 here=$(dirname "$0")
 tmp=$(mktemp -d work/vote-search.XXXXXXXX)
