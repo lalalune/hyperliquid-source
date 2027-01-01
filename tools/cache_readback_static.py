@@ -1740,7 +1740,7 @@ def main(argv=None):
             raise ValueError("argv is not exact text")
         argv = list(argv)
     import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--binary", type=Path, default=TARGET)
     parser.add_argument("--output", type=Path,
                         default=ROOT / "work/cache-readback-check")
