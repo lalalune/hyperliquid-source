@@ -56,7 +56,7 @@ def build():
         env.pop('CARGO_ENCODED_RUSTFLAGS', None)
         subprocess.run(CMD.split(), cwd=out, env=env, check=True)
         found = {}
-        for obj in (out/'target/release/deps').glob('json_struct_readers-*.rcgu.o'):
+        for obj in sorted((out/'target/release/deps').glob('json_struct_readers-*.rcgu.o')):
             data = obj.read_bytes()
             if not data.startswith(b'\x7fELF'):
                 continue
