@@ -228,7 +228,7 @@ def check_case(node, directory, c, offset):
                   target_endpoints=endpoints, direct_call=hex(c.caller), relocations=rows, comparison=cmp,
                   cie_equal=t["cie_hex"] == p["cie_hex"], fde_equal_after_pointers=t["fde_hex"][24:] == p["fde_hex"][24:],
                   byte_mutations_rejected=len(body), extent_mutations_rejected=2)
-    print(SHA, c.name, json.dumps(cmp))
+    print(SHA, c.name, json.dumps(cmp, sort_keys=True))
     return record, body
 
 
@@ -249,7 +249,7 @@ def main():
         body += chunk
     require(len(set(edges.values())) == len(edges), "distinct targets folded")
     doc = dict(target_sha256=SHA, records=records)
-    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
+    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode())]:
         path = HERE / name
         if args.write:
             path.write_bytes(data)
