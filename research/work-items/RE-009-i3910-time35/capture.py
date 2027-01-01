@@ -101,7 +101,7 @@ def std_run(compiled):
     sysroot = subprocess.check_output([
         'rustc', '+1.95.0', '--print', 'target-libdir', '--target', 'x86_64-unknown-linux-gnu'
     ], text=True).strip()
-    path = only(Path(sysroot).glob('libstd-*.rlib'), 'rustc libstd')
+    path = only(sorted(Path(sysroot).glob('libstd-*.rlib')), 'rustc libstd')
     archive = path.read_bytes()
     member, body = only(((k,v) for k,v in ar_members(archive) if k.endswith('.rcgu.o')
                          and b'8Timespec3now' in v), 'Timespec rlib member')
@@ -311,7 +311,7 @@ def main():
     models = {}
     for v in ('38', '41'):
         folder = args.build/v
-        objects = {path.name:path.read_bytes() for path in (folder/'items').glob('*.o')}
+        objects = {path.name:path.read_bytes() for path in sorted((folder/'items').glob('*.o'))}
         models[v] = capture(objects, (folder/'probe').read_bytes(), (folder/'Cargo.lock').read_bytes(), v)
     (compact if args.compact else compare)(models, args.write)
 
