@@ -12,7 +12,7 @@ def load(path):return json.loads(Path(path).read_bytes(),object_pairs_hook=c.uni
 def inventory(packet):
  expected=set(PACKET_FILES)|{'MANIFEST.sha256'};dirs={p.as_posix()for n in expected for p in Path(n).parents if p.as_posix()!='.'};files=set();actualdirs=set()
  c.require(not packet.is_symlink(),'packet symlink')
- for p in packet.rglob('*'):
+ for p in sorted(packet.rglob('*')):
   c.require(not p.is_symlink(),'packet symlink');n=p.relative_to(packet).as_posix()
   if p.is_dir():actualdirs.add(n)
   else:c.require(p.is_file(),'not a file');files.add(n)
