@@ -47,7 +47,7 @@ class TestSerializationRelocationsRawEqual(unittest.TestCase):
         placed_bin, comparison = mod.build_packet(REPO_ROOT, PACKET_DIR)
 
         self.assertEqual(placed_bin, (PACKET_DIR / "placed.bin").read_bytes())
-        expected_comp = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+        expected_comp = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode("utf-8")
         self.assertEqual(expected_comp, (PACKET_DIR / "comparison.json").read_bytes())
 
         self.assertEqual(comparison["windows_raw_equal"], 56)
