@@ -310,7 +310,7 @@ def main():
         ],
     }
     with open(HERE / "records.json", "w") as f:
-        json.dump(records, f, indent=2)
+        json.dump(records, f, indent=2, sort_keys=True)
         f.write("\n")
     # vtables.tsv: the 21 vtables, tail slots only
     with open(HERE / "vtables.tsv", "w") as f:
