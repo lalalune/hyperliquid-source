@@ -235,7 +235,7 @@ def compare(sv2,non_lto):
              (A["LOCK"],"RE-002-node115-vendor-census/gcc-revm4003/Cargo.lock")}
     report = dict(target_sha256=TARGET,locks=locks,crypto=crypto,bytes_table=static,core_strings=core_run,
                   variant_names=local_run,branches=targets,pad_methods=pad,adapter=adapter,records=records)
-    return {"linked-code.bin":bytes(output),"linked-comparison.json":(json.dumps(report,indent=2)+"\n").encode()}
+    return {"linked-code.bin":bytes(output),"linked-comparison.json":(json.dumps(report,indent=2, sort_keys=True)+"\n").encode()}
 
 
 if __name__=="__main__":
