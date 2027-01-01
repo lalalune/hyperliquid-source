@@ -115,7 +115,7 @@ def build(source):
         subprocess.run(["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "--edition=2021",
                         "--crate-type", "staticlib", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=true",
                         "-Clto=thin", "-Ccodegen-units=1", "-Csave-temps", "probe.rs"], check=True, cwd=tmp)
-        obj, = path.glob("probe.probe.*.rcgu.o")
+        obj, = sorted(path.glob("probe.probe.*.rcgu.o"))
         return extract(obj, "second|release|repr_bitpacked")
 
 
