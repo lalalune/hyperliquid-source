@@ -157,7 +157,7 @@ def main():
             if k != 'total': print('   ', k, {a: f"{b:,}" for a, b in c.items()})
     for g, c in out['shared_compiled_bodies'].items(): print('reuse', g, {k: f"{v:,}" for k, v in c.items()})
     print('flipped-byte controls rejected', control)
-    if '--write' in sys.argv: (HERE / 'basis.json').write_text(json.dumps(out, indent=1) + '\n')
+    if '--write' in sys.argv: (HERE / 'basis.json').write_text(json.dumps(out, indent=1, sort_keys=True) + '\n')
 
 
 def _oldest(w):
