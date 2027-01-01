@@ -1,3 +1,14 @@
+
+
+def _exact_percent(fmt, value):
+    # '%02x' % True is '01', so a bool flag renders as the
+    # integer field it does not spell instead of refusing
+    # like any other non-integer field.
+    values = value if type(value) is tuple else (value,)
+    if any(type(item) is bool for item in values):
+        raise TypeError('numeric field is not an exact integer')
+    return fmt % value
+
 """Model of the node #115 value transition routine at 0x5a2f550.
 
 Transcribed from the digest-verified work binary (SHA-256
@@ -106,8 +117,7 @@ class Env:
 
 
 def _guard_unwind(events, guard, message):
-    events.append("guard %#x called with global cell %#x"
-                  % (guard, GLOBAL_CELL))
+    events.append(_exact_percent("guard %#x called with global cell %#x", (guard, GLOBAL_CELL)))
     return ("unwind", message)
 
 
