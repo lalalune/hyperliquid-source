@@ -52,6 +52,10 @@ def callers(t, target):
                    0x2a9fbc3: 'lock dec qword ptr [rax]', 0x2a9fbd3: 'add rbx, 0x40'})]:
         ins = {i.address: i for i in md.disasm(target.body(start), start)}
         for addr, want in expected.items():
+            if addr not in ins:
+                raise AssertionError(
+                    f"missing instruction at {addr:#x} in {start:#x} "
+                    "(disassembly desync?)")
             i = ins[addr]
             print(hex(addr), i.bytes.hex(), i.mnemonic, i.op_str)
             if isinstance(want, int):
