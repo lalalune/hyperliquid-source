@@ -216,7 +216,7 @@ def main():
     observed = compare(doc, uc.load_target(), trace)
     if args.write:
         for path, data in ((records, doc), (log, observed)):
-            path.write_text(json.dumps(data, indent=2)+"\n")
+            path.write_text(json.dumps(data, indent=2, sort_keys=True)+"\n")
         saved.write_bytes(lzma.compress(trace))
     else:
         require(doc == json.loads(records.read_bytes()), "object records")
