@@ -177,7 +177,7 @@ def main():
                 assert text.count(a) == 1, (name, a, text.count(a))
                 (src / file).write_text(text.replace(a, b))
             if name == 'edition 2024':
-                for file in src.rglob('*.rs'):
+                for file in sorted(src.rglob('*.rs')):
                     text = file.read_text().replace('#[no_mangle]', '#[unsafe(no_mangle)]')
                     file.write_text(re.sub(r'(?m)^(\s*)extern "C" \{', r'\1unsafe extern "C" {', text))
             defined = compile_harness(src, directory / ('out%d' % k))
