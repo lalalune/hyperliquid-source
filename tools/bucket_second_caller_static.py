@@ -60,6 +60,25 @@ addends; panic Location statics are read as raw qwords
 plus their RELATIVE addend.
 """
 
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
+
 import bisect
 import hashlib
 import json
@@ -231,7 +250,7 @@ def fde_extents(data):
             continue
         needle = line.split('pc=')[1].split()[0]
         lo, hi = needle.split('..')
-        extents.add((int(lo, 16), int(hi, 16)))
+        extents.add((_strict_int_base16(lo), _strict_int_base16(hi)))
     return extents
 
 
@@ -302,7 +321,7 @@ def disasm_rows(data, start, end):
     for line in text.splitlines():
         m = pat.match(line)
         if m:
-            rows.append((int(m.group(1), 16), m.group(3).strip()))
+            rows.append((_strict_int_base16(m.group(1)), m.group(3).strip()))
     return rows
 
 
@@ -484,7 +503,7 @@ def fde_ranges(data):
     finally:
         Path(name).unlink()
     ranges = sorted(
-        (int(a, 16), int(b, 16)) for a, b in re.findall(
+        (_strict_int_base16(a), _strict_int_base16(b)) for a, b in re.findall(
             r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', text))
     check(bool(ranges), 'no FDE ranges parsed')
     return ranges
@@ -507,8 +526,8 @@ def slot_call_census(data):
     starts = [s for s, _ in ranges]
     sites = []
     for va_hex, kind in sorted(refs.items(),
-                               key=lambda kv: int(kv[0], 16)):
-        va = int(va_hex, 16)
+                               key=lambda kv: _strict_int_base16(kv[0])):
+        va = _strict_int_base16(va_hex)
         i = bisect.bisect_right(starts, va) - 1
         start, end = ranges[i]
         check(start <= va < end,
