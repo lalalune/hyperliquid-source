@@ -303,8 +303,8 @@ def write():
     for name, f in (('open.tsv', still_open), ('moves.tsv', moves), ('weak.tsv', weak)):
         (HERE / name).write_text(f(rows))
     summary = summarize(rows)
-    (HERE / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
-    print(json.dumps(summary, indent=2))
+    (HERE / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')
+    print(json.dumps(summary, indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
