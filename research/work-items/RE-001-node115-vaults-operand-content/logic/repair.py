@@ -46,7 +46,7 @@ def main(out):
     out.mkdir(parents=True)
     def take(packet, name, sub='harness'):
         shutil.copytree(ITEMS / packet / sub, out / name, ignore=shutil.ignore_patterns('target'))
-        for m in (out / name).rglob('Cargo.toml'): m.write_text(re.sub(r'"(\.\./){3,}src/', '"%s/src/' % ITEMS.parents[1], m.read_text()))
+        for m in sorted((out / name).rglob('Cargo.toml')): m.write_text(re.sub(r'"(\.\./){3,}src/', '"%s/src/' % ITEMS.parents[1], m.read_text()))
         return out / name
     signed = ('fn signed(x: u64) -> i64 {\n    i64::try_from(x).unwrap()\n}\n', 'use self::to_ntli as signed;\n')
     inner = ('    fn signed(x: u64) -> i64 {\n        i64::try_from(x).unwrap()\n    }\n', '    use self::to_ntli as signed;\n')
