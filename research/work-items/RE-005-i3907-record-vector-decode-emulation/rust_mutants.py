@@ -31,9 +31,12 @@ try:
             assert text.count(a) == 1, (name, a)
             text = text.replace(a, b)
         p.write_text(text)
-        r = subprocess.run("cargo test --offline --test record_vector_decode_emulation_115 2>&1 | grep -E '^test result|panicked|^error' | head -3",
-                           shell=True, capture_output=True, text=True, cwd=ROOT / "src/bincode-fork",
-                           env={**os.environ, "CARGO_TARGET_DIR": str(ROOT / "work/target-i3907")})
+        r = subprocess.run(["cargo", "test", "--offline", "--test", "record_vector_decode_emulation_115"],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                           cwd=ROOT / "src/bincode-fork", env={**os.environ, "CARGO_TARGET_DIR": str(ROOT / "work/target-i3907")})
+        r.stdout = "\n".join([line for line in r.stdout.splitlines()
+                              if line.startswith("test result") or "panicked" in line or line.startswith("error")][:3])
+        if r.stdout: r.stdout += "\n"
         print(name, "->", re.sub(r" \(\d+\)", "", r.stdout.strip()).replace("\n", " | ")[:300])
         if "FAILED" not in r.stdout and "error" not in r.stdout:
             survivors.append(name)
