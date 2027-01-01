@@ -99,7 +99,7 @@ def evidence():
 
 def coordinates(tsv):
     # The printable LLVM decode may contain platform-dependent symbol labels.
-    return [row[:5] for row in csv.reader(io.StringIO(tsv), delimiter="\t")]
+    return [row[:5] for row in csv.reader(io.StringIO(tsv), delimiter="\t", strict=True)]
 
 
 def main():
