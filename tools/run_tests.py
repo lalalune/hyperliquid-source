@@ -21,6 +21,8 @@ VALID_MODULE = re.compile(r'[_a-z]\w*\.py$', re.IGNORECASE)
 
 
 def _is_test_name(name):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # VALID_MODULE admits uppercase stems, but fnmatch.fnmatch applies
     # os.path.normcase, so 'test*.py' silently omits Test_*.py on POSIX
     # while including it on Windows. Match the stem case explicitly.
