@@ -1047,6 +1047,10 @@ class Machine:
                             self.of = bool(result & SIGN[width]) != self.cf
                         else:
                             self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+                    else:
+                        # OF is undefined for a masked count > 1; poison
+                        # it instead of retaining the stale previous OF.
+                        self.of = None
             self.put(row.a, width, result)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)

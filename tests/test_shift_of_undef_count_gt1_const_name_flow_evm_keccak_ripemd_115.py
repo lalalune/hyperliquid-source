@@ -40,6 +40,9 @@ class ShiftOfUndefCountGt1Tests(unittest.TestCase):
         module = load("const_name_flow_115")
         self.check(module, "rol")
         self.check(module, "shl")
+        # Rotate-through-carry: OF likewise undefined for masked count > 1.
+        self.check(module, "rcl")
+        self.check(module, "rcr")
 
     def test_second_tool(self):
         module = load("evm_keccak_ripemd_115")
