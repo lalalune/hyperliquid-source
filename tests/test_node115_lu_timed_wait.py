@@ -93,7 +93,7 @@ class TestTimedWait(unittest.TestCase):
         def mutate(p):
             rec = json.loads((p / "records.json").read_text())
             rec["bodies"]["timed_wait"]["bytes"] += 1
-            (p / "records.json").write_text(json.dumps(rec))
+            (p / "records.json").write_text(json.dumps(rec, sort_keys=True))
         r = corrupt_and_run("records", mutate)
         self.assertNotEqual(r.returncode, 0)
 
