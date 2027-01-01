@@ -29,7 +29,7 @@ class Row224Collect(unittest.TestCase):
             self.assertEqual(len(r["relocations"]), 11)
 
     def test_registered_once(self):
-        paths = [ROOT / "research/byte-windows.json", *(ROOT / "research/byte-windows").glob("*.json")]
+        paths = [ROOT / "research/byte-windows.json", *sorted((ROOT / "research/byte-windows").glob("*.json"))]
         windows = [w for p in paths for w in json.loads(p.read_text())["windows"]]
         for s in STARTS:
             self.assertEqual(len([w for w in windows if w["start"] < s + len(self.body) and w["end"] > s]), 1)
