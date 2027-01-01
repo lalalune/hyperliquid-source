@@ -147,6 +147,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, (row, (addr, size, label)) in enumerate(zip(records, RANGES, strict=True)):
         require((row["start"], row["end"]) == (addr, addr+size), "range")
+        require(bool(bodies_sha) and bool(census_sha), "empty evidence sha")
         w = dict(id=WINDOW_PREFIX+format(addr, "x"), target="node115", component="foundation",
                  label=label, start=addr, end=addr+size, target_body_sha256=row["target_body_sha256"],
                  source_kind="Rust L1Map retain with observed spot predicate" if addr == ROOT_VA else "sysroot rust-alloc rebuild",
