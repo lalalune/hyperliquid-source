@@ -64,6 +64,7 @@ def resolve_got_symbol(elf: bytes, secs: dict, sym_name: str) -> int:
         r_offset, r_info, _ = struct.unpack_from("<QQq", elf, off)
         sym_idx = r_info >> 32
         if sym_idx:
+            check(sym_idx * 24 + 4 <= tdys["size"], "dynsym index outside table")
             st_name = struct.unpack_from("<I", elf, tdys["offset"] + sym_idx * 24)[0]
             end = dynstr.index(b"\x00", st_name)
             if dynstr[st_name:end].decode("ascii", "replace") == sym_name:
