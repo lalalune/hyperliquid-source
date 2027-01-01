@@ -129,8 +129,8 @@ def main():
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
     summary, rows = build()
-    out = {"summary.json": (json.dumps(summary, indent=1) + chr(10)).encode(),
-           "targets.json": (json.dumps(rows, indent=1) + chr(10)).encode()}
+    out = {"summary.json": (json.dumps(summary, indent=1, sort_keys=True) + chr(10)).encode(),
+           "targets.json": (json.dumps(rows, indent=1, sort_keys=True) + chr(10)).encode()}
     if a.write:
         for n, b in out.items():
             (HERE / n).write_bytes(b)
