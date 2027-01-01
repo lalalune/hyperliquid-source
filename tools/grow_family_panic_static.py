@@ -57,6 +57,25 @@ neighbouring 5,696-byte body at 0x4744b60 with its four pad shims
 makes no call to any family body or family slot -- it is a different
 map's business and stays outside.
 """
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 import ctypes
 import hashlib
 import json
@@ -1116,8 +1135,8 @@ def generate(out_dir=None):
     frame_lines = []
     for line in frames_raw.splitlines():
         match = re.search(r'pc=([0-9a-f]{16})\.\.([0-9a-f]{16})', line)
-        if match and (int(match.group(1), 16),
-                      int(match.group(2), 16)) in extents:
+        if match and (_strict_int_base16(match.group(1)),
+                      _strict_int_base16(match.group(2))) in extents:
             frame_lines.append(line)
     require(len(frame_lines) == len(extents),
             'a pinned body is missing from the frame dump')
