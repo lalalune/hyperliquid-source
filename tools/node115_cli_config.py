@@ -447,7 +447,7 @@ def export(binary, output):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', action='store_true')
