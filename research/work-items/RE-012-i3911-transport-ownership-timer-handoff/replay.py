@@ -159,7 +159,7 @@ def main():
     data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     need(hashlib.sha256(data).hexdigest()==SHA,'target digest')
     result=inspect(data)
-    if '--record' in sys.argv: (HERE/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+    if '--record' in sys.argv: (HERE/'observations.json').write_text(json.dumps(result,indent=2, sort_keys=True)+'\n')
     else: need(result==json.loads((HERE/'observations.json').read_text()),'replay equality')
     controls=[('stack-handle-pointer',0x5ab522f+4,0x48),
       ('context-variant-selector',0x5ab5242+1,2),
