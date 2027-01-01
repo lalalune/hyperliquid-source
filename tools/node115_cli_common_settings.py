@@ -272,7 +272,7 @@ def collect(data, spec):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--target', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
     parser.add_argument('--spec', type=Path, default=PACKET / 'spec.json')
     parser.add_argument('--output', type=Path, required=True)
