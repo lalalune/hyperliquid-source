@@ -226,6 +226,8 @@ def tables(data):
 def holders(data):
     _, entries = unwind_index(data)
     starts = [e['start'] for e in entries]
+    if type(entries) not in (list, tuple) or starts != sorted(set(starts)):
+        raise ValueError('unwind entries must have distinct sorted starts')
     out = {}
     for site, func in HOLDERS.items():
         i = bisect.bisect_right(starts, site) - 1
