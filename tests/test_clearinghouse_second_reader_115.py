@@ -38,7 +38,7 @@ class ClearinghouseSecondReader(unittest.TestCase):
 
     def test_side_by_side(self):
         shape = self.v.static(self.image)
-        self.assertEqual(json.loads(json.dumps(shape)), self.records["static"])
+        self.assertEqual(json.loads(json.dumps(shape, sort_keys=True)), self.records["static"])
         first = {row[0] for row in shape["callee_pairs"]}
         second = {row[2] for row in shape["callee_pairs"]}
         self.assertEqual(len(first), len(second))
