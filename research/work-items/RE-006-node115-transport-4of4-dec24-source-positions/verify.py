@@ -193,7 +193,7 @@ def mirror(root, copies):
     """The checkout as links, with real copies of the crates and packets in `copies`. Sources are changed only there."""
     for part in ('src', 'research/work-items'):
         (root / part).mkdir(parents=True)
-        for path in (ROOT / part).iterdir():
+        for path in sorted((ROOT / part).iterdir()):
             if path.name in copies:
                 shutil.copytree(path, root / part / path.name)
             else:
