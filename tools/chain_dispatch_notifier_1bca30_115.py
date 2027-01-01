@@ -1,3 +1,13 @@
+
+
+def _exact_add(value, other):
+    # True + 1 is 2, so a bool flag reads as the integer
+    # field it does not spell instead of refusing like any
+    # other non-integer field. Integer fields are exact.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value + other
+
 """Model of node #115 routine 0x61bca30 (FDE 0x61bca30..0x61bcd5a)
 and its expected-slot walker 0x5d4d490, ULEB128 encoder 0x61bd410 and
 frame builder 0x61b1260.
@@ -208,7 +218,7 @@ def _select(slots, expected, comparisons):
             or not hasattr(slots, "__getitem__"):
         raise ValueError("slots must be an indexable chain of slots")
     previous = _qword(expected, "expected slot")
-    for index in range(comparisons + 1):
+    for index in range(_exact_add(comparisons, 1)):
         if index >= len(slots):
             raise ValueError("missing chain link %d" % index)
         slot = _qword(slots[index], "slot")
