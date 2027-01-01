@@ -298,7 +298,7 @@ def verify(image, blob, records):
 
 
 def encode(report):
-    return (json.dumps(report, indent=1) + "\n").encode()
+    return (json.dumps(report, indent=1, sort_keys=True) + "\n").encode()
 
 
 def main():
