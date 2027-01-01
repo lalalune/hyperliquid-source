@@ -101,7 +101,7 @@ def main():
     if args.build:
         proof = replay(base.extract(args.build))
         if args.write:
-            records.write_text(json.dumps(proof, separators=(",", ":")) + "\n")
+            records.write_text(json.dumps(proof, separators=(",", ":"), sort_keys=True) + "\n")
             bodies.write_bytes(base.image_of(proof["models"]))
         require(json.loads(records.read_bytes()) == proof, "packet drift")
     proof = json.loads(records.read_bytes())
