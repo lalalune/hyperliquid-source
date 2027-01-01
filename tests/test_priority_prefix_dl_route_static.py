@@ -33,7 +33,7 @@ class PriorityPrefixDlRouteTests(unittest.TestCase):
         self.assertEqual(sum(x['bytes'] for x in self.report['owners']),378)
         with tempfile.TemporaryDirectory() as directory:
             out=Path(directory);subject.generate(subject.TARGET,out)
-            for p in out.iterdir():self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
+            for p in sorted(out.iterdir()):self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
 
     def test_census_facts(self):
         census=self.report['census']
