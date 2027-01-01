@@ -328,7 +328,7 @@ RECORDS = {
 
 
 def main() -> int:
-    (OUT / "records.json").write_text(json.dumps(RECORDS, indent=1) + "\n")
+    (OUT / "records.json").write_text(json.dumps(RECORDS, indent=1, sort_keys=True) + "\n")
     print("records.json written")
     return 0
 
