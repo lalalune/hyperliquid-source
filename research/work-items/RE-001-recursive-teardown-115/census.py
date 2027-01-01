@@ -45,6 +45,16 @@ def scan_branch(text, opcode, target):
 
 def main():
     data = BINARY.read_bytes()
+    # The census slices .text and unpacks fixed relocation sections;
+    # on a truncated binary the slice silently shrank and the first
+    # relocation unpack died with a raw struct.error, so a partial
+    # census looked like a tool crash rather than a bad input.
+    needed = max(TEXT_OFF + TEXT_SIZE, 0x6BE8 + 0x163CC8,
+                 0x16A8B0 + 0x1A10)
+    if len(data) < needed:
+        raise SystemExit(
+            'truncated binary: %d bytes, census needs %d'
+            % (len(data), needed))
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     result = {}
     for target in TARGETS:
