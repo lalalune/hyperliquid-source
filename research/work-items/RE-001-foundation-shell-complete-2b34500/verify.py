@@ -83,6 +83,7 @@ def extract(directory):
         obj = c.Obj(path)
         for s in obj.st.iter_symbols():
             if s.name.startswith('anon.') and isinstance(s['st_shndx'], int):
+                assert s.name not in defs, 'duplicate anon definition ' + s.name
                 defs[s.name] = obj, s
         if 'driver.blocking.' in path.name:
             for fn in obj.funcs:
