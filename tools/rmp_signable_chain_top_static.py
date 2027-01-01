@@ -611,7 +611,7 @@ def generate(binary, output):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--binary', default=str(TARGET))
     ap.add_argument('--output', default=str(PACKET))
     a = ap.parse_args()
