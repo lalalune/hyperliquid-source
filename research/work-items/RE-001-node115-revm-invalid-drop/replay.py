@@ -29,7 +29,7 @@ def compile_drop(out):
                         "-p", dep], check=True)
         deps = target / "release/deps"
         crate = dep.replace("-", "_")
-        lib, = deps.glob(f"lib{crate}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{crate}-*.rlib"))
         cmd += ["-L", f"dependency={deps}", "--extern", f"{crate}={lib}"]
     subprocess.run(cmd + [HERE / "invalid.rs"], check=True)
     obj = ELFFile(io.BytesIO((out / "invalid.o").read_bytes()))
