@@ -22,7 +22,7 @@ class DexRecovery(unittest.TestCase):
     def test_packet_coverage(self):
         for packet in (SWEEP, sweep.PLACEMENT):
             entries = parse_manifest(packet / "MANIFEST.sha256")
-            paths = {str(p.relative_to(packet)) for p in packet.rglob("*")
+            paths = {str(p.relative_to(packet)) for p in sorted(packet.rglob("*"))
                      if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts}
             self.assertEqual({name for _, name in entries}, paths)
             for want, name in entries:
