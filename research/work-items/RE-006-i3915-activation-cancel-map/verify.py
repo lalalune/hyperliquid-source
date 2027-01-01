@@ -15,7 +15,7 @@ differ. Nothing is executed natively; cargo builds and tests offline.
   python3 -B research/work-items/RE-006-i3915-activation-cancel-map/verify.py --cargo   # + Rust tests and mutations
   python3 -B research/work-items/RE-006-i3915-activation-cancel-map/verify.py --save    # rewrite
 """
-import argparse,hashlib,importlib.util,json,re,subprocess,sys
+import argparse,hashlib,importlib.util,json,os,re,subprocess,sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 WI=HERE.parent
@@ -40,14 +40,16 @@ RUST_COPY=ROOT/"src/exchange/tests/data/activate_cancel_map_115.tsv"
 ENTRY=0x30   # ring element: owner [u8;20] at +0, Vec<u64> {cap, ptr, len} at +0x18
 NOP_INC={0x59035e9:0x90,0x59035ea:0x90,0x59035eb:0x90}   # inc r14 (48 ff c6) after the oid store
 MODEL=ROOT/"src/exchange/src/perp_fill_size.rs"
-CARGO="cd src/exchange && CARGO_TARGET_DIR=%s cargo test --offline --test whole_call_115 %s 2>&1"
 PUSH="self.removals.entry(maker.user).or_default().push(maker.oid);"
 MUTATIONS=[("no oid kept in the map",PUSH,"let _ = &mut self.removals;"),
            ("oids kept newest first",PUSH,"self.removals.entry(maker.user).or_default().insert(0, maker.oid);")]
 
 
 def cargo(target,filter=""):
-    return subprocess.run(CARGO%(target,filter),shell=True,cwd=ROOT,capture_output=True,text=True).stdout
+    argv=["cargo","test","--offline","--test","whole_call_115"]
+    if filter: argv.append(filter)
+    r=subprocess.run(argv,cwd=ROOT/"src/exchange",stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,env={**os.environ,"CARGO_TARGET_DIR":str(target)})
+    return r.stdout
 
 
 def rust(target):
