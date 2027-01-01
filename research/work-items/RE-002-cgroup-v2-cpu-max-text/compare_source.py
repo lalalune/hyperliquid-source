@@ -66,7 +66,7 @@ with tempfile.TemporaryDirectory() as temp:
     work = Path(temp)
     (work/"src").mkdir()
     (work/"src/main.rs").write_text(driver)
-    path = json.dumps(str(root/"src/node115-base"))
+    path = json.dumps(str(root/"src/node115-base"), sort_keys=True)
     (work/"Cargo.toml").write_text('[package]\nname="quota-reference"\nversion="0.0.0"\nedition="2024"\n'
                                    '[dependencies]\nnode115-base={path='+path+'}\n')
     subprocess.run(["cargo", "+1.95.0", "run", "--offline", "--quiet", "--", temp], cwd=work, check=True)
