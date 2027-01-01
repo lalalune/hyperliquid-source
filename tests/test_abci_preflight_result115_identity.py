@@ -49,7 +49,7 @@ class PacketControls(unittest.TestCase):
                             ('transfers', subject.TRANSFERS), ('operands', subject.OPERANDS),
                             ('literals', subject.LITERALS)):
             with (PACKET / (name + '.tsv')).open(newline='') as f:
-                rows = list(csv.reader(f, delimiter='\t'))
+                rows = list(csv.reader(f, delimiter='\t', strict=True))
             self.assertEqual([row[0] for row in rows[1:]],
                              [row[0] for row in table], name)
 
