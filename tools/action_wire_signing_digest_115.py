@@ -17,6 +17,16 @@ import pathlib
 import struct
 import sys
 
+
+def _exact_div(value, divisor):
+    # True / 2 is 0.5, so a bool flag reads as the numeric
+    # field it does not spell instead of refusing like any
+    # other non-numeric field.
+    if type(value) is bool or type(divisor) is bool:
+        raise TypeError('numeric field is not an exact number')
+    return value / divisor
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -157,7 +167,7 @@ def fdiv(left, right):
         if left == 0:  # the CPU's default NaN is negative
             return -math.nan
         return math.copysign(math.inf, math.copysign(1.0, left) * math.copysign(1.0, right))
-    return left / right
+    return _exact_div(left, right)
 
 
 def sse_arith(op, left_bits, right_bits):
