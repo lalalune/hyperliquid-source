@@ -113,7 +113,7 @@ if __name__ == '__main__':
     assert __debug__ and sys.argv[1:] in ([], ['--register'])
     doc, body = check()
     path = str(HERE/'comparison.json')
-    files = {Path(path): (json.dumps(doc, indent=2, default=bytes.hex)+'\n').encode(), HERE/'body.bin': body}
+    files = {Path(path): (json.dumps(doc, indent=2, default=bytes.hex, sort_keys=True)+'\n').encode(), HERE/'body.bin': body}
     if sys.argv[1:]:
         assert HERE.parent == ITEMS
         key = 'node115-residual-account-predicate-2c6f7c0'
