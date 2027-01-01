@@ -116,6 +116,8 @@ LEA = re.compile(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]')
 
 
 def _pinned(name, expected):
+    if name is not None and type(name) is not str:
+        raise TypeError('text field is not exact text')
     # JSON_WRITER/PACK_WRITER and the report's writer/key
     # addresses are the pinned enum Leverage binding:
     # rebound, the census and report named another
