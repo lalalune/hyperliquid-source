@@ -189,7 +189,7 @@ def main():
     rec = capture(t, slots)
     check(rec == capture(t, slots), 'repeat build')
     report(t, rec)
-    raw = (json.dumps(rec, indent=1)+'\n').encode()
+    raw = (json.dumps(rec, indent=1, sort_keys=True)+'\n').encode()
     path = HERE/'records.json'
     if args.write:
         path.write_bytes(raw)
