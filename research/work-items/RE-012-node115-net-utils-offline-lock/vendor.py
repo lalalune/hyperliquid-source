@@ -67,7 +67,7 @@ def tree_digest(files):
 
 def read_tree(directory):
     return {p.relative_to(directory).as_posix(): p.read_bytes()
-            for p in directory.rglob('*') if p.is_file()}
+            for p in sorted(directory.rglob('*')) if p.is_file()}
 
 
 def read_archive(path, name, version):
