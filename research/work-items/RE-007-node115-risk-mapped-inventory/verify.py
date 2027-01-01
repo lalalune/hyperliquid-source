@@ -841,7 +841,7 @@ def main() -> int:
 
     live_rec, live_tsv, live_excl = derive()
     if args.write:
-        RECORDS_PATH.write_text(json.dumps(live_rec, indent=2) + "\n")
+        RECORDS_PATH.write_text(json.dumps(live_rec, indent=2, sort_keys=True) + "\n")
         INVENTORY_TSV_PATH.write_text(live_tsv)
         EXCLUDED_TSV_PATH.write_text(live_excl)
 
