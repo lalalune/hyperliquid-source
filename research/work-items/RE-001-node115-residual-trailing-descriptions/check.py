@@ -93,7 +93,7 @@ def check():
     print("Linux x86-64 #115", reader.SHA)
     idx = {r["start"]: r for r in eh_frame_records(t.b)[1]}
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
-        scope = {r[0]: r for r in csv.reader(f, delimiter="\t") if not r[-1]}
+        scope = {r[0]: r for r in csv.reader(f, delimiter="\t", strict=True) if not r[-1]}
     records, code, helpers = [], b"", []
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     for a, (suffix, parent, pc, label) in CASES.items():
