@@ -69,13 +69,13 @@ validate(r)
 for literal in r['literals']:
     assert literal['text'] in (ROOT/SRC).read_text()
 if '--record' in sys.argv:
-    (P/'records.json').write_text(json.dumps(r,indent=2)+'\n')
+    (P/'records.json').write_text(json.dumps(r,indent=2, sort_keys=True)+'\n')
     (P/'observations.asm').write_text('\n'.join(f'{i.address:x}: {i.bytes.hex():24} {i.mnemonic} {i.op_str}' for i in ins)+'\n')
 else:
     assert r==json.loads((P/'records.json').read_text()), 'evidence or source drift'
 static=0
 for change in ['digest','fde','callee','opcode','length','fee','tag']:
-    x=json.loads(json.dumps(r))
+    x=json.loads(json.dumps(r, sort_keys=True))
     if change=='digest': x['target_sha256']='0'*64
     elif change=='fde': x['fde'][1]='0x3c49213'
     elif change=='callee': x['slots'][0]['target']='0x421a8b1'
