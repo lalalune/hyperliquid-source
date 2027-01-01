@@ -56,6 +56,11 @@ def exec_segment(data):
     """Return (file offset, vaddr, file size) of the R E LOAD segment."""
     e_phoff = struct.unpack_from("<Q", data, 0x20)[0]
     e_phentsize, e_phnum = struct.unpack_from("<HH", data, 0x36)
+    # A header table running past the capture died with a raw
+    # struct.error part-way through instead of the clean rejection
+    # used when no executable segment exists.
+    if e_phentsize < 56 or e_phoff + e_phnum * e_phentsize > len(data):
+        raise SystemExit("truncated program header table")
     for i in range(e_phnum):
         off = e_phoff + i * e_phentsize
         (p_type, p_flags, p_offset, p_vaddr, _p_paddr, p_filesz,
