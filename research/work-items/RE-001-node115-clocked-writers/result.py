@@ -78,6 +78,6 @@ if __name__=='__main__':
     print(SHA,hex(START),'raw',report['raw_equal'],'fixed 631/631, negative differs at',report['different'])
     out=HERE/'result.json'
     if sys.argv[2:]==['--write']:
-        out.write_text(json.dumps(report,indent=2)+'\n')
+        out.write_text(json.dumps(report,indent=2, sort_keys=True)+'\n')
     else:
         assert json.loads(out.read_bytes())==report
