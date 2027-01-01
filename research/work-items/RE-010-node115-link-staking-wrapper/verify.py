@@ -53,11 +53,11 @@ def compile_link(probe):
         subprocess.run(rust + ['--crate-type=lib', 'boundary.rs'], cwd=tmp, check=True)
         cmd = rust + FLAGS + ['-L', 'dependency=' + str(deps), '--extern', 'boundary=libboundary.rlib']
         for name in ('eq_lib', 'indexmap', 'tikv_jemallocator'):
-            lib, = deps.glob('lib' + name + '-*.rlib')
+            lib, = sorted(deps.glob('lib' + name + '-*.rlib'))
             cmd += ['--extern', f'{name}={lib}']
         subprocess.run(cmd + ['main.rs'], cwd=tmp, check=True)
         found = []
-        for file in directory.glob('main.main.*.rcgu.o'):
+        for file in sorted(directory.glob('main.main.*.rcgu.o')):
             obj = file.read_bytes()
             for names, body, fields in ad.object_functions(obj):
                 symbol = next((n for n in names if 'e2b_link17h' in n), None)
