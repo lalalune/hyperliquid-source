@@ -208,7 +208,7 @@ def main():
     print('trade control 382/415 bytes, bucket helper 172/397 bytes, no credit for either')
     doc = dict(target_sha256=target.SHA256, records=[row], excluded=rows[1:], gap=gap,
                control=dict(symbol=s[0], source_hex=negative.hex()))
-    for name, data in [('bodies.bin', code), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, data in [('bodies.bin', code), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
