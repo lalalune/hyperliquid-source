@@ -188,7 +188,7 @@ def load_rows(path=TABLE):
     if not isinstance(path, Path):
         raise ValueError('row load requires an exact Path')
     with path.open(newline='') as handle:
-        rows = list(csv.DictReader(handle, delimiter='\t'))
+        rows = list(csv.DictReader(handle, delimiter='\t', strict=True))
     required = {'index', 'tag', 'handler_va', 'fde_end', 'calls_to_second_gate', 'code120_sites', 'tag0f_sites'}
     if not rows or set(rows[0]) != required:
         raise EvidenceError('handler table has an unexpected schema')
