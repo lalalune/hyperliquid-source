@@ -11,6 +11,16 @@ import capstone
 import elftools
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 PACKET = Path(__file__).parent
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 CALLER, PRODUCER, PEER = 0x4473D10, 0x3BEB390, 0x3914420
@@ -177,7 +187,7 @@ def target(elf):
                 print(f"FDE {a:x}..{b:x} {b-a}")
     check(ranges.keys() == wanted and ranges[CALLER] == 0x44770E5, "ranges")
     with open("research/catalogue/byte-coverage.json") as src:
-        windows = json.load(src)["windows"]
+        windows = json.load(src, object_pairs_hook=_strict_object_pairs_262_2234)["windows"]
     for addr in (PEER, PRODUCER):
         w, = [w for w in windows if w["start"] == addr and w["target"] == "node115"]
         check(w["component"] == "risk" and w["end"] == ranges[addr] and
