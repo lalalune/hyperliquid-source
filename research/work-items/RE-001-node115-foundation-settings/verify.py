@@ -63,6 +63,7 @@ def inputs(directory):
                 if n and not v and info & 15 == 2 and s.startswith('.text.') and size==len(b.data[s]):
                     index.setdefault(n,[]).append((b,s))
                 if n and s and '13STATIC_CONFIG' in n:
+                    require(n not in exports, 'duplicate STATIC_CONFIG export ' + n)
                     exports[n] = b,s,v
     for b in {b for its in index.values() for b,s in its}:
         exports.update({n:(b,s,v) for n,s,v in b.symbols if n and s and not s.startswith('.text')})
