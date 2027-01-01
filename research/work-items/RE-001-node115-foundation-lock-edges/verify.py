@@ -158,7 +158,7 @@ if __name__ == '__main__':
     image = load_image()
     doc, data = verify(image, args.directory)
     controls(image, doc['records'], data)
-    for filename, content in [('records.json', json.dumps(doc, indent=2)+'\n'), ('rebuilt.hex', data.hex()+'\n')]:
+    for filename, content in [('records.json', json.dumps(doc, indent=2, sort_keys=True)+'\n'), ('rebuilt.hex', data.hex()+'\n')]:
         if args.save:
             (HERE / filename).write_text(content)
         else:
