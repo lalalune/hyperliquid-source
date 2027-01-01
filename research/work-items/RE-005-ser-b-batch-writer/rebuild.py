@@ -32,7 +32,7 @@ def prepare(root):
 def compare(deps):
     rows = {}
     extents = P["EXTENTS"] | {0x59D5EA0: 1654, 0x4EFF5F0: 854}
-    paths = [path for binary in ("probe", "readers") for path in deps.glob(binary + "-*.rcgu.o")]
+    paths = [path for binary in ("probe", "readers") for path in sorted(deps.glob(binary + "-*.rcgu.o"))]
     for path in paths:
         if not any(n in path.name for n in (".bincode_fork.", ".probe.", ".readers.")):
             continue
