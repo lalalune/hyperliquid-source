@@ -290,7 +290,7 @@ def run():
 
 
 if __name__ == "__main__":
-    report = json.dumps(run(), indent=2) + "\n"
+    report = json.dumps(run(), indent=2, sort_keys=True) + "\n"
     if sys.argv[1:] == ["--emit"]:
         print(report, end="")
     else:
