@@ -1,5 +1,9 @@
 #!/bin/bash
 set -euo pipefail
+if [ "$#" -ne 0 ]; then
+    echo "usage: $0 " >&2
+    exit 2
+fi
 D=$(dirname "$0")
 tmp=$(mktemp -d work/expiry-sweep.XXXXXXXX)
 echo "$tmp"
