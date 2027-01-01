@@ -20,6 +20,9 @@ RELA_OFF, RELA_SIZE = 0x6BE8, 0x163CC8
 
 def main(path="work/hl-node-115.bin"):
     data = open(path, "rb").read()
+    if len(data) < RELA_OFF + RELA_SIZE:
+        raise ValueError("truncated binary: %d bytes, need at least %d"
+                         % (len(data), RELA_OFF + RELA_SIZE))
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     calls, tails = [], []
     for i in range(len(text) - 5):
