@@ -68,9 +68,9 @@ def stimuli():
   row=[]
   for j in range(9):state=(state*6364136223846793005+1442695040888963407)&MASK;row.append(state&0xffffffff if j<6 else state)
   rows.append(row)
- return list({json.dumps(x,separators=(',',':')):x for x in rows}.values())
+ return list({json.dumps(x,separators=(',',':'), sort_keys=True):x for x in rows}.values())
 def corpus(im):
  inputs=[];expected=[];seen=set()
  for row in ([family,*values] for family in range(3) for values in stimuli()):
-  answer,trace=evaluate(im,row);seen|=trace;inputs.append(json.dumps(row,separators=(',',':'))+'\n');expected.append(str(answer)+'\n')
+  answer,trace=evaluate(im,row);seen|=trace;inputs.append(json.dumps(row,separators=(',',':'), sort_keys=True)+'\n');expected.append(str(answer)+'\n')
  return ''.join(inputs).encode(),''.join(expected).encode(),seen
