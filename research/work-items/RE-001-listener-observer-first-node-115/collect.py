@@ -53,6 +53,7 @@ def imports(im):
    require(a not in found,'duplicate imported writer');index=info>>32
    require(info&0xffffffff==6 and 0<index<syms['size']//24,'invalid import binding')
    so=syms['offset']+index*24;name=struct.unpack_from('<I',im.b,so)[0]
+   require(struct.unpack_from('<Q',im.b,so+8)[0]==0 and struct.unpack_from('<Q',im.b,so+16)[0]==0,'import symbol has a definition')
    require(name<strings['size'],'symbol name outside strings');start=strings['offset']+name;end=im.b.find(b'\0',start,strings['offset']+strings['size']);require(end>=0,'unterminated import')
    actual=im.b[start:end].decode();require(actual==IMPORTS[a],'changed import '+hex(a))
    found[a]={'slot':hex(a),'name':actual,'info':info,'symbol_index':index,'weak':im.b[so+4]>>4==2,'symbol_file_offset':hex(so),'symbol_bytes':im.b[so:so+24].hex(),'rela_file_offset':hex(o),'rela_bytes':im.b[o:o+24].hex()}
