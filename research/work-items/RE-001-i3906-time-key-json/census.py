@@ -301,7 +301,7 @@ def main():
                   % (flips, needed))
         return
     bodies, doc = from_build(a.build or a.write, node, fde)
-    text = (json.dumps(doc, indent=2) + '\n').encode()
+    text = (json.dumps(doc, indent=2, sort_keys=True) + '\n').encode()
     for name, data in (('bodies.bin', bodies), ('census.json', text)):
         if a.write:
             (HERE / name).write_bytes(data)
