@@ -10,4 +10,4 @@ for n in values:
     of=(n==1<<63); cf=(n!=0)
     assert (n==0)==(neg==0)
     rows.append(dict(raw=hex(n),neg=hex(neg),overflow=of,borrow=cf,shifted_modulo=hex((n*16)&mask)))
-print(json.dumps(dict(claim='NEG zero/overflow predicates and modulo scalar sizing only',rows=rows,target_executed=False,target_emulated=False),indent=2))
+print(json.dumps(dict(claim='NEG zero/overflow predicates and modulo scalar sizing only',rows=rows,target_executed=False,target_emulated=False),indent=2, sort_keys=True))
