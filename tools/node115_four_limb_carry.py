@@ -196,6 +196,8 @@ def main():
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--binary', type=Path, default=TARGET)
     args = parser.parse_args()
+    if args.out is not None and not args.out.parts:
+        parser.error('--out must not be empty')
     with args.binary.open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
         result = extract(data)
     args.out.mkdir(parents=True, exist_ok=True)
