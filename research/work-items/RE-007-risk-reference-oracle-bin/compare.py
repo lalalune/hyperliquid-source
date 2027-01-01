@@ -253,7 +253,7 @@ def main(root, write):
     print("source", candidate[0].hex())
     result = dict(target="node115", sha256=elf.TARGET_SHA256, records=[one, two], helpers=h1+h2,
                   alternates=alternate_helpers(t, root))
-    for name, blob in [("bodies.bin", body), ("records.json", (json.dumps(result, indent=2)+"\n").encode())]:
+    for name, blob in [("bodies.bin", body), ("records.json", (json.dumps(result, indent=2, sort_keys=True)+"\n").encode())]:
         if write:
             (HERE/name).write_bytes(blob)
         saved = (HERE/name).read_bytes()
