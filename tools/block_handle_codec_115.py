@@ -130,6 +130,8 @@ def block_handle_decode(data):
     final slice position), status ("ok" or "corruption") and
     message (None on success, "bad block handle" on failure).
     """
+    if data is not None and type(data) is not bytes:
+        raise TypeError('evidence data is not exact bytes')
     data = _exact_data(data)
     first = get_varint64(data, 0, len(data))
     if first is None:
