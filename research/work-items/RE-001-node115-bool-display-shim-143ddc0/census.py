@@ -120,7 +120,7 @@ def main():
         "in_body_conditional_branches": in_body_branches,
         "tail_slot": hex(TAIL_SLOT),
     }
-    json.dump(summary, sys.stdout, indent=2)
+    json.dump(summary, sys.stdout, indent=2, sort_keys=True)
     sys.stdout.write("\n")
 
 
