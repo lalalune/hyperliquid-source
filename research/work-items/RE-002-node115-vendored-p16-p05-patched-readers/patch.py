@@ -22,7 +22,7 @@ src = manifest.parent
 if dest.exists():
     shutil.rmtree(dest)
 shutil.copytree(src, dest, ignore=shutil.ignore_patterns("target"))
-for toml in dest.rglob("Cargo.toml"):
+for toml in sorted(dest.rglob("Cargo.toml")):
     orig = src / toml.relative_to(dest)
 
     def fix(m):
