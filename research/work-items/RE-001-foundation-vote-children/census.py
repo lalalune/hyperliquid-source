@@ -52,6 +52,8 @@ def build_delta(records, bodies_sha, census_sha):
     for n, (row, start) in enumerate(zip(records, CASES, strict=True)):
         end = CASES[start][0]
         assert row["start"] == start and row["end"] == end
+        if not row.get("model"):
+            raise ValueError('empty record model')
         windows.append(dict(id=WINDOW_PREFIX + f"{start:x}", start=start, end=end,
             label=f"core::ptr::drop_in_place vote layout {row['model']} ({start:#x})",
             component="foundation", target="node115", dependency="rust-core",
