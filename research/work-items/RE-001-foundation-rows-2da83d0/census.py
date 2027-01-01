@@ -46,6 +46,8 @@ EDGES = {
 def build_delta(records, bodies_sha, census_sha):
     blob, doc = (str(HERE / f) for f in ('bodies.bin', 'census.json'))
     r, = records
+    if r['start'] != START:
+        raise ValueError('unexpected record start: %#x' % r['start'])
     window = dict(id=WINDOW_PREFIX + '2da83d0', target='node115', component='foundation',
                   label='L1Map::from_unique_rows 0x2da83d0, limb-order layout, distinct tree 0x23a5350, shrink 0x24d5b00 and short sort 0x26cbc00',
                   start=r['start'], end=r['end'], target_body_sha256=r['target_body_sha256'],
