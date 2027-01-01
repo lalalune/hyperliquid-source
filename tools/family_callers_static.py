@@ -32,6 +32,16 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _exact_format_int(value):
+    # f'{True:02x}' is '01', so a bool flag renders as the
+    # integer field it does not spell instead of refusing
+    # like any other non-integer field.
+    if type(value) is bool:
+        raise TypeError('numeric field is not an exact integer')
+    return value
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT  # noqa: E402
@@ -71,7 +81,7 @@ class PacketError(AssertionError):
 
 
 def _hx(value):
-    return f'0x{value:x}'
+    return f'0x{_exact_format_int(value):x}'
 
 
 # === FROZEN DATA (injected) ===
