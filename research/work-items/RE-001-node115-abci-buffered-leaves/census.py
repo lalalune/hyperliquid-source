@@ -66,17 +66,17 @@ def register():
         view = root / 'view'
         (view / index.parent).mkdir(parents=True)
         old = json.loads((root / shard).read_bytes())['windows']
-        (view / index).write_text(json.dumps(dict(schema_version=1, windows=added)))
+        (view / index).write_text(json.dumps(dict(schema_version=1, windows=added), sort_keys=True))
         assert shard_registry(view)['shards'] == [shard.as_posix()]
         generated = json.loads((view / shard).read_bytes())
         generated['windows'] = old + generated['windows']
-        shard.write_text(json.dumps(generated, separators=(',', ':'))+'\n')
+        shard.write_text(json.dumps(generated, separators=(',', ':'), sort_keys=True)+'\n')
         upstream = json.loads(index.read_bytes())
         upstream['evidence_sha256'].update(data['evidence_sha256'])
         assert upstream == data
         pretty = index.read_bytes().startswith(b'{\n')
         index.write_text(json.dumps(upstream, indent=2 if pretty else None,
-                                    separators=None if pretty else (',', ':'))+'\n')
+                                    separators=None if pretty else (',', ':'), sort_keys=True)+'\n')
 
 
 ITEMS = Path('research/work-items')
@@ -543,7 +543,7 @@ if __name__=='__main__':
         register()
     else:
         blob,result = compare()
-        for name,data in [('bodies.bin',blob),('census.json',(json.dumps(result,separators=(',',':'))+'\n').encode())]:
+        for name,data in [('bodies.bin',blob),('census.json',(json.dumps(result,separators=(',',':'), sort_keys=True)+'\n').encode())]:
             if sys.argv[1:]==['--write']:
                 (HERE/name).write_bytes(data)
             else:
