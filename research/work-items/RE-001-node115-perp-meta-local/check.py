@@ -28,7 +28,7 @@ def inspect(node, image, root):
     assert "PerpAssetInfo" in fn.fields[0]["symbol"]
     assert [r["start"] for r in h.census(node, fn)] == [A]
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as src:
-        row, = [r for r in csv.reader(src, delimiter="\t") if r[0] == hex(A)]
+        row, = [r for r in csv.reader(src, delimiter="\t", strict=True) if r[0] == hex(A)]
         assert row[1:4] == [hex(A+SIZE), str(SIZE), ""] and not row[-1]
     target = image.frame(A)
     assert target["range"] == SIZE and target["lsda"] is None
