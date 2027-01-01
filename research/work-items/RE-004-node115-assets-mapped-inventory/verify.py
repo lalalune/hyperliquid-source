@@ -597,7 +597,7 @@ def main() -> int:
 
     live_rec, live_tsv = derive()
     if args.write:
-        RECORDS_PATH.write_text(json.dumps(live_rec, indent=2) + "\n")
+        RECORDS_PATH.write_text(json.dumps(live_rec, indent=2, sort_keys=True) + "\n")
         INVENTORY_TSV_PATH.write_text(live_tsv)
 
     committed_rec = json.loads(RECORDS_PATH.read_text())
