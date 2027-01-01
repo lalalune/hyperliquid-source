@@ -159,6 +159,8 @@ def max_update(old, new):
 def driver_outcome(result_byte, flag_byte):
     """'sweep' when the driver result byte is nonzero, 'status6'
     when only the flag byte is set, else 'next'."""
+    if flag_byte is not None and type(flag_byte) is not bool:
+        raise TypeError('flag field is not an exact bool')
     # cmpb $0x0,-0x522(%rbp) / -0x521(%rbp) at
     # 0x5f0dd91/0x5f0dd9e: both outcomes test single bytes.
     if _exact(result_byte, "result byte") & 0xFF:
