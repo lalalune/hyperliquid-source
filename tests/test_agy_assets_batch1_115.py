@@ -86,7 +86,7 @@ class TestAgyAssetsBatch1Node115(unittest.TestCase):
         with tempfile.NamedTemporaryFile(
             dir=work_dir, prefix="agy_assets_b1_", suffix=".json", mode="w", encoding="utf-8", delete=False
         ) as tf:
-            json.dump(mini, tf)
+            json.dump(mini, tf, sort_keys=True)
             tmp_path = Path(tf.name)
         try:
             cov = byte_progress.load_coverage(ROOT, tmp_path.relative_to(ROOT).as_posix(), components)
