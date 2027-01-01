@@ -121,7 +121,7 @@ def main():
             rejected_controls=sum(len(r['rejected_controls']) for r in rows)))
     destination = HERE / 'measurements.json'
     if '--write' in sys.argv:
-        destination.write_text(json.dumps(doc, indent=2)+'\n')
+        destination.write_text(json.dumps(doc, indent=2, sort_keys=True)+'\n')
     else:
         assert json.loads(destination.read_text()) == doc, 'fresh build differs from measurements'
     print(json.dumps(doc['summary'], sort_keys=True))
