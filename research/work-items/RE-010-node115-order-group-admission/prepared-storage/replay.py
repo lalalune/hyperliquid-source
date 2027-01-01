@@ -78,7 +78,7 @@ record=dict(target_sha256=digest(elf),existing_windows=bodies,
             standalone_probe=dict(address='0x5962af0',target_size=100,source_size=len(probe),
             source_sha256=digest(probe),compiler_hex=probe.hex(),offset=0,raw_equal=False,
             dependency='rust-alloc',label='standalone Vec<[u64;9]>::push grow_one'))
-Path('work/ob-storage.json').write_text(json.dumps(record,indent=2)+'\n')
+Path('work/ob-storage.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
 print('existing dependencies',len(bodies),sum(w['size'] for w in bodies),'raw equal bytes, six byte mutations detected')
 print('standalone probe',len(probe),'vs 100, extent mismatch')
 
