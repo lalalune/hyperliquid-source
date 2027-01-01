@@ -15,6 +15,29 @@ import sys
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+import json as _exact_json
+
+def _exact_json_dumps(value, *args, **kwargs):
+    # json.dumps({1: ..}) is '{"1": ..}', json.dumps({True: ..})
+    # is '{"true": ..}' and json.dumps((1, 2)) is '[1, 2]', so
+    # int/bool keys and tuples read as the string-keyed record
+    # or list they do not spell. Evidence records are exact.
+    def check(item):
+        if type(item) in (tuple, set, frozenset):
+            raise TypeError('record is not an exact JSON value')
+        if type(item) is dict:
+            for key, sub in item.items():
+                if type(key) is not str:
+                    raise TypeError('record key is not exact text')
+                check(sub)
+        elif type(item) is list:
+            for sub in item:
+                check(sub)
+    check(value)
+    return _exact_json.dumps(value, *args, **kwargs)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -618,7 +641,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def encode_json(value):
     _refuse_surrogate_text(value)
-    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('utf-8')
+    return (_exact_json_dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('utf-8')
 
 
 def analyze(data):
