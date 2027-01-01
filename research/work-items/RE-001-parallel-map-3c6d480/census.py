@@ -133,11 +133,15 @@ def inspect(folder, key, frames, read, variant=None):
 def build_delta(records, bodies_sha, census_sha):
     src, doc = str(HERE/"bodies.bin"), str(HERE/"census.json")
     windows = []
+    seen = set()
     for i, row in enumerate(records):
         a, end = row["start"], row["end"]
         # Independently registered by map-builder22 and risk-deficit-rows.
         if a in (0x3c6d480, 0x3c6df60):
             continue
+        if a in seen:
+            raise ValueError('duplicate parallel-map record at ' + hex(a))
+        seen.add(a)
         windows.append(dict(id=WINDOW_PREFIX+format(a, "x"), target="node115", component="foundation",
             label=f"L1Map::from_par_iter, {row['stride']}-byte rows (representative layout, {hex(a)})",
             start=a, end=end, target_body_sha256=row["target_body_sha256"],
