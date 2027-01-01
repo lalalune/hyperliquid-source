@@ -153,7 +153,7 @@ def check_manifest():
         assert name != "MANIFEST.sha256", "manifest lists itself"
         seen.add(name)
         assert sha256_file(PACKET / name) == digest, "manifest mismatch: %s" % name
-    on_disk = {p.name for p in PACKET.iterdir()
+    on_disk = {p.name for p in sorted(PACKET.iterdir())
                if p.is_file() and p.name != "MANIFEST.sha256"}
     assert seen == on_disk, "manifest/file set differs: %s vs %s" % (seen, on_disk)
     print("manifest OK (%d files)" % len(seen))
