@@ -150,5 +150,5 @@ for j in range(len(placed)):
     bad[j] ^= 1
     assert differences(bad) == {j}
 print(json.dumps(dict(placed_equal=len(placed), before_equal=len(code)-len(differences(code)),
-                      masks=0, wrong_destinations=rejected, byte_controls=len(placed))))
+                      masks=0, wrong_destinations=rejected, byte_controls=len(placed)), sort_keys=True))
 Path("work/i3908/spot-placed.bin").write_bytes(placed)
