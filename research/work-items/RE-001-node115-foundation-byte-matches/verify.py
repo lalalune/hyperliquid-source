@@ -960,7 +960,7 @@ def main() -> int:
     hl_data = BINARY_PATH.read_bytes()
     if args.write:
         records = build_records(hl_data)
-        RECORDS_PATH.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+        RECORDS_PATH.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         verify_records(records, hl_data, rebuild=False)
     else:
         records = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
