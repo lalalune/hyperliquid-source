@@ -95,6 +95,7 @@ def twins(text, base, body, masks, frames):
             continue
         at = f["start"]
         raw = text[at-base:at-base+len(body)]
+        check(all(0 <= mk["offset"] and mk["offset"] + 4 <= len(body) for mk in masks), "mask past body")
         if compare(body, raw, masks)["relocation_qualified"]:
             matches.append(dict(start=at, slots=[rel32(raw, at, m["offset"]) for m in masks]))
     return matches
