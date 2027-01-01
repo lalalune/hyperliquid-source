@@ -36,9 +36,9 @@ def rebuild(root):
     @lru_cache(None)
     def objects(model):
         if model == "find":
-            paths = (root/model/"release/deps").glob("app-*.base-*.rcgu.o")
+            paths = sorted((root/model/"release/deps").glob("app-*.base-*.rcgu.o"))
         else:
-            paths = (root/model).glob("*.rcgu.o")
+            paths = sorted((root/model).glob("*.rcgu.o"))
         result = []
         for path in sorted(paths):
             if model != "find" and not path.name.startswith(("faprobe.faprobe.", "driver.backend.",
