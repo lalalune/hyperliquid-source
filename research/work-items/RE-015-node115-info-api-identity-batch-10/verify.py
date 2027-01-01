@@ -28,7 +28,7 @@ SOURCES = ["harness/Cargo.lock", "harness/Cargo.toml", *(
     f"harness/{name}" for crate, files in (
         ("mybin", ["main"]), ("myinner", ["axum", "error", "lib", "request", "timer"]), ("mylib", ["lib"]))
     for name in (f"{crate}/Cargo.toml", *(f"{crate}/src/{file}.rs" for file in files))),
-    *sorted(str(p.relative_to(HERE)) for p in (HERE / "harness/vendor").rglob("*") if p.is_file())]
+    *sorted(str(p.relative_to(HERE)) for p in sorted((HERE / "harness/vendor").rglob("*")) if p.is_file())]
 SYMBOL = (r"_ZN80_\$LT\$F\$u20\$as\$u20\$myinner\.\.axum\.\.Handler\$LT\$.*"
           r"4call28_\$u7b\$\$u7b\$closure\$u7d\$\$u7d\$17h[0-9a-f]{16}E")
 CALL, PC, GOT = 4, 2, 9
@@ -136,7 +136,7 @@ def build(target_dir):
     # Cargo caps lints for registry crates only; http 0.2.12 is vendored unmodified and needs the same cap.
     env = dict(os.environ, CARGO_TARGET_DIR=str(target_dir), RUSTFLAGS="--cap-lints=allow")
     for pattern in ("my*", "libmy*"):
-        for old in (target_dir / "release/deps").glob(pattern):
+        for old in sorted((target_dir / "release/deps").glob(pattern)):
             old.unlink()
     for source in SOURCES:
         if source.endswith(".rs"):
