@@ -295,7 +295,7 @@ def main():
             q = row["comparison"]
             print(q["equal_non_relocation_bytes"], "/", q["non_relocation_bytes"], "non-relocation",
                   len(row["fields"]), "fields", row["rejected"], "rejected")
-    data = (json.dumps(result, indent=2) + "\n").encode()
+    data = (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
     out = HERE / "cleanup.json"
     if args.write:
         out.write_bytes(data)
