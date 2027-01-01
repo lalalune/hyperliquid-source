@@ -40,6 +40,8 @@ def sha(b):
 
 
 def dest(b, a, i):
+    if i < 0 or i + 4 > len(b):
+        raise ValueError('truncated rel32 operand')
     return a+i+4+struct.unpack_from("<i", b, i)[0]
 
 
