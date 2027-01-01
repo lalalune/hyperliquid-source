@@ -58,6 +58,7 @@ def build_delta(records, bodies_sha, census_sha):
                    evidence=doc)
         row['relocations'] = dict(path=doc, pointer=['records', i, 'relocations'])
         windows.append(row)
+    if not windows: raise ValueError("empty delta")
     return dict(windows=windows, evidence_sha256={blob: bodies_sha, doc: census_sha})
 
 
