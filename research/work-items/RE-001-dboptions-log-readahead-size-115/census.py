@@ -119,8 +119,8 @@ def disp_census(path=BIN):
     fdes = fde_map(path)
     totals = {0x220: 0, 0x1A0: 0}
     by_func = {0x220: {}, 0x1A0: {}}
-    pat = {0x220: re.compile(r"(^|[^0-9a-fx-])0x220\(%r"),
-           0x1A0: re.compile(r"(^|[^0-9a-fx-])0x1a0\(%r")}
+    pat = {0x220: re.compile(r"(^|[^0-9a-fx-])0x220\(%r(?!ip\b)"),
+           0x1A0: re.compile(r"(^|[^0-9a-fx-])0x1a0\(%r(?!ip\b)")}
     addr_re = re.compile(r"^\s+([0-9a-f]+):\t")
     for line in out.splitlines():
         m = addr_re.match(line)
