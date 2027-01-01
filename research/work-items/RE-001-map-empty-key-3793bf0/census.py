@@ -140,6 +140,9 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         start = r["start"]
+        lo, hi = r["source_offset"], r["source_offset"] + r["end"] - start
+        if lo < 0 or any(lo < w["source"]["offset"] + w["source"]["length"] and w["source"]["offset"] < hi for w in windows):
+            raise ValueError("overlapping source range")
         windows.append(dict(
             id=WINDOW_PREFIX + f"{start:x}", target="node115", component="foundation",
             label="L1Map copied-byte sequence visitor, uninhabited key (0x3793bf0)",
