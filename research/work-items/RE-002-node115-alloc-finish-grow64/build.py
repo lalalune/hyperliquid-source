@@ -77,7 +77,7 @@ def extract(obj):
                         if 0 <= off < n:
                             relocs.append({"offset": off, "kind": r["r_info_type"], "width": 4,
                                            "addend": r["r_addend"], "symbol": norm(syms[r["r_info_sym"]].name)})
-                    out[name] = (norm(y.name), body, sorted(relocs, key=lambda r: r["offset"]))
+                    out[name] = (norm(y.name), body, sorted(relocs, key=lambda r: (r["offset"], repr(sorted(r.items())))))
     return out
 
 
