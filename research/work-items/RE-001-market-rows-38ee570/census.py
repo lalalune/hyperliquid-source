@@ -122,6 +122,9 @@ def helper(objects, unit, ref, dest, image):
 
 
 def build_delta(records, bodies_sha, census_sha):
+    _spans=sorted((r.get('source_offset',0),r.get('source_offset',0)+r['end']-r['start']) for r in records)
+    if any(_spans[i][0] < _spans[i-1][1] for i in range(1,len(_spans))):
+        raise ValueError('overlapping source ranges')
     packet = "research/work-items/" + HERE.name + "/"
     src, doc = packet + "bodies.bin", packet + "census.json"
     windows = []
