@@ -227,7 +227,7 @@ def main():
                       "selected_instructions": row_count, "semantic_facts": len(packet["facts"]),
                       "semantic_corruptions_rejected": rejected,
                       "guard_paths": guard_paths,
-                      "scope": "selected static windows, not full component or runtime equivalence"}, indent=2))
+                      "scope": "selected static windows, not full component or runtime equivalence"}, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
