@@ -244,7 +244,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     code, doc = measure()
     for name, content in [("source.hex", code.hex() + "\n"),
-                          ("records.json", json.dumps(doc, indent=2) + "\n")]:
+                          ("records.json", json.dumps(doc, indent=2, sort_keys=True) + "\n")]:
         if args.write:
             (HERE / name).write_text(content)
         require((HERE / name).read_text() == content, f"{name} drift")
