@@ -198,7 +198,7 @@ def main():
                             relocations=rels, references=refs, source_cfi=cfi, target_cfi=target_cfi,
                             lsda=table, comparison=stats))
         bodies += code
-    info = json.dumps(dict(target_sha256=SHA, records=records), indent=2)+"\n"
+    info = json.dumps(dict(target_sha256=SHA, records=records), indent=2, sort_keys=True)+"\n"
     for name, data in [("census.json", info.encode()), ("bodies.bin", bodies)]:
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(data)
