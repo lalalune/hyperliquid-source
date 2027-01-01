@@ -130,7 +130,7 @@ def main():
         objects, bodies = proof['objects'], body_path.read_bytes()
     result = replay(objects, bodies)
     if args.write:
-        proof_path.write_text(json.dumps(result, indent=2) + '\n')
+        proof_path.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
         body_path.write_bytes(bodies)
     require(body_path.read_bytes() == bodies and result == json.loads(proof_path.read_bytes()),
             'packet drift')
