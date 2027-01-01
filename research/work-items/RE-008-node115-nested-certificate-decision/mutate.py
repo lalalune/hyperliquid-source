@@ -34,6 +34,10 @@ import subprocess
 import sys
 import tempfile
 
+
+def _raise_walk_error(error):
+    raise error
+
 CRATES = ["node115-nested-certificate-decision", "node115-stake-predicate", "node115-certificate-long-sort",
           "node115-sponge-permutation", "node115-varint-buffer-writer"]
 PACKET = "research/work-items/RE-008-node115-nested-certificate-decision"
@@ -218,7 +222,7 @@ def inputs_of(root):
     paths = []
     for c in CRATES:
         base = os.path.join(root, "src", c)
-        for d, dirs, files in os.walk(base):
+        for d, dirs, files in os.walk(base, onerror=_raise_walk_error):
             dirs[:] = sorted(x for x in dirs if x != "target")
             paths += [os.path.join(d, f) for f in sorted(files)]
     pk = os.path.join(root, PACKET)
