@@ -167,7 +167,7 @@ def compile_harness(name, out, home):
 def programs(folder):
     """Relocatable objects by the program or library they belong to, each content once."""
     out = defaultdict(dict)
-    for path in sorted(p for p in folder.rglob('*.o') if 'no-opt' not in p.name and p.is_file()):
+    for path in sorted(p for p in sorted(folder.rglob('*.o')) if 'no-opt' not in p.name and p.is_file()):
         data = path.read_bytes()
         if data[:6] == b'\x7fELF\x02\x01' and struct.unpack_from('<HH', data, 16) == (1, 62):
             out[str(path.parent.relative_to(folder)), path.name.split('.')[0]].setdefault(data, path.name)
