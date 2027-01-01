@@ -80,7 +80,7 @@ def build():
                         "-Crelocation-model=pie"], cwd=HERE, check=True,
                        env=dict(os.environ, RUSTFLAGS="-Cllvm-args=-inline-threshold=80"))
         found = []
-        for path in Path(tmp).glob("release/deps/selection-*.selection*.rcgu.o"):
+        for path in sorted(Path(tmp).glob("release/deps/selection-*.selection*.rcgu.o")):
             elf = ELFFile(io.BytesIO(path.read_bytes()))
             symbols = elf.get_section_by_name(".symtab")
             for sym in symbols.iter_symbols():
