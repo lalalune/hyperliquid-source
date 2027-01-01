@@ -23,9 +23,9 @@ for dep in ("rust-alloc", "rust-core"):
     rows = [w for w in delta["windows"] if w["dependency"] == dep]
     if sys.argv[1:]:
         shard["windows"].extend(rows)
-        path.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
+        path.write_text(json.dumps(shard, separators=(",", ":"), sort_keys=True) + "\n")
     actual = [w for w in shard["windows"] if w["id"].startswith(WINDOW_PREFIX)]
     require(len(rows) == 2 and sorted(actual, key=lambda w: w["start"]) == rows, "registration")
     print(dep, len(rows), "windows")
 if sys.argv[1:]:
-    index.write_text(json.dumps(reg, separators=(",", ":")) + "\n")
+    index.write_text(json.dumps(reg, separators=(",", ":"), sort_keys=True) + "\n")
