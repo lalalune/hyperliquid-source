@@ -51,6 +51,8 @@ def build_delta(records, bodies_sha, census_sha):
     for i, (row, a) in enumerate(zip(records, CASES, strict=True)):
         size = 881
         assert row["start"] == a and row["end"] == a + size
+        if row.get("source_offset", 0) < 0:
+            raise ValueError('negative source_offset: %r' % (row.get('source_offset'),))
         windows.append(dict(id=WINDOW_PREFIX + f"{a:x}", start=a, end=a+size,
             label=f"L1Map JSON visit_map, User to TwapId to {PLAN[a][1]}<{PLAN[a][0]}> ({a:#x})",
             component="foundation", target="node115",
