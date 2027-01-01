@@ -292,6 +292,8 @@ def prefix():
 
 
 def build_delta(records, bodies_sha, census_sha):
+    if not records:
+        raise ValueError("no records")
     src, ev = ((PACKET/x).relative_to(ROOT).as_posix() for x in ("bodies.bin", "census.json"))
     windows = [dict(id=prefix() + f"{r['start']:x}", target="node115", component="foundation",
                     dependency=r["dependency"], source_kind="Rust release object of an independent probe",
