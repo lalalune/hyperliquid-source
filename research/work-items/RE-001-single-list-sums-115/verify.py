@@ -21,6 +21,16 @@ import struct
 import subprocess
 import sys
 
+def _strict_object_pairs_262_2234(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 WINDOWS = {
     "window_a_0x5f13060.txt": (0x5F13060, 0x5F1308A),
@@ -62,7 +72,7 @@ def main():
     if digest != SHA:
         fail(f"binary digest {digest} != {SHA}")
     prov = json.load(open(os.path.join(repo, "provenance",
-                                        "artifacts.json")))
+                                        "artifacts.json")), object_pairs_hook=_strict_object_pairs_262_2234)
     found = []
 
     def walk(o):
