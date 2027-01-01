@@ -21,16 +21,25 @@ def _validate_records(records):
     an exact-type gate a float VA (``float(0x38d2b00)`` hashes and compares
     equal to the int key), a ``bool``, or an int subclass aliases a real
     window, a negative/oversized value escapes the native qword range, and
-    a duplicate ``start`` silently overwrites an earlier original.
+    a duplicate ``start`` silently overwrites an earlier original.  ``id``
+    keys the registry lookup in ``original_rows`` the same way, so it gets
+    the same exact-type and duplicate gate instead of crashing there with
+    ``KeyError``/``TypeError`` or collapsing in the ``ids`` set.
     """
     if type(records) is not list:
         raise ValueError('records must be an exact list')
     seen = set()
+    seen_ids = set()
     for record in records:
         if type(record) is not dict:
             raise ValueError('record must be an exact dict')
-        if any(type(k) is not str for k in record) or not {'start', 'end', 'source_offset'} <= set(record):
-            raise ValueError('record must have exact-str start/end/source_offset keys')
+        if any(type(k) is not str for k in record) or not {'id', 'start', 'end', 'source_offset'} <= set(record):
+            raise ValueError('record must have exact-str id/start/end/source_offset keys')
+        if type(record['id']) is not str or not record['id']:
+            raise ValueError('id must be a non-empty exact str')
+        if record['id'] in seen_ids:
+            raise ValueError('duplicate record id')
+        seen_ids.add(record['id'])
         for key in ('start', 'end', 'source_offset'):
             value = record[key]
             if type(value) is not int:
