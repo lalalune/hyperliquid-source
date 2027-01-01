@@ -100,6 +100,8 @@ def scan_calls(data):
 
 def rule(capacity, base, start, count):
     """Raw unsigned-word result; memory validity and collection semantics unproved."""
+    if count is not None and type(count) is not int:
+        raise TypeError('numeric field is not an exact integer')
     mask = (1 << 64) - 1
     capacity, base, start, count = (x & mask for x in (capacity, base, start, count))
     if count == 0:
