@@ -28,6 +28,17 @@ import re
 import struct
 import sys
 
+
+def _exact_bound(value):
+    # rows[:-1] drops the last row and rows[:True] keeps one
+    # row, so a negative or bool bound reads as a span it
+    # does not spell instead of refusing like any other
+    # out-of-range bound.
+    if type(value) is not int or value < 0:
+        raise ValueError('bound is not an exact non-negative integer')
+    return value
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
     ROOT, "research", "work-items", "RE-001-node115-lu-dispatch-construct")
@@ -135,7 +146,7 @@ def lea_target(data, lea_va):
 
 def read_cstr(data, va):
     end = data.find(b"\x00", va)
-    return data[va:end].decode()
+    return data[_exact_bound(va):end].decode()
 
 
 def collect_claimed(root):
