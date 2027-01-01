@@ -129,7 +129,7 @@ def load():
 
 
 def nearest(values, start, rank=0):
-    return sorted(values, key=lambda v: abs(v-start))[rank]
+    return sorted(values, key=lambda v: (abs(v-start), v))[rank]
 
 
 def predict(rows, shapes, target, rank=0):
