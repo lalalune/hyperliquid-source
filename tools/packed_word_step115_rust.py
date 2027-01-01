@@ -1,4 +1,23 @@
 """Qualified packed-word preparation and CAS retry. Captured code stays inert."""
+
+
+def _strict_int_base16(value):
+    """Parse a canonical hex integer, refusing silent canonicalisation.
+
+    Plain int(value, 16) silently accepts surrounding whitespace, a
+    leading + or - sign, and underscores between digits, so malformed
+    hex evidence fields are quietly normalised instead of refused.
+    Only bare hex digits with an optional 0x/0X prefix are accepted.
+    """
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("ascii")
+    if not isinstance(value, str) or not value:
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    digits = value[2:] if value[:2] in ("0x", "0X") else value
+    if not digits or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        raise ValueError("non-canonical hex integer: %r" % (value,))
+    return int(digits, 16)
+
 from pathlib import Path
 import hashlib
 import itertools
@@ -138,14 +157,14 @@ def native_record(data):
     _, frames = eh_frame_records(data)
     decoder = Cs(CS_ARCH_X86, CS_MODE_64)
     for owner in record['owners']:
-        start = int(owner['start'], 16)
-        end = int(owner['end'], 16)
+        start = _strict_int_base16(owner['start'])
+        end = _strict_int_base16(owner['end'])
         matches = [f for f in frames if f['start'] == start]
         if len(matches) != 1 or matches[0]['end'] != end:
             raise ValueError('Missing or ambiguous full native extent')
         for kind, frame in owner['frames'].items():
             raw = bytes.fromhex(frame['bytes_hex'])
-            address = int(frame['va'], 16)
+            address = _strict_int_base16(frame['va'])
             if matches[0][kind] != address or native.read(data, address, len(raw))[1] != raw:
                 raise ValueError('Actual native frame differs')
         body = native.read(data, start, end - start)[1]
