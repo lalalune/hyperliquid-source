@@ -137,7 +137,7 @@ def build_delta(records, bodies_sha, census_sha):
     for j,r in enumerate(records):
         a = r["start"]
         size = CASES[a][1]
-        require(r["end"] == a+size and r["comparison"]["relocation_qualified"], "coverage")
+        require(r["end"] == a+size and r["comparison"]["relocation_qualified"] and r["source_offset"] >= 0, "coverage")
         windows.append(dict(
             id=WINDOW_PREFIX+f"{a:x}", target="node115", component="foundation", dependency="rust-alloc",
             label=f"BTreeSet::from_iter, {CASES[a][-1]} ({a:#x})",
