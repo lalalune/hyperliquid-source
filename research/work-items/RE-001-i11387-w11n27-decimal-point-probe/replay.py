@@ -126,7 +126,7 @@ def main():
     sources={}
     for root in ['src/hl-node/vendor/rust_decimal-1.36.0','src/hl-node/vendor/arrayvec-0.7.9','src/node-runtime/vendor/num-traits-0.2.19']:
         base=Path(root)
-        files=sorted(p for p in base.rglob('*') if p.is_file() and (p.suffix=='.rs' or p.name.startswith('LICENSE') or p.name in ['Cargo.toml','.cargo_vcs_info.json','README.md']))
+        files=sorted(p for p in sorted(base.rglob('*')) if p.is_file() and (p.suffix=='.rs' or p.name.startswith('LICENSE') or p.name in ['Cargo.toml','.cargo_vcs_info.json','README.md']))
         sources[root]={str(p.relative_to(base)):sha(p.read_bytes()) for p in files}
     report=dict(target_sha256=DIGEST,start=hex(START),end=hex(END),fde_hex=fde.hex(),target_body_hex=body.hex(),
                 target_body_sha256=sha(body),disassembly=[f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in instructions],
