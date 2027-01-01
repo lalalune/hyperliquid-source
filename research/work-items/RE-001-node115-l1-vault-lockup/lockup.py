@@ -197,5 +197,5 @@ if __name__=='__main__':
     print('default',len(b),control['lengths'],'required',r['lengths'])
     print('symbols',len(r['sites']),'jumps',len(r['destinations'][hex(TABLE)]['offsets']),
           'LSDA bytes',len(want['lsda']),'sites',len(want['sites']))
-    save('comparison.json',(json.dumps(dict(sha256=own.SHA,records=[r],control=control),indent=2)+'\n').encode())
+    save('comparison.json',(json.dumps(dict(sha256=own.SHA,records=[r],control=control),indent=2, sort_keys=True)+'\n').encode())
     save('bodies.bin',bytes.fromhex(r['source_hex']))
