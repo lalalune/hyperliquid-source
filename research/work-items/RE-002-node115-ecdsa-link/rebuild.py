@@ -23,7 +23,7 @@ STARTS = (0x1550bc0,0x15f7be0,0x5beb150,0x5beb600,0x5c1eae0,0x5c386f0,0x5c3be70)
 def objects(deps,bin_name):
     symbols,candidates = {},defaultdict(list)
     crates = ("k256","p256","crypto_bigint","revm_precompile","ecdsa","primeorder","elliptic_curve")
-    paths = sorted(f for crate in crates for f in deps.glob(f"{bin_name}-*.{crate}-*rcgu.o.rcgu.o"))
+    paths = sorted(f for crate in crates for f in sorted(deps.glob(f"{bin_name}-*.{crate}-*rcgu.o.rcgu.o")))
     if bin_name=="thinlto_w3_revm41":
         paths.extend(sorted(deps.glob(f"{bin_name}-*.{bin_name}.*.rcgu.o")))
     for path in paths:
@@ -44,7 +44,7 @@ def sources(sv2,w3,alloy):
     builds = [objects(p,b) for p,b in zip((sv2,w3,alloy),
               ("thinlto_sv2","thinlto_w3_revm41","thinlto_w3_alloy25"),strict=True)]
     libdir = subprocess.check_output(["rustc","+1.95.0","--print","target-libdir"],text=True).strip()
-    core, = Path(libdir).glob("libcore-*.rlib")
+    core, = sorted(Path(libdir).glob("libcore-*.rlib"))
     require(digest(core.read_bytes())==K["P"]["CORE"],"core archive")
     for _,obj in K["archive_objects"](core):
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
