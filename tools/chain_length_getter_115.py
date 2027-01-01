@@ -94,6 +94,8 @@ def _same_node(left, right):
 
 
 def _is_null(value):
+    if value is not None and type(value) is not int:
+        raise TypeError('numeric field is not an exact integer')
     return value is None or (type(value) is int and value == 0)
 
 
