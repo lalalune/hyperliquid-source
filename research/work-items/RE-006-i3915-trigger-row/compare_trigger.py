@@ -251,7 +251,7 @@ def main():
         print('raw', raw.hex())
         print('placed', placed.hex())
         print('target sha256', sha(target))
-        print('RELA', json.dumps([dict(r, symbol=slab.stable(r['symbol'])) for r in rows]))
+        print('RELA', json.dumps([dict(r, symbol=slab.stable(r['symbol'])) for r in rows], sort_keys=True))
         ref = ins = None
         if a == DESC:
             check(placed == target, 'price text')
