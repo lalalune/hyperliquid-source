@@ -47,6 +47,8 @@ def _parse(path, raw):
     revisions stay readable (this tool takes a revision), but a recorded
     schema must be the reader's 1.
     """
+    if path is not None and type(path) is not str:
+        raise TypeError('text field is not exact text')
     try:
         value = json.loads(raw, object_pairs_hook=_unique_object)
     except ValueError as error:
