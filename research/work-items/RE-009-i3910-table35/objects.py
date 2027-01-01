@@ -108,7 +108,7 @@ class Unit:
 
 
 def linked(folder):
-    path = only(folder.glob("*.o"))
+    path = only(sorted(folder.glob("*.o")))
     unit = Unit(path.read_bytes())
     elf = ELFFile(BytesIO((folder / "linked").read_bytes()))
     lines = (folder / "link.map").read_text().splitlines()
@@ -158,7 +158,7 @@ if __name__ == "__main__":
     for k in ("base", "8", "24"):
         summary[k] = linked(args.workspace / k)
         print(k, summary[k]["unit_sha256"], "switch to engine", summary[k]["switch_to_alphabet"])
-    require((HERE / "unit.bin").read_bytes() == only((args.workspace / "base").glob("*.o")).read_bytes(),
+    require((HERE / "unit.bin").read_bytes() == only(sorted((args.workspace / "base").glob("*.o"))).read_bytes(),
             "retained build")
     out = (json.dumps(summary, indent=2) + "\n").encode()
     if args.export:
