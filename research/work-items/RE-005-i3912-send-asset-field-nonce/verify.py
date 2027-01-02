@@ -48,6 +48,8 @@ def bind(node, sec, rels) -> list[dict]:
     body = B.target_body(node, sec, START, END)
     out = []
     for r in rels:
+        if not 0 <= r["offset"] <= len(body) - 4:
+            raise ValueError('relocation offset out of body: %r' % (r["offset"],))
         dest = START + r["offset"] - r["addend"] + struct.unpack_from("<i", body, r["offset"])[0]
         sname, off = B.file_off(sec, dest)
         x = dict(r, target_va=hex(dest), section=sname)
