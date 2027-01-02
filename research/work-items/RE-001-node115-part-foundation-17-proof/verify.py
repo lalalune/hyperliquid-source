@@ -38,6 +38,7 @@ def check_arm(body):
         if pc in seen:
             continue
         seen.add(pc)
+        assert pc in instructions, "jump outside ISO arm body"
         i = instructions[pc]
         after = pc + i.size
         if i.mnemonic == "ret":
