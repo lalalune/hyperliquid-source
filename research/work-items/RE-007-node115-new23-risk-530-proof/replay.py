@@ -53,11 +53,11 @@ def build():
     assert "1 passed; 0 failed" in result
     print(next(line for line in result.splitlines() if line.startswith("test tests::")))
     release = scratch / "release"
-    binary, = [f for f in (release / "deps").glob("recon-????????????????")
+    binary, = [f for f in sorted((release / "deps").glob("recon-????????????????"))
                if f.samefile(release / "recon")]
     funcs = {}
     objects = {}
-    for path in binary.parent.glob(binary.name + ".recon.*-cgu.*.rcgu.o"):
+    for path in sorted(binary.parent.glob(binary.name + ".recon.*-cgu.*.rcgu.o")):
         found = prior.functions(path.read_bytes())
         funcs.update(found)
         objects.update(dict.fromkeys(found, path))
