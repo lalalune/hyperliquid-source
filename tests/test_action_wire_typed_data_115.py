@@ -161,7 +161,7 @@ class ArtifactTests(unittest.TestCase):
 
     def test_manifest_covers_every_file(self):
         listed = dict()
-        for line in (WORK / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (WORK / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split('  ')
             listed[name] = digest
         files = sorted(p.name for p in WORK.iterdir() if p.name != 'MANIFEST.sha256')
