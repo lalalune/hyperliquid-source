@@ -92,6 +92,8 @@ def fields(b,sec):
 
 def destination(target, field):
     p = field['offset']
+    if not 0 <= p <= len(target) - 4:
+        raise ValueError('field offset')
     disp, = struct.unpack_from('<i',target,p)
     return disp if field['kind'] == 22 else ROOT+p+4+disp
 
