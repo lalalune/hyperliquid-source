@@ -140,6 +140,7 @@ check(relative[0x64df4c0] == 0x1680cab, "panic")
 def iterator(objects):
     name, = [k for k in objects if "vec_deque" in k and "IntoIter" in k and "drop_in_place" in k]
     body, refs = objects[name]
+    check(len(body) > 212, refs)
     check([(r["offset"], r["kind"]) for r in refs] == [
         (87, 4), (98, 4), (136, 9), (167, 4), (194, 9), (202, 4), (208, 9)], refs)
     syms = [r["symbol"] for r in refs]
