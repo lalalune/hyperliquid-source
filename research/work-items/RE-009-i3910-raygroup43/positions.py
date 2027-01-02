@@ -45,7 +45,7 @@ def positions(v):
 
 
 if __name__=="__main__":
-    ap=argparse.ArgumentParser()
+    ap=argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--write",action="store_true")
     args=ap.parse_args()
     a=positions(Mask(0))
