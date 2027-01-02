@@ -98,6 +98,8 @@ def sha256_file(path):
 
 
 def call_sites(data, target):
+    if TEXT_OFF < 0 or TEXT_SIZE < 0 or TEXT_OFF + TEXT_SIZE > len(data):
+        raise ValueError("text segment outside binary")
     seg = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     sites = set()
     i = 0
