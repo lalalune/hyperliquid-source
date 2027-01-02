@@ -184,7 +184,7 @@ def additions(evidence):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     flags = parser.add_mutually_exclusive_group()
     flags.add_argument("--export", type=Path, help="write regenerated reports to a fresh directory")
     flags.add_argument("--additions", action="store_true", help="emit only the 33 data candidates as JSON")
