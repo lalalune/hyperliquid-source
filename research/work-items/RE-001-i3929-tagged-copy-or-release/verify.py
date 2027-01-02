@@ -46,7 +46,9 @@ def encode(value):
 
 
 def slots(body, s, rel):
-    return [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
+    out = [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
+    check(all(t >= 0 for t in out), "relocation target must be non-negative")
+    return out
 
 
 check(sys.argv[1:] in ([], ["--emit"]), "expected optional --emit")
