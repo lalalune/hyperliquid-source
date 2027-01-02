@@ -296,7 +296,7 @@ def _exact_pinned(value, label, allow_bool=False, allow_float=False):
 
 def _exact_hex_text(value, label):
     _exact_str(value, label)
-    if not value or len(value) % 2:
+    if not value or len(value) % 2 or any(c not in '0123456789abcdefABCDEF' for c in value):
         raise ValueError("%s must be exact hex text" % label)
     bytes.fromhex(value)
     return value
