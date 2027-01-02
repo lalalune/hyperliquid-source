@@ -100,6 +100,8 @@ def validate(text_va, text, fdes, starts, site, kind, target):
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     md.detail = False
     for insn in md.disasm(text[off:start - text_va + (end - start)], start):
+        if insn.address == site and insn.address + insn.size > end:
+            return None
         if insn.address == site:
             if kind == "call" and insn.mnemonic == "call":
                 return insn
