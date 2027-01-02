@@ -10,6 +10,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
+
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 LOCATION, GOT = 0x6440bd8, 0x64df520
 
 def dyn_relocs(d, wanted):
@@ -37,7 +47,7 @@ def at(d, va, n):
 
 def registered(addr):
     for p in ['research/byte-windows.json'] + sorted(glob.glob(str(ROOT / 'research/byte-windows/*.json'))):
-        for w in json.load(open(ROOT / p)).get('windows', []):
+        for w in json.load(open(ROOT / p), object_pairs_hook=_strict_object_pairs_265_0004).get('windows', []):
             if w.get('target') == 'node115' and w['start'] <= addr < w['end']:
                 yield w
 
