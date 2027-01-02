@@ -66,7 +66,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 def extract(directory, start, image, frame):
     end, _, _, unit, tags, _ = CASES[start]
-    path, = (directory / "release/deps").glob(f"vote_maps_probe-*.vote_maps-*.vote_maps.*-cgu.{unit}.rcgu.o.rcgu.o")
+    path, = sorted((directory / "release/deps").glob(f"vote_maps_probe-*.vote_maps-*.vote_maps.*-cgu.{unit}.rcgu.o.rcgu.o"))
     obj = ELFFile(io.BytesIO(path.read_bytes()))
     symbols = obj.get_section_by_name(".symtab")
     sym, = [s for s in symbols.iter_symbols() if s["st_info"]["type"] == "STT_FUNC"
@@ -102,7 +102,7 @@ def extract(directory, start, image, frame):
 
 
 def dispatch(directory, image, frames):
-    path, = (directory / "release/deps").glob("vote_maps_probe-*.vote_maps-*.vote_maps.*-cgu.00.rcgu.o.rcgu.o")
+    path, = sorted((directory / "release/deps").glob("vote_maps_probe-*.vote_maps-*.vote_maps.*-cgu.00.rcgu.o.rcgu.o"))
     obj = ELFFile(io.BytesIO(path.read_bytes()))
     symbols = obj.get_section_by_name(".symtab")
     sym, = [s for s in symbols.iter_symbols() if s["st_info"]["type"] == "STT_FUNC"
