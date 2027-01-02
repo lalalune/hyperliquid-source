@@ -16,9 +16,9 @@ class RouterModeGuard(unittest.TestCase):
         guard.run()
 
     def test_placement_and_controls(self):
-        raw = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
+        raw = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
         self.assertEqual(len(raw), 8590)
-        records = json.loads((PACKET / "records.json").read_text())["records"]
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
         self.assertEqual([r["name"] for r in records], ["direct", "timed"])
         node = guard.d.read_target(guard.d.NODE.read_bytes())
         for rec in records:
