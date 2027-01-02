@@ -34,7 +34,9 @@ DROP = "core::ptr::drop_in_place<alloc::vec::Vec<vector_insert_probe::Item>>"
 TRIPLE = "x86_64-unknown-linux-gnu"
 
 
-def refs(body, pc, fields=FIELDS):
+def refs(body, pc, fields=None):
+    fields = FIELDS if fields is None else fields
+    check(all(0 <= i and i + 4 <= len(body) for i, _ in fields), 'field offset outside body')
     return [shared.destination(body, pc, i) for i, _ in fields]
 
 
