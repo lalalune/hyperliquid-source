@@ -15,7 +15,7 @@ class DispatchUnwind(unittest.TestCase):
     def setUpClass(cls):
         cls.frames = v.Frames(v.d.read_target(v.d.NODE.read_bytes()))
         cls.rows = v.scope()
-        cls.records = json.loads((PACKET / "records.json").read_text())["records"]
+        cls.records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
 
     def test_all_records(self):
         self.assertEqual(v.check(self.frames, self.rows, self.records),
