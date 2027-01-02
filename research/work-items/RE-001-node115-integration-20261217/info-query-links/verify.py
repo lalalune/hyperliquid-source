@@ -10,6 +10,13 @@ from pathlib import Path
 import capstone
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, "tools")
 from elf_index import unwind_index
 from fde_extents import eh_frame_records
@@ -398,7 +405,7 @@ def market():
     expect(0x2edf980, 0x2edf9c9, "call 0x2ecabd0")
     assert read(".rodata", rip(lookup(0x44a61d0)[0x44a61f6]), 8).hex() == "c5200000700a0000"
     expect(0x44a61d0, 0x44a6236, "cmp word ptr [r14 + rax - 2], 0x302e")
-    assert all(0 < amount < 2**53 and amount % unit == 0 for _, amount in data)
+    assert _strict_all(0 < amount < 2**53 and amount % unit == 0 for _, amount in data)
     return json.dumps([[k, f"{amount/unit:.1f}"] for k, amount in data], separators=(",", ":"))
 
 
