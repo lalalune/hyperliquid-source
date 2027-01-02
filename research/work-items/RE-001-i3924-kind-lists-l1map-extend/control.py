@@ -5,6 +5,15 @@ Only compiled objects are read; nothing is executed.
 """
 import glob, os, re, shutil, subprocess, sys
 from pathlib import Path
+
+
+def _rmtree_strict(path):
+    """rmtree that tolerates a missing path but surfaces real deletion errors."""
+    try:
+        shutil.rmtree(path)
+    except FileNotFoundError:
+        pass
+
 HERE = Path(__file__).resolve().parent
 VARIANTS = {
     'packet': [],
@@ -17,7 +26,7 @@ VARIANTS = {
 out = Path(sys.argv[1])
 for name, edits in VARIANTS.items():
     d = out / name
-    shutil.rmtree(d, ignore_errors=True)
+    _rmtree_strict(d)
     shutil.copytree(HERE / 'harness', d / 'h')
     for f, a, b in edits:
         p = d / 'h' / f
