@@ -55,6 +55,7 @@ with target.open("rb") as stream:
 
     def block(ins, start, end):
         while start < end:
+            assert start in ins, f'block pc {start:x} not decoded'
             i = ins[start]
             print(f"{start:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
             start += i.size
