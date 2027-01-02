@@ -71,6 +71,7 @@ def fail(message):
 
 def raw_at(data, address, length):
     # .text vaddr base 0x1419300 maps to file offset 0x1418300.
+    assert address >= 0x1000 and 0 <= length and address - 0x1000 + length <= len(data), 'raw_at range'
     return data[address - 0x1000:address - 0x1000 + length]
 
 
