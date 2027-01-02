@@ -128,7 +128,7 @@ def build(*, tests=False):
             if name in {"equivalent", "hashbrown", "indexmap", "bytes"}:
                 args += ["--cap-lints=allow", "-Ccodegen-units=1"]
             subprocess.run([*args, *options, lib], cwd=path, check=True)
-        for source in HERE.glob("*.rs"):
+        for source in sorted(HERE.glob("*.rs")):
             (path / source.name).write_bytes(source.read_bytes())
         cmd = [*RUSTC, "--edition=2024", "--extern", "root=libroot.rlib",
                "--extern", "bytes=libbytes.rlib", "--extern", "indexmap=libindexmap.rlib", "rows.rs"]
