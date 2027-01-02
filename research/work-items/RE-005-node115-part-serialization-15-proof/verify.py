@@ -24,6 +24,8 @@ def require(condition, label):
 
 
 def dispatch(data, insns):
+    if len(data) < 256 * 4:
+        raise ValueError("dispatch table truncated: %d bytes" % len(data))
     # Includes the fresh sentinel's unused slot for a negative distinction.
     groups = {
         0x17c4768: [0, 0xe0, 0xc0, 0xc2, 0xc3, *range(0xca, 0xd4)],
