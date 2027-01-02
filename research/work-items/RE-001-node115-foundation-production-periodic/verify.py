@@ -85,6 +85,8 @@ def elf_sections_and_loads(path: Path) -> tuple[bytes, list[tuple[int, int, int]
 
 def va_reader(data: bytes, loads: list[tuple[int, int, int]]):
     def read(addr: int, n: int) -> bytes:
+        if n < 0:
+            raise ValueError('read length')
         for off, vaddr, filesz in loads:
             if vaddr <= addr and addr + n <= vaddr + filesz:
                 return data[off + addr - vaddr : off + addr - vaddr + n]
