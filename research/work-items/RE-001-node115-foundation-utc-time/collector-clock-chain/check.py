@@ -37,7 +37,7 @@ def build():
         subprocess.run(['bash',p/'build.sh',t,'3'],check=True)
         found = {}
         for pattern in ('chrono','node115_base','core'):
-            for path in t.glob('probe.'+pattern+'-*.o'):
+            for path in sorted(t.glob('probe.'+pattern+'-*.o')):
                 obj = path.read_bytes()
                 for names, body, _ in lib['functions'](obj):
                     for name in names:
@@ -54,7 +54,7 @@ def build():
         assert cb == fmt[2][5][3]
         callback = (cb,*found[cb])
         duration = callback[2][0][3]
-        core, = t.glob('probe.core-*.o')
+        core, = sorted(t.glob('probe.core-*.o'))
         methods = data_slots(core,fmt[2][4][3])
         assert sorted(methods) == [24,32,40]
         pads = [(name,*found[name]) for name in methods.values()]
