@@ -301,6 +301,7 @@ def bound(case, symbol):
 
 def resolve(node, va, body, r):
     """(destination, slot) of an ordinary field."""
+    need(0 <= r['offset'] <= len(body) - 4, 'field offset')
     v, = struct.unpack_from('<i', body, r['offset'])
     d = va + r['offset'] + v - (-4 if r.get('place') else r['addend'])
     if r['kind'] in (9, 41, 42):
