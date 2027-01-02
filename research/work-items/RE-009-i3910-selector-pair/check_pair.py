@@ -447,7 +447,7 @@ def rebuild():
 
 
 def main():
-    args = argparse.ArgumentParser()
+    args = argparse.ArgumentParser(allow_abbrev=False)
     args.add_argument("--rebuild", action="store_true")
     args.add_argument("--write", action="store_true")
     opts = args.parse_args()
