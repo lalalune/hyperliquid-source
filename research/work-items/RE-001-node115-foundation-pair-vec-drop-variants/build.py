@@ -72,7 +72,7 @@ def build():
     tgt = Path('work/pairvecdrop-target').resolve()
     env = dict(os.environ, CARGO_TARGET_DIR=str(tgt), RUSTFLAGS='-C save-temps')
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--locked', '--offline'], cwd=HERE / 'harness', env=env, check=True)
-    objs = [o for o in glob.glob(str(tgt / 'release/deps/hl_pairvec_bin-*.hl_pairvec_bin.*-cgu.0.rcgu.o')) if 'no-opt' not in o]
+    objs = [o for o in sorted(glob.glob(str(tgt / 'release/deps/hl_pairvec_bin-*.hl_pairvec_bin.*-cgu.0.rcgu.o'))) if 'no-opt' not in o]
     assert len(objs) == 1, objs
     fns = {nm: v for nm, v in obj_functions(objs[0], r'drop_in_place').items() if kind(nm)}
     blob, recs = b'', []
