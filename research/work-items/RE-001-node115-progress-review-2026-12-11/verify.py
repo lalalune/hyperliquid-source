@@ -41,6 +41,7 @@ def summarize(record):
         }
         for k, v in row.items():
             s[k] += v
+        if c['component'] in rows: raise ValueError('duplicate component')
         rows[c['component']] = (row, [SHORT[g[k]['assessment']] for k in GATES])
     return s, rows
 
