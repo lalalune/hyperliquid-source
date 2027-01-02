@@ -38,7 +38,8 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 class Target:
     def __init__(self):
         self.data = NODE.read_bytes()
-        assert sha(self.data) == NODE_SHA, 'target SHA-256'
+        if not (sha(self.data) == NODE_SHA):
+            raise AssertionError('target SHA-256')
         self.elf = ELFFile(io.BytesIO(self.data))
         self.segs = [(s['p_vaddr'], s['p_filesz'], s['p_offset']) for s in self.elf.iter_segments('PT_LOAD')]
         self.ends = {f['start']: f['end'] for f in fde_extents(self.data)[1] if f['section'] == '.text'}
@@ -137,8 +138,9 @@ def build(directory):
         f, sym = defined[next(n for n in defined if re.search(pattern, n))]
         body, rows = f.body(sym)
         size = target.ends[start] - start
-        assert len(body) == size and compare(body, target.at(start, size), fields(f, rows, sym['st_value']))[
-            'relocation_qualified'], 'the source no longer gives the sibling instance'
+        if not (len(body) == size and compare(body, target.at(start, size), fields(f, rows, sym['st_value']))[
+            'relocation_qualified']):
+            raise AssertionError('the source no longer gives the sibling instance')
         print(f'control {start:#x} {size} B from the same source: equal outside fields')
     return found, defined
 
@@ -196,32 +198,42 @@ def check_tables(target, w):
         field = next(r for r in w['relocations'] if r['offset'] == t['field'])
         at = int(target.reached(start, field), 16)
         cells = struct.unpack(f"<{len(t['arms'])}i", target.at(at, 4 * len(t['arms'])))
-        assert [at + c - start for c in cells] == t['arms'], ('jump table', hex(at))
-        assert all(0 <= a < end - start for a in t['arms'])
+        if not ([at + c - start for c in cells] == t['arms']):
+            raise AssertionError(('jump table', hex(at)))
+        if not (all(0 <= a < end - start for a in t['arms'])):
+            raise AssertionError()
     return sum(len(t['arms']) for t in w['jump_tables'])
 
 
 def verify(target, doc, bodies):
-    assert [w['start'] for w in doc['windows']] == [m[0] for m in MATCHED]
+    if not ([w['start'] for w in doc['windows']] == [m[0] for m in MATCHED]):
+        raise AssertionError()
     for w in doc['windows']:
         forward, backward = {}, {}
         start, end = w['start'], w['end']
-        assert target.ends[start] == end, 'extent is not a complete FDE'
+        if not (target.ends[start] == end):
+            raise AssertionError('extent is not a complete FDE')
         at = w['source']['offset']
         body = bodies[at:at + end - start]
         want = target.at(start, end - start)
-        assert sha(body) == w['source']['body_sha256'] and sha(want) == w['target_body_sha256']
+        if not (sha(body) == w['source']['body_sha256'] and sha(want) == w['target_body_sha256']):
+            raise AssertionError()
         r = compare(body, want, w['relocations'])
-        assert r['relocation_qualified'], hex(start)
+        if not (r['relocation_qualified']):
+            raise AssertionError(hex(start))
         for row in w['relocations']:
             reached = target.reached(start, row)
-            assert row['reached'] == reached, (hex(start), row, reached)
-            assert forward.setdefault(row['to'], reached) == reached, ('one name, two places', row)
-            assert backward.setdefault(reached, row['to']) == row['to'] or row['to'] in SHARED, ('one place, two names', row)
+            if not (row['reached'] == reached):
+                raise AssertionError((hex(start), row, reached))
+            if not (forward.setdefault(row['to'], reached) == reached):
+                raise AssertionError(('one name, two places', row))
+            if not (backward.setdefault(reached, row['to']) == row['to'] or row['to'] in SHARED):
+                raise AssertionError(('one place, two names', row))
         cells = check_tables(target, w)
         bad = bytearray(body)
         bad[next(i for i in range(len(bad)) if not any(x['offset'] <= i < x['offset'] + 4 for x in w['relocations']))] ^= 1
-        assert not compare(bytes(bad), want, w['relocations'])['relocation_qualified'], 'corruption control'
+        if not (not compare(bytes(bad), want, w['relocations'])['relocation_qualified']):
+            raise AssertionError('corruption control')
         print(f"{start:#x} {end - start} B raw-equal {r['raw_equal_bytes']} relocated {r['relocation_bytes']} "
               f"fields {len(w['relocations'])} all destinations resolved, "
               f"{len(w['jump_tables'])} jump tables, {cells} equal cells")
@@ -237,7 +249,8 @@ def main():
             for start, _ in MATCHED:
                 symbol, body, relocations, tables = found[start]
                 end = target.ends[start]
-                assert len(body) == end - start, (hex(start), len(body), end - start)
+                if not (len(body) == end - start):
+                    raise AssertionError((hex(start), len(body), end - start))
                 relocations = [dict(row, reached=target.reached(start, row)) for row in relocations]
                 rows.append({'start': start, 'end': end, 'symbol': symbol,
                              'target_body_sha256': sha(target.at(start, end - start)),
@@ -249,10 +262,14 @@ def main():
         doc = json.loads(path.read_text())
         for w in doc['windows']:
             _, body, relocations, tables = found[w['start']]
-            assert tables == w['jump_tables'], 'jump tables differ'
-            assert sha(body) == w['source']['body_sha256'], 'rebuild differs'
-            assert relocations == [{k: v for k, v in r.items() if k != 'reached'} for r in w['relocations']]
-        assert callees(target, defined, doc['windows']) == doc['callees'], 'callees differ'
+            if not (tables == w['jump_tables']):
+                raise AssertionError('jump tables differ')
+            if not (sha(body) == w['source']['body_sha256']):
+                raise AssertionError('rebuild differs')
+            if not (relocations == [{k: v for k, v in r.items() if k != 'reached'} for r in w['relocations']]):
+                raise AssertionError()
+        if not (callees(target, defined, doc['windows']) == doc['callees']):
+            raise AssertionError('callees differ')
         for name, line in doc['callees'].items():
             print(line, name[:130])
     verify(target, json.loads(path.read_text()), blob.read_bytes())
