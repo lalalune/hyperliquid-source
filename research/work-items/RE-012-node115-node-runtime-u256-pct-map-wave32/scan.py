@@ -73,7 +73,7 @@ prefix = data[START - TEXT_DELTA:START - TEXT_DELTA + 40]
 print("first 40 bytes of the body occur %d time(s) in the file" % len(list(re.finditer(re.escape(prefix), data))))
 
 owners = collections.Counter()
-for f in glob.glob(str(ROOT / "research/byte-windows/*.json")):
+for f in sorted(glob.glob(str(ROOT / "research/byte-windows/*.json"))):
     doc = json.loads(Path(f).read_text())
     for w in doc["windows"] if isinstance(doc, dict) else doc:
         if "qtys" in w["label"]:
