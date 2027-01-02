@@ -17,6 +17,16 @@ is parsed, never executed, and no compiled harness is run.
 import argparse, csv, glob, importlib.util, json, os, sys
 from pathlib import Path
 
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 BULK = ROOT / 'research/work-items/RE-002-node115-unwind-comparison'
@@ -39,7 +49,7 @@ def bulk_results():
 def evidence_of():
     out = {}
     for path in sorted(glob.glob(str(ROOT / 'research/byte-windows/*.json'))):
-        data = json.load(open(path))
+        data = json.load(open(path), object_pairs_hook=_strict_object_pairs_264_2334)
         for w in (data if isinstance(data, list) else data.get('windows', [])):
             if w.get('target', 'node115') != 'node115':
                 continue
