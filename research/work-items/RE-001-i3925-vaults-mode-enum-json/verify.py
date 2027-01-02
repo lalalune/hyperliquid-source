@@ -36,7 +36,8 @@ def rebuild():
     V.SYMBOL_PART = SYMBOL_PART
     V.EXPECTED = {SIZE: CLAIMED}
     found = V.rebuild()
-    assert len(found) == 1, len(found)
+    if not (len(found) == 1):
+        raise AssertionError(len(found))
     return found[0]
 
 
@@ -84,21 +85,28 @@ def main():
     relocs = doc["records"][0]["relocations"]
     if args.rebuild:
         built = rebuilt
-        assert body == built[1] and relocs == built[2] and doc["records"][0]["symbol"] == built[0], "rebuild differs"
+        if not (body == built[1] and relocs == built[2] and doc["records"][0]["symbol"] == built[0]):
+            raise AssertionError("rebuild differs")
     hits = V.masked_hits(data, body, relocs)
     print("masked occurrences in .text:", [hex(h) for h in hits])
-    assert hits == MASKED_HITS, hits
+    if not (hits == MASKED_HITS):
+        raise AssertionError(hits)
     lit = {h: literal_check(data, h, relocs) for h in hits}
     print("rodata literals equal per masked occurrence:", {hex(h): v for h, v in lit.items()})
-    assert [h for h in hits if lit[h]] == CLAIMED
+    if not ([h for h in hits if lit[h]] == CLAIMED):
+        raise AssertionError()
     total, rel_b = 0, 0
     for rec in doc["records"]:
-        assert V.sha(body) == rec["body_sha256"] == rec["source_body_sha256"] and rec["relocations"] == relocs
+        if not (V.sha(body) == rec["body_sha256"] == rec["source_body_sha256"] and rec["relocations"] == relocs):
+            raise AssertionError()
         if args.rebuild:
-            assert rec["symbol"] == sym
+            if not (rec["symbol"] == sym):
+                raise AssertionError()
         res, dests, rod, neg = V.check(data, rec["start"], body, rec["relocations"])
-        assert [hex(d) for d in dests] == rec["target_relocation_destinations"]
-        assert neg == rec["negative_controls"] and rod == rec["rodata_literals_equal"]
+        if not ([hex(d) for d in dests] == rec["target_relocation_destinations"]):
+            raise AssertionError()
+        if not (neg == rec["negative_controls"] and rod == rec["rodata_literals_equal"]):
+            raise AssertionError()
         total += rec["size"]
         rel_b += res["relocation_bytes"]
         print(rec["start_va"], rec["size"], "B relocs", len(relocs), "rodata literals equal", rod,
