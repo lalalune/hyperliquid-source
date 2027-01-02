@@ -39,6 +39,8 @@ class Overlay:
 
 
 def check_facts(image, relocations, packet, decoder):
+    if not packet["facts"]:
+        raise ValueError('check_facts requires at least one fact')
     for fact in packet["facts"]:
         address = int(fact["address"], 16)
         kind = fact["kind"]
