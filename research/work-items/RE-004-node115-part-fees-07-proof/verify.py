@@ -120,7 +120,8 @@ def reject(name, a, b):
 
 
 def differences(a, b):
-    return [i for i, (x, y) in enumerate(zip(a, b, strict=True)) if x != y]
+    out = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
+    return out + list(range(min(len(a), len(b)), max(len(a), len(b))))
 
 
 def verify(stream, tmp):
