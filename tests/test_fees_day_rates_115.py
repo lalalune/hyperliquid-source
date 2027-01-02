@@ -31,7 +31,7 @@ class FeesDayRatesTest(unittest.TestCase):
         self.assertIn("746 raw bytes equal, 21 fields bound, 821 low-bit changes rejected", proc.stdout)
 
     def test_registry_entry(self):
-        shard = json.loads((ROOT / "research/byte-windows/fp-fees.json").read_text())
+        shard = json.loads((ROOT / "research/byte-windows/fp-fees.json").read_text(encoding='utf-8'))
         hits = [unfilled(w) for w in shard["windows"] if w["start"] == 0x5497eb0]
         self.assertEqual(len(hits), 1)
         w = hits[0]
@@ -42,7 +42,7 @@ class FeesDayRatesTest(unittest.TestCase):
         self.assertEqual(w["source"], dict(path=REL + "/bodies.bin", encoding="binary", offset=0,
                                              length=821, body_sha256=hashlib.sha256(body).hexdigest()))
         self.assertEqual(w["relocations"], dict(path=REL + "/census.json", pointer=["record", "relocations"]))
-        pins = json.loads((ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
+        pins = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))["evidence_sha256"]
         for name in ("bodies.bin", "census.json"):
             self.assertEqual(pins[REL + "/" + name], hashlib.sha256((HERE / name).read_bytes()).hexdigest())
 
@@ -51,7 +51,7 @@ class FeesDayRatesTest(unittest.TestCase):
         image = (ROOT / census.target.BINARY).read_bytes()
         tools = census.pretty.image_tools(image)
         dst = census.target.Image(image).read(census.VA, census.SIZE)
-        rec = json.loads((HERE / "census.json").read_text())["record"]
+        rec = json.loads((HERE / "census.json").read_text(encoding='utf-8'))["record"]
         body = (HERE / "bodies.bin").read_bytes()
         keep = ("offset", "width", "kind", "addend", "label", "line_col_hex", "data_hex")
         fields = [dict((k, f[k]) for k in keep if k in f) for f in rec["relocations"]]
