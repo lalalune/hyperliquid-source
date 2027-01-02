@@ -29,15 +29,20 @@ def decode(offset):
     start = relative(f + 8)
     end = start + unpack_from('<I', elf, f + 12)[0]
     cie = f + 4 - unpack_from('<I', elf, f + 4)[0]
-    assert elf[cie+8:cie+19] == b'\x01zPLR\0\x01\x78\x10\x07\x9b'
-    assert elf[cie+23:cie+25] == b'\x1b\x1b' and elf[f+16] == 4
+    if not (elf[cie+8:cie+19] == b'\x01zPLR\0\x01\x78\x10\x07\x9b'):
+        raise AssertionError()
+    if not (elf[cie+23:cie+25] == b'\x1b\x1b' and elf[f+16] == 4):
+        raise AssertionError()
     base = relative(f + 17)
-    assert 0x16c2c0 <= base < 0x4303f4
-    assert elf[base] == 255 and elf[base+1] in (155, 255)
+    if not (0x16c2c0 <= base < 0x4303f4):
+        raise AssertionError()
+    if not (elf[base] == 255 and elf[base+1] in (155, 255)):
+        raise AssertionError()
     p = base + 2
     if elf[base+1] == 155:
         _, p = uleb(p)
-    assert elf[p] == 1
+    if not (elf[p] == 1):
+        raise AssertionError()
     size, p = uleb(p+1)
     limit = p + size
     print('LSDA', hex(base), elf[base:limit].hex())
@@ -48,17 +53,21 @@ def decode(offset):
         pad, p = uleb(p)
         action, p = uleb(p)
         lo += start
-        assert last <= lo < lo+length <= end
+        if not (last <= lo < lo+length <= end):
+            raise AssertionError()
         last = lo+length
         if pad:
             pad += start
-            assert start <= pad < end and pad in ins
+            if not (start <= pad < end and pad in ins):
+                raise AssertionError()
         print(hex(lo), hex(last), hex(pad), action)
         for a in range(lo, last):
             if a in ins and ins[a].mnemonic == 'call':
-                assert a + ins[a].size <= last
+                if not (a + ins[a].size <= last):
+                    raise AssertionError()
                 routes[a] = pad, action
-    assert p == limit
+    if not (p == limit):
+        raise AssertionError()
 
 
 routes = {}
@@ -79,29 +88,42 @@ def bind(table):
             (0x2776b91, 0x2776bba, 0x24fbeb0), (0x273bc95, 0, 0x247cc70),
             (0x247ccfe, 0x247cd20, 0x24389b0), (0x24fbf1d, 0x24fbf7c, 0x24b66c0),
             (0x24fbf3d, 0x24fbf56, 0x24b66c0), (0x24af41d, 0x24af433, 0x24b66c0)]:
-        assert table[call] == (pad, 0)
+        if not (table[call] == (pad, 0)):
+            raise AssertionError()
         if target is not None:
-            assert destination(ins[call]) == target
-    assert ins[0x273bc87].op_str == 'qword ptr [rcx]'
+            if not (destination(ins[call]) == target):
+                raise AssertionError()
+    if not (ins[0x273bc87].op_str == 'qword ptr [rcx]'):
+        raise AssertionError()
     for call, target in [(0x273bd06, 0x2776b70), (0x247cd28, 0x2433140),
                          (0x24fbf6c, 0x24b66c0), (0x24fbf8d, 0x24b66c0),
                          (0x24fbf9d, 0x24af400), (0x24af44c, 0x24b66c0)]:
         pad, action = table[call]
-        assert destination(ins[call]) == target and action == 1
-        assert destination(ins[pad]) == 0x1680cab
+        if not (destination(ins[call]) == target and action == 1):
+            raise AssertionError()
+        if not (destination(ins[pad]) == 0x1680cab):
+            raise AssertionError()
     for call in (0x273bcf0, 0x273bcbf, 0x2776bd0, 0x14cb7e4, 0x14cb7f4):
-        assert destination(ins[call]) == 0x635de30
+        if not (destination(ins[call]) == 0x635de30):
+            raise AssertionError()
     for call in (0x273bd0e, 0x273bcf9, 0x2776bd9, 0x14cb7fd, 0x24fbfa5, 0x247cd30):
-        assert destination(ins[call]) == 0x63f0a50
+        if not (destination(ins[call]) == 0x63f0a50):
+            raise AssertionError()
     tail = ins[0x2776bae]
-    assert tail.mnemonic == 'jmp' and slots[tail.address + tail.size + tail.disp] == 0x635de30
-    assert ins[0x2776b7b].mnemonic == 'neg' and ins[0x2776b7e].mnemonic == 'jno'
-    assert ins[0x2776b7e].op_str == '0x2776b8e'
+    if not (tail.mnemonic == 'jmp' and slots[tail.address + tail.size + tail.disp] == 0x635de30):
+        raise AssertionError()
+    if not (ins[0x2776b7b].mnemonic == 'neg' and ins[0x2776b7e].mnemonic == 'jno'):
+        raise AssertionError()
+    if not (ins[0x2776b7e].op_str == '0x2776b8e'):
+        raise AssertionError()
     for shift, scale, reg in [(0x273bcb5, 0x273bcb9, 'rax'), (0x273bce6, 0x273bcea, 'rax'),
                               (0x2776b9f, 0x2776ba3, 'r14'), (0x2776bc6, 0x2776bca, 'r14')]:
-        assert ins[shift].mnemonic == 'shl' and ins[shift].op_str == f'{reg}, 4'
-        assert ins[scale].mnemonic == 'lea' and ins[scale].op_str == f'rsi, [{reg} + {reg}*4]'
-    assert ins[0x2776b89].op_str == '0x247cc70'
+        if not (ins[shift].mnemonic == 'shl' and ins[shift].op_str == f'{reg}, 4'):
+            raise AssertionError()
+        if not (ins[scale].mnemonic == 'lea' and ins[scale].op_str == f'rsi, [{reg} + {reg}*4]'):
+            raise AssertionError()
+    if not (ins[0x2776b89].op_str == '0x247cc70'):
+        raise AssertionError()
 
 
 # Evaluate only the deque's two spans, stopping at the normal epilogue
@@ -113,9 +135,11 @@ def walk(cap, head, length, fail):
     seen = []
     for _ in range(128 + 16*length):
         if pc in (0x24fbf47, 0x24fbfa5):
-            assert (pc == 0x24fbfa5) == (fail >= 0)
+            if not ((pc == 0x24fbfa5) == (fail >= 0)):
+                raise AssertionError()
             if fail >= 0:
-                assert reg['rdi'] == -1
+                if not (reg['rdi'] == -1):
+                    raise AssertionError()
             return seen
         i = ins[pc]
         op = i.mnemonic
@@ -129,7 +153,8 @@ def walk(cap, head, length, fail):
             else:
                 reg[a] = reg[args[1]]
         elif op == 'xor':
-            assert a == args[1]
+            if not (a == args[1]):
+                raise AssertionError()
             reg[{'eax': 'rax', 'ebx': 'rbx', 'edx': 'rdx', 'r13d': 'r13'}[a]] = 0
         elif op == 'lea':
             m = i.operands[1].mem
@@ -158,11 +183,13 @@ def walk(cap, head, length, fail):
                 saved = reg.copy()
                 nxt = 0x24af408
             else:
-                assert destination(i) == 0x24b66c0
+                if not (destination(i) == 0x24b66c0):
+                    raise AssertionError()
                 seen.append(reg['rdi'])
                 if len(seen)-1 == fail:
                     nxt, action = routes[pc]
-                    assert not action
+                    if not (not action):
+                        raise AssertionError()
                     reg['rax'] = -1
                 reg.pop('rdi')
         elif op != 'nop':
@@ -182,7 +209,8 @@ for capacity in (*range(10), 63, 64):
         for length in range(capacity+1):
             expected = [4096+80*((head+j) % capacity) for j in range(length)]
             for failure in range(-1, length):
-                assert walk(capacity, head, length, failure) == expected
+                if not (walk(capacity, head, length, failure) == expected):
+                    raise AssertionError()
                 cases += 1
 print('deque cases', cases)
 for a, b in [(0x273bc87, 0x273bca1), (0x24fbf1d, 0x24fbf3d),
@@ -197,6 +225,7 @@ for a in (0x24fbf85, 0x24fbf65, 0x24af416):
     old = ins[a]
     changed = bytes(old.bytes[:-1])+b'\x48'
     ins[a] = next(lib['md'].disasm(changed, a))
-    assert any(walk(8, 4, 8, j) != walk(8, 4, 8, -1) for j in range(8))
+    if not (any(walk(8, 4, 8, j) != walk(8, 4, 8, -1) for j in range(8))):
+        raise AssertionError()
     print('detected stride change', hex(a), old.bytes.hex(), changed.hex())
     ins[a] = old
