@@ -270,6 +270,8 @@ def tls_offset(node, va, body, r, by):
         return r['tls_offset']
     if r['kind'] == 22:
         return struct.unpack_from('<i', body, o)[0]
+    if r['kind'] != 19:
+        raise ValueError(f"unknown TLS relocation kind {r['kind']}")
     v, = struct.unpack_from('<i', body, o + 8)
     if r['relaxation'] == 'tlsgd-gd-le':
         return v
