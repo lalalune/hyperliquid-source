@@ -35,7 +35,7 @@ class TestAgyStoragePointSpawn115(unittest.TestCase):
 
     def test_manifest_and_registry(self) -> None:
         subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=str(PKG), check=True, stdout=subprocess.DEVNULL)
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn("research/byte-windows/agy-storage-point-spawn.json", bw["shards"])
         self.assertIn("research/work-items/RE-009-node115-agy-storage-point-spawn/bodies.bin", bw["evidence_sha256"])
         self.assertIn("research/work-items/RE-009-node115-agy-storage-point-spawn/records.json", bw["evidence_sha256"])
