@@ -29,11 +29,11 @@ def run(*args):
 
 
 def compile_object(tmp, deps):
-    [jem] = deps.glob("libtikv_jemallocator-*.rlib")
+    [jem] = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     run("rustc", "-Copt-level=3", "-Ccodegen-units=16", "-Clto=thin", "-Csave-temps",
         "-Crelocation-model=pie", "-Coverflow-checks=yes", f"-Ldependency={deps}",
         "--extern", f"tikv_jemallocator={jem}", "--out-dir", tmp, HERE/"glue.rs")
-    [obj] = [f for f in tmp.glob("glue.glue*.rcgu.o")
+    [obj] = [f for f in sorted(tmp.glob("glue.glue*.rcgu.o"))
              if " T core::fmt::Write::write_fmt" in run("nm", "-C", f)]
     symbols = run("nm", "-SC", obj)
     assert all(name in symbols for name in ("drop_in_place<alloc::string::String>",
