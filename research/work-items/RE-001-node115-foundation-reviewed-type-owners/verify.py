@@ -61,7 +61,7 @@ def main():
                 continue
             raw = read(ptr, n)
             if raw:
-                m = tro.COUNTED.fullmatch(raw.decode("utf-8", "replace"))
+                m = tro.COUNTED.fullmatch(raw.decode("utf-8"))
                 if m:
                     named.add(m[1])
         return named
