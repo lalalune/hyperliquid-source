@@ -34,17 +34,21 @@ def encode(frame):
 def main():
     selection = json.loads((HERE / 'selection.json').read_text())
     for path, sha in selection['inputs'].items():
-        assert digest((ROOT / path).read_bytes()) == sha, ('input drift', path)
+        if not (digest((ROOT / path).read_bytes()) == sha):
+            raise AssertionError(('input drift', path))
     raw = (ROOT / u.TARGET).read_bytes()
-    assert digest(raw) == u.SHA256
+    if not (digest(raw) == u.SHA256):
+        raise AssertionError()
     target = u.Image(raw, u.TARGET_NAMES)
     starts = {int(s, 16) for s in selection['starts']}
     prior = {int(r['start'], 16) for r in csv.DictReader((ROOT / selection['ledger']).open(), delimiter='\t')}
-    assert not starts & prior, 'selected address already in frozen bulk ledger'
+    if not (not starts & prior):
+        raise AssertionError('selected address already in frozen bulk ledger')
     registry = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text())['windows']
     registered = {w['start']: w for w in registry if w['relocation_qualified']}
     for start in starts:
-        assert start in target.fdes and registered[start]['end'] == target.fdes[start]['end']
+        if not (start in target.fdes and registered[start]['end'] == target.fdes[start]['end']):
+            raise AssertionError()
     by_size = collections.defaultdict(list)
     for start in starts:
         by_size[target.fdes[start]['end'] - start].append(start)
@@ -85,22 +89,26 @@ def main():
                     if not u.same_code(body, fields, original):
                         continue
                     frame = obj.frame(section, offset)
-                    assert frame is not None
+                    if not (frame is not None):
+                        raise AssertionError()
                     tf = target.frame(start)
                     result = u.cause(frame, tf)
                     # The same comparisons must detect extent and non-relocation corruption.
-                    assert not u.same_code(body[:-1], fields, original)
+                    if not (not u.same_code(body[:-1], fields, original)):
+                        raise AssertionError()
                     controls['truncated_body_rejected'] += 1
                     masked = {i for at, width in fields for i in range(at, at + width)}
                     for at in (next(i for i in range(size) if i not in masked),
                                next(i for i in reversed(range(size)) if i not in masked)):
                         mutant = bytearray(body); mutant[at] ^= 1
-                        assert not u.same_code(mutant, fields, original)
+                        if not (not u.same_code(mutant, fields, original)):
+                            raise AssertionError()
                         controls['edge_code_mutation_rejected'] += 1
                     # Positive normalization control: only actual object relocation fields.
                     if fields:
                         mutant = bytearray(body); mutant[fields[0][0]] ^= 1
-                        assert u.same_code(mutant, fields, original)
+                        if not (u.same_code(mutant, fields, original)):
+                            raise AssertionError()
                         controls['relocation_mutation_accepted'] += 1
                     for key in ('range', 'cfa', 'cie', 'personality', 'lsda'):
                         changed = dict(tf)
@@ -108,7 +116,8 @@ def main():
                         elif key == 'personality': changed[key] = 'wrong_personality'
                         elif tf[key] is None: changed[key] = b'\x01'
                         else: changed[key] = bytes([tf[key][0] ^ 1]) + tf[key][1:] if tf[key] else b'\x01'
-                        assert u.differences(changed, tf), key
+                        if not (u.differences(changed, tf)):
+                            raise AssertionError(key)
                         controls[key + '_mutation_rejected'] += 1
                     places = list(obj.frame_places())
                     row = dict(fde_index=places.index((section, offset)), fde_count=len(places), symbol=names[0], object=path.relative_to(tmp).as_posix(),
@@ -132,13 +141,17 @@ def main():
                            status=best, target_code_sha256=digest(target.body(start, target.fdes[start]['end']-start)), candidates=rows))
     print(json.dumps(dict(target_sha256=u.SHA256, rustc=subprocess.check_output(['rustc', '+1.95.0', '--version'], text=True).strip(),
                          controls=dict(controls), statuses=dict(collections.Counter(r['status'] for r in report)), windows=report), indent=2))
-    assert all(r['status'] == 'equal' for r in report), 'missing exact correspondence'
+    if not (all(r['status'] == 'equal' for r in report)):
+        raise AssertionError('missing exact correspondence')
     pair = next(r for r in report if r['start'] == '0x46deb90')
     a = next(c for c in pair['candidates'] if c['result'] == 'padding')
     b = next(c for c in pair['candidates'] if c['object'].startswith('placement/'))
-    assert a['fde_index'] == a['fde_count'] - 1
-    assert b['fde_index'] < b['fde_count'] - 1 and b['result'] == 'equal'
-    assert a['compiled']['cfa'] == b['compiled']['cfa'] + '00000000'
+    if not (a['fde_index'] == a['fde_count'] - 1):
+        raise AssertionError()
+    if not (b['fde_index'] < b['fde_count'] - 1 and b['result'] == 'equal'):
+        raise AssertionError()
+    if not (a['compiled']['cfa'] == b['compiled']['cfa'] + '00000000'):
+        raise AssertionError()
 
 
 if __name__ == '__main__': main()
