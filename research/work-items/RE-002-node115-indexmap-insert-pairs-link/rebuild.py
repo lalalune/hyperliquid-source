@@ -48,10 +48,10 @@ def sources(p, args):
         p.rows[v] = dict(row, alternate_id=row["id"])
     require(len(p.rows) == 17 and len(layout) == 5, "original Wave 13 insertion family")
     p.excluded = set(p.rows)
-    builds = {f.name.split(".")[0] for f in args.deps.glob("hl_w20_vd_binc-*.hl_w20_vd_libc-*.rcgu.o")
+    builds = {f.name.split(".")[0] for f in sorted(args.deps.glob("hl_w20_vd_binc-*.hl_w20_vd_libc-*.rcgu.o"))
               if V["CORE"] in f.read_bytes()}
     build, = builds
-    files = sorted(f for f in args.deps.glob(build + ".*.rcgu.o")
+    files = sorted(f for f in sorted(args.deps.glob(build + ".*.rcgu.o"))
                    if f.name.split(".")[1].startswith(("hl_w20_vd_libc", "hl_w20_vd_binc", "core-", "alloc-")))
     p.symbols, _ = T["objects"](files)
     compiled = {}
