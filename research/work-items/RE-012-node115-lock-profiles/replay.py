@@ -203,7 +203,7 @@ def reference(item, offset):
 def built(directory):
     release = directory / 'release'
     deps = release / 'deps'
-    stem, = (p.name for p in deps.glob('lock_profiles-????????????????')
+    stem, = (p.name for p in sorted(deps.glob('lock_profiles-????????????????'))
              if p.samefile(release / 'lock-profiles'))
     group = [Object(p) for p in sorted(deps.glob(stem+'.net_utils-*.o'))]
     access = select(group, 'net_utils..rw_lock..Access', 0)
