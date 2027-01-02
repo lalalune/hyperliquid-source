@@ -37,30 +37,41 @@ LABELS = {CACHE: "revm_database::Cache::default",
 
 
 def check(a, raw, fields, table, native, exception):
-    assert len(native) == len(raw), "extent"
+    if not (len(native) == len(raw)):
+        raise AssertionError("extent")
     metrics = compare(raw, native, fields)
-    assert metrics["relocation_qualified"], "instruction"
+    if not (metrics["relocation_qualified"]):
+        raise AssertionError("instruction")
     for r in fields:
         off = r["offset"]
         value, = struct.unpack_from("<i", native, off)
         if r["kind"] == 23:
-            assert value == r["fs_displacement"], "destination"
+            if not (value == r["fs_displacement"]):
+                raise AssertionError("destination")
         else:
-            assert a+off+(5 if r["addend"] == -5 else 4)+value == r["destination"], "destination"
-    assert table == exception, "exception table"
+            if not (a+off+(5 if r["addend"] == -5 else 4)+value == r["destination"]):
+                raise AssertionError("destination")
+    if not (table == exception):
+        raise AssertionError("exception table")
     return metrics
 
 
 def edges(read, links, fdes):
     def edge(a, prefix, end, dest):
         code = read(a, len(prefix)+4)
-        assert code[:-4] == prefix and a+len(code) == end
-        assert end+struct.unpack("<i", code[-4:])[0] == dest
+        if not (code[:-4] == prefix and a+len(code) == end):
+            raise AssertionError()
+        if not (end+struct.unpack("<i", code[-4:])[0] == dest):
+            raise AssertionError()
         return dict(site=a, bytes=code.hex(), destination=dest)
-    assert fdes[0x2a098b0]["end"] >= 0x2a09902
-    assert links[0x64e6f58] == CACHE
-    assert fdes[0x5be4680]["end"] >= 0x5be4725
-    assert read(0x5be471b, 5) == bytes.fromhex("b928000000")
+    if not (fdes[0x2a098b0]["end"] >= 0x2a09902):
+        raise AssertionError()
+    if not (links[0x64e6f58] == CACHE):
+        raise AssertionError()
+    if not (fdes[0x5be4680]["end"] >= 0x5be4725):
+        raise AssertionError()
+    if not (read(0x5be471b, 5) == bytes.fromhex("b928000000")):
+        raise AssertionError()
     return [edge(0x2a098f4, bytes.fromhex("488dbc2478030000ff15"), 0x2a09902, 0x64e6f58),
             edge(0x5be470f, bytes.fromhex("4c8d05"), 0x5be4716, CALLBACK),
             edge(0x5be4720, b"\xe8", 0x5be4725, 0x5be3ee0)]
@@ -70,19 +81,24 @@ def literal(obj, sym, base, read, links):
     section = obj.get_section(sym["st_shndx"])
     size = 16 if base == MASK else 32
     data = section.data()[sym["st_value"]:][:size]
-    assert len(data) == size and data == read(base, size)
+    if not (len(data) == size and data == read(base, size)):
+        raise AssertionError()
     if base == EMPTY:
         rel, = obj.get_section_by_name(".rela"+section.name).iter_relocations()
-        assert (rel["r_info_type"], rel["r_offset"], rel["r_addend"]) == (1, 0, 0)
+        if not ((rel["r_info_type"], rel["r_offset"], rel["r_addend"]) == (1, 0, 0)):
+            raise AssertionError()
         ptr = obj.get_section_by_name(".symtab").get_symbol(rel["r_info_sym"])
-        assert obj.get_section(ptr["st_shndx"]).data()[:16] == read(links[base], 16) == b"\xff"*16
-        assert links[base] == 0x450150
+        if not (obj.get_section(ptr["st_shndx"]).data()[:16] == read(links[base], 16) == b"\xff"*16):
+            raise AssertionError()
+        if not (links[base] == 0x450150):
+            raise AssertionError()
     return data.hex()
 
 
 def run(out):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(image))
 
     def read(a, n):
@@ -96,13 +112,16 @@ def run(out):
     plt = elf.get_section_by_name(".rela.plt")
     names = elf.get_section(plt["sh_link"])
     slot = prior.target(prior.insns(read(RESUME, 6), RESUME)[0])
-    assert [names.get_symbol(r["r_info_sym"]).name for r in plt.iter_relocations()
-            if r["r_offset"] == slot] == ["_Unwind_Resume"]
+    if not ([names.get_symbol(r["r_info_sym"]).name for r in plt.iter_relocations()
+            if r["r_offset"] == slot] == ["_Unwind_Resume"]):
+        raise AssertionError()
     with (HERE.parent / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         ledger = {int(r["start_va"], 16): int(r["end_va"], 16)
                   for r in csv.DictReader(f, delimiter="\t") if not r["same_neighbour_attribution_inference"]}
-    assert all(ledger[a] == a+CASES[a][0] for a in LABELS)
-    assert fdes[CACHE]["lsda"] == 0x3fd1d4
+    if not (all(ledger[a] == a+CASES[a][0] for a in LABELS)):
+        raise AssertionError()
+    if not (fdes[CACHE]["lsda"] == 0x3fd1d4):
+        raise AssertionError()
     evidence = edges(read, links, fdes)
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     objs = [ELFFile(io.BytesIO(path.read_bytes())) for path in
@@ -115,17 +134,21 @@ def run(out):
     rows, blob = [], b""
     for a, (length, size, destinations) in CASES.items():
         end = a+length
-        assert fdes[a]["end"] == end and fdes[a]["section"] == ".text"
+        if not (fdes[a]["end"] == end and fdes[a]["section"] == ".text"):
+            raise AssertionError()
         lsda = fdes[a]["lsda"]
-        assert bool(lsda) == bool(size)
+        if not (bool(lsda) == bool(size)):
+            raise AssertionError()
         obj, sym = funcs[matched[a]]
         syms = obj.get_section_by_name(".symtab")
         sec = obj.get_section(sym["st_shndx"])
         raw = sec.data()
-        assert sym["st_value"] == 0 and sym["st_size"] == len(raw) == end-a
+        if not (sym["st_value"] == 0 and sym["st_size"] == len(raw) == end-a):
+            raise AssertionError()
         tab = obj.get_section_by_name(".gcc_except_table." + sym.name)
         table = tab.data() if tab else b""
-        assert len(table) == size
+        if not (len(table) == size):
+            raise AssertionError()
         rels = obj.get_section_by_name(".rela" + sec.name)
         fields = []
         for r, dest in zip(rels.iter_relocations(), destinations, strict=True):
@@ -133,26 +156,34 @@ def run(out):
             name = symbol.name or obj.get_section(symbol["st_shndx"]).name
             k, addend, off = r["r_info_type"], r["r_addend"], r["r_offset"]
             field = dict(offset=off, width=4, kind=k, addend=addend, symbol=name)
-            assert labels.setdefault(dest, name) == name
+            if not (labels.setdefault(dest, name) == name):
+                raise AssertionError()
             if dest is None:
-                assert k == 23 and addend == 0 and "PER_HASHER_NONDETERMINISM" in name
-                assert raw[off-5:off].hex() in ("64488b0425", "6448890425", "644c333425", "644c893425")
-                assert raw[off:off+4] == bytes(4)
+                if not (k == 23 and addend == 0 and "PER_HASHER_NONDETERMINISM" in name):
+                    raise AssertionError()
+                if not (raw[off-5:off].hex() in ("64488b0425", "6448890425", "644c333425", "644c893425")):
+                    raise AssertionError()
+                if not (raw[off:off+4] == bytes(4)):
+                    raise AssertionError()
                 field["fs_displacement"] = -1400
             else:
                 field["destination"] = dest
                 if dest in GOT:
                     hint, addr = GOT[dest]
-                    assert k == 9 and addend == -4 and hint in name and links[dest] == addr
+                    if not (k == 9 and addend == -4 and hint in name and links[dest] == addr):
+                        raise AssertionError()
                     field["relative_addend"] = addr
                 elif dest in CALLS:
-                    assert k == 4 and addend == -4 and CALLS[dest] in name
+                    if not (k == 4 and addend == -4 and CALLS[dest] in name):
+                        raise AssertionError()
                     if dest == INSERT:
                         matched[dest] = name
                 else:
-                    assert k == 2
+                    if not (k == 2):
+                        raise AssertionError()
                     expected = {EMPTY+16: 12, KECCAK+16: 12, MASK: -5}.get(dest, -4)
-                    assert addend == expected
+                    if not (addend == expected):
+                        raise AssertionError()
                     base = dest-16 if addend == 12 else dest
                     constants[hex(base)] = literal(obj, symbol, base, read, links)
             fields.append(field)
@@ -171,7 +202,8 @@ def run(out):
             try:
                 check(a, raw, fields, table, bad, bad_table)
             except AssertionError as e:
-                assert str(e) == why
+                if not (str(e) == why):
+                    raise AssertionError()
             else:
                 raise AssertionError("accepted corruption")
         print("rejected opcode, truncation,", int(bool(size)), "LSDA and", len(fields), "displacements")
@@ -181,18 +213,22 @@ def run(out):
         blob += raw
     # Tie the callback to the reserve symbol actually used by the rebuilt insert.
     obj, reserve = funcs[labels[RESERVE]]
-    assert obj is funcs[callback][0]
+    if not (obj is funcs[callback][0]):
+        raise AssertionError()
     section = obj.get_section(reserve["st_shndx"])
     syms = obj.get_section_by_name(".symtab")
     refs = obj.get_section_by_name(".rela"+section.name)
     ref, = [r for r in refs.iter_relocations()
             if syms.get_symbol(r["r_info_sym"])["st_shndx"] == funcs[callback][1]["st_shndx"]]
     off = ref["r_offset"]
-    assert ref["r_info_type"] == 2 and ref["r_addend"] == -4
-    assert section.data()[off-3:off+18] == bytes.fromhex("488d0500000000488944245848c744246028000000")
+    if not (ref["r_info_type"] == 2 and ref["r_addend"] == -4):
+        raise AssertionError()
+    if not (section.data()[off-3:off+18] == bytes.fromhex("488d0500000000488944245848c744246028000000")):
+        raise AssertionError()
     negative = dict(name=reserve.name, source_size=reserve["st_size"], reference=off,
                     target_size=fdes[links[RESERVE]]["end"]-links[RESERVE], start=links[RESERVE])
-    assert negative["target_size"] != negative["source_size"]
+    if not (negative["target_size"] != negative["source_size"]):
+        raise AssertionError()
     print("reserve extent mismatch", negative)
     print("edges", evidence)
     return blob, dict(target_sha256=prior.SHA, records=rows[:2], helpers=rows[2:],
@@ -201,14 +237,16 @@ def run(out):
 
 def main():
     mode, out = sys.argv[1:]
-    assert mode in ("--record", "--register", "--check")
+    if not (mode in ("--record", "--register", "--check")):
+        raise AssertionError()
     raw, doc = run(Path(out))
     record = (json.dumps(doc, indent=2)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
         return
-    assert BIN.read_bytes() == raw and DOC.read_bytes() == record
+    if not (BIN.read_bytes() == raw and DOC.read_bytes() == record):
+        raise AssertionError()
     pins = {str(DOC): sha(record), str(BIN): sha(raw)}
     reg = load()
     windows = []
@@ -223,13 +261,15 @@ def main():
                  boundary_basis="Complete #115 FDE, eth_call or rehash edge, equal-size compiler symbol",
                  relocations=dict(path=str(DOC), pointer=["records", i, "relocations"]))
         hits = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] < end and a < v["end"]]
-        assert hits == [w] or (mode == "--register" and not hits)
+        if not (hits == [w] or (mode == "--register" and not hits)):
+            raise AssertionError()
         windows.append(w)
     if mode == "--register":
         upsert_windows(windows[1:], shard="research/byte-windows/dep-rust-core-02.json", evidence=pins)
         upsert_windows(windows[:1], shard="research/byte-windows/dep-vendored-crates-06.json", evidence=pins)
     else:
-        assert pins.items() <= reg["evidence_sha256"].items()
+        if not (pins.items() <= reg["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
