@@ -45,7 +45,8 @@ def inspect(path):
     segments = list(elf.iter_segments())
     relro = [(s['p_vaddr'], s['p_vaddr']+s['p_memsz']) for s in segments if s['p_type'] == 'PT_GNU_RELRO']
     initloads = [s for s in segments if s['p_type']=='PT_LOAD' and s['p_vaddr'] <= init['va'] and init['va']+init['size'] <= s['p_vaddr']+s['p_filesz']]
-    assert len(initloads) == 1 and initloads[0]['p_flags'] & 1
+    if not (len(initloads) == 1 and initloads[0]['p_flags'] & 1):
+        raise AssertionError()
     return dict(sha256=sha(raw), elf_type=elf['e_type'], machine=elf['e_machine'], sections=secs,
                 init_tag=tags['DT_INIT'], fini_tag=tags['DT_FINI'], gmon=refs,
                 flags=tags.get('DT_FLAGS',0), flags1=tags.get('DT_FLAGS_1',0), relro=relro,
@@ -56,20 +57,27 @@ def inspect(path):
 def validate_init(record):
     s = record['sections']['.init']
     b = bytes.fromhex(s['raw'])
-    assert s['size'] == len(b) == 27 and s['flags'] == 6
-    assert record['init_tag'] == s['va']
+    if not (s['size'] == len(b) == 27 and s['flags'] == 6):
+        raise AssertionError()
+    if not (record['init_tag'] == s['va']):
+        raise AssertionError()
     # Entire section shape, including endbr, stack pairing, null guard and RET.
-    assert b[:11] == bytes.fromhex('f30f1efa4883ec08488b05')
-    assert b[15:] == bytes.fromhex('4885c07402ffd04883c408c3')
-    assert len(record['gmon']) == 1
+    if not (b[:11] == bytes.fromhex('f30f1efa4883ec08488b05')):
+        raise AssertionError()
+    if not (b[15:] == bytes.fromhex('4885c07402ffd04883c408c3')):
+        raise AssertionError()
+    if not (len(record['gmon']) == 1):
+        raise AssertionError()
     r = record['gmon'][0]
     slot = s['va']+15+struct.unpack_from('<i', b, 11)[0]
-    assert r == dict(slot=slot, type=6, addend=0, name='__gmon_start__', bind='STB_WEAK', shndx='SHN_UNDEF', value=0)
+    if not (r == dict(slot=slot, type=6, addend=0, name='__gmon_start__', bind='STB_WEAK', shndx='SHN_UNDEF', value=0)):
+        raise AssertionError()
     return b[:11]+b[15:]
 
 def compare_init(a, b):
     # No byte transplant: compare separately linked images, retaining raw bytes.
-    assert validate_init(a) == validate_init(b)
+    if not (validate_init(a) == validate_init(b)):
+        raise AssertionError()
     x, y = (bytes.fromhex(r['sections']['.init']['raw']) for r in (a,b))
     return dict(raw_equal=x==y, normalized_equal=True, operand_only_mask=[11,12,13,14],
                 unequal_offsets=[i for i in range(len(x)) if x[i]!=y[i]])
@@ -78,9 +86,12 @@ def compare_fini(a,b):
     # Held out from startup matching: complete raw equality, no relocation masks.
     for r in (a,b):
         s=r['sections']['.fini']
-        assert r['fini_tag']==s['va'] and s['flags']==6
-        assert s['size']==len(bytes.fromhex(s['raw']))==13
-    assert a['sections']['.fini']['raw']==b['sections']['.fini']['raw']
+        if not (r['fini_tag']==s['va'] and s['flags']==6):
+            raise AssertionError()
+        if not (s['size']==len(bytes.fromhex(s['raw']))==13):
+            raise AssertionError()
+    if not (a['sections']['.fini']['raw']==b['sections']['.fini']['raw']):
+        raise AssertionError()
     return dict(raw_equal=True, bytes=13, masks=[])
 
 def hardening(r):
@@ -115,9 +126,11 @@ def controls(target, candidate):
 
 def main():
     target_path=ROOT/'artifacts/node/115/hl-node'
-    assert sha(target_path.read_bytes())==DIGEST
+    if not (sha(target_path.read_bytes())==DIGEST):
+        raise AssertionError()
     version=run(['rustc','-Vv'])
-    assert 'rustc 1.95.0 (59807616e ' in version
+    if not ('rustc 1.95.0 (59807616e ' in version):
+        raise AssertionError()
     target=inspect(target_path)
     # Build twice without reading any target addresses into compiler options.
     with tempfile.TemporaryDirectory(prefix='.replay-',dir=P) as tmp:
@@ -129,10 +142,12 @@ def main():
             run(args)
             records.append(inspect(output))
         a,b,c=records
-        assert a['sha256']==b['sha256'], 'repeat link is not deterministic'
+        if not (a['sha256']==b['sha256']):
+            raise AssertionError('repeat link is not deterministic')
         comparison=compare_init(target,a)
         held_out=compare_fini(target,a)
-        assert hardening(target) and hardening(a) and not hardening(c)
+        if not (hardening(target) and hardening(a) and not hardening(c)):
+            raise AssertionError()
         alternative=dict(init=compare_init(target,c), fini=compare_fini(target,c),hardening=hardening(c))
         result=dict(target_digest=DIGEST, rustc=version, cc=run(['cc','--version']).splitlines()[0],
                     readelf=run(['readelf','--version']).splitlines()[0],
@@ -142,7 +157,8 @@ def main():
                     independent_settings_control=alternative, corruptions=controls(target,a))
         snapshot=P/'observations.json'
         if snapshot.exists():
-            assert json.loads(json.dumps(result)) == json.loads(snapshot.read_text()), 'recorded replay result changed'
+            if not (json.loads(json.dumps(result)) == json.loads(snapshot.read_text())):
+                raise AssertionError('recorded replay result changed')
         print(json.dumps(result,indent=2,sort_keys=True))
 
 if __name__=='__main__':
