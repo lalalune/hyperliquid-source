@@ -65,6 +65,7 @@ def _tail(r):
 
 
 def _ingest(ledger, label, objs, note, elapsed):
+    assert objs, 'no objects to ingest'
     same, compare.SAME = compare.SAME, ("equal",)
     try:
         res = ledger.add_objects(label, objs, note, elapsed)
