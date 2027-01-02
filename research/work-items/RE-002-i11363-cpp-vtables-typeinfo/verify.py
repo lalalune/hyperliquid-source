@@ -49,6 +49,7 @@ def verify_all(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> dict:
     eh_off = eh_hdr["offset"]
     eh_va = eh_hdr["address"]
     fde_cnt = struct.unpack_from("<i", target_bytes, eh_off + 8)[0]
+    require(fde_cnt >= 0, 'negative eh_frame_hdr entry count')
     for i in range(fde_cnt):
         init_rel = struct.unpack_from("<i", target_bytes, eh_off + 12 + i * 8)[0]
         fde_starts.add(eh_va + init_rel)
