@@ -23,7 +23,7 @@ class TrailingHelpers(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.node = data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-        cls.doc = json.loads((HERE / "comparison.json").read_text())
+        cls.doc = json.loads((HERE / "comparison.json").read_text(encoding='utf-8'))
         cls.rows = cls.doc["records"]
         cls.raw = (HERE / "object.bin").read_bytes()
         cls.local = (HERE / "local.bin").read_bytes()
