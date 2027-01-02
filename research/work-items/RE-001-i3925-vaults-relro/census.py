@@ -13,7 +13,7 @@ def sec(a):
     for n,s,x in secs:
         if s<=a<x: return n
 cov=[]
-for f in glob.glob('research/data-windows/*.json'):
+for f in sorted(glob.glob('research/data-windows/*.json')):
     d=json.load(open(f))
     for k in ('windows','data_windows'):
         for w in d.get(k,[]):
