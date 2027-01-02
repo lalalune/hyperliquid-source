@@ -71,7 +71,8 @@ def build(out):
     result = {}
     for path in sorted(out.glob('driver.rows.*.rcgu.o')):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
-        assert obj['e_type'] == 'ET_REL' and obj['e_machine'] == 'EM_X86_64'
+        if not (obj['e_type'] == 'ET_REL' and obj['e_machine'] == 'EM_X86_64'):
+            raise AssertionError()
         for sym in obj.get_section_by_name('.symtab').iter_symbols():
             if sym['st_info']['type'] != 'STT_FUNC' or not sym['st_size']:
                 continue
@@ -79,18 +80,23 @@ def build(out):
             if name in ('wide', 'narrow', 'lookup'):
                 addr = {'wide': WIDE, 'narrow': NARROW, 'lookup': LOOKUP}[name]
             elif '18ReferenceOracleKey' in name and ('16binary_search_by' in name or '11search_tree' in name):
-                assert ('Ayj7_' in name) != ('Ayj5_' in name)
+                if not (('Ayj7_' in name) != ('Ayj5_' in name)):
+                    raise AssertionError()
                 addr = TAGGED[WIDE if 'Ayj7_' in name else NARROW][int('16binary_search_by' in name)]
             elif '9vec_deque' in name and '16binary_search_by' in name:
-                assert ('6lookup' in name) != ('9composite' in name)
+                if not (('6lookup' in name) != ('9composite' in name)):
+                    raise AssertionError()
                 addr = TEXT if '6lookup' in name else PAIR
             else:
                 continue
             section = obj.get_section(sym['st_shndx'])
-            assert not sym['st_value'] and section.data_size == sym['st_size']
-            assert addr not in result
+            if not (not sym['st_value'] and section.data_size == sym['st_size']):
+                raise AssertionError()
+            if not (addr not in result):
+                raise AssertionError()
             result[addr] = obj, sym, section
-    assert result.keys() == nested.MATCHES.keys()
+    if not (result.keys() == nested.MATCHES.keys()):
+        raise AssertionError()
     return result
 
 
@@ -100,16 +106,20 @@ def compare(objects, frames, read, decoder, text):
         obj, sym, sec = objects[addr]
         code = sec.data()
         frame = frames[addr]
-        assert frame['end'] == addr + size and len(code) == size
-        assert text['sh_addr'] <= addr < addr + size <= text['sh_addr'] + text.data_size
+        if not (frame['end'] == addr + size and len(code) == size):
+            raise AssertionError()
+        if not (text['sh_addr'] <= addr < addr + size <= text['sh_addr'] + text.data_size):
+            raise AssertionError()
         target = read(addr, size)
         callers = [(caller, site)]
         if addr == NARROW:
             callers.append((0x38ba5d0, 0x38babfb))
         for caller, site in callers:
-            assert caller <= site <= frames[caller]['end'] - 5
+            if not (caller <= site <= frames[caller]['end'] - 5):
+                raise AssertionError()
             call = {i.address: i for i in decoder.disasm(read(caller, site+5-caller), caller)}[site]
-            assert call.bytes[0] == 0xe8 and rel(call.bytes, 1, site)+4 == addr
+            if not (call.bytes[0] == 0xe8 and rel(call.bytes, 1, site)+4 == addr):
+                raise AssertionError()
             print('caller', hex(caller), hex(site), call.bytes.hex(), '->', hex(addr))
         expected = [(9, 'memcmp', MEMCMP)]
         helpers = []
@@ -119,11 +129,15 @@ def compare(objects, frames, read, decoder, text):
                 obj2, sym2, sec2 = objects[va]
                 expected.append((4, sym2.name, va))
                 n = nested.MATCHES[va][0]
-                assert frames[va]['end'] == va+n
-                assert obj2.get_section_by_name('.rela'+sec2.name) is None
+                if not (frames[va]['end'] == va+n):
+                    raise AssertionError()
+                if not (obj2.get_section_by_name('.rela'+sec2.name) is None):
+                    raise AssertionError()
                 body = sec2.data()
-                assert len(body) == n and body == read(va, n)
-                assert sum(i.size for i in decoder.disasm(body, va)) == n
+                if not (len(body) == n and body == read(va, n)):
+                    raise AssertionError()
+                if not (sum(i.size for i in decoder.disasm(body, va)) == n):
+                    raise AssertionError()
                 print('supporting helper', hex(va), n, 'raw equal', sha(body))
                 helpers.append(dict(frame=frames[va], symbol=sym2.name, raw_equal=n, sha256=sha(body),
                                     unwind=nested.unwind(obj2, sym2, frames[va], read)))
@@ -133,22 +147,29 @@ def compare(objects, frames, read, decoder, text):
             expected *= 5
         fields, names = nested.prior.extract(obj, sec, expected, read)
         insns = list(decoder.disasm(target, addr))
-        assert sum(i.size for i in insns) == size
+        if not (sum(i.size for i in insns) == size):
+            raise AssertionError()
         calls = [i for i in insns if i.mnemonic == 'call']
         dests = [d for _, _, d in expected]
         for f, ins, d in zip(fields, calls, dests, strict=True):
-            assert ins.address + ins.size == addr + f['offset'] + 4
-            assert ins.bytes[:-4] == (b'\xe8' if d != MEMCMP else b'\xff\x15')
+            if not (ins.address + ins.size == addr + f['offset'] + 4):
+                raise AssertionError()
+            if not (ins.bytes[:-4] == (b'\xe8' if d != MEMCMP else b'\xff\x15')):
+                raise AssertionError()
             print(' ', hex(ins.address), ins.bytes.hex(), '->', hex(d))
         equal = nested.prior.equal
-        assert equal(addr, target, code, fields, dests)
+        if not (equal(addr, target, code, fields, dests)):
+            raise AssertionError()
         for bad in [target[1:], target+b'\0', read(addr+1, size)]:
-            assert not equal(addr, bad, code, fields, dests)
-        assert not equal(addr, target, code, fields, [dests[0]+8, *dests[1:]])
+            if not (not equal(addr, bad, code, fields, dests)):
+                raise AssertionError()
+        if not (not equal(addr, target, code, fields, [dests[0]+8, *dests[1:]])):
+            raise AssertionError()
         for i in range(size):
             bad = bytearray(target)
             bad[i] ^= 1
-            assert not equal(addr, bad, code, fields, dests)
+            if not (not equal(addr, bad, code, fields, dests)):
+                raise AssertionError()
         raw = sum(x == y for x, y in zip(target, code))
         print(hex(addr), label, raw, '/', size, 'raw, equal outside', len(fields),
               'fields. Rejected short, long, shifted, wrong destination and', size, 'bit flips')
@@ -167,7 +188,8 @@ def main():
     sys.path.insert(0, 'tools')
     from fde_extents import eh_frame_records
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
           'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
     run(['rustc', '+1.95.0', '-Vv'])
@@ -180,8 +202,10 @@ def main():
 
     slot, = [r for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
              if r['r_offset'] == MEMCMP]
-    assert slot['r_info_type'] == 6 and not slot['r_addend']
-    assert elf.get_section_by_name('.dynsym').get_symbol(slot['r_info_sym']).name == 'memcmp'
+    if not (slot['r_info_type'] == 6 and not slot['r_addend']):
+        raise AssertionError()
+    if not (elf.get_section_by_name('.dynsym').get_symbol(slot['r_info_sym']).name == 'memcmp'):
+        raise AssertionError()
     print('GLOB_DAT', hex(MEMCMP), 'memcmp')
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     for path in [HERE / 'rows.rs', BASE / 'driver.rs', PRIOR, nested.PRIOR,
@@ -190,13 +214,15 @@ def main():
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         first, second = [compare(build(Path(tmp) / part), frames, read, decoder,
                                  elf.get_section_by_name('.text')) for part in ('first', 'second')]
-        assert first == second
+        if not (first == second):
+            raise AssertionError()
     blob, rows = first
     doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
-        assert data == (HERE / name).read_bytes()
+        if not (data == (HERE / name).read_bytes()):
+            raise AssertionError()
         print('two builds agree', name, sha(data))
 
 
