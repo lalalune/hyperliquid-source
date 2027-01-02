@@ -248,6 +248,8 @@ def coverage(image, seen):
     result = {}
     for start, end in BODIES.items():
         starts = [row.va for row in X.decode_range(image, start, end)]
+        if len(set(starts)) != len(starts) or end <= start:
+            raise ValueError("bad instruction range %#x..%#x" % (start, end))
         missed = [va for va in starts if va not in seen]
         result["%#x" % start] = {"instructions": len(starts), "interpreted": len(starts) - len(missed),
                                  "not_reached": ["%#x" % va for va in missed]}
