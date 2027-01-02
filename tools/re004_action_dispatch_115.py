@@ -2647,7 +2647,7 @@ def generate(out):
                                    indent=1, sort_keys=True) + "\n",
     }
     for name, text in files.items():
-        (root / name).write_text(text)
+        (root / name).write_text(text, encoding='utf-8')
     return json.loads(files["measure.json"])
 
 
