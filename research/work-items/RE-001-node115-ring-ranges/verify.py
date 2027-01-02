@@ -20,13 +20,13 @@ PACKET_FILES = frozenset({'README.md', 'records.json', 'verify.py', 'MANIFEST.sh
 def manifest_entries(text):
     entries = {}
     for line in text.splitlines():
-        match = re.fullmatch(r'([0-9a-f]{64})  ([^\r\n]+)', line)
+        match = re.fullmatch(r'([0-9a-fA-F]{64})  ([^\r\n]+)', line)
         if match is None:
             raise ValueError('Malformed manifest row')
         expected, name = match.groups()
         if name not in WHITELIST or name in entries:
             raise ValueError('Manifest path is not whitelisted or is duplicated')
-        entries[name] = expected
+        entries[name] = expected.lower()
     if entries.keys() != WHITELIST:
         raise ValueError('Manifest whitelist is incomplete')
     return entries
