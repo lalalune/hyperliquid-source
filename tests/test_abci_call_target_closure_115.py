@@ -53,7 +53,7 @@ class AbciCallTargetClosureTests(unittest.TestCase):
         self.assertEqual([tuple(r[c] for c in COLS) for r in self.rows],
                          [tuple(r[c] for c in COLS) for r in self.committed])
         self.assertEqual(len(self.committed), 2350)
-        summary = json.loads((CURRENT / "summary.json").read_text())
+        summary = json.loads((CURRENT / "summary.json").read_text(encoding='utf-8'))
         self.assertEqual(summary["inventory_sha256"], hashlib.sha256(INVENTORY.read_bytes()).hexdigest())
         with INVENTORY.open() as stream:
             counted = [r["start_va"] for r in csv.DictReader(stream, delimiter="\t") if r["set"] in ("A", "B", "C", "M")]
@@ -106,10 +106,10 @@ class AbciCallTargetClosureTests(unittest.TestCase):
         # A kept table that is missing from REPLACED would be read by no test.
         self.assertEqual({p.name for p in PACKET.glob("inventory-*")}, set(REPLACED))
         for name, recorded in REPLACED.items():
-            s = json.loads((PACKET / name / "summary.json").read_text())
+            s = json.loads((PACKET / name / "summary.json").read_text(encoding='utf-8'))
             self.assertEqual((s["counted_functions"], s["distinct_targets"], s["inventory_sha256"]), recorded)
         for folder, table in self.snapshots.items():
-            s = json.loads((folder / "summary.json").read_text())
+            s = json.loads((folder / "summary.json").read_text(encoding='utf-8'))
             self.assertEqual(s["target_sha256"], TARGET)
             self.assertEqual(s["distinct_targets"], len(table))
             for cls in ("counted", "registered", "unregistered"):
