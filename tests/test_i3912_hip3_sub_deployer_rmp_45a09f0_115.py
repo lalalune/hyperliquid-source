@@ -32,7 +32,7 @@ class Hip3SubDeployerRmp45a09f0(unittest.TestCase):
     def test_manifest_complete_and_valid(self):
         manifest = PACKET / 'MANIFEST.sha256'
         entries = {}
-        for line in manifest.read_text().splitlines():
+        for line in manifest.read_text(encoding='utf-8').splitlines():
             digest_hex, rel = line.split('  ', 1)
             entries[rel] = digest_hex
         committed = sorted(p.name for p in PACKET.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256')
