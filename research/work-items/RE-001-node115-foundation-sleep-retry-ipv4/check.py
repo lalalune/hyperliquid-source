@@ -83,11 +83,11 @@ def build(out, probe):
         subprocess.run(["cargo", "+1.95.0", *command, "--manifest-path", str(probe / "Cargo.toml")],
                        cwd=harness.ROOT, env=env, check=True)
     driver = out / "driver"
-    for stale in driver.glob("driver*"):
+    for stale in sorted(driver.glob("driver*")):
         stale.unlink()
     subprocess.run(["bash", str(HERE / "build.sh"), str(driver), str(out / "deps/release/deps")],
                    cwd=harness.ROOT, check=True)
-    return sorted(p for p in driver.glob("driver.driver.*.rcgu.o") if p.read_bytes()[:4] == b"\x7fELF")
+    return sorted(p for p in sorted(driver.glob("driver.driver.*.rcgu.o")) if p.read_bytes()[:4] == b"\x7fELF")
 
 
 if __name__ == "__main__":
