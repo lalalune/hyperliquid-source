@@ -12,7 +12,7 @@ PACKET = ROOT / "research/work-items/RE-007-i3920-pdi-refresh"
 
 class PdiRefresh(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             want, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), want, name)
 
@@ -23,9 +23,9 @@ class PdiRefresh(unittest.TestCase):
         self.assertIn("0x2a88380 705 dex-registry 677", run.stdout)
 
     def test_registered_once(self):
-        plan = json.loads((PACKET / "plan.json").read_text())
-        rows = json.loads((ROOT / "research/byte-windows" / plan["shard"]).read_text())["windows"]
-        stored = json.loads((PACKET / "census.json").read_text())["windows"]
+        plan = json.loads((PACKET / "plan.json").read_text(encoding='utf-8'))
+        rows = json.loads((ROOT / "research/byte-windows" / plan["shard"]).read_text(encoding='utf-8'))["windows"]
+        stored = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))["windows"]
         self.assertEqual([(w["start"], w["end"]) for w in rows], [(w["start"], w["end"]) for w in stored])
         self.assertEqual({w["component"] for w in rows}, {"dex-registry"})
 
