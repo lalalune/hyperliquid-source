@@ -250,7 +250,7 @@ def saved():
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     ap.add_argument('--objects', type=Path, help='fresh release/deps from build.sh')
     ap.add_argument('--record', action='store_true', help='write evidence from those objects')
     args = ap.parse_args()
