@@ -20,7 +20,7 @@ PACKET_FILES = frozenset(('README.md', 'records.json', 'verify.py', 'MANIFEST.sh
 
 def check_manifest(packet):
     packet = Path(packet)
-    if {p.name for p in packet.iterdir()} != PACKET_FILES:
+    if {p.name for p in sorted(packet.iterdir())} != PACKET_FILES:
         raise ValueError('packet file whitelist mismatch')
     seen = set()
     for line in (packet / 'MANIFEST.sha256').read_text(encoding='ascii').splitlines():
