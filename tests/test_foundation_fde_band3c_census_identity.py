@@ -55,7 +55,7 @@ def write_packet(root, evidence_text=None, tools=None, window=WINDOW,
     if nested:
         (packet / 'sub').mkdir(exist_ok=True)
         (packet / 'sub' / 'evil.txt').write_text('evil\n', encoding='utf-8')
-    names = sorted(path.name for path in packet.iterdir() if path.is_file())
+    names = sorted(path.name for path in sorted(packet.iterdir()) if path.is_file())
     if unsorted:
         names = list(reversed(names))
     (packet / 'MANIFEST.sha256').write_text(''.join(
