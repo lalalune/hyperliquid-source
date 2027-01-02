@@ -120,7 +120,7 @@ def constant(obj,ref,symbols,ro,base,relro,slots):
 
 
 def g2_baseline(non_lto):
-    lib, = non_lto.glob("librevm_precompile-*.rlib")
+    lib, = sorted(non_lto.glob("librevm_precompile-*.rlib"))
     found = []
     for member,obj in K["archive_objects"](lib):
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
