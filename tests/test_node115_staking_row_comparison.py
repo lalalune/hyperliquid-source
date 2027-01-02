@@ -129,7 +129,7 @@ class StakingComparisonEvidenceTests(unittest.TestCase):
             output = Path(directory)
             self.assertEqual(collector.collect(self.data, output), self.record)
             for name in ['frames.txt', 'relocations.txt', 'records.json',
-                         *[path.name for path in PACKET.glob('*.objdump.txt')]]:
+                         *[path.name for path in sorted(PACKET.glob('*.objdump.txt'))]]:
                 self.assertEqual((output / name).read_bytes(), (PACKET / name).read_bytes(), name)
 
 
