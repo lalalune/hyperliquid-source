@@ -49,7 +49,7 @@ class VoteAssetLimitChanges(unittest.TestCase):
 
     def test_registry_rows_come_from_the_records(self):
         records, _ = packet.load()
-        self.assertEqual(json.loads(packet.shard().read_text())['windows'], packet.windows(records))
+        self.assertEqual(json.loads(packet.shard().read_text(encoding='utf-8'))['windows'], packet.windows(records))
 
 
 if __name__ == '__main__':
