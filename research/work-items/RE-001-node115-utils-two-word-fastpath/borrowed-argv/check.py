@@ -15,7 +15,8 @@ print("RE-001 #115",sha(image))
 
 def call(pc):
     raw = native(pc,5)
-    assert raw[0] == 232
+    if not (raw[0] == 232):
+        raise AssertionError()
     dst = pc+5+struct.unpack("<i",raw[1:])[0]
     print(hex(pc),raw.hex(),hex(dst))
     return dst
@@ -26,14 +27,16 @@ def linked(a):
     s = w["source"]
     n = w["end"]-a
     data = Path(s["path"]).read_bytes()[s["offset"]:s["offset"]+n]
-    assert sha(data)==s["body_sha256"] and data==native(a,n)
+    if not (sha(data)==s["body_sha256"] and data==native(a,n)):
+        raise AssertionError()
     print(hex(a),w["label"],n,sha(data))
     bounds[a] = a+n
     return data
 
 
 reserve = call(0x1663551)
-assert reserve==0x1660680
+if not (reserve==0x1660680):
+    raise AssertionError()
 for a in [0x1663460,reserve,0x165b410,0x1658990,0x1658910]:
     linked(a)
 slots = {}
@@ -44,11 +47,13 @@ for name,t in [("handle_error",0x141e264),("_rjem_malloc",0x6355830),("_rjem_sda
 plt = 0x63f0a50
 stub = native(plt,6)
 # PLT lies in the executable mapping with the same file delta as .text.
-assert stub[:2]==b"\xff\x25"
+if not (stub[:2]==b"\xff\x25"):
+    raise AssertionError()
 got = plt+6+struct.unpack("<i",stub[2:])[0]
 row, = [x for x in subprocess.check_output(["readelf","-rW","artifacts/node/115/hl-node"]).decode().splitlines()
         if x.startswith(f"{got:016x} ")]
-assert "_Unwind_Resume@" in row and "JUMP_SLOT" in row
+if not ("_Unwind_Resume@" in row and "JUMP_SLOT" in row):
+    raise AssertionError()
 print(stub.hex(),row)
 slots.update({"do_reserve_and_handle":reserve,"OsString":0x1658990,"_Unwind_Resume":plt})
 
@@ -77,7 +82,8 @@ def build(d, owned=False):
         old = edge(parser,4308,"SpecFromIter")
         obj,sym = definition(old)
         code = obj.symbol_bytes(sym)
-        assert len(code)==723
+        if not (len(code)==723):
+            raise AssertionError()
         print("owned",len(code),sha(code))
         return code
     entry = edge(wrapper,41,"get_matches_from_safe_borrow")
@@ -88,49 +94,62 @@ def build(d, owned=False):
     right = edge(help_fn,34,"SpecFromIter")
     o,s = definition(left)
     oo,ss = definition(right)
-    assert left!=right and o is oo and s[2:5]==ss[2:5] and s[4]==693
+    if not (left!=right and o is oo and s[2:5]==ss[2:5] and s[4]==693):
+        raise AssertionError()
     raw = o.symbol_bytes(s)
     fields = lib["relocations"](o,s)
-    assert len(fields)==9
+    if not (len(fields)==9):
+        raise AssertionError()
     bindings = []
     for p,k,add,n in fields:
         dest, = [q for key,q in slots.items() if key in n]
-        assert add==-4 and k==(9 if dest>=0x64df000 else 4)
+        if not (add==-4 and k==(9 if dest>=0x64df000 else 4)):
+            raise AssertionError()
         if dest==0x1658990:
             drop,ds = definition(n)
             df = lib["relocations"](drop,ds)
-            assert [r for _,_,_,r in df]==["_rjem_sdallocx"]*2
+            if not ([r for _,_,_,r in df]==["_rjem_sdallocx"]*2):
+                raise AssertionError()
             for alt in [0x1658910,0x1658990]:
-                assert lib["apply"](alt,drop.symbol_bytes(ds),df,[slots["_rjem_sdallocx"]]*2)==native(alt,124)
+                if not (lib["apply"](alt,drop.symbol_bytes(ds),df,[slots["_rjem_sdallocx"]]*2)==native(alt,124)):
+                    raise AssertionError()
         bindings.append(dest)
     sizes = {}
     for n,a in [(entry,0x165dfb0),(parser,0x1630c90),(help_fn,0x1636460)]:
         obj,sym = definition(n)
         size = bounds[a]-a
-        assert size!=sym[4]
+        if not (size!=sym[4]):
+            raise AssertionError()
         sizes[hex(a)] = [sym[4],size,sha(obj.symbol_bytes(sym))]
     return raw,fields,bindings,lib["apply"](v,raw,fields,bindings),left,right,sizes,sha((d/"src/main.rs").read_bytes())
 
 
 old1,old2 = [build(Path(f"work/audit-clap-{j}"),True) for j in (1,2)]
-assert old1==old2
+if not (old1==old2):
+    raise AssertionError()
 one,two = [build(Path(f"work/audit-borrow-{j}")) for j in (1,2)]
-assert one==two
+if not (one==two):
+    raise AssertionError()
 raw,fields,bindings,placed,left,right,sizes,probe = one
 extents(bounds)
 target = native(v,len(placed))
-assert target==placed
+if not (target==placed):
+    raise AssertionError()
 for j,((p,k,add,n),q) in enumerate(zip(fields,bindings,strict=True)):
     wrong = bindings.copy()
     wrong[j] = 0x1658910 if q==0x1658990 else q+8
-    assert lib["apply"](v,raw,fields,wrong)!=target
+    if not (lib["apply"](v,raw,fields,wrong)!=target):
+        raise AssertionError()
     print(p,k,add,n,hex(q),placed[p:p+4].hex(),"reject",hex(wrong[j]))
-assert placed[:-1]!=target and placed!=native(v+1,693)
-assert call(0x1631f10)==call(0x1636487)==v and call(0x1631f3f)==0x165b410
+if not (placed[:-1]!=target and placed!=native(v+1,693)):
+    raise AssertionError()
+if not (call(0x1631f10)==call(0x1636487)==v and call(0x1631f3f)==0x165b410):
+    raise AssertionError()
 for a,end in [(0x1631f00,0x1631f44),(0x1636474,0x163648c),(v,v+693)]:
     for i in md.disasm(native(a,end-a),a):
         print(hex(i.address),i.bytes.hex(),(i.mnemonic+" "+i.op_str).rstrip())
-    assert i.address+i.size==end
+    if not (i.address+i.size==end):
+        raise AssertionError()
 print("compiler",raw.hex())
 print("placed",placed.hex())
 print(json.dumps(dict(label=left,alias=right,va=hex(v),size=len(raw),file_offset=hex(v-4096),
