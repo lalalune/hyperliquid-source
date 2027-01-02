@@ -379,9 +379,10 @@ def decode(read, va):
         # (0F38), pp=01 (66), W=1, U=1,
         # EVEX.512 (L'L=10), b=0, writemask
         # aaa=k1-k7, z zeroing, mod==3 (size 6):
-        # per word lane, index word bit 7
+        # per word lane, index word bit 5
         # selects table 1 or 2 and low 5 bits
-        # select the word; mask per word (32
+        # select the word (index mod 64,
+        # bits 15-6 ignored); mask per word (32
         # lanes); set takes selected word,
         # clear preserves dest (index) or zero
         # with {z}. Src2 0-15, dest or src1
@@ -1501,9 +1502,10 @@ class Machine:
             # aaa | z << 3 | src1 << 4, width 32,
             # b=0, EVEX.512). Dest holds the
             # index words, src1 is table 1, src2
-            # is table 2: index bit 7 selects
+            # is table 2: index bit 5 selects
             # the table, low 5 bits select the
-            # word. Set mask bit (per word, 32
+            # word (index mod 64, bits 15-6
+            # ignored). Set mask bit (per word, 32
             # lanes) takes selected word, clear
             # preserves dest or zero with {z}.
             # Mask/dest/sources read before
@@ -1526,7 +1528,7 @@ class Machine:
             for lane in range(32):
                 if mask >> lane & 1:
                     index = (old >> (16 * lane)) & 0xFFFF
-                    table = table2 if index & 0x80 else table1
+                    table = table2 if index & 0x20 else table1
                     lane_val = (table >> (16 * (index & 31))) & 0xFFFF
                 elif row.cc >> 3 & 1:
                     lane_val = 0
