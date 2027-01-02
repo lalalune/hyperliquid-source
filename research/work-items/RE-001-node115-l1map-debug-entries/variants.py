@@ -12,7 +12,8 @@ image = rb.Image(rb.NODE.read_bytes())
 base = (HERE / 'l1_map.rs').read_text()
 HINT = '    #[inline]\n    pub fn iter('
 MAP = 'self.iter().map(|(k, v)| (k, v))'
-assert base.count(HINT) == 1 and base.count(MAP) == 1
+if not (base.count(HINT) == 1 and base.count(MAP) == 1):
+    raise AssertionError()
 VARIANTS = [
     ('no inline hint on iter', base.replace(HINT, '    pub fn iter(')),
     ('entries(self.iter())', base.replace(MAP, 'self.iter()')),
