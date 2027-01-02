@@ -207,7 +207,7 @@ def compare(node, case, f):
 
 def rebuild():
     t = Path(os.environ.get('SMALL_TARGET', ROOT / 'work/small-bodies-target'))
-    for x in glob.glob(str(t / 'release/deps/small_bodies*')):
+    for x in sorted(glob.glob(str(t / 'release/deps/small_bodies*'))):
         os.remove(x)
     subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--offline', '--locked', '--manifest-path',
                     str(HERE / 'harness/Cargo.toml'), '--target-dir', str(t), '-j4', '--', '-Csave-temps',
