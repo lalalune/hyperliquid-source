@@ -25,7 +25,7 @@ class TimeLockFilesTests(unittest.TestCase):
 
     def test_complete_exports_and_call_data_bindings(self):
         result = self.v.build(self.data)
-        self.assertEqual(result, json.loads((PACKET / 'records.json').read_text()))
+        self.assertEqual(result, json.loads((PACKET / 'records.json').read_text(encoding='utf-8')))
         self.assertEqual(result['measured_bytes'], 3614)
         self.assertEqual([(r['role'],r['instructions']) for r in result['bodies']],
                          [('collector',244),('caller',459),('directory',124)])
@@ -33,7 +33,7 @@ class TimeLockFilesTests(unittest.TestCase):
 
     def test_semantic_corruptions_below_integrity_guards(self):
         result = self.v.controls(self.data)
-        self.assertEqual(result, json.loads((PACKET / 'controls.json').read_text()))
+        self.assertEqual(result, json.loads((PACKET / 'controls.json').read_text(encoding='utf-8')))
         self.assertEqual(len(result['rejected']), 73)
         self.assertFalse(result['survived'])
 
@@ -52,7 +52,7 @@ class TimeLockFilesTests(unittest.TestCase):
 
     def test_ascii_overflow_and_in_place_geometry(self):
         result = load('algebra').verify(self.data)
-        self.assertEqual(result, json.loads((PACKET / 'algebra.json').read_text()))
+        self.assertEqual(result, json.loads((PACKET / 'algebra.json').read_text(encoding='utf-8')))
         self.assertEqual(len(result['decimal_boundary_steps']), 70)
         self.assertEqual(result['in_place_geometry_cases'], 8256)
         self.assertEqual(len(result['counterfacts']), 5)
