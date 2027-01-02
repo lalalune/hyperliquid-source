@@ -157,8 +157,11 @@ def verify(im, directory):
 def check_records(archived, replay):
     # Cargo's path dependencies affect the Rust type hash in the local
     # driver's symbol. Keep both labels visible and all other fields exact.
-    original = json.loads(archived)['records'][0]['symbol']
-    rebuilt = json.loads(replay)['records'][0]['symbol']
+    archived_records = json.loads(archived).get('records') or []
+    replay_records = json.loads(replay).get('records') or []
+    require(len(archived_records) == 1 and len(replay_records) == 1, 'expected one calendar hour record')
+    original = archived_records[0]['symbol']
+    rebuilt = replay_records[0]['symbol']
     pattern = r'_ZN6driver4time13calendar_hour17h[0-9a-f]{16}E'
     require(re.fullmatch(pattern, original) and re.fullmatch(pattern, rebuilt),
             'calendar hour symbol')
