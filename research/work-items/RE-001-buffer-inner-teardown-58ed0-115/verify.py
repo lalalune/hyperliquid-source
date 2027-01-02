@@ -64,7 +64,7 @@ def main():
     for line in manifest:
         digest, name = line.split("  ")
         seen[name] = digest
-    actual = {p.name for p in PACKET.iterdir() if p.name != "MANIFEST.sha256"}
+    actual = {p.name for p in sorted(PACKET.iterdir()) if p.name != "MANIFEST.sha256"}
     if set(seen) != actual:
         fail(f"manifest file set mismatch: {sorted(set(seen) ^ actual)}")
     for name, digest in seen.items():
