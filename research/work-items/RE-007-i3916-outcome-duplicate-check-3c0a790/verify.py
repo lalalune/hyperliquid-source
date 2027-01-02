@@ -363,7 +363,7 @@ def run_source_negative_control(target_bytes: bytes, seed_target_dir: Path) -> N
 
         neg_target = tmp / "target"
         shutil.copytree(seed_target_dir, neg_target)
-        for old_o in (neg_target / "release" / "deps").glob("outcome_dup_check-*.rcgu.o*"):
+        for old_o in sorted((neg_target / "release" / "deps").glob("outcome_dup_check-*.rcgu.o*")):
             old_o.unlink()
 
         _sym, neg_body, neg_rels = compile_check_fn(
