@@ -19,16 +19,19 @@ TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 def offsets():
     data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-    assert sha256(data).hexdigest() == TARGET
+    if not (sha256(data).hexdigest() == TARGET):
+        raise AssertionError()
     frame, = (f for f in fde_extents(data)[1] if f["start"] == ADDRESS)
-    assert frame["end"] == END and frame["section"] == ".text"
+    if not (frame["end"] == END and frame["section"] == ".text"):
+        raise AssertionError()
     section, = (s for s in sections(data) if s["name"] == ".text")
     start = section["offset"] + ADDRESS - section["address"]
     code = data[start:start+END-ADDRESS]
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     cs.detail = True
     ins = {i.address: i for i in cs.disasm(code, ADDRESS)}
-    assert sum(i.size for i in ins.values()) == len(code)
+    if not (sum(i.size for i in ins.values()) == len(code)):
+        raise AssertionError()
     fields = []
     for va, i in ins.items():
         if i.mnemonic != "mov" or not 0x5D5E240 <= va <= 0x5D5E550:
@@ -37,16 +40,24 @@ def offsets():
         if src.type == X86_OP_MEM and src.mem.base == X86_REG_RBX and dest.type == X86_OP_REG:
             if dest.reg in (X86_REG_RDI, X86_REG_RBP):
                 fields.append((dest.reg == X86_REG_RBP, src.mem.disp))
-    assert len(fields) == 20 and [i for i, (tree, _) in enumerate(fields) if tree] == [3, 4]
+    if not (len(fields) == 20 and [i for i, (tree, _) in enumerate(fields) if tree] == [3, 4]):
+        raise AssertionError()
     for at in [0x5D5E560, 0x5D5E5A0]:
-        assert ins[at].mnemonic == "add" and ins[at].operands[0].reg == X86_REG_RBX
-        assert ins[at].operands[1].imm == 0x3F0
+        if not (ins[at].mnemonic == "add" and ins[at].operands[0].reg == X86_REG_RBX):
+            raise AssertionError()
+        if not (ins[at].operands[1].imm == 0x3F0):
+            raise AssertionError()
     for at in [0x5D5E573, 0x5D5E5AA]:
-        assert ins[at].mnemonic == "jne" and ins[at].operands[0].imm == 0x5D5E240
-    assert ins[0x5D5E580].mnemonic == "je" and ins[0x5D5E580].operands[0].imm == 0x5D5E5B8
-    assert ins[0x5D5E582].op_str == "rsi, qword ptr [r13 + 0x10]"
-    assert ins[0x5D5E589].mnemonic == "sub" and ins[0x5D5E589].op_str == "rsi, rbx"
-    assert ins[0x5D5E594].mnemonic == "jmp" and ins[0x5D5E594].operands[0].imm == 0x63F0D80
+        if not (ins[at].mnemonic == "jne" and ins[at].operands[0].imm == 0x5D5E240):
+            raise AssertionError()
+    if not (ins[0x5D5E580].mnemonic == "je" and ins[0x5D5E580].operands[0].imm == 0x5D5E5B8):
+        raise AssertionError()
+    if not (ins[0x5D5E582].op_str == "rsi, qword ptr [r13 + 0x10]"):
+        raise AssertionError()
+    if not (ins[0x5D5E589].mnemonic == "sub" and ins[0x5D5E589].op_str == "rsi, rbx"):
+        raise AssertionError()
+    if not (ins[0x5D5E594].mnemonic == "jmp" and ins[0x5D5E594].operands[0].imm == 0x63F0D80):
+        raise AssertionError()
     print("Linux x86-64 node 115", TARGET, "Capstone", capstone.__version__)
     print(hex(ADDRESS), hex(END), len(code), sha256(code).hexdigest())
     print("String and tree offsets", " ".join(hex(off) for tree, off in fields))
@@ -86,7 +97,8 @@ def main():
             item["strings"][off] = heap[i] if is_heap else short
             if is_heap:
                 expected.append(("delete-string", hex(off), i))
-        assert model.destroy_vector(vector) == expected + end
+        if not (model.destroy_vector(vector) == expected + end):
+            raise AssertionError()
     print(1 << 18, "storage combinations passed")
     for off in trees:
         item["trees"][off] = model.Node(hex(off))
@@ -94,7 +106,8 @@ def main():
              ("delete-string", hex(off), strings.index(off)) for tree, off in fields]
     for n in (0, 1, 2, 3):
         vector["elements"] = [dict(item, trees={off: model.Node(hex(off)) for off in trees}) for _ in range(n)]
-        assert model.destroy_vector(vector) == n * mixed + end
+        if not (model.destroy_vector(vector) == n * mixed + end):
+            raise AssertionError()
     print("Zero through three elements retain the full allocation size")
 
 
