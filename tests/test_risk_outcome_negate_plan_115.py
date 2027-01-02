@@ -21,7 +21,7 @@ class OutcomeNegatePlan(unittest.TestCase):
 
     def test_manifest(self):
         lines = [line.split("  ", 1) for line in (P / "MANIFEST.sha256").read_text().splitlines()]
-        self.assertEqual({n for _, n in lines}, {str(f.relative_to(P)) for f in P.rglob("*") if f.is_file() and "__pycache__" not in f.parts} - {"MANIFEST.sha256"})
+        self.assertEqual({n for _, n in lines}, {str(f.relative_to(P)) for f in sorted(P.rglob("*")) if f.is_file() and "__pycache__" not in f.parts} - {"MANIFEST.sha256"})
         for digest, name in lines:
             self.assertEqual(sha256((P / name).read_bytes()).hexdigest(), digest, name)
 
