@@ -43,7 +43,11 @@ def frames(img):
     index = {(r["start"], r["fde"]) for r in header}
     need = {row[0] for row in PIN.values()}
     _, rows = model.eh_frame_records(img.blob, img.sections)
-    result = {r["start"]: r for r in rows if r["start"] in need and (r["start"], r["fde"]) in index}
+    result = {}
+    for r in rows:
+        if r["start"] in need and (r["start"], r["fde"]) in index:
+            require(r["start"] not in result, "duplicate indexed FDE")
+            result[r["start"]] = r
     require(result.keys() == need, "missing indexed FDE")
     return result
 
