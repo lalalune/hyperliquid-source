@@ -12,7 +12,7 @@ class RmpArrayLenTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.m = runpy.run_path(str(PACKET / "census.py"))
-        cls.doc = json.loads((PACKET / "census.json").read_text())
+        cls.doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         cls.blob = (PACKET / "bodies.bin").read_bytes()
         cls.target = cls.m["target"]()
         cls.funcs = cls.m["FUNCS"]
