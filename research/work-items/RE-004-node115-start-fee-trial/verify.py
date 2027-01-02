@@ -72,7 +72,9 @@ def location(parsed, name):
     (at, info, addend), = struct.iter_unpack('<QQq', by['.rela' + secs[idx]['name']])
     _, _, where, value, _ = syms[info >> 32]
     require(at == 0, 'Location path')
-    return content[where][value+addend:][:length].decode(), line, col
+    path_bytes = content[where][value+addend:]
+    require(value + addend >= 0 and length <= len(path_bytes), 'Location path truncated')
+    return path_bytes[:length].decode(), line, col
 
 
 def extract(parsed, label, length):
