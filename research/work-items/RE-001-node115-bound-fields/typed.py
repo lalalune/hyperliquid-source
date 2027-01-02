@@ -25,7 +25,7 @@ def build(lib, out):
     (out/"optional.rs").write_text(wrapper+"\n"+model[:model.index("#[repr(C)]\npub struct Root")]+updated)
     deps = []
     for name in ("node115_base", "tikv_jemallocator"):
-        path, = lib.glob(f"lib{name}-*.rlib")
+        path, = sorted(lib.glob(f"lib{name}-*.rlib"))
         deps += ["--extern", f"{name}={path}"]
     subprocess.run(["rustc", "+1.95.0", "--edition=2024", "--crate-type=cdylib", "-O",
                     "-Coverflow-checks=yes", "--emit=link", "-Ccodegen-units=1", "-Csave-temps",
@@ -34,7 +34,7 @@ def build(lib, out):
 
 
 def check(t, out):
-    path, = out.glob("optional.optional.*.rcgu.o")
+    path, = sorted(out.glob("optional.optional.*.rcgu.o"))
     obj = uw.Object(path.read_bytes())
     archive = json.loads((HERE/"census.json").read_text())
     record, = [r for r in archive["records"] if r["start"] == 0x3d1d470]
