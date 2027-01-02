@@ -142,7 +142,7 @@ def compile_fields(out):
                         "--manifest-path", project / "Cargo.toml", "--target-dir", out / "target"],
                        env=dict(os.environ, RUSTFLAGS="-Csave-temps --cap-lints=allow"), check=True)
         fields = {}
-        for obj in (out / "target" / triple / "release/deps").glob("app-*.app.*.rcgu.o"):
+        for obj in sorted((out / "target" / triple / "release/deps").glob("app-*.app.*.rcgu.o")):
             for key, (body, rel) in extract(obj, "serialize_field").items():
                 if "SerializeStructVariant" in key and len(body) == 344:
                     fields[key] = body, rel
