@@ -44,7 +44,9 @@ def build(path):
 
 def location(elf, va):
     count, line, column = struct.unpack("<QII", elf.read(va + 8, 16))
+    require(0 < count <= 4096, 'panic path length')
     path = elf.read(elf.relative(va), count)
+    require(len(path) == count, 'panic path length')
     require(path.endswith(b"/src/map/core/entry.rs") and (line, column) == (202, 26),
             "unexpected panic source")
     return path
