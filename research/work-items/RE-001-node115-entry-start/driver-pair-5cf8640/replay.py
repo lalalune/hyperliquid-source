@@ -15,7 +15,8 @@ prev = root.parent / "receiver-close-5cf8750"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     prior = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+if not (log.getvalue() == (prev / "offline.txt").read_text()):
+    raise AssertionError()
 h, ctx = prior["h"], prior["ctx"]
 print(ctx["digest"], "receiver replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
 with tempfile.TemporaryDirectory() as tmp:
@@ -23,7 +24,8 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["rustc", "--edition=2021", "--test", "pool.rs", "-o", exe],
                    cwd=root, check=True)
     result = subprocess.check_output([exe, "--test-threads=1"], text=True)
-    assert "2 passed; 0 failed" in result
+    if not ("2 passed; 0 failed" in result):
+        raise AssertionError()
     print("24 pool cases plus receiver matrix passed")
     obj = Path(tmp)/"pool.o"
     cmd = ["rustc", "--edition=2021", "--crate-type=cdylib", "-O",
@@ -33,7 +35,8 @@ with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(cmd+["-o", obj], cwd=root, check=True)
         return obj.read_bytes()
     data = build()
-    assert data == build()
+    if not (data == build()):
+        raise AssertionError()
     print("two builds", hashlib.sha256(data).hexdigest())
 elf = ELFFile(io.BytesIO(data))
 
@@ -69,13 +72,16 @@ print(builder)
 start, end = 0x5cf9600, 0x5cfa8b1
 code = prior["spawn"]["window"](start, end-start)
 instructions = list(ctx["md"].disasm(code, start))
-assert sum(i.size for i in instructions) == len(code)
+if not (sum(i.size for i in instructions) == len(code)):
+    raise AssertionError()
 calls = []
 for j, i in enumerate(instructions):
     if i.mnemonic == "call" and i.op_str == "0x5cf8640":
         arg = instructions[j-1]
         print(hex(arg.address), arg.bytes.hex(), arg.mnemonic, arg.op_str)
-        assert (arg.mnemonic, arg.op_str) == ("lea", "rdi, [rsp + 0x50]")
+        if not ((arg.mnemonic, arg.op_str) == ("lea", "rdi, [rsp + 0x50]")):
+            raise AssertionError()
         h["edge"](i.address, 0x5cf8640)
         calls.append(i.address)
-assert calls == [0x5cfa81a, 0x5cfa87f]
+if not (calls == [0x5cfa81a, 0x5cfa87f]):
+    raise AssertionError()
