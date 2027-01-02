@@ -20,12 +20,12 @@ class TestAgyStakingBatch1115(unittest.TestCase):
     def test_manifest_and_lockfile(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file())
-        entries = [line.strip().split("  ", 1) for line in manifest.read_text().splitlines() if line.strip()]
+        entries = [line.strip().split("  ", 1) for line in manifest.read_text(encoding='utf-8').splitlines() if line.strip()]
         self.assertGreaterEqual(len(entries), 10)
         for expected_hash, rel in entries:
             data = (PACKET / rel).read_bytes()
             self.assertEqual(hashlib.sha256(data).hexdigest(), expected_hash, rel)
-        lock_txt = (PACKET / "harness/Cargo.lock").read_text()
+        lock_txt = (PACKET / "harness/Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("registry+", lock_txt)
 
     def test_verify_script_check_mode(self) -> None:
@@ -42,9 +42,9 @@ class TestAgyStakingBatch1115(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "tools"))
         import byte_progress
 
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn("research/byte-windows/agy-staking-batch1.json", bw["shards"])
-        shard_doc = json.loads(SHARD.read_text())
+        shard_doc = json.loads(SHARD.read_text(encoding='utf-8'))
         self.assertEqual(shard_doc["schema_version"], 1)
         by_id = {w["id"]: w for w in shard_doc["windows"]}
         self.assertEqual(set(by_id), set(PINNED_IDS))
@@ -72,7 +72,7 @@ class TestAgyStakingBatch1115(unittest.TestCase):
             self.assertTrue(res["raw_equal"], wid)
             self.assertEqual(res["bytes"], size)
         # Also verify compact single-line byte-windows.json and evidence pins
-        bw_raw = (ROOT / "research/byte-windows.json").read_text()
+        bw_raw = (ROOT / "research/byte-windows.json").read_text(encoding='utf-8')
         self.assertEqual(len(bw_raw.splitlines()), 1)
         for rel in [
             "research/byte-windows/agy-staking-batch1.json",
@@ -83,7 +83,7 @@ class TestAgyStakingBatch1115(unittest.TestCase):
             self.assertEqual(bw["evidence_sha256"].get(rel), hashlib.sha256((ROOT / rel).read_bytes()).hexdigest())
 
     def test_records_unwind_and_target_sha(self) -> None:
-        rec = json.loads((PACKET / "records.json").read_text())
+        rec = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(rec["target_sha256"], TARGET_SHA256)
         self.assertEqual(len(rec["records"]), 2)
         for r in rec["records"]:
