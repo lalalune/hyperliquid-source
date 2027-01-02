@@ -190,21 +190,26 @@ def probe_object(out, section, offset, size):
 
 def check_call(view, r, dest):
     if r["symbol"] == "_Unwind_Resume":
-        assert dest == UNWIND_RESUME_PLT, r
+        if not (dest == UNWIND_RESUME_PLT):
+            raise AssertionError(r)
         return "plt:_Unwind_Resume"
-    assert dest in view["fdes"], ("call target is not an FDE start", r["plain"])
+    if not (dest in view["fdes"]):
+        raise AssertionError(("call target is not an FDE start", r["plain"]))
     return "fde-start"
 
 
 def check_got(view, r, dest):
-    assert view["section_of"](dest) == ".got", r
+    if not (view["section_of"](dest) == ".got"):
+        raise AssertionError(r)
     if dest in view["imports"]:
-        assert view["imports"][dest] == r["symbol"], (r, view["imports"][dest])
+        if not (view["imports"][dest] == r["symbol"]):
+            raise AssertionError((r, view["imports"][dest]))
         return "got-import:" + r["symbol"]
     tgt = view["relative"][dest]
     if tgt in view["fdes"]:
         return "got-relative-fde:" + hex(tgt)
-    assert view["section_of"](tgt) in (".data", ".bss") and not r["plain"].endswith("fmt"), r
+    if not (view["section_of"](tgt) in (".data", ".bss") and not r["plain"].endswith("fmt")):
+        raise AssertionError(r)
     return "got-relative-data:" + hex(tgt)
 
 
@@ -215,9 +220,11 @@ def check_location(view, out, sec, blob, fields, dest):
     pfile = out["tables"][f["section"]][poff:poff + plen].decode()
     tfile, tline, tcol = location(view, dest)
     if pfile.startswith("/rustc/"):
-        assert (pfile, pline, pcol) == (tfile, tline, tcol), (pfile, tfile)
+        if not ((pfile, pline, pcol) == (tfile, tline, tcol)):
+            raise AssertionError((pfile, tfile))
         return "location-equal:%s:%d:%d" % (tfile.rsplit("/", 1)[1], tline, tcol)
-    assert pfile == "probe.rs" and tfile == "base/src/cid.rs", (pfile, tfile)
+    if not (pfile == "probe.rs" and tfile == "base/src/cid.rs"):
+        raise AssertionError((pfile, tfile))
     return "location-cid:%d:%d" % (tline, tcol)
 
 
@@ -226,7 +233,8 @@ def check_data(view, out, r, dest):
     sec = r["section"] or ""
     base = r["value"] + r["addend"] + 4
     if sec.startswith(".text"):
-        assert dest in view["fdes"] and base == 0, r
+        if not (dest in view["fdes"] and base == 0):
+            raise AssertionError(r)
         return "fde-start-fnptr"
     if sec.startswith(".rodata") and out is r.get("home", out) and base == 0 and out["rela"](sec) and all(
             e["section"] == out["section"] for e in out["rela"](sec)):
@@ -238,7 +246,8 @@ def check_data(view, out, r, dest):
             lit = lit[:int(cst.group(1))]
         if ".str" in sec:
             lit = lit[:lit.index(0) + 1]
-        assert lit and view["va_bytes"](dest, len(lit)) == lit, ("literal differs", r)
+        if not (lit and view["va_bytes"](dest, len(lit)) == lit):
+            raise AssertionError(("literal differs", r))
         return "rodata-literal-equal:%d" % len(lit)
     if sec.startswith(".data.rel.ro"):
         size = len(out["tables"][sec]) - base
@@ -249,12 +258,15 @@ def check_data(view, out, r, dest):
         for off in range(0, size, 8):
             if off in fields:
                 want = view["relative"].get(dest + off)
-                assert want is not None and (want in view["fdes"] or view["section_of"](want) in (".data", ".bss")), (r, off)
+                if not (want is not None and (want in view["fdes"] or view["section_of"](want) in (".data", ".bss"))):
+                    raise AssertionError((r, off))
             else:
-                assert blob[off:off + 8] == tgt[off:off + 8], ("vtable word differs", r, off)
+                if not (blob[off:off + 8] == tgt[off:off + 8]):
+                    raise AssertionError(("vtable word differs", r, off))
         return "vtable-shape-equal:%d" % size
     if sec.startswith(".data"):
-        assert r["value"] == 0 and view["section_of"](dest) in (".data", ".bss"), r
+        if not (r["value"] == 0 and view["section_of"](dest) in (".data", ".bss")):
+            raise AssertionError(r)
         return "static-data:%s+0x%x" % (hex(dest), base)
     raise SystemExit("unclassified relocation %r" % (r,))
 
@@ -263,13 +275,17 @@ def check_jump_table(view, out, sec, r, dest):
     # Each probe entry is a PC32 relocation (label - entry) into the function own text, so the
     # label offset is addend - 4k. The target entry k holds label - table as a signed 32-bit value.
     entries = sorted(out["rela"](sec), key=lambda e: e["offset"])
-    assert [e["offset"] for e in entries] == [4 * k for k in range(len(entries))], r
-    assert len(out["tables"][sec]) == 4 * len(entries), r
+    if not ([e["offset"] for e in entries] == [4 * k for k in range(len(entries))]):
+        raise AssertionError(r)
+    if not (len(out["tables"][sec]) == 4 * len(entries)):
+        raise AssertionError(r)
     tgt = view["va_bytes"](dest, 4 * len(entries))
     for k, e in enumerate(entries):
-        assert e["type"] == 2, e
+        if not (e["type"] == 2):
+            raise AssertionError(e)
         label = e["value"] + e["addend"] - 4 * k
-        assert dest + struct.unpack_from("<i", tgt, 4 * k)[0] - r["fn_start"] == label, ("jump table entry", k)
+        if not (dest + struct.unpack_from("<i", tgt, 4 * k)[0] - r["fn_start"] == label):
+            raise AssertionError(("jump table entry", k))
     return "jump-table-equal:%d" % len(entries)
 
 
@@ -278,7 +294,8 @@ def check_field(view, out, r, dest):
         return check_call(view, r, dest)
     if r["type"] == 9:
         return check_got(view, r, dest)
-    assert r["type"] == 2, r
+    if not (r["type"] == 2):
+        raise AssertionError(r)
     return check_data(view, out, r, dest)
 
 
@@ -295,20 +312,25 @@ def compare(view, image, key, out, start, end, nrel):
                relocation_fields=len(rows), relocation_bytes=len(mask), non_relocation_differences=len(diff),
                first_difference=hex(start + diff[0]) if diff else None, unlinked_sha256=sha(body))
     if key == "control":
-        assert diff, "negative control unexpectedly matched"
+        if not (diff):
+            raise AssertionError("negative control unexpectedly matched")
         return rec
-    assert not diff and len(body) == len(target) and len(rows) == nrel, ("probe mismatch", hex(start), len(diff))
+    if not (not diff and len(body) == len(target) and len(rows) == nrel):
+        raise AssertionError(("probe mismatch", hex(start), len(diff)))
     binding, seen = dict(), dict()
     for r in rows:
-        assert r["addend"] in (-4, 20), r
+        if not (r["addend"] in (-4, 20)):
+            raise AssertionError(r)
         dest = start + r["offset"] + struct.unpack_from("<i", target, r["offset"])[0] - r["addend"]
         r["fn_start"] = start
         r["check"] = check_field(view, out, r, dest)
         ident = json.dumps(r["plain"] if r["type"] in (4, 9) else [r["symbol"], r["addend"]])
         if not r["check"].startswith("location-equal:"):
-            assert binding.setdefault(ident, dest) == dest, ("symbol binds two destinations", ident)
+            if not (binding.setdefault(ident, dest) == dest):
+                raise AssertionError(("symbol binds two destinations", ident))
         if r["type"] == 4:
-            assert seen.setdefault(dest, ident) == ident, ("two callees share a destination", ident)
+            if not (seen.setdefault(dest, ident) == ident):
+                raise AssertionError(("two callees share a destination", ident))
         r["destination"] = hex(dest)
     rec["distinct_call_targets"] = len(seen)
     rec["relocations"] = [dict(offset=r["offset"], type=r["type"], width=4, addend=r["addend"], symbol=stable(r["plain"]),
@@ -321,10 +343,12 @@ def main():
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
     image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-    assert sha(image) == SHA, "wrong target"
+    if not (sha(image) == SHA):
+        raise AssertionError("wrong target")
     view = target_view(image)
     for name, (start, end, _n, _p) in list(FUNCS.items()) + list(LTO_FUNCS.items()):
-        assert view["fdes"][start] == end, ("FDE extent", name)
+        if not (view["fdes"][start] == end):
+            raise AssertionError(("FDE extent", name))
     report = dict(sha256=SHA, rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
                   probe=dict(), control=dict())
     files = dict()
@@ -354,7 +378,8 @@ def main():
     for name, value in files.items():
         if args.write:
             (HERE / name).write_bytes(value)
-        assert (HERE / name).read_bytes() == value, name + " drift"
+        if not ((HERE / name).read_bytes() == value):
+            raise AssertionError(name + " drift")
     for key, name, p in [("probe", n, x) for n, x in report["probe"].items()] + [("lto", n, x) for n, x in report["lto"].items()]:
         print(key + " %s %s..%s: %d B, %d RELA fields (%d B), %d non-relocation differences, %d distinct call targets"
               % (name, p["start"], p["end"], p["bytes"], p["relocation_fields"], p["relocation_bytes"],
