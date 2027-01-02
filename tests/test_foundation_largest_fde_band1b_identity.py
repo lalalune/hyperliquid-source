@@ -237,7 +237,7 @@ class IdentityTest(unittest.TestCase):
 
     def test_saved_packet_strict(self):
         self.assertTrue(PACKET.is_dir(), "missing packet {}".format(PACKET))
-        names = sorted(p.name for p in PACKET.iterdir() if p.is_file())
+        names = sorted(p.name for p in sorted(PACKET.iterdir()) if p.is_file())
         self.assertEqual(names, ["MANIFEST.sha256", "README.md", "evidence.json"])
         manifest = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8")
         listed = []
