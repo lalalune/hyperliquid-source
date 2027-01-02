@@ -28,7 +28,7 @@ class CheckpointLifecycleTests(unittest.TestCase):
         return data
 
     def test_retained_evidence_and_independent_native_decode(self):
-        self.assertEqual(self.report, json.loads((subject.PACKET / 'records.json').read_text()))
+        self.assertEqual(self.report, json.loads((subject.PACKET / 'records.json').read_text(encoding='utf-8')))
         self.assertEqual(sum(o['bytes'] for o in self.report['owners']), 3664)
         self.assertEqual(sum(o['instructions'] for o in self.report['owners']), 792)
         with tempfile.TemporaryDirectory() as directory:
@@ -36,7 +36,7 @@ class CheckpointLifecycleTests(unittest.TestCase):
             subject.generate(subject.TARGET, output)
             for path in output.iterdir():
                 if path.name == 'native-tools.txt':
-                    self.assertRegex(path.read_text(), r'^GNU objdump .+ [0-9]')
+                    self.assertRegex(path.read_text(encoding='utf-8'), r'^GNU objdump .+ [0-9]')
                 else:
                     self.assertEqual(path.read_bytes(), (subject.PACKET / path.name).read_bytes(), path.name)
 
