@@ -28,7 +28,8 @@ PATHS = {ROOT: [(0x531bff0, 0x531c0a8, 0x531e200), (0x531bff0, 0x531c1c9, 0x531e
 
 def run(out):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     print("Linux AMD64 node #115", prior.SHA)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
@@ -53,53 +54,71 @@ def run(out):
                     defs[sym.name] = (path, obj, sym)
         fde = fdes[a]
         n = fde["end"]-a
-        assert fde["section"] == ".text" and fde["lsda"] is None
-        assert ledger[a] == fde["end"] == 0x54834c8
+        if not (fde["section"] == ".text" and fde["lsda"] is None):
+            raise AssertionError()
+        if not (ledger[a] == fde["end"] == 0x54834c8):
+            raise AssertionError()
         def insns_at(base):
             return {i.address: i for i in prior.insns(read(base, fdes[base]["end"]-base), base)}
         row = insns_at(ROOT)
-        assert fde["fde"] == 0xf835c8
+        if not (fde["fde"] == 0xf835c8):
+            raise AssertionError()
         outer = insns_at(0x531e200)
-        assert tuple(pc for pc, i in outer.items() if i.mnemonic == "call" and prior.target(i) == ROOT) == SITES
+        if not (tuple(pc for pc, i in outer.items() if i.mnemonic == "call" and prior.target(i) == ROOT) == SITES):
+            raise AssertionError()
         for site in (0x531e8a1, 0x531ea56):
-            assert outer[site].mnemonic == "add" and outer[site].op_str == "r12, 0x40"
-        assert row[0x54832ae].op_str == "byte ptr [rsi + 0x28], 0"
-        assert row[0x54832b4].op_str == "r8, [rsi + 0x29]"
-        assert prior.target(row[0x54832b8]) == 0x935ee7
-        assert read(0x5483295 + 3, 4) == b"user"
-        assert read(0x5483356 + 4, 2) + read(0x5483351 + 4, 1) == b"res"
+            if not (outer[site].mnemonic == "add" and outer[site].op_str == "r12, 0x40"):
+                raise AssertionError()
+        if not (row[0x54832ae].op_str == "byte ptr [rsi + 0x28], 0"):
+            raise AssertionError()
+        if not (row[0x54832b4].op_str == "r8, [rsi + 0x29]"):
+            raise AssertionError()
+        if not (prior.target(row[0x54832b8]) == 0x935ee7):
+            raise AssertionError()
+        if not (read(0x5483295 + 3, 4) == b"user"):
+            raise AssertionError()
+        if not (read(0x5483356 + 4, 2) + read(0x5483351 + 4, 1) == b"res"):
+            raise AssertionError()
         tag = "Buffered Serialize for Nested"
         key = "Nested$GT$9serialize"
         name, = [s for s in defs if key in s and defs[s][2]["st_size"] == n]
         path, obj, sym = defs[name]
         sec = obj.get_section(sym["st_shndx"])
         raw = sec.data()
-        assert sym["st_value"] == 0 and len(raw) == sym["st_size"] == n, (name, len(raw), n)
-        assert not obj.get_section_by_name(".gcc_except_table."+name)
+        if not (sym["st_value"] == 0 and len(raw) == sym["st_size"] == n):
+            raise AssertionError((name, len(raw), n))
+        if not (not obj.get_section_by_name(".gcc_except_table."+name)):
+            raise AssertionError()
         table = lsda = b""
         rel = obj.get_section_by_name(".rela"+sec.name)
         fields = []
         for r, dest in zip(rel.iter_relocations(), dests, strict=True):
             ref = obj.get_section(rel["sh_link"]).get_symbol(r["r_info_sym"])
             k, off = r["r_info_type"], r["r_offset"]
-            assert r["r_addend"] == -4 and raw[off:off+4] == bytes(4)
+            if not (r["r_addend"] == -4 and raw[off:off+4] == bytes(4)):
+                raise AssertionError()
             field = dict(offset=off, width=4, kind=k, addend=-4, destination=dest, symbol=ref.name)
             if dest in CALL:
                 if not ref.name:
                     field["symbol"] = obj.get_section(ref["st_shndx"]).name.removeprefix(".text.")
-                assert k == 4 and CALL[dest] in field["symbol"] and dest in fdes
-                assert bound.setdefault(dest, field["symbol"]) == field["symbol"]
+                if not (k == 4 and CALL[dest] in field["symbol"] and dest in fdes):
+                    raise AssertionError()
+                if not (bound.setdefault(dest, field["symbol"]) == field["symbol"]):
+                    raise AssertionError()
             else:
-                assert k == 2 and dest in DATA
+                if not (k == 2 and dest in DATA):
+                    raise AssertionError()
                 if ref.name:
                     _, owner, text_sym = defs[ref.name]
                     literal = owner.get_section(text_sym["st_shndx"]).data()
-                    assert text_sym["st_value"] == 0
+                    if not (text_sym["st_value"] == 0):
+                        raise AssertionError()
                 else:
                     literal_sec = obj.get_section(ref["st_shndx"])
                     field["symbol"] = literal_sec.name
                     literal = literal_sec.data()
-                assert literal == read(dest, len(DATA[dest])) == DATA[dest]
+                if not (literal == read(dest, len(DATA[dest])) == DATA[dest]):
+                    raise AssertionError()
                 field["literal"] = literal.decode()
             fields.append(field)
         native = read(a, n)
@@ -108,19 +127,23 @@ def run(out):
         for r in fields:
             off = r["offset"]
             struct.pack_into("<i", placed, off, r["destination"]-4-a-off)
-        assert placed == native
+        if not (placed == native):
+            raise AssertionError()
         print(hex(a), n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"], "fixed")
         item = dict(start=a, end=a+n, fde=fde["fde"], lsda=fde["lsda"], lsda_hex=table.hex(),
                     symbol=name, relocations=fields,
                     source_body_sha256=sha(raw), target_body_sha256=sha(native), comparison=metrics)
         cfi = targets[a, a+n]
         local_frames = frames(path, {(0, n)})
-        assert len(cfi) > 1 and local_frames and all(rows_ == cfi for _, rows_ in local_frames)
+        if not (len(cfi) > 1 and local_frames and all(rows_ == cfi for _, rows_ in local_frames)):
+            raise AssertionError()
         print(tag, len(cfi)-1, "equal CFI rows")
         for parent, site, target in PATHS[a]:
             ins, = [i for i in prior.insns(read(parent, fdes[parent]["end"]-parent), parent) if i.address == site]
-            assert ins.mnemonic == "call"
-            assert prior.target(ins) == target
+            if not (ins.mnemonic == "call"):
+                raise AssertionError()
+            if not (prior.target(ins) == target):
+                raise AssertionError()
         for i in range(n+len(table)+1):
             bad, broken = bytearray(native), bytearray(lsda)
             if i == n+len(table):
@@ -132,7 +155,8 @@ def run(out):
             try:
                 check(a, raw, fields, table, bad, broken)
             except AssertionError as e:
-                assert str(e) in ("instruction", "destination", "extent", "exception table")
+                if not (str(e) in ("instruction", "destination", "extent", "exception table")):
+                    raise AssertionError()
                 rejected += 1
             else:
                 raise AssertionError("accepted corruption")
@@ -140,7 +164,8 @@ def run(out):
         rows.append(item)
         blob += raw
         helpers[directory] = {}
-        assert len(set(bound.values())) == len(bound)
+        if not (len(set(bound.values())) == len(bound)):
+            raise AssertionError()
         for dest, symbol in bound.items():
             _, obj, sym = defs[symbol]
             sec = obj.get_section(sym["st_shndx"])
@@ -150,7 +175,8 @@ def run(out):
             if len(x) == len(y):
                 fields = []
                 for q in obj.get_section_by_name(".rela"+sec.name).iter_relocations():
-                    assert q["r_info_type"] in (2, 4, 9)
+                    if not (q["r_info_type"] in (2, 4, 9)):
+                        raise AssertionError()
                     fields.append(q["r_offset"])
                 mask = {o+i for o in fields for i in range(4)}
                 h.update(offsets=fields, differences=[i for i in range(len(x)) if i not in mask and x[i]!=y[i]])
@@ -162,14 +188,16 @@ def run(out):
 
 def main():
     mode, out = sys.argv[1:]
-    assert mode in ("--record", "--register", "--check")
+    if not (mode in ("--record", "--register", "--check")):
+        raise AssertionError()
     raw, doc = run(Path(out))
     record = (json.dumps(doc, indent=2)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
         return
-    assert BIN.read_bytes() == raw and stable_names(DOC.read_bytes()) == stable_names(record)
+    if not (BIN.read_bytes() == raw and stable_names(DOC.read_bytes()) == stable_names(record)):
+        raise AssertionError()
     record = DOC.read_bytes()
     pins = {str(DOC): sha(record), str(BIN): sha(raw)}
     reg = load()
@@ -186,12 +214,14 @@ def main():
                  boundary_basis="Complete #115 FDE, five calls in the ABCI row writer, two immediate keys, Address literal, decoded CFI and no LSDA, equal-size compiler symbol",
                  relocations=dict(path=str(DOC), pointer=["records", i, "relocations"]))
         hits = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] < end and a < v["end"]]
-        assert hits == [w] or (mode == "--register" and not hits)
+        if not (hits == [w] or (mode == "--register" and not hits)):
+            raise AssertionError()
         windows.append(w)
     if mode == "--register":
         upsert_windows(windows, shard="research/byte-windows/fp-abci.json", evidence=pins)
     else:
-        assert pins.items() <= reg["evidence_sha256"].items()
+        if not (pins.items() <= reg["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
