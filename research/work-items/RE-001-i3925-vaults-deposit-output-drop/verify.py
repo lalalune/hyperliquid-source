@@ -70,12 +70,15 @@ def jump_table_labels(obj, sym):
     sh, names, syms, rela = parse(obj)
     fsec = next(shndx for name, shndx, value in syms if name == sym)
     refs = [(off, si, addend) for off, kind, si, addend in rela[fsec] if names[syms[si][1]].startswith(".rodata")]
-    assert len(refs) == 1, refs
+    if not (len(refs) == 1):
+        raise AssertionError(refs)
     off, si, addend = refs[0]
     tsec, tbase = syms[si][1], syms[si][2] + addend + 4
     rows = sorted((o, k, s, a) for o, k, s, a in rela[tsec] if tbase <= o < tbase + 4 * TABLE_ENTRIES)
-    assert len(rows) == TABLE_ENTRIES and all(k == 2 and syms[s][1] == fsec for o, k, s, a in rows), rows
-    assert all(obj[sh[tsec][4] + o:sh[tsec][4] + o + 4] == bytes(4) for o, k, s, a in rows)
+    if not (len(rows) == TABLE_ENTRIES and all(k == 2 and syms[s][1] == fsec for o, k, s, a in rows)):
+        raise AssertionError(rows)
+    if not (all(obj[sh[tsec][4] + o:sh[tsec][4] + o + 4] == bytes(4) for o, k, s, a in rows)):
+        raise AssertionError()
     return off, [syms[s][2] + a - (o - tbase) for o, k, s, a in rows]
 
 
@@ -124,7 +127,8 @@ def build():
 
 def pick(funcs, part, size):
     hits = [(s, b, r) for s, (b, r) in funcs.items() if part in s and len(b) == size]
-    assert len(hits) == 1, (part, size, [(s, len(b)) for s, (b, r) in funcs.items() if part in s])
+    if not (len(hits) == 1):
+        raise AssertionError((part, size, [(s, len(b)) for s, (b, r) in funcs.items() if part in s]))
     return hits[0]
 
 
@@ -133,14 +137,18 @@ def check_body(data, body, relocs, labels):
     plain = [dict(r, rodata_bytes=None) for r in relocs]
     res, dests, rod, neg = V.check(data, START, body, plain)
     table_off = [r["offset"] for r in relocs if r["rodata_bytes"] is not None]
-    assert len(table_off) == 1
+    if not (len(table_off) == 1):
+        raise AssertionError()
     for r, d in zip(relocs, dests):
         if r["offset"] in table_off:
-            assert d == JUMP_TABLE, hex(d)
+            if not (d == JUMP_TABLE):
+                raise AssertionError(hex(d))
         else:
-            assert "_rjem_sdallocx" in r["symbol"] and d == SDALLOCX_GOT, (r["symbol"], hex(d))
+            if not ("_rjem_sdallocx" in r["symbol"] and d == SDALLOCX_GOT):
+                raise AssertionError((r["symbol"], hex(d)))
     tgt = target_jump_table(data)
-    assert tgt == labels, (tgt, labels)
+    if not (tgt == labels):
+        raise AssertionError((tgt, labels))
     return res, dests, neg
 
 
@@ -171,10 +179,13 @@ def main():
             csym, cbody, crel = pick(funcs, cpart, csize)
             cres = V.check(data, cstart, cbody, crel)[0]
             print("control", hex(cstart), csize, "B", csym[-60:], "relocation_qualified", cres["relocation_qualified"])
-            assert cres["relocation_qualified"]
+            if not (cres["relocation_qualified"]):
+                raise AssertionError()
         sym, body, relocs = pick(funcs, DROP_SYM, SIZE)
-        assert table is not None
-        assert table[0] == [r["offset"] for r in relocs if r["rodata_bytes"] is not None][0]
+        if not (table is not None):
+            raise AssertionError()
+        if not (table[0] == [r["offset"] for r in relocs if r["rodata_bytes"] is not None][0]):
+            raise AssertionError()
         built = (sym, body, relocs, table[1])
         print("rebuilt", sym, len(body), "B,", len(relocs), "relocations, jump table", len(table[1]), "entries")
     if args.write:
@@ -186,13 +197,18 @@ def main():
     blob = (HERE / "bodies.bin").read_bytes()
     rec, = doc["records"]
     body = blob[rec["body_offset"]:rec["body_offset"] + rec["size"]]
-    assert V.sha(body) == rec["body_sha256"] == rec["source_body_sha256"]
+    if not (V.sha(body) == rec["body_sha256"] == rec["source_body_sha256"]):
+        raise AssertionError()
     if built:
-        assert body == built[1] and rec["relocations"] == built[2], "rebuild differs from committed body"
-        assert rec["jump_table"]["label_offsets"] == built[3], "rebuild jump table differs"
-    assert record(data, rec["symbol"], body, rec["relocations"], rec["jump_table"]["label_offsets"]) == rec
+        if not (body == built[1] and rec["relocations"] == built[2]):
+            raise AssertionError("rebuild differs from committed body")
+        if not (rec["jump_table"]["label_offsets"] == built[3]):
+            raise AssertionError("rebuild jump table differs")
+    if not (record(data, rec["symbol"], body, rec["relocations"], rec["jump_table"]["label_offsets"]) == rec):
+        raise AssertionError()
     hits = rec["masked_occurrences_in_text"]
-    assert hits == sorted(hex(h) for h in OTHER_COPIES + [START]), hits
+    if not (hits == sorted(hex(h) for h in OTHER_COPIES + [START])):
+        raise AssertionError(hits)
     print(rec["start_va"], rec["size"], "B", dict((k, rec["comparison"][k]) for k in ("raw_equal_bytes",
           "relocation_bytes", "raw_equal", "relocation_qualified")), "relocs", len(rec["relocations"]))
     print("   negative controls", rec["negative_controls"])
