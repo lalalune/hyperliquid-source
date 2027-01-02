@@ -17,7 +17,7 @@ class MedianStreamTrackerJson(Packet, unittest.TestCase):
         for line in (self.packet / 'MANIFEST.sha256').read_text().splitlines():
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((self.packet / rel).read_bytes()).hexdigest(), digest, rel)
-        for path in (self.packet / 'src').glob('*.rs'):
+        for path in sorted((self.packet / 'src').glob('*.rs')):
             self.assertIsNone(re.search(r'\b(global_asm|asm|include_bytes|naked)\b', path.read_text()), path.name)
 
     def test_first_party_rows_name_their_record(self):
