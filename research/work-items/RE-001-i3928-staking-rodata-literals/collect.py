@@ -28,6 +28,8 @@ BUILDS = json.loads((CAPTURE / "builds.json").read_text())
 def main():
     tree, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
     only = set(sys.argv[3:])
+    if not only <= set(BUILDS):
+        raise ValueError('unknown packet: ' + ', '.join(sorted(only - set(BUILDS))))
     out.mkdir(parents=True, exist_ok=True)
     table = out / "builds.tsv"
     rows = dict(line.split("\t", 1) for line in table.read_text().splitlines()) if table.exists() else {}
