@@ -9,6 +9,13 @@ import capstone as cs
 import elftools
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path(__file__).resolve().parents[3]
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 raw = (ROOT / "artifacts/node/115/hl-node").read_bytes()
@@ -104,7 +111,7 @@ for pc, op in zip([x for x in join if 0x5646cb3 <= x < 0x5646ce3], [
     "movups xmmword ptr [r13 + 0x31], xmm1"], strict=True):
     check(join, pc, op)
 check(join, 0x5646df6, "ret")
-assert all(0x5646de2 in p for p in paths(join, 0x5646ce3, {0x5646df6}))
+assert _strict_all(0x5646de2 in p for p in paths(join, 0x5646ce3, {0x5646df6}))
 check(poll, 0x2ad9fa6, "lea r12, [rsp + 0x220]")
 check(poll, 0x2ad9fc3, "mov rdi, r12")
 xref(0x2ad9fcc, "call", 0x64e7388)
@@ -172,7 +179,7 @@ def transfer(ins, path):
                 v = ([0]*n + load(dst))[:dst.size] if op == "shl" else load(dst)[n:] + [0]*n
             elif op == "or":
                 old = load(dst)
-                assert all(x == 0 or y == 0 for x, y in zip(old, v))
+                assert _strict_all(x == 0 or y == 0 for x, y in zip(old, v))
                 v = [x or y for x, y in zip(old, v)]
             elif op == "movzx":
                 v += [0]*(dst.size - src.size)
