@@ -142,7 +142,7 @@ def read_object(path):
 
 def build(target, units):
     # Objects left by another source version would be searched too and count as matches.
-    require(not target.exists() or not any(target.iterdir()), f'{target} must be a new or empty directory')
+    require(not target.exists() or not any(sorted(target.iterdir())), f'{target} must be a new or empty directory')
     environment = dict(os.environ, RUSTFLAGS='-C save-temps', CARGO_TARGET_DIR=str(target.resolve()),
                        CARGO_PROFILE_RELEASE_CODEGEN_UNITS=str(units))
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', TRIPLE,
