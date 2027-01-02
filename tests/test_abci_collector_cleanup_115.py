@@ -33,7 +33,7 @@ class Cleanup(unittest.TestCase):
         row, = [r for r in prior["records"] if r["start"] == v.CLEANUP]
         at = row["source_offset"]
         self.assertEqual(v.raw(self.three["helpers"][self.symbol]),
-                         bytes.fromhex((folder / "rebuilt.hex").read_text())[at:at+253])
+                         bytes.fromhex((folder / "rebuilt.hex").read_text(encoding='utf-8'))[at:at+253])
 
     def test_other_codegen_unit_partition(self):
         other = self.four["helpers"][self.symbol]
