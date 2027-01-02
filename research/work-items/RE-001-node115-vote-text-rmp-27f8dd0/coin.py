@@ -36,17 +36,23 @@ def compare(root, t, frames, decoder):
     sibling, other, twin = visitor('3Key', '4Text')
     code = sec.data()
     size = frames[START]['end']-START
-    assert size == len(code) == 680 and twin.data() == code and other.name != sym.name
+    if not (size == len(code) == 680 and twin.data() == code and other.name != sym.name):
+        raise AssertionError()
     target, alt = t.read(START, size), t.read(m.RMP, size)
-    assert frames[m.RMP]['end'] == m.RMP+size and alt != target
+    if not (frames[m.RMP]['end'] == m.RMP+size and alt != target):
+        raise AssertionError()
     plain = visitor('3Key', 'String')[2].data()
     opt = visitor('3Key', '6Option')[2].data()
-    assert len(opt) == 685
-    assert [i for i, (x, y) in enumerate(zip(plain, code, strict=True)) if x != y] == [0x1c2]
-    assert code[0x1c2] == 0x7e and plain[0x1c2] == 0x74
+    if not (len(opt) == 685):
+        raise AssertionError()
+    if not ([i for i, (x, y) in enumerate(zip(plain, code, strict=True)) if x != y] == [0x1c2]):
+        raise AssertionError()
+    if not (code[0x1c2] == 0x7e and plain[0x1c2] == 0x74):
+        raise AssertionError()
     print('plain JE vs JLE at', hex(START+0x1c2), m.sha(plain), 'Option', len(opt), m.sha(opt))
     offsets = m.operands(decoder, code, START)
-    assert offsets == m.operands(decoder, target, START)
+    if not (offsets == m.operands(decoder, target, START)):
+        raise AssertionError()
     fields, names, helpers = [], [], {}
 
     def refs(o, section):
@@ -60,46 +66,63 @@ def compare(root, t, frames, decoder):
                                                   refs(obj, sec), refs(sibling, twin), strict=True):
         r, ref, name = local
         for entry in (r, old[0]):
-            assert (entry['r_offset'], entry['r_info_type'], entry['r_addend']) == (off, kind, -4)
-        assert role in name and role in old[2]
+            if not ((entry['r_offset'], entry['r_info_type'], entry['r_addend']) == (off, kind, -4)):
+                raise AssertionError()
+        if not (role in name and role in old[2]):
+            raise AssertionError()
         names.append(name)
         sibling_names.append(old[2])
         fields.append(dict(offset=off, kind=kind, width=4, addend=-4))
         addr = m.SLOTS.get(slot, slot)
         print(hex(off), kind, role, hex(slot), hex(addr))
         if role == 'rodata':
-            assert obj.get_section(ref['st_shndx']).data() == t.read(slot, 13) == b'duplicate key'
+            if not (obj.get_section(ref['st_shndx']).data() == t.read(slot, 13) == b'duplicate key'):
+                raise AssertionError()
         if role in ('next_element_seed', 'custom'):
-            assert 'rmp_serde' in name
+            if not ('rmp_serde' in name):
+                raise AssertionError()
         if role in ('grow_one', 'from_unique_rows', 'next_element_seed'):
-            assert '4Coin' in name and '3Key' in old[2] and '4Text' in name
+            if not ('4Coin' in name and '3Key' in old[2] and '4Text' in name):
+                raise AssertionError()
         if role.startswith('drop'):
-            assert '3Key' in name and '4Text' in name
+            if not ('3Key' in name and '4Text' in name):
+                raise AssertionError()
         if role in ('grow_one', 'from_unique_rows', 'next_element_seed', 'custom') or role.startswith('drop'):
             if role not in helpers:
                 helpers[role] = m.helper(build, name.removeprefix('.text.'), addr, t.read, frames, obj, ref)
-    assert [i for i, x in enumerate(names) if x != sibling_names[i]] == [2, 3, 6]
-    assert names[10] == names[12]
+    if not ([i for i, x in enumerate(names) if x != sibling_names[i]] == [2, 3, 6]):
+        raise AssertionError()
+    if not (names[10] == names[12]):
+        raise AssertionError()
     for role in ('grow_one', 'custom', 'drop_in_placeI'):
-        assert not helpers[role]['diff']
-    assert m.prior.equal(START, target, code, fields, DEST)
-    assert m.prior.equal(m.RMP, alt, code, fields, SIBLING)
-    assert not m.prior.equal(START, target, code, fields, SIBLING)
-    assert not m.prior.equal(m.RMP, alt, code, fields, DEST)
+        if not (not helpers[role]['diff']):
+            raise AssertionError()
+    if not (m.prior.equal(START, target, code, fields, DEST)):
+        raise AssertionError()
+    if not (m.prior.equal(m.RMP, alt, code, fields, SIBLING)):
+        raise AssertionError()
+    if not (not m.prior.equal(START, target, code, fields, SIBLING)):
+        raise AssertionError()
+    if not (not m.prior.equal(m.RMP, alt, code, fields, DEST)):
+        raise AssertionError()
     for i in (2, 3, 6):
         changed = DEST.copy()
         changed[i] = SIBLING[i]
-        assert not m.prior.equal(START, target, code, fields, changed)
+        if not (not m.prior.equal(START, target, code, fields, changed)):
+            raise AssertionError()
     for bad in (target[:-1], target+b'\0', t.read(START-1, size), t.read(START+1, size), alt):
-        assert not m.prior.equal(START, bad, code, fields, DEST)
+        if not (not m.prior.equal(START, bad, code, fields, DEST)):
+            raise AssertionError()
     for i in range(size):
         bad = bytearray(target)
         bad[i] ^= 1
-        assert not m.prior.equal(START, bad, code, fields, DEST)
+        if not (not m.prior.equal(START, bad, code, fields, DEST)):
+            raise AssertionError()
     print('rejected shifts, extent changes, 680 low-bit changes and binding swaps at 2, 3, 6')
     unwind = m.unwind(obj, sym, frames[START], t.read)
     result = census.byte_progress.compare(code, target, fields)
-    assert result['relocation_qualified']
+    if not (result['relocation_qualified']):
+        raise AssertionError()
     print(hex(START), size, result['raw_equal_bytes'], result['equal_non_relocation_bytes'])
     symbol, = census.demangle([sym.name])
     return code, dict(start=START, end=START+size, offset=0, component='foundation', dependency=None,
@@ -109,39 +132,49 @@ def compare(root, t, frames, decoder):
 
 
 def main():
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     parser = argparse.ArgumentParser()
     parser.add_argument('root', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     t = census.Target()
-    assert m.sha(t.raw) == m.SHA == census.SHA
+    if not (m.sha(t.raw) == m.SHA == census.SHA):
+        raise AssertionError()
     print('node115', m.SHA)
     frames = {f['start']: f for f in eh_frame_records(t.raw)[1]}
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     decoder.detail = True
     m.dispatch(decoder, t.read, frames)
     for slot, addr in m.SLOTS.items():
-        assert t.rel[slot] == addr
+        if not (t.rel[slot] == addr):
+            raise AssertionError()
     for pc, dst in [(0x21e9b75, 0x2121af0), (0x21e9c73, 0x200cd60), (0x2dad036, 0x23b07e0)]:
-        assert t.read(pc, 1) == b'\xe8' and m.rel(t.read(pc, 5), 1, pc)+4 == dst
+        if not (t.read(pc, 1) == b'\xe8' and m.rel(t.read(pc, 5), 1, pc)+4 == dst):
+            raise AssertionError()
         print(hex(pc), 'calls', hex(dst))
     elf = m.ELFFile(m.io.BytesIO(t.raw))
     slot = m.rel(t.read(m.RESUME, 6), 2, m.RESUME)+4
-    assert t.read(m.RESUME, 2) == b'\xff\x25' and slot == 0x64ee178
+    if not (t.read(m.RESUME, 2) == b'\xff\x25' and slot == 0x64ee178):
+        raise AssertionError()
     r, = [r for r in elf.get_section_by_name('.rela.plt').iter_relocations() if r['r_offset'] == slot]
-    assert r['r_info_type'] == 7 and not r['r_addend']
-    assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
+    if not (r['r_info_type'] == 7 and not r['r_addend']):
+        raise AssertionError()
+    if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'):
+        raise AssertionError()
     a, b = args.root / '2', args.root / '3'
-    assert not a.samefile(b)
+    if not (not a.samefile(b)):
+        raise AssertionError()
     code, w = compare(a, t, frames, decoder)
-    assert (code, w) == compare(b, t, frames, decoder)
+    if not ((code, w) == compare(b, t, frames, decoder)):
+        raise AssertionError()
     doc = dict(target_sha256=m.SHA, windows_total=1, bytes_total=len(code),
                raw_equal_bytes=w['raw_equal_bytes'], windows=[w])
     for name, data in [('bodies.bin', code), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes() == data
+        if not ((HERE / name).read_bytes() == data):
+            raise AssertionError()
         print(name, m.sha(data))
     census.HERE = HERE
     census.verify()
