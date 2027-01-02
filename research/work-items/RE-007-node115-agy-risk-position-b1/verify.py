@@ -174,7 +174,7 @@ def build_once(target_dir: Path):
     for spec in SPECS:
         bkey = (spec['bin'], tuple(spec["extra_rustc"]))
         if bkey not in built_bins:
-            for stale in glob.glob(str(target_dir / "release" / "deps" / f"{spec['bin']}*")):
+            for stale in sorted(glob.glob(str(target_dir / "release" / "deps" / f"{spec['bin']}*"))):
                 Path(stale).unlink(missing_ok=True)
             cmd = [
                 "cargo",
