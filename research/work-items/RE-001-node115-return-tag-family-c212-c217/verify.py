@@ -25,28 +25,41 @@ def rows():
 
 def main():
     data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-    assert hashlib.sha256(data).hexdigest() == TARGET
+    if not (hashlib.sha256(data).hexdigest() == TARGET):
+        raise AssertionError()
     sections, header = unwind_index(data)
     _, fdes = eh_frame_records(data, sections)
     by_extent = {(r["start"], r["end"]): r for r in fdes}
     by_header = {r["start"]: r["fde"] for r in header}
     dis = rows()
-    assert len(RECORDS) == 6
+    if not (len(RECORDS) == 6):
+        raise AssertionError()
     for record in RECORDS:
         start, end, fde = (int(record[key], 16) for key in ("start", "end", "fde"))
-        assert by_extent.get((start, end), {}).get("fde") == fde
-        assert by_header.get(start) == fde
-        assert dis.get(start) == bytes.fromhex("53")
-        assert dis.get(start + 1) == bytes.fromhex("4883ec50")
-        assert dis.get(end - 1) == bytes.fromhex("c3")
+        if not (by_extent.get((start, end), {}).get("fde") == fde):
+            raise AssertionError()
+        if not (by_header.get(start) == fde):
+            raise AssertionError()
+        if not (dis.get(start) == bytes.fromhex("53")):
+            raise AssertionError()
+        if not (dis.get(start + 1) == bytes.fromhex("4883ec50")):
+            raise AssertionError()
+        if not (dis.get(end - 1) == bytes.fromhex("c3")):
+            raise AssertionError()
         calls = [a for a, v in dis.items() if start <= a < end and v[:1] == b"\xe8"]
-        assert len(calls) == 1
+        if not (len(calls) == 1):
+            raise AssertionError()
         call = calls[0]
-        assert call + 5 + int.from_bytes(dis[call][1:5], "little", signed=True) == int(record["call_target"], 16)
-    assert dis.get(0x4D48CF0) == bytes.fromhex("c7432400000000")
-    assert dis.get(0x4D48A3F) == b"\xcc"
-    assert dis.get(0x4D48D00) == b"\xcc"
-    assert (0x4D48A3F, 0x4D48AA9) not in by_extent
+        if not (call + 5 + int.from_bytes(dis[call][1:5], "little", signed=True) == int(record["call_target"], 16)):
+            raise AssertionError()
+    if not (dis.get(0x4D48CF0) == bytes.fromhex("c7432400000000")):
+        raise AssertionError()
+    if not (dis.get(0x4D48A3F) == b"\xcc"):
+        raise AssertionError()
+    if not (dis.get(0x4D48D00) == b"\xcc"):
+        raise AssertionError()
+    if not ((0x4D48A3F, 0x4D48AA9) not in by_extent):
+        raise AssertionError()
     print("verified 6 node115 sibling FDEs, call targets, terminal forms, and boundaries")
 
 if __name__ == "__main__":
