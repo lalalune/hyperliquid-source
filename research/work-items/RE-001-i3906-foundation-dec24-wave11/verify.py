@@ -350,6 +350,7 @@ def destination(target, start, row):
 def masked(body, rows):
     out = bytearray(body)
     for row in rows:
+        need(0 <= row['offset'] and row['offset'] + 4 <= len(body), 'mask offset outside body')
         out[row['offset']:row['offset'] + 4] = bytes(4)
     return bytes(out)
 
