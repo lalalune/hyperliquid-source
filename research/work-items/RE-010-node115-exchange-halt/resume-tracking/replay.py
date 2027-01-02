@@ -55,7 +55,7 @@ def body(a):
 
 def section(token):
     found = []
-    for obj in (root/"target/release/deps").glob("*coll_lib-*.o"):
+    for obj in sorted((root/"target/release/deps").glob("*coll_lib-*.o")):
         for line in run("objdump", "-h", obj).splitlines():
             if token in line and ".text." in line:
                 fields = line.split()
