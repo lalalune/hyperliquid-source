@@ -232,4 +232,4 @@ with TemporaryDirectory() as tmp:
         assert placed==native(a,20) and lib["apply"](a,raw,fields,[0x64df728])!=placed
         print(json.dumps(dict(start=hex(a),size=20,target_sha256=sha(image),offset=0,label="String display via pad",
             source_sha256=sha(probe.encode()),dependency="alloc/core",compiler_hex=raw.hex(),placed_hex=placed.hex(),
-            before_equal=sum(x==y for x,y in zip(raw,placed)),raw_equal=20,masks=[],fields=fields)))
+            before_equal=sum(x==y for x,y in zip(raw,placed)),raw_equal=20,masks=[],fields=fields), sort_keys=True))
