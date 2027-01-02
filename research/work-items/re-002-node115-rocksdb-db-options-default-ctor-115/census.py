@@ -123,7 +123,7 @@ def validate(text_va, text, fdes, starts, site, kind, target):
                 return insn
 
             if kind == "lea" and insn.mnemonic == "lea":
-                return insn
+                return insn if f"0x{target:x}" in insn.op_str.lower() else None
 
             return None
         if insn.address > site:
