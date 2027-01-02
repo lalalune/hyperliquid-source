@@ -14,6 +14,15 @@ sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
+def _strict_object_pairs_271_0239(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 
 def fail(message: str) -> None:
     raise ValueError(message)
@@ -84,7 +93,7 @@ def verify_bytes(data: bytes, records: dict) -> dict:
 def main() -> int:
     target = ROOT / "artifacts/node/115/hl-node"
     records_path = Path(__file__).with_name("records.json")
-    result = verify_bytes(target.read_bytes(), json.loads(records_path.read_text()))
+    result = verify_bytes(target.read_bytes(), json.loads(records_path.read_text(), object_pairs_hook=_strict_object_pairs_271_0239))
     print(json.dumps(result, indent=2))
     return 0
 
