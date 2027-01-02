@@ -132,7 +132,7 @@ def main():
             raw = read(ptr, n)
             if not raw:
                 continue
-            t = raw.decode('utf-8', 'replace')
+            t = raw.decode('utf-8')
             mm = COUNTED.fullmatch(t)
             if mm:
                 named.add(mm[1])
