@@ -14,7 +14,8 @@ print(*buf.getvalue().splitlines()[-5:], sep="\n")
 a = old["probes"]
 base, image = a["base"], a["image"]
 for slot, target in [(b.SLOT_LOOP,b.LOOP),(b.SLOT_CALLEE,b.CALLEE)]:
-    assert base["rel"][slot][:2] == (8,target)
+    if not (base["rel"][slot][:2] == (8,target)):
+        raise AssertionError()
     print(hex(slot),base["rel"][slot])
 for start in [v.FEE,b.LOOP,b.CALLEE]:
     base["window"](*image.exact_fde(start),*image.exact_fde(start))
@@ -26,7 +27,8 @@ class Nonempty(old["Whole"]):
         if machine.regs[v.RSI] == v.LOC_TOTAL:
             # The row and final signed check share one source location.
             site = 0x44a9771 if v.MAP2 in machine.seen else 0x448b959
-            assert site in machine.seen
+            if not (site in machine.seen):
+                raise AssertionError()
             self.log[-1] = ("overflow", site)
 
     def fresh(self, case):
@@ -57,7 +59,8 @@ outer_step = m.step
 
 def step(row):
     if row.va == 0x448b81c:
-        assert row.op == "imul2" and row.next == 0x448b821
+        if not (row.op == "imul2" and row.next == 0x448b821):
+            raise AssertionError()
         return b.Machine.step(m,row)
     return outer_step(row)
 
@@ -84,19 +87,25 @@ for i in range(512):
         if out[0]=="ret":
             result = str(v.signed(out[1]))
         else:
-            assert out == ("panic","bounds") and log[-1] == ("bounds",3,3)
+            if not (out == ("panic","bounds") and log[-1] == ("bounds",3,3)):
+                raise AssertionError()
             result = "bounds3"
     except b.Panicked as exc:
-        assert str(exc) == "unwrap"
+        if not (str(exc) == "unwrap"):
+            raise AssertionError()
         result, log = "unwrap", h.log
     except v.Halt as exc:
-        assert str(exc) in ("division by zero at 0x448b85a","division by zero at 0x448b884"), exc
+        if not (str(exc) in ("division by zero at 0x448b85a","division by zero at 0x448b884")):
+            raise AssertionError(exc)
         result, log = "division", h.log
     success = result not in ("unwrap","division","bounds3")
-    assert {b.LOOP,b.CALLEE,0x448b847} <= set(m.seen)
-    assert (v.MAP2 in m.seen) == (v.EXTRA in m.seen) == success
+    if not ({b.LOOP,b.CALLEE,0x448b847} <= set(m.seen)):
+        raise AssertionError()
+    if not ((v.MAP2 in m.seen) == (v.EXTRA in m.seen) == success):
+        raise AssertionError()
     init = [e for e in log if e[0] in ("init","once")]
-    assert init == [("init",v.FLAG1)] + ([("init",v.FLAG2),("once",)] if success else [])
+    if not (init == [("init",v.FLAG1)] + ([("init",v.FLAG2),("once",)] if success else [])):
+        raise AssertionError()
     labels = {b.LOC_SIGNED:"S",b.LOC_UNSIGNED:"U",0x448b959:"R",v.LOC_SUM:"H",0x44a9771:"T"}
     events = "-"+"".join(labels[e[1]] for e in log if e[0]=="overflow")
     fields = [start,held,x,y,h.value,*h.row[:4],h.k]
@@ -107,7 +116,8 @@ for i in range(512):
         print(i,fields,expected[-1],log)
     counts[group] += 1
 print(sorted(counts.items()))
-assert v.LOC_TOTAL == b.LOC_CALLEE
+if not (v.LOC_TOTAL == b.LOC_CALLEE):
+    raise AssertionError()
 print("shared location", hex(v.LOC_TOTAL), "rows with row diagnostic", sum("R" in x for x in expected))
 for level in (0,3):
     a["build"](here/"probe.rs",inputs,expected,level)
