@@ -164,6 +164,8 @@ def helper(t, obj, f, dst):
 
 
 def destinations(a, body, rel):
+    offsets = [x for x, _, _, _ in rel]
+    assert len(set(offsets)) == len(offsets), 'duplicate relocation offset'
     return [a+x+4+i32(body, x) for x, _, _, _ in rel]
 
 
