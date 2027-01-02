@@ -69,7 +69,7 @@ def check_guard(deps, refs):
     stage = one({sym for sym, kind, _ in refs.values() if '..Stage$' in sym and kind == 4})
     require('..Guard$' in guard and 'async_reader..block$' in stage, 'task symbols')
     found = {}
-    for path in deps.glob('block_join-*.block_join.*.rcgu.o'):
+    for path in sorted(deps.glob('block_join-*.block_join.*.rcgu.o')):
         with path.open('rb') as fp:
             obj = ELFFile(fp)
             syms = obj.get_section_by_name('.symtab')
