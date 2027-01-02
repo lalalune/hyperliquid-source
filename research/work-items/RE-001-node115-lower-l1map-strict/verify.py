@@ -44,8 +44,12 @@ for b in bodies:
 
 
 def resolve(start, data, b):
-    return {r["kind"]: start + r["offset"] + struct.unpack_from("<i", data, r["offset"])[0] - r["addend"]
-            for r in b["relocations"]}
+    out = {}
+    for r in b["relocations"]:
+        if r["kind"] in out:
+            raise ValueError("duplicate relocation kind")
+        out[r["kind"]] = start + r["offset"] + struct.unpack_from("<i", data, r["offset"])[0] - r["addend"]
+    return out
 
 
 def match(start, end):
