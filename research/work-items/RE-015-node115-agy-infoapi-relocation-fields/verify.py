@@ -27,6 +27,14 @@ from pathlib import Path
 import struct
 import sys
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -131,7 +139,7 @@ def load_relocations(entry: dict) -> list:
     ref = entry["relocations"]
     p = ref["path"]
     if p not in _JSON_CACHE:
-        _JSON_CACHE[p] = json.loads((ROOT / p).read_text())
+        _JSON_CACHE[p] = json.loads((ROOT / p).read_text(), object_pairs_hook=_strict_object_pairs_268_0134)
     cur = _JSON_CACHE[p]
     for key in ref["pointer"]:
         cur = cur[key]
@@ -187,7 +195,7 @@ def validate_operand_and_dest(img: NodeImage, start: int, sb: bytes, tb: bytes, 
 
 
 def build_all(img: NodeImage) -> tuple:
-    pre = json.loads((HERE / "pre_promotion.json").read_text())
+    pre = json.loads((HERE / "pre_promotion.json").read_text(), object_pairs_hook=_strict_object_pairs_268_0134)
     check(pre["target_sha256"] == TARGET_SHA256, "pre_promotion target_sha256 mismatch")
     blob = bytearray()
     records = []
@@ -335,7 +343,7 @@ def main() -> int:
 
     if args.check or args.self_test:
         comm_blob = (HERE / "placed.bin").read_bytes()
-        comm_doc = json.loads((HERE / "records.json").read_text())
+        comm_doc = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_268_0134)
         check(blob == comm_blob, "recomputed placed.bin differs from committed placed.bin")
         check(doc == comm_doc, "recomputed records.json differs from committed records.json")
         s = doc["summary"]
