@@ -6,7 +6,7 @@ import sys
 out, binary, map_file = map(Path, sys.argv[1:])
 out.mkdir(parents=True)
 deps = binary.parent/'deps'
-tag, = (p.name for p in deps.glob(binary.name.replace('-', '_')+'-*') if p.samefile(binary))
+tag, = (p.name for p in sorted(deps.glob(binary.name.replace('-', '_')+'-*')) if p.samefile(binary))
 paths = set(deps.glob(tag+'.*.rcgu.o'))
 for line in map_file.read_text().splitlines():
     m = re.search(r'\s(/\S+\.rcgu\.o):\(', line)
