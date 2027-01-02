@@ -109,9 +109,12 @@ def build(target):
 
 
 def totals(target, rows):
-    out = {}
+    out, seen = {}, set()
     for line in rows:
         start, result = int(line.split('\t')[0], 16), line.split('\t')[3]
+        if start in seen:
+            raise ValueError(f'duplicate window row {start:x}')
+        seen.add(start)
         fde, lsda = compare.record_bytes(target, start)
         t = out.setdefault(result, dict(windows=0, fde_bytes=0, lsda_bytes=0))
         t['windows'] += 1
