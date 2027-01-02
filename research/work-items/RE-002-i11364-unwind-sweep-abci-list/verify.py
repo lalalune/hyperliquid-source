@@ -56,6 +56,9 @@ def table(target, rows, lists):
 
 
 def text(body):
+    for r in body:
+        if len(r) != len(COLUMNS):
+            raise ValueError('row width differs from header')
     return '\n'.join('\t'.join(r) for r in [COLUMNS, *body]) + '\n'
 
 
