@@ -54,7 +54,8 @@ def objects(folder):
                 if 'drop_in_place' in s.name:
                     continue
                 sec = e.get_section(s['st_shndx'])
-                assert s.name not in out and s['st_value']==0 and sec.data_size==s['st_size']
+                if not (s.name not in out and s['st_value']==0 and sec.data_size==s['st_size']):
+                    raise AssertionError()
                 out[s.name] = e,sec
     name, = [n for n in out if 'diag..Latency$GT$9serialize' in n]
     return out,name
@@ -63,14 +64,17 @@ def objects(folder):
 def itoa(img,e,s):
     src = data(e,s)
     r, = e.get_section_by_name('.rela'+e.get_section(s['st_shndx']).name).iter_relocations()
-    assert r['r_offset']==s['st_value'] and r['r_info_type']==1
+    if not (r['r_offset']==s['st_value'] and r['r_info_type']==1):
+        raise AssertionError()
     base=e.get_section_by_name('.symtab').get_symbol(r['r_info_sym'])
     i=base['st_value']+r['r_addend']
     path=e.get_section(base['st_shndx']).data()[i:i+int.from_bytes(src[8:16],'little')]
     loc=read(img,0x63ffe80,24)
     destpath=read(img,img.relative[0x63ffe80],int.from_bytes(loc[8:16],'little'))
-    assert path==b'itoa-1.0.11/src/lib.rs' and destpath.endswith(b'/itoa/src/lib.rs')
-    assert src[16:]==loc[16:]==struct.pack('<II',224,1)
+    if not (path==b'itoa-1.0.11/src/lib.rs' and destpath.endswith(b'/itoa/src/lib.rs')):
+        raise AssertionError()
+    if not (src[16:]==loc[16:]==struct.pack('<II',224,1)):
+        raise AssertionError()
     return dict(path=path.decode(),target_path=destpath.decode(),line_column=[224,1])
 
 
@@ -78,64 +82,80 @@ def tables(img):
     e=ELFFile(io.BytesIO(img.data))
     _,off,n=img.sections['.rela.dyn']
     info,=[i for p,i,x in struct.iter_unpack('<QQq',img.data[off:off+n]) if p==CP and x==0]
-    assert info & 0xffffffff==6 and e.get_section_by_name('.dynsym').get_symbol(info>>32).name=='memcpy'
+    if not (info & 0xffffffff==6 and e.get_section_by_name('.dynsym').get_symbol(info>>32).name=='memcpy'):
+        raise AssertionError()
     esc=bytearray(256)
     esc[:32]=b'u'*32
     esc[8:14]=b'btnufr'
     esc[34]=34
     esc[92]=92
-    assert read(img,0x946dcc,256)==esc and read(img,0x946ecc,16)==b'0123456789abcdef'
+    if not (read(img,0x946dcc,256)==esc and read(img,0x946ecc,16)==b'0123456789abcdef'):
+        raise AssertionError()
 
 
 def compare(img,frames,objs,names,a):
     e,sec=objs[names[a]]
     raw=sec.data()
-    assert len(raw)==frames[a]['end']-a
+    if not (len(raw)==frames[a]['end']-a):
+        raise AssertionError()
     t=read(img,a,len(raw))
     fields=[]
     mask=set()
     for (o,k,s),expected in zip(relocs((e,sec)),LAYOUT[a],strict=True):
         d=dest(t,a,o)
         row=dict(offset=o,kind=k,destination=d,addend=-4)
-        assert raw[o:o+4]==bytes(4)
+        if not (raw[o:o+4]==bytes(4)):
+            raise AssertionError()
         if isinstance(expected,str):
-            assert k==2 and data(e,s)==expected.encode()==read(img,d,len(expected))
+            if not (k==2 and data(e,s)==expected.encode()==read(img,d,len(expected))):
+                raise AssertionError()
             row['literal']=expected
         else:
-            assert d==expected,(hex(a),hex(o),hex(d),hex(expected))
+            if not (d==expected):
+                raise AssertionError((hex(a),hex(o),hex(d),hex(expected)))
             if d in (PAN,0x468b6a):
                 literal=PANIC if d==PAN else ''.join(f'{v:02}' for v in range(100)).encode()
-                assert k==2 and data(e,s)==literal==read(img,d,len(literal))
+                if not (k==2 and data(e,s)==literal==read(img,d,len(literal))):
+                    raise AssertionError()
                 row['literal']=literal.decode()
             elif d in (LOC,0x63ffe80):
-                assert k==2
+                if not (k==2):
+                    raise AssertionError()
                 row.update(location(img,e,s,d) if d==LOC else itoa(img,e,s))
             else:
                 name=ref_name(e,s)
                 row['symbol']=name
                 if d==CP:
-                    assert k==9 and name=='memcpy'
+                    if not (k==9 and name=='memcpy'):
+                        raise AssertionError()
                 elif d in SLOTS:
                     role,to=SLOTS[d]
-                    assert k==9 and role in name and img.relative[d]==to
+                    if not (k==9 and role in name and img.relative[d]==to):
+                        raise AssertionError()
                     row['relative']=to
                 else:
-                    assert k==4 and raw[o-1] in (0xe8,0xe9) and ROLES[d] in name
-                    assert names.setdefault(d,name)==name and name in objs
+                    if not (k==4 and raw[o-1] in (0xe8,0xe9) and ROLES[d] in name):
+                        raise AssertionError()
+                    if not (names.setdefault(d,name)==name and name in objs):
+                        raise AssertionError()
         fields.append(row)
         mask.update(range(o,o+4))
-    assert len(mask)==4*len(fields)
+    if not (len(mask)==4*len(fields)):
+        raise AssertionError()
     def valid(b,base=a):
         return len(b)==len(raw) and all(i in mask or v==b[i] for i,v in enumerate(raw)) and all(
             dest(b,base,f['offset'])==f['destination'] for f in fields)
-    assert valid(t) and not valid(t[:-1]) and not valid(t+b'\0')
+    if not (valid(t) and not valid(t[:-1]) and not valid(t+b'\0')):
+        raise AssertionError()
     for i in range(len(t)):
         bad=bytearray(t)
         bad[i]^=1
-        assert not valid(bad)
+        if not (not valid(bad)):
+            raise AssertionError()
     if a==A:
         twin=read(img,T,len(t))
-        assert all(i in mask or v==twin[i] for i,v in enumerate(raw)) and not valid(twin,T)
+        if not (all(i in mask or v==twin[i] for i,v in enumerate(raw)) and not valid(twin,T)):
+            raise AssertionError()
     return dict(start=a,end=a+len(t),symbol=names[a],raw=sum(x==y for x,y in zip(raw,t)),
                 fixed=len(t)-len(mask),fields=fields,source=raw.hex(),target=t.hex(),
                 frame=unwind(img,e,sec,frames[a]))
@@ -154,18 +174,23 @@ def run(root):
         r=compare(img,frames,objs,names,a)
         print(hex(a),r['end']-a,'raw',r['raw'],'fixed',r['fixed'],'fields',len(r['fields']))
         rows[a]=r
-    assert len(names)==len(set(names.values()))==14
+    if not (len(names)==len(set(names.values()))==14):
+        raise AssertionError()
     time=objs[names[TIME]][1].data()
-    assert (len(time),ends[TIME]-TIME)==(306,323)
+    if not ((len(time),ends[TIME]-TIME)==(306,323)):
+        raise AssertionError()
     neg,key=objects(root/'negative')
     elf,sec=neg[key]
-    assert sec.data()==objs[parent][1].data()
+    if not (sec.data()==objs[parent][1].data()):
+        raise AssertionError()
     bad,={ref_name(elf,s) for o,k,s in relocs(neg[key]) if o in (0x2ae,0x2d8)}
     signed=neg[bad][1].data()
-    assert len(signed)==939 and bad!=names[A]
+    if not (len(signed)==939 and bad!=names[A]):
+        raise AssertionError()
     twin=read(img,T,ends[T]-T)
     other=[dest(twin,T,f['offset']) for f in rows[A]['fields']]
-    assert len(twin)==483 and sum(x!=y for x,y in zip(other,LAYOUT[A],strict=True))==9
+    if not (len(twin)==483 and sum(x!=y for x,y in zip(other,LAYOUT[A],strict=True))==9):
+        raise AssertionError()
     print('signed writer',len(signed),'time',len(time),ends[TIME]-TIME,'twin differs at 9 fields')
     print('sum',len(rows),sum(r['end']-a for a,r in rows.items()),sum(r['raw'] for r in rows.values()),
           sum(r['fixed'] for r in rows.values()),sum(len(r['fields']) for r in rows.values()))
@@ -175,10 +200,12 @@ def run(root):
 
 
 if __name__=='__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     text=json.dumps(run(Path(sys.argv[1])),indent=2,sort_keys=True)+'\n'
     output=HERE/'comparison.json'
     if sys.argv[2:]==['--write']:
         output.write_text(text)
     else:
-        assert output.read_text()==text
+        if not (output.read_text()==text):
+            raise AssertionError()
