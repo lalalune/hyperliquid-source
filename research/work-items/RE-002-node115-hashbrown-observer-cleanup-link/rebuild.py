@@ -27,7 +27,7 @@ def foundation(args):
 
 def load(p, build, variant):
     files = sorted((build / variant).glob("cleanup.cleanup*.o"))
-    files += sorted(path for path in (build / "standard").glob("driver.*rcgu.o")
+    files += sorted(path for path in sorted((build / "standard").glob("driver.*rcgu.o"))
                     if path.name.split(".")[1].startswith(("core-", "alloc-", "std-")))
     p.symbols, _ = T["objects"](files)
     (obj, t), = [(x, y) for x, y in p.symbols.values() if "39drop_in_place$LT$guardenv..Observer" in y.name]
