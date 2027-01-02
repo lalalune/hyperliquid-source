@@ -1114,8 +1114,8 @@ def main(argv=()):
         except Exception:
             skipped.append(("prior_records", d))
     # merged tree: this worktree's own committed checkout (minus self)
-    for d in glob.glob(os.path.join(ROOT, "research", "work-items", "*",
-                                    "records.json")):
+    for d in sorted(glob.glob(os.path.join(ROOT, "research", "work-items", "*",
+                                    "records.json"))):
         if SLUG in d:
             continue
         try:
