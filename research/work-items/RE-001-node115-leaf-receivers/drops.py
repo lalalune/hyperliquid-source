@@ -5,6 +5,13 @@ import json
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 BASE = Path("research/work-items")
 sys.path.insert(0, str(BASE/"RE-001-node115-driver-timing/observer"))
 from compare115 import c, timer, compare
@@ -85,7 +92,7 @@ def check(root):
             assert img.relative[a]==drop
             assert read(a,24).hex()==r["header"]==headers[name]["raw"]
             assert img.relative[a+24]==int(r["visit"],16) and img.relative[a+32]==int(r["fresh"],16)
-            assert all(headers[other]["raw"]!=r["header"] for other in headers if other!=name)
+            assert _strict_all(headers[other]["raw"]!=r["header"] for other in headers if other!=name)
             assert cases.setdefault(drop,name)==name
             assert d not in desc
             desc[d]=dict(r,probe=name)
@@ -156,7 +163,7 @@ def check(root):
             return len(z)==n and all(z[i]==b[i] for i in fixed) and all(
                 c.dest(z,a,m["offset"])==m["node"] for m in masks)
         assert valid(t) and not valid(t[:-1]) and not valid(t+b'\0')
-        assert all(not valid(t[:i]+bytes([q^1])+t[i+1:]) for i,q in enumerate(t))
+        assert _strict_all(not valid(t[:i]+bytes([q^1])+t[i+1:]) for i,q in enumerate(t))
         if role=="block":
             for twin,(other,_,_) in BLOCKS.items():
                 if twin!=a:
