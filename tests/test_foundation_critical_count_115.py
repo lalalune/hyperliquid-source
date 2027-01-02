@@ -80,7 +80,7 @@ class Evidence(unittest.TestCase):
     def test_manifest(self):
         manifest = PACKET / "MANIFEST.sha256"
         expected = sorted(f"{sha256(p.read_bytes()).hexdigest()}  {p.name}"
-                          for p in PACKET.iterdir() if p.is_file() and p != manifest)
+                          for p in sorted(PACKET.iterdir()) if p.is_file() and p != manifest)
         self.assertEqual(manifest.read_text().splitlines(), expected)
 
 
