@@ -27,7 +27,7 @@ IMPORT = "memcpy@GLIBC_2.14"
 def copy_slot(path):
     lines = subprocess.check_output(["readelf", "-rW", path], text=True).splitlines()
     matches = [line.split() for line in lines if "R_X86_64_GLOB_DAT" in line and IMPORT in line]
-    check(len(matches) == 1 and matches[0][4:] == [IMPORT, "+", "0"], "memcpy version/addend")
+    check(len(matches) == 1 and matches[0][2] == "R_X86_64_GLOB_DAT" and matches[0][4:] == [IMPORT, "+", "0"], "memcpy version/addend")
     return int(matches[0][0], 16)
 
 
