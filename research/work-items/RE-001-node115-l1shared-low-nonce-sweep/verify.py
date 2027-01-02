@@ -43,7 +43,9 @@ class Elf:
         self.secs = sections(data)
 
     def table(self, name):
-        s, = [s for s in self.secs if s["name"] == name]
+        matches = [s for s in self.secs if s["name"] == name]
+        require(len(matches) == 1, "one section " + name)
+        s = matches[0]
         return self.data[s["offset"]:s["offset"] + s["size"]]
 
     def read(self, va, size):
