@@ -43,23 +43,29 @@ FIELDS = [
 
 
 def call(site):
-    assert read(site, 1) == b'\xe8'
+    if not (read(site, 1) == b'\xe8'):
+        raise AssertionError()
     return dest(site, 1)
 
 
 def branches(md, target):
     ins = {i.address:i for i in md.disasm(target, ROW)}
-    assert sum(i.size for i in ins.values()) == len(target)
-    assert call(0x470ac16) == PAIR and call(0x3f72943) == ROW and call(0x4063380) == 0x41fe460
+    if not (sum(i.size for i in ins.values()) == len(target)):
+        raise AssertionError()
+    if not (call(0x470ac16) == PAIR and call(0x3f72943) == ROW and call(0x4063380) == 0x41fe460):
+        raise AssertionError()
     jt = dest(0x4063395, 3)
     blocks = [jt+x for x in struct.unpack('<11i', read(jt, 44))]
-    assert len(set(blocks)) == 11
+    if not (len(set(blocks)) == 11):
+        raise AssertionError()
     for i, (key, offset, site, decoder, seq) in enumerate(FIELDS):
         cmp = ins[blocks[i]]
         guard = ins[cmp.address+cmp.size]
-        assert cmp.mnemonic == 'cmp' and guard.mnemonic in ('je','jne')
+        if not (cmp.mnemonic == 'cmp' and guard.mnemonic in ('je','jne')):
+            raise AssertionError()
         fail = int(guard.op_str, 16)
-        assert read(dest(fail, 3), len(key)) == key.encode()
+        if not (read(dest(fail, 3), len(key)) == key.encode()):
+            raise AssertionError()
         # Follow both edges after the duplicate guard until the first call.
         todo, seen, calls = [guard.address+guard.size], set(), set()
         while todo:
@@ -75,35 +81,44 @@ def branches(md, target):
                 todo.append(int(inst.op_str, 16))
             if inst.mnemonic != 'jmp':
                 todo.append(pc+inst.size)
-        assert site in calls and call(site) == decoder
+        if not (site in calls and call(site) == decoder):
+            raise AssertionError()
         step = call(seq)
         if i >= 6:
-            assert call(step+18) == 0x3f4cb30
-            assert call(step+(64 if key=='r' else 65)) == decoder
+            if not (call(step+18) == 0x3f4cb30):
+                raise AssertionError()
+            if not (call(step+(64 if key=='r' else 65)) == decoder):
+                raise AssertionError()
         else:
-            assert step == decoder
+            if not (step == decoder):
+                raise AssertionError()
         print(key, offset, hex(blocks[i]), hex(site), hex(decoder), hex(seq), hex(step))
-    assert [(ins[p].op_str.split(',')[0]) for p in range(0x4063f0b,0x4063f58)
+    if not ([(ins[p].op_str.split(',')[0]) for p in range(0x4063f0b,0x4063f58)
             if p in ins and '[rbx' in ins[p].op_str] == [
         'qword ptr [rbx]', *[f'qword ptr [rbx + {hex(i)}]' if i >= 10 else 'qword ptr [rbx + 8]'
                               for i in (8,16,24,32,40)],
         'dword ptr [rbx + 0x30]', 'qword ptr [rbx + 0x34]', 'byte ptr [rbx + 0x3c]',
-        'byte ptr [rbx + 0x3d]', 'byte ptr [rbx + 0x3e]']
-    assert all(ins[i].op_str == 'ebp, 0xf6401a' for i in (0x4063c22, 0x4063db1))
+        'byte ptr [rbx + 0x3d]', 'byte ptr [rbx + 0x3e]']):
+        raise AssertionError()
+    if not (all(ins[i].op_str == 'ebp, 0xf6401a' for i in (0x4063c22, 0x4063db1))):
+        raise AssertionError()
     return blocks
 
 
 def unwind(directory, model, name, a):
     c,f,ls = ctx['read_frames'](directory, dict(body=model['body'], kind='output' if a==COLLECT else 'second'), name)
     r = fs[a]
-    assert (len(c),len(f),len(ls)) == (32,84,80 if a==ROW else 60 if a==COLLECT else 64)
-    assert c[19:23] == f[8:12] == f[17:21] == bytes(4)
+    if not ((len(c),len(f),len(ls)) == (32,84,80 if a==ROW else 60 if a==COLLECT else 64)):
+        raise AssertionError()
+    if not (c[19:23] == f[8:12] == f[17:21] == bytes(4)):
+        raise AssertionError()
     cie,fde = bytearray(c),bytearray(f)
     struct.pack_into('<i',cie,19,ctx['slot']-r['cie']-19)
     struct.pack_into('<Ii',fde,4,r['fde']+4-r['cie'],a-r['fde']-8)
     struct.pack_into('<i',fde,17,r['lsda']-r['fde']-17)
     for key,data in [('cie',cie),('fde',fde),('lsda',ls)]:
-        assert data == read(r[key],len(data))
+        if not (data == read(r[key],len(data))):
+            raise AssertionError()
     return dict(cie=cie.hex(),fde=fde.hex(),lsda=ls.hex())
 
 
@@ -121,23 +136,28 @@ def extract(directory):
 def evidence(model, a, im, helpers, models):
     code = bytes.fromhex(model['body'])
     r = fs[a]
-    assert r['section']=='.text' and r['end']==a+len(code)
+    if not (r['section']=='.text' and r['end']==a+len(code)):
+        raise AssertionError()
     target = read(a,len(code))
     fields, bindings = [], []
     for ref in model['fields']:
         i,k = ref['offset'],ref['kind']
         d = dest(a,i)
-        assert ref['addend']==-4 and k in (2,4,9) and code[i:i+4]==bytes(4)
+        if not (ref['addend']==-4 and k in (2,4,9) and code[i:i+4]==bytes(4)):
+            raise AssertionError()
         fields.append(dict(offset=i,type=k,width=4,addend=-4,symbol=ref.get('role','local data')))
         bindings.append([i,d])
         if 'location' in ref:
-            assert m.located(ref['location'],d,im)
+            if not (m.located(ref['location'],d,im)):
+                raise AssertionError()
         elif 'bytes' in ref:
             raw = bytes.fromhex(ref['bytes'])
-            assert raw and raw==read(d,len(raw))
+            if not (raw and raw==read(d,len(raw))):
+                raise AssertionError()
         elif 'table' in ref:
-            assert [a+i for i in ref['table']] == branches(
-                capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64),target)
+            if not ([a+i for i in ref['table']] == branches(
+                capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64),target)):
+                raise AssertionError()
         else:
             if 'words' in ref:
                 (role,d), = m.words(ref['words'],d,im)
@@ -145,27 +165,37 @@ def evidence(model, a, im, helpers, models):
                 role = ref['role']
                 if k==9:
                     if d in im.imports:
-                        assert role==im.imports[d]
+                        if not (role==im.imports[d]):
+                            raise AssertionError()
                         continue
                     d = im.relative[d]
             if d in helpers or d==ROW or role=='_Unwind_Resume':
                 continue
-            assert d in fs
+            if not (d in fs):
+                raise AssertionError()
             end = fs[d]['end']
             hits = [x for x in models if x['role']==role and len(x['body'])==2*(end-d)
                     and m.maps.same(x,read(d,end-d))]
-            assert len(hits)<=1
+            if not (len(hits)<=1):
+                raise AssertionError()
             helpers[d] = dict(end=end, role=role, model=hits[0] if hits else None)
     stats = compare(code,target,fields)
-    assert stats['non_relocation_difference_offsets'] == (DIFF if a==ROW else [])
-    assert len(fields)==(80 if a==ROW else 28)
-    assert all({code[i],target[i]}=={128,136} for i in stats['non_relocation_difference_offsets'])
+    if not (stats['non_relocation_difference_offsets'] == (DIFF if a==ROW else [])):
+        raise AssertionError()
+    if not (len(fields)==(80 if a==ROW else 28)):
+        raise AssertionError()
+    if not (all({code[i],target[i]}=={128,136} for i in stats['non_relocation_difference_offsets'])):
+        raise AssertionError()
     if a==PAIR:
-        assert m.match(model,target,a,im)
-        assert list(v.masked_hits(image.data,code,fields))==[a]
+        if not (m.match(model,target,a,im)):
+            raise AssertionError()
+        if not (list(v.masked_hits(image.data,code,fields))==[a]):
+            raise AssertionError()
         for bad in (target[:-1],target+b'\0',bytes([target[0]^1])+target[1:]):
-            assert not m.maps.same(model,bad)
-        assert not compare(code,target,fields[1:])['relocation_qualified']
+            if not (not m.maps.same(model,bad)):
+                raise AssertionError()
+        if not (not compare(code,target,fields[1:])['relocation_qualified']):
+            raise AssertionError()
     print(hex(a),len(code),stats['raw_equal_bytes'],stats['equal_non_relocation_bytes'],
           stats['non_relocation_bytes'],len(fields),stats['non_relocation_difference_offsets'])
     return dict(start=a,end=r['end'],source_body_sha256=sha(code),target=target.hex(),
@@ -175,7 +205,8 @@ def evidence(model, a, im, helpers, models):
 def bind(records, im):
     # Keep only unambiguous bindings from previously rebuilt second-crate readers.
     corpus = json.loads((BASE/'RE-002-node115-elf-json-struct-readers/records.json').read_bytes())
-    assert corpus['target_sha256']==v.TARGET_SHA256
+    if not (corpus['target_sha256']==v.TARGET_SHA256):
+        raise AssertionError()
     def key(field):
         return json.dumps({k:t for k,t in field.items() if k!='offset'},sort_keys=True)
     known = {}
@@ -185,7 +216,8 @@ def bind(records, im):
             continue
         model = corpus['models'][peer['model']]
         raw = read(a,peer['end']-a)
-        assert sha(raw)==peer['sha256'] and m.match(model,raw,a,im)
+        if not (sha(raw)==peer['sha256'] and m.match(model,raw,a,im)):
+            raise AssertionError()
         for field in model['fields']:
             d = dest(a,field['offset'])
             known.setdefault(key(field),{}).setdefault(d,a)
@@ -197,14 +229,16 @@ def bind(records, im):
             peers = known.get(key(field),{})
             if len(peers)==1:
                 (bound,peer), = peers.items()
-                assert bound==d, (hex(a),i,field,hex(bound),hex(d))
+                if not (bound==d):
+                    raise AssertionError((hex(a),i,field,hex(bound),hex(d)))
                 sources.append([i,peer])
             else:
                 bound = d
             struct.pack_into('<i',linked,i,bound-a-i-4)
         target = bytes.fromhex(rec['target'])
-        assert [i for i,(x,y) in enumerate(zip(linked,target,strict=True)) if x!=y]==(
-            DIFF if a==ROW else [])
+        if not ([i for i,(x,y) in enumerate(zip(linked,target,strict=True)) if x!=y]==(
+            DIFF if a==ROW else [])):
+            raise AssertionError()
         print('peer fields',hex(a),len(sources),'of',len(rec['bindings']))
         rec['peer_fields'] = sources
         rec['placed_sha256'] = sha(linked)
@@ -217,7 +251,8 @@ WRAPPER = 0x3fc3510
 def collector(directory, prior, plain=False):
     from qty import C
     paths = sorted((directory/'output/objects').glob('*.o'))
-    assert len(paths)==16
+    if not (len(paths)==16):
+        raise AssertionError()
     funcs,globals_ = {},{}
     for p in paths:
         o = C.Obj(p)
@@ -248,31 +283,41 @@ def collector(directory, prior, plain=False):
             wrappers.append(s)
     root, = wrappers
     name = at(root,195)
-    assert 'Pairs' in name and 'visit_seq' in name and call(WRAPPER+194)==COLLECT
+    if not ('Pairs' in name and 'visit_seq' in name and call(WRAPPER+194)==COLLECT):
+        raise AssertionError()
     o,code,r = funcs[name]
     pair = at(name,167)
     row = at(pair,676)
-    assert funcs[pair][1]==bytes.fromhex(prior[PAIR][0]['body'])
-    assert funcs[row][1]==bytes.fromhex(prior[ROW][0]['body'])
+    if not (funcs[pair][1]==bytes.fromhex(prior[PAIR][0]['body'])):
+        raise AssertionError()
+    if not (funcs[row][1]==bytes.fromhex(prior[ROW][0]['body'])):
+        raise AssertionError()
     if plain:
-        assert len(code)==836
+        if not (len(code)==836):
+            raise AssertionError()
         return record(name)
-    assert len(code)==903
+    if not (len(code)==903):
+        raise AssertionError()
     item = record(name)
     a = COLLECT
     target = read(a,903)
-    assert fs[a]['section']=='.text' and fs[a]['end']==a+903
+    if not (fs[a]['section']=='.text' and fs[a]['end']==a+903):
+        raise AssertionError()
     metrics = compare(code,target,item['fields'])
-    assert metrics['raw_equal_bytes']==817 and metrics['relocation_qualified']
+    if not (metrics['raw_equal_bytes']==817 and metrics['relocation_qualified']):
+        raise AssertionError()
     # Independent RandomState witness in the earlier exchange reader.
     tls = read(0x2fb0190+0x132,4)
-    assert int.from_bytes(tls,'little',signed=True)==-0x450 and call(0x2fb0190+0x593)==0x3f11000
-    assert call(a+780)==0x3f11000
+    if not (int.from_bytes(tls,'little',signed=True)==-0x450 and call(0x2fb0190+0x593)==0x3f11000):
+        raise AssertionError()
+    if not (call(a+780)==0x3f11000):
+        raise AssertionError()
     bindings = []
     for i,k,x,add in r:
         d = dest(a,i)
         if k==22:
-            assert i in (34,774) and 'RandomState3new4KEYS' in x.name and target[i:i+4]==tls
+            if not (i in (34,774) and 'RandomState3new4KEYS' in x.name and target[i:i+4]==tls):
+                raise AssertionError()
             for j in range(i-3,i):
                 bad = bytearray(target)
                 bad[j] ^= 1
@@ -280,35 +325,46 @@ def collector(directory, prior, plain=False):
                     z = compare(code,bad,item['fields'])
                 except ValueError:
                     continue
-                assert not z['relocation_qualified']
+                if not (not z['relocation_qualified']):
+                    raise AssertionError()
             d = -0x450
         elif k==2 and i in (79,99):
-            assert d==0x648f9c8+add+4
+            if not (d==0x648f9c8+add+4):
+                raise AssertionError()
             sec = x['st_shndx']
-            assert o.bytes(sec)==read(0x648f9c8,32)==bytes(32)
-            assert list(o.relocs[sec])==[0]
+            if not (o.bytes(sec)==read(0x648f9c8,32)==bytes(32)):
+                raise AssertionError()
+            if not (list(o.relocs[sec])==[0]):
+                raise AssertionError()
             ty,ref,off = o.relocs[sec][0]
             off += ref['st_value']
-            assert ty==1 and o.bytes(ref['st_shndx'])[off:off+16]==read(
-                image.relative[0x648f9c8],16)==bytes([255])*16
+            if not (ty==1 and o.bytes(ref['st_shndx'])[off:off+16]==read(
+                image.relative[0x648f9c8],16)==bytes([255])*16):
+                raise AssertionError()
         elif k==2:
             owner,loc = globals_[x.name]
             section = loc['st_shndx']
             raw = owner.bytes(section)
-            assert len(raw)==24 and raw[16:]==read(d+16,8)
+            if not (len(raw)==24 and raw[16:]==read(d+16,8)):
+                raise AssertionError()
             ty,ref,pos = owner.relocs[section][0]
             pos += ref['st_value']
             length = int.from_bytes(raw[8:16],'little')
             filename = owner.bytes(ref['st_shndx'])[pos:pos+length]
             elf_name = read(image.relative[d],int.from_bytes(read(d+8,8),'little'))
-            assert ty==1 and all(p.endswith(b'hashbrown-0.15.2/src/raw/mod.rs') for p in (filename,elf_name))
+            if not (ty==1 and all(p.endswith(b'hashbrown-0.15.2/src/raw/mod.rs') for p in (filename,elf_name))):
+                raise AssertionError()
         elif k==9:
-            assert image.relative[d] in fs
+            if not (image.relative[d] in fs):
+                raise AssertionError()
         else:
-            assert k==4 and (d in fs or x.name=='_Unwind_Resume')
+            if not (k==4 and (d in fs or x.name=='_Unwind_Resume')):
+                raise AssertionError()
         bindings.append([i,d])
-    assert [call(a+i) for i in (166,387,438)]==[PAIR,0x4717440,0x3ed0850]
-    assert read(a+0x1eb+2,8)+read(a+0x1dd+5,5)==b'duplicate key'
+    if not ([call(a+i) for i in (166,387,438)]==[PAIR,0x4717440,0x3ed0850]):
+        raise AssertionError()
+    if not (read(a+0x1eb+2,8)+read(a+0x1dd+5,5)==b'duplicate key'):
+        raise AssertionError()
     results = []
     for i in (388,439,545,885):
         symbol = at(name,i)
@@ -323,12 +379,14 @@ def collector(directory, prior, plain=False):
 
 
 def main(left,right):
-    assert sha(image.data)==v.TARGET_SHA256==m.SHA
+    if not (sha(image.data)==v.TARGET_SHA256==m.SHA):
+        raise AssertionError()
     print(v.TARGET_SHA256)
     im = m.Image()
     primary,models = extract(left)
     other,second = extract(right)
-    assert primary==other
+    if not (primary==other):
+        raise AssertionError()
     helpers,records,windows,buf = {},[],[],bytearray()
     path = PACKET+'/windows.json'
     for a,(model,frames) in primary.items():
@@ -352,31 +410,42 @@ def main(left,right):
         windows.append(win)
     for a,h in sorted(helpers.items()):
         if h['model']:
-            assert h['model'] in second
+            if not (h['model'] in second):
+                raise AssertionError()
         print('helper',hex(a),hex(h['end']),bool(h['model']),h['role'])
     for a in (0x38db600,0x42294e0,0x41fe460):
-        assert m.match(helpers[a]['model'],read(a,fs[a]['end']-a),a,im) is not None
-    assert read(dest(0x38db600,14),17)==b'a tuple of size 2'
-    assert read(dest(0x42294e0,14),16)==b'struct UserState'
-    assert not helpers[0x3fd2100]['model']
+        if not (m.match(helpers[a]['model'],read(a,fs[a]['end']-a),a,im) is not None):
+            raise AssertionError()
+    if not (read(dest(0x38db600,14),17)==b'a tuple of size 2'):
+        raise AssertionError()
+    if not (read(dest(0x42294e0,14),16)==b'struct UserState'):
+        raise AssertionError()
+    if not (not helpers[0x3fd2100]['model']):
+        raise AssertionError()
     # A missing sequence element has a distinct encoding in each same-size reader.
     for a,tag in [(0x3ef1130,2),(0x3eee8b0,5),(0x3eef2d0,3)]:
-        assert read(a+96,5)==bytes([0x66,0xc7,3,0,tag])
+        if not (read(a+96,5)==bytes([0x66,0xc7,3,0,tag])):
+            raise AssertionError()
         for b in (0x3ef1130,0x3eee8b0,0x3eef2d0):
-            assert m.maps.same(helpers[a]['model'],read(b,109))==(a==b)
-    assert len(helpers)==33 and sum(bool(h['model']) for h in helpers.values())==25
+            if not (m.maps.same(helpers[a]['model'],read(b,109))==(a==b)):
+                raise AssertionError()
+    if not (len(helpers)==33 and sum(bool(h['model']) for h in helpers.values())==25):
+        raise AssertionError()
     bind(records, im)
     left_map,right_map,control_map = map(Path,sys.argv[3:6])
-    assert left_map.resolve()!=right_map.resolve() and left.resolve()!=right.resolve()
+    if not (left_map.resolve()!=right_map.resolve() and left.resolve()!=right.resolve()):
+        raise AssertionError()
     rec = collector(left_map,primary)
-    assert rec==collector(right_map,other)
+    if not (rec==collector(right_map,other)):
+        raise AssertionError()
     baseline = collector(control_map,primary,True)
     print('collector',hex(COLLECT),'plain',len(baseline['body'])//2,
           'lookups',903,rec['comparison']['raw_equal_bytes'],rec['comparison']['non_relocation_bytes'])
     for helper in rec['helpers']:
         a = helper['start']
         result = helper['result']
-        assert (result is None if a==0x3ed0850 else result['relocation_qualified'])
+        if not (result is None if a==0x3ed0850 else result['relocation_qualified']):
+            raise AssertionError()
         print('collector helper',hex(a),helper['end']-a,len(helper['compiled']['body'])//2,
               'extent' if result is None else result['raw_equal_bytes'])
     code = bytes.fromhex(rec['model']['body'])
@@ -396,14 +465,16 @@ def main(left,right):
     for name,data in [('bodies.bin',buf),('windows.json',(json.dumps(doc,indent=1)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(data)
-        assert (HERE/name).read_bytes()==data
+        if not ((HERE/name).read_bytes()==data):
+            raise AssertionError()
         print(name,sha(data))
 
 
 if __name__=='__main__':
     main(*map(Path,sys.argv[1:3]))
     if '--register' in sys.argv:
-        assert HERE==Path(PACKET).resolve()
+        if not (HERE==Path(PACKET).resolve()):
+            raise AssertionError()
         reg = load('ust_registration','RE-006-node115-orderbook-fde-rebuild/register.py')
         reg.PACKET,reg.PREFIX = PACKET,PREFIX
         reg.DEFAULT_SHARD = 'research/byte-windows/fp-exchange.json'
