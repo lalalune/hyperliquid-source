@@ -31,11 +31,11 @@ def node_bytes(start, end):
 
 class BoleAccess451d1c0(unittest.TestCase):
     def setUp(self):
-        self.doc = json.loads((PACKET / "census.json").read_text())
+        self.doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         self.bodies = (PACKET / "bodies.bin").read_bytes()
 
     def test_manifest(self):
-        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        lines = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         listed = {line.split("  ")[1]: line.split("  ")[0] for line in lines}
         present = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*") if p.is_file()} - {"MANIFEST.sha256"}
         self.assertEqual(set(listed), present)
@@ -81,8 +81,8 @@ class BoleAccess451d1c0(unittest.TestCase):
 
     def test_forbid_unsafe_and_zero_external_crates(self):
         for rs in (PACKET / "harness").rglob("*.rs"):
-            self.assertIn("#![forbid(unsafe_code)]", rs.read_text(), rs.name)
-        lock = (PACKET / "harness/Cargo.lock").read_text()
+            self.assertIn("#![forbid(unsafe_code)]", rs.read_text(encoding='utf-8'), rs.name)
+        lock = (PACKET / "harness/Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("source =", lock)
 
 
