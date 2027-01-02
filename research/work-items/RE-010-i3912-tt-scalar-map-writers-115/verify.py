@@ -132,11 +132,11 @@ def build(directory, key, iterator):
     import shutil
     rb.FIXED.mkdir()  # fails if another build is using it
     try:
-        for entry in rb.ROOT.iterdir():
+        for entry in sorted(rb.ROOT.iterdir()):
             if entry.name != 'src':
                 (rb.FIXED / entry.name).symlink_to(entry)
         (rb.FIXED / 'src').mkdir()
-        for entry in (rb.ROOT / 'src').iterdir():
+        for entry in sorted((rb.ROOT / 'src').iterdir()):
             if entry.name != CRATE_DIR:
                 (rb.FIXED / 'src' / entry.name).symlink_to(entry)
         shutil.copytree(rb.ROOT / 'src' / CRATE_DIR, rb.FIXED / 'src' / CRATE_DIR, ignore=shutil.ignore_patterns('target'))
