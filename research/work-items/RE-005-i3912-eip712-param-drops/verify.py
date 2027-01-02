@@ -30,7 +30,12 @@ def node_len(node, sec, s: int) -> int:
     """Array length N from the loop counter (mov r15d, N + 1) of a node array drop."""
     body = B.target_body(node, sec, s, s + 132)
     m = re.search(re.escape(bytes([0x41, 0xBF])) + b"(....)", body, re.S)
-    return int.from_bytes(m.group(1), "little") - 1
+    if m is None:
+        raise ValueError("loop counter marker not found at %#x" % s)
+    n = int.from_bytes(m.group(1), "little") - 1
+    if n < 0:
+        raise ValueError("loop counter underflow at %#x" % s)
+    return n
 
 
 def targets(node, sec, frames) -> list[tuple[str, int, int]]:
