@@ -106,8 +106,8 @@ class LocalData:
 
 def extracted(out):
     deps = out / "release/deps"
-    obj, = deps.glob("checkpoint_probe-*.checkpoint_probe.*.rcgu.o")
-    core, = deps.glob("checkpoint_probe-*.core-*.core.*.rcgu.o")
+    obj, = sorted(deps.glob("checkpoint_probe-*.checkpoint_probe.*.rcgu.o"))
+    core, = sorted(deps.glob("checkpoint_probe-*.core-*.core.*.rcgu.o"))
     data = obj.read_bytes()
     tokens = [tok for _,tok in SITES.values()]
     found = list(functions(data, tokens))
