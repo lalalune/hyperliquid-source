@@ -23,10 +23,14 @@ for a,target,pad,action in [
     (0x1cdf6c7,0x1c58ed0,0x1cdf6d4,1),(0x1c58ee6,start,0x1c58f08,0),
     (0x1c58f18,0x1c5e2e0,0x1c58f25,1),(0x282b81d,0x2783ba0,0x282b856,0),
     (0x282b86c,0x2783ba0,0x282b89a,1),(0x282b895,0x63f0a50,0,0)]:
-    assert routes[a] == (pad,action) and u['destination'](ins[a]) == target
-assert u['destination'](ins[0x282b89a]) == 0x1680cab
-assert u['destination'](ins[0x282b88c]) == 0x635de30
-assert u['slots'][0x64df4a0] == 0x635de30
+    if not (routes[a] == (pad,action) and u['destination'](ins[a]) == target):
+        raise AssertionError()
+if not (u['destination'](ins[0x282b89a]) == 0x1680cab):
+    raise AssertionError()
+if not (u['destination'](ins[0x282b88c]) == 0x635de30):
+    raise AssertionError()
+if not (u['slots'][0x64df4a0] == 0x635de30):
+    raise AssertionError()
 
 for site,op,args in [
         (0x1cdf6bf,'lea','rdi, [rsp + 0xf0]'),
@@ -37,17 +41,22 @@ for site,op,args in [
         (0x1c58f03,'jmp','0x1c5e2e0'),
         (0x1c58f0b,'cmp','qword ptr [rbx + 0x18], r15'),
         (0x1c58f0f,'ja','0x1c58f1d'),(0x1c58f11,'add','rbx, 0x18')]:
-    assert (ins[site].mnemonic,ins[site].op_str) == (op,args)
+    if not ((ins[site].mnemonic,ins[site].op_str) == (op,args)):
+        raise AssertionError()
 
 ref = parent.parent/'RE-002-i3929-sysroot-peer-relocations'
 record = json.loads((ref/'comparison.json').read_bytes())['records'][120]
-assert (record['start'],record['end']) == (start,start+192)
+if not ((record['start'],record['end']) == (start,start+192)):
+    raise AssertionError()
 source = (ref/'placed.bin').read_bytes()[53114:53114+192]
 target = u['lib']['bodies'][start]
-assert sha256(source).hexdigest() == record['source_body_sha256']
-assert sha256(target).hexdigest() == record['target_body_sha256']
-assert record['relocations'] == [
-    dict(offset=n,width=4,kind=4,addend=-4) for n in (62,141)]
+if not (sha256(source).hexdigest() == record['source_body_sha256']):
+    raise AssertionError()
+if not (sha256(target).hexdigest() == record['target_body_sha256']):
+    raise AssertionError()
+if not (record['relocations'] == [
+    dict(offset=n,width=4,kind=4,addend=-4) for n in (62,141)]):
+    raise AssertionError()
 
 
 def compare(label,body):
@@ -56,18 +65,22 @@ def compare(label,body):
     return diff
 
 
-assert compare('prior',source) == [62,63,64,65,141,142,143,144]
+if not (compare('prior',source) == [62,63,64,65,141,142,143,144]):
+    raise AssertionError()
 for f,callee in [(0x1116ea8,0x24b66c0),(0x113b57c,0x2783ba0)]:
     u['frame'](f)
-    assert len(u['lib']['bodies'][callee]) == 252
+    if not (len(u['lib']['bodies'][callee]) == 252):
+        raise AssertionError()
     show(callee,callee+28)
     trial = bytearray(source)
     for rel in record['relocations']:
         n = rel['offset']
-        assert trial[n-1:n+4] == bytes.fromhex('e800000000')
+        if not (trial[n-1:n+4] == bytes.fromhex('e800000000')):
+            raise AssertionError()
         trial[n:n+4] = pack('<i',callee+rel['addend']-(start+n))
         print(hex(callee),n,trial[n:n+4].hex(),target[n:n+4].hex())
-    assert bool(compare(hex(callee),trial)) == (callee != 0x2783ba0)
+    if not (bool(compare(hex(callee),trial)) == (callee != 0x2783ba0)):
+        raise AssertionError()
 
 decode = m['decode']
 prog = {a:decode(i) for a,i in ins.items() if start <= a < start+192}
@@ -107,7 +120,8 @@ def dispose(words,fail,program):
             continue
         if op in ('jmp','call'):
             if isinstance(a,tuple):
-                assert addr(a) == 0x64df4a0
+                if not (addr(a) == 0x64df4a0):
+                    raise AssertionError()
                 events.append(('free',r['rdi'],r['rsi'],r['rdx']))
                 if op == 'jmp':
                     return events
@@ -115,7 +129,8 @@ def dispose(words,fail,program):
                 events.append(('resume',r['rdi']))
                 return events
             else:
-                assert a == 0x2783ba0
+                if not (a == 0x2783ba0):
+                    raise AssertionError()
                 events.append(('row',r['rdi']))
                 if fail == len(events):
                     pc = routes[site][0]
@@ -130,7 +145,8 @@ def dispose(words,fail,program):
             elif op == 'lea':
                 v = addr(b)
             elif op == 'xor':
-                assert a == b
+                if not (a == b):
+                    raise AssertionError()
                 v = 0
             else:
                 x,y = read(a),read(b)
@@ -149,20 +165,24 @@ def verify(words,program):
     base,cursor,cap,end = words
     rows = [('row',p) for p in range(cursor,end,80)]
     expected = rows + ([('free',base,80*cap,0)] if cap else [])
-    assert dispose(words,None,program) == expected
+    if not (dispose(words,None,program) == expected):
+        raise AssertionError()
     for fail in range(1,len(rows)+1):
-        assert dispose(words,fail,program) == expected+[('resume',12345)]
+        if not (dispose(words,fail,program) == expected+[('resume',12345)]):
+            raise AssertionError()
     return len(rows)
 
 
 for n,capacity in [(0,0),(0,4),(65,72),(145,173)]:
     _,words = m['intake']([m['row'](i,i) for i in range(n)],capacity)
-    assert verify(words,prog) == 0
+    if not (verify(words,prog) == 0):
+        raise AssertionError()
     print('exhausted',n,words,dispose(words,None,prog))
 for k in range(17):
     rows = [m['row'](i,i,m['end'] if i==k else m['high']) for i in range(17)]
     _,words = m['intake'](rows,23)
-    assert verify(words,prog) == 16-k
+    if not (verify(words,prog) == 16-k):
+        raise AssertionError()
     print('marker',k,words,'single failures',16-k)
     if k == 13:
         sample = words
