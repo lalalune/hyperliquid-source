@@ -42,9 +42,9 @@ class FeeScheduleGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
             subject.generate(subject.TARGET, out)
-            names = {p.name for p in out.iterdir()}
-            self.assertEqual(names, {p.name for p in subject.PACKET.iterdir()} - {'README.md', 'MANIFEST.sha256'})
-            for p in out.iterdir():
+            names = {p.name for p in sorted(out.iterdir())}
+            self.assertEqual(names, {p.name for p in sorted(subject.PACKET.iterdir())} - {'README.md', 'MANIFEST.sha256'})
+            for p in sorted(out.iterdir()):
                 self.assertEqual(p.read_bytes(), (subject.PACKET/p.name).read_bytes(), p.name)
 
     def test_decoded_sequence_predicates(self):
