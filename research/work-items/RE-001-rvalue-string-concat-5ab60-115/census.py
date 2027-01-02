@@ -46,6 +46,7 @@ def main() -> None:
                         if base + i + 5 + rel == target:
                             cands.append((base + i, op))
                     i = seg.find(bytes([op]), i + 1)
+        cands = list(dict.fromkeys(cands))
         confirmed = []
         for va, op in cands:
             out = subprocess.run(
