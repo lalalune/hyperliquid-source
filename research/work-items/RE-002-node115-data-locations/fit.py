@@ -31,7 +31,7 @@ def source(crate, version):
         subprocess.run(['cargo', 'fetch', '--manifest-path', str(d / 'Cargo.toml')], capture_output=True)
         subprocess.run(['cargo', 'metadata', '--format-version=1', '--manifest-path', str(d / 'Cargo.toml')],
                        capture_output=True)
-    found = glob.glob(pattern)
+    found = sorted(glob.glob(pattern))
     return found[0] if found else None
 
 
