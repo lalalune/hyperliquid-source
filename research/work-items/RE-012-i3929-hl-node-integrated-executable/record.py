@@ -120,7 +120,7 @@ try:
     two = Node(tmp, 'BOOT_2_RESTART'); second = two.stop(two.check())
     three = Node(tmp, 'BOOT_3_SIGKILL'); three.check(); three.p.send_signal(signal.SIGKILL); killed = three.p.wait(20)
     four = Node(tmp, 'BOOT_4_AFTER_SIGKILL'); fourth = four.stop(four.check())
-    say(f'BOOT_3_SIGKILL: exit={killed}; native store: ' + ' '.join(sorted(p.name for p in (tmp / 'data/EvmState').iterdir())))
+    say(f'BOOT_3_SIGKILL: exit={killed}; native store: ' + ' '.join(sorted(p.name for p in sorted((tmp / 'data/EvmState').iterdir()))))
     same = one.health == two.health == three.health == four.health
     victim = sorted((tmp / 'data/checkpoint').iterdir())[-1] / 'lt_hashes.json'
     victim.write_text('{corrupt')
