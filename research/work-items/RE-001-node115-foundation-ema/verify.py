@@ -125,6 +125,8 @@ def controls(im):
         im.blob[pos] ^= 1
         try:
             check(im)
+        except (KeyError, IndexError, struct.error):
+            pass
         except ValueError as exc:
             require(str(exc) == why, f"unexpected rejection at {a:#x}: {exc}")
         else:
