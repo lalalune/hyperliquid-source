@@ -71,7 +71,7 @@ class ActionTagSerializeTest(unittest.TestCase):
     def test_manifest_matches_packet(self):
         with open(os.path.join(PACKET, 'MANIFEST.sha256'), encoding='ascii') as f:
             rows = [line.split('  ', 1) for line in f.read().splitlines()]
-        names = sorted(n for n in os.listdir(PACKET) if n != 'MANIFEST.sha256')
+        names = sorted(n for n in sorted(os.listdir(PACKET)) if n != 'MANIFEST.sha256')
         self.assertEqual(sorted(n for _, n in rows), names)
         for digest, name in rows:
             with open(os.path.join(PACKET, name), 'rb') as f:
