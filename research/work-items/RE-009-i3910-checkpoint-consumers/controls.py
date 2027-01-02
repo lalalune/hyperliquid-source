@@ -15,7 +15,7 @@ spec.loader.exec_module(c)
 
 
 def mutate(folder, symbol, prefix, offset):
-    for obj in folder.glob('*.rcgu.o'):
+    for obj in sorted(folder.glob('*.rcgu.o')):
         with obj.open('rb') as stream:
             section = ELFFile(stream).get_section_by_name(prefix+symbol)
             if section is None:
@@ -37,7 +37,7 @@ for lane, group in c.LANES.items():
                                  ('.rela.text.', 16, 'RELA operand'), ('.gcc_except_table.', 5, 'LSDA')]:
         with tempfile.TemporaryDirectory(dir='work') as scratch:
             out = Path(scratch)
-            for obj in folder.glob('*.rcgu.o'):
+            for obj in sorted(folder.glob('*.rcgu.o')):
                 shutil.copyfile(obj, out/obj.name)
             mutate(out, name, section, k)
             try:
