@@ -14,6 +14,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+def _strict_object_pairs_273_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 ROOT = Path(__file__).resolve().parents[3]
 PACKET = Path(__file__).resolve().parent
 BIN = ROOT / "work" / "hl-node-115.bin"
@@ -62,9 +71,9 @@ def main():
             ["objdump", "-d", f"--start-address={hex(addr)}",
              f"--stop-address={hex(addr + len(raw))}", str(BIN)], text=True)
         check(f"gate in fresh objdump {hex(addr)}", " ".join(f"{b:02x}" for b in raw) in fresh.replace("\t", " "))
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_273_0240)
     census = json.loads(subprocess.check_output(
-        [sys.executable, str(PACKET / "census.py")], text=True))
+        [sys.executable, str(PACKET / "census.py")], text=True), object_pairs_hook=_strict_object_pairs_273_0240)
     for label in ("count", "signed", "field770", "field1228", "guarded"):
         check(f"census {label} calls", census[label]["direct_calls"] == records["census"][label]["direct_calls"])
         check(f"census {label} jumps", census[label]["tail_jumps"] == records["census"][label]["tail_jumps"])
