@@ -29,7 +29,7 @@ for group in by_code.values():
 stats = Counter()
 accepted = defaultdict(list)
 for crate in ('core','alloc','std'):
-    archive, = lib.glob('lib'+crate+'-*.rlib')
+    archive, = sorted(lib.glob('lib'+crate+'-*.rlib'))
     obj, = [x for x in check_output(['ar','t',archive]).decode().splitlines() if x.endswith('.o')]
     data = check_output(['ar','p',archive,obj])
     require(digest(data) in log.getvalue())
