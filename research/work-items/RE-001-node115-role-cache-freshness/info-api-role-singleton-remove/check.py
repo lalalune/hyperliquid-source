@@ -12,7 +12,8 @@ from compare import run, frames, rel, edge, record, section, cfi, elf, text, sha
 def binding(slot, value):
     row, = [s for s in rel.splitlines() if s.startswith(f"{slot:016x} ")]
     print(row)
-    assert row.split()[2:] == ["R_X86_64_RELATIVE", f"{value:x}"]
+    if not (row.split()[2:] == ["R_X86_64_RELATIVE", f"{value:x}"]):
+        raise AssertionError()
 
 
 def build(root, src, level):
@@ -35,31 +36,39 @@ def compare(obj, name, start, end, expected):
     print(name, "target", sha(target), target.hex(), "raw", sha(raw), raw.hex())
     sym, = [s for s in run("readelf", "-sW", obj).splitlines() if s.endswith(" "+name)]
     print(sym)
-    assert sym.split()[1:4] == ["0000000000000000", str(end-start), "FUNC"]
-    assert len(raw) == end-start
+    if not (sym.split()[1:4] == ["0000000000000000", str(end-start), "FUNC"]):
+        raise AssertionError()
+    if not (len(raw) == end-start):
+        raise AssertionError()
     rows = run("readelf", "-rW", obj)
     frame, = [s for s in rows.split("'.rela.eh_frame'")[1].splitlines()
               if s.endswith(" .text."+name+" + 0")]
     off = int(frame.split()[0], 16)-8
     sf, = [r for r in run("readelf", "-wf", obj).split("\n\n") if r.startswith(f"{off:08x} ")]
     print(frame, sf.splitlines()[0], cfi(tf))
-    assert f"pc={0:016x}..{len(raw):016x}" in sf and cfi(tf) == cfi(sf)
+    if not (f"pc={0:016x}..{len(raw):016x}" in sf and cfi(tf) == cfi(sf)):
+        raise AssertionError()
     fields = rows.split("'.rela.text."+name+"'")[1].split("\n\n")[0].splitlines()[2:]
     placed = bytearray(raw)
     for line, (pos, kind, pattern, dest) in zip(fields, expected, strict=True):
         at, _, typ, _, symbol, sign, add = line.split()
         print(line, "=>", hex(dest))
-        assert int(at, 16) == pos and typ == "R_X86_64_"+kind
-        assert re.fullmatch(pattern, symbol) and sign+add == "-4"
-        assert raw[pos:pos+4] == bytes(4)
+        if not (int(at, 16) == pos and typ == "R_X86_64_"+kind):
+            raise AssertionError()
+        if not (re.fullmatch(pattern, symbol) and sign+add == "-4"):
+            raise AssertionError()
+        if not (raw[pos:pos+4] == bytes(4)):
+            raise AssertionError()
         struct.pack_into("<i", placed, pos, dest-4-start-pos)
     print("placed", sha(placed), placed.hex())
     print("raw/placed/total", *(sum(x==y for x,y in zip(t,target)) for t in (raw,placed)), len(raw))
-    assert placed == target
+    if not (placed == target):
+        raise AssertionError()
     for i in range(len(raw)):
         bad = placed.copy()
         bad[i] ^= 1
-        assert bad != target
+        if not (bad != target):
+            raise AssertionError()
     print("low-bit changes rejected", len(raw))
     return raw
 
@@ -78,7 +87,8 @@ if __name__ == "__main__":
     binding(0x64df4a0, 0x635de30)
     row, = [s for s in rel.splitlines() if s.startswith("00000000064dfb50 ")]
     print(row)
-    assert "GLOB_DAT" in row and "memcmp@GLIBC_2.2.5" in row
+    if not ("GLOB_DAT" in row and "memcmp@GLIBC_2.2.5" in row):
+        raise AssertionError()
     copies = []
     src = here/"unique.rs"
     for root in map(Path, sys.argv[1:]):
@@ -93,6 +103,8 @@ if __name__ == "__main__":
         print("opt3", other.hex())
         diff = [i for i,(a,b) in enumerate(zip(other,raw)) if a!=b]
         print("opt3 differences", diff)
-        assert len(other) == len(raw) and len(diff) == 18
+        if not (len(other) == len(raw) and len(diff) == 18):
+            raise AssertionError()
         copies.append(raw)
-    assert len(copies) == 2 and copies[0] == copies[1]
+    if not (len(copies) == 2 and copies[0] == copies[1]):
+        raise AssertionError()
