@@ -148,6 +148,7 @@ def lookup(start, data, site):
     assert data[pos] == 1
     pos += 1
     limit = uleb() + pos
+    assert limit <= len(data), 'LSDA limit'
     hits = []
     while pos < limit:
         lo = start + uleb()
