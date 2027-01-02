@@ -61,6 +61,7 @@ shift = sec[".text"]["offset"] - sec[".text"]["address"]
 
 
 def data(s):
+    check(isinstance(elf, (bytes, bytearray)), "ELF image is not bytes")
     return elf[s+shift:ends[s]+shift]
 
 
