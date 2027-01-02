@@ -8,6 +8,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, 'research/work-items/RE-001-node115-foundation-json-time')
 from replay import census as c, eh_frame_records, rebuild, unwind
 
@@ -235,7 +242,7 @@ def main():
         print(hex(caller), hex(site), 'calls', hex(child))
     cies, frames = eh_frame_records(t.raw)
     selected = {f['start']: f for f in frames if f['start'] in (START, PEER)}
-    assert all(cies[f['cie']]['personality_slot'] == 0x64efa28 for f in selected.values())
+    assert _strict_all(cies[f['cie']]['personality_slot'] == 0x64efa28 for f in selected.values())
     builds = [extract(d) for d in args.dirs]
     diagnostics(target)
     for build in builds[:2]:
