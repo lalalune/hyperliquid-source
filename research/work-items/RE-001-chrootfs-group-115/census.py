@@ -102,7 +102,8 @@ def main() -> None:
 
     data = BIN.read_bytes()
     sites = scan_callers(data, TARGET)
-    assert len(sites) == 37, f"expected 37 RegisterOptions sites, got {len(sites)}"
+    if not (len(sites) == 37):
+        raise AssertionError(f"expected 37 RegisterOptions sites, got {len(sites)}")
 
     _, frames = eh_frame_records(data)
     fdes = sorted((f["start"], f["end"]) for f in frames)
@@ -111,7 +112,8 @@ def main() -> None:
     def enclosing(addr: int) -> tuple[int, int]:
         i = bisect.bisect_right(starts, addr) - 1
         s, e = fdes[i]
-        assert s <= addr < e, f"no FDE encloses {addr:#x}"
+        if not (s <= addr < e):
+            raise AssertionError(f"no FDE encloses {addr:#x}")
         return s, e
 
     rows = ["site\ttarget\tenclosing_fde\tnote"]
@@ -122,10 +124,10 @@ def main() -> None:
     (HERE / "callers.tsv").write_text("\n".join(rows) + "\n")
 
     lea = {t: scan_lea(data, t) for t in LEA_TARGETS}
-    assert lea[0x6505240] == [0x5FEEB46, 0x5FEF1CA], \
-        f"map 0x6505240 lea sites: {lea[0x6505240]}"
-    assert lea[0x64CF468] == [0x5FEEADD, 0x5FEEC1D, 0x5FEECFD], \
-        f"vtable-base lea sites: {lea[0x64CF468]}"
+    if not (lea[0x6505240] == [0x5FEEB46, 0x5FEF1CA]):
+        raise AssertionError(f"map 0x6505240 lea sites: {lea[0x6505240]}")
+    if not (lea[0x64CF468] == [0x5FEEADD, 0x5FEEC1D, 0x5FEECFD]):
+        raise AssertionError(f"vtable-base lea sites: {lea[0x64CF468]}")
 
     literals = [
         "address\tbytes\tmeaning",
