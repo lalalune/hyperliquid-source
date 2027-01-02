@@ -48,7 +48,10 @@ def extract(build: Path) -> dict[str, dict]:
         for f in B.parse_obj_funcs(Path(p)):
             m = re.search(re.escape(ARRAY) + r"(\d+)\$u5d\$\$GT\$", f["symbol"])
             if m:
-                found["[(String, ParamType); %s]" % m.group(1)] = f
+                key = "[(String, ParamType); %s]" % m.group(1)
+                if key in found:
+                    raise ValueError("duplicate array drop %s" % key)
+                found[key] = f
             elif "drop_in_place$LT$ethabi..param_type..param_type..ParamType$GT$" in f["symbol"]:
                 found.setdefault("ParamType", f)
     return found
