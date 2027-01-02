@@ -12,10 +12,14 @@ here = Path(__file__).resolve().parent
 base = runpy.run_path(str(here.parent/'returning-total/replay.py'))
 ref = runpy.run_path(str(here.parents[1]/'RE-001-node115-vault-redistribution/rational-reference.py'))['reference']
 rows = base['window'](0x44ae810,0x44af2e1,0x44ae810,0x44af2e1)
-assert rows[0x44aee4c] == ('call','0x44ad9e0')
-assert rows[0x44aef96] == ('jb','0x44af19c')
-assert rows[0x44aefaa] == ('jo','0x44af1c3')
-assert base['rel'][0x64e4ea8][:2] == (8,0x4524e40)
+if not (rows[0x44aee4c] == ('call','0x44ad9e0')):
+    raise AssertionError()
+if not (rows[0x44aef96] == ('jb','0x44af19c')):
+    raise AssertionError()
+if not (rows[0x44aefaa] == ('jo','0x44af1c3')):
+    raise AssertionError()
+if not (base['rel'][0x64e4ea8][:2] == (8,0x4524e40)):
+    raise AssertionError()
 print('report',base['rel'][0x64e4ea8])
 image = move.Image(base['data'])
 lay, machine = move.Layout(image), move.machine(image)
@@ -43,10 +47,12 @@ for n in range(768):
                 set_count=0,entries=entries,kind=kind,map_h=0,ring_cap=5,ring_head=4,aux=aux)
     with patch.object(move,'value_of',lambda case,key: initial):
         got, regions, where = move.run_case(machine,lay,case)
-    assert got['panic'] is None and got['regs_ok'],got['calls']
+    if not (got['panic'] is None and got['regs_ok']):
+        raise AssertionError(got['calls'])
     calls = got['calls']
     settle, = [row for row in calls if row[0]=='settle']
-    assert settle[1:6]==('vault',user,amount,initial,'aux')
+    if not (settle[1:6]==('vault',user,amount,initial,'aux')):
+        raise AssertionError()
     events = '-' + ''.join({0x64935b0:'U',0x64935e0:'S'}[r[1]]
                            for r in calls[calls.index(settle)+1:] if r[0]=='ovf')
     name = 'map' if kind=='tree' else 'ring'
@@ -64,14 +70,16 @@ for n in range(768):
         print(n,group,settle,result)
     counts[group] += 1
 print(sorted(counts.items()))
-assert len(counts)==10
+if not (len(counts)==10):
+    raise AssertionError()
 def build(source, inputs, expected, level, mutation=None):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         for name in ("amount.rs", "lib.rs"):
             text = (base["src"].parent/name).read_text()
             if mutation and name == "lib.rs":
-                assert text.count(mutation[0]) == 1
+                if not (text.count(mutation[0]) == 1):
+                    raise AssertionError()
                 text = text.replace(*mutation)
             (root/name).write_text(text)
         flags = ["rustc", "--edition=2021", "-C", f"opt-level={level}"]
@@ -80,7 +88,8 @@ def build(source, inputs, expected, level, mutation=None):
         out = sp.check_output([root/"probe"], input="".join(inputs), text=True)
         diff = sum(a != b for a, b in zip(out.splitlines(), expected, strict=True))
         print(level, mutation, len(expected), "differences", diff, hashlib.sha256(out.encode()).hexdigest())
-        assert bool(diff) == bool(mutation)
+        if not (bool(diff) == bool(mutation)):
+            raise AssertionError()
 
 
 for level in (0,3):
