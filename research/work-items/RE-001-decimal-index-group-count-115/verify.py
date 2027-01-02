@@ -17,6 +17,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+def _strict_object_pairs_272_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKET_DIR.parents[2]
 BINARY = REPO_ROOT / "work" / "hl-node-115.bin"
@@ -95,14 +104,14 @@ def main():
         if offset not in frames or length not in frames or bare not in frames:
             return fail("frame record missing for %s" % start)
     print("frames ok")
-    records = json.loads((PACKET_DIR / "records.json").read_text())
+    records = json.loads((PACKET_DIR / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_272_0240)
     if records["artifact_sha256"] != SHA256:
         return fail("records digest mismatch")
     census_proc = subprocess.run(
         [sys.executable, str(PACKET_DIR / "census.py")],
         capture_output=True, text=True,
     )
-    census = json.loads(census_proc.stdout)
+    census = json.loads(census_proc.stdout, object_pairs_hook=_strict_object_pairs_272_0240)
     if census["0x5eeb9c0"]["direct_calls"] != []:
         return fail("caller census changed")
     if "0x5eeba04" not in census["0x61d0df0"]["direct_calls"]:
