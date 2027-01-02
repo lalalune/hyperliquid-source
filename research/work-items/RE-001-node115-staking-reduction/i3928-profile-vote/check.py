@@ -40,20 +40,25 @@ class Vote(Search):
             a,b,h=r[x.RDI],r[x.RSI],r[x.RDX]
             if pc in (0,0x368c544,0x368c553):
                 if not pc:
-                    assert h==91 and r[x.RSP]==x.STACK_TOP
+                    if not (h==91 and r[x.RSP]==x.STACK_TOP):
+                        raise AssertionError()
                 return trace+f'={m.read(entry+32,1)}/{2 if pc else r[x.RAX]}'
             if pc in (0x368c0cb,0x368c114):
-                assert (a,b)==(pair,history) and m.read(entry+32,1)
+                if not ((a,b)==(pair,history) and m.read(entry+32,1)):
+                    raise AssertionError()
                 trace+=f'Q{m.read(b+88,8)}'
                 r[x.RAX],q=q&1,q>>1
             elif pc in (0x368c0fe,0x368c187):
-                assert a==pair
+                if not (a==pair):
+                    raise AssertionError()
                 trace+='I'+m.bytes_at(b,32).hex()
             elif pc in (0x368c14f,0x368c232,0x368c199,0x368c245):
-                assert not m.read(entry+32,1), "pending during clone"
+                if not (not m.read(entry+32,1)):
+                    raise AssertionError("pending during clone")
                 second=int(pc in (0x368c232,0x368c245))
                 if pc in (0x368c199,0x368c245):
-                    assert b==pair+32*second
+                    if not (b==pair+32*second):
+                        raise AssertionError()
                     trace+=f'S{second}'
                     m.put_bytes(a,pack('<4Q',0 if second else tag,123,4,5))
                 else:
@@ -85,16 +90,20 @@ if __name__=='__main__':
     machine=Vote(image)
     expected=[machine.run(case) for case in cases]
     actual=probe(b''.join(cases),here)
-    assert len(actual)==len(expected)
+    if not (len(actual)==len(expected)):
+        raise AssertionError()
     for i,(a,e) in enumerate(zip(actual,expected)):
-        assert a==e,(i,a,e)
+        if not (a==e):
+            raise AssertionError((i,a,e))
         print(i,e)
     for addr,v,i in [(0x368ba12,2,1),(0x368c124,1,577),(0x368c107,0x84,577)]:
         try:
             changed=Vote(image,{addr:v}).run(cases[i])
         except AssertionError as exc:
-            assert str(exc) == "pending during clone" and addr == 0x368c124
+            if not (str(exc) == "pending during clone" and addr == 0x368c124):
+                raise AssertionError()
             changed=str(exc)
-        assert changed!=expected[i]
+        if not (changed!=expected[i]):
+            raise AssertionError()
         print('detected',hex(addr),v,i,changed)
     print('matched',len(actual),'accepted',sum(t.endswith('/1') for t in actual))
