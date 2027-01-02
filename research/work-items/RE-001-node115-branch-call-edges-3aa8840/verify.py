@@ -233,7 +233,7 @@ def derive(target=TARGET):
 
 
 def manifest(packet):
-    files = sorted(path for path in packet.iterdir() if path.is_file() and path.name != 'MANIFEST.sha256')
+    files = sorted(path for path in sorted(packet.iterdir()) if path.is_file() and path.name != 'MANIFEST.sha256')
     lines = ['%s  %s' % (sha256(path.read_bytes()), path.name) for path in files]
     return '\n'.join(lines) + '\n'
 
