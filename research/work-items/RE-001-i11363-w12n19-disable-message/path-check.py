@@ -18,7 +18,8 @@ pending=[R/'src/exchange']; dirs=set(); extras=set()
 while pending:
     p=pending.pop().resolve()
     if p in dirs: continue
-    assert p.is_relative_to(R/'src')
+    if not (p.is_relative_to(R/'src')):
+        raise AssertionError()
     dirs.add(p)
     for text in paths(tomllib.loads((p/'Cargo.toml').read_text())):
         q=(p/text).resolve()
