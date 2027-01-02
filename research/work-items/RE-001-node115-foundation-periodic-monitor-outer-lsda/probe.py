@@ -38,7 +38,8 @@ def load(name, path):
 
 def one(pattern, directory):
     hits = list(directory.glob(pattern))
-    assert len(hits) == 1, (pattern, hits)
+    if not (len(hits) == 1):
+        raise AssertionError((pattern, hits))
     return str(hits[0])
 
 
@@ -53,10 +54,12 @@ def build(variant):
     source = '\n'.join('//' + line[3:] if line.startswith('//!') else line
                        for line in source.splitlines()) + '\n'
     old, new, helper = VARIANTS[variant]
-    assert source.count(old) == 1, (variant, old)
+    if not (source.count(old) == 1):
+        raise AssertionError((variant, old))
     source = source.replace(old, new)
     anchor = '// 0x15d5b00 starts a check before the first delay.'
-    assert source.count(anchor) == 1
+    if not (source.count(anchor) == 1):
+        raise AssertionError()
     source = source.replace(anchor, helper + anchor)
     (out / 'production.rs').write_text(source)
     opts = ['--edition=2021', '-C', 'opt-level=3', '-C', 'overflow-checks=yes',
@@ -90,7 +93,8 @@ def analyze(variant, out):
     data = (out / 'watch').read_bytes()
     symbols = subprocess.check_output(['nm', '-an', str(out / 'watch')], text=True)
     hits = [line for line in symbols.splitlines() if 'production8periodic28_' in line]
-    assert len(hits) == 1, hits
+    if not (len(hits) == 1):
+        raise AssertionError(hits)
     address = int(hits[0].split()[0], 16)
     sec = sections(data)
     _, fdes = eh_frame_records(data, sec)
@@ -111,7 +115,8 @@ def analyze(variant, out):
     for relocation in obj['relocations']:
         offset = relocation['offset']
         unrelocated[offset:offset + 4] = bytes(4)
-    assert bytes(unrelocated) == bodies[:obj['source_size']]
+    if not (bytes(unrelocated) == bodies[:obj['source_size']]):
+        raise AssertionError()
     target_data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
     if hashlib.sha256(target_data).hexdigest() != SHA256:
         raise ValueError('node #115 digest')
