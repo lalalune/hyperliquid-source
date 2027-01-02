@@ -33,7 +33,9 @@ def rip(i):
 
 
 def sequence(code, pc, expected):
+    check(bool(expected), 'empty expected sequence')
     for op in expected.split('|'):
+        check(pc in code, f'{pc:#x} not decoded')
         i = code[pc]
         actual = (i.mnemonic + ' ' + i.op_str).rstrip()
         check(actual == op, f'{pc:#x} expected {op}, got {actual}')
