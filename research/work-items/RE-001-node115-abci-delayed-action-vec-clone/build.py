@@ -10,6 +10,13 @@ Static only: the captured node binary is read, never executed.
 """
 import bisect, csv, glob, hashlib, importlib.util, json, os, shutil, struct, subprocess, sys
 from pathlib import Path
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 
@@ -134,7 +141,7 @@ def match(register):
             if not res["relocation_qualified"]:
                 continue
             dests = [destination(img, s, r, fde_starts) for r in b["relocations"]]
-            assert all(d.get("fde_start", True) for d in dests), hex(s)
+            assert _strict_all(d.get("fde_start", True) for d in dests), hex(s)
             for d in dests:
                 if d["va"] is not None and d["kind"] == 4:
                     d["registered_window_at_destination"] = at.get(int(d["va"], 16))
@@ -152,7 +159,7 @@ def match(register):
                 controls.append(rec)
             else:
                 records.append(rec)
-    assert all(anchors.get(p["key"]) for p in PROBES), anchors
+    assert _strict_all(anchors.get(p["key"]) for p in PROBES), anchors
     records.sort(key=lambda r: r["start"])
     summary = {"windows": len(records), "bytes": sum(r["end"] - r["start"] for r in records),
                "raw_equal_bytes": sum(r["comparison"]["raw_equal_bytes"] for r in records),
