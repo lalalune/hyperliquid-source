@@ -95,8 +95,12 @@ def extract(folder):
 
 def placed(row, a):
     out = bytearray.fromhex(row["body"])
+    seen = set()
     for dest, r in zip(row["destinations"], row["relocations"], strict=True):
         p = r["offset"]
+        if p in seen:
+            raise ValueError('duplicate field offset')
+        seen.add(p)
         struct.pack_into("<i", out, p, dest-a-p+r["addend"])
     return out
 
