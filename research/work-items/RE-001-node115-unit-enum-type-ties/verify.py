@@ -20,6 +20,13 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in HERE.parents if (p / "tools/byte_progress.py").is_file())
 BASE = ROOT / "research/work-items/RE-015-node115-chain-awsname-decoders"
@@ -156,7 +163,7 @@ def compute(t, copies):
     for k, rows in ties.items():
         for r in rows:
             held[r["holder"]].add(k)
-    assert all(len(v) == 1 for v in held.values()), held
+    assert _strict_all(len(v) == 1 for v in held.values()), held
     up = c.climb([int(x["start"], 16) for x in copies])
     lists, rows = collections.defaultdict(set), []
     for x in copies:
@@ -186,7 +193,7 @@ def compute(t, copies):
     for r in rows:
         for q in r["readers"]:
             seen[q["reader"]].add(tuple(r["names"]))
-    assert all(len(v) == 1 for v in seen.values())
+    assert _strict_all(len(v) == 1 for v in seen.values())
     return ties, rows
 
 
