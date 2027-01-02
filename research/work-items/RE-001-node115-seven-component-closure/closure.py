@@ -67,8 +67,10 @@ class Graph(rpc.Graph):
         self.end = {f['start']: f['end'] for f in fdes if self.within('.text', f['start'])
                     and self.within('.text', f['end'] - 1)}
         self.starts = sorted(self.end)
-        assert len(self.starts) == 135313
-        assert all(self.end[a] <= b for a, b in zip(self.starts, self.starts[1:]))
+        if not (len(self.starts) == 135313):
+            raise AssertionError()
+        if not (all(self.end[a] <= b for a, b in zip(self.starts, self.starts[1:]))):
+            raise AssertionError()
         rel = self.sec['.rela.dyn']
         self.rel = {slot: dest for slot, typ, dest in struct.iter_unpack(
             '<QQq', data[rel['offset']:rel['offset'] + rel['size']]) if typ & 0xffffffff == 8}
@@ -85,7 +87,8 @@ class Graph(rpc.Graph):
                 self.sites[f] = sites
                 self.refs[f] = sorted({x for x, _, _ in sites})
                 self.indirect[f] = indirect
-        assert sorted(self.refs) == self.starts
+        if not (sorted(self.refs) == self.starts):
+            raise AssertionError()
         self.build()
 
 
@@ -120,7 +123,8 @@ def reviewed(g):
     raw = gzip.decompress(frozen('RE-001-node115-function-owners/owners.tsv.gz'))
     for row in csv.DictReader(raw.decode().splitlines(), delimiter='\t'):
         f = int(row['start_va'], 16)
-        assert g.end[f] == int(row['end_va'], 16)
+        if not (g.end[f] == int(row['end_va'], 16)):
+            raise AssertionError()
         c = row['owner'].removeprefix('component:')
         if row['class'] == 'proved' and row['rule'] in ('own-type', 'own-location'):
             by[f][c].add(row['rule'])
@@ -132,7 +136,8 @@ def reviewed(g):
         for row in csv.DictReader(frozen(source).decode().splitlines(), delimiter='\t'):
             f = int(next(iter(row.values())), 16)
             end = f + int(row['bytes']) if 'bytes' in row else int(row.get('end') or row['end_va'], 16)
-            assert g.end[f] == end
+            if not (g.end[f] == end):
+                raise AssertionError()
             grade = row.get('claim') or row.get('grade') or row['status']
             if row['owner'] == c and grade in ('intrinsic', 'inferred', 'established', 'own-location', 'prior-packet', 'tracker-run'):
                 by[f][c].add(grade)
@@ -166,7 +171,8 @@ def snapshot(g):
     if digest(raw) != sha:
         raise ValueError('regenerate coverage at ' + REV)
     doc = json.loads(raw)
-    assert doc['targets']['node115']['sha256'] == SHA
+    if not (doc['targets']['node115']['sha256'] == SHA):
+        raise AssertionError()
     windows, exceptions = {}, []
     for w in doc['windows'] + doc.get('extent_mismatches', []):
         a = w['start']
@@ -176,7 +182,8 @@ def snapshot(g):
             if w['component'] in LANE and 'dependency' not in w:
                 exceptions.append(w['id'])
             continue
-        assert a not in windows
+        if not (a not in windows):
+            raise AssertionError()
         owner = 'dep/' + w['dependency'] if 'dependency' in w else w['component']
         status = ('extent' if w.get('comparison_mode') == 'extent-mismatch' else
                   'raw' if w['raw_equal'] else 'reloc' if w['relocation_qualified'] else 'different')
@@ -280,12 +287,16 @@ def report(g, write):
     loc, names, proof = anchors(g)
     maps = mapped()
     prior = reviewed(g)
-    assert set(maps) <= set(g.starts)
-    assert {a for a in g.starts if 'bridge' in loc[a]} == {
+    if not (set(maps) <= set(g.starts)):
+        raise AssertionError()
+    if not ({a for a in g.starts if 'bridge' in loc[a]} == {
         int(r.split()[0], 16) for r in (ITEMS / 'RE-001-node115-fde-component-ownership' /
-        'location-functions.tsv').read_text().splitlines()[1:] if 'bridge' in r.split()[2].split(',')}
-    assert loc[0x44d6400] or 'bridge' in maps[0x44d6400]
-    assert 'evm-rpc' in names[0x17512c0]
+        'location-functions.tsv').read_text().splitlines()[1:] if 'bridge' in r.split()[2].split(',')}):
+        raise AssertionError()
+    if not (loc[0x44d6400] or 'bridge' in maps[0x44d6400]):
+        raise AssertionError()
+    if not ('evm-rpc' in names[0x17512c0]):
+        raise AssertionError()
     lane = set(LANE)
     root = defaultdict(set)
     for f in g.starts:
@@ -361,15 +372,22 @@ def report(g, write):
             split=dict(stats), reachable_outside=dict(edges), seeds=len(root[c]),
             foreign_seeds=sum(f in windows and windows[f][0] != c for f in root[c]),
             raw_twin_members=len(own & twin.keys()), indirect=sum(len(g.indirect[a]) for a in own))
-    assert sum(map(len, members.values())) == len(set.union(*members.values()))
+    if not (sum(map(len, members.values())) == len(set.union(*members.values()))):
+        raise AssertionError()
     emit('members.tsv', 'start end registry comparison proposed id locations anchors prior mapped roots reach parent referrers caller_owners sample raw_group', rows, write)
     summary['operands_by_component'] = xrefs(g, members, write)
-    assert vtable(g, 0x63fe8e0) and not vtable(g, 0x63fe8e8)
-    assert g.rel[0x63fe8e0] == 0x1569d30 and g.rel[0x63fe8f8] == 0x1457040
-    assert g.func(0x2bc3320) == 0x2bc3310 and g.func(0x2bc3321) != 0x2bc3310
-    assert g.referrers(0x2bc3310) == {0x1af49d0}
-    assert all(a in members['dex-registry'] for a in (0x2bc3310, 0x449fd20, 0x549e040))
-    assert not any(a in own for own in members.values() for a in (0x17bf880, 0x2f59670, 0x47b46f0))
+    if not (vtable(g, 0x63fe8e0) and not vtable(g, 0x63fe8e8)):
+        raise AssertionError()
+    if not (g.rel[0x63fe8e0] == 0x1569d30 and g.rel[0x63fe8f8] == 0x1457040):
+        raise AssertionError()
+    if not (g.func(0x2bc3320) == 0x2bc3310 and g.func(0x2bc3321) != 0x2bc3310):
+        raise AssertionError()
+    if not (g.referrers(0x2bc3310) == {0x1af49d0}):
+        raise AssertionError()
+    if not (all(a in members['dex-registry'] for a in (0x2bc3310, 0x449fd20, 0x549e040))):
+        raise AssertionError()
+    if not (not any(a in own for own in members.values() for a in (0x17bf880, 0x2f59670, 0x47b46f0))):
+        raise AssertionError()
     print(json.dumps(summary, indent=2, sort_keys=True))
     save('summary.json', json.dumps(summary, indent=2, sort_keys=True) + '\n', write)
     return members, windows
