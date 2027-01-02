@@ -156,7 +156,7 @@ def main():
     segs = load_segments(data)
     rel = load_relocs(data)
     fdes = load_fdes()
-    cat = json.load(open(os.path.join(ROOT, "research/byte-windows.json")))
+    cat = json.load(open(os.path.join(ROOT, "research/byte-windows.json"), encoding="utf-8"))
     by_start = {}
     for w in cat["windows"]:
         by_start.setdefault(w["start"], []).append(w)
@@ -230,7 +230,7 @@ def main():
         callers[hex(t)] = rows
 
     # callers.tsv: target, site, kind, containing FDE, role.
-    with open(os.path.join(HERE, "callers.tsv"), "w") as fh:
+    with open(os.path.join(HERE, "callers.tsv"), "w", encoding="utf-8") as fh:
         fh.write("target\tsite\tkind\tcontaining_fde\trole\n")
         for t in census_mod.TARGETS:
             for row in callers[hex(t)]:
@@ -240,7 +240,7 @@ def main():
                     row["role"]))
 
     # vtables.tsv
-    with open(os.path.join(HERE, "vtables.tsv"), "w") as fh:
+    with open(os.path.join(HERE, "vtables.tsv"), "w", encoding="utf-8") as fh:
         fh.write("vtable\tstored_pointer\ttypeinfo_name\tslot_offset\ttarget\n")
         for key, vt in vtables.items():
             for s in vt["slots"]:
@@ -249,14 +249,14 @@ def main():
                     s["offset"], s["target"]))
 
     # relocations.txt
-    with open(os.path.join(HERE, "relocations.txt"), "w") as fh:
+    with open(os.path.join(HERE, "relocations.txt"), "w", encoding="utf-8") as fh:
         fh.write("No R_X86_64_RELATIVE entry in .rela.dyn has an addend equal to any packet window start.\n")
         fh.write("The iterator vtables 0x64cc638+0x10 / 0x64cc600+0x10 / 0x64c8fe8+0x10 are RIP-relative leas in the host excerpt; their typeinfo names and slot targets resolve through R_X86_64_RELATIVE entries (see vtables.tsv and records.json).\n")
         fh.write("The MemTableIterator vtable (stored 0x64cc648) has 24 slots, stored+0x00..+0xb8; the KeyComparator vtable (stored 0x64cc610) has 5 slots, stored+0x00..+0x20; the InternalKeyComparator vtable (stored 0x64c8ff8) has 3 slots, stored+0x00..+0x10.\n")
         fh.write("No other relocation in the packet points at a window: the ReadOptions temp, the cache scratch and the stack canary are stack slots (no relocation).\n")
 
     records = build_records(calls, tails, hits, slots, callers, vtables)
-    with open(os.path.join(HERE, "records.json"), "w") as fh:
+    with open(os.path.join(HERE, "records.json"), "w", encoding="utf-8") as fh:
         json.dump(records, fh, indent=1, sort_keys=True)
         fh.write("\n")
     print("wrote records.json, callers.tsv, relocations.txt, vtables.tsv")
