@@ -79,7 +79,7 @@ def objects(p, args, programs):
         folder = args.build / (PROGRAMS[prog][0]+"-"+args.n) / "build" / I["DEPS"]
         allowed = (prog, "core-", "alloc-", "foldhash-", "h2-", "hyper-", "http-", "hashbrown-",
                    "alloy_consensus-", "alloy_trie-", "indexmap-")
-        paths = sorted(f for f in folder.glob(prog+"-*.rcgu.o")
+        paths = sorted(f for f in sorted(folder.glob(prog+"-*.rcgu.o"))
                        if f.name.split(".")[1].startswith(allowed) and f.read_bytes()[:4] == b"\x7fELF")
         p.symbols, _ = T["objects"](paths)
         for v, (w, code) in sorted(group.items()):
