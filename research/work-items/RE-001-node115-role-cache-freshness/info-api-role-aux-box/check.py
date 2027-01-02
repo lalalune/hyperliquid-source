@@ -14,7 +14,7 @@ compare(Path(__file__).with_name("payload.rs"), 0x5a47670, 0x5a476f2,
 # Rebuild without the cold-callsite override to retain the original mismatch.
 for root in map(Path, sys.argv[1:]):
     deps = root/"target/x86_64-unknown-linux-gnu/release/deps"
-    lib, = deps.glob("libtikv_jemallocator-*.rlib")
+    lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     out = root/"payload"
     obj = out/"default.o"
     run("rustc", "+1.95.0", "--edition=2021", "--crate-type=bin", "-O",
