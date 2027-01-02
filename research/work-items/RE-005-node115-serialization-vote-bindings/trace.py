@@ -48,7 +48,7 @@ def build(out, retain=True):
     extra = extra[extra.index('impl<A: Decode'):].replace(
         'D: Decoder>(d: &mut D)', 'R: Reader>(d: &mut DecoderImpl<R, Configuration>)')
     body = (packet('joint-limbs')/'words.rs').read_text()
-    path = next((Path.home()/'.cargo/registry/cache').glob('*/bincode-2.0.1.crate'))
+    path = next(sorted((Path.home()/'.cargo/registry/cache').glob('*/bincode-2.0.1.crate')))
     check(sha(path.read_bytes()) == joint.ARCHIVE, 'archive')
     with tarfile.open(path, 'r:gz') as tar:
         unit = tar.extractfile('bincode-2.0.1/src/de/impl_core.rs').read().decode()
