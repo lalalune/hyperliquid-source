@@ -63,7 +63,7 @@ def main(write):
     require(len(mask) == 32 and all(i in mask or x == y for i, (x, y) in
             enumerate(zip(body, raw, strict=True))), "compiled consumer")
     lib = subprocess.check_output(["rustc", "+1.95.0", "--print", "target-libdir"], text=True)
-    archive, = Path(lib.strip()).glob("libcore-*.rlib")
+    archive, = sorted(Path(lib.strip()).glob("libcore-*.rlib"))
     require(digest(archive.read_bytes()) == ARCHIVE, "libcore hash")
     (obj, sec), = ((o, s[3]) for o in objects.load([archive]) for _, s in o.funcs
                    if s[0] == r["symbol"] and not s[4])
