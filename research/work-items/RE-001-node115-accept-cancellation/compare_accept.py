@@ -9,6 +9,13 @@ import sys
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = Path("research/work-items")
 CAP = ROOT / "RE-001-node115-connection-captures"
@@ -361,7 +368,7 @@ def run(root):
     print("node 115",SHA,"registry",BASE)
     ends = dict(load_fdes(img.data))
     windows,controls = compare(root,img,ends)
-    assert all(x["unwind"]["same_fixed"] for x in windows.values())
+    assert _strict_all(x["unwind"]["same_fixed"] for x in windows.values())
     inv.BASE = BASE
     reg,_ = inv.registry(img,ends)
     graph = routes(img,ends,reg)
