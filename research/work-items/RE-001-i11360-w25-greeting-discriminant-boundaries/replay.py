@@ -40,13 +40,16 @@ def encode(img, value):
     m.memory.write(ref,8,obj)
     m.memory.put_bytes(encoder,struct.pack("<QQQQQ",0,0,3,data,0))
     m.run(0x2cd8270,{X.RDI:output,X.RSI:ref,X.RDX:encoder})
-    assert m.memory.read(output,8)==8
-    assert m.memory.read(encoder+32,8)==3
+    if not (m.memory.read(output,8)==8):
+        raise AssertionError()
+    if not (m.memory.read(encoder+32,8)==3):
+        raise AssertionError()
     return m.memory.bytes_at(data,3),m.seen
 
 def run():
     blob = X.BINARY.read_bytes()
-    assert hashlib.sha256(blob).hexdigest() == X.SHA256
+    if not (hashlib.sha256(blob).hexdigest() == X.SHA256):
+        raise AssertionError()
     img = X.Image(blob)
     cases = []
     def add(name, wire, tag, limit=1000):
@@ -78,23 +81,32 @@ def run():
     roundtrips = []
     for name, wire, limit, tag in cases:
         result, visited = execute(img, wire, limit)
-        assert result["tag"] == tag, (name,result,tag)
+        if not (result["tag"] == tag):
+            raise AssertionError((name,result,tag))
         if tag==5:
             field, n = int(name.split("-")[1]), int(name.split("-")[-1])
-            assert result["enum"] == ("BroadcastGroup" if field==1 else "TcpId")
-            assert result["found"] == n
-            assert result["charged"] == (5 if field==1 else 9)
-            assert result["remaining"] == (1 if field==1 else 0)
+            if not (result["enum"] == ("BroadcastGroup" if field==1 else "TcpId")):
+                raise AssertionError()
+            if not (result["found"] == n):
+                raise AssertionError()
+            if not (result["charged"] == (5 if field==1 else 9)):
+                raise AssertionError()
+            if not (result["remaining"] == (1 if field==1 else 0)):
+                raise AssertionError()
         if tag==18:
-            assert result["charged"]==9
+            if not (result["charged"]==9):
+                raise AssertionError()
             encoded, enc_seen = encode(img,result["value"])
             decoded, dec_seen = execute(img,encoded)
-            assert decoded["tag"]==18 and decoded["value"]==result["value"]
-            assert encoded==bytes(result["value"]+[0])
+            if not (decoded["tag"]==18 and decoded["value"]==result["value"]):
+                raise AssertionError()
+            if not (encoded==bytes(result["value"]+[0])):
+                raise AssertionError()
             roundtrips.append({"case":name,"canonical_hex":encoded.hex()})
             seen |= enc_seen | dec_seen
         if name.startswith("suffix"):
-            assert result["consumed"]==3 and result["remaining"]==len(wire)-3
+            if not (result["consumed"]==3 and result["remaining"]==len(wire)-3):
+                raise AssertionError()
         rows.append({"case":name,"wire_hex":wire.hex(),"limit":limit,**result})
         seen |= visited
     controls = []
@@ -105,7 +117,8 @@ def run():
     ):
         baseline,_ = execute(img,wire)
         mutant,_ = execute(img,wire,patches={addr:changed})
-        assert mutant!=baseline,(name,baseline,mutant)
+        if not (mutant!=baseline):
+            raise AssertionError((name,baseline,mutant))
         controls.append({"name":name,"address":hex(addr),"original":blob[img.offset(addr)],
                          "mutated":changed,"baseline":baseline,"mutant":mutant})
     fdes = sorted({img.fde(pc) for pc in seen})
@@ -119,7 +132,8 @@ def run():
     if "--record" in sys.argv:
         out.write_text(rendered)
     else:
-        assert out.read_text()==rendered,"measurement drift"
+        if not (out.read_text()==rendered):
+            raise AssertionError("measurement drift")
     print(json.dumps({"vectors":len(rows),"roundtrips":len(roundtrips),"controls":len(controls),"fdes":len(fdes),
                       "instructions":len(seen),"status":"PASS"}))
 
