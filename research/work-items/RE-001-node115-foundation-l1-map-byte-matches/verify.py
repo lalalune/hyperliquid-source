@@ -59,7 +59,7 @@ def load_fde_extents(bin_path: Path) -> dict[int, int]:
     tsv = ROOT / "work/index/node-115-fde.tsv"
     extents: dict[int, int] = {}
     if tsv.is_file():
-        for line in tsv.read_text().splitlines()[1:]:
+        for line in tsv.read_text(encoding="utf-8").splitlines()[1:]:
             parts = line.split("\t")
             if len(parts) >= 2:
                 s = int(parts[0], 16)
@@ -196,7 +196,7 @@ def generate_records() -> dict:
     fde_locs = find_l1_map_location_fdes(data, secs, fde_extents)
 
     used: list[tuple[int, int]] = []
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     for w in bw["windows"]:
         used.append((w["start"], w["end"]))
     for p in list((ROOT / "research/work-items").glob("*/records.json")) + list(
@@ -205,7 +205,7 @@ def generate_records() -> dict:
         if p.parent == HERE:
             continue
         try:
-            j = json.loads(p.read_text())
+            j = json.loads(p.read_text(encoding="utf-8"))
             for w in j.get("windows", j.get("records", [])):
                 if not isinstance(w, dict):
                     continue
@@ -304,7 +304,7 @@ def generate_records() -> dict:
 
 
 def verify(self_test: bool = False) -> None:
-    records = json.loads((HERE / "records.json").read_text())
+    records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
     bin_path = ROOT / TARGET_REL
     data = bin_path.read_bytes()
     check_target_digest(data, records["target"]["sha256"])
@@ -318,7 +318,7 @@ def verify(self_test: bool = False) -> None:
     windows = records["windows"]
     check_no_internal_overlaps([(w["start"], w["end"]) for w in windows])
 
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     bw_intervals = [
         (w["start"], w["end"], "dependency" in w)
         for w in bw["windows"]
@@ -407,7 +407,7 @@ def main() -> None:
     args = ap.parse_args()
     if args.generate:
         rec = generate_records()
-        (HERE / "records.json").write_text(json.dumps(rec, indent=2) + "\n")
+        (HERE / "records.json").write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
         print(
             f"Generated {rec['summary']['window_count']} windows "
             f"({rec['summary']['total_bytes']} B, {rec['summary']['raw_equal_bytes']} raw-equal)"
