@@ -50,7 +50,10 @@ class Obj(fp.Obj):
 
 def named(obj):
     """Calls to local functions use section symbols; with one function per section, give them its name."""
-    owner = {s[2]: s[0] for s in obj.syms if s[1] == 2 and s[4]}
+    funcs = [s for s in obj.syms if s[1] == 2 and s[4]]
+    if len({s[2] for s in funcs}) != len(funcs):
+        raise ValueError('duplicate function section owner')
+    owner = {s[2]: s[0] for s in funcs}
     obj.syms = [(owner.get(s[2], ""), *s[1:]) if s[1] == 3 else s for s in obj.syms]
     return obj
 
