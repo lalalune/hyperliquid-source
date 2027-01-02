@@ -42,7 +42,7 @@ sites = {"box": set(), "scope": set(), "qualified": set(), "rejected": set()}
 def read(section, va, n):
     s = by_name[section]
     off = va - s["address"]
-    assert 0 <= off <= s["size"] - n
+    assert n >= 0 and 0 <= off <= s["size"] - n
     start = s["offset"] + off
     return node[start:start+n]
 
