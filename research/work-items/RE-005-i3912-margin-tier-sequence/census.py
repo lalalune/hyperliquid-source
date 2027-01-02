@@ -149,7 +149,7 @@ def candidate(folder, im, size):
             if "ContentSerializer" in s.name
             and "content" in s.name and s["st_size"] == size]
     section = ".text." + sym.name
-    obj, = [words.arms.ELFFile(words.arms.BytesIO(p.read_bytes())) for p in folder.glob("*.rcgu.o")
+    obj, = [words.arms.ELFFile(words.arms.BytesIO(p.read_bytes())) for p in sorted(folder.glob("*.rcgu.o"))
             if (section + "\0").encode() in p.read_bytes()]
     tab = obj.get_section_by_name(".rela" + section)
     symbols_table = obj.get_section(tab["sh_link"])
