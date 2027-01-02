@@ -81,7 +81,7 @@ for build in ['build-second','build-replay']:
     exe=dest/'release/w11n3_value_visitor'
     subprocess.run([str(exe)],check=True) # solely our independent offline boolean tests
     candidates=[]
-    for obj in (dest/'release/deps').glob('*.o'):
+    for obj in sorted((dest/'release/deps').glob('*.o')):
         if obj.read_bytes()[:4]!=b'\x7fELF':continue
         oe=elf(obj);ss=symbols(oe,'Visitor10visit_bool')
         for s in ss:
