@@ -52,26 +52,34 @@ def main():
     records, controls = [], 0
     for r in rows:
         s,e = int(r['start'],16),int(r['end'],16)
-        assert V['check'](r), r
-        assert not V['check'](dict(r,end=hex(e+1)))
+        if not (V['check'](r)):
+            raise AssertionError(r)
+        if not (not V['check'](dict(r,end=hex(e+1)))):
+            raise AssertionError()
         controls += 1
         for token in r['evidence'].split(';'):
             if not token.startswith('registry:'):
-                assert not V['holds'](s,V['shifted'](token)), (s,token)
+                if not (not V['holds'](s,V['shifted'](token))):
+                    raise AssertionError((s,token))
                 controls += 1
         status,hits = classify(s,e,windows)
         for w in hits:
-            assert hashlib.sha256(V['read'](w['start'],w['end']-w['start'])).hexdigest() == w['target_body_sha256']
+            if not (hashlib.sha256(V['read'](w['start'],w['end']-w['start'])).hexdigest() == w['target_body_sha256']):
+                raise AssertionError()
         records.append(dict(start=s,end=e,bytes=e-s,kind=r['class'],evidence=r['evidence'],
                             body_sha256=hashlib.sha256(V['read'](s,e-s)).hexdigest(),
                             status=status,registrations=[w['id'] for w in hits],
                             historical_compared=r['compared']))
     # Reject adjacency as overlap; do not promote partial or unequal-extent candidates.
     fake=dict(start=100,end=200,comparison_mode=None)
-    assert classify(200,300,[fake])[0]=='unregistered'
-    assert classify(99,200,[fake])[0]=='overlap-only'
-    assert classify(100,200,[dict(fake,comparison_mode='extent-mismatch')])[0]=='overlap-only'
-    assert classify(100,200,[fake])[0]=='exact-registration'
+    if not (classify(200,300,[fake])[0]=='unregistered'):
+        raise AssertionError()
+    if not (classify(99,200,[fake])[0]=='overlap-only'):
+        raise AssertionError()
+    if not (classify(100,200,[dict(fake,comparison_mode='extent-mismatch')])[0]=='overlap-only'):
+        raise AssertionError()
+    if not (classify(100,200,[fake])[0]=='exact-registration'):
+        raise AssertionError()
     controls += 3
     counts = collections.defaultdict(lambda:dict(functions=0,bytes=0))
     for r in records:
@@ -82,7 +90,8 @@ def main():
              counts=dict(counts),negative_controls=controls,records=records,new_byte_credit=0)
     if args.write:
         (HERE/'records.json').write_text(json.dumps(doc,indent=2)+'\n')
-    assert doc == json.loads((HERE/'records.json').read_text())
+    if not (doc == json.loads((HERE/'records.json').read_text())):
+        raise AssertionError()
     print('Node #115',V['SHA'])
     print('Candidate FDEs',len(records),'counts',dict(counts),'negative controls',controls)
     print('Unregistered upper candidates:')
@@ -93,7 +102,8 @@ def main():
                for r in records if r['status'] != classify(r['start'],r['end'],live_before)[0]]
     print('Live registry status changes since snapshot:',changes)
     if args.current:
-        assert not changes
+        if not (not changes):
+            raise AssertionError()
     if args.builds:
         for n in range(2):
             with tempfile.TemporaryDirectory(prefix='vaults-upper-census-') as tmp:
@@ -101,7 +111,8 @@ def main():
                 subprocess.run(['cargo','+1.95.0','test','--offline','--locked',
                                 '--manifest-path',str(ROOT/'src/vaults/Cargo.toml')],
                                env=dict(os.environ,CARGO_TARGET_DIR=tmp),check=True)
-    assert registrations()==live_before
+    if not (registrations()==live_before):
+        raise AssertionError()
     print('PASS: snapshot re-derived; registry unchanged; no new compiled-byte credit or gate change')
 
 if __name__=='__main__':
