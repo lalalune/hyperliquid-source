@@ -50,6 +50,8 @@ def combined_prior():
     out = {}
     for line in (BULK / "results.tsv").read_text().splitlines()[1:]:
         p = line.split("\t")
+        if int(p[0], 16) in out:
+            raise ValueError(f'duplicate bulk row {p[0]}')
         out[int(p[0], 16)] = p[1]
     for extra in (BV, W1):
         for line in (extra / "results.tsv").read_text().splitlines()[1:]:
