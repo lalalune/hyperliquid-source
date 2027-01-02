@@ -14,6 +14,7 @@ decoder.detail = True
 def successor(ins, zero):
     """Resolve a reviewed JE/JNE given the preceding test's zero flag."""
     assert ins.mnemonic in ("je", "jne")
+    assert type(zero) is bool, "zero flag must be bool"
     if zero == (ins.mnemonic == "je"):
         return ins.operands[0].imm
     return ins.address + ins.size
