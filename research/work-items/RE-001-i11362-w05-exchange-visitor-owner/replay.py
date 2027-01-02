@@ -4,6 +4,13 @@ import bisect, collections, hashlib, json, struct, sys
 from pathlib import Path
 import capstone
 from capstone import x86 as x
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 P = Path(__file__).resolve().parent
 ROOT = P.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -95,7 +102,7 @@ res['additional_fdes']={hex(v):by[v] for v in selected if hex(v) not in res['fun
 res['field_dispatch']={'table_va':'0x4ac778','bytes':at(0x4ac778,240).hex(),
  'targets':[hex(0x4ac778+struct.unpack('<i',at(0x4ac778+4*i,4))[0]) for i in range(60)]}
 main_addresses={i.address for i in insns(0x1850600)}
-assert all(int(v,16) in main_addresses for v in res['field_dispatch']['targets'])
+assert _strict_all(int(v,16) in main_addresses for v in res['field_dispatch']['targets'])
 assert res['field_dispatch']['targets'][0]=='0x1850c51'
 assert ptr(0x64e27b0)==0x347f020
 assert at(ptr(0x641f220),32)==b'struct Exchange with 59 elements'
