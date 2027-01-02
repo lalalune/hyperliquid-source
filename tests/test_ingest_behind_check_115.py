@@ -368,7 +368,7 @@ class ExactShapeTests(unittest.TestCase):
 
 class PacketTests(unittest.TestCase):
     def test_records_are_semantic_only(self):
-        record = json.loads((PACKET / "records.json").read_text())
+        record = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(record["task"], "RE-001")
         starts = [w["start"] for w in record["windows"]]
         self.assertEqual(starts, [0x5ebd1c0, 0x5ebd130, 0x61cf670])
