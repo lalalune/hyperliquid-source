@@ -16,7 +16,7 @@ EXPECT = "1 windows 4942 bytes 4769 raw-equal 1 bodies"
 
 class ActionCloneLocal(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             want, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
 
@@ -27,9 +27,9 @@ class ActionCloneLocal(unittest.TestCase):
         self.assertIn(EXPECT, run.stdout)
 
     def test_registered_once(self):
-        plan = json.loads((PACKET / "plan.json").read_text())
-        rows = json.loads((ROOT / "research/byte-windows" / plan["shard"]).read_text())["windows"]
-        stored = json.loads((PACKET / "census.json").read_text())["windows"]
+        plan = json.loads((PACKET / "plan.json").read_text(encoding='utf-8'))
+        rows = json.loads((ROOT / "research/byte-windows" / plan["shard"]).read_text(encoding='utf-8'))["windows"]
+        stored = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))["windows"]
         self.assertEqual([(w["start"], w["end"]) for w in rows], [(w["start"], w["end"]) for w in stored])
 
     @unittest.skipUnless(shutil.which("cargo") and (ROOT / "artifacts/node/115/hl-node").exists(),
