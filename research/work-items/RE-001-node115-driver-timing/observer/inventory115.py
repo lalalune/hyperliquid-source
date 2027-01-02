@@ -17,7 +17,8 @@ def fetch(path):
     data=q.read_bytes() if q.is_file() else b''
     if c.sha(data)!=pins[path]:
         data=subprocess.check_output(["git","show",BASE+":"+path])
-    assert c.sha(data)==pins[path]
+    if not (c.sha(data)==pins[path]):
+        raise AssertionError()
     return data
 
 @lru_cache(maxsize=4)
@@ -27,18 +28,22 @@ def doc(path):
 def check(r):
     a,e=r['start'],r['end']
     t=c.read(img,a,e-a)
-    assert c.sha(t)==r['target_body_sha256']
+    if not (c.sha(t)==r['target_body_sha256']):
+        raise AssertionError()
     s=r['source']
     x=fetch(s['path'])
     if s['encoding']=='hex':
         x=bytes.fromhex(x.decode())
     else:
-        assert s['encoding']=='binary'
+        if not (s['encoding']=='binary'):
+            raise AssertionError()
     off=s.get('offset',0)
     x=x[off:off+s.get('length',e-a)]
-    assert c.sha(x)==s['body_sha256']
+    if not (c.sha(x)==s['body_sha256']):
+        raise AssertionError()
     if r.get('comparison_mode')=='extent-mismatch':
-        assert len(x)!=len(t) and not r.get('relocations')
+        if not (len(x)!=len(t) and not r.get('relocations')):
+            raise AssertionError()
         return 'extent',len(x),0,0
     rel=r.get('relocations')
     v=[]
@@ -49,42 +54,53 @@ def check(r):
         if isinstance(v,dict):
             v=[v]
     u=compare(x,t,v)
-    assert u["relocation_qualified"]
+    if not (u["relocation_qualified"]):
+        raise AssertionError()
     return c.inv.status(u),len(x),u['raw_equal_bytes'],u['non_relocation_bytes']
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 index, roster, output = map(Path,sys.argv[1:])
 output.mkdir(parents=True,exist_ok=True)
 base = Path('research/work-items')
 timing = base/'RE-001-node115-driver-timing'
 owners = base/'RE-001-node115-function-owners/owners.tsv.gz'
-assert c.sha(owners.read_bytes())=='37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798'
-assert c.sha(roster.read_bytes())=='60a04c4e355b99e1abaf121b61ece7719a51ba03d49b36825c826597de011666'
+if not (c.sha(owners.read_bytes())=='37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798'):
+    raise AssertionError()
+if not (c.sha(roster.read_bytes())=='60a04c4e355b99e1abaf121b61ece7719a51ba03d49b36825c826597de011666'):
+    raise AssertionError()
 img=c.Image(c.TARGET.read_bytes())
-assert c.sha(img.data)==c.SHA
+if not (c.sha(img.data)==c.SHA):
+    raise AssertionError()
 ends=dict(c.load_fdes(img.data))
 print('node 115',c.SHA)
 reg=load_registry(index)
 digest=c.sha(json.dumps(reg,sort_keys=True,separators=(',',':')).encode())
 print('registry',digest)
-assert digest=='8ca63c474f379d2583f266a41bd431d947a14eee08f3ea983b8c6c98f34cc408'
+if not (digest=='8ca63c474f379d2583f266a41bd431d947a14eee08f3ea983b8c6c98f34cc408'):
+    raise AssertionError()
 pins=reg['evidence_sha256']
 windows=[r for r in reg['windows'] if r['target']=='node115']
 w={r['start']:r for r in windows}
-assert len(w)==len(windows)
+if not (len(w)==len(windows)):
+    raise AssertionError()
 def read_tsv(f, key):
     return {int(r[key],16):r for r in csv.DictReader(f,delimiter='\t')}
 with gzip.open(owners,'rt') as stream:
     claims=read_tsv(stream,'start_va')
-assert claims.keys()==ends.keys() and all(int(row['end_va'],16)==ends[a] for a,row in claims.items())
+if not (claims.keys()==ends.keys() and all(int(row['end_va'],16)==ends[a] for a,row in claims.items())):
+    raise AssertionError()
 with roster.open() as stream:
     prior=read_tsv(stream,'start')
 components={r['component'] for r in prior.values()}
-assert len(components)==8
+if not (len(components)==8):
+    raise AssertionError()
 with (timing/'review.tsv').open() as stream:
     drivers=read_tsv(stream,'start')
-assert c.sha((timing/'review.tsv').read_bytes())=='b01ca296ac531dd3e54ed9d56ca23a8e432abdd94c755a07eecec07613b6d379'
-assert drivers.keys()-prior.keys()=={0x51c9cb0,0x5a34440}
+if not (c.sha((timing/'review.tsv').read_bytes())=='b01ca296ac531dd3e54ed9d56ca23a8e432abdd94c755a07eecec07613b6d379'):
+    raise AssertionError()
+if not (drivers.keys()-prior.keys()=={0x51c9cb0,0x5a34440}):
+    raise AssertionError()
 prior.update(drivers)
 held=set()
 for name in ('client-value-drops','client-map-removal'):
@@ -92,7 +108,8 @@ for name in ('client-value-drops','client-map-removal'):
         for row in csv.DictReader(stream,delimiter='\t'):
             if 'hold-consensus' in (row.get('role'),row.get('prior_review')):
                 held.add(int(row['start'],16))
-assert len(held)==10
+if not (len(held)==10):
+    raise AssertionError()
 rows={}
 for a,r in w.items():
     if r.get('dependency') or r['component'] not in components:
@@ -107,44 +124,67 @@ print('rechecked', len(rows), sorted(Counter(r[0] for r in rows.values()).items(
 mapped,entries,literals=c.inv.mapping(img,ends)
 edges,inc,loc,paths,strings,slots,used,unresolved,indirect,family,strict=c.inv.graph(img,ends,literals)
 print('graph loaded')
-assert partial=={0x141b1ff} and ends[0x141b1e0]==w[0x141b1ff]['end']
-assert 0x141b1e0 in prior
+if not (partial=={0x141b1ff} and ends[0x141b1e0]==w[0x141b1ff]['end']):
+    raise AssertionError()
+if not (0x141b1e0 in prior):
+    raise AssertionError()
 here=Path(__file__).resolve().parent
 obj=json.loads((here/'objects.json').read_bytes())
-assert obj['target']==c.SHA
+if not (obj['target']==c.SHA):
+    raise AssertionError()
 observer, drop, token, twin=0x1548bb0,0x154f790,0x154f5b0,0x4770830
 report=json.loads((timing/'drivers.json').read_bytes())
-assert report['target']==c.SHA
+if not (report['target']==c.SHA):
+    raise AssertionError()
 ref=report['graph'][hex(observer)]
 incoming=sorted([src,pc,k,slot] for src in inc[observer] for pc,k,d,slot in edges[src] if d==observer)
-assert incoming==ref['incoming'] and len(inc[observer])==33 and len(incoming)==35
-assert img.relative[0x64e1020]==observer and ref['slots']==[0x64e1020]
+if not (incoming==ref['incoming'] and len(inc[observer])==33 and len(incoming)==35):
+    raise AssertionError()
+if not (img.relative[0x64e1020]==observer and ref['slots']==[0x64e1020]):
+    raise AssertionError()
 for src,pc,k,slot in incoming:
-    assert k=='branch_slot' and slot==0x64e1020
+    if not (k=='branch_slot' and slot==0x64e1020):
+        raise AssertionError()
     b=c.read(img,pc,6)
-    assert b[:2]==b'\xff\x15' and c.dest(b,pc,2)==slot
-assert inc[0x15474d0]=={observer}
-assert len(loc[observer])==1 and next(iter(loc[observer]))[2].endswith('chrono/src/datetime/mod.rs')
-assert sorted(p for p,k,d,_ in edges[observer] if d==drop and k=='call')==[0x1548edf,0x1548eec,0x1548f20,0x1548f2a]
-assert family[drop]==family[twin] and strict[drop]!=strict[twin]
+    if not (b[:2]==b'\xff\x15' and c.dest(b,pc,2)==slot):
+        raise AssertionError()
+if not (inc[0x15474d0]=={observer}):
+    raise AssertionError()
+if not (len(loc[observer])==1 and next(iter(loc[observer]))[2].endswith('chrono/src/datetime/mod.rs')):
+    raise AssertionError()
+if not (sorted(p for p,k,d,_ in edges[observer] if d==drop and k=='call')==[0x1548edf,0x1548eec,0x1548f20,0x1548f2a]):
+    raise AssertionError()
+if not (family[drop]==family[twin] and strict[drop]!=strict[twin]):
+    raise AssertionError()
 outer=0x154f4c0
-assert inc[drop]=={observer,outer} and inc[twin]=={0x4770650}
-assert [(hex(p),k) for p,k,d,_ in sorted(edges[outer]) if d==drop]==[
-    ('0x154f515','call'),('0x154f52b','jump'),('0x154f53d','call')]
-assert strict[outer]!=strict[0x4770650] and strict[token]==strict[0x47706e0]
-assert 0x47706e0 in obj['records'][hex(token)]['bound']
+if not (inc[drop]=={observer,outer} and inc[twin]=={0x4770650}):
+    raise AssertionError()
+if not ([(hex(p),k) for p,k,d,_ in sorted(edges[outer]) if d==drop]==[
+    ('0x154f515','call'),('0x154f52b','jump'),('0x154f53d','call')]):
+    raise AssertionError()
+if not (strict[outer]!=strict[0x4770650] and strict[token]==strict[0x47706e0]):
+    raise AssertionError()
+if not (0x47706e0 in obj['records'][hex(token)]['bound']):
+    raise AssertionError()
 for a in (observer,drop,token,outer):
     r=obj['records'][hex(a)]
-    assert ends[a]==r['end'] and c.read(img,a,ends[a]-a).hex()==r['target']
+    if not (ends[a]==r['end'] and c.read(img,a,ends[a]-a).hex()==r['target']):
+        raise AssertionError()
     if a!=observer:
-        assert r['metrics']['relocation_qualified']
-        assert a in r['bound']
+        if not (r['metrics']['relocation_qualified']):
+            raise AssertionError()
+        if not (a in r['bound']):
+            raise AssertionError()
     else:
-        assert len(bytes.fromhex(r['source']))!=ends[a]-a
+        if not (len(bytes.fromhex(r['source']))!=ends[a]-a):
+            raise AssertionError()
 cleanup=obj['records'][hex(drop)]
-assert cleanup['bound']==[drop] and [v[0] for v in cleanup['hits']]==[drop,twin]
-assert [i for i,(x,y) in enumerate(zip(*cleanup['hits'],strict=True)) if x!=y]==[0,1,6]
-assert w[token]['dependency']=='rust-core'
+if not (cleanup['bound']==[drop] and [v[0] for v in cleanup['hits']]==[drop,twin]):
+    raise AssertionError()
+if not ([i for i,(x,y) in enumerate(zip(*cleanup['hits'],strict=True)) if x!=y]==[0,1,6]):
+    raise AssertionError()
+if not (w[token]['dependency']=='rust-core'):
+    raise AssertionError()
 print('caller sites',len(incoming),'distinct',len(inc[observer]),'cleanup callers',*[hex(a) for a in sorted(inc[drop])])
 print('cleanup token',len(obj['records'][hex(token)]['bound']),'identical destination vectors')
 
@@ -161,7 +201,8 @@ for a in sorted((set(rows)-partial)|set(prior)|{observer}):
         excluded[a]=w[a].get('dependency') or 'other/'+w[a]['component']
         continue
     if a==observer:
-        assert a not in w and a not in prior
+        if not (a not in w and a not in prior):
+            raise AssertionError()
         members[a]=('foundation','observer calls and writer cleanup','extent','objects.json')
     elif a in rows:
         owner=w[a]['component']
@@ -170,18 +211,24 @@ for a in sorted((set(rows)-partial)|set(prior)|{observer}):
             owner,why=prev['component'],prev['basis']
         members[a]=(owner,why,rows[a][0],w[a]['id'])
     else:
-        assert int(prev['end'],16)==ends[a]
+        if not (int(prev['end'],16)==ends[a]):
+            raise AssertionError()
         status=prev['status']
         if status not in ('open','extent','placed') and a!=0x51c9cb0:
             status='prior-'+status
         members[a]=(prev['component'],prev['basis'],status,prev['evidence'])
 sampler=json.loads((timing/'census.json').read_bytes())['records'][0]
-assert sampler['start']==0x51c9cb0 and sampler['end']==ends[0x51c9cb0]
-assert sampler['target']==c.read(img,0x51c9cb0,789).hex()
-assert compare(bytes.fromhex(sampler['source']),bytes.fromhex(sampler['target']),
-               sampler['relocations'])['relocation_qualified']
-assert members[0x51c9cb0][2]=='reloc'
-assert members[0x5a34440][2]=='open'
+if not (sampler['start']==0x51c9cb0 and sampler['end']==ends[0x51c9cb0]):
+    raise AssertionError()
+if not (sampler['target']==c.read(img,0x51c9cb0,789).hex()):
+    raise AssertionError()
+if not (compare(bytes.fromhex(sampler['source']),bytes.fromhex(sampler['target']),
+               sampler['relocations'])['relocation_qualified']):
+    raise AssertionError()
+if not (members[0x51c9cb0][2]=='reloc'):
+    raise AssertionError()
+if not (members[0x5a34440][2]=='open'):
+    raise AssertionError()
 print('excluded',sorted(Counter(excluded.values()).items()))
 print('owner changes',sorted(Counter((prior[a]['component'],r[0]) for a,r in members.items()
       if a in prior and prior[a]['component']!=r[0]).items()))
@@ -194,10 +241,12 @@ for slot,d in img.relative.items():
 leads={a for a,row in claims.items() if row['owner'].removeprefix('component:') in components}
 candidates=set(members)|leads|set(excluded)|{outer,token,0x4770650,0x47706e0}
 for a in candidates:
-    assert set(slots[a])<=set(relative[a])
+    if not (set(slots[a])<=set(relative[a])):
+        raise AssertionError()
 print('members without observed incoming calls, tables, relative pointers or entry anchors',
       sum(not (inc[a] or relative[a] or entries[a]) for a in members))
-assert all(inc[a] or relative[a] or entries[a] for a in members)
+if not (all(inc[a] or relative[a] or entries[a] for a in members)):
+    raise AssertionError()
 print('owner-table candidates outside review',len(leads-set(members)))
 print('member conflicts with owner table',sum(bool(claims[a]['owner']) and claims[a]['owner']!='component:'+r[0]
                                            for a,r in members.items()))
@@ -206,7 +255,8 @@ with (output/'inventory.tsv').open('w') as f,(output/'edges.jsonl').open('w') as
     t.writerow('start end component basis status evidence source_size raw_bytes fixed_bytes claim class rule callers slots locations entries literals family same_references unresolved indirect'.split())
     last=0
     for a in sorted(candidates):
-        assert last<=a<ends[a]
+        if not (last<=a<ends[a]):
+            raise AssertionError()
         last=ends[a]
         claim=claims[a]
         record=members.get(a,('-',excluded.get(a,'owner table only' if a in leads else 'shared glue'),'held',w[a]['id'] if a in w else '-'))
