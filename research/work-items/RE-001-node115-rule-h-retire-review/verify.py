@@ -47,16 +47,16 @@ def load_check():
 def main():
     im = equiv.Image()
     cmp = equiv.Compare(im)
-    pairs = json.loads((RETIRE / 'pairs.json').read_text())['pairs']
-    old = {v['id']: v for v in json.loads((RETIRE / 'verdicts.json').read_text())['windows']}
-    retired = {r['id']: r for r in json.loads((RETIRE / 'retired.json').read_text())['retired']}
+    pairs = json.loads((RETIRE / 'pairs.json').read_text(encoding="utf-8"))['pairs']
+    old = {v['id']: v for v in json.loads((RETIRE / 'verdicts.json').read_text(encoding="utf-8"))['windows']}
+    retired = {r['id']: r for r in json.loads((RETIRE / 'retired.json').read_text(encoding="utf-8"))['retired']}
     reg = [w for w in load_registry(ROOT)['windows'] if w.get('target') == 'node115']
     ext = {w['id']: (w['start'], w['end']) for w in reg}
     for r in retired.values():
         ext.setdefault(r['id'], (r['start'], r['end']))
     by_start = {w['start']: w for w in reg}
-    dcopy = {r['start']: r for r in json.loads((COPY / 'differing.json').read_text())['records']}
-    xcopy = {r['start']: r for r in json.loads((COPY / 'strict.json').read_text())['records']}
+    dcopy = {r['start']: r for r in json.loads((COPY / 'differing.json').read_text(encoding="utf-8"))['records']}
+    xcopy = {r['start']: r for r in json.loads((COPY / 'strict.json').read_text(encoding="utf-8"))['records']}
 
     rows = []
     for p in sorted(pairs, key=lambda p: p['id']):
@@ -184,7 +184,7 @@ def main():
             r['twin'] = hex(r['twin'])
             r['reference_start'] = hex(r['reference_start'])
             r['differing_fields'] = [[o, hex(x), hex(y), why] for o, x, y, why in r['differing_fields']]
-        out.write_text(json.dumps({'summary': summary, 'pairs': rows}, indent=1) + '\n')
+        out.write_text(json.dumps({'summary': summary, 'pairs': rows}, indent=1) + '\n', encoding="utf-8")
     print('FAILURES', len(failures))
     return 1 if failures else 0
 
