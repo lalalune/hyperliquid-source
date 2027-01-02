@@ -71,6 +71,7 @@ def compare(a, src, fields, target):
     assert len(src) == len(target)
     mask = set()
     for off, kind, addend in fields:
+        assert 0 <= off and off + 4 <= len(src), 'field extent'
         assert kind in (2, 4, 9) and addend == -4 and src[off:off+4] == bytes(4)
         mask.update(range(off, off+4))
     assert len(mask) == 4*len(fields)
