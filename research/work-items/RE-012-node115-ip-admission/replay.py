@@ -165,7 +165,7 @@ def controls(im, start, obj, code, body, rel, masks):
 def replay(directory):
     im = load_image()
     deps = directory / 'release/deps'
-    root, = (p.name for p in deps.glob('ip_admission-????????????????') if p.samefile(deps.parent/'ip-admission'))
+    root, = (p.name for p in sorted(deps.glob('ip_admission-????????????????')) if p.samefile(deps.parent/'ip-admission'))
     groups = {}
     result = dict(target_sha256=SHA256, pools=pools(im), calls=callers(im), sites=sites(im),
                   max_datetime=read(im, 0x4679d0, 12).hex(), records=[])
