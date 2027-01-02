@@ -222,7 +222,7 @@ def replacements(output, report, previous, path):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--historical", action="store_true", help="verify previous rows against git show")
     ap.add_argument("--propose", type=Path)
     ap.add_argument("--export", type=Path, help="write regenerated outputs to scratch")
