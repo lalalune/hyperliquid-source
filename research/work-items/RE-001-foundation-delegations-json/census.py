@@ -50,7 +50,7 @@ def build_delta(records, bodies_sha, census_sha):
 def objects_for(first, second):
     objects = []
     for i in range(6):
-        p, = Path(first).glob(f"map_rows_bin.map_rows.*-cgu.{i}.rcgu.o.rcgu.o")
+        p, = sorted(Path(first).glob(f"map_rows_bin.map_rows.*-cgu.{i}.rcgu.o.rcgu.o"))
         q = Path(second)/p.name
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
         print("equal objects", i, v.sha(p.read_bytes()))
