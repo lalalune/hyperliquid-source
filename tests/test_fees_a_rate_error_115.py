@@ -19,7 +19,7 @@ class RateErrorTests(unittest.TestCase):
         folder = root / 'research/work-items/RE-004-i3913-a-rate-error'
         cls.api = runpy.run_path(str(folder / 'verify.py'))
         cls.items = cls.api['saved']()
-        cls.rec = json.loads((folder / 'records.json').read_text())
+        cls.rec = json.loads((folder / 'records.json').read_text(encoding='utf-8'))
         with (root / 'artifacts/node/115/hl-node').open('rb') as f:
             s = ELFFile(f).get_section_by_name('.text')
             cls.bodies = {}
@@ -29,7 +29,7 @@ class RateErrorTests(unittest.TestCase):
 
     def test_registered_primary_only(self):
         shard = self.root / 'research/byte-windows/fp-fees.json'
-        window, = [unfilled(w) for w in json.loads(shard.read_text())['windows']
+        window, = [unfilled(w) for w in json.loads(shard.read_text(encoding='utf-8'))['windows']
                    if w['start'] == self.api['START']]
         self.assertEqual(window['component'], 'fees')
         for key in ['start', 'end', 'target_body_sha256']:
