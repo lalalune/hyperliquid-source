@@ -52,6 +52,7 @@ def decode(raw, bounds):
     ins = {i.address: i for i in md.disasm(raw, start)}
     last = ins[max(ins)]
     assert last.address + last.size == end
+    assert min(ins) == start and sum(i.size for i in ins.values()) == end - start, 'decode gap'
     return ins
 
 
