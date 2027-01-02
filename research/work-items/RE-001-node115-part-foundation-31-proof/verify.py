@@ -65,6 +65,7 @@ suffix = bytes(range(1, 18))
 def sparse_hash(size, tail):
     # Skip the invariant zero run. Only the stripe straddled by the end
     # of the input or the new suffix can contribute after the first stripe.
+    assert size >= 0, 'negative input size'
     lanes = [0] * 4
     if size < boundary:
         tail = bytes(size % 16)
