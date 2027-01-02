@@ -19,7 +19,7 @@ def table(name):
 class FeesBinaryInventory115Test(unittest.TestCase):
     def test_manifest(self):
         listed = set()
-        for line in (PKT / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PKT / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             listed.add(name)
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
@@ -27,8 +27,8 @@ class FeesBinaryInventory115Test(unittest.TestCase):
 
     def test_progress_counts_the_table(self):
         counted = [r for r in table('fees.tsv') if r['counted'] == 'yes']
-        total = json.loads((PKT / 'summary.json').read_text())['total_function_windows']['functions']
-        row = json.loads((ROOT / 'research/progress.json').read_text())['components']['fees']
+        total = json.loads((PKT / 'summary.json').read_text(encoding='utf-8'))['total_function_windows']['functions']
+        row = json.loads((ROOT / 'research/progress.json').read_text(encoding='utf-8'))['components']['fees']
         self.assertEqual(len(counted), total)
         self.assertEqual(row['total_function_windows'], total)
         self.assertLessEqual(row['raw_equal_bodies'] + row['normalized_only_bodies'], total)
