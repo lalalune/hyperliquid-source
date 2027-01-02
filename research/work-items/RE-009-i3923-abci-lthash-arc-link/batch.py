@@ -69,7 +69,7 @@ def compare(p, node, t, source, commands, joined=False):
     elf = ELFFile(io.BytesIO(linked))
     text = elf.get_section_by_name(".text")
     symbols = elf.get_section_by_name(".symtab")
-    funcs = h.functions(list(p.glob("linked.linked*.rcgu.o")), "", strict=False)
+    funcs = h.functions(list(sorted(p.glob("linked.linked*.rcgu.o"))), "", strict=False)
     rows, addresses, code = {}, {}, {}
     mismatches = {}
     selectors = [(0x3c27d10, "remove_batch"), (0x3cfb490, "drop_in_place$LT$alloc..vec..Vec"),
