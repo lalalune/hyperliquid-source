@@ -42,7 +42,7 @@ run(['cargo','+1.95.0','build','--offline','--locked','-j','2','--manifest-path'
 deps = work/'target/debug/deps'
 externs=[]
 for name in ['evm_rpc','evm','global_constants']:
-    libs=list(deps.glob('lib'+name+'-*.rlib')); assert len(libs)==1,(name,libs)
+    libs=list(sorted(deps.glob('lib'+name+'-*.rlib'))); assert len(libs)==1,(name,libs)
     externs += ['--extern',f'{name}={libs[0]}']
 def compile_harness(source, output, optimized):
     run(['rustc','+1.95.0','--edition=2021','-C',f'opt-level={optimized}',str(source),'-L',f'dependency={deps}',*externs,'-o',str(output)])
