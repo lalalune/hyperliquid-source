@@ -8,6 +8,13 @@ from pathlib import Path
 import capstone
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 prior = runpy.run_path(str(HERE.parent/'RE-010-i3925-vaults-vec-placement/check.py'))
 v, reg = prior['v'], prior['reg'].vreg
@@ -78,7 +85,7 @@ def predict(data, fdes, builds, region, ro):
         return fdes[a]['end']-a
 
     def decode(a):
-        assert all(a != t[0] for x,y,_ in REGIONS for t in (x,y))
+        assert _strict_all(a != t[0] for x,y,_ in REGIONS for t in (x,y))
         ins = list(cs.disasm(v.va_bytes(data,a,size(a)),a))
         assert ins[-1].address+ins[-1].size == a+size(a)
         return ins
