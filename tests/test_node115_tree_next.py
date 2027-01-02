@@ -12,11 +12,11 @@ audit=importlib.util.module_from_spec(spec);spec.loader.exec_module(audit)
 class TreeNextTests(unittest.TestCase):
  def setUp(self):self.im=native.Image();self.addCleanup(self.im.close)
  def test_frozen_smoke_actual_bytes_and_state(self):
-  for line in (PACKET/'target-smoke.tsv').read_text().splitlines():
+  for line in (PACKET/'target-smoke.tsv').read_text(encoding='utf-8').splitlines():
    fields=line.split('\t');actual,_=native.evaluate(self.im,tuple(map(int,fields[:11])))
    self.assertEqual(actual,fields[11])
  def test_real_code_controls_reproduce_without_capture_write(self):
-  for rec in json.loads((PACKET/'native-controls.json').read_text()):
+  for rec in json.loads((PACKET/'native-controls.json').read_text(encoding='utf-8')):
    changed=native.Image();self.addCleanup(changed.close)
    changed.data=mmap.mmap(changed.view.file.fileno(),0,access=mmap.ACCESS_COPY)
    va=int(rec['va'],16);self.assertEqual(changed.view.read(va,1).hex(),rec['original_byte'])
@@ -41,8 +41,8 @@ class TreeNextTests(unittest.TestCase):
    with self.assertRaisesRegex(ValueError,'footprint'):action()
  def test_static_callers_source_unwind_and_coverage_denominators(self):
   report=audit.audit();self.assertEqual((report['bytes'],report['instructions']),(1223,311))
-  freeze=json.loads((PACKET/'FREEZE.json').read_text())
-  rows=[line.split('\t') for line in (PACKET/'owners.capstone.tsv').read_text().splitlines()]
+  freeze=json.loads((PACKET/'FREEZE.json').read_text(encoding='utf-8'))
+  rows=[line.split('\t') for line in (PACKET/'owners.capstone.tsv').read_text(encoding='utf-8').splitlines()]
   core=[r for r in rows if native.START<=int(r[0],16)<native.END]
   missing=[r for r in core if int(r[0],16) not in freeze['visited_addresses']]
   self.assertEqual(len(missing),5);self.assertEqual(sorted(r[2] for r in missing),['call','call','jmp','ud2','ud2'])
