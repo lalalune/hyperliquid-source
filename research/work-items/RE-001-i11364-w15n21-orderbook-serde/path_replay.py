@@ -30,5 +30,6 @@ with tempfile.TemporaryDirectory(prefix='.paths-', dir=HERE) as tmp:
         if run.returncode:
             print(run.stderr.replace(str(ROOT), '@ROOT@'))
             raise SystemExit(run.returncode)
-        assert json.loads(run.stdout) == json.loads((HERE / 'expected.json').read_text())
+        if not (json.loads(run.stdout) == json.loads((HERE / 'expected.json').read_text())):
+            raise AssertionError()
         print(suffix, 'PASS', hashlib.sha256(run.stdout.encode()).hexdigest(), flush=True)
