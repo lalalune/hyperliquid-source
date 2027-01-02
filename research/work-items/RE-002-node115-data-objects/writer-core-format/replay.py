@@ -16,7 +16,7 @@ SLOT = 0x64df6f0
 
 def build(tmp):
     obj, info = writer["compile_object"](tmp, Path(sys.argv[1]))
-    [core] = tmp.glob("glue.core-*.rcgu.o")
+    [core] = sorted(tmp.glob("glue.core-*.rcgu.o"))
     info["core"] = shared["sha"](core.read_bytes())
     [reserve] = re.findall(r" U (\S+reserve21do_reserve_and_handle\S+)", run("nm", obj))
     lld = Path(run("rustc", "--print", "sysroot").strip())/"lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
