@@ -19,7 +19,7 @@ STARTS = [0x2931280, 0x2931790, 0x2931d00, 0x53dab20, 0x53db030]
 class OwnedIteratorDrop(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = json.loads((PACKET / 'census.json').read_text())['records']
+        cls.rows = json.loads((PACKET / 'census.json').read_text(encoding='utf-8'))['records']
         cls.pool = (PACKET / 'bodies.bin').read_bytes()
         cls.t = census.Target()
 
@@ -29,7 +29,7 @@ class OwnedIteratorDrop(unittest.TestCase):
                                      row['relocations'])['relocation_qualified']
 
     def test_manifest(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
