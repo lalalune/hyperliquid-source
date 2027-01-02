@@ -21,7 +21,7 @@ spec = importlib.util.spec_from_file_location("alt_state_census", ROOT / "resear
 census = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(census)
 census.HERE = HERE
-CRATE = json.loads((HERE / "plan.json").read_text())["crate"]
+CRATE = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))["crate"]
 SELECT = re.compile(r"^aw_jsonrej::rejection_response")
 LABEL = ("info server helper turning an axum 0.6.20 JsonRejection into a Response: (status(), to_string()).into_response() "
          "({start:#x}) [rebuilt from source; the node function name is not known; RE-001-i3912-p05-info-json-rejection]")
@@ -74,7 +74,7 @@ def write(objdir):
                 "raw_equal_bytes": sum(w["raw_equal_bytes"] for w in windows), "unique_bodies": len(where),
                 "not_selected": skipped, "windows": windows}
     (HERE / "bodies.bin").write_bytes(pool)
-    (HERE / "census.json").write_text(json.dumps(document, separators=(",", ":")) + "\n")
+    (HERE / "census.json").write_text(json.dumps(document, separators=(",", ":")) + "\n", encoding="utf-8")
     show(document)
 
 
@@ -84,9 +84,9 @@ def show(d):
 
 
 def register():
-    plan, d = json.loads((HERE / "plan.json").read_text()), json.loads((HERE / "census.json").read_text())
+    plan, d = json.loads((HERE / "plan.json").read_text(encoding="utf-8")), json.loads((HERE / "census.json").read_text(encoding="utf-8"))
     rel, index_path = HERE.relative_to(ROOT).as_posix(), ROOT / "research/byte-windows.json"
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     shard = "research/byte-windows/" + plan["shard"]
     rows = []
     for i, w in enumerate(d["windows"]):
@@ -101,12 +101,12 @@ def register():
                      "relocations": {"path": rel + "/census.json", "pointer": ["windows", i, "relocations"]}})
         if w["dependency"]:
             rows[-1]["dependency"] = w["dependency"]
-    (ROOT / shard).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n")
+    (ROOT / shard).write_text(json.dumps({"schema_version": 1, "windows": rows}, separators=(",", ":")) + "\n", encoding="utf-8")
     if shard not in index["shards"]:
         index["shards"] = sorted(index["shards"] + [shard])
     for name in ("bodies.bin", "census.json"):
         index["evidence_sha256"][f"{rel}/{name}"] = sha((HERE / name).read_bytes())
-    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    index_path.write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
     print("registered", len(rows), "in", shard)
 
 
