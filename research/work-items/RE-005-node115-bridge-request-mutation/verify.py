@@ -39,6 +39,9 @@ class Overlay:
 
 
 def check_facts(image, relocations, packet, decoder):
+    for _f in packet["facts"]:
+        if _f.get("kind") == "bytes" and not _f.get("hex"):
+            raise ValueError('bytes fact requires non-empty hex: %r' % (_f,))
     for fact in packet["facts"]:
         address = int(fact["address"], 16)
         kind = fact["kind"]
