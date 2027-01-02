@@ -63,6 +63,8 @@ assert slot == 0x64dfff0
 
 
 def check_slot(data):
+    if len(data) % 24:
+        raise ValueError('partial RELA record')
     records = struct.iter_unpack("<QQq", data)
     if [(ty, x) for off, ty, x in records if off == slot] != [(8, 0x1628f50)]:
         raise ValueError("date relocation mismatch")
