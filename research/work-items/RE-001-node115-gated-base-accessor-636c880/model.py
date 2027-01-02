@@ -76,8 +76,9 @@ def self_test():
     def check(args, expected):
         nonlocal n
         got = accessor(*args)
-        assert got == expected, "accessor%r -> %#x, expected %#x" % (
-            args, got, expected)
+        if not (got == expected):
+            raise AssertionError("accessor%r -> %#x, expected %#x" % (
+            args, got, expected))
         n += 1
 
     # Gate A closed -> NULL regardless of B and index.
