@@ -113,7 +113,7 @@ def dynamic_symbol(image, info):
     sym, = [s for s in image.sections if s['name'] == '.dynsym']
     strings, = [s for s in image.sections if s['name'] == '.dynstr']
     index = info >> 32
-    require((index + 1) * 24 <= sym['size'], 'dynamic symbol index')
+    require(index >= 0 and (index + 1) * 24 <= sym['size'], 'dynamic symbol index')
     off = sym['offset'] + index * 24
     name, flags, other, shndx, value, size = struct.unpack_from('<IBBHQQ', image.data, off)
     require(name < strings['size'], 'dynamic string index')
