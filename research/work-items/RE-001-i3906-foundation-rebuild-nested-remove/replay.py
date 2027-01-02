@@ -3,16 +3,21 @@
 import hashlib,json,os,pathlib,subprocess,tempfile
 HERE=pathlib.Path(__file__).resolve().parent
 ROOT=HERE.parents[2]
-assert __debug__, 'Run with Python assertions enabled'
+if not (__debug__):
+    raise AssertionError('Run with Python assertions enabled')
 for line in (HERE/'MANIFEST.sha256').read_text().splitlines():
  digest,name=line.split('  ',1)
- assert hashlib.sha256((HERE/name).read_bytes()).hexdigest()==digest,name
+ if not (hashlib.sha256((HERE/name).read_bytes()).hexdigest()==digest):
+     raise AssertionError(name)
 inputs=json.loads((HERE/'inputs.json').read_text())
 for name,digest in inputs['source_inputs'].items():
- assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest,name
-assert hashlib.sha256((ROOT/'artifacts/node/115/hl-node').read_bytes()).hexdigest()==inputs['target_sha256']
+ if not (hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest):
+     raise AssertionError(name)
+if not (hashlib.sha256((ROOT/'artifacts/node/115/hl-node').read_bytes()).hexdigest()==inputs['target_sha256']):
+    raise AssertionError()
 version=subprocess.check_output(['rustc','+1.95.0','-vV'],text=True)
-assert 'release: 1.95.0' in version and 'host: x86_64-unknown-linux-gnu' in version
+if not ('release: 1.95.0' in version and 'host: x86_64-unknown-linux-gnu' in version):
+    raise AssertionError()
 print(version,flush=True)
 (ROOT/'work').mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory(prefix='nested-remove-',dir=ROOT/'work') as tmp:
