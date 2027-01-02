@@ -30,13 +30,13 @@ class UserOutcomeSettle(unittest.TestCase):
                     return True
                 cur = cur.get('prior_candidate')
             return False
-        mine = [w for w in json.loads(SHARD.read_text())['windows'] if has_src(w)]
+        mine = [w for w in json.loads(SHARD.read_text(encoding='utf-8'))['windows'] if has_src(w)]
         self.assertEqual(sorted(w['start'] for w in mine), [0x28fbb90, 0x57a4430, 0x57a44a0])
         for w in mine:
             self.assertEqual(w['component'], 'action-wire')
 
     def test_pins(self):
-        reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        reg = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
         for name in ('bodies.bin', 'comparison.json'):
             path = HERE / name
             self.assertEqual(reg['evidence_sha256'][str(path.relative_to(ROOT))], sha256(path.read_bytes()).hexdigest())
