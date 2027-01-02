@@ -288,6 +288,9 @@ def same_object(a, b):
 
 
 def bindings(case):
+    shadowed = set(DOC.get('bindings', {})) & set(case.get('bindings', {}))
+    if shadowed:
+        raise ValueError('case binding shadows document binding: ' + ', '.join(sorted(shadowed)))
     return {**DOC.get('bindings', {}), **case.get('bindings', {})}
 
 
