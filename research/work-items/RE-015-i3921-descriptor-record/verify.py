@@ -19,6 +19,14 @@ from packet_files import unchanged
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 import subprocess
+
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
 extract = runpy.run_path(str(here.parent / "RE-001-node115-upper-l1map-drop-variants" / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/info-api-descriptor-record.json")
 index = Path("research/byte-windows.json")
@@ -162,7 +170,7 @@ print("registered", len(records), len(archive_data),
       sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
-db = json.loads(index.read_bytes())
+db = json.loads(index.read_bytes(), object_pairs_hook=_strict_object_pairs_268_0134)
 for file in (archive, evidence):
     db["evidence_sha256"][str(file)] = sha(files[file])
 if str(shard) not in db["shards"]:
