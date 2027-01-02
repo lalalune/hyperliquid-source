@@ -15,7 +15,7 @@ class TwapChecks(unittest.TestCase):
     def setUpClass(cls):
         cls.target = V.Target((V.ROOT / V.PLAN['target']).read_bytes())
         cls.bodies = (PACKET / 'bodies.bin').read_bytes()
-        cls.document = json.loads((PACKET / 'records.json').read_text())
+        cls.document = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
 
     def test_records(self):
         V.check(self.target, self.bodies, self.document)
