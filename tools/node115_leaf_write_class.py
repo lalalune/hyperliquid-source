@@ -220,9 +220,9 @@ def main():
 
     # disjointness vs all prior packets (merged tree + prior worktrees)
     paths = set()
-    for p in glob.glob(os.path.join(ROOT, "research", "work-items", "*", "records.json")):
+    for p in sorted(glob.glob(os.path.join(ROOT, "research", "work-items", "*", "records.json"))):
         paths.add(os.path.realpath(p))
-    for p in glob.glob("/home/hatch/workspace/hl-wt-calls*/research/work-items/*/records.json"):
+    for p in sorted(glob.glob("/home/hatch/workspace/hl-wt-calls*/research/work-items/*/records.json")):
         paths.add(os.path.realpath(p))
     paths.discard(os.path.realpath(RECORDS))
     claimed = []
