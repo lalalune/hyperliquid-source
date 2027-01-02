@@ -129,7 +129,7 @@ def prepare(tree, patch=True):
     # Main now contains the spec change. Start from the actual pre-change inputs.
     archive = subprocess.check_output(['git', 'archive', BASE, str(M.PKG), str(M.HARNESS)], cwd=ROOT)
     subprocess.run(['tar', '-xf', '-', '-C', str(tree)], input=archive, check=True)
-    for src in (ROOT / 'src').iterdir():
+    for src in sorted((ROOT / 'src').iterdir()):
         if src.is_dir() and src.name != M.PKG.name:
             (tree / 'src' / src.name).symlink_to(src)
     itoa = Path('research/work-items/RE-012-node115-tuple-line-writers')
