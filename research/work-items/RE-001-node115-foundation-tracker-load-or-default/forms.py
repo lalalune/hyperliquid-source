@@ -10,6 +10,15 @@ restored afterwards. Static only; nothing is executed. Output per target: (our l
 """
 import re, shutil, subprocess, sys
 from pathlib import Path
+
+
+def _rmtree_strict(path):
+    """rmtree that tolerates a missing path but surfaces real deletion errors."""
+    try:
+        shutil.rmtree(path)
+    except FileNotFoundError:
+        pass
+
 P = Path('research/work-items/RE-001-node115-foundation-tracker-load-or-default')
 SRC = P / 'base/src/file_mod_time_tracker.rs'
 CURRENT = SRC.read_text()
@@ -115,7 +124,7 @@ def run(name):
     finally:
         SRC.write_text(CURRENT)
         toml.write_text(torig)
-    shutil.rmtree(work, ignore_errors=True)
+    _rmtree_strict(work)
     print(f'== {name}')
     for line in r.stdout.splitlines():
         if line.startswith('0x'):
@@ -150,7 +159,7 @@ if sys.argv[1:2] == ['--markers']:
                     if re.search(r'= alloca|llvm\.lifetime|invoke void @"_ZN4base21file_mod_time_tracker27FileModTimeTracker\$LT\$T\$GT\$4load', line):
                         line = re.sub(r'\(ptr noalias noundef nonnull sret.*', '(sret ...)', line.strip())
                         print('   ', re.sub(r', !noalias !\d+', '', line))
-        shutil.rmtree(target, ignore_errors=True)
+        _rmtree_strict(target)
     sys.exit()
 if sys.argv[1:2] == ['--show']:
     for old, new in V[sys.argv[2]]:
