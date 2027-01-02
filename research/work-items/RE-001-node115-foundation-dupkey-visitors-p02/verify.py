@@ -38,6 +38,8 @@ def build(out):
 def relocs(rows):
     out = []
     for r in rows:
+        if r["offset"] < 0 or r["kind"] < 0:
+            raise ValueError("relocation offset/kind")
         row = dict(offset=r["offset"], width=4, kind=r["kind"], addend=r["addend"])
         if r["kind"] == 22:
             row["relaxation"] = "gottpoff-ie-le"
