@@ -112,7 +112,8 @@ def tsv_rows(path: Path) -> list[dict[str, str]]:
 
 def build() -> dict:
     digest = hashlib.sha256(TARGET.read_bytes()).hexdigest()
-    assert digest == TARGET_SHA256, digest
+    if not (digest == TARGET_SHA256):
+        raise AssertionError(digest)
     image = Image(TARGET)
     relocations = relative_relocations(TARGET)
     comparison = json.loads(COMPARISON.read_text())
@@ -133,31 +134,42 @@ def build() -> dict:
         start = case["start"]
         outer_record = records_by_start[start]
         outer_source = comparison["sources"][outer_record["source"]]
-        assert "types..Chain$GT$" in outer_source["symbol"]
-        assert outer_record["basis"] == "literals"
-        assert outer_record["end"] - start == 643
+        if not ("types..Chain$GT$" in outer_source["symbol"]):
+            raise AssertionError()
+        if not (outer_record["basis"] == "literals"):
+            raise AssertionError()
+        if not (outer_record["end"] - start == 643):
+            raise AssertionError()
 
         variant_seed = image.pc32(start, 22)
         visit_str = image.pc32(variant_seed, 119)
         visit_bytes = image.pc32(variant_seed, 142)
-        assert variant_seed == case["variant_seed"]
-        assert visit_str == case["visit_str"]
-        assert visit_bytes == case["visit_bytes"]
-        assert image.pc32(variant_seed, 172) == visit_bytes
-        assert image.pc32(variant_seed, 238) == visit_str
+        if not (variant_seed == case["variant_seed"]):
+            raise AssertionError()
+        if not (visit_str == case["visit_str"]):
+            raise AssertionError()
+        if not (visit_bytes == case["visit_bytes"]):
+            raise AssertionError()
+        if not (image.pc32(variant_seed, 172) == visit_bytes):
+            raise AssertionError()
+        if not (image.pc32(variant_seed, 238) == visit_str):
+            raise AssertionError()
 
         visitor_record = records_by_start[visit_str]
         visitor_source = comparison["sources"][visitor_record["source"]]
-        assert f"types..{case.get('harness_type', case['type'])}$GT$" in visitor_source["symbol"]
+        if not (f"types..{case.get('harness_type', case['type'])}$GT$" in visitor_source["symbol"]):
+            raise AssertionError()
         string_sites = [
             (relocation, reference)
             for relocation, reference in zip(visitor_source["relocations"], visitor_source["refers"])
             if reference[0] == "strings"
         ]
-        assert len(string_sites) == 1
+        if not (len(string_sites) == 1):
+            raise AssertionError()
         relocation, reference = string_sites[0]
         expected_hex = [value.encode().hex() for value in case["variants"]]
-        assert reference[1] == expected_hex
+        if not (reference[1] == expected_hex):
+            raise AssertionError()
         table = image.pc32(visit_str, relocation["offset"])
         variants = []
         for index, expected in enumerate(case["variants"]):
@@ -165,24 +177,36 @@ def build() -> dict:
             pointer = relocations[cell]
             length = struct.unpack("<Q", image.read(cell + 8, 8))[0]
             text = image.read(pointer, length).decode("ascii")
-            assert text == expected
+            if not (text == expected):
+                raise AssertionError()
             variants.append({"table_cell": f"{cell:#x}", "text_va": f"{pointer:#x}", "length": length, "text": text})
 
         window = windows[case["window_id"]]
-        assert window["start"] == start
-        assert window["end"] == start + 643
-        assert window["component"] == case["new_component"]
-        assert window["label"] == case["new_label"]
-        assert window.get("dependency") is None
-        assert hashlib.sha256(image.read(start, 643)).hexdigest() == window["target_body_sha256"]
+        if not (window["start"] == start):
+            raise AssertionError()
+        if not (window["end"] == start + 643):
+            raise AssertionError()
+        if not (window["component"] == case["new_component"]):
+            raise AssertionError()
+        if not (window["label"] == case["new_label"]):
+            raise AssertionError()
+        if not (window.get("dependency") is None):
+            raise AssertionError()
+        if not (hashlib.sha256(image.read(start, 643)).hexdigest() == window["target_body_sha256"]):
+            raise AssertionError()
 
         ledger = moved[case["window_id"]]
-        assert ledger["old_component"] == case["old_component"]
-        assert ledger["new_component"] == case["new_component"]
-        assert ledger["old_label"] == "Deserialize for Chain"
+        if not (ledger["old_component"] == case["old_component"]):
+            raise AssertionError()
+        if not (ledger["new_component"] == case["new_component"]):
+            raise AssertionError()
+        if not (ledger["old_label"] == "Deserialize for Chain"):
+            raise AssertionError()
         review = reviews[case["window_id"]]
-        assert review["verdict"] == case["verdict"]
-        assert review["owner"] == "component:" + case["new_component"]
+        if not (review["verdict"] == case["verdict"]):
+            raise AssertionError()
+        if not (review["owner"] == "component:" + case["new_component"]):
+            raise AssertionError()
 
         observed_cases.append({
             "window_id": case["window_id"],
@@ -205,8 +229,10 @@ def build() -> dict:
             "verdict": case["verdict"],
         })
 
-    assert len({case["identified_type"] for case in observed_cases}) == 3
-    assert sum(case["identified_type"] == "Chain" for case in observed_cases) == 1
+    if not (len({case["identified_type"] for case in observed_cases}) == 3):
+        raise AssertionError()
+    if not (sum(case["identified_type"] == "Chain" for case in observed_cases) == 1):
+        raise AssertionError()
     return {
         "task": "RE-001 / issue #11362: identify three four-variant decoder windows",
         "target": "Linux x86-64 hl-node #115",
@@ -231,7 +257,8 @@ def main() -> None:
     if args.write:
         output.write_text(rendered)
     else:
-        assert output.read_text() == rendered, "records.json differs; rerun with --write and inspect the diff"
+        if not (output.read_text() == rendered):
+            raise AssertionError("records.json differs; rerun with --write and inspect the diff")
     print(json.dumps({
         "target_sha256": observed["target_sha256"],
         "windows": len(observed["cases"]),
