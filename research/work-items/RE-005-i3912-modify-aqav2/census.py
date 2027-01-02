@@ -83,7 +83,7 @@ def measure(folder, im, rel):
     @lru_cache(None)
     def shared(name):
         candidates = []
-        for path in folder.glob('vote.*.o'):
+        for path in sorted(folder.glob('vote.*.o')):
             raw = path.read_bytes()
             if name.encode()+b'\0' not in raw:
                 continue
