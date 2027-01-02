@@ -38,6 +38,7 @@ def verify():
   try:c.imports(c.Image(b))
   except ValueError:import_rejected.append(r['name'])
   else:raise ValueError('missed imported writer mutation')
+ c.require(import_rejected,'no import mutation rejected')
  for b in [raw[:-1],bytes([raw[0]^1])+raw[1:]]:
   try:c.collect(b)
   except ValueError as e:c.require(str(e)=='wrong capture','wrong identity rejection')
