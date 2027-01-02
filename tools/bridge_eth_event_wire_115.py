@@ -767,6 +767,14 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            raise Halt("overflow flag read after an instruction that leaves OF undefined")
+        if code in (2, 3, 6, 7) and self.cf is None:
+            raise Halt("carry flag read after an instruction that leaves CF undefined")
+        if code in (8, 9, 12, 13, 14, 15) and self.sf is None:
+            raise Halt("sign flag read after an instruction that leaves SF undefined")
+        if code in (10, 11) and self.pf is None:
+            raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1109,6 +1117,9 @@ class Machine:
             # leaves the destination unchanged, mirroring BSR in these tools.
             source = self.get(row.b, width)
             self.zf = source == 0
+            # CF/OF/SF/PF/AF are undefined after bsf/bsr (only ZF is
+            # defined); condition codes must not read stale values.
+            self.cf = self.of = self.sf = self.pf = self.af = None
             if source:
                 self.put(row.a, width, (source & -source).bit_length() - 1)
         elif op == "xadd":
@@ -1132,6 +1143,9 @@ class Machine:
         elif op == "bsr":
             source = self.get(row.b, width)
             self.zf = source == 0
+            # CF/OF/SF/PF/AF are undefined after bsf/bsr (only ZF is
+            # defined); condition codes must not read stale values.
+            self.cf = self.of = self.sf = self.pf = self.af = None
             if source:
                 self.put(row.a, width, source.bit_length() - 1)
         elif op in ("shld", "shrd"):
