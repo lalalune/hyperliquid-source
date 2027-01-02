@@ -42,7 +42,7 @@ def build():
         flags = ["rustc","--edition=2024","-O","-C","overflow-checks=yes","-C","codegen-units=16"]
         sp.run(flags+["--crate-type=rlib","--emit=obj","--out-dir",d,src],check=True)
         funcs = {}
-        for obj in Path(d).glob("*.o"):
+        for obj in sorted(Path(d).glob("*.o")):
             with obj.open("rb") as f:
                 elf = ELFFile(f)
                 syms = elf.get_section_by_name(".symtab")
