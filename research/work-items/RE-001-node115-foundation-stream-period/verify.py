@@ -29,7 +29,10 @@ def cleanup(im,b,name):
     sec = '.gcc_except_table.'+name
     raw = b.data[sec]
     secs = sections(im.blob)
-    fde, = [f for f in eh_frame_records(im.blob,secs)[1] if f['start']==INIT]
+    matches = [f for f in eh_frame_records(im.blob,secs)[1] if f['start']==INIT]
+    if len(matches) != 1:
+        raise ValueError('one exception table')
+    fde = matches[0]
     require(fde['lsda']==0x172cd4 and not list(b.operands(sec)) and len(raw)==20
             and read(im,fde['lsda'],20)==raw,'exception table')
     rows = [[e['start']-INIT,e['end']-INIT,e['landing'] and e['landing']-INIT,e['action']]
