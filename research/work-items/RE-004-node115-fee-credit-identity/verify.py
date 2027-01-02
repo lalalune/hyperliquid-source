@@ -97,6 +97,8 @@ def extract(obj):
 def destination(img, start, body, rel):
     """Resolve the target's PC-relative field at a relocated offset (observation only)."""
     tb = target_bytes(img, start, start + len(body))
+    if not 1 <= rel['offset'] <= len(tb) - 4:
+        raise ValueError('field extent')
     disp, = struct.unpack_from('<i', tb, rel['offset'])
     nxt = start + rel['offset'] + 4
     op = tb[rel['offset'] - 2:rel['offset']]
