@@ -46,6 +46,7 @@ class Image:
         return matches[0]['offset'] + va - matches[0]['address']
 
     def get(self, va, size):
+        require(size > 0, 'zero-length span')
         offset = self.off(va, size)
         raw = self.data[offset:offset + size]
         require(len(raw) == size, 'truncated VA bytes')
