@@ -20,7 +20,7 @@ def sha(data):
 class OptionalFields(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        doc = json.loads((PACKET / "census.json").read_text())
+        doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         cls.image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         if sha(cls.image) != doc["target_sha256"]:
             raise ValueError("node digest")
@@ -42,7 +42,7 @@ class OptionalFields(unittest.TestCase):
 
     def test_compiler_and_target_hashes(self):
         self.assertEqual([r["start"] for r in self.rows], [0x226a6d0, 0x4199910, 0x4215940])
-        shard = json.loads((ROOT / "research/byte-windows/abci-optional-fields.json").read_text())
+        shard = json.loads((ROOT / "research/byte-windows/abci-optional-fields.json").read_text(encoding='utf-8'))
         self.assertEqual([x["start"] for x in shard["windows"]], [0x226a6d0, 0x4199910])
         for i, row in enumerate(self.rows):
             src, dst = self.bodies(row)
