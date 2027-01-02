@@ -20,7 +20,9 @@ def rows():
     for line in (PACKET / "excerpts.objdump.txt").read_text().splitlines():
         match = pattern.match(line)
         if match:
-            out[int(match.group(1), 16)] = bytes.fromhex(match.group(2))
+            addr = int(match.group(1), 16); data = bytes.fromhex(match.group(2))
+            assert not any(addr < a + len(v) and a < addr + len(data) for a, v in out.items()), hex(addr)
+            out[addr] = data
     return out
 
 def main():
