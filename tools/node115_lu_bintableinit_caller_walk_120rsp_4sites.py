@@ -892,8 +892,8 @@ def main(argv=()):
     ok("disjointness", not bad, bad[:3])
 
     # Slug uniqueness (self dir excluded).
-    clash = [d for d in glob.glob(os.path.join(
-        ROOT, "research", "work-items", SLUG))]
+    clash = [d for d in sorted(glob.glob(os.path.join(
+        ROOT, "research", "work-items", SLUG)))]
     ok("slug unique in merged tree", len(clash) <= 1, clash)
 
     # Raw-e8 census and ranking.
