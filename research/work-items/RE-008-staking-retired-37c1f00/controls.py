@@ -16,7 +16,7 @@ def scan(source):
         Path(tmp, 'probe.rs').write_text(source)
         subprocess.run(FLAGS, cwd=tmp, check=True)
         bodies = []
-        for path in Path(tmp).glob('lib.probe.*.rcgu.o'):
+        for path in sorted(Path(tmp).glob('lib.probe.*.rcgu.o')):
             obj = ELFFile(io.BytesIO(path.read_bytes()))
             section = obj.get_section_by_name('.text.conflict')
             if section is not None:
