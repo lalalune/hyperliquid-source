@@ -20,6 +20,8 @@ MD.detail = True
 
 
 def decode(start, data):
+    if not data:
+        raise ValueError("decode requires non-empty data")
     ins = {i.address: i for i in MD.disasm(data, start)}
     assert sum(i.size for i in ins.values()) == len(data)
     for i in ins.values():
