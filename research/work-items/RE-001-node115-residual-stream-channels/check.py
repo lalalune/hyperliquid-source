@@ -11,6 +11,13 @@ import struct
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent.relative_to(Path.cwd())
 STAR = P.parent/'RE-001-node115-residual-star-collect'
 SERVER = P.parent/'RE-008-node115-server-queues'
@@ -204,7 +211,7 @@ def check(root):
     frames = {f['start']: f for f in lib['eh_frame_records'](data)[1]}
     rela = elf.get_section_by_name('.rela.dyn')
     relative = {r['r_offset']: r['r_addend'] for r in rela.iter_relocations() if r['r_info_type'] == 8}
-    assert all(relative[k] == v for k, v in GOT.items())
+    assert _strict_all(relative[k] == v for k, v in GOT.items())
     copy, = [r for r in rela.iter_relocations() if r['r_offset'] == 0x64df508]
     assert (copy['r_info_type'], copy['r_addend']) == (6, 0)
     assert elf.get_section(rela['sh_link']).get_symbol(copy['r_info_sym']).name == 'memcpy'
