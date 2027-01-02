@@ -14,7 +14,8 @@ if not __debug__:
 packet = Path(__file__).resolve().parent
 node = Path("artifacts/node/115/hl-node")
 digest = sha256(node.read_bytes()).hexdigest()
-assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 print("RE-001 #3906 node115", digest)
 print(platform.system(), platform.machine(), platform.python_version(),
       "capstone", cs.__version__, "pyelftools", elftools.__version__)
@@ -27,32 +28,41 @@ md.detail = True
 def read(va, size):
     stream.seek(next(elf.address_offsets(va, size)))
     data = stream.read(size)
-    assert len(data) == size
+    if not (len(data) == size):
+        raise AssertionError()
     return data
 
 
 def decode(start, data):
     ins = {i.address: i for i in md.disasm(data, start)}
-    assert sum(i.size for i in ins.values()) == len(data)
+    if not (sum(i.size for i in ins.values()) == len(data)):
+        raise AssertionError()
     return ins
 
 
 def body(fde, start, end, expected):
     # This CIE uses zR, encoding 0x1b (pcrel sdata4).
     length, back, offset, size = unpack("<IIiI", read(fde, 16))
-    assert 12 <= length < 256 and fde + 4 - back == 0xca6ed8
-    assert read(0xca6ed8, 17).hex() == "1400000000000000017a5200017810011b"
-    assert fde + 8 + offset == start and start + size == end
+    if not (12 <= length < 256 and fde + 4 - back == 0xca6ed8):
+        raise AssertionError()
+    if not (read(0xca6ed8, 17).hex() == "1400000000000000017a5200017810011b"):
+        raise AssertionError()
+    if not (fde + 8 + offset == start and start + size == end):
+        raise AssertionError()
     data = read(start, size)
-    assert sha256(data).hexdigest() == expected
+    if not (sha256(data).hexdigest() == expected):
+        raise AssertionError()
     ins = decode(start, data)
     edges = 0
     for i in ins.values():
         if i.group(cs.CS_GRP_JUMP):
-            assert i.operands[0].type == cs.CS_OP_IMM
-            assert i.operands[0].imm in ins
+            if not (i.operands[0].type == cs.CS_OP_IMM):
+                raise AssertionError()
+            if not (i.operands[0].imm in ins):
+                raise AssertionError()
             if i.mnemonic != "jmp":
-                assert i.address + i.size in ins
+                if not (i.address + i.size in ins):
+                    raise AssertionError()
             edges += 1
     print(f"FDE {fde:#x} [{start:#x},{end:#x}) {size} bytes {len(ins)} instructions {edges} jumps", expected)
     return ins
@@ -60,15 +70,19 @@ def body(fde, start, end, expected):
 
 def ref(i):
     op = i.operands[-1]
-    assert op.type == cs.CS_OP_MEM and op.mem.base == cs.x86.X86_REG_RIP
+    if not (op.type == cs.CS_OP_MEM and op.mem.base == cs.x86.X86_REG_RIP):
+        raise AssertionError()
     return i.address + i.size + op.mem.disp
 
 
 def check_cutoff(ins):
     branch = ins[0x5a304dd]
-    assert branch.mnemonic == "ja" and branch.operands[0].imm == 0x5a30568
-    assert ins[branch.address + branch.size].operands[1].imm == 3
-    assert ins[0x5a3057b].operands[1].imm == 1
+    if not (branch.mnemonic == "ja" and branch.operands[0].imm == 0x5a30568):
+        raise AssertionError()
+    if not (ins[branch.address + branch.size].operands[1].imm == 3):
+        raise AssertionError()
+    if not (ins[0x5a3057b].operands[1].imm == 1):
+        raise AssertionError()
 
 
 with node.open("rb") as stream:
@@ -78,13 +92,16 @@ with node.open("rb") as stream:
     provider = body(0xcbf1bc, 0x162a290, 0x162a42b,
                     "4e6a48de01cb915adb84718584904b4aa3546e1507b109ac85851f7e2247d0f5")
     slot = ref(caller[0x5a3047d])
-    assert slot == 0x64e0fc0 and caller[0x5a3047d].mnemonic == "call"
+    if not (slot == 0x64e0fc0 and caller[0x5a3047d].mnemonic == "call"):
+        raise AssertionError()
     rela = elf.get_section_by_name(".rela.dyn")
     records = rela.data()
-    assert rela["sh_entsize"] == 24
+    if not (rela["sh_entsize"] == 24):
+        raise AssertionError()
     writers = [unpack_from("<QQq", records, i) for i in range(0, len(records), 24)
                if unpack_from("<Q", records, i)[0] == slot]
-    assert writers == [(slot, 8, min(provider))]
+    if not (writers == [(slot, 8, min(provider))]):
+        raise AssertionError()
     print(f"call -> {slot:#x} R_X86_64_RELATIVE -> {min(provider):#x}")
     for ins in (provider, caller):
         for a, i in ins.items():
@@ -102,15 +119,18 @@ with node.open("rb") as stream:
         values.append(unpack("<d", raw)[0])
         print(hex(ptr), raw.hex(), values[-1])
     scale, infinity, limit = values
-    assert values == [1e9, float("inf"), 180.]
+    if not (values == [1e9, float("inf"), 180.]):
+        raise AssertionError()
     check_cutoff(caller)
     # Change only the actual short/near condition, retaining the destination.
     damaged = bytearray(read(min(caller), 1194))
     pos = 0x5a304de - min(caller)
-    assert damaged[pos] == 0x87
+    if not (damaged[pos] == 0x87):
+        raise AssertionError()
     damaged[pos] = 0x83
     mutant = decode(min(caller), bytes(damaged))
-    assert mutant[0x5a304dd].mnemonic == "jae"
+    if not (mutant[0x5a304dd].mnemonic == "jae"):
+        raise AssertionError()
     try:
         check_cutoff(mutant)
     except AssertionError:
@@ -158,12 +178,14 @@ for case, actual in zip(cases, rows, strict=True):
     age = float(whole) + rem / scale
     bits = unpack("<Q", pack("<d", age))[0]
     tag = 1 if age > limit else 3
-    assert actual == f"{bits} {tag}", (case, actual, bits, tag)
+    if not (actual == f"{bits} {tag}"):
+        raise AssertionError((case, actual, bits, tag))
     inclusive += age == limit
     rounded += float(max(diff, 0)) / scale != age
     if case in [(180, 0, 0, 1), (180, 0, 0, 0), (180, 1, 0, 0),
                 (1000000000, 123456789, 0, 0)]:
         print(case, age, actual)
-assert inclusive and rounded
+if not (inclusive and rounded):
+    raise AssertionError()
 print(len(rows), "age bits + tags matched; 5 invalid-date precedence checks passed")
 print("differing predictions: >= cutoff", inclusive, "single total-nanos conversion", rounded)
