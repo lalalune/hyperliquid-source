@@ -38,7 +38,7 @@ class X5ConsumerCallersPacketTests(unittest.TestCase):
         cls.records = packet.analyze(DATA)
 
     def test_regeneration_matches_retained_records(self):
-        retained = json.loads((PACKET_DIR / 'records.json').read_text())
+        retained = json.loads((PACKET_DIR / 'records.json').read_text(encoding='utf-8'))
         self.assertEqual(self.records, retained)
 
     def test_source_pin(self):
@@ -159,14 +159,14 @@ class X5ConsumerCallersPacketTests(unittest.TestCase):
                 self.assertGreaterEqual(caller['direct_callers'], 1)
 
     def test_frames_match_regeneration(self):
-        retained = (PACKET_DIR / 'frames.txt').read_text()
+        retained = (PACKET_DIR / 'frames.txt').read_text(encoding='utf-8')
         regenerated = '\n'.join(
             packet.frames_lines(DATA, self.records)) + '\n'
         self.assertEqual(regenerated, retained)
         self.assertEqual(len(retained.strip().split('\n')), 128)
 
     def test_manifest_hashes(self):
-        manifest = (PACKET_DIR / 'MANIFEST.sha256').read_text()
+        manifest = (PACKET_DIR / 'MANIFEST.sha256').read_text(encoding='utf-8')
         for line in manifest.strip().split('\n'):
             digest, name = line.split('  ')
             raw = (PACKET_DIR / name).read_bytes()
