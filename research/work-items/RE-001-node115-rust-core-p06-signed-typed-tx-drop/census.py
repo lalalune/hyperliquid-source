@@ -42,7 +42,7 @@ plain_register = base.register
 def attribution(symbol, plan, text):
     """Compiler drop glue of a published-crate type (alloy-consensus): foundation component, vendored-crates
     dependency, as for the Alloy windows of RE-002-node115-deps-wave-alloy-serde."""
-    if symbol.startswith("core::ptr::drop_in_place<alloy_consensus::signed::Signed<") and "EthereumTypedTransaction<alloy_consensus::transaction::eip4844::TxEip4844>>>" in symbol:
+    if symbol.startswith("core::ptr::drop_in_place<alloy_consensus::signed::Signed<EthereumTypedTransaction<alloy_consensus::transaction::eip4844::TxEip4844>>>"):
         return "foundation", "vendored-crates"
     return None, None
 
