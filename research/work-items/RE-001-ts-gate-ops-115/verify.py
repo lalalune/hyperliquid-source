@@ -202,6 +202,8 @@ def binary_data():
 
 
 def va_bytes(vaddr, size):
+    if size < 0:
+        fail("negative read size %d" % size)
     data = binary_data()
     e_phoff = struct.unpack_from("<Q", data, 0x20)[0]
     e_phentsize, e_phnum = struct.unpack_from("<HH", data, 0x36)
