@@ -61,7 +61,7 @@ class BridgeIdentityClosure(unittest.TestCase):
         listed = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         for digest, name in listed:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
-        self.assertEqual({name for _, name in listed}, {p.name for p in PACKET.iterdir() if p.is_file()} - {'MANIFEST.sha256'})
+        self.assertEqual({name for _, name in listed}, {p.name for p in sorted(PACKET.iterdir()) if p.is_file()} - {'MANIFEST.sha256'})
 
     def test_tables_agree(self):
         self.assertEqual(problems(self.functions, self.destinations, self.measure), [])
