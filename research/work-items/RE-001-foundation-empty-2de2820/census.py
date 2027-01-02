@@ -196,7 +196,7 @@ def reader(root, read, frames, decoder, drop_body, module, image):
     import shutil
     directory = root / 'out/x86_64-unknown-linux-gnu/release/deps'
     with tempfile.TemporaryDirectory(dir='work') as tmp:
-        for path in directory.glob('json_small_map_w4-*.json_small_map_w4.*.rcgu.o'):
+        for path in sorted(directory.glob('json_small_map_w4-*.json_small_map_w4.*.rcgu.o')):
             if 'no-opt' not in path.name:
                 shutil.copyfile(path, Path(tmp) / path.name)
         objects = module.Objects(Path(tmp))
