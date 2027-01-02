@@ -8,7 +8,8 @@ ins, md, cs = (lib[k] for k in ('ins','md','cs'))
 print(lib['digest'],cs.__version__)
 lib['frame'](0x10f64e8)
 lib['frame'](0x11a3a5c)
-assert lib['destination'](ins[0x2daff9c]) == 0x23180c0
+if not (lib['destination'](ins[0x2daff9c]) == 0x23180c0):
+    raise AssertionError()
 lib['show'](0x2daff9c,0x2daffb2)
 lib['show'](0x23180ce,0x2318424)
 X = cs.x86
@@ -19,12 +20,14 @@ def block(start, stop, code):
         i = code[start]
         yield i
         start += i.size
-    assert start == stop
+    if not (start == stop):
+        raise AssertionError()
 
 
 def location(i, op, bases):
     m = op.mem
-    assert not m.segment
+    if not (not m.segment):
+        raise AssertionError()
     def reg(r):
         return bases[i.reg_name(r)] if r else 0
     return reg(m.base) + reg(m.index)*m.scale + m.disp
@@ -47,10 +50,12 @@ def predicate(a, b, bases, code):
             lanes = regs[src.reg]
             mask = dst.reg
         else:
-            assert i.mnemonic == 'cmp' and dst.reg == mask and src.imm == 65535
+            if not (i.mnemonic == 'cmp' and dst.reg == mask and src.imm == 65535):
+                raise AssertionError()
     pairs = set.union(*lanes)
     stride = bases.get("rcx",80)
-    assert pairs == {(j,stride+j) for j in range(20)}
+    if not (pairs == {(j,stride+j) for j in range(20)}):
+        raise AssertionError()
     return [{(x,y-stride) for x,y in lane} for lane in lanes]
 
 
@@ -60,30 +65,39 @@ def transfer(a,b,bases,code,swap):
     mem = list(range(source+80))
     regs = {}
     for i in block(a,b,code):
-        assert i.mnemonic in ('movups','movdqu','mov')
+        if not (i.mnemonic in ('movups','movdqu','mov')):
+            raise AssertionError()
         dst, src = i.operands
-        assert src.size == dst.size
+        if not (src.size == dst.size):
+            raise AssertionError()
         if src.type == X.X86_OP_MEM:
             k = location(i,src,bases)
-            assert 0 <= k <= len(mem)-src.size
+            if not (0 <= k <= len(mem)-src.size):
+                raise AssertionError()
             regs[dst.reg] = mem[k:k+src.size]
         else:
             k = location(i,dst,bases)
-            assert 0 <= k <= len(mem)-src.size
+            if not (0 <= k <= len(mem)-src.size):
+                raise AssertionError()
             mem[k:k+src.size] = regs[src.reg]
-    assert mem[:80] == list(range(source,source+80))
-    assert mem[80:source] == list(range(80,source))
-    assert mem[source:] == list(range(0 if swap else source,80 if swap else source+80))
+    if not (mem[:80] == list(range(source,source+80))):
+        raise AssertionError()
+    if not (mem[80:source] == list(range(80,source))):
+        raise AssertionError()
+    if not (mem[source:] == list(range(0 if swap else source,80 if swap else source+80))):
+        raise AssertionError()
     return mem
 
 
 def check(code, verbose=False):
     first = predicate(0x23180f0,0x2318118,{'rbx':80},code)
     later = predicate(0x23182ca,0x23182fc,{'r13':0,'rcx':160,'rdx':80},code)
-    assert first == later
+    if not (first == later):
+        raise AssertionError()
     for pc,branch,target in [(0x2318118,'je',0x231812b),(0x23182fc,'jne',0x2318260),
                              (0x23181a8,'jl',0x231824b),(0x231837e,'jl',0x231829f)]:
-        assert code[pc].mnemonic == branch and code[pc].operands[0].imm == target
+        if not (code[pc].mnemonic == branch and code[pc].operands[0].imm == target):
+            raise AssertionError()
     if verbose:
         print('lane equalities', [sorted(x) for x in first])
     for a,b,bases,swap in [
@@ -99,7 +113,8 @@ check(ins,True)
 for pc in (0x23180fd,0x23182dc,0x2318198,0x2318363,0x2318266):
     i = ins[pc]
     raw = bytearray(i.bytes)
-    assert i.disp_size
+    if not (i.disp_size):
+        raise AssertionError()
     raw[i.disp_offset] -= 1
     try:
         check(ins | {pc:next(md.disasm(bytes(raw),pc))})
@@ -117,4 +132,5 @@ for start,stop in [(0x23181a1,0x231824b),(0x231837b,0x231840d)]:
             d = lib['destination'](i)
             targets.append(d)
             print(f'{i.address:x} -> {d:x}')
-    assert targets == [0x635de30,0x2474870,0x635de30,0x635de30]
+    if not (targets == [0x635de30,0x2474870,0x635de30,0x635de30]):
+        raise AssertionError()
