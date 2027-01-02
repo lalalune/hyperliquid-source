@@ -88,6 +88,8 @@ def run(rig, name, raw, endian):
 
 
 def zigzag(v):
+    if not -(1 << 63) <= v < (1 << 63):
+        raise ValueError('zigzag value out of i64 range: %r' % (v,))
     return ((v << 1) ^ (v >> 63)) & ((1 << 64) - 1)
 
 
