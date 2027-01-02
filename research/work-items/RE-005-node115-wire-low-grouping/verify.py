@@ -44,6 +44,8 @@ def bindings(image, start, body, table, helper):
 
 
 def priority(image, addr):
+    if isinstance(addr, bool) or addr < 0:
+        raise ValueError("priority address must be non-negative")
     body = image.body(addr)
     require(len(body) == 287, 'priority extent')
     V.check_field(body, 97, 2)
