@@ -383,7 +383,7 @@ def rebuild(name, target_root=None):
     import tomllib
     pkg = b.get('package') or tomllib.loads(manifest.read_text())['package']['name']
     stem = (b.get('target') or pkg).replace('-', '_')
-    for x in glob.glob(str(t / f'release/deps/{stem}-*')):
+    for x in sorted(glob.glob(str(t / f'release/deps/{stem}-*'))):
         os.remove(x)
     env = dict(os.environ, CARGO_INCREMENTAL='0')
     if b.get('all_units'):  # the unit count of every crate; "units" sets it for the harness package alone
