@@ -93,6 +93,7 @@ def reject(fn, *args):
 
 
 def check_cost(chunk, offset):
+    require(offset >= 0, 'cost offset')
     value = struct.unpack_from('<H', chunk, offset)[0]
     require(value == 3, f'BYTE tariff {value}')
     return value
