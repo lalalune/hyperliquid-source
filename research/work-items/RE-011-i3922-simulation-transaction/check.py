@@ -82,7 +82,7 @@ def libraries(cache):
     deps = cache / "release/deps"
     args = ["-L", f"dependency={deps}"]
     for crate in ("revm_context", "tikv_jemallocator"):
-        lib, = deps.glob(f"lib{crate}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{crate}-*.rlib"))
         args.extend(["--extern", f"{crate}={lib}"])
     return args
 
@@ -103,14 +103,14 @@ def compile_once(folder, deps, control=False):
           *(["--cfg", "plain_vec"] if control else []))
     rustc("environment.rs", "--crate-name=clone", "--crate-type=rlib", "--emit=obj", "-Ccodegen-units=1",
           *(["-Copt-level=2"] if control else []))
-    candidates = list(objects(folder.glob("probe.probe.*.rcgu.o")))
+    candidates = list(objects(sorted(folder.glob("probe.probe.*.rcgu.o"))))
     tx, = [f for f in candidates if "8tx_clone" in f[1][0]]
     env, = [f for f in objects([folder / "clone.o"]) if "9env_clone" in f[1][0]]
     if control:
         return {TX: tx, ENV: env}
     rustc("authorize.rs", "--crate-type=rlib", "-Ccodegen-units=1")
     rustc("retain.rs", "--extern", "authorize=libauthorize.rlib", "-Ccodegen-units=5", *thin)
-    auth, = [f for f in objects(folder.glob("retain.authorize.*.rcgu.o"))
+    auth, = [f for f in objects(sorted(folder.glob("retain.authorize.*.rcgu.o")))
              if "SpecFromIterNested" in f[1][0] and "from_iter" in f[1][0]]
     # Resolve the actual cross-unit clone symbol and the local drop section.
     obj, _, sec, pos, _ = tx
