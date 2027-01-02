@@ -22,7 +22,8 @@ def refs(sec):
         sym = symbols.get_symbol(r["r_info_sym"])
         idx = sym["st_shndx"]
         sub = obj.get_section(idx) if isinstance(idx, int) else None
-        assert sym["st_value"] == 0
+        if not (sym["st_value"] == 0):
+            raise AssertionError()
         yield r["r_offset"], r["r_info_type"], sym.name or sub.name, r["r_addend"], sub
 
 roles = [(9,"write",0x64dffc0),(9,"__errno_location",0x64dffc8),
@@ -42,17 +43,20 @@ for name, a, end, key, fde, lsda, offsets in [
     print(name,raw.hex())
     placed = bytearray(raw)
     for (off,k,sym,add,sub),pos,(kind,tag,dst) in zip(refs(sec), offsets, roles, strict=True):
-        assert (off,k,add) == (pos,kind,-4) and tag in sym
+        if not ((off,k,add) == (pos,kind,-4) and tag in sym):
+            raise AssertionError()
         print(off,k,sym,add,hex(dst))
         if kind == 2:
             (at,t,child,bias,payload), = refs(sub)
-            assert (at,t,bias)==(0,1,0)
+            if not ((at,t,bias)==(0,1,0)):
+                raise AssertionError()
             print(child,sub.data().hex(),payload.data().hex())
             if dst == 0x64c6428:
                 controls(sub.data(),window(dst,24))
                 controls(payload.data(),window(0x94d44a,28))
             else:
-                assert len(sub.data())==24 and sub.data()!=window(dst,24)
+                if not (len(sub.data())==24 and sub.data()!=window(dst,24)):
+                    raise AssertionError()
                 print("location mismatch",window(dst,24).hex())
         if kind == 4:
             h["edge"](a+off-1,dst)
@@ -63,12 +67,15 @@ for name, a, end, key, fde, lsda, offsets in [
     wrong = bytearray(placed)
     for pos,dst in [(offsets[2],0x5cf1a20),(offsets[4],0x5cee460)]:
         struct.pack_into("<i",wrong,pos,dst-a-pos-4)
-    assert wrong != expected
+    if not (wrong != expected):
+        raise AssertionError()
     print(dict(name=name,raw_equal=sum(x==y for x,y in zip(raw,expected)),
                placed_equal=len(expected),extent=end-a,masks=0,swapped_rejected=True))
-    assert any(x.startswith(f"{fde:08x} ") and f"pc={a:016x}.." in x for x in h["frames"].splitlines())
+    if not (any(x.startswith(f"{fde:08x} ") and f"pc={a:016x}.." in x for x in h["frames"].splitlines())):
+        raise AssertionError()
     field = h["target"].get_section_by_name(".eh_frame")["sh_addr"] + fde + 17
-    assert window(field-1,1)==b"\x04" and field+struct.unpack("<i",window(field,4))[0]==lsda
+    if not (window(field-1,1)==b"\x04" and field+struct.unpack("<i",window(field,4))[0]==lsda):
+        raise AssertionError()
     table = obj.get_section_by_name(".gcc_except_table."+name).data()
     print("LSDA",hex(lsda),table.hex())
     controls(table,window(lsda,20))
@@ -76,5 +83,6 @@ for name, a, end, key, fde, lsda, offsets in [
 with tempfile.TemporaryDirectory() as tmp:
     exe = Path(tmp)/"fake"
     subprocess.run(["rustc","--edition=2021","-O","--test",root/"writers.rs","-o",exe],check=True)
-    assert "1 passed; 0 failed" in subprocess.check_output([exe],text=True)
+    if not ("1 passed; 0 failed" in subprocess.check_output([exe],text=True)):
+        raise AssertionError()
     print("156 scripted writes and empty string passed")
