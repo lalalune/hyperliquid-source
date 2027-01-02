@@ -10,6 +10,8 @@ FILES = ('README.md', 'records.json', 'verify.py',
 
 
 def verify():
+    if any(p.is_symlink() for p in HERE.iterdir()):
+        raise ValueError('symlinked packet file')
     if {p.name for p in HERE.iterdir()} != {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}:
         raise ValueError('unexpected packet files')
     lines = ''.join(f'{hashlib.sha256((HERE/name).read_bytes()).hexdigest()}  {name}\n' for name in FILES)
