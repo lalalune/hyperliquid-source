@@ -95,6 +95,7 @@ def reachable(ins, omit=None):
         if pc in seen or pc == omit or not ENTRY <= pc < ENTRY + 4063:
             continue
         seen.add(pc)
+        assert pc in ins, f'reachable pc {pc:x} not decoded'
         i = ins[pc]
         if i.group(cs.CS_GRP_JUMP):
             todo.append(dest(i))
