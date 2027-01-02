@@ -55,7 +55,7 @@ def main():
         fail("binary digest mismatch")
     prov = json.load(open(os.path.join(ROOT, "provenance/artifacts.json")))
     paths = [f for f in prov["files"] if f["path"] == "artifacts/node/115/hl-node"]
-    if not paths or paths[0]["sha256"] != DIGEST:
+    if len(paths) != 1 or paths[0]["sha256"] != DIGEST:
         fail("provenance digest mismatch")
     records = json.load(open(os.path.join(HERE, "records.json")))
     if records["window"]["artifact_sha256"] != DIGEST:
