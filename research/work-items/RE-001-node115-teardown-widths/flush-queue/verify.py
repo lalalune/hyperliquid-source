@@ -37,8 +37,10 @@ def main(crate):
     if not __debug__:
         raise RuntimeError("assertions required")
     node = Path("artifacts/node/115/hl-node").read_bytes()
-    assert sha256(node).hexdigest() == NODE
-    assert sha256(crate.read_bytes()).hexdigest() == CRATE
+    if not (sha256(node).hexdigest() == NODE):
+        raise AssertionError()
+    if not (sha256(crate.read_bytes()).hexdigest() == CRATE):
+        raise AssertionError()
     print("node #115", NODE, "capstone", capstone.__version__)
     print("librocksdb-sys", CRATE)
     with tarfile.open(crate) as archive:
@@ -52,7 +54,8 @@ def main(crate):
             data = archive.extractfile(PREFIX + path).read()
             lines = data.splitlines()
             hits = [[n for n, line in enumerate(lines, 1) if marker in line] for marker in markers]
-            assert all(hits)
+            if not (all(hits)):
+                raise AssertionError()
             print(path, sha256(data).hexdigest(), hits)
 
     entries = {w["start"]: w for w in json.loads(Path("research/byte-windows.json").read_bytes())["windows"]
@@ -63,32 +66,43 @@ def main(crate):
     code = {}
     for address, marker in FUNCTIONS.items():
         frame, entry = frames[address], entries[address]
-        assert entry["component"] == "foundation" and marker in entry["label"]
-        assert entry["end"] == frame["end"]
+        if not (entry["component"] == "foundation" and marker in entry["label"]):
+            raise AssertionError()
+        if not (entry["end"] == frame["end"]):
+            raise AssertionError()
         raw = read_va(node, secs, address, frame["end"] - address, True)
         src = entry["source"]
         with open(src["path"], "rb") as f:
             f.seek(src["offset"])
-            assert f.read(len(raw)) == raw
-        assert src["body_sha256"] == sha256(raw).hexdigest() == entry["target_body_sha256"]
+            if not (f.read(len(raw)) == raw):
+                raise AssertionError()
+        if not (src["body_sha256"] == sha256(raw).hexdigest() == entry["target_body_sha256"]):
+            raise AssertionError()
         instructions = list(decoder.disasm(raw, address))
-        assert sum(i.size for i in instructions) == len(raw)
+        if not (sum(i.size for i in instructions) == len(raw)):
+            raise AssertionError()
         code.update({i.address: i for i in instructions})
         print(hex(address), len(raw), hex(frame["fde"]), src["body_sha256"], entry["label"])
 
     for site in SITES:
-        assert code[site - 7].bytes.hex() == "488dbb78120000"
-        assert (code[site].mnemonic, code[site].op_str) == ("call", "0x5d5a350")
-    assert code[0x5DDB154].bytes == code[SITES[0] - 7].bytes
-    assert (code[0x5DDB164].mnemonic, code[0x5DDB164].op_str) == ("jmp", "0x5dda9b0")
-    assert [code[a].mnemonic for a in (0x5D5A39A, 0x5D5A42F, 0x5D5A43F,
-                                        0x5D5A571, 0x5D5A587)] == ["jae", "jb", "je", "jae", "jb"]
+        if not (code[site - 7].bytes.hex() == "488dbb78120000"):
+            raise AssertionError()
+        if not ((code[site].mnemonic, code[site].op_str) == ("call", "0x5d5a350")):
+            raise AssertionError()
+    if not (code[0x5DDB154].bytes == code[SITES[0] - 7].bytes):
+        raise AssertionError()
+    if not ((code[0x5DDB164].mnemonic, code[0x5DDB164].op_str) == ("jmp", "0x5dda9b0")):
+        raise AssertionError()
+    if not ([code[a].mnemonic for a in (0x5D5A39A, 0x5D5A42F, 0x5D5A43F,
+                                        0x5D5A571, 0x5D5A587)] == ["jae", "jb", "je", "jae", "jb"]):
+        raise AssertionError()
     for pc, end in RANGES:
         while pc < end:
             insn = code[pc]
             print(f"{pc:#x} {insn.bytes.hex()} {insn.mnemonic} {insn.op_str}".rstrip())
             pc += insn.size
-        assert pc == end
+        if not (pc == end):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
