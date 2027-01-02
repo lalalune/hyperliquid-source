@@ -123,7 +123,7 @@ def compile_probe(target,calls):
         out=W/f'build{n}'; out.mkdir(exist_ok=True)
         run(flags+['-Clto=thin','-Ccodegen-units=4','-Csave-temps','--extern',f'writer_model={W}/libwriter_model.rlib',P/'probe.rs','--out-dir',out])
         found=[]
-        for path in out.glob('*.rcgu.o'):
+        for path in sorted(out.glob('*.rcgu.o')):
             e=ELFFile(io.BytesIO(path.read_bytes())); syms=e.get_section_by_name('.symtab')
             for s in syms.iter_symbols():
                 if s['st_info']['type']!='STT_FUNC' or '2go' not in s.name:continue
