@@ -7,6 +7,13 @@ import sys
 from branches import audit
 from buckets import A, P, U, T, LAYOUT, TIME, HERE, Image, SHA, TARGET, inv, load_fdes, read, sha
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 BASE=inv.HERE.parent/'RE-001-node115-clocked-writers'
 inv.BASE='42d8fe824841342826eeb21b03cbd50ac9a2ea2e'
 
@@ -78,8 +85,8 @@ def reconcile():
     assert 0x268fe60 not in entries or 'constants' not in entries[0x268fe60]
     assert rows[0x5a72eb0][2]=='open'
     rows[0x5a72eb0][2:]=['extent','consensus-error-fields']
-    assert all(ends[a]<=b for a,b in zip(sorted(rows),sorted(rows)[1:]))
-    assert all(a in reg for a in set(LAYOUT)|{TIME} if a!=A)
+    assert _strict_all(ends[a]<=b for a,b in zip(sorted(rows),sorted(rows)[1:]))
+    assert _strict_all(a in reg for a in set(LAYOUT)|{TIME} if a!=A)
     assert P in rows and rows[P][0]=='foundation' and A not in reg and A not in rows
     assert inc[A]=={P} and not slots[A] and shape[A]==shape[T] and strict[A]!=strict[T]
     assert sorted(pc for pc,k,d,s in edges[P] if d==A and k=='call')==[0x15491ed,0x1549217]
