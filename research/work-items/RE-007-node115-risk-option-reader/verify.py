@@ -44,7 +44,7 @@ def main():
                 dest=ROOT/'work/risk-upper-option'/f'clean-{i}'
                 if dest.exists():shutil.rmtree(dest)
                 run(['cargo','+1.95.0','rustc','--offline','--locked','--release','--lib','--manifest-path',str(HERE/'rust/Cargo.toml'),'--target-dir',str(dest),'--','--emit=obj','-C','relocation-model=static'])
-                obj=next((dest/'release/deps').glob('*.o'))
+                obj=next(sorted((dest/'release/deps').glob('*.o')))
                 data=obj.read_bytes();sec=next(s for s in I.sections(data) if s['name']=='.text.optional_float')
                 body=data[sec['offset']:sec['offset']+sec['size']];bodies.append(body)
                 print('Source body',len(body),hashlib.sha256(body).hexdigest())
