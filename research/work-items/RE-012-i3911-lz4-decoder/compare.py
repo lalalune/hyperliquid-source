@@ -142,7 +142,7 @@ def helper(native, link, dest, addr, symbol):
 
 def units(d):
     out = {}
-    for path in d.glob("*.o"):
+    for path in sorted(d.glob("*.o")):
         unit = int(path.name.split("-cgu.")[1].split(".")[0])
         with path.open("rb") as stream:
             for sym in ELFFile(stream).get_section_by_name(".symtab").iter_symbols():
