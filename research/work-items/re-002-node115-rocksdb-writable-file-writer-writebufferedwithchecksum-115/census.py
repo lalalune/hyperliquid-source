@@ -98,6 +98,16 @@ def raw_scan(text_va, text):
             site = text_va + i
             yield site, "lea", site + 7 + disp
         i += 1
+    i = 0
+    while True:
+        i = text.find(b"\x8d", i)
+        if i < 0 or i + 6 > n:
+            break
+        if (i == 0 or not 0x40 <= text[i - 1] <= 0x4F) and text[i + 1] & 0xC7 == 0x05:
+            disp = struct.unpack_from("<i", text, i + 2)[0]
+            site = text_va + i
+            yield site, "lea", site + 6 + disp
+        i += 1
 
 
 def validate(text_va, text, fdes, starts, site, kind, target):
