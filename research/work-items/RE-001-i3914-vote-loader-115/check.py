@@ -42,7 +42,7 @@ def pack(frame):
 
 def compiled(directory, expected, control=False):
     hits = []
-    for file in directory.glob("probe.probe.*.rcgu.o"):
+    for file in sorted(directory.glob("probe.probe.*.rcgu.o")):
         obj = uc.Object(file.read_bytes())
         for names, sec, pos, size in obj.functions():
             if not any("9bulk_push" in n for n in names):
