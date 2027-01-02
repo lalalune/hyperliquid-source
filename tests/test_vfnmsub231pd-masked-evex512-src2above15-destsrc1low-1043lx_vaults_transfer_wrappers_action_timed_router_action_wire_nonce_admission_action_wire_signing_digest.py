@@ -1,0 +1,118 @@
+import math, struct, sys, unittest
+from decimal import Decimal, getcontext
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import vaults_transfer_wrappers_115  # noqa: E402
+import action_timed_router_115  # noqa: E402
+import action_wire_nonce_admission_115  # noqa: E402
+import action_wire_signing_digest_115  # noqa: E402
+MODULES = [vaults_transfer_wrappers_115, action_timed_router_115, action_wire_nonce_admission_115, action_wire_signing_digest_115]
+getcontext().prec = 60
+class FakeMemory:
+    def __init__(self): self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count): self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0) for i in range(count)), "little")
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, bytes([0x90]))
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+def machine(mod, k=None, zmm=None):
+    m = mod.Machine.__new__(mod.Machine)
+    m.regs = [0] * 16; m.xmm = [0] * 32; m.zmm = [0] * 32; m.k = [0] * 8
+    m.memory = FakeMemory(); m.intercepts = {}
+    m.cf = m.zf = m.sf = m.of = m.pf = m.af = False
+    for i, v in (zmm or {}).items():
+        m.zmm[i] = v; m.xmm[i] = v & ((1 << 128) - 1)
+    for i, v in (k or {}).items(): m.k[i] = v
+    return m
+def pack_f64(vals):
+    out = 0
+    for i, v in enumerate(vals): out |= struct.unpack("<Q", struct.pack("<d", v))[0] << (64 * i)
+    return out
+SRC1 = [1.5, -2.25, 0.1, 3.0, -0.5, 123456.789, 1e10, -7.75]
+SRC2 = [2.0, 4.5, 0.3, -1.25, 8.0, 0.001, 1e-5, 2.5]
+SRC2B = [-3.5, 0.75, 2.2, 6.0, -4.0, 10.0, 0.5, -0.125]
+OLD = [0.25, -1.0, 0.7, 10.5, -2.0, 100.0, 3.5, 1.125]
+def fma_model(a, b, c):
+    # Independent correctly rounded FMA via high-precision Decimal.
+    if math.isfinite(a) and math.isfinite(b) and math.isfinite(c):
+        exact = Decimal(-a) * Decimal(b) + Decimal(-c)
+        if exact == 0:
+            neg = math.copysign(1.0, -a) * math.copysign(1.0, b) < 0 and c == 0 and math.copysign(1.0, -c) < 0
+            return -0.0 if neg else 0.0
+        try:
+            return float(exact)
+        except OverflowError:
+            return math.inf if exact > 0 else -math.inf
+    return (-a) * b + (-c)
+def model(src1, src2, old, mask, z):
+    out = []
+    for lane in range(8):
+        if mask >> lane & 1: out.append(fma_model(src1[lane], src2[lane], old[lane]))
+        elif z: out.append(0.0)
+        else: out.append(old[lane])
+    return pack_f64(out)
+ALL = 0xFF
+class MaskedReg512Src2Above15DestSrc1Low(unittest.TestCase):
+    def test_decode(self):
+        for mod in MODULES:
+            with self.subTest(module=mod.__name__):
+                for raw, a, b, cc in [([98, 178, 229, 74, 190, 209], 2, ('x', 17), 50), ([98, 178, 229, 202, 190, 209], 2, ('x', 17), 58), ([98, 18, 253, 207, 190, 255], 15, ('x', 31), 15), ([98, 178, 133, 73, 190, 192], 0, ('x', 16), 241), ([98, 50, 213, 75, 190, 204], 9, ('x', 20), 83), ([98, 18, 141, 205, 190, 197], 8, ('x', 29), 237), ([98, 178, 245, 78, 190, 251], 7, ('x', 19), 22), ([98, 178, 173, 76, 190, 221], 3, ('x', 21), 164), ([98, 50, 205, 74, 190, 230], 12, ('x', 22), 98), ([98, 178, 237, 73, 190, 201], 1, ('x', 17), 33), ([98, 146, 189, 73, 190, 232], 5, ('x', 24), 129), ([98, 50, 197, 79, 190, 208], 10, ('x', 16), 119)]:
+                    r = dec(mod, raw)
+                    self.assertEqual((r.op, r.a, r.b, r.width, r.cc, r.size), ("vfnmsub231pd", ("x", a), b, 8, cc, 6))
+                base = [98,178,229,74,190,209]
+                bad = []
+                for idx, val in [(1,242),(1,162),(1,177),(1,179),(2,101),(2,225),(2,228),(2,230),(2,231),(3,10),(3,42),(3,106),(3,90),(3,66),(3,72),(4,189),(4,191),(4,0),(5,81),(5,145),(5,17)]:
+                    bb = list(base); bb[idx] = val; bad.append(bb)
+                bad.append([0x66] + base); bad.append([0x48] + base)
+                for raw in bad:
+                    with self.assertRaises(Exception): dec(mod, raw)
+    def test_execute(self):
+        for mod in MODULES:
+            with self.subTest(module=mod.__name__):
+                for mask in [0, ALL, 0xAA, 0x55, (1 << 7) | 1, 0x0F, 0xF0, 0x3C]:
+                    m = machine(mod, k={2: mask}, zmm={2: pack_f64(OLD), 3: pack_f64(SRC1), 17: pack_f64(SRC2)})
+                    m.step(dec(mod, [98,178,229,74,190,209]))
+                    self.assertEqual(m.zmm[2], model(SRC1, SRC2, OLD, mask, 0), hex(mask))
+                    self.assertEqual(m.xmm[2], model(SRC1, SRC2, OLD, mask, 0) & ((1 << 128) - 1), hex(mask))
+                    m = machine(mod, k={2: mask}, zmm={2: pack_f64(OLD), 3: pack_f64(SRC1), 17: pack_f64(SRC2)})
+                    m.step(dec(mod, [98,178,229,202,190,209]))
+                    self.assertEqual(m.zmm[2], model(SRC1, SRC2, OLD, mask, 1), hex(mask))
+                m = machine(mod, k={7: ALL}, zmm={15: pack_f64(OLD), 0: pack_f64(SRC1), 31: pack_f64(SRC2B)})
+                m.step(dec(mod, [98,18,253,207,190,255])); self.assertEqual(m.zmm[15], model(SRC1, SRC2B, OLD, ALL, 1))
+                m = machine(mod, k={1: 0x55}, zmm={0: pack_f64(OLD), 15: pack_f64(SRC1), 16: pack_f64(SRC2)})
+                m.step(dec(mod, [98,178,133,73,190,192])); self.assertEqual(m.zmm[0], model(SRC1, SRC2, OLD, 0x55, 0))
+                m = machine(mod, k={3: 0xAA}, zmm={9: pack_f64(OLD), 5: pack_f64(SRC1), 20: pack_f64(SRC2B)})
+                m.step(dec(mod, [98,50,213,75,190,204])); self.assertEqual(m.zmm[9], model(SRC1, SRC2B, OLD, 0xAA, 0))
+                m = machine(mod, k={5: ALL}, zmm={8: pack_f64(OLD), 14: pack_f64(SRC1), 29: pack_f64(SRC2)})
+                m.step(dec(mod, [98,18,141,205,190,197])); self.assertEqual(m.zmm[8], model(SRC1, SRC2, OLD, ALL, 1))
+                # dest aliases first source (zmm3): old dest is subtracted, read before write
+                m = machine(mod, k={2: ALL}, zmm={3: pack_f64(SRC1), 17: pack_f64(SRC2)})
+                m.step(dec(mod, [98,178,229,74,190,217])); self.assertEqual(m.zmm[3], model(SRC1, SRC2, SRC1, ALL, 0))
+                m = machine(mod, k={2: 0xAA}, zmm={3: pack_f64(SRC1), 17: pack_f64(SRC2)})
+                m.step(dec(mod, [98,178,229,74,190,217])); self.assertEqual(m.zmm[3], model(SRC1, SRC2, SRC1, 0xAA, 0))
+    def test_anchors(self):
+        for mod in MODULES:
+            # lane0: -(1.5*2.0)-0.25 = -3.25; mask 0 merging keeps old dest; mask 0 zeroing clears
+            m = machine(mod, k={2: ALL}, zmm={2: pack_f64(OLD), 3: pack_f64(SRC1), 17: pack_f64(SRC2)})
+            m.step(dec(mod, [98,178,229,74,190,209]))
+            self.assertEqual(struct.unpack("<d", struct.pack("<Q", m.zmm[2] & ((1 << 64) - 1)))[0], -3.25)
+            m = machine(mod, k={2: 0}, zmm={2: pack_f64(OLD), 3: pack_f64(SRC1), 17: pack_f64(SRC2)})
+            m.step(dec(mod, [98,178,229,74,190,209])); self.assertEqual(m.zmm[2], pack_f64(OLD))
+            m = machine(mod, k={2: 0}, zmm={2: pack_f64(OLD), 3: pack_f64(SRC1), 17: pack_f64(SRC2)})
+            m.step(dec(mod, [98,178,229,202,190,209])); self.assertEqual(m.zmm[2], 0)
+            m = machine(mod, k={2: 1 << 7}, zmm={2: pack_f64(OLD), 3: pack_f64(SRC1), 17: pack_f64(SRC2)})
+            m.step(dec(mod, [98,178,229,74,190,209]))
+            self.assertEqual(m.zmm[2] >> 448, struct.unpack("<Q", struct.pack("<d", fma_model(SRC1[7], SRC2[7], OLD[7])))[0])
+            self.assertEqual(m.zmm[2] & ((1 << 448) - 1), pack_f64(OLD) & ((1 << 448) - 1))
+            # signed zero: -(0*1) - 0 = -0; overflow to -inf; inf*0 = nan
+            s1 = [0.0, 1e308, math.inf] + [0.0] * 5
+            s2 = [1.0, 10.0, 0.0] + [0.0] * 5
+            old = [0.0, 0.0, 1.0] + [0.0] * 5
+            m = machine(mod, k={2: ALL}, zmm={2: pack_f64(old), 3: pack_f64(s1), 17: pack_f64(s2)})
+            m.step(dec(mod, [98,178,229,74,190,209]))
+            lanes = [struct.unpack("<d", struct.pack("<Q", m.zmm[2] >> (64 * i) & ((1 << 64) - 1)))[0] for i in range(8)]
+            self.assertEqual(lanes[0], 0.0); self.assertEqual(math.copysign(1.0, lanes[0]), -1.0)
+            self.assertEqual(lanes[1], -math.inf); self.assertTrue(math.isnan(lanes[2]))
+if __name__ == "__main__": unittest.main()
