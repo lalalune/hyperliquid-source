@@ -26,7 +26,7 @@ def sha(data):
 
 def object_bytes(build):
     candidates = []
-    for path in (build/"release/deps").glob("*.hlevm-*.rcgu.o"):
+    for path in sorted((build/"release/deps").glob("*.hlevm-*.rcgu.o")):
         data = path.read_bytes()
         obj = unwind.Object(data)
         if any("OnceCell" in name and "10initialize17" in name
@@ -39,7 +39,7 @@ def object_bytes(build):
 def dispatch(t, first, second, symbol):
     def load(path):
         found = []
-        for f in (path/"release/deps").glob("*.once_cell-*.rcgu.o"):
+        for f in sorted((path/"release/deps").glob("*.once_cell-*.rcgu.o")):
             obj = unwind.Object(f.read_bytes())
             for names, sc, off, size in obj.functions():
                 if symbol in names:
