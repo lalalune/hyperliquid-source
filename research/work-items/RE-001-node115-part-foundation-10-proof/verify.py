@@ -91,6 +91,7 @@ def inspect_target():
 
 
 def expected(entry, result):
+    check(entry in ("as_path", "parse_back", "next_back", "next_back_drain"), entry)
     if entry == "as_path":
         return result
     if entry == "parse_back":
