@@ -125,7 +125,7 @@ def resolve_unwind_resume_plt(data: bytes, secs: dict) -> int:
         sym_idx = r_info >> 32
         st_name = struct.unpack_from('<I', data, tdynsym['offset'] + sym_idx * 24)[0]
         end = dynstr.index(b'\x00', st_name)
-        if dynstr[st_name:end].decode('ascii', 'replace') == '_Unwind_Resume':
+        if dynstr[st_name:end].decode('ascii') == '_Unwind_Resume':
             for po in range(0, len(plt_bytes) - 6):
                 if plt_bytes[po] == 0xff and plt_bytes[po + 1] == 0x25:
                     disp = struct.unpack_from('<i', plt_bytes, po + 2)[0]
