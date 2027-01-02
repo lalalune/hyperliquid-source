@@ -30,7 +30,8 @@ def multiset(code):
 
 def resolve(code, va, field):
     pos = field["offset"]
-    assert field["addend"] == -4
+    if not (field["addend"] == -4):
+        raise AssertionError()
     return va + pos + 4 + struct.unpack_from("<i", code, pos)[0]
 
 
@@ -41,54 +42,70 @@ def extract(directory, image):
         if p.read_bytes()[:4] != b"\x7fELF":
             continue
         for f in h.functions([p], ""):
-            assert f.name not in funcs
+            if not (f.name not in funcs):
+                raise AssertionError()
             funcs[f.name] = f, p
     raw = image.body(VA, 173)
     target = image.frame(VA)
-    assert target["range"] == 173
+    if not (target["range"] == 173):
+        raise AssertionError()
     models = []
     for ty in ("Ahj14_Ahj15_", "Ahj15_Ahj14_", "Ahj14_Ahj16_"):
         (f, p), = [(f, p) for f, p in funcs.values() if "8SmallMap"+ty in f.name
                    and "6result6Result" in f.name and "serde_json5error5Error" in f.name]
         obj = unwind.Object(p.read_bytes())
         refs = [dict(r, symbol=x["symbol"]) for r, x in zip(f.relocations, f.fields, strict=True)]
-        assert [x["kind"] for x in refs] == [9,4,4,9,9,4]
+        if not ([x["kind"] for x in refs] == [9,4,4,9,9,4]):
+            raise AssertionError()
         names, = [names for names, section, _, _ in obj.functions() if section == f.fields[2]["section"]]
         refs[2]["symbol"], = names
-        assert "3std2io5error5Error" in refs[2]["symbol"]
-        assert all(refs[i]["symbol"] == "sdallocx" for i in (0,3,4))
-        assert refs[5]["symbol"] == "_Unwind_Resume"
-        assert "8BTreeMap"+ty in refs[1]["symbol"]
+        if not ("3std2io5error5Error" in refs[2]["symbol"]):
+            raise AssertionError()
+        if not (all(refs[i]["symbol"] == "sdallocx" for i in (0,3,4))):
+            raise AssertionError()
+        if not (refs[5]["symbol"] == "_Unwind_Resume"):
+            raise AssertionError()
+        if not ("8BTreeMap"+ty in refs[1]["symbol"]):
+            raise AssertionError()
         helper, _ = funcs[refs[1]["symbol"]]
         tree = image.body(DEST[1], image.frame(DEST[1])["range"])
-        assert len(helper.body) == len(tree) == 845
+        if not (len(helper.body) == len(tree) == 845):
+            raise AssertionError()
         hc = bp.compare(helper.body, tree, helper.relocations)
         same = multiset(helper.body) == multiset(tree)
         models.append(dict(symbol=f.name, length=len(f.body), tree=helper.name, tree_sha256=bp.digest(helper.body),
                            tree_raw=hc["raw_equal_bytes"], tree_qualified=hc["relocation_qualified"],
                            tree_instruction_multiset=same))
         if ty == "Ahj14_Ahj16_":
-            assert len(f.body) == 169 and not same
+            if not (len(f.body) == 169 and not same):
+                raise AssertionError()
             continue
-        assert same
+        if not (same):
+            raise AssertionError()
         for field, addr in zip(refs, DEST, strict=True):
-            assert resolve(raw, VA, field) == addr
+            if not (resolve(raw, VA, field) == addr):
+                raise AssertionError()
             field["destination"] = addr
         frame = obj.frame(f.index, 0)
-        assert unwind.cause(frame, target) == "equal"
-        assert unwind.cause(dict(frame, range=172), target) == "range"
+        if not (unwind.cause(frame, target) == "equal"):
+            raise AssertionError()
+        if not (unwind.cause(dict(frame, range=172), target) == "range"):
+            raise AssertionError()
         if ty == "Ahj15_Ahj14_":
-            assert f.body == body and f.relocations == primary.relocations
+            if not (f.body == body and f.relocations == primary.relocations):
+                raise AssertionError()
             continue
         primary, body, fields = f, f.body, refs
     def accepts(code):
         return (bp.compare(body, code, primary.relocations)["relocation_qualified"]
                 and [resolve(code, VA, r) for r in fields] == DEST)
-    assert accepts(raw)
+    if not (accepts(raw)):
+        raise AssertionError()
     for i in range(173):
         bad = bytearray(raw)
         bad[i] ^= 1
-        assert not accepts(bad)
+        if not (not accepts(bad)):
+            raise AssertionError()
     record = dict(start=VA, end=VA+173, source_offset=0, source_body_sha256=bp.digest(body),
                   target_body_sha256=bp.digest(raw), target_hex=raw.hex(), relocations=fields,
                   comparison=bp.compare(body, raw, primary.relocations), models=models, unwind="equal",
@@ -98,32 +115,42 @@ def extract(directory, image):
 
 def inspect():
     data = h.NODE.read_bytes()
-    assert bp.digest(data) == h.SHA256
+    if not (bp.digest(data) == h.SHA256):
+        raise AssertionError()
     image = unwind.Image(data, unwind.TARGET_NAMES)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as src:
         row, = [r for r in csv.reader(src, delimiter="\t") if r[0] == hex(VA)]
-        assert row[1:4] == [hex(VA+173), "173", "0x284254"] and not row[-1]
+        if not (row[1:4] == [hex(VA+173), "173", "0x284254"] and not row[-1]):
+            raise AssertionError()
     caller = 0x2d5b830
     code = image.body(caller, image.frame(caller)["range"])
     model = json.loads((ITEMS/"RE-001-node115-foundation-small-map-json-wave4/records.json").read_text())["models"][14]
-    assert bp.compare(bytes.fromhex(model["body"]), code, model["fields"])["relocation_qualified"]
+    if not (bp.compare(bytes.fromhex(model["body"]), code, model["fields"])["relocation_qualified"]):
+        raise AssertionError()
     calls = [f for f in model["fields"] if f.get("role") == "drop Result<SmallMap>"]
-    assert [caller+r["offset"]-1 for r in calls] == list(range(0x2d5beb8,0x2d5bee6,15))
-    assert all(code[r["offset"]-1] == 0xe8 and resolve(code, caller, r) == VA for r in calls)
+    if not ([caller+r["offset"]-1 for r in calls] == list(range(0x2d5beb8,0x2d5bee6,15))):
+        raise AssertionError()
+    if not (all(code[r["offset"]-1] == 0xe8 and resolve(code, caller, r) == VA for r in calls)):
+        raise AssertionError()
     canon = image.body(0x2de44b0, image.frame(0x2de44b0)["range"])
-    assert [resolve(canon, 0x2de44b0, dict(offset=i,addend=-4)) for i in (65,115,138,157,165)] == DEST[:1]+DEST[2:]
-    assert Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()
+    if not ([resolve(canon, 0x2de44b0, dict(offset=i,addend=-4)) for i in (65,115,138,157,165)] == DEST[:1]+DEST[2:]):
+        raise AssertionError()
+    if not (Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()):
+        raise AssertionError()
     body, record, sha = extract(sys.argv[1], image)
-    assert (body, record, sha) == extract(sys.argv[2], image)
+    if not ((body, record, sha) == extract(sys.argv[2], image)):
+        raise AssertionError()
     return body, dict(target_sha256=h.SHA256, records=[record], rust_sha256=sha, caller=caller, calls=calls)
 def register(doc, body, report):
-    assert P.parent == ITEMS
+    if not (P.parent == ITEMS):
+        raise AssertionError()
     key = "node115-smallmap-drop41-2de5620"
     src, ev = str(P/"bodies.bin"), str(P/"comparison.json")
     r, = doc["records"]
     for w in load()["windows"]:
         if w["target"] == "node115" and w["start"] < VA+173 and w["end"] > VA:
-            assert w["id"] == key
+            if not (w["id"] == key):
+                raise AssertionError()
     window = dict(id=key, component="foundation", dependency="rust-core", target="node115",
                   start=VA, end=VA+173, evidence=ev, label=NAME+" (layout representatives)",
                   boundary_basis="Complete FDE, four caller sites, STT_FUNC and unwind comparison",
@@ -136,13 +163,15 @@ def register(doc, body, report):
 
 
 if __name__ == "__main__":
-    assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
+    if not (__debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])):
+        raise AssertionError()
     body, doc = inspect()
     report = (json.dumps(doc, indent=1)+"\n").encode()
     for name, content in [("bodies.bin", body), ("comparison.json", report)]:
         if "--write" in sys.argv:
             (P/name).write_bytes(content)
-        assert (P/name).read_bytes() == content
+        if not ((P/name).read_bytes() == content):
+            raise AssertionError()
         print(name, bp.digest(content))
     print("Linux x86-64 #115", doc["target_sha256"])
     r = doc["records"][0]
