@@ -16,7 +16,7 @@ u32 = lambda b, i: struct.unpack_from("<I", b, i)[0]
 
 def objects(directory):
     result = {}
-    for path in directory.glob("*.rcgu.o"):
+    for path in sorted(directory.glob("*.rcgu.o")):
         elf = ring.ELFFile(io.BytesIO(path.read_bytes()))
         rel = elf.get_section_by_name(".rela.eh_frame")
         if not rel:
