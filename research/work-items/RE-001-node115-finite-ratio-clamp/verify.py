@@ -21,7 +21,7 @@ WHITELIST = PACKET_NAMES | {
 def verify(packet=subject.PACKET):
     packet = Path(packet)
     require = subject.require
-    actual = {p.name for p in packet.iterdir() if p.name != '__pycache__'}
+    actual = {p.name for p in sorted(packet.iterdir()) if p.name != '__pycache__'}
     require(actual == PACKET_NAMES | {'MANIFEST.sha256'}, 'packet file whitelist mismatch')
     entries = {}
     for line in (packet / 'MANIFEST.sha256').read_text(encoding='ascii').splitlines():
