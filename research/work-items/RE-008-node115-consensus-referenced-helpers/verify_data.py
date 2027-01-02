@@ -32,12 +32,12 @@ def compile_objects(temp):
                     "--manifest-path", str(THIS / "Cargo.toml"), "--lib", "--", "--emit=obj"],
                    check=True, env=env, cwd=ROOT)
     libs = out / "release/deps"
-    obj, = libs.glob("reference_json-*.o")
+    obj, = sorted(libs.glob("reference_json-*.o"))
     cmd = ["rustc", "+1.95.0", "--edition=2021", "--crate-type=lib", "-Copt-level=3",
            "-Coverflow-checks=yes", "-Ccodegen-units=1", *flags, "--emit=obj",
            "-L", f"dependency={libs}"]
     for package in ["serde", "serde_json"]:
-        dep, = libs.glob(f"lib{package}-*.rlib")
+        dep, = sorted(libs.glob(f"lib{package}-*.rlib"))
         cmd.extend(["--extern", f"{package}={dep}"])
     static = temp / "data.o"
     subprocess.run(cmd + [str((THIS / "data.rs").relative_to(ROOT)), "-o", str(static)],
