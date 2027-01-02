@@ -5,6 +5,13 @@ import struct
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, "research/work-items/RE-001-node115-foundation-header-index")
 import verify as index
@@ -181,8 +188,8 @@ def main():
         arc.upsert_windows([row], shard=arc.SHARD, evidence=pins)
     else:
         assert overlaps == [row]
-        assert all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k,v in pins.items())
+        assert _strict_all(path.read_bytes() == data for path, data in files.items())
+        assert _strict_all(registry["evidence_sha256"][k] == v for k,v in pins.items())
 
 
 if __name__ == "__main__":
