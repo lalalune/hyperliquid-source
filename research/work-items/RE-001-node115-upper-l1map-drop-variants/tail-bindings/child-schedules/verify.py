@@ -120,6 +120,7 @@ def inputs():
 
 
 def controls(source, target, rel):
+    check(bool(rel), "no relocation fields to control")
     # A flipped opcode must be visible outside the relocation fields.
     check(not compare(bytes([source[0] ^ 1]) + source[1:], target, rel)["relocation_qualified"],
           "opcode change")
