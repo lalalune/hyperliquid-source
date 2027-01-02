@@ -13,10 +13,12 @@ from elftools.dwarf.structs import DWARFStructs
 
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 target = open("artifacts/node/115/hl-node", "rb")
-assert hashlib.file_digest(target, "sha256").hexdigest() == digest
+if not (hashlib.file_digest(target, "sha256").hexdigest() == digest):
+    raise AssertionError()
 target.seek(0)
 elf = ELFFile(target)
-assert elf["e_machine"] == "EM_X86_64"
+if not (elf["e_machine"] == "EM_X86_64"):
+    raise AssertionError()
 md = Cs(CS_ARCH_X86, CS_MODE_64)
 base, inner = 0x4f122c0, 0x5b0c670
 twin = 0x4f152a0
@@ -30,7 +32,8 @@ with open("work/index/node-115-fde.tsv") as f:
 def read(va, size):
     target.seek(next(elf.address_offsets(va, size)))
     data = target.read(size)
-    assert len(data) == size
+    if not (len(data) == size):
+        raise AssertionError()
     return data
 
 
@@ -40,10 +43,13 @@ def body(start):
     # These #115 FDEs use signed PC-relative initial locations and LSDAs.
     off, size, aug, rel = struct.unpack("<iIBi", read(fde+8, 13))
     lsda = fde+17+rel
-    assert fde+8+off == start and start+size == int(row["end_va"], 0)
-    assert aug == 4 and lsda == int(row["lsda_va"], 0)
+    if not (fde+8+off == start and start+size == int(row["end_va"], 0)):
+        raise AssertionError()
+    if not (aug == 4 and lsda == int(row["lsda_va"], 0)):
+        raise AssertionError()
     decoded = list(md.disasm(read(start, size), start))
-    assert sum(i.size for i in decoded) == size
+    if not (sum(i.size for i in decoded) == size):
+        raise AssertionError()
     ins = {i.address: i.mnemonic+" "+i.op_str for i in decoded}
     return ins, read(lsda, 256)
 
@@ -51,14 +57,17 @@ def body(start):
 def sites(data):
     buf = io.BytesIO(data)
     leb = DWARFStructs(True, 32, 8).Dwarf_uleb128("").parse_stream
-    assert buf.read(2) == b"\xff\x9b"
+    if not (buf.read(2) == b"\xff\x9b"):
+        raise AssertionError()
     leb(buf)
-    assert buf.read(1) == b"\x01"
+    if not (buf.read(1) == b"\x01"):
+        raise AssertionError()
     end = leb(buf) + buf.tell()
     rows = []
     while buf.tell() < end:
         rows.append(tuple(leb(buf) for _ in range(4)))
-    assert buf.tell() == end
+    if not (buf.tell() == end):
+        raise AssertionError()
     return rows
 
 
@@ -71,8 +80,10 @@ def path(ins, start, *expected):
     keys = iter(k for k in sorted(ins) if k >= start)
     for pos, op in enumerate(expected):
         k = next(keys)
-        assert pos or k == start
-        assert ins[k] == op, (hex(k), ins[k], op)
+        if not (pos or k == start):
+            raise AssertionError()
+        if not (ins[k] == op):
+            raise AssertionError((hex(k), ins[k], op))
 
 
 def wrapper(start, callback, ins, table):
@@ -82,19 +93,23 @@ def wrapper(start, callback, ins, table):
         path(ins, a+delta, *ops)
     def branch(op, a):
         return f"{op} {a+delta:#x}"
-    assert len(rows) == 25
+    if not (len(rows) == 25):
+        raise AssertionError()
     at(0x4f122df, "cmp byte ptr [rsi + 0x20], 0", branch("je", 0x4f12346))
     at(0x4f1234c, f"call {callback:#x}", "mov rax, rbx")
-    assert landing(rows, 0x8c) == 0
+    if not (landing(rows, 0x8c) == 0):
+        raise AssertionError()
     at(0x4f1268b, "inc rbp", "mov qword ptr fs:[r14 + 0x18], rbp")
     at(0x4f12889, "cmp byte ptr [rsp + 0x7c], 0", "mov rbx, qword ptr [rsp + 0xd8]",
        branch("jne", 0x4f12af9))
     # Diagnostic write unwinds via the snapshot destructor. Both arms join
     # the release pad with BPL set. The payload call clears it first.
     write = ins[0x4f12ad2+delta]
-    assert write.startswith("call qword ptr [rip + ")
+    if not (write.startswith("call qword ptr [rip + ")):
+        raise AssertionError()
     disp = int(write.split(" + ")[1][:-1], 0)
-    assert 0x4f12ad8 + delta + disp == 0x64df4b8
+    if not (0x4f12ad8 + delta + disp == 0x64df4b8):
+        raise AssertionError()
     diag = base + landing(rows, 0x4f12ad2-base)
     at(diag, "mov r14, rax", "mov rax, qword ptr [rsp + 0xb8]", "mov bpl, 1",
        "test rax, rax", branch("je", 0x4f12bda))
@@ -102,7 +117,8 @@ def wrapper(start, callback, ins, table):
     at(0x4f12af9, "xor ebp, ebp", "mov rdi, rbx", "mov rsi, qword ptr [rsp]",
        f"call {callback:#x}", "lea rdi, [rsp + 0x80]", "call 0x4ecd950", branch("jmp", 0x4f12351))
     pad = base + landing(rows, 0x842)
-    assert pad == 0x4f12bd7
+    if not (pad == 0x4f12bd7):
+        raise AssertionError()
     at(pad, "mov r14, rax", "lea rdi, [rsp + 0x80]", "call 0x4ecd950", "test bpl, bpl",
        "mov rbp, qword ptr [rsp]", branch("jne", 0x4f12c45), branch("jmp", 0x4f12c80))
     at(0x4f12c45, "mov r15, qword ptr [rbp + 8]", "mov rbx, qword ptr [rbp + 0x10]",
@@ -115,7 +131,8 @@ def wrapper(start, callback, ins, table):
 
 
 def element(ins, table):
-    assert landing(sites(table), 0x4e) == 0x89
+    if not (landing(sites(table), 0x4e) == 0x89):
+        raise AssertionError()
     path(ins, 0x5b0c682, "mov rax, qword ptr [rdi + 0x10]", "test rax, rax", "je 0x5b0c6c5")
     path(ins, 0x5b0c6a7, "add r15, 0x70", "cmp r13, 1", "je 0x5b0c6c5")
     tag = int(ins[0x5b0c6b1].split(", ")[1], 0)
@@ -132,9 +149,11 @@ print(digest)
 for caller, (callee, expected) in callers.items():
     code, _ = body(caller)
     hits = [a for a, op in code.items() if op == f"call {callee:#x}"]
-    assert hits == expected
+    if not (hits == expected):
+        raise AssertionError()
     for hit in hits:
-        assert "xor ecx, ecx" in [op for a, op in code.items() if hit-12 <= a < hit]
+        if not ("xor ecx, ecx" in [op for a, op in code.items() if hit-12 <= a < hit]):
+            raise AssertionError()
         print(f"{hit:#x} -> {callee:#x} ecx=0")
 for addr, cb in [(base, 0x4fcb590), (twin, 0x4fcac10)]:
     code, table = body(addr)
@@ -145,7 +164,8 @@ for addr, cb in [(base, 0x4fcb590), (twin, 0x4fcac10)]:
     leb_pad = bytes([0x97, 0x12])  # +0x917, ULEB128
     pos = table.index(bytes([0xbb, 0x10, 0x0c]) + leb_pad) + 3
     bad[pos] ^= 1
-    assert landing(sites(bad), 0x842) != landing(sites(table), 0x842)
+    if not (landing(sites(bad), 0x842) != landing(sites(table), 0x842)):
+        raise AssertionError()
     branch = addr + (0x4f12bee - base)
     for name, ops, data in [
         ("payload pad -1", code, bad),
@@ -177,9 +197,11 @@ expected = [
     f"nested policy@2 {drops(1)} caught@1",
 ]
 actual = Path(sys.argv[1]).read_text().splitlines()
-assert actual == expected, actual
+if not (actual == expected):
+    raise AssertionError(actual)
 print(*actual, sep="\n")
 for mutant in sys.argv[2:]:
     lines = Path(mutant).read_text().splitlines()
-    assert len(lines) == len(expected) and lines != expected
+    if not (len(lines) == len(expected) and lines != expected):
+        raise AssertionError()
     print(Path(mutant).name, "rejected", [a.split()[0] for a,b in zip(expected,lines) if a != b])
