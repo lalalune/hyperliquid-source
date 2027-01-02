@@ -13,14 +13,14 @@ PACKET = ROOT / "research/work-items/RE-010-node115-dispatch-high-system-spot-se
 class SystemSpotSend(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = json.loads((PACKET / "records.json").read_text())["copies"]
+        cls.rows = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["copies"]
 
     def test_registration(self):
         subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET, check=True)
-        index = json.loads((ROOT / "research/byte-windows.json").read_text())
+        index = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         shard = "research/byte-windows/fp-action-dispatch.json"
         self.assertIn(shard, index["shards"])
-        windows = json.loads((ROOT / shard).read_text())["windows"]
+        windows = json.loads((ROOT / shard).read_text(encoding='utf-8'))["windows"]
         self.assertEqual([r["start"] for r in self.rows], [0x5869130, 0x5868EC0])
         for i, record in enumerate(self.rows):
             start = record["start"]
@@ -36,7 +36,7 @@ class SystemSpotSend(unittest.TestCase):
                 path = PACKET / filename
                 self.assertEqual(ROOT / field, path)
                 self.assertEqual(index["evidence_sha256"][field], hashlib.sha256(path.read_bytes()).hexdigest())
-            body = bytes.fromhex((PACKET / name).read_text())
+            body = bytes.fromhex((PACKET / name).read_text(encoding='utf-8'))
             self.assertEqual(record["linked"]["body"], body.hex())
             self.assertEqual(hashlib.sha256(body).hexdigest(), orig["source"]["body_sha256"])
             self.assertEqual(record["target_sha256"], window["target_body_sha256"])
