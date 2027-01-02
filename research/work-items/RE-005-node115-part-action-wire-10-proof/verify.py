@@ -68,6 +68,8 @@ def op(pc):
 
 
 def check(pc, *ops):
+    if not ops:
+        raise ValueError("check requires at least one expected op")
     for wanted in ops:
         assert op(pc) == wanted, (hex(pc), op(pc), wanted)
         i = ins[pc]
