@@ -144,6 +144,7 @@ def load_relocations(entry: dict) -> list:
     if doc is None:
         doc = json.loads((ROOT / rel).read_text())
         _JSON_CACHE[rel] = doc
+    check(isinstance(ref["pointer"], (list, tuple)), "relocations pointer must be a list")
     cur = doc
     for key in ref["pointer"]:
         cur = cur[key]
