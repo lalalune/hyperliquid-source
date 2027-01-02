@@ -10,7 +10,8 @@ prev = root.parent / "driver-owner-5ce8b70"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     owner = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+if not (log.getvalue() == (prev / "offline.txt").read_text()):
+    raise AssertionError()
 h = owner["h"]
 spawn = h["spawn"]
 print(spawn["ctx"]["digest"], "driver replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
@@ -27,12 +28,14 @@ dispose = h["record"](b, 0x5ce8551, "w4-thinlto-rust-alloc")
 rows = spawn["landing"](a, 0x13d3194)
 spawn["route"](rows, a+0x4a, a+0x91)
 spawn["route"](rows, a+0x57, a+0xac)
-assert [(p, action) for lo, hi, p, action in rows if lo <= a+0x9e < hi] == [(a+0xa6, 1)]
+if not ([(p, action) for lo, hi, p, action in rows if lo <= a+0x9e < hi] == [(a+0xa6, 1)]):
+    raise AssertionError()
 spawn["sequence"](a+0x4a, "call qword ptr [rax + 0x10]")
 for off in (0x19, 0x2a):
     spawn["sequence"](b+off, "call qword ptr [rax + 0x18]")
 inner = h["stage"]["table"](b, 0x13d3064-0xca6ed8)
-assert inner[4:8] == bytes([0x19, 0x14, 0x59, 0])
+if not (inner[4:8] == bytes([0x19, 0x14, 0x59, 0])):
+    raise AssertionError()
 outer, _ = spawn["ctx"]["lsda"](a)
 for name, va, body, table, spec in [
     ("notify", a, notify, outer, [
@@ -47,9 +50,11 @@ for name, va, body, table, spec in [
     h["compare"](elf, ".text."+name, va, body, spec)
     data = elf.get_section_by_name(".gcc_except_table."+name).data()
     print(name, "object LSDA", data.hex(), "target", table.hex())
-    assert data == table
+    if not (data == table):
+        raise AssertionError()
     for i in range(len(data)):
         bad = bytearray(data)
         bad[i] ^= 1
-        assert bad != table
+        if not (bad != table):
+            raise AssertionError()
     print(len(data), "LSDA controls")
