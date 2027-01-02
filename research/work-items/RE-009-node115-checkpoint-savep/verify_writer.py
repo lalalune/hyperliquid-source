@@ -79,7 +79,7 @@ def label(name):
 def sources(directory):
     deps = directory/"deps"
     binary = deps.parent/"save-height"
-    stem, = [p.name for p in deps.glob("save_height-*") if p.samefile(binary)]
+    stem, = [p.name for p in sorted(deps.glob("save_height-*")) if p.samefile(binary)]
     live = {s.split()[-1]: int(s.split()[1], 16)
             for s in subprocess.check_output(["nm", "-S", "--defined-only", binary],
                                              text=True).splitlines() if len(s.split()) == 4}
