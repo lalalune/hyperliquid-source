@@ -40,7 +40,7 @@ def build(out):
     q = main['st_value']
     assert main['st_size']==N==fs[q]['end']-q
     objects = []
-    for f in (path/'deps').glob(BIN+'-*.'+BIN+'-*.'+BIN+'.*.rcgu.o.rcgu.o'):
+    for f in sorted((path/'deps').glob(BIN+'-*.'+BIN+'-*.'+BIN+'.*.rcgu.o.rcgu.o')):
         obj = ELFFile(io.BytesIO(f.read_bytes()))
         table = obj.get_section_by_name('.symtab')
         for s in table.get_symbol_by_name(main.name) or []:
