@@ -139,7 +139,7 @@ def test_missing_field_raises():
 
 
 def test_packet_records():
-    records = json.loads((PACKET_DIR / "records.json").read_text())
+    records = json.loads((PACKET_DIR / "records.json").read_text(encoding='utf-8'))
     assert records["task_id"] == "RE-001"
     starts = [w["start"] for w in records["windows"]]
     assert starts == ["0x5eeb650", "0x5d8c9d0", "0x5f6acb0"]
