@@ -368,6 +368,44 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x43 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x78 == 0x40 and window[pos + 2] & 7 and window[pos + 3] == 0x50 and window[pos + 4] >> 6 == 3:
+        # AVX512DQ vrangepd (EVEX.512.66.0F3A.W1
+        # 50 /r ib, GNU as verified), masked
+        # register-source imm8, dest and first
+        # source zmm16-31, second source
+        # zmm0-15: dest in reg extended by
+        # inverted EVEX.R (+8 when clear) and
+        # inverted EVEX.R' (clear, +16), first
+        # source in inverted EVEX.vvvv with
+        # V' clear (+16, carried in cc),
+        # second source in r/m low bits
+        # extended by inverted EVEX.B (+8 when
+        # clear) with EVEX.X set (no +16),
+        # m-mmmm=11 (0F3A), pp=01, W=1, U=1,
+        # EVEX.512 (L'L=10), b=0, writemask
+        # aaa=k1-k7, z zeroing, mod==3, imm8
+        # (size 7): per float64 lane set mask
+        # bit gives range restriction of src1
+        # against src2 per imm8, clear keeps
+        # old dest lane, or zero with {z}.
+        # Dest/src1 0-15, src2 above 15,
+        # memory, aaa=0, b set, L'L!=10,
+        # W/U/pp/mm/V'/opcode mismatch,
+        # legacy/REX fall through.
+        # cc packs aaa | z << 3 | src1 << 4 |
+        # imm8 << 9; width 8.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1] >> 3) & 0xF) | 16
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        imm8 = window[pos + 5]
+        pos += 4
+        mod_rm = window[pos]
+        pos += 2
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        cc = aaa | z << 3 | src1 << 4 | imm8 << 9
+        return finish("vrangepd", ("x", reg | evex_r | 16), ("x", rm | evex_b), 8, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -778,7 +816,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -872,7 +910,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1438,6 +1476,107 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vrangepd":
+            # AVX512DQ range restriction packed
+            # doubles (EVEX.512.66.0F3A.W1 50 /r
+            # ib), masked register-source imm8,
+            # dest/first source zmm16-31, second
+            # source zmm0-15 (cc packs aaa |
+            # z << 3 | src1 << 4 | imm8 << 9,
+            # width 8, b=0, EVEX.512). Per
+            # float64 lane, set writemask bit:
+            # imm8[1:0] selects min, max, absmin
+            # or absmax of src1 against src2
+            # (signed order, -0 below +0; abs
+            # ties pick negative for absmin,
+            # positive for absmax), imm8[3:2]
+            # sign control (0 src1 sign, 1
+            # selected sign, 2 positive, 3
+            # negative), imm8[7:4] ignored; an
+            # sNaN in either source returns that
+            # sNaN quieted (src1 first) with no
+            # sign control, a lone qNaN selects
+            # the other operand, two qNaNs
+            # select src1, sign then applied.
+            # Clear bit keeps old dest lane, or
+            # zero with {z}. Mask/sources/old
+            # dest read before write, widen to
+            # 32, low128 synced to xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            def _lane(src, i):
+                return (src >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+            def _is_nan(bits):
+                return bits >> 52 & 0x7FF == 0x7FF and bits & ((1 << 52) - 1) != 0
+            def _is_snan(bits):
+                return _is_nan(bits) and not bits >> 51 & 1
+            def _range(a_bits, b_bits, imm):
+                if _is_snan(a_bits):
+                    return a_bits | (1 << 51)
+                if _is_snan(b_bits):
+                    return b_bits | (1 << 51)
+                if _is_nan(a_bits) and _is_nan(b_bits):
+                    sel = a_bits
+                elif _is_nan(a_bits):
+                    sel = b_bits
+                elif _is_nan(b_bits):
+                    sel = a_bits
+                else:
+                    a = struct.unpack("<d", struct.pack("<Q", a_bits))[0]
+                    b = struct.unpack("<d", struct.pack("<Q", b_bits))[0]
+                    mode = imm & 3
+                    if mode == 0:
+                        sel = a_bits if (a < b or (a == b and a_bits >> 63)) else b_bits
+                    elif mode == 1:
+                        sel = a_bits if (a > b or (a == b and not a_bits >> 63)) else b_bits
+                    elif mode == 2:
+                        if abs(a) < abs(b):
+                            sel = a_bits
+                        elif abs(b) < abs(a):
+                            sel = b_bits
+                        else:
+                            sel = a_bits if a_bits >> 63 else b_bits
+                    else:
+                        if abs(a) > abs(b):
+                            sel = a_bits
+                        elif abs(b) > abs(a):
+                            sel = b_bits
+                        else:
+                            sel = b_bits if a_bits >> 63 else a_bits
+                sign_mode = imm >> 2 & 3
+                if sign_mode == 0:
+                    sign = a_bits >> 63
+                elif sign_mode == 1:
+                    sign = sel >> 63
+                elif sign_mode == 2:
+                    sign = 0
+                else:
+                    sign = 1
+                return (sel & ((1 << 63) - 1)) | sign << 63
+            src1 = _full(row.cc >> 4 & 31)
+            src2 = _full(row.b[1])
+            old = _full(row.a[1])
+            mask = self.k[row.cc & 7]
+            imm8 = row.cc >> 9 & 0xFF
+            result = 0
+            for i in range(8):
+                if mask >> i & 1:
+                    lane_val = _range(_lane(src1, i), _lane(src2, i), imm8)
+                elif row.cc >> 3 & 1:
+                    lane_val = 0
+                else:
+                    lane_val = _lane(old, i)
+                result |= lane_val << (64 * i)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
