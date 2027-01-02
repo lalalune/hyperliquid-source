@@ -38,7 +38,7 @@ def census():
     knob_packets = defaultdict(set)
     values = defaultdict(Counter)
     any_llvm_args = set()
-    packets = sorted(p.name for p in wi.iterdir() if p.is_dir())
+    packets = sorted(p.name for p in sorted(wi.iterdir()) if p.is_dir())
     for name in packets:
         if name in SKIP:
             continue
