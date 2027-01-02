@@ -22,12 +22,18 @@ def anchors(t):
     edge(t, 0x1af49d0, 0x1af500e, 0x1b56d40)
     edge(t, 0x1f69af0, 0x1f6a2b6, 0x2d1c6e0)
     fields = b'sub_deployersstruct Hip3Schema with 7 elements'
-    assert t.read(lea(t, 0x1af73ff), len(fields)) == fields
-    assert t.read(lea(t, 0x1f6b4d9)+15, len(fields)) == fields
-    assert t.read(0x2811241, 6) == bytes.fromhex('483d') + struct.pack('<I', (1<<20)//32)
-    assert t.read(0x27ed2ad, 2) == bytes.fromhex('3c18')
-    assert t.read(0x642e2b8+8, 16) == struct.pack('<QII', 64, 1096, 17)
-    assert t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')
+    if not (t.read(lea(t, 0x1af73ff), len(fields)) == fields):
+        raise AssertionError()
+    if not (t.read(lea(t, 0x1f6b4d9)+15, len(fields)) == fields):
+        raise AssertionError()
+    if not (t.read(0x2811241, 6) == bytes.fromhex('483d') + struct.pack('<I', (1<<20)//32)):
+        raise AssertionError()
+    if not (t.read(0x27ed2ad, 2) == bytes.fromhex('3c18')):
+        raise AssertionError()
+    if not (t.read(0x642e2b8+8, 16) == struct.pack('<QII', 64, 1096, 17)):
+        raise AssertionError()
+    if not (t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')):
+        raise AssertionError()
     for chain in [
         (0x1dd76e0, 0x1dd78c2, 0x1e33050, 0x1e333e6, NEXT),
         (0x1dd76e0, 0x1dd77ef, 0x2cec1a0, 0x2cec21c, 0x1e238b0, 0x1e23979, 0x2ba5930),
@@ -48,35 +54,45 @@ def names(t, deps):
     found = c.candidates(t, deps, 'map_rows')
     for a, (key, site, count) in targets.items():
         [(obj, fn)] = found[a]
-        assert key in c.demangle([fn[0]])[0] and 'visit_str' in fn[0]
+        if not (key in c.demangle([fn[0]])[0] and 'visit_str' in fn[0]):
+            raise AssertionError()
         body = fn[1]
         result = c.byte_progress.compare(body, t.read(a, len(body)), c.rows_for(fn))
         counts, bad, _ = c.operand_check(t, obj, fn, a)
-        assert not bad and result['relocation_qualified'] and counts['jump-table'] == 1
+        if not (not bad and result['relocation_qualified'] and counts['jump-table'] == 1):
+            raise AssertionError()
         table = lea(t, site)
         [(sym, add)] = [(sym, add) for off, _, sym, add in fn[2] if a+off == site+3]
         section, base, size = obj.referent(sym, add + 4)
-        assert size == count * 16
+        if not (size == count * 16):
+            raise AssertionError()
         variants = []
         for i in range(count):
             offset = base + 16*i
             kind, text, bias = obj.relocs[section][offset]
-            assert kind == 1
+            if not (kind == 1):
+                raise AssertionError()
             sec, start, _ = obj.referent(text, bias)
             length, = struct.unpack_from('<Q', obj.bytes(section), offset+8)
             slot = table + 16*i
-            assert struct.pack('<Q', length) == t.read(slot+8, 8)
+            if not (struct.pack('<Q', length) == t.read(slot+8, 8)):
+                raise AssertionError()
             name = t.read(t.rel[slot], length)
-            assert obj.bytes(sec)[start:start+length] == name
+            if not (obj.bytes(sec)[start:start+length] == name):
+                raise AssertionError()
             variants.append(name.decode())
         print('names', hex(table), *variants)
         print('visit_str', hex(a), len(body), sha(body), 'raw', result['raw_equal_bytes'],
               'non-reloc', result['equal_non_relocation_bytes'], 'fields', len(fn[2]))
     for pc, label in [(0x2ba59ee, b'setDeployerFees'), (0x2ba5acb, b'setFeeScale')]:
-        assert t.read(pc+2, 8) == label[:8] and t.read(pc+15, 8) == label[-8:]
-    assert t.read(0x2ba5a09, 1) == b'\xe9'
-    assert 0x2ba5a0e + struct.unpack('<i', t.read(0x2ba5a0a, 4))[0] == 0x2ba5ae6
-    assert t.read(0x2ba5ae6, 13) == bytes.fromhex('4809cf0f8544010000c6400109')
+        if not (t.read(pc+2, 8) == label[:8] and t.read(pc+15, 8) == label[-8:]):
+            raise AssertionError()
+    if not (t.read(0x2ba5a09, 1) == b'\xe9'):
+        raise AssertionError()
+    if not (0x2ba5a0e + struct.unpack('<i', t.read(0x2ba5a0a, 4))[0] == 0x2ba5ae6):
+        raise AssertionError()
+    if not (t.read(0x2ba5ae6, 13) == bytes.fromhex('4809cf0f8544010000c6400109')):
+        raise AssertionError()
 
 
 def run(args, packet, cases, key, grow, build, vector, anchors):
@@ -88,9 +104,12 @@ def run(args, packet, cases, key, grow, build, vector, anchors):
     imports(t)
     anchors(t)
     edge(t, DROP, 0x246e416, NEXT)
-    assert t.read(0x2447fd0, 7) == bytes.fromhex('0fb78fe6000000')
-    assert t.read(0x244808a, 5) == bytes.fromhex('be48010000')
-    assert t.read(0x5f7454, 13) == b'duplicate key'
+    if not (t.read(0x2447fd0, 7) == bytes.fromhex('0fb78fe6000000')):
+        raise AssertionError()
+    if not (t.read(0x244808a, 5) == bytes.fromhex('be48010000')):
+        raise AssertionError()
+    if not (t.read(0x5f7454, 13) == b'duplicate key'):
+        raise AssertionError()
     frames = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1]}
     objects = [c.Obj(p) for p in c.objects(args.deps, 'map_rows')]
     pool, rows, symbols = bytearray(), [], {}
@@ -99,10 +118,13 @@ def run(args, packet, cases, key, grow, build, vector, anchors):
         [(obj, fn)] = [(obj, fn) for obj in objects for fn in obj.funcs
                        if 'MapVisitor' in fn[0] and 'visit_seq' in fn[0] and len(fn[1]) == size]
         name = c.demangle([fn[0]])[0]
-        assert name.startswith(f'<small_map::de::MapVisitor<{pair}>') and access in name
-        assert frames[a]['end'] == t.fde[a] == a + size
+        if not (name.startswith(f'<small_map::de::MapVisitor<{pair}>') and access in name):
+            raise AssertionError()
+        if not (frames[a]['end'] == t.fde[a] == a + size):
+            raise AssertionError()
         counts, bad, literals = c.operand_check(t, obj, fn, a)
-        assert not bad and b'duplicate key' in literals
+        if not (not bad and b'duplicate key' in literals):
+            raise AssertionError()
         target, body = t.read(a, size), fn[1]
         free, panic = 0x64df4a0, 0x64df4c0
         if access == BYTE:
@@ -115,19 +137,26 @@ def run(args, packet, cases, key, grow, build, vector, anchors):
         for r, dst in zip(rel, want, strict=True):
             if dst in (reader, grow, build, NEXT, DROP, vector):
                 symbol = r['symbol']
-                assert (item if dst in (NEXT, DROP) else pair) in symbol
-                assert symbols.setdefault(dst, symbol) == symbol
+                if not ((item if dst in (NEXT, DROP) else pair) in symbol):
+                    raise AssertionError()
+                if not (symbols.setdefault(dst, symbol) == symbol):
+                    raise AssertionError()
         comp = c.byte_progress.compare(body, target, rel)
-        assert comp['relocation_qualified']
-        assert t.read(tree, 5) in (bytes.fromhex('488b4c0308'), bytes.fromhex('488b4c0508'))
-        assert t.read(step, 4) == bytes.fromhex('4983c620')
+        if not (comp['relocation_qualified']):
+            raise AssertionError()
+        if not (t.read(tree, 5) in (bytes.fromhex('488b4c0308'), bytes.fromhex('488b4c0508'))):
+            raise AssertionError()
+        if not (t.read(step, 4) == bytes.fromhex('4983c620')):
+            raise AssertionError()
         for off in [0, tree+4-a, step+3-a] + ([0x23] if access == BYTE else []):
             changed = bytearray(target)
             changed[off] ^= 1
-            assert not c.byte_progress.compare(body, changed, rel)['relocation_qualified']
+            if not (not c.byte_progress.compare(body, changed, rel)['relocation_qualified']):
+                raise AssertionError()
         changed = bytearray(target)
         changed[rel[want.index(build)]['offset']] ^= 1
-        assert c.byte_progress.compare(body, changed, rel)['relocation_qualified']
+        if not (c.byte_progress.compare(body, changed, rel)['relocation_qualified']):
+            raise AssertionError()
         try:
             bindings(t, obj, fn, a, changed, want)
         except AssertionError:
@@ -159,7 +188,8 @@ def run(args, packet, cases, key, grow, build, vector, anchors):
         if args.write:
             (packet / filename).write_bytes(data)
         else:
-            assert (packet / filename).read_bytes() == data, filename
+            if not ((packet / filename).read_bytes() == data):
+                raise AssertionError(filename)
 
 
 if __name__ == '__main__':
