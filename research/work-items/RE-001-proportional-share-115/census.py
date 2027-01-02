@@ -43,6 +43,8 @@ def scan_branch(text, opcode):
 
 def main():
     data = BINARY.read_bytes()
+    if len(data) < TEXT_OFF + TEXT_SIZE:
+        raise SystemExit("truncated binary: .text runs past end of file")
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
     qword = []
     start = 0
