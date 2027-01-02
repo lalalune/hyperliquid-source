@@ -8,6 +8,13 @@ import tempfile
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     raise SystemExit("Assertions required")
 packet = Path(__file__).resolve().parent.relative_to(Path.cwd())
@@ -55,7 +62,7 @@ for s in targets:
     print("single-bit corruption rejected at all 32 byte positions")
     key = f"node115-i11355-b-withdraw-event-{s:x}"
     overlaps = [w for w in windows if w["start"] < end and w["end"] > s]
-    assert all(w["id"] == key for w in overlaps)
+    assert _strict_all(w["id"] == key for w in overlaps)
     rows.append(dict(id=key, component="assets", target="node115", start=s, end=end,
                      label="Withdrawal event callback, tag 0x8000000000000013 and 32-byte payload",
                      target_body_sha256=hashlib.sha256(raw).hexdigest(),
