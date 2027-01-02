@@ -23,7 +23,7 @@ def main():
                              check=True).stdout.strip()
     llc = os.path.join(sysroot, "lib", "rustlib", "x86_64-unknown-linux-gnu", "bin", "llc")
     print(subprocess.run([llc, "--version"], capture_output=True, text=True).stdout.splitlines()[1].strip())
-    module = [f for f in glob.glob(os.path.join(target, "release", "deps", "rate_buckets_new-*.rate_buckets_new.*.ll"))
+    module = [f for f in sorted(glob.glob(os.path.join(target, "release", "deps", "rate_buckets_new-*.rate_buckets_new.*.ll")))
               if re.search(r"define[^\n]*RateBuckets2ip17h", open(f).read())]
     assert len(module) == 1, module
     ir = open(module[0]).read()
