@@ -127,10 +127,10 @@ def validate(text_va, text, fdes, starts, site, kind, target):
     for insn in md.disasm(text[off:start - text_va + (end - start)], start):
         if insn.address == site:
             if kind == "call" and insn.mnemonic == "call":
-                return insn
+                return insn if insn.op_str.strip().lower() == f"0x{target:x}" else None
 
             if kind == "jmp" and insn.mnemonic == "jmp":
-                return insn
+                return insn if insn.op_str.strip().lower() == f"0x{target:x}" else None
 
             if kind == "lea" and insn.mnemonic == "lea":
                 return insn
