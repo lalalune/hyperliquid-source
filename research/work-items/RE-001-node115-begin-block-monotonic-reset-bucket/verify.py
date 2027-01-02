@@ -62,6 +62,8 @@ class Image:
 
 
 def export_rows(image, name, start, end):
+    if '/' in name or '\\' in name or name in ('', '.', '..'):
+        raise ValueError('export name must stay inside the packet')
     """Require byte-complete independent exports with equal instruction starts."""
     providers = []
     for provider in ('gnu', 'llvm'):
