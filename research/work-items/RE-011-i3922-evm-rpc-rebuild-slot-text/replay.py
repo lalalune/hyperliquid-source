@@ -53,7 +53,7 @@ def build(profile):
     run(args,env=env)
     deps=directory/profile/'deps'
     def lib(name):
-        matches=list(deps.glob('lib'+name+'-*.rlib'))
+        matches=list(sorted(deps.glob('lib'+name+'-*.rlib')))
         require(len(matches)==1,'ambiguous library '+name)
         return str(matches[0])
     binary=directory/'slot-checks'
@@ -99,7 +99,7 @@ def baseline():
     deps=destination/'build/debug/deps'
     args=['rustc','+1.95.0','--edition=2021','--test',str(destination/'before.rs'),'-L','dependency='+str(deps)]
     for name in ['evm_rpc','global_constants']:
-        libraries=list(deps.glob('lib'+name+'-*.rlib'))
+        libraries=list(sorted(deps.glob('lib'+name+'-*.rlib')))
         require(len(libraries)==1,'baseline library ambiguity')
         args+=['--extern',name+'='+str(libraries[0])]
     binary=destination/'before'
