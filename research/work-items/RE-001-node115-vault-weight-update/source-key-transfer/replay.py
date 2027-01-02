@@ -11,14 +11,18 @@ child = runpy.run_path(str(here.parent/'child-parameters/replay.py'))
 base = child['base']
 rows = base['window'](0x44ae810,0x44af2e1,0x44aed88,0x44aee51)
 base['window'](0x44ae810,0x44af2e1,0x44af13c,0x44af19c)
-assert base['rel'][0x64e7170][:2]==(8,0x447db40)
-assert rows[0x44aeddd]==('call','0x4472ea0')
-assert rows[0x44aee44]==('mov','rcx, r12')
+if not (base['rel'][0x64e7170][:2]==(8,0x447db40)):
+    raise AssertionError()
+if not (rows[0x44aeddd]==('call','0x4472ea0')):
+    raise AssertionError()
+if not (rows[0x44aee44]==('mov','rcx, r12')):
+    raise AssertionError()
 base['window'](0x44ae810,0x44af2e1,0x44aec00,0x44aec2f)
 base['window'](0x446bdd0,0x446bf59,0x446bdd0,0x446bf59)
 for slot,target in [(0x64e5078,0x446bdd0),(0x64e6d20,0x3beb980),(0x64e5ae8,0x421a520)]:
     print(hex(slot),base['rel'][slot])
-    assert base['rel'][slot][:2]==(8,target)
+    if not (base['rel'][slot][:2]==(8,target)):
+        raise AssertionError()
 groups = child['groups']
 stops = ('bounds3','division','unwrap')
 for k,g in groups.items():
@@ -57,12 +61,15 @@ def attach(vm,layout,c,calls):
     vm.store(m.CTX_AT+0x509,1,cap)
     account = m.CTX_AT+0x300
     def lookup(cpu):
-        assert cpu.regs[7]==m.CTX_AT+0x60 and m.addr_at(cpu,cpu.regs[6])==user
+        if not (cpu.regs[7]==m.CTX_AT+0x60 and m.addr_at(cpu,cpu.regs[6])==user):
+            raise AssertionError()
         cpu.regs[0]=0 if missing else account
     def fold(cpu):
         out = cpu.regs[7]
-        assert [cpu.regs[j] for j in (6,2,1,8,9)]==[0x64fda80 if missing else account,0,4,cap,m.CTX_AT+0x148]
-        assert cpu.load(cpu.regs[4],8)==m.CTX_AT
+        if not ([cpu.regs[j] for j in (6,2,1,8,9)]==[0x64fda80 if missing else account,0,4,cap,m.CTX_AT+0x148]):
+            raise AssertionError()
+        if not (cpu.load(cpu.regs[4],8)==m.CTX_AT):
+            raise AssertionError()
         _,_,_,_,value,tag,div,off,mult,k = before[source-1][0]
         case=b.Case('source','deque',[(1,b.row_value(1,3,7,2)),
                     (k,b.row_value(tag,div,m.i64(off),m.i64(mult)))],[0,5,value],
@@ -70,9 +77,11 @@ def attach(vm,layout,c,calls):
         try:
             result,log=(fallback if missing else source_fold).run(case)
             if missing:
-                assert result==('ok',0,0,0,0) and not log
+                if not (result==('ok',0,0,0,0) and not log):
+                    raise AssertionError()
         except b.Halt as exc:
-            assert 'division by zero' in str(exc)
+            if not ('division by zero' in str(exc)):
+                raise AssertionError()
             raise Stopped('division')
         for kind,site in (item for item in log if item[0]=='overflow'):
             events.append({b.LOC_SIGNED:'s',b.LOC_UNSIGNED:'u'}[site])
@@ -81,7 +90,8 @@ def attach(vm,layout,c,calls):
         for j,x in enumerate(result[1:]):
             cpu.store(out+8*j,8,x)
     def reserved(cpu):
-        assert cpu.regs[7]==m.CTX_AT+0xa8 and m.addr_at(cpu,cpu.regs[6])==user
+        if not (cpu.regs[7]==m.CTX_AT+0xa8 and m.addr_at(cpu,cpu.regs[6])==user):
+            raise AssertionError()
         events.append('L')
         cpu.regs[0]=0 if reserve==mask else account+0xa0
         cpu.store(account+0xa0+0x48,8,reserve)
@@ -92,10 +102,12 @@ def attach(vm,layout,c,calls):
         def apply(cpu):
             touched.add(index)
             original(cpu)
-            assert calls[-1][2:] == (user if label=='D' else keys[0],delta)
+            if not (calls[-1][2:] == (user if label=='D' else keys[0],delta)):
+                raise AssertionError()
             vacant = missing and label=='D'
             x,of,member = move(label=='K',starts[index],delta,not vacant,0 if vacant else 2)
-            assert member==1
+            if not (member==1):
+                raise AssertionError()
             starts[index]=x
             if of:
                 events.append(label.lower())
@@ -107,7 +119,8 @@ def attach(vm,layout,c,calls):
         if site==0x64765a0:
             events.append('D')
         elif not touched:
-            assert site==lay.ovf['vault-sum']
+            if not (site==lay.ovf['vault-sum']):
+                raise AssertionError()
             events.append('C')
         else:
             events.append({lay.ovf[k]:v for k,v in [('balance-sub','B'),('balance-add','A'),
@@ -116,7 +129,8 @@ def attach(vm,layout,c,calls):
     original = vm.stubs[m.CALLEES['settle']]
     def settle(cpu):
         original(cpu)
-        assert calls[-1][1:4]==('vault',user,delta)
+        if not (calls[-1][1:4]==('vault',user,delta)):
+            raise AssertionError()
         initial = m.i64(calls[-1][4])
         if add(initial,delta)[1]:
             events.append('W')
@@ -146,7 +160,8 @@ def converted(fields,start):
                   v.Store("tree"),0,0,0,(1,0),(1,0))
     h.machine.seen.clear()
     out,log = h.run(case)
-    assert out[0]=='ret'
+    if not (out[0]=='ret'):
+        raise AssertionError()
     return str(v.signed(out[1])), '-' + ''.join(raw['labels'][e[1]] for e in log if e[0]=='overflow')
 
 def convert(fields,start):
@@ -155,25 +170,30 @@ def convert(fields,start):
 source_fold=b.Harness(raw['image'])
 base['window'](0x44e9f40,0x44e9f8d,0x44e9f40,0x44e9f8d)
 base['window'](0x421a520,0x421a67b,0x421a520,0x421a67b)
-assert base['rel'][0x64fda80][:2]==(8,0x44e9f40)
+if not (base['rel'][0x64fda80][:2]==(8,0x44e9f40)):
+    raise AssertionError()
 class Initialized(b.Harness):
     def fresh(self,case):
         super().fresh(case)
         mem=self.machine.memory
         mem.put_bytes(b.SELF,bytes([0xa5])*120)
-        assert self.machine.run(0x44e9f40,{b.RDI:b.SELF})==b.SELF
+        if not (self.machine.run(0x44e9f40,{b.RDI:b.SELF})==b.SELF):
+            raise AssertionError()
         return bytes(mem.heap[:b.USED])
 fallback=Initialized(raw['image'])
 step=machine.step
 coverage=Counter()
 def capture(pc):
     if pc==0x421a520:
-        assert m.addr_at(machine,machine.regs[7])==user
+        if not (m.addr_at(machine,machine.regs[7])==user):
+            raise AssertionError()
     if pc in (0x446be63,0x446bf0a):
-        assert machine.regs[0]&255==int(user in lay.prot_b)
+        if not (machine.regs[0]&255==int(user in lay.prot_b)):
+            raise AssertionError()
         coverage['protected' if user in lay.prot_b else 'ordinary']+=1
     if pc==0x44aec06 and missing:
-        assert machine.regs[0]==0
+        if not (machine.regs[0]==0):
+            raise AssertionError()
     return step(pc)
 machine.step=capture
 valid = [(g,[x for x in g if x[1][0] not in stops and int(x[1][0])>=0]) for g in groups.values()]
@@ -230,17 +250,21 @@ for i in range(2304):
     with patch.object(m,'value_of',value),patch.object(m,'install_stubs',attach):
         try:
             got,_,_ = m.run_case(machine,lay,c)
-            assert got['regs_ok'] and not got['panic']
+            if not (got['regs_ok'] and not got['panic']):
+                raise AssertionError()
             if got['calls'][-1]==('log',0x34):
-                assert m.u(got['regions']['out'],16,2)==0x2d and not touched
+                if not (m.u(got['regions']['out'],16,2)==0x2d and not touched):
+                    raise AssertionError()
                 events.append('X')
                 out=stage='reject'
             else:
-                assert got['calls'][-1][0]=='settle'
+                if not (got['calls'][-1][0]=='settle'):
+                    raise AssertionError()
                 out = str(m.u(got['regions']['out'],8,8))
                 stage = 'return'
         except m.Boundary as e:
-            assert e.kind=='range' and not touched
+            if not (e.kind=='range' and not touched):
+                raise AssertionError()
             out,stage='range','pre'
         except Stopped as e:
             out = str(e)
@@ -256,7 +280,8 @@ for i in range(2304):
     for key in (leader,user):
         data = b''.join(machine.load(where[key]+off,8).to_bytes(8,'little') for off in range(0,48,8))
         if stage!='return':
-            assert data==entries[key]
+            if not (data==entries[key]):
+                raise AssertionError()
         result.append(data.hex())
     expected.append(' '.join(result))
     group = stage, out if stage!='return' else 'ok'
@@ -265,11 +290,15 @@ for i in range(2304):
     counts[group]+=1
 print(sorted(counts.items()))
 print(coverage)
-assert coverage["ordinary"]==sum("L" in line.split()[1] for line in expected)
-assert coverage["ordinary"]+coverage["protected"]==counts["return","ok"]+counts["reject","reject"]
-assert coverage['vacant','return','ok'] and coverage['vacant','reject','reject']
+if not (coverage["ordinary"]==sum("L" in line.split()[1] for line in expected)):
+    raise AssertionError()
+if not (coverage["ordinary"]+coverage["protected"]==counts["return","ok"]+counts["reject","reject"]):
+    raise AssertionError()
+if not (coverage['vacant','return','ok'] and coverage['vacant','reject','reject']):
+    raise AssertionError()
 print('events',[(c,sum(c in line.split()[1] for line in expected)) for c in 'LDsX'])
-assert counts['pre','range'] and counts['reject','reject'] and counts['return','ok']
+if not (counts['pre','range'] and counts['reject','reject'] and counts['return','ok']):
+    raise AssertionError()
 print(converted.cache_info())
 build = child['build']
 for level in (0,3):
