@@ -17,7 +17,7 @@ class TwapTests(unittest.TestCase):
     def setUpClass(cls):
         cls.node = V.V.Image(ROOT / 'artifacts/node/115/hl-node', True)
         cls.body = (PACKET / 'rebuilt.bin').read_bytes()
-        cls.record = json.loads((PACKET / 'records.json').read_text())
+        cls.record = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
 
     def test_exact_fde_and_caller(self):
         V.replay(self.node, self.body, self.record)
