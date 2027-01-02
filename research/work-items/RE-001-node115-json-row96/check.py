@@ -5,6 +5,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent.relative_to(Path.cwd())
 ITEMS = Path("research/work-items")
 sys.path.insert(0, str(ITEMS/"RE-009-node115-abci-config-readers"))
@@ -102,7 +109,7 @@ def inspect():
     assert bp.compare(bytes.fromhex(model["body"]), code, model["fields"])["relocation_qualified"]
     calls = [f for f in model["fields"] if f.get("role") == "drop Result<SmallMap>"]
     assert [caller+r["offset"]-1 for r in calls] == list(range(0x2d6a411,0x2d6a43f,15))
-    assert all(code[r["offset"]-1] == 0xe8 and resolve(code, caller, r) == VA for r in calls)
+    assert _strict_all(code[r["offset"]-1] == 0xe8 and resolve(code, caller, r) == VA for r in calls)
     assert Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()
     body, record, sha = extract(sys.argv[1], image)
     assert (body, record, sha) == extract(sys.argv[2], image)
