@@ -151,5 +151,5 @@ if __name__=='__main__':
     print(json.dumps(dict(label='tag95_drain::step',va=hex(start),file_offset=hex(start-4096),
         target_sha256=sha(data),source_sha256=sha(Path('src/node115-slice20-equal/tag95_drain.rs').read_bytes()),
         target_size=len(target),target_body_sha256=sha(target),compiler_size=len(obj),compiler_sha256=sha(obj),
-        raw_equal=obj==target,masks=[],cases=len(rows),visited=len(seen),instructions=len(code))))
+        raw_equal=obj==target,masks=[],cases=len(rows),visited=len(seen),instructions=len(code)), sort_keys=True))
     print('compiler hex',obj.hex())
