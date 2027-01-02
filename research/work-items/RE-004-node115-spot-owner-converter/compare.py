@@ -44,7 +44,7 @@ def frame(im, obj, name, f, size):
 
 
 def evidence(im, directory, old):
-    objects = [slots.ELFFile(io.BytesIO(p.read_bytes())) for p in directory.glob("probe.probe*.rcgu.o")]
+    objects = [slots.ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(directory.glob("probe.probe*.rcgu.o"))]
     frames = {f["start"]: f for f in slots.base.eh_frame_records(im.blob, im.sections)[1]
               if f["start"] in LENGTH}
     context = json.loads((slots.HERE / "context.json").read_bytes())
