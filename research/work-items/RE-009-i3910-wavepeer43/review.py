@@ -294,7 +294,7 @@ def both(projected):
 
 if __name__ == "__main__":
     import argparse
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument("projection", type=Path)
     p.add_argument("--output", type=Path)
     args = p.parse_args()
