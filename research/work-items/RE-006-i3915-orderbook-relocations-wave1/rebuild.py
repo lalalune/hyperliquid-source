@@ -598,7 +598,7 @@ def run_negative_controls(
 def write_manifest() -> None:
     files = sorted(
         p.name
-        for p in PACKET_DIR.iterdir()
+        for p in sorted(PACKET_DIR.iterdir())
         if p.is_file() and p.name != "MANIFEST.sha256"
     )
     lines = [f"{sha256_bytes((PACKET_DIR / f).read_bytes())}  {f}" for f in files]
