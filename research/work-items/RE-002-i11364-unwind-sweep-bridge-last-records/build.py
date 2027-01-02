@@ -76,7 +76,7 @@ def staged(out, packet, edits):
     tree = out / 'tree'
     stage.link_tree(tree, ITEMS / packet)
     folder = tree / ITEMS / packet
-    for link in list(folder.iterdir()):
+    for link in list(sorted(folder.iterdir())):
         link.unlink()
     for name in subprocess.run(['git', 'ls-files', '.'], cwd=ROOT / ITEMS / packet, check=True, capture_output=True, text=True).stdout.split():
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
@@ -122,7 +122,7 @@ def main(argv):
     if not argv:
         raise SystemExit(__doc__)
     out = Path(argv[0]).resolve()
-    if out.exists() and any(out.iterdir()) and len(argv) == 1:
+    if out.exists() and any(sorted(out.iterdir())) and len(argv) == 1:
         raise SystemExit('build: %s is not empty' % out)
     with ThreadPoolExecutor(4) as pool:
         for case, code in pool.map(lambda c: build(out, c), argv[1:] or CASES):
