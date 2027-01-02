@@ -44,7 +44,7 @@ def emit(items,d):
 def compile(d,cgu=1):
     r=subprocess.run(("rustc +1.95.0 --edition 2021 --crate-type bin --crate-name drops -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=%d -Csave-temps -Clinker=/bin/true --out-dir . drops.rs"%cgu).split(),cwd=d,capture_output=True,text=True)
     if r.returncode: print(r.stderr[:3000]); return False
-    for f in os.listdir(d):
+    for f in sorted(os.listdir(d)):
         if not(f.startswith("drops.drops.") and f.endswith(".rcgu.o")) and f!="drops.rs": (shutil.rmtree if os.path.isdir(d+"/"+f) else os.unlink)(d+"/"+f)
     return True
 if __name__=="__main__":
