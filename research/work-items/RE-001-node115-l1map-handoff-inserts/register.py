@@ -11,7 +11,8 @@ index = Path('research/byte-windows.json')
 shard = Path('research/byte-windows/fp-foundation.json')
 data = (HERE / 'census.json').read_bytes()
 delta = build_delta(json.loads(data)['records'], sha((HERE / 'bodies.bin').read_bytes()), sha(data))
-assert [w['start'] for w in delta['windows']] == list(TARGETS)
+if not ([w['start'] for w in delta['windows']] == list(TARGETS)):
+    raise AssertionError()
 
 
 def ours(row):
@@ -22,7 +23,8 @@ if '--write' in sys.argv:
     register(HERE.resolve())
     reg = json.loads(index.read_bytes())
     added = [w for w in reg['windows'] if ours(w)]
-    assert added == delta['windows'] and str(shard) in reg['shards']
+    if not (added == delta['windows'] and str(shard) in reg['shards']):
+        raise AssertionError()
     doc = json.loads(shard.read_bytes())
     doc['windows'].extend(added)
     shard.write_text(json.dumps(doc, separators=(',', ':')) + '\n')
@@ -30,7 +32,10 @@ if '--write' in sys.argv:
     index.write_text(json.dumps(reg, separators=(',', ':')) + '\n')
 
 reg = json.loads(index.read_bytes())
-assert not any(ours(w) for w in reg['windows']) and str(shard) in reg['shards']
-assert [w for w in json.loads(shard.read_bytes())['windows'] if ours(w)] == delta['windows']
-assert delta['evidence_sha256'].items() <= reg['evidence_sha256'].items()
+if not (not any(ours(w) for w in reg['windows']) and str(shard) in reg['shards']):
+    raise AssertionError()
+if not ([w for w in json.loads(shard.read_bytes())['windows'] if ours(w)] == delta['windows']):
+    raise AssertionError()
+if not (delta['evidence_sha256'].items() <= reg['evidence_sha256'].items()):
+    raise AssertionError()
 print('Both insertions and both evidence hashes verified')
