@@ -25,7 +25,7 @@ class BridgeIdentityBatch24Test(unittest.TestCase):
         text = next(s for s in sections(cls.image) if s["name"] == ".text")
         cls.text_off = text["offset"]
         cls.text_va = text["address"]
-        cls.recorded = json.loads((PACKET / "records.json").read_text())
+        cls.recorded = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.bodies = (PACKET / "bodies.bin").read_bytes()
 
     def target_slice(self, start: int, end: int) -> bytes:
@@ -33,9 +33,9 @@ class BridgeIdentityBatch24Test(unittest.TestCase):
         return self.image[off:off + (end - start)]
 
     def test_manifest_and_zero_registry_lock(self):
-        lock = (PACKET / "Cargo.lock").read_text()
+        lock = (PACKET / "Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("registry+", lock)
-        manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        manifest = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         self.assertGreaterEqual(len(manifest), 7)
         for line in manifest:
             expected, rel = line.split("  ", 1)
