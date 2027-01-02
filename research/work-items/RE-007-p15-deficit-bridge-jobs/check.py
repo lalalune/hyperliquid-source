@@ -69,7 +69,7 @@ def build(out, probe):
     """Build the committed deficit-bridge probe (unchanged) and return the per-unit objects of the program."""
     target = Path(out).resolve() / HERE.name
     env = dict(os.environ, CARGO_TARGET_DIR=str(target), RUSTFLAGS="-Csave-temps", CARGO_INCREMENTAL="0")
-    for stale in (target / "release/deps").glob("deficit_bridge_probe*"):
+    for stale in sorted((target / "release/deps").glob("deficit_bridge_probe*")):
         stale.unlink()
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline",
                     "--manifest-path", str(PROBE / "Cargo.toml")], cwd=ROOT, env=env, check=True)
