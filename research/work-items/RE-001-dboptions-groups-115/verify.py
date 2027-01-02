@@ -17,6 +17,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+def _strict_object_pairs_272_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 BIN = ROOT / "artifacts" / "node" / "115" / "hl-node"
@@ -97,7 +106,7 @@ def main() -> int:
     data = BIN.read_bytes()
 
     # 1. artifact digest
-    prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
+    prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text(), object_pairs_hook=_strict_object_pairs_272_0240)
     want = next(f["sha256"] for f in prov["files"]
                 if f["path"] == "artifacts/node/115/hl-node")
     check("artifact digest", sha256_file(BIN) == want, want[:16])
@@ -158,7 +167,7 @@ def main() -> int:
 
     # 8. semantic-only records, full digest
     raw = (HERE / "records.json").read_text()
-    rec = json.loads(raw)
+    rec = json.loads(raw, object_pairs_hook=_strict_object_pairs_272_0240)
     bad = [k for k in ('"mnemonic"', '"instructions"', '"opcodes"') if k in raw]
     check("records are semantic-only", not bad, f"bad keys: {bad}")
     check("records bound to full node #115 digest",
