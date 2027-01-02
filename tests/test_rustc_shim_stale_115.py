@@ -33,7 +33,7 @@ class ShimStaleTest(unittest.TestCase):
                                 "--out-dir", str(out), "-o", str(out / "foo")],
                                env=env, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertEqual(sorted(p.read_bytes() for p in caps.glob("*.o")),
+            self.assertEqual(sorted(p.read_bytes() for p in sorted(caps.glob("*.o"))),
                              [b"fresh-object"])
             self.assertTrue((out / "stale.bc").exists())
 
