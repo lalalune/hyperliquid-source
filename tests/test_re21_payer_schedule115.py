@@ -76,7 +76,7 @@ class PayerSchedule115(unittest.TestCase):
             for name in produced:
                 self.assertEqual(hashlib.sha256((pathlib.Path(tmp) / name).read_bytes()).hexdigest(),
                                  hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), name)
-            manifest = (PACKET / "MANIFEST.sha256").read_text().split()
+            manifest = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').split()
             self.assertEqual(sorted(manifest[1::2]), sorted(produced + ["README.md"]))
             for digest, name in zip(manifest[0::2], manifest[1::2]):
                 self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
