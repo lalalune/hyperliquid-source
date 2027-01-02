@@ -19,7 +19,7 @@ def build(root, src, level):
     out = root/src.stem
     out.mkdir(exist_ok=True)
     deps = root/"target/x86_64-unknown-linux-gnu/release/deps"
-    lib, = deps.glob("libtikv_jemallocator-*.rlib")
+    lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     print("lock", sha((root/"h/Cargo.lock").read_bytes()), lib.name, "opt", level)
     obj = out/f"opt{level}.o"
     run("rustc", "+1.95.0", "--edition=2021", "--crate-type=bin", f"-Copt-level={level}",
