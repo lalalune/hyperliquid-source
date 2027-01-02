@@ -270,7 +270,7 @@ def check_model_tests():
     out = subprocess.run(
         [sys.executable, "tests/test_backslash_root_prefix_141c3a0_115.py"],
         capture_output=True, text=True, check=True, cwd=ROOT).stdout
-    if "checks pass" not in out:
+    if not re.search(r"^(?!.*\bnot\b).*checks pass$", out, re.M):
         fail("model tests did not pass: %s" % out)
 
 
