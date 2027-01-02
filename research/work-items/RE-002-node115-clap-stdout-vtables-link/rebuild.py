@@ -184,7 +184,7 @@ def predict(image, prior, directory, seeds, hits, positions, all_frames, frames,
     bind(flush, 49, q, "four-entry switch", options)
     evidence["jump_table"] = dict(address=q, options=options, destinations=dest)
 
-    file, = directory.glob("w5_cli*.std-*.rcgu.o")
+    file, = sorted(directory.glob("w5_cli*.std-*.rcgu.o"))
     std = prior["NAME"]["Object"](file.read_bytes())
     imports = {p: n for p, k, a, n in relocations(u, fn)}
     disjoint = {}
