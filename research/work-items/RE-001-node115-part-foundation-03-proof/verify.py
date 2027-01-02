@@ -129,6 +129,7 @@ for line in expected.strip().splitlines():
 # Change the immediate in the actual decoded trailing-comma store.
 def trailing_store(raw):
     i, = md.disasm(raw, 0x1dbe817)
+    assert len(raw) == i.size, 'trailing bytes'
     return matches(i, checks[i.address])
 
 raw = bytes(ops[0x1dbe817].bytes)
