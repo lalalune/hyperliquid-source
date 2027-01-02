@@ -8,5 +8,6 @@ subprocess.run([sys.executable, "research/work-items/RE-001-foundation-key-json/
 lib = h / "l/src/lib.rs"
 s = lib.read_text()
 old = "HardQuorum, Hash32, votes::VoteGlobalAction"
-assert s.count(old) == 1
+if not (s.count(old) == 1):
+    raise AssertionError()
 lib.write_text(s.replace(old, "HardQuorum, (), votes::VoteGlobalAction"))
