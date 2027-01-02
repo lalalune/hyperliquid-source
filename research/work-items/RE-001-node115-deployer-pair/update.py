@@ -6,6 +6,13 @@ from pathlib import Path
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, 'research/work-items/RE-001-node115-seven-component-closure')
 import closure as old
@@ -50,7 +57,7 @@ def main():
             changes.append(dict(start=hex(a),end=hex(w['end']),owner=c,window=w['id'],
                                 before=prior.get(a,('','absent'))[1],after=current[a][1],
                                 referrers=sorted(map(hex,graph.referrers(a)))))
-    assert all(a in seen or status=='open' for a,(c,status) in prior.items())
+    assert _strict_all(a in seen or status=='open' for a,(c,status) in prior.items())
     def split():
         return {c:dict(Counter(s for owner,s in current.values() if owner==c)) for c in old.LANE}
     before = split()
