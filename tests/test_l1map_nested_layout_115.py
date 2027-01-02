@@ -16,7 +16,7 @@ class NestedRows(unittest.TestCase):
 
     def test_replay(self):
         actual = layout.verify(self.image) + "\n"
-        self.assertEqual(actual, (PACKET / "layout.log").read_text())
+        self.assertEqual(actual, (PACKET / "layout.log").read_text(encoding='utf-8'))
 
     def test_local_controls(self):
         image = self.image
