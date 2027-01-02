@@ -135,6 +135,8 @@ def varint_rows(rig):
 def source(length, seed, zeros):
     data = bytearray((0x01, 0x80, 0xFF, 0x7F, 0x2F)[(i + seed) % 5] for i in range(length))
     for at in zeros:
+        if isinstance(at, bool) or not 0 <= at < length:
+            raise ValueError("zero offset out of range")
         data[at] = 0
     return bytes(data)
 
