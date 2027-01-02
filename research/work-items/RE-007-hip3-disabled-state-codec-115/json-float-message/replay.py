@@ -111,7 +111,7 @@ for profile in ('debug','release'):
     sp.run(['cargo','build','--quiet','--locked','--offline','--manifest-path',src/'Cargo.toml',
             '--target-dir',work]+(['--release'] if profile=='release' else []),check=True)
     path = work/profile
-    assert any(constants in p.read_bytes() for p in (path/'deps').glob('libzmij-*.rlib'))
+    assert any(constants in p.read_bytes() for p in sorted((path/'deps').glob('libzmij-*.rlib')))
     sp.run(['rustc','--edition=2021','-Copt-level='+('3' if profile=='release' else '0'),
             here/'probe.rs','--extern',f'codec={path}/libnode115_hip3_disabled_state_codec.rlib',
             '-L',f'dependency={path}/deps','-o',path/'probe'],check=True)
