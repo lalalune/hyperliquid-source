@@ -121,8 +121,8 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 def extract_unit(directory, image, frames, unit):
-    path, = (Path(directory) / "x86_64-unknown-linux-gnu/release/deps").glob(
-        f"alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.{unit}.rcgu.o.rcgu.o")
+    path, = sorted((Path(directory) / "x86_64-unknown-linux-gnu/release/deps").glob(
+        f"alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.{unit}.rcgu.o.rcgu.o"))
     obj = ELFFile(io.BytesIO(path.read_bytes()))
     symbols = obj.get_section_by_name(".symtab")
 
