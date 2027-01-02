@@ -25,6 +25,8 @@ FEES_PATH_PREFIXES = (
 
 
 def parse_elf_sections(data: bytes) -> dict[str, tuple[int, int, int]]:
+    if len(data) < 64:
+        raise ValueError("truncated ELF header")
     e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 0x3A)
     shstr_off = struct.unpack_from("<Q", data, e_shoff + e_shstrndx * e_shentsize + 24)[0]
