@@ -112,8 +112,8 @@ class BridgeCallerSourceFields115Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
             T.write_packet(self.result, Path(a))
             T.write_packet(self.result, Path(b))
-            names = sorted(path.name for path in Path(a).iterdir())
-            self.assertEqual(names, sorted(path.name for path in Path(b).iterdir()))
+            names = sorted(path.name for path in sorted(Path(a).iterdir()))
+            self.assertEqual(names, sorted(path.name for path in sorted(Path(b).iterdir())))
             self.assertEqual({name: (Path(a) / name).read_bytes() for name in names},
                              {name: (Path(b) / name).read_bytes() for name in names})
             manifest = (Path(a) / "MANIFEST.sha256").read_text()
