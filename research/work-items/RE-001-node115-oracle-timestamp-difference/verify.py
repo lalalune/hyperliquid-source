@@ -24,7 +24,7 @@ for lo, hi in bounds:
         actual[f"{i.address:x}"] = f"{i.mnemonic} {i.op_str}".rstrip()
 expected = json.loads(Path(__file__).with_name("instructions.json").read_text())
 def matches(values):
-    return all(values.get(k) == v for k, v in expected.items())
+    return set(values) == set(expected) and all(values.get(k) == v for k, v in expected.items())
 assert matches(actual)
 for key in tuple(expected)[::max(1,len(expected)//6)]:
     assert not matches({**actual,key:"nop.invalid-control"})
