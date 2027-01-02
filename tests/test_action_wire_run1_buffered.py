@@ -13,7 +13,7 @@ PACKET = ROOT / "research/work-items/RE-005-i3912-run1-buffered-readers"
 
 class BufferedReaders(unittest.TestCase):
     def test_addresses_and_totals(self):
-        doc = json.loads((PACKET / "comparison.json").read_text())
+        doc = json.loads((PACKET / "comparison.json").read_text(encoding='utf-8'))
         rows = doc["records"]
         self.assertEqual({r["start"] for r in rows},
                          {0x18138b0, 0x2f98810, 0x399b640, 0x3a14ee0,
@@ -32,11 +32,11 @@ class BufferedReaders(unittest.TestCase):
                 [sys.executable, "-B", str(PACKET / "check.py"), "--candidate", str(dest)],
                 cwd=ROOT, capture_output=True, text=True, check=False)
             self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
-            rows = json.loads(dest.read_text())["windows"]
+            rows = json.loads(dest.read_text(encoding='utf-8'))["windows"]
             self.assertEqual(len(rows), 7)
             self.assertNotIn(0x3a651e0, {w["start"] for w in rows})
             self.assertEqual(sum(w["end"] - w["start"] for w in rows), 11090)
-            records = json.loads((PACKET / "comparison.json").read_text())["records"]
+            records = json.loads((PACKET / "comparison.json").read_text(encoding='utf-8'))["records"]
             for w in rows:
                 _, index, field = w["relocations"]["pointer"]
                 self.assertEqual(w["start"], records[index]["start"])
