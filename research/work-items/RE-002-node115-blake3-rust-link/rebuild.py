@@ -26,10 +26,10 @@ STARTS = (0x1609ab0,0x1609e70,0x1609f60,0x160a100,0x160a860,0x160ab60,0x160b0e0,
 def sources(deps,rlibs):
     objects = [(f.name,ELFFile(BytesIO(f.read_bytes()))) for crate in ("blake3","std_detect")
                for f in sorted(deps.glob(f"thinlto_sv1-*.{crate}-*.rcgu.o.rcgu.o"))]
-    archive, = rlibs.glob("libblake3-*.rlib")
+    archive, = sorted(rlibs.glob("libblake3-*.rlib"))
     objects.extend(K["archive_objects"](archive))
     libdir = subprocess.check_output(["rustc","+1.95.0","--print","target-libdir"],text=True).strip()
-    core, = Path(libdir).glob("libcore-*.rlib")
+    core, = sorted(Path(libdir).glob("libcore-*.rlib"))
     require(digest(core.read_bytes())==K["P"]["CORE"],"core archive")
     objects.extend(K["archive_objects"](core))
     defs,candidates = {},defaultdict(list)
