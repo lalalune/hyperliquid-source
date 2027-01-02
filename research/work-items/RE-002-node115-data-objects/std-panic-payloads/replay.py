@@ -26,7 +26,7 @@ LIB = Path("/lib/x86_64-linux-gnu/libgcc_s.so.1")
 
 def build(tmp):
     _, meta = prior["w"]["compile_object"](tmp, Path(sys.argv[1]))
-    [obj] = tmp.glob("glue.std-*.rcgu.o")
+    [obj] = sorted(tmp.glob("glue.std-*.rcgu.o"))
     objects = sorted(tmp.glob("glue*.rcgu.o"))
     dump = run("readelf", "-Wr", obj).split("\n\n")
     functions = {HANDLER: "9panicking13panic_handler0B5_", HOOK: "9panicking15panic_with_hook"}
