@@ -47,7 +47,7 @@ def objects(out, wanted):
 
 
 def labels(out, section, symbol):
-    for file in (out/'release/deps').glob('alt_trading_json_w2_bin-*.rcgu.o'):
+    for file in sorted((out/'release/deps').glob('alt_trading_json_w2_bin-*.rcgu.o')):
         raw = file.read_bytes()
         if section.encode() not in raw:
             continue
