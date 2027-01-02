@@ -65,7 +65,7 @@ class SequenceTests(unittest.TestCase):
             census.replay(self.image, self.models, [(start + 16, model)])
 
     def test_manifest(self):
-        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        lines = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         listed = dict(reversed(line.split("  ", 1)) for line in lines)
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
                  if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"}
