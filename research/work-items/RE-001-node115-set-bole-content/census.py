@@ -216,7 +216,7 @@ def check(path):
     with (ITEMS / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         ledger = {int(r[0],16): r for r in csv.reader(f,delimiter="\t") if r[0].startswith("0x")}
     funcs = list(objects(path))
-    objs = [reader.Object(p.read_bytes()) for p in (path/"release/deps").glob("bole_probe-*.bole_probe.*.rcgu.o")]
+    objs = [reader.Object(p.read_bytes()) for p in sorted((path/"release/deps").glob("bole_probe-*.bole_probe.*.rcgu.o"))]
     visits = [x for x in funcs if any(typ+"$GT$..deserialize..__Visitor" in x[0] for typ in ("..SetBole","..GasAuctionChange"))
               and "10visit_enum17h" in x[0]]
     require(len(visits)==4,"visitor count")
