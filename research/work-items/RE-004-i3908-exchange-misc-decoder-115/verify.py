@@ -300,7 +300,9 @@ def mp_str(s: str) -> bytes:
         return bytes([0xA0 | len(b)]) + b
     if len(b) < 256:
         return bytes([0xD9, len(b)]) + b
-    return struct.pack(">BH", 0xDA, len(b)) + b
+    if len(b) < 65536:
+        return struct.pack(">BH", 0xDA, len(b)) + b
+    return struct.pack(">BI", 0xDB, len(b)) + b
 
 
 def mp_bin(b: bytes) -> bytes:
