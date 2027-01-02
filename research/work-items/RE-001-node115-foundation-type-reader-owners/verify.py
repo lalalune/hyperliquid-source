@@ -58,6 +58,8 @@ def sections(blob):
 def relative(blob, sec):
     """R_X86_64_RELATIVE addends by place: the pointer values the loader writes into .data.rel.ro."""
     _, off, size = sec['.rela.dyn']
+    if off < 0 or size % 24 or off + size > len(blob):
+        raise ValueError('rela extent')
     return {r: a for r, info, a in struct.iter_unpack('<QQq', blob[off:off + size]) if info & 0xffffffff == 8}
 
 
