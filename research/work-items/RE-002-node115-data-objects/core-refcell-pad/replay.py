@@ -27,9 +27,9 @@ VECTORS = [(PAD, 0x10b, 0xd0, 0x455d90), (PAD, 0x125, 0xe0, 0x455ff0),
 
 
 def build(tmp):
-    [lib] = Path(run("rustc", "--print", "target-libdir").strip()).glob("libcore-*.rlib")
+    [lib] = sorted(Path(run("rustc", "--print", "target-libdir").strip()).glob("libcore-*.rlib"))
     run("ar", "x", "--output", tmp, lib)
-    [obj] = tmp.glob("*.o")
+    [obj] = sorted(tmp.glob("*.o"))
     rel = run("readelf", "-Wr", obj).split("\n\n")
     info = dict(archive=shared["sha"](lib.read_bytes()), member=obj.name,
                 object=shared["sha"](obj.read_bytes()), links=[], vectors=[],
