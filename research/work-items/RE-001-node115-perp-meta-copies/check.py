@@ -3,6 +3,13 @@ import json
 from pathlib import Path
 import struct
 import sys
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path.insert(0, 'research/work-items/RE-001-node115-bound-fields')
 from rebuild import Target, sha, compare, refs, uw, a, ROOTS
 
@@ -55,7 +62,7 @@ def caller(v, dest, n):
     assert body[19:23] == bytes.fromhex('488d7b60') and body[28:35] == bytes.fromhex('488dbb48010000')
     calls = [(ins.address, d) for ins,d in refs(t,v,body).values() if ins.mnemonic == 'call'][:3]
     assert [site-v for site,d in calls] == [14,23,35] and calls[0][1] == dest
-    assert all(d in t.fdes for site,d in calls)
+    assert _strict_all(d in t.fdes for site,d in calls)
     return dict(**evidence(v), prefix=body[:40].hex(), calls=calls)
 
 
