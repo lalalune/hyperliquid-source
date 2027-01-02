@@ -126,7 +126,7 @@ def candidates(t, folder, units, anchors):
     supporting = {}
     for role, key in [("log", "Display$GT$3fmt"), ("branch", "TrieMask")]:
         name, = [f["symbol"].removeprefix(".text.") for f in units[role][0]["relocations"] if key in f["symbol"]]
-        supporting[key], = vt.objects((folder/"4").glob("hl_tr_probe*.o"), lambda n: 1 if n == name else None)
+        supporting[key], = vt.objects(sorted((folder/"4").glob("hl_tr_probe*.o")), lambda n: 1 if n == name else None)
     probes = units | supporting
     hits = helpers.scan(t, probes, 0)
     assert hits == helpers.scan(t, probes, 255)
