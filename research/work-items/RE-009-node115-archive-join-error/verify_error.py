@@ -50,9 +50,9 @@ def live_sources(binary):
             names.setdefault(int(va, 16), {})[name] = int(size, 16)
     root, = [va for va, group in names.items() if any("10join_error17h" in n for n in group)]
     deps = binary.parent / "deps"
-    stem, = [p.name for p in deps.glob("task_failure-*") if p.samefile(binary)]
+    stem, = [p.name for p in sorted(deps.glob("task_failure-*")) if p.samefile(binary)]
     objects = {}
-    for f in deps.glob(stem+".*.o"):
+    for f in sorted(deps.glob(stem+".*.o")):
         if ".tokio-" not in f.name and ".task_failure." not in f.name:
             continue
         blob = f.read_bytes()
