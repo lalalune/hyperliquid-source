@@ -31,7 +31,7 @@ class TrailingCapacity(unittest.TestCase):
         output = io.StringIO()
         with redirect_stdout(output):
             proof.main()
-        self.assertEqual(output.getvalue(), (PACKET/"comparison.log").read_text())
+        self.assertEqual(output.getvalue(), (PACKET/"comparison.log").read_text(encoding='utf-8'))
 
     def test_relocation_shape(self):
         for field in ("offset", "width", "kind", "addend"):
