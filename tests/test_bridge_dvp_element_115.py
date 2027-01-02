@@ -18,7 +18,7 @@ class BridgeDvpElement115Tests(unittest.TestCase):
         self.assertEqual(json.loads(out.strip().splitlines()[-1]), [1, 1314, 1234, 1234])
 
     def test_registry_rows(self):
-        functions = json.loads((PACKET / "records.json").read_text())["functions"]
+        functions = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["functions"]
         rows = {(w["start"], w["end"]) for w in load_registry(ROOT)["windows"]
                 if w["evidence"] == str((PACKET / "records.json").relative_to(ROOT))}
         self.assertEqual(rows, {(f["fde"]["start"], f["fde"]["end"]) for f in functions.values()})
