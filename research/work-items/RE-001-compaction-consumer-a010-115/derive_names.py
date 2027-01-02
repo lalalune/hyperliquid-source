@@ -39,10 +39,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 BIN = ROOT / "work" / "hl-node-115.bin"
 
-INIT = (HERE / "initializer.txt").read_text().splitlines()
-LOOKUP1 = (HERE / "name_lookup1.txt").read_text().splitlines()
-LOOKUP2 = (HERE / "name_lookup2.txt").read_text().splitlines()
-JOIN = (HERE / "name_join.txt").read_text().splitlines()
+INIT = (HERE / "initializer.txt").read_text(encoding="utf-8").splitlines()
+LOOKUP1 = (HERE / "name_lookup1.txt").read_text(encoding="utf-8").splitlines()
+LOOKUP2 = (HERE / "name_lookup2.txt").read_text(encoding="utf-8").splitlines()
+JOIN = (HERE / "name_join.txt").read_text(encoding="utf-8").splitlines()
 
 ADDR_RE = re.compile(r"^\s+([0-9a-f]+):")
 LEA_LIT_RE = re.compile(
