@@ -165,7 +165,7 @@ def run(root):
           'LSDA bytes', sum(len(r['unwind']['lsda_hex'])//2 for r in rows))
     doc = dict(target_sha256=c.SHA, crate='map_rows', windows_total=2, bytes_total=len(pool),
                raw_equal_bytes=raw, unique_bodies=2, windows=rows)
-    return {'bodies.bin': bytes(pool), 'census.json': (json.dumps(doc, indent=2)+'\n').encode()}
+    return {'bodies.bin': bytes(pool), 'census.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode()}
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('root', type=Path)
