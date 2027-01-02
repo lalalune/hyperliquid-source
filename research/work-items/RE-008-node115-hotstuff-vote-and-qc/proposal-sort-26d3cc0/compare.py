@@ -19,7 +19,7 @@ def compile_body(text):
         run(["rustc", "+1.95.0", "--edition=2024", "-O", "--crate-type", "rlib", source.name], cwd=tmp)
         run(["ar", "x", "libproposal_order.rlib"], cwd=tmp)
         found = []
-        for obj in folder.glob("*.o"):
+        for obj in sorted(folder.glob("*.o")):
             for line in run(["objdump", "-h", obj], text=True).splitlines():
                 if ".text." in line and "insertion_sort_shift_left" in line:
                     name = line.split()[1]
