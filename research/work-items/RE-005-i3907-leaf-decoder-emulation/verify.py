@@ -96,6 +96,8 @@ def error_text(res, base):
 
 
 def parse(kind, length, res):
+    if kind in ("arr_inline", "arr_tagged") and not 0 <= length <= len(res) - 1:
+        raise ValueError('array length %r exceeds result buffer %d' % (length, len(res)))
     if kind in ("u8", "u32", "u64", "usize", "arr_inline"):
         if res[0] != TAG_OK:
             return "err", error_text(res, 0)
