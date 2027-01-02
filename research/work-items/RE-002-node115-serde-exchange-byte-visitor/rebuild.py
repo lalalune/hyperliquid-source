@@ -82,7 +82,7 @@ def compare_all(root, builds):
 
     # Require full symbols, CFI and exception data from this exact object.
     candidates = []
-    for file in (builds / "bits/direct").glob("*.rcgu.o"):
+    for file in sorted((builds / "bits/direct").glob("*.rcgu.o")):
         raw = file.read_bytes()
         if raw[:4] != b"\x7fELF" or b"read_exchange" not in raw:
             continue
