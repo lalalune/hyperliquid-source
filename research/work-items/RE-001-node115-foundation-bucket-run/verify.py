@@ -142,6 +142,7 @@ def sources(directory):
 
 
 def constant(im, dest, owner, sec, val, chosen):
+    require(val >= 0, "negative value offset")
     data = owner.data[sec]
     ops = list(owner.operands(sec))
     relative = im.relative()
