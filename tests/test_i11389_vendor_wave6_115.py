@@ -29,7 +29,7 @@ class VendorWave6I11389Tests(unittest.TestCase):
         self.assertTrue(manifest.is_file())
         entries = [
             line.strip().split("  ", 1)
-            for line in manifest.read_text().splitlines()
+            for line in manifest.read_text(encoding='utf-8').splitlines()
             if line.strip()
         ]
         self.assertEqual(len(entries), 19)
@@ -38,7 +38,7 @@ class VendorWave6I11389Tests(unittest.TestCase):
             self.assertTrue(target.is_file(), f"missing {rel}")
             self.assertEqual(sha256_file(target), digest, f"digest mismatch on {rel}")
             if not rel.endswith(".bin"):
-                txt = target.read_text()
+                txt = target.read_text(encoding='utf-8')
                 self.assertNotIn("/home/", txt, f"/home/ path leaked in {rel}")
                 self.assertNotIn("/srv/", txt, f"/srv/ path leaked in {rel}")
                 self.assertNotIn("/tmp/", txt, f"/tmp/ path leaked in {rel}")
@@ -47,13 +47,13 @@ class VendorWave6I11389Tests(unittest.TestCase):
         rs_files = sorted((PACKET / "harness").rglob("*.rs"))
         self.assertEqual(len(rs_files), 6)
         for rs in rs_files:
-            head = rs.read_text().splitlines()[:5]
+            head = rs.read_text(encoding='utf-8').splitlines()[:5]
             self.assertIn("#![forbid(unsafe_code)]", head, f"missing forbid(unsafe_code) in {rs}")
-        lock_txt = (PACKET / "harness" / "Cargo.lock").read_text()
+        lock_txt = (PACKET / "harness" / "Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("signal-hook-registry", lock_txt)
 
     def test_records_and_bodies_integrity(self) -> None:
-        data = json.loads((PACKET / "records.json").read_text())
+        data = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         bodies = (PACKET / "bodies.bin").read_bytes()
         self.assertEqual(data["target_sha256"], NODE115_SHA256)
         self.assertTrue(data["deterministic_double_build"])
