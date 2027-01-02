@@ -45,7 +45,7 @@ def rebuild(archive, tmp):
     table = definitions(lib)
     member, obj, raw = sqrt_section(lib, table)
     sysroot = Path(subprocess.check_output(["rustc", "+1.95.0", "--print", "target-libdir"], text=True).strip())
-    stock, = sysroot.glob("libcompiler_builtins-*.rlib")
+    stock, = sorted(sysroot.glob("libcompiler_builtins-*.rlib"))
     expected, = [s for s in json.loads((HERE.with_name("RE-002-node115-std-census") / "census.json").read_bytes())
                  ["inputs"] if s["file"] == stock.name]
     need(sha(stock.read_bytes()) == expected["sha256"], "published library")
