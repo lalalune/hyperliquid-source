@@ -150,6 +150,8 @@ def parse_instructions(text):
                        bytes.fromhex(m.group(2).replace(" ", "")))
             continue
         m = re.match(r"^\s+((?:[0-9a-f]{2} )+)", line)
+        if m and current is None:
+            raise ValueError("continuation line before any instruction")
         if m and current is not None:
             current = (current[0],
                        current[1] + bytes.fromhex(m.group(1).replace(" ", "")))
