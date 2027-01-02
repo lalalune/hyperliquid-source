@@ -24,8 +24,10 @@ def callers(image):
                              (0x2e4bdc0, 0x2e4be34, VA), (0x2df1660, 0x2df16c4, VA)]:
         body = image.body(va, image.frame(va)["range"])
         ins = list(m["capstone"].Cs(3, 8).disasm(body, va))
-        assert ins[-1].address + ins[-1].size == va + len(body)
-        assert [i.address for i in ins if i.mnemonic == "call" and i.op_str == hex(callee)] == [site]
+        if not (ins[-1].address + ins[-1].size == va + len(body)):
+            raise AssertionError()
+        if not ([i.address for i in ins if i.mnemonic == "call" and i.op_str == hex(callee)] == [site]):
+            raise AssertionError()
         out.append(dict(start=va, end=va+len(body), sha256=h.sha(body), site=site,
                         bytes=image.body(site, 5).hex(), callee=callee))
     return out
@@ -36,27 +38,34 @@ def inspect(directory, image, node):
     (f, obj), = [pair for name, group in items.items() if "drop_in_place$LT$$u5b$$LP$" in name
                  and "main..Value" in name for pair in group]
     (control, _), = last.functions(directory/"default")[f.name]
-    assert len(control.body) == 412
+    if not (len(control.body) == 412):
+        raise AssertionError()
     frame = image.frame(VA)
     actual = image.body(VA, frame["range"])
-    assert len(f.body) == len(actual) == 379
-    assert not u.differences(obj.frame(f.index, 0), frame)
+    if not (len(f.body) == len(actual) == 379):
+        raise AssertionError()
+    if not (not u.differences(obj.frame(f.index, 0), frame)):
+        raise AssertionError()
     helpers, fields = [], []
     for r, x, dest in zip(f.relocations, f.fields, DEST, strict=True):
         name = x["symbol"]
         if not name:
             name, = [g.name for group in items.values() for g, o in group
                      if o is obj and g.index == x["section"]]
-        assert x["value"] == 0 and ROLES[dest] in name and r["addend"] == -4
-        assert r["kind"] == (9 if dest in SLOTS else 4)
+        if not (x["value"] == 0 and ROLES[dest] in name and r["addend"] == -4):
+            raise AssertionError()
+        if not (r["kind"] == (9 if dest in SLOTS else 4)):
+            raise AssertionError()
         fields.append(dict(r, symbol=name, destination=dest, resolved=SLOTS.get(dest, dest)))
         if dest in SLOTS:
-            assert node.pointers[dest] == SLOTS[dest]
+            if not (node.pointers[dest] == SLOTS[dest]):
+                raise AssertionError()
         elif dest != 0x63f0a50:
             (g, owner), = items[name]
             tf = image.frame(dest)
             t = image.body(dest, tf["range"])
-            assert len(t) == len(g.body)
+            if not (len(t) == len(g.body)):
+                raise AssertionError()
             helpers.append(dict(start=dest, symbol=name, target_sha256=h.sha(t),
                                 source_sha256=h.sha(g.body), relocations=g.relocations,
                                 source_hex=g.body.hex(), target_hex=t.hex(),
@@ -68,18 +77,23 @@ def inspect(directory, image, node):
                 and all(VA+x["offset"]+4+struct.unpack_from("<i", code, x["offset"])[0]
                         == x["destination"] for x in fields))
 
-    assert accepts(actual) and not accepts(control.body)
-    assert not accepts(actual[:-1]) and not accepts(actual+b"\0")
+    if not (accepts(actual) and not accepts(control.body)):
+        raise AssertionError()
+    if not (not accepts(actual[:-1]) and not accepts(actual+b"\0")):
+        raise AssertionError()
     for delta in (-1, 1):
-        assert not accepts(image.body(VA+delta, len(actual)))
+        if not (not accepts(image.body(VA+delta, len(actual)))):
+            raise AssertionError()
     for i in range(len(actual)):
         bad = bytearray(actual)
         bad[i] ^= 1
-        assert not accepts(bad)
+        if not (not accepts(bad)):
+            raise AssertionError()
     same = [a for a, row in image.fdes.items() if row["end"]-a == len(actual)]
     hits = [a for a in same
             if bp.compare(f.body, image.body(a, len(actual)), fields)["relocation_qualified"]]
-    assert hits == [VA] and len(same) == 122 and len(image.fdes) == 135313
+    if not (hits == [VA] and len(same) == 122 and len(image.fdes) == 135313):
+        raise AssertionError()
     return f.body, dict(target_sha256=h.SHA256, start=VA, end=VA+len(actual),
                         callers=callers(image), symbol=f.name, target_hex=actual.hex(),
                         target_body_sha256=h.sha(actual), source_body_sha256=h.sha(f.body),
@@ -94,7 +108,8 @@ def register(doc):
     key = "node115-snapshot-slice-2315b70"
     for w in m["load"]()["windows"]:
         if w["target"] == "node115" and w["start"] < doc["end"] and w["end"] > VA:
-            assert w["id"] == key
+            if not (w["id"] == key):
+                raise AssertionError()
     row = dict(id=key, target="node115", component="foundation", dependency="rust-core", start=VA, end=doc["end"],
                evidence=EV, source_kind="Rust 1.95.0 ThinLTO slice drop glue",
                label="Slice drop for 80-byte address map entries (0x2315b70)",
@@ -108,18 +123,23 @@ def register(doc):
 
 
 if __name__ == "__main__":
-    assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
-    assert Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()
+    if not (__debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])):
+        raise AssertionError()
+    if not (Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()):
+        raise AssertionError()
     node = h.Node()
-    assert all(node.pointers[k] == v for k, v in SLOTS.items())
+    if not (all(node.pointers[k] == v for k, v in SLOTS.items())):
+        raise AssertionError()
     image = u.Image(node.data, u.TARGET_NAMES)
     body, doc = inspect(Path(sys.argv[1]), image, node)
-    assert (body, doc) == inspect(Path(sys.argv[2]), image, node)
+    if not ((body, doc) == inspect(Path(sys.argv[2]), image, node)):
+        raise AssertionError()
     print("Linux x86-64 #115", h.SHA256)
     for name, data in [(SRC, body), (EV, (json.dumps(doc, indent=1)+"\n").encode())]:
         if "--write" in sys.argv:
             Path(name).write_bytes(data)
-        assert Path(name).read_bytes() == data
+        if not (Path(name).read_bytes() == data):
+            raise AssertionError()
         print(name, h.sha(data))
     c = doc["comparison"]
     print(hex(VA), len(body), c["raw_equal_bytes"], c["equal_non_relocation_bytes"], doc["lsda"])
