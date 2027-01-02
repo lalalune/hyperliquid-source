@@ -8,6 +8,13 @@ from pathlib import Path
 import capstone
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, "tools")
 import byte_progress as bp
 import unwind_compare_115 as u
@@ -126,7 +133,7 @@ def register(data, report, row):
     assert P.parent == ITEMS
     ev, src = str(P/"comparison.json"), str(P/"body.bin")
     key = "node115-history-selector-292dff0"
-    assert all(w["id"] == key for w in load()["windows"] if w["target"] == "node115"
+    assert _strict_all(w["id"] == key for w in load()["windows"] if w["target"] == "node115"
                and w["start"] < row["end"] and w["end"] > VA)
     window = dict(id=key, target="node115", start=VA, end=row["end"], component="consensus",
                   label="Execution history selector over nested L1 maps, returning owner and payload reference",
