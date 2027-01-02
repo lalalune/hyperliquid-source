@@ -86,6 +86,8 @@ class Rig(X.Machine):
 
 def element(i):
     """Logical element i: a 20-byte array and a u64, the same on both sides."""
+    if i < 0:
+        raise ValueError("element index out of range: %r" % (i,))
     return bytes((0x11 * i + k) & 0xFF for k in range(20)), VALUES[i % len(VALUES)]
 
 
