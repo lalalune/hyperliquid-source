@@ -34,6 +34,8 @@ def i32(data, at):
 def text(va, size):
     # readelf -SW on this digest: .text VA - file offset = 0x1000.
     # The four read-only sections before .text have VA = file offset.
+    if isinstance(size, bool) or isinstance(va, bool):
+        raise ValueError("text va/size must be int, not bool")
     require(0x1419300 <= va <= va + size <= 0x63f0a00, "text bounds")
     return node[va - 0x1000:va - 0x1000 + size]
 
