@@ -57,7 +57,7 @@ def build():
                '-Coverflow-checks=yes', '--emit=obj']
         print(*cmd, 'flat.rs')
         subprocess.run([*cmd, '--out-dir', tmp, here / 'flat.rs'], check=True)
-        defs = [(o, l.split()[-1]) for o in Path(tmp).glob('*.o')
+        defs = [(o, l.split()[-1]) for o in sorted(Path(tmp).glob('*.o'))
                 for l in lines('nm', '-S', o) if ' T ' in l]
         result = {}
         for addr, token in tokens.items():
