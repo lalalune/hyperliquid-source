@@ -103,7 +103,7 @@ def probe():
                         '-Coverflow-checks=yes', '-Clto=thin', '-Csave-temps',
                         '-Clink-arg=-Wl,--emit-relocs', 'probe.rs'], cwd=d, check=True)
         for tag in ('probe', 'core-*'):
-            path, = d.glob(f'probe.{tag}.*.rcgu.o')
+            path, = sorted(d.glob(f'probe.{tag}.*.rcgu.o'))
             yield u.Object(path.read_bytes())
 
 
