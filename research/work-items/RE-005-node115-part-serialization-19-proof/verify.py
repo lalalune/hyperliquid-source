@@ -41,6 +41,8 @@ def body(fde, start, end):
 
 
 def calls(ins, target):
+    if not ins:
+        raise ValueError("calls requires at least one instruction")
     hits = [a for a, i in ins.items() if i.mnemonic == 'call'
             and i.operands[0].type == cs.CS_OP_IMM and i.operands[0].imm == target]
     print('calls', *map(hex, hits), '->', hex(target))
