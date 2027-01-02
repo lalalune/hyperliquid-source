@@ -178,14 +178,19 @@ def find(tree, key):
 
 
 first, second = mod.get_insert_unique_pos(tree, 20)
-assert first is find(tree, 20) and second is None
+if not (first is find(tree, 20) and second is None):
+    raise AssertionError()
 first, second = mod.get_insert_unique_pos(tree, 12)
-assert first is None and second is find(tree, 15)
+if not (first is None and second is find(tree, 15)):
+    raise AssertionError()
 first, second = mod.get_insert_hint_unique_pos(tree, find(tree, 10), 12)
-assert first is second is find(tree, 15)
+if not (first is second is find(tree, 15)):
+    raise AssertionError()
 first, second = mod.get_insert_hint_unique_pos(tree, tree.header, 99)
-assert first is None and second is find(tree, 30)
+if not (first is None and second is find(tree, 30)):
+    raise AssertionError()
 first, second = mod.get_insert_hint_unique_pos(tree, find(tree, 30), 12)
-assert first is None and second is find(tree, 15)
+if not (first is None and second is find(tree, 15)):
+    raise AssertionError()
 
 print("ALL CHECKS PASSED")
