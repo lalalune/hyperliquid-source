@@ -6,6 +6,13 @@ import runpy
 import sys
 import subprocess as sp
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 family = Path(__file__).resolve().parents[1]
 frames = sp.check_output(["readelf","-wf","artifacts/node/115/hl-node"],text=True).splitlines()
 def guards(blob, base, md, missing):
@@ -33,7 +40,7 @@ def guards(blob, base, md, missing):
         before = ins[k+2:j]
         assert [i.mnemonic for i in before] in (['mov','mov'],['lea','add','mov'])
         assert sum(i.op_str==f'{tmp}, {h}' for i in before)==1
-        assert all(i.operands[0].size==8 and i.op_str.split(',')[0]!=h for i in before)
+        assert _strict_all(i.operands[0].size==8 and i.op_str.split(',')[0]!=h for i in before)
         assert sum(i.op_str.split(',')[0]==tmp for i in before)==1
         q = index[ins[j+1].operands[0].imm]
         copy,cmp,br = ins[q:q+3]
