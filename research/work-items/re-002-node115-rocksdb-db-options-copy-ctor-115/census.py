@@ -61,7 +61,7 @@ def load_fdes():
         ["readelf", "--debug-dump=frames-interp", str(BIN)]).decode()
     fdes = {}
     for line in out.splitlines():
-        m = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
+        m = re.search(r"FDE.*pc=([0-9a-fA-F]+)\.\.([0-9a-fA-F]+)", line)
         if m:
             fdes[int(m.group(1), 16)] = int(m.group(2), 16)
     return fdes
