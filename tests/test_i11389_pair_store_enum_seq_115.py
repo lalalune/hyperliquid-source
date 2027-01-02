@@ -18,7 +18,7 @@ class PairStoreEnumSeqTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('pair_store_enum_seq_census', PACKET / 'census.py')
         cls.census = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.census)
-        cls.doc = json.loads((PACKET / 'census.json').read_text())
+        cls.doc = json.loads((PACKET / 'census.json').read_text(encoding='utf-8'))
         cls.bodies = (PACKET / 'bodies.bin').read_bytes()
 
     def test_records_and_manifest(self):
