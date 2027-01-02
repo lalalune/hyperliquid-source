@@ -23,7 +23,8 @@ COMMON = {0x3ef1b00:'ignore_value', 0x3ef2440:'parse_integer', 0x3ef34a0:'end_ma
 
 def functions(directory):
     paths = sorted((directory/'second/objects').glob('*.o'))
-    assert len(paths) == 16
+    if not (len(paths) == 16):
+        raise AssertionError()
     for path in paths:
         for s,b,r,*_ in C.Obj(path).funcs:
             yield s,b,[(i,t,y,x.name) for i,t,x,y in r]
@@ -41,7 +42,8 @@ def error_string(directory, error, key):
                 if sym.name==name and isinstance(sym['st_shndx'],int):
                     i = sym['st_value']
                     found.append(elf.get_section(sym['st_shndx']).data()[i:i+len(template)])
-    assert found==[template]
+    if not (found==[template]):
+        raise AssertionError()
     return template
 
 
@@ -54,8 +56,9 @@ def rust(directory):
         private = [x for x in funcs if '3qty' in x[0] and name+'Priv' in x[0]]
         fmt, = [x for x in private if 'Expected3fmt' in x[0]]
         error, = [x for x in private if len(x[1])==62 and 'serde_json' in x[0]]
-        assert any(i==err and t==4 and y==-4 and s.split('.llvm.')[0]==error[0].split('.llvm.')[0]
-                   for i,t,y,s in reader[2])
+        if not (any(i==err and t==4 and y==-4 and s.split('.llvm.')[0]==error[0].split('.llvm.')[0]
+                   for i,t,y,s in reader[2])):
+            raise AssertionError()
         suffix = (' for '+name+'Priv').encode()
         template = b'\x03'+integer.encode()+bytes([192,len(suffix)])+suffix+b'\x00'
         check_table(directory,'second',dict(reader=reader,fmt=fmt),template,off)
@@ -71,7 +74,8 @@ def rust(directory):
             except AssertionError:
                 continue
             hits.append((s,b,r))
-        assert len(hits)==1,(hex(a),tag,len(hits))
+        if not (len(hits)==1):
+            raise AssertionError((hex(a),tag,len(hits)))
         helpers[a] = hits[0]
     return models,helpers
 
@@ -79,7 +83,8 @@ def rust(directory):
 def control(a,record):
     symbol,code,fields = record
     row = ctx['compare'](a,record)
-    assert all(t in (2,4,9) and add==-4 for _,t,add,_ in fields)
+    if not (all(t in (2,4,9) and add==-4 for _,t,add,_ in fields)):
+        raise AssertionError()
     row.update(symbol=symbol, code=code.hex(), target=read(a,len(code)).hex(),
                destinations=[[i,dest(a,i),s] for i,_,_,s in fields])
     for bad in (code[1:],code+b'\0',bytes([code[0]^1])+code[1:]):
@@ -92,10 +97,12 @@ def control(a,record):
 
 
 def analyze():
-    assert sha(image.data)==v.TARGET_SHA256
+    if not (sha(image.data)==v.TARGET_SHA256):
+        raise AssertionError()
     print(v.TARGET_SHA256)
     models,helpers = rust(Path(sys.argv[1]))
-    assert (models,helpers)==rust(Path(sys.argv[2]))
+    if not ((models,helpers)==rust(Path(sys.argv[2]))):
+        raise AssertionError()
     readers = {}
     md = capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
     md.detail = True
@@ -104,36 +111,49 @@ def analyze():
         key = 'Szi' if signed else 'Sz'
         reader,fmt,error,template,msg = models[key]
         n = fs[a]['end']-a
-        assert fs[a]['section']=='.text' and n==(1727 if signed else 1729)
-        assert len(reader[1])==(1686 if signed else 1759) and len(reader[1])!=n
-        assert read(a+off-1,1)==b'\xe8' and dest(a,off)==e
-        assert all(dest(a,i)==tab for i in refs) and read(tab,24)==struct.pack('<QQQ',0,0,1)
-        assert image.relative[tab+24]==f and read(dest(f,37),len(template))==template
-        assert read(dest(e,25),len(msg))==msg
+        if not (fs[a]['section']=='.text' and n==(1727 if signed else 1729)):
+            raise AssertionError()
+        if not (len(reader[1])==(1686 if signed else 1759) and len(reader[1])!=n):
+            raise AssertionError()
+        if not (read(a+off-1,1)==b'\xe8' and dest(a,off)==e):
+            raise AssertionError()
+        if not (all(dest(a,i)==tab for i in refs) and read(tab,24)==struct.pack('<QQQ',0,0,1)):
+            raise AssertionError()
+        if not (image.relative[tab+24]==f and read(dest(f,37),len(template))==template):
+            raise AssertionError()
+        if not (read(dest(e,25),len(msg))==msg):
+            raise AssertionError()
         # The other type passes the code mask but fails the two data comparisons.
         _,wrong_fmt,wrong_error,wrong_template,wrong_msg = models['Sz' if signed else 'Szi']
         ctx['compare'](f,wrong_fmt)
         ctx['compare'](e,wrong_error)
-        assert read(dest(f,37),len(wrong_template))!=wrong_template
-        assert read(dest(e,25),len(wrong_msg))!=wrong_msg
+        if not (read(dest(f,37),len(wrong_template))!=wrong_template):
+            raise AssertionError()
+        if not (read(dest(e,25),len(wrong_msg))!=wrong_msg):
+            raise AssertionError()
         helpers[f],helpers[e] = fmt,error
         body = read(a,n)
         instructions = list(md.disasm(body,a))
-        assert sum(i.size for i in instructions)==n
+        if not (sum(i.size for i in instructions)==n):
+            raise AssertionError()
         jt = dest(a,245)
         blocks = [jt+d-a for d in struct.unpack('<33i',read(jt,132))]
-        assert len(set(blocks))==6 and set(blocks)<={i.address-a for i in instructions}
+        if not (len(set(blocks))==6 and set(blocks)<={i.address-a for i in instructions}):
+            raise AssertionError()
         calls = [[i.address-a,i.op_str] for i in instructions if i.mnemonic=='call']
         targets = {op for _,op in calls}
-        assert all(hex(b) in targets for b in COMMON if not signed or b!=0x3ef2dc0)
-        assert (hex(0x3fbc6a0) in targets)==signed and (hex(0x3ef2dc0) in targets)!=signed
+        if not (all(hex(b) in targets for b in COMMON if not signed or b!=0x3ef2dc0)):
+            raise AssertionError()
+        if not ((hex(0x3fbc6a0) in targets)==signed and (hex(0x3ef2dc0) in targets)!=signed):
+            raise AssertionError()
         readers[a] = dict(end=a+n,target=body.hex(),fde=fs[a]['fde'],type=key,
                           model=reader[0],code=reader[1].hex(),fields=reader[2],result='extent',
                           calls=calls,table=tab,dispatch=jt,blocks=blocks,
                           expected=dest(f,37),error=dest(e,25))
         print(hex(a),n,len(reader[1]),len(calls),hex(tab),hex(f),hex(e),hex(jt))
     left,right = list(READERS)[:2]
-    assert readers[left]['blocks']==readers[right]['blocks']
+    if not (readers[left]['blocks']==readers[right]['blocks']):
+        raise AssertionError()
     # Only a target-to-target twin test. These are not Rust relocation masks.
     a,b = (bytearray.fromhex(readers[p]['target']) for p in (left,right))
     for i in md.disasm(a,left):
@@ -144,9 +164,11 @@ def analyze():
         else:
             continue
         if dest(left,j)!=dest(right,j):
-            assert j in (245,953,1352,1411)
+            if not (j in (245,953,1352,1411)):
+                raise AssertionError()
         a[j:j+4]=b[j:j+4]=bytes(4)
-    assert a==b
+    if not (a==b):
+        raise AssertionError()
     matches = [control(a,r) for a,r in sorted(helpers.items())]
     for m in matches:
         print('helper',hex(m['start']),m['end']-m['start'],m['raw_equal'],len(m['fields']))
@@ -155,7 +177,8 @@ def analyze():
     buf = (json.dumps(dict(target=v.TARGET_SHA256,readers=readers,helpers=matches),indent=1)+'\n').encode()
     if '--write' in sys.argv:
         (HERE/'comparison.json').write_bytes(buf)
-    assert (HERE/'comparison.json').read_bytes()==buf
+    if not ((HERE/'comparison.json').read_bytes()==buf):
+        raise AssertionError()
     print(sha(buf))
 
 
