@@ -206,7 +206,7 @@ def observe(data, *, body_hashes=True, exports=True):
     obligations = json.loads((PACKET / 'obligations.json').read_text())
     for name, r in obligations.items():
         start, end, raw = int(r['va'], 16), int(r['end'], 16), bytes.fromhex(r['bytes'])
-        require(len(raw) == end - start and image.get(start, len(raw)) == raw,
+        require(raw and len(raw) == end - start and image.get(start, len(raw)) == raw,
                 'instruction obligation: ' + name)
         if exports:
             require(start in boundaries and end in ends, 'instruction span boundary: ' + name)
