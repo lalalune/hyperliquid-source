@@ -229,6 +229,8 @@ def strip(rows):
 def resolve(rows, captured, start):
     """Address each masked field selects in node #115 (S = field - A + P)."""
     for row in rows:
+        if not 0 <= row["offset"] <= len(captured) - 4:
+            raise ValueError("field extent")
         field, = struct.unpack_from("<i", captured, row["offset"])
         target = field - row["addend"] + start + row["offset"]
         row["resolved"] = f"{target:#x}"
