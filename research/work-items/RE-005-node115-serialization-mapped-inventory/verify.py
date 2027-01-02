@@ -74,6 +74,8 @@ def _load_ownership():
 
 
 def _va(x) -> int:
+    if isinstance(x, (bool, float)):
+        raise ValueError("_va address must be int or hex string")
     return int(x, 16) if isinstance(x, str) else int(x)
 
 
