@@ -10,7 +10,8 @@ from verify import SHA, TARGET, MASK, ELFFile, dest, show, read, MD, imported, c
 
 
 def load():
-    assert hashlib.sha256(TARGET.read_bytes()).hexdigest() == SHA
+    if not (hashlib.sha256(TARGET.read_bytes()).hexdigest() == SHA):
+        raise AssertionError()
     print("RE-001 #3906 #115", SHA, cs.__version__, elftools.__version__)
     with TARGET.open("rb") as f:
         elf = ELFFile(f)
@@ -23,18 +24,27 @@ def load():
                     or 0x63be700 <= pc < 0x63be94e or 0x63bf6a5 <= pc <= 0x63bf6f7):
                 show(i)
         for pc in [0x634aec7, 0x63be7d0, 0x63be880]:
-            assert imported(elf, dest(code[pc])) == "__errno_location"
-        assert imported(elf, dest(code[0x634a376])) == "strncmp"
-        assert dest(code[0x634a37d]) == 0x634aec7
-        assert dest(code[0x634aedf]) == 0x63be700
-        assert code[0x634aecc].op_str == "edx, edx"
-        assert code[0x634aed6].operands[1].imm == 0
+            if not (imported(elf, dest(code[pc])) == "__errno_location"):
+                raise AssertionError()
+        if not (imported(elf, dest(code[0x634a376])) == "strncmp"):
+            raise AssertionError()
+        if not (dest(code[0x634a37d]) == 0x634aec7):
+            raise AssertionError()
+        if not (dest(code[0x634aedf]) == 0x63be700):
+            raise AssertionError()
+        if not (code[0x634aecc].op_str == "edx, edx"):
+            raise AssertionError()
+        if not (code[0x634aed6].operands[1].imm == 0):
+            raise AssertionError()
         for pc, addr in [(0x634a36f, 0x43242d), (0x634b7bb, 0x64ffc98), (0x63bf6c0, 0x64ffc98)]:
             i = code[pc]
-            assert pc + i.size + i.disp == addr
+            if not (pc + i.size + i.disp == addr):
+                raise AssertionError()
         key = read(elf, ".rodata", 0x43242d, code[0x634a367].operands[1].imm)
-        assert key == b"mutex_max_spin"
-        assert code[0x634b7c9].op_str == "qword ptr [rcx], rax"
+        if not (key == b"mutex_max_spin"):
+            raise AssertionError()
+        if not (code[0x634b7c9].op_str == "qword ptr [rcx], rax"):
+            raise AssertionError()
         print("key", key.hex(), "initial", read(elf, ".data", 0x64ffc98, 8).hex())
         return code
 
@@ -141,7 +151,8 @@ def trace(c, initial, raw):
         i = c[pc]
         pc = dest(i) if flag == (i.mnemonic == yes) else pc + i.size
         pc = {0x634aeeb: 0x634aef6, 0x634b7b1: 0x634b7b5}.get(pc, pc)
-    assert pc in (0x634aefc, 0x634cc27, 0x634b7bb)
+    if not (pc in (0x634aefc, 0x634cc27, 0x634b7bb)):
+        raise AssertionError()
     ok = pc == 0x634b7bb
     limit = signed if ok else initial
     events = spin["trace"](c, 2, limit, limit, 0, 4, 0)
@@ -161,7 +172,8 @@ if __name__ == "__main__":
         i = c[pc]
         patch = bytes.fromhex(op)
         changed = next(MD.disasm(patch + i.bytes[len(patch):], pc))
-        assert changed.size == i.size
+        if not (changed.size == i.size):
+            raise AssertionError()
         alt = {**c, pc: changed}
         witness = next(r for r in samples if trace(alt, 600, r) != trace(c, 600, r))
         print("rejected", hex(pc), changed.bytes.hex(), witness.hex() or "empty")
