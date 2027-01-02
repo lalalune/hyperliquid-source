@@ -20,9 +20,11 @@ if not __debug__:
 
 sha = lambda b: hashlib.sha256(b).hexdigest()
 data = Path("artifacts/node/115/hl-node").read_bytes()
-assert sha(data) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (sha(data) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 src = Path("src/revm-precompile/src/lib.rs")
-assert sha(src.read_bytes()) == "5936843fc63e4c484b0275bf09dd10f4dd3278ec337310d0598ea6eab342c881"
+if not (sha(src.read_bytes()) == "5936843fc63e4c484b0275bf09dd10f4dd3278ec337310d0598ea6eab342c881"):
+    raise AssertionError()
 print("node115", sha(data), "lib.rs", sha(src.read_bytes()))
 print("capstone", cs.__version__, "pyelftools", elftools.__version__)
 elf = ELFFile(io.BytesIO(data))
@@ -37,12 +39,14 @@ def read(va, n):
 
 def decode(body, va):
     ins = {i.address: i for i in md.disasm(body, va)}
-    assert sum(i.size for i in ins.values()) == len(body)
+    if not (sum(i.size for i in ins.values()) == len(body)):
+        raise AssertionError()
     return ins
 
 
 def rip(i):
-    assert i.operands[-1].mem.base == cs.x86.X86_REG_RIP
+    if not (i.operands[-1].mem.base == cs.x86.X86_REG_RIP):
+        raise AssertionError()
     return i.address + i.size + i.disp
 
 
@@ -51,22 +55,27 @@ ends = {0x46a0eb0: 0x46a0fa1, 0x2a6ab20: 0x2a6b79d, 0x2a6c360: 0x2a6c4bf,
 fdes = eh_frame_records(data)[1]
 code = {}
 for start, end in ends.items():
-    assert [r["end"] for r in fdes if r["start"] == start] == [end]
+    if not ([r["end"] for r in fdes if r["start"] == start] == [end]):
+        raise AssertionError()
     body = read(start, end-start)
     print("FDE", hex(start), hex(end), sha(body))
     ins = decode(body, start)
     for i in ins.values():
         if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM:
-            assert i.operands[0].imm in ins
+            if not (i.operands[0].imm in ins):
+                raise AssertionError()
     code.update(ins)
 
 linked = Path("research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin")
 candidate = linked.read_bytes()[409156:409156+732]
 target = read(0x5be6a80, 732)
-assert sha(candidate) == "46f13e844927e9a890c9252b72492b9c234d319bcc0de0509fe106229dc8f151"
-assert sha(target) == "0fec8879be7329b53d3d9375412820c8e5f0e1813b665f4c185f66a8b7d25d97"
+if not (sha(candidate) == "46f13e844927e9a890c9252b72492b9c234d319bcc0de0509fe106229dc8f151"):
+    raise AssertionError()
+if not (sha(target) == "0fec8879be7329b53d3d9375412820c8e5f0e1813b665f4c185f66a8b7d25d97"):
+    raise AssertionError()
 diff = [k for k, (a, b) in enumerate(zip(candidate, target)) if a != b]
-assert diff == [67, 68, 69] and rip(code[0x5be6ac0]) == 0x64bfa00
+if not (diff == [67, 68, 69] and rip(code[0x5be6ac0]) == 0x64bfa00):
+    raise AssertionError()
 print("converter source", sha(candidate), "raw differences", diff,
       "PC32", candidate[67:71].hex(), target[67:71].hex())
 
@@ -76,23 +85,29 @@ slots = {0x64e7138: 0x46a0eb0, 0x64c0588: 0x5c3b440, 0x64e7150: 0x5be6a80,
 found = {}
 for va, info, add in struct.iter_unpack("<QQq", rela.data()):
     if va in slots:
-        assert va not in found
+        if not (va not in found):
+            raise AssertionError()
         if info == 8:
             found[va] = add
         else:
-            assert info & 0xffffffff == 6 and add == 0
+            if not (info & 0xffffffff == 6 and add == 0):
+                raise AssertionError()
             found[va] = elf.get_section(rela["sh_link"]).get_symbol(info >> 32).name
-assert found == slots
+if not (found == slots):
+    raise AssertionError()
 for va, dest in slots.items():
     print(hex(va), "RELATIVE " + hex(dest) if isinstance(dest, int) else "GLOB_DAT " + dest)
 for site, slot in [(0x2a6ab70, 0x64e7138), (0x2a6b697, 0x64e7150),
                    (0x5c3b495, 0x64df480), (0x5c3b4ac, 0x64df508), (0x5c3b527, 0x64df498)]:
-    assert code[site].mnemonic == "call" and rip(code[site]) == slot
+    if not (code[site].mnemonic == "call" and rip(code[site]) == slot):
+        raise AssertionError()
 key = read(0x64c0570+32, 20)
-assert key == bytes(19) + b"\x04"
+if not (key == bytes(19) + b"\x04"):
+    raise AssertionError()
 selector = [i for a, i in code.items() if 0x46a0eb0 <= a < 0x46a0fa1]
 keys = [i.operands[1].imm >> 24 for i in selector if i.mnemonic == "xor" and i.op_str.startswith("rax,")]
-assert keys == [1, 5, 6, 7, 8, 9, 10] and key[-1] not in keys
+if not (keys == [1, 5, 6, 7, 8, 9, 10] and key[-1] not in keys):
+    raise AssertionError()
 print("selector", keys, "ordinary descriptor", key.hex())
 
 
@@ -115,7 +130,8 @@ def check_bridge(ins):
         0x5be6bcf: "sub rdx, qword ptr [r14 + 0x38]",
         0x5be6cc7: "movups xmmword ptr [rbx + 0x40], xmm3",
     }.items():
-        assert ins[a].mnemonic + " " + ins[a].op_str == expected, hex(a)
+        if not (ins[a].mnemonic + " " + ins[a].op_str == expected):
+            raise AssertionError(hex(a))
 
 
 check_bridge(code)
@@ -125,7 +141,8 @@ for a in (0x5c3b509, 0x2a6ada0, 0x5be6b06):
     try:
         check_bridge(code | decode(bytes(bad), a))
     except AssertionError as exc:
-        assert str(exc) == hex(a)
+        if not (str(exc) == hex(a)):
+            raise AssertionError()
         print("rejected", hex(a), bad.hex())
     else:
         raise AssertionError("accepted corruption")
@@ -148,21 +165,27 @@ mask = (1 << 64) - 1
 
 def imm(a):
     op = code[a].operands[-1]
-    assert op.type == cs.CS_OP_IMM
+    if not (op.type == cs.CS_OP_IMM):
+        raise AssertionError()
     return op.imm & mask
 
 
 fail = imm(0x5c3b44b)
 ok = fail + imm(0x5c3b4e7)
 base = imm(0x2a6ac64)
-assert ok == base + code[0x2a6aed8].disp and fail == base + code[0x2a6aee5].disp
+if not (ok == base + code[0x2a6aed8].disp and fail == base + code[0x2a6aee5].disp):
+    raise AssertionError()
 bias = imm(0x5be6a91)
-assert fail == bias + code[0x5be6b29].disp
-assert fail <= bias + code[0x5be6aa2].disp < ok and (ok + bias) & mask == 0
+if not (fail == bias + code[0x5be6b29].disp):
+    raise AssertionError()
+if not (fail <= bias + code[0x5be6aa2].disp < ok and (ok + bias) & mask == 0):
+    raise AssertionError()
 out_of_gas, success = imm(0x5be6b30), imm(0x5be6c9d)
 print("callback => interpreter", hex(fail), hex(out_of_gas), hex(ok), hex(success))
-assert code[0x5c3b45d].op_str == "r13, [rax + rax*2]"
-assert code[0x5c3b465].op_str == "r13, rcx"
+if not (code[0x5c3b45d].op_str == "r13, [rax + rax*2]"):
+    raise AssertionError()
+if not (code[0x5c3b465].op_str == "r13, rcx"):
+    raise AssertionError()
 cases = []
 for n in [0, 1, 31, 32, 33, 63, 64, 65, 255, 256, 257, 4097]:
     words = (n + code[0x5c3b455].disp) >> imm(0x5c3b459)
@@ -211,7 +234,8 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
             if s["st_info"]["type"] == "STT_FUNC" and "run_identity_frame" in s.name]
     section = obj.get_section(sym["st_shndx"])
     raw = section.data()
-    assert len(raw) == sym["st_size"]
+    if not (len(raw) == sym["st_size"]):
+        raise AssertionError()
     print("run_identity_frame", len(raw), sha(raw), raw.hex())
     rel = obj.get_section_by_name(".rela" + section.name)
     symbols = obj.get_section(rel["sh_link"])
@@ -219,7 +243,8 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
         name = symbols.get_symbol(r["r_info_sym"]).name
         helper, = [h for h in ("memcmp", "memcpy", "___rust_alloc", "handle_error",
                                "___rust_no_alloc_shim_is_unstable_v2") if name.endswith(h)]
-        assert r["r_info_type"] == 9
+        if not (r["r_info_type"] == 9):
+            raise AssertionError()
         print("GOTPCREL", r["r_offset"], helper, r["r_addend"])
     subprocess.run(rust + ["--extern", f"revm_precompile={d}/librevm_precompile.rlib",
                            "-", "-o", d / "test"], text=True, check=True,
