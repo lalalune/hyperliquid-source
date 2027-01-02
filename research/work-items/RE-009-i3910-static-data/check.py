@@ -189,7 +189,7 @@ def verify(image, rows):
 
 
 def main():
-    args = argparse.ArgumentParser(description=__doc__)
+    args = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     args.add_argument('--objects', type=Path)
     args.add_argument('--write', action='store_true')
     opt = args.parse_args()
