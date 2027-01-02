@@ -22,6 +22,8 @@ loads = [p for p in elf.iter_segments() if p['p_type'] == 'PT_LOAD']
 
 
 def read(a, n):
+    if n < 0:
+        raise ValueError('negative read length')
     p, = [p for p in loads if p['p_vaddr'] <= a and a+n <= p['p_vaddr']+p['p_filesz']]
     elf.stream.seek(p['p_offset'] + a - p['p_vaddr'])
     return elf.stream.read(n)
