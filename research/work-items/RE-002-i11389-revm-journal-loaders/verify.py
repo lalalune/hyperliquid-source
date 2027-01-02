@@ -533,7 +533,13 @@ def controls(node):
 
 
 def pick(built, c):
-    hits = {f['body']: f for nm, l in built.items() if re.search(c['symbol'], nm) for f in l}
+    hits = {}
+    for nm, l in built.items():
+        if not re.search(c['symbol'], nm):
+            continue
+        for f in l:
+            need(hits.get(f['body'], f) == f, c['symbol'], 'duplicate body with different records')
+            hits[f['body']] = f
     if len(hits) > 1:  # several compiled copies: the case is the one with the node's length
         want = int(c['bytes'])
         hits = {b: f for b, f in hits.items() if len(b) == want}
