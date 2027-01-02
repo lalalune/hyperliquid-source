@@ -26,7 +26,7 @@ def predict(prior, directory, seeds, hits, positions, refs, frames, image, links
         return prior["read_va"](image, v, frames[v]["end"]-v)
 
     def unit(key):
-        path, = directory.glob("w5_cli*.clap-*.clap.*-cgu."+key+".*.o")
+        path, = sorted(directory.glob("w5_cli*.clap-*.clap.*-cgu."+key+".*.o"))
         return prior["NAME"]["Object"](path.read_bytes())
 
     def method(o, i):
