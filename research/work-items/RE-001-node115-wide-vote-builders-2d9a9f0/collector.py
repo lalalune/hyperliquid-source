@@ -43,21 +43,25 @@ def check(t, imports, frame, root):
             [(unit, child)] = public[sym.name]
         else:
             unit, child = resolve(obj, sym, {})
-        assert g.census.demangle([child[0]])[0] == name
+        if not (g.census.demangle([child[0]])[0] == name):
+            raise AssertionError()
         outcome = helper(t, unit, child, dest)
         print(hex(dest),outcome)
         resolved[dest] = outcome
-    assert {d for d, h in resolved.items() if h['status'] == 'qualified'} == {
+    if not ({d for d, h in resolved.items() if h['status'] == 'qualified'} == {
         0x23aaa10, 0x24d7b60, 0x26cf250, 0x2e46e50, 0x24e6b20,
         0x2e33410, 0x2e35bf0, 0x37027b0, 0x2df04a0,
-    }
-    assert len(resolved) == 26
+    }):
+        raise AssertionError()
+    if not (len(resolved) == 26):
+        raise AssertionError()
     print('helper totals',len(resolved),sum(h['status']=='qualified' for h in resolved.values()))
     return body, seen, calls, pairs, lsda, resolved
 
 
 if __name__ == '__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     t = g.census.Target()
     imports = g.rebuild.Target()
     [frame] = [r for r in g.eh_frame_records(t.raw)[1] if r['start'] == g.A]
@@ -67,7 +71,9 @@ if __name__ == '__main__':
         edge(t, caller, site, g.A)
         print(hex(caller),hex(site),t.read(site,5).hex())
     one, two = map(Path, sys.argv[1:])
-    assert one.resolve()!=two.resolve()
+    if not (one.resolve()!=two.resolve()):
+        raise AssertionError()
     first = check(t, imports, frame, one)
     second = check(t, imports, frame, two)
-    assert first == second
+    if not (first == second):
+        raise AssertionError()
