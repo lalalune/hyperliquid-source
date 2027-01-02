@@ -16,12 +16,14 @@ show(0x1680e80,0x1680eac)
 for site, target in [(0x53f196b,0x1686060),(0x1686077,0x1680e80),(0x1680ea6,None)]:
     ptr = rip(ins[site])
     print('RELATIVE',hex(site),hex(ptr),hex(slots[ptr]))
-    assert target is None or slots[ptr] == target
+    if not (target is None or slots[ptr] == target):
+        raise AssertionError()
 loc = rip(ins[0x168606b])
 raw = elf[loc-8192:loc-8192+24]
 _,size,line,col = struct.unpack('<QQII',raw)
 print('location',hex(loc),raw.hex(),hex(slots[loc]),elf[slots[loc]:slots[loc]+size],line,col)
-assert (size,line,col)==(95,860,5)
+if not ((size,line,col)==(95,860,5)):
+    raise AssertionError()
 msg = rip(ins[0x1686064])
 tag = ins[0x1686072].operands[1].imm
 print('diagnostic',hex(msg),tag,elf[msg:msg+(tag>>1)])
@@ -32,19 +34,25 @@ def comparisons(code):
                            (0x17cb,'r14',[0x17d2]),
                            (0x17cb,'r8',[0x1846])]:
         op = code[0x53f0000+load]
-        assert rip(op) == 0x64dfb50
+        if not (rip(op) == 0x64dfb50):
+            raise AssertionError()
         if reg == 'r8':
-            assert code[0x53f17d5].op_str == 'r8, r14'
+            if not (code[0x53f17d5].op_str == 'r8, r14'):
+                raise AssertionError()
         else:
-            assert op.op_str.startswith(reg+', ')
+            if not (op.op_str.startswith(reg+', ')):
+                raise AssertionError()
         for site in sites:
             call = code[0x53f0000+site]
-            assert call.mnemonic == 'call' and call.op_str == reg
+            if not (call.mnemonic == 'call' and call.op_str == reg):
+                raise AssertionError()
     for site in (0x53f16af,0x53f1759):
-        assert code[site].mnemonic == 'call' and rip(code[site]) == 0x64dfb50
+        if not (code[site].mnemonic == 'call' and rip(code[site]) == 0x64dfb50):
+            raise AssertionError()
     for site in (0x1504,0x1596,0x16aa,0x174f,0x17c0,0x1836):
         op = code[0x53f0000+site]
-        assert op.mnemonic == 'mov' and op.op_str == 'edx, 0x14'
+        if not (op.mnemonic == 'mov' and op.op_str == 'edx, 0x14'):
+            raise AssertionError()
 
 
 def transfers(code):
@@ -72,14 +80,17 @@ def transfers(code):
             return bases[base]+(bases[index]*scale if index else 0)+disp
         for m,w,(d,s) in net['block'](code,0x53f0000+start,0x53f0000+end):
             if m == 'mov':
-                assert d == 'rdx' and s == ('rsp','',1,32)
+                if not (d == 'rdx' and s == ('rsp','',1,32)):
+                    raise AssertionError()
                 continue
-            assert m in ('movaps','movups') and w==16
+            if not (m in ('movaps','movups') and w==16):
+                raise AssertionError()
             if isinstance(d,str):
                 regs[d] = address(s)
             else:
                 stores.append((address(d)-out,regs[s]))
-        assert sorted(stores)==[(i,i) for i in range(0,80,16)]
+        if not (sorted(stores)==[(i,i) for i in range(0,80,16)]):
+            raise AssertionError()
 
 
 def trial(code,keys,broken=False):
@@ -98,7 +109,8 @@ def trial(code,keys,broken=False):
                     break
                 j -= 1
             rows.insert(j,i)
-        assert rows == sorted(range(base,end),key=keys.__getitem__)
+        if not (rows == sorted(range(base,end),key=keys.__getitem__)):
+            raise AssertionError()
         return rows
     scratch = half(0,h,0x53f150e,0x53f15a7)+half(h,n,0x53f16b7,0x53f1769)
     a,b,c,d = 0,h,h,n
@@ -123,11 +135,14 @@ def trial(code,keys,broken=False):
         a += left
         c += not left
     if broken:
-        assert a!=b or c!=d
+        if not (a!=b or c!=d):
+            raise AssertionError()
         print('inconsistent signs, cursor pairs',a,b,c,d)
         return
-    assert a==b and c==d
-    assert out == sorted(range(n),key=keys.__getitem__)
+    if not (a==b and c==d):
+        raise AssertionError()
+    if not (out == sorted(range(n),key=keys.__getitem__)):
+        raise AssertionError()
 
 
 def check(code,verbose=False):
