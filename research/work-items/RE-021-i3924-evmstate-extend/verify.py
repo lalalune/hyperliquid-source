@@ -332,7 +332,7 @@ def build():
                         '--target', 'x86_64-unknown-linux-gnu', '--features', FEATURES,
                         '--config', 'profile.release.package.w7_evm_alloy_revm_crypto.codegen-units=4'],
                        check=True, cwd=HERE / 'crate', env=env)
-        return Elf(next(p for p in (Path(temp) / 'x86_64-unknown-linux-gnu/release').iterdir()
+        return Elf(next(p for p in sorted((Path(temp) / 'x86_64-unknown-linux-gnu/release').iterdir())
                         if p.is_file() and not p.suffix and not p.name.startswith('.')))
 
 
