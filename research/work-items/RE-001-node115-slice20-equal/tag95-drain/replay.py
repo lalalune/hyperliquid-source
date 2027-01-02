@@ -11,7 +11,8 @@ target = data[start-4096:end-4096]
 S,O,T = 20000,20100,21000
 def decode(raw):
     code = {i.address:i for i in md.disasm(raw,start)}
-    assert sum(i.size for i in code.values()) == end-start
+    if not (sum(i.size for i in code.values()) == end-start):
+        raise AssertionError()
     return code
 
 def project(code,state,out,image,seen):
@@ -36,7 +37,8 @@ def project(code,state,out,image,seen):
         p = addr(a)
         if p==0x64df4a0:
             return 0x635de30
-        assert p+a.size<=len(mem)
+        if not (p+a.size<=len(mem)):
+            raise AssertionError()
         return int.from_bytes(mem[p:p+a.size],'little')
     def put(a,x):
         x &= (1<<(8*a.size))-1
@@ -44,7 +46,8 @@ def project(code,state,out,image,seen):
             r[name(a.reg)] = x
         else:
             p = addr(a)
-            assert S<=p<T
+            if not (S<=p<T):
+                raise AssertionError()
             mem[p:p+a.size] = x.to_bytes(a.size,'little')
     pc = start
     status = 0
@@ -54,7 +57,8 @@ def project(code,state,out,image,seen):
         op = i.mnemonic
         pc = r['rip'] = pc+i.size
         if op=='ret':
-            assert r['rsp']==T
+            if not (r['rsp']==T):
+                raise AssertionError()
             break
         if 'nop' in op:
             continue
@@ -64,9 +68,11 @@ def project(code,state,out,image,seen):
         if op=='call':
             if a.type==3 and addr(a)==0x64df830:
                 status = i.address
-                assert r['rdi']=={0x51dcf63:0x64a36e8,0x51dcf72:0x64a37a8}[status]
+                if not (r['rdi']=={0x51dcf63:0x64a36e8,0x51dcf72:0x64a37a8}[status]):
+                    raise AssertionError()
                 break
-            assert get(a)==0x635de30
+            if not (get(a)==0x635de30):
+                raise AssertionError()
             effects.extend([r['rdi'],r['rsi'],r['rdx']])
             for k in 'rax rcx rdx rdi rsi r8 r9 r10 r11'.split():
                 r.pop(k,None)
@@ -81,7 +87,8 @@ def project(code,state,out,image,seen):
         elif op=='lea':
             put(a,addr(b))
         elif op in ('xor','xorps'):
-            assert a.reg==b.reg
+            if not (a.reg==b.reg):
+                raise AssertionError()
             put(a,0)
             if op=='xor':
                 z,carry=True,False
@@ -136,9 +143,11 @@ if __name__=='__main__':
     seen=set()
     expected=[project(code,*row,seen) for row in rows]
     got=[list(map(int,line.split())) for line in actual.splitlines()]
-    assert len(got)==len(rows)
+    if not (len(got)==len(rows)):
+        raise AssertionError()
     for j,(x,y) in enumerate(zip(expected,got)):
-        assert x==y,(j,x,y)
+        if not (x==y):
+            raise AssertionError((j,x,y))
     print('PASS',len(rows),Counter(hex(x[0]) for x in got),'visited',len(seen),'of',len(code),'missing',*[hex(x) for x in code if x not in seen])
     for site in (0x51dccca,0x51dccea,0x51dcdeb,0x51dcf4b,0x51dce79,0x51dce89,0x51dcbf2):
         raw=bytearray(target)
