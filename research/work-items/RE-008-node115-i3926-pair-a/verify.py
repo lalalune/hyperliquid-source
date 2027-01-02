@@ -66,7 +66,7 @@ def build(d, units):
     return {p.name: sha(p.read_bytes()) for p in sorted(d.iterdir()) if p.suffix != '.rmeta'}
 
 def functions(d):
-    return {t[-1]: (f, t[3], int(t[4], 16)) for f in d.glob('*.o')
+    return {t[-1]: (f, t[3], int(t[4], 16)) for f in sorted(d.glob('*.o'))
             for l in run('objdump', '-t', f).splitlines()
             if len(t := l.split()) >= 6 and t[2] == 'F' and int(t[0], 16) == 0}
 
