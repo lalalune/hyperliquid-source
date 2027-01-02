@@ -7,6 +7,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, 'research/work-items/RE-001-node115-foundation-json-time')
 from replay import census as c, digest, eh_frame_records, rebuild, unwind
@@ -56,7 +63,7 @@ def compare(t, target, frame, base):
         code, body = target.body(va), func[1]
         assert len(code) == len(body)
         rel = c.rows_for(func)
-        assert all(k in (2, 4, 9) for _, k, _, _ in func[2])
+        assert _strict_all(k in (2, 4, 9) for _, k, _, _ in func[2])
         extra = [(x, k, add) for x, k, _, add in func[2] if add != -4]
         assert extra == ([(0xc5, 2, 896)] if va == 0x3220210 else [])
         dest = bindings(code, va, rel)
