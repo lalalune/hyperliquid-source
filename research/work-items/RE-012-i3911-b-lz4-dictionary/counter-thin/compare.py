@@ -32,7 +32,7 @@ def build(units=1, extra=()):
                      '--extern=lz4_flex=liblz4_flex.rlib', '-Clto=thin',
                      '-Csave-temps', 'probe.rs'], cwd=tmp)
         matches = []
-        for path in Path(tmp).glob('probe.probe*.o'):
+        for path in sorted(Path(tmp).glob('probe.probe*.o')):
             obj = ELFFile(BytesIO(path.read_bytes()))
             if any(s.name.startswith('.text.') and '16count_same_bytes17h' in s.name
                    for s in obj.iter_sections()):
