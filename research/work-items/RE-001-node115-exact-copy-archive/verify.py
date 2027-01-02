@@ -42,7 +42,7 @@ def stale(registry, tables, bodies):
         records, index = tables(ref["path"]), ref["pointer"][1]
         source = row["source"]
         size = row["end"] - row["start"]
-        ok = index < len(records) and all(records[index][k] == row[k] for k in ("start", "end"))
+        ok = 0 <= index < len(records) and all(records[index][k] == row[k] for k in ("start", "end"))
         ok = ok and records[index]["source_body_sha256"] == source["body_sha256"]
         if ok and source["encoding"] == "binary":
             ok = sha(bodies(source["path"])[source["offset"]:source["offset"] + size]) == source["body_sha256"]
