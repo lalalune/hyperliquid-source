@@ -19,6 +19,8 @@ EXTERNAL = frozenset({'../../../tools/node115_tuple_threshold.py',
 
 def verify_manifest(folder=HERE, root=ROOT):
     folder, root = Path(folder), Path(root)
+    if folder.is_symlink():
+        raise ValueError('Packet folder is a symlink')
     if {p.name for p in folder.iterdir()} != LOCAL | {'MANIFEST.sha256'}:
         raise ValueError('Packet file whitelist mismatch')
     if any(p.is_symlink() or not p.is_file() for p in folder.iterdir()):
