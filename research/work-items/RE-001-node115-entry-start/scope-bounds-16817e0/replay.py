@@ -81,7 +81,7 @@ for a, end, fde, key, name, branch, retry, drop, panic in [
         controls(path[:73], window(0x43870c,73))
 
 libdir = Path(subprocess.check_output(["rustc","--print","target-libdir"],text=True).strip())
-archive, = libdir.glob("libcore-*.rlib")
+archive, = sorted(libdir.glob("libcore-*.rlib"))
 member, = [m for m in subprocess.check_output(["ar","t",archive],text=True).splitlines() if m.endswith(".o")]
 data = subprocess.check_output(["ar","p",archive,member])
 print(archive.name,sha256(archive.read_bytes()).hexdigest(),member,sha256(data).hexdigest())
