@@ -224,7 +224,8 @@ def parse_frames():
     rows = []
     for t in want:
         hit = [f for f in fdes if f[0] <= t < f[1]]
-        assert len(hit) == 1, f"no unique FDE for {t:#x}: {hit}"
+        if not (len(hit) == 1):
+            raise AssertionError(f"no unique FDE for {t:#x}: {hit}")
         rows.append(hit[0])
     return rows
 
@@ -270,7 +271,8 @@ def main():
         f.write("site\tlevel\n")
         for s in sorted(callers[HELPER]):
             lv = level_at_site(text, s)
-            assert lv is not None, f"no level for site {s:#x}"
+            if not (lv is not None):
+                raise AssertionError(f"no level for site {s:#x}")
             levels[lv] += 1
             f.write(f"{s:#x}\t{lv}\n")
     print("helper levels:", dict(sorted(levels.items())))
