@@ -10,6 +10,13 @@
 """
 import hashlib, json, sys
 from pathlib import Path
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import build  # noqa: E402
@@ -46,7 +53,7 @@ for group in by_len.values():
             tried += 1; fails += not compare(other[1], T, r["relocations"])["relocation_qualified"]
 assert fails == tried, (fails, tried)
 same = sum(a == b for r in doc["records"] for _, a, b in r["site_values"])
-assert all(a == b for r in doc["records"] for _, a, b in r["site_values"]), "rule (h): masked site resolves elsewhere"
+assert _strict_all(a == b for r in doc["records"] for _, a, b in r["site_values"]), "rule (h): masked site resolves elsewhere"
 sites = sum(len(r["site_values"]) for r in doc["records"])
 print("records", len(doc["records"]), "bytes", sum(r["bytes"] for r in doc["records"]),
       "raw_equal", sum(r["raw_equal"] for r in doc["records"]),
