@@ -42,6 +42,7 @@ def owner(im):
 
 def cleanup(im,secs,fde,b,name,lsda):
     section = '.gcc_except_table.'+name
+    require(section in b.data, 'missing LSDA section '+section)
     data = b.data[section]
     pc = fde['start']
     require(fde['lsda']==lsda and not list(b.operands(section)) and
