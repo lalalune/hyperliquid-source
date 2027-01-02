@@ -44,13 +44,13 @@ LABELS = {CHILD: "core::ptr::drop_in_place recursive snapshot child with boxed B
 
 
 def build(deps, allocator):
-    jem, = allocator.glob("libtikv_jemallocator-*.rlib")
-    blake, = deps.glob("libblake3-*.rlib")
+    jem, = sorted(allocator.glob("libtikv_jemallocator-*.rlib"))
+    blake, = sorted(deps.glob("libblake3-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as out:
         subprocess.run(BUILD.split()+["-L", f"dependency={deps}", "-L", f"dependency={allocator}",
                        "--extern", f"blake3={blake}", "--extern", f"tikv_jemallocator={jem}",
                        "probe.rs", "--out-dir", out], cwd=HERE, check=True)
-        return {p.name: p.read_bytes() for p in Path(out).glob("probe.probe.*.rcgu.o")}
+        return {p.name: p.read_bytes() for p in sorted(Path(out).glob("probe.probe.*.rcgu.o"))}
 
 
 def select(objects):
