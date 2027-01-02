@@ -28,6 +28,14 @@ sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress
 import fde_extents
 
+def _strict_object_pairs_269_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 FN_VA, FN_END = 0x57C4420, 0x57C461C
@@ -263,7 +271,7 @@ def analyze() -> dict:
     node = Elf(data)
     require(fde_end(data, FN_VA) == FN_END, "FDE extent changed")
     code = node.read(FN_VA, FN_END - FN_VA)
-    meta = json.loads((HERE / "ours.json").read_text())
+    meta = json.loads((HERE / "ours.json").read_text(), object_pairs_hook=_strict_object_pairs_269_0204)
     ours = (HERE / "ours.bin").read_bytes()
     require(sha(ours) == meta["fn"]["sha256"] and len(ours) == len(code), "ours.bin does not match ours.json or node size")
     relocs = meta["fn"]["relocations"]
