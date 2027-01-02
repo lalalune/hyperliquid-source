@@ -5,6 +5,15 @@ import importlib.util
 import json
 from pathlib import Path
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 TOOL = ROOT / 'tools/re015_spot_mark_callers_115.py'
@@ -27,7 +36,7 @@ def main():
         if hashlib.sha256((HERE / name).read_bytes()).hexdigest() != digest:
             raise SystemExit(f'manifest mismatch: {name}')
     actual = module.extract(module.TARGET.read_bytes())
-    if actual != json.loads((HERE / 'records.json').read_text()):
+    if actual != json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_270_0238):
         raise SystemExit('records differ from regenerated target evidence')
     print(f"verified direct_calls={len(actual['callers'])} prefix=81-a1-70-92")
 
