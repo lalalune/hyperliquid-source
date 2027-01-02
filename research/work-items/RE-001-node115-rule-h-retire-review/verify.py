@@ -32,6 +32,7 @@ failures = []
 
 
 def check(cond, text):
+    assert isinstance(cond, bool), 'check verdict is not a bool'
     print(('ok   ' if cond else 'FAIL ') + text)
     if not cond:
         failures.append(text)
