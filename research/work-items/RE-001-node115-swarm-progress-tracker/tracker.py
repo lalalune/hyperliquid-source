@@ -76,7 +76,7 @@ def main():
         f.write(f"{stamp}\t{head[:12]}\t_overall\t{accepted}\t{gate_total}\t{overall['compared_bytes']}\t{overall['raw_equal_bytes']}\t{overall['windows']}\t{overall['raw_equal_windows']}\n")
         for r in rows:
             f.write(f"{stamp}\t{head[:12]}\t{r['component']}\t{r['gates']}\t{r['gate_total']}\t{r['compared_bytes']}\t{r['raw_equal_bytes']}\t{r['windows']}\t{r['raw_equal_windows']}\n")
-    (PACKET / 'latest.json').write_text(json.dumps({'utc': now.isoformat(), 'head': head, 'target_sha256': TARGET, 'overall': overall, 'components': rows}, indent=1) + '\n')
+    (PACKET / 'latest.json').write_text(json.dumps({'utc': now.isoformat(), 'head': head, 'target_sha256': TARGET, 'overall': overall, 'components': rows}, indent=1, sort_keys=True) + '\n')
 
     # previous overall row (for the change column)
     prev = [l.split('\t') for l in hist.read_text().splitlines()[1:] if l.split('\t')[2] == '_overall']
