@@ -120,7 +120,7 @@ def reg64(name):
 def parse_main():
     """(addr, text) pairs for the instruction lines of main.txt."""
     lines = []
-    for line in (PACKET / "main.txt").read_text().splitlines():
+    for line in (PACKET / "main.txt").read_text(encoding="utf-8").splitlines():
         m = ADDR_RE.match(line)
         if m:
             lines.append((int(m.group(1), 16), line))
@@ -347,7 +347,7 @@ def derive_vararg_order():
         return None, "no mov (%rax),%r9 for the label vararg"
     # Assign conversions in format order: %f takes xmm0..xmm7 then
     # stack args; %d/%s takes r9 (label) then stack args.
-    fmt = json.loads((PACKET / "records.json").read_text())["formats"]["row"]["format"]
+    fmt = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))["formats"]["row"]["format"]
     stack_args = list(reversed(push_keys))
     si = 0
     order = []
@@ -417,14 +417,14 @@ def main():
     loads = load_segments(data)
 
     # 1. artifact digest
-    prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
+    prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text(encoding="utf-8"))
     want = next(f["sha256"] for f in prov["files"]
                 if f["path"] == "artifacts/node/115/hl-node")
     check("artifact digest", sha256_file(BIN) == want, want[:12])
 
     # 2. manifest
     manifest = {}
-    for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+    for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         digest, name = line.split(None, 1)
@@ -444,7 +444,7 @@ def main():
             ["objdump", "-d", "--start-address=%#x" % start,
              "--stop-address=%#x" % stop, "work/hl-node-115.bin"],
             cwd=str(ROOT), check=True, capture_output=True, text=True).stdout
-        if (PACKET / name).read_text() != out:
+        if (PACKET / name).read_text(encoding="utf-8") != out:
             regen_bad.append(name)
     check("excerpt regeneration", not regen_bad, str(regen_bad))
 
@@ -453,7 +453,7 @@ def main():
     for path in sorted(PACKET.glob("*.txt")):
         if path.name in ("frames.txt", "callers.tsv", "relocations.txt"):
             continue
-        for line in path.read_text().splitlines():
+        for line in path.read_text(encoding="utf-8").splitlines():
             m = INSTR_RE.match(line)
             if not m:
                 continue
@@ -472,7 +472,7 @@ def main():
     frames_out = subprocess.run(
         ["readelf", "--debug-dump=frames-interp", str(BIN)],
         check=True, capture_output=True, text=True).stdout
-    missing = [ln for ln in (PACKET / "frames.txt").read_text().splitlines()
+    missing = [ln for ln in (PACKET / "frames.txt").read_text(encoding="utf-8").splitlines()
                if ln.strip() and ln not in frames_out]
     check("FDE lines", not missing, str(missing))
 
@@ -495,13 +495,13 @@ def main():
             target, (" " + " ".join(
                 "0x%x%s" % (v, " (in .rela.dyn, addend field)" if r else "")
                 for v, r in stored[target])) if stored[target] else " none"))
-    tsv_ok = (PACKET / "callers.tsv").read_text().splitlines() == tsv_lines
-    rel_ok = (PACKET / "relocations.txt").read_text().splitlines() == rel_lines
+    tsv_ok = (PACKET / "callers.tsv").read_text(encoding="utf-8").splitlines() == tsv_lines
+    rel_ok = (PACKET / "relocations.txt").read_text(encoding="utf-8").splitlines() == rel_lines
     check("census reproduction", tsv_ok and rel_ok,
           "tsv=%s rel=%s" % (tsv_ok, rel_ok))
 
     # 7. records + spot check
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     rebuilt = rebuild_spot_check(records)
     spot = records["model_spot_check"]
     spot_ok = rebuilt == spot["expected"]
