@@ -7,6 +7,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, 'tools')
 sys.path.insert(0, 'research/work-items/RE-001-node115-foundation-json-time')
@@ -58,7 +65,7 @@ def sites(t):
         code = t.read(a, 108)
         offsets = [0x1a, 0x22, 0x3f, 0x60, 0x68]
         ends = {x+n for x, n, op, _ in instructions(a) if op in ('call', 'jmp')}
-        assert all(a+o+4 in ends for o in offsets)
+        assert _strict_all(a+o+4 in ends for o in offsets)
         dests = [a+o+4+struct.unpack_from('<i', code, o)[0] for o in offsets]
         assert dests == [0x39337c0, 0x458bc60, FREE, FREE, END]
         print('map cleanup', hex(a), digest(code), list(map(hex, dests)))
