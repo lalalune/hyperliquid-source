@@ -45,6 +45,8 @@ def camel(raw: str) -> str:
 
 
 def encode_type(spec: dict) -> str:
+    if len(spec['keys']) != len(spec['types']):
+        raise ValueError('keys/types length mismatch for %s' % spec.get('name'))
     fields = ['string hyperliquidChain'] + [f'{t} {camel(k)}' for k, t in zip(spec['keys'], spec['types'])]
     return f"HyperliquidTransaction:{spec['name']}({','.join(fields)})"
 
