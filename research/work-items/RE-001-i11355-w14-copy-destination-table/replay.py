@@ -28,7 +28,8 @@ DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 REV = '55710c1d70090f32f07ae1040f0c28e1297a34e4'
 BIN = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
 sha = lambda b: hashlib.sha256(b).hexdigest()
-assert sha(BIN) == DIGEST
+if not (sha(BIN) == DIGEST):
+    raise AssertionError()
 SECS = sections(BIN)
 TEXT = next(s for s in SECS if s['name'] == '.text')
 _, FDES = eh_frame_records(BIN, SECS)
@@ -47,7 +48,8 @@ def git_json(path):
 
 def body(start, end):
     offset = TEXT['offset'] + start - TEXT['address']
-    assert TEXT['address'] <= start < end <= TEXT['address'] + TEXT['size']
+    if not (TEXT['address'] <= start < end <= TEXT['address'] + TEXT['size']):
+        raise AssertionError()
     return BIN[offset:offset + end-start]
 
 
@@ -217,18 +219,22 @@ def source_check(r, cb, sb, decoded):
 
 def audit():
     selection = json.loads((HERE/'selection.json').read_text())
-    assert selection['registry_revision'] == REV and selection['target_sha256'] == DIGEST
+    if not (selection['registry_revision'] == REV and selection['target_sha256'] == DIGEST):
+        raise AssertionError()
     windows = {r['id']: r for r in registry()}
     records = []
     controls = collections.Counter()
     for item in selection['pairs']:
         s, e, b = item['copy'], item['end'], item['source_start']
         r = windows[item['source_id']]
-        assert r['start'] == b and r['end']-b == e-s and FDE[s] == e and FDE[b] == r['end']
+        if not (r['start'] == b and r['end']-b == e-s and FDE[s] == e and FDE[b] == r['end']):
+            raise AssertionError()
         cb, sb = body(s, e), body(b, r['end'])
         cd, sd = decode(s,e), decode(b,r['end'])
-        assert cd and sd
-        assert decode(s,e,full=True) == cd and decode(b,r['end'],full=True) == sd, 'full decoder disagrees'
+        if not (cd and sd):
+            raise AssertionError()
+        if not (decode(s,e,full=True) == cd and decode(b,r['end'],full=True) == sd):
+            raise AssertionError('full decoder disagrees')
         controls['full_detail_decoder_agreement'] += 2
         sites, ok = destinations(s,b,e-s,cd[1],sd[1])
         reasons = [] if ok else ['different-decoded-destination']
@@ -249,14 +255,17 @@ def audit():
         if k is not None:
             bad = bytearray(cb); bad[k] ^= 0xff
             d = decode(s,e,bytes(bad))
-            assert d is None or d[0] != cd[0]
+            if not (d is None or d[0] != cd[0]):
+                raise AssertionError()
             controls['opcode_corruption_rejected'] += 1
         if not reasons and any(edge[1] == 4 for edge in cd[1]):
             edge = next(edge for edge in cd[1] if edge[1] == 4)
             changed = bytearray(cb); changed[edge[0]] ^= 1
             mutated = decode(s,e,bytes(changed))
-            assert mutated and mutated[0] == cd[0], 'control must survive masking'
-            assert not destinations(s,b,e-s,mutated[1],sd[1])[1]
+            if not (mutated and mutated[0] == cd[0]):
+                raise AssertionError('control must survive masking')
+            if not (not destinations(s,b,e-s,mutated[1],sd[1])[1]):
+                raise AssertionError()
             controls['masked_displacement_corruption_rejected'] += 1
     accepted = [r for r in records if r['decision'] == 'accept']
     summary = dict(target_sha256=DIGEST, registry_revision=REV, pairs=len(records),
@@ -282,9 +291,11 @@ def main():
         discover()
     if not args.record:
         versions = json.loads((HERE/'tools.json').read_text())
-        assert capstone.__version__ == versions['capstone'], 'decoder version drift'
+        if not (capstone.__version__ == versions['capstone']):
+            raise AssertionError('decoder version drift')
         for filename in ('elf_index', 'fde_extents', 'byte_progress'):
-            assert sha((ROOT/'tools'/str(filename+'.py')).read_bytes()) == versions[filename+'_sha256'], 'parser/comparator drift'
+            if not (sha((ROOT/'tools'/str(filename+'.py')).read_bytes()) == versions[filename+'_sha256']):
+                raise AssertionError('parser/comparator drift')
     result = audit()
     index = ['copy\tsource_window\toriginal\tcomponent\tdependency\tdecision\tdecoded_sites\tdiffering_sites\trelocation_rows\treasons']
     for row in result['pairs']:
@@ -306,9 +317,12 @@ def main():
         (HERE/'tools.json').write_text(json.dumps(versions, indent=2)+'\n')
     else:
         expected = [json.loads(l) for l in gzip.decompress(bytes.fromhex((HERE/'pairs.jsonl.gz.hex').read_text())).splitlines()]
-        assert (HERE/'pairs.tsv').read_text() == index_text, 'TSV index drift'
-        assert result['pairs'] == expected, 'pair table drift'
-        assert result['summary'] == json.loads((HERE/'measurements.json').read_text()), 'summary drift'
+        if not ((HERE/'pairs.tsv').read_text() == index_text):
+            raise AssertionError('TSV index drift')
+        if not (result['pairs'] == expected):
+            raise AssertionError('pair table drift')
+        if not (result['summary'] == json.loads((HERE/'measurements.json').read_text())):
+            raise AssertionError('summary drift')
     print(json.dumps(result['summary'], indent=2))
 
 if __name__ == '__main__':
