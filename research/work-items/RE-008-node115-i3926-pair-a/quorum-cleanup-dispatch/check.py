@@ -50,7 +50,7 @@ caller = bind(obj, row['section'], base, [
     collect, ('share_has_quorum', 0x2738a80), drain,
     drop, drop, ('_Unwind_Resume', 0x63f0a50), ('panic_in_cleanup', 0x64df4c0)])
 assert rela[2][2] == rela[5][2] and rela[6][2] == rela[7][2]
-objects = [ELFFile(p.open('rb')) for p in (w/'a').glob('*.o')]
+objects = [ELFFile(p.open('rb')) for p in sorted((w/'a').glob('*.o'))]
 (owner, sym), = [(o, s) for o in objects for s in o.get_section_by_name('.symtab').iter_symbols()
                  if s.name == rela[6][2] and s['st_size']]
 sec = owner.get_section(sym['st_shndx']).name
