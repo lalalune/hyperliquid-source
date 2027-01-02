@@ -45,7 +45,7 @@ def variant(out, name):
 
 def main():
     out = Path(sys.argv[1]).resolve()
-    if out.exists() and any(out.iterdir()):
+    if out.exists() and any(sorted(out.iterdir())):
         raise SystemExit(f'{out} must be new or empty')
     image = rebuild.Image((ROOT / 'artifacts/node/115/hl-node').read_bytes())
     for name in ('onename',):
