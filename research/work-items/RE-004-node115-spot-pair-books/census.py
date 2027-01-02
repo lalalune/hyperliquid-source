@@ -35,7 +35,7 @@ SLOTS = {
 
 def objects(path):
     result = {}
-    for p in path.glob('books.books*.rcgu.o'):
+    for p in sorted(path.glob('books.books*.rcgu.o')):
         elf = ELFFile(io.BytesIO(p.read_bytes()))
         for sym in elf.get_section_by_name('.symtab').iter_symbols():
             if sym['st_info']['type'] != 'STT_FUNC' or not sym['st_size']:
