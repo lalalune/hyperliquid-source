@@ -10,6 +10,14 @@ from pathlib import Path
 import capstone
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_269_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 assert __debug__, "run without -O"
 packet = Path(__file__).resolve().parent
 node = Path('artifacts/node/115/hl-node')
@@ -178,7 +186,7 @@ for opt, reject in [('0', False), ('3', False), ('3', True)]:
         result = sp.check_output([exe], input=stdin)
     actual = []
     for line in result.splitlines():
-        row = json.loads(line)
+        row = json.loads(line, object_pairs_hook=_strict_object_pairs_269_0204)
         actual.append(tuple(row[k] for k in ('entryPx', 'liquidationPx', 'returnOnEquity')))
     if reject:
         lost = [sum(a[k] != b[k] for a, b in zip(actual, correct, strict=True)) for k in range(3)]
