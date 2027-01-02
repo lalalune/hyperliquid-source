@@ -79,7 +79,8 @@ def main():
     new = [window(image, records, *w) for w in WINDOWS]
     for w in keep:
         for n in new:
-            assert not (w["start"] < n["end"] and n["start"] < w["end"]), w["id"]
+            if not (not (w["start"] < n["end"] and n["start"] < w["end"])):
+                raise AssertionError(w["id"])
     shard["windows"] = keep + new
     shard_path.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
     index_path = ROOT / "research/byte-windows.json"
