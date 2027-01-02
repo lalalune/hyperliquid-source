@@ -61,7 +61,8 @@ def build(units=16, write=True):
         recs.append({"symbol": nm, "layout": layout_of(nm), "offset": len(blob), "length": len(body),
                      "body_sha256": hashlib.sha256(body).hexdigest(), "relocations": rels})
         blob += body
-    assert sorted(r["layout"] for r in recs) == sorted(LAYOUTS), recs
+    if not (sorted(r["layout"] for r in recs) == sorted(LAYOUTS)):
+        raise AssertionError(recs)
     (HERE / "bodies.bin").write_bytes(blob)
     rustc = subprocess.run(["rustc", "+1.95.0", "-V"], capture_output=True, text=True).stdout.strip()
     meta = {"rustc": rustc, "recipe": "cargo rustc --release --locked (thin LTO, overflow-checks, opt-level 3), -C codegen-units=16, "
@@ -105,7 +106,8 @@ def destination(img, va, r, fde_starts):
 
 def match(register):
     B = Path(ELF).read_bytes()
-    assert hashlib.sha256(B).hexdigest() == SHA
+    if not (hashlib.sha256(B).hexdigest() == SHA):
+        raise AssertionError()
     img = base.Image(B)
     reg = json.loads(Path("research/byte-windows.json").read_text())
     node = [w for w in load_registry(".")["windows"] if w["target"] == "node115" and not w["id"].startswith(PREFIX)]
@@ -135,9 +137,11 @@ def match(register):
             dests = [destination(img, s, r, fde_starts) for r in b["relocations"]]
             fx = {d["role"]: d["va"] for d in dests if d["role"] in FIXED}
             binding = binding or {}
-            assert all(binding.get(k, v) == v for k, v in fx.items()), (hex(s), fx, binding)
+            if not (all(binding.get(k, v) == v for k, v in fx.items())):
+                raise AssertionError((hex(s), fx, binding))
             binding.update(fx)
-            assert all(d.get("fde_start", True) for d in dests), hex(s)
+            if not (all(d.get("fde_start", True) for d in dests)):
+                raise AssertionError(hex(s))
             for d in dests:
                 if d["role"] in ("fold", "vec_drop", "into_iter_drop"):
                     d["registered_window_at_destination"] = at.get(int(d["va"], 16))
