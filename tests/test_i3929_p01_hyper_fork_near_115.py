@@ -38,7 +38,7 @@ class HyperForkNear(unittest.TestCase):
         self.assertTrue(all(r["start"] in self.m.ONLY for r in self.doc["records"]))
 
     def test_registered(self):
-        registry = [ROOT / "research/byte-windows.json", *(ROOT / "research/byte-windows").glob("*.json")]
+        registry = [ROOT / "research/byte-windows.json", *sorted((ROOT / "research/byte-windows").glob("*.json"))]
         windows = {w["id"]: w for p in registry for w in json.loads(p.read_text()).get("windows", [])}
         for r in self.doc["records"]:
             w = windows[r["id"]]
