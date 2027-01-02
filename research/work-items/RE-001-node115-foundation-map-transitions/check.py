@@ -64,11 +64,13 @@ def main():
     if not __debug__ or sys.argv[1:] not in ([], ["--register"]):
         raise SystemExit("check.py [--register] requires assertions")
     target = arc.Image(arc.prior.target_data())
-    assert arc.digest(target.data) == arc.SHA
+    if not (arc.digest(target.data) == arc.SHA):
+        raise AssertionError()
     print("node115", arc.SHA, "pyelftools", arc.elftools.__version__, "capstone", arc.capstone.__version__)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
     src, repeat, control = map(arc.Build, ("first", "repeat", "control"))
-    assert src.data == repeat.data
+    if not (src.data == repeat.data):
+        raise AssertionError()
     print("two equal builds", arc.digest(src.data), "control", arc.digest(control.data))
     seen = {}
     binary, ev = HERE / "bodies.bin", HERE / "windows.json"
@@ -76,16 +78,20 @@ def main():
     md = arc.capstone.Cs(arc.capstone.CS_ARCH_X86, arc.capstone.CS_MODE_64)
     for va, (parent, call, size, kind, label) in CASES.items():
         ins = list(md.disasm(target.body(parent)[:call-parent+5], parent))[-1]
-        assert ins.address == call and ins.bytes[0] == 0xe8
-        assert arc.destination(ins.bytes, call, 1) == va
+        if not (ins.address == call and ins.bytes[0] == 0xe8):
+            raise AssertionError()
+        if not (arc.destination(ins.bytes, call, 1) == va):
+            raise AssertionError()
         print("caller", hex(parent), hex(call), target.read(call-20, 25).hex())
         pc = seen[va] = locate(src, kind, size)
         if va != DEMOTE:
             old = locate(control, kind, size-1)
             shift = 348 if va == PROMOTE else 372
             rel, symbol, _, add = control.fields[old+shift]
-            assert (rel, add) == (4, -4) and "driftsort_main" in symbol
-            assert control.body(old)[shift-1] == 0xe8
+            if not ((rel, add) == (4, -4) and "driftsort_main" in symbol):
+                raise AssertionError()
+            if not (control.body(old)[shift-1] == 0xe8):
+                raise AssertionError()
             print("local sort control", size-1, shift, symbol, arc.digest(control.body(old)))
         a, rec = index.scan(src, target, va, seen)
         rec.update(caller=parent, call=call, symbol=src.functions[pc][0])
@@ -100,7 +106,8 @@ def main():
                          evidence=str(ev), relocations=dict(path=str(ev), pointer=["windows", len(rows), "relocations"])))
         bodies.extend(a)
         records.append(rec)
-    assert len(set(seen.values())) == len(seen)
+    if not (len(set(seen.values())) == len(seen)):
+        raise AssertionError()
     helpers(src, target, seen)
     registry = arc.load()
     valid = [w for w in registry["windows"] if w["target"] == "node115"]
@@ -109,14 +116,18 @@ def main():
     overlaps = [w for w in valid if any(w["start"] < r["end"] and w["end"] > r["start"] for r in rows)]
     pins = {str(k): arc.digest(v) for k, v in files.items()}
     if "--register" in sys.argv:
-        assert all(w in rows for w in overlaps), [w["id"] for w in overlaps]
+        if not (all(w in rows for w in overlaps)):
+            raise AssertionError([w["id"] for w in overlaps])
         for path, data in files.items():
             path.write_bytes(data)
         arc.upsert_windows(rows, shard=arc.SHARD, evidence=pins)
     else:
-        assert sorted(overlaps, key=lambda w: w["id"]) == sorted(rows, key=lambda w: w["id"])
-        assert all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
+        if not (sorted(overlaps, key=lambda w: w["id"]) == sorted(rows, key=lambda w: w["id"])):
+            raise AssertionError()
+        if not (all(path.read_bytes() == data for path, data in files.items())):
+            raise AssertionError()
+        if not (all(registry["evidence_sha256"][k] == v for k, v in pins.items())):
+            raise AssertionError()
     print("three FDEs", len(bodies), "raw", sum(r["raw_equal_bytes"] for r in records),
           "outside", sum(r["unmasked_equal_bytes"] for r in records))
 
