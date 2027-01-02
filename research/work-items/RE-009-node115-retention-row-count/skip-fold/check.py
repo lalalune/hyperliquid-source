@@ -17,7 +17,7 @@ require(im.relative()[slot] == 0x635de30, "allocator slot")
 
 def extract(folder):
     funcs = {}
-    for filename in folder.glob("probe.probe.*.o"):
+    for filename in sorted(folder.glob("probe.probe.*.o")):
         obj = Object(filename.read_bytes())
         for sec, (name, body, _) in obj.functions.items():
             edges = [(off, kind, add, ref[0].removeprefix(".text.")) for off, kind, add, ref in obj.edges(sec)]
