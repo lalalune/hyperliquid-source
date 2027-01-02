@@ -15,10 +15,10 @@ NODE = ROOT / "artifacts/node/115/hl-node"
 class RouterLookupPoll115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.doc = json.loads((PACKET / "records.json").read_text())
+        cls.doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
 
     def test_manifest_and_windows(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, path = line.split()
             self.assertEqual(hashlib.sha256((PACKET / path).read_bytes()).hexdigest(), digest, path)
         self.assertEqual(self.doc["target_sha256"],
@@ -31,7 +31,7 @@ class RouterLookupPoll115(unittest.TestCase):
             0x2DF9330: (75, 59, 4),
         }
         self.assertEqual(len(bodies), 4113)
-        win, = json.loads(SHARD.read_text())["windows"]
+        win, = json.loads(SHARD.read_text(encoding='utf-8'))["windows"]
         pkt_ev = (PACKET / "records.json").relative_to(ROOT).as_posix()
         orig = win
         while orig["evidence"] != pkt_ev and "prior_candidate" in orig:
@@ -71,7 +71,7 @@ class RouterLookupPoll115(unittest.TestCase):
     def test_target_comparison_and_controls(self):
         result = subprocess.run([sys.executable, "-B", str(PACKET / "compare.py")],
                                 cwd=ROOT, check=True, text=True, capture_output=True)
-        self.assertIn(result.stdout, (PACKET / "offline.log").read_text())
+        self.assertIn(result.stdout, (PACKET / "offline.log").read_text(encoding='utf-8'))
         self.assertIn("Rejected 4113 single-bit changes", result.stdout)
 
 
