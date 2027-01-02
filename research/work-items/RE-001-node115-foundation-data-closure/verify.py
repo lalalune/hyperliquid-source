@@ -48,17 +48,17 @@ def main():
     secs = sorted((a, a + s, n) for n, (a, o, s) in sec.items() if s)
     text_a, text_o, _ = sec[".text"]
 
-    reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+    reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
     code = []
     for p in ["research/byte-windows.json"] + reg["shards"]:
-        for w in json.loads((ROOT / p).read_text()).get("windows", []):
+        for w in json.loads((ROOT / p).read_text(encoding="utf-8")).get("windows", []):
             if w.get("target") == "node115":
                 code.append(w)
     code_ix = intervals([(w["start"], w["end"], w["id"]) for w in code])
-    dreg = json.loads((ROOT / "research/data-windows.json").read_text())
+    dreg = json.loads((ROOT / "research/data-windows.json").read_text(encoding="utf-8"))
     data = list(dreg.get("data_windows", []))
     for p in dreg.get("shards", []):
-        data.extend(json.loads((ROOT / p).read_text()).get("data_windows", []))
+        data.extend(json.loads((ROOT / p).read_text(encoding="utf-8")).get("data_windows", []))
     data = [d for d in data if d.get("target", "node115") == "node115"]
     data_ix = intervals([(d["address"], d["address"] + d["size"],
                           d["id"] + "|" + d.get("component", "") + ("/" + d["dependency"] if d.get("dependency") else ""))
@@ -139,7 +139,7 @@ def main():
                "distinct_rip_relative_targets": len(rows),
                "by_section_and_status": {"%s %s" % k: v for k, v in sorted(by.items())},
                "open_by_kind": {"%s %s" % k: v for k, v in sorted(open_kind.items())}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(summary))
 
 
