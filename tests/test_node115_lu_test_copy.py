@@ -14,20 +14,20 @@ class PacketCopyTests(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp(prefix="lu-test-copy-root-"))
         self.addCleanup(shutil.rmtree, self.root, True)
         (self.root / "tools").mkdir()
-        (self.root / "tools" / "verifier.py").write_text("VERIFIER\n")
+        (self.root / "tools" / "verifier.py").write_text("VERIFIER\n", encoding='utf-8')
         packet = self.root / "research" / "packet"
         packet.mkdir(parents=True)
-        (packet / "records.json").write_text("{}")
+        (packet / "records.json").write_text("{}", encoding='utf-8')
         image = self.root / "artifacts" / "node" / "115"
         image.mkdir(parents=True)
-        (image / "hl-node").write_text("node")
+        (image / "hl-node").write_text("node", encoding='utf-8')
 
     def test_normal_copy_still_isolates(self):
         base = subject.packet_copy(
             self.root, "research/packet", "tools/verifier.py", "ok-1")
         self.addCleanup(shutil.rmtree, base, True)
         self.assertEqual(
-            (base / "tools" / "verifier.py").read_text(), "VERIFIER\n")
+            (base / "tools" / "verifier.py").read_text(encoding='utf-8'), "VERIFIER\n")
         self.assertTrue((base / "research" / "packet" / "records.json").exists())
         self.assertTrue((base / "artifacts" / "node" / "115" / "hl-node").exists())
 
@@ -35,19 +35,19 @@ class PacketCopyTests(unittest.TestCase):
         # _relative_path accepts a top-level verifier (its parent
         # is the fresh base) and a deeply nested one; the bare
         # parent.mkdir() crashed on both spellings.
-        (self.root / "verifier.py").write_text("TOP\n")
+        (self.root / "verifier.py").write_text("TOP\n", encoding='utf-8')
         deep = self.root / "a" / "b"
         deep.mkdir(parents=True)
-        (deep / "verifier.py").write_text("DEEP\n")
+        (deep / "verifier.py").write_text("DEEP\n", encoding='utf-8')
         base = subject.packet_copy(
             self.root, "research/packet", "verifier.py", "top")
         self.addCleanup(shutil.rmtree, base, True)
-        self.assertEqual((base / "verifier.py").read_text(), "TOP\n")
+        self.assertEqual((base / "verifier.py").read_text(encoding='utf-8'), "TOP\n")
         base = subject.packet_copy(
             self.root, "research/packet", "a/b/verifier.py", "deep")
         self.addCleanup(shutil.rmtree, base, True)
         self.assertEqual(
-            (base / "a" / "b" / "verifier.py").read_text(), "DEEP\n")
+            (base / "a" / "b" / "verifier.py").read_text(encoding='utf-8'), "DEEP\n")
 
     def test_escaping_and_non_exact_spellings_reject(self):
         # Absolute / ".." rel paths discard or walk out of the
@@ -97,7 +97,7 @@ class RelativeRootPacketCopyTests(PacketCopyTests):
         import os
         sibling = self.root / "research" / "other"
         sibling.mkdir(parents=True)
-        (sibling / "records.json").write_text('{"sibling": 1}')
+        (sibling / "records.json").write_text('{"sibling": 1}', encoding='utf-8')
         cwd = os.getcwd()
         os.chdir(self.root.parent)
         try:
@@ -109,7 +109,7 @@ class RelativeRootPacketCopyTests(PacketCopyTests):
         self.addCleanup(shutil.rmtree, base, True)
         overlay = base / "research" / "other" / "records.json"
         self.assertTrue(overlay.exists())
-        self.assertEqual(overlay.read_text(), '{"sibling": 1}')
+        self.assertEqual(overlay.read_text(encoding='utf-8'), '{"sibling": 1}')
 
 
 if __name__ == "__main__":
