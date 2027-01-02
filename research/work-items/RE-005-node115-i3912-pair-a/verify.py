@@ -34,6 +34,8 @@ def at(va, size, name=".text"):
 
 
 def part(blob, s):
+    if isinstance(s["offset"], bool) or isinstance(s["size"], bool) or s["offset"] < 0 or s["size"] <= 0 or s["offset"] + s["size"] > len(blob):
+        raise ValueError("section out of blob: %r" % (s,))
     return blob[s["offset"]:s["offset"] + s["size"]]
 
 
