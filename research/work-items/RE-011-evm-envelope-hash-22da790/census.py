@@ -41,7 +41,7 @@ def build(work):
     sp.run(["cargo","+1.95.0","rustc","--release","--offline","--locked","--bin","alloy_codecs",
             "--manifest-path",h/"Cargo.toml","--target-dir",out,"-j5","--","-Csave-temps",
             "-Ccodegen-units=1"], check=True)
-    obj, = (out/"release/deps").glob("alloy_codecs-*.alloy_codecs.*rcgu.o")
+    obj, = sorted((out/"release/deps").glob("alloy_codecs-*.alloy_codecs.*rcgu.o"))
     return obj.read_bytes()
 
 
