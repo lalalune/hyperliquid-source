@@ -43,6 +43,7 @@ def inputs(directory, crate="demote", pattern="demote.demote.*rcgu.o", extra=0):
 
 def insertion_data(image, owner, sec, value, dest):
     if sec.startswith(".rodata"):
+        require(0 <= value <= len(owner.data[sec]), "bounds offset")
         literal = owner.data[sec][value:]
         require(literal == b"Out of bounds access" == bucket["read_at"](image, dest, 20), "bounds message")
         return dict(literal=literal.decode())
