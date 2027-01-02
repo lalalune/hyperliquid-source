@@ -8,6 +8,13 @@ import subprocess as sp
 import sys
 import tempfile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 here = Path(__file__).parent
 base = runpy.run_path(str(here.parent/"ranked-bridge/replay.py"))
 m = base["m"]
@@ -80,7 +87,7 @@ assert len(b)==len(before[1])==382
 assert [(x["offset"],x["kind"],x["addend"],x["width"]) for x in r]==[
     (137,4,-4,4),(181,4,-4,4),(227,4,-4,4),(370,9,-4,4),(378,4,-4,4)]
 roles=["6lookup","4rank","8grow_one","_rjem_sdallocx","_Unwind_Resume"]
-assert all(role in x["symbol"] for role,x in zip(roles,r))
+assert _strict_all(role in x["symbol"] for role,x in zip(roles,r))
 decoder=m["decoder"]
 decoder.detail=True
 
