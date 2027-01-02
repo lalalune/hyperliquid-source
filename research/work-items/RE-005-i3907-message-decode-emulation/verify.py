@@ -110,6 +110,8 @@ SENDER = b"\x31" * 20
 
 
 def key(k):
+    if not 0 <= k <= 0xFFFF:
+        raise ValueError('kid out of u16 range: %r' % (k,))
     return bytes([0x42] * 18 + [k >> 8, k & 0xFF])
 
 
