@@ -30,7 +30,7 @@ class MultiSigPayload20f00b0Test(unittest.TestCase):
     def test_manifest_complete_and_clean(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file())
-        rows = [line.split("  ", 1) for line in manifest.read_text().splitlines() if line.strip()]
+        rows = [line.split("  ", 1) for line in manifest.read_text(encoding='utf-8').splitlines() if line.strip()]
         listed = {rel for _, rel in rows}
         actual = {
             str(p.relative_to(PACKET))
@@ -48,8 +48,8 @@ class MultiSigPayload20f00b0Test(unittest.TestCase):
             PACKET / "harness/src/main.rs",
             PACKET / "harness/u/src/lib.rs",
         ):
-            self.assertTrue(root_rs.read_text().startswith("#![forbid(unsafe_code)]"), str(root_rs))
-        lock_text = (PACKET / "harness/Cargo.lock").read_text()
+            self.assertTrue(root_rs.read_text(encoding='utf-8').startswith("#![forbid(unsafe_code)]"), str(root_rs))
+        lock_text = (PACKET / "harness/Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("registry+", lock_text, "Cargo.lock must remain 100% offline/vendored")
         for text_file in (
             PACKET / "README.md",
@@ -61,7 +61,7 @@ class MultiSigPayload20f00b0Test(unittest.TestCase):
             PACKET / "harness/jem/Cargo.toml",
             SHARD,
         ):
-            content = text_file.read_text()
+            content = text_file.read_text(encoding='utf-8')
             self.assertNotIn("/Users/", content, f"absolute user path leaked in {text_file.name}")
 
     def test_cross_checkout_comparison(self) -> None:
@@ -102,10 +102,10 @@ class MultiSigPayload20f00b0Test(unittest.TestCase):
         self.assertNotEqual(resolve(other), expected)
 
     def test_registry_shard_and_gates(self) -> None:
-        reg = json.loads(REGISTRY.read_text())
+        reg = json.loads(REGISTRY.read_text(encoding='utf-8'))
         shard_rel = "research/byte-windows/re-010-multisig-payload-20f00b0-115.json"
         self.assertIn(shard_rel, reg["shards"])
-        shard = json.loads(SHARD.read_text())
+        shard = json.loads(SHARD.read_text(encoding='utf-8'))
         self.assertEqual(shard["schema_version"], 1)
         self.assertEqual(len(shard["windows"]), 1)
         win = shard["windows"][0]
@@ -126,7 +126,7 @@ class MultiSigPayload20f00b0Test(unittest.TestCase):
         ):
             self.assertEqual(pinned.get(rel), sha256_file(ROOT / rel), rel)
 
-        progress = json.loads(PROGRESS.read_text())["components"]["action-wire"]
+        progress = json.loads(PROGRESS.read_text(encoding='utf-8'))["components"]["action-wire"]
         self.assertFalse(progress["gates"]["identity"], "action-wire.gates.identity must remain false")
 
     @unittest.skipUnless(TARGET.is_file() and TARGET.stat().st_size > 1 << 20, "node #115 binary not present")
@@ -147,7 +147,7 @@ class MultiSigPayload20f00b0Test(unittest.TestCase):
         self.assertIn("control rejected: historical 70-byte open-reader candidate", proc.stdout)
         self.assertGreaterEqual(proc.stdout.count("control rejected:"), 22)
 
-        win = json.loads(SHARD.read_text())["windows"][0]
+        win = json.loads(SHARD.read_text(encoding='utf-8'))["windows"][0]
         target = uc.Image(TARGET.read_bytes(), uc.TARGET_NAMES)
         self.assertTrue(ur.validate_unwind_record(win["unwind"], win["start"], target))
 
