@@ -47,6 +47,8 @@ def relative_addend(blob,slot):
         h=shoff+i*shentsize; kind,=struct.unpack_from("<I",blob,h+4)
         if kind!=4: continue  # SHT_RELA
         off,size,_,_,_,ent=struct.unpack_from("<QQIIQQ",blob,h+0x18)
+        if ent <= 0:
+            raise ValueError('rela entry size must be positive')
         for e in range(off,off+size,ent):
             r_off,info,add=struct.unpack_from("<QQq",blob,e)
             if r_off==slot and info&0xffffffff==8: return add
