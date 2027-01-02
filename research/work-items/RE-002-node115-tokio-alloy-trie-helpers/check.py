@@ -48,7 +48,7 @@ def alternate():
 
 
 def units(folder):
-    rows = vt.objects(folder.glob("*.o"), lambda x: 1 if x.startswith("_") else None)
+    rows = vt.objects(sorted(folder.glob("*.o")), lambda x: 1 if x.startswith("_") else None)
     result = {}
     for key, (token, size) in TOKENS.items():
         unit, = [(m, code) for m, code in rows if token in m["symbol"] and len(code) == size]
@@ -110,7 +110,7 @@ def resolve(t, folder, probes, hits, rows):
     known, slots, imports, resume = infer.bindings(t)
     # The 497-byte object spells its jemalloc call without the ABI probe prefix.
     known["_rjem_sdallocx"] = known["_rjem_je_sdallocx"]
-    files = [ELFFile(io.BytesIO(p.read_bytes())) for p in folder.glob("*.o")]
+    files = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(folder.glob("*.o"))]
     names = [f["symbol"] for f in probes["wrapper"][0]["relocations"] if f["kind"] == 2]
     token, = names
     (elf, sym), = [(e, x) for e in files
