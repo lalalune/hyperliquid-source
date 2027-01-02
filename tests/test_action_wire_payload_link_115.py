@@ -12,8 +12,8 @@ class PayloadLink(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = P["model"].load_image(expected=P["SHA"])
-        cls.object = json.loads((PACKET / "object.json").read_text())
-        cls.rust = bytes.fromhex((P["PRIOR"] / "rebuilt.hex").read_text())[:8648]
+        cls.object = json.loads((PACKET / "object.json").read_text(encoding='utf-8'))
+        cls.rust = bytes.fromhex((P["PRIOR"] / "rebuilt.hex").read_text(encoding='utf-8'))[:8648]
         cls.code, cls.cells, cls.report = P["check"](cls.image, cls.object)
 
     def test_holdout_and_archives(self):
