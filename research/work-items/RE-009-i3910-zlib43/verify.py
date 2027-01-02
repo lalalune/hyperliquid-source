@@ -314,7 +314,7 @@ def native(mode,fixtures):
 
 
 def main():
-    parser=argparse.ArgumentParser()
+    parser=argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--objects',type=Path,help='also require a fresh native.sh output directory')
     parser.add_argument('--export',type=Path)
     args=parser.parse_args()
