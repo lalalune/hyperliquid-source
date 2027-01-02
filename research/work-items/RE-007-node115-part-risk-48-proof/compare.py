@@ -43,7 +43,7 @@ def compile_readers(out):
     run(*rust, *readers.THIN_LOCAL_FLAGS, *deps, *opaque, SRC / "main.rs")
     run(*rust, *deps, *shared, *opaque, "--extern", "boundaries=libboundaries.rlib",
         HERE / "check.rs")
-    return readers.all_functions(p.read_bytes() for p in out.glob("recon.recon.*.rcgu.o"))
+    return readers.all_functions(p.read_bytes() for p in sorted(out.glob("recon.recon.*.rcgu.o")))
 
 
 def decode(target, start):
