@@ -9,7 +9,7 @@ import sys
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
-parser = argparse.ArgumentParser(description=__doc__)
+parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
 parser.add_argument('--root', type=Path, default=HERE.parents[2])
 parser.add_argument('--objects', type=Path, help='fresh build.sh directory')
 parser.add_argument('--record', action='store_true', help='write fresh results, requires --objects')
