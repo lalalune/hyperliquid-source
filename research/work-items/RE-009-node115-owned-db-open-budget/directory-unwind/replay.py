@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory() as t:
     exe = tmp/'probe'
     if before:
         base = '3453be2c6868b409420a498191b2f28b48ab9f51'
-        for f in src.glob('*.rs'):
+        for f in sorted(src.glob('*.rs')):
             (tmp/f.name).write_bytes(sp.check_output(['git','show',f'{base}:{f}']))
         src = tmp
     print('family.rs', r['sha']((src/'family.rs').read_bytes()))
