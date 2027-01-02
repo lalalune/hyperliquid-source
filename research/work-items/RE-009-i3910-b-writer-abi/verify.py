@@ -79,7 +79,7 @@ def verify(report):
 
 
 if __name__ == '__main__':
-    p=argparse.ArgumentParser()
+    p=argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument('--capture',type=Path)
     p.add_argument('--variant')
     args=p.parse_args()
