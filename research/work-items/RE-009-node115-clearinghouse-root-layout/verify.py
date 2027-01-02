@@ -23,16 +23,20 @@ DRIVER_SHA = "6791575648e65e8ef4fe42536b7327f85c57327cb2423255b598fb2b1d83828f"
 
 def native(folder):
     data = Path("artifacts/node/115/hl-node").read_bytes()
-    assert hashlib.sha256(data).hexdigest() == TARGET
+    if not (hashlib.sha256(data).hexdigest() == TARGET):
+        raise AssertionError()
     path = folder / "RE-009-node115-locus-context-root-captures/verify.py"
     source = path.read_bytes()
-    assert hashlib.sha256(source).hexdigest() == "19cc80a8e20a68b6ad9e471b2d92ea61dec0c2451a0b2414563e1808faabf993"
+    if not (hashlib.sha256(source).hexdigest() == "19cc80a8e20a68b6ad9e471b2d92ea61dec0c2451a0b2414563e1808faabf993"):
+        raise AssertionError()
     capture = ModuleType("cls_locus_capture")
     capture.__file__ = str(path)
     exec(compile(source, str(path), "exec"), capture.__dict__)
     root_parts = {row[1]: row for row in capture.first_fields(data)}
-    assert root_parts["cls"] == ("0.1", "cls", "0x7c0", "0x64793a8", "0x43cfeb0", "0x43cfe60")
-    assert root_parts["height"] == ("0.0.2", "height", "0x28", "0x64828c8", "0x14199b0", "0x14196d0")
+    if not (root_parts["cls"] == ("0.1", "cls", "0x7c0", "0x64793a8", "0x43cfeb0", "0x43cfe60")):
+        raise AssertionError()
+    if not (root_parts["height"] == ("0.0.2", "height", "0x28", "0x64828c8", "0x14199b0", "0x14196d0")):
+        raise AssertionError()
 
     sections, header = unwind_index(data)
     _, frames = eh_frame_records(data, sections)
@@ -41,8 +45,10 @@ def native(folder):
                if (row["start"], row["fde"]) in indexed]
 
     def exact(va, raw):
-        assert any(start <= va and va + len(raw) <= end for start, end in extents), hex(va)
-        assert read_va(data, va, len(raw)) == raw, hex(va)
+        if not (any(start <= va and va + len(raw) <= end for start, end in extents)):
+            raise AssertionError(hex(va))
+        if not (read_va(data, va, len(raw)) == raw):
+            raise AssertionError(hex(va))
 
     for va, raw in {
         0x3D676A1: "488b5f10", 0x3D676E2: "4d8b6e08", 0x3D676EB: "4869eb10050000",
@@ -65,12 +71,14 @@ def native(folder):
         (0x3D1CA35, "e8", 0x41AD070), (0x4482399, "e8", 0x4649840),
     ):
         op = bytes.fromhex(prefix)
-        assert rip_target(data, va, op, len(op) + 4) == target, hex(va)
+        if not (rip_target(data, va, op, len(op) + 4) == target):
+            raise AssertionError(hex(va))
 
     reloc = relative_relocations(data)
     for loc, target in {0x647A028: 0x4504270, 0x647A030: 0x43D1030,
                         0x6479F38: 0x14199B0}.items():
-        assert reloc[loc] == target
+        if not (reloc[loc] == target):
+            raise AssertionError()
     known = bind(data)
     # (source offset, source instruction, result descriptor)
     fields = (
@@ -92,39 +100,51 @@ def native(folder):
     def recover_streams(slots, named, prefix, start):
         out = []
         by_offset = {int(row["offset"], 16): row["name"] for row in named}
-        assert len(by_offset) == len(slots)
+        if not (len(by_offset) == len(slots)):
+            raise AssertionError()
         for index, (offset, va, desc) in enumerate(slots):
             op = read_va(data, va, 3)
             if offset == 0:
-                assert op == b"\x48\x89\x7c"
+                if not (op == b"\x48\x89\x7c"):
+                    raise AssertionError()
                 store_at = va
             elif op in (b"\x48\x83\xc7", b"\x48\x8d\x47", b"\x48\x8d\x4f"):
-                assert read_va(data, va + 3, 1)[0] == offset
+                if not (read_va(data, va + 3, 1)[0] == offset):
+                    raise AssertionError()
                 store_at = va + 4
             else:
-                assert op in (b"\x48\x8d\x87", b"\x48\x8d\x8f", b"\x48\x8d\x97",
-                              b"\x4c\x8d\x87", b"\x48\x81\xc7")
-                assert int.from_bytes(read_va(data, va + 3, 4), "little") == offset
+                if not (op in (b"\x48\x8d\x87", b"\x48\x8d\x8f", b"\x48\x8d\x97",
+                              b"\x4c\x8d\x87", b"\x48\x81\xc7")):
+                    raise AssertionError()
+                if not (int.from_bytes(read_va(data, va + 3, 4), "little") == offset):
+                    raise AssertionError()
                 store_at = va + 7
             store = read_va(data, store_at, 8)
-            assert store[0] in (0x48, 0x4C) and store[1] == 0x89 and store[3] == 0x24
-            assert store[2] & 0xC0 in (0x40, 0x80)
+            if not (store[0] in (0x48, 0x4C) and store[1] == 0x89 and store[3] == 0x24):
+                raise AssertionError()
+            if not (store[2] & 0xC0 in (0x40, 0x80)):
+                raise AssertionError()
             size = 1 if store[2] & 0xC0 == 0x40 else 4
             destination = int.from_bytes(store[4:4 + size], "little")
-            assert destination == start + index * 16
+            if not (destination == start + index * 16):
+                raise AssertionError()
             next_at = store_at + 4 + size
             next_op = read_va(data, next_at, 3)
             if next_op[1] == 0x8D:
-                assert rip_target(data, next_at, next_op, 7) == desc
+                if not (rip_target(data, next_at, next_op, 7) == desc):
+                    raise AssertionError()
                 desc_store = next_at + 7
             else:
                 # Repeated descriptors stay resident in these registers.
-                assert (va, next_op, desc) in reused
+                if not ((va, next_op, desc) in reused):
+                    raise AssertionError()
                 desc_store = next_at
             store = read_va(data, desc_store, 8)
-            assert store[1] == 0x89 and store[3] == 0x24
+            if not (store[1] == 0x89 and store[3] == 0x24):
+                raise AssertionError()
             size = 1 if store[2] & 0xC0 == 0x40 else 4
-            assert int.from_bytes(store[4:4 + size], "little") == destination + 8
+            if not (int.from_bytes(store[4:4 + size], "little") == destination + 8):
+                raise AssertionError()
             out.append(f"{prefix}.{index}\t{by_offset[offset]}\t{offset:#x}\t{desc:#x}\t{reloc[desc+24]:#x}")
         return out
 
@@ -137,7 +157,8 @@ def native(folder):
             "0.1.1\tcls.count\t0x10\t0x6479f20\t0x14199b0"]
     rows += recover_streams(fields, known["clearinghouse"]["fields"], "0.1.0", 0x38)
     rows += recover_streams(metadata, known["perp_meta"]["fields"], "0.1.0.0", 8)
-    assert reloc[0x64884F8 + 24] == 0x1419D40 and reloc[0x648DEE8 + 24] == 0x3D1C950
+    if not (reloc[0x64884F8 + 24] == 0x1419D40 and reloc[0x648DEE8 + 24] == 0x3D1C950):
+        raise AssertionError()
     print(f"PASS: node #115 SHA-256 {TARGET}")
     print("PASS: ordered row pointer stride, shared Clearinghouse subtree, independent count")
     print("PASS: authenticated named offsets mapped into 19 Clearinghouse and five PerpMeta slots")
@@ -147,7 +168,8 @@ def native(folder):
 def driver(folder, rustc, tmp):
     source = folder / "RE-009-node115-context-root-isolation/hash_tree.rs"
     data = source.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == DRIVER_SHA
+    if not (hashlib.sha256(data).hexdigest() == DRIVER_SHA):
+        raise AssertionError()
     staged = tmp / source.name
     staged.write_bytes(data)
     library = tmp / "libnode115_abci_blake3.rlib"
@@ -197,17 +219,23 @@ def fixtures(folder, rustc, tmp):
     flat[5][1] = leaf(b"\x00\x01")
     match = ref("match.json", [[0, flat], [1, word(2)]])
     result = run(source, match)
-    assert all(v for k, v in result.items() if k.endswith("_matches"))
+    if not (all(v for k, v in result.items() if k.endswith("_matches"))):
+        raise AssertionError()
     changed_order = ref("flags.json", [[0, [*flat[:5], [5, leaf(b"\x01\x00")], *flat[6:]]], [1, word(2)]])
     result = run(source, changed_order)
-    assert result["ordered_count_matches"] and result["field_stream_layout_matches"]
-    assert not result["perform_auto_deleveraging_stream_matches"]
+    if not (result["ordered_count_matches"] and result["field_stream_layout_matches"]):
+        raise AssertionError()
+    if not (not result["perform_auto_deleveraging_stream_matches"]):
+        raise AssertionError()
     result = run(source, ref("count.json", [[0, flat], [1, word(1)]]))
-    assert result["perform_auto_deleveraging_stream_matches"] and not result["ordered_count_matches"]
+    if not (result["perform_auto_deleveraging_stream_matches"] and not result["ordered_count_matches"]):
+        raise AssertionError()
     result = run(source, ref("short.json", [[0, flat[:-1]], [1, word(2)]]))
-    assert not result["field_stream_layout_matches"]
+    if not (not result["field_stream_layout_matches"]):
+        raise AssertionError()
     result = run(case("empty.rmp", []), ref("empty.json", [[1, word(0)]]))
-    assert all(v for k, v in result.items() if k.endswith("_matches"))
+    if not (all(v for k, v in result.items() if k.endswith("_matches"))):
+        raise AssertionError()
 
     for bad_source, bad_ref, reason in (
         (case("not-bool.rmp", [1]), match, "expected a boolean"),
@@ -216,13 +244,15 @@ def fixtures(folder, rustc, tmp):
         try:
             run(bad_source, bad_ref)
         except ValueError as error:
-            assert reason in str(error), error
+            if not (reason in str(error)):
+                raise AssertionError(error)
         else:
             raise AssertionError(reason)
     cmd = [sys.executable, "-B", Path(__file__).with_name("compare_cls.py"), folder, helper,
            str(height), *source, *changed_order]
     cli = subprocess.run(cmd, check=False, capture_output=True)
-    assert cli.returncode == 1 and json.loads(cli.stdout) == run(source, changed_order)
+    if not (cli.returncode == 1 and json.loads(cli.stdout) == run(source, changed_order)):
+        raise AssertionError()
     print(f"PASS: msgpack {msgpack.__version__}; empty and ordered two-row cls fixtures")
     print("PASS: distinguish reordered boolean stream, wrong count, missing field slot and wrong inner height")
 
@@ -238,6 +268,7 @@ if __name__ == "__main__":
     if args.write_layout:
         table.write_text(layout)
     else:
-        assert table.read_text() == layout
+        if not (table.read_text() == layout):
+            raise AssertionError()
     with TemporaryDirectory() as directory:
         fixtures(args.helpers, args.rustc, Path(directory))
