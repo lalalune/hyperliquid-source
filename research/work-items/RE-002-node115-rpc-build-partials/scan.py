@@ -6,12 +6,22 @@ that a function of the same length equals outside its relocation fields.
 import sys,glob,json
 from elftools.elf.elffile import ELFFile
 from elftools.elf.relocation import RelocationSection
+
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 T=open('artifacts/node/115/hl-node','rb'); TE=ELFFile(T)
 def rd(va,n):
   for s in TE.iter_segments():
     if s['p_type']=='PT_LOAD' and s['p_vaddr']<=va<s['p_vaddr']+s['p_filesz']:
       T.seek(s['p_offset']+va-s['p_vaddr']);return T.read(n)
-d=json.load(open('research/catalogue/byte-coverage.json'))
+d=json.load(open('research/catalogue/byte-coverage.json'), object_pairs_hook=_strict_object_pairs_264_2334)
 want={}
 for w in d['windows']:
   if w['non_relocation_difference_offsets']: want.setdefault(w['bytes'],[]).append(w)
