@@ -15,7 +15,7 @@ class VariantMethods115Tests(unittest.TestCase):
             self.assertEqual(result['indirect_call_arms'], 20)
             self.assertEqual(result['zero_byte_local_prefix_arms'], 72)
             self.assertEqual(result['other_prefix_arms'], 0)
-            lines = (Path(tmp) / 'arms.tsv').read_text().splitlines()
+            lines = (Path(tmp) / 'arms.tsv').read_text(encoding='utf-8').splitlines()
             self.assertEqual(len(lines), 93)
 
     def test_wrong_digest_is_rejected(self):
