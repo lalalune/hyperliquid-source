@@ -205,7 +205,7 @@ fn write_key<F: Formatter>(map: &mut Compound<&mut Vec<u8>, F>, key: &str) {
                     "-Cllvm-args=-inline-threshold=450", "-Csave-temps", "-Clinker=true"], check=True,
                    env=dict(os.environ, RUSTFLAGS="-Csymbol-mangling-version=v0", CARGO_INCREMENTAL="0",
                             CARGO_TARGET_DIR=str((p / "target").resolve())))
-    for obj in (p / "target" / triple / "release/deps").glob("app-*.app.*rcgu.o"):
+    for obj in sorted((p / "target" / triple / "release/deps").glob("app-*.app.*rcgu.o")):
         for k, (b, fields) in extract(obj, "serialize_entry").items():
             if len(b) != 193 or "serialize_entry_null" not in k:
                 continue
