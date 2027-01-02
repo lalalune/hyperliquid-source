@@ -41,7 +41,7 @@ def build_tmp():
     tmp = tempfile.mkdtemp(prefix="hl280test-")
     pdir = os.path.join(tmp, PACKET_REL)
     os.makedirs(pdir)
-    for f in os.listdir(PACKET):
+    for f in sorted(os.listdir(PACKET)):
         shutil.copy(os.path.join(PACKET, f), os.path.join(pdir, f))
     tdir = os.path.join(tmp, "tools")
     os.makedirs(tdir)
