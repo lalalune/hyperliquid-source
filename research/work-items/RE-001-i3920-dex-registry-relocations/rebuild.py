@@ -585,7 +585,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             raise ValueError(f"Expected 1 .got slot for {symbol_sub!r} ({fdes[0]:#x}), got {gots}")
         return gots[0]
 
-    assert len(glob_dat.get("bcmp", [])) == 1, f"Expected 1 GLOB_DAT bcmp slot, got {glob_dat.get('bcmp')}"
+    if not (len(glob_dat.get("bcmp", [])) == 1):
+        raise AssertionError(f"Expected 1 GLOB_DAT bcmp slot, got {glob_dat.get('bcmp')}")
     elf_got_bcmp = glob_dat["bcmp"][0]
     elf_got_panic_bounds_check = unique_rust_core_got("4core9panicking18panic_bounds_check")
     elf_got_option_unwrap_failed = unique_rust_core_got("4core6option13unwrap_failed")
@@ -757,9 +758,12 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     ch_loc_17 = loc_entries[("l1/src/dex_registry/clearinghouses.rs", 17, 33)]
     books_loc_14 = sorted(loc_entries[("l1/src/books.rs", 14, 16)])
     books_loc_19 = sorted(loc_entries[("l1/src/books.rs", 19, 47)])
-    assert len(perp_loc_29) == 1 and len(perp_loc_34) == 1
-    assert len(ch_loc_11) == 1 and len(ch_loc_17) == 1
-    assert len(books_loc_14) == 3 and len(books_loc_19) == 2
+    if not (len(perp_loc_29) == 1 and len(perp_loc_34) == 1):
+        raise AssertionError()
+    if not (len(ch_loc_11) == 1 and len(ch_loc_17) == 1):
+        raise AssertionError()
+    if not (len(books_loc_14) == 3 and len(books_loc_19) == 2):
+        raise AssertionError()
 
     # Locate the two `L1Err` Debug vtables (size=0x70, align=0x10) nearest perp_dex.rs vs clearinghouses.rs Locations
     dr_start, dr_end, dr_off = dr["address"], dr["address"] + dr["size"], dr["offset"]
@@ -783,7 +787,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     # Pair each L1Err Debug vtable with its held-out non-dex-registry `"called `Result::unwrap()`..."` literal
     perp_msg_set = vtable_to_unwrap_msg.get(perp_vtable_va, set())
     ch_msg_set = vtable_to_unwrap_msg.get(ch_vtable_va, set())
-    assert len(perp_msg_set) == 1 and len(ch_msg_set) == 1, f"vtable unwrap_msg witnesses: {perp_msg_set}, {ch_msg_set}"
+    if not (len(perp_msg_set) == 1 and len(ch_msg_set) == 1):
+        raise AssertionError(f"vtable unwrap_msg witnesses: {perp_msg_set}, {ch_msg_set}")
     perp_unwrap_msg_va = next(iter(perp_msg_set))
     ch_unwrap_msg_va = next(iter(ch_msg_set))
 
@@ -824,7 +829,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         elif ev_name == "RE-001-node115-first-party-wave5-consolidation":
             is_perp = "dex_ex_perp" in lbl or "dex_perp_dexes" in lbl
             is_ch = "dex_ex_ch" in lbl or "dex_clearinghouses" in lbl
-            assert is_perp ^ is_ch, f"Unexpected wave5 label: {lbl}"
+            if not (is_perp ^ is_ch):
+                raise AssertionError(f"Unexpected wave5 label: {lbl}")
             cgu_vtable = perp_vtable_va if is_perp else ch_vtable_va
             cgu_drop = perp_drop_va if is_perp else ch_drop_va
             cgu_msg = perp_unwrap_msg_va if is_perp else ch_unwrap_msg_va
