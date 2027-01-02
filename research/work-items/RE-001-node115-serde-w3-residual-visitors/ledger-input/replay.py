@@ -39,12 +39,14 @@ def main():
     from fde_extents import fde_extents
 
     data, secs = visitor.load_target()
-    assert sha(data) == TARGET
+    if not (sha(data) == TARGET):
+        raise AssertionError()
     print("Linux x86-64 #115", TARGET)
     _, fdes, _ = fde_extents(data)
     fde, = [f for f in fdes if f["start"] == LO]
-    assert (fde["section"], fde["end"], fde["fde"], fde["cie"], fde["lsda"], fde["index"]) == (
-        ".text", HI, 0xcad6fc, 0xca6ed8, None, 1107)
+    if not ((fde["section"], fde["end"], fde["fde"], fde["cie"], fde["lsda"], fde["index"]) == (
+        ".text", HI, 0xcad6fc, 0xca6ed8, None, 1107)):
+        raise AssertionError()
     print("FDE", hex(fde["fde"]), "CIE", hex(fde["cie"]), "index", fde["index"], "no LSDA")
     del fdes
 
@@ -53,43 +55,59 @@ def main():
 
     old = prior("residual.tsv")
     summary = prior("summary.json")
-    assert sha(old) == "567c06d5fadcbbfb7e947787c2f46245a7c60b825c2d1722cb12763df4dde03f"
-    assert sha(summary) == "9929af7d313ea3d9bc51a68699d79197e1158e862f72bed2a40f3e7325e27852"
+    if not (sha(old) == "567c06d5fadcbbfb7e947787c2f46245a7c60b825c2d1722cb12763df4dde03f"):
+        raise AssertionError()
+    if not (sha(summary) == "9929af7d313ea3d9bc51a68699d79197e1158e862f72bed2a40f3e7325e27852"):
+        raise AssertionError()
     for filename, buf in [("residual.tsv", old), ("summary.json", summary)]:
-        assert f"{sha(buf)}  {filename}" in prior("MANIFEST.sha256").decode().splitlines()
+        if not (f"{sha(buf)}  {filename}" in prior("MANIFEST.sha256").decode().splitlines()):
+            raise AssertionError()
     for commit, doc, tsv in [(BEFORE, json.loads(summary), old),
                              (AFTER, json.loads((LEDGER / "summary.json").read_bytes()),
                               (LEDGER / "residual.tsv").read_bytes())]:
         raw, db = ledger.load_registry(commit)
-        assert doc["registry"]["commit"] == commit and doc["registry"]["sha256"] == sha(raw)
-        assert doc["target"]["sha256"] == TARGET
+        if not (doc["registry"]["commit"] == commit and doc["registry"]["sha256"] == sha(raw)):
+            raise AssertionError()
+        if not (doc["target"]["sha256"] == TARGET):
+            raise AssertionError()
         report, rebuilt = ledger.classify(data, db)
-        assert rebuilt == tsv
-        assert report["registry_node115_windows"] == doc["registry_node115_windows"]
+        if not (rebuilt == tsv):
+            raise AssertionError()
+        if not (report["registry_node115_windows"] == doc["registry_node115_windows"]):
+            raise AssertionError()
         hits = overlap(db)
         print(commit, sha(raw), report["registry_node115_windows"], "windows")
         print("residual.tsv", sha(rebuilt), "overlap", len(hits))
         if commit == BEFORE:
-            assert not hits
+            if not (not hits):
+                raise AssertionError()
             lines = old.splitlines(keepends=True)
             row, = [line for line in lines if line.startswith(b"0x14be160\t")]
-            assert lines[0] + row == (HERE / "original.tsv").read_bytes()
+            if not (lines[0] + row == (HERE / "original.tsv").read_bytes()):
+                raise AssertionError()
             print(row.decode().rstrip())
         else:
-            assert ledger.project(db) == ledger.PROJECTION.read_bytes()
-            assert not any(line.startswith(b"0x14be160\t") for line in rebuilt.splitlines())
+            if not (ledger.project(db) == ledger.PROJECTION.read_bytes()):
+                raise AssertionError()
+            if not (not any(line.startswith(b"0x14be160\t") for line in rebuilt.splitlines())):
+                raise AssertionError()
             owner, = hits
-            assert overlap(ledger.load_projection())[0]["end"] == HI
+            if not (overlap(ledger.load_projection())[0]["end"] == HI):
+                raise AssertionError()
         del db
     current, = overlap(visitor.load_registry(ROOT))
     rec, = visitor.verify()["records"]
     for key in ("id", "component", "target", "start", "end", "source", "target_body_sha256", "relocations"):
-        assert owner[key] == current[key], key
-    assert (current["start"], current["end"], current["id"]) == (LO, HI, rec["id"])
+        if not (owner[key] == current[key]):
+            raise AssertionError(key)
+    if not ((current["start"], current["end"], current["id"]) == (LO, HI, rec["id"])):
+        raise AssertionError()
     body = (HERE.parent / "bodies.bin").read_bytes()
     target = visitor.read_va(data, secs, LO, HI - LO)
-    assert sha(body) == current["source"]["body_sha256"]
-    assert sha(target) == current["target_body_sha256"]
+    if not (sha(body) == current["source"]["body_sha256"]):
+        raise AssertionError()
+    if not (sha(target) == current["target_body_sha256"]):
+        raise AssertionError()
     print(current["id"], "source", sha(body), "target", sha(target))
     print(sum(a == b for a, b in zip(body, target)), "/", len(body), "raw equal bytes")
     starts, _ = visitor.registry()
@@ -100,7 +118,8 @@ def main():
             rel[field] = "different-owner"
         else:
             rel[field][-1] += 1
-        assert visitor.check(mutant, body, data, secs, starts) == reason
+        if not (visitor.check(mutant, body, data, secs, starts) == reason):
+            raise AssertionError()
         print("rejected", reason)
 
 
