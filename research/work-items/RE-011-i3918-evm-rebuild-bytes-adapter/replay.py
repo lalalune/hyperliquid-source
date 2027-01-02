@@ -135,7 +135,7 @@ results={}
 for label in ['build-a','build-b',*mutations]:
     dest=WORK/label; dest.mkdir(exist_ok=True)
     # Copy current crate sources into isolated mutation/build directories.
-    for p in source.glob('*.rs'): (dest/p.name).write_text(p.read_text())
+    for p in sorted(source.glob('*.rs')): (dest/p.name).write_text(p.read_text())
     if label in mutations:
         p=dest/'lib.rs'; old,new=mutations[label]; text=p.read_text(); assert text.count(old)==1; p.write_text(text.replace(old,new))
     lib=dest/'libnode115_read_precompile_result.rlib'
