@@ -61,7 +61,7 @@ for a,expected in [(0x3d5f7a2,'call 0x3901200'),(0x3d60002,'mov bl, 1'),
 with tempfile.TemporaryDirectory() as t:
     tmp = Path(t)
     src = Path('src/node115-owned-db-open')
-    for f in src.glob('*.rs'):
+    for f in sorted(src.glob('*.rs')):
         data = sp.check_output(['git','show',f'{base}:{f}']) if before else f.read_bytes()
         (tmp/f.name).write_bytes(data)
     family = tmp/'family.rs'
