@@ -16,7 +16,7 @@ class AssetKeyTryFold(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.frames = v.u.Frames(v.d.read_target(v.d.NODE.read_bytes()))
-        cls.rows = json.loads((PACKET / "records.json").read_text())["objects"]
+        cls.rows = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["objects"]
         cls.records = v.check(cls.frames, cls.rows)
 
     def test_all_functions(self):
@@ -65,7 +65,7 @@ class AssetKeyTryFold(unittest.TestCase):
 
     def test_registered_windows(self):
         paths = [ROOT / "research/byte-windows.json", *(ROOT / "research/byte-windows").glob("*.json")]
-        shard = [w for p in paths for w in json.loads(p.read_text())["windows"]]
+        shard = [w for p in paths for w in json.loads(p.read_text(encoding='utf-8'))["windows"]]
         self.assertLessEqual({(r["start"], r["end"]) for r in self.records}, {(w["start"], w["end"]) for w in shard})
 
 
