@@ -4,7 +4,8 @@ from pathlib import Path
 src = Path("research/work-items/RE-001-node115-integration-20261217/approved-builders/probe.rs")
 probe = src.read_text()
 old = "discrepancies[2] += usize::from(status != 422);"
-assert probe.count(old) == 1
+if not (probe.count(old) == 1):
+    raise AssertionError()
 probe = probe.replace(old, '''discrepancies[2] += usize::from(status != 500 ||
             body != r#"{"error":"approvedBuilders requires state that is not loaded"}"#);''')
 start = probe.index("    assert!(", probe.index("= full.unwrap();"))
@@ -23,5 +24,6 @@ replacement = '''    let new_key = [0x55; 20];
     eng.write().unwrap().approve_builder_fee(owner, key, 0.00032).unwrap();
 '''
 probe = probe[:start] + replacement + probe[end:]
-assert probe.count("valid=24 invalid=5") == 1
+if not (probe.count("valid=24 invalid=5") == 1):
+    raise AssertionError()
 print(probe.replace("valid=24 invalid=5", "valid=26 invalid=5"), end="")
