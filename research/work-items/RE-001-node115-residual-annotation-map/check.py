@@ -26,13 +26,17 @@ def routes(t):
                                 (A, 0x2d570ed, COLLECT),
                                 (COLLECT, 0x220c7fb, 0x228dee0)]:
         op = decode(t, start)[site]
-        assert op.mnemonic == "call" and op.op_str == hex(target) and target in t.fde
+        if not (op.mnemonic == "call" and op.op_str == hex(target) and target in t.fde):
+            raise AssertionError()
         result.append(dict(parent=start, end=t.fde[start], site=site, target=target, call=op.bytes.hex()))
     ins = decode(t, 0x2895bb0)
     lea = ins[0x2895d7f]
-    assert lea.mnemonic == "lea" and lea.address + lea.size + lea.disp == 0x5ff644
-    assert ins[0x2895d86].op_str == "edx, 0x12" and t.read(0x5ff644, 18) == b"perp_to_annotation"
-    assert ins[0x2895d99].op_str == "r15, 0x1e0" and ins[0x2895da3].op_str == "rsi, r15"
+    if not (lea.mnemonic == "lea" and lea.address + lea.size + lea.disp == 0x5ff644):
+        raise AssertionError()
+    if not (ins[0x2895d86].op_str == "edx, 0x12" and t.read(0x5ff644, 18) == b"perp_to_annotation"):
+        raise AssertionError()
+    if not (ins[0x2895d99].op_str == "r15, 0x1e0" and ins[0x2895da3].op_str == "rsi, r15"):
+        raise AssertionError()
     result.append(dict(key="perp_to_annotation", site=lea.address, data=0x5ff644, member_offset=480))
     return result
 
@@ -40,31 +44,42 @@ def routes(t):
 def inspect(t, root):
     funcs = list(field["functions"](root))
     raw = body(t, A)
-    assert len(raw) == 219
+    if not (len(raw) == 219):
+        raise AssertionError()
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         row, = [r for r in csv.reader(f, delimiter="\t") if r[0] == hex(A)]
-        assert row[1:4] == [hex(t.fde[A]), "219", ""] and not row[-1]
+        if not (row[1:4] == [hex(t.fde[A]), "219", ""] and not row[-1]):
+            raise AssertionError()
     (sym, code, ops, obj), = [f for f in funcs if "L1Map" in f[0] and "9serialize" in f[0]]
     (q, kind, add, callee), = ops
-    assert (q, kind, add) == (206, 4, -4) and "collect_seq" in callee
+    if not ((q, kind, add) == (206, 4, -4) and "collect_seq" in callee):
+        raise AssertionError()
     mask = prior["fields"](ops)
     stats = compare(code, raw, mask)
-    assert stats["relocation_qualified"] and code[q:q+4] == bytes(4)
-    assert t.dest(A, mask[0]) == COLLECT
-    assert code[:q]+(COLLECT-A-q+add).to_bytes(4, "little", signed=True)+code[q+4:] == raw
-    assert t.b.count(raw) == 1
+    if not (stats["relocation_qualified"] and code[q:q+4] == bytes(4)):
+        raise AssertionError()
+    if not (t.dest(A, mask[0]) == COLLECT):
+        raise AssertionError()
+    if not (code[:q]+(COLLECT-A-q+add).to_bytes(4, "little", signed=True)+code[q+4:] == raw):
+        raise AssertionError()
+    if not (t.b.count(raw) == 1):
+        raise AssertionError()
     for i in range(len(raw)):
         bad = bytearray(raw)
         bad[i] ^= 1
         slot = q <= i < q+4
-        assert compare(code, bad, mask)["relocation_qualified"] == slot
+        if not (compare(code, bad, mask)["relocation_qualified"] == slot):
+            raise AssertionError()
         if slot:
-            assert A+q+4+int.from_bytes(bad[q:q+4], "little", signed=True) != COLLECT
+            if not (A+q+4+int.from_bytes(bad[q:q+4], "little", signed=True) != COLLECT):
+                raise AssertionError()
     other = 0x2d57470
-    assert not compare(code, body(t, other), mask)["relocation_qualified"]
+    if not (not compare(code, body(t, other), mask)["relocation_qualified"]):
+        raise AssertionError()
     for address, stride in [(A, 120), (other, 56)]:
         products = [i for i in decode(t, address).values() if i.mnemonic == "imul"]
-        assert len(products) == 3 and all(i.operands[-1].imm == stride for i in products)
+        if not (len(products) == 3 and all(i.operands[-1].imm == stride for i in products)):
+            raise AssertionError()
     image = unwind.Image(t.b, unwind.TARGET_NAMES)
     r = dict(start=A, end=t.fde[A], symbol=sym, source_offset=0, source_body_sha256=sha(code),
              target_body_sha256=sha(raw), target_hex=raw.hex(), relocations=mask, comparison=stats,
@@ -75,13 +90,15 @@ def inspect(t, root):
 
 
 def register(doc, files):
-    assert HERE.parent == ITEMS
+    if not (HERE.parent == ITEMS):
+        raise AssertionError()
     src, ev = map(str, files)
     r, = doc["records"]
     key = "node115-residual-annotation-map-2d57020"
     for w in load()["windows"]:
         if w["target"] == "node115" and w["start"] < r["end"] and w["end"] > A:
-            assert w["id"] == key
+            if not (w["id"] == key):
+                raise AssertionError()
     window = dict(id=key, component="foundation", target="node115", start=A, end=r["end"], evidence=ev,
                   label="L1Map Serialize for perp_to_annotation (0x2d57020)",
                   boundary_basis="Complete FDE, key and caller, STT_FUNC and matching unwind",
@@ -95,17 +112,21 @@ def register(doc, files):
 
 
 if __name__ == "__main__":
-    assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
+    if not (__debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])):
+        raise AssertionError()
     t = reader.Target()
     left, right = map(Path, sys.argv[1:3])
-    assert left.resolve() != right.resolve()
+    if not (left.resolve() != right.resolve()):
+        raise AssertionError()
     blob, doc = inspect(t, left)
-    assert (blob, doc) == inspect(t, right)
+    if not ((blob, doc) == inspect(t, right)):
+        raise AssertionError()
     files = {HERE/"bodies.bin": blob, HERE/"comparison.json": (json.dumps(doc, indent=2)+"\n").encode()}
     for path, data in files.items():
         if sys.argv[3:]:
             path.write_bytes(data)
-        assert path.read_bytes() == data
+        if not (path.read_bytes() == data):
+            raise AssertionError()
         print(sha(data), path.name)
     print("Linux x86-64 #115", reader.SHA)
     print(hex(A), doc["records"][0]["comparison"])
