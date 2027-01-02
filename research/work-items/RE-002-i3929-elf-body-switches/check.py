@@ -125,7 +125,7 @@ for f,tab in ((0x14ddb10,0x464da4),(0x16d05d0,0x47ccb8),(0x2b05410,0x60440c)):
     assert shifted[8]!=shifted[9]
 
 directory = Path(sys.argv[1])/"release/deps"
-obj, = [p for p in directory.glob("hl_hf_probe-*.hl_hf_probe.*rcgu.o")
+obj, = [p for p in sorted(directory.glob("hl_hf_probe-*.hl_hf_probe.*rcgu.o"))
         if literal in p.read_bytes() and p.read_bytes().startswith(b"\x7fELF")]
 print("object",obj.name,sha256(obj.read_bytes()).hexdigest())
 e = ELFFile(BytesIO(obj.read_bytes()))
