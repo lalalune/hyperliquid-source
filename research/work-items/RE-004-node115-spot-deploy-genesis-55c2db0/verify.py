@@ -42,7 +42,9 @@ def compile_functions(spec, target_dir):
     subprocess.run(cargo + ["--target-dir", str(target_dir / "deps")], cwd=ROOT, check=True)
     deps = target_dir / "deps" / TRIPLE / "release/deps"
     path = {"books": out / "libbooks.rlib", "l1": out / "libl1.rlib"}
-    path["indexmap"], = deps.glob("libindexmap-*.rlib")
+    rlibs = sorted(deps.glob("libindexmap-*.rlib"))
+    require(len(rlibs) == 1, "exactly one indexmap rlib")
+    path["indexmap"] = rlibs[0]
     for unit in units:
         unit = ["%s=%s" % (a, path[a]) if unit[i - 1] == "--extern" else a for i, a in enumerate(unit)]
         subprocess.run(unit + ["--out-dir", str(out), "-L", "dependency=%s" % deps, "-L", "dependency=%s" % out],
