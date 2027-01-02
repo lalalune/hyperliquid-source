@@ -143,7 +143,7 @@ def check_body(node, addr, item, bindings, root):
 # Adapted from MIT RE-006-i3915-children. Reserve is in the cold
 # text section in this build.
 def extract(tmp, specs):
-    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in tmp.glob('release/deps/state-*.rcgu.o')
+    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(tmp.glob('release/deps/state-*.rcgu.o'))
                if '.state.' in p.name or '.hl_i3908_b11_one-' in p.name]
     found = {}
     for o in objects:
@@ -176,7 +176,7 @@ def extract(tmp, specs):
 
 def gaps(folder, specs):
     out = {}
-    for file in folder.glob("release/deps/state-*.state.*.rcgu.o"):
+    for file in sorted(folder.glob("release/deps/state-*.state.*.rcgu.o")):
         elf = ELFFile(io.BytesIO(file.read_bytes()))
         for sym in elf.get_section_by_name(".symtab").iter_symbols():
             if sym["st_info"]["type"] != "STT_FUNC":
