@@ -130,7 +130,7 @@ def rebuild(t, write=False):
         os.environ["CARGO_HOME"] = home
         with ThreadPoolExecutor(2) as ex:
             built = list(ex.map(build, [([], 4), ([], 4)] + [(c[1], c[2]) for c in CONTROLS]))
-        fp.check(not any(Path(home).iterdir()), "CARGO_HOME stayed empty")
+        fp.check(not any(sorted(Path(home).iterdir())), "CARGO_HOME stayed empty")
     outs = [fp.records(t, WINDOWS, chosen(f)) for f in built[:2]]
     fp.check(outs[0][1] == outs[1][1], "two builds differ")
     if write:
