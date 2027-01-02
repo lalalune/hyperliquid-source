@@ -69,6 +69,7 @@ def check_facts(image, relocations, packet, decoder):
         rows = list(decoder.disasm(image.get(address, 15), address, count=1))
         require(len(rows) == 1, fact["label"])
         row = rows[0]
+        require(row.address == address, fact["label"])
         if kind == "instruction":
             require((row.mnemonic, row.op_str) == (fact["mnemonic"], fact["operands"]), fact["label"])
         elif kind == "direct":
