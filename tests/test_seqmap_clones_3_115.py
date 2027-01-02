@@ -12,7 +12,7 @@ PACKET = ROOT / "research/work-items/RE-005-i3912-seqmap-clones-3"
 
 class SeqMapClones3(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             want, name = line.split("  ", 1)
             self.assertNotIn("target", Path(name).parts, name)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
@@ -23,9 +23,9 @@ class SeqMapClones3(unittest.TestCase):
         self.assertIn(EXPECT, run.stdout)
 
     def test_registered_once(self):
-        plan = json.loads((PACKET / "plan.json").read_text())
-        rows = json.loads((ROOT / "research/byte-windows" / plan["shard"]).read_text())["windows"]
-        stored = json.loads((PACKET / "census.json").read_text())["windows"]
+        plan = json.loads((PACKET / "plan.json").read_text(encoding='utf-8'))
+        rows = json.loads((ROOT / "research/byte-windows" / plan["shard"]).read_text(encoding='utf-8'))["windows"]
+        stored = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))["windows"]
         self.assertEqual([(w["start"], w["end"]) for w in rows], [(w["start"], w["end"]) for w in stored])
         for row, w in zip(rows, stored):
             self.assertEqual((row["component"], row.get("dependency")), (w["component"], w["dependency"]))
