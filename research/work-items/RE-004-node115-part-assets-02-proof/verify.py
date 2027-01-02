@@ -81,6 +81,7 @@ def graph(ins):
         op = ins[addr]
         if op.group(cs.CS_GRP_JUMP):
             assert op.operands[0].type == cs.x86.X86_OP_IMM
+            assert op.operands[0].imm in ins, "jump leaves decoded body"
             todo.append(op.operands[0].imm)
         if op.mnemonic not in ('jmp', 'ret'):
             todo.append(addr + op.size)
