@@ -46,7 +46,8 @@ def extract(directory):
             if not match:
                 continue
             model = match[1]
-            assert model not in found and "MapAccess<serde_json::read::StrRead>" in name
+            if not (model not in found and "MapAccess<serde_json::read::StrRead>" in name):
+                raise AssertionError()
             table, = [s.data() for s in obj.sections if s.name == ".gcc_except_table." + fn[0]]
             found[model] = obj, fn, name, table
     return found
@@ -60,31 +61,39 @@ def roles(t, a, data, rel, names, value, builder, stride):
     fields = {}
     for i in MD.disasm(data, a):
         if i.mnemonic == "call":
-            assert i.imm_size == 4 or i.disp_size == 4
+            if not (i.imm_size == 4 or i.disp_size == 4):
+                raise AssertionError()
             fields[i.address + i.size - a - 4] = 4 if i.imm_size else 9
         elif i.disp_size and i.reg_name(i.operands[-1].mem.base) == "rip":
             fields[i.address - a + i.disp_offset] = 2
-    assert fields == {r["offset"]: r["type"] for r in rel}
+    if not (fields == {r["offset"]: r["type"] for r in rel}):
+        raise AssertionError()
     growth = {40: 0x43bbc60, 48: 0x43bc3d0, 56: 0x43bbe90, 96: 0x43bbdb0}[stride]
     expected = {"has_next_key": 0x3f479f0, "MapKey": 0x421a240, "next_value_seed": value,
                 "grow_one": growth, "_rjem_sdallocx": 0x635de30, "small_map::build": builder,
                 "anon.": 0x79dce8, "::custom": 0x46f3240, "_Unwind_Resume": 0x63f0a50}
     bindings = []
     for r, name in zip(rel, names, strict=True):
-        assert r["addend"] == -4
+        if not (r["addend"] == -4):
+            raise AssertionError()
         role, = [k for k in expected if k in name]
         dest = pc(data, a, r["offset"])
         resolved = t.rel.get(dest) if r["type"] == 9 else dest
-        assert resolved == expected[role], (hex(a), name, hex(dest), resolved)
+        if not (resolved == expected[role]):
+            raise AssertionError((hex(a), name, hex(dest), resolved))
         if role not in ("anon.", "_Unwind_Resume"):
-            assert resolved in t.fde
+            if not (resolved in t.fde):
+                raise AssertionError()
         bindings.append(dict(symbol=role if role == "anon." else name,
                              operand=hex(dest), resolved=hex(resolved)))
-    assert len(bindings) == 10 and all(any(k in b["symbol"] for b in bindings) for k in expected)
+    if not (len(bindings) == 10 and all(any(k in b["symbol"] for b in bindings) for k in expected)):
+        raise AssertionError()
     instructions = list(MD.disasm_lite(t.read(growth, t.fde[growth]-growth), growth))
-    assert [(m, op) for _, _, m, op in instructions if op.startswith(("r8d,", "r9d,"))] == [
-        ("mov", "r8d, 8"), ("mov", f"r9d, {stride:#x}")]
-    assert any(m == "call" and op == "0x43bd550" for _, _, m, op in instructions)
+    if not ([(m, op) for _, _, m, op in instructions if op.startswith(("r8d,", "r9d,"))] == [
+        ("mov", "r8d, 8"), ("mov", f"r9d, {stride:#x}")]):
+        raise AssertionError()
+    if not (any(m == "call" and op == "0x43bd550" for _, _, m, op in instructions)):
+        raise AssertionError()
     return bindings
 
 
@@ -96,22 +105,28 @@ def rebuild(t, fdes, directory):
         obj, fn, name, table = instances.pop(model)
         body = fn[1]
         f = fdes[a]
-        assert f["end"] == t.fde[a] == a + len(body)
-        assert table and f["lsda"] and t.read(f["lsda"], len(table)) == table
+        if not (f["end"] == t.fde[a] == a + len(body)):
+            raise AssertionError()
+        if not (table and f["lsda"] and t.read(f["lsda"], len(table)) == table):
+            raise AssertionError()
         caller = t.read(parent, t.fde[parent]-parent)
-        assert (site, 5, "call", hex(a)) in MD.disasm_lite(caller, parent)
+        if not ((site, 5, "call", hex(a)) in MD.disasm_lite(caller, parent)):
+            raise AssertionError()
         target = t.read(a, len(body))
         counts, bad, constants = census.operand_check(t, obj, fn, a)
-        assert not bad and constants == [b"duplicate key"], (bad, constants)
+        if not (not bad and constants == [b"duplicate key"]):
+            raise AssertionError((bad, constants))
         reloc = census.rows_for(fn)
         names = census.demangle([r.pop("symbol") for r in reloc])
         bindings = roles(t, a, target, reloc, names, value, builder, stride)
         result = census.byte_progress.compare(body, target, reloc)
-        assert result["relocation_qualified"] and not result["raw_equal"]
+        if not (result["relocation_qualified"] and not result["raw_equal"]):
+            raise AssertionError()
         # A changed call operand survives the mask but must fail destination checks.
         corrupt = bytearray(target)
         corrupt[reloc[0]["offset"]] ^= 1
-        assert census.byte_progress.compare(body, corrupt, reloc)["relocation_qualified"]
+        if not (census.byte_progress.compare(body, corrupt, reloc)["relocation_qualified"]):
+            raise AssertionError()
         try:
             roles(t, a, bytes(corrupt), reloc, names, value, builder, stride)
         except AssertionError:
@@ -135,7 +150,8 @@ def rebuild(t, fdes, directory):
         print(hex(a), model, len(body), result["raw_equal_bytes"], result["equal_non_relocation_bytes"])
     # The one-word probe is a real failed candidate, kept out of the registry.
     stamp = len(instances["Stamp"][1][1])
-    assert stamp != t.fde[0x373daa0] - 0x373daa0
+    if not (stamp != t.fde[0x373daa0] - 0x373daa0):
+        raise AssertionError()
     print("rejected Stamp", stamp, "vs", t.fde[0x373daa0] - 0x373daa0)
     # Main already owns the other instances through p06-l1map-readers.
     # Keep their comparisons for cross-checking without registering them again.
@@ -163,25 +179,30 @@ def main():
     parser.add_argument("builds", nargs=2, type=Path)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    assert args.builds[0].resolve() != args.builds[1].resolve()
+    if not (args.builds[0].resolve() != args.builds[1].resolve()):
+        raise AssertionError()
     t = census.Target()
     print("node115", sha(t.raw))
     fdes = {f["start"]: f for f in eh_frame_records(t.raw)[1]}
     stub = t.read(0x63f0a50, 6)
-    assert stub[:2] == b"\xff\x25"
+    if not (stub[:2] == b"\xff\x25"):
+        raise AssertionError()
     with (ROOT/"artifacts/node/115/hl-node").open("rb") as file:
         elf = ELFFile(file)
         jmp = elf.get_section_by_name(".rela.plt")
         sym, = [elf.get_section(jmp["sh_link"]).get_symbol(r["r_info_sym"]).name
                 for r in jmp.iter_relocations() if r["r_offset"] == pc(stub, 0x63f0a50, 2)]
-        assert sym == "_Unwind_Resume"
+        if not (sym == "_Unwind_Resume"):
+            raise AssertionError()
     first, second = [rebuild(t, fdes, path) for path in args.builds]
-    assert first == second
+    if not (first == second):
+        raise AssertionError()
     for filename, data in zip(["bodies.bin", "census.json"], first):
         print(filename, sha(data))
         if args.write:
             (HERE/filename).write_bytes(data)
-        assert (HERE/filename).read_bytes() == data
+        if not ((HERE/filename).read_bytes() == data):
+            raise AssertionError()
     census.HERE = HERE
     doc = census.verify()
     print("verified", doc["windows_total"], doc["bytes_total"], doc["raw_equal_bytes"],
