@@ -7,10 +7,14 @@ here = Path(__file__).resolve().parent
 w = runpy.run_path(str(here.parent/'packed-writeback/replay.py'))
 v, image = w['v'], w['image']
 owner, key, seed, rows = (w[k] for k in ('owner','key','seed','rows'))
-assert image.exact_fde(move.OWNER) == (move.OWNER, move.EXT_END)
-assert image.exact_fde(w['entry']) == (0x44ad9e0, 0x44ae31f)
-assert move.CALLEES['settle'] == w['entry']
-assert w['shared']['total']['base']['rel'][0x64eabf8][:2] == (8,0x455e070)
+if not (image.exact_fde(move.OWNER) == (move.OWNER, move.EXT_END)):
+    raise AssertionError()
+if not (image.exact_fde(w['entry']) == (0x44ad9e0, 0x44ae31f)):
+    raise AssertionError()
+if not (move.CALLEES['settle'] == w['entry']):
+    raise AssertionError()
+if not (w['shared']['total']['base']['rel'][0x64eabf8][:2] == (8,0x455e070)):
+    raise AssertionError()
 install = move.install_stubs
 
 
@@ -25,9 +29,11 @@ class Bridge(w['Update']):
 
         def settle(vm):
             ptr = vm.regs[7]
-            assert ptr == move.VAULT_AT
+            if not (ptr == move.VAULT_AT):
+                raise AssertionError()
             size = 72*vm.load(ptr+80,8)
-            assert vm.load(ptr+88,8) == move.RING_AT
+            if not (vm.load(ptr+88,8) == move.RING_AT):
+                raise AssertionError()
             self.fresh(self.setup(0,702,0,0,1))
             m = self.machine
             m.real |= w['helpers'] | {0x455e070}
@@ -45,16 +51,20 @@ class Bridge(w['Update']):
             mem.statics[0x64eabf8]=0x455e070
 
             def amount(m):
-                assert m.regs[v.RDI] == v.CTX
-                assert mem.bytes_at(m.regs[v.RSI],20) == case['addr']
+                if not (m.regs[v.RDI] == v.CTX):
+                    raise AssertionError()
+                if not (mem.bytes_at(m.regs[v.RSI],20) == case['addr']):
+                    raise AssertionError()
                 m.regs[v.RAX] = min(self.initial+case['amount'],2**63-1)
 
             m.calls[v.FEE]=amount
             self.live=False
             m.run(w['entry'],{v.RDI:owner,v.RSI:key,v.RDX:vm.regs[2],
                               v.RCX:vm.regs[1],v.R8:seed,v.R9:v.CTX})
-            assert not self.live and mem.read(owner+88,8)==rows
-            assert 72*mem.read(owner+80,8)==size
+            if not (not self.live and mem.read(owner+88,8)==rows):
+                raise AssertionError()
+            if not (72*mem.read(owner+80,8)==size):
+                raise AssertionError()
             vm.store(ptr+96,16,mem.read(owner+96,16))
             vm.store(move.RING_AT,size,int.from_bytes(mem.bytes_at(rows,size),'little'))
             previous(vm)
