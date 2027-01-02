@@ -17,7 +17,7 @@ from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
 SPEC_PATH = Path(__file__).resolve().with_name('spec.json')
-SPEC = json.loads(SPEC_PATH.read_text())
+SPEC = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
 DIGEST = SPEC['target']['sha256']
 REL = SPEC['target']['path']
 RANGES = {name: tuple(int(x, 16) for x in bounds) for name, bounds in SPEC['ranges'].items()}
@@ -378,8 +378,8 @@ def collect(binary, out, gnu, llvm):
                                  'not actual unwind semantics. RIP and call tables are inventories, '
                                  'not transitive callee/literal meanings.')
     for filename, lines in [('cfg.tsv', cfg_lines), ('transfers.tsv', transfer_lines), ('rip-references.tsv', rip_lines)]:
-        (out / filename).write_text('\n'.join(lines) + '\n')
-    (out / 'records.json').write_text(json.dumps(result, indent=2) + '\n')
+        (out / filename).write_text('\n'.join(lines) + '\n', encoding="utf-8")
+    (out / 'records.json').write_text(json.dumps(result, indent=2) + '\n', encoding="utf-8")
     return result
 
 
