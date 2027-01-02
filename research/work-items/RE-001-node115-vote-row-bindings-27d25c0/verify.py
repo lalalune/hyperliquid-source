@@ -10,6 +10,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent / 'RE-008-alt-vote-trackers'
 sys.path.insert(0, str(HERE.parent / 'RE-001-node115-precompile-map-27fb8e0'))
@@ -267,7 +274,7 @@ def run(deps):
             good = [r['offset'] for r in fields if 'helper' in r and helpers[r['helper']]['status'] == 'qualified']
             variants.append(dict(symbol=name, prior=name.startswith(w['symbol']), fields=fields, equal_sites=good))
         assert sum(v['prior'] for v in variants) == 1, hex(a)
-        assert all(e['lsda_hex'] == eh['lsda_hex'] and e['cfi_hex'] == eh['cfi_hex'] for e in checks)
+        assert _strict_all(e['lsda_hex'] == eh['lsda_hex'] and e['cfi_hex'] == eh['cfi_hex'] for e in checks)
         for delta in (-1, 1):
             assert not c.byte_progress.compare(f[1], t.read(a+delta, end-a), rel)['relocation_qualified']
         flip = bytearray(code)
