@@ -27,7 +27,7 @@ def build(out, single):
     try:
         for p in (M.PKG, HARNESS):
             shutil.copytree(p, tree / p, ignore=shutil.ignore_patterns('target'))
-        for src in (ROOT / 'src').iterdir():
+        for src in sorted((ROOT / 'src').iterdir()):
             if src.is_dir() and src.name != M.PKG.name:
                 (tree / 'src' / src.name).symlink_to(src)
         itoa = Path('research/work-items/RE-012-node115-tuple-line-writers')
