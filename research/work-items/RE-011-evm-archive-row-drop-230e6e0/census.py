@@ -45,7 +45,7 @@ def build(work):
             "--manifest-path", h/"Cargo.toml", "-j5", "--target-dir", out, "--",
             "-Csave-temps", "-Ccodegen-units=8", "-Cllvm-args=-inline-cold-callsite-threshold=80"], check=True)
     candidates, polls = [], []
-    for path in (out/"release/deps").glob("evm_block_node_176cc20-*.evm_block_node_176cc20.*rcgu.o"):
+    for path in sorted((out/"release/deps").glob("evm_block_node_176cc20-*.evm_block_node_176cc20.*rcgu.o")):
         data = path.read_bytes()
         elf = tx["ELFFile"](BytesIO(data))
         for s in elf.get_section_by_name(".symtab").iter_symbols():
