@@ -22,6 +22,7 @@ def require(ok, what):
 
 
 def decode(raw, start):
+    require(raw, 'empty body')
     body = {i.address: i for i in md.disasm(raw, start)}
     require(sum(i.size for i in body.values()) == len(raw), 'decode gap')
     for i in body.values():
