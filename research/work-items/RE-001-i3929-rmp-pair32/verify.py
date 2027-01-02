@@ -45,6 +45,7 @@ def encode(value):
 
 
 def slots(body, s, rel):
+    check(all(not isinstance(r["offset"], bool) for r in rel), "boolean relocation offset")
     return [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
 
 
