@@ -109,7 +109,7 @@ def parse_elf64_sections(data: bytes) -> dict[str, dict]:
     by_idx = {}
     for s in raw_secs:
         end = strtab.index(b"\x00", s["name_off"])
-        name = strtab[s["name_off"] : end].decode("ascii", errors="replace")
+        name = strtab[s["name_off"] : end].decode("ascii")
         s["name"] = name
         by_name[name] = s
         by_idx[s["index"]] = s
@@ -163,7 +163,7 @@ def compile_objects(out_dir: pathlib.Path) -> dict[str, tuple[bytes, list[dict]]
             if st_type != 2 or st_size == 0 or st_shndx not in by_idx:
                 continue
             end = strtab.index(b"\x00", st_name)
-            sym_name = strtab[st_name:end].decode("ascii", errors="replace")
+            sym_name = strtab[st_name:end].decode("ascii")
             if "4next" not in sym_name or "foundation_l1map_iter_wave1" not in sym_name:
                 continue
             # Identify concrete struct name between `foundation_l1map_iter_wave1..` and `$u20$as`
