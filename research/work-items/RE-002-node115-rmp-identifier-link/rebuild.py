@@ -79,7 +79,7 @@ def external_methods(p,N):
 
 
 def literals(p,N,deps):
-    files = [f for f in deps.glob("hl_node115_rmp_*.serde_core-*.rcgu.o")
+    files = [f for f in sorted(deps.glob("hl_node115_rmp_*.serde_core-*.rcgu.o"))
              if "anynum" not in f.name and f.read_bytes()[:4]==b"\x7fELF"]
     objects,_ = T["objects"](files)
     p.symbols.update(objects)
