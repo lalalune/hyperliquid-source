@@ -26,7 +26,8 @@ try:
     for name, subs in VARIANTS:
         src = orig
         for old, new in subs:
-            assert old in src, old
+            if not (old in src):
+                raise AssertionError(old)
             src = src.replace(old, new)
         main.write_text(src)
         fns = b.compile_probe(0, tmp)
