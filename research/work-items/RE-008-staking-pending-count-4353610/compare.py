@@ -112,7 +112,7 @@ def build(source, flags):
         (root/'probe.rs').write_bytes(source)
         subprocess.run(FLAGS+flags+['probe.rs', '-o', 'lib.so'], cwd=root, check=True)
         found = {}
-        for p in root.glob('lib.probe.*.rcgu.o'):
+        for p in sorted(root.glob('lib.probe.*.rcgu.o')):
             obj = ELFFile(io.BytesIO(p.read_bytes()))
             tab = obj.get_section_by_name('.symtab')
             for sym in tab.iter_symbols():
