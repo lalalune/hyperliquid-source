@@ -35,7 +35,7 @@ print('RELATIVE', hex(slot), struct.pack('<QQq', slot, 8, entry).hex(), hex(entr
 
 def check(root):
     deps = Path(root, 'release/deps')
-    (body, rels), = [(b, r) for obj in deps.glob('bridge_hashes_probe.std-*.rcgu.o')
+    (body, rels), = [(b, r) for obj in sorted(deps.glob('bridge_hashes_probe.std-*.rcgu.o'))
                       for n, b, r in v.functions(obj) if n == 'rust_eh_personality']
     target = t.body(entry)
     assert len(body) == len(target) == 1439
