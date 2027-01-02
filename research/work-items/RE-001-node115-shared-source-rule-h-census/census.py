@@ -20,7 +20,8 @@ from elf_index import sections
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 B = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-assert hashlib.sha256(B).hexdigest() == SHA
+if not (hashlib.sha256(B).hexdigest() == SHA):
+    raise AssertionError()
 SECS = [s for s in sections(B) if s["address"]]
 PC_RELATIVE = (2, 4, 9, 41, 42)
 _cache = {}
