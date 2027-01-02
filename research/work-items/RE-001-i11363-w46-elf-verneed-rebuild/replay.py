@@ -55,14 +55,18 @@ def compile_object(requirements, strings, directory):
     obj = (directory/'verneed.o').read_bytes()
     elf = ELFFile(io.BytesIO(obj))
     section = elf.get_section_by_name('.rodata.node115_verneed')
-    assert section is not None
-    assert section['sh_addralign'] == 4
+    if not (section is not None):
+        raise AssertionError()
+    if not (section['sh_addralign'] == 4):
+        raise AssertionError()
     symbols = elf.get_section_by_name('.symtab').get_symbol_by_name('NODE115_VERNEED')
-    assert len(symbols) == 1 and symbols[0]['st_value'] == 0 and symbols[0]['st_size'] == size
+    if not (len(symbols) == 1 and symbols[0]['st_value'] == 0 and symbols[0]['st_size'] == size):
+        raise AssertionError()
     section_index = next(i for i, s in enumerate(elf.iter_sections()) if s.name == section.name)
     relocs = [dict(r.entry) for s in elf.iter_sections() if isinstance(s, RelocationSection)
               and s['sh_info'] == section_index for r in s.iter_relocations()]
-    assert not relocs, relocs
+    if not (not relocs):
+        raise AssertionError(relocs)
     return section.data(), sha(obj), relocs
 
 def main():
@@ -70,7 +74,8 @@ def main():
     parser.add_argument('--record', action='store_true')
     args = parser.parse_args()
     target = (ROOT/'artifacts/node/115/hl-node').read_bytes()
-    assert sha(target) == DIGEST, 'target digest mismatch'
+    if not (sha(target) == DIGEST):
+        raise AssertionError('target digest mismatch')
     elf = ELFFile(io.BytesIO(target))
     section = elf.get_section_by_name('.gnu.version_r')
     original = section.data()
@@ -79,17 +84,21 @@ def main():
     scratch = PACKET/'.replay'
     candidate, object_sha, object_relocations = compile_object(requirements, strings, scratch/'a')
     second, second_sha, _ = compile_object(requirements, strings, scratch/'b')
-    assert candidate == second and object_sha == second_sha, 'two builds differ'
+    if not (candidate == second and object_sha == second_sha):
+        raise AssertionError('two builds differ')
     comparison = compare(original, candidate)
-    assert not comparison['mismatches'], comparison
+    if not (not comparison['mismatches']):
+        raise AssertionError(comparison)
     addr, size = section['sh_addr'], section['sh_size']
     # All target relocation entries are inspected, including PLT entries. A width
     # of 16 conservatively catches any preceding relocation overlapping the range.
     relocations = [dict(r.entry) for s in elf.iter_sections() if isinstance(s, RelocationSection)
                    for r in s.iter_relocations() if addr-15 <= r['r_offset'] < addr+size]
-    assert not relocations, relocations
+    if not (not relocations):
+        raise AssertionError(relocations)
     tags = {tag.entry.d_tag: tag.entry.d_val for tag in elf.get_section_by_name('.dynamic').iter_tags()}
-    assert tags['DT_VERNEED'] == addr and tags['DT_VERNEEDNUM'] == len(requirements)
+    if not (tags['DT_VERNEED'] == addr and tags['DT_VERNEEDNUM'] == len(requirements)):
+        raise AssertionError()
     fields = []
     aux = len(requirements)*16
     for i, lib in enumerate(requirements):
@@ -106,20 +115,25 @@ def main():
     for i in range(size):
         corrupt = bytearray(candidate); corrupt[i] ^= 1
         diffs = compare(original, corrupt)['mismatches']
-        assert len(diffs) == 1 and diffs[0]['offset'] == i
-    assert compare(original, candidate[:-1])['mismatches']
-    assert compare(original, candidate+b'\0')['mismatches']
+        if not (len(diffs) == 1 and diffs[0]['offset'] == i):
+            raise AssertionError()
+    if not (compare(original, candidate[:-1])['mismatches']):
+        raise AssertionError()
+    if not (compare(original, candidate+b'\0')['mismatches']):
+        raise AssertionError()
     changed = copy.deepcopy(requirements)
     changed[0]['entries'][0]['index'] ^= 1
     changed_data, _, _ = compile_object(changed, strings, scratch/'changed_index')
     index_control = compare(original, changed_data)
-    assert [d['offset'] for d in index_control['mismatches']] == [7*16+6]
+    if not ([d['offset'] for d in index_control['mismatches']] == [7*16+6]):
+        raise AssertionError()
     changed = copy.deepcopy(requirements)
     changed[0]['entries'][0]['name'] = 'GLIBCXX_3.4.9'
     changed_data, _, _ = compile_object(changed, strings, scratch/'changed_name')
     name_control = compare(original, changed_data)
-    assert name_control['mismatches'] and all(112 <= d['offset'] < 116 or 120 <= d['offset'] < 124
-                                            for d in name_control['mismatches'])
+    if not (name_control['mismatches'] and all(112 <= d['offset'] < 116 or 120 <= d['offset'] < 124
+                                            for d in name_control['mismatches'])):
+        raise AssertionError()
     try: string_offset(strings, 'absent_version_w46')
     except ValueError: pass
     else: raise AssertionError('missing string accepted')
@@ -150,8 +164,10 @@ def main():
         raw = run(['readelf', '-x', '.gnu.version_r', str(ROOT/'artifacts/node/115/hl-node')])+'\n'
         (PACKET/'readelf-hex.txt').write_text(raw)
     else:
-        assert json.loads((PACKET/'measurements.json').read_text()) == result, 'measurement drift'
-        assert (PACKET/'rebuilt.bin').read_bytes() == candidate, 'rebuilt bytes drift'
+        if not (json.loads((PACKET/'measurements.json').read_text()) == result):
+            raise AssertionError('measurement drift')
+        if not ((PACKET/'rebuilt.bin').read_bytes() == candidate):
+            raise AssertionError('rebuilt bytes drift')
     print(json.dumps({k: result[k] for k in ['section', 'size', 'libraries', 'versions', 'comparison',
                                             'two_builds_identical', 'target_relocations', 'object_relocations']}))
 
