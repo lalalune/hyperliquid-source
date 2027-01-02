@@ -66,10 +66,9 @@ def load_segments(data):
 
 
 def vaddr_to_offset(loads, vaddr, size):
-    for p_offset, p_vaddr, p_filesz in loads:
-        if p_vaddr <= vaddr and vaddr + size <= p_vaddr + p_filesz:
-            return p_offset + (vaddr - p_vaddr)
-    return None
+    hits = {p_offset + (vaddr - p_vaddr) for p_offset, p_vaddr, p_filesz in loads
+            if p_vaddr <= vaddr and vaddr + size <= p_vaddr + p_filesz}
+    return hits.pop() if len(hits) == 1 else None
 
 
 INSTR_RE = re.compile(r"^\s+([0-9a-f]+):\t([0-9a-f ]+?)(?:\t|$)")
