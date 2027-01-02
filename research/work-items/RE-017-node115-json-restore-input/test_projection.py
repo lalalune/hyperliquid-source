@@ -10,6 +10,16 @@ import unittest
 
 from project import project
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 
 def payload(ctx, exchange_tail=b""):
     return b'{"exchange":{"locus":{"ctx":{' + ctx + b'}}' + exchange_tail + b'}}'
@@ -74,7 +84,7 @@ class LocalJsonRestoreProjectionTests(unittest.TestCase):
             command = [sys.executable, "-B", str(Path(__file__).with_name("project.py")),
                        str(path), "--sha256", sha256(raw).hexdigest(), "--height", "10000"]
             result = subprocess.run(command, check=True, capture_output=True, text=True)
-            self.assertEqual(json.loads(result.stdout), run(raw))
+            self.assertEqual(json.loads(result.stdout, object_pairs_hook=_strict_object_pairs_267_0104), run(raw))
 
 
 if __name__ == "__main__":
