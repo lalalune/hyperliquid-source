@@ -47,7 +47,8 @@ def windows(root=Path(".")):
         profile, symbol = f["symbol"].split(":", 1)
         element, length = describe(names[symbol])
         code = blob[f["source_offset"]:f["source_offset"] + f["length"]]
-        assert hashlib.sha256(code).hexdigest() == r["source_body_sha256"]
+        if not (hashlib.sha256(code).hexdigest() == r["source_body_sha256"]):
+            raise AssertionError()
         label = ("alloc (rustc 1.95.0 sysroot) Vec<%s>::from_iter over GenericShunt<array::IntoIter<Option<%s>, %d>, Option<Infallible>> "
                  "(Option<Vec<_>> collected from a %d-element array), stand-in 32-byte element %s, %d codegen units (0x%x)"
                  % (element, element, length, length, element, UNITS[profile], r["start"]))
@@ -89,15 +90,20 @@ def main():
     reg = json.loads(Path("research/byte-windows.json").read_text())
     live_shard = json.loads(Path(SHARD).read_text())
     exp_shard = json.loads(shard)
-    assert live_shard.get("schema_version") == exp_shard.get("schema_version"), "shard schema mismatch"
-    assert len(live_shard["windows"]) == len(exp_shard["windows"]), "shard window count mismatch"
+    if not (live_shard.get("schema_version") == exp_shard.get("schema_version")):
+        raise AssertionError("shard schema mismatch")
+    if not (len(live_shard["windows"]) == len(exp_shard["windows"])):
+        raise AssertionError("shard window count mismatch")
     for lw, ew in zip(live_shard["windows"], exp_shard["windows"]):
-        assert (lw["start"], lw["end"], lw["target_body_sha256"]) == (ew["start"], ew["end"], ew["target_body_sha256"]), "shard extent mismatch"
+        if not ((lw["start"], lw["end"], lw["target_body_sha256"]) == (ew["start"], ew["end"], ew["target_body_sha256"])):
+            raise AssertionError("shard extent mismatch")
         cur = lw
         while cur.get("evidence") != ew["evidence"] and "prior_candidate" in cur:
             cur = cur["prior_candidate"]
-        assert cur == ew, "shard is stale"
-    assert SHARD in reg["shards"] and all(reg["evidence_sha256"].get(k) == v for k, v in digests.items())
+        if not (cur == ew):
+            raise AssertionError("shard is stale")
+    if not (SHARD in reg["shards"] and all(reg["evidence_sha256"].get(k) == v for k, v in digests.items())):
+        raise AssertionError()
     print("windows", len(json.loads(shard)["windows"]), "bytes", sum(w["end"] - w["start"] for w in json.loads(shard)["windows"]), "shard ok")
 
 
