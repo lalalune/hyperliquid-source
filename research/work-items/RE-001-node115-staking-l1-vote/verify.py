@@ -151,6 +151,7 @@ def unwind(blobs, name, image, va):
 
 
 def fields(rel):
+    need(len({o for o, *_ in rel}) == len(rel), 'duplicate field offset')
     return [dict(offset=o, kind=k, addend=a) for o, k, a, *_ in rel]
 
 
