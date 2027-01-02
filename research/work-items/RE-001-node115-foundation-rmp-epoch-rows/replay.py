@@ -195,7 +195,7 @@ def edges(t, target):
 
 def voter_control(target, directory):
     deps = directory / 'x86_64-unknown-linux-gnu/release/deps'
-    visitors = [f for p in deps.glob('row_reads-*.row_reads.*.rcgu.o')
+    visitors = [f for p in sorted(deps.glob('row_reads-*.row_reads.*.rcgu.o'))
                 for f in census.Obj(p).funcs if '4Rows' in f[0] and 'visit_map' in f[0]]
     outer, = [f for f in visitors if 'UserUsd' in f[0]]
     assert 'BridgeValidator' in outer[0] and 'CValidator' in outer[0]
