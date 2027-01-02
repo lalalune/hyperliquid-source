@@ -82,7 +82,7 @@ class Decider:
                 raise SystemExit('type-owners.tsv does not give %s to assets' % t)
         self.table |= spec.PEER_TYPES | {t: (ME, 'probable') for t in spec.HELD}
         self.travels = {(r['file'], int(r['line'])) for r in table(RULES / 'travelling-lines.tsv')}
-        self.parts = [(c['id'], c['patterns']) for c in json.loads((ROOT / 'research/components.json').read_text())['components']]
+        self.parts = [(c['id'], c['patterns']) for c in json.loads((ROOT / 'research/components.json').read_text(encoding="utf-8"))['components']]
         self.path_of = {}
         self.lines = {a: self.at_home(a) for a in b.starts}
         # A file travels if functions that hold a line of it also hold own lines of two other components (rule R5a).
@@ -518,16 +518,16 @@ def write():
     inside = {int(r[0], 16) for r in now}
     # Registered functions outside the table whose owner the decisions look at: those that an owned function uses or is used by.
     near = {x for a in d.core for x in b.callees[a] | b.takes[a] | d.users(a)} | {a for a in b.starts if b.size[a] > 170 and d.expects.get(a)}
-    (HERE / 'registered.tsv').write_text(text(['start', 'owner_on_main'], [['%#x' % a, reg.owner(a)] for a in sorted(near) if a in reg.rows and a not in inside]))
+    (HERE / 'registered.tsv').write_text(text(['start', 'owner_on_main'], [['%#x' % a, reg.owner(a)] for a in sorted(near) if a in reg.rows and a not in inside]), encoding="utf-8")
     for r in now:
         a = int(r[0], 16)
         rows.append(r + [reg.owner(a), reg.state(a, b.image.read('.text', a, b.size[a])), reg.rows[a]['label'] if a in reg.rows else ''])
-    (HERE / 'inventory.tsv').write_text(text(COLUMNS, rows))
+    (HERE / 'inventory.tsv').write_text(text(COLUMNS, rows), encoding="utf-8")
     rows = read('inventory.tsv')
     for name, make in (('open.tsv', still_open), ('weak.tsv', weak), ('moves.tsv', moves)):
-        (HERE / name).write_text(make(rows))
-    (HERE / 'differences.tsv').write_text(differences(rows, d.ruled))
-    (HERE / 'summary.json').write_text(json.dumps(summarize(rows), indent=2) + '\n')
+        (HERE / name).write_text(make(rows), encoding="utf-8")
+    (HERE / 'differences.tsv').write_text(differences(rows, d.ruled), encoding="utf-8")
+    (HERE / 'summary.json').write_text(json.dumps(summarize(rows), indent=2) + '\n', encoding="utf-8")
     print(json.dumps(summarize(rows), indent=2))
 
 
