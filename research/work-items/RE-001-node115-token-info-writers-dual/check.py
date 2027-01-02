@@ -80,7 +80,7 @@ def run(out):
         for location, literal in TEXT.items():
             assert read(location, len(literal)) == literal
         defs = {}
-        for path in (out / "tokens").glob("replies.*.rcgu.o"):
+        for path in sorted((out / "tokens").glob("replies.*.rcgu.o")):
             obj = ELFFile(io.BytesIO(path.read_bytes()))
             for sym in obj.get_section_by_name(".symtab").iter_symbols():
                 if sym["st_size"] and sym.name:
