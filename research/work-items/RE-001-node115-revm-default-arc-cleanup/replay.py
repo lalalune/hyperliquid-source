@@ -100,7 +100,7 @@ def run(out):
     assert all(ledger[a] == CASES[a][1] for a in LABELS)
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     objs = [ELFFile(io.BytesIO(path.read_bytes())) for path in
-            (out / "obj").glob("default_arc.default_arc.*.rcgu.o")]
+            sorted((out / "obj").glob("default_arc.default_arc.*.rcgu.o"))]
     matched = {}
     for a, (hint, end, lsda, size, destinations) in CASES.items():
         assert fdes[a]["end"] == end and fdes[a]["lsda"] == lsda
