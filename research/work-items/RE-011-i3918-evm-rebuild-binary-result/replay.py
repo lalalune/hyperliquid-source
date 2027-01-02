@@ -130,7 +130,7 @@ def main():
     results={};src=ROOT/'src/node115-read-precompile-result/src'
     for label in ['build-a','build-b',*mutations]:
         dest=W/label;dest.mkdir(exist_ok=True)
-        for p in src.glob('*.rs'):(dest/p.name).write_bytes(p.read_bytes())
+        for p in sorted(src.glob('*.rs')):(dest/p.name).write_bytes(p.read_bytes())
         if label in mutations:
             old,new=mutations[label];p=dest/'envelope.rs';s=p.read_text();assert s.count(old)==1;p.write_text(s.replace(old,new))
         lib=dest/'libnode115_read_precompile_result.rlib'
