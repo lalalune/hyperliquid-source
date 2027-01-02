@@ -12,12 +12,12 @@ BIN = ROOT / 'artifacts/node/115/hl-node'
 
 class CancelSweepNarrow(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             want, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
 
     def test_log_states_partial_result(self):
-        log = (PACKET / 'offline.log').read_text()
+        log = (PACKET / 'offline.log').read_text(encoding='utf-8')
         self.assertIn('model sweep 1089 bytes', log)
         self.assertIn('normalized differing lines 15', log)
         self.assertIn('model cancel 708 bytes', log)
