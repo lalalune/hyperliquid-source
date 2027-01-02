@@ -112,10 +112,10 @@ def captures(param: str) -> str:
 def probe(lib_path: str, build: Path) -> list:
     llvm = LLVM(lib_path)
     cgus = sorted({re.search(r'-(cgu\.\d+)\.rcgu', p.name).group(1)
-                   for p in build.glob(STEM + '*-cgu.*.rcgu.thin-lto-input.bc')})
+                   for p in sorted(build.glob(STEM + '*-cgu.*.rcgu.thin-lto-input.bc'))})
     if not cgus:
         raise RuntimeError(f'no save-temps bitcode under {build}')
-    ir = {(c, stage): llvm.text(next(build.glob(f'{STEM}*-{c}.rcgu.thin-lto-{stage}.bc')))
+    ir = {(c, stage): llvm.text(next(sorted(build.glob(f'{STEM}*-{c}.rcgu.thin-lto-{stage}.bc'))))
           for c in cgus for stage in ('input', 'after-import', 'after-pm')}
     rows, home = [], {}
     for key, sym in NAMES.items():
