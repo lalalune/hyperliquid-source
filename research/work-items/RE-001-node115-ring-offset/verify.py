@@ -14,6 +14,6 @@ for line in lines:
     if hashlib.sha256((p / name).read_bytes()).hexdigest() != h:
         raise SystemExit("packet hash mismatch: " + name)
     seen.add(name)
-if seen != names or {x.name for x in p.iterdir()} != names | {"MANIFEST.sha256"}:
+if seen != names or {x.name for x in sorted(p.iterdir())} != names | {"MANIFEST.sha256"}:
     raise SystemExit("packet file set changed")
 print("Packet manifest and whitelist OK")
