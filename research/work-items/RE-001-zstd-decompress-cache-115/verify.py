@@ -115,7 +115,7 @@ def main():
             digest, name = line.split(None, 1)
             manifest[name.strip()] = digest
     on_disk = sorted(
-        f for f in os.listdir(HERE)
+        f for f in sorted(os.listdir(HERE))
         if f != "MANIFEST.sha256" and os.path.isfile(os.path.join(HERE, f)))
     if sorted(manifest) != on_disk:
         fail("manifest file set mismatch: manifest=%s disk=%s"
