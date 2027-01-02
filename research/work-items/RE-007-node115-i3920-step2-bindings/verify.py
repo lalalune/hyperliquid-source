@@ -9,6 +9,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, 'tools')
 from byte_progress import compare
 from elf_index import sections
@@ -69,7 +76,7 @@ class Image:
             delta, n = struct.unpack_from('<iI', eh, ptr - self.addr['.eh_frame'])
             assert ptr + delta == a
             self.fdes[a] = n
-        assert all(self.fdes[a] == n for a, n in OMIT.items())
+        assert _strict_all(self.fdes[a] == n for a, n in OMIT.items())
         self.starts = sorted(self.fdes)
         self.plt = section('.plt')
         self.ro = section('.rodata')
@@ -86,7 +93,7 @@ class Image:
 
     def body(self, a):
         n = self.fdes[a]
-        assert all(a+n <= x or x+k <= a for x, k in OMIT.items())
+        assert _strict_all(a+n <= x or x+k <= a for x, k in OMIT.items())
         i = a - self.start
         return self.text[i:i+n]
 
