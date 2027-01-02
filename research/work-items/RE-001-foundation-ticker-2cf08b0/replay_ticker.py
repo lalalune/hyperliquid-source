@@ -32,18 +32,22 @@ HELPERS = {
 
 
 def extract(directory):
-    assert (directory/'driver.rs').read_bytes() == (HERE/'driver.rs').read_bytes()
+    if not ((directory/'driver.rs').read_bytes() == (HERE/'driver.rs').read_bytes()):
+        raise AssertionError()
     module = Path('src/node115-base/src/scheduled.rs').read_text()
-    assert (directory/'scheduled.rs').read_text() == module.replace('//!', '//')
+    if not ((directory/'scheduled.rs').read_text() == module.replace('//!', '//')):
+        raise AssertionError()
     functions = {}
     for path in sorted(directory.glob('sched.sched.*.rcgu.o')):
         obj = c.Obj(path)
         for f in obj.funcs:
             if f[0] in functions:
-                assert functions[f[0]][1][1] == f[1]
+                if not (functions[f[0]][1][1] == f[1]):
+                    raise AssertionError()
             functions[f[0]] = obj, f
     (obj, fn), = [v for k, v in functions.items() if '9poll_next' in k and 'Unfold' in k]
-    assert 'futures_util::stream::unfold::Unfold' in c.demangle([fn[0]])[0]
+    if not ('futures_util::stream::unfold::Unfold' in c.demangle([fn[0]])[0]):
+        raise AssertionError()
     return functions, obj, fn
 
 
@@ -52,15 +56,19 @@ def check_switch(t, obj, f, s, va, code):
     starts = {x for x, *_ in ins.disasm_lite(code, POLL)}
     expected = [0x2cf0959, 0x2cf0a80, 0x2cf0a73, 0x2cf097f, 0x2cf09c0]
     rel = obj.relocs[s['st_shndx']]
-    assert sorted(rel) == list(range(0, 20, 4))
+    if not (sorted(rel) == list(range(0, 20, 4))):
+        raise AssertionError()
     for i, addr in enumerate(expected):
         k, ref, add = rel[4*i]
-        assert k == 2 and ref['st_shndx'] == f[3]
-        assert POLL+add-4*i == addr and addr in starts
+        if not (k == 2 and ref['st_shndx'] == f[3]):
+            raise AssertionError()
+        if not (POLL+add-4*i == addr and addr in starts):
+            raise AssertionError()
     def decode(buf):
         return [va+x for x in struct.unpack('<5i', buf)]
     buf = t.read(va, 20)
-    assert decode(buf) == expected and decode(buf[:12]+buf[16:]+buf[12:16]) != expected
+    if not (decode(buf) == expected and decode(buf[:12]+buf[16:]+buf[12:16]) != expected):
+        raise AssertionError()
     return 'resume states ' + str(list(map(hex, expected)))
 
 
@@ -68,22 +76,28 @@ def data(t, obj, s, va):
     j = s['st_shndx']
     buf = obj.bytes(j)
     if va == 0x61671d:
-        assert buf == t.read(va, 63) == b'Unfold must not be polled after it returned `Poll::Ready(None)`'
+        if not (buf == t.read(va, 63) == b'Unfold must not be polled after it returned `Poll::Ready(None)`'):
+            raise AssertionError()
         return buf.decode()
     size, line, col = struct.unpack('<QII', buf[8:])
     k, ref, add = obj.relocs[j][0]
-    assert k == 1
+    if not (k == 1):
+        raise AssertionError()
     off = ref['st_value'] + add
     path = obj.bytes(ref['st_shndx'])[off:off+size]
     n, l, x = struct.unpack('<QII', t.read(va+8, 16))
     source = t.read(t.rel[va], n)
     if va == 0x644f7e8:
         suffix = b'/src/stream/unfold.rs'
-        assert source.endswith(suffix) and path.endswith(suffix)
-        assert (l, x) == (line, col) == (108, 21)
+        if not (source.endswith(suffix) and path.endswith(suffix)):
+            raise AssertionError()
+        if not ((l, x) == (line, col) == (108, 21)):
+            raise AssertionError()
         return 'unfold.rs:108:21'
-    assert va == 0x6451440 and (source, l, x) == (b'base/src/lu.rs', 386, 64)
-    assert (path, line, col) == (b'timer/driver.rs', 30, 51)
+    if not (va == 0x6451440 and (source, l, x) == (b'base/src/lu.rs', 386, 64)):
+        raise AssertionError()
+    if not ((path, line, col) == (b'timer/driver.rs', 30, 51)):
+        raise AssertionError()
     return 'base/src/lu.rs:386:64 vs timer/driver.rs:30:51'
 
 
@@ -91,35 +105,44 @@ def helper(target, funcs, key, va):
     obj, f = funcs[key]
     name, = c.demangle([key])
     if va == WAIT:
-        assert 'Boundary<F>' in name and len(f[1]) == 273
+        if not ('Boundary<F>' in name and len(f[1]) == 273):
+            raise AssertionError()
         inner, = [symbol(obj, sym) for i, kind, sym, add in f[2]
                   if kind == 4 and resolve(va, target.body(va), i) == INNER]
-        assert '::timer_wait::' in c.demangle([inner])[0]
+        if not ('::timer_wait::' in c.demangle([inner])[0]):
+            raise AssertionError()
     elif va == INNER:
-        assert 'Boundary<F>' in name and f[1] == bytes.fromhex('e900000000')
+        if not ('Boundary<F>' in name and f[1] == bytes.fromhex('e900000000')):
+            raise AssertionError()
         (i, kind, sym, add), = f[2]
-        assert (i, kind, add) == (1, 4, -4)
+        if not ((i, kind, add) == (1, 4, -4)):
+            raise AssertionError()
         key = symbol(obj, sym)
         _, f = funcs[key]
         sub, = c.demangle([key])
-        assert '::timer_wait::' in sub
+        if not ('::timer_wait::' in sub):
+            raise AssertionError()
         name += ' -> '+sub
     else:
-        assert 'drop_in_place' in name and {
+        if not ('drop_in_place' in name and {
             TIMER: 'Option<tokio::runtime::Timer>', 0x2dfeca0: '::wait<',
-            0x2e00f30: '::timer_wait<'}[va] in name
+            0x2e00f30: '::timer_wait<'}[va] in name):
+            raise AssertionError()
     code = target.body(va)
     info = dict(source=len(f[1]), capture=len(code), source_sha256=digest(f[1]),
                 capture_sha256=digest(code))
     if va in HELPERS:
         stats = c.byte_progress.compare(f[1], code, c.rows_for(f))
-        assert stats['relocation_qualified']
+        if not (stats['relocation_qualified']):
+            raise AssertionError()
         dests = [resolve(va, code, i) for i, *_ in f[2]]
-        assert dests == HELPERS[va]
+        if not (dests == HELPERS[va]):
+            raise AssertionError()
         info.update(raw=stats['raw_equal_bytes'], outside=stats['equal_non_relocation_bytes'],
                     destinations=list(map(hex, dests)))
     else:
-        assert (len(f[1]), len(code)) == {INNER: (772, 784), TIMER: (210, 136)}[va]
+        if not ((len(f[1]), len(code)) == {INNER: (772, 784), TIMER: (210, 136)}[va]):
+            raise AssertionError()
     return name, info
 
 
@@ -128,17 +151,21 @@ def controls(a, body, b, fields):
         return (len(buf) == len(body)
                 and [resolve(a, buf, r['offset']) for r in fields] == EDGES[a]
                 and c.byte_progress.compare(body, buf, fields)['relocation_qualified'])
-    assert valid(b) and not valid(b[1:]+b'\0') and not valid(b[:-1]) and not valid(b+b'\0')
+    if not (valid(b) and not valid(b[1:]+b'\0') and not valid(b[:-1]) and not valid(b+b'\0')):
+        raise AssertionError()
     for i in range(len(b)):
         bad = bytearray(b)
         bad[i] ^= 1
-        assert not valid(bad)
+        if not (not valid(bad)):
+            raise AssertionError()
     for i, alt in ([(2, WAIT), (4, INNER), (24, 0x2e00f30)] if a == POLL else [(0, ARC0)]):
         off = fields[i]['offset']
         bad = bytearray(b)
         struct.pack_into('<i', bad, off, alt-a-off-4)
-        assert c.byte_progress.compare(body, bad, fields)['relocation_qualified']
-        assert not valid(bad)
+        if not (c.byte_progress.compare(body, bad, fields)['relocation_qualified']):
+            raise AssertionError()
+        if not (not valid(bad)):
+            raise AssertionError()
         print('rejected redirection', hex(a+off), hex(alt))
     print('rejected shift, extension, truncation and', len(b), 'low-bit changes')
 
@@ -146,14 +173,17 @@ def controls(a, body, b, fields):
 def bundle(t, target, frames, directory):
     funcs, obj, poll = extract(directory)
     key = symbol(obj, poll[2][0][2])
-    assert 'UnfoldState<core::option::Option<f64>' in c.demangle([key])[0]
+    if not ('UnfoldState<core::option::Option<f64>' in c.demangle([key])[0]):
+        raise AssertionError()
     pool, rows, arc = bytearray(), [], {}
     for a, (o, f) in [(POLL, (obj, poll)), (DROP, funcs[key])]:
         code, body, frame = target.body(a), f[1], frames[a]
-        assert len(body) == len(code) == frame['end']-a == (650 if a == POLL else 262)
+        if not (len(body) == len(code) == frame['end']-a == (650 if a == POLL else 262)):
+            raise AssertionError()
         fields, helpers, names = c.rows_for(f), {}, []
         for row, (off, k, s, ad), va in zip(fields, f[2], EDGES[a], strict=True):
-            assert ad == -4 and resolve(a, code, off) == va
+            if not (ad == -4 and resolve(a, code, off) == va):
+                raise AssertionError()
             row.pop('symbol')
             sym = symbol(o, s)
             name, = c.demangle([sym])
@@ -161,21 +191,28 @@ def bundle(t, target, frames, directory):
                 name = check_switch(t, o, f, s, va, code) if va == 0x60fa24 else data(t, o, s, va)
             elif k == 9:
                 dest, role = GOT[va]
-                assert role in name and t.rel[va] == dest and dest in t.fde
+                if not (role in name and t.rel[va] == dest and dest in t.fde):
+                    raise AssertionError()
                 if va in (ARC0, ARC1):
-                    assert arc.setdefault(va, sym) == sym
+                    if not (arc.setdefault(va, sym) == sym):
+                        raise AssertionError()
             else:
-                assert k == 4
+                if not (k == 4):
+                    raise AssertionError()
                 if va == RESUME:
-                    assert target.plt_import(va) == name == '_Unwind_Resume'
+                    if not (target.plt_import(va) == name == '_Unwind_Resume'):
+                        raise AssertionError()
                 elif va == DROP:
-                    assert sym == key
+                    if not (sym == key):
+                        raise AssertionError()
                 else:
                     name, info = helper(target, funcs, sym, va)
-                    assert helpers.setdefault(hex(va), info) == info
+                    if not (helpers.setdefault(hex(va), info) == info):
+                        raise AssertionError()
             print(hex(a+off), k, ad, hex(va), name)
             names.append(name)
-        assert len(set(arc.values())) == 2
+        if not (len(set(arc.values())) == 2):
+            raise AssertionError()
         stats = c.byte_progress.compare(body, code, fields)
         controls(a, body, code, fields)
         table = unwind(t, frame, o, f)
@@ -199,24 +236,30 @@ def main():
     parser.add_argument('dirs', type=Path, nargs=2)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert args.dirs[0].resolve() != args.dirs[1].resolve()
+    if not (args.dirs[0].resolve() != args.dirs[1].resolve()):
+        raise AssertionError()
     t, target = c.Target(), rebuild.Target()
-    assert digest(t.raw) == c.SHA
+    if not (digest(t.raw) == c.SHA):
+        raise AssertionError()
     print(c.SHA, capstone.__version__)
     cies, records = eh_frame_records(t.raw)
     frames = {r['start']: r for r in records if r['start'] in EDGES}
-    assert all(cies[r['cie']]['personality_slot'] == 0x64efa28 for r in frames.values())
+    if not (all(cies[r['cie']]['personality_slot'] == 0x64efa28 for r in frames.values())):
+        raise AssertionError()
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     for a, sites in [(0x2cdca20, [0x2cdcce3, 0x2cdcdd9]), (0x2ce0de0, [0x2ce0e84, 0x2ce0f04])]:
         ins = list(md.disasm_lite(target.body(a), a))
-        assert [pc for pc, _, m, op in ins if (m, op) == ('call', hex(POLL))] == sites
+        if not ([pc for pc, _, m, op in ins if (m, op) == ('call', hex(POLL))] == sites):
+            raise AssertionError()
         print('incoming', hex(a), list(map(hex, sites)))
     first, second = [bundle(t, target, frames, d) for d in args.dirs]
-    assert first == second
+    if not (first == second):
+        raise AssertionError()
     for file, data in zip(('bodies.bin', 'census.json'), first):
         if args.write:
             (HERE/file).write_bytes(data)
-        assert (HERE/file).read_bytes() == data
+        if not ((HERE/file).read_bytes() == data):
+            raise AssertionError()
         print(file, digest(data))
     c.HERE = HERE
     c.verify()
