@@ -78,7 +78,7 @@ def build(out):
         f"dependency={deps}",
     ]
     for lib in ("tikv_jemallocator", "anyhow"):
-        (path,) = deps.glob(f"lib{lib}-*.rlib")
+        (path,) = sorted(deps.glob(f"lib{lib}-*.rlib"))
         cmd.extend(["--extern", f"{lib}={path}"])
     bridge = out / "libbridge.rlib"
     subprocess.run(
@@ -112,7 +112,7 @@ def build(out):
                 )
             )
             src = alt_src
-        for obj in dest.glob("boundary.boundary.*.rcgu.o"):
+        for obj in sorted(dest.glob("boundary.boundary.*.rcgu.o")):
             obj.unlink()
         subprocess.run(
             [
