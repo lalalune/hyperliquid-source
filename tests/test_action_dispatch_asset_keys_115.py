@@ -15,8 +15,8 @@ class AssetKeys(unittest.TestCase):
         verify.main([])
 
     def test_committed_values(self):
-        record = json.loads((HERE / "records.json").read_text())
-        placed = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
+        placed = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
         self.assertEqual(placed, verify.target())
         self.assertEqual(len(placed), 225)
         self.assertTrue(record["rebuilt"]["placed_equal"])
@@ -24,13 +24,13 @@ class AssetKeys(unittest.TestCase):
         self.assertEqual(record["main_rs_sha256"], verify.d.digest((HERE / "main.rs").read_bytes()))
 
     def test_twin(self):
-        twin = bytes.fromhex((HERE / "rebuilt-58c08c0.hex").read_text())
+        twin = bytes.fromhex((HERE / "rebuilt-58c08c0.hex").read_text(encoding='utf-8'))
         self.assertEqual(twin, verify.target(0x58c08c0))
         self.assertNotEqual(twin, verify.target())
 
     def test_placement_is_checked(self):
-        record = json.loads((HERE / "records.json").read_text())
-        body = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
+        body = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
         rel = record["rebuilt"]["relocations"]
         blank = bytearray(body)
         for r in rel:
