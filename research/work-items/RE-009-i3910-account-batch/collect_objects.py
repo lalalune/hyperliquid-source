@@ -7,7 +7,7 @@ from elftools.elf.elffile import ELFFile
 
 dest, source = map(Path, sys.argv[1:])
 dest.mkdir()
-for path in source.glob("db_table_delete-*.rcgu.o"):
+for path in sorted(source.glob("db_table_delete-*.rcgu.o")):
     with path.open("rb") as stream:
         if stream.read(4) != b"\x7fELF":
             continue
