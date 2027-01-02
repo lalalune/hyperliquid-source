@@ -14,14 +14,14 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class AgyFeesExtraDestFractions413c740Test(unittest.TestCase):
     def test_manifest_and_lockfile(self) -> None:
-        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
-        lock = (PKT / "harness/Cargo.lock").read_text()
+        lock = (PKT / "harness/Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("registry+", lock)
 
     def test_registry_shard_and_pins(self) -> None:
-        shard = json.loads(SHARD.read_text())
+        shard = json.loads(SHARD.read_text(encoding='utf-8'))
         self.assertEqual(shard.get("schema_version"), 1)
         self.assertEqual(len(shard["windows"]), 1)
         win = shard["windows"][0]
@@ -29,7 +29,7 @@ class AgyFeesExtraDestFractions413c740Test(unittest.TestCase):
         self.assertNotIn("dependency", win)
         self.assertEqual(win["start"], 0x413C740)
         self.assertEqual(win["end"], 0x413CCD5)
-        reg = json.loads(REGISTRY.read_text())
+        reg = json.loads(REGISTRY.read_text(encoding='utf-8'))
         self.assertIn(str(SHARD.relative_to(ROOT)), reg["shards"])
         for rel in (
             "research/work-items/RE-004-node115-agy-fees-extra-dest-fractions-413c740/bodies.bin",
