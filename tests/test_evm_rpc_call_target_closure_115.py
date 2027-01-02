@@ -17,7 +17,7 @@ def stable(path):
 
 class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
     def test_manifest(self):
-        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        lines = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         self.assertEqual(len(lines), 12)
         for line in lines:
             digest, name = line.split()
@@ -30,13 +30,13 @@ class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
             self.assertEqual(out.returncode, 0, out.stderr[-2000:])
             self.assertIn('"counted_functions": 194', out.stdout)
             self.assertIn('"distinct_targets": 655', out.stdout)
-            self.assertEqual((Path(tmp) / "got.tsv").read_text(), (PACKET / "got.tsv").read_text())
+            self.assertEqual((Path(tmp) / "got.tsv").read_text(encoding='utf-8'), (PACKET / "got.tsv").read_text(encoding='utf-8'))
             self.assertEqual(stable(Path(tmp) / "targets.tsv"), stable(PACKET / "targets.tsv"))
 
     def test_leads_reproduce(self):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "leads.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stderr[-2000:])
-        self.assertIn(out.stdout, (PACKET / "offline.log").read_text())
+        self.assertIn(out.stdout, (PACKET / "offline.log").read_text(encoding='utf-8'))
         self.assertIn("alloy-rpc-types-eth/src/filter.rs:1072:21", out.stdout)
 
     def test_vtable_slots_reproduce(self):
@@ -53,11 +53,11 @@ class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
             self.assertGreaterEqual(int(m.group(3)), 57)
             # As more .data.rel.ro data windows are registered, every recorded #115 code-pointer slot
             # must remain present with identical (slot_va, target_va, size) and gaps may only shrink.
-            live_targets = {tuple(l.split("\t")[2:5]) for l in (Path(tmp) / "vtable-targets.tsv").read_text().splitlines()[1:]}
-            rec_targets = {tuple(l.split("\t")[2:5]) for l in (PACKET / "vtable-targets.tsv").read_text().splitlines()[1:]}
+            live_targets = {tuple(l.split("\t")[2:5]) for l in (Path(tmp) / "vtable-targets.tsv").read_text(encoding='utf-8').splitlines()[1:]}
+            rec_targets = {tuple(l.split("\t")[2:5]) for l in (PACKET / "vtable-targets.tsv").read_text(encoding='utf-8').splitlines()[1:]}
             self.assertTrue(rec_targets <= live_targets, f"missing recorded slots: {sorted(rec_targets - live_targets)[:5]}")
-            live_gaps = {tuple(l.split("\t")[:5]) for l in (Path(tmp) / "vtable-gaps.tsv").read_text().splitlines()[1:]}
-            rec_gaps = {tuple(l.split("\t")[:5]) for l in (PACKET / "vtable-gaps.tsv").read_text().splitlines()[1:]}
+            live_gaps = {tuple(l.split("\t")[:5]) for l in (Path(tmp) / "vtable-gaps.tsv").read_text(encoding='utf-8').splitlines()[1:]}
+            rec_gaps = {tuple(l.split("\t")[:5]) for l in (PACKET / "vtable-gaps.tsv").read_text(encoding='utf-8').splitlines()[1:]}
             self.assertTrue(live_gaps <= rec_gaps, f"unexpected new gaps: {sorted(live_gaps - rec_gaps)[:5]}")
 
     def test_objdump_readelf_agree(self):
