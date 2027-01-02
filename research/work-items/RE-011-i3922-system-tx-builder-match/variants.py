@@ -39,7 +39,7 @@ def main():
             text = (harness / ROWS).read_text()
             v.check(text.count(old) == 1, f'one edit for {label}')
             (harness / ROWS).write_text(text.replace(old, new))
-            for stale in Path(td, 'target').glob('release/deps/sysrows-*'):
+            for stale in sorted(Path(td, 'target').glob('release/deps/sysrows-*')):
                 stale.unlink()
             built = v.build(harness, Path(td) / 'target')
             reason = rejected(built, image)
