@@ -20,8 +20,10 @@ for r in instructions(s.ENTRY):
         print(hex(r.address),r.bytes.hex(),r.op_str)
 for addr in (s.AMT,s.APPLY,helpers['debit'],s.CREDIT):
     print('FDE',*map(hex,image.exact_fde(addr)))
-assert s.KEYS[0] not in special
-assert base['rel'][s.SLOT_DEBIT][:2]==(8,helpers['debit'])
+if not (s.KEYS[0] not in special):
+    raise AssertionError()
+if not (base['rel'][s.SLOT_DEBIT][:2]==(8,helpers['debit'])):
+    raise AssertionError()
 
 
 class Amount(shared['Shared']):
@@ -30,7 +32,8 @@ class Amount(shared['Shared']):
         mem = self.machine.memory
         # Fourth position, ring head 3 with capacity 5 or tree slot 3.
         p = shared['data']+(3*64 if self.shape else 72+8)
-        assert mem.read(p+16,8)==2
+        if not (mem.read(p+16,8)==2):
+            raise AssertionError()
         mem.write(p+16,8,self.mult & s.M64)
         return bytes(mem.heap[:shared['v'].USED])
 
@@ -50,14 +53,16 @@ class Split(Joined):
         amount.mult = self.mult
         result = amount.outcome(amount.setup(self.rows[0]&s.M64,702,self.shape,self.fault,1))
         trace,_,value = result.split(' ',2)
-        assert trace=='-',result
+        if not (trace=='-'):
+            raise AssertionError(result)
         if value=='InvalidProduct':
             raise StopIteration('product')
         m.regs[s.RAX] = int(value)&s.M64
 
     def on_balance(self,m):
         super().on_balance(m)
-        assert self.log[-1]==('balance',s.LEDGER,s.KEYS[0])
+        if not (self.log[-1]==('balance',s.LEDGER,s.KEYS[0])):
+            raise AssertionError()
         if self.control=='fixed':
             m.regs[s.RAX] = 1000000
             return
@@ -88,11 +93,13 @@ class Split(Joined):
 
     def change(self,credit):
         _,ctx,key,n = self.log[-1]
-        assert ctx==s.LEDGER
+        if not (ctx==s.LEDGER):
+            raise AssertionError()
         i = s.KEYS.index(key)
         value,overflow,member = helpers['evaluate'](credit,self.rows.get(i,0),n,i in self.rows)
         self.rows[i] = value
-        assert member==1
+        if not (member==1):
+            raise AssertionError()
         self.members.add(i)
         if overflow:
             self.events.append(('C' if credit else 'D')+str(i))
@@ -119,8 +126,10 @@ class Split(Joined):
         except StopIteration as e:
             status = str(e)
             state = self.final_memory(case)
-            assert not self.members
-        assert not self.live
+            if not (not self.members):
+                raise AssertionError()
+        if not (not self.live):
+            raise AssertionError()
         counter,values = state
         rows = [f'{self.machine.memory.read(self.vaddr[k],8)} {basis} {net}'
                 for k,(basis,net) in zip(sorted(case.items),values,strict=True)]
@@ -151,4 +160,5 @@ for control in ('fixed','cache','ignore reserve'):
     h.control = control
     changed = sum(h.sample(row)!=out for row,out in zip(cases,expected,strict=True))
     print(control,changed)
-    assert changed
+    if not (changed):
+        raise AssertionError()
