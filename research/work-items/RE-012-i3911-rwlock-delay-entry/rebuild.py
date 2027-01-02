@@ -229,8 +229,8 @@ def run_rustc_hash_version_control(target: TargetElf) -> dict:
     if os.environ.get("CARGO_HOME"):
         cargo_roots.append(Path(os.environ["CARGO_HOME"]) / "registry/src")
     cargo_roots.append(Path.home() / ".cargo/registry/src")
-    v210 = sorted(p for r in cargo_roots if r.is_dir() for p in r.glob("index.crates.io-*/rustc-hash-2.1.0/src/lib.rs"))
-    v211 = sorted(p for r in cargo_roots if r.is_dir() for p in r.glob("index.crates.io-*/rustc-hash-2.1.1/src/lib.rs"))
+    v210 = sorted(p for r in cargo_roots if r.is_dir() for p in sorted(r.glob("index.crates.io-*/rustc-hash-2.1.0/src/lib.rs")))
+    v211 = sorted(p for r in cargo_roots if r.is_dir() for p in sorted(r.glob("index.crates.io-*/rustc-hash-2.1.1/src/lib.rs")))
     if not v210 or not v211:
         raise FileNotFoundError("Expected cached rustc-hash-2.1.0 and rustc-hash-2.1.1 in CARGO_HOME/registry/src")
 
