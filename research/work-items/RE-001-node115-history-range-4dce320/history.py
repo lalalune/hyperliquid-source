@@ -10,6 +10,13 @@ import tempfile
 import capstone
 import elftools
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent / 'RE-001-node115-range-2dbd7c0'
 sys.path.insert(0, str(BASE))
@@ -53,7 +60,7 @@ def run(t, frames):
         assert '5range17' in fn[0] and 'L1Map' in fn[0]
         fields = fn[2]
         assert [k for _, k, _, _ in fields] == [4]*(1+len(partitions)) + [2, 9]
-        assert all(y == -4 for _, _, _, y in fields)
+        assert _strict_all(y == -4 for _, _, _, y in fields)
         info = compare(t, frames, obj, fn, va, [tree, *partitions, 0x64bb250, 0x64df570])
         info.update(symbol='L1Map u64 range for '+label, dependency=None, caller=hex(caller),
                     call_site=hex(site), caller_bytes=t.read(site-15, 20).hex(), controls=[],
