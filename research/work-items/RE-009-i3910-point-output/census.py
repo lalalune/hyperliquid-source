@@ -42,7 +42,7 @@ def compiled(directory):
 
 
 def source_data(deps, refs):
-    for path in deps.glob("*.rcgu.o"):
+    for path in sorted(deps.glob("*.rcgu.o")):
         with path.open("rb") as f:
             elf = ELFFile(f)
             loc = elf.get_section_by_name(refs[0xf5][0])
