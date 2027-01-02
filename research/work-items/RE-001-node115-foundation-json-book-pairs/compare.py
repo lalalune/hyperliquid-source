@@ -116,7 +116,7 @@ def load(dirs, pattern='book.book.*.rcgu.o'):
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
         print('equal', p.name, digest(p.read_bytes()))
         objects.append(census.Obj(p))
-    negative = [census.Obj(p) for p in control.glob(pattern)]
+    negative = [census.Obj(p) for p in sorted(control.glob(pattern))]
     return objects, negative
 
 
