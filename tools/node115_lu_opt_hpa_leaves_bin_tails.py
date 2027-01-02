@@ -336,10 +336,10 @@ def main():
         roots = roots.split(":")
     else:
         import glob
-        roots = glob.glob(os.path.expanduser(
-            "~/workspace/hl-wt-calls*/research/work-items/*/records.json"))
-        roots += glob.glob(os.path.join(
-            repo, "research/work-items/*/records.json"))
+        roots = sorted(glob.glob(os.path.expanduser(
+            "~/workspace/hl-wt-calls*/research/work-items/*/records.json")))
+        roots += sorted(glob.glob(os.path.join(
+            repo, "research/work-items/*/records.json")))
     seen_slugs = set()
     for path in roots:
         try:
