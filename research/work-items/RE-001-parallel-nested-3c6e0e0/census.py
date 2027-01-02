@@ -34,12 +34,14 @@ def units(directory):
     roots = []
     for path in sorted(directory.glob("driver.state*.rcgu.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
-        assert obj["e_type"] == "ET_REL" and obj["e_machine"] == "EM_X86_64"
+        if not (obj["e_type"] == "ET_REL" and obj["e_machine"] == "EM_X86_64"):
+            raise AssertionError()
         files.append(obj)
         for s in obj.get_section_by_name(".symtab").iter_symbols():
             if (s["st_size"] and s.name.startswith("_RINvXC") and "5state" in s.name
                     and "13from_par_iter" in s.name):
-                assert "L1Map" in s.name and "FilterMap" in s.name
+                if not ("L1Map" in s.name and "FilterMap" in s.name):
+                    raise AssertionError()
                 roots.append((obj, s))
     root, = roots
     return files, root
@@ -47,8 +49,10 @@ def units(directory):
 
 def function(obj, sym):
     sec = obj.get_section(sym["st_shndx"])
-    assert sym["st_info"]["type"] == "STT_FUNC" and sym["st_value"] == 0
-    assert sym["st_size"] == sec.data_size and sec.name == ".text."+sym.name
+    if not (sym["st_info"]["type"] == "STT_FUNC" and sym["st_value"] == 0):
+        raise AssertionError()
+    if not (sym["st_size"] == sec.data_size and sec.name == ".text."+sym.name):
+        raise AssertionError()
     return sec
 
 
@@ -77,17 +81,21 @@ def compare(obj, sym, addr, roles, frames, read):
     def accepts(raw):
         return prior.equal(addr, raw, code, fields, dests)
 
-    assert accepts(target) and not accepts(target[:-1]) and not accepts(target+b"\0")
-    assert not accepts(read(addr+1, size))
+    if not (accepts(target) and not accepts(target[:-1]) and not accepts(target+b"\0")):
+        raise AssertionError()
+    if not (not accepts(read(addr+1, size))):
+        raise AssertionError()
     for i in range(size):
         bad = bytearray(target)
         bad[i] ^= 1
-        assert not accepts(bad)
+        if not (not accepts(bad)):
+            raise AssertionError()
     if addr == ROOT:
         bad = bytearray(target)
         off = fields[5]["offset"]
         struct.pack_into("<i", bad, off, GOT[SORT]-addr-off-4)
-        assert not accepts(bad)
+        if not (not accepts(bad)):
+            raise AssertionError()
     raw = sum(x == y for x, y in zip(code, target))
     print(hex(addr), hex(frame["end"]), "raw", raw, "/", size, "outside", size-4*len(fields))
     return dict(start=addr, end=frame["end"], frame=frame, raw_target=target.hex(), raw_equal=raw,
@@ -113,7 +121,8 @@ def inspect(directory, frames, read):
             helper = compare(unit, fn, addr, [("memcmp", 0x64dfb50)], frames, read)
         else:
             size = frames[addr]["end"]-addr
-            assert len(code) != size
+            if not (len(code) != size):
+                raise AssertionError()
             print(hex(addr), "miss", len(code), "vs", size)
             helper = dict(start=addr, end=frames[addr]["end"], symbol=fn.name, status="extent mismatch",
                           source_length=len(code), source_body_sha256=prior.sha(code),
@@ -121,7 +130,8 @@ def inspect(directory, frames, read):
         helpers.append(helper)
     _, control = units(directory/"flat")
     flat = function(*control).data()
-    assert len(flat) == 373 and len(sec.data()) == 379
+    if not (len(flat) == 373 and len(sec.data()) == 379):
+        raise AssertionError()
     print("flat control", len(flat), prior.sha(flat))
     row.update(source_offset=0, helpers=helpers, flat=flat.hex(), caller=read(0x3bf7a96, 36).hex())
     return sec.data(), row
@@ -150,9 +160,11 @@ def main():
     parser.add_argument("builds", type=Path, nargs=2)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    assert len({p.resolve() for p in args.builds}) == 2
+    if not (len({p.resolve() for p in args.builds}) == 2):
+        raise AssertionError()
     image = Path("artifacts/node/115/hl-node").read_bytes()
-    assert prior.sha(image) == nested.SHA
+    if not (prior.sha(image) == nested.SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(image))
     frames = {r["start"]: r for r in eh_frame_records(image)[1]}
     text = elf.get_section_by_name(".text")
@@ -162,31 +174,40 @@ def main():
         return image[offset:offset+size]
 
     for addr in (ROOT, SMALL, 0x3bf6950):
-        assert text["sh_addr"] <= addr < frames[addr]["end"] <= text["sh_addr"]+text.data_size
+        if not (text["sh_addr"] <= addr < frames[addr]["end"] <= text["sh_addr"]+text.data_size):
+            raise AssertionError()
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     start, pc = 0x3bf6950, 0x3bf7ab5
-    assert pc+5 < frames[start]["end"]
+    if not (pc+5 < frames[start]["end"]):
+        raise AssertionError()
     ins = list(decoder.disasm(read(start, pc+5-start), start))[-1]
-    assert ins.address == pc and ins.bytes == b"\xe8"+struct.pack("<i", ROOT-pc-5)
+    if not (ins.address == pc and ins.bytes == b"\xe8"+struct.pack("<i", ROOT-pc-5)):
+        raise AssertionError()
     print("caller", hex(start), hex(pc), ins.bytes.hex())
     dyn = {r["r_offset"]: r for name in (".rela.dyn", ".rela.plt")
            for r in elf.get_section_by_name(name).iter_relocations()}
     for slot, addr in GOT.items():
         r = dyn[slot]
-        assert (r["r_info_type"], r["r_info_sym"], r["r_addend"]) == (8, 0, addr)
+        if not ((r["r_info_type"], r["r_info_sym"], r["r_addend"]) == (8, 0, addr)):
+            raise AssertionError()
         print("RELATIVE", hex(slot), hex(addr))
     for slot, name in [(0x64dfb50, "memcmp"), (0x64ee178, "_Unwind_Resume")]:
         r = dyn[slot]
-        assert r["r_info_type"] == (7 if slot == 0x64ee178 else 6) and r["r_addend"] == 0
-        assert elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name
-    assert read(RESUME, 6) == b"\xff\x25"+struct.pack("<i", 0x64ee178-RESUME-6)
+        if not (r["r_info_type"] == (7 if slot == 0x64ee178 else 6) and r["r_addend"] == 0):
+            raise AssertionError()
+        if not (elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name):
+            raise AssertionError()
+    if not (read(RESUME, 6) == b"\xff\x25"+struct.pack("<i", 0x64ee178-RESUME-6)):
+        raise AssertionError()
     body, row = inspect(args.builds[0], frames, read)
-    assert inspect(args.builds[1], frames, read) == (body, row)
+    if not (inspect(args.builds[1], frames, read) == (body, row)):
+        raise AssertionError()
     doc = dict(target_sha256=nested.SHA, records=[row])
     for name, data in [("bodies.bin", body), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
-        assert (HERE/name).read_bytes() == data
+        if not ((HERE/name).read_bytes() == data):
+            raise AssertionError()
         print(name, prior.sha(data))
     print(nested.SHA, "two builds, lengths, flips, shifts and sort slot redirect passed")
 
