@@ -171,13 +171,20 @@ def main():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     record = mod.Record(base=0x200000)
-    assert record.init() is None
-    assert record.read(0x08, 8) == 0x200000 + 0x18
-    assert record.read(0x160, 8) == 0x200000 + 0x170
-    assert record.read(0x48, 16) == 0
-    assert record.short_string(0x138) == (0x200000 + 0x148, 0, 0)
-    assert not record.is_established(0x05)
-    assert not record.is_established(0x20)
+    if not (record.init() is None):
+        raise AssertionError()
+    if not (record.read(0x08, 8) == 0x200000 + 0x18):
+        raise AssertionError()
+    if not (record.read(0x160, 8) == 0x200000 + 0x170):
+        raise AssertionError()
+    if not (record.read(0x48, 16) == 0):
+        raise AssertionError()
+    if not (record.short_string(0x138) == (0x200000 + 0x148, 0, 0)):
+        raise AssertionError()
+    if not (not record.is_established(0x05)):
+        raise AssertionError()
+    if not (not record.is_established(0x20)):
+        raise AssertionError()
     spec2 = importlib.util.spec_from_file_location(
         "test_record_init_515b0_115",
         ROOT / "tests/test_record_init_515b0_115.py")
