@@ -65,7 +65,8 @@ def main():
     apply = '--apply' in sys.argv
     out = Path(sys.argv[sys.argv.index('--out') + 1]) if '--out' in sys.argv else PACKET
     blob = ELF.read_bytes()
-    assert hashlib.sha256(blob).hexdigest() == SHA
+    if not (hashlib.sha256(blob).hexdigest() == SHA):
+        raise AssertionError()
     sec = sections(blob)
     rel = relative(blob, sec)
 
