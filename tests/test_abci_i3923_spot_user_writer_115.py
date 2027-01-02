@@ -39,13 +39,13 @@ class SpotUserWriter115(unittest.TestCase):
                                      (ww["start"], ww["end"], ww["target_body_sha256"]))
             else:
                 self.assertEqual(data, (proof.ROOT / path).read_bytes(), str(path))
-        listed = {name: value for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        listed = {name: value for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
                   for value, name in [line.split("  ", 1)]}
         expected = {str(p.relative_to(PACKET)): hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts
                     and p.name != "MANIFEST.sha256"}
         self.assertEqual(listed, expected)
-        self.assertNotIn("registry+", (PACKET / "Cargo.lock").read_text())
+        self.assertNotIn("registry+", (PACKET / "Cargo.lock").read_text(encoding='utf-8'))
 
     def test_previous_writer_is_retained_once(self):
         current = proof.json.loads((proof.ROOT / proof.CODE).read_bytes())["windows"]
