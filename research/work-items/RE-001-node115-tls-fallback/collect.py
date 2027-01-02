@@ -10,6 +10,7 @@ import sys
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 BASE = '8fd8db680ec4bfef40996e5616bce3d5156d0b86'
 def digest(data):
+    if not isinstance(data,(bytes,bytearray,memoryview)): raise ValueError('digest needs bytes')
     return hashlib.sha256(data).hexdigest()
 RANGES = [('key-init',
   97127968,
