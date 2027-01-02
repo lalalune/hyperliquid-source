@@ -28,7 +28,7 @@ class LuLazyLockConsumersTest(unittest.TestCase):
             raise unittest.SkipTest('target digest is not the '
                                     'pinned node115 distribution')
         cls.retained = json.loads(
-            (PACKET / 'records.json').read_text())
+            (PACKET / 'records.json').read_text(encoding='utf-8'))
         cls.payload = analyze(cls.data)
         cls.regen_dir = Path(tempfile.mkdtemp())
         generate(TARGET, cls.regen_dir)
