@@ -69,7 +69,7 @@ def compare(t, frames, dirs):
     objects = []
     for pattern in ([f'map_rows_bin.map_rows.map_rows.*-cgu.{i}.rcgu.o.rcgu.o' for i in range(6)]
                     + ['map_rows_bin.serde-*.serde.*-cgu.0.rcgu.o.rcgu.o']):
-        (p,), (q,) = (list(d.glob(pattern)) for d in dirs)
+        (p,), (q,) = (list(sorted(d.glob(pattern))) for d in dirs)
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
         print('equal object', digest(p.read_bytes()))
         objects.append(census.Obj(p))
