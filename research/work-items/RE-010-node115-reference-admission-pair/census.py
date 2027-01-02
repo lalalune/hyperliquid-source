@@ -124,7 +124,7 @@ def compile_reference(shift, w1, w2, evm, libs, capture, inspect=None):
         args = ["rustc", "+1.95.0", *w2.BASE_FLAGS, "-L", f"dependency={libs}",
                 "--extern", "boundary=libboundary.rlib"]
         for name in ("eq_lib", "indexmap", "tikv_jemallocator"):
-            lib, = libs.glob(f"lib{name}-*.rlib")
+            lib, = sorted(libs.glob(f"lib{name}-*.rlib"))
             args.extend(["--extern", f"{name}={lib}"])
         subprocess.run([*args, "main.rs"], cwd=td, check=True)
         if inspect is not None:
