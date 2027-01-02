@@ -24,8 +24,10 @@ GOT = {0x64e6708: 0x43bbe90, 0x64df4a0: 0x635de30, 0x64df4c0: 0x1680cab}
 
 def check_data(t, obj, sym, dest):
     i, off, size = obj.referent(sym, 0)
-    assert dest == 0x5f7454
-    assert obj.bytes(i)[off:off+13] == t.read(dest, 13) == b'duplicate key'
+    if not (dest == 0x5f7454):
+        raise AssertionError()
+    if not (obj.bytes(i)[off:off+13] == t.read(dest, 13) == b'duplicate key'):
+        raise AssertionError()
     return 'duplicate key'
 
 
@@ -37,12 +39,16 @@ def unwind(t, f, obj, fn):
     raw = obj.bytes(i)
     start = loc - 8
     cie = start + 4 - struct.unpack_from('<I', raw, start + 4)[0]
-    assert rel[cie + 19][1].name == 'DW.ref.rust_eh_personality'
-    assert rel[loc + 9][0] == 2 and rel[loc + 9][2] == 0
+    if not (rel[cie + 19][1].name == 'DW.ref.rust_eh_personality'):
+        raise AssertionError()
+    if not (rel[loc + 9][0] == 2 and rel[loc + 9][2] == 0):
+        raise AssertionError()
     j = rel[loc + 9][1]['st_shndx']
-    assert obj.sections[j].name == '.gcc_except_table.' + fn[0]
+    if not (obj.sections[j].name == '.gcc_except_table.' + fn[0]):
+        raise AssertionError()
     table = obj.bytes(j)
-    assert table and t.read(f['lsda'], len(table)) == table
+    if not (table and t.read(f['lsda'], len(table)) == table):
+        raise AssertionError()
     cfi = {}
     for offset, va, fields in [(cie, f['cie'], range(19, 23)),
                                (start, f['fde'], [*range(4, 12), *range(17, 21)])]:
@@ -52,18 +58,25 @@ def unwind(t, f, obj, fn):
         capture = t.read(va, target_size)
         if offset == start:
             # The object FDE ends in four more DW_CFA_nop bytes.
-            assert (size, target_size) == (88, 84)
-            assert source[target_size:] == bytes(4)
-            assert struct.unpack_from('<I', source, 12)[0] == len(fn[1])
-            assert source[21:target_size] == capture[21:]
+            if not ((size, target_size) == (88, 84)):
+                raise AssertionError()
+            if not (source[target_size:] == bytes(4)):
+                raise AssertionError()
+            if not (struct.unpack_from('<I', source, 12)[0] == len(fn[1])):
+                raise AssertionError()
+            if not (source[21:target_size] == capture[21:]):
+                raise AssertionError()
             cfi = dict(object_fde=source.hex(), linked_fde=capture.hex())
             print('FDE', hex(va), source.hex(), capture.hex())
             fields = [*range(4), *fields]
         else:
-            assert size == target_size == 32
-        assert all(x == y or n in fields for n, (x, y) in enumerate(
-            zip(capture, source[:target_size], strict=True)))
-    assert t.rel[0x64efa28] == 0x5cad7b0
+            if not (size == target_size == 32):
+                raise AssertionError()
+        if not (all(x == y or n in fields for n, (x, y) in enumerate(
+            zip(capture, source[:target_size], strict=True)))):
+            raise AssertionError()
+    if not (t.rel[0x64efa28] == 0x5cad7b0):
+        raise AssertionError()
     return table.hex(), cfi
 
 
@@ -75,13 +88,17 @@ def controls(t, target, base):
         visitor, = [f for f in funcs if all(x in f[0] for x in
                     ('4Rows', 'visit_seq', 'serde_json', 'Members'))]
         helper, = [f for f in funcs if all(x in f[0] for x in ('3Key', 'SetValZST', 'dying_next'))]
-        assert len(visitor[1]) == (870 if width == 25 else 838)
+        if not (len(visitor[1]) == (870 if width == 25 else 838)):
+            raise AssertionError()
         if width != 25:
-            assert c.byte_progress.compare(visitor[1], target.body(MEMBERS),
-                                           c.rows_for(visitor))['relocation_qualified']
-        assert len(helper[1]) == 938
+            if not (c.byte_progress.compare(visitor[1], target.body(MEMBERS),
+                                           c.rows_for(visitor))['relocation_qualified']):
+                raise AssertionError()
+        if not (len(helper[1]) == 938):
+            raise AssertionError()
         stats = c.byte_progress.compare(helper[1], target.body(0x2447f90), c.rows_for(helper))
-        assert not stats['relocation_qualified']
+        if not (not stats['relocation_qualified']):
+            raise AssertionError()
         print('width', width, 'visitor', len(visitor[1]), 'dying_next',
               stats['equal_non_relocation_bytes'], stats['non_relocation_bytes'])
         results.append(dict(width=width, visitor_bytes=len(visitor[1]),
@@ -99,20 +116,25 @@ def compare(t, target, frames, base):
             if all(x in fn[0] for x in ('4Rows', 'visit_seq', 'serde_json')):
                 for a, (key, value, *_) in CASES.items():
                     if key in fn[0] and value in fn[0]:
-                        assert a not in visitors
+                        if not (a not in visitors):
+                            raise AssertionError()
                         visitors[a] = obj, fn, digest(path.read_bytes())
     pool, rows = bytearray(), []
     for a, (key, value, *_) in CASES.items():
         obj, fn, obj_hash = visitors[a]
         symbol, = c.demangle([fn[0]])
-        assert 'StrRead' in symbol
+        if not ('StrRead' in symbol):
+            raise AssertionError()
         body, code, rel = fn[1], target.body(a), c.rows_for(fn)
-        assert len(body) == len(code) == frames[a]['end']-a
+        if not (len(body) == len(code) == frames[a]['end']-a):
+            raise AssertionError()
         metrics = c.byte_progress.compare(body, code, rel)
-        assert metrics['relocation_qualified'] and not c.operand_check(t, obj, fn, a)[1]
+        if not (metrics['relocation_qualified'] and not c.operand_check(t, obj, fn, a)[1]):
+            raise AssertionError()
         constants, names, helpers = {}, [], {}
         for r, (_, k, sym, add), dest in zip(rel, fn[2], FIELDS[a], strict=True):
-            assert k in (2, 4, 9) and add == -4
+            if not (k in (2, 4, 9) and add == -4):
+                raise AssertionError()
             r.pop('symbol')
             if k == 2:
                 names.append('data')
@@ -123,11 +145,14 @@ def compare(t, target, frames, base):
             va = dest
             if k == 9:
                 va = GOT[dest]
-                assert t.rel[dest] == va
+                if not (t.rel[dest] == va):
+                    raise AssertionError()
             if va == 0x63f0a50:
-                assert name == target.plt_import(va) == '_Unwind_Resume'
+                if not (name == target.plt_import(va) == '_Unwind_Resume'):
+                    raise AssertionError()
                 continue
-            assert va in t.fde
+            if not (va in t.fde):
+                raise AssertionError()
             if name in functions and hex(va) not in helpers:
                 if isinstance(sym['st_shndx'], int):
                     helper, = [x for x in obj.funcs if x[3] == sym['st_shndx'] and x[4] == sym['st_value']]
@@ -142,13 +167,19 @@ def compare(t, target, frames, base):
                 helpers[hex(va)] = info
                 print('helper', hex(va), len(src), len(actual), info.get('qualified'), info.get('raw'))
         for va in (0x2447f90, 0x246e3a0, 0x2775a10):
-            assert helpers[hex(va)]['qualified']
+            if not (helpers[hex(va)]['qualified']):
+                raise AssertionError()
         names = c.demangle(names)
-        assert all(x in names[0] for x in ('grow_one', key, value))
-        assert 'SeqAccess' in names[1] and 'next_element_seed' in names[1]
-        assert 'dying_next' in names[2] and key in names[2]
-        assert names[7] == names[11] and 'Drop' in names[7]
-        assert 'from_unique_rows' in names[4] and value in names[4]
+        if not (all(x in names[0] for x in ('grow_one', key, value))):
+            raise AssertionError()
+        if not ('SeqAccess' in names[1] and 'next_element_seed' in names[1]):
+            raise AssertionError()
+        if not ('dying_next' in names[2] and key in names[2]):
+            raise AssertionError()
+        if not (names[7] == names[11] and 'Drop' in names[7]):
+            raise AssertionError()
+        if not ('from_unique_rows' in names[4] and value in names[4]):
+            raise AssertionError()
 
         def valid(buf):
             if len(buf) != len(body):
@@ -156,18 +187,23 @@ def compare(t, target, frames, base):
             bindings = [a+r['offset']+4+struct.unpack_from('<i', buf, r['offset'])[0] for r in rel]
             return bindings == FIELDS[a] and c.byte_progress.compare(body, buf, rel)['relocation_qualified']
 
-        assert valid(code) and not valid(code[:-1]) and not valid(code+b'\0')
-        assert not valid(t.read(a+1, len(code)))
+        if not (valid(code) and not valid(code[:-1]) and not valid(code+b'\0')):
+            raise AssertionError()
+        if not (not valid(t.read(a+1, len(code)))):
+            raise AssertionError()
         for i in range(len(code)):
             changed = bytearray(code)
             changed[i] ^= 1
-            assert not valid(changed)
+            if not (not valid(changed)):
+                raise AssertionError()
         for j, wrong in ((2, 0x246e3a0), (7, 0x2447f90), (4, 0x3cb9cd0)):
             pos = rel[j]['offset']
             changed = bytearray(code)
             struct.pack_into('<i', changed, pos, wrong-a-pos-4)
-            assert c.byte_progress.compare(body, changed, rel)['relocation_qualified']
-            assert not valid(changed)
+            if not (c.byte_progress.compare(body, changed, rel)['relocation_qualified']):
+                raise AssertionError()
+            if not (not valid(changed)):
+                raise AssertionError()
             print('rejected wrong destination', hex(pos), hex(wrong))
         f = frames[a]
         lsda, cfi = unwind(t, f, obj, fn)
@@ -190,20 +226,24 @@ def main():
     parser.add_argument('dirs', nargs=2, type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert args.dirs[0].resolve() != args.dirs[1].resolve()
+    if not (args.dirs[0].resolve() != args.dirs[1].resolve()):
+        raise AssertionError()
     t, target = c.Target(), rebuild.Target()
-    assert digest(t.raw) == c.SHA
+    if not (digest(t.raw) == c.SHA):
+        raise AssertionError()
     print('node115', c.SHA, 'capstone', capstone.__version__)
     cies, records = eh_frame_records(t.raw)
     frames = {f['start']: f for f in records}
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
-    assert cies[frames[MEMBERS]['cie']]['personality_slot'] == 0x64efa28
+    if not (cies[frames[MEMBERS]['cie']]['personality_slot'] == 0x64efa28):
+        raise AssertionError()
     for a, site, dest in [
         (0x1e58fa0, 0x1e59217, 0x2d7ac80), (0x1e58fa0, 0x1e5931b, 0x2d7ac80),
         (0x2d7ac80, 0x2d7ad71, MEMBERS), (MEMBERS, 0x281a52a, 0x1dca800),
         (0x1dca800, 0x1dcaab6, 0x1ee08e0),
     ]:
-        assert (site, 5, 'call', hex(dest)) in md.disasm_lite(target.body(a), a)
+        if not ((site, 5, 'call', hex(dest)) in md.disasm_lite(target.body(a), a)):
+            raise AssertionError()
         print('call', hex(a), hex(site), hex(dest))
     for a, site, dest, text in [
         (0x1e58fa0, 0x1e5942e, 0x5d3643, b'user_to_multi_sig_signers'),
@@ -212,17 +252,22 @@ def main():
         (0x1ee08e0, 0x1ee134b, 0x5d3614, b'threshold'),
         (0x1ee08e0, 0x1ee0f89, 0x6421e68, b'struct MultiSigSigners with 2 elements'),
     ]:
-        assert any(x == site and n == 7 and m == 'lea' and 'rip' in op
-                   for x, n, m, op in md.disasm_lite(target.body(a), a))
-        assert site + 7 + struct.unpack('<i', t.read(site+3, 4))[0] == dest
-        assert t.read(t.rel.get(dest, dest), len(text)) == text
+        if not (any(x == site and n == 7 and m == 'lea' and 'rip' in op
+                   for x, n, m, op in md.disasm_lite(target.body(a), a))):
+            raise AssertionError()
+        if not (site + 7 + struct.unpack('<i', t.read(site+3, 4))[0] == dest):
+            raise AssertionError()
+        if not (t.read(t.rel.get(dest, dest), len(text)) == text):
+            raise AssertionError()
         print('descriptor', hex(site), hex(dest), text.decode())
     first, second = [compare(t, target, frames, d) for d in args.dirs]
-    assert first == second
+    if not (first == second):
+        raise AssertionError()
     for name, blob in zip(('bodies.bin', 'census.json'), first):
         if args.write:
             (HERE/name).write_bytes(blob)
-        assert (HERE/name).read_bytes() == blob
+        if not ((HERE/name).read_bytes() == blob):
+            raise AssertionError()
         print(name, digest(blob))
     c.HERE = HERE
     c.verify()
