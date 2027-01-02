@@ -313,8 +313,8 @@ def collect(data, output, *, identity=True):
         'implementation_bytes': 0,
         'requested_gates': [],
     }
-    (output / 'records.json').write_text(json.dumps(record, indent=2) + '\n')
-    (output / 'tool-versions.json').write_text(json.dumps(versions, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
+    (output / 'tool-versions.json').write_text(json.dumps(versions, indent=2, sort_keys=True) + '\n')
     return record
 
 
@@ -329,4 +329,4 @@ if __name__ == '__main__':
         for name in ('display.objdump.txt', 'tool-versions.json'):
             require((args.output / name).read_bytes() == (PACKET / name).read_bytes(), 'retained export changed')
     print(json.dumps({'arms': record['dispatch']['arm_count'], 'selected': len(record['selection']['arms']),
-                      'instructions': record['exported_instructions'], 'record_check': args.check}))
+                      'instructions': record['exported_instructions'], 'record_check': args.check}, sort_keys=True))
