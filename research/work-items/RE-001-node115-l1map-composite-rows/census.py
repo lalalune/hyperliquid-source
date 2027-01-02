@@ -64,13 +64,16 @@ def build(out):
     result = {}
     for path in sorted(out.glob('driver.rows.*.rcgu.o')):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
-        assert obj['e_type'] == 'ET_REL' and obj['e_machine'] == 'EM_X86_64'
+        if not (obj['e_type'] == 'ET_REL' and obj['e_machine'] == 'EM_X86_64'):
+            raise AssertionError()
         for sym in obj.get_section_by_name('.symtab').iter_symbols():
             if sym['st_info']['type'] != 'STT_FUNC' or not sym['st_size']:
                 continue
             sec = obj.get_section(sym['st_shndx'])
-            assert sym['st_value'] == 0 and sec.data_size == sym['st_size']
-            assert sym.name not in result
+            if not (sym['st_value'] == 0 and sec.data_size == sym['st_size']):
+                raise AssertionError()
+            if not (sym.name not in result):
+                raise AssertionError()
             result[sym.name] = (obj, sym, sec)
     return result
 
@@ -104,28 +107,38 @@ def unwind(obj, sym, frame, read):
     cie = record(data, co)
     tc = record(read(frame['cie'], 64), 0)
     dest = record(read(frame['fde'], 256), 0)
-    assert rel(dest, 8, frame['fde']) == frame['start']
-    assert dest[12:17] == src[12:17]
+    if not (rel(dest, 8, frame['fde']) == frame['start']):
+        raise AssertionError()
+    if not (dest[12:17] == src[12:17]):
+        raise AssertionError()
     lsda = b''
     if frame['lsda']:
-        assert refs[co+19].name == 'DW.ref.rust_eh_personality'
-        assert rel(tc, 19, frame['cie']) == 0x64efa28
-        assert tc[:19] == cie[:19] and tc[23:] == cie[23:]
-        assert src[16] == 4 and rel(dest, 17, frame['fde']) == frame['lsda']
+        if not (refs[co+19].name == 'DW.ref.rust_eh_personality'):
+            raise AssertionError()
+        if not (rel(tc, 19, frame['cie']) == 0x64efa28):
+            raise AssertionError()
+        if not (tc[:19] == cie[:19] and tc[23:] == cie[23:]):
+            raise AssertionError()
+        if not (src[16] == 4 and rel(dest, 17, frame['fde']) == frame['lsda']):
+            raise AssertionError()
         section = obj.get_section(refs[loc+9]['st_shndx'])
-        assert section.name == '.gcc_except_table.' + sym.name
+        if not (section.name == '.gcc_except_table.' + sym.name):
+            raise AssertionError()
         lsda = section.data()
         size = 32 if frame['start'] in (0x4dac4b0, 0x4dae9b0, 0x4dafb10) else 28
         if frame['start'] in GUARD:
             size = 20
-        assert len(lsda) == size and read(frame['lsda'], size) == lsda
+        if not (len(lsda) == size and read(frame['lsda'], size) == lsda):
+            raise AssertionError()
         pos = 21
     else:
-        assert tc == cie and src[16] == 0
+        if not (tc == cie and src[16] == 0):
+            raise AssertionError()
         pos = 17
     # Only trailing DW_CFA_nop alignment can vary between object and link.
     n = min(len(src), len(dest))
-    assert src[pos:n] == dest[pos:n] and not any(src[n:] + dest[n:])
+    if not (src[pos:n] == dest[pos:n] and not any(src[n:] + dest[n:])):
+        raise AssertionError()
     print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent')
     return dict(source_fde=src.hex(), target_fde=dest.hex(), source_cie=cie.hex(),
                 target_cie=tc.hex(), lsda=lsda.hex())
@@ -137,13 +150,17 @@ def compare(build, addr, read, frames, decoder):
     code = sec.data()
     target = read(addr, end-addr)
     frame = frames[addr]
-    assert frame['end'] == end and frame['lsda']
-    assert len(code) == end-addr
+    if not (frame['end'] == end and frame['lsda']):
+        raise AssertionError()
+    if not (len(code) == end-addr):
+        raise AssertionError()
     cfi = unwind(obj, sym, frame, read)
     for start, site in callers:
-        assert start <= site <= frames[start]['end']-5
+        if not (start <= site <= frames[start]['end']-5):
+            raise AssertionError()
         ins = {i.address: i for i in decoder.disasm(read(start, site+5-start), start)}[site]
-        assert ins.bytes[0] == 0xe8 and rel(ins.bytes, 1, site)+4 == addr
+        if not (ins.bytes[0] == 0xe8 and rel(ins.bytes, 1, site)+4 == addr):
+            raise AssertionError()
         print('caller', hex(start), hex(site), ins.bytes.hex(), '->', hex(addr))
     roles = (['shrink_to', 'insertion_sort_shift_left', 'from_iter', '_rjem_sdallocx',
               'driftsort_main', '_Unwind_Resume', '_rjem_sdallocx', '_Unwind_Resume']
@@ -158,8 +175,10 @@ def compare(build, addr, read, frames, decoder):
     calls = [i for i in decoder.disasm(target, addr) if i.mnemonic == 'call']
     helpers = []
     for f, name, d, role, ins in zip(fields, names, dests, roles, calls, strict=True):
-        assert ins.address + ins.size - addr - 4 == f['offset']
-        assert ins.bytes[:-4] == (b'\xff\x15' if f['kind'] == 9 else b'\xe8')
+        if not (ins.address + ins.size - addr - 4 == f['offset']):
+            raise AssertionError()
+        if not (ins.bytes[:-4] == (b'\xff\x15' if f['kind'] == 9 else b'\xe8')):
+            raise AssertionError()
         print(hex(f['offset']), role, '->', hex(d))
         if d in (FREE, RESUME):
             continue
@@ -171,52 +190,68 @@ def compare(build, addr, read, frames, decoder):
         raw = sum(x == y for x, y in zip(helper, original)) if len(helper) == size else None
         extra = {}
         if role == 'insertion_sort_shift_left' and key == 'Composite':
-            assert len(helper) == size == 708 and raw == 274
+            if not (len(helper) == size == 708 and raw == 274):
+                raise AssertionError()
             masks, _ = prior.extract(helper_obj, helper_sec, [(9, 'memcmp', 0x64dfb50)]*2, read)
-            assert [f['offset'] for f in masks] == [0x101, 0x22c]
-            assert all(rel(original, off, va)+4 == 0x64dfb50 for off in [0x102, 0x22c])
+            if not ([f['offset'] for f in masks] == [0x101, 0x22c]):
+                raise AssertionError()
+            if not (all(rel(original, off, va)+4 == 0x64dfb50 for off in [0x102, 0x22c])):
+                raise AssertionError()
             extra = dict(source_memcmp=[0x101, 0x22c], target_memcmp=[0x102, 0x22c],
                          first_difference=next(i for i, (a, b) in enumerate(zip(helper, original)) if a != b))
         elif role == 'insertion_sort_shift_left':
             offsets = {'Account': [0x5a]}.get(key, [])
             bindings = [(9, 'memcmp', 0x64dfb50)] * len(offsets)
             masks, _ = prior.extract(helper_obj, helper_sec, bindings, read)
-            assert prior.equal(va, original, helper, masks, [d for _, _, d in bindings])
+            if not (prior.equal(va, original, helper, masks, [d for _, _, d in bindings])):
+                raise AssertionError()
             if bindings:
-                assert [m['offset'] for m in masks] == offsets
-                assert not prior.equal(va, original, helper, masks, [0x64dfb58] * len(offsets))
+                if not ([m['offset'] for m in masks] == offsets):
+                    raise AssertionError()
+                if not (not prior.equal(va, original, helper, masks, [0x64dfb58] * len(offsets))):
+                    raise AssertionError()
             print('  insertion sort checked, memcmp fields', len(bindings))
         if role == 'shrink_to':
-            assert GUARD[va] in frames
+            if not (GUARD[va] in frames):
+                raise AssertionError()
             edges = [(9, 'memcpy', 0x64df508), (9, 'memcpy', 0x64df508),
                      (9, 'memmove', 0x64df568), (9, '_rjem_realloc', 0x64df588),
                      (9, 'handle_error', 0x64df498), (9, '_rjem_sdallocx', FREE),
                      (4, '5Guard', GUARD[va]), (4, '_Unwind_Resume', RESUME)]
             masks, symbols = prior.extract(helper_obj, helper_sec, edges, read)
             slots = [v for _, _, v in edges]
-            assert prior.equal(va, original, helper, masks, slots)
+            if not (prior.equal(va, original, helper, masks, slots)):
+                raise AssertionError()
             slots[3], slots[5] = slots[5], slots[3]
-            assert not prior.equal(va, original, helper, masks, slots)
+            if not (not prior.equal(va, original, helper, masks, slots)):
+                raise AssertionError()
             extra = dict(edges=edges, fields=masks, symbols=symbols,
                          unwind=unwind(helper_obj, build[name][1], frames[va], read))
         helpers.append(dict(**extra, role=role, start=va, length=size, source_length=len(helper),
                             source_sha256=sha(helper), target_sha256=sha(original), raw_equal=raw))
         print('  helper', hex(va), 'source/target', len(helper), size, 'raw', raw)
     equal = prior.equal
-    assert equal(addr, target, code, fields, dests)
-    assert not equal(addr, target[:-1], code, fields, dests)
-    assert not equal(addr, target+b'\0', code, fields, dests)
+    if not (equal(addr, target, code, fields, dests)):
+        raise AssertionError()
+    if not (not equal(addr, target[:-1], code, fields, dests)):
+        raise AssertionError()
+    if not (not equal(addr, target+b'\0', code, fields, dests)):
+        raise AssertionError()
     for i in range(len(target)):
         bad = bytearray(target)
         bad[i] ^= 1
-        assert not equal(addr, bad, code, fields, dests)
+        if not (not equal(addr, bad, code, fields, dests)):
+            raise AssertionError()
     if addr in TWINS:
         twin = TWINS[addr]
-        assert frames[twin]['end']-twin == len(code)
+        if not (frames[twin]['end']-twin == len(code)):
+            raise AssertionError()
         other = read(twin, len(code))
         other_dests = [rel(other, f['offset'], twin)+4 for f in fields]
-        assert equal(twin, other, code, fields, other_dests)
-        assert not equal(twin, other, code, fields, dests)
+        if not (equal(twin, other, code, fields, other_dests)):
+            raise AssertionError()
+        if not (not equal(twin, other, code, fields, dests)):
+            raise AssertionError()
         print('excluded', hex(twin), 'different destinations', [hex(d) for d in other_dests])
     raw = sum(x == y for x, y in zip(target, code))
     print(hex(addr), key, 'raw', raw, '/', len(code), 'outside fields equal',
@@ -233,7 +268,8 @@ def main():
     sys.path.insert(0, 'tools')
     from fde_extents import eh_frame_records
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
           'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
     run(['rustc', '+1.95.0', '-Vv'])
@@ -249,35 +285,46 @@ def main():
            for r in elf.get_section_by_name(sec).iter_relocations()}
     for slot, addr in SLOTS.items():
         r = dyn[slot]
-        assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
+        if not (r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr):
+            raise AssertionError()
         print('RELATIVE', hex(slot), hex(addr))
     for slot, name in [(0x64dfb50, 'memcmp'), (0x64df508, 'memcpy'), (0x64df568, 'memmove')]:
         r = dyn[slot]
-        assert r['r_info_type'] == 6 and r['r_addend'] == 0
-        assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name
+        if not (r['r_info_type'] == 6 and r['r_addend'] == 0):
+            raise AssertionError()
+        if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name):
+            raise AssertionError()
     stub = read(RESUME, 6)
-    assert stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178
+    if not (stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178):
+        raise AssertionError()
     r = dyn[0x64ee178]
-    assert r['r_info_type'] == 7 and r['r_addend'] == 0
-    assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
+    if not (r['r_info_type'] == 7 and r['r_addend'] == 0):
+        raise AssertionError()
+    if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'):
+        raise AssertionError()
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     blob, rows = b'', []
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         builds = [build(Path(tmp) / sub) for sub in ('first', 'second')]
         control = build(Path(tmp) / 'control')
         for addr, (end, key, *_) in TARGETS.items():
-            assert text['sh_addr'] <= addr < end <= text['sh_addr'] + text.data_size
+            if not (text['sh_addr'] <= addr < end <= text['sh_addr'] + text.data_size):
+                raise AssertionError()
             first, second = [compare(b, addr, read, frames, decoder) for b in builds]
-            assert first == second
+            if not (first == second):
+                raise AssertionError()
             code, row = first
             if key.startswith('Choice'):
                 # Both unconstrained byte fields match the parent. The sort distinguishes them.
                 obj, _, sec = control[row['symbol']]
-                assert sec.data() == code
+                if not (sec.data() == code):
+                    raise AssertionError()
                 helper, = [n for n in row['symbols'] if 'insertion_sort_shift_left' in n]
                 negative = control[helper][2].data()
-                assert len(negative) == (475 if key == 'ChoiceAyj4' else 533)
-                assert negative != builds[0][helper][2].data()
+                if not (len(negative) == (475 if key == 'ChoiceAyj4' else 533)):
+                    raise AssertionError()
+                if not (negative != builds[0][helper][2].data()):
+                    raise AssertionError()
                 row['raw_byte_control'] = dict(sort_length=len(negative), sort_sha256=sha(negative))
                 print(key, 'u8 control: parent identical, insertion sort length', len(negative))
             rows.append(dict(row, source_offset=len(blob)))
@@ -288,7 +335,8 @@ def main():
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
-        assert data == (HERE / name).read_bytes()
+        if not (data == (HERE / name).read_bytes()):
+            raise AssertionError()
         print(name, sha(data))
 
 
