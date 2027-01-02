@@ -35,7 +35,8 @@ EDGES = [
 
 def build_delta(records, bodies_sha, census_sha):
     r, = records
-    assert (r["start"], r["end"]) == (VA, VA+3820)
+    if not ((r["start"], r["end"]) == (VA, VA+3820)):
+        raise AssertionError()
     info, body = (str(PACKET / name) for name in ("census.json", "bodies.bin"))
     window = dict(id=WINDOW_PREFIX + f"{VA:x}", start=VA, end=r["end"],
         label="serde_json StrRead deserialize_struct for EpochState with start_time default (0x1f31850)",
@@ -55,42 +56,57 @@ def data(t, obj, fmt, sym, dest):
     buf = obj.bytes(j)
     if dest in (0x4542f0, 0x5d23da):
         expected = b"validator_states" if dest == 0x4542f0 else b"start_time"
-        assert buf[at:at+len(expected)] == expected == t.read(dest, len(expected))
+        if not (buf[at:at+len(expected)] == expected == t.read(dest, len(expected))):
+            raise AssertionError()
         print("literal", hex(dest), at, expected)
         return
-    assert at == 0 and buf == t.read(dest, len(buf))
+    if not (at == 0 and buf == t.read(dest, len(buf))):
+        raise AssertionError()
     (pos, (k, symbol, add)), = obj.relocs[j].items()
-    assert (k, add) == (1, 0)
+    if not ((k, add) == (1, 0)):
+        raise AssertionError()
     if dest == 0x64201a8:
         text = b"struct EpochState with 2 elements"
-        assert pos == 0 and buf == struct.pack("<QQ", 0, len(text))
-        assert obj.bytes(symbol["st_shndx"]) == text == t.read(t.rel[dest], len(text))
+        if not (pos == 0 and buf == struct.pack("<QQ", 0, len(text))):
+            raise AssertionError()
+        if not (obj.bytes(symbol["st_shndx"]) == text == t.read(t.rel[dest], len(text))):
+            raise AssertionError()
     else:
-        assert dest == 0x64261b0 and pos == 24 and len(buf) == 32 and t.rel[dest+24] == 0x2773ef0
-        assert "EpochState" in symbol.name and "8Expected3fmt" in symbol.name
+        if not (dest == 0x64261b0 and pos == 24 and len(buf) == 32 and t.rel[dest+24] == 0x2773ef0):
+            raise AssertionError()
+        if not ("EpochState" in symbol.name and "8Expected3fmt" in symbol.name):
+            raise AssertionError()
         raw = t.read(0x2773efb, 7)
-        assert raw[1] == 0x8d and 0x2773f02+v.i32(raw, 3) == 0x79c50f
-        assert t.read(0x79c50f, 17) == b"struct EpochState"
+        if not (raw[1] == 0x8d and 0x2773f02+v.i32(raw, 3) == 0x79c50f):
+            raise AssertionError()
+        if not (t.read(0x79c50f, 17) == b"struct EpochState"):
+            raise AssertionError()
         print("Expected", buf.hex(), hex(t.rel[dest+24]), raw.hex(), symbol.name)
 
 
 def main(first, second, before_a, before_b):
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     t = v.state.Target()
-    assert v.sha(t.raw) == v.SHA
+    if not (v.sha(t.raw) == v.SHA):
+        raise AssertionError()
     print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0])
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     for caller, site in CALLERS:
         raw = t.read(site, 5)
-        assert caller <= site <= frames[caller]["end"]-5 and raw[0] == 0xe8
-        assert site+5+v.i32(raw, 1) == VA
+        if not (caller <= site <= frames[caller]["end"]-5 and raw[0] == 0xe8):
+            raise AssertionError()
+        if not (site+5+v.i32(raw, 1) == VA):
+            raise AssertionError()
         print(hex(caller), hex(site), raw.hex(), hex(VA))
     with Path("artifacts/node/115/hl-node").open("rb") as file:
         elf = v.ELFFile(file)
         slot = 0x63f0a56 + v.i32(t.read(0x63f0a50, 6), 2)
         r, = [r for r in elf.get_section_by_name(".rela.plt").iter_relocations() if r["r_offset"] == slot]
-        assert r["r_info_type"] == 7 and r["r_addend"] == 0
-        assert elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == "_Unwind_Resume"
+        if not (r["r_info_type"] == 7 and r["r_addend"] == 0):
+            raise AssertionError()
+        if not (elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == "_Unwind_Resume"):
+            raise AssertionError()
     objs = s.units(first, second, 60, range(16))
     control = s.units(before_a, before_b, 60, [0])
 
@@ -100,36 +116,47 @@ def main(first, second, before_a, before_b):
 
     obj = objs[0]
     fn, other = select(obj), select(control[0])
-    assert fn[0] == other[0] and len(other[1]) == 4192
+    if not (fn[0] == other[0] and len(other[1]) == 4192):
+        raise AssertionError()
     print("without default rejected", len(other[1]), v.sha(other[1]))
     body, rel = fn[1], s.fields(fn)
-    assert len(body) == 3820 and t.fde[VA] == frames[VA]["end"] == VA+3820
+    if not (len(body) == 3820 and t.fde[VA] == frames[VA]["end"] == VA+3820):
+        raise AssertionError()
     target = t.read(VA, len(body))
     epoch = struct.pack("<I", (1970 << 13) | (1 << 4) | 10)
-    assert body.count(epoch) == 2 and other[1].count(epoch) == 0
+    if not (body.count(epoch) == 2 and other[1].count(epoch) == 0):
+        raise AssertionError()
     for site in (0x1f321b2, 0x1f321fb):
         raw = t.read(site, 5)
-        assert raw[0] in (0xb9, 0xbe) and raw[1:] == epoch
+        if not (raw[0] in (0xb9, 0xbe) and raw[1:] == epoch):
+            raise AssertionError()
         print("fallback", hex(site), raw.hex())
     stats = v.compare(body, target, rel)
-    assert stats["relocation_qualified"] and s.destinations(target, VA, fn) == EDGES
+    if not (stats["relocation_qualified"] and s.destinations(target, VA, fn) == EDGES):
+        raise AssertionError()
     counts, errors, _ = v.state.operand_check(t, obj, fn, VA)
-    assert not errors and len(rel) == 85
+    if not (not errors and len(rel) == 85):
+        raise AssertionError()
     print(hex(VA), fn[0], counts, stats)
     cfi, lsda = v.unwind(obj, fn, t, frames[VA])
     refs, bindings, helpers = [], {}, {}
     for (x, k, sym, add), dest in zip(fn[2], EDGES, strict=True):
-        assert k in (2, 4, 9) and add == -4
+        if not (k in (2, 4, 9) and add == -4):
+            raise AssertionError()
         name = s.label(obj, sym)
-        assert bindings.setdefault(name, dest) == dest
+        if not (bindings.setdefault(name, dest) == dest):
+            raise AssertionError()
         resolved = dest
         if k == 9:
             resolved = t.rel[dest]
-            assert resolved == GOT[dest] and resolved in frames
+            if not (resolved == GOT[dest] and resolved in frames):
+                raise AssertionError()
         elif dest == 0x63f0a50:
-            assert name == "_Unwind_Resume"
+            if not (name == "_Unwind_Resume"):
+                raise AssertionError()
         elif dest not in frames:
-            assert k == 2
+            if not (k == 2):
+                raise AssertionError()
             data(t, obj, objs[12], sym, dest)
         elif name not in helpers:
             (j, f), = [(j, f) for j, o in objs.items() if o is obj or sym["st_shndx"] == "SHN_UNDEF"
@@ -139,11 +166,14 @@ def main(first, second, before_a, before_b):
             helpers[name] = [j, len(f[1]), n, ok]
             print("child", hex(dest), helpers[name], v.sha(f[1]))
             if not ok:
-                assert n != len(f[1])
+                if not (n != len(f[1])):
+                    raise AssertionError()
             if dest == 0x2d58d30:
-                assert "ValidatorState" in name and "Validator" in name and "L1Map" in name
+                if not ("ValidatorState" in name and "Validator" in name and "L1Map" in name):
+                    raise AssertionError()
             if dest in (0x1d98050, 0x1db90d0, 0x24aa0d0):
-                assert ok
+                if not (ok):
+                    raise AssertionError()
         print(hex(x), k, add, hex(dest), hex(resolved), name)
         refs.append(dict(symbol=name, destination=dest, resolved=resolved))
     spans = list(zip([0]+[r["offset"]+4 for r in rel], [r["offset"] for r in rel]+[len(body)]))
@@ -155,17 +185,21 @@ def main(first, second, before_a, before_b):
         return layout(b) and s.destinations(b, VA, fn) == EDGES
 
     same = sorted(p for p in t.bylen[len(body)] if layout(t.read(p, len(body))))
-    assert same == [VA], same
+    if not (same == [VA]):
+        raise AssertionError(same)
     for i, d in [(4, 0x1e3e040), (40, 0x6420058)]:
         x = rel[i]["offset"]
         bad = bytearray(target)
         struct.pack_into("<i", bad, x, d-VA-x-4)
-        assert v.compare(body, bad, rel)["relocation_qualified"] and not matches(bad)
-    assert matches(target) and not any(matches(b) for b in (target[:-1], target+b"\0", t.read(VA+1, len(body))))
+        if not (v.compare(body, bad, rel)["relocation_qualified"] and not matches(bad)):
+            raise AssertionError()
+    if not (matches(target) and not any(matches(b) for b in (target[:-1], target+b"\0", t.read(VA+1, len(body))))):
+        raise AssertionError()
     for i in range(len(body)*8):
         bad = bytearray(target)
         bad[i//8] ^= 1 << (i%8)
-        assert not matches(bad)
+        if not (not matches(bad)):
+            raise AssertionError()
     print("unique layout, rejected", len(body)*8, "bit flips, shift, length +/-1 and two redirections")
     record = dict(start=VA, end=VA+len(body), frame=frames[VA], callers=CALLERS, symbol=fn[0], comparison=stats,
                   cfi=cfi, lsda=lsda, source_offset=0, relocations=rel, references=refs, helpers=helpers,
@@ -174,7 +208,8 @@ def main(first, second, before_a, before_b):
     for name, b in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
-        assert (PACKET/name).read_bytes() == b
+        if not ((PACKET/name).read_bytes() == b):
+            raise AssertionError()
         print(name, v.sha(b))
 
 
