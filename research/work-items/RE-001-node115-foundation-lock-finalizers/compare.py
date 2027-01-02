@@ -8,6 +8,13 @@ import sys
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 OUT = Path("work/re001-lock-finalizers")
 sys.path.insert(0, "research/work-items/RE-001-node115-foundation-counted-drops")
@@ -197,7 +204,7 @@ def main():
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
                 and any(w["start"] < r["end"] and w["end"] > r["start"] for r in rows)]
     if "--register" in sys.argv:
-        assert all(any(all(w[k] == r[k] for k in ("id", "component", "start", "end",
+        assert _strict_all(any(all(w[k] == r[k] for k in ("id", "component", "start", "end",
                                                     "target_body_sha256", "evidence"))
                        for r in rows) for w in overlaps), [w["id"] for w in overlaps]
         for path, data in files.items():
@@ -205,8 +212,8 @@ def main():
         upsert_windows(rows, shard=SHARD, evidence=pins)
     else:
         assert sorted(overlaps, key=lambda w: w["start"]) == rows
-        assert all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][key] == val for key, val in pins.items())
+        assert _strict_all(path.read_bytes() == data for path, data in files.items())
+        assert _strict_all(registry["evidence_sha256"][key] == val for key, val in pins.items())
     print("verified", len(rows), "rust-alloc FDEs", len(bodies), "bytes",
           sum(r["raw_equal_bytes"] for r in records), "raw",
           sum(r["unmasked_equal_bytes"] for r in records), "outside")
