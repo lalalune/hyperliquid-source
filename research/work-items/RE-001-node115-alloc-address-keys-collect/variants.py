@@ -3,6 +3,15 @@
 Usage: python3 research/work-items/RE-001-node115-alloc-address-keys-collect/variants.py (from the repository root). Static only."""
 import importlib.util, os, shutil, sys
 from pathlib import Path
+
+
+def _rmtree_strict(path):
+    """rmtree that tolerates a missing path but surfaces real deletion errors."""
+    try:
+        shutil.rmtree(path)
+    except FileNotFoundError:
+        pass
+
 HERE = Path("research/work-items/RE-001-node115-alloc-address-keys-collect")
 spec = importlib.util.spec_from_file_location("address_keys_collect_build", HERE / "build.py")
 b = importlib.util.module_from_spec(spec)
@@ -38,4 +47,4 @@ try:
                   "" if res is None else "non-relocation differences %d, relocation_qualified %s" % (len(res["non_relocation_difference_offsets"]), res["relocation_qualified"]), flush=True)
 finally:
     main.write_text(orig)
-    shutil.rmtree(tmp, ignore_errors=True)
+    _rmtree_strict(tmp)
