@@ -148,7 +148,7 @@ def compare_one(a, tag, dests, edges, flag_pos, fdes, ledger, read, out, helpers
             assert read(target, len(LITERAL[target])) == LITERAL[target]
     variants, defs = {}, {}
     profile = "borrowed" if flag_pos else "standard"
-    for path in (out / profile).glob("replies.*.rcgu.o"):
+    for path in sorted((out / profile).glob("replies.*.rcgu.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if not sym["st_size"] or not sym.name:
