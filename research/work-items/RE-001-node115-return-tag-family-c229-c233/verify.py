@@ -10,6 +10,7 @@ def main():
  s,h=unwind_index(d);_,f=eh_frame_records(d,s);b={(x['start'],x['end']):x for x in f};hb={x['start']:x['fde'] for x in h};q={};p=re.compile(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s*)+)$')
  for l in (P/'excerpts.objdump.txt').read_text().splitlines():
   m=p.match(l)
+  assert m or not l.strip(),l
   if m:q[int(m.group(1),16)]=bytes.fromhex(m.group(2))
  assert len(R)==5
  for r in R:
