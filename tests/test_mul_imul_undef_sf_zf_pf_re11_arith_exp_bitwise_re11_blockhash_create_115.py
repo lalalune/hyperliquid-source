@@ -1,0 +1,64 @@
+import importlib.util
+import pathlib
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+TOOLS = ('re11_arith_exp_bitwise', 're11_blockhash_create')
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / (name + "115.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class _Image:
+    def code(self, va, n):
+        return bytes(n)
+
+
+def machine(mod, code):
+    override = {0x1000 + i: b for i, b in enumerate(code)}
+    m = mod.Machine(_Image(), override)
+    m.regs[0] = 3
+    m.regs[2] = 4
+    m.sf = m.zf = m.pf = True  # stale definite values
+    return m
+
+
+class MulImulUndefSfZfPfTests(unittest.TestCase):
+    def check(self, mod):
+        # mul rdx (48 f7 e2) and imul rax, rdx, 3 (48 6b c2 03):
+        # SF/ZF/PF are architecturally undefined after mul/imul, so they
+        # must be poisoned to None and SF/ZF/PF-reading condition codes
+        # must halt instead of consuming the stale values.
+        for code in (bytes.fromhex('48f7e2'), bytes.fromhex('486bc203')):
+            m = machine(mod, code)
+            m.step(0x1000)
+            self.assertIsNone(m.sf, code.hex())
+            self.assertIsNone(m.zf, code.hex())
+            self.assertIsNone(m.pf, code.hex())
+            for cc in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15):
+                with self.assertRaises(mod.ToolError, msg=f"{code.hex()} cc={cc}"):
+                    m.cond(cc, 0x1000)
+            for cc in (0, 1, 2, 3):  # CF/OF stay defined
+                self.assertIsInstance(m.cond(cc, 0x1000), bool)
+        # A following cmp rax, rax (48 39 c0) redefines SF/ZF/PF.
+        m = machine(mod, bytes.fromhex('48f7e2'))
+        m.step(0x1000)
+        m.override = {0x2000 + i: b for i, b in enumerate(bytes.fromhex('4839c0'))}
+        m.cache = {}
+        m.step(0x2000)
+        self.assertEqual((m.sf, m.zf), (False, True))
+        self.assertIsInstance(m.cond(4, 0x2000), bool)
+
+    def test_a(self):
+        self.check(load(TOOLS[0]))
+
+    def test_b(self):
+        self.check(load(TOOLS[1]))
+
+
+if __name__ == "__main__":
+    unittest.main()
