@@ -16,7 +16,8 @@ mod order_id;
 
 
 def prepare(h):
-    assert h.is_relative_to((Path.cwd() / 'work').resolve())
+    if not (h.is_relative_to((Path.cwd() / 'work').resolve())):
+        raise AssertionError()
     for p in (h / 'l/src').glob('*.rs'):
         text = p.read_text().replace('pub fn run(b:', 'pub(crate) fn run(b:')
         if p.name == 'lib.rs':
@@ -29,7 +30,8 @@ def explicit(path):
     new = ("let n = hint.unwrap_or(0); let limit = (1024 * 1024) / std::mem::size_of::<T>(); "
            "if n < limit { n } else { limit }")
     text = path.read_text()
-    assert text.count(old) == 1
+    if not (text.count(old) == 1):
+        raise AssertionError()
     path.write_text(text.replace(old, new))
 
 
