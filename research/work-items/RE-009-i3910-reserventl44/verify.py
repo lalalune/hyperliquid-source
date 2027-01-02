@@ -311,7 +311,7 @@ def controls(v, root):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--source-root', type=Path, default=Path.cwd())
     parser.add_argument('--save', action='store_true')
     args = parser.parse_args()
