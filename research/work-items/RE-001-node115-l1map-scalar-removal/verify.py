@@ -102,7 +102,7 @@ def profiles(rows):
     for key, expected in (('4', 889), ('8', LENGTH), ('16', 750)):
         row = rows[key]
         code = bytes.fromhex(row['code'])
-        require(len(code) == expected and 'L1Map' in row['symbol'] and '6remove17h' in row['symbol'],
+        require(len(code) == expected and row['symbol'].startswith('_ZN12node115_base6l1_map18L1Map') and '6remove17h' in row['symbol'],
                 'profile or root identity')
         results[key] = dict(symbol=row['symbol'], size=len(code), sha256=digest(code),
                             same_extent=len(code) == LENGTH)
