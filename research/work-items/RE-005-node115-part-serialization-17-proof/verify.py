@@ -117,6 +117,8 @@ paths = [
 
 
 def bounds(blob, cmp_addr):
+    if len(blob) < 16:
+        raise ValueError("bounds blob truncated: %d bytes" % len(blob))
     kind, lo, hi = struct.unpack("<QII", blob)
     cmp = ins[cmp_addr]
     assert cmp.mnemonic == "cmp" and (kind, lo, hi) == (0, 0, cmp.operands[1].imm), "range vs cmp"
