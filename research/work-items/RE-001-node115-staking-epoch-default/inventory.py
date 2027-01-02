@@ -10,7 +10,7 @@ from compare import CALLERS, HERE, LOW, OLD, REV, base, sha
 
 def main():
     t = base.Target()
-    packet = json.loads((HERE/'census.json').read_text())
+    packet = json.loads((HERE/'census.json').read_text(encoding="utf-8"))
     data = subprocess.check_output(['git','show',REV+':research/catalogue/byte-coverage.json'])
     assert sha(data)==packet['coverage_sha256']
     registered = {}
@@ -26,13 +26,13 @@ def main():
                 proposal[int(r['start'],16)] = r['proposed']
     for folder in ('deployer-pair','agent-map-default','staking-epoch-default'):
         path = HERE if folder=='staking-epoch-default' else OLD.parent/('RE-001-node115-'+folder)
-        prefix = json.loads((path/'plan.json').read_text())['prefix']
+        prefix = json.loads((path/'plan.json').read_text(encoding="utf-8"))['prefix']
         base.HERE = path
         for w in base.verify()['windows']:
             assert w['start'] not in registered
             registered[w['start']] = dict(w,raw_equal=False,relocation_qualified=True,
                                          id=prefix+format(w['start'],'x'))
-    names = list(json.loads((OLD.parent/'RE-001-node115-agent-map-default/update.json').read_text())['proposals'])
+    names = list(json.loads((OLD.parent/'RE-001-node115-agent-map-default/update.json').read_text(encoding="utf-8"))['proposals'])
     for a,w in registered.items():
         if w['component'] in names and not w.get('dependency'):
             assert proposal.setdefault(a,w['component']) == w['component']
@@ -54,8 +54,8 @@ def main():
     path = HERE/'inventory.tsv'
     text = '\n'.join(lines)+'\n'
     if '--write' in sys.argv:
-        path.write_text(text)
-    assert text==path.read_text()
+        path.write_text(text, encoding="utf-8")
+    assert text==path.read_text(encoding="utf-8")
 
 
 if __name__=='__main__':
