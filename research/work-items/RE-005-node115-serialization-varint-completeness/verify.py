@@ -142,7 +142,7 @@ def fingerprint(found):
     threshold = any(k.startswith('threshold') for k in found)
     dispatch = any(k.startswith('dispatch') for k in found)
     ranged = any(k.startswith('range') for k in found)
-    return threshold and (dispatch or ranged), ('decode' if dispatch else 'encode')
+    return threshold and (dispatch or ranged), ('decode' if dispatch else 'encode' if ranged else None)
 
 
 def any_threshold(found):
