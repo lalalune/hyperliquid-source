@@ -40,7 +40,7 @@ def build(tmp):
     builds = []
     for _ in range(2):
         sp.run(flags, cwd=tmp, check=True)
-        obj, = tmp.glob("ref.ref.*.rcgu.o")
+        obj, = sorted(tmp.glob("ref.ref.*.rcgu.o"))
         builds.append([elf.sha(obj.read_bytes()), elf.sha((tmp/"ref").read_bytes())])
     assert builds[0] == builds[1]
     print("repeat", builds[0])
