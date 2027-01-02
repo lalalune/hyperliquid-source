@@ -144,6 +144,8 @@ class Image:
 
 
 def uleb(b, p):
+    if not 0 <= p < len(b):
+        raise ValueError('uleb position outside buffer')
     r = s = 0
     while True:
         r |= (b[p] & 0x7f) << s
