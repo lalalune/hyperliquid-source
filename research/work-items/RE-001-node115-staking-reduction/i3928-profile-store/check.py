@@ -10,7 +10,8 @@ old=here.parent/'i3928-profile-membership'
 with contextlib.redirect_stdout(io.StringIO()) as capture:
     prior=runpy.run_path(str(old/'check.py'))
 lines=capture.getvalue().splitlines()
-assert lines[5:]==(old/'offline.log').read_text().splitlines()[5:]
+if not (lines[5:]==(old/'offline.log').read_text().splitlines()[5:]):
+    raise AssertionError()
 print(*lines[:5],lines[-1],sep='\n')
 from check import Vote, x, image, base, dump, sha256, source, tree
 Member=prior['Member']
@@ -26,7 +27,8 @@ blob=Path(s['path']).read_bytes()
 if s['encoding']=='hex':
     blob=bytes.fromhex(blob.decode())
 body=blob[s['offset']:s['offset']+311]
-assert body==image.blob[image.offset(0x45596d0):image.offset(0x4559807)]
+if not (body==image.blob[image.offset(0x45596d0):image.offset(0x4559807)]):
+    raise AssertionError()
 print(row['id'],311,sha256(body).hexdigest())
 
 
@@ -40,8 +42,10 @@ class Store(Member):
             self.real.add(0x45596d0)
             return pc
         if pc==0x368c01e:
-            assert r[x.RSI]==0x6468b38
-            assert m.bytes_at(m.read(r[x.RDI]+72,8),32)==prior['key'](100)
+            if not (r[x.RSI]==0x6468b38):
+                raise AssertionError()
+            if not (m.bytes_at(m.read(r[x.RDI]+72,8),32)==prior['key'](100)):
+                raise AssertionError()
             self.error+='C'
             r[x.RAX]=m.read(base+56,8)
             return pc+5
@@ -96,7 +100,8 @@ def probe(cases,gate):
             args+=['--extern',name+'='+lib]
         driver=(old/'probe.rs').read_text()
         target='Member => Some((&mut pending, &mut pair)),'
-        assert driver.count(target)==1
+        if not (driver.count(target)==1):
+            raise AssertionError()
         src=Path(tmp)/'probe.rs'
         src.write_text(driver.replace(target,gate))
         exe=tmp+'/probe'
@@ -118,9 +123,11 @@ if __name__=='__main__':
             Some((&mut pending,&mut pair))
         } else {None}
     }""")
-    assert len(actual)==len(expected)
+    if not (len(actual)==len(expected)):
+        raise AssertionError()
     for i,(a,e) in enumerate(zip(actual,expected)):
-        assert a==e,(i,a,e)
+        if not (a==e):
+            raise AssertionError((i,a,e))
         print(i,e)
     for addr,v in [(0x368c025,0x96),(0x368be3c,0x84),(0x368bef5,0x84)]:
         m=Store(image,{addr:v})
