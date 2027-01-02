@@ -47,30 +47,37 @@ def matches(t,label):
                 if base.byte_progress.compare(body,native,rel)['relocation_qualified']:
                     if compare(t,a,(obj,f))['result'] == 'qualified':
                         found[a].append((obj,f))
-    assert found.keys() == scope
+    if not (found.keys() == scope):
+        raise AssertionError()
     return found
 
 
 def callers(t,g,a,row):
     parents = g.referrers(a)
-    assert len(parents) == int(row['referrers'])
+    if not (len(parents) == int(row['referrers'])):
+        raise AssertionError()
     refs = []
     for f in sorted(parents):
         direct = [(k,pc) for b,k,pc in g.sites[f] if b == a]
-        assert direct
+        if not (direct):
+            raise AssertionError()
         for kind,pc in direct:
             op = t.read(pc,2)
             if op[0] == 15:
-                assert kind == 'jump' and op[1] in (129,133)
+                if not (kind == 'jump' and op[1] in (129,133)):
+                    raise AssertionError()
                 offset = 2
             else:
-                assert (op[0],kind) in ((232,'call'),(233,'jump'))
+                if not ((op[0],kind) in ((232,'call'),(233,'jump'))):
+                    raise AssertionError()
                 offset = 1
-            assert resolve(t,pc+offset) == a != resolve(t,pc+offset+1)
+            if not (resolve(t,pc+offset) == a != resolve(t,pc+offset+1)):
+                raise AssertionError()
             refs.append([hex(f),hex(pc),kind,t.read(pc,4+offset).hex()])
     steps = row['predecessors'].split('>')
     chain = [(s[0],int(s[1:],16)) for s in steps]+[('f',a)]
-    assert all(y in g.edges[x] for x,y in zip(chain,chain[1:]))
+    if not (all(y in g.edges[x] for x,y in zip(chain,chain[1:]))):
+        raise AssertionError()
     return refs
 
 
@@ -82,29 +89,39 @@ def bindings(t,details,windows):
         for off,k,sym,b,resolved,op in r['fields']:
             child = int(resolved,16)
             if child in by:
-                assert k == 4 and sym in by[child]['aliases'][1]
-                assert any(int(parent,16)==a and int(pc,16)==a+off-1
-                           for parent,pc,_,_ in by[child]['callers'])
+                if not (k == 4 and sym in by[child]['aliases'][1]):
+                    raise AssertionError()
+                if not (any(int(parent,16)==a and int(pc,16)==a+off-1
+                           for parent,pc,_,_ in by[child]['callers'])):
+                    raise AssertionError()
                 nested.append([hex(a),off,resolved])
-    assert len(nested) == 4
+    if not (len(nested) == 4):
+        raise AssertionError()
     pairs = []
     for a,b,field,x,y in [(0x302bb60,0x3f3e810,428,0x300c7e0,0x3f273a0),
                           (0x302f100,0x3f41c10,689,0x30087b0,0x3f22fa0),
                           (0x5b0f1b0,0x5b121d0,399,0x5b28c30,0x5b0bcd0)]:
-        assert offsets[a] == offsets[b]
+        if not (offsets[a] == offsets[b]):
+            raise AssertionError()
         (left,right), = [(u,v) for u,v in zip(by[a]['fields'],by[b]['fields'],strict=True)
                          if u[4] != v[4]]
-        assert left[0] == right[0] == field
-        assert left[4] == hex(x) and right[4] == hex(y)
+        if not (left[0] == right[0] == field):
+            raise AssertionError()
+        if not (left[4] == hex(x) and right[4] == hex(y)):
+            raise AssertionError()
         length = t.fde[a]-a
-        assert t.fde[b]-b == length
+        if not (t.fde[b]-b == length):
+            raise AssertionError()
         # Redirect the cleanup to its sibling. Ordinary normalization cannot detect it.
         body = t.read(a,length)
         redirected = body[:field]+(y-a-field-4).to_bytes(4,'little',signed=True)+body[field+4:]
         w, = [w for w in windows if w['start']==a]
-        assert base.byte_progress.compare(body,redirected,w['relocations'])['relocation_qualified']
-        assert resolve(t,a+field) == x != y == resolve(t,b+field)
-        assert a+field+4+int.from_bytes(redirected[field:field+4],'little',signed=True) == y
+        if not (base.byte_progress.compare(body,redirected,w['relocations'])['relocation_qualified']):
+            raise AssertionError()
+        if not (resolve(t,a+field) == x != y == resolve(t,b+field)):
+            raise AssertionError()
+        if not (a+field+4+int.from_bytes(redirected[field:field+4],'little',signed=True) == y):
+            raise AssertionError()
         pairs.append([hex(a),hex(b),field,hex(x),hex(y)])
     return dict(nested=nested,pairs=pairs)
 
@@ -112,25 +129,32 @@ def bindings(t,details,windows):
 def bridge(t,g,details,first,second):
     proof = []
     for parent,child,twin in BRIDGE:
-        assert g.referrers(child) == {parent}
+        if not (g.referrers(child) == {parent}):
+            raise AssertionError()
         row, = [r for r in details if int(r['start'],16) == parent]
         fields = [f for f in row['fields'] if int(f[4],16)==child]
-        assert fields and len({f[2] for f in fields}) == 1
+        if not (fields and len({f[2] for f in fields}) == 1):
+            raise AssertionError()
         symbol = fields[0][2]
-        assert symbol.startswith('core::ptr::drop_in_place')
+        if not (symbol.startswith('core::ptr::drop_in_place')):
+            raise AssertionError()
         item = dict(parent=hex(parent),fields=fields,children=[])
         for a in (child,twin):
             pairs = [(o,f) for o,f in second[a] if base.demangle([f[0]])[0]==symbol]
-            assert pairs and t.fde[a] == a+204
+            if not (pairs and t.fde[a] == a+204):
+                raise AssertionError()
             obj,f = pairs[0]
-            assert any(fn[1]==f[1] for _,fn in first[a])
+            if not (any(fn[1]==f[1] for _,fn in first[a])):
+                raise AssertionError()
             result = compare(t,a,(obj,f))
-            assert result['result'] == 'qualified'
+            if not (result['result'] == 'qualified'):
+                raise AssertionError()
             result['fields'] = base.rows_for(f)
             result['targets'] = [hex(resolve(t,a+x)-4-d) for x,k,s,d in f[2]]
             item['children'].append(result)
         x,y = item['children']
-        assert x['targets']==y['targets'] and x['target_sha256'] != y['target_sha256']
+        if not (x['targets']==y['targets'] and x['target_sha256'] != y['target_sha256']):
+            raise AssertionError()
         proof.append(item)
     return proof
 
@@ -147,48 +171,62 @@ def run():
     windows,details,pool,offsets = [],[],b'',{}
     for a,c in sorted(SCOPE.items()):
         row = rows[a]
-        assert row['witness_owner'] == c and row['proposal'] == '-' and row['comparison'] == 'open'
+        if not (row['witness_owner'] == c and row['proposal'] == '-' and row['comparison'] == 'open'):
+            raise AssertionError()
         refs = callers(t,g,a,row)
         (obj,f) = second[a][0]
         name = base.demangle([f[0]])[0]
         if name.startswith('core::ptr::drop_in_place'):
             dep = 'rust-core'
         else:
-            assert name.startswith('<alloc::') and ('::drop::Drop>::drop' in name or
-                   (a == 0x3653a80 and '::DedupSortedIter' in name and name.endswith('::Iterator>::next')))
+            if not (name.startswith('<alloc::') and ('::drop::Drop>::drop' in name or
+                   (a == 0x3653a80 and '::DedupSortedIter' in name and name.endswith('::Iterator>::next')))):
+                raise AssertionError()
             dep = 'rust-alloc'
         body,rel = f[1],base.rows_for(f)
         target = t.read(a,len(body))
-        assert int(row['end'],16) == t.fde[a] == g.end[a] == a+len(body)
-        assert a+1 not in t.fde and a-1 not in t.fde
+        if not (int(row['end'],16) == t.fde[a] == g.end[a] == a+len(body)):
+            raise AssertionError()
+        if not (a+1 not in t.fde and a-1 not in t.fde):
+            raise AssertionError()
         result = base.byte_progress.compare(body,target,rel)
-        assert result['relocation_qualified'] and not result['raw_equal']
+        if not (result['relocation_qualified'] and not result['raw_equal']):
+            raise AssertionError()
         def shape(fn):
             return [(off,k,d) for off,k,_,d in fn[2]]
-        assert all(fn[1]==body and shape(fn)==shape(f) for _,fn in first[a]+second[a])
-        assert frame(first[a][0]) == frame((obj,f)) == programs[a]
-        assert not base.byte_progress.compare(body,t.read(a+1,len(body)),rel)['relocation_qualified']
+        if not (all(fn[1]==body and shape(fn)==shape(f) for _,fn in first[a]+second[a])):
+            raise AssertionError()
+        if not (frame(first[a][0]) == frame((obj,f)) == programs[a]):
+            raise AssertionError()
+        if not (not base.byte_progress.compare(body,t.read(a+1,len(body)),rel)['relocation_qualified']):
+            raise AssertionError()
         unmasked = set(range(len(body)))-{off+i for off,_,_,_ in f[2] for i in range(4)}
         for off in [min(unmasked),max(unmasked)]:
             changed = bytearray(target)
             changed[off] ^= 1
-            assert not base.byte_progress.compare(body,bytes(changed),rel)['relocation_qualified']
+            if not (not base.byte_progress.compare(body,bytes(changed),rel)['relocation_qualified']):
+                raise AssertionError()
         fields = []
         for off,k,s,d in f[2]:
-            assert d == -4
+            if not (d == -4):
+                raise AssertionError()
             b = resolve(t,a+off)
             resolved = t.rel.get(b,b)
             op = target[off-2:off]
             if k == 4:
-                assert op[-1] in (232,233) and (b in t.fde or b == 0x63f0a50)
+                if not (op[-1] in (232,233) and (b in t.fde or b == 0x63f0a50)):
+                    raise AssertionError()
             if k == 9:
-                assert resolved in t.fde
+                if not (resolved in t.fde):
+                    raise AssertionError()
             fields.append([off,k,referent(obj,s),hex(b),hex(resolved),op.hex()])
         off = f[2][0][0]
         changed = bytearray(target)
         changed[off] ^= 1
-        assert base.byte_progress.compare(body,bytes(changed),rel)['relocation_qualified']
-        assert a+off+4+int.from_bytes(changed[off:off+4],'little',signed=True) != resolve(t,a+off)
+        if not (base.byte_progress.compare(body,bytes(changed),rel)['relocation_qualified']):
+            raise AssertionError()
+        if not (a+off+4+int.from_bytes(changed[off:off+4],'little',signed=True) != resolve(t,a+off)):
+            raise AssertionError()
         if body not in offsets:
             offsets[body] = len(pool)
             pool += body
@@ -208,7 +246,8 @@ def run():
     for name,data in [('census.json',(json.dumps(doc,indent=1,sort_keys=True)+'\n').encode()),('bodies.bin',pool)]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(data)
-        assert (HERE/name).read_bytes() == data
+        if not ((HERE/name).read_bytes() == data):
+            raise AssertionError()
     base.HERE = HERE
     base.verify()
 
