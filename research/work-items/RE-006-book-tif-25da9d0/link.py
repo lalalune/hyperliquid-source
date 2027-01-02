@@ -28,7 +28,7 @@ def build():
                         '-j', '3', '--manifest-path', str(OLD/'Cargo.toml'), '--target-dir', tmp,
                         '--', '--emit=obj', '-C', 'relocation-model=pie',
                         '-C', 'symbol-mangling-version=v0'], check=True)
-        path, = (Path(tmp)/'release/deps').glob('lower_tif_json-*.o')
+        path, = sorted((Path(tmp)/'release/deps').glob('lower_tif_json-*.o'))
         return census.Obj(path)
 
 
