@@ -6,6 +6,13 @@ from pathlib import Path
 from collections import Counter, defaultdict
 from functools import lru_cache
 import json,csv,sys,subprocess
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path[:0]=['tools','research/work-items/RE-001-node115-consensus-timeout-chain']
 import compare_chain as c
 from byte_progress import load_registry,compare
@@ -197,7 +204,7 @@ for a in candidates:
     assert set(slots[a])<=set(relative[a])
 print('members without observed incoming calls, tables, relative pointers or entry anchors',
       sum(not (inc[a] or relative[a] or entries[a]) for a in members))
-assert all(inc[a] or relative[a] or entries[a] for a in members)
+assert _strict_all(inc[a] or relative[a] or entries[a] for a in members)
 print('owner-table candidates outside review',len(leads-set(members)))
 print('member conflicts with owner table',sum(bool(claims[a]['owner']) and claims[a]['owner']!='component:'+r[0]
                                            for a,r in members.items()))
