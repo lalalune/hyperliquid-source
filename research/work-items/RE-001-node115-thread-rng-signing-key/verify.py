@@ -66,6 +66,7 @@ def h(value):
 
 def field_elements(blob):
     """Read 40-byte k256 FieldElement5x52 values (five 52-bit limbs, least significant first)."""
+    assert len(blob) % 40 == 0, len(blob)
     out = []
     for at in range(0, len(blob) - len(blob) % 40, 40):
         limbs = struct.unpack_from('<5Q', blob, at)
