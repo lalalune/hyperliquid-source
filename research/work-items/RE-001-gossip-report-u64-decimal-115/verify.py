@@ -20,7 +20,7 @@ def verify():
  c.require(record==json.loads((c.PACKET/'records.json').read_text()),'retained record differs')
  scope=c.obligations(im);rejected=[]
  for pin in scope['pins']+scope['data_pins']:
-  a=int(pin['va'],16);n=len(bytes.fromhex(pin['bytes']));b=bytearray(raw);b[im.offset(a,n)+n-1]^=1
+  a=int(pin['va'],16);n=len(bytes.fromhex(pin['bytes']));c.require(n>0,'empty pin bytes: '+pin['name']);b=bytearray(raw);b[im.offset(a,n)+n-1]^=1
   try:c.obligations(c.Image(b),only=pin['name'])
   except ValueError as e:c.require(str(e)=='changed obligation: '+pin['name'],'wrong narrow rejection');rejected.append(pin['name'])
   else:raise ValueError('missed instruction/data corruption')
