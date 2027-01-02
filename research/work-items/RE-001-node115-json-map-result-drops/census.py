@@ -45,7 +45,7 @@ def sha(b):
 
 
 def check(ok, reason):
-    if not ok:
+    if ok is not True:
         raise ValueError(reason)
 
 
