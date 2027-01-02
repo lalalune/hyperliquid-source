@@ -140,7 +140,7 @@ for name,features in [('deps',''),('prof','"profiling"'),('both','"stats","profi
     print('build',name,features or 'default')
     elf = build(name,features)
     assert 'Linker: LLD 22.1.2' in '\n'.join(run('readelf','-p','.comment',elf))
-    config, = (elf.parent/'build').glob('tikv-jemalloc-sys-*/out/build/Makefile')
+    config, = sorted((elf.parent/'build').glob('tikv-jemalloc-sys-*/out/build/Makefile'))
     for line in config.read_text().splitlines():
         if line.startswith(('CONFIGURE_CFLAGS :=','SPECIFIED_CFLAGS :=')):
             print(line.rstrip())
