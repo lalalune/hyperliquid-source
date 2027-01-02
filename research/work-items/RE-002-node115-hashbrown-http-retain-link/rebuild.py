@@ -60,7 +60,7 @@ def compare(args):
         names.add(w["symbol"])
         p.rows[v] = dict(row, alternate_id=row["id"])
     name, = names
-    p.symbols, _ = T["objects"](args.deps.glob(N["BIN"]+"-*."+N["BIN"]+".*.rcgu.o"))
+    p.symbols, _ = T["objects"](sorted(args.deps.glob(N["BIN"]+"-*."+N["BIN"]+".*.rcgu.o")))
     obj, t = p.symbols[name]
     code, refs = obj.get_section(t["st_shndx"]).data(), fields(obj, t)
     require(len(code) == t["st_size"] == 379 and not t["st_value"] and
