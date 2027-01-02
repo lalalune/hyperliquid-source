@@ -11,6 +11,13 @@ import tempfile
 import capstone
 import elftools
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'RE-008-alt-state-decoders'))
 import census as c
@@ -131,7 +138,7 @@ def run(t, frames, n):
     [(obj, fn)] = [(o, f) for o in objects for f in o.funcs
                    if '5range17' in f[0] and 'L1Map' in f[0] and len(f[1]) == 577]
     assert [k for _, k, _, _ in fn[2]] == [9, 9] + [4]*5 + [2, 9]
-    assert all(add == -4 for _, _, _, add in fn[2])
+    assert _strict_all(add == -4 for _, _, _, add in fn[2])
     dsts = [MEM, MEM, tree, le, lt, lt, le, loc, FAIL]
     rec = compare(t, frames, obj, fn, root, dsts)
     rec.update(symbol='L1Map range over two 20-byte bounds', dependency=None,
