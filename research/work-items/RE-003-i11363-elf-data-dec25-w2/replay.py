@@ -80,7 +80,7 @@ exec timeout -k 5 {limit} bash {out}/commands.sh
         code = subprocess.run(['nice', '-n', '8', 'unshare', '-rmnpf', '--kill-child', '--mount-proc', 'bash', '-c', inner], env=env, stdout=log,
                               stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL).returncode
     if code == 97: raise SystemExit((out / 'log').read_text()[-300:])
-    n = len(list(caps.iterdir())); t1 = time.time()
+    n = len(list(sorted(caps.iterdir()))); t1 = time.time()
     _, found, refused = H.scan(caps)
     for row in found.values(): row['build'] = name
     shutil.copy(out / 'log', out.with_suffix('.log')); shutil.copy(out / 'commands.sh', out.with_suffix('.sh'))
