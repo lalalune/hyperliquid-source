@@ -36,7 +36,7 @@ def build(code):
         root = Path(tmp)
         (root/"row.rs").write_text(code)
         sp.run(flags, cwd=root, check=True)
-        obj, = root.glob("row.row.*.rcgu.o")
+        obj, = sorted(root.glob("row.row.*.rcgu.o"))
         symbols = extract(obj, "^project$|3row4fill|drop_in_place.*(linked_list..IntoIter|btree..set..BTreeSet)")
         data = obj.read_bytes()
         tables = {s["name"].removeprefix(".gcc_except_table."):data[s["offset"]:s["offset"]+s["size"]]
