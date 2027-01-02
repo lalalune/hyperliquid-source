@@ -8,6 +8,13 @@ import subprocess
 import sys
 import tempfile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 BASE = 'a9c19473ef9576689483f4613553c7abb11752a4'
@@ -47,7 +54,7 @@ def compare():
     symbols = elf.get_section_by_name('.symtab')
     syms = {n: symbols.get_symbol_by_name(n)[0] for n in ('empty', 'name')}
     src = {n: elf.get_section(s['st_shndx']).data() for n, s in syms.items()}
-    assert all(s['st_value'] == 0 and s['st_size'] == len(src[n]) for n,s in syms.items())
+    assert _strict_all(s['st_value'] == 0 and s['st_size'] == len(src[n]) for n,s in syms.items())
     assert not elf.get_section_by_name('.rela.text.empty')
     r, = elf.get_section_by_name('.rela.text.name').iter_relocations()
     assert (r['r_offset'], r['r_info_type'], r['r_addend']) == (24, 4, -4)
