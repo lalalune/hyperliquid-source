@@ -54,7 +54,7 @@ def catalogue(image, extent):
 def mapped(extent):
     result = defaultdict(dict)
     for c in LANE:
-        path, = HERE.parent.glob('RE-*-node115-' + c + '-mapped-inventory/inventory.tsv')
+        path, = sorted(HERE.parent.glob('RE-*-node115-' + c + '-mapped-inventory/inventory.tsv'))
         with path.open() as stream:
             for r in csv.DictReader(stream, delimiter='\t'):
                 a, b = int(r['start_va'], 16), int(r['end_va'], 16)
