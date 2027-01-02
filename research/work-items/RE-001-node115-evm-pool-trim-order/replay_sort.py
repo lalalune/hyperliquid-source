@@ -3,6 +3,13 @@ from pathlib import Path
 import json
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path.cwd()
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT/"research/work-items/RE-001-node115-evm-pool-replace"))
@@ -104,7 +111,7 @@ def reconcile_paths(t):
     found = [r for r in paths if r[-1].split(">")[0] == "f42119d0"]
     assert len(found) == 5 and all(r[0] == "evm" for r in found)
     assert {int(r[1],16) for r in found} == {SMALL,MEDIAN,QUICK,DRIFT,0x43bc750}
-    assert all(t.fde[int(r[1],16)] == int(r[2],16) for r in found)
+    assert _strict_all(t.fde[int(r[1],16)] == int(r[2],16) for r in found)
     resolved = {SMALL,MEDIAN,QUICK,0x43bc750}
     remaining = [r for r in paths if int(r[1],16) not in resolved]
     assert len(remaining) == 2505 and len({r[1] for r in remaining}) == 2190
@@ -183,7 +190,7 @@ def run():
         buffer.extend(body)
     gaps = {hex(a):report(t,a,functions[a]) for a in (LARGE,DRIFT)}
     assert [r["length"] for r in gaps.values()] == [237,2472]
-    assert all(r["result"] == "extent mismatch" for r in gaps.values())
+    assert _strict_all(r["result"] == "extent mismatch" for r in gaps.values())
     flat = report(t,QUICK,baseline[QUICK])
     assert flat["result"] == "extent mismatch" and flat["length"] == 3824
     controls = {"flat":{hex(QUICK):flat}}
@@ -229,7 +236,7 @@ def run():
         upsert_windows(windows,shard=insertion.CORE,evidence=pins)
     else:
         assert pins.items() <= registry["evidence_sha256"].items()
-        assert all(w in json.loads(Path(insertion.CORE).read_bytes())["windows"] for w in windows)
+        assert _strict_all(w in json.loads(Path(insertion.CORE).read_bytes())["windows"] for w in windows)
 
 
 if __name__ == "__main__":
