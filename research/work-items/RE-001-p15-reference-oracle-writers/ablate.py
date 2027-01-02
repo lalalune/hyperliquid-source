@@ -1,4 +1,13 @@
 import os,re,shutil,subprocess,sys
+
+
+def _rmtree_strict(path):
+    """rmtree that tolerates a missing path but surfaces real deletion errors."""
+    try:
+        shutil.rmtree(path)
+    except FileNotFoundError:
+        pass
+
 H=chr(35)
 P='research/work-items/RE-001-p15-reference-oracle-writers'
 T=os.environ['TMPDIR']+'/abl'
@@ -11,7 +20,7 @@ V={
  'without the ror module (Ror in the module of Oracle)':(rep.replace('mod ror {\nuse super::*;\n','',1).replace('}\nuse ror::Ror;\n','',1),ring),
 }
 for i,(name,(r,g)) in enumerate(V.items()):
-    d=T+'/v%d'%i; shutil.rmtree(d,ignore_errors=True); os.makedirs(d+'/probe')
+    d=T+'/v%d'%i; _rmtree_strict(d); os.makedirs(d+'/probe')
     assert i==0 or (r,g)!=(rep,ring), name
     open(d+'/probe/replies.rs','w').write(r); open(d+'/probe/ring.rs','w').write(g); shutil.copy(P+'/build.sh',d)
     out=subprocess.run(['bash',d+'/build.sh',T+'/target'],capture_output=True,text=True,check=True).stdout.strip()
