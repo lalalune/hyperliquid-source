@@ -38,6 +38,7 @@ def sha(data):
 
 
 def encode(value):
+    check(not isinstance(value, tuple), "tuple evidence must be converted explicitly")
     return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
 
 
