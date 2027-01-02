@@ -2,6 +2,13 @@
 import struct
 
 
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
+
 def trace(v, t, objects, frames):
     def edge(a, b):
         code = t.read(a, t.fde[a] - a)
@@ -84,7 +91,7 @@ def trace(v, t, objects, frames):
                  and '13DelayedAction' in f[0] and '4Time' in f[0] and len(f[1]) == 195]
         calls = list(compare(unit, drop, addr))
         assert [a for a, sym in calls if '6Action' in sym] == [0x2309b80, 0x2309b80]
-        assert all('drop_in_place' in sym for a, sym in calls if a == 0x2309b80)
+        assert _strict_all('drop_in_place' in sym for a, sym in calls if a == 0x2309b80)
     for site in [0x27899fd]:
         code = t.read(site, 5)
         assert code[0] == 0xe8 and site+5+v.i32(code, 1) == 0x22f9b80
