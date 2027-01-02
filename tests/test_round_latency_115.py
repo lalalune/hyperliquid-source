@@ -16,7 +16,7 @@ class RoundLatency(unittest.TestCase):
         result = subprocess.check_output(
             [sys.executable, "-B", PACKET / "model.py"], cwd=ROOT, text=True
         )
-        self.assertEqual(result, (PACKET / "model.log").read_text())
+        self.assertEqual(result, (PACKET / "model.log").read_text(encoding='utf-8'))
         self.assertEqual(result.count(" x8 "), 14)
         self.assertEqual(result.count(" ring only"), 3)
         self.assertEqual(result.count(" tree only"), 3)
@@ -37,7 +37,7 @@ class RoundLatency(unittest.TestCase):
     def test_evidence_is_pinned_once(self):
         files = sorted((p for p in PACKET.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"),
                        key=lambda p: p.name)
-        self.assertEqual((PACKET / "MANIFEST.sha256").read_text().splitlines(), [
+        self.assertEqual((PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines(), [
             f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(ROOT).as_posix()}" for p in files
         ])
 
