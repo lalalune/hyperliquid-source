@@ -35,6 +35,8 @@ def check(ok, reason):
 
 
 def record(*fields):
+    if any('\t' in str(x) or '\n' in str(x) or '\r' in str(x) for x in fields):
+        raise ValueError('record field separator')
     records.append('\t'.join(str(x) for x in fields))
 
 
