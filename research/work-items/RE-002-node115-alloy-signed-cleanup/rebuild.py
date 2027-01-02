@@ -36,7 +36,7 @@ def destination(data, base, i):
 
 
 def compiler(build):
-    path, = (build / "release/deps").glob("signed_cleanup-*.o")
+    path, = sorted((build / "release/deps").glob("signed_cleanup-*.o"))
     obj = ELFFile(BytesIO(path.read_bytes()))
     table = obj.get_section_by_name(".symtab")
     sections = {}
