@@ -5,6 +5,13 @@ import sys
 
 import runpy
 from types import SimpleNamespace
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 timer = SimpleNamespace(**runpy.run_path("research/work-items/RE-001-node115-driver-timing/census.py"))
 from byte_progress import compare
 
@@ -96,7 +103,7 @@ def replay(root):
         def valid(z):
             return same(z) and refs(z,a)==links
         assert valid(t) and not valid(t[:-1]) and not valid(t+b'\0')
-        assert all(not valid(t[:i]+bytes([v^1])+t[i+1:]) for i,v in enumerate(t))
+        assert _strict_all(not valid(t[:i]+bytes([v^1])+t[i+1:]) for i,v in enumerate(t))
         hits=[[p,*refs(z,p)] for p,e in ends.items() if e-p==len(b) and same(z:=c.read(img,p,len(b)))]
         bound=[p for p,*v in hits if v==links]
         assert a in bound
