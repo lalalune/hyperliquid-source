@@ -78,6 +78,9 @@ def byte_progress_sha(img):
 
 
 def shard(c):
+    starts = [w['start'] for w in c['windows']]
+    if len(starts) != len(set(starts)):
+        raise ValueError('duplicate shard window start')
     out = []
     for i, w in enumerate(c['windows']):
         out.append(dict(id=f"node115-exchange-l1map-retain-reset-{w['start']:x}", target='node115', component='exchange',
