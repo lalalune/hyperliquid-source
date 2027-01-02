@@ -95,12 +95,12 @@ def data(t, o, core, idx, pos, to, sc):
 
 def analyze(d, t, image):
     deps = d/"release/deps"
-    cp, = deps.glob(f"{NAME}-{LARGE}.core-*.rcgu.o")
+    cp, = sorted(deps.glob(f"{NAME}-{LARGE}.core-*.rcgu.o"))
     core = unwind.Object(cp.read_bytes())
     rows = []
     offset = 0
     for a, (build, unit, token, length, label, expected) in SPECS.items():
-        p, = deps.glob(f"{NAME}-{build}.{NAME}.*-cgu.{unit:02}.rcgu.o")
+        p, = sorted(deps.glob(f"{NAME}-{build}.{NAME}.*-cgu.{unit:02}.rcgu.o"))
         o = unwind.Object(p.read_bytes())
         (names, sc, off, n), = [r for r in o.functions() if token in r[0][0] and r[3] == length]
         require(not off and n == t.fde[a]-a, "function bounds")
