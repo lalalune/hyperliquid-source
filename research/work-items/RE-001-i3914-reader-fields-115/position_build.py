@@ -23,7 +23,7 @@ def build(folder, name):
         if versions.count(key) != 1:
             raise ValueError(key)
         versions = versions.replace(key, key.replace(old, new))
-        for file in path.rglob('Cargo.toml'):
+        for file in sorted(path.rglob('Cargo.toml')):
             text = file.read_text().replace(str(VENDOR/f'{crate}-{old}'),
                                             str(B['JSON'].parent/f'{crate}-{new}'))
             file.write_text(text.replace(f'"={old}"', f'"={new}"'))
