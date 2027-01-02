@@ -13,7 +13,7 @@ key, place = base['key'], base['place']
 
 def build(directory):
     deps = Path(directory)/'release/deps'
-    lib, = deps.glob('libtikv_jemallocator-*.rlib')
+    lib, = sorted(deps.glob('libtikv_jemallocator-*.rlib'))
     obj = deps.parent/'reporter-release.o'
     subprocess.run(['rustc', '+1.95.0', '--edition=2021', '--crate-type=lib', '-O',
                     '--emit=obj', '-L', f'dependency={deps}', '--extern',
