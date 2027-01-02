@@ -36,11 +36,11 @@ def build(probe):
         shutil.copyfile(account.HARNESS / 'ad_res_unit/src/other.rs', Path(tmp) / 'other.rs')
         args = ['rustc', '+1.95.0', *FLAGS, '-L', 'dependency=' + str(deps)]
         for name in ('eq_lib', 'indexmap', 'tikv_jemallocator'):
-            lib, = deps.glob('lib' + name + '-*.rlib')
+            lib, = sorted(deps.glob('lib' + name + '-*.rlib'))
             args += ['--extern', f'{name}={lib}']
         subprocess.run(args + ['main.rs'], cwd=tmp, check=True)
         roots = []
-        for path in Path(tmp).glob('main.main.*.rcgu.o'):
+        for path in sorted(Path(tmp).glob('main.main.*.rcgu.o')):
             obj = path.read_bytes()
             for names, body, fields in ad.object_functions(obj):
                 for symbol in names:
