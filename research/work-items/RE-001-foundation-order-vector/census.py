@@ -38,7 +38,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, (a, row) in enumerate(zip(CASES, records, strict=True)):
         n, label = CASES[a][:2]
-        assert row['comparison']['relocation_qualified'] and (row['start'], row['end']) == (a, a+n)
+        if not (row['comparison']['relocation_qualified'] and (row['start'], row['end']) == (a, a+n)):
+            raise AssertionError()
         windows.append(dict(id=WINDOW_PREFIX + format(a, 'x'),
             label=f'alloc BTreeMap::from_iter from Vec::IntoIter, {label} layout ({a:#x})',
             component='foundation', dependency='rust-alloc', target='node115', start=a, end=a+n,
@@ -52,15 +53,18 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 def main(root):
-    assert __debug__ and not (root/'a').samefile(root/'b')
+    if not (__debug__ and not (root/'a').samefile(root/'b')):
+        raise AssertionError()
     t = v.state.Target()
-    assert v.sha(t.raw) == v.SHA == guard['DIGEST']
+    if not (v.sha(t.raw) == v.SHA == guard['DIGEST']):
+        raise AssertionError()
     print('RE-001 #3906 node #115', v.SHA)
     print(subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True).strip())
     print('Python', sys.version.split()[0], 'pyelftools', v.elftools.__version__,
           'capstone', guard['capstone'].__version__)
     objects, hashes = load(root/'a')
-    assert load(root/'b')[1] == hashes
+    if not (load(root/'b')[1] == hashes):
+        raise AssertionError()
     print('equal objects', hashes)
     frames = v.eh_frame_records(t.raw)[1]
     index = {f['start']: f for f in frames}
@@ -70,8 +74,10 @@ def main(root):
         text, base = sec.data(), sec['sh_addr']
         slot = RESUME+6+v.i32(t.read(RESUME, 6), 2)
         r, = [r for r in elf.get_section_by_name('.rela.plt').iter_relocations() if r['r_offset'] == slot]
-        assert r['r_info_type'] == 7 and r['r_addend'] == 0
-        assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
+        if not (r['r_info_type'] == 7 and r['r_addend'] == 0):
+            raise AssertionError()
+        if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'):
+            raise AssertionError()
         print('unwind import', hex(slot))
     controls, control_hashes = load(root/'control')
     negative, records, blob = {}, [], b''
@@ -79,39 +85,54 @@ def main(root):
         obj, fn = select(objects, method)
         name, code, reloc, _, _ = fn
         frame = index[a]
-        assert len(code) == size and a+size == t.fde[a] == frame['end']
+        if not (len(code) == size and a+size == t.fde[a] == frame['end']):
+            raise AssertionError()
         raw, rels = t.read(a, size), fields(fn)
         stats = v.compare(code, raw, rels)
-        assert stats['relocation_qualified']
+        if not (stats['relocation_qualified']):
+            raise AssertionError()
         sites = guard['incoming'](text, base, a, frames)
-        assert [(s['caller'], s['site']) for s in sites] == callers
-        assert all(s['opcode'] == 'call' for s in sites)
+        if not ([(s['caller'], s['site']) for s in sites] == callers):
+            raise AssertionError()
+        if not (all(s['opcode'] == 'call' for s in sites)):
+            raise AssertionError()
         print(hex(a), size, method, 'raw', stats['raw_equal_bytes'], 'calls', sites)
         tables = unwind(obj, fn, t, frame)
-        assert tables['object_lsda'] == tables['target_lsda'] and len(tables['object_lsda']) == 56
-        assert tables['object_cfi'] == tables['target_cfi']
+        if not (tables['object_lsda'] == tables['target_lsda'] and len(tables['object_lsda']) == 56):
+            raise AssertionError()
+        if not (tables['object_cfi'] == tables['target_cfi']):
+            raise AssertionError()
         print('unwind', tables)
         edges = EDGES[a]
         twins = guard['twins'](text, base, code, rels, frames)
-        assert {r['start']: r['slots'] for r in twins} == EDGES
+        if not ({r['start']: r['slots'] for r in twins} == EDGES):
+            raise AssertionError()
         refs = []
         for (x, k, s, add), dest, role in zip(reloc, edges, ROLES, strict=True):
             label = s.name or obj.sections[s['st_shndx']].name
-            assert add == -4 and role in label
+            if not (add == -4 and role in label):
+                raise AssertionError()
             helper, resolved = [], dest
             if dest in GOT:
-                assert k == 9 and raw[x-2:x] == bytes.fromhex('ff15')
+                if not (k == 9 and raw[x-2:x] == bytes.fromhex('ff15')):
+                    raise AssertionError()
                 resolved = t.rel[dest]
-                assert resolved == GOT[dest] and resolved in index
+                if not (resolved == GOT[dest] and resolved in index):
+                    raise AssertionError()
             else:
-                assert k == 4 and raw[x-1] == 0xe8
+                if not (k == 4 and raw[x-1] == 0xe8):
+                    raise AssertionError()
                 if dest != RESUME:
-                    assert dest in index
+                    if not (dest in index):
+                        raise AssertionError()
                     helper = maps['child'](t, objects, label, dest)
-                    assert len(helper) == 1
-                    assert helper[0][-1] == (role in ('SpecFromIter', 'insertion_sort_shift_left'))
+                    if not (len(helper) == 1):
+                        raise AssertionError()
+                    if not (helper[0][-1] == (role in ('SpecFromIter', 'insertion_sort_shift_left'))):
+                        raise AssertionError()
             if role in ('SpecFromIter', 'bulk_push', 'driftsort_main'):
-                assert method in label
+                if not (method in label):
+                    raise AssertionError()
             refs.append(dict(destination=dest, resolved=resolved, symbol=label, helpers=helper))
             print(hex(x), k, hex(dest), hex(resolved), role, helper)
         spans = list(zip([0]+[x+4 for x, *_ in reloc], [x for x, *_ in reloc]+[size]))
@@ -120,33 +141,42 @@ def main(root):
             return len(b) == size and all(b[l:h] == code[l:h] for l, h in spans) and all(
                 guard['rel32'](b, a, x) == d for (x, *_), d in zip(reloc, edges, strict=True))
 
-        assert accepts(raw)
-        assert not any(accepts(b) for b in [raw[:-1], raw+b'\0', t.read(a-1, size), t.read(a+1, size)])
+        if not (accepts(raw)):
+            raise AssertionError()
+        if not (not any(accepts(b) for b in [raw[:-1], raw+b'\0', t.read(a-1, size), t.read(a+1, size)])):
+            raise AssertionError()
         for i in range(size*8):
             bad = bytearray(raw)
             bad[i//8] ^= 1 << (i%8)
-            assert not accepts(bad)
+            if not (not accepts(bad)):
+                raise AssertionError()
         for x, *_ in reloc:
             bad = bytearray(raw)
             bad[x] ^= 1
-            assert v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)
+            if not (v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)):
+                raise AssertionError()
         print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels))
         # Both instantiated functions have identical bytes before relocation.
         # Check the three distinct destinations even when exchanging whole roles.
         other, = [b for b in CASES if b != a]
         peer = t.read(other, size)
-        assert v.compare(code, peer, rels)['relocation_qualified']
+        if not (v.compare(code, peer, rels)['relocation_qualified']):
+            raise AssertionError()
         changed = [x for (x, *_), d in zip(reloc, edges, strict=True)
                    if guard['rel32'](peer, other, x) != d]
-        assert changed == [23, 207, 344]
+        if not (changed == [23, 207, 344]):
+            raise AssertionError()
         print('peer destinations differ at', changed)
         if not blob:
             blob = code
-        assert code == blob
+        if not (code == blob):
+            raise AssertionError()
         _, ctl = select(controls, method)
-        assert ctl[0] == name and len(ctl[1]) == 401
+        if not (ctl[0] == name and len(ctl[1]) == 401):
+            raise AssertionError()
         start = 353
-        assert code[:start] == ctl[1][:start] and code[start] != ctl[1][start]
+        if not (code[:start] == ctl[1][:start] and code[start] != ctl[1][start]):
+            raise AssertionError()
         negative[method] = dict(length=len(ctl[1]), first_difference=start, body=ctl[1].hex(),
                                 relocations=fields(ctl))
         print('default inlining', method, len(ctl[1]), 'first difference', hex(start))
@@ -155,14 +185,17 @@ def main(root):
             comparison=stats, relocations=rels, references=refs, peers=twins, unwind=tables,
             peer_destination_differences=changed))
     left, right = records
-    assert left['symbol'] != right['symbol'] and left['target_body_sha256'] != right['target_body_sha256']
-    assert len(blob) == 376 and left['relocations'] == right['relocations']
+    if not (left['symbol'] != right['symbol'] and left['target_body_sha256'] != right['target_body_sha256']):
+        raise AssertionError()
+    if not (len(blob) == 376 and left['relocations'] == right['relocations']):
+        raise AssertionError()
     report = dict(target_sha256=v.SHA, objects=hashes, records=records, control=negative,
                   control_objects=control_hashes)
     for name, b in [('census.json', (json.dumps(report, indent=2)+'\n').encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (PACKET/name).write_bytes(b)
-        assert (PACKET/name).read_bytes() == b
+        if not ((PACKET/name).read_bytes() == b):
+            raise AssertionError()
         print(name, v.sha(b))
 
 
