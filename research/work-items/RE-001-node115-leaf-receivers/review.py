@@ -6,6 +6,13 @@ from pathlib import Path
 from collections import Counter, defaultdict
 from functools import lru_cache
 import json,csv,sys,subprocess
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path[:0]=['tools','research/work-items/RE-001-node115-consensus-timeout-chain']
 import compare_chain as c
 from byte_progress import load_registry,compare
@@ -178,8 +185,8 @@ for a in sorted(set(selected)|rows.keys()):
         if status in ('raw','raw-flagged','reloc'):
             status='prior-'+status
         members[a]=(old['component'],old['basis'],status,old['source_size'],'-','-',old['evidence'])
-assert all(r['start'] in members for r in delta['windows'])
-assert all(a in members for a in receivers if not w[a].get('dependency'))
+assert _strict_all(r['start'] in members for r in delta['windows'])
+assert _strict_all(a in members for a in receivers if not w[a].get('dependency'))
 print('held',sorted(Counter(held.values()).items()))
 print('added',len(members.keys()-selected.keys()),'removed',len(selected.keys()-members.keys()))
 with (out/'members.tsv').open('w') as f,(out/'edges.jsonl').open('w') as g,(out/'changes.tsv').open('w') as h:
