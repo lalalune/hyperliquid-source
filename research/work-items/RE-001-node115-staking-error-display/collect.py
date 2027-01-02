@@ -157,6 +157,7 @@ def selected(arms):
 
 def call_sites(data, text):
     blob = data[text['offset']:text['offset'] + text['size']]
+    require(len(blob) == text['size'], 'truncated text section')
     base = text['address']
     found = {}
     for opcode, kind, length in ((b'\xff\x15', 'call', 6), (b'\xff\x25', 'tail', 6)):
