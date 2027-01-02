@@ -113,6 +113,7 @@ def data_check(node, y, dest, e):
         return f'{sec.name.split(".L")[0].split("._ZN")[0].rstrip(".")} operand, not compared'
     if e.get_section_by_name('.rela' + sec.name):
         return 'constant with addresses, not compared'
+    need(y['st_value'] >= 0, 'constant offset')
     n = y['st_size'] or sec['sh_entsize'] or (sec.data_size if y['st_value'] == 0 else 0)
     need(n, 'constant of unknown size')
     own = sec.data()[y['st_value']:y['st_value'] + n]
