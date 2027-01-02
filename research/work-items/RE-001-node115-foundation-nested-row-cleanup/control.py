@@ -20,5 +20,6 @@ for level, directory in zip((3, 2), sys.argv[1:], strict=True):
         print(level, hex(a), len(raw), len(code), digest(raw))
         if len(raw) == len(code):
             result = census.byte_progress.compare(raw, code, census.rows_for(fn))
-            assert not result['relocation_qualified']
+            if not (not result['relocation_qualified']):
+                raise AssertionError()
             print(result['raw_equal_bytes'], result['non_relocation_difference_offsets'])
