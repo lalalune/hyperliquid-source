@@ -138,6 +138,10 @@ def main() -> int:
             continue
         vt, slot_s, _off, tgt_s, _note = line.split("\t")
         slot = int(slot_s)
+        if slot < 0:
+            ok = False
+            print(f"  vtable negative slot {vt} slot {slot}")
+            continue
         want = relocs.get(int(vt, 16) + 8 * slot)
         got = None if tgt_s in ("None", "") else int(tgt_s, 16)
         if got != want:
