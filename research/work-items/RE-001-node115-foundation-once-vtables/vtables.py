@@ -72,7 +72,7 @@ def ours():
 def windows():
     starts = dict()
     for f in sorted(glob.glob(str(ROOT / 'research/byte-windows/*.json'))):
-        for w in json.loads(Path(f).read_text()).get('windows', []):
+        for w in json.loads(Path(f).read_text(encoding="utf-8")).get('windows', []):
             if w.get('target') == 'node115':
                 starts[w['start']] = w
     return starts
@@ -80,9 +80,9 @@ def windows():
 
 def covered():
     spans = []
-    index = json.loads((ROOT / 'research/data-windows.json').read_text())
+    index = json.loads((ROOT / 'research/data-windows.json').read_text(encoding="utf-8"))
     for f in [None] + index['shards']:
-        doc = index if f is None else json.loads((ROOT / f).read_text())
+        doc = index if f is None else json.loads((ROOT / f).read_text(encoding="utf-8"))
         if f is not None and ROOT / f == SHARD:
             continue
         spans += [(w['address'], w['address'] + w['size']) for w in doc.get('data_windows', []) if w.get('target') == 'node115']
@@ -92,7 +92,7 @@ def covered():
 def write_targets(img):
     starts, spans = windows(), covered()
     lines = ['vtable\tshim\tshim_window\tcall_mut\tcall_mut_window\tcomponent\tdependency\tshim_label\tcall_mut_label']
-    for row in CLOSURE.read_text().splitlines()[1:]:
+    for row in CLOSURE.read_text(encoding="utf-8").splitlines()[1:]:
         col = row.split('\t')
         ours = col[4].startswith('node115-fdc-once-vtable-')  # already registered by this packet
         if not ours and (col[2] != 'open' or not col[3].startswith('vtable-shaped')):
@@ -106,7 +106,7 @@ def write_targets(img):
             continue
         lines.append('\t'.join([col[0], hex(a['start']), a['id'], hex(b['start']), b['id'], b.get('component') or '',
                                 b.get('dependency') or '', la.replace('\t', ' ')[:160], lb.replace('\t', ' ')[:160]]))
-    (HERE / 'targets.tsv').write_text('\n'.join(lines) + '\n')
+    (HERE / 'targets.tsv').write_text('\n'.join(lines) + '\n', encoding="utf-8")
 
 
 def build(img):
@@ -116,7 +116,7 @@ def build(img):
     ref = [o for o in mine if o['kind'] == 'Once::call_once'][0]
     blob = ref['vtable']
     rows, refused = [], []
-    for line in (HERE / 'targets.tsv').read_text().splitlines()[1:]:
+    for line in (HERE / 'targets.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         va_s, a_s, a_id, b_s, b_id, comp, dep, la, lb = line.split('\t')
         va, a, b = int(va_s, 16), int(a_s, 16), int(b_s, 16)
         node = read(va, SIZE)
@@ -171,12 +171,12 @@ def main():
     text = json.dumps(records, indent=1) + '\n'
     doc = json.dumps(shard(rows), indent=1) + '\n'
     if args.write:
-        (HERE / 'records.json').write_text(text)
+        (HERE / 'records.json').write_text(text, encoding="utf-8")
         (HERE / 'vtables.bin').write_bytes(blob)
-        SHARD.write_text(doc)
-    if (HERE / 'records.json').read_text() != text or (HERE / 'vtables.bin').read_bytes() != blob:
+        SHARD.write_text(doc, encoding="utf-8")
+    if (HERE / 'records.json').read_text(encoding="utf-8") != text or (HERE / 'vtables.bin').read_bytes() != blob:
         raise ValueError('records.json or vtables.bin differs from the recomputation')
-    if SHARD.read_text() != doc:
+    if SHARD.read_text(encoding="utf-8") != doc:
         raise ValueError('data-window shard differs from the recomputation')
     print('target', ownership.SHA)
     print('ours.elf', records['ours_elf_sha256'])
