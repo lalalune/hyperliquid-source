@@ -13,5 +13,5 @@ for script, mode in (('inventory.py', '--write'), ('measure.py', '--write'), ('i
     if mode == '--check':
         log += '$ %s %s\n' % (script, mode) + r.stdout
 (HERE / 'offline.log').write_text(log)
-names = sorted(p.name for p in HERE.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256')
+names = sorted(p.name for p in sorted(HERE.iterdir()) if p.is_file() and p.name != 'MANIFEST.sha256')
 (HERE / 'MANIFEST.sha256').write_text(''.join('%s  %s\n' % (hashlib.sha256((HERE / n).read_bytes()).hexdigest(), n) for n in names))
