@@ -124,7 +124,7 @@ def insertion(entry,a,defs,old):
 
 def functions(folder):
     targets = {}
-    for p in folder.glob('seqmap_json_visitors-*.alt_state_decode-*.rcgu.o'):
+    for p in sorted(folder.glob('seqmap_json_visitors-*.alt_state_decode-*.rcgu.o')):
         if p.read_bytes()[:4]!=b'\x7fELF':
             continue
         o = tr.ELFFile.load_from_path(str(p))
