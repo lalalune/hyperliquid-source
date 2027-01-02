@@ -12,14 +12,14 @@ PACKET = ROOT / 'research/work-items/RE-006-node115-transport-4of4-dec24-lz4-rel
 
 class Lz4Release(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
-        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
+        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {'MANIFEST.sha256'})
 
     def test_harness_uses_one_vendored_release_and_no_registry(self):
-        lock = (PACKET / 'harness/Cargo.lock').read_text()
+        lock = (PACKET / 'harness/Cargo.lock').read_text(encoding='utf-8')
         self.assertNotIn('registry+', lock)
         self.assertEqual(re.findall(r'name = "lz4_flex"\nversion = "([^"]+)"', lock), ['0.11.6'])
 
