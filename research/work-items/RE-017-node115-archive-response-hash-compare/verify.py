@@ -7,6 +7,15 @@ from pathlib import Path
 import struct
 import sys
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET = Path(__file__).resolve().parent
 
 
@@ -94,8 +103,8 @@ def verify_fixtures(repo):
     sys.path.insert(0, str(repo / "tools"))
     from compare import UnsupportedOutcome, compare, encode_rows
 
-    old = json.loads((PACKET / "archive-synthetic.jsonl").read_text())
-    local = json.loads((PACKET / "local-full.json").read_text())
+    old = json.loads((PACKET / "archive-synthetic.jsonl").read_text(), object_pairs_hook=_strict_object_pairs_270_0238)
+    local = json.loads((PACKET / "local-full.json").read_text(), object_pairs_hook=_strict_object_pairs_270_0238)
     rows = local["Full"]
     known = (
         b"\x92\x92\xd9\x42" + b"0x" + b"01" * 32 + b"\x92"
