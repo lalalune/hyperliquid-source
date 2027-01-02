@@ -14,7 +14,8 @@ HERE = Path(__file__).resolve().parent
 NODE = Path("artifacts/node/115/hl-node")
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 image = NODE.read_bytes()
-assert sha256(image).hexdigest() == SHA
+if not (sha256(image).hexdigest() == SHA):
+    raise AssertionError()
 print("RE-001 3906 Linux x86-64 node 115", SHA)
 
 
@@ -70,7 +71,8 @@ for t in TARGETS:
     row, = [r for r in frames.splitlines() if "pc=%016x..%016x" % (start, end) in r]
     print("FDE", row.strip())
     target = image[start - 0x1000:end - 0x1000]
-    assert target == va(start, end - start)
+    if not (target == va(start, end - start)):
+        raise AssertionError()
     print("  target sha256", sha256(target).hexdigest())
     cands = [l.split() for l in syms.splitlines() if t["pat"] in l and re.search(r" [Tt] ", l)]
     for c in cands:
@@ -95,7 +97,8 @@ for t in TARGETS:
     equal = sum(raw[i] == target[i] for i in range(len(raw)) if i not in mask)
     print("  source", len(raw), "target", len(target), "relocation fields", len(relocs),
           "non-relocation bytes equal", equal, "/", len(raw) - len(mask))
-    assert len(raw) == len(target) and equal == len(raw) - len(mask)
+    if not (len(raw) == len(target) and equal == len(raw) - len(mask)):
+        raise AssertionError()
     dests = []
     for off, kind, addend, name, tname in relocs:
         d = start + off + 4 + int.from_bytes(target[off:off + 4], "little", signed=True)
@@ -104,7 +107,8 @@ for t in TARGETS:
         if kind == 9:
             note = " GOT slot holds %#x" % rel[d] if d in rel else " GOT slot (no RELATIVE entry)"
         elif kind == 4:
-            assert d in fde_starts, hex(d)
+            if not (d in fde_starts):
+                raise AssertionError(hex(d))
             note = " FDE start"
         elif ".Lanon." in name:
             if d in rel:
@@ -112,15 +116,18 @@ for t in TARGETS:
                 ln = struct.unpack("<Q", va(d + 8, 8))[0]
                 line_no, col = struct.unpack("<II", va(d + 16, 8))
                 note = " Location %s:%d:%d" % (va(ptr, ln).decode(), line_no, col)
-                assert va(ptr, ln) == b"base/src/l1_map/entry.rs"
+                if not (va(ptr, ln) == b"base/src/l1_map/entry.rs"):
+                    raise AssertionError()
             else:
                 note = " bytes %r" % va(d, 20)
-                assert va(d, 20) == b"Out of bounds access"
+                if not (va(d, 20) == b"Out of bounds access"):
+                    raise AssertionError()
         print("    +%#05x %-17s %-60s -> %#x%s" % (off, tname, name[:60] or "(local)", d, note))
     if t["expected"] is None:
         print("  UNPINNED", [hex(d) for d in dests])
     else:
-        assert dests == t["expected"], [hex(d) for d in dests]
+        if not (dests == t["expected"]):
+            raise AssertionError([hex(d) for d in dests])
     rejected = 0
     for i in range(len(raw)):
         if i in mask:
@@ -128,7 +135,8 @@ for t in TARGETS:
         for bit in range(8):
             bad = bytearray(raw)
             bad[i] ^= 1 << bit
-            assert bytes(bad)[i] != target[i]
+            if not (bytes(bad)[i] != target[i]):
+                raise AssertionError()
             rejected += 1
     print("  all", rejected, "single-bit mutations of non-relocation source bytes rejected")
     records.append(dict(label=t["label"], symbol=re.sub(r"17h[0-9a-f]{16}E$", "", sym),
@@ -143,7 +151,8 @@ text_doc = json.dumps(doc, indent=1) + "\n"
 if "--write" in sys.argv:
     (HERE / "bodies.bin").write_bytes(bodies)
     (HERE / "windows.json").write_text(text_doc)
-assert (HERE / "bodies.bin").read_bytes() == bodies and (HERE / "windows.json").read_text() == text_doc
+if not ((HERE / "bodies.bin").read_bytes() == bodies and (HERE / "windows.json").read_text() == text_doc):
+    raise AssertionError()
 print("bodies.bin", sha256(bodies).hexdigest(), "windows.json", sha256(text_doc.encode()).hexdigest())
 print("2 FDEs, %d target bytes; all non-relocation bytes equal; %d relocation fields resolved"
       % (sum(r["end"] - r["start"] for r in records), sum(len(r["relocations"]) for r in records)))
