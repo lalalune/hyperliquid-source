@@ -99,6 +99,8 @@ def file_off(sec: dict, va: int) -> tuple[str, int]:
 
 def target_body(node: bytes, sec: dict, s: int, e: int) -> bytes:
     t = sec['.text']
+    if not t['address'] <= s <= e <= t['address'] + t['size']:
+        raise ValueError('target range %#x..%#x outside .text' % (s, e))
     return node[s - t['address'] + t['offset'] : e - t['address'] + t['offset']]
 
 
