@@ -231,7 +231,7 @@ if __name__ == '__main__':
     mode.add_argument('--record', action='store_true')
     args = ap.parse_args()
     doc, blob = check(args.root)
-    files = {P/'comparison.json': (json.dumps(doc, indent=2)+'\n').encode(), P/'bodies.bin': blob}
+    files = {P/'comparison.json': (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode(), P/'bodies.bin': blob}
     if args.record:
         for path, data in files.items():
             path.write_bytes(data)
