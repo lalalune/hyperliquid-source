@@ -80,6 +80,7 @@ def imm(at):
 
 
 def native_ms(date, sec, nano):
+    assert 0 <= date < 2**32 and sec >= 0 and nano >= 0, "native_ms field range"
     # Translate the reciprocal products and shifts in the selected static slice.
     year = (date if date < 2**31 else date - 2**32) >> imm(0x548404b)
     prior = year - 1
