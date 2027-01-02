@@ -21,8 +21,10 @@ def caller(img, ends):
     evidence = {}
 
     def check(pc, data):
-        assert poll <= pc < pc + len(data) <= ends[poll]
-        assert c.read(img, pc, len(data)) == data
+        if not (poll <= pc < pc + len(data) <= ends[poll]):
+            raise AssertionError()
+        if not (c.read(img, pc, len(data)) == data):
+            raise AssertionError()
         evidence[hex(pc)] = data.hex()
 
     def offset(index):
@@ -47,13 +49,18 @@ def controls(root, row):
         obj = c.load(root / (case + ".o"))
         sec = c.section(obj, WORK)
         r = c.raw(obj, sec)
-        assert len(sec.data()) == size and sec.data() != good
+        if not (len(sec.data()) == size and sec.data() != good):
+            raise AssertionError()
         if case == "split":
             delta = [i for i, (a, b) in enumerate(zip(good, sec.data(), strict=True)) if a != b]
-            assert delta == [326, 344, 520, 532]
-            assert all(good[i] - sec.data()[i] == 16 for i in delta)
-            assert r["fields"] == row["fields"]
-            assert all(not o <= i < o+4 for o, *_ in r["fields"] for i in delta)
+            if not (delta == [326, 344, 520, 532]):
+                raise AssertionError()
+            if not (all(good[i] - sec.data()[i] == 16 for i in delta)):
+                raise AssertionError()
+            if not (r["fields"] == row["fields"]):
+                raise AssertionError()
+            if not (all(not o <= i < o+4 for o, *_ in r["fields"] for i in delta)):
+                raise AssertionError()
             r["differences"] = delta
         r["lsda"] = obj.get_section_by_name(".gcc_except_table." + r["symbol"]).data().hex()
         checks[case] = r
@@ -77,33 +84,43 @@ def loaded(root, old, img, frames, row):
             if a == ROWS:
                 sec = obj.get_section_by_name(".text." + vec["symbol"])
                 sym, = obj.get_section_by_name(".symtab").get_symbol_by_name(vec["symbol"])
-                assert obj.get_section(sym["st_shndx"]).name == sec.name
-                assert sym["st_value"] == 0 and sym["st_size"] == sec.data_size
+                if not (obj.get_section(sym["st_shndx"]).name == sec.name):
+                    raise AssertionError()
+                if not (sym["st_value"] == 0 and sym["st_size"] == sec.data_size):
+                    raise AssertionError()
             else:
                 sec = c.section(obj, a)
             r = c.raw(obj, sec)
             expected = {WORK:row, OPT:opt, ROWS:vec}[a]
-            assert r["source"] == expected["source"]
+            if not (r["source"] == expected["source"]):
+                raise AssertionError()
             for x, y in zip(r["fields"], baseline if a == WORK else expected["fields"], strict=True):
-                assert x[3].split(".llvm.")[0] == y[3].split(".llvm.")[0]
+                if not (x[3].split(".llvm.")[0] == y[3].split(".llvm.")[0]):
+                    raise AssertionError()
                 if a != WORK:
-                    assert x[:3] == y[:3]
+                    if not (x[:3] == y[:3]):
+                        raise AssertionError()
             if a == WORK:
-                assert [x[:3] for x in r["fields"]] == [x[:3] for x in row["fields"]]
+                if not ([x[:3] for x in r["fields"]] == [x[:3] for x in row["fields"]]):
+                    raise AssertionError()
             u = c.unwind(img, obj, sec, frames[a])
-            assert u["same_fixed"] and u["lsda_hex"] == expected["unwind"]["lsda_hex"]
+            if not (u["same_fixed"] and u["lsda_hex"] == expected["unwind"]["lsda_hex"]):
+                raise AssertionError()
             parts[unit][a] = dict(symbol=r["symbol"], fields=r["fields"], unwind=u)
     for unit in (0, 3):
         links = dict(zip(row["links"], parts[unit][WORK]["fields"], strict=True))
-        assert links[OPT][3] == parts[unit][OPT]["symbol"]
-        assert links[ROWS][3] == parts[unit][OPT]["fields"][0][3] == parts[2][ROWS]["symbol"]
+        if not (links[OPT][3] == parts[unit][OPT]["symbol"]):
+            raise AssertionError()
+        if not (links[ROWS][3] == parts[unit][OPT]["fields"][0][3] == parts[2][ROWS]["symbol"]):
+            raise AssertionError()
     print("Loaded work copies 2, option copies 2, common vector 1")
     return parts
 
 
 def inventory(root, prior, ends):
     previous = c.sha(prior.read_bytes())
-    assert previous == "17560e434de1464a99cab840ec3cb88c9bc2ab23569e2b3176917e0afc3b9deb"
+    if not (previous == "17560e434de1464a99cab840ec3cb88c9bc2ab23569e2b3176917e0afc3b9deb"):
+        raise AssertionError()
     out = io.StringIO()
     counts = {}
     last = size = 0
@@ -113,17 +130,21 @@ def inventory(root, prior, ends):
         writer.writeheader()
         for r in source:
             a = int(r["start"], 16)
-            assert last <= a < int(r["end"], 16) == ends[a]
+            if not (last <= a < int(r["end"], 16) == ends[a]):
+                raise AssertionError()
             last = ends[a]
             size += last - a
             if a == WORK:
-                assert r["component"] == "consensus" and r["review_status"] == "extent"
+                if not (r["component"] == "consensus" and r["review_status"] == "extent"):
+                    raise AssertionError()
                 r.update(review_status="reloc", window_or_packet="RE-001-node115-consensus-read-drop/records.json")
             counts.setdefault(r["component"], Counter())[r["review_status"]] += 1
             writer.writerow(r)
     total = sum(counts.values(), Counter())
-    assert counts["consensus"] == Counter(raw=170, reloc=499, extent=1, open=37)
-    assert total == Counter(raw=1372, reloc=8414, extent=16, placed=2, open=271)
+    if not (counts["consensus"] == Counter(raw=170, reloc=499, extent=1, open=37)):
+        raise AssertionError()
+    if not (total == Counter(raw=1372, reloc=8414, extent=16, placed=2, open=271)):
+        raise AssertionError()
     data = out.getvalue().encode()
     (root / "members.tsv").write_bytes(data)
     print("review", sum(total.values()), size, sorted(total.items()), c.sha(data))
@@ -132,8 +153,10 @@ def inventory(root, prior, ends):
 
 def measure(root, prior):
     img = c.Image(c.TARGET.read_bytes())
-    assert c.sha(img.data) == c.SHA
-    assert c.sha((CHAIN / "records.json").read_bytes()) == "0808baec5722c89b05d9e8064418c8b6bed7eaf8b09cf4f2564ccf0539a61c82"
+    if not (c.sha(img.data) == c.SHA):
+        raise AssertionError()
+    if not (c.sha((CHAIN / "records.json").read_bytes()) == "0808baec5722c89b05d9e8064418c8b6bed7eaf8b09cf4f2564ccf0539a61c82"):
+        raise AssertionError()
     old = json.loads((CHAIN / "records.json").read_bytes())
     ends = dict(c.load_fdes(img.data))
     frames = {r["start"]:dict(r, end=ends[r["start"]]) for r in c.eh_frame_records(img.data)[1]
@@ -141,7 +164,8 @@ def measure(root, prior):
     print("node 115", c.SHA)
     # In this single-unit object the rows helper is local Rows::drop.
     # Both paths now use one FREE, removing field 3 from the earlier list.
-    assert OBJECT[3] == FREE
+    if not (OBJECT[3] == FREE):
+        raise AssertionError()
     opt_key, vec_key = c.KEY[OPT], c.KEY[ROWS]
     c.EDGES[WORK] = OBJECT[:3] + OBJECT[4:]
     c.KEY[OPT] = "core..option..Option$LT$tasks..Rows"
@@ -152,21 +176,27 @@ def measure(root, prior):
             for a in (WORK, c.TASK, c.LIMIT, c.REPORT, c.OUTER, LINKS)}
     c.KEY[OPT], c.KEY[ROWS] = opt_key, vec_key
     row = rows[WORK]
-    assert row["full"] == [WORK] and len(row["fixed_hits"]) == 1 and row["same_size"] == 12
-    assert len(set(names.values())) == len(names)
+    if not (row["full"] == [WORK] and len(row["fixed_hits"]) == 1 and row["same_size"] == 12):
+        raise AssertionError()
+    if not (len(set(names.values())) == len(names)):
+        raise AssertionError()
     prev = old["unequal"]["fields"]
     for d, x, y in zip(row["links"], row["fields"], prev[:3] + prev[4:], strict=True):
         if d == ROWS:
-            assert x[3].rsplit("17h", 1)[0] == y[3].rsplit("17h", 1)[0]
+            if not (x[3].rsplit("17h", 1)[0] == y[3].rsplit("17h", 1)[0]):
+                raise AssertionError()
         else:
-            assert x[3] == y[3]
+            if not (x[3] == y[3]):
+                raise AssertionError()
     for a in rows.keys() - {WORK}:
-        assert rows[a]["source"] == old["windows"][hex(a)]["source"]
+        if not (rows[a]["source"] == old["windows"][hex(a)]["source"]):
+            raise AssertionError()
     tab = bytes.fromhex(row["unwind"]["lsda_hex"])
     src, _, pads = decode(bytes.fromhex(row["source"]), tab,
                           dict(zip([x[0] for x in row["fields"]], row["links"], strict=True)))
     target, _, _ = decode(bytes.fromhex(row["target"]), tab)
-    assert src == target and len(src) == 200 and len(pads) == 18
+    if not (src == target and len(src) == 200 and len(pads) == 18):
+        raise AssertionError()
     print("identical decoded graphs", len(src), "instructions", len(pads), "LSDA entries")
     return dict(target=c.SHA, windows={hex(WORK):row}, controls=controls(root, row),
                 envelope={hex(a):v["fields"] for a,v in rows.items() if a != WORK},
@@ -175,11 +205,13 @@ def measure(root, prior):
 
 
 if __name__ == "__main__":
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     result = measure(Path(sys.argv[1]), Path(sys.argv[2]))
     data = json.dumps(result, indent=2, sort_keys=True) + "\n"
     path = HERE / "records.json"
     if sys.argv[3:] == ["--write"]:
         path.write_text(data)
     else:
-        assert path.read_text() == data
+        if not (path.read_text() == data):
+            raise AssertionError()
