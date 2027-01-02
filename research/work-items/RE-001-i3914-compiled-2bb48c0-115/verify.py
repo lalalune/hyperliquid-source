@@ -11,6 +11,13 @@ import tempfile
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 BASE = Path("research/work-items/RE-010-i3919-lending-attempt-callers/harness")
 PC = 0x2bb48c0
@@ -149,7 +156,7 @@ def verify(items, node, new, constants):
     for off, (kind, name) in sorted(rows.items()):
         print(f"rel +{off:x}", kind, name.split(".llvm.")[0] if not name.startswith("anon.") else "anon")
     if not new:
-        assert all("search_tree" not in k and "binary_search_by" not in k for _, k in rows.values())
+        assert _strict_all("search_tree" not in k and "binary_search_by" not in k for _, k in rows.values())
         return
     assert len(rows) == 29 and len(differences(b, t, rows)[1]) == 469
     for field, target_field, tag, addr, length in [
