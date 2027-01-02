@@ -30,14 +30,17 @@ for index in range(1, limit):
         dst = {"ecx":"rcx", "edx":"rdx", "esi":"rsi", "r8d":"r8",
                "r9b":"r9", "r9d":"r9", "r10d":"r10"}.get(dst, dst)
         if i.mnemonic == "xor":
-            assert i.operands[0].reg == i.operands[1].reg
+            if not (i.operands[0].reg == i.operands[1].reg):
+                raise AssertionError()
             reg[dst] = 0
         elif i.mnemonic == "lea":
             reg[dst] = lea(i)
         else:
-            assert i.mnemonic in ("mov", "movabs")
+            if not (i.mnemonic in ("mov", "movabs")):
+                raise AssertionError()
             reg[dst] = reg[src] if src in reg else int(src, 0)
-    assert pc == 0x177bace
+    if not (pc == 0x177bace):
+        raise AssertionError()
     tag = reg["r9"]
     value = b""
     number = 0
