@@ -22,7 +22,7 @@ class RawThresholdTests(unittest.TestCase):
         cls.im=n.Image()
         if hashlib.sha256(cls.im.data).hexdigest()!=n.SHA:
             cls.im.close();raise ValueError('wrong115target')
-        cls.record=json.loads((PACKET/'FREEZE.json').read_text())
+        cls.record=json.loads((PACKET/'FREEZE.json').read_text(encoding='utf-8'))
     @classmethod
     def tearDownClass(cls):cls.im.close()
 
@@ -34,7 +34,7 @@ class RawThresholdTests(unittest.TestCase):
         self.assertEqual(sorted(seen),self.record['visited_addresses'])
 
     def test_eleven_actual_cow_controls(self):
-        rows=json.loads((PACKET/'native-controls.json').read_text());self.assertEqual(len(rows),11)
+        rows=json.loads((PACKET/'native-controls.json').read_text(encoding='utf-8'));self.assertEqual(len(rows),11)
         for c in rows:
             with self.subTest(name=c['name']):
                 changed=n.Image();changed.data=mmap.mmap(changed.view.file.fileno(),0,access=mmap.ACCESS_COPY)
