@@ -33,11 +33,13 @@ def subset(blob):
 
 def validate(raw, dest):
     print(hex(dest),len(raw),sha(raw),raw.hex())
-    assert raw == elf[dest:dest+len(raw)]
+    if not (raw == elf[dest:dest+len(raw)]):
+        raise AssertionError()
     for i in range(len(raw)):
         bad = bytearray(raw)
         bad[i] ^= 1
-        assert bad != elf[dest:dest+len(raw)]
+        if not (bad != elf[dest:dest+len(raw)]):
+            raise AssertionError()
     print("rejected",len(raw))
 
 
@@ -48,10 +50,12 @@ def proof(root):
              if "9remove_kv17h" in r]
     print(call)
     name = call.split()[4]
-    assert int(call.split()[0],16)==258 and "OccupiedEntry" in name
+    if not (int(call.split()[0],16)==258 and "OccupiedEntry" in name):
+        raise AssertionError()
     raw = section(obj,name,obj.parent)
     print("source",len(raw),sha(raw),raw.hex())
-    assert len(raw)==630
+    if not (len(raw)==630):
+        raise AssertionError()
     placed = bytearray(raw)
     fields = rows.split("'.rela"+name+"'")[1].split("\n\n")[0].splitlines()[2:]
     expected = [(0x20e,0x64df4a0,"_rjem_sdallocx"),(0x231,0x63feba0,None),
@@ -60,43 +64,54 @@ def proof(root):
     for line,(off,dest,suffix) in zip(fields[2:8],expected,strict=True):
         print(line,"=>",hex(dest))
         at,_,kind,_,sym,sign,n = line.split()
-        assert int(at,16)==off and sign+n=="-4" and raw[off:off+4]==bytes(4)
+        if not (int(at,16)==off and sign+n=="-4" and raw[off:off+4]==bytes(4)):
+            raise AssertionError()
         struct.pack_into("<i",placed,off,dest-origin-off-4)
         if suffix:
-            assert kind=="R_X86_64_GOTPCREL" and sym.endswith(suffix)
+            if not (kind=="R_X86_64_GOTPCREL" and sym.endswith(suffix)):
+                raise AssertionError()
             continue
-        assert kind=="R_X86_64_PC32"
+        if not (kind=="R_X86_64_PC32"):
+            raise AssertionError()
         data = section(obj,sym,obj.parent)
         if dest==0x45c040:
-            assert data==b"assertion failed: self.height > 0"
+            if not (data==b"assertion failed: self.height > 0"):
+                raise AssertionError()
             validate(data,dest)
             continue
         validate(data,dest-8192)
         slot,length,line_no,col = struct.unpack("<QQII",data)
         path,ln,c = {0x63feba0:(0x430444,614,42),0x63f8338:(0x4344f8,618,9)}[dest]
-        assert (slot,line_no,col)==(0,ln,c)
+        if not ((slot,line_no,col)==(0,ln,c)):
+            raise AssertionError()
         binding(dest,path)
         row, = rows.split("'.rela"+sym+"'")[1].split("\n\n")[0].splitlines()[2:]
         print(row)
-        assert row.split()[2:6]==["R_X86_64_64","0000000000000000",".rodata.str1.1","+"]
-        assert int(row.split()[0],16)==0
+        if not (row.split()[2:6]==["R_X86_64_64","0000000000000000",".rodata.str1.1","+"]):
+            raise AssertionError()
+        if not (int(row.split()[0],16)==0):
+            raise AssertionError()
         start = int(row.split()[-1],16)
         validate(section(obj,".rodata.str1.1",obj.parent)[start:start+length],path)
     ref = subset(bytes(base-origin)+target)
     print("raw/placed/total",sum(x==y for x,y in zip(subset(raw),ref)),len(ref),len(ref))
-    assert subset(placed)==ref
+    if not (subset(placed)==ref):
+        raise AssertionError()
     for i in range(len(ref)):
         bad = bytearray(ref)
         bad[i]^=1
-        assert bad!=subset(placed)
+        if not (bad!=subset(placed)):
+            raise AssertionError()
     print("rejected",len(ref))
     # Distinguish both location operands even though their layouts coincide.
     for off,dest in [(0x231,0x63f8338),(0x247,0x63feba0)]:
         struct.pack_into("<i",placed,off,dest-origin-off-4)
-    assert subset(placed)!=ref
+    if not (subset(placed)!=ref):
+        raise AssertionError()
     print("swapped panic sites rejected")
     return raw
 
 
 left,right = map(proof,map(Path,sys.argv[1:]))
-assert left==right
+if not (left==right):
+    raise AssertionError()
