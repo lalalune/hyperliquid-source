@@ -32,7 +32,7 @@ class AgyFeesDayParentTest(unittest.TestCase):
         self.assertIn("1118 raw bytes equal, 24 fields bound, 1207 low-bit changes rejected", proc.stdout)
 
     def test_registry_entry_and_pins(self):
-        shard = json.loads((ROOT / "research/byte-windows/agy-fees-day-parent.json").read_text())
+        shard = json.loads((ROOT / "research/byte-windows/agy-fees-day-parent.json").read_text(encoding='utf-8'))
         hits = [w for w in shard["windows"] if w["start"] == 0x5499f70]
         self.assertEqual(len(hits), 1)
         w = hits[0]
@@ -56,9 +56,9 @@ class AgyFeesDayParentTest(unittest.TestCase):
         )
         self.assertEqual(cur["relocations"], dict(path=REL + "/census.json", pointer=["record", "relocations"]))
         # Ensure stale extent-mismatch entry was removed from fp-fees.json
-        fp_shard = json.loads((ROOT / "research/byte-windows/fp-fees.json").read_text())
+        fp_shard = json.loads((ROOT / "research/byte-windows/fp-fees.json").read_text(encoding='utf-8'))
         self.assertEqual([x for x in fp_shard["windows"] if x["start"] == 0x5499f70], [])
-        pins = json.loads((ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
+        pins = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))["evidence_sha256"]
         for name in ("bodies.bin", "census.json"):
             self.assertEqual(pins[REL + "/" + name], hashlib.sha256((HERE / name).read_bytes()).hexdigest())
 
@@ -67,7 +67,7 @@ class AgyFeesDayParentTest(unittest.TestCase):
         image = (ROOT / census.target.BINARY).read_bytes()
         tools = census.pretty.image_tools(image)
         dst = census.target.Image(image).read(census.VA, census.SIZE)
-        rec = json.loads((HERE / "census.json").read_text())["record"]
+        rec = json.loads((HERE / "census.json").read_text(encoding='utf-8'))["record"]
         body = (HERE / "bodies.bin").read_bytes()
         keep = ("offset", "width", "kind", "addend", "label", "line_col_hex", "data_hex")
         fields = [dict((k, f[k]) for k in keep if k in f) for f in rec["relocations"]]
