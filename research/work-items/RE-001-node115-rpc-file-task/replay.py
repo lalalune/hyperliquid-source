@@ -22,7 +22,7 @@ CACHE_SHA = '90f6ab9ce04dfd9361fbd1aa3316416f9b48bbbc47bf4f7ddabb6233c29de40e'
 
 def probe(root, img, frame):
     candidates = []
-    for file in root.glob('unwind.unwind.*.rcgu.o'):
+    for file in sorted(root.glob('unwind.unwind.*.rcgu.o')):
         e = ELFFile(io.BytesIO(file.read_bytes()))
         for sym in e.get_section_by_name('.symtab').iter_symbols():
             if '7dispose17h' in sym.name and sym['st_info']['type'] == 'STT_FUNC' and sym['st_size']:
