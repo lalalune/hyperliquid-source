@@ -205,11 +205,11 @@ def owner_crate(sym: str):
 def latest_objects(deps: Path):
     objs = []
     for crate in BIN_CRATES:
-        exes = [p for p in deps.glob(f'{crate}-*') if p.is_file() and '.' not in p.name and os.access(p, os.X_OK)]
+        exes = [p for p in sorted(deps.glob(f'{crate}-*')) if p.is_file() and '.' not in p.name and os.access(p, os.X_OK)]
         if not exes:
             raise SystemExit(f'No linked {crate} executable in {deps}')
         exe = max(exes, key=lambda p: p.stat().st_mtime)
-        objs += sorted(p for p in deps.glob(f'{exe.name}.*.o') if p.name.endswith('.o'))
+        objs += sorted(p for p in sorted(deps.glob(f'{exe.name}.*.o')) if p.name.endswith('.o'))
     return objs
 
 
