@@ -49,10 +49,10 @@ def commands(packet):
 def restore():
     subprocess.run(['git', 'checkout', '-q', '--', '.'], cwd=ROOT)
     subprocess.run(['git', 'clean', '-fdq'], cwd=ROOT)
-    for p in (ROOT / 'work').iterdir():
+    for p in sorted((ROOT / 'work').iterdir()):
         if p.name not in WORK0:
             shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink()
-WORK0 = {p.name for p in (ROOT / 'work').iterdir()} | {'w13'}
+WORK0 = {p.name for p in sorted((ROOT / 'work').iterdir())} | {'w13'}
 def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 200
     ch = json.load(open(W / 'chains.json'))
@@ -79,7 +79,7 @@ def main():
                 rec['rc'].append('timeout')
             subprocess.run(['pkill', '-f', f'{HERE}/rustc'], stderr=subprocess.DEVNULL)  # only our shim children
         restore()
-        rec['objects'] = len(list(CAP.glob('*.o'))) if CAP.exists() else 0
+        rec['objects'] = len(list(sorted(CAP.glob('*.o')))) if CAP.exists() else 0
         if rec['objects']:
             d = M.match(CAP, packet, packet, OUT)
             rec['found'] = d['found']
