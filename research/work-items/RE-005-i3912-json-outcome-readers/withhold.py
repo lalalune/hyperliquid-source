@@ -27,7 +27,7 @@ def extract(folder, include_nested=False, include_instance=False):
     rows = R.read_objects(folder)
     # Only share full symbol names within the same object. Other units
     # can have distinct STB_LOCAL definitions with identical manglings.
-    unit, = folder.glob("vote_json.vote_json.*-cgu.00.rcgu.o")
+    unit, = sorted(folder.glob("vote_json.vote_json.*-cgu.00.rcgu.o"))
     local = {(n, b) for n, b, _ in R.read_object(unit)[0]}
     # Retain the identity of each referenced vtable in this object.
     with unit.open("rb") as stream:
