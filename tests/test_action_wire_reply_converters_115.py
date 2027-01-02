@@ -80,7 +80,7 @@ class ReplyConverters(unittest.TestCase):
                                  (cur["start"], cur["end"], cur["target_body_sha256"]))
                 rows[va] = cur
         self.assertEqual(set(rows), set(c.prior.TWINS))
-        body = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        body = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
         self.assertEqual(body.hex(), self.rust["sources"]["describe"]["body"])
         for va, row in rows.items():
             self.assertEqual((row["end"], row["component"]), (va+586, "action-wire"))
