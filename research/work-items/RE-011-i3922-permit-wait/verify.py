@@ -62,7 +62,7 @@ def build(harness, target):
 def extract(target):
     from elftools.elf.elffile import ELFFile
     polls = []
-    for path in (target / 'release/deps').glob('permit-*.permit*.rcgu.o'):
+    for path in sorted((target / 'release/deps').glob('permit-*.permit*.rcgu.o')):
         with path.open('rb') as f:
             elf = ELFFile(f)
             for section in elf.iter_sections():
