@@ -69,6 +69,8 @@ def load_fdes():
             parts = line.split("\t")
             s = int(parts[0], 16)
             e = int(parts[1], 16) if parts[1].startswith("0x") else s + int(parts[1])
+            if s in fdes:
+                raise ValueError("duplicate FDE start %#x" % s)
             fdes[s] = e
     return fdes
 
