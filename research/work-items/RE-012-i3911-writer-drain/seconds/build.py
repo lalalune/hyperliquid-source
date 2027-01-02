@@ -64,7 +64,7 @@ def tests():
             '-Coverflow-checks=yes', '-L', 'dependency='+str(deps),
             '--extern', 'location='+str(out/'liblocation.rlib')]
     for lib in ('serde', 'serde_json', 'node115_base', 'chrono', 'itoa'):
-        rlib, = deps.glob('lib'+lib+'-*.rlib')
+        rlib, = sorted(deps.glob('lib'+lib+'-*.rlib'))
         args += ['--extern', lib+'='+str(rlib)]
     subprocess.run(args+[str(source), '-o', str(out/'tests')], check=True)
     subprocess.run([str(out/'tests'), '--test-threads=1'], check=True)
