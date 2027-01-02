@@ -12,7 +12,7 @@ spec.loader.exec_module(owners)
 @unittest.skipUnless((ROOT / 'artifacts/node/115/hl-node').is_file(), 'node #115 is not here')
 class Owners(unittest.TestCase):
     def test_facts_and_controls(self):
-        rows = json.loads((PACKET / 'owners.json').read_text())['functions']
+        rows = json.loads((PACKET / 'owners.json').read_text(encoding='utf-8'))['functions']
         self.assertEqual(len(rows), 14)
         node = owners.Node()
         callers = node.callers({int(r['address'], 16) for r in rows})
