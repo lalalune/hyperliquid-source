@@ -33,6 +33,9 @@ decoder.detail = True
 
 
 def check(ok, detail):
+    check_verdict = isinstance(ok, bool)
+    if not check_verdict:
+        raise ValueError("check verdict must be a boolean")
     if not ok:
         raise ValueError(detail)
 
