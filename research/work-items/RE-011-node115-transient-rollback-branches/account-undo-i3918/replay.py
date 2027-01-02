@@ -94,7 +94,7 @@ for build in range(2):
         (d/"cases").write_bytes(cases)
         (d/"trial.rs").write_bytes((here/"trial.rs").read_bytes())
         for old,new in [("",""),*(changes if build==0 else [])]:
-            for f in src.glob("*.rs"):
+            for f in sorted(src.glob("*.rs")):
                 text=f.read_text()
                 if old and f.name=="reserve.rs":
                     assert text.count(old)==1,old
