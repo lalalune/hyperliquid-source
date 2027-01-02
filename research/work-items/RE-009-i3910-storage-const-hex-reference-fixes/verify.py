@@ -234,7 +234,7 @@ def prepare_vendor_pool(work_dir: Path, include_const_hex_120: bool = False) -> 
                     dst.symlink_to(entry.resolve())
                 elif (entry / "Cargo.toml").is_file():
                     dst.mkdir(parents=True, exist_ok=True)
-                    for child in entry.iterdir():
+                    for child in sorted(entry.iterdir()):
                         (dst / child.name).symlink_to(child.resolve())
                     (dst / ".cargo-checksum.json").write_text('{"files":{}}\n', encoding="utf-8")
 
@@ -246,7 +246,7 @@ def prepare_vendor_pool(work_dir: Path, include_const_hex_120: bool = False) -> 
                 dst120.symlink_to(CONST_HEX_120_DIR.resolve())
             else:
                 dst120.mkdir(parents=True, exist_ok=True)
-                for child in CONST_HEX_120_DIR.iterdir():
+                for child in sorted(CONST_HEX_120_DIR.iterdir()):
                     (dst120 / child.name).symlink_to(child.resolve())
                 (dst120 / ".cargo-checksum.json").write_text('{"files":{}}\n', encoding="utf-8")
 
