@@ -209,14 +209,14 @@ def edges(t, target):
 
 def control(target, directory):
     deps = directory / 'x86_64-unknown-linux-gnu/release/deps'
-    fn, = [f for p in deps.glob('row_reads-*.row_reads.*.rcgu.o')
+    fn, = [f for p in sorted(deps.glob('row_reads-*.row_reads.*.rcgu.o'))
            for f in census.Obj(p).funcs
            if all(s in f[0] for s in ('4Rows', 'visit_map', 'CValidatorStakes', 'Round'))]
     assert len(fn[1]) == len(target.body(START))
     r = census.byte_progress.compare(fn[1], target.body(START), census.rows_for(fn))
     assert not r['relocation_qualified']
     print('without drops', digest(fn[1]), r['raw_equal_bytes'], r['non_relocation_difference_offsets'][:12])
-    other, = [f for p in deps.glob('row_reads-*.row_reads.*.rcgu.o')
+    other, = [f for p in sorted(deps.glob('row_reads-*.row_reads.*.rcgu.o'))
               for f in census.Obj(p).funcs
               if all(s in f[0] for s in ('4Rows', 'visit_map', 'DeployerState', 'Address'))]
     print('without drops deployer', digest(other[1]), len(other[1]), len(target.body(DEPLOY)))
