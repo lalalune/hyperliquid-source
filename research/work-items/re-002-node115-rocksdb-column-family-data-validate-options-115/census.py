@@ -66,6 +66,8 @@ def load_fdes():
         m = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if m:
             fdes[int(m.group(1), 16)] = int(m.group(2), 16)
+    if not fdes:
+        raise RuntimeError("no FDE entries parsed from readelf output")
     return fdes
 
 
