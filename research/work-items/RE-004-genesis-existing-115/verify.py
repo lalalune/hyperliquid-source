@@ -94,6 +94,7 @@ def check_operands(va, body, fields):
     assert sum(i.size for i in decoded) == len(body)
     by_end = {i.address + i.size - va: i for i in decoded}
     for off, kind, _, base, add in fields:
+        assert off + 4 in by_end, "field end"
         i = by_end[off+4]
         if kind == 4:
             assert i.mnemonic == "call" and i.bytes[0] == 0xE8 and i.imm_size == 4
