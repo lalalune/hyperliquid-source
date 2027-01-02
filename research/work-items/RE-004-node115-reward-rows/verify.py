@@ -28,7 +28,7 @@ FLAGS = ['rustc', '+1.95.0', '--edition=2021', '--crate-type=lib', '--crate-name
 def build():
     with tempfile.TemporaryDirectory() as out:
         subprocess.run([*FLAGS, '--out-dir', out, SOURCE], cwd=ROOT, check=True)
-        obj, = [file.read_bytes() for file in Path(out).glob('*.o')
+        obj, = [file.read_bytes() for file in sorted(Path(out).glob('*.o'))
                 if b'RewardsMut$u20$as' in file.read_bytes()]
         return obj
 
