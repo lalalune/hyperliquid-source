@@ -117,6 +117,8 @@ def load_segments(data):
         (p_type, _flags, p_offset, p_vaddr, _paddr, p_filesz,
          _memsz, _align) = struct.unpack_from("<IIQQQQQQ", data, off)
         if p_type == 1:
+            if p_offset + p_filesz > len(data):
+                fail("PT_LOAD segment extends past end of file")
             out.append((p_vaddr, p_offset, p_filesz))
     return out
 
