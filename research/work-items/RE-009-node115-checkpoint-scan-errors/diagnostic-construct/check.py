@@ -10,7 +10,7 @@ roles = ['object_drop','object_ref','object_boxed','object_downcast',
 
 def graph(directory):
     hits=[]
-    for f in Path(directory).glob('checkpoint_scan-*rcgu.o'):
+    for f in sorted(Path(directory).glob('checkpoint_scan-*rcgu.o')):
         data=f.read_bytes()
         if not data.startswith(b'\x7fELF'):
             continue
