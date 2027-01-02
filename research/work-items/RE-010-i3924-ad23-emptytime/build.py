@@ -101,7 +101,7 @@ def prepare(tmp, trial):
     subprocess.run(RUSTC + FLAGS + ["--crate-type=rlib", "details.rs"], cwd=tmp, check=True)
     args = RUSTC + FLAGS + ["-L", f"dependency={DEPS}"]
     for name in CRATES:
-        lib, = DEPS.glob(f"lib{name}-*.rlib")
+        lib, = sorted(DEPS.glob(f"lib{name}-*.rlib"))
         args += ["--extern", f"{name}={lib}"]
     return args + ["--extern", "details=libdetails.rlib"]
 
