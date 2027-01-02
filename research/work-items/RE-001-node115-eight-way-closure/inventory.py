@@ -30,7 +30,8 @@ def mapping(image, ends):
         info = json.loads(pinned(prefix+'records.json'))
         for r in csv.DictReader(pinned(prefix+'inventory.tsv').decode().splitlines(), delimiter='\t'):
             a,b = [int(x,16) for x in list(r.values())[:2]]
-            assert ends[a] == b
+            if not (ends[a] == b):
+                raise AssertionError()
             mapped[a].add(c)
             if (r.get('anchor') or r.get('in_varint')=='1' or
                     c=='storage' and any(t in r['role'] for t in ['Collect sorted checkpoint','hub parent'])):
@@ -47,12 +48,14 @@ def mapping(image, ends):
                 value = (row.get('literal') or row.get('ascii') or row.get('text')).encode()
                 va = int(row['va'],16)
                 off = image.offset(va)
-                assert image.data[off:off+len(value)]==value
+                if not (image.data[off:off+len(value)]==value):
+                    raise AssertionError()
                 if len(value)>=12:
                     literals[va].add(c)
     constants = json.loads(pinned('research/work-items/RE-015-node115-constants-denominator/windows.json'))
     for w in constants['windows']:
-        assert ends[w['start']]==w['end']
+        if not (ends[w['start']]==w['end']):
+            raise AssertionError()
         mapped[w['start']].add('constants')
         if not w['dependency']:
             entries[w['start']].add('constants')
@@ -99,13 +102,16 @@ def graph(img,ends,literals):
     edges,inc,locations,paths,strings = (defaultdict(set) for _ in range(5))
     unresolved, indirect, family, strict = Counter(),Counter(),{},{}
     used = set()
-    assert hashlib.sha256(CACHE.read_bytes()).hexdigest() == (
-        '90f6ab9ce04dfd9361fbd1aa3316416f9b48bbbc47bf4f7ddabb6233c29de40e')
+    if not (hashlib.sha256(CACHE.read_bytes()).hexdigest() == (
+        '90f6ab9ce04dfd9361fbd1aa3316416f9b48bbbc47bf4f7ddabb6233c29de40e')):
+        raise AssertionError()
     with CACHE.open() as f:
-        assert json.loads(next(f)) == [SHA,'5.0.7']
+        if not (json.loads(next(f)) == [SHA,'5.0.7']):
+            raise AssertionError()
         for line,(a,b) in zip(f,ends.items(),strict=True):
             start,stop,key,refs = json.loads(line)
-            assert (a,b)==(start,stop)
+            if not ((a,b)==(start,stop)):
+                raise AssertionError()
             family.setdefault(key,a)
             strict_key = hashlib.sha256(json.dumps([key,refs]).encode()).digest()
             strict.setdefault(strict_key,a)
@@ -152,8 +158,10 @@ def registry(img,ends):
                 nonfull.append(w['id'])
             continue
         off = img.offset(a)
-        assert hashlib.sha256(img.data[off:off+b-a]).hexdigest()==w['target_body_sha256']
-        assert a not in reg
+        if not (hashlib.sha256(img.data[off:off+b-a]).hexdigest()==w['target_body_sha256']):
+            raise AssertionError()
+        if not (a not in reg):
+            raise AssertionError()
         reg[a] = w
     return reg, nonfull
 
@@ -210,39 +218,58 @@ def generate():
     # Keep the caller-only prediction before adding the independently
     # compared leaf visitors. Do not grant the old allocation extra weight.
     blob = (HERE.parent/'RE-001-node115-abci-leaf-visitors/census.json').read_bytes()
-    assert hashlib.sha256(blob).hexdigest()=='0abaa8d0402e1a7bae8c12479e7efde9eac25af9d695b48509f74ba29ccef005'
+    if not (hashlib.sha256(blob).hexdigest()=='0abaa8d0402e1a7bae8c12479e7efde9eac25af9d695b48509f74ba29ccef005'):
+        raise AssertionError()
     visitors = {row['start'] for row in json.loads(blob)['records']}
     others = {a:w for a,w in reg.items() if a not in visitors}
     prior, reasons = classify(ends,others,entries,paths,locations,inc,slots,used)
     holdout = {}
     for row in json.loads(blob)['records']:
         a = row['start']
-        assert ends[a]==row['end']
-        assert prior[a]=='abci' and reasons[a].startswith('exclusive')
+        if not (ends[a]==row['end']):
+            raise AssertionError()
+        if not (prior[a]=='abci' and reasons[a].startswith('exclusive')):
+            raise AssertionError()
         holdout[hex(a)] = reasons[a]
         if a in reg:
-            assert row['symbol']=='name' and reg[a]['component']=='abci'
+            if not (row['symbol']=='name' and reg[a]['component']=='abci'):
+                raise AssertionError()
             continue
-        assert row['symbol']=='empty' and not row['raw_diff']
+        if not (row['symbol']=='empty' and not row['raw_diff']):
+            raise AssertionError()
         reg[a] = dict(component='abci',raw_equal=True,relocation_qualified=False,
                       id=f'node115-abci-leaf-visitor-{a:x}')
     labels,why = classify(ends,reg,entries,paths,locations,inc,slots,used)
     # Two kinds of repeated bodies that shape matching alone conflates.
-    assert family[0x2dc4330]==family[0x3cdf6b0] and strict[0x2dc4330]!=strict[0x3cdf6b0]
-    assert strict[0x4507070]==strict[0x141b610]
-    assert (0x26684dc,'table',0x141b610,0x643df28) in edges[0x26684d0]
-    assert 'foundation' in paths[0x2dc4330] and 'node-runtime' in entries[0x2cef8f0]
-    assert not (slots[0x23924f0] or slots[0x2b81650])
-    assert 0x41d6981 not in ends
-    assert labels[0x2cef8f0].startswith('dep/') and labels[0x2cd8370]=='node-runtime'
-    assert labels[0x2e11b00]=='mixed' and status(reg[0x47710e0])=='reloc'
-    assert slots[0x5bd79f0]-used=={0x64bebc8}
-    assert (0x2cef8f7,'lea',0x2cd8370,0) in edges[0x2cef8f0]
-    assert (0x2cd83a2,'call',0x2ae1690,0) in edges[0x2cd8370]
-    assert (0x27027d1,'call',0x24e8860,0) in edges[0x2702730]
-    assert all(entries[a] for a in [0x2e07a00,0x1501290,0x154ce40])
+    if not (family[0x2dc4330]==family[0x3cdf6b0] and strict[0x2dc4330]!=strict[0x3cdf6b0]):
+        raise AssertionError()
+    if not (strict[0x4507070]==strict[0x141b610]):
+        raise AssertionError()
+    if not ((0x26684dc,'table',0x141b610,0x643df28) in edges[0x26684d0]):
+        raise AssertionError()
+    if not ('foundation' in paths[0x2dc4330] and 'node-runtime' in entries[0x2cef8f0]):
+        raise AssertionError()
+    if not (not (slots[0x23924f0] or slots[0x2b81650])):
+        raise AssertionError()
+    if not (0x41d6981 not in ends):
+        raise AssertionError()
+    if not (labels[0x2cef8f0].startswith('dep/') and labels[0x2cd8370]=='node-runtime'):
+        raise AssertionError()
+    if not (labels[0x2e11b00]=='mixed' and status(reg[0x47710e0])=='reloc'):
+        raise AssertionError()
+    if not (slots[0x5bd79f0]-used=={0x64bebc8}):
+        raise AssertionError()
+    if not ((0x2cef8f7,'lea',0x2cd8370,0) in edges[0x2cef8f0]):
+        raise AssertionError()
+    if not ((0x2cd83a2,'call',0x2ae1690,0) in edges[0x2cd8370]):
+        raise AssertionError()
+    if not ((0x27027d1,'call',0x24e8860,0) in edges[0x2702730]):
+        raise AssertionError()
+    if not (all(entries[a] for a in [0x2e07a00,0x1501290,0x154ce40])):
+        raise AssertionError()
     # A consumer of the constants panic Location is excluded by C3.
-    assert 'constants' in paths[0x2e11b00] and 'constants' not in entries[0x2e11b00]
+    if not ('constants' in paths[0x2e11b00] and 'constants' not in entries[0x2e11b00]):
+        raise AssertionError()
     def member(a):
         c = labels.get(a)
         if c not in LANE:
@@ -252,7 +279,8 @@ def generate():
         return (why[a]=='registry' or why[a]=='entry' or
                 (why[a]=='location' and c in mapped[a] and bool(inc[a])))
     members = {a for a in ends if member(a)}
-    assert len([a for a in members if labels[a]=='constants'])==47
+    if not (len([a for a in members if labels[a]=='constants'])==47):
+        raise AssertionError()
     incoming_owners = {a: {labels[x] for x in inc[a] if x in labels
                            and not labels[x].startswith('dep/') and labels[x] not in ('foreign','mixed')}
                        for a in ends}
@@ -266,15 +294,18 @@ def generate():
     selected.update(a for a in ends if labels.get(a) in LANE or paths[a].intersection(LANE))
     # Follow the remaining foundation data slot one relocation further.
     # This is a potential upcast, not a directly observed method call.
-    assert (0x5bd784a,'table',0x5bd79f0,0x64bebe8) in edges[0x5bd74a0]
+    if not ((0x5bd784a,'table',0x5bd79f0,0x64bebe8) in edges[0x5bd74a0]):
+        raise AssertionError()
     chain = {}
     for va,dst in [(0x64bec10,0x64bebc8),(0x64bebc8,0x5bd79f0),
                    (0x64bebe8,0x5bd79f0),(0x64bebe0,0x2f1ee20),
                    (0x64bec00,0x5bd7cf0),(0x64bec08,0x2f1ee20)]:
-        assert img.relative[va]==dst
+        if not (img.relative[va]==dst):
+            raise AssertionError()
         chain[hex(va)] = hex(dst)
     for va in [0x64bebc8,0x64bebe8]:
-        assert struct.unpack_from('<QQ',img.data,img.offset(va)+8)==(56,8)
+        if not (struct.unpack_from('<QQ',img.data,img.offset(va)+8)==(56,8)):
+            raise AssertionError()
     summary['foundation_secondary_table'] = chain
     for c in LANE:
         scope = {a for a in members if labels[a]==c}
@@ -321,7 +352,8 @@ def generate():
     for a in ends:
         for pc,k,dst,p in sorted(edges[a]):
             if a in roots or dst in roots:
-                assert a in selected and dst in selected
+                if not (a in selected and dst in selected):
+                    raise AssertionError()
                 xrefs.append(f'{a:x}\t{pc:x}\t{k}\t{dst:x}\t{p:x}')
     for name,rows in [('inventory',lines),('edges',xrefs)]:
         raw = ('\n'.join(rows)+'\n').encode()
@@ -330,7 +362,8 @@ def generate():
         if sys.argv[1:]==['--write']:
             path.write_bytes(gzip.compress(raw,mtime=0))
         else:
-            assert gzip.decompress(path.read_bytes())==raw
+            if not (gzip.decompress(path.read_bytes())==raw):
+                raise AssertionError()
     return summary
 
 
@@ -340,6 +373,7 @@ if __name__=='__main__':
     if sys.argv[1:]==['--write']:
         path.write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
     else:
-        assert json.loads(path.read_bytes())==result
+        if not (json.loads(path.read_bytes())==result):
+            raise AssertionError()
     for c,r in result['components'].items():
         print(c,r['measured'],r['status'],r['basis'],r['exclusive_only'])
