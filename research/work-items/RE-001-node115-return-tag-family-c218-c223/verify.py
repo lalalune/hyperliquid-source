@@ -9,6 +9,7 @@ def rows():
  out={};p=re.compile(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s*)+)$')
  for line in (P/'excerpts.objdump.txt').read_text().splitlines():
   m=p.match(line)
+  assert m or not line.strip(),line
   if m:out[int(m.group(1),16)]=bytes.fromhex(m.group(2))
  return out
 def main():
