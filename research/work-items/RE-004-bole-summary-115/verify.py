@@ -57,6 +57,7 @@ def place(va, body, rels, fields, target):
     for r, (at, kind, part, dst) in zip(rels, fields, strict=True):
         assert (r["offset"], r["kind"], r["addend"]) == (at, kind, -4) and part in r["symbol"]
         assert out[at:at+4] == bytes(4)
+        assert -(1 << 31) <= dst - 4 - va - at < (1 << 31), "displacement range"
         struct.pack_into("<i", out, at, dst - 4 - va - at)
     assert out == target
     return sha256(out).hexdigest()
