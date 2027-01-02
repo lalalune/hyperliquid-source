@@ -13,6 +13,13 @@ import tempfile
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     raise RuntimeError("assertions required")
 sys.path.insert(0, "tools")
@@ -188,7 +195,7 @@ wanted = {"00000000064df4a0": "635de30", "00000000064dfb50": "memcmp@GLIBC_2.2.5
 with subprocess.Popen(["readelf", "-rW", node], stdout=subprocess.PIPE, text=True) as proc:
     dynamic = {line[:16]: line.split() for line in proc.stdout if line[:16] in wanted}
     assert proc.wait() == 0
-assert all(token in dynamic[key] for key, token in wanted.items())
+assert _strict_all(token in dynamic[key] for key, token in wanted.items())
 assert dynamic["00000000064df4a0"][2] == "R_X86_64_RELATIVE"
 print("Release slot, memcmp import and unwind PLT verified.")
 assert bad[fold][1] == raw
