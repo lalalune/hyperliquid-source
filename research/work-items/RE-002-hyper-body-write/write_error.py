@@ -15,7 +15,7 @@ TWIN = 0x2cc9fe0
 
 def build(folder, key):
     hits = []
-    for p in Path('work', folder, 'release/deps').glob('hl_hf_probe-'+key+'.hl_hf_probe.*.rcgu.o'):
+    for p in sorted(Path('work', folder, 'release/deps').glob('hl_hf_probe-'+key+'.hl_hf_probe.*.rcgu.o')):
         if p.name.count('.') != 5:
             continue
         with p.open('rb') as fp:
