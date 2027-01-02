@@ -38,7 +38,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 def objects(copy, lib):
     directory = WORK/copy/'release/deps'
-    exe, = [x for x in directory.glob('token_info_bin-*') if '.' not in x.name
+    exe, = [x for x in sorted(directory.glob('token_info_bin-*')) if '.' not in x.name
             and x.samefile(directory.parent/'token_info_bin')]
     results = {}
     for path in sorted(directory.glob(exe.name+'.token_info-*.rcgu.o')):
