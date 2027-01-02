@@ -33,7 +33,7 @@ def source(name, text):
 
 def main(out):
     shutil.copytree(ITEMS / "RE-002-node115-deps-wave-operations", out, ignore=shutil.ignore_patterns("*.bin", "census*", "*.md", "*.log", "MANIFEST*"))
-    for path in out.glob("src/*.rs"):
+    for path in sorted(out.glob("src/*.rs")):
         path.write_text(source(path.name, path.read_text()))
     for path in (out / "Cargo.toml", out / "Cargo.lock"):  # the probe takes 1.0.157, which #115 contradicts
         text = path.read_text()
