@@ -6,6 +6,13 @@ import struct
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path.cwd()
 PACKET = Path(__file__).resolve().parent.relative_to(ROOT)
 prior = runpy.run_path('research/work-items/RE-001-foundation-map-promotion/census.py')
@@ -213,7 +220,7 @@ def main(root):
         sites = guard['incoming'](text, base, a, frames)
         assert [(s['caller'], s['site']) for s in sites] == [
             (caller, x) for caller, xs in callers.items() for x in xs]
-        assert all(s['opcode'] == ('jmp' if s['site'] == 0x1c57816 else 'call') for s in sites)
+        assert _strict_all(s['opcode'] == ('jmp' if s['site'] == 0x1c57816 else 'call') for s in sites)
         print(hex(a), size, label, 'raw', stats['raw_equal_bytes'], 'calls', sites)
         tables = unwind(obj, fn, t, frame)
         assert tables['object_cfi'] == tables['target_cfi']
