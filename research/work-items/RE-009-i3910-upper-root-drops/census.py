@@ -226,7 +226,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("tree", choices=("a", "b"))
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--register", action="store_true")
