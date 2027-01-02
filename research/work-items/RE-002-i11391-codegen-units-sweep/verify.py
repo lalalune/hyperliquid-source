@@ -24,6 +24,8 @@ def main(argv):
         print("FAILED: tokio_dealloc_check.py")
         return 1
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
+        if not line.strip():
+            continue
         digest, name = line.split(maxsplit=1)
         if hashlib.sha256((HERE / name).read_bytes()).hexdigest() != digest:
             print("MANIFEST mismatch:", name)
