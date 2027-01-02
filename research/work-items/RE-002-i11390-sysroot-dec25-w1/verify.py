@@ -184,7 +184,7 @@ def rebuild(t, write=False):
     with tempfile.TemporaryDirectory() as home:
         os.environ["CARGO_HOME"] = home
         built = compile_all(units * 2 + [c[1] for c in CONTROLS])
-        fp.check(not any(Path(home).iterdir()), "CARGO_HOME stayed empty")
+        fp.check(not any(sorted(Path(home).iterdir())), "CARGO_HOME stayed empty")
     pair = [dict(zip(units, built[:3])), dict(zip(units, built[3:6]))]
     outs = [fp.records(t, WINDOWS, chosen(b)) for b in pair]
     fp.check(outs[0][1] == outs[1][1], "two builds differ")
