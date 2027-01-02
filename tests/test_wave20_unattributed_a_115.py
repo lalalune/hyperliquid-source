@@ -33,7 +33,7 @@ def packet_files():
         out = subprocess.run(['git', 'ls-files', '-z', '--', str(PACKET)], cwd=ROOT,
                              capture_output=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
-        return [p for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts]
+        return [p for p in sorted(PACKET.rglob('*')) if p.is_file() and '__pycache__' not in p.parts]
     return [ROOT / rel for rel in out.decode().split('\0') if rel]
 
 
@@ -162,7 +162,7 @@ class TestWave20UnattributedA115(unittest.TestCase):
 
     def test_harness_set_and_no_personal_paths(self):
         hmap = self.mod.harness_map()
-        on_disk = {p.name for p in (PACKET / 'harness').iterdir() if p.is_dir()}
+        on_disk = {p.name for p in sorted((PACKET / 'harness').iterdir()) if p.is_dir()}
         self.assertEqual(on_disk, set(hmap))
         used = {r['harness'] for r in self.doc['records']}
         self.assertLessEqual(used, set(hmap))
