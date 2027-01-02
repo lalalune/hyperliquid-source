@@ -58,7 +58,7 @@ def load(args):
     paths[P] = "systemmethods-*.systemmethods.*.rcgu.o"
     paths["sys-std"] = "systemmethods-*.std-*.rcgu.o.rcgu.o"
     for u, pattern in paths.items():
-        path, = d.glob(pattern)
+        path, = sorted(d.glob(pattern))
         obj = e.objects[u] = db.Object(path.read_bytes())
         for s, _, i, v in obj.syms:
             if s and i:
