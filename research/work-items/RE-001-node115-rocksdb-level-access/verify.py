@@ -36,6 +36,7 @@ def source_bodies(addrs):
                 continue
             assert a not in result
             pos = r["offset"]
+            assert pos >= 0, 'negative record offset'
             code = raw[pos:pos+r["end"]-a]
             assert sha256(code).hexdigest() == r["sha256"]
             result[a] = (r["builds"][0]["symbol"], code)
@@ -45,6 +46,7 @@ def source_bodies(addrs):
     row, = (r for r in census["records"] if r["start"] == TOTAL)
     assert row["raw_equal"] and not row["relocations"] and TOTAL not in result
     pos = row["source_offset"]
+    assert pos >= 0, 'negative record offset'
     code = (d / "bodies.bin").read_bytes()[pos:pos+row["end"]-TOTAL]
     assert sha256(code).hexdigest() == row["source_body_sha256"]
     result[TOTAL] = (row["symbol"], code)
