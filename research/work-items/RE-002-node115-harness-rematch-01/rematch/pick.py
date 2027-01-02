@@ -9,7 +9,7 @@ ALLOC = re.compile(r"_rjem_|malloc$|sdallocx$|_Unwind_Resume$|rust_alloc|rust_de
 
 def load(patterns):
     hits, votes, rows = collections.defaultdict(list), collections.defaultdict(collections.Counter), []
-    for p in sorted(q for x in patterns for q in glob.glob(x)):
+    for p in sorted(q for x in patterns for q in sorted(glob.glob(x))):
         try:
             d = pickle.load(open(p, "rb"))
         except (EOFError, pickle.UnpicklingError):
