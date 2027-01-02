@@ -28,7 +28,7 @@ WRAP = 0x1500b90
 
 class Base(v.Cargo):
     def glob(self, pattern):
-        return self.deps.glob('hl-*.base-*.rcgu.o')
+        return sorted(self.deps.glob('hl-*.base-*.rcgu.o'))
 
 
 def operands(code, va):
