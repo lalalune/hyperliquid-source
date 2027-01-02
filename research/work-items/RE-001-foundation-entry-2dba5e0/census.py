@@ -83,18 +83,22 @@ def extract(folder, dests):
                 and s['st_size']]
     idx = sym['st_shndx']
     sec = obj.get_section(idx)
-    assert sym['st_value'] == 0 and sym['st_size'] == sec.data_size and sec.name == '.text.' + sym.name
+    if not (sym['st_value'] == 0 and sym['st_size'] == sec.data_size and sec.name == '.text.' + sym.name):
+        raise AssertionError()
     st = obj.get_section_by_name('.symtab')
     fields, names = [], []
     for r, d in zip(obj.get_section_by_name('.rela' + sec.name).iter_relocations(), dests, strict=True):
         s = st.get_symbol(r['r_info_sym'])
         name = s.name or obj.get_section(s['st_shndx']).name
-        assert ROLES[d] in name and r['r_addend'] == -4
-        assert r['r_info_type'] == (9 if d == A else 4)
+        if not (ROLES[d] in name and r['r_addend'] == -4):
+            raise AssertionError()
+        if not (r['r_info_type'] == (9 if d == A else 4)):
+            raise AssertionError()
         fields.append(dict(offset=r['r_offset'], kind=r['r_info_type'], width=4, addend=-4))
         names.append(name.removeprefix('.text.'))
     lsda = obj.get_section_by_name('.gcc_except_table.' + sym.name)
-    assert obj.get_section_by_name('.rela' + lsda.name) is None
+    if not (obj.get_section_by_name('.rela' + lsda.name) is None):
+        raise AssertionError()
     frame = obj.get_section_by_name('.eh_frame').data()
     loc, = [r['r_offset'] for r in obj.get_section_by_name('.rela.eh_frame').iter_relocations()
             if st.get_symbol(r['r_info_sym'])['st_shndx'] == idx]
@@ -113,7 +117,8 @@ def main():
     sys.path.insert(0, str(HERE.parent / 'RE-008-node115-l1map-entry-layouts'))
     from verify import imports, rel32_callers
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     print(HERE, 'Linux x86-64 node #115', SHA)
     print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
     print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip())
@@ -135,45 +140,62 @@ def main():
         builds = []
         for root in sys.argv[1:3]:
             folder = Path(root) / unit
-            assert (folder / 'l1map.rs').read_bytes() == base.read_bytes() + (HERE / (unit+'-users.rs')).read_bytes()
-            assert (folder / 'test.rs').read_bytes() == (HERE / (unit+'.rs')).read_bytes()
-            assert (folder / 'allocator.rs').read_bytes() == (HERE / 'allocator.rs').read_bytes()
+            if not ((folder / 'l1map.rs').read_bytes() == base.read_bytes() + (HERE / (unit+'-users.rs')).read_bytes()):
+                raise AssertionError()
+            if not ((folder / 'test.rs').read_bytes() == (HERE / (unit+'.rs')).read_bytes()):
+                raise AssertionError()
+            if not ((folder / 'allocator.rs').read_bytes() == (HERE / 'allocator.rs').read_bytes()):
+                raise AssertionError()
             builds.append(extract(folder, dests))
             print(unit, 'object body', sha(builds[-1][0]))
-        assert Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve() and builds[0] == builds[1]
+        if not (Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve() and builds[0] == builds[1]):
+            raise AssertionError()
         code, fields, symbol, names, lsda, cie, fde, sizes = builds[0]
         frame = by_start[a]
-        assert frame['end'] == end and frame['lsda'] and frame['section'] == '.text'
+        if not (frame['end'] == end and frame['lsda'] and frame['section'] == '.text'):
+            raise AssertionError()
         target = read(a, end-a)
         print(hex(a), hex(end), symbol, 'FDE', hex(frame['fde']), 'LSDA', hex(frame['lsda']))
         tf = read(frame['fde'], 4 + int.from_bytes(read(frame['fde'], 4), 'little'))
         tc = read(frame['cie'], len(cie))
-        assert tc[:19] == cie[:19] and tc[23:] == cie[23:] and tc[18] == 0x9b
-        assert tf[12:17] == fde[12:17] and tf[16] == 4
-        assert tf[21:].rstrip(b'\0') == fde[21:].rstrip(b'\0')
-        assert read(frame['lsda'], len(lsda)) == lsda
+        if not (tc[:19] == cie[:19] and tc[23:] == cie[23:] and tc[18] == 0x9b):
+            raise AssertionError()
+        if not (tf[12:17] == fde[12:17] and tf[16] == 4):
+            raise AssertionError()
+        if not (tf[21:].rstrip(b'\0') == fde[21:].rstrip(b'\0')):
+            raise AssertionError()
+        if not (read(frame['lsda'], len(lsda)) == lsda):
+            raise AssertionError()
         print('CIE', tc.hex(), cie.hex(), 'FDE', tf.hex(), fde.hex(), 'LSDA', lsda.hex())
-        assert compare(a, target, code, fields, dests)
-        assert not compare(a, target[:-1], code, fields, dests)
-        assert not compare(a, target+b'\x00', code, fields, dests)
+        if not (compare(a, target, code, fields, dests)):
+            raise AssertionError()
+        if not (not compare(a, target[:-1], code, fields, dests)):
+            raise AssertionError()
+        if not (not compare(a, target+b'\x00', code, fields, dests)):
+            raise AssertionError()
         for i in range(len(target)):
             bad = bytearray(target)
             bad[i] ^= 1
-            assert not compare(a, bad, code, fields, dests)
+            if not (not compare(a, bad, code, fields, dests)):
+                raise AssertionError()
         raw = sum(x == y for x, y in zip(target, code))
         print('raw', raw, '/', len(code), 'outside fields equal', len(code)-4*len(fields),
               'rejected short, long and', len(code), 'single-byte mutations')
-        assert rel32_callers(image, a) == calls
+        if not (rel32_callers(image, a) == calls):
+            raise AssertionError()
         for call in calls:
             parent, = [f for f in frames if f['start'] <= call < f['end']]
             start = parent['start']
             inst = list(decoder.disasm(read(start, call+5-start), start))[-1]
-            assert inst.address == call and inst.mnemonic == 'call' and inst.bytes[0] == 0xe8
-            assert destination(inst.bytes, call, 1) == a
+            if not (inst.address == call and inst.mnemonic == 'call' and inst.bytes[0] == 0xe8):
+                raise AssertionError()
+            if not (destination(inst.bytes, call, 1) == a):
+                raise AssertionError()
             print('caller', hex(start), 'site', hex(call), inst.bytes.hex())
         for f, d, name in zip(fields, dests, names):
             if d not in (A, U):
-                assert by_start[d]['section'] == '.text'
+                if not (by_start[d]['section'] == '.text'):
+                    raise AssertionError()
             print('+%#x kind %d -> %#x' % (f['offset'], f['kind'], d), name,
                   'source/target sizes', sizes.get(name), by_start[d]['end']-d if d in by_start else None)
         records.append(dict(start=a, end=end, method='entry '+unit, symbol=symbol, raw_equal=raw,
@@ -185,7 +207,8 @@ def main():
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes() == data
+        if not ((HERE / name).read_bytes() == data):
+            raise AssertionError()
         print(name, sha(data))
 
 
