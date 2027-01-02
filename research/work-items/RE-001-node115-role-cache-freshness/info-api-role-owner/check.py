@@ -8,7 +8,8 @@ import capstone as cs
 node = Path('artifacts/node/115/hl-node')
 elf = node.read_bytes()
 digest = sha256(elf).hexdigest()
-assert __debug__ and digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (__debug__ and digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 print('RE-012 #3921 Linux x86-64 #115', digest, sys.version.split()[0], cs.__version__)
 print(run(['rustc','+1.95.0','-Vv'],text=True))
 print(run(['readelf','--version'],text=True).splitlines()[0])
@@ -34,7 +35,8 @@ def decode(a,b):
         ops.append((i.mnemonic,[(o.type,i.reg_name(o.reg) if o.type==1 else o.imm
                      if o.type==2 else (i.reg_name(o.mem.base),o.mem.disp),o.size)
                      for o in i.operands],i.address+i.size))
-    assert ops[-1][-1]==b
+    if not (ops[-1][-1]==b):
+        raise AssertionError()
     return ops
 
 decode(0x25056ec,0x2505705)
@@ -53,7 +55,8 @@ def flow(site,assembly,flag,shift):
     def load(a,n):
         return int.from_bytes(mem[a:a+n],'little')
     role = site[0][1][1][1][1]
-    assert site[-1][1][0][1]==0x25055d0
+    if not (site[-1][1][0][1]==0x25055d0):
+        raise AssertionError()
     base,stack,heap = 0x1000,0x2000,0xA000
     mark(base,0x6a8,0)
     store(base+7,1,flag)
@@ -80,12 +83,15 @@ def flow(site,assembly,flag,shift):
             if op=='call':
                 slot=val(dst)
                 if slot==0x64df480:
-                    assert r['edi']==0x1498
+                    if not (r['edi']==0x1498):
+                        raise AssertionError()
                     r['rax']=heap
                 else:
-                    assert slot==0x64df508
+                    if not (slot==0x64df508):
+                        raise AssertionError()
                     a,b,n=r['rdi'],r['rsi'],r['edx']
-                    assert abs(a-b)>=n
+                    if not (abs(a-b)>=n):
+                        raise AssertionError()
                     mem[a:a+n]=mem[b:b+n]
                     r['rax']=a
             elif op=='lock inc':
@@ -93,15 +99,18 @@ def flow(site,assembly,flag,shift):
             elif op=='cmp':
                 neq=val(dst)!=val(args[1])
             elif op in ('test','je'):
-                assert r['rax']==heap
+                if not (r['rax']==heap):
+                    raise AssertionError()
             else:
-                assert op in ('mov','movups','lea','setne')
+                if not (op in ('mov','movups','lea','setne')):
+                    raise AssertionError()
                 v = int(neq) if op=='setne' else addr(args[1]) if op=='lea' else val(args[1])
                 if dst[0]==1:
                     r[dst[1]]=v
                 else:
                     store(addr(dst),dst[2],v)
-    assert load(0x5000+0x2f30,8)==heap
+    if not (load(0x5000+0x2f30,8)==heap):
+        raise AssertionError()
     return mem[heap:heap+0x1498]
 
 for start,a,b in [(0x2aed829,0x2aedbf6,0x2aedcaa),(0x2cb8e49,0x2cb91e0,0x2cb9294)]:
@@ -109,12 +118,16 @@ for start,a,b in [(0x2aed829,0x2aedbf6,0x2aedcaa),(0x2cb8e49,0x2cb91e0,0x2cb9294
     expected=b''.join(flow(site,assembly,f,s) for s in [0,8] for f in range(256))
     for mode in ('debug','release','swap','flag'):
         actual=run(['work/miown/'+mode])
-        assert len(actual)==len(expected)
+        if not (len(actual)==len(expected)):
+            raise AssertionError()
         diff=[i for i,(x,y) in enumerate(zip(expected,actual)) if x!=y]
         print(hex(start),mode,len(actual),sha256(actual).hexdigest(),len(diff),diff[:6])
         if mode=='swap':
-            assert diff and all(0x168 <= i%0x1498 < 0x6b8 for i in diff)
+            if not (diff and all(0x168 <= i%0x1498 < 0x6b8 for i in diff)):
+                raise AssertionError()
         elif mode=='flag':
-            assert len(diff)==508 and all(i%0x1498==0x700 for i in diff)
+            if not (len(diff)==508 and all(i%0x1498==0x700 for i in diff)):
+                raise AssertionError()
         else:
-            assert not diff
+            if not (not diff):
+                raise AssertionError()
