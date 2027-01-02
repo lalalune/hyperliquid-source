@@ -25,10 +25,13 @@ for a,b in [(inline,0x1cdedb3),(0x1cdf604,0x1cdf686),(0x1cdf6bf,0x1cdf6da),
 for site,pad,action in [(0x1cded34,0x1cdf604,0),(0x1cdf653,0x1cdf680,1),
                         (0x1c5e334,0x1c5e394,0),(0x1c5e3ac,0x1c5e3d6,1),
                         (0x1cdf6c7,0x1cdf6d4,1)]:
-    assert routes[site] == (pad,action)
+    if not (routes[site] == (pad,action)):
+        raise AssertionError()
     if action:
-        assert lib['destination'](ins[pad]) == 0x1680cab
-assert slots[0x64df4a0] == 0x635de30
+        if not (lib['destination'](ins[pad]) == 0x1680cab):
+            raise AssertionError()
+if not (slots[0x64df4a0] == 0x635de30):
+    raise AssertionError()
 H = 1 << 63
 base, sp, pending, token = 8192, 1024, 71, 9999
 
@@ -55,7 +58,8 @@ def trace(start, tags, head, cap, fail, code):
 
     for _ in range(1000):
         if pc == 0x1cdeb80:
-            assert r['rdx'] == pending
+            if not (r['rdx'] == pending):
+                raise AssertionError()
             return events
         site = pc
         op,args,w,pc = code[site]
@@ -76,35 +80,41 @@ def trace(start, tags, head, cap, fail, code):
         if op in ('call','jmp'):
             dest = get(a)
             if dest == row:
-                assert back is None and op == 'call'
+                if not (back is None and op == 'call'):
+                    raise AssertionError()
                 back,pc = pc,row
                 continue
             if dest == 0x2474870:
                 events.append(('map',r['rdi']))
                 if r['rdi'] == base+88*fail+8:
                     pc,action = routes[site]
-                    assert not action
+                    if not (not action):
+                        raise AssertionError()
                     r['rax'] = token
                     continue
             elif dest == 0x635de30:
                 events.append(('free',r['rdi'],r['rsi'],r['rdx']))
             elif dest == 0x1c58ed0:
-                assert r['rdi'] == sp+240 and mem[sp+264] == pending
+                if not (r['rdi'] == sp+240 and mem[sp+264] == pending):
+                    raise AssertionError()
                 saved = r['rbx']
                 back,pc = pc,dest
                 continue
             elif dest == 0x282b7e0:
-                assert r['rdi'] == sp+320
+                if not (r['rdi'] == sp+320):
+                    raise AssertionError()
                 events.append(('iterator',r['rdi']))
             elif dest == value:
-                assert op == 'jmp' and r['rdi'] == sp+264
+                if not (op == 'jmp' and r['rdi'] == sp+264):
+                    raise AssertionError()
                 events.append(('pending',mem[r['rdi']]))
                 r['rbx'] = saved
             elif dest == 0x63f0a50:
                 events.append(('resume',r['rdi']))
                 return events
             else:
-                assert op == 'jmp' and (dest in code or dest == 0x1cdeb80)
+                if not (op == 'jmp' and (dest in code or dest == 0x1cdeb80)):
+                    raise AssertionError()
                 pc = dest
                 continue
             for reg in ('rax','rcx','rdx','rdi','rsi'):
@@ -159,7 +169,8 @@ def check(tags,head,cap,fail,code):
         suffix = [] if fail < 0 else ([('iterator',sp+320),('pending',pending)] if start == inline else [])+[('resume',token)]
         if tags == (H,0,3,H) and head == 17 and cap == 7 and code is program:
             print(hex(start),fail,actual)
-        assert actual == want+suffix, (hex(start),actual,want,suffix)
+        if not (actual == want+suffix):
+            raise AssertionError((hex(start),actual,want,suffix))
     return want
 
 
