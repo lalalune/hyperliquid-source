@@ -16,6 +16,16 @@ tools/byte_progress.py checks byte for byte.
 import copy, glob, hashlib, json, os, re, struct, subprocess, sys
 from pathlib import Path
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -23,7 +33,7 @@ from byte_progress import compare as fixed_compare  # noqa: E402
 ELF = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 KINDS = {2: 'PC32', 4: 'PLT32', 9: 'GOTPCREL', 19: 'TLSGD', 22: 'GOTTPOFF', 23: 'TPOFF32', 41: 'GOTPCRELX', 42: 'REX_GOTPCRELX'}
-DOC = json.loads((HERE / 'cases.json').read_text())
+DOC = json.loads((HERE / 'cases.json').read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
 
 
 def need(ok, *what):
@@ -438,7 +448,7 @@ def basis(node, built, symbol, t):
 
 
 def load():
-    rec, blob = json.loads((HERE / 'records.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    rec, blob = json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_267_0104), (HERE / 'bodies.bin').read_bytes()
     out = []
     for m in rec['models']:
         body = blob[m['source_offset']:m['source_offset'] + m['bytes']]
