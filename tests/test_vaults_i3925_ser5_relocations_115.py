@@ -63,7 +63,7 @@ class VaultsI3925Ser5RelocationsTest(unittest.TestCase):
             pdir = ROOT / "research/work-items" / pkt
             if not pdir.exists():
                 continue
-            for fp in pdir.glob("*.json"):
+            for fp in sorted(pdir.glob("*.json")):
                 try:
                     d = json.loads(fp.read_text(encoding="utf-8"))
                 except Exception:
