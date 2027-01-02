@@ -89,6 +89,7 @@ def uleb(stream):
         byte, = stream.read(1)
         value |= (byte & 127) << shift
         if byte < 128:
+            assert shift == 0 or (byte & 127), 'overlong ULEB'
             return value
     raise ValueError('bad ULEB')
 
