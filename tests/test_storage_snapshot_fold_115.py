@@ -12,10 +12,10 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class StorageSnapshotFoldTests(unittest.TestCase):
     def test_manifest_and_records(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
-        rec = json.loads((PACKET / "records.json").read_text())
+        rec = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(rec["total"], dict(windows=1, bytes=403, relocations=5))
         self.assertEqual([r["start"] for r in rec["records"]], [0x2702D20])
 
