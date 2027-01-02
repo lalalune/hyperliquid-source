@@ -27,7 +27,7 @@ class WrappedSpec(Spec):
 
 
 def compile_functions(spec, target_dir):
-    require(not target_dir.exists() or not any(target_dir.iterdir()), "the build directory must be empty")
+    require(not target_dir.exists() or not any(sorted(target_dir.iterdir())), "the build directory must be empty")
     env = dict(os.environ, CARGO_TARGET_DIR=str(target_dir))
     for key in ("RUSTFLAGS", "RUSTC_WRAPPER", "RUSTC_BOOTSTRAP"):
         env.pop(key, None)
