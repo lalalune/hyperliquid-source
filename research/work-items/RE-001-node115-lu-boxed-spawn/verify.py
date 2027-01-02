@@ -18,7 +18,8 @@ from byte_progress import compare  # noqa: E402
 
 TEXT_DELTA = 0x1000  # .text VA 0x1419300 at file offset 0x1418300
 data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-assert hashlib.sha256(data).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (hashlib.sha256(data).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 doc = json.loads((HERE / "comparison.json").read_text())
 blob = (HERE / "bodies.bin").read_bytes()
 
@@ -27,10 +28,13 @@ bodies = []
 for r in doc["records"]:
     tgt = data[r["start"] - TEXT_DELTA:r["end"] - TEXT_DELTA]
     src = blob[r["source_offset"]:r["source_offset"] + r["source_length"]]
-    assert hashlib.sha256(tgt).hexdigest() == r["target_body_sha256"]
-    assert hashlib.sha256(src).hexdigest() == r["source_body_sha256"]
+    if not (hashlib.sha256(tgt).hexdigest() == r["target_body_sha256"]):
+        raise AssertionError()
+    if not (hashlib.sha256(src).hexdigest() == r["source_body_sha256"]):
+        raise AssertionError()
     res = compare(src, tgt, r["relocations"])
-    assert res["relocation_qualified"] and res["equal_non_relocation_bytes"] == res["non_relocation_bytes"] == 160
+    if not (res["relocation_qualified"] and res["equal_non_relocation_bytes"] == res["non_relocation_bytes"] == 160):
+        raise AssertionError()
     for row in r["relocations"]:
         disp = struct.unpack_from("<i", tgt, row["offset"])[0]
         dest = r["start"] + row["offset"] + 4 + disp
@@ -44,7 +48,8 @@ for sym, dests in sorted(resolved.items()):
         shared[sym] = hex(dests.pop())
 print("shared references:", json.dumps(shared, indent=1))
 need = ("0x64f03d8", "0x15d6730", "0x64df480", "0x64df508", "0x64df9f0", "0x64df4c0", "0x6401480")
-assert all(a in shared.values() for a in need), need
+if not (all(a in shared.values() for a in need)):
+    raise AssertionError(need)
 
 fails = 0
 for i, (r, src, tgt) in enumerate(bodies):
@@ -54,5 +59,6 @@ for i, (r, src, tgt) in enumerate(bodies):
     k = next(j for j in range(len(src)) if j not in masked and j > 0x30)
     bad = bytearray(src); bad[k] ^= 1
     fails += not compare(bytes(bad), tgt, r["relocations"])["relocation_qualified"]
-assert fails == 2 * len(bodies), fails
+if not (fails == 2 * len(bodies)):
+    raise AssertionError(fails)
 print("records", len(bodies), "bytes", sum(r["bytes"] for r, _, _ in bodies), "controls rejected", fails)
