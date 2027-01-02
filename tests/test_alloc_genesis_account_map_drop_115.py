@@ -22,7 +22,7 @@ class GenesisAccountMapDrop(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = ELF.read_bytes()
-        cls.doc = json.loads((HERE / "windows.json").read_text())
+        cls.doc = json.loads((HERE / "windows.json").read_text(encoding='utf-8'))
         cls.body = (HERE / "bodies.bin").read_bytes()
         reg = load_registry(ROOT)
         # The row as this packet registered it; a dependency wave may have filled its relocation fields since.
