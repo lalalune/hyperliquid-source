@@ -87,7 +87,10 @@ def context(im):
 
 def bind(im, slots, build, name, start, target):
     links = []
+    seen = set()
     for pos, kind, add, (label, sec, _) in build.operands(".text." + name):
+        require(pos not in seen, 'duplicate operand offset')
+        seen.add(pos)
         dest = liner["destination"](target, start, pos)
         symbol = bucket["code_symbol"](build, label, sec)
         require(add == -4 and kind in (4, 9), "displacement")
