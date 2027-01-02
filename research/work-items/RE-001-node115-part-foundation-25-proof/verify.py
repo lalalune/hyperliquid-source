@@ -24,15 +24,18 @@ PACKET = Path(__file__).resolve().parent
 
 def body(elf, frames, offset, start, end):
     fde = frames._parse_entry_at(offset - elf.get_section_by_name(".eh_frame")["sh_addr"])
-    assert (fde["initial_location"], fde["address_range"]) == (start, end - start)
+    if not ((fde["initial_location"], fde["address_range"]) == (start, end - start)):
+        raise AssertionError()
     pos, = elf.address_offsets(start, end - start)
     elf.stream.seek(pos)
     raw = elf.stream.read(end - start)
     ins = {i.address: i for i in MD.disasm(raw, start)}
-    assert sum(i.size for i in ins.values()) == end - start
+    if not (sum(i.size for i in ins.values()) == end - start):
+        raise AssertionError()
     for i in ins.values():
         if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM:
-            assert i.operands[0].imm in ins
+            if not (i.operands[0].imm in ins):
+                raise AssertionError()
     print(f"FDE {offset:#x} [{start:#x},{end:#x}) file={pos:#x} insns={len(ins)}",
           hashlib.sha256(raw).hexdigest())
     return ins
@@ -47,15 +50,20 @@ def lanes(code, lo, hi, bases):
         if not lo <= addr < hi or i.mnemonic not in ("movups", "movupd"):
             continue
         dst, src = i.operands
-        assert src.size == dst.size == 16
+        if not (src.size == dst.size == 16):
+            raise AssertionError()
         if src.type == cs.CS_OP_MEM:
-            assert dst.reg not in pending
+            if not (dst.reg not in pending):
+                raise AssertionError()
             pending[dst.reg] = bases[i.reg_name(src.mem.base)] + src.mem.disp
         else:
-            assert dst.type == cs.CS_OP_MEM
-            assert len(pending) == 2 - len(pairs) % 2
+            if not (dst.type == cs.CS_OP_MEM):
+                raise AssertionError()
+            if not (len(pending) == 2 - len(pairs) % 2):
+                raise AssertionError()
             pairs.append((pending.pop(src.reg), bases[i.reg_name(dst.mem.base)] + dst.mem.disp))
-    assert not pending
+    if not (not pending):
+        raise AssertionError()
     return pairs
 
 
@@ -81,15 +89,19 @@ def target(elf):
     code = body(elf, frames, 0x11086a4, 0x23fdb60, 0x23fea14)
     leaf = body(elf, frames, 0xd43644, 0x26cf370, 0x26cf42f)
     body(elf, frames, 0x130f1a8, 0x4f38640, 0x4f38747)
-    assert len(code) == 839 and len(leaf) == 47
-    assert [i.address for i in code.values() if i.mnemonic == "call"
-            and i.op_str == "0x26cf370"] == [0x23fe91f]
+    if not (len(code) == 839 and len(leaf) == 47):
+        raise AssertionError()
+    if not ([i.address for i in code.values() if i.mnemonic == "call"
+            and i.op_str == "0x26cf370"] == [0x23fe91f]):
+        raise AssertionError()
     indirect = code[0x23fe99e]
     slot = indirect.address + indirect.size + indirect.operands[0].mem.disp
-    assert slot == 0x64e5b30
+    if not (slot == 0x64e5b30):
+        raise AssertionError()
     rela = next(r for r in elf.get_section_by_name(".rela.dyn").iter_relocations()
                 if r["r_offset"] == slot)
-    assert (rela["r_info"], rela["r_addend"]) == (8, 0x4f38640)
+    if not ((rela["r_info"], rela["r_addend"]) == (8, 0x4f38640)):
+        raise AssertionError()
     print(f"large path RELATIVE {slot:#x} -> {rela['r_addend']:#x}")
     for lo, hi in [(0x23fde6b, 0x23fdea1), (0x23fe754, 0x23fe861),
                    (0x23fe905, 0x23fe92e), (0x23fe993, 0x23fe9a9),
@@ -112,11 +124,13 @@ def target(elf):
         0x26cf3ce: "jae 0x26cf3ba", 0x26cf423: "jb 0x26cf3f0",
     }.items():
         i = code.get(addr) or leaf[addr]
-        assert f"{i.mnemonic} {i.op_str}" == expected
+        if not (f"{i.mnemonic} {i.op_str}" == expected):
+            raise AssertionError()
     pairs = mapping(code)
     addr = 0x23fe7d3
     damaged = bytearray(code[addr].bytes)
-    assert damaged[-1] == 0x38
+    if not (damaged[-1] == 0x38):
+        raise AssertionError()
     damaged[-1] = 0x30
     bad, = MD.disasm(bytes(damaged), addr)
     try:
@@ -160,7 +174,8 @@ def compare(pairs, cutoff):
         subprocess.run(rust + [PACKET / "check.rs", "--extern", f"insertion={lib}",
                                "-o", exe], check=True)
         actual = subprocess.check_output([exe], input=inputs)
-        assert actual == outputs
+        if not (actual == outputs):
+            raise AssertionError()
     print("352 cases including 16 declined; length/status + full storage equal",
           len(actual), hashlib.sha256(actual).hexdigest())
 
@@ -169,7 +184,8 @@ print("RE-001 #3906 python3 research/work-items/RE-001-node115-part-foundation-2
 print(platform.python_version(), cs.__version__, elftools.__version__,
       subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
 with open("artifacts/node/115/hl-node", "rb") as stream:
-    assert hashlib.file_digest(stream, "sha256").hexdigest() == SHA
+    if not (hashlib.file_digest(stream, "sha256").hexdigest() == SHA):
+        raise AssertionError()
     print("node #115", SHA)
     stream.seek(0)
     compare(*target(ELFFile(stream)))
