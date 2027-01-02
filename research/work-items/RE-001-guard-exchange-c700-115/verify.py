@@ -182,6 +182,8 @@ def main():
         return fail("work binary digest mismatch")
     prov = json.loads((REPO_ROOT / "provenance" / "artifacts.json")
                       .read_text())
+    if len({f["path"] for f in prov["files"]}) != len(prov["files"]):
+        return fail("duplicate provenance path")
     digests = {f["path"]: f["sha256"] for f in prov["files"]}
     if digests.get("artifacts/node/115/hl-node") != SHA256:
         return fail("provenance digest mismatch")
