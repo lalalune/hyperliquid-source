@@ -83,7 +83,7 @@ for iteration in range(2):
         src.write_text(src.read_text().replace("inline(always)", "inline(never)"))
         r.run("cargo","rustc","--offline","--locked","--release","--manifest-path",
               r.S/"Cargo.toml","--target-dir",folder,"--","--emit=obj","-Ccodegen-units=1")
-        obj, = (folder/"release/deps").glob("testproj-*.o")
+        obj, = sorted((folder/"release/deps").glob("testproj-*.o"))
         symbols = r.run("objdump", "-t", obj).splitlines()
 
         def body(symbol):
