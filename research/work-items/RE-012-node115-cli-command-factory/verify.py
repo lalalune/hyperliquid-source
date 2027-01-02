@@ -20,7 +20,7 @@ def main():
     args=parser.parse_args()
     manifest=json.loads((P/'MANIFEST.json').read_text())
     expected=set(manifest['files'])
-    actual={str(p.relative_to(ROOT).as_posix()) for p in P.rglob('*') if p.is_file() and p.name not in ('MANIFEST.json','MANIFEST.sha256')}
+    actual={str(p.relative_to(ROOT).as_posix()) for p in sorted(P.rglob('*')) if p.is_file() and p.name not in ('MANIFEST.json','MANIFEST.sha256')}
     actual|={'tools/node115_cli_command_factory.py','tests/test_node115_cli_command_factory.py'}
     f.require(expected==actual,'closed file inventory')
     for name,digest in manifest['files'].items():
