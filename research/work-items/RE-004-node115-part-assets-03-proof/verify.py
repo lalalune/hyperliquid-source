@@ -40,6 +40,8 @@ loads = [(s["p_vaddr"], s["p_filesz"], s["p_offset"]) for s in elf.iter_segments
 
 
 def read(va, n):
+    if n < 0:
+        raise ValueError("negative read size")
     off, = (o + va - a for a, size, o in loads if a <= va and va+n <= a+size)
     return image[off:off+n]
 
