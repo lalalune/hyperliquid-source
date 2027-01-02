@@ -12,10 +12,12 @@ from fde_extents import fde_extents
 root = Path.cwd()
 data = Path('artifacts/node/115/hl-node').read_bytes()
 digest = sha256(data).hexdigest()
-assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 summary, frames, _ = fde_extents(data)
 fde = {f['start']: f['end'] for f in frames}
-assert len(fde) == len(frames) == 135313
+if not (len(fde) == len(frames) == 135313):
+    raise AssertionError()
 print('node115', digest, 'FDEs', len(fde))
 components = json.loads(Path('research/catalogue/components.json').read_bytes())['components']
 owners = {c['id'] for c in components}
@@ -37,11 +39,13 @@ def classify(s, e, end):
         return 'absent'
     return 'prefix' if end < e else 'exact' if end == e else 'overrun'
 
-assert [classify(0x2888ab0, fde[0x2888ab0], end)
-        for end in (0x2888ab6, 0x2888ad2, 0x2888ad3)] == ['prefix','exact','overrun']
+if not ([classify(0x2888ab0, fde[0x2888ab0], end)
+        for end in (0x2888ab6, 0x2888ad2, 0x2888ad3)] == ['prefix','exact','overrun']):
+    raise AssertionError()
 coverage = json.loads(Path('research/catalogue/byte-coverage.json').read_bytes())
 registry = byte_progress.load_registry(root)
-assert registry['targets']['node115']['sha256'] == digest
+if not (registry['targets']['node115']['sha256'] == digest):
+    raise AssertionError()
 unbound = [(w['id'],w['evidence']) for w in registry['windows']
            if w['evidence'] not in registry['evidence_sha256']]
 print('unpinned evidence', sorted(unbound))
@@ -51,12 +55,16 @@ for name, view in [('generated',coverage), ('registry',registry)]:
                and w.get('comparison_mode')!='extent-mismatch']
     ends = {w['start']:w['end'] for w in windows}
     starts = sorted(ends)
-    assert len(ends)==len(windows)
-    assert all(ends[a]<=b for a,b in zip(starts,starts[1:]))
+    if not (len(ends)==len(windows)):
+        raise AssertionError()
+    if not (all(ends[a]<=b for a,b in zip(starts,starts[1:]))):
+        raise AssertionError()
     for w in windows:
         s,e = w['start'],w['end']
-        assert s<e and w.get('bytes',e-s)==e-s
-        assert sha256(data[s-0x1000:e-0x1000]).hexdigest()==w['target_body_sha256'], w['id']
+        if not (s<e and w.get('bytes',e-s)==e-s):
+            raise AssertionError()
+        if not (sha256(data[s-0x1000:e-0x1000]).hexdigest()==w['target_body_sha256']):
+            raise AssertionError(w['id'])
     print(name, 'target bodies verified', len(windows))
     views.append({(w['id'],w['start'],w['end']) for w in windows})
     for label, intervals in [('inventory',sorted(rows)),('FDE',[(None,s,e) for s,e in fde.items()])]:
@@ -68,5 +76,6 @@ for name, view in [('generated',coverage), ('registry',registry)]:
                 kind='other_overlap'
             counts[kind]+=1
         print(label,dict(sorted(counts.items())))
-        assert not counts['prefix'] and not counts['overrun']
+        if not (not counts['prefix'] and not counts['overrun']):
+            raise AssertionError()
 print('generated only',len(views[0]-views[1]),'registry only',len(views[1]-views[0]))
