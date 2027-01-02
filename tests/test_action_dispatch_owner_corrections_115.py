@@ -14,7 +14,7 @@ spec.loader.exec_module(corrections)
 class ActionDispatchOwnerCorrections(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.records = json.loads((PACKET / "records.json").read_text())
+        cls.records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.found = corrections.derive()
 
     def test_records_match_the_target(self):
