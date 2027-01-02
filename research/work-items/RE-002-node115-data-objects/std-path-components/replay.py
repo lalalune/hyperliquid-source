@@ -45,7 +45,7 @@ def resolve(image, va, off):
 def build(tmp):
     std, blocks, _, _, info = h["compile_std"](tmp)
     del info["relocations"]
-    [core] = tmp.glob("glue.core-*.rcgu.o")
+    [core] = sorted(tmp.glob("glue.core-*.rcgu.o"))
     info.update(core=shared["sha"](core.read_bytes()), functions=[], links=[])
     layout = {}
     calls = []
