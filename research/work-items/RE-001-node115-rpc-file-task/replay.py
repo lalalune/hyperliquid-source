@@ -8,6 +8,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 BASE = Path('research/work-items/RE-001-node115-heartbeat-config')
 sys.path.insert(0, str(BASE))
@@ -64,11 +71,11 @@ def run(root):
         methods = tuple(img.relative[p+8*i] for i in range(7))
         offsets = struct.unpack('<QQQ', read(img,p+56,24))
         assert all(x in ends for x in methods) and offsets[1:] == (32,48)
-        assert all(p+8*i not in img.relative for i in range(7,10))
+        assert _strict_all(p+8*i not in img.relative for i in range(7,10))
         tables[p] = (methods,offsets)
     assert len(tables) == 37 and len(set(tables.values())) == 2
     assert [p for p,(v,o) in tables.items() if v[0]==POLL or o[0]==96] == [TASK]
-    assert all(v[0]==0x5a93140 and o[0]==88 for p,(v,o) in tables.items() if p!=TASK)
+    assert _strict_all(v[0]==0x5a93140 and o[0]==88 for p,(v,o) in tables.items() if p!=TASK)
     assert set(tables[TASK][0]) & set(tables[TASK-80][0]) == {SCHEDULE}
     assert TASK+8 not in tables
     xrefs = defaultdict(list)
