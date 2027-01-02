@@ -2,6 +2,16 @@ import bisect, hashlib, json, struct, sys
 from pathlib import Path
 import numpy as np
 import capstone
+
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -44,7 +54,7 @@ def load_windows():
     rows = []
     paths = sorted((ROOT / 'research/byte-windows').glob('*.json')) + [ROOT / 'research/byte-windows.json']
     for p in paths:
-        d = json.loads(p.read_text())
+        d = json.loads(p.read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
         for w in (d if isinstance(d, list) else d.get('windows', [])):
             if w.get('target') == 'node115':
                 rows.append((w['start'], w['end'], w.get('component'), w['id']))
@@ -102,7 +112,7 @@ def profile(f):
     return dict(sorted(seen.items()))
 def snapshot_callers():
     # Sites whose callers observations.json lists because their function was unregistered when it was written.
-    old = json.loads((HERE / 'observations.json').read_text())
+    old = json.loads((HERE / 'observations.json').read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
     return {r['site'] for f in old['functions'] for r in f['referrers'] if r.get('callers_of_fde') is not None}
 SNAPSHOT = snapshot_callers() if '--check' in sys.argv else None
 def lists_callers(va, f):
@@ -185,7 +195,7 @@ def static(o):
         return [static(v) for v in o]
     return o
 if '--check' in sys.argv:
-    old = json.loads(out.read_text())
+    old = json.loads(out.read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
     assert static(old) == static(obs), 'observations.json differs outside registry fields'
     print('check: observations.json reproduces (binary-derived fields)')
     if old != obs:
