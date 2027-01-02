@@ -29,6 +29,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+def _strict_object_pairs_273_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
 BINARY = ROOT / "work" / "hl-node-115.bin"
@@ -66,7 +75,7 @@ def check_digest():
     actual = hashlib.sha256(BINARY.read_bytes()).hexdigest()
     if actual != DIGEST:
         fail("digest mismatch: %s" % actual)
-    provenance = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
+    provenance = json.loads((ROOT / "provenance" / "artifacts.json").read_text(), object_pairs_hook=_strict_object_pairs_273_0240)
     entries = [f for f in provenance["files"]
                if f["path"] == "artifacts/node/115/hl-node"]
     if not entries or entries[0]["sha256"] != DIGEST:
@@ -246,7 +255,7 @@ def check_census():
 
 
 def check_records():
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_273_0240)
     if records["task"] != "RE-001":
         fail("records task mismatch")
     if records["artifact_sha256"] != DIGEST:
