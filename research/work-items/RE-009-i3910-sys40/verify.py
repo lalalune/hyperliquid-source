@@ -250,7 +250,7 @@ def propose(path, old, result, files):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument('--export', type=Path, help='write replayed outputs to a scratch directory')
     ap.add_argument('--propose', type=Path, help='emit private sidecar, never an inventory edit')
     args = ap.parse_args()
