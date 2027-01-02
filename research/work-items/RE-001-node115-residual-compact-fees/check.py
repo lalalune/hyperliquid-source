@@ -34,17 +34,26 @@ BINDINGS = {
 
 def callers(img, fs, read):
     for parent, site, child in EDGES:
-        assert fs.range_of(parent)['start'] == parent
-        assert target.callers(img, fs, child) == [parent]
-        assert (site, child) in rows['calls'](img, fs, parent)
+        if not (fs.range_of(parent)['start'] == parent):
+            raise AssertionError()
+        if not (target.callers(img, fs, child) == [parent]):
+            raise AssertionError()
+        if not ((site, child) in rows['calls'](img, fs, parent)):
+            raise AssertionError()
     for pc, va, key in [(0x3c2e4c8, 0x7b9f33, b'ftr'), (0x3c1d076, 0x7b9caf, b'user_states'),
                         (0x3c1d0a4, 0x7b9cba, b'referrer_states')]:
-        assert read(pc, 7) == b'\x48\x8d\x35'+struct.pack('<i', va-pc-7)
-        assert read(pc+10, 5) == b'\xba'+struct.pack('<I', len(key))
-        assert read(va, len(key)) == key
-    assert read(0x3c2e4e6, 7) == bytes.fromhex('488dbbd8070000')
-    assert read(0x3c1d06f, 7) == bytes.fromhex('488d8bb0000000')
-    assert read(0x3c1d09d, 7) == bytes.fromhex('488d8bf8000000')
+        if not (read(pc, 7) == b'\x48\x8d\x35'+struct.pack('<i', va-pc-7)):
+            raise AssertionError()
+        if not (read(pc+10, 5) == b'\xba'+struct.pack('<I', len(key))):
+            raise AssertionError()
+        if not (read(va, len(key)) == key):
+            raise AssertionError()
+    if not (read(0x3c2e4e6, 7) == bytes.fromhex('488dbbd8070000')):
+        raise AssertionError()
+    if not (read(0x3c1d06f, 7) == bytes.fromhex('488d8bb0000000')):
+        raise AssertionError()
+    if not (read(0x3c1d09d, 7) == bytes.fromhex('488d8bf8000000')):
+        raise AssertionError()
 
 
 def rebind(fields, i, tools, fs):
@@ -59,16 +68,22 @@ def rebind(fields, i, tools, fs):
         f['symbol_va'] = va
         if f['kind'] == 4:
             frame = fs.range_of(va)
-            assert frame['start'] == va
+            if not (frame['start'] == va):
+                raise AssertionError()
             f['target_callee_size'] = frame['end']-va
         elif 'line_col_hex' in f:
-            assert dyn[va] == (8, 0, 0x449ad3)
-            assert read(va, 16) == struct.pack('<QQ', 0, 59)
-            assert read(va+16, 8).hex() == f['line_col_hex']
-            assert read(0x449ad3, 59).endswith(pretty.SER_RS)
+            if not (dyn[va] == (8, 0, 0x449ad3)):
+                raise AssertionError()
+            if not (read(va, 16) == struct.pack('<QQ', 0, 59)):
+                raise AssertionError()
+            if not (read(va+16, 8).hex() == f['line_col_hex']):
+                raise AssertionError()
+            if not (read(0x449ad3, 59).endswith(pretty.SER_RS)):
+                raise AssertionError()
         else:
             key = bytes.fromhex(f['data_hex'])
-            assert read(va, len(key)) == key
+            if not (read(va, len(key)) == key):
+                raise AssertionError()
     return bound
 
 
@@ -78,15 +93,23 @@ def unwind(frame, obj, cie, lsda, tools):
     linked = read(fde, 4+int.from_bytes(read(fde, 4), 'little'))
     cv = fde+4-struct.unpack_from('<I', linked, 4)[0]
     lv = fde+17+struct.unpack_from('<i', linked, 17)[0]
-    assert fde+8+struct.unpack_from('<i', linked, 8)[0] == frame['start']
-    assert obj[12:17] == linked[12:17] == struct.pack('<IB', frame['end']-frame['start'], 4)
-    assert obj[21:len(linked)] == linked[21:]
-    assert obj[len(linked):] == bytes({0x3c1f380: 0, 0x3c1ca20: 4}[frame['start']])
+    if not (fde+8+struct.unpack_from('<i', linked, 8)[0] == frame['start']):
+        raise AssertionError()
+    if not (obj[12:17] == linked[12:17] == struct.pack('<IB', frame['end']-frame['start'], 4)):
+        raise AssertionError()
+    if not (obj[21:len(linked)] == linked[21:]):
+        raise AssertionError()
+    if not (obj[len(linked):] == bytes({0x3c1f380: 0, 0x3c1ca20: 4}[frame['start']])):
+        raise AssertionError()
     lc = read(cv, len(cie))
-    assert cie[:19] == lc[:19] and cie[23:] == lc[23:]
-    assert cv+19+struct.unpack_from('<i', lc, 19)[0] == 0x64efa28
-    assert dyn[0x64efa28] == (8, 0, 0x5cad7b0)
-    assert read(lv, len(lsda)) == lsda
+    if not (cie[:19] == lc[:19] and cie[23:] == lc[23:]):
+        raise AssertionError()
+    if not (cv+19+struct.unpack_from('<i', lc, 19)[0] == 0x64efa28):
+        raise AssertionError()
+    if not (dyn[0x64efa28] == (8, 0, 0x5cad7b0)):
+        raise AssertionError()
+    if not (read(lv, len(lsda)) == lsda):
+        raise AssertionError()
     return dict(fde=linked.hex(), object_fde=obj.hex(), cie_va=cv, cie=lc.hex(),
                 object_cie=cie.hex(), lsda_va=lv, lsda=lsda.hex())
 
@@ -111,25 +134,33 @@ def check():
     for i, (va, ty, size) in enumerate(CASES):
         frame = fs.range_of(va)
         line, = [s.split('\t') for s in ledger.read_text().splitlines() if s.startswith(hex(va)+'\t')]
-        assert not line[-1] and frame['start'] == va and frame['end'] == va+size == int(line[1], 16)
+        if not (not line[-1] and frame['start'] == va and frame['end'] == va+size == int(line[1], 16)):
+            raise AssertionError()
         a = rows['extract']('a', ty)
-        assert a == rows['extract']('b', ty)
+        if not (a == rows['extract']('b', ty)):
+            raise AssertionError()
         sym, body, fields, obj, cie, lsda = a
-        assert len(body) == size
+        if not (len(body) == size):
+            raise AssertionError()
         raw = img.read(va, size)
         rels = rebind(fields, i, tools, fs)
         direct = rows['calls'](img, fs, va)
-        assert direct == [(va+f['offset']-1, f['symbol_va']) for f in rels if f['kind'] == 4]
+        if not (direct == [(va+f['offset']-1, f['symbol_va']) for f in rels if f['kind'] == 4]):
+            raise AssertionError()
         masks = [{k: f[k] for k in ('offset', 'width', 'kind', 'addend', 'label')} for f in rels]
         result = pretty.compare(body, raw, masks)
         expected = placed(va, body, rels)
-        assert result['relocation_qualified'] and expected == raw
-        assert placed(va, body, rows['bind'](fields, i, tools, fs)) != raw
-        assert placed(va+1, body, rels) != raw and expected != raw[:-1]
+        if not (result['relocation_qualified'] and expected == raw):
+            raise AssertionError()
+        if not (placed(va, body, rows['bind'](fields, i, tools, fs)) != raw):
+            raise AssertionError()
+        if not (placed(va+1, body, rels) != raw and expected != raw[:-1]):
+            raise AssertionError()
         for j in range(size):
             bad = bytearray(raw)
             bad[j] ^= 1
-            assert bad != expected
+            if not (bad != expected):
+                raise AssertionError()
         # Same instructions and operand positions, incorrect data at one key.
         wrong = [dict(f) for f in fields]
         key = next(f for f in wrong if f['data_hex'] == (b'F' if i else b'n_per_bucket').hex())
@@ -138,7 +169,8 @@ def check():
         try:
             rebind(wrong, i, tools, fs)
         except KeyError as exc:
-            assert exc.args == (bad_key,)
+            if not (exc.args == (bad_key,)):
+                raise AssertionError()
         else:
             raise AssertionError('wrong key accepted')
         frames = unwind(frame, obj, cie, lsda, tools)
@@ -146,7 +178,8 @@ def check():
                       source_body_sha256=pretty.sha(body), target_body_sha256=pretty.sha(raw),
                       relocations=rels, direct=direct, unwind=frames, result=result)
         support = rows['supporting']('a', ty, [record], fs, tools)
-        assert support == rows['supporting']('b', ty, [record], fs, tools)
+        if not (support == rows['supporting']('b', ty, [record], fs, tools)):
+            raise AssertionError()
         record['support'] = support
         records.append(record)
         blob += body
@@ -166,7 +199,8 @@ def register(doc, files):
         key = f'node115-residual-compact-fees-{va:x}'
         for w in existing:
             if w['target'] == 'node115' and va < w['end'] and va+size > w['start']:
-                assert w['id'] == key
+                if not (w['id'] == key):
+                    raise AssertionError()
         windows.append(dict(id=key, component='fees', target='node115', start=va, end=va+size,
                             label=f'FeeTrackerCompact ftr {name}_states pretty JSON row ({va:#x})',
                             source_kind='Rust 1.95.0 ThinLTO RE-004 fee row Serialize rebuild',
@@ -182,11 +216,13 @@ def register(doc, files):
 
 
 if __name__ == '__main__':
-    assert __debug__ and sys.argv[1:] in ([], ['--register'])
+    if not (__debug__ and sys.argv[1:] in ([], ['--register'])):
+        raise AssertionError()
     doc, blob = check()
     files = {HERE/'comparison.json': (json.dumps(doc, indent=2)+'\n').encode(), HERE/'bodies.bin': blob}
     if sys.argv[1:]:
         register(doc, files)
     else:
         for p, data in files.items():
-            assert p.read_bytes() == data
+            if not (p.read_bytes() == data):
+                raise AssertionError()
