@@ -113,7 +113,7 @@ def census(node, objs):
             if got and got['relocation_qualified']:
                 fits.append((name, code, rel, lsda))
         need(fits, w['role'] + ' has no equal function')
-        need(len({(c, json.dumps(fields(r))) for _, c, r, _ in fits}) == 1, w['role'] + ' is ambiguous')
+        need(len({(c, json.dumps(fields(r)), lsda) for _, c, r, lsda in fits}) == 1, w['role'] + ' is ambiguous')
         name, code, rel, lsda = fits[0]
         need(bool(lsda) == bool(frame['lsda']), w['role'] + ' exception table presence')
         need(not lsda or lsda == node.read(frame['lsda'], len(lsda)), w['role'] + ' exception table')
