@@ -76,7 +76,7 @@ def check_manifest():
             continue
         digest, name = line.split("  ", 1)
         listed[name] = digest
-    actual = {p.name for p in PACKET.iterdir()
+    actual = {p.name for p in sorted(PACKET.iterdir())
               if p.is_file() and p.name != "MANIFEST.sha256"}
     if set(listed) != actual:
         fail("MANIFEST file set mismatch: %s vs %s"
