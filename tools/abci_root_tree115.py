@@ -1691,7 +1691,7 @@ def read_packet(directory):
     _path(directory, 'packet directory')
     if not directory.is_dir():
         raise ValueError('packet directory does not exist')
-    names = sorted(p.name for p in directory.iterdir())
+    names = sorted(p.name for p in sorted(directory.iterdir()))
     if any(not (directory / name).is_file() for name in names) \
             or set(names) not in (set(_PACKET_FILES),
                                   set(_PACKET_FILES) | {'README.md',
