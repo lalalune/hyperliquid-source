@@ -43,7 +43,7 @@ symbols = {}
 definitions = {}
 fix = defaultdict(list)
 root = Path(sys.argv[1])
-paths = sorted(p for tag in ("axum-", "bytes-") for p in root.glob(f"test.{tag}*.o"))
+paths = sorted(p for tag in ("axum-", "bytes-") for p in sorted(root.glob(f"test.{tag}*.o")))
 for unit, path in enumerate(paths):
     data = path.read_bytes()
     print("object", unit, sha256(data).hexdigest())
