@@ -26,7 +26,7 @@ class FeesDataCensusTest(unittest.TestCase):
 
     def test_changed_results_are_rejected(self):
         check = load_check()
-        good = json.loads((HERE / "results.json").read_text())
+        good = json.loads((HERE / "results.json").read_text(encoding='utf-8'))
         node = check.base.Node(check.base.NODE)
         check.validate(good, node)
         bad = copy.deepcopy(good)
