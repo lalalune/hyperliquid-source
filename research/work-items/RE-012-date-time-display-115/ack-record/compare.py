@@ -35,7 +35,7 @@ with TemporaryDirectory(dir="work") as tmp:
             break
         check_output(cmd)
         deps.extend(["--extern",f"{name}={root}/lib{name}.rlib"])
-    serde, = libs.glob("libserde-*.rlib")
+    serde, = sorted(libs.glob("libserde-*.rlib"))
     deps.extend(["--extern",f"serde={serde}"])
     cmd = [*flags, "-L", root, *deps, "--extern", f"chrono={root}/release/libchrono.rlib",
            Path(__file__).with_name("check.rs"), "-Cllvm-args=-inline-threshold=35",
