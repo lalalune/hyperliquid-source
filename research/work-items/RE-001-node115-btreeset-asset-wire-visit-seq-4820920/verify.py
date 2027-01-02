@@ -203,6 +203,7 @@ def compare_bytes(cbody: bytes, rels: list[dict], tbody: bytes) -> dict:
     assert len(cbody) == len(tbody) == TARGET_SIZE
     mask = set()
     for r in rels:
+        assert isinstance(r["offset"], int) and not isinstance(r["offset"], bool) and 0 <= r["offset"] and r["offset"] + 4 <= TARGET_SIZE, "relocation mask outside body"
         mask.update(range(r["offset"], r["offset"] + 4))
     diffs = [i for i in range(TARGET_SIZE) if i not in mask and cbody[i] != tbody[i]]
     raw_eq = sum(a == b for a, b in zip(cbody, tbody))
