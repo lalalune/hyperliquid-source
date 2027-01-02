@@ -76,7 +76,7 @@ def build(s):
         root = Path(tmp)
         (root / "probe.rs").write_text(s)
         subprocess.run(FLAGS, cwd=root, check=True)
-        for path in root.glob("lib.p.*.rcgu.o"):
+        for path in sorted(root.glob("lib.p.*.rcgu.o")):
             obj = ELFFile(io.BytesIO(path.read_bytes()))
             syms = obj.get_section_by_name(".symtab")
             for sym in syms.iter_symbols():
