@@ -349,7 +349,7 @@ def run():
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     ap.add_argument("--record", action="store_true")
     args = ap.parse_args()
     records, blob, data_blob, constants_blob = run()
