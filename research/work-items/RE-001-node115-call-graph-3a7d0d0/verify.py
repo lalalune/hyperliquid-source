@@ -419,7 +419,7 @@ def verify_manifest():
         if not separator or len(digest) != 64 or name in listed:
             raise AssertionError(f"malformed or duplicate manifest entry: {line!r}")
         listed[name] = digest
-    present = sorted(path.name for path in PACKET.iterdir() if path.is_file() and path.name != "MANIFEST.sha256")
+    present = sorted(path.name for path in sorted(PACKET.iterdir()) if path.is_file() and path.name != "MANIFEST.sha256")
     if sorted(listed) != present:
         raise AssertionError(f"manifest file set differs: {sorted(listed)} != {present}")
     for name, digest in listed.items():
@@ -430,7 +430,7 @@ def verify_manifest():
 def write_packet(files):
     for name, content in files.items():
         (PACKET / name).write_text(content, encoding="utf-8")
-    names = sorted(path.name for path in PACKET.iterdir() if path.is_file() and path.name != "MANIFEST.sha256")
+    names = sorted(path.name for path in sorted(PACKET.iterdir()) if path.is_file() and path.name != "MANIFEST.sha256")
     manifest = "".join(f"{sha256_file(PACKET / name)}  {name}\n" for name in names)
     (PACKET / "MANIFEST.sha256").write_text(manifest, encoding="utf-8")
 
