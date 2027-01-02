@@ -83,7 +83,7 @@ def build(tmp):
     for got,want in zip(lines,samples):
         assert got.endswith(" "+want) and not got.endswith(" "+want[:-1]+"!")
     run("ar","x","release/libbuffer3922.rlib",cwd=tmp)
-    obj,=(o for o in tmp.glob("*.o") if "14buffered_error" in run("nm","--defined-only",o))
+    obj,=(o for o in sorted(tmp.glob("*.o")) if "14buffered_error" in run("nm","--defined-only",o))
     off,size,_,sym=next(r.split() for r in run("nm","-S",obj).splitlines() if "14buffered_error" in r)
     run("objcopy","--dump-section",f".text.{sym}={tmp/'part'}",obj,tmp/"copy")
     raw=(tmp/"part").read_bytes()
