@@ -54,6 +54,9 @@ HEX = ('cfa', 'cie', 'lsda')  # byte fields; 'personality' is a symbol name, 'ty
 
 
 def enc(frame):
+    for f in HEX:
+        if frame[f] is not None and not isinstance(frame[f], bytes):
+            raise ValueError(f'{f} must be bytes')
     return {f: (frame[f].hex() if isinstance(frame[f], bytes) else frame[f]) for f in unwind.FIELDS}
 
 
