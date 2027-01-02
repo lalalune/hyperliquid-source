@@ -36,7 +36,7 @@ assert "R_X86_64_GLOB_DAT" in imp and "memcpy@GLIBC_2.14" in imp
 
 def methods(n):
     deps = Path(f"work/i3908/joint/build{n}/x86_64-unknown-linux-gnu/release/deps")
-    obj, = [p for p in deps.glob("hl_i3908_b9_bin-*hl_i3908_b9_l1*.o")
+    obj, = [p for p in sorted(deps.glob("hl_i3908_b9_bin-*hl_i3908_b9_l1*.o"))
             if b".rela.text._ZN14hl_i3908_b9_l19perp_meta5tiers17" in p.read_bytes()]
     data = obj.read_bytes()
     print("build", n, elf.sha(data))
