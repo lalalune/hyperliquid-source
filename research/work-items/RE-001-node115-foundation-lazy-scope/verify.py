@@ -28,6 +28,7 @@ def cleanup(im,secs,fde,b,name,lsda):
             len(data)==52 and read(im,lsda,52)==data,'LSDA')
     regions = [[e['start']-pc,e['end']-pc,e['landing'] and e['landing']-pc,e['action']]
                for e in parse_lsda(im.blob,secs,fde)]
+    require(all(v is None or v>=0 for r in regions for v in r[:3]),'region offsets')
     require(regions==[[63,88,443,0],[123,140,497,0],[158,366,462,0],
                       [395,403,497,0],[403,500,None,0],[500,510,531,1],
                       [510,537,None,0]],'release regions')
