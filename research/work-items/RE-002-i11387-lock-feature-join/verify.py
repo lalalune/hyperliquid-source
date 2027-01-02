@@ -37,7 +37,7 @@ def neighbours(man):
     """How often does a release lack something that its two neighbours share? (all cached triples, each shared feature)"""
     by = collections.defaultdict(set)
     for k in man:
-        m = re.fullmatch(r'(.+?)-(\d+\.\d+[^~]*)', k)
+        m = re.fullmatch(r'(.+)-(\d+\.\d+[^~]*)', k)
         if m and '-' not in m[2].split('+')[0]:
             by[m[1]].add((bounds.parse(m[2]), m[2]))
 
