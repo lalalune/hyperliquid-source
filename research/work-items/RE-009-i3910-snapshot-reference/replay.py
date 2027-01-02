@@ -453,7 +453,7 @@ def run(write=False, full=True):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument("--write", action="store_true")
     p.add_argument("--subset", action="store_true", help="skip the two 97-row audits")
     args = p.parse_args()
