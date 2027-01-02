@@ -49,7 +49,7 @@ def sha(data):
 
 def plain(symbol):
     """A symbol without its crate-dependent hash and ThinLTO suffix."""
-    return re.sub(r'17h[0-9a-f]{16}E', '', re.sub(r'\.llvm\.\d+', '', symbol))
+    return re.sub(r'17h[0-9a-f]{16}E', '', re.sub(r'\.llvm\.\d+$', '', symbol))
 
 
 def source_file(path):
