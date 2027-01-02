@@ -10,11 +10,13 @@ text = p.read_text()
 s = Path("research/work-items/RE-008-node115-vendored-p02-decoders/harness/l/src/rows.rs").read_text()
 order = s[s.index("/// The order"):s.index("any_order!(")] + "any_order!(votes::VoteGlobalAction);\n"
 mark = "    use_it::<ValueState<Validator, Address, ()>>(b);"
-assert text.count(mark) == 1
+if not (text.count(mark) == 1):
+    raise AssertionError()
 text = text.replace(mark, mark + """
     use_it::<VoteTrackerInner<HardQuorum, Hash32, votes::VoteGlobalAction, Validator, Address, ()>>(b);""")
 entry = "pub fn exercise_all(b: &[u8]) {"
-assert text.count(entry) == 1
+if not (text.count(entry) == 1):
+    raise AssertionError()
 if "--control" not in sys.argv:
     text = text.replace(entry, entry + """
     type Iter = std::collections::btree_map::IntoIter<votes::VoteGlobalAction, ValueState<Validator, Address, ()>>;
