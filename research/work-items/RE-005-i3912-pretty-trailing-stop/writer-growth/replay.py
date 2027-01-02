@@ -23,7 +23,7 @@ edges = [[2, 1, 2], [5, 6, 7, 8], [3, 4], [None, None, 9], [10]]
 def obj_section(folder, index):
     pattern = "tagged_arm_rmp." + ("tagged_arm_rmp.*" if index < 2 else "alloc-*") + ".rcgu.o"
     found = []
-    for path in folder.glob(pattern):
+    for path in sorted(folder.glob(pattern)):
         with path.open("rb") as stream:
             elf = ELFFile(stream)
             for sec in elf.iter_sections():
