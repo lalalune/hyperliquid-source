@@ -41,7 +41,7 @@ def main():
             assert s.count(a) == 1, (name, a)
             s = s.replace(a, b)
         open(os.path.join(ws, "base/src/fu.rs"), "w").write(s)
-        for o in glob.glob(os.path.join(out, "release/deps/*.o")):
+        for o in sorted(glob.glob(os.path.join(out, "release/deps/*.o"))):
             os.remove(o)
         deps = subprocess.run(["bash", os.path.join(HERE, "build.sh"), out], check=True, text=True,
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
