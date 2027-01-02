@@ -63,8 +63,8 @@ def object_operands(blob, symbol):
 
 
 def compare_build(deps, image):
-    obj, = deps.glob("node115_base-*.o")
-    chrono, = deps.glob("libchrono-*.rlib")
+    obj, = sorted(deps.glob("node115_base-*.o"))
+    chrono, = sorted(deps.glob("libchrono-*.rlib"))
     obj = obj.read_bytes()
     functions = list(object_functions(obj))
     chrono_functions = {
