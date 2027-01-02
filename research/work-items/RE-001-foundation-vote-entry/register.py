@@ -14,15 +14,18 @@ index = Path("research/byte-windows.json")
 shard = Path("research/byte-windows/fp-foundation.json")
 register(ROOT / PACKET)
 registry = json.loads(index.read_text())
-assert str(shard) in registry["shards"]
+if not (str(shard) in registry["shards"]):
+    raise AssertionError()
 rows = [w for w in registry["windows"] if w["id"].startswith(WINDOW_PREFIX)]
-assert len(rows) == 1
+if not (len(rows) == 1):
+    raise AssertionError()
 with tempfile.TemporaryDirectory(dir="work") as scratch:
     scratch = Path(scratch)
     (scratch / shard.parent).mkdir(parents=True)
     subset = dict(schema_version=1, windows=rows)
     (scratch / index).write_text(json.dumps(subset))
-    assert shard_registry(scratch)["shards"] == [str(shard)]
+    if not (shard_registry(scratch)["shards"] == [str(shard)]):
+        raise AssertionError()
     # Preserve dependency-tagged rows that predate the current grouping rules.
     current = json.loads(shard.read_text())
     current["windows"].extend(json.loads((scratch / shard).read_text())["windows"])
