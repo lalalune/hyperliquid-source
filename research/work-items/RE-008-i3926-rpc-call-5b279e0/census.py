@@ -35,7 +35,7 @@ g['EDGES'].update({
 
 
 def functions(path, unit):
-    file, = path.glob(f'main.main.*-cgu.{unit}.rcgu.o')
+    file, = sorted(path.glob(f'main.main.*-cgu.{unit}.rcgu.o'))
     obj = uw.Object(file.read_bytes())
     return {name: (obj, sec, n) for names, sec, pos, n in obj.functions() if pos == 0
             for name in names}
