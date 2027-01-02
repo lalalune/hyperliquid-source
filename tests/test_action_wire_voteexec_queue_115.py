@@ -17,7 +17,7 @@ class VoteQueueTests(unittest.TestCase):
     def setUpClass(cls):
         cls.image = proof.dispatch.Target(proof.dispatch.NODE.read_bytes())
         cls.objects = {k: (HERE / k).read_bytes() for k in proof.OBJECTS}
-        cls.saved = json.loads((HERE / "records.json").read_text())
+        cls.saved = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
 
     @classmethod
     def tearDownClass(cls):
@@ -39,7 +39,7 @@ class VoteQueueTests(unittest.TestCase):
         self.assertFalse(record["controls"][1]["comparison"]["relocation_qualified"])
         for item in record["controls"][2:]:
             self.assertTrue(item["comparison"]["relocation_qualified"])
-        negative = json.loads((HERE / "negative.json").read_text())
+        negative = json.loads((HERE / "negative.json").read_text(encoding='utf-8'))
         self.assertEqual([d["size"] for d in negative], [464, 478])
 
     def test_mutate_each_target_byte_and_omit_each_relocation(self):
