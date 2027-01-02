@@ -38,10 +38,10 @@ def main(out):
     (work / DB).mkdir(parents=True)
     for name in ("artifacts", "tools", "research"):
         (work / name).symlink_to(BASE / name, target_is_directory=True)
-    for src in (BASE / "src").iterdir():
+    for src in sorted((BASE / "src").iterdir()):
         if src != BASE / DB:
             (work / "src" / src.name).symlink_to(src)
-    for src in (BASE / DB).iterdir():
+    for src in sorted((BASE / DB).iterdir()):
         dest = work / DB / src.name
         if src.name in ("src", "rocksdb-checkpoint"):
             shutil.copytree(src, dest, ignore=shutil.ignore_patterns("target", "work"))
