@@ -208,7 +208,7 @@ def callees(rows, own, live):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument('--write', action='store_true')
     g.add_argument('--check', action='store_true')
