@@ -252,6 +252,7 @@ def build(data):
 
 def replace_byte(data, offset, value):
     """Keep edits local and pass an immutable ELF snapshot to the readers."""
+    require(0 <= offset < len(data), 'replace offset')
     changed = bytearray(data)
     changed[offset] = value
     return bytes(changed)
