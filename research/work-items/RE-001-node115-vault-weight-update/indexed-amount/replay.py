@@ -16,7 +16,8 @@ with tempfile.TemporaryFile(mode="w+") as prior:
     print("extra-total", prior.read().splitlines()[-2:])
 base = probes["base"]
 loop = 0x3beb980
-assert base["rel"][v.SLOT_BASE][:2] == (8, loop)
+if not (base["rel"][v.SLOT_BASE][:2] == (8, loop)):
+    raise AssertionError()
 for start in [v.FEE, loop, v.HASHER, v.SIPWRITE]:
     span = probes["image"].exact_fde(start)
     base["window"](*span, *span)
@@ -64,7 +65,8 @@ h.machine.memory.put_bytes(v.KEYBUF, bytes(i*13 for i in range(20)))
 for (k, l), want in zip(v.HASH_WORDS.values(), (0xcd1540e9780c6b65, 0x51e1193b4da2a90d), strict=True):
     result = h.machine.run(v.HASHER, {v.RDI: k, v.RSI: l, v.RDX: v.KEYBUF})
     print("hash", hex(k), hex(l), hex(result))
-    assert result == want
+    if not (result == want):
+        raise AssertionError()
 inputs, expected = [], []
 top, hi, scale = 2**64-1, 2**63-1, 10**14
 counts = Counter()
@@ -84,11 +86,14 @@ for seed in range(64):
                        v.Store("tree"), 0, 0, 0, (n, 0), (k, 0))
             h.machine.seen.clear()
             outcome, log = h.run(c)
-            assert outcome[0] == "ret"
-            assert [e for e in log if e[0] != "overflow"] == [
-                ("init", v.FLAG1), ("init", v.FLAG2), ("once",)]
+            if not (outcome[0] == "ret"):
+                raise AssertionError()
+            if not ([e for e in log if e[0] != "overflow"] == [
+                ("init", v.FLAG1), ("init", v.FLAG2), ("once",)]):
+                raise AssertionError()
             seen = h.machine.seen
-            assert loop in seen and (v.PROBE1 in seen) == (n > 1) and (v.PROBE2 in seen) == (k > 1)
+            if not (loop in seen and (v.PROBE1 in seen) == (n > 1) and (v.PROBE2 in seen) == (k > 1)):
+                raise AssertionError()
             events = "-" + "".join({v.LOC_SUM:"U", v.LOC_TOTAL:"S"}[e[1]]
                                    for e in log if e[0] == "overflow")
             inputs.append(" ".join(map(str, [*key, start, held, x, y, mode, *h.fields]))+"\n")
