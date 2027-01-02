@@ -26,7 +26,8 @@ def main():
         shutil.copytree(HERE / "harness", Path(tmp) / "harness")
         main_rs = Path(tmp) / "harness/src/main.rs"
         lines = main_rs.read_text().split(chr(10))
-        assert lines.count(CALL) == 1
+        if not (lines.count(CALL) == 1):
+            raise AssertionError()
         lines[lines.index(CALL)] = ""
         main_rs.write_text(chr(10).join(lines))
         V.HERE = Path(tmp)
@@ -42,7 +43,8 @@ def main():
         n = len(res["non_relocation_difference_offsets"])
         print(" ", sym[-40:], "relocation_qualified", res["relocation_qualified"], "non-relocation differing bytes", n)
         best = n if best is None else min(best, n)
-    assert best and best > 0, "control unexpectedly matches"
+    if not (best and best > 0):
+        raise AssertionError("control unexpectedly matches")
     print("CONTROL: without the second from user no 701-B instance matches 0x2236530 (min", best, "differing bytes)")
 
 
