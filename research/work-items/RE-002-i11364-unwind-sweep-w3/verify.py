@@ -72,8 +72,11 @@ def component_equal():
 
 
 def tally(target, rows):
-    out = defaultdict(Counter)
+    out, seen = defaultdict(Counter), set()
     for r in rows:
+        if r['start'] in seen:
+            raise ValueError(f"duplicate window row {r['start']}")
+        seen.add(r['start'])
         fde, lsda = compare.record_bytes(target, int(r['start'], 16))
         out[f"{'open' if r['prior'] == '-' else 'improved'}.{r['result']}"].update(
             windows=1, fde_bytes=fde, lsda_bytes=lsda, under_8_literal_bytes=int(int(r['literal']) < compare.WEAK))
