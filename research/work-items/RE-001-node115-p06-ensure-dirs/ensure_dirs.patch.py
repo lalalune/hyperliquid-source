@@ -4,5 +4,6 @@ p = sys.argv[1]
 s = open(p).read()
 old = "    let dir = parent_dir(path).unwrap_or(path);\n"
 new = "    let parent = parent_dir(path);\n    let dir = parent.unwrap_or(path);\n"
-assert s.count(old) == 1, "ensure_dirs form not found"
+if not (s.count(old) == 1):
+    raise AssertionError("ensure_dirs form not found")
 open(p, "w").write(s.replace(old, new))
