@@ -22,7 +22,7 @@ def sections(data):
     require(data[:7] == b'\x7fELF\x02\x01\x01', 'ELF64 little endian required')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     size, count, names = struct.unpack_from('<HHH', data, 58)
-    require(size == 64 and names < count, 'section table shape')
+    require(size == 64 and names < count and shoff + size * count <= len(data), 'section table shape')
     rows = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * size)
             for i in range(count)]
     n = rows[names]
