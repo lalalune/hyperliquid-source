@@ -18,10 +18,10 @@ SPEC.loader.exec_module(verify)
 class EnumVisitBytesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rec = json.loads((PACKET / 'records.json').read_text())
+        cls.rec = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
 
     def test_manifest(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             want, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
 
@@ -44,7 +44,7 @@ class EnumVisitBytesTests(unittest.TestCase):
         self.assertFalse(verify.byte_progress.compare(bytes(ours[:f['size']]), node, f['relocations'])['relocation_qualified'])
 
     def test_registered_once(self):
-        shards = {n: json.loads((ROOT / f'research/byte-windows/fp-{n}.json').read_text())['windows'] for n in ('risk', 'constants')}
+        shards = {n: json.loads((ROOT / f'research/byte-windows/fp-{n}.json').read_text(encoding='utf-8'))['windows'] for n in ('risk', 'constants')}
         owners = [('risk', 'risk'), ('constants', 'evm'), ('constants', 'evm'), ('constants', 'node-runtime')]
         # Resolve later placements before checking the recorded intermediate waves.
         waves = [('RE-007-i3916-risk-relocations-wave2', 20, 1, 312),
