@@ -38,22 +38,29 @@ def objects(label):
         for fn in obj.funcs:
             if label not in ("first", "second") and fn[0] != "submit":
                 continue
-            assert fn[0] not in functions
+            if not (fn[0] not in functions):
+                raise AssertionError()
             functions[fn[0]] = obj, fn
-    assert len(hashes) == (3 if label == "grouped" else 16)
+    if not (len(hashes) == (3 if label == "grouped" else 16)):
+        raise AssertionError()
     return hashes, functions
 
 
 def incoming(t, g):
-    assert g.referrers(START) == set(CALLERS)
-    assert t.rel.get(SLOT+8) != START
+    if not (g.referrers(START) == set(CALLERS)):
+        raise AssertionError()
+    if not (t.rel.get(SLOT+8) != START):
+        raise AssertionError()
     for ptr, dest in GOT.items():
-        assert t.rel[ptr] == dest and dest in t.fde
+        if not (t.rel[ptr] == dest and dest in t.fde):
+            raise AssertionError()
     callers = {}
     for caller, pc in CALLERS.items():
-        assert [site for ptr, op, site in g.sites[caller]
-                if op == "call" and ptr == SLOT] == [pc]
-        assert t.read(pc, 2) == b"\xff\x15" and resolve(t, pc+2) == SLOT
+        if not ([site for ptr, op, site in g.sites[caller]
+                if op == "call" and ptr == SLOT] == [pc]):
+            raise AssertionError()
+        if not (t.read(pc, 2) == b"\xff\x15" and resolve(t, pc+2) == SLOT):
+            raise AssertionError()
         callers[hex(caller)] = [hex(g.end[caller]), hex(pc), t.read(pc, 6).hex()]
     return callers
 
@@ -61,32 +68,44 @@ def incoming(t, g):
 def check(t, functions):
     obj, fn = functions["submit"]
     raw = t.read(START, t.fde[START]-START)
-    assert len(raw) == len(fn[1]) == 499 and fn[4] == 0
-    assert [a for a in t.bylen[499] if t.read(a,499) == raw] == [START]
+    if not (len(raw) == len(fn[1]) == 499 and fn[4] == 0):
+        raise AssertionError()
+    if not ([a for a in t.bylen[499] if t.read(a,499) == raw] == [START]):
+        raise AssertionError()
     refs = names(obj,fn)
-    assert refs[5] != refs[6] == refs[11]
+    if not (refs[5] != refs[6] == refs[11]):
+        raise AssertionError()
     bindings = []
     for (x,k,s,d), name, (offset,kind,b,part) in zip(fn[2], refs, SITES, strict=True):
-        assert (x,k,d) == (offset,kind,-4) and part in name
-        assert resolve(t, START+x) == b and fn[1][x:x+4] == bytes(4)
+        if not ((x,k,d) == (offset,kind,-4) and part in name):
+            raise AssertionError()
+        if not (resolve(t, START+x) == b and fn[1][x:x+4] == bytes(4)):
+            raise AssertionError()
         if k == 2:
             text = b"big" if b == 0x7cab24 else b"small"
-            assert obj.bytes(s["st_shndx"]) == text == t.read(b,len(text))
+            if not (obj.bytes(s["st_shndx"]) == text == t.read(b,len(text))):
+                raise AssertionError()
         bindings.append([x,name,hex(b)])
     accepted = insertion.prior["leaves"]["accepted"]
-    assert accepted(START, fn[1], raw, bindings)
-    assert not accepted(START, fn[1], raw[:-1], bindings)
-    assert not accepted(START, fn[1], t.read(START+1,499), bindings)
+    if not (accepted(START, fn[1], raw, bindings)):
+        raise AssertionError()
+    if not (not accepted(START, fn[1], raw[:-1], bindings)):
+        raise AssertionError()
+    if not (not accepted(START, fn[1], t.read(START+1,499), bindings)):
+        raise AssertionError()
     for i in range(len(raw)):
         bad = bytearray(raw)
         bad[i] ^= 1
-        assert not accepted(START,fn[1],bad,bindings)
+        if not (not accepted(START,fn[1],bad,bindings)):
+            raise AssertionError()
     info = report(t, START, (obj,fn))
-    assert info["result"] == "qualified" and info["raw_equal_bytes"] == 437
+    if not (info["result"] == "qualified" and info["raw_equal_bytes"] == 437):
+        raise AssertionError()
     frame, = [r for r in eh_frame_records(t.raw)[1] if r["start"] == START]
     with open(obj.sections[fn[3]].stream.name,"rb") as f:
         unwind = insertion.prior["leaves"]["unwind"](ELFFile(f), Image(t.raw), frame, fn[0])
-    assert unwind["fde_fixed_equal"]
+    if not (unwind["fde_fixed_equal"]):
+        raise AssertionError()
     info.update(target=raw.hex(), bindings=bindings, unwind=unwind)
     children = {}
     for i in (1,3,5,6,9,10,13):
@@ -94,20 +113,26 @@ def check(t, functions):
         a = SITES[i][2]
         a = GOT.get(a,a)
         r = report(t,a,child)
-        assert (r["result"] == "qualified") == (i in (3,10))
+        if not ((r["result"] == "qualified") == (i in (3,10))):
+            raise AssertionError()
         if i in (3,10):
             r["bindings"] = [[x,name,hex(resolve(t,a+x))]
                              for (x,k,s,d),name in zip(child[1][2],names(*child),strict=True)]
         if i == 10:
-            assert names(*child)[2] == refs[1]
-            assert [resolve(t,a+x) for x,k,s,d in child[1][2]] == [0x64dfb50,0x4551fd0,0x3ef3bd0]
+            if not (names(*child)[2] == refs[1]):
+                raise AssertionError()
+            if not ([resolve(t,a+x) for x,k,s,d in child[1][2]] == [0x64dfb50,0x4551fd0,0x3ef3bd0]):
+                raise AssertionError()
             position = functions[names(*child)[1]]
             wrapper = report(t, 0x4551fd0, position)
-            assert wrapper["length"] == 5 and position[1][1][:1] == b"\xe9"
+            if not (wrapper["length"] == 5 and position[1][1][:1] == b"\xe9"):
+                raise AssertionError()
             search, = names(*position)
-            assert "binary_search_by" in search
+            if not ("binary_search_by" in search):
+                raise AssertionError()
             wrapper["tail_target"] = report(t, 0x4551fd0, functions[search])
-            assert wrapper["tail_target"]["result"] == "qualified"
+            if not (wrapper["tail_target"]["result"] == "qualified"):
+                raise AssertionError()
             children["0x4551fd0"] = wrapper
         children[hex(a)] = r
     return info, children
@@ -116,26 +141,34 @@ def check(t, functions):
 def inventory():
     raw = (PRIOR/"members.tsv").read_bytes()
     prior = json.loads((PRIOR/"inventory.json").read_bytes())
-    assert prior["members_sha256"] == sha(raw) and prior["target_sha256"] == base.SHA
+    if not (prior["members_sha256"] == sha(raw) and prior["target_sha256"] == base.SHA):
+        raise AssertionError()
     header, *rows = csv.reader(raw.decode().splitlines(), delimiter="\t")
-    assert len(rows) == len({r[0] for r in rows}) == 3652
+    if not (len(rows) == len({r[0] for r in rows}) == 3652):
+        raise AssertionError()
     row, = [r for r in rows if r[0] == hex(START)]
-    assert row[1:4] == ["0x434dc93","evm","open"] and row[5] == "-"
-    assert set(row[-1].split(",")) == set(map(hex,CALLERS))
+    if not (row[1:4] == ["0x434dc93","evm","open"] and row[5] == "-"):
+        raise AssertionError()
+    if not (set(row[-1].split(",")) == set(map(hex,CALLERS))):
+        raise AssertionError()
     row[3:5] = ["reloc",ID]
     split = Counter(r[3] for r in rows if r[2] == "evm")
-    assert split == dict(reloc=372, raw=170, open=48)
+    if not (split == dict(reloc=372, raw=170, open=48)):
+        raise AssertionError()
     return dict(prior=sha(raw),columns=header,updated=row,evm=split,total=Counter(r[3] for r in rows))
 
 
 def main():
     t = base.Target()
     hashes, functions = objects("first")
-    assert hashes == objects("second")[0]
+    if not (hashes == objects("second")[0]):
+        raise AssertionError()
     info, children = check(t,functions)
     controls = {key:report(t,START,objects(key)[1]["submit"]) for key in ("flip","reversed","grouped")}
-    assert controls["flip"]["different_unmasked"] == [392]
-    assert controls["reversed"]["length"] == 495 and controls["grouped"]["length"] == 460
+    if not (controls["flip"]["different_unmasked"] == [392]):
+        raise AssertionError()
+    if not (controls["reversed"]["length"] == 495 and controls["grouped"]["length"] == 460):
+        raise AssertionError()
     g = closure.Graph(t.raw, "--cache" in sys.argv)
     result = dict(target_sha256=base.SHA, objects=hashes, submit=info, children=children,
                   callers=incoming(t,g), slots={hex(x):hex(b) for x,b in GOT.items()},
@@ -147,7 +180,8 @@ def main():
     if "--write" in sys.argv:
         evidence.write_bytes(encoded)
         source.write_bytes(body)
-    assert evidence.read_bytes() == encoded and source.read_bytes() == body
+    if not (evidence.read_bytes() == encoded and source.read_bytes() == body):
+        raise AssertionError()
     if "--write" in sys.argv and "--register" not in sys.argv:
         return
     pins = {str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in (evidence,source)}
@@ -162,14 +196,17 @@ def main():
     registry = load()
     hits = [w for w in registry["windows"] if w["target"] == "node115" and
             w["start"] < t.fde[START] and START < w["end"]]
-    assert hits == [window] or (not hits and "--register" in sys.argv), hits
+    if not (hits == [window] or (not hits and "--register" in sys.argv)):
+        raise AssertionError(hits)
     if "--register" in sys.argv:
         upsert_windows([window],shard=FP,evidence=pins)
         path = Path(FP)
         path.write_text(json.dumps(json.loads(path.read_text()),indent=2)+"\n")
     else:
-        assert window in json.loads(Path(FP).read_bytes())["windows"]
-        assert pins.items() <= registry["evidence_sha256"].items()
+        if not (window in json.loads(Path(FP).read_bytes())["windows"]):
+            raise AssertionError()
+        if not (pins.items() <= registry["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
