@@ -9,6 +9,15 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+def _strict_object_pairs_271_0239(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET = Path(__file__).resolve().parent
 LINK = "3049035108cc416a3cb83fc6c8b8361fafd7f984"
 PARENT = "3f1a007af8a16d5a9d3c3d185aa7ac88d1aaab72"
@@ -57,7 +66,7 @@ def test(scratch, probe, oracle):
     def run(previous, following):
         left.write_bytes(previous)
         right.write_bytes(following)
-        return json.loads(subprocess.check_output([probe, left, right]))
+        return json.loads(subprocess.check_output([probe, left, right]), object_pairs_hook=_strict_object_pairs_271_0239)
 
     direct = run(artifacts["previous.bin"], artifacts["next.bin"])
     require(direct["link_matches"] and direct["previous_variant_zero"] == bytes_zero.hex()
