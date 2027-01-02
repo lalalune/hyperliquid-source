@@ -26,6 +26,14 @@ sys.path.insert(0, str(ROOT / "tools"))
 import elf_index  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
+def _strict_object_pairs_269_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 NODE_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SOURCE = ROOT / "research/work-items/RE-001-node115-serde-w3-residual-visitors"
 START, END, VARIANTS = 0x14BE160, 0x14BE627, 79
@@ -123,7 +131,7 @@ def link(body: bytes, places: list) -> bytes:
 
 def derive() -> tuple[dict, bytes]:
     node = Node()
-    src = json.loads((SOURCE / "records.json").read_text())["records"][0]
+    src = json.loads((SOURCE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_269_0204)["records"][0]
     body = (SOURCE / "bodies.bin").read_bytes()[src["source_offset"]:][:src["bytes"]]
     assert sha(body) == src["source_body_sha256"] and (src["start"], src["end"]) == (START, END)
     call, table = src["relocations"]
