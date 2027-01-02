@@ -31,6 +31,10 @@ FIELDS = [1, 2, 3, 4, 5]
 
 def fixture(builder, kind, count, size, number):
     """Construct two distinct row shapes in the interpreter's private memory."""
+    if kind not in ("blob", "envelope"):
+        raise ValueError('unknown fixture kind: %r' % (kind,))
+    if count > 3:
+        raise ValueError('fixture supports at most 3 rows, got %r' % (count,))
     mem = builder.mem
     arg = builder.alloc(64)
     if count < 0:
