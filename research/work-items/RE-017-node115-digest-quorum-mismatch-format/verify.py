@@ -30,6 +30,15 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
@@ -161,7 +170,7 @@ def main():
     if args.write:
         validate(actual, actual)
         (PACKET / 'snapshot.json').write_text(json.dumps(actual, indent=2) + '\n', encoding='utf-8')
-    snapshot = actual if args.write else json.loads((PACKET / 'snapshot.json').read_text(encoding='utf-8'))
+    snapshot = actual if args.write else json.loads((PACKET / 'snapshot.json').read_text(encoding='utf-8'), object_pairs_hook=_strict_object_pairs_270_0238)
     validate(snapshot, actual)
     rejected = corruption_controls(snapshot, actual)
     result = {'target_sha256': TARGET_SHA256, 'target_size': TARGET_SIZE,
@@ -174,7 +183,7 @@ def main():
         (PACKET / 'verification.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     else:
         manifest_check()
-        recorded = json.loads((PACKET / 'verification.json').read_text(encoding='utf-8'))
+        recorded = json.loads((PACKET / 'verification.json').read_text(encoding='utf-8'), object_pairs_hook=_strict_object_pairs_270_0238)
         if recorded != result:
             raise ValueError('Recorded verification summary mismatch')
     print(json.dumps(result, indent=2))
