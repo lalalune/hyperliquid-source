@@ -48,71 +48,91 @@ def helpers(src, target, seen):
             diff = [i for i in range(len(a)) if a[i] != b[i] and i not in mask]
             print("fields", fields, "outside differences", len(diff), diff[:5])
             if va in (0x5a43180, 0x5a8e7c0):
-                assert not diff
+                if not (not diff):
+                    raise AssertionError()
                 for i in fields:
                     kind, name, sym, add = src.fields[pc+i]
                     want, slot, addr = SLOW if va == 0x5a43180 else arc.FREE
-                    assert kind == 9 and add == -4 and want in name
-                    assert src.slots[arc.destination(a, pc, i)] == sym
-                    assert arc.destination(b, va, i) == slot and target.slots[slot] == addr
+                    if not (kind == 9 and add == -4 and want in name):
+                        raise AssertionError()
+                    if not (src.slots[arc.destination(a, pc, i)] == sym):
+                        raise AssertionError()
+                    if not (arc.destination(b, va, i) == slot and target.slots[slot] == addr):
+                        raise AssertionError()
 
 
 def plain_pop(plain, target):
     rx = locate(plain, "4drop17")
     body = plain.body(rx)
-    assert body[281] == 0xe8 and plain.fields[rx+282][0] == 4
+    if not (body[281] == 0xe8 and plain.fields[rx+282][0] == 4):
+        raise AssertionError()
     pc = arc.destination(body, rx, 282)
     va = POP[1]
     a, b = plain.body(pc), target.body(va)
-    assert "3pop17" in plain.functions[pc][0] and len(a) == len(b) == 478
-    assert index.metadata(plain, pc) == index.metadata(target, va)
+    if not ("3pop17" in plain.functions[pc][0] and len(a) == len(b) == 478):
+        raise AssertionError()
+    if not (index.metadata(plain, pc) == index.metadata(target, va)):
+        raise AssertionError()
     fields = sorted(k-pc for k in plain.fields if pc <= k < pc+len(a))
-    assert fields == [126, 468, 474]
+    if not (fields == [126, 468, 474]):
+        raise AssertionError()
     mask = {i+j for i in fields for j in range(4)}
-    assert all(a[i] == v for i, v in enumerate(b) if i not in mask)
+    if not (all(a[i] == v for i, v in enumerate(b) if i not in mask)):
+        raise AssertionError()
     print("plain pop control", hex(va), arc.digest(a), arc.digest(b),
           "raw", sum(x == y for x, y in zip(a, b)), "outside", len(a)-len(mask))
     for i in fields:
         kind, name, sym, add = plain.fields[pc+i]
         x, y = arc.destination(a, pc, i), arc.destination(b, va, i)
-        assert add == -4
+        if not (add == -4):
+            raise AssertionError()
         print("control field", i, kind, add, name, hex(x), hex(y))
         if i == 468:
-            assert kind == 2 and x == sym and y == 0x64b0d50
+            if not (kind == 2 and x == sym and y == 0x64b0d50):
+                raise AssertionError()
             for img, loc in ((plain, x), (target, y)):
                 size, line, col = struct.unpack("<QII", img.read(loc+8, 16))
-                assert (line, col) == (416, 45)
-                assert img.read(img.slots[loc], size).endswith(b"/src/sync/mpsc/list.rs")
+                if not ((line, col) == (416, 45)):
+                    raise AssertionError()
+                if not (img.read(img.slots[loc], size).endswith(b"/src/sync/mpsc/list.rs")):
+                    raise AssertionError()
                 print("list.rs", size, line, col)
         else:
             tag, slot, dest = arc.FREE if i == 126 else ("unwrap_failed", 0x64df830, 0x1680c10)
-            assert kind == 9 and tag in name and y == slot
-            assert plain.slots[x] == sym and target.slots[y] == dest
+            if not (kind == 9 and tag in name and y == slot):
+                raise AssertionError()
+            if not (plain.slots[x] == sym and target.slots[y] == dest):
+                raise AssertionError()
 
 
 def main():
     if not __debug__ or sys.argv[1:] not in ([], ["--register"]):
         raise SystemExit("Use check.py [--register] with assertions enabled")
     target = arc.Image(arc.prior.target_data())
-    assert arc.digest(target.data) == arc.SHA
+    if not (arc.digest(target.data) == arc.SHA):
+        raise AssertionError()
     print("RE-001 #3906 node #115", arc.SHA, "pyelftools", arc.elftools.__version__)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
     caller = 0x5a59630
     b = target.body(caller)
     for off in (0x43, 0xdf):
-        assert b[off] == 0xe8 and arc.destination(b, caller, off+1) == RX
+        if not (b[off] == 0xe8 and arc.destination(b, caller, off+1) == RX):
+            raise AssertionError()
         print("direct", hex(caller+off), b[off-7:off+5].hex(), hex(RX))
-    assert target.body(RX)[0xf3:0xf6] == bytes.fromhex("ff5018")
+    if not (target.body(RX)[0xf3:0xf6] == bytes.fromhex("ff5018")):
+        raise AssertionError()
     subprocess.run(["bash", str(HERE / "build.sh")], check=True)
     for mode in ("plain", "first", "again"):
         diag = (arc.OUT / mode / "diagnostics.log").read_text().splitlines()
         print(mode, "import diagnostics", len(diag), sorted(set(diag))[:2])
     plain, src, again = map(arc.Build, ("plain", "first", "again"))
-    assert src.data == again.data
+    if not (src.data == again.data):
+        raise AssertionError()
     print("two identical linked images", arc.digest(src.data))
     sizes = [len(plain.body(locate(plain, tag))) for tag in ("4drop17", "..Guard$LT$$LP$")]
     print("unmodified drain lengths", sizes)
-    assert sizes == [638, 220]
+    if not (sizes == [638, 220]):
+        raise AssertionError()
     seen = {RX: locate(src, "4drop17")}
     rows, records, bodies = [], [], bytearray()
     binary, ev = HERE / "bodies.bin", HERE / "windows.json"
@@ -120,9 +140,11 @@ def main():
         (RX, 0x5aab4bc, "vendored-crates", "Tokio bounded Rx drop"),
         (GUARD, 0x5a483ea, "rust-core", "drop_in_place of bounded Rx drain guard"),
     ):
-        assert target.frames[va]["end"] == end
+        if not (target.frames[va]["end"] == end):
+            raise AssertionError()
         a, rec = index.scan(src, target, va, seen)
-        assert index.metadata(src, seen[va]) == index.metadata(target, va)
+        if not (index.metadata(src, seen[va]) == index.metadata(target, va)):
+            raise AssertionError()
         rows.append(dict(
             id=f"node115-foundation-bounded-drain-{va:x}",
             label=label + ", shared handle and Instant layout witness",
@@ -134,7 +156,8 @@ def main():
             evidence=str(ev), relocations=dict(path=str(ev), pointer=["windows", len(rows), "relocations"])))
         records.append(rec)
         bodies.extend(a)
-    assert len(set(seen.values())) == len(seen)
+    if not (len(set(seen.values())) == len(seen)):
+        raise AssertionError()
     print("existing semaphore close control")
     index.scan(src, target, CLOSE[1], seen)
     plain_pop(plain, target)
@@ -146,14 +169,18 @@ def main():
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
                 and any(w["start"] < r["end"] and w["end"] > r["start"] for r in rows)]
     if "--register" in sys.argv:
-        assert all(w in rows for w in overlaps), [w["id"] for w in overlaps]
+        if not (all(w in rows for w in overlaps)):
+            raise AssertionError([w["id"] for w in overlaps])
         for path, data in files.items():
             path.write_bytes(data)
         arc.upsert_windows(rows, shard=arc.SHARD, evidence=pins)
     else:
-        assert len(overlaps) == 2 and all(r in overlaps for r in rows)
-        assert all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
+        if not (len(overlaps) == 2 and all(r in overlaps for r in rows)):
+            raise AssertionError()
+        if not (all(path.read_bytes() == data for path, data in files.items())):
+            raise AssertionError()
+        if not (all(registry["evidence_sha256"][k] == v for k, v in pins.items())):
+            raise AssertionError()
     print("two dependency FDEs", len(bodies), "raw", sum(r["raw_equal_bytes"] for r in records),
           "outside", sum(r["unmasked_equal_bytes"] for r in records))
 
