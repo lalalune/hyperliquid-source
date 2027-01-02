@@ -20,7 +20,7 @@ def build(out, control):
         for p in (PKG, HARNESS, VENDOR / RMP):
             shutil.copytree(p, tree / p, ignore=shutil.ignore_patterns('target'))
         for base in (Path('src'), VENDOR):
-            for p in base.iterdir():
+            for p in sorted(base.iterdir()):
                 if not (tree / p).exists():
                     (tree / p).symlink_to(p.resolve())
         itoa = Path('research/work-items/RE-012-node115-tuple-line-writers')
