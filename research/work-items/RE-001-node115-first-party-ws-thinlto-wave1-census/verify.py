@@ -642,7 +642,7 @@ def compile_harness(rebuild: bool = False) -> tuple[list[tuple[str, bytes, list[
         if bp.is_file():
             bp.unlink()
         if deps_dir.exists():
-            for old in deps_dir.glob("*fp_wst_w1*"):
+            for old in sorted(deps_dir.glob("*fp_wst_w1*")):
                 if old.is_file():
                     old.unlink()
 
