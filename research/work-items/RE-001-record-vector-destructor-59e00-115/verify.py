@@ -67,6 +67,8 @@ def main():
     if set(seen) != actual:
         fail(f"manifest file set mismatch: {sorted(set(seen) ^ actual)}")
     for name, digest in seen.items():
+        if not (PACKET / name).is_file():
+            fail(f"manifest entry is not a file: {name}")
         if hashlib.sha256((PACKET / name).read_bytes()).hexdigest() != digest:
             fail(f"manifest hash mismatch for {name}")
     # 3. excerpt + site windows + frames regeneration byte-for-byte
