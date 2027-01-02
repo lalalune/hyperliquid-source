@@ -49,7 +49,7 @@ ORDER = {
 
 def definition(folder, name):
     hits = []
-    for path in folder.glob('*.rcgu.o'):
+    for path in sorted(folder.glob('*.rcgu.o')):
         with path.open('rb') as f:
             elf = ELFFile(f)
             for sym in elf.get_section_by_name('.symtab').iter_symbols():
@@ -186,7 +186,7 @@ def place(folder, va, name, literals, bindings, callees):
 def expectations(folder):
     # Only the two 25-byte local Expected::fmt instantiations are relevant.
     found = {}
-    for path in folder.glob('*.rcgu.o'):
+    for path in sorted(folder.glob('*.rcgu.o')):
         with path.open('rb') as stream:
             elf = ELFFile(stream)
             for section in elf.iter_sections():
@@ -237,7 +237,7 @@ def controls(folder, name, refs):
             d = Path(tmp)/'body'
             shutil.copytree(folder,d)
             hits = []
-            for p in d.glob('*.o'):
+            for p in sorted(d.glob('*.o')):
                 with p.open('rb') as stream:
                     sec = ELFFile(stream).get_section_by_name(section)
                     if sec:
