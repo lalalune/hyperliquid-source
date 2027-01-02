@@ -61,7 +61,7 @@ def compiler(p, args, programs, facts):
         require(digest((args.wave / "harness" / lane / "Cargo.lock").read_bytes()) == LOCKS[lane], "locked harness")
         facts["harnesses"][prog] = LOCKS[lane]
         prefixes = ("hl_w21", "core-", "alloc-", "indexmap-", "hashbrown-", "serde_json-", "foldhash-")
-        paths = sorted(f for f in (args.build / lane / I["DEPS"]).glob(prog+"-*.rcgu.o")
+        paths = sorted(f for f in sorted((args.build / lane / I["DEPS"]).glob(prog+"-*.rcgu.o"))
                        if f.name.split(".")[1].startswith(prefixes) and f.read_bytes()[:4] == b"\x7fELF")
         p.symbols, _ = T["objects"](paths)
         names = {T["report_name"](name): (o, t) for name, (o, t) in p.symbols.items()
