@@ -66,8 +66,12 @@ def data(s):
 
 
 def branches(body):
-    return [(i.address, i.mnemonic, i.operands[0].imm) for i in decoder.disasm(body, 0)
-            if i.mnemonic.startswith("j") and i.mnemonic != "jmp"]
+    out = []
+    for i in decoder.disasm(body, 0):
+        check(isinstance(i.mnemonic, str), "mnemonic must be a string")
+        if i.mnemonic.startswith("j") and i.mnemonic != "jmp":
+            out.append((i.address, i.mnemonic, i.operands[0].imm))
+    return out
 
 
 windows = [w for w in load_registry(".")["windows"] if w["target"] == "node115"]
