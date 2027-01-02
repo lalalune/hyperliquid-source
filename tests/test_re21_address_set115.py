@@ -66,7 +66,7 @@ class AddressSetEvidence(unittest.TestCase):
         names = {"constants.json", "edges.tsv", "exception-headers.json", "exception-sites.tsv",
                  "functions.json", "handoff.json", "relocations.tsv", "rip-references.tsv",
                  "summary.json", "windows.tsv"}
-        self.assertEqual({p.name for p in self.out.iterdir()}, names)
+        self.assertEqual({p.name for p in sorted(self.out.iterdir())}, names)
         for name in sorted(names):
             with self.subTest(name=name):
                 self.assertEqual((self.out / name).read_bytes(), (expected / name).read_bytes())
