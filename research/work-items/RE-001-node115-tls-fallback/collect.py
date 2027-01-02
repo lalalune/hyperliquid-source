@@ -264,7 +264,7 @@ def uleb(data,pos,end):
     while pos<end and shift<=63:
         byte=data[pos];pos+=1;value|=(byte&127)<<shift
         if byte<128:
-            if value>=1<<64: break
+            if value>=1<<64 or (shift and not byte): break
             return value,pos
         shift+=7
     raise ValueError('Truncated/oversized LSDA ULEB')
