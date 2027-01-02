@@ -31,7 +31,7 @@ def section(obj, row):
 def build():
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([*BUILD, "-o", Path(tmp) / "probe"], cwd=ROOT, check=True)
-        path, = Path(tmp).glob("probe.probe.*.rcgu.o")
+        path, = sorted(Path(tmp).glob("probe.probe.*.rcgu.o"))
         obj = path.read_bytes()
         symbols = subprocess.check_output(["readelf", "-Ws", path], text=True)
     names = {int(line.split()[0][:-1]): line.split() for line in symbols.splitlines()
