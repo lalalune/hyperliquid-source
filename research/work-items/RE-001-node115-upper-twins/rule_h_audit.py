@@ -14,6 +14,13 @@ registered window. Run from the repository root:
 import hashlib, json, struct, sys
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
@@ -43,7 +50,7 @@ def main():
         same, differ = [], []
         for r in recs:
             rows = r["relocations"]
-            assert all(x.get("kind", x.get("type")) in PC_RELATIVE for x in rows), (name, hex(r["start"]))
+            assert _strict_all(x.get("kind", x.get("type")) in PC_RELATIVE for x in rows), (name, hex(r["start"]))
             pairs = [(resolved(r["sibling_start"], x["offset"], x["addend"]),
                       resolved(r["start"], x["offset"], x["addend"])) for x in rows]
             assert [[x["offset"], a, b] for x, (a, b) in zip(rows, pairs)] == r["site_values"], hex(r["start"])
