@@ -13,7 +13,8 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 digest = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 node = 'artifacts/node/115/hl-node'
 data = Path(node).read_bytes()
-assert sha(data) == digest
+if not (sha(data) == digest):
+    raise AssertionError()
 start, end = 0x4e55ff0, 0x4e56693
 target = data[start-4096:end-4096]
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
@@ -42,7 +43,8 @@ def decode(blob, show=False):
                 m = o.mem
                 args.append((i.reg_name(m.base),i.reg_name(m.index),m.scale,m.disp,o.size))
         code[i.address] = i.mnemonic,args,i.address+i.size
-    assert i.address+i.size == end
+    if not (i.address+i.size == end):
+        raise AssertionError()
     return code
 
 def decide(code,a,b,image,seen):
@@ -59,15 +61,18 @@ def decide(code,a,b,image,seen):
             return regs[t]
         off = address(t)
         if off >= stack-128:
-            assert t[-1]==8
+            if not (t[-1]==8):
+                raise AssertionError()
             return mem[off]
-        assert 0 < off and off+t[-1] <= len(image)
+        if not (0 < off and off+t[-1] <= len(image)):
+            raise AssertionError()
         return int.from_bytes(image[off:off+t[-1]],'little')
     def put(t,v):
         if isinstance(t,str):
             regs[t] = v
         else:
-            assert t[0]=='rsp' and t[-1]==8
+            if not (t[0]=='rsp' and t[-1]==8):
+                raise AssertionError()
             mem[address(t)] = v
     pc = start
     for _ in range(100000):
@@ -76,10 +81,12 @@ def decide(code,a,b,image,seen):
         op,args,pc = code[pc]
         regs['rip'] = pc
         if op == 'ret':
-            assert regs['rsp']==stack
+            if not (regs['rsp']==stack):
+                raise AssertionError()
             return regs['rax']&255
         if op=='call':
-            assert address(args[0])==0x64df830
+            if not (address(args[0])==0x64df830):
+                raise AssertionError()
             return site
         if 'nop' in op or op=='xchg':
             continue
@@ -198,7 +205,8 @@ def verify(tmp):
         print(line)
     site = 0x4e07b61
     call = next(md.disasm(data[site-4096:site-4096+5],site))
-    assert call.mnemonic=='call' and call.operands[0].imm==start
+    if not (call.mnemonic=='call' and call.operands[0].imm==start):
+        raise AssertionError()
     print(hex(site),call.bytes.hex(),call.op_str)
     code = decode(target,True)
     raw = tmp/'source'
@@ -214,9 +222,11 @@ def verify(tmp):
         rows.extend(struct.pack('<19Q',len(image),*a,*b)+image)
         expected.append(decide(code,a,b,image,seen))
     actual = list(map(int,sp.check_output([tmp/'probe'],input=rows).split()))
-    assert len(expected)==len(actual)
+    if not (len(expected)==len(actual)):
+        raise AssertionError()
     for j,(x,y) in enumerate(zip(expected,actual)):
-        assert x==y,(j,x,y)
+        if not (x==y):
+            raise AssertionError((j,x,y))
     print('fixture hash',sha(rows),'results',len(actual),Counter(map(hex,actual)))
     print('visited',len(seen),'of',len(code),'unvisited',*[hex(x) for x in code if x not in seen])
     for site in (0x4e560c6,0x4e563ae,0x4e56347,0x4e564ba,0x4e564df,0x4e564e4,0x4e564fd):
