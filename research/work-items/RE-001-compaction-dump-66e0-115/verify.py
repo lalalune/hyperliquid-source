@@ -139,7 +139,8 @@ def main():
     for entry in artifacts.get("files", []):
         if entry.get("path", "") == "artifacts/node/115/hl-node":
             want_digest = entry["sha256"]
-    assert want_digest is not None, "node #115 entry missing from artifacts.json"
+    if not (want_digest is not None):
+        raise AssertionError("node #115 entry missing from artifacts.json")
     digest_ok = hashlib.sha256(data).hexdigest() == want_digest == \
         records["artifact"]["sha256"]
     check("artifact digest", digest_ok, records["artifact"]["sha256"][:12])
@@ -284,7 +285,8 @@ def main():
     # 9. literals.
     def read_vaddr(addr, size):
         off = vaddr_to_offset(loads, addr, size)
-        assert off is not None, hex(addr)
+        if not (off is not None):
+            raise AssertionError(hex(addr))
         return data[off:off + size]
 
     lit_ok = True
