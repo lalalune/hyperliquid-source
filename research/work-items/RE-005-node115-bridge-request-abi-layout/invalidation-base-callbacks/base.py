@@ -39,7 +39,8 @@ imports = {}
 relative = {}
 writers = set()
 for a, info, add in struct.iter_unpack('<QQq', section('.rela.dyn')):
-    assert a not in writers
+    if not (a not in writers):
+        raise AssertionError()
     writers.add(a)
     if info == 8:
         relative[a] = add
@@ -47,7 +48,8 @@ for a, info, add in struct.iter_unpack('<QQq', section('.rela.dyn')):
         idx, = struct.unpack_from('<I', dyn, (info >> 32)*24)
         name = strings[idx:].split(b'\0', 1)[0].decode()
         if name.startswith('_Unwind_'):
-            assert name not in imports and add == 0 and t.at(a, 8) == ('.got', bytes(8))
+            if not (name not in imports and add == 0 and t.at(a, 8) == ('.got', bytes(8))):
+                raise AssertionError()
             imports[name] = a
             print('GLOB_DAT', name, hex(a), struct.pack('<QQq', a, info, add).hex())
 
@@ -69,20 +71,26 @@ def check(root):
         if not name.startswith('.data.rel.ro.'):
             continue
         image = tables[name]
-        assert image == struct.pack('<6Q', 0, 8, 8, 0, 0, 0)
+        if not (image == struct.pack('<6Q', 0, 8, 8, 0, 0, 0)):
+            raise AssertionError()
         slots = list(refs(obj, name))
-        assert [x[0] for x in slots] == [24, 32, 40]
+        if not ([x[0] for x in slots] == [24, 32, 40]):
+            raise AssertionError()
         candidates = []
         for off, kind, add, symbol, sec in slots:
-            assert kind == 1 and add == 0 and sec.startswith('.text.')
+            if not (kind == 1 and add == 0 and sec.startswith('.text.')):
+                raise AssertionError()
             key = symbol or sec[6:]
             _, code, (call,) = built[key]
-            assert len(code) == 12 and call['kind'] == 9 and call['offset'] == 8
-            assert call['addend'] == -4 and call['width'] == 4 and code[6:] == b'\xff\x25'+bytes(4)
+            if not (len(code) == 12 and call['kind'] == 9 and call['offset'] == 8):
+                raise AssertionError()
+            if not (call['addend'] == -4 and call['width'] == 4 and code[6:] == b'\xff\x25'+bytes(4)):
+                raise AssertionError()
             dest = imports[call['symbol']]
             hits = {a for a, end in t.fde.items() if end-a == 12
                     and t.body(a) == code[:8]+struct.pack('<i', dest-a-12)}
-            assert len(hits) == 2
+            if not (len(hits) == 2):
+                raise AssertionError()
             candidates.append(hits)
             print('ABS64', off, key, code.hex(), call, 'FDE matches', sorted(map(hex, hits)))
         def locate(groups):
@@ -97,28 +105,38 @@ def check(root):
             print('RELATIVE', struct.pack('<QQq', base+off, 8, a).hex(),
                   hex(a), t.body(a).hex(), 'raw equal',
                   sum(x == y for x,y in zip(built[symbol or sec[6:]][1], t.body(a))))
-        assert r['kind'] == 2 and r['addend'] == -4 and r['width'] == 4
+        if not (r['kind'] == 2 and r['addend'] == -4 and r['width'] == 4):
+            raise AssertionError()
         i = r['offset']
-        assert raw[i:i+4] == bytes(4)
+        if not (raw[i:i+4] == bytes(4)):
+            raise AssertionError()
         field = struct.pack('<i', base-entry-i-4)
-        assert field == t.body(entry)[i:i+4]
-        assert struct.pack('<i', base+48-entry-i-4) != field
+        if not (field == t.body(entry)[i:i+4]):
+            raise AssertionError()
+        if not (struct.pack('<i', base+48-entry-i-4) != field):
+            raise AssertionError()
         print('handler PC32', i, field.hex(), 'adjacent destination rejected')
         result[name] = base
-    assert len(set(result.values())) == 2
-    assert len({relative[q+i] for q in result.values() for i in (24,32,40)}) == 4
+    if not (len(set(result.values())) == 2):
+        raise AssertionError()
+    if not (len({relative[q+i] for q in result.values() for i in (24,32,40)}) == 4):
+        raise AssertionError()
     a, b = sorted(result.values())
     for off in (24,32,40):
-        assert t.body(relative[a+off]) != t.body(relative[b+off])
-        assert relative[a+off] != relative[b+off]
+        if not (t.body(relative[a+off]) != t.body(relative[b+off])):
+            raise AssertionError()
+        if not (relative[a+off] != relative[b+off]):
+            raise AssertionError()
         changed = t.body(relative[b+off])
         expected = t.body(relative[a+off])
-        assert changed[:8] == expected[:8] and changed[8:] != expected[8:]
+        if not (changed[:8] == expected[:8] and changed[8:] != expected[8:]):
+            raise AssertionError()
     print('swapped provider rejected at all three offsets')
     return result
 
 
 if __name__ == '__main__':
     first, second = map(check, sys.argv[1:])
-    assert first == second
+    if not (first == second):
+        raise AssertionError()
     print('two builds agree, 96 file bytes, six pointer writers, four callback sites')
