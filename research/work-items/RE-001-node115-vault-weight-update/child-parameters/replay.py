@@ -71,14 +71,16 @@ for rows in groups.values():
             print('example',len(inputs)-1,group,expected[-1])
         counts[group] += 1
 print('counts',sorted(counts.items()))
-assert counts[0,'ok',3] and any(s and c for s,_,c in counts)
+if not (counts[0,'ok',3] and any(s and c for s,_,c in counts)):
+    raise AssertionError()
 def build(source, inputs, expected, level, mutation=None):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         for name in ("amount.rs", "lib.rs"):
             text = (base["src"].parent/name).read_text()
             if mutation and name == "lib.rs":
-                assert text.count(mutation[0]) == 1
+                if not (text.count(mutation[0]) == 1):
+                    raise AssertionError()
                 text = text.replace(*mutation)
             (root/name).write_text(text)
         flags = ["rustc", "--edition=2021", "-C", f"opt-level={level}"]
@@ -87,7 +89,8 @@ def build(source, inputs, expected, level, mutation=None):
         out = sp.check_output([root/"probe"], input="".join(inputs), text=True)
         diff = sum(a != b for a, b in zip(out.splitlines(), expected, strict=True))
         print(level, mutation, len(expected), "differences", diff, hashlib.sha256(out.encode()).hexdigest())
-        assert bool(diff) == bool(mutation)
+        if not (bool(diff) == bool(mutation)):
+            raise AssertionError()
 
 
 for level in (0,3):
