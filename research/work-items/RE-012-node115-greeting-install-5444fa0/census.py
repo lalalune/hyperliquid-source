@@ -37,7 +37,7 @@ ROLES = {0x5c842e0: '<Timespec>::now', 0x4e48ee0: 'encode',
 
 def extract(path, va, spin=False):
     with tempfile.TemporaryDirectory(dir='work') as tmp:
-        for p in path.glob('driver.probe.*.o'):
+        for p in sorted(path.glob('driver.probe.*.o')):
             (Path(tmp)/p.name).symlink_to(p.resolve())
         objects = rep.readers.Objects(Path(tmp))
     obj, sym = pool.one_function(objects, pool.ROLES[pool.DROP] if spin else pool.OPEN[va][1])
