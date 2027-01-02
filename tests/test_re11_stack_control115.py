@@ -247,7 +247,7 @@ class StackControl115(unittest.TestCase):
                                env=env, capture_output=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             names = sorted(os.listdir(tmp))
-            self.assertEqual(names, sorted(p.name for p in FOLDER.iterdir()
+            self.assertEqual(names, sorted(p.name for p in sorted(FOLDER.iterdir())
                                            if p.name not in ("README.md", "MANIFEST.sha256")))
             for name in names:
                 self.assertEqual((pathlib.Path(tmp) / name).read_bytes(), (FOLDER / name).read_bytes(), name)
