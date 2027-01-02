@@ -91,44 +91,55 @@ def extract(root):
 
     def body(name):
         obj, sec, code = section(name)
-        assert sec.name == '.text.' + name and len(code) == sec.data_size
+        if not (sec.name == '.text.' + name and len(code) == sec.data_size):
+            raise AssertionError()
         fields, names = [], []
         for off, kind, add, ref in relas(obj, sec):
-            assert kind in (2, 4, 9) and add == -4
+            if not (kind in (2, 4, 9) and add == -4):
+                raise AssertionError()
             fields.append(dict(offset=off, kind=kind, width=4, addend=add))
             names.append(ref)
         return code, fields, names
 
     symbol, = [s for s in defs if '5L1Mapy' in s and s.endswith('6insert')]
     code, fields, names = body(symbol)
-    assert [f['kind'] for f in fields] == [4,4,4,2,2,9,2,2,9,4,9,4,4,9]
+    if not ([f['kind'] for f in fields] == [4,4,4,2,2,9,2,2,9,4,9,4,4,9]):
+        raise AssertionError()
     roles = ['5entry', '12insert_entry', '10insert_mut', 'anon.', 'anon.', 'expect_failed',
              'anon.', 'anon.', 'expect_failed', '4Drop4drop', 'panic_in_cleanup',
              '4Drop4drop', '_Unwind_Resume', 'panic_in_cleanup']
-    assert all(role in name for role, name in zip(roles, names, strict=True))
+    if not (all(role in name for role, name in zip(roles, names, strict=True))):
+        raise AssertionError()
     for idx in (3, 6):
-        assert section(names[idx])[2] == b'Out of bounds access'
+        if not (section(names[idx])[2] == b'Out of bounds access'):
+            raise AssertionError()
         obj, sec, loc = section(names[idx+1])
-        assert loc == struct.pack('<QQII', 0, 24, 64, 17)
+        if not (loc == struct.pack('<QQII', 0, 24, 64, 17)):
+            raise AssertionError()
         (off, kind, add, ref), = relas(obj, sec)
-        assert (off, kind, add) == (0, 1, 0)
-        assert section(ref)[2].rstrip(b'\0') == b'base/src/l1_map/entry.rs'
+        if not ((off, kind, add) == (0, 1, 0)):
+            raise AssertionError()
+        if not (section(ref)[2].rstrip(b'\0') == b'base/src/l1_map/entry.rs'):
+            raise AssertionError()
 
     obj, sec, _ = section(symbol)
     lsda = obj.get_section_by_name('.gcc_except_table.' + symbol)
-    assert not obj.get_section_by_name('.rela' + lsda.name)
+    if not (not obj.get_section_by_name('.rela' + lsda.name)):
+        raise AssertionError()
     frame = obj.get_section_by_name('.eh_frame')
     pc, = [off for off, kind, add, name in relas(obj, frame) if name == symbol]
     fde = record(frame.data(), pc-8)
     cie = record(frame.data(), pc-4-struct.unpack_from('<I', fde, 4)[0])
-    assert names[9].endswith('6nested') and names[11].endswith('5views')
+    if not (names[9].endswith('6nested') and names[11].endswith('5views')):
+        raise AssertionError()
     extra = {}
     for idx in (0, 1, 2, 9, 11):
         dest = DESTS[idx]
         extra[dest] = body(names[idx])
         if dest in DROPS:
             child, = extra[dest][2]
-            assert '10dying_next' in child
+            if not ('10dying_next' in child):
+                raise AssertionError()
             extra[child] = body(child)
     return code, fields, symbol, names, lsda.data(), cie, fde, extra
 
@@ -141,18 +152,22 @@ def main():
     sys.path.insert(0, str(HERE.parent / 'RE-008-node115-l1map-entry-layouts'))
     import verify
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     print(HERE, 'Linux x86-64 node #115', SHA)
     print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
     print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip())
     roots = [Path(x).resolve() for x in sys.argv[1:3]]
-    assert roots[0] != roots[1]
+    if not (roots[0] != roots[1]):
+        raise AssertionError()
     for path in sorted(roots[0].rglob('*.rs')):
         rel = path.relative_to(roots[0])
-        assert path.read_bytes() == (roots[1] / rel).read_bytes()
+        if not (path.read_bytes() == (roots[1] / rel).read_bytes()):
+            raise AssertionError()
         print(rel, sha(path.read_bytes()))
     first = extract(roots[0])
-    assert first == extract(roots[1])
+    if not (first == extract(roots[1])):
+        raise AssertionError()
     code, fields, symbol, names, lsda, cie, fde, extra = first
     print('Two builds agree', symbol, sha(code))
     elf = ELFFile(io.BytesIO(image))
@@ -163,59 +178,80 @@ def main():
 
     imp, _ = verify.imports(image)
     for slot, addr in [(PANIC, 0x1680cab), (EXPECT, 0x1680bd0), (LOCATION, 0x4402cd)]:
-        assert verify.RELATIVE[slot] == addr
+        if not (verify.RELATIVE[slot] == addr):
+            raise AssertionError()
         print(hex(slot), 'RELATIVE', hex(addr))
-    assert read(MESSAGE, 20) == b'Out of bounds access'
-    assert read(LOCATION, 24) == struct.pack('<QQII', 0, 24, 64, 17)
-    assert read(0x4402cd, 24) == b'base/src/l1_map/entry.rs'
+    if not (read(MESSAGE, 20) == b'Out of bounds access'):
+        raise AssertionError()
+    if not (read(LOCATION, 24) == struct.pack('<QQII', 0, 24, 64, 17)):
+        raise AssertionError()
+    if not (read(0x4402cd, 24) == b'base/src/l1_map/entry.rs'):
+        raise AssertionError()
     print(imp[hex(RESUME)], read(MESSAGE, 20), read(LOCATION, 24).hex(), read(0x4402cd, 24))
     frames = fde_extents(image)[1]
     by_start = {f['start']: f for f in frames}
     frame = by_start[START]
-    assert frame['end'] == END and frame['lsda'] and frame['section'] == '.text'
+    if not (frame['end'] == END and frame['lsda'] and frame['section'] == '.text'):
+        raise AssertionError()
     target = read(START, END-START)
     tf = read(frame['fde'], 4 + int.from_bytes(read(frame['fde'], 4), 'little'))
     tc = read(frame['cie'], len(cie))
     print('CIE', tc.hex(), cie.hex(), 'FDE', tf.hex(), fde.hex(), 'LSDA', lsda.hex())
-    assert tc[:19] == cie[:19] and tc[23:] == cie[23:] and tc[18] == 0x9b
-    assert tf[12:17] == fde[12:17] and tf[16] == 4
-    assert tf[21:].rstrip(b'\0') == fde[21:].rstrip(b'\0')
-    assert read(frame['lsda'], len(lsda)) == lsda
-    assert compare(START, target, code, fields, DESTS)
-    assert not compare(START, target[:-1], code, fields, DESTS)
-    assert not compare(START, target+b'\0', code, fields, DESTS)
-    assert not compare(START, target, code, fields, [DROPS[0] if d == DROPS[1] else d for d in DESTS])
+    if not (tc[:19] == cie[:19] and tc[23:] == cie[23:] and tc[18] == 0x9b):
+        raise AssertionError()
+    if not (tf[12:17] == fde[12:17] and tf[16] == 4):
+        raise AssertionError()
+    if not (tf[21:].rstrip(b'\0') == fde[21:].rstrip(b'\0')):
+        raise AssertionError()
+    if not (read(frame['lsda'], len(lsda)) == lsda):
+        raise AssertionError()
+    if not (compare(START, target, code, fields, DESTS)):
+        raise AssertionError()
+    if not (not compare(START, target[:-1], code, fields, DESTS)):
+        raise AssertionError()
+    if not (not compare(START, target+b'\0', code, fields, DESTS)):
+        raise AssertionError()
+    if not (not compare(START, target, code, fields, [DROPS[0] if d == DROPS[1] else d for d in DESTS])):
+        raise AssertionError()
     for i in range(len(code)):
         bad = bytearray(target)
         bad[i] ^= 1
-        assert not compare(START, bad, code, fields, DESTS)
+        if not (not compare(START, bad, code, fields, DESTS)):
+            raise AssertionError()
     raw = sum(x == y for x, y in zip(target, code))
     print(hex(START), len(code), 'raw', raw, 'outside fields equal', len(code)-4*len(fields),
           'rejected collapsed drops, short, long and', len(code), 'single-byte mutations')
     calls = verify.rel32_callers(image, START)
-    assert calls == [0x28cf82e]
+    if not (calls == [0x28cf82e]):
+        raise AssertionError()
     call, = calls
     parent, = [f['start'] for f in frames if f['start'] <= call < f['end']]
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     inst = list(decoder.disasm(read(parent, call+5-parent), parent))[-1]
-    assert inst.address == call and inst.mnemonic == 'call' and inst.bytes[0] == 0xe8
-    assert destination(inst.bytes, call, 1) == START
+    if not (inst.address == call and inst.mnemonic == 'call' and inst.bytes[0] == 0xe8):
+        raise AssertionError()
+    if not (destination(inst.bytes, call, 1) == START):
+        raise AssertionError()
     print('caller', hex(parent), 'site', hex(call), read(call, 23).hex())
     for f, d, name in zip(fields, DESTS, names):
         print('+%#x kind %d -> %#x' % (f['offset'], f['kind'], d), name)
     for key, (buf, mask, refs) in extra.items():
         addr = key if isinstance(key, int) else 0x2444c50
         fr = by_start[addr]
-        assert fr['section'] == '.text'
+        if not (fr['section'] == '.text'):
+            raise AssertionError()
         data = read(addr, fr['end']-addr)
         print('Uncredited', hex(addr), 'source/target', len(buf), len(data), sha(buf), sha(data))
         if addr in DROPS:
-            assert len(buf) == 139 and mask == [dict(offset=119, kind=4, width=4, addend=-4)]
-            assert compare(addr, data, buf, mask, [0x2444c50])
+            if not (len(buf) == 139 and mask == [dict(offset=119, kind=4, width=4, addend=-4)]):
+                raise AssertionError()
+            if not (compare(addr, data, buf, mask, [0x2444c50])):
+                raise AssertionError()
             print('drop -> 0x2444c50', refs[0])
         elif len(buf) == len(data):
             observed = [destination(data, addr, f['offset']) for f in mask]
-            assert compare(addr, data, buf, mask, observed)
+            if not (compare(addr, data, buf, mask, observed)):
+                raise AssertionError()
             print('equal outside fields only, observed', [hex(d) for d in observed])
     records = [dict(start=START, end=END, method='insert u64 / set', symbol=symbol, raw_equal=raw,
                     source_offset=0, source_body_sha256=sha(code), target_body_sha256=sha(target),
@@ -225,7 +261,8 @@ def main():
     for name, data in [('census.json', doc.encode()), ('bodies.bin', code)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes() == data
+        if not ((HERE / name).read_bytes() == data):
+            raise AssertionError()
         print(name, sha(data))
 
 
