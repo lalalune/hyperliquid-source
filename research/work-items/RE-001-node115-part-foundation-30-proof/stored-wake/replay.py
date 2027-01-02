@@ -21,7 +21,8 @@ def compare(cases):
         sp.run(rust + ["--extern", f"remainder={lib}", HERE / "probe.rs", "-o", exe], check=True)
         result = sp.check_output([exe], text=True, input="\n".join(cases)).splitlines()
         for key, actual in zip(cases, result, strict=True):
-            assert cases[key] == actual, (key, cases[key], actual)
+            if not (cases[key] == actual):
+                raise AssertionError((key, cases[key], actual))
     print("Rust matched", len(cases), "distinct inputs")
 
 
@@ -30,57 +31,82 @@ def verify_clock(elf):
     raw = v.read(elf, ".eh_frame", addr, 16)
     length, back, delta, size = v.struct.unpack("<IIiI", raw)
     start = addr + 8 + delta
-    assert length >= 12 and addr + 4 - back == 0xCA6ED8
-    assert (start, size) == (0x63BFCF0, 92)
+    if not (length >= 12 and addr + 4 - back == 0xCA6ED8):
+        raise AssertionError()
+    if not ((start, size) == (0x63BFCF0, 92)):
+        raise AssertionError()
     print(f"fde {addr:x} {raw.hex()} {start:x}+{size}")
     body = v.read(elf, ".text", start, size)
     clock = {i.address: i for i in v.MD.disasm(body, start)}
-    assert sum(i.size for i in clock.values()) == size
+    if not (sum(i.size for i in clock.values()) == size):
+        raise AssertionError()
     for i in clock.values():
         v.show(i)
     load = clock[0x63BFD0A]
     data = load.address + load.size + load.disp
     initial = v.read(elf, ".rodata", data, 8)
-    assert data == 0xB9E838 and initial == bytes(8)
+    if not (data == 0xB9E838 and initial == bytes(8)):
+        raise AssertionError()
     print("rodata", hex(data), initial.hex())
-    assert v.imported(elf, 0x63F0B10) == "clock_gettime"
-    assert v.imported(elf, 0x63F0D70) == "__stack_chk_fail"
+    if not (v.imported(elf, 0x63F0B10) == "clock_gettime"):
+        raise AssertionError()
+    if not (v.imported(elf, 0x63F0D70) == "__stack_chk_fail"):
+        raise AssertionError()
     return clock
 
 
 def check(ins, site, gate, read, cmp, flag, store, alt_store):
     _, branch, floor, move, copy, _, wait, alt = site
-    assert ins[branch].mnemonic == "je"
-    assert ins[move].mnemonic == ("cmovae" if move == 0x636809D else "cmovb")
-    assert ins[floor].operands[-1].imm == 100_000_000
-    assert [v.dest(i) for a, i in ins.items() if branch < a < copy and i.mnemonic == "call"] == [
-        0x63BFCF0, 0x63BFC30, 0x63BFB90, 0x63BFB60]
-    assert v.dest(ins[gate]) == 0x63BFCF0 and v.dest(ins[read]) == 0x63BFB90
-    assert ins[cmp].operands[-1].imm & v.MASK == v.MASK
-    assert ins[flag].mnemonic == "sete"
-    assert v.dest(ins[store]) == v.dest(ins[alt_store]) == 0x63BFB60
-    assert [v.dest(i) for a, i in ins.items()
-            if v.dest(ins[branch]) <= a < alt and i.mnemonic == "call"] == [0x63BFB60]
-    assert wait not in v.reachable(ins, gate) and alt in v.reachable(ins, gate)
-    assert ins[0x63BFD17].operands[-1].imm == 6
-    assert v.dest(ins[0x63BFD1C]) == 0x63F0B10
-    assert ins[0x63BFD21].operands[-1].imm == 1_000_000_000
-    assert ins[0x63BFD29].op_str == "rdx, qword ptr [rsp + 8]"
-    assert ins[0x63BFD2E].op_str == "qword ptr [rbx], rdx"
-    assert v.dest(ins[0x63BFD3F]) == 0x63BFD47
-    assert v.dest(ins[0x63BFD47]) == 0x63F0D70
+    if not (ins[branch].mnemonic == "je"):
+        raise AssertionError()
+    if not (ins[move].mnemonic == ("cmovae" if move == 0x636809D else "cmovb")):
+        raise AssertionError()
+    if not (ins[floor].operands[-1].imm == 100_000_000):
+        raise AssertionError()
+    if not ([v.dest(i) for a, i in ins.items() if branch < a < copy and i.mnemonic == "call"] == [
+        0x63BFCF0, 0x63BFC30, 0x63BFB90, 0x63BFB60]):
+        raise AssertionError()
+    if not (v.dest(ins[gate]) == 0x63BFCF0 and v.dest(ins[read]) == 0x63BFB90):
+        raise AssertionError()
+    if not (ins[cmp].operands[-1].imm & v.MASK == v.MASK):
+        raise AssertionError()
+    if not (ins[flag].mnemonic == "sete"):
+        raise AssertionError()
+    if not (v.dest(ins[store]) == v.dest(ins[alt_store]) == 0x63BFB60):
+        raise AssertionError()
+    if not ([v.dest(i) for a, i in ins.items()
+            if v.dest(ins[branch]) <= a < alt and i.mnemonic == "call"] == [0x63BFB60]):
+        raise AssertionError()
+    if not (wait not in v.reachable(ins, gate) and alt in v.reachable(ins, gate)):
+        raise AssertionError()
+    if not (ins[0x63BFD17].operands[-1].imm == 6):
+        raise AssertionError()
+    if not (v.dest(ins[0x63BFD1C]) == 0x63F0B10):
+        raise AssertionError()
+    if not (ins[0x63BFD21].operands[-1].imm == 1_000_000_000):
+        raise AssertionError()
+    if not (ins[0x63BFD29].op_str == "rdx, qword ptr [rsp + 8]"):
+        raise AssertionError()
+    if not (ins[0x63BFD2E].op_str == "qword ptr [rbx], rdx"):
+        raise AssertionError()
+    if not (v.dest(ins[0x63BFD3F]) == 0x63BFD47):
+        raise AssertionError()
+    if not (v.dest(ins[0x63BFD47]) == 0x63F0D70):
+        raise AssertionError()
 
 
 print("RE-001 #3906 #115", v.SHA, v.cs.__version__, v.elftools.__version__)
 with v.TARGET.open("rb") as stream:
-    assert hashlib.sha256(stream.read()).hexdigest() == v.SHA
+    if not (hashlib.sha256(stream.read()).hexdigest() == v.SHA):
+        raise AssertionError()
     elf = v.ELFFile(stream)
     v.FDE.append((0x1037D20, 0x63BFB90, 8))
     ins = v.decode(elf)
     ins.update(verify_clock(elf))
     for a, name in [(0x63F1440, "gettimeofday"), (0x63F17E0, "pthread_cond_wait"),
                     (0x63F17F0, "pthread_cond_timedwait")]:
-        assert v.imported(elf, a) == name
+        if not (v.imported(elf, a) == name):
+            raise AssertionError()
 for a, i in ins.items():
     if 0x6367F3D <= a < 0x6367F74 or 0x6368603 <= a < 0x636861E:
         v.show(i)
@@ -128,7 +154,8 @@ for site, extra in zip(v.SITES, [
         flag = int(stored == (ins[extra[2]].operands[-1].imm & m))
         key = " ".join(map(str, (*wall, *clock, delay)))
         result = f"{stored} {flag} {timespec}"
-        assert cases.setdefault(key, result) == result
+        if not (cases.setdefault(key, result) == result):
+            raise AssertionError()
 print("finite collision", cases[f"0 0 0 1 {m-1}"])
 print("untimed", cases[f"0 0 0 1 {m}"])
 compare(cases)
