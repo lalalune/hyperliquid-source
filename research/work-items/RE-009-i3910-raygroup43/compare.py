@@ -219,7 +219,7 @@ def propose(report,previous):
 
 
 if __name__=="__main__":
-    ap=argparse.ArgumentParser()
+    ap=argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--history",action="store_true")
     ap.add_argument("--write",action="store_true")
     ap.add_argument("--proposal",type=Path)
