@@ -9,6 +9,13 @@ import struct
 import sys
 import tempfile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ITEMS = HERE.parent
 ROOT = ITEMS.parents[1]
@@ -83,7 +90,7 @@ def analyze(t):
     assert [(x, k, s.name, s["st_shndx"], s["st_value"], d) for x,k,s,d in query[2]] == [
         (131,9,"memcmp","SHN_UNDEF",0,-4), (224,4,"",ring[3],0,-4), (325,4,"",selector[3],0,-4)]
     assert ring[4] == selector[4] == 0
-    assert all(s.name == "memcmp" for _,_,s,_ in ring[2])
+    assert _strict_all(s.name == "memcmp" for _,_,s,_ in ring[2])
     target = ELFFile(io.BytesIO(t.raw))
     rel, = [r for r in target.get_section_by_name(".rela.dyn").iter_relocations()
             if r["r_offset"] == MEMCMP]
