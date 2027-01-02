@@ -110,7 +110,7 @@ def build(out):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     ap.add_argument('--static', action='store_true')
     ap.add_argument('--build')
     a = ap.parse_args()
