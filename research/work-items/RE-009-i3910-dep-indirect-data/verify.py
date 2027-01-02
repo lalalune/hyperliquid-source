@@ -188,7 +188,7 @@ def registry_check(files, additions):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--write', action='store_true')
     ap.add_argument('--registry', action='store_true', help='run load_coverage in temporary scratch space')
     ap.add_argument('--proposal', type=Path, help='emit the proposed data rows outside the checkout')
