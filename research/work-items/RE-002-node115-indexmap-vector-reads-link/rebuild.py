@@ -48,7 +48,7 @@ def sources(p, args):
         p.rows[v] = dict(row, alternate_id=row["id"])
     own, _ = T["objects"](sorted(args.probe.glob("indexmap_probe.indexmap_probe.*.rcgu.o")))
     p.symbols, _ = T["objects"]([f for crate in ("core", "alloc")
-                                 for f in args.deps.glob(f"hl_w20_vd_bin*-*.{crate}-*.rcgu.o")])
+                                 for f in sorted(args.deps.glob(f"hl_w20_vd_bin*-*.{crate}-*.rcgu.o"))])
     p.symbols.update(own)
     forms, options = {}, {}
     for name, (obj, t) in sorted(own.items()):
