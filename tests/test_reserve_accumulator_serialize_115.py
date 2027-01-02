@@ -13,7 +13,7 @@ class ReserveAccumulatorSerializeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = packet.Image(packet.TARGET.read_bytes())
-        cls.recorded = packet.json.loads((PACKET / 'records.json').read_text())
+        cls.recorded = packet.json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
         cls.bodies = packet.load(cls.recorded)
 
     def test_recorded_comparison(self):
