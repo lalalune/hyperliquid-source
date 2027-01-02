@@ -71,6 +71,7 @@ def landing(table, base, call, pad):
     pos = 2 if table[1] == 255 else 3
     assert table[pos] == 1
     rows = table[pos+2:pos+2+table[pos+1]]
+    assert len(table) == pos + 2 + table[pos+1], 'landing table extent'
     assert len(rows) == table[pos+1] and max(rows) < 128
     hits = [(base+lp, action) for off, length, lp, action in struct.iter_unpack("4B", rows)
             if base+off <= call and call+ins[call].size <= base+off+length]
