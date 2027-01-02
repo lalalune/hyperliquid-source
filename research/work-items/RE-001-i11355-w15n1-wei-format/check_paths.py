@@ -12,7 +12,8 @@ with tempfile.TemporaryDirectory(prefix='path-controls-', dir=p) as t:
             shutil.copyfile(p/f, q/f)
         log=subprocess.check_output(['python3', str(q/'replay.py')], cwd=q, text=True)
         results.append(next(x for x in log.splitlines() if 'normalized_main_sha256' in x))
-    assert results[0]==results[1]
+    if not (results[0]==results[1]):
+        raise AssertionError()
     print('Two isolated absolute packet paths (one nested and containing a space): PASS')
     print('Only replay.py, candidate.rs, records.json copied. No sibling code or historical git objects.')
     print('Python independently compared normalized function identities from both fresh builds: equal.')
