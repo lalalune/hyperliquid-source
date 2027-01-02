@@ -160,6 +160,7 @@ def sources(directory):
                 build.symbols, struct.iter_unpack('<IBBHQQ', build.data['.symtab']), strict=True):
             if not sec:
                 continue
+            require(name not in symbols, 'duplicate symbol')
             symbols[name] = build, sec, val, size
             if info & 15 == 2 and sec.startswith('.text.') and val == 0 and size == len(build.data[sec]):
                 index[name] = build, sec
