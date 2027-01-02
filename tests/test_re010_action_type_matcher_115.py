@@ -88,8 +88,8 @@ class ActionTypeMatcherTest(unittest.TestCase):
                 self.assertTrue(c['success_stores_one_to_one'])
             self.assertEqual(summary['mutants']['killed'], summary['mutants']['total'])
             self.assertEqual(summary['image_mutants']['killed'], summary['image_mutants']['total'])
-            produced = sorted(p.name for p in Path(tmp).iterdir())
-            committed = sorted(p.name for p in PACKET.iterdir() if p.name not in ('README.md', 'MANIFEST.sha256'))
+            produced = sorted(p.name for p in sorted(Path(tmp).iterdir()))
+            committed = sorted(p.name for p in sorted(PACKET.iterdir()) if p.name not in ('README.md', 'MANIFEST.sha256'))
             self.assertEqual(produced, committed)
             for name in produced:
                 self.assertEqual((Path(tmp) / name).read_bytes(), (PACKET / name).read_bytes(), name)
