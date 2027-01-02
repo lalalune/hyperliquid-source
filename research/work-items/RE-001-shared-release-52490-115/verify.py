@@ -277,6 +277,8 @@ def _uleb(data, off):
     result = 0
     shift = 0
     while True:
+        if shift >= 64:
+            fail('overlong ULEB128')
         byte = data[off]
         off += 1
         result |= (byte & 0x7F) << shift
