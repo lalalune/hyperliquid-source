@@ -18,7 +18,7 @@ PC, BASE = 0x5ab3b90, 0x939fe8
 def group(directory, crate='tcp_client'):
     release = Path(directory)/'release'
     deps = release/'deps'
-    root, = (p.name for p in deps.glob('tcp_client-????????????????')
+    root, = (p.name for p in sorted(deps.glob('tcp_client-????????????????'))
              if p.samefile(release/'tcp-client'))
     prefix = root + '.' + crate + ('.' if crate == 'tcp_client' else '-')
     return [check.Object(p) for p in sorted(deps.glob(prefix + '*.o'))]
