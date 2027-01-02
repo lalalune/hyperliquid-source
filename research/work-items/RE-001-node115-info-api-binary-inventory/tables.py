@@ -45,7 +45,8 @@ def compiled(path):
             continue
         slots = []
         for at, k, add, sy in sorted(o.rel.get(i, []), key=lambda x: x[0]):
-            assert k == 1
+            if not (k == 1):
+                raise AssertionError()
             name = o.starts.get((sy[2], sy[3] + add), sy[0] if sy[2] == 0 or sy[1] == 2 else None)
             slots.append({'function': name} | code.get(name, {}) if name else {'text': (sy[2], sy[3] + add)})
         out.append((nm, o.sh[i][5], slots))
