@@ -116,6 +116,7 @@ def exact(expected, actual):
 
 
 def place(raw, pc, va, base, hdr):
+    require(len(raw) >= 12, 'place raw header')
     # Recompute the CIE back-reference and the input PC32 relocation only.
     linked = raw[:4] + struct.pack("<Ii", va + 4 - base, pc - (va + 8)) + raw[12:]
     return linked, struct.pack("<ii", pc - hdr, va - hdr)
