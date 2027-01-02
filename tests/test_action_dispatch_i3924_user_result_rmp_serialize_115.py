@@ -19,14 +19,14 @@ class UserResultRmpSerializeTest(unittest.TestCase):
         cls.mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.mod)
         cls.img = X.load_image()
-        cls.recs = json.loads((PACKET / "records.json").read_text())["records"]
-        cls.blob = bytes.fromhex((PACKET / "rebuilt.hex").read_text().strip())
+        cls.recs = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
+        cls.blob = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8').strip())
 
     def body(self, rec):
         return self.blob[rec["source_offset"]:rec["source_offset"] + rec["source_length"]]
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
@@ -51,10 +51,10 @@ class UserResultRmpSerializeTest(unittest.TestCase):
         self.assertTrue(diff)
 
     def test_withdrawn_in_favour_of_identical_abci_windows(self):
-        shard = json.loads((ROOT / "research" / "byte-windows" / "action-dispatch-p02.json").read_text())["windows"]
+        shard = json.loads((ROOT / "research" / "byte-windows" / "action-dispatch-p02.json").read_text(encoding='utf-8'))["windows"]
         mine = {w["id"] for w in shard}
-        abci = json.loads((ROOT / "research" / "byte-windows" / "fp-abci.json").read_text())["windows"]
-        withdrawn = json.loads((PACKET / "withdrawn.json").read_text())
+        abci = json.loads((ROOT / "research" / "byte-windows" / "fp-abci.json").read_text(encoding='utf-8'))["windows"]
+        withdrawn = json.loads((PACKET / "withdrawn.json").read_text(encoding='utf-8'))
         for rec in self.recs:
             self.assertNotIn(rec["id"], mine)
             self.assertIn(rec["id"], withdrawn[hex(rec["start"])])
