@@ -317,7 +317,7 @@ def fixtures(proposal):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--proposal", type=Path, default=Path.cwd())
     parser.add_argument("--export", type=Path)
     args = parser.parse_args()
