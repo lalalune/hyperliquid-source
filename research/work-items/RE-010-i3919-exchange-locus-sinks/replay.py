@@ -58,7 +58,7 @@ def sha(b):
 def extract(directory, kind):
     pattern = PATTERNS[kind]
     found = []
-    for path in directory.glob(pattern):
+    for path in sorted(directory.glob(pattern)):
         obj = census.Obj(path)
         for name, body, fields, section, pos in obj.funcs:
             record = 'Stamp' if kind in BORROW else kind
@@ -163,7 +163,7 @@ def dependencies(image, directory, kind, fields):
     """Check the actual symbol bodies from each probe separately, before any sibling substitution."""
     pattern = PATTERNS[kind]
     funcs = {}
-    for path in directory.glob(pattern):
+    for path in sorted(directory.glob(pattern)):
         for fn in census.Obj(path).funcs:
             funcs[fn[0]] = fn
     out = {}
