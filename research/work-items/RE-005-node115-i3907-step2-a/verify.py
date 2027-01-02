@@ -132,7 +132,7 @@ def history(d, image):
     name = one(k for k in tab if '$LP$A$C$B$RP$' in k and tab[k][1]==289)
     start,size = tab[name]
     code = read(exe,start,size)
-    raw,fields,_ = objfunc([elf_at(p) for p in (d/'target/release/deps').glob('app-*.app.*.rcgu.o')],name)
+    raw,fields,_ = objfunc([elf_at(p) for p in sorted((d/'target/release/deps').glob('app-*.app.*.rcgu.o'))],name)
     t = body(image,PAIR)
     assert len(t)==size==len(raw)
     mask = {p for o,*_ in fields for p in range(o,o+4)}
@@ -181,7 +181,7 @@ def inspect(d,image):
     exe = elf_at(d/'app')
     dyn = dynamic(exe)
     tab = symbols(exe)
-    objects = [elf_at(p) for p in d.glob('app.app.*.rcgu.o')]
+    objects = [elf_at(p) for p in sorted(d.glob('app.app.*.rcgu.o'))]
     names = {va:one(k for k in tab if re.search(pattern,k)) for va,pattern in FUNCTIONS.items()}
     locs,results = {},{}
     for va,name in names.items():
