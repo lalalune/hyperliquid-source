@@ -14,6 +14,15 @@ from pathlib import Path
 import struct
 import sys
 
+def _strict_object_pairs_271_0239(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET = Path(__file__).resolve().parent
 
 
@@ -130,7 +139,7 @@ def verify_fixture(repo, compile_sources):
             scratch = Path(scratch)
             header = json.loads(compile_probe(
                 repo, scratch / "header", "e86354ccddec0b517ac5d239280d70adf520f355", True,
-            ))
+            ), object_pairs_hook=_strict_object_pairs_271_0239)
             header["time"] = compile_probe(
                 repo, scratch / "clock", "7dbf442417093a79ece6aae5c2d6e560ab1c7b2d", False,
             )
