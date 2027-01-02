@@ -15,18 +15,18 @@ class ClassGate(unittest.TestCase):
         verify.main([])
 
     def test_committed_copy(self):
-        record = json.loads((HERE / "records.json").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(len(record["copies"]), 1)
-        code = bytes.fromhex((HERE / "52562e0.hex").read_text())
+        code = bytes.fromhex((HERE / "52562e0.hex").read_text(encoding='utf-8'))
         self.assertEqual(code, verify.target(0x52562e0))
         self.assertEqual(len(code), 248)
         self.assertEqual(record["main_rs_sha256"], verify.d.digest((HERE / "main.rs").read_bytes()))
         self.assertEqual(record["copies"][0]["location"]["line"], 219)
 
     def test_wrong_destination_fails(self):
-        record = json.loads((HERE / "records.json").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         rel = record["rebuilt"]["relocations"]
-        code = bytes.fromhex((HERE / "52562e0.hex").read_text())
+        code = bytes.fromhex((HERE / "52562e0.hex").read_text(encoding='utf-8'))
         blank = bytearray(code)
         for r in rel:
             blank[r["offset"]:r["offset"] + 4] = bytes(4)
