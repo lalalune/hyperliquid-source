@@ -31,9 +31,9 @@ def archive_objects(path):
 def load_sources(args):
     root = Path(subprocess.check_output(["rustc", "+1.95.0", "--print", "target-libdir"],
                                         text=True).strip())
-    core, = root.glob("libcore-*.rlib")
+    core, = sorted(root.glob("libcore-*.rlib"))
     require(digest(core.read_bytes()) == CORE, "rustc 1.95.0 libcore")
-    sha2, = args.sha.glob("libsha2-*.rlib")
+    sha2, = sorted(args.sha.glob("libsha2-*.rlib"))
     objects = [*archive_objects(sha2), *archive_objects(core)]
     for crate in ("p256", "crypto_bigint", "sha2", "tiny_keccak"):
         paths = sorted(args.deps.glob(f"thinlto_sv2-*.{crate}-*.{crate}.*.rcgu.o.rcgu.o"))
