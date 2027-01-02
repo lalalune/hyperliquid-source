@@ -295,6 +295,8 @@ def bound(case, symbol):
     """(node addresses a symbol may have, the pattern if it is bound to several local copies).
     A function that each codegen unit keeps for itself has several bodies whose names differ only in the `.llvm.N` suffix, in the build and in the node.
     Such a pattern lists the node's copies: every copy of the build must be one of them, and no two copies the same one."""
+    if not symbol:
+        raise ValueError("bound requires a non-empty symbol")
     hit = {p: a for p, a in bindings(case).items() if re.search(p, symbol)}
     return sorted({x for a in hit.values() for x in (a if isinstance(a, list) else [a])}), next((p for p, a in hit.items() if isinstance(a, list)), None)
 
