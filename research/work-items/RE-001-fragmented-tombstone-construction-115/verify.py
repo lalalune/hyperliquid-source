@@ -118,6 +118,8 @@ def parse_instructions(lines):
         m = re.match(r"^\s+([0-9a-f]+):\t([0-9a-f ]+)\t(\S.*)$", line)
         if m:
             if cur_va is not None:
+                if cur_va in insns:
+                    raise ValueError("duplicate instruction address: %#x" % cur_va)
                 insns[cur_va] = bytes.fromhex(cur_bytes)
             cur_va = int(m.group(1), 16)
             cur_bytes = m.group(2).replace(" ", "")
@@ -126,6 +128,8 @@ def parse_instructions(lines):
             if cur_va is not None and int(m2.group(1), 16) == cur_va + len(cur_bytes) // 2:
                 cur_bytes += m2.group(2).replace(" ", "")
     if cur_va is not None:
+        if cur_va in insns:
+            raise ValueError("duplicate instruction address: %#x" % cur_va)
         insns[cur_va] = bytes.fromhex(cur_bytes)
     return insns
 
