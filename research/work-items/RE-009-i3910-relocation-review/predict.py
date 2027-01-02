@@ -227,7 +227,7 @@ def run():
 
 
 if __name__ == "__main__":
-    args = argparse.ArgumentParser(description=__doc__)
+    args = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     args.add_argument("--record", action="store_true")
     opts = args.parse_args()
     print("capstone", capstone.__version__, "pyelftools", elftools.__version__)
