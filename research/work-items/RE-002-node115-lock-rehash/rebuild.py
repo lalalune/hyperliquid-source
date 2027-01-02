@@ -23,7 +23,7 @@ def build(out):
              "-C", "codegen-units=1", "-C", "overflow-checks=off", "-C", "relocation-model=pie",
              "-L", f"dependency={deps}"]
     for crate in ("node115_base", "parking_lot", "rustc_hash", "tikv_jemallocator"):
-        lib, = deps.glob(f"lib{crate}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{crate}-*.rlib"))
         flags.extend(["--extern", f"{crate}={lib}"])
     objects = {}
     for mode, extra in [("normal", []), ("exposed", ["-C", "link-dead-code=yes"])]:
@@ -31,7 +31,7 @@ def build(out):
         folder.mkdir(exist_ok=True)
         subprocess.run([*flags, *extra, "--out-dir", folder, HERE.relative_to(ROOT) / "probe.rs"],
                        cwd=ROOT, check=True)
-        obj, = folder.glob("registry_probe.registry_probe.*.rcgu.o")
+        obj, = sorted(folder.glob("registry_probe.registry_probe.*.rcgu.o"))
         objects[mode] = NAME["Object"](obj.read_bytes())
     return objects
 
