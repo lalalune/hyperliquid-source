@@ -73,7 +73,7 @@ def saved_inputs(label, out):
     needed = {Path(k).parts[2] for k in pins if k.startswith('research/work-items/')} | {package.name}
     for folder in sorted(folders):
         (out / folder).mkdir()
-        for source in (ROOT / folder).iterdir():
+        for source in sorted((ROOT / folder).iterdir()):
             if folder == Path('tests') and source.name != 'test_exact_copy_registration_115.py':
                 continue
             if folder == Path('research/work-items') and source.name not in needed:
