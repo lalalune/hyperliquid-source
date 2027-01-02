@@ -43,7 +43,7 @@ def build(work):
     env = dict(os.environ, RUSTFLAGS=f"--remap-path-prefix={dep}={VENDOR}")
     sp.run([*cargo, "rustc", "--release", "--offline", "--locked", "--target-dir", "target",
             "-j5", "--", "-Csave-temps", "-Ccodegen-units=1"], cwd=work, env=env, check=True)
-    obj, = (work/"target/release/deps").glob("ev-*.ev.*rcgu.o")
+    obj, = sorted((work/"target/release/deps").glob("ev-*.ev.*rcgu.o"))
     return obj.read_bytes()
 
 
