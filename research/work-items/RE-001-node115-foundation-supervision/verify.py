@@ -200,6 +200,7 @@ def table(im, b, s, dest, roots):
     entries = {}
     for pos,k,d,(n,sec,v) in b.operands(s):
         address = {0:dtor,24:method}[pos]
+        require(pos not in entries, 'duplicate table slot')
         require(k==1 and v+d==0 and symbol(b,n,sec)==roots[address], 'table source')
         require(im.relative()[dest+pos] == address, 'table target')
         entries[pos] = address
