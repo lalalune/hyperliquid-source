@@ -27,7 +27,7 @@ def build(folder, units):
         "--out-dir", folder, str(HERE/"cleanup.rs"),
     ], check=True)
     roots = []
-    for path in Path(folder).glob("*.rcgu.o"):
+    for path in sorted(Path(folder).glob("*.rcgu.o")):
         obj = state.Obj(path)
         for fn in obj.funcs:
             if "CValidatorStakes" in fn[0] and "drop_in_place" in fn[0]:
