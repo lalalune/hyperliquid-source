@@ -77,7 +77,7 @@ def worker(im, frames, nested):
 
 def extract(directory):
     found = []
-    for path in directory.glob('driver.*blocking*.o'):
+    for path in sorted(directory.glob('driver.*blocking*.o')):
         obj = v.Object(path)
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         for name, sec, pos, size, kind in obj.symbols:
