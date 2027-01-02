@@ -51,7 +51,7 @@ def load(args):
     d = args.target_dir/"x86_64-unknown-linux-gnu/release/deps"
     for unit in ("tracing-0", "tracing-1", "tracing_core-2", "tracing_core-6", "arc_witness-0"):
         name, num = unit.split("-")
-        f, = d.glob(f"traceoff.{name}-*-cgu.{num}.rcgu.o.rcgu.o")
+        f, = sorted(d.glob(f"traceoff.{name}-*-cgu.{num}.rcgu.o.rcgu.o"))
         obj = e.objects[unit] = db.Object(f.read_bytes())
         for sym, _, i, v in obj.syms:
             if i and i < len(obj.names) and sym:
