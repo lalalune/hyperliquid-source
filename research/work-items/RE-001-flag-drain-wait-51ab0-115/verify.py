@@ -164,19 +164,24 @@ def main():
         ROOT / "tools/flag_drain_wait_51ab0_115.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    assert mod.DrainWait().run(mod.Holder()) is None
+    if not (mod.DrainWait().run(mod.Holder()) is None):
+        raise AssertionError()
     holder = mod.Holder(flag_drain=True)
 
     def _clear(h=holder):
         h.flag_drain = False
 
     routine = mod.DrainWait(on_teardown=_clear)
-    assert routine.run(holder) is None
-    assert routine.trace.count(("teardown", 0xD40)) == 1
+    if not (routine.run(holder) is None):
+        raise AssertionError()
+    if not (routine.trace.count(("teardown", 0xD40)) == 1):
+        raise AssertionError()
     holder2 = mod.Holder(flag_wait=True, watched=object())
     routine2 = mod.DrainWait(on_wait=lambda: setattr(holder2, "watched", None))
-    assert routine2.run(holder2) is None
-    assert routine2.trace[-1] == ("mutex_unlock", 0x14E0)
+    if not (routine2.run(holder2) is None):
+        raise AssertionError()
+    if not (routine2.trace[-1] == ("mutex_unlock", 0x14E0)):
+        raise AssertionError()
     spec2 = importlib.util.spec_from_file_location(
         "test_flag_drain_wait_51ab0_115",
         ROOT / "tests/test_flag_drain_wait_51ab0_115.py")
