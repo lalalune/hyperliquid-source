@@ -85,14 +85,18 @@ def verify(doc, blob, objdir=None):
     for w in doc['records']:
         a, e = w['start'], w['end']
         body, target = blob[w['source_offset']:w['source_offset'] + e - a], t.read(a, e - a)
-        assert t.fde.get(a) == e and sha(body) == w['source_body_sha256'] and sha(target) == w['target_body_sha256'], hex(a)
+        if not (t.fde.get(a) == e and sha(body) == w['source_body_sha256'] and sha(target) == w['target_body_sha256']):
+            raise AssertionError(hex(a))
         r = bp.compare(body, target, w['relocations'])
-        assert r['relocation_qualified'] and r['raw_equal_bytes'] == w['raw_equal_bytes'], hex(a)
-    assert doc['bytes_total'] == sum(w['end'] - w['start'] for w in doc['records'])
+        if not (r['relocation_qualified'] and r['raw_equal_bytes'] == w['raw_equal_bytes']):
+            raise AssertionError(hex(a))
+    if not (doc['bytes_total'] == sum(w['end'] - w['start'] for w in doc['records'])):
+        raise AssertionError()
     if objdir:
         hits = found(t, objdir)
         for w in doc['records']:
-            assert w['start'] in hits and sha(hits[w['start']][0][1]) == w['source_body_sha256'], f"fresh build does not reproduce {w['start']:#x}"
+            if not (w['start'] in hits and sha(hits[w['start']][0][1]) == w['source_body_sha256']):
+                raise AssertionError(f"fresh build does not reproduce {w['start']:#x}")
         print('rebuilt', len(doc['records']), 'windows')
     return {'windows': len(doc['records']), 'bytes': doc['bytes_total'], 'raw_equal': doc['raw_equal_bytes']}
 
