@@ -15,7 +15,7 @@ START, END = 0x2cd9710, 0x2cd9844
 
 class U8x2048InlineUsizePairDecode115(unittest.TestCase):
     def test_records_shape(self):
-        rec = json.loads((PACKET / 'records.json').read_text())['records'][0]
+        rec = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))['records'][0]
         self.assertEqual((rec['start'], rec['end']), (START, END))
         self.assertEqual((rec['equal_non_relocation_bytes'], rec['non_relocation_bytes']), (296, 296))
         self.assertEqual([f['target_field_destination'] for f in rec['relocations']], ['0x2cd7bb0', '0x2cd7bb0', '0x64df508'])
