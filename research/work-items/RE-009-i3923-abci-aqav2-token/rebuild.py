@@ -34,5 +34,5 @@ for mode,old,new in [('tail','    black_box(save_blob as fn(&Blob, &str) -> anyh
     dest = root/mode
     dest.mkdir(exist_ok=True)
     shutil.copyfile(app,dest/'main.rs')
-    for obj in (root/'target/release/deps').glob('app-*.rcgu.o'):
+    for obj in sorted((root/'target/release/deps').glob('app-*.rcgu.o')):
         shutil.copyfile(obj,dest/obj.name)
