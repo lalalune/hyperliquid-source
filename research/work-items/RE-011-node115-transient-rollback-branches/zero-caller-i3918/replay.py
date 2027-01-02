@@ -62,7 +62,7 @@ for _ in range(2):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         r.run("cargo", "rustc", "--offline", "--locked", "--release", "--manifest-path",
               r.S/"Cargo.toml", "--target-dir", tmp, "--", "--emit=obj", "-Crelocation-model=pie")
-        obj, = (Path(tmp)/"release/deps").glob("node115*.o")
+        obj, = sorted((Path(tmp)/"release/deps").glob("node115*.o"))
         raw, rows, _ = extract(obj, "erase_transient_slot")
         for row, (i, kind, name, dest) in zip(rows, fields, strict=True):
             assert int(row[0], 16) == i and row[1] == "R_X86_64_" + kind
