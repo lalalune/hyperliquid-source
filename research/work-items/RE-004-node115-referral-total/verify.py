@@ -67,6 +67,7 @@ def bind(syms, data, section, body):
     fields = []
     rows = struct.iter_unpack("<QQq", data[".rela" + section])
     for (off, info, addend), (kind, label, base, expected) in zip(rows, BINDINGS, strict=True):
+        require(info >> 32 < len(syms), "relocation symbol index out of range")
         sym, _, _, pos, _ = syms[info >> 32]
         require(label in sym and pos == 0, "relocation symbol " + label)
         require(info & 0xffffffff == kind and addend == expected and body[off:off+4] == bytes(4),
