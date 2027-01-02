@@ -65,7 +65,7 @@ def build(control=False):
         (root / SOURCE).parent.mkdir(parents=True)
         (root / SOURCE).write_text(text)
         subprocess.run(FLAGS, cwd=root, check=True)
-        path, = root.glob("spot_meta.spot_meta.*.o")
+        path, = sorted(root.glob("spot_meta.spot_meta.*.o"))
         obj = Object(path.read_bytes())
         (_, sec, offset, size), = [item for item in obj.functions() if "name" in item[0]]
         require(offset == 0 and size == END-VA, "name extent")
