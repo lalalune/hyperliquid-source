@@ -72,16 +72,20 @@ def builds(src, inputs, expected):
             subprocess.run(flags + ["--crate-type=rlib", "--crate-name=weights", src, "-o", lib], check=True)
             subprocess.run(flags + [here/"probe.rs", "--extern", "weights="+lib, "-o", exe], check=True)
             out = subprocess.check_output([exe], input="".join(inputs), text=True)
-            assert out.splitlines() == expected
+            if not (out.splitlines() == expected):
+                raise AssertionError()
             print(level, "matches", len(expected), hashlib.sha256(out.encode()).hexdigest())
 
 
 if __name__ == "__main__":
     base = runpy.run_path(str(here.parent/"returning-total/replay.py"))
     rows = base["window"](0x44a9430, 0x44a97af, 0x44a94eb, 0x44a969b)
-    assert rows[0x44a957d] == ("call", "0x45584b0")
-    assert rows[0x44a965d] == ("call", "0x455b7b0")
-    assert rows[0x44a9687] == ("call", "0x3694920")
+    if not (rows[0x44a957d] == ("call", "0x45584b0")):
+        raise AssertionError()
+    if not (rows[0x44a965d] == ("call", "0x455b7b0")):
+        raise AssertionError()
+    if not (rows[0x44a9687] == ("call", "0x3694920")):
+        raise AssertionError()
     h = Capture(v.load_image())
     inputs, expected = [], []
     shapes_list = list(shapes())
@@ -92,24 +96,28 @@ if __name__ == "__main__":
             c = v.Case("pair", bytes(range(20)), 1, 0, 0, make(a, val),
                        make(a, 0), 0, make(b, 0), 0, tag, 12345)
             outcome, log = h.run(c)
-            assert outcome[0] == "ret"
+            if not (outcome[0] == "ret"):
+                raise AssertionError()
             # Capture R15 at the addition, independent of the tag model.
             extra = h.extra
             if i in (0, len(shapes_list)-1):
                 print(a, b, tag, h.held, h.called, extra, outcome, log)
             inputs.append(f"{','.join(map(str,a))} {val} {','.join(map(str,b))} {tag} 12345\n")
             expected.append(f"{h.held} {int(h.called)} {extra}")
-    assert h.called and h.extra == 0
+    if not (h.called and h.extra == 0):
+        raise AssertionError()
     bad = Capture(h.image)
     bad.machine.patches[0x44a9690] = 0
     bad.run(c)
     print("tag mask 1 -> 0", h.extra, bad.extra)
-    assert bad.extra == 12345
+    if not (bad.extra == 12345):
+        raise AssertionError()
     c.store2 = make((3, 3, 2, 1), 99)
     h.run(c)
     bad = Capture(h.image)
     bad.machine.patches[0x44a95ad] = 0
     bad.run(c)
     print("payload displacement 8 -> 0", h.held, bad.held)
-    assert (h.held, bad.held) == (99, 0)
+    if not ((h.held, bad.held) == (99, 0)):
+        raise AssertionError()
     builds(base["src"], inputs, expected)
