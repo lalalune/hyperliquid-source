@@ -46,7 +46,7 @@ def sources(p,args):
         originals[r["id"]] = dict(versions=w["candidate_versions"],symbol=w["symbol"])
     names = ("thinlto_w3_alloy25","revm_database-","revm_precompile-","foldhash-","hashbrown-",
              "alloy_rpc_types_eth-","alloy_eip7928-","core-","alloc-")
-    paths = [f for f in args.deps.glob("thinlto_w3_alloy25-*.rcgu.o") if f.name.split(".")[1].startswith(names)]
+    paths = [f for f in sorted(args.deps.glob("thinlto_w3_alloy25-*.rcgu.o")) if f.name.split(".")[1].startswith(names)]
     p.symbols,_ = T["objects"](paths)
     compiled = {}
     for name,(obj,t) in sorted(p.symbols.items()):
