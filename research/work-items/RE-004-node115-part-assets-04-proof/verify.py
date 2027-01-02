@@ -151,6 +151,8 @@ def compare(raw, actual, expected):
 
 
 def reject(raw, actual, expected, offsets):
+    if not offsets:
+        raise AssertionError("no mutation offsets")
     for off in offsets:
         corrupt = bytearray(actual)
         corrupt[off] ^= 1
