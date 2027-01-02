@@ -57,7 +57,7 @@ def run(args):
     frames = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1]}
     objects = [c.Obj(p) for p in c.objects(args.deps, 'map_rows')]
 
-    objects.extend(c.Obj(p) for p in args.deps.glob('map_rows_bin-*.alt_state_decode-*.rcgu.o.rcgu.o'))
+    objects.extend(c.Obj(p) for p in sorted(args.deps.glob('map_rows_bin-*.alt_state_decode-*.rcgu.o.rcgu.o')))
 
     def resolve(owner, sym):
         # Resolve section-local copies first, and undefined references by exact
