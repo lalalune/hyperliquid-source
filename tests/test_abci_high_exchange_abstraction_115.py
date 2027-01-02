@@ -16,7 +16,7 @@ class ExchangeAbstraction(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.node = v.q.Image(v.q.TARGET.read_bytes(), True)
-        cls.result = json.loads((PACKET / 'records.json').read_text())
+        cls.result = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
         cls.blob = (PACKET / 'bodies.bin').read_bytes()
 
     def test_registered_functions(self):
@@ -24,7 +24,7 @@ class ExchangeAbstraction(unittest.TestCase):
         self.assertEqual(self.result['target_sha256'], v.q.SHA)
         self.assertEqual(self.result['bodies_sha256'], v.q.sha(self.blob))
         self.assertEqual([r['start'] for r in rows], list(v.SIZES))
-        shard = json.loads((ROOT / 'research/byte-windows/fp-abci.json').read_text())
+        shard = json.loads((ROOT / 'research/byte-windows/fp-abci.json').read_text(encoding='utf-8'))
         for r in rows:
             a = r['start']
             self.assertEqual(self.node.fdes[a], r['fde'])
