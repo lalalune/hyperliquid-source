@@ -10,6 +10,15 @@ Static only: the captured node binary is read, never executed.
 """
 import bisect, csv, glob, hashlib, importlib.util, json, os, shutil, struct, subprocess, sys
 from pathlib import Path
+
+
+def _rmtree_strict(path):
+    """rmtree that tolerates a missing path but surfaces real deletion errors."""
+    try:
+        shutil.rmtree(path)
+    except FileNotFoundError:
+        pass
+
 sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 
@@ -39,7 +48,7 @@ def layout_of(symbol):
 def compile_probe(units, target):
     env = dict(os.environ, CARGO_INCREMENTAL="0", CARGO_TARGET_DIR=str(target),
                RUSTFLAGS="-Csymbol-mangling-version=v0 -Csave-temps")
-    shutil.rmtree(target, ignore_errors=True)
+    _rmtree_strict(target)
     subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--locked", "--offline", "--manifest-path", str(HERE / "Cargo.toml"),
                     "--", "-C", "codegen-units=%d" % units], check=True, env=env)
     fns = {}
@@ -51,7 +60,7 @@ def compile_probe(units, target):
 def build(units=16, write=True):
     target = Path("work/fromiter-rows-target-%d" % units).resolve()
     fns = compile_probe(units, target)
-    shutil.rmtree(target, ignore_errors=True)
+    _rmtree_strict(target)
     if not write:
         print("codegen-units", units, "from_iter body lengths", sorted(len(v[0]) for v in fns.values()), "target lengths [285, 333, 342]")
         return
