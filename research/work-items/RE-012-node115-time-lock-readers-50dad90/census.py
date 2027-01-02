@@ -47,7 +47,7 @@ def record(data, offset):
 
 def extract(out, reader, wrapper):
     result = {}
-    for path in (out / 'target/release/deps').glob('ip_config_reader-*.reload-*.o.rcgu.o'):
+    for path in sorted((out / 'target/release/deps').glob('ip_config_reader-*.reload-*.o.rcgu.o')):
         with path.open('rb') as stream:
             obj = ELFFile(stream)
             tab = obj.get_section_by_name('.symtab')
