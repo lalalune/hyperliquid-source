@@ -26,7 +26,7 @@ records, windows, bodies = [], [], b""
 log = [f"node #115 {digest}"]
 deps = Path("work/m-fees-a/build/out/release/deps")
 functions = {}
-for obj in deps.glob("*.hl_node115_stake_rmp.*.rcgu.o"):
+for obj in sorted(deps.glob("*.hl_node115_stake_rmp.*.rcgu.o")):
     elf = ELFFile(obj.open("rb"))
     for sym in elf.get_section_by_name(".symtab").iter_symbols():
         if sym["st_info"]["type"] == "STT_FUNC" and "serialize_newtype_struct" in sym.name:
