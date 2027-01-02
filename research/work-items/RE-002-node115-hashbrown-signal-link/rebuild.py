@@ -45,7 +45,7 @@ def sources(p,args):
         p.rows[v] = dict(r,alternate_id=r["id"])
         originals[r["id"]] = dict(versions=w["candidate_versions"],symbol=w["symbol"])
     names = ("signal_hook_registry-","tokio-")
-    paths = [f for f in args.deps.glob("thinlto_w2a-*.rcgu.o") if f.name.split(".")[1].startswith(names)]
+    paths = [f for f in sorted(args.deps.glob("thinlto_w2a-*.rcgu.o")) if f.name.split(".")[1].startswith(names)]
     p.symbols,_ = T["objects"](paths)
     aliases,views = {},{}
     for name,(obj,t) in sorted(p.symbols.items()):
