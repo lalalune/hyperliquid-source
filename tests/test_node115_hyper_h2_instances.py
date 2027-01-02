@@ -17,7 +17,7 @@ class HyperH2Instances(unittest.TestCase):
         cls.m = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.m)
         cls.t = cls.m.match.Target()
-        cls.doc = json.loads((PACKET / "census.json").read_text())
+        cls.doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         cls.bodies = (PACKET / "bodies.bin").read_bytes()
 
     def test_verify(self):
@@ -28,7 +28,7 @@ class HyperH2Instances(unittest.TestCase):
     def test_registered(self):
         sha = self.m.match.sha
         want = self.m.build_delta(self.doc["records"], sha(self.bodies), sha((PACKET / "census.json").read_bytes()))
-        actual = json.loads(SHARD.read_text())["windows"]
+        actual = json.loads(SHARD.read_text(encoding='utf-8'))["windows"]
         unwrapped = []
         for w, exp in zip(actual, want["windows"], strict=True):
             orig = w
@@ -38,7 +38,7 @@ class HyperH2Instances(unittest.TestCase):
                                  (w["start"], w["end"], w["target_body_sha256"]))
             unwrapped.append(orig)
         self.assertEqual(unwrapped, want["windows"])
-        index = json.loads((ROOT / "research/byte-windows.json").read_text())
+        index = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn(SHARD.relative_to(ROOT).as_posix(), index["shards"])
         for path, digest in want["evidence_sha256"].items():
             self.assertEqual(index["evidence_sha256"][path], digest)
