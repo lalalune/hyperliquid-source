@@ -37,7 +37,10 @@ NAMES = {360:'DailyLiner',103:'Option<BufWriter<File>>',79:'Registration'}
 
 
 def body(im, a):
-    return read(im,a,im.exact_fde(a)[1]-a)
+    end = im.exact_fde(a)[1]
+    if end <= a:
+        raise ValueError('empty FDE range')
+    return read(im,a,end-a)
 
 
 def separate(im):
