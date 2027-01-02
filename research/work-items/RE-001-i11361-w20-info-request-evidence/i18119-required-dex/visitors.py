@@ -8,7 +8,8 @@ import capstone as cs
 elf = Path("artifacts/node/115/hl-node")
 data = bytearray(elf.read_bytes())
 digest = sha256(data).hexdigest()
-assert __debug__ and digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (__debug__ and digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 if not __debug__:
     raise RuntimeError("run without -O")
 print("RE-001 Linux x86-64 #115", digest)
@@ -34,7 +35,8 @@ def body(a):
     b = fde[a]
     raw = code(a, b)
     ins = {i.address: i for i in md.disasm(raw, a)}
-    assert sum(i.size for i in ins.values()) == b-a
+    if not (sum(i.size for i in ins.values()) == b-a):
+        raise AssertionError()
     print("FDE", hex(a), hex(b), len(raw), len(ins), sha256(raw).hexdigest())
     return ins
 
@@ -44,8 +46,9 @@ def show(i):
 
 
 def rip(i):
-    assert any(o.type == cs.CS_OP_MEM and o.mem.base == cs.x86.X86_REG_RIP
-               for o in i.operands)
+    if not (any(o.type == cs.CS_OP_MEM and o.mem.base == cs.x86.X86_REG_RIP
+               for o in i.operands)):
+        raise AssertionError()
     return i.address+i.size+i.disp
 
 
@@ -59,49 +62,63 @@ def check(root, arms):
         arm = arms[n]
         entry = slot(rip(root[0x273ec46]), 32+6*n)
         call = root[entry+8]
-        assert call.mnemonic == "call" and call.operands[0].imm == base
+        if not (call.mnemonic == "call" and call.operands[0].imm == base):
+            raise AssertionError()
         show(call)
         vtable = rip(arm[base+0x42])
-        assert rel[vtable+24] == fmt
+        if not (rel[vtable+24] == fmt):
+            raise AssertionError()
         print("RELATIVE", hex(vtable+24), hex(fmt))
         formatter = body(fmt)
         addr = rip(formatter[fmt+11])
         literal = data[addr:addr+formatter[fmt+18].operands[1].imm]
         print(hex(addr), literal)
-        assert literal == b"struct variant NodeInfoRequest::PerpDex"+name
+        if not (literal == b"struct variant NodeInfoRequest::PerpDex"+name):
+            raise AssertionError()
         for off, count in ((0x17, 22), (0x29b, 15)):
             table = rip(arm[base+off])
             targets = [slot(table, j) for j in range(count)]
-            assert all(t in arm for t in targets)
+            if not (all(t in arm for t in targets)):
+                raise AssertionError()
             if off == 0x17:
-                assert targets[21] == base+0x162
+                if not (targets[21] == base+0x162):
+                    raise AssertionError()
             print(hex(table), data[table:table+4*count].hex(),
                   [hex(t-base) for t in targets])
             if n:
                 other = rip(arms[0][0x1fb81e0+off])
-                assert all(t-base == slot(other, j)-0x1fb81e0 for j, t in enumerate(targets))
-        assert rip(arm[base+0x5a6]) == 0x5e5560 and data[0x5e5560:0x5e5563] == b"dex"
-        assert rip(arm[base+0x5de]) == 0x4325c4 and data[0x4325c4:0x4325d4] == b"\x0fmissing field `"
-        assert arm[base+0x59b].mnemonic == "jne"
-        assert arm[base+0x624].disp == -23+6*n
+                if not (all(t-base == slot(other, j)-0x1fb81e0 for j, t in enumerate(targets))):
+                    raise AssertionError()
+        if not (rip(arm[base+0x5a6]) == 0x5e5560 and data[0x5e5560:0x5e5563] == b"dex"):
+            raise AssertionError()
+        if not (rip(arm[base+0x5de]) == 0x4325c4 and data[0x4325c4:0x4325d4] == b"\x0fmissing field `"):
+            raise AssertionError()
+        if not (arm[base+0x59b].mnemonic == "jne"):
+            raise AssertionError()
+        if not (arm[base+0x624].disp == -23+6*n):
+            raise AssertionError()
     calls = same = 0
     for x, y in zip(*[a.values() for a in arms], strict=True):
-        assert y.address-x.address == 0x36f0 and x.size == y.size
+        if not (y.address-x.address == 0x36f0 and x.size == y.size):
+            raise AssertionError()
         same += sum(a == b for a, b in zip(x.bytes, y.bytes))
         if x.mnemonic == "call":
-            assert y.mnemonic == "call"
+            if not (y.mnemonic == "call"):
+                raise AssertionError()
             def resolve(i):
                 return i.operands[0].imm if i.operands[0].type == cs.CS_OP_IMM else rel[rip(i)]
             pair = resolve(x), resolve(y)
             if pair[0] != pair[1]:
-                assert pair == {0x1fb8302: (0x271bee0, 0x2721f00),
+                if not (pair == {0x1fb8302: (0x271bee0, 0x2721f00),
                                 0x1fb8328: (0x2709fe0, 0x270b8c0),
-                                0x1fb898c: (0x27174b0, 0x2714fd0)}[x.address]
+                                0x1fb898c: (0x27174b0, 0x2714fd0)}[x.address]):
+                    raise AssertionError()
             else:
                 calls += 1
             print("call", *map(hex, pair))
         elif x.bytes != y.bytes:
-            assert x.mnemonic == y.mnemonic == "lea"
+            if not (x.mnemonic == y.mnemonic == "lea"):
+                raise AssertionError()
             if x.address not in (0x1fb86bc, 0x1fb8804):
                 print("references", hex(rip(x)), hex(rip(y)))
         else:
