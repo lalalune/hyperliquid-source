@@ -11,6 +11,7 @@ src = src.replace("HERE = os.path.dirname(os.path.abspath(__file__))", "HERE = %
 extra = ("VB[\"e-letparent\"] = (ED, \"    let parent = parent_dir(path);\\n    let dir = parent.unwrap_or(path);\\n\")\n"
          "VB[\"e-letparent-path\"] = (ED, \"    let parent = Path::new(path).parent();\\n"
          "    let dir = parent.and_then(|p| p.to_str()).unwrap_or(path);\\n\")\n")
-assert src.count("for k in list(VB):") == 1
+if not (src.count("for k in list(VB):") == 1):
+    raise AssertionError()
 src = src.replace("for k in list(VB):", extra + "for k in list(VB):", 1)
 exec(compile(src, os.path.join(CF, "controls.py"), "exec"), {"__name__": "__main__", "__file__": os.path.join(CF, "controls.py")})
