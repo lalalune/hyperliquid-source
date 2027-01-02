@@ -57,8 +57,13 @@ def objects(directory):
                     if dest in MESSAGES:
                         assert e.get_section_by_name(row["symbol"]).data() == MESSAGES[dest]
     # Use the actual relocation symbols. Other key widths have the same size.
-    wanted = {".text." + row["symbol"]: dest for row, (_, _, _, dest)
-              in zip(result[VA][2], SPEC[VA], strict=True) if dest in SPEC}
+    wanted = {}
+    for row, (_, _, _, dest) in zip(result[VA][2], SPEC[VA], strict=True):
+        if dest in SPEC:
+            key = ".text." + row["symbol"]
+            if key in wanted:
+                raise ValueError(f"duplicate wanted symbol {key}")
+            wanted[key] = dest
     for obj in files:
         with obj.open("rb") as stream:
             e = ELFFile(stream)
