@@ -279,7 +279,7 @@ class PacketFiles(unittest.TestCase):
             digest, name = line.split("  ")
             names.add(name)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
-        listed = {p.name for p in PACKET.iterdir() if p.name != "MANIFEST.sha256"}
+        listed = {p.name for p in sorted(PACKET.iterdir()) if p.name != "MANIFEST.sha256"}
         self.assertEqual(names, listed)
 
     def test_summary_and_measure_agree(self):
