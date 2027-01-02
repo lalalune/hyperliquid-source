@@ -36,7 +36,7 @@ def flip(blob, at):
 
 
 def compare(unit, tag, size, restricted=None):
-    path, = root.glob(f'alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.{unit}.rcgu.o.rcgu.o')
+    path, = sorted(root.glob(f'alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.{unit}.rcgu.o.rcgu.o'))
     obj = u.Object(path.read_bytes())
     (names, i, start, n), = [r for r in obj.functions() if r[3] == size
                               and tag in r[0][0] and 'VoteGlobalAction' in r[0][0]]
