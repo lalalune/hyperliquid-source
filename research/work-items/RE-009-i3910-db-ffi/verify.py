@@ -217,7 +217,7 @@ def verify(compiler):
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--write", type=Path, help="save a new comparison in a separate directory")
     args = parser.parse_args()
     compiler = json.loads((HERE / "compiler.json").read_bytes())
