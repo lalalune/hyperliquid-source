@@ -117,7 +117,9 @@ def jump_table(e, y, name):
     for i, x in enumerate(e.get_section_by_name('.rela' + sec.name).iter_relocations()):
         t = syms.get_symbol(x['r_info_sym'])
         need(x['r_offset'] == 4 * i and x['r_info_type'] == 2 and e.get_section(t['st_shndx']).name == '.text.' + name, 'jump table entry')
-        out.append(t['st_value'] + x['r_addend'] - x['r_offset'])
+        entry = t['st_value'] + x['r_addend'] - x['r_offset']
+        need(entry >= 0, 'jump table entry before function')
+        out.append(entry)
     need(4 * len(out) == sec.data_size, 'jump table size')
     return out
 
