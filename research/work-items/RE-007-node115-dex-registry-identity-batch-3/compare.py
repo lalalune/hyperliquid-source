@@ -28,7 +28,7 @@ def build(out):
     subprocess.run(cmd + ["--crate-type=rlib", "names.rs"], cwd=c.HERE, check=True)
     subprocess.run(cmd + ["--extern", f"names={out}/libnames.rlib", "--emit=obj", "name.rs"],
                    cwd=c.HERE, check=True)
-    result, = [(name, *body) for obj in out.glob("name.*.o")
+    result, = [(name, *body) for obj in sorted(out.glob("name.*.o"))
                for name, body in elf.extract_compiled_functions(obj.read_bytes()).items()
                if "7resolve17h" in name]
     return result
