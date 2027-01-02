@@ -252,7 +252,7 @@ def verify(blobs):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     ap.add_argument("--record", action="store_true")
     opts = ap.parse_args()
     print("RE-009 #3910 Linux x86-64 node #115", SHA)
