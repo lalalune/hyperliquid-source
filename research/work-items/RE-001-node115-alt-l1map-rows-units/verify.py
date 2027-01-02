@@ -264,6 +264,8 @@ def tls_fields(body, src, rel):
 def tls_offset(node, va, body, r, by):
     """The thread-pointer offset a relaxed field reaches."""
     o = r['offset']
+    if not isinstance(o, int) or isinstance(o, bool) or o < 0 or o + 4 > len(body):
+        raise ValueError('tls field offset outside body')
     if r['kind'] == 23:
         return r['tls_offset']
     if r['kind'] == 22:
