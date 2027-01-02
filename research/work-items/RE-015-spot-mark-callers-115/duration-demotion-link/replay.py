@@ -31,7 +31,7 @@ def build():
                '-Ccodegen-units=16', '--emit=obj']
         print(*cmd, 'demote.rs')
         subprocess.run([*cmd, '--out-dir', tmp, here / 'demote.rs'], check=True)
-        defs = [(o, l.split()[-1], int(l.split()[1], 16)) for o in Path(tmp).glob('*.o')
+        defs = [(o, l.split()[-1], int(l.split()[1], 16)) for o in sorted(Path(tmp).glob('*.o'))
                 for l in lines('nm', '-S', o) if ' T ' in l]
         (obj, root, _), = [r for r in defs if r[1] == 'demote']
         stub = extract(obj, root)
