@@ -65,7 +65,10 @@ def plain(name):
     name = name.split(".llvm.")[0]
     if ".Lanon." in name or name.startswith("anon."):
         return "anon"
-    return re.sub(r"Cs[0-9A-Za-z]+_", "Cs_", name)
+    result = re.sub(r"Cs[0-9A-Za-z]+_", "Cs_", name)
+    if not result:
+        raise ValueError("plain symbol")
+    return result
 
 
 def clean(row):
