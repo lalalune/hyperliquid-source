@@ -9,6 +9,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "RE-008-alt-state-decoders"))
 sys.path.insert(0, str(HERE.parent / "RE-001-node115-alt-l1map-insert"))
@@ -68,7 +75,7 @@ def bindings(target, a, code, rel, names, expected):
         resolved.append(dict(name=role if role == "anon." else name, dest=hex(dest),
                              resolved=hex(value) if isinstance(value, int) else value))
     assert len(rel) == len(expected) + 1
-    assert all(any(role in name for name in names) for role in expected)
+    assert _strict_all(any(role in name for name in names) for role in expected)
     return resolved
 
 
