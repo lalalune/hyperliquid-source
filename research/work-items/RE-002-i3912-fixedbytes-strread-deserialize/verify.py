@@ -80,6 +80,7 @@ def extract(data):
         check(want[name] is None, "duplicate " + name)
         va, size = sym["st_value"], sym["st_size"]
         body = text.data()[va - text["sh_addr"]:va - text["sh_addr"] + size]
+        check(len(body) == size, "body of " + name + " runs past .text")
         edges = [(o - va, t, a, symname(elf, table, s, a)) for o, t, a, s in allrel if va <= o < va + size]
         dn = demangle([e[3] for e in edges])
         want[name] = (body, [(o, t, a, d) for (o, t, a, _), d in zip(edges, dn)])
