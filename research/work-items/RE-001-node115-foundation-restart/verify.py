@@ -71,6 +71,7 @@ def location(im,dest,b,section):
     (offset,kind,add,(_,s,v)), = b.operands(section)
     require((offset,kind) == (0,1), 'file pointer')
     _,length,line,col = struct.unpack('<QQII',b.data[section])
+    require(0 <= v + add and v + add + length <= len(b.data[s]), 'file extent')
     file = b.data[s][v+add:v+add+length].decode()
     loc = im.location(dest,im.relative())
     if dest == 0x63fe450:
