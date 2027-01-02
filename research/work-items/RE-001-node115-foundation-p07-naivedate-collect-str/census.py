@@ -53,7 +53,7 @@ plain_attribution = base.attribution
 
 def attribution(symbol, plan, text):
     """chrono's NaiveDate Serialize impl (collect_str of serde_json inlined) is published-crate code."""
-    if re.match(r"<?chrono::naive::date::serde::<impl serde_core::ser::Serialize for chrono::naive::date::NaiveDate>>?::serialize", symbol):
+    if re.match(r"<?chrono::naive::date::serde::<impl serde_core::ser::Serialize for chrono::naive::date::NaiveDate>>?::serialize(?:::h[0-9a-f]+)?$", symbol):
         return "foundation", "vendored-crates"
     return plain_attribution(symbol, plan, text)
 
