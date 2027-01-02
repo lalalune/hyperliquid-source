@@ -21,7 +21,7 @@ def _load_verify():
 class TestAgyEvmB1Node115(unittest.TestCase):
     def test_recorded_windows_and_controls(self):
         v = _load_verify()
-        rec = json.loads((WORK / "records.json").read_text())
+        rec = json.loads((WORK / "records.json").read_text(encoding='utf-8'))
         body = (WORK / "body.bin").read_bytes()
         self.assertEqual(hashlib.sha256(body).hexdigest(), rec["body_bin_sha256"])
         self.assertEqual(len(rec["records"]), 4)
@@ -39,7 +39,7 @@ class TestAgyEvmB1Node115(unittest.TestCase):
     def test_manifest_offline_lockfile_and_registry(self):
         manifest_lines = [
             line.strip()
-            for line in (WORK / "MANIFEST.sha256").read_text().splitlines()
+            for line in (WORK / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
             if line.strip()
         ]
         self.assertEqual(len(manifest_lines), 9)
@@ -48,10 +48,10 @@ class TestAgyEvmB1Node115(unittest.TestCase):
             actual = hashlib.sha256((WORK / rel).read_bytes()).hexdigest()
             self.assertEqual(actual, digest, f"manifest mismatch for {rel}")
 
-        lock_text = (WORK / "harness" / "Cargo.lock").read_text()
+        lock_text = (WORK / "harness" / "Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("registry+", lock_text)
 
-        shard = json.loads(SHARD.read_text())
+        shard = json.loads(SHARD.read_text(encoding='utf-8'))
         self.assertEqual(len(shard["windows"]), 3)
         for w in shard["windows"]:
             self.assertEqual(w["component"], "evm")
