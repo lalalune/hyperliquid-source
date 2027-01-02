@@ -20,7 +20,7 @@ def verify():
         seen.add(name)
         if hashlib.sha256((HERE/name).read_bytes()).hexdigest() != digest:
             raise ValueError('hash mismatch: '+name)
-    if seen != EXPECTED or {x.name for x in HERE.iterdir()} != EXPECTED | {'MANIFEST.sha256'}:
+    if seen != EXPECTED or {x.name for x in sorted(HERE.iterdir())} != EXPECTED | {'MANIFEST.sha256'}:
         raise ValueError('packet whitelist mismatch')
     print('Verified packet whitelist and hashes')
 
