@@ -14,7 +14,7 @@ import byte_progress  # noqa: E402
 
 class ActionWireExpectedVtables115(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
@@ -23,17 +23,17 @@ class ActionWireExpectedVtables115(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         def facts(text):  # without the two lines that list what other packets own or register today
             return [l for l in text.splitlines() if not l.startswith(("text matches skipped ", "vtables already registered "))]
-        log = (PACKET / "offline.log").read_text().split("\n", 1)[1]
+        log = (PACKET / "offline.log").read_text(encoding='utf-8').split("\n", 1)[1]
         self.assertEqual(facts(done.stdout), facts(log))
         self.assertEqual(len(facts(log)), len(log.splitlines()) - 2)
 
     def test_count_and_owner(self):
-        rows = json.loads((PACKET / "records.json").read_text())["vtables"]
+        rows = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["vtables"]
         self.assertEqual(len(rows), 39)
         self.assertEqual(len({r["slot_target"] for r in rows}), 39)
 
     def test_controls(self):
-        records = json.loads((PACKET / "records.json").read_text())
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         blob = (PACKET / "vtables.bin").read_bytes()
         row = records["vtables"][0]
         va, relocs = int(row["address"], 16), row["relocations"]
