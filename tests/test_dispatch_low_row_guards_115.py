@@ -19,8 +19,8 @@ class RowGuards(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('row_guards_115', PACKET / 'verify.py')
         cls.packet = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.packet)
-        cls.source = bytes.fromhex((PACKET / 'rebuilt.hex').read_text())
-        cls.records = json.loads((PACKET / 'records.json').read_text())['records']
+        cls.source = bytes.fromhex((PACKET / 'rebuilt.hex').read_text(encoding='utf-8'))
+        cls.records = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))['records']
 
     def test_replay(self):
         subprocess.run([sys.executable, '-B', str(PACKET / 'verify.py')], check=True)
