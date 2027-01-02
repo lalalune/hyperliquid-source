@@ -76,9 +76,9 @@ def open_packets():
 
 def variant_folders(out):
     """Each variant is one target directory below out; its objects are below its target triple if present."""
-    for folder in sorted(p for p in out.iterdir() if p.is_dir()):
+    for folder in sorted(p for p in sorted(out.iterdir()) if p.is_dir()):
         objects = folder / TRIPLE if (folder / TRIPLE).is_dir() else folder
-        if any(objects.rglob('*.o')):
+        if any(sorted(objects.rglob('*.o'))):
             yield folder.name, objects
 
 
