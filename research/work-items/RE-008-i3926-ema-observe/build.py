@@ -29,8 +29,8 @@ def build(extract):
                         "--locked", "--target", triple, "-p", "support", "-j", "1",
                         "--target-dir", str(work / "target")], cwd=work, check=True)
         lib = work / "target" / triple / "release/deps"
-        chrono, = lib.glob("libchrono-*.rlib")
-        support, = lib.glob("libsupport-*.rlib")
+        chrono, = sorted(lib.glob("libchrono-*.rlib"))
+        support, = sorted(lib.glob("libsupport-*.rlib"))
         subprocess.run(["rustc", "+1.95.0", "--target=" + triple, "--edition=2021",
                         "--crate-type=staticlib", "-O", "-Coverflow-checks=yes",
                         "-Ccodegen-units=16", "-Clto=thin", "-Cembed-bitcode=yes",
