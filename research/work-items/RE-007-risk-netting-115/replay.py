@@ -86,7 +86,7 @@ def read_data(path, symbol):
     if symbol.startswith("."):
         return path, symbol
     found = []
-    for obj in path.parent.glob("*.o"):
+    for obj in sorted(path.parent.glob("*.o")):
         with obj.open("rb") as f:
             e = ELFFile(f)
             syms = e.get_section_by_name(".symtab").get_symbol_by_name(symbol) or []
@@ -270,7 +270,7 @@ def main():
         dep = root / "release/deps"
         deps = ["-L", "dependency=" + str(dep)]
         for lib in ("indexmap", "leverage_update_sink"):
-            rlib, = dep.glob("lib" + lib + "-*.rlib")
+            rlib, = sorted(dep.glob("lib" + lib + "-*.rlib"))
             deps += ["--extern", lib + "=" + str(rlib)]
         src = create(root / "netting")
         print("controls", *RUSTC, "<src>/{previous,store}.rs <locked deps>", *FLAGS[:3],
