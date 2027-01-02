@@ -28,11 +28,15 @@ def cfi(directory, symbol):
         for off, kind, addend, name in fields:
             if name != ".text." + symbol:
                 continue
-            assert (kind, addend) == (2, 0)
-            assert (off + 9, 2, 0, ".gcc_except_table." + symbol) in fields
+            if not ((kind, addend) == (2, 0)):
+                raise AssertionError()
+            if not ((off + 9, 2, 0, ".gcc_except_table." + symbol) in fields):
+                raise AssertionError()
             frame = obj.content(section)[off-8:]
-            assert struct.unpack_from("<I", frame)[0] == 104
-            assert struct.unpack_from("<IB", frame, 12) == (END-START, 4)
+            if not (struct.unpack_from("<I", frame)[0] == 104):
+                raise AssertionError()
+            if not (struct.unpack_from("<IB", frame, 12) == (END-START, 4)):
+                raise AssertionError()
             matches.append(frame[21:108])
     result, = matches
     return result
@@ -42,28 +46,38 @@ def caller(target):
     start, site = 0x4faf9c0, 0x4fafd99
     code = target.body(start)
     p = site - start
-    assert code[p-2:p+1] == b"\x31\xd2\xe8"
-    assert site + 5 + struct.unpack_from("<i", code, p+1)[0] == START
-    assert code[p-14:p-11] == b"\x48\x8d\x0d"
+    if not (code[p-2:p+1] == b"\x31\xd2\xe8"):
+        raise AssertionError()
+    if not (site + 5 + struct.unpack_from("<i", code, p+1)[0] == START):
+        raise AssertionError()
+    if not (code[p-14:p-11] == b"\x48\x8d\x0d"):
+        raise AssertionError()
     loc = site - 7 + struct.unpack_from("<i", code, p-11)[0]
-    assert loc == 0x649f9d8
+    if not (loc == 0x649f9d8):
+        raise AssertionError()
     size, line, column = struct.unpack("<QII", target.read(loc+8, 16))
     path = target.read(target.relative[loc], size)
-    assert (path, line, column) == (b"node/src/consensus/rpc.rs", 172, 22)
+    if not ((path, line, column) == (b"node/src/consensus/rpc.rs", 172, 22)):
+        raise AssertionError()
     print("caller", hex(site), code[p-47:p+5].hex(), path.decode(), line, column)
 
 
 def controls(directory, target, code, rows, table, data, relocations):
     for mode, expected in [("half", [2441]), ("larger", [2460, 2484])]:
         _, other, fields, _, _ = lock.extract(directory / mode)
-        assert len(other) == len(code)
-        assert [r[:3] for r in fields] == [r[:3] for r in rows]
+        if not (len(other) == len(code)):
+            raise AssertionError()
+        if not ([r[:3] for r in fields] == [r[:3] for r in rows]):
+            raise AssertionError()
         changes = [i for i, (a, b) in enumerate(zip(code, other)) if a != b]
-        assert changes == expected
+        if not (changes == expected):
+            raise AssertionError()
         print(mode, [(i, code[i], other[i]) for i in changes], digest(other))
-        assert not lock.registry_compare(other, target.body(START), relocations)["relocation_qualified"]
+        if not (not lock.registry_compare(other, target.body(START), relocations)["relocation_qualified"]):
+            raise AssertionError()
     masked = code[:-1] + bytes([code[-1] ^ 1])
-    assert lock.compare(target, START, masked, rows, table, data)[3]["relocation_qualified"]
+    if not (lock.compare(target, START, masked, rows, table, data)[3]["relocation_qualified"]):
+        raise AssertionError()
     print("final displacement byte ignored by relocation comparison")
     for offset in [0, 2430, 2499]:
         mutated = bytearray(code)
@@ -81,7 +95,8 @@ def controls(directory, target, code, rows, table, data, relocations):
     try:
         lock.compare(target, START, code, rows, table, data)
     except ValueError as exc:
-        assert "two places" in str(exc)
+        if not ("two places" in str(exc)):
+            raise AssertionError()
     else:
         raise AssertionError("accepted a changed payload")
     finally:
@@ -102,24 +117,31 @@ def main():
         raise SystemExit("checks require assertions")
     target = lock.Target()
     fde = target.fdes[START]
-    assert (fde["section"], fde["end"]) == (".text", END)
+    if not ((fde["section"], fde["end"]) == (".text", END)):
+        raise AssertionError()
     print("node115", lock.SHA, fde)
     caller(target)
     first = lock.extract(args.directory / "first")
-    assert first == lock.extract(args.directory / "repeat")
+    if not (first == lock.extract(args.directory / "repeat")):
+        raise AssertionError()
     name, code, rows, table, data = first
     body, fields, operands, stats = lock.compare(target, START, code, rows, table, data)
     prior = json.loads((lock.HERE / "records.json").read_bytes())
-    assert prior["target_sha256"] == lock.SHA
+    if not (prior["target_sha256"] == lock.SHA):
+        raise AssertionError()
     shared = {coordinates(op) for op in prior["records"][0]["operands"]}
     extra = [op["offset"] for op in operands if coordinates(op) not in shared]
-    assert extra == [143, 2102, 2455], extra
+    if not (extra == [143, 2102, 2455]):
+        raise AssertionError(extra)
     print("operands absent in 0x4f1c5a0 by kind and destination", extra)
     instructions = cfi(args.directory / "first", name)
-    assert instructions == cfi(args.directory / "repeat", name)
+    if not (instructions == cfi(args.directory / "repeat", name)):
+        raise AssertionError()
     frame = target.read(fde["fde"], 108)
-    assert struct.unpack_from("<I", frame)[0] == 104 and frame[16] == 4
-    assert instructions == frame[21:] and len(table) == 160
+    if not (struct.unpack_from("<I", frame)[0] == 104 and frame[16] == 4):
+        raise AssertionError()
+    if not (instructions == frame[21:] and len(table) == 160):
+        raise AssertionError()
     print("two builds", name, digest(code), "target", digest(body))
     print("CFI", instructions.hex(), "LSDA", table.hex())
     print("target cleanup", hex(START+2422), body[2422:].hex())
@@ -128,15 +150,20 @@ def main():
     payload = []
     for op in operands:
         if op["kind"] == 22:
-            assert op["tls_offset"] == (-0x1180 if "4HELD" in op["symbol"] else -0x488)
+            if not (op["tls_offset"] == (-0x1180 if "4HELD" in op["symbol"] else -0x488)):
+                raise AssertionError()
         if lock.PAYLOAD in op["symbol"]:
-            assert op["destination"] == hex(PAYLOAD)
+            if not (op["destination"] == hex(PAYLOAD)):
+                raise AssertionError()
             payload.append(op["offset"])
         if op["offset"] == 2455:
-            assert "Detail" in op["symbol"] and op["destination"] == hex(DETAIL)
+            if not ("Detail" in op["symbol"] and op["destination"] == hex(DETAIL)):
+                raise AssertionError()
         if "_rjem_sdallocx" in op["symbol"]:
-            assert (op["slot"], op["destination"]) == ("0x64df4a0", "0x635de30")
-    assert payload == [143, 2102] and len(fields) == 81
+            if not ((op["slot"], op["destination"]) == ("0x64df4a0", "0x635de30")):
+                raise AssertionError()
+    if not (payload == [143, 2102] and len(fields) == 81):
+        raise AssertionError()
     for dest in [PAYLOAD, DETAIL, 0x4ecd950, 0x5b6f7f0]:
         other = target.body(dest)
         print("callee", hex(dest), len(other), digest(other), other[:32].hex())
@@ -158,14 +185,18 @@ def main():
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
                 and w["start"] < END and w["end"] > START]
     if args.register:
-        assert not overlaps or overlaps == [row]
+        if not (not overlaps or overlaps == [row]):
+            raise AssertionError()
         for path, value in files.items():
             path.write_bytes(value)
         upsert_windows([row], shard="research/byte-windows/fp-foundation.json", evidence=pins)
     else:
-        assert overlaps == [row]
-        assert all(path.read_bytes() == value for path, value in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
+        if not (overlaps == [row]):
+            raise AssertionError()
+        if not (all(path.read_bytes() == value for path, value in files.items())):
+            raise AssertionError()
+        if not (all(registry["evidence_sha256"][k] == v for k, v in pins.items())):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
