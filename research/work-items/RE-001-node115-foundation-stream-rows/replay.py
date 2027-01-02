@@ -251,7 +251,7 @@ def edges(t, target):
 
 def control(target, directory):
     deps = directory / 'x86_64-unknown-linux-gnu/release/deps'
-    visitors = [f for p in deps.glob('row_reads-*.row_reads.*.rcgu.o')
+    visitors = [f for p in sorted(deps.glob('row_reads-*.row_reads.*.rcgu.o'))
                 for f in census.Obj(p).funcs if select(f[0])]
     for a in CASES:
         fn, = [f for f in visitors if select(f[0]) == a]
