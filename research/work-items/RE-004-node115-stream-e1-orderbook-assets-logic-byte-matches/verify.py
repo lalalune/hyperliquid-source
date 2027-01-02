@@ -110,6 +110,8 @@ def extract_obj_functions(obj: bytes, filter_fn) -> list[tuple[str, bytes, list[
             continue
         body = obj[sh_offset : sh_offset + sh_size]
         rels = [r for r in relas_by_sec.get(idx, []) if 0 <= r < sh_size]
+        if any(r + 4 > sh_size for r in rels):
+            raise ValueError('relocation field past section end')
         out.append((name, body, rels))
     return out
 
