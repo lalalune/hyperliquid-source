@@ -17,7 +17,7 @@ class ActionWireDataUpper(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.node, cls.doc, cls.out = place.replay()
-        cls.records = json.loads((PACKET / "records.json").read_text())["records"]
+        cls.records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
 
     def put(self, x):
         return place.place(self.node, self.doc["owners"], x, self.doc["objects"])
@@ -30,11 +30,11 @@ class ActionWireDataUpper(unittest.TestCase):
         keep = {r["va"] for r in self.records}
         records, payload = place.build(self.node, self.doc, self.out, keep)
         self.assertEqual(records, self.records)
-        tables = json.loads((PACKET / "records.json").read_text())["pointer_tables"]
+        tables = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["pointer_tables"]
         self.assertEqual(tables, json.loads(json.dumps(place.pointer_tables(self.out))))
         self.assertFalse({t["va"] for t in tables} & {r["va"] for r in records})
         self.assertEqual(payload, (PACKET / "placed.bin").read_bytes())
-        rows = json.loads((ROOT / place.SHARD).read_text())["data_windows"]
+        rows = json.loads((ROOT / place.SHARD).read_text(encoding='utf-8'))["data_windows"]
         self.assertEqual(rows, place.shard_rows(records, payload, place.PACKET + "/records.json"))
         last = 0
         for r in records:
