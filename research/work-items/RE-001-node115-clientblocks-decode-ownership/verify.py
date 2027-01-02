@@ -30,6 +30,7 @@ class Overlay:
         self.sections = image.sections
 
     def get(self, address, size):
+        require(size >= 0, 'overlay size')
         result = bytearray(self.image.get(address, size))
         for i, value in enumerate(self.replacement):
             relative = self.address + i - address
