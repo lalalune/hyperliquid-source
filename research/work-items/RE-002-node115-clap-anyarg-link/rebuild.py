@@ -38,7 +38,7 @@ def load(args):
     e.defs, e.helpers, e.alts, e.refs = defaultdict(set), {}, {}, defaultdict(list)
     for u in (A, B, C, D, F, G, H, J, K):
         n = u.split("-")[1]
-        path, = args.clap_dir.glob("w5_*.clap-*-cgu."+n+".rcgu.o.rcgu.o")
+        path, = sorted(args.clap_dir.glob("w5_*.clap-*-cgu."+n+".rcgu.o.rcgu.o"))
         obj = e.objects[u] = db.Object(path.read_bytes())
         for s, _, j, v in obj.syms:
             if j and j < len(obj.names) and s and obj.names[j].startswith(".text."):
