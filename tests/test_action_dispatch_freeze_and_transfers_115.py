@@ -16,7 +16,7 @@ from byte_progress import load_registry
 
 
 def bodies(packet):
-    raw = bytes.fromhex((packet / "rebuilt.hex").read_text())
+    raw = bytes.fromhex((packet / "rebuilt.hex").read_text(encoding='utf-8'))
     report = json.loads((packet / "records.json").read_bytes())
     if report["target_sha256"] != proof.d.SHA:
         raise ValueError("wrong node")
