@@ -11,14 +11,14 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class RevmVersion115(unittest.TestCase):
     def test_manifest(self):
-        listed = dict(reversed(line.split("  ")) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
+        listed = dict(reversed(line.split("  ")) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines())
         self.assertEqual(set(listed), {p.name for p in PACKET.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"})
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_sets_follow_the_published_dependencies(self):
-        sets = json.loads((PACKET / "sets.json").read_text())
-        deps = json.loads((PACKET / "revm-deps.json").read_text())
+        sets = json.loads((PACKET / "sets.json").read_text(encoding='utf-8'))
+        deps = json.loads((PACKET / "revm-deps.json").read_text(encoding='utf-8'))
         for name, crates in sets.items():
             for crate, release in crates.items():
                 self.assertEqual(deps[name][crate], "^" + release, (name, crate))
