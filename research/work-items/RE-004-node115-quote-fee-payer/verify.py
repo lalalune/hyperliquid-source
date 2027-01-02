@@ -28,7 +28,7 @@ class RustcSpec(Spec):
 
 
 def compile_functions(spec, out):
-    require(not out.exists() or not any(out.iterdir()), "the build directory must be empty")
+    require(not out.exists() or not any(sorted(out.iterdir())), "the build directory must be empty")
     out.mkdir(parents=True, exist_ok=True)
     for unit in spec.build:
         unit = ["l1=%s" % (out / "libl1.rlib") if unit[i - 1] == "--extern" else a for i, a in enumerate(unit)]
