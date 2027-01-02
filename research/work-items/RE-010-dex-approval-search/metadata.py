@@ -34,7 +34,7 @@ def build(node, frames):
     with tempfile.TemporaryDirectory(dir=g.ROOT/'work') as tmp:
         root = Path(tmp)
         sha, funcs = rebuild(root, location=True)
-        objs = [g.ELFFile(io.BytesIO(p.read_bytes())) for p in root.glob('*.o')]
+        objs = [g.ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(root.glob('*.o'))]
         lines = [f'guard {sha}', 'lookup '+g.digest((root/'l1/src/dex_registry/clearinghouses.rs').read_bytes())]
         for row in check(node, frames, funcs):
             sym = row['symbol']
