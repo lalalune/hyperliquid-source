@@ -44,7 +44,8 @@ def source(small, number, swap=False):
         cursor = 0
         order = []
         for offset, desc, size, align, drop, visit, fresh in sorted(rec["fields"]):
-            assert offset == cursor and offset % align == size % align == 0
+            if not (offset == cursor and offset % align == size % align == 0):
+                raise AssertionError()
             tag = TAGS[desc]
             item = f"[u{8*align}; {size//align}]"
             if int(drop, 16):
@@ -89,14 +90,16 @@ def build(swap=False):
 
 def parent_links(t):
     parents = json.loads((HERE / "parents.json").read_text())
-    assert set(parents) == {v for r in ROOTS.values() for v in r["outer"]}
+    if not (set(parents) == {v for r in ROOTS.values() for v in r["outer"]}):
+        raise AssertionError()
     sites = []
     initializers = {}
 
     def anchor(parent, site, dest, op):
         code = t.body(parent)
         ins, bound = next((i, n) for i, n in refs(t, parent, code).values() if i.address == site)
-        assert bound == dest and ins.mnemonic == op
+        if not (bound == dest and ins.mnemonic == op):
+            raise AssertionError()
         sites.append([hex(parent), sha(code), hex(site), ins.bytes.hex(), hex(dest)])
 
     def init(visitor, ctor):
@@ -105,17 +108,24 @@ def parent_links(t):
 
     for key, rec in ROOTS.items():
         va = int(key, 16)
-        assert {hex(k-24) for k, v in t.relative.items() if v == va} == set(rec["outer"])
+        if not ({hex(k-24) for k, v in t.relative.items() if v == va} == set(rec["outer"])):
+            raise AssertionError()
         for value in rec["outer"]:
             table = int(value, 16)
             drop, size, align, visitor, ctor, callers = parents[value]
-            assert visitor == key and callers
-            assert t.read(table, 40) == struct.pack("<5Q", 0, size, align, 0, 0)
-            assert [t.relative.get(table+k, 0) for k in (0, 24, 32)] == [int(drop, 16), va, int(ctor, 16)]
-            assert not int(drop, 16) or int(drop, 16) in t.fdes
+            if not (visitor == key and callers):
+                raise AssertionError()
+            if not (t.read(table, 40) == struct.pack("<5Q", 0, size, align, 0, 0)):
+                raise AssertionError()
+            if not ([t.relative.get(table+k, 0) for k in (0, 24, 32)] == [int(drop, 16), va, int(ctor, 16)]):
+                raise AssertionError()
+            if not (not int(drop, 16) or int(drop, 16) in t.fdes):
+                raise AssertionError()
             fields = rec["fields"]
-            assert max(f[3] for f in fields) == align
-            assert (max(f[0]+f[2] for f in fields)+align-1)//align*align == size
+            if not (max(f[3] for f in fields) == align):
+                raise AssertionError()
+            if not ((max(f[0]+f[2] for f in fields)+align-1)//align*align == size):
+                raise AssertionError()
             for parent, site in callers:
                 anchor(int(parent, 16), int(site, 16), table, "lea")
             init(visitor, int(ctor, 16))
@@ -128,7 +138,8 @@ def parent_links(t):
         anchor(entry, call, root, "call")
     for root, table in [(0x2b7f5b0, 0x644b2d0), (0x54423c0, 0x64a8160)]:
         anchor(root, root+12, table, "lea")
-        assert t.relative[table+24] == 0x3d2a000 and t.relative[table+32] == 0x3d29f50
+        if not (t.relative[table+24] == 0x3d2a000 and t.relative[table+32] == 0x3d29f50):
+            raise AssertionError()
     anchor(0x3d2a000, 0x3d2a515, 0x3ddbda0, "call")
     initializers["slots16"] = {0x3d29f50}
     return sites, {k: sorted(v) for k, v in initializers.items()}
@@ -145,7 +156,8 @@ def constructors(t, image, ctors):
 
 
 def verify(t, image, built, swapped, sites, ctors):
-    assert a.imports(t)[a.RESUME] == "_Unwind_Resume"
+    if not (a.imports(t)[a.RESUME] == "_Unwind_Resume"):
+        raise AssertionError()
     doc = dict(target_sha256=a.SHA, parents=sites, constructors=constructors(t, image, ctors),
                inputs={p.name: sha(p.read_bytes()) for p in [HERE/"layout.json", HERE/"parents.json",
                        a.GROUPS, BASE/"fixed.rs", BASE/"group.rs", BASE/"constructors.rs", BASE/"check_loops.py"]},
@@ -155,58 +167,76 @@ def verify(t, image, built, swapped, sites, ctors):
     for rec in ROOTS.values():
         for offset, table, size, align, drop, visit, fresh in rec["fields"]:
             values = (TAGS[table], size, align, int(drop, 16), int(visit, 16), int(fresh, 16))
-            assert loops.TABLES.setdefault(int(table, 16), values) == values
+            if not (loops.TABLES.setdefault(int(table, 16), values) == values):
+                raise AssertionError()
     for va, (code, fields, frame, elf) in sorted(built.items()):
         rec = ROOTS[hex(va)]
         native = t.body(va)
         rows = [dict(offset=k, width=4, kind=kind, addend=add) for k, kind, sym, add in fields]
         cmp = compare(code, native, rows)
-        assert cmp["relocation_qualified"] and len(code) == len(native)
+        if not (cmp["relocation_qualified"] and len(code) == len(native)):
+            raise AssertionError()
         edges = refs(t, va, native)
         dests = list(dict.fromkeys(int(f[1], 16) for f in rec["fields"]))
         if not rec["small"]:
             dests += [a.DROP, a.RESUME]
-        assert set(edges) == {r["offset"] for r in rows}
+        if not (set(edges) == {r["offset"] for r in rows}):
+            raise AssertionError()
         links = []
         placed = bytearray(code)
         for (k, kind, sym, add), dest in zip(fields, dests, strict=True):
             ins, endpoint = edges[k]
-            assert endpoint == dest and add == -4 and not any(code[k:k+4])
+            if not (endpoint == dest and add == -4 and not any(code[k:k+4])):
+                raise AssertionError()
             name = elf.symbol(sym)
             link = dict(site=hex(ins.address), symbol=name, destination=hex(dest))
             if dest in loops.TABLES:
-                assert kind == 2 and ins.mnemonic == "lea"
+                if not (kind == 2 and ins.mnemonic == "lea"):
+                    raise AssertionError()
                 link["descriptor"] = loops.table(t, elf, sym, dest)
             else:
-                assert kind == 4 and ins.mnemonic == "call"
-                assert ("drop_in_place$LT$core..option..Option$LT$fixed..model..Node" in name
-                        if dest == a.DROP else name == "_Unwind_Resume")
+                if not (kind == 4 and ins.mnemonic == "call"):
+                    raise AssertionError()
+                if not ("drop_in_place$LT$core..option..Option$LT$fixed..model..Node" in name
+                        if dest == a.DROP else name == "_Unwind_Resume"):
+                    raise AssertionError()
             links.append(link)
             struct.pack_into("<i", placed, k, dest-va-k+add)
             bad = bytearray(native)
             bad[k] ^= 1
-            assert compare(code, bad, rows)["relocation_qualified"] and refs(t, va, bad)[k][1] != dest
-        assert placed == native
-        assert not compare(bytes([native[0]^1])+native[1:], code, rows)["relocation_qualified"]
+            if not (compare(code, bad, rows)["relocation_qualified"] and refs(t, va, bad)[k][1] != dest):
+                raise AssertionError()
+        if not (placed == native):
+            raise AssertionError()
+        if not (not compare(bytes([native[0]^1])+native[1:], code, rows)["relocation_qualified"]):
+            raise AssertionError()
         other = swapped[va][0]
-        assert len(other) != len(native) or not compare(other, native, rows)["relocation_qualified"]
+        if not (len(other) != len(native) or not compare(other, native, rows)["relocation_qualified"]):
+            raise AssertionError()
         target = image.frame(va)
         gaps = uw.differences(frame, target)
         n = uw.program_end(frame["cfa"])
-        assert set(gaps) <= {"personality", "cfa"} and frame["lsda"] == target["lsda"]
-        assert n == uw.program_end(target["cfa"]) and frame["cfa"][:n] == target["cfa"][:n]
-        assert not any(target["cfa"][n:]) and not any(frame["cfa"][n:])
-        assert "range" in uw.differences(dict(frame, range=len(code)-1), target)
+        if not (set(gaps) <= {"personality", "cfa"} and frame["lsda"] == target["lsda"]):
+            raise AssertionError()
+        if not (n == uw.program_end(target["cfa"]) and frame["cfa"][:n] == target["cfa"][:n]):
+            raise AssertionError()
+        if not (not any(target["cfa"][n:]) and not any(frame["cfa"][n:])):
+            raise AssertionError()
+        if not ("range" in uw.differences(dict(frame, range=len(code)-1), target)):
+            raise AssertionError()
         if "personality" in gaps:
-            assert target["personality"] == "0x5cad7b0" and frame["personality"] == "rust_eh_personality"
+            if not (target["personality"] == "0x5cad7b0" and frame["personality"] == "rust_eh_personality"):
+                raise AssertionError()
         peers = [v for v, f in t.fdes.items() if f["end"]-v == len(code)]
         matches = [v for v in peers if compare(code, t.body(v), rows)["relocation_qualified"]]
         bound = [v for v in matches if {k: d for k, (i, d) in refs(t, v, t.body(v)).items()}
                  == {k: d for k, (i, d) in edges.items()}]
-        assert bound == [va]
+        if not (bound == [va]):
+            raise AssertionError()
         calls = [(hex(i.address), i.op_str) for i in t.disassemble(va, native)
                  if i.mnemonic == "call" and "[rbx" in i.op_str]
-        assert [s for _, s in calls] == ["qword ptr [rbx + 0x18]", "qword ptr [rbx + 0x20]"]
+        if not ([s for _, s in calls] == ["qword ptr [rbx + 0x18]", "qword ptr [rbx + 0x20]"]):
+            raise AssertionError()
         print(hex(va), len(rec["fields"]), len(code), cmp["raw_equal_bytes"], cmp["non_relocation_bytes"],
               len(fields), len(peers), list(map(hex, sorted(matches))), gaps)
         doc["records"].append(dict(start=va, end=va+len(code), fde=hex(t.fdes[va]["fde"]),
@@ -222,7 +252,8 @@ def verify(t, image, built, swapped, sites, ctors):
 if __name__ == "__main__":
     require(__debug__, "assertions required")
     t = Target()
-    assert sha(t.data) == a.SHA
+    if not (sha(t.data) == a.SHA):
+        raise AssertionError()
     print("node #115", a.SHA, loops.FLAGS, loops.TYPES, a.FLAGS)
     image = uw.Image(t.data)
     sites, ctors = parent_links(t)
@@ -231,5 +262,6 @@ if __name__ == "__main__":
         dest = HERE / name
         if sys.argv[1:] == ["--write"]:
             dest.write_bytes(data)
-        assert dest.read_bytes() == data, name
+        if not (dest.read_bytes() == data):
+            raise AssertionError(name)
         print(name, sha(data))
