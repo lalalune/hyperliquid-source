@@ -94,7 +94,7 @@ class PlacedInsert(unittest.TestCase):
             self.assertEqual(index["evidence_sha256"][local + "/" + name], v.sha((PKT / name).read_bytes()))
 
     def test_packet(self):
-        names = sorted((p for p in PKT.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"),
+        names = sorted((p for p in sorted(PKT.iterdir()) if p.is_file() and p.name != "MANIFEST.sha256"),
                        key=lambda p: p.name)
         self.assertEqual((PKT / "MANIFEST.sha256").read_text().splitlines(), [
             f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(ROOT).as_posix()}" for p in names
