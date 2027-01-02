@@ -154,7 +154,7 @@ for case in [
     check(*case, mismatch=case[2] == 0x524e570)
 
 # Retaining the timeout tree changes the layout of the object frame section.
-path, = Path("work/i3922/timeout-tree").glob("cleanup.cleanup.*-cgu.1.rcgu.o")
+path, = sorted(Path("work/i3922/timeout-tree").glob("cleanup.cleanup.*-cgu.1.rcgu.o"))
 print("timeout-tree", path.name)
 prior = old["units"][1]
 before = old["extract"](1, "BTreeMap", 849)
