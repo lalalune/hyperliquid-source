@@ -13,7 +13,7 @@ END_START = 0x41c7b27 - 0x41c7780
 
 
 def load_build(name):
-    tree = ast.parse((ROOT / PACKET / name).read_text())
+    tree = ast.parse((ROOT / PACKET / name).read_text(encoding='utf-8'))
     fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "build")
     ns = {"subprocess": types.SimpleNamespace(run=lambda *a, **k: None),
           "CMD": "cargo build", "END": END_START, "START": 0,
