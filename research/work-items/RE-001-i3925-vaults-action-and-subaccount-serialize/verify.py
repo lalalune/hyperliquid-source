@@ -294,11 +294,11 @@ def build_harness(out_dir: Path) -> list[Path]:
     # Fast path: use cached offline .rlib dependencies under work/i3925/target/release/deps
     # (same exact versions pinned in harness/Cargo.toml & Cargo.lock).
     deps = {
-        "serde": list(CACHED_DEPS.glob("libserde-*.rlib")),
-        "serde_json": list(CACHED_DEPS.glob("libserde_json-*.rlib")),
-        "rmp_serde": list(CACHED_DEPS.glob("librmp_serde-*.rlib")),
-        "impl_serde": [CACHED_DEPS / "libimpl_serde.rlib"] if (CACHED_DEPS / "libimpl_serde.rlib").exists() else list(CACHED_DEPS.glob("libimpl_serde-*.rlib")),
-        "tikv_jemallocator": list(CACHED_DEPS.glob("libtikv_jemallocator-*.rlib")),
+        "serde": list(sorted(CACHED_DEPS.glob("libserde-*.rlib"))),
+        "serde_json": list(sorted(CACHED_DEPS.glob("libserde_json-*.rlib"))),
+        "rmp_serde": list(sorted(CACHED_DEPS.glob("librmp_serde-*.rlib"))),
+        "impl_serde": [CACHED_DEPS / "libimpl_serde.rlib"] if (CACHED_DEPS / "libimpl_serde.rlib").exists() else list(sorted(CACHED_DEPS.glob("libimpl_serde-*.rlib"))),
+        "tikv_jemallocator": list(sorted(CACHED_DEPS.glob("libtikv_jemallocator-*.rlib"))),
     }
     if all(deps.values()):
         cmd = [
