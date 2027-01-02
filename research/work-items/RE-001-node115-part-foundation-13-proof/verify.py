@@ -43,6 +43,7 @@ def body(fde, start, end, expected):
     assert 12 <= length < 256 and fde + 4 - back == 0xca6ed8
     assert read(0xca6ed8, 17).hex() == "1400000000000000017a5200017810011b"
     assert fde + 8 + offset == start and start + size == end
+    assert size > 0, "empty FDE body"
     data = read(start, size)
     assert sha256(data).hexdigest() == expected
     ins = decode(start, data)
