@@ -15,7 +15,7 @@ class FoundationSleepRetryIpv4115(base.AbciObjectPackets115):
         self.check(NAME, 1, 568)
 
     def test_literal_end(self):
-        doc = json.loads((base.ITEMS / NAME / "records.json").read_text())
+        doc = json.loads((base.ITEMS / NAME / "records.json").read_text(encoding='utf-8'))
         ends = [b for r in doc["records"] for b in r["bindings"] if "literal_end" in b]
         self.assertEqual(len(ends), 1)
         for b in ends:
