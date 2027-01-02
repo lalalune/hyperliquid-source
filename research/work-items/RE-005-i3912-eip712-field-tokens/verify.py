@@ -47,6 +47,8 @@ def callers(node, sec, frames, rel, va: int) -> list[str]:
     starts = sorted(frames)
     out = set()
     for m in re.finditer(re.escape(bytes([0xFF, 0x15])), tx):
+        if m.start() + 6 > len(tx):
+            continue
         at = t["address"] + m.start()
         if at + 6 + struct.unpack_from("<i", tx, m.start() + 2)[0] in slots:
             out.add(hex(starts[bisect.bisect_right(starts, at) - 1]))
