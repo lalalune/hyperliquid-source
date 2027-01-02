@@ -24,9 +24,9 @@ def _load():
 class RustVendorWave6Census115Tests(unittest.TestCase):
     def setUp(self):
         self.mod = _load()
-        self.census = json.loads((PACKET / 'census.json').read_text())
-        self.licenses = json.loads((PACKET / 'licenses.json').read_text())
-        self.components = json.loads((ROOT / 'research/components.json').read_text())['components']
+        self.census = json.loads((PACKET / 'census.json').read_text(encoding='utf-8'))
+        self.licenses = json.loads((PACKET / 'licenses.json').read_text(encoding='utf-8'))
+        self.components = json.loads((ROOT / 'research/components.json').read_text(encoding='utf-8'))['components']
 
     def test_packet_verifies_and_manifest_sha256(self):
         self.mod.verify()
