@@ -168,7 +168,7 @@ def main():
     image = R.Image(R.NODE.read_bytes())
     path, bodies = HERE / 'comparison.json', HERE / 'bodies.bin'
     if args.build:
-        require(not args.build.exists() or not any(args.build.iterdir()), 'DIR must be new or empty')
+        require(not args.build.exists() or not any(sorted(args.build.iterdir())), 'DIR must be new or empty')
         args.build.mkdir(parents=True, exist_ok=True)
         chosen = [x for x in LAYOUTS if not args.only or x['name'] == args.only]
         merged, origin, new = collect(image, args.build, chosen)
