@@ -51,6 +51,7 @@ def inputs(directory):
         for name, section, offset in obj.symbols:
             if not section:
                 continue
+            require(name not in objects, 'duplicate symbol')
             objects[name] = obj, section, offset
             match = re.fullmatch(r'_ZN4wide7CASE(\d{3})5ENTRY17h[0-9a-f]+E', name)
             if match:
