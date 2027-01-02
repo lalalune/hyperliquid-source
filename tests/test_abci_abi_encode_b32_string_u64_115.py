@@ -14,13 +14,13 @@ import byte_progress as bp  # noqa: E402
 
 class AbiEncodeB32StringU64Tests(unittest.TestCase):
     def test_manifest(self):
-        lines = (PACKET / 'MANIFEST.sha256').read_text().split(chr(10))
+        lines = (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').split(chr(10))
         entries = [l.split(None, 1) for l in lines if l.strip()]
         self.assertGreaterEqual(len(entries), 7)
         for digest, rel in entries:
             rel = rel.strip().lstrip('*')
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
-        self.assertIn('forbid(unsafe_code)', (PACKET / 'harness/src/main.rs').read_text())
+        self.assertIn('forbid(unsafe_code)', (PACKET / 'harness/src/main.rs').read_text(encoding='utf-8'))
 
     def test_verify_committed(self):
         out = subprocess.run([sys.executable, str(PACKET / 'verify.py')], cwd=str(ROOT), capture_output=True,
@@ -31,7 +31,7 @@ class AbiEncodeB32StringU64Tests(unittest.TestCase):
 
     def test_registered_as_dependency(self):
         reg = bp.load_registry(ROOT)
-        rec = json.loads((PACKET / 'records.json').read_text())['records'][0]
+        rec = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))['records'][0]
         ws = [w for w in reg['windows'] if w['id'] == rec['id']]
         self.assertEqual(len(ws), 1)
         w = ws[0]
