@@ -148,6 +148,8 @@ def image_reader(image):
     secs = sections(image)
 
     def read(va, length):
+        if length < 0:
+            raise ValueError('negative read length')
         s, = [s for s in secs if s['flags'] & 2 and s['type'] != 8
               and s['address'] <= va and va + length <= s['address'] + s['size']]
         o = s['offset'] + va - s['address']
