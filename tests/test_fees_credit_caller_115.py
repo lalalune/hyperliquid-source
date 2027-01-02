@@ -180,8 +180,8 @@ class CallerTests(unittest.TestCase):
             a = T.generate(one, **args)
             b = T.generate(two, **args)
             self.assertEqual(a, b)
-            names = sorted(p.name for p in pathlib.Path(one).iterdir())
-            self.assertEqual(names, sorted(p.name for p in pathlib.Path(two).iterdir()))
+            names = sorted(p.name for p in sorted(pathlib.Path(one).iterdir()))
+            self.assertEqual(names, sorted(p.name for p in sorted(pathlib.Path(two).iterdir())))
             for name in names:
                 self.assertEqual((pathlib.Path(one) / name).read_bytes(), (pathlib.Path(two) / name).read_bytes(), name)
             measure = json.loads((pathlib.Path(one) / "measure.json").read_text())
