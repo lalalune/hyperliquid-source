@@ -59,7 +59,8 @@ def hits(buf, base, needle):
 
 def build(mode):
     tb = (ROOT / TARGET_REL).read_bytes()
-    assert sha(tb) == TARGET_SHA, "target digest mismatch"
+    if not (sha(tb) == TARGET_SHA):
+        raise AssertionError("target digest mismatch")
     secs = {s["name"]: s for s in sections(tb)}
     text, ro = secs[".text"], secs[".rodata"]
     rob = tb[ro["offset"]:ro["offset"] + ro["size"]]
@@ -81,13 +82,16 @@ def build(mode):
     reg = load_registry(ROOT)
     regw = reg["windows"]
     blocks = hits(rob, ro["address"], b"".join(NAMES))
-    assert len(blocks) == 3, blocks
+    if not (len(blocks) == 3):
+        raise AssertionError(blocks)
     cst = hits(rob, ro["address"], CST32)
-    assert len(cst) == 1, cst
+    if not (len(cst) == 1):
+        raise AssertionError(cst)
     escaped = sorted(w["start"] for w in regw if w["label"].startswith(ESCAPED))
     registered = set(w["start"] for w in regw if RESERVE in w["label"])
     reserve = sorted(int(x, 16) for x in json.loads((PACKET_DIR / "reserve_candidates.json").read_text()))
-    assert set(reserve) <= registered, "frozen do_reserve_and_handle candidate is no longer registered"
+    if not (set(reserve) <= registered):
+        raise AssertionError("frozen do_reserve_and_handle candidate is no longer registered")
     recs_all = json.loads((ROOT / CENSUS / "records.json").read_text())["records"]
     bodies = (ROOT / CENSUS / "bodies.bin").read_bytes()
     records, placed, previous, delta, alt_fail = [], bytearray(), [], [], 0
@@ -95,25 +99,31 @@ def build(mode):
         cr = recs_all[ri]
         s, e, size = cr["start"], cr["end"], cr["size"]
         tbody = tread(s, size)
-        assert sha(tbody) == cr["target_body_sha256"]
+        if not (sha(tbody) == cr["target_body_sha256"]):
+            raise AssertionError()
         jt = find_jt(s)
-        assert len(jt) == 1, (hex(s), jt)
+        if not (len(jt) == 1):
+            raise AssertionError((hex(s), jt))
         block = min(x for x in blocks if x > jt[0])
 
         def constrained(cands, off):
             m = [c for c in cands if struct.pack("<i", c - 4 - (s + off)) == tbody[off:off + 4]]
-            assert len(m) == 1, (hex(s), off, m)
+            if not (len(m) == 1):
+                raise AssertionError((hex(s), off, m))
             return m[0]
         cand = {"jump_table": jt, "cst32": cst, "escaped": escaped, "reserve": reserve}
         unl = bodies[cr["source_offset"]:cr["source_offset"] + size]
-        assert sha(unl) == cr["source_body_sha256"]
+        if not (sha(unl) == cr["source_body_sha256"]):
+            raise AssertionError()
         relocs = {r["offset"]: r for r in cr["relocations"]}
-        assert set(relocs) == set(ROLES), sorted(relocs)
+        if not (set(relocs) == set(ROLES)):
+            raise AssertionError(sorted(relocs))
         body = bytearray(unl)
         fields = []
         for off, (role, name) in sorted(ROLES.items()):
             r = relocs[off]
-            assert r["addend"] == -4 and unl[off:off + 4] == bytes(4)
+            if not (r["addend"] == -4 and unl[off:off + 4] == bytes(4)):
+                raise AssertionError()
             if role == "name":
                 dst = block + len(b"".join(NAMES[:NAMES.index(name)]))
                 cands = [b + len(b"".join(NAMES[:NAMES.index(name)])) for b in blocks]
@@ -130,22 +140,27 @@ def build(mode):
             for c in [dst + 8] + [c for c in cands if c != dst]:
                 t = bytearray(body)
                 struct.pack_into("<i", t, off, c + r["addend"] - (s + off))
-                assert bytes(t[off:off + 4]) != tbody[off:off + 4]
+                if not (bytes(t[off:off + 4]) != tbody[off:off + 4]):
+                    raise AssertionError()
                 alt_fail += c != dst + 8
-        assert bytes(body) == tbody and compare(bytes(body), tbody, [])["raw_equal"], hex(s)
+        if not (bytes(body) == tbody and compare(bytes(body), tbody, [])["raw_equal"]):
+            raise AssertionError(hex(s))
         flip = bytearray(body)
         flip[0] ^= 1
-        assert bytes(flip) != tbody
+        if not (bytes(flip) != tbody):
+            raise AssertionError()
         rev = bytearray(body)
         for f in fields:
             rev[f["offset"]:f["offset"] + 4] = bytes(4)
-        assert bytes(rev) == unl
+        if not (bytes(rev) == unl):
+            raise AssertionError()
         wid = next(w["id"] for w in regw if w["start"] == s and w["component"] == "bridge")
         base = next(w for w in regw if w["id"] == wid)
         if mode == "check":
             base = base.get("prior_candidate", base)
         else:
-            assert base["relocations"] is not None, wid + " already raw-equal"
+            if not (base["relocations"] is not None):
+                raise AssertionError(wid + " already raw-equal")
         poff = len(placed)
         placed += body
         records.append({"id": wid, "census_record": ri, "start": s, "end": e, "start_va": hex(s), "size": size,
@@ -185,9 +200,12 @@ def main(mode):
            "target": {"path": TARGET_REL, "sha256": TARGET_SHA}, "anchors": anchors,
            "summary": summary, "records": records}
     if mode == "check":
-        assert (PACKET_DIR / "placed.bin").read_bytes() == bytes(placed), "placed.bin drift"
-        assert json.loads((PACKET_DIR / "comparison.json").read_text()) == json.loads(json.dumps(doc)), "comparison drift"
-        assert json.loads((PACKET_DIR / "previous.json").read_text()) == previous, "previous drift"
+        if not ((PACKET_DIR / "placed.bin").read_bytes() == bytes(placed)):
+            raise AssertionError("placed.bin drift")
+        if not (json.loads((PACKET_DIR / "comparison.json").read_text()) == json.loads(json.dumps(doc))):
+            raise AssertionError("comparison drift")
+        if not (json.loads((PACKET_DIR / "previous.json").read_text()) == previous):
+            raise AssertionError("previous drift")
         print(json.dumps({"status": "CHECK_PASS", "summary": summary}, indent=2))
         return
     (PACKET_DIR / "placed.bin").write_bytes(bytes(placed))
