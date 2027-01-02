@@ -23,6 +23,10 @@ log = ["RE-001 #3906 node115 " + digest, "capstone " + cs.__version__]
 def decode(code, start):
     ins = {i.address: i for i in md.disasm(code, start)}
     assert sum(i.size for i in ins.values()) == len(code)
+    pos = start
+    for a in sorted(ins):
+        assert a == pos, "decode coverage gap"
+        pos += ins[a].size
     for i in ins.values():
         if i.mnemonic.startswith("j"):
             assert i.operands[0].imm in ins
