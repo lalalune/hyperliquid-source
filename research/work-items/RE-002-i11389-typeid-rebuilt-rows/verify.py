@@ -438,6 +438,8 @@ def rebuild(name, target_root=None):
 
 def basis(node, built, symbol, t):
     """How far the identity of a referenced address is shown: by an equal compiled body, or only by its place in the caller."""
+    if t.startswith(('-0x', '+0x')) or (t.startswith('0x') and len(t) == 2):
+        raise ValueError(f'malformed target {t}')
     if not t.startswith('0x'):
         return 'import'
     if int(t, 16) not in node.fde:
