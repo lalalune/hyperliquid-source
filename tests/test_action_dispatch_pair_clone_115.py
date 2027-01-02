@@ -34,8 +34,8 @@ class PairClone(unittest.TestCase):
         v.main(["--negative"])
 
     def test_committed_body(self):
-        record = json.loads((HERE / "records.json").read_text())
-        body = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
+        body = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
         self.assertEqual(v.d.digest(body), record["rebuilt"]["sha256"])
         image = v.d.read_target(v.d.NODE.read_bytes())
         self.assertEqual(len(record["copies"]), 3)
