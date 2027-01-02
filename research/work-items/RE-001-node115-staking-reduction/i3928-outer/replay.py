@@ -25,10 +25,12 @@ for entry, start, end in [(0x36c7b30, 0x36c7c2a, 0x36c7d93),
                           (0x37c5530, 0x37c5530, 0x37c5759)]:
     bounds = image.exact_fde(entry)
     print('FDE', *map(hex, bounds))
-    assert bounds[0] <= start < end <= bounds[1] and (entry != start or bounds[1] == end)
+    if not (bounds[0] <= start < end <= bounds[1] and (entry != start or bounds[1] == end)):
+        raise AssertionError()
     raw = image.blob[image.offset(start):image.offset(end)]
     rows = list(decoder.disasm(raw, start))
-    assert sum(i.size for i in rows) == len(raw)
+    if not (sum(i.size for i in rows) == len(raw)):
+        raise AssertionError()
     for i in rows:
         print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str or '-')
 
@@ -47,10 +49,12 @@ class Outer(x.Machine):
         pc, records = 0x36c7c2a, []
         for _ in range(100000):
             if pc == 0x36c7efa:
-                assert self.regs[x.RSP] == sp
+                if not (self.regs[x.RSP] == sp):
+                    raise AssertionError()
                 return ''.join(records)
             if pc == 0x36c7ee4:
-                assert self.regs[x.RSI] == sp + 0xf8 and self.regs[x.RDI] == sp + 0x58
+                if not (self.regs[x.RSI] == sp + 0xf8 and self.regs[x.RDI] == sp + 0x58):
+                    raise AssertionError()
                 records.append(self.memory.bytes_at(sp + 0xf8, 48).hex())
                 self.regs[x.RAX], pc = 0, 0x36c7ee9
             if pc not in self.cache:
@@ -120,12 +124,15 @@ with TemporaryDirectory() as tmp:
 wrong = [k for k, a, b in zip(keys, expected, actual, strict=True) if a != b]
 print('sequences', len(keys), 'records', sum(map(len, expected))//96,
       'mismatches', len(wrong), wrong[:2], 'stream sha256', sha256('\n'.join(expected).encode()).hexdigest())
-assert not wrong
+if not (not wrong):
+    raise AssertionError()
 for va, old, new, key in [(0x37c5662, 0x90, 0x88, (1, 1, 0, None)),
                           (0x36c7d95, 0x30, 0x34, (-1, 4, 3, 4))]:
-    assert image.blob[image.offset(va)] == old
+    if not (image.blob[image.offset(va)] == old):
+        raise AssertionError()
     ix = keys.index(key)
     bad = Outer({va: new}).run(cases[ix])
-    assert bad != actual[ix]
+    if not (bad != actual[ix]):
+        raise AssertionError()
     first = next(i for i, (a, b) in enumerate(zip(bytes.fromhex(bad), bytes.fromhex(actual[ix]))) if a != b)
     print('detected', hex(va), hex(old), '->', hex(new), key, 'first differing byte', first)
