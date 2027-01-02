@@ -62,7 +62,7 @@ ELEMENTS = {
 
 
 def functions(out):
-    for path in out.glob("replies.replies.*.rcgu.o"):
+    for path in sorted(out.glob("replies.replies.*.rcgu.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if sym["st_info"]["type"] == "STT_FUNC" and sym["st_size"]:
