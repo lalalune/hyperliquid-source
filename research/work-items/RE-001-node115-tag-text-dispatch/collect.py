@@ -40,6 +40,7 @@ class Elf:
             self.sections[name] = row
 
     def offset(self, va, size):
+        require(size >= 0, 'negative span')
         rows = [r for r in self.sections.values() if r[1] != 8 and r[3] <= va and va + size <= r[3] + r[5]]
         require(len(rows) == 1, 'unambiguous file-backed VA')
         return rows[0][4] + va - rows[0][3]
