@@ -55,10 +55,10 @@ class BridgeIdentityClosure(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.functions, cls.destinations = table(PACKET / 'functions.tsv'), table(PACKET / 'destinations.tsv')
-        cls.measure = json.loads((PACKET / 'measure.json').read_text())
+        cls.measure = json.loads((PACKET / 'measure.json').read_text(encoding='utf-8'))
 
     def test_manifest(self):
-        listed = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
+        listed = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()]
         for digest, name in listed:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         self.assertEqual({name for _, name in listed}, {p.name for p in PACKET.iterdir() if p.is_file()} - {'MANIFEST.sha256'})
@@ -86,7 +86,7 @@ class BridgeIdentityClosure(unittest.TestCase):
         rows = table(PACKET / 'releases.tsv')
         self.assertEqual(len(rows), self.measure['functions with a Location in serde_json'])
         for r in rows:
-            lock = (ITEMS / r['packet'] / r['lock file']).read_text()
+            lock = (ITEMS / r['packet'] / r['lock file']).read_text(encoding='utf-8')
             self.assertIn('name = "serde_json"\nversion = "%s"' % r['release'], lock, r['start'])
             self.assertEqual(r['result'], 'fits' if 'serde_json ' + r['release'] in FITS else 'contradicted', r['start'])
 
@@ -100,7 +100,7 @@ class BridgeIdentityClosure(unittest.TestCase):
             self.assertEqual(listed[start]['bytes'], r['bytes'], start)
 
     def test_readme_gives_the_measured_numbers(self):
-        text, m = (PACKET / 'README.md').read_text(), self.measure
+        text, m = (PACKET / 'README.md').read_text(encoding='utf-8'), self.measure
         support = m['support_of_these_operands']
         self.assertIn('%d count without a reservation' % m['raw_equal_without_reservation'], text)
         for n in (m['functions'], m['bytes'], m['raw_equal'], m['equal_outside_fields'], m['operands that leave their function'], support['read'],
