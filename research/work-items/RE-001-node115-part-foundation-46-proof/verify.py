@@ -87,7 +87,7 @@ for a in (0x155cdc8, 0x155cdcd):
 def split_check(code):
     cmp = code[0x150d68c]
     branch = code[0x150d690]
-    if cmp.operands[-1].imm & 255 != 191 or (branch.mnemonic, branch.op_str) != ("jle", "0x150d846"):
+    if cmp.operands[-1].imm != 191 or (branch.mnemonic, branch.op_str) != ("jle", "0x150d846"):
         raise ValueError("UTF-8 boundary predicate")
 
 
