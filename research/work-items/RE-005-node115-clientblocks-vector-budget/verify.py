@@ -10,6 +10,7 @@ P=Path('research/work-items/RE-005-node115-clientblocks-vector-budget')
 b=Path('artifacts/node/115/hl-node').read_bytes();assert hashlib.sha256(b).hexdigest()=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 s,h=unwind_index(b);_,f=eh_frame_records(b,s);idx={(x['start'],x['fde']) for x in h};t=next(x for x in s if x['name']=='.text')
 def read(a,n):
+ if isinstance(n,bool) or n<=0: raise ValueError('read length must be positive: %r'%(n,))
  assert t['address']<=a and a+n<=t['address']+t['size'];p=t['offset']+a-t['address'];return b[p:p+n]
 bodies={0x5aac7c0:(0x5aacc22,'3e0159ca16b60928de905e585f823776c42d39b592da8d78895ba5644a335668'),0x5824f20:(0x5825192,'b5062c7e55d91bdee8d2b908894ac96e19d88748a7ad01db3fbe908fd2c7187f'),0x5ab7f10:(0x5ab7f5a,'43ac297470e8c9994d5f10a8798a2a168dd9dc0ca3c31ac274001979515c5f0a'),0x5821250:(0x5821335,'12341e48e3f53f92ed9caa50ddc8c09b3716795758360fd10e6a869eccd150a2')}
 ins={};md=Cs(CS_ARCH_X86,CS_MODE_64);md.detail=True
