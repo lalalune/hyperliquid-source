@@ -15,13 +15,13 @@ print('Link members', len(members))
 crate, = re.findall(r' extra-filename=(-[a-f0-9]+) ', (folder/'archive.cmd').read_text())
 for i in (10, 27):
     for name in ('no-opt.bc', 'bc', 'o.rcgu.thin-lto-after-import.bc', 'o.rcgu.thin-lto-after-pm.bc'):
-        source, = deps.glob(f'*node115_archive_block{crate}.*cgu.{i:02d}.rcgu.{name}')
+        source, = sorted(deps.glob(f'*node115_archive_block{crate}.*cgu.{i:02d}.rcgu.{name}'))
         shutil.copyfile(source, folder/f'cgu{i}.{name}')
 # The rustc linker filename includes a changing map path hash under -Csave-temps.
 # Keep this profile's evidence above and remove only stale bitcode in this scratch target.
-for saved in deps.glob('*.thin-lto-*.bc'):
+for saved in sorted(deps.glob('*.thin-lto-*.bc')):
     saved.unlink()
 # These are temp copies of already linked libraries, within the fresh target only.
-for item in deps.glob('rustc??????'):
+for item in sorted(deps.glob('rustc??????')):
     if item.is_dir() and not item.is_symlink():
         shutil.rmtree(item)
