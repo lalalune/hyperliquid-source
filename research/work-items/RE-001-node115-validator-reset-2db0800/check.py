@@ -110,7 +110,7 @@ def main():
     raw, rows = run(t, frames, Path(sys.argv[1]))
     doc = dict(target_sha256=c.SHA, crate='vote_maps', windows_total=2, unique_bodies=1,
                bytes_total=len(raw)*2, raw_equal_bytes=sum(r['raw_equal_bytes'] for r in rows), windows=rows)
-    for name, data in [('bodies.bin', raw), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, data in [('bodies.bin', raw), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(data)
         assert (HERE/name).read_bytes() == data
