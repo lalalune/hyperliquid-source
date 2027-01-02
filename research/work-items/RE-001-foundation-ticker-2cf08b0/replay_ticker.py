@@ -7,6 +7,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, 'research/work-items/RE-001-foundation-shell-spawn-2b3c9d0')
 from check import TASK_GOT, c, digest, eh_frame_records, rebuild, resolve, symbol, unwind
 
@@ -205,7 +212,7 @@ def main():
     print(c.SHA, capstone.__version__)
     cies, records = eh_frame_records(t.raw)
     frames = {r['start']: r for r in records if r['start'] in EDGES}
-    assert all(cies[r['cie']]['personality_slot'] == 0x64efa28 for r in frames.values())
+    assert _strict_all(cies[r['cie']]['personality_slot'] == 0x64efa28 for r in frames.values())
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     for a, sites in [(0x2cdca20, [0x2cdcce3, 0x2cdcdd9]), (0x2ce0de0, [0x2ce0e84, 0x2ce0f04])]:
         ins = list(md.disasm_lite(target.body(a), a))
