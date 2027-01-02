@@ -114,10 +114,10 @@ def section_map():
 
 
 def va2off(va, secs):
-    for _, addr, off, size in secs:
-        if addr <= va < addr + size:
-            return off + (va - addr)
-    return None
+    hits = {off + (va - addr) for _, addr, off, size in secs if addr <= va < addr + size}
+    if len(hits) > 1:
+        raise ValueError(f"ambiguous VA {va:#x}: {sorted(hits)}")
+    return hits.pop() if hits else None
 
 
 def main():
