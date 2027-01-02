@@ -149,7 +149,7 @@ def build(out):
                             "-Csave-temps", "--extern", "blake3=libblake3.rlib", "--extern", "lthash=liblthash.rlib",
                             "--crate-name", "tables", str(HERE / "tables.rs")],
                    cwd=out, env=env, check=True)
-    need(not any(home.iterdir()), "CARGO_HOME was used")
+    need(not any(sorted(home.iterdir())), "CARGO_HOME was used")
     return extract(sorted(out.glob("tables.tables.*.rcgu.o")), sorted(out.glob("tables.blake3.*.rcgu.o")))
 
 
