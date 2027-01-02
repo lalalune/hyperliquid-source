@@ -5,6 +5,13 @@ import struct
 import subprocess
 import capstone as cs
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 elf = Path("artifacts/node/115/hl-node")
 data = bytearray(elf.read_bytes())
 digest = sha256(data).hexdigest()
@@ -72,14 +79,14 @@ def check(root, arms):
         for off, count in ((0x17, 22), (0x29b, 15)):
             table = rip(arm[base+off])
             targets = [slot(table, j) for j in range(count)]
-            assert all(t in arm for t in targets)
+            assert _strict_all(t in arm for t in targets)
             if off == 0x17:
                 assert targets[21] == base+0x162
             print(hex(table), data[table:table+4*count].hex(),
                   [hex(t-base) for t in targets])
             if n:
                 other = rip(arms[0][0x1fb81e0+off])
-                assert all(t-base == slot(other, j)-0x1fb81e0 for j, t in enumerate(targets))
+                assert _strict_all(t-base == slot(other, j)-0x1fb81e0 for j, t in enumerate(targets))
         assert rip(arm[base+0x5a6]) == 0x5e5560 and data[0x5e5560:0x5e5563] == b"dex"
         assert rip(arm[base+0x5de]) == 0x4325c4 and data[0x4325c4:0x4325d4] == b"\x0fmissing field `"
         assert arm[base+0x59b].mnemonic == "jne"
