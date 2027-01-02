@@ -49,7 +49,7 @@ def build(folder):
              '--cap-lints', 'allow', '--remap-path-prefix='+str(Path.home())+'=~']
     registry = Path(os.environ.get('CARGO_HOME', Path.home()/'.cargo'))/'registry/src'
     for lib in ('serde_core-1.0.228', 'rmp-serde-1.3.0'):
-        src, = registry.glob('index.crates.io-*/'+lib)
+        src, = sorted(registry.glob('index.crates.io-*/'+lib))
         flags.append(f"--remap-path-prefix={src}=/home/ubuntu/hl/code_Mainnet/z_vendor/{lib.rsplit('-', 1)[0]}")
     for tag in ('plain', 'inline', 'named'):
         dest = folder/tag
