@@ -48,7 +48,7 @@ def method_definitions(path, names):
     # Resolve the exact mangled reference, including the disambiguator, across
     # all saved codegen units of this build. A shared demangled name is ambiguous.
     out = {}
-    for obj in path.glob('release/deps/*.rcgu.o'):
+    for obj in sorted(path.glob('release/deps/*.rcgu.o')):
         with obj.open('rb') as f:
             elf = ELFFile(f)
             tab = elf.get_section_by_name('.symtab')
