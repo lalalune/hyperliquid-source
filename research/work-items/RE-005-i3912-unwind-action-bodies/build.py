@@ -157,7 +157,7 @@ def readers(out, name):
                     '-L', f'dependency={target}', '-L', f'dependency={deps}/release/deps']
             for lib in ('serde', 'node115_alt_trading_action_deserialize', 'serde_json',
                         'rmp_serde', 'tikv_jemallocator'):
-                path, = target.glob(f'lib{lib}-*.rlib')
+                path, = sorted(target.glob(f'lib{lib}-*.rlib'))
                 args += ['--extern', f'{lib}={path}']
             run(RUST + args + [source])
             return
@@ -208,7 +208,7 @@ def typed(out):
         for lib in ('ethers_core', 'tikv_jemallocator', 'bytes'):
             if lib == 'bytes' and not with_fields:
                 continue
-            file, = deps.glob(f'lib{lib}-*.rlib')
+            file, = sorted(deps.glob(f'lib{lib}-*.rlib'))
             args += ext(lib, file)
         lib = base + ['-Ccodegen-units=8', '-Cembed-bitcode=yes', '--crate-type=rlib']
         if name != 'type-builders':
@@ -270,7 +270,7 @@ def main():
             cargo(out, *parts, bins=bins)
         if job == 's-24':
             # This Cargo build supplied the same allocator archive to later harnesses.
-            archive, = out.glob(TRIPLE + '/release/build/tikv*/out/lib/libjemalloc_pic.a')
+            archive, = sorted(out.glob(TRIPLE + '/release/build/tikv*/out/lib/libjemalloc_pic.a'))
             os.environ['JEMALLOC_OVERRIDE'] = str(archive.resolve())
         print('complete', job, flush=True)
 
