@@ -8,6 +8,16 @@ check.py self-test    corrupt the record in memory and require each corruption t
 import copy, hashlib, importlib.util, json, os, struct, subprocess, sys
 from pathlib import Path
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 _spec = importlib.util.spec_from_file_location(
@@ -100,7 +110,7 @@ def check(doc, blob, node=None):
 
 
 def load():
-    return json.loads((HERE / 'records.json').read_text()), (HERE / 'bodies.bin').read_bytes()
+    return json.loads((HERE / 'records.json').read_text(), object_pairs_hook=_strict_object_pairs_267_0104), (HERE / 'bodies.bin').read_bytes()
 
 
 def record(target_dir):
