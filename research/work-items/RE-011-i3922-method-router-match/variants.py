@@ -50,7 +50,7 @@ def main():
             if name == EVM:
                 text = text.replace('    pub limits: Limits,\n}', '    pub limits: Limits,\n    pub chain: Chain,\n}')
             (harness / name).write_text(text)
-            for stale in Path(td, 'target').glob('release/deps/app-*'):
+            for stale in sorted(Path(td, 'target').glob('release/deps/app-*')):
                 stale.unlink()
             built = v.build(harness, Path(td) / 'target')
             reason = rejected(built, image)
