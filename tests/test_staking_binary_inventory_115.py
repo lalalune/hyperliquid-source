@@ -33,8 +33,8 @@ class StakingBinaryInventory115Test(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.rows = rows("inventory.tsv")
-        cls.summary = json.loads((PKT / "summary.json").read_text())
-        cls.measure = json.loads((PKT / "measure.json").read_text())
+        cls.summary = json.loads((PKT / "summary.json").read_text(encoding='utf-8'))
+        cls.measure = json.loads((PKT / "measure.json").read_text(encoding='utf-8'))
         cls.owned = [r for r in cls.rows if counted(r)]
 
     def test_a_single_letter_piece_at_offset_zero_covers_the_first_letter(self) -> None:
@@ -49,7 +49,7 @@ class StakingBinaryInventory115Test(unittest.TestCase):
 
     def test_manifest(self) -> None:
         listed = set()
-        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, rel = line.split(None, 1)
             listed.add(rel)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
@@ -96,12 +96,12 @@ class StakingBinaryInventory115Test(unittest.TestCase):
             path = ROOT / "research/work-items" / r["evidence"]
             if path not in table:
                 self.assertTrue(path.is_file(), r["evidence"])
-                table[path] = path.read_text()
+                table[path] = path.read_text(encoding='utf-8')
             if path.name == "results.tsv" and "sweep-staking-l" in r["evidence"]:
                 self.assertIn(r["start"], table[path])
 
     def test_operand_totals_add_up(self) -> None:
-        mine, total = rows("operands.tsv"), json.loads((PKT / "operands.json").read_text())
+        mine, total = rows("operands.tsv"), json.loads((PKT / "operands.json").read_text(encoding='utf-8'))
         self.assertEqual([(r["start"], r["compare_state"]) for r in mine], [(r["start"], r["compare_state"]) for r in self.owned])
         kinds = ("equal", "path_or_line", "differs", "never_compiled", "not_recorded")
         for r in mine:
@@ -182,7 +182,7 @@ class StakingBinaryInventory115Test(unittest.TestCase):
         import re
 
         items, cite = ROOT / "research/work-items", re.compile(r"\bRE-\d{3}-[\w-]*\w")
-        texts = [r["evidence"] for r in self.rows] + [(PKT / n).read_text() for n in ("README.md", "decisions.tsv", "anchors.tsv", "keys.tsv", "differences.tsv", "conflicts.tsv", "weak-state.tsv")]
+        texts = [r["evidence"] for r in self.rows] + [(PKT / n).read_text(encoding='utf-8') for n in ("README.md", "decisions.tsv", "anchors.tsv", "keys.tsv", "differences.tsv", "conflicts.tsv", "weak-state.tsv")]
         found = {x for t in texts for x in cite.findall(t)}
         self.assertGreater(len(found), 30)
         self.assertEqual([x for x in sorted(found) if not (items / x).is_dir()], [])
