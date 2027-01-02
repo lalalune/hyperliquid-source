@@ -53,21 +53,26 @@ def frame(im, obj):
     elf = ELFFile(io.BytesIO(obj))
     table = elf.get_section_by_name('.symtab')
     sym, = [s for s in table.iter_symbols() if '11check_delta17h' in s.name]
-    assert sym['st_info']['type']=='STT_FUNC' and sym['st_size']==876 and sym['st_value']==0
+    if not (sym['st_info']['type']=='STT_FUNC' and sym['st_size']==876 and sym['st_value']==0):
+        raise AssertionError()
     rel, = [r for r in elf.get_section_by_name('.rela.eh_frame').iter_relocations()
             if table.get_symbol(r['r_info_sym'])['st_shndx']==sym['st_shndx']]
-    assert (rel['r_info_type'],rel['r_addend'])==(2,0)
+    if not ((rel['r_info_type'],rel['r_addend'])==(2,0)):
+        raise AssertionError()
     data = elf.get_section_by_name('.eh_frame').data()
     pos = rel['r_offset']-8
     size,back,pc,length = struct.unpack_from('<4I',data,pos)
-    assert (size,pc,length)==(72,0,876)
+    if not ((size,pc,length)==(72,0,876)):
+        raise AssertionError()
     cie = pos+4-back
     row, = [r for r in eh_frame_records(im.blob)[1] if r['start']==A]
-    assert row['lsda'] is None and data[cie:cie+24]==read(im,row['cie'],24)
+    if not (row['lsda'] is None and data[cie:cie+24]==read(im,row['cie'],24)):
+        raise AssertionError()
     f = row['fde']
     placed = bytearray(data[pos:pos+76])
     struct.pack_into('<Ii',placed,4,f+4-row['cie'],A-f-8)
-    assert placed==read(im,f,76)
+    if not (placed==read(im,f,76)):
+        raise AssertionError()
     print('unwind',hex(row['cie']),hex(f),'24+76')
     return dict(row, cie_hex=data[cie:cie+24].hex(), source=data[pos:pos+76].hex(), placed=placed.hex())
 
@@ -93,15 +98,21 @@ def equity_path(p, ins, lookup, pre, post):
     load,store,reload = COPIES[p]
     a,b,c = (lookup[x] for x in COPIES[p])
     src,dst,last = (ins[k] for k in (a,b,c))
-    assert all(x.mnemonic=='mov' for x in (src,dst,last))
+    if not (all(x.mnemonic=='mov' for x in (src,dst,last))):
+        raise AssertionError()
     for op in (src.operands[1],dst.operands[0],last.operands[1]):
-        assert op.type==X86_OP_MEM and op.size==8 and op.mem.base==X86_REG_RSP and not op.mem.index
-    assert src.operands[0].reg==dst.operands[1].reg and last.operands[0].reg==X86_REG_RDX
-    assert not any(src.operands[0].reg in x.regs_access()[1] for x in ins[a+1:b])
-    assert not any(X86_REG_RDX in x.regs_access()[1] or x.mnemonic=='call'
-                   for x in ins[c+1:lookup[post]])
+        if not (op.type==X86_OP_MEM and op.size==8 and op.mem.base==X86_REG_RSP and not op.mem.index):
+            raise AssertionError()
+    if not (src.operands[0].reg==dst.operands[1].reg and last.operands[0].reg==X86_REG_RDX):
+        raise AssertionError()
+    if not (not any(src.operands[0].reg in x.regs_access()[1] for x in ins[a+1:b])):
+        raise AssertionError()
+    if not (not any(X86_REG_RDX in x.regs_access()[1] or x.mnemonic=='call'
+                   for x in ins[c+1:lookup[post]])):
+        raise AssertionError()
     test = ins[lookup[pre]+1]
-    assert test.mnemonic=='cmp' and test.op_str==f'byte ptr [rsp + {src.disp-8:#x}], 1'
+    if not (test.mnemonic=='cmp' and test.op_str==f'byte ptr [rsp + {src.disp-8:#x}], 1'):
+        raise AssertionError()
     # Require one direct-branch path, with no explicit writes over the
     # saved word. Calls fall through. No alias or path feasibility claim.
     todo = deque([(lookup[pre]+1,0,0,0)])
@@ -119,7 +130,8 @@ def equity_path(p, ins, lookup, pre, post):
             continue
         if step==2:
             if i==c:
-                assert last.disp-depth==dst.disp
+                if not (last.disp-depth==dst.disp):
+                    raise AssertionError()
                 step=3
             elif any(op.type==X86_OP_MEM and op.mem.base==X86_REG_RSP and
                      op.access & capstone.CS_AC_WRITE and op.mem.disp-depth<dst.disp+8 and
@@ -144,7 +156,8 @@ def equity_path(p, ins, lookup, pre, post):
 
 def peers(im, relative):
     # Find FF 15 / FF 25 candidates, then require actual instruction boundaries.
-    assert [s for s,p in relative.items() if p==A]==[SLOT]
+    if not ([s for s,p in relative.items() if p==A]==[SLOT]):
+        raise AssertionError()
     start, text = im.text_bytes()
     sites = {}
     for m in re.finditer(rb'\xff[\x15\x25]',text):
@@ -152,9 +165,11 @@ def peers(im, relative):
         slot = start+i+6+struct.unpack_from('<i',text,i+2)[0]
         if slot in (SLOT,0x64e7830):
             p,end = im.fde(start+i)
-            assert (p,slot) not in sites
+            if not ((p,slot) not in sites):
+                raise AssertionError()
             sites[p,slot] = start+i
-    assert set(sites)=={(p,s) for p in CALLERS for s in (SLOT,0x64e7830)} | {(A,0x64e7830)}
+    if not (set(sites)=={(p,s) for p in CALLERS for s in (SLOT,0x64e7830)} | {(A,0x64e7830)}):
+        raise AssertionError()
     md = capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
     md.detail = True
     rows = []
@@ -162,42 +177,54 @@ def peers(im, relative):
         end = im.exact_fde(p)[1]
         body = read(im,p,end-p)
         ins = list(md.disasm(body,p))
-        assert ins[-1].address+ins[-1].size==end
+        if not (ins[-1].address+ins[-1].size==end):
+            raise AssertionError()
         lookup = {x.address:i for i,x in enumerate(ins)}
         pre,post = sites[p,0x64e7830],sites[p,SLOT]
-        assert pre<post
+        if not (pre<post):
+            raise AssertionError()
         for site,slot in ((pre,0x64e7830),(post,SLOT)):
             x = ins[lookup[site]]
-            assert x.mnemonic=='call' and x.size==6 and x.address+6+x.disp==slot
+            if not (x.mnemonic=='call' and x.size==6 and x.address+6+x.disp==slot):
+                raise AssertionError()
         j = lookup[post]
         guard, = [x for x in ins[j+1:j+5] if x.mnemonic=='cmp' and x.op_str.endswith(', 0x11')]
         branch, = [x for x in ins[j+1:j+6] if x.mnemonic=='jne']
-        assert guard.address<branch.address and int(branch.op_str,16) in lookup
+        if not (guard.address<branch.address and int(branch.op_str,16) in lookup):
+            raise AssertionError()
         # The comparison may use a saved copy of AL or a spill.
         if guard.op_str == 'cl, 0x11':
-            assert ins[j+1].op_str == 'ecx, eax'
+            if not (ins[j+1].op_str == 'ecx, eax'):
+                raise AssertionError()
         elif guard.op_str == 'byte ptr [rsp + 0x10], 0x11':
-            assert ins[j+1].op_str == 'dword ptr [rsp + 0x10], eax'
+            if not (ins[j+1].op_str == 'dword ptr [rsp + 0x10], eax'):
+                raise AssertionError()
         else:
-            assert guard.op_str == 'al, 0x11'
+            if not (guard.op_str == 'al, 0x11'):
+                raise AssertionError()
         locations = []
         for x in ins:
             if x.mnemonic=='lea' and 'rip' in x.op_str:
                 s = x.address+x.size+x.disp
                 if s in relative and read(im,relative[s],25)==b'l1/src/bole/user_state.rs':
-                    assert im.location(s,relative)==('l1/src/bole/user_state.rs',239,44)
+                    if not (im.location(s,relative)==('l1/src/bole/user_state.rs',239,44)):
+                        raise AssertionError()
                     locations.append([x.address,s])
-        assert bool(locations)==(p!=0x369be70)
+        if not (bool(locations)==(p!=0x369be70)):
+            raise AssertionError()
         if not locations:
-            assert [x.op_str for x in ins[j-16:j] if x.mnemonic=='mov' and
-                    x.op_str in ('r8d, 1','r9d, 1')]==['r8d, 1','r9d, 1']
+            if not ([x.op_str for x in ins[j-16:j] if x.mnemonic=='mov' and
+                    x.op_str in ('r8d, 1','r9d, 1')]==['r8d, 1','r9d, 1']):
+                raise AssertionError()
         flow = equity_path(p,ins,lookup,pre,post)
         rows.append(dict(start=p,end=end,sha256=digest(body),equity=pre,delta=post,flow=flow,
                          tag=guard.address,branch=branch.address,locations=locations,
                          sequence=body[post-p:branch.address+branch.size-p].hex()))
         print('caller',*map(hex,(p,end,pre,post,guard.address)),len(locations),flow["path_length"])
-    assert len({r['sha256'] for r in rows})==9
-    assert sum(r['end']-r['start'] for r in rows)==54536
+    if not (len({r['sha256'] for r in rows})==9):
+        raise AssertionError()
+    if not (sum(r['end']-r['start'] for r in rows)==54536):
+        raise AssertionError()
     return rows
 
 
@@ -205,21 +232,25 @@ def save(name,data):
     path = HERE/name
     if '--write' in sys.argv:
         path.write_bytes(data)
-    assert path.read_bytes()==data
+    if not (path.read_bytes()==data):
+        raise AssertionError()
     print(name,digest(data))
 
 
 def main(left,right):
-    assert left.resolve()!=right.resolve()
+    if not (left.resolve()!=right.resolve()):
+        raise AssertionError()
     im = v.load_image(expected=v.TARGET)
     rel = im.relative()
     print(v.TARGET)
-    assert im.location(0x6487478,rel)==('l1/src/qtys/impl_wei.rs',6,1)
+    if not (im.location(0x6487478,rel)==('l1/src/qtys/impl_wei.rs',6,1)):
+        raise AssertionError()
     callers = peers(im,rel)
     def obj(key):
         file = key+'.o'
         data = (left/file).read_bytes()
-        assert data==(right/file).read_bytes()
+        if not (data==(right/file).read_bytes()):
+            raise AssertionError()
         return data
     guard = obj('guard')
     frames = frame(im,guard)
@@ -227,44 +258,55 @@ def main(left,right):
     search, = [s for s in binary.get_section_by_name('.symtab').iter_symbols()
                if 'binary_search_by' in s.name and s['st_info']['type']=='STT_FUNC']
     search_body = binary.get_section(search['st_shndx']).data()
-    assert im.exact_fde(SEARCH)==(SEARCH,SEARCH+284)
-    assert search['st_size']==len(search_body)==284 and search_body==read(im,SEARCH,284)
+    if not (im.exact_fde(SEARCH)==(SEARCH,SEARCH+284)):
+        raise AssertionError()
+    if not (search['st_size']==len(search_body)==284 and search_body==read(im,SEARCH,284)):
+        raise AssertionError()
     print('search',hex(SEARCH),284,digest(search_body))
     records = []
     for key in ('guard','reserve'):
         a,b,marker,fields = v.BODIES[key]
-        assert im.exact_fde(a)==(a,b)
+        if not (im.exact_fde(a)==(a,b)):
+            raise AssertionError()
         body,ops = v.function([obj(key)],marker)
         linked = read(im,a,b-a)
         bindings,masks,metrics = v.bind(key,body,ops,linked,im,rel)
-        assert all(im.exact_fde(value or target)[0]==(value or target)
-                   for kind,_,target,value,_ in fields.values() if kind!=2)
+        if not (all(im.exact_fde(value or target)[0]==(value or target)
+                   for kind,_,target,value,_ in fields.values() if kind!=2)):
+            raise AssertionError()
         placed = bytearray(body)
         for i,(_,_,target,_,_) in fields.items():
-            assert body[i:i+4]==bytes(4)
+            if not (body[i:i+4]==bytes(4)):
+                raise AssertionError()
             struct.pack_into('<i',placed,i,target-a-i-4)
-        assert placed==linked
+        if not (placed==linked):
+            raise AssertionError()
         row = dict(start=a,end=b,body=body.hex(),target_body_sha256=digest(linked),
                    placed=placed.hex(),comparison=metrics,relocations=masks,bindings=bindings,
                    symbols=[op[3] for op in ops])
         if key=='guard':
             code = body
             row.update(source_offset=0,source_body_sha256=digest(body))
-            assert ops[0][3]==ops[2][3]=='.text.'+search.name
+            if not (ops[0][3]==ops[2][3]=='.text.'+search.name):
+                raise AssertionError()
             row['controls'] = v.controls(key,body,ops,linked,im,rel)
             for bad in (body[:-1],body+b'\0'):
-                assert v.rejected(key,bad,ops,linked,im,rel)=='extent'
+                if not (v.rejected(key,bad,ops,linked,im,rel)=='extent'):
+                    raise AssertionError()
             print(row['controls'])
         else:
-            assert records[0]['symbols'][-1] in [s.name for s in
+            if not (records[0]['symbols'][-1] in [s.name for s in
                 ELFFile(io.BytesIO(obj(key))).get_section_by_name('.symtab').iter_symbols()
-                if s['st_info']['type']=='STT_FUNC' and s['st_size']==441]
+                if s['st_info']['type']=='STT_FUNC' and s['st_size']==441]):
+                raise AssertionError()
         print(key,len(body),metrics['raw_equal_bytes'],metrics['equal_non_relocation_bytes'])
         records.append(row)
     separate,ops = v.function([obj('separate')],'6equity17h')
-    assert v.rejected('reserve',separate,ops,read(im,E,441),im,rel)=='instruction mismatch'
+    if not (v.rejected('reserve',separate,ops,read(im,E,441),im,rel)=='instruction mismatch'):
+        raise AssertionError()
     offsets = [i for i,(x,y) in enumerate(zip(body,separate,strict=True)) if x!=y]
-    assert len(offsets)==30
+    if not (len(offsets)==30):
+        raise AssertionError()
     print('separate',len(separate),len(offsets))
     negatives = {'separate':dict(body=separate.hex(),diffs=offsets)}
     for k in ('reverse','strict','floor','reversed_cmp'):
@@ -290,7 +332,8 @@ def main(left,right):
 if __name__=='__main__':
     main(*map(Path,sys.argv[1:3]))
     if '--register' in sys.argv:
-        assert HERE==Path(PACKET).resolve()
+        if not (HERE==Path(PACKET).resolve()):
+            raise AssertionError()
         reg = load('registration','RE-006-node115-orderbook-fde-rebuild/register.py')
         reg.PACKET,reg.PREFIX = PACKET,PREFIX
         reg.DEFAULT_SHARD = 'research/byte-windows/fp-exchange.json'
