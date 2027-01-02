@@ -45,6 +45,7 @@ def encode(value):
 
 
 def slots(body, s, rel):
+    check(type(s) is int, "base address is not an integer")
     return [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
 
 
