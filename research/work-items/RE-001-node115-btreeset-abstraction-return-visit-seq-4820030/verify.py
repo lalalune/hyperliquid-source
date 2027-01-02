@@ -70,6 +70,8 @@ ROOT = find_repo_root(HERE)
 
 
 def _cstr(buf: bytes, off: int) -> str:
+    if not isinstance(off, int) or isinstance(off, bool) or off < 0 or off >= len(buf):
+        raise ValueError("string offset outside buffer")
     return buf[off : buf.index(b"\x00", off)].decode("utf-8", "replace")
 
 
