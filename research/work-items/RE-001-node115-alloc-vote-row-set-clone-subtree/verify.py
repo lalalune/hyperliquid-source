@@ -158,6 +158,8 @@ def bind_calls(img, start, rel, log):
 def replay(img, blob, recs):
     bad = 0
     for r in recs:
+        if r["source_offset"] < 0 or r["source_length"] < 0:
+            raise ValueError("source_offset/source_length must be non-negative")
         body = blob[r["source_offset"]:r["source_offset"] + r["source_length"]]
         t, diff, raw = compare(img, r["start"], body, r["relocations"])
         ok = sha(body) == r["source_body_sha256"] and sha(t) == r["target_body_sha256"] and not diff and raw == r["raw_equal_bytes"]
