@@ -258,6 +258,8 @@ class Harness(KM.Harness):
 
 def short(data):
     """A repeated byte prints as that byte; anything else in full."""
+    if not data:
+        raise ValueError("short() of empty data")
     return "%02x*" % data[0] if len(set(data)) == 1 else data.hex()
 
 
