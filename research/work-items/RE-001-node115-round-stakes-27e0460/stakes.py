@@ -46,27 +46,35 @@ def run(args):
                        (0x1f914a5, b'initial_round'), (0x1f9132a, b'round_to_val'),
                        (0x1f981fb, b'validator_to_stake'), (0x1f9871f, b'max_n_validators'),
                        (0x1f987ff, b'hvstruct CValidatorStakes with 3 elements')]:
-        assert t.read(lea(t, site), len(text)) == text
+        if not (t.read(lea(t, site), len(text)) == text):
+            raise AssertionError()
         print(hex(site), hex(lea(t, site)), text)
-    assert t.read(0x1f9133b, 4) == struct.pack("<I", len(b"round_to_val"))
+    if not (t.read(0x1f9133b, 4) == struct.pack("<I", len(b"round_to_val"))):
+        raise AssertionError()
     for cap in (0x27e047b, 0x27d0f13):
-        assert t.read(cap, 4) == struct.pack('<I', (1 << 20)//80)
-    assert t.read(0x642e2b8 + 8, 16) == struct.pack('<QII', 64, 1096, 17)
-    assert t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')
+        if not (t.read(cap, 4) == struct.pack('<I', (1 << 20)//80)):
+            raise AssertionError()
+    if not (t.read(0x642e2b8 + 8, 16) == struct.pack('<QII', 64, 1096, 17)):
+        raise AssertionError()
+    if not (t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')):
+        raise AssertionError()
     frames = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1]}
     objects = [c.Obj(p) for p in c.objects(args.deps, 'map_rows')]
 
     def compare(a, n, contains):
-        assert frames[a]['end'] == t.fde[a] == a + n
+        if not (frames[a]['end'] == t.fde[a] == a + n):
+            raise AssertionError()
         [(obj, fn)] = [(o, f) for o in objects for f in o.funcs
                        if len(f[1]) == n and contains in f[0] and 'CValidatorStakes' in f[0]]
         name = c.demangle([fn[0]])[0]
         target = t.read(a, n)
         counts, bad, literals = c.operand_check(t, obj, fn, a)
-        assert not bad
+        if not (not bad):
+            raise AssertionError()
         rel = c.rows_for(fn)
         result = c.byte_progress.compare(fn[1], target, rel)
-        assert result['relocation_qualified']
+        if not (result['relocation_qualified']):
+            raise AssertionError()
         frame = frames[a]
         eh = unwind(t, obj, fn, frame) if frame['lsda'] else frame_check(t, frame, obj, fn)
         print(hex(a), hex(a+n), name)
@@ -89,24 +97,32 @@ def run(args):
     rows, bodies = [], bytearray()
     for a, (size, caller, site, fmt, reader, scale) in CASES.items():
         edge(t, caller, site, a)
-        assert t.read(scale, 4) == bytes.fromhex('48c1e104')
+        if not (t.read(scale, 4) == bytes.fromhex('48c1e104')):
+            raise AssertionError()
         obj, fn, name, target, rel, result, eh, counts, literals = compare(a, size, 'visit_seq')
-        assert fmt in name and PAIR in name and b'duplicate key' in literals
+        if not (fmt in name and PAIR in name and b'duplicate key' in literals):
+            raise AssertionError()
         want = targets(fmt, reader)
         bound = bindings(t, obj, fn, a, target, want)
         for addr in (reader, BUILD):
-            assert bound[want.index(addr)]['symbol'] == helpers[addr]
-        assert PAIR in bound[want.index(GROW)]['symbol']
-        assert PAIR in bound[want.index(0x22fbda0)]['symbol']
-        assert bound[want.index(0x2782c30)]['symbol'].endswith('::<alt_state_decode::CValidatorStakes>')
+            if not (bound[want.index(addr)]['symbol'] == helpers[addr]):
+                raise AssertionError()
+        if not (PAIR in bound[want.index(GROW)]['symbol']):
+            raise AssertionError()
+        if not (PAIR in bound[want.index(0x22fbda0)]['symbol']):
+            raise AssertionError()
+        if not (bound[want.index(0x2782c30)]['symbol'].endswith('::<alt_state_decode::CValidatorStakes>')):
+            raise AssertionError()
         for off in (0, scale+3-a, len(target)-5):
             corrupt = bytearray(target)
             corrupt[off] ^= 1
-            assert not c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']
+            if not (not c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']):
+                raise AssertionError()
         for r in rel:
             corrupt = bytearray(target)
             corrupt[r['offset']] ^= 1
-            assert c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']
+            if not (c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']):
+                raise AssertionError()
             try:
                 bindings(t, obj, fn, a, corrupt, want)
             except AssertionError:
@@ -126,7 +142,8 @@ def run(args):
         if args.write:
             (HERE / file).write_bytes(data)
         else:
-            assert (HERE / file).read_bytes() == data
+            if not ((HERE / file).read_bytes() == data):
+                raise AssertionError()
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('deps', type=Path)
