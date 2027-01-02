@@ -26,7 +26,10 @@ NEW = ["0x4428520", "0x44396b0"]
 
 def prior_unmatched() -> list[str]:
     doc = json.loads((FIELDS / "records.json").read_text(encoding="utf-8"))
-    return sorted(x[1] for x in doc["summary"]["unmatched_struct_hashes"])
+    out = sorted(x[1] for x in doc["summary"]["unmatched_struct_hashes"])
+    if len(set(out)) != len(out):
+        raise ValueError('duplicate unmatched struct hashes: %r' % (out,))
+    return out
 
 
 def generate(build: Path, delta: Path) -> None:
