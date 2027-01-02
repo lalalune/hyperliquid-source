@@ -45,6 +45,7 @@ BIN, DOC = HERE/"bodies.bin", HERE/"census.json"
 
 
 def sha(b):
+    check(isinstance(b, (bytes, bytearray, memoryview)), 'digest input must be bytes')
     return sha256(b).hexdigest()
 
 
