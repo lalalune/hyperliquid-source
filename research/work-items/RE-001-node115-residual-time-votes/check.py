@@ -38,44 +38,60 @@ def extract(root, image):
             all(x in s.name for x in ('9any_inner', '10ValueState', '9___Visitor',
                                       '7Address', '7NoVoter', '4Time'))]
     idx = sym['st_shndx']
-    assert sym['st_info']['type'] == 'STT_FUNC' and sym['st_value'] == 0
+    if not (sym['st_info']['type'] == 'STT_FUNC' and sym['st_value'] == 0):
+        raise AssertionError()
     code = elf.get_section(idx)
-    assert code.data_size == SIZE and code.name == '.text.'+sym.name
+    if not (code.data_size == SIZE and code.name == '.text.'+sym.name):
+        raise AssertionError()
     body = code.data()
     fields = []
     known = {}
     rels = elf.get_section_by_name('.rela'+code.name)
-    assert rels['sh_info'] == idx and rels.num_relocations() == len(EDGES) == 76
+    if not (rels['sh_info'] == idx and rels.num_relocations() == len(EDGES) == 76):
+        raise AssertionError()
     for r, dest in zip(rels.iter_relocations(), EDGES, strict=True):
         off, kind, add = r['r_offset'], r['r_info_type'], r['r_addend']
         s = syms.get_symbol(r['r_info_sym'])
         name = s.name or elf.get_section(s['st_shndx']).name
-        assert kind in (2, 4, 9)
+        if not (kind in (2, 4, 9)):
+            raise AssertionError()
         if s['st_value']:
             pos, size = s['st_value'], s['st_size']
             literal = elf.get_section(s['st_shndx']).data()[pos:pos+size]
-            assert kind == 2 and size and literal == image.data[dest:dest+size], (dest, literal)
-        assert body[off:off+4] == bytes(4) and add == (896 if off == 0xef else -4)
+            if not (kind == 2 and size and literal == image.data[dest:dest+size]):
+                raise AssertionError((dest, literal))
+        if not (body[off:off+4] == bytes(4) and add == (896 if off == 0xef else -4)):
+            raise AssertionError()
         base = dest-add-4
-        assert known.setdefault(name, base) == base
+        if not (known.setdefault(name, base) == base):
+            raise AssertionError()
         if dest in KEYS:
-            assert elf.get_section(s['st_shndx']).data() == KEYS[dest]
+            if not (elf.get_section(s['st_shndx']).data() == KEYS[dest]):
+                raise AssertionError()
         if dest in (TABLE, TABLE+900):
-            assert name == '.rodata.'+sym.name and base == TABLE
+            if not (name == '.rodata.'+sym.name and base == TABLE):
+                raise AssertionError()
         fields.append(dict(offset=off, width=4, kind=kind, addend=add, symbol=name, destination=dest))
     for i, tag in [(6, '7NoVoter'), (7, '7Address'), (8, '7Address'), (22, '7NoVoter')]:
-        assert all(t in fields[i]['symbol'] for t in (tag, '4Time', '4Rows'))
-    assert '9visit_seq' in fields[21]['symbol'] and '15SeqDeserializer' in fields[21]['symbol']
-    assert fields[21]['destination'] == 0x2ffcd40 and fields[21]['offset'] == 0x94b
+        if not (all(t in fields[i]['symbol'] for t in (tag, '4Time', '4Rows'))):
+            raise AssertionError()
+    if not ('9visit_seq' in fields[21]['symbol'] and '15SeqDeserializer' in fields[21]['symbol']):
+        raise AssertionError()
+    if not (fields[21]['destination'] == 0x2ffcd40 and fields[21]['offset'] == 0x94b):
+        raise AssertionError()
     table = elf.get_section_by_name('.rela.rodata.'+sym.name)
-    assert table.num_relocations() == 243
+    if not (table.num_relocations() == 243):
+        raise AssertionError()
     offsets = []
     for i, r in enumerate(table.iter_relocations()):
-        assert r['r_offset'] == 4*i and r['r_info_type'] == 2
-        assert syms.get_symbol(r['r_info_sym'])['st_shndx'] == idx
+        if not (r['r_offset'] == 4*i and r['r_info_type'] == 2):
+            raise AssertionError()
+        if not (syms.get_symbol(r['r_info_sym'])['st_shndx'] == idx):
+            raise AssertionError()
         part = 0 if i < 225 else 900
         offset = r['r_addend'] - (4*i-part)
-        assert 0 <= offset < SIZE
+        if not (0 <= offset < SIZE):
+            raise AssertionError()
         offsets.append(VA+offset-(TABLE+part))
     return sym.name, body, fields, struct.pack('<243i', *offsets), unwind.Object(data).frame(idx, 0)
 
@@ -83,53 +99,74 @@ def extract(root, image):
 def check(a, b):
     image = unwind.load_target()
     digest = sha(image.data)
-    assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+    if not (digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+        raise AssertionError()
     ledger = Path('research/work-items/RE-001-node115-fde-residual-ledger-s3/residual.tsv')
     row, = [l.split('\t') for l in ledger.read_text().splitlines() if l.startswith(hex(VA)+'\t')]
-    assert not row[-1] and int(row[1], 16) == VA+SIZE
+    if not (not row[-1] and int(row[1], 16) == VA+SIZE):
+        raise AssertionError()
     first = extract(a, image)
-    assert first == extract(b, image)
+    if not (first == extract(b, image)):
+        raise AssertionError()
     name, body, fields, tables, frame = first
     target = image.frame(VA)
-    assert target['range'] == SIZE and unwind.cause(frame, target) == 'equal'
+    if not (target['range'] == SIZE and unwind.cause(frame, target) == 'equal'):
+        raise AssertionError()
     raw = image.body(VA, SIZE)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     parents = [(0x32c9790, 0x32c9983), (0x375c2c0, 0x375c3cf)]
     for parent, site in parents:
         buf = image.body(parent, image.frame(parent)['range'])
-        assert (site, 5, 'call', hex(VA)) in md.disasm_lite(buf, parent)
+        if not ((site, 5, 'call', hex(VA)) in md.disasm_lite(buf, parent)):
+            raise AssertionError()
     ins = {pc: (op, args) for pc, _, op, args in md.disasm_lite(raw, VA)}
-    assert ins[0x30cc1ab] == ('shl', 'rax, 2')
-    assert ins[0x30cc1af] == ('lea', 'rsi, [rax + rax*2]')
-    assert ins[0x30cc1b5][0] == 'call'
-    assert image.data[TABLE:TABLE+972] == tables
+    if not (ins[0x30cc1ab] == ('shl', 'rax, 2')):
+        raise AssertionError()
+    if not (ins[0x30cc1af] == ('lea', 'rsi, [rax + rax*2]')):
+        raise AssertionError()
+    if not (ins[0x30cc1b5][0] == 'call'):
+        raise AssertionError()
+    if not (image.data[TABLE:TABLE+972] == tables):
+        raise AssertionError()
     for i in range(243):
         bad = bytearray(tables)
         bad[i*4] ^= 1
-        assert image.data[TABLE:TABLE+972] != bad
+        if not (image.data[TABLE:TABLE+972] != bad):
+            raise AssertionError()
     for dest, key in KEYS.items():
-        assert image.data[dest:dest+3] == key
-    assert image.slots[0x6464de0] == '0x79760b'
-    assert image.data[0x79760b:0x79760b+33] == b'struct ValueState with 2 elements'
-    assert image.slots[0x64624e8] == '0x5c4f180'
-    assert struct.unpack_from('<QQQ', image.data, 0x64624d0-8192) == (0, 16, 8)
+        if not (image.data[dest:dest+3] == key):
+            raise AssertionError()
+    if not (image.slots[0x6464de0] == '0x79760b'):
+        raise AssertionError()
+    if not (image.data[0x79760b:0x79760b+33] == b'struct ValueState with 2 elements'):
+        raise AssertionError()
+    if not (image.slots[0x64624e8] == '0x5c4f180'):
+        raise AssertionError()
+    if not (struct.unpack_from('<QQQ', image.data, 0x64624d0-8192) == (0, 16, 8)):
+        raise AssertionError()
     placed = bytearray(body)
     for f in fields:
         off, dest, kind = f['offset'], f['destination'], f['kind']
         if kind == 9:
-            assert image.slots[dest] == hex(SLOTS[dest]) and SLOTS[dest] in image.fdes
+            if not (image.slots[dest] == hex(SLOTS[dest]) and SLOTS[dest] in image.fdes):
+                raise AssertionError()
             f['resolved'] = SLOTS[dest]
         if kind == 4:
-            assert ins[VA+off-1] == ('call', hex(dest))
-            assert dest in image.fdes or (dest == 0x63f0a50 and f['symbol'] == '_Unwind_Resume')
+            if not (ins[VA+off-1] == ('call', hex(dest))):
+                raise AssertionError()
+            if not (dest in image.fdes or (dest == 0x63f0a50 and f['symbol'] == '_Unwind_Resume')):
+                raise AssertionError()
         struct.pack_into('<i', placed, off, dest-VA-off-4)
-    assert placed == raw and placed != raw[:-1] and placed != image.body(VA+1, SIZE)
+    if not (placed == raw and placed != raw[:-1] and placed != image.body(VA+1, SIZE)):
+        raise AssertionError()
     for i in range(SIZE):
         bad = bytearray(raw)
         bad[i] ^= 1
-        assert bad != placed
+        if not (bad != placed):
+            raise AssertionError()
     stats = byte_progress.compare(body, raw, fields)
-    assert stats['relocation_qualified']
+    if not (stats['relocation_qualified']):
+        raise AssertionError()
     print('node #115', digest)
     print(hex(VA), hex(VA+SIZE), stats['raw_equal_bytes'], 'raw,', stats['non_relocation_bytes'],
           'outside fields, 76 placements, equal unwind and 225+18 jump table entries')
@@ -141,16 +178,19 @@ def check(a, b):
 
 
 if __name__ == '__main__':
-    assert __debug__ and sys.argv[3:] in ([], ['--register'])
+    if not (__debug__ and sys.argv[3:] in ([], ['--register'])):
+        raise AssertionError()
     doc, body = check(Path(sys.argv[1]), Path(sys.argv[2]))
     path = str(HERE/'comparison.json')
     files = {Path(path): (json.dumps(doc, default=bytes.hex, indent=2)+'\n').encode(), HERE/'body.bin': body}
     if sys.argv[3:]:
-        assert HERE.parent == Path('research/work-items')
+        if not (HERE.parent == Path('research/work-items')):
+            raise AssertionError()
         key = 'node115-residual-time-votes-30cbcf0'
         for w in registry.load()['windows']:
             if w['target'] == 'node115' and VA < w['end'] and VA+SIZE > w['start']:
-                assert w['id'] == key
+                if not (w['id'] == key):
+                    raise AssertionError()
         window = dict(id=key, component='foundation', dependency='vendored-crates', target='node115',
                       start=VA, end=VA+SIZE, target_body_sha256=doc['target_body_sha256'],
                       label='rmp-serde any_inner ValueState<Address, NoVoter, Time> layout (0x30cbcf0)',
@@ -165,4 +205,5 @@ if __name__ == '__main__':
                                 evidence={str(p): sha(b) for p, b in files.items()})
     else:
         for p, data in files.items():
-            assert p.read_bytes() == data
+            if not (p.read_bytes() == data):
+                raise AssertionError()
