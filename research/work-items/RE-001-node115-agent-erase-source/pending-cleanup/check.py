@@ -1,7 +1,8 @@
 import capstone, hashlib, json, random, subprocess
 
 b=open('artifacts/node/115/hl-node','rb').read()
-assert hashlib.sha256(b).hexdigest()=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (hashlib.sha256(b).hexdigest()=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 cs=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
 code={i.address:i for i in cs.disasm(b[0x3913a3e-4096:0x3913a72-4096],0x3913a3e)}
 # Interpret only comparison and flag operations with loads supplied by the fixture.
@@ -52,7 +53,9 @@ cases=[[r.randrange(64),r.randrange(64)]+[x for _ in range(n) for x in
 data=''.join(' '.join(map(str,v))+'\n' for v in cases)
 raw=subprocess.check_output(['work/pending-probe'],input=data.encode())
 results=list(map(json.loads,raw.splitlines()))
-assert [expected(v) for v in cases]==results
+if not ([expected(v) for v in cases]==results):
+    raise AssertionError()
 controls=[sum(expected(v,m)!=o for v,o in zip(cases,results)) for m in range(1,5)]
-assert all(controls)
+if not (all(controls)):
+    raise AssertionError()
 print(json.dumps(dict(equal=len(results),changed=controls,raw_sha256=hashlib.sha256(raw).hexdigest())))
