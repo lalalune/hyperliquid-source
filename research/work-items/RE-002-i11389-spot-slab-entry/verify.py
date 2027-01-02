@@ -56,6 +56,8 @@ SLOTS = {0x64E0900: 0x5C54BD0, 0x64DF520: 0x1681DA0, 0x64DF848: 0x1681E40,
 
 
 def data(image, section, address, n):
+    if n < 0:
+        raise ValueError('negative byte count')
     at = image._offset(section, address)
     return image.data[at:at+n]
 
