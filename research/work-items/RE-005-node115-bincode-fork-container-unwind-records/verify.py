@@ -42,6 +42,8 @@ def check(ok, what):
 
 
 def i32(data, at):
+    if isinstance(at, bool) or not 0 <= at <= len(data) - 4:
+        raise ValueError('i32 offset out of data: %r' % (at,))
     return struct.unpack_from("<i", data, at)[0]
 
 
