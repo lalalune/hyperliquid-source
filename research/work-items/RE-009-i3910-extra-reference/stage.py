@@ -14,7 +14,7 @@ OUT.mkdir()
 def mirror(name, own):
     dest = OUT / name
     dest.mkdir()
-    for child in (ROOT / name).iterdir():
+    for child in sorted((ROOT / name).iterdir()):
         if child.name in own:
             continue
         (dest / child.name).symlink_to(child)
@@ -53,7 +53,7 @@ for unit in ('RE-009-i3910-a-tracker-name', 'RE-009-node115-db-shard-guards',
              'RE-009-node115-checkpoint-home-display', 'RE-009-node115-current-evm-snapshot',
              'RE-009-node115-archive-index'):
     src = ROOT / UNITS / unit
-    for file in ['Cargo.lock', 'Cargo.toml', *(f.name for f in src.glob('*.rs'))]:
+    for file in ['Cargo.lock', 'Cargo.toml', *(f.name for f in sorted(src.glob('*.rs')))]:
         local_manifest(UNITS / unit / file)
     if not unit.endswith(('archive-index', 'current-evm-snapshot')):
         continue
