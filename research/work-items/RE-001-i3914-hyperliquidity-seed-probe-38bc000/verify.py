@@ -24,7 +24,8 @@ def fde_extent(elf, image, va):
     """(start, end) of the FDE covering va, through the .eh_frame_hdr search table."""
     hdr, eh = elf.get_section_by_name('.eh_frame_hdr'), elf.get_section_by_name('.eh_frame')
     base, off = hdr['sh_addr'], hdr['sh_offset']
-    assert image[off:off + 4] == bytes((1, 0x1b, 3, 0x3b)), 'unexpected .eh_frame_hdr encoding'
+    if not (image[off:off + 4] == bytes((1, 0x1b, 3, 0x3b))):
+        raise AssertionError('unexpected .eh_frame_hdr encoding')
     count = struct.unpack_from('<I', image, off + 8)[0]
     lo, hi = 0, count
     while lo < hi:
@@ -37,7 +38,8 @@ def fde_extent(elf, image, va):
     at = base + fde - eh['sh_addr'] + eh['sh_offset']
     rel, size = struct.unpack_from('<iI', image, at + 8)
     begin = base + fde + 8 + rel
-    assert begin == base + start
+    if not (begin == base + start):
+        raise AssertionError()
     return begin, begin + size
 
 
@@ -51,7 +53,8 @@ def norm(buf):
         elif i.mnemonic == 'call' and i.operands[0].type == X86_OP_IMM:
             text = 'call D'
         out.append((i.address, re.sub(r'\[rip(?: [+-] 0x[0-9a-f]+)?\]', '[rip]', text).strip()))
-    assert sum(len(i.bytes) for i in MD.disasm(buf, 0)) == len(buf), 'undecoded bytes'
+    if not (sum(len(i.bytes) for i in MD.disasm(buf, 0)) == len(buf)):
+        raise AssertionError('undecoded bytes')
     return out
 
 
@@ -89,20 +92,23 @@ def main():
     ap.add_argument('--write', action='store_true')
     args = ap.parse_args()
     image = ELF.read_bytes()
-    assert hashlib.sha256(image).hexdigest() == SHA, 'not node #115'
+    if not (hashlib.sha256(image).hexdigest() == SHA):
+        raise AssertionError('not node #115')
     with ELF.open('rb') as fh:
         elf = ELFFile(fh)
         start, end = fde_extent(elf, image, START)
         text = elf.get_section_by_name('.text')
         at = text['sh_offset'] + start - text['sh_addr']
-    assert start == START
+    if not (start == START):
+        raise AssertionError()
     target = image[at:at + end - start]
     if args.rebuild:
         subprocess.run(['sh', str(HERE / 'build.sh'), args.rebuild], check=True)
         body, rel = probe_body(args.rebuild)
         if args.write:
             (HERE / 'probe.bin').write_bytes(body)
-        assert body == (HERE / 'probe.bin').read_bytes(), 'rebuild differs from probe.bin'
+        if not (body == (HERE / 'probe.bin').read_bytes()):
+            raise AssertionError('rebuild differs from probe.bin')
         print(f'rebuild: {len(body)} bytes equal to probe.bin, {len(rel)} relocations')
     probe = (HERE / 'probe.bin').read_bytes()
     got = {'schema': 1, 'target_sha256': SHA, 'start': hex(start), 'end': hex(end),
@@ -115,7 +121,8 @@ def main():
     def run(offset, *want):
         k = next(n for n, (a, _) in enumerate(order) if a == offset)
         have = tuple(s for _, s in order[k:k + len(want)])
-        assert have == want, (hex(offset), have)
+        if not (have == want):
+            raise AssertionError((hex(offset), have))
     run(0x11, 'mov rbx, qword ptr [rdx + 8]', 'mov qword ptr [rsp + 0xc8], rbx', 'mov r9, qword ptr [rdx]',
         'mov r12, qword ptr [rdx + 0x10]', 'mov qword ptr [rsp + 0xd0], r12', 'mov r13, qword ptr [rdx + 0x18]',
         'mov rax, qword ptr [rdx + 0x20]', 'mov qword ptr [rsp + 0xd8], rax')
@@ -123,16 +130,20 @@ def main():
     run(0x695, 'mov rax, qword ptr [rsp + 0x30]', 'add r12, 2', 'cmp rax, r12', 'jl L', 'test rax, rax', 'je L')
     run(0x80c, 'lea rcx, [rsp + 0x70]', 'lea rax, [rcx + rax*8]', 'mov rbp, qword ptr [rax + 8]',
         'mov rax, qword ptr [rax + 0x10]', 'mov qword ptr [rsp + 0x50], rax')
-    assert not got['identical']
+    if not (not got['identical']):
+        raise AssertionError()
     # Controls: a one-byte edit of an immediate and a truncated extent must both change the comparison.
     base = got['comparison']
     bad = bytearray(target); bad[0x5fe] ^= 1
-    assert compare(bytes(bad), probe)['equal_instructions'] < base['equal_instructions'], 'edit control'
-    assert compare(target[:-5], probe)['target_instructions'] < base['target_instructions'], 'extent control'
+    if not (compare(bytes(bad), probe)['equal_instructions'] < base['equal_instructions']):
+        raise AssertionError('edit control')
+    if not (compare(target[:-5], probe)['target_instructions'] < base['target_instructions']):
+        raise AssertionError('extent control')
     path = HERE / 'records.json'
     if args.write:
         path.write_text(json.dumps(got, indent=1) + '\n')
-    assert json.loads(path.read_text()) == got, 'records.json is stale'
+    if not (json.loads(path.read_text()) == got):
+        raise AssertionError('records.json is stale')
     c = base
     print(f"target {start:#x}..{end:#x}: {c['target_bytes']} bytes, {c['target_instructions']} instructions")
     print(f"probe: {c['probe_bytes']} bytes, {c['probe_instructions']} instructions, "
