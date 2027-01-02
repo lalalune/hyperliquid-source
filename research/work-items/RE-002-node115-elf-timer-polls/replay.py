@@ -38,7 +38,7 @@ def fields(elf, section):
 def extract(directory, mode, variant):
     stem, size = MODES[mode]
     hits = []
-    for path in (directory / f"{mode}-{variant}").glob("timer.timer*.o"):
+    for path in sorted((directory / f"{mode}-{variant}").glob("timer.timer*.o")):
         with path.open("rb") as stream:
             elf = ELFFile(stream)
             for sym in elf.get_section_by_name(".symtab").iter_symbols():
