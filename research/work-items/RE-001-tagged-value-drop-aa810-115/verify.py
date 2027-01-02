@@ -240,6 +240,8 @@ EH = 0xCA6ED8
 def uleb(buf, i):
     r = s = 0
     while True:
+        if i >= len(buf) or s >= 70:
+            raise ValueError('truncated or overlong ULEB128 value')
         b = buf[i]
         i += 1
         r |= (b & 0x7F) << s
