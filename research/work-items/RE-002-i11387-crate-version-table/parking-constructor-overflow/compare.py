@@ -67,7 +67,7 @@ def check(root, mapped):
         assert record[16:] != elf.image[wrong-8192+16:wrong-8192+24]
     if not mapped:
         return
-    obj, = folder.glob('probe.core-*.o')
+    obj, = sorted(folder.glob('probe.core-*.o'))
     for op, (_, dest, msg, length) in helpers.items():
         name, start, size = symbol(probe, 'panic_const_'+op+'_overflow')
         sec, = [s for s in elf.parts(obj) if s.endswith('.'+name) and s.startswith('.text.')]
