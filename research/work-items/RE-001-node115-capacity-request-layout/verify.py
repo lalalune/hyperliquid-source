@@ -99,6 +99,7 @@ def structural(data, record):
         raw = bytes.fromhex(row['raw'])
         require(elf.read(va,len(raw)) == raw, 'RIP reference bytes')
         offset = row['displacement_offset']
+        require(0 <= offset <= len(raw) - 4, 'displacement offset out of range')
         target = va + len(raw) + int.from_bytes(raw[offset:offset+4], 'little', signed=True)
         require(hex(target) == row['target'], 'RIP reference target')
     for row in record['bindings']:
