@@ -44,7 +44,7 @@ def compare(d):
                 (0xb8, 'anon.', 0x93fd39), (0xbf, 'anon.', 0x64bd420),
                 (0xca, 'panicking5panic', 0x64df730)]
     for symbol, target, fields in [(name, init, mappings), (child, destroy, [(15, counter, 0x64ec168)])]:
-        ((file, sec),) = [(o, s) for o in folder.glob('probe.parking_lot-*.o')
+        ((file, sec),) = [(o, s) for o in sorted(folder.glob('probe.parking_lot-*.o'))
                      for s in elf.parts(o) if s.startswith('.text.') and s.endswith(symbol)]
         base, length = probe.symbols[symbol]
         linked = probe.read(base, length)
