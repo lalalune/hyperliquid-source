@@ -74,7 +74,7 @@ class Hip3SubrecordHelpersTest(unittest.TestCase):
             self.assertEqual(verdict, 'caught')
 
     def test_packet_files_are_reproduced_byte_for_byte(self):
-        on_disk = sorted(p.name for p in PACKET.iterdir() if p.name not in ('README.md', 'MANIFEST.sha256'))
+        on_disk = sorted(p.name for p in sorted(PACKET.iterdir()) if p.name not in ('README.md', 'MANIFEST.sha256'))
         self.assertEqual(on_disk, sorted(self.files))
         for name, text in self.files.items():
             self.assertEqual((PACKET / name).read_bytes(), text.encode('ascii'), name)
@@ -82,7 +82,7 @@ class Hip3SubrecordHelpersTest(unittest.TestCase):
     def test_manifest_covers_packet(self):
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         self.assertEqual(sorted(n for _, n in rows),
-                         sorted(p.name for p in PACKET.iterdir() if p.name != 'MANIFEST.sha256'))
+                         sorted(p.name for p in sorted(PACKET.iterdir()) if p.name != 'MANIFEST.sha256'))
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
