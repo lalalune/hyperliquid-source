@@ -202,7 +202,7 @@ def helpers(env, target):
             env.got[sym], = env.slots[va]
             env.report["helpers"][sym] = [va, env.got[sym]]
     witnesses = core_digits(env, lib)
-    source, = (target / "x86_64-unknown-linux-gnu/release/deps").glob("url_link-*.core-*.rcgu.o.rcgu.o")
+    source, = sorted((target / "x86_64-unknown-linux-gnu/release/deps").glob("url_link-*.core-*.rcgu.o.rcgu.o"))
     o = env.objects["core"] = db.Object(source.read_bytes())
     for sym, _, i, v in o.syms:
         if sym.startswith("anon.") and i and o.names[i].startswith(".rodata."):
