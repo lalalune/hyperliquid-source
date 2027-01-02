@@ -199,7 +199,7 @@ def compare(t, frame, directory, control=False, older=False):
                 definitions[sym.name] = dep, sym
     parse = fn[2][1][2].name
     deps = directory / 'x86_64-unknown-linux-gnu/release/deps'
-    parsed, = [f[1] for path in deps.glob('row_reads-*.serde_json-*.o')
+    parsed, = [f[1] for path in sorted(deps.glob('row_reads-*.serde_json-*.o'))
                for f in census.Obj(path).funcs if f[0] == parse]
     address = FIELDS[1][2]
     original = t.read(address, t.fde[address] - address)
