@@ -185,23 +185,34 @@ model = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(model)
 f = model.build_footer(0, 0, model.BLOCK_CURRENT, (0x1000, 0x200),
                        (0x3000, 0x40))
-assert len(f) == 48
-assert int.from_bytes(f[40:48], "little") == model.BLOCK_LEGACY
+if not (len(f) == 48):
+    raise AssertionError()
+if not (int.from_bytes(f[40:48], "little") == model.BLOCK_LEGACY):
+    raise AssertionError()
 f = model.build_footer(0, 0, model.PAIR2_CURRENT, (0, 0), (0, 0))
-assert int.from_bytes(f[40:48], "little") == model.PAIR2_WRITTEN
+if not (int.from_bytes(f[40:48], "little") == model.PAIR2_WRITTEN):
+    raise AssertionError()
 f = model.build_footer(3, 2, model.BLOCK_CURRENT, (0x10, 0x20),
                        (0x30, 0x40))
-assert len(f) == 53 and f[0] == 2
-assert int.from_bytes(f[41:45], "little") == 3
-assert int.from_bytes(f[45:53], "little") == model.BLOCK_CURRENT
-assert model.decode_gate(model.BLOCK_LEGACY, 0) == (
-    True, model.BLOCK_CURRENT, 5, "decode48")
-assert model.decode_gate(model.BLOCK_LEGACY, model.PAIR2_CURRENT)[0] is False
-assert model.decode_gate(model.PAIR2_WRITTEN, model.PAIR2_CURRENT) == (
-    True, model.PAIR2_CURRENT, 0, "decode48")
-assert model.decode_gate(model.BLOCK_CURRENT, model.BLOCK_CURRENT) == (
-    True, model.BLOCK_CURRENT, None, "decode_current")
-assert model.decode_gate(0xDEADBEEFCAFEF00D, model.BLOCK_CURRENT) == (
-    False, None, None, "error")
+if not (len(f) == 53 and f[0] == 2):
+    raise AssertionError()
+if not (int.from_bytes(f[41:45], "little") == 3):
+    raise AssertionError()
+if not (int.from_bytes(f[45:53], "little") == model.BLOCK_CURRENT):
+    raise AssertionError()
+if not (model.decode_gate(model.BLOCK_LEGACY, 0) == (
+    True, model.BLOCK_CURRENT, 5, "decode48")):
+    raise AssertionError()
+if not (model.decode_gate(model.BLOCK_LEGACY, model.PAIR2_CURRENT)[0] is False):
+    raise AssertionError()
+if not (model.decode_gate(model.PAIR2_WRITTEN, model.PAIR2_CURRENT) == (
+    True, model.PAIR2_CURRENT, 0, "decode48")):
+    raise AssertionError()
+if not (model.decode_gate(model.BLOCK_CURRENT, model.BLOCK_CURRENT) == (
+    True, model.BLOCK_CURRENT, None, "decode_current")):
+    raise AssertionError()
+if not (model.decode_gate(0xDEADBEEFCAFEF00D, model.BLOCK_CURRENT) == (
+    False, None, None, "error")):
+    raise AssertionError()
 
 print("ALL CHECKS PASSED")
