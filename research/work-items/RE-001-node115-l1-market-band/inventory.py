@@ -15,10 +15,12 @@ def previous():
     source = HERE.parent/"RE-001-node115-evm-pool-replace"/"members.tsv"
     delta = HERE.parent/"RE-001-node115-evm-pool-submit"/"delta.json"
     d = json.loads(delta.read_bytes())
-    assert d["target_sha256"] == base.SHA and sha(source.read_bytes()) == d["members_before"]
+    if not (d["target_sha256"] == base.SHA and sha(source.read_bytes()) == d["members_before"]):
+        raise AssertionError()
     header,*old = csv.reader(source.read_text().splitlines(),delimiter="\t")
     prior = {int(r[0],16):r for r in old+d["upsert"] if r[0] not in d["transfers"]}
-    assert len(prior) == 3640 and header == d["columns"]
+    if not (len(prior) == 3640 and header == d["columns"]):
+        raise AssertionError()
     return header, prior, sha(delta.read_bytes())
 
 
@@ -29,11 +31,14 @@ def main():
     header, before, delta = previous()
     raw = subprocess.check_output(["git","show",REV+":research/catalogue/byte-coverage.json"])
     catalog = json.loads(raw)
-    assert catalog["targets"]["node115"]["sha256"] == base.SHA
+    if not (catalog["targets"]["node115"]["sha256"] == base.SHA):
+        raise AssertionError()
     owners = json.loads((pool.OWNERS/"records.json").read_bytes())
-    assert owners["target_sha256"] == base.SHA
+    if not (owners["target_sha256"] == base.SHA):
+        raise AssertionError()
     excluded = {int(a,16) for group in owners["groups"] for a in group["proposed_dependency"]}
-    assert len(excluded) == 4 and excluded.isdisjoint(before)
+    if not (len(excluded) == 4 and excluded.isdisjoint(before)):
+        raise AssertionError()
     known, assigned = {}, {}
     for w in catalog["windows"] + catalog["extent_mismatches"]:
         if w["target"] != "node115":
@@ -41,23 +46,30 @@ def main():
         a = w["start"]
         owner = "dep/"+w["dependency"] if w.get("dependency") else w["component"]
         if g.end.get(a) != w["end"]:
-            assert a not in before and owner not in closure.LANE
+            if not (a not in before and owner not in closure.LANE):
+                raise AssertionError()
             continue
-        assert a not in known
+        if not (a not in known):
+            raise AssertionError()
         known[a] = owner
         if owner not in closure.LANE or a in excluded:
             continue
-        assert sha(t.read(a,w["end"]-a)) == w["target_body_sha256"]
+        if not (sha(t.read(a,w["end"]-a)) == w["target_body_sha256"]):
+            raise AssertionError()
         status = "raw" if w.get("raw_equal") else "reloc" if w.get("relocation_qualified") else "miss"
         assigned[a] = [owner,status,w["id"]]
     for a,r in before.items():
         if a not in known:
-            assert r[3] in ("miss","open")
+            if not (r[3] in ("miss","open")):
+                raise AssertionError()
             assigned[a] = r[2:5]
-    assert assigned[BAND][:2] == ["l1-shared","open"]
-    assert (HERE/"placed.bin").read_bytes() == t.read(BAND,g.end[BAND]-BAND)
+    if not (assigned[BAND][:2] == ["l1-shared","open"]):
+        raise AssertionError()
+    if not ((HERE/"placed.bin").read_bytes() == t.read(BAND,g.end[BAND]-BAND)):
+        raise AssertionError()
     assigned[BAND] = ["l1-shared","raw",ID]
-    assert len(assigned) == 3642 and before.keys() <= assigned.keys()
+    if not (len(assigned) == 3642 and before.keys() <= assigned.keys()):
+        raise AssertionError()
     locations,_,anchors = closure.anchors(g)
     groups = defaultdict(list)
     for a in g.starts:
@@ -73,15 +85,18 @@ def main():
         def pending(seen):
             return {a for k,a in seen if k=="f" and a not in known and a not in assigned}
         near, far = pending(direct), pending(extended)
-        assert near <= far
+        if not (near <= far):
+            raise AssertionError()
         frontier.update(far)
         for a in sorted(far):
             tree = direct if a in near else extended
             path = [("f",a)]
             while (par := tree[path[-1]]) is not None:
-                assert path[-1] in g.edges[par]
+                if not (path[-1] in g.edges[par]):
+                    raise AssertionError()
                 path.append(par)
-            assert path[-1][1] in own
+            if not (path[-1][1] in own):
+                raise AssertionError()
             paths.append([c,hex(a),hex(g.end[a]),"direct" if a in near else "dependency",
                           ">".join(f"{k}{x:x}" for k,x in reversed(path))])
         for a in sorted(own):
@@ -91,9 +106,11 @@ def main():
         stats[c] = dict(total=len(own),split=Counter(assigned[a][1] for a in own),
                         peers=len(own & twins.keys()),near=len(near),expanded=len(far),
                         indirect=sum(len(g.indirect[a]) for a in own))
-    assert len(rows) == len(assigned)
+    if not (len(rows) == len(assigned)):
+        raise AssertionError()
     changes = [r for r in rows if before.get(int(r[0],16)) != r]
-    assert {r[0] for r in changes} == {"0x38d3490","0x5360b00","0x5b640d0",hex(BAND)}
+    if not ({r[0] for r in changes} == {"0x38d3490","0x5360b00","0x5b640d0",hex(BAND)}):
+        raise AssertionError()
     closure.HERE = WORK
     closure.emit("members.tsv"," ".join(header),rows,True)
     closure.emit("paths.tsv","component start end route path",paths,True)
