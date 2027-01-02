@@ -9,6 +9,14 @@ import struct
 import subprocess
 import tempfile
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 HARNESS = HERE.parent / "RE-015-node115-info-api-identity-batch-10"
@@ -43,7 +51,7 @@ def rel32(node, field):
 
 
 def witnesses(node):
-    query = json.loads(MAP.read_bytes())
+    query = json.loads(MAP.read_bytes(), object_pairs_hook=_strict_object_pairs_268_0134)
     require(query["target_sha256"] == handler.SHA, "query map")
     frames = {f["start"]: f for f in handler.eh_frame_records(node.data)[1]}
     slots = node.pointers()
@@ -190,7 +198,7 @@ def main():
         if args.generate:
             records.write_text(json.dumps(rebuilt[0], indent=2) + "\n")
             binary.write_bytes(rebuilt[1])
-    doc, body = json.loads(records.read_text()), binary.read_bytes()
+    doc, body = json.loads(records.read_text(), object_pairs_hook=_strict_object_pairs_268_0134), binary.read_bytes()
     check(doc, body, node, witness)
     if args.rebuild:
         require(rebuilt == (doc, body), "rebuild differs")
