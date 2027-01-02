@@ -9,6 +9,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, str(Path("research/work-items") / "RE-001-node115-genesis-account-cleanup"))
 from rebuild import check, prior, sha, fde_extents, load, upsert_windows
@@ -88,7 +95,7 @@ def run(out):
                (ITER, "vec_deque..into_iter..IntoIter"), resume, panic]
     fields = operands(obj, sec, targets, links)
     children = {r["destination"]: r["symbol"] for r in fields}
-    assert all(children[r["destination"]] == r["symbol"] for r in fields)
+    assert _strict_all(children[r["destination"]] == r["symbol"] for r in fields)
     co, cs = defs[children[ITER]]
     part = co.get_section(cs["st_shndx"])
     data = part.data()
@@ -97,7 +104,7 @@ def run(out):
     exception = co.get_section_by_name(".gcc_except_table." + cs.name).data()
     assert len(exception) == 32
     refs = operands(co, part, [drop, drop, release, drop, release, resume, panic], links)
-    assert all(r["symbol"] == children[r["destination"]] for r in refs)
+    assert _strict_all(r["symbol"] == children[r["destination"]] for r in refs)
     cmp = check(ITER, data, refs, exception, read(ITER, 212), read(0x3f2348, 32))
     print(hex(ITER), "iterator drop", cmp, "LSDA", len(exception))
     helper = dict(start=ITER, end=ITER+212, fde=fdes[ITER]["fde"], source_hex=data.hex(), symbol=cs.name, source_sha256=sha(data), target_sha256=sha(read(ITER, 212)),
