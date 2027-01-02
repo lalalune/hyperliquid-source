@@ -31,9 +31,11 @@ class Chain(Search):
         pc, allocated = 0x36c7b30, False
         for _ in range(30000):
             if pc in (0,0x36c7f35,0x351b7de):
-                assert self.memory.bytes_at(base,len(arena)) == arena
+                if not (self.memory.bytes_at(base,len(arena)) == arena):
+                    raise AssertionError()
                 if not pc:
-                    assert self.regs[x.RAX] == out and self.regs[x.RSP] == sp+8
+                    if not (self.regs[x.RAX] == out and self.regs[x.RSP] == sp+8):
+                        raise AssertionError()
                     h = self.memory.bytes_at(out+8,24)
                     if not self.memory.read(out+8,8):
                         h = h[:8]+bytes(8)+h[16:]
@@ -42,13 +44,15 @@ class Chain(Search):
                     prefix = 'assert' if pc == 0x36c7f35 else 'split'
                 return prefix+' '+self.memory.bytes_at(leaf,544).hex()
             if pc == 0x37102b0:
-                assert self.regs[x.RDI] == 544 and not allocated
+                if not (self.regs[x.RDI] == 544 and not allocated):
+                    raise AssertionError()
                 allocated = True
                 self.regs[x.RAX] = leaf
                 pc += 6
             elif pc == 0x351b795:
                 dst, src, size = [self.regs[i] for i in (x.RDI,x.RSI,x.RDX)]
-                assert 0 < size <= 480
+                if not (0 < size <= 480):
+                    raise AssertionError()
                 self.memory.copy(dst,src,size)
                 self.regs[x.RAX] = dst
                 pc += 6
@@ -102,9 +106,11 @@ with TemporaryDirectory() as tmp:
     check_output(['rustc', '--edition=2024', '-O', here/'probe.rs', *args, '-o', exe])
     inputs = b''.join(pack('<I', len(data))+data for data, k in cases)
     actual = check_output([exe], input=inputs).decode().splitlines()
-assert len(actual)==len(expected)
+if not (len(actual)==len(expected)):
+    raise AssertionError()
 for i,(u,v) in enumerate(zip(expected,actual)):
-    assert u==v,(i,u[:180],v[:180])
+    if not (u==v):
+        raise AssertionError((i,u[:180],v[:180]))
 from collections import Counter
 print(len(actual),Counter(r.split()[0] for r in actual),sha256('\n'.join(actual).encode()).hexdigest())
 for va,value in [(0x36c7eec,0x85),(0x36c7f08,0x10),(0x390117e,0)]:
