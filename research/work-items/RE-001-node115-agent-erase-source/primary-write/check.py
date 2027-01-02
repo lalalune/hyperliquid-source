@@ -1,7 +1,8 @@
 from pathlib import Path
 import hashlib, json, subprocess
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 base = Path('research/work-items/RE-010-node115-agent-approval')
 agent = bytes(range(61,81)).hex()
 old = '4a'*20
@@ -47,7 +48,8 @@ data = ''.join(cases).encode()
 out = subprocess.check_output(['work/shared-primary'],input=data)
 actual = list(map(json.loads,out.splitlines()))
 for (i,want),got in zip(results,actual,strict=True):
-    assert got==want,(i,got,want)
+    if not (got==want):
+        raise AssertionError((i,got,want))
     print(i,got[0],hashlib.sha256(json.dumps(got).encode()).hexdigest())
 # Perturb real probe inputs, leaving the expected outputs fixed.
 changed = []
@@ -60,7 +62,8 @@ j = next(j for j,(k,_) in enumerate(results) if k==18)
 changed.append((j,cases[j].replace(agent,old)))
 for j,case in changed:
     altered = json.loads(subprocess.check_output(['work/shared-primary'],input=case.encode()))
-    assert altered != results[j][1]
+    if not (altered != results[j][1]):
+        raise AssertionError()
     print('changed',results[j][0],altered)
 print(json.dumps(dict(compared=len(actual),differences=0,controls=len(changed),
                       inputs=hashlib.sha256(data).hexdigest(),outputs=hashlib.sha256(out).hexdigest())))
