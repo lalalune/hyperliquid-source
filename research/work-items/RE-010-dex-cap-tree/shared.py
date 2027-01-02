@@ -62,7 +62,7 @@ def measure(out, deps, node, frames, relative, linked):
         unit.mkdir()
         subprocess.run(flags+[f'-Ccodegen-units={n}','--out-dir',str(unit)],cwd=out,check=True)
         functions = {}
-        for path in unit.glob('*.o'):
+        for path in sorted(unit.glob('*.o')):
             obj = e.ELFFile(e.io.BytesIO(path.read_bytes()))
             for sym in obj.get_section_by_name('.symtab').iter_symbols():
                 if sym['st_info']['type']=='STT_FUNC' and sym['st_size']:
