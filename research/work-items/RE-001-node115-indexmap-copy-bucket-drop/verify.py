@@ -35,7 +35,7 @@ def functions(b):
     syms = []
     for p in range(tab[3], tab[3] + tab[4], 24):
         n, info, _o, shndx, value, size = struct.unpack_from('<IBBHQQ', b, p)
-        syms.append((b[strs + n:b.index(0, strs + n)].decode('ascii', 'replace'), info & 15, shndx, value, size))
+        syms.append((b[strs + n:b.index(0, strs + n)].decode('ascii'), info & 15, shndx, value, size))
     rela = {s[6]: [struct.unpack_from('<QQq', b, p) for p in range(s[3], s[3] + s[4], 24)] for s in secs if s[1] == 4}
     out = {}
     for name, kind, shndx, value, size in syms:
