@@ -5,13 +5,23 @@ import json, sys, collections, csv
 from pathlib import Path
 sys.path.insert(0, 'tools')
 import unwind_compare_115 as uc, unwind_registry as ur
+
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET = Path('research/work-items/RE-002-i11364-unwind-sweep-node-runtime')
 t = uc.load_target()
 m = ur.import_ledgers(t)
-idx = json.load(open('research/byte-windows.json'))
+idx = json.load(open('research/byte-windows.json'), object_pairs_hook=_strict_object_pairs_264_2334)
 ws = list(idx['windows'])
 for s in idx['shards']:
-    ws += json.load(open(s))['windows']
+    ws += json.load(open(s), object_pairs_hook=_strict_object_pairs_264_2334)['windows']
 mine = {int(r['start'], 16): r for r in csv.DictReader(open(PACKET / 'results.tsv'), delimiter='\t')}
 before, after, rows = collections.Counter(), collections.Counter(), []
 for w in sorted(ws, key=lambda w: w['start']):
