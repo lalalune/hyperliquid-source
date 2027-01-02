@@ -40,7 +40,7 @@ counter.CASES.update(CASES)
 
 def extract(path):
     with tempfile.TemporaryDirectory(dir='work') as tmp:
-        for p in path.glob('driver.probe.*.o'):
+        for p in sorted(path.glob('driver.probe.*.o')):
             (Path(tmp) / p.name).symlink_to(p.resolve())
         objects = readers.Objects(Path(tmp))
         models = list(objects.functions())
