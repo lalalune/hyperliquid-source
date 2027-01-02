@@ -109,6 +109,8 @@ def main():
     m = re.search(r"RELATIVE slots: (.*)", census)
     slots = [] if m.group(1) == "(none)" else m.group(1).split()
     cen = records["census"]
+    if set(cen) != {"direct_calls", "tail_jumps", "qword_hits_file_offsets", "relative_slots"}:
+        fail("recorded census has unexpected fields: %s" % sorted(cen))
     if (calls != cen["direct_calls"] or tails != cen["tail_jumps"]
             or hits != cen["qword_hits_file_offsets"]
             or slots != cen["relative_slots"]):
