@@ -274,6 +274,8 @@ def error_text(res, base):
 
 # inputs --------------------------------------------------------------------------------------------------
 def varint(n):
+    if not 0 <= n <= (1 << 64) - 1:
+        raise ValueError('varint out of u64 range: %r' % (n,))
     if n < 0xFB:
         return bytes([n])
     if n <= 0xFFFF:
