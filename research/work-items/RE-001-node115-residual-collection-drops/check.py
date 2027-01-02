@@ -129,7 +129,7 @@ def compile_probe(out):
     aux.mkdir()
     subprocess.run(rust[:-1] + [aux, '--extern', f'jem_abi={out}/libjem_abi.rlib',
                     '-Clto=thin', '-Ccodegen-units=2', '--emit=obj', P/'maps.rs'], check=True)
-    for path in aux.glob('maps.maps*.o'):
+    for path in sorted(aux.glob('maps.maps*.o')):
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in elf.get_section_by_name('.symtab').iter_symbols():
             if not sym['st_size'] or 'BTreeMap' not in sym.name or '4drop' not in sym.name:
@@ -159,7 +159,7 @@ def compile_probe(out):
                 refs.append(dict(offset=r['r_offset'], type=kind, addend=-4, expected=expected))
             helpers[sym.name] = (sec.data(), refs)
     functions, unwind, elements = {}, {}, {}
-    for path in out.glob('*.rcgu.o'):
+    for path in sorted(out.glob('*.rcgu.o')):
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         for symbol in elf.get_section_by_name('.symtab').iter_symbols():
             if symbol['st_info']['type'] != 'STT_FUNC' or not symbol['st_size']:
