@@ -31,7 +31,7 @@ def body(va):
 
 class Object:
     def __init__(self, pattern):
-        self.path, = out.glob(pattern)
+        self.path, = sorted(out.glob(pattern))
         blob = self.path.read_bytes()
         self.data = {r["name"]: blob[r["offset"]:r["offset"]+r["size"]]
                      for r in t.sections(blob)}
