@@ -31,10 +31,12 @@ LOCATIONS = {0x6433bb0: (664, 42), 0x6440c20: (2022, 9), 0x6440bf0: (2032, 9)}
 
 def check(root):
     data = Path('artifacts/node/115/hl-node').read_bytes()
-    assert digest(data) == SHA
+    if not (digest(data) == SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(data))
     text = elf.get_section_by_name('.text')
-    assert text['sh_addr']-text['sh_offset'] == 4096
+    if not (text['sh_addr']-text['sh_offset'] == 4096):
+        raise AssertionError()
     frames = {r['start']: r for r in lib['eh_frame_records'](data)[1]}
     ledger = BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
     md = Cs(CS_ARCH_X86, CS_MODE_64)
@@ -45,17 +47,22 @@ def check(root):
 
     def decode(a):
         ops = list(md.disasm(code(a), a))
-        assert sum(i.size for i in ops) == len(code(a))
+        if not (sum(i.size for i in ops) == len(code(a))):
+            raise AssertionError()
         return {i.address: i for i in ops}
 
     def edge(op, name, dest):
-        assert op.mnemonic == name and op.size == 5 and op.op_str == hex(dest)
+        if not (op.mnemonic == name and op.size == 5 and op.op_str == hex(dest)):
+            raise AssertionError()
         return dict(site=op.address, destination=dest, raw=op.bytes.hex())
 
     def key(op, addr, name):
-        assert op.mnemonic == 'lea' and op.address+op.size+op.disp == addr
-        assert list(elf.address_offsets(addr, len(name))) == [addr]
-        assert data[addr:addr+len(name)] == name.encode()
+        if not (op.mnemonic == 'lea' and op.address+op.size+op.disp == addr):
+            raise AssertionError()
+        if not (list(elf.address_offsets(addr, len(name))) == [addr]):
+            raise AssertionError()
+        if not (data[addr:addr+len(name)] == name.encode()):
+            raise AssertionError()
         return dict(site=op.address, address=addr, name=name, raw=op.bytes.hex())
 
     source = list(functions(root/'stock'))
@@ -64,7 +71,8 @@ def check(root):
     good = lib['qualified']
     va = VA
     row, = [line.split('\t') for line in ledger.read_text().splitlines() if line.startswith(hex(va)+'\t')]
-    assert not row[-1] and int(row[1], 16) == frames[va]['end'] == va+len(body)
+    if not (not row[-1] and int(row[1], 16) == frames[va]['end'] == va+len(body)):
+        raise AssertionError()
     target = code(va)
     parent = decode(0x2925f90)
     callers = [key(parent[0x2925fe1], 0x5fe992, 'spot_infos'),
@@ -78,36 +86,45 @@ def check(root):
     for r in dyn.iter_relocations():
         addr = r['r_offset']
         if addr in slots:
-            assert addr not in seen
+            if not (addr not in seen):
+                raise AssertionError()
             seen[addr] = (r['r_info_type'], r['r_addend'],
                           elf.get_section(dyn['sh_link']).get_symbol(r['r_info_sym']).name)
-    assert seen == slots
+    if not (seen == slots):
+        raise AssertionError()
     objs = [ELFFile(io.BytesIO(p.read_bytes())) for p in (root/'stock').glob('opt.*.rcgu.o')]
     helpers = {}
     for ref, (kind, name, dest) in zip(refs, EDGES, strict=True):
-        assert (ref['type'], ref['addend']) == (kind, -4)
+        if not ((ref['type'], ref['addend']) == (kind, -4)):
+            raise AssertionError()
         ref['expected'] = dest
         sym = ref['symbol']
         op, = [i for i in ins.values() if i.address+i.size == va+ref['offset']+4]
         if kind == 2:
-            assert op.mnemonic == 'lea'
+            if not (op.mnemonic == 'lea'):
+                raise AssertionError()
             obj, = [e for e in objs if any(s['st_size'] for s in
                     e.get_section_by_name('.symtab').get_symbol_by_name(sym) or [])]
             if dest in LOCATIONS:
                 coord = LOCATIONS[dest]
                 pretty['location'](obj, sym, coord)
                 pos, = elf.address_offsets(dest, 24)
-                assert struct.unpack_from('<QQII', data, pos) == (0, 59, *coord)
-                assert data[0x449ad3:0x449ad3+59].endswith(b'/serde_json/src/ser.rs')
+                if not (struct.unpack_from('<QQII', data, pos) == (0, 59, *coord)):
+                    raise AssertionError()
+                if not (data[0x449ad3:0x449ad3+59].endswith(b'/serde_json/src/ser.rs')):
+                    raise AssertionError()
                 ref['line_column'] = list(coord)
             else:
                 key(op, dest, name)
-                assert util['literal'](obj, sym) == name.encode()
+                if not (util['literal'](obj, sym) == name.encode()):
+                    raise AssertionError()
         elif kind == 9:
-            assert name in sym and 'rip' in op.op_str and op.mnemonic in ('mov', 'call')
+            if not (name in sym and 'rip' in op.op_str and op.mnemonic in ('mov', 'call')):
+                raise AssertionError()
             ref['slot'] = list(slots[dest])
         else:
-            assert kind == 4 and name in sym
+            if not (kind == 4 and name in sym):
+                raise AssertionError()
             edge(op, 'call', dest)
             helper, = [x for x in source if x[1].name == sym.removeprefix('.text.')]
             src = helper[0].get_section(helper[1]['st_shndx']).data()
@@ -117,14 +134,19 @@ def check(root):
             if len(src) == len(dst):
                 _, rels = shared['extract'](*helper)
                 info.update(relocations=rels, comparison=bp.compare(src, dst, rels))
-            assert helpers.setdefault(name, info) == info
-    assert good(va, body, target, refs)
-    assert not good(va+1, body, target, refs)
-    assert not good(va, body, target[:-1], refs)
+            if not (helpers.setdefault(name, info) == info):
+                raise AssertionError()
+    if not (good(va, body, target, refs)):
+        raise AssertionError()
+    if not (not good(va+1, body, target, refs)):
+        raise AssertionError()
+    if not (not good(va, body, target[:-1], refs)):
+        raise AssertionError()
     for k in range(len(body)):
         corrupt = bytearray(target)
         corrupt[k] ^= 1
-        assert not good(va, body, corrupt, refs)
+        if not (not good(va, body, corrupt, refs)):
+            raise AssertionError()
     records = [dict(start=va, end=va+len(body), callers=callers,
                     helpers=helpers, symbol=pair[1].name, fde=frames[va],
                     unwind=cfi(pair, data, frames[va]), source_offset=0,
@@ -147,7 +169,8 @@ def register(doc, files):
         key = f'node115-residual-spot-json-{a:x}'
         for w in existing:
             if w['target'] == 'node115' and a < w['end'] and r['end'] > w['start']:
-                assert w['id'] == key
+                if not (w['id'] == key):
+                    raise AssertionError()
         windows.append(dict(
             id=key, component='abci', target='node115', start=a, end=r['end'],
             label=f'ABCI spot_infos tokens and deploy_time pretty JSON writer ({a:#x})',
@@ -166,7 +189,8 @@ def register(doc, files):
 
 
 if __name__ == '__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     ap = argparse.ArgumentParser()
     ap.add_argument('root', type=Path)
     ap.add_argument('--register', action='store_true')
@@ -176,6 +200,8 @@ if __name__ == '__main__':
     if args.register:
         register(doc, files)
     else:
-        assert (P/'bodies.bin').read_bytes() == blob
-        assert stable(json.loads((P/'comparison.json').read_bytes())) == stable(doc)
+        if not ((P/'bodies.bin').read_bytes() == blob):
+            raise AssertionError()
+        if not (stable(json.loads((P/'comparison.json').read_bytes())) == stable(doc)):
+            raise AssertionError()
     print(bp.summarize([r['comparison'] for r in doc['records']]))
