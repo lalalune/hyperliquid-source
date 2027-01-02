@@ -75,7 +75,7 @@ class WriterFailures(unittest.TestCase):
 
         vectors = WORK / "RE-005-i3907-scalar-encoder-emulation/vectors.tsv"
         row = "vec_u64\t4294967296\t0\t0\t2\trefused\t8\t1\tfd\t8,16"
-        self.assertIn(row, vectors.read_text().splitlines())
+        self.assertIn(row, vectors.read_text(encoding='utf-8').splitlines())
         self.assertEqual(run(row).splitlines()[0], "memory allocation of 16 bytes failed")
 
         # These must reach our assertion that writing returned. Even a SIGABRT
