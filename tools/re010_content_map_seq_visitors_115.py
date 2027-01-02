@@ -1468,9 +1468,9 @@ def generate(out_dir, data=None):
                                               'killed': mk}}
     for name, lines in (('functions.tsv', lines_f), ('call_sites.tsv', lines_c), ('lsda.tsv', lines_l),
                         ('coverage.tsv', lines_v), ('cases.tsv', lines_k), ('mutants.tsv', lines_m)):
-        (out_dir / name).write_text('\n'.join(lines) + '\n')
+        (out_dir / name).write_text('\n'.join(lines) + '\n', encoding='utf-8')
     summary['mutants'] = {'total': total, 'killed': killed}
-    (out_dir / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    (out_dir / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n', encoding='utf-8')
     return summary
 
 
