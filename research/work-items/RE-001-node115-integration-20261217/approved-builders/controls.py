@@ -28,7 +28,8 @@ with tempfile.TemporaryDirectory(dir=parent) as root:
         ("drop_max", ordered, ordered.replace("..=", "..")),
         ("restored", ordered, ordered),
     ):
-        assert clean.count(old) == 1
+        if not (clean.count(old) == 1):
+            raise AssertionError()
         src.write_text(clean.replace(old, new))
         p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         print(label, "exit", p.returncode)
@@ -36,6 +37,8 @@ with tempfile.TemporaryDirectory(dir=parent) as root:
             if "left:" in line or "right:" in line or "test result:" in line:
                 print(line)
         if label == "restored":
-            assert p.returncode == 0 and "1 passed" in p.stdout, p.stdout
+            if not (p.returncode == 0 and "1 passed" in p.stdout):
+                raise AssertionError(p.stdout)
         else:
-            assert p.returncode == 101 and "1 failed" in p.stdout and "assertion" in p.stdout, p.stdout
+            if not (p.returncode == 101 and "1 failed" in p.stdout and "assertion" in p.stdout):
+                raise AssertionError(p.stdout)
