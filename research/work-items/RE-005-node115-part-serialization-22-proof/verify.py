@@ -79,6 +79,8 @@ for a, code in bodies.items():
 
 
 def block(start, end):
+    if isinstance(start, bool) or isinstance(end, bool) or end <= start:
+        raise ValueError("block range must be non-empty")
     return b"".join(i.bytes for pc, i in c.items() if start <= pc < end)
 
 
