@@ -13,7 +13,7 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class AbciFunctionInventory115Test(unittest.TestCase):
     def test_manifest(self) -> None:
-        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
 
@@ -26,7 +26,7 @@ class AbciFunctionInventory115Test(unittest.TestCase):
         for row in pair:
             self.assertEqual(row["owners_owner"], "component:node-runtime")
             self.assertEqual(row["note"], "abci:2 node-runtime:8")
-        totals = json.loads((PKT / "summary.json").read_text())["by_rule"]["node-runtime lead-decision"]
+        totals = json.loads((PKT / "summary.json").read_text(encoding='utf-8'))["by_rule"]["node-runtime lead-decision"]
         self.assertEqual((totals["functions"], totals["bytes"]), (2, 21799))
 
     def test_state_setup_and_startup_have_one_owner(self) -> None:
@@ -44,8 +44,8 @@ class AbciFunctionInventory115Test(unittest.TestCase):
             self.assertEqual(owners[va], "node-runtime")
 
     def test_progress_denominator_matches_inventory(self) -> None:
-        total = json.loads((PKT / "summary.json").read_text())["total_function_windows"]
-        row = json.loads((ROOT / "research/progress.json").read_text())["components"]["abci"]
+        total = json.loads((PKT / "summary.json").read_text(encoding='utf-8'))["total_function_windows"]
+        row = json.loads((ROOT / "research/progress.json").read_text(encoding='utf-8'))["components"]["abci"]
         self.assertEqual(row["total_function_windows"], total["functions"])
         self.assertEqual(row["raw_equal_bodies"], total["raw_equal"])
         self.assertEqual(row["normalized_only_bodies"], total["normalized_only"])
