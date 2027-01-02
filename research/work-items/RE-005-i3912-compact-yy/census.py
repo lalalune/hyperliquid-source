@@ -65,7 +65,7 @@ def measure(folder, im):
     name, = [n for n in fs if selected(n)]
     obj, code, refs = fs[name]
     deps = folder/'x86_64-unknown-linux-gnu/release/deps'
-    control, = [b for p in deps.glob('yy-*.yy.*.o') for n, b, _ in R.read_object(p)[0] if selected(n)]
+    control, = [b for p in sorted(deps.glob('yy-*.yy.*.o')) for n, b, _ in R.read_object(p)[0] if selected(n)]
     require(len(control) == 3857, 'consuming end')
     masks = [m for m, _ in refs]
     c = compare(code, im.body(START), masks)
