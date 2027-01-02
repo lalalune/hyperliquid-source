@@ -202,7 +202,7 @@ class ReserveReplyTest(unittest.TestCase):
         for line in (WORK / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             listed[name] = digest
-        self.assertEqual(sorted(listed), sorted(p.name for p in WORK.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"))
+        self.assertEqual(sorted(listed), sorted(p.name for p in sorted(WORK.iterdir()) if p.is_file() and p.name != "MANIFEST.sha256"))
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((WORK / name).read_bytes()).hexdigest(), digest, name)
 
