@@ -6,7 +6,8 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG
 packet = Path(__file__).resolve().parent
 base = runpy.run_path(str(packet.parent / "argv-parser/check.py"))
 globals().update({k:base[k] for k in "sha native image rel struct extents md".split()})
-assert __debug__ and sha(image) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (__debug__ and sha(image) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 md.detail = True
 print("RE-001 #115", sha(image))
 extents({0x2ae41e0:0x2ae6d66, 0x2cde430:0x2ce0dd1, 0x564a680:0x564a6e5,
@@ -20,7 +21,8 @@ def decode(a,z,change=0,show=True):
     if a <= change < z:
         buf[change-a] ^= 1
     code = list(md.disasm(bytes(buf),a))
-    assert sum(i.size for i in code)==z-a
+    if not (sum(i.size for i in code)==z-a):
+        raise AssertionError()
     if show and not change:
         for i in code:
             print(hex(i.address),i.bytes.hex(),(i.mnemonic+" "+i.op_str).rstrip())
@@ -30,7 +32,8 @@ def edge(i):
     op = i.operands[-1]
     if op.type == X86_OP_IMM:
         return op.imm
-    assert i.reg_name(op.mem.base) == "rip"
+    if not (i.reg_name(op.mem.base) == "rip"):
+        raise AssertionError()
     return i.address+i.size+op.mem.disp
 
 def command(init,start,table,case,end,parent,drop,change=0):
@@ -40,20 +43,28 @@ def command(init,start,table,case,end,parent,drop,change=0):
     for i in writes:
         if not change:
             print(hex(i.address),i.bytes.hex(),(i.mnemonic+" "+i.op_str).rstrip())
-    assert all(i.mnemonic not in ("jmp","ret") for i in pre)
-    assert writes[0].operands[1].imm % (2**64)==high
+    if not (all(i.mnemonic not in ("jmp","ret") for i in pre)):
+        raise AssertionError()
+    if not (writes[0].operands[1].imm % (2**64)==high):
+        raise AssertionError()
     if parent=="rbx":
-        assert [i.op_str for i in writes]==["rbp, 0x8000000000000000","r14, [rbp + 1]"]
+        if not ([i.op_str for i in writes]==["rbp, 0x8000000000000000","r14, [rbp + 1]"]):
+            raise AssertionError()
     else:
-        assert [i.op_str for i in writes]==["r15, 0x8000000000000000"]
+        if not ([i.op_str for i in writes]==["r15, 0x8000000000000000"]):
+            raise AssertionError()
     t = decode(start,start+49,change)
-    assert edge(t[7])==table
-    assert [i.op_str for i in t[:6]+t[8:]]==[
+    if not (edge(t[7])==table):
+        raise AssertionError()
+    if not ([i.op_str for i in t[:6]+t[8:]]==[
         f"rax, [{parent} + 0xc0]","rax, qword ptr [rax]","rcx, rax","rcx, 2","edx, 0xc",
-        "rdx, rcx","rdx, dword ptr [rcx + rdx*4]","rdx, rcx","rdx"]
-    assert [i.mnemonic for i in t]=="lea mov mov sub mov cmovae lea lea movsxd add jmp".split()
+        "rdx, rcx","rdx, dword ptr [rcx + rdx*4]","rdx, rcx","rdx"]):
+        raise AssertionError()
+    if not ([i.mnemonic for i in t]=="lea mov mov sub mov cmovae lea lea movsxd add jmp".split()):
+        raise AssertionError()
     entries = struct.unpack_from("<ii",image,table+40)
-    assert [table+n for n in entries]==[case,0x2ae464d if parent=="rbx" else 0x2cde722]
+    if not ([table+n for n in entries]==[case,0x2ae464d if parent=="rbx" else 0x2cde722]):
+        raise AssertionError()
     if not change:
         print(hex(table+40),image[table+40:table+48].hex(),[hex(table+n) for n in entries])
     frame,stack=0x10000,0x20000
@@ -62,28 +73,35 @@ def command(init,start,table,case,end,parent,drop,change=0):
     calls=[]
     for i in decode(case,end,change):
         def address(o):
-            assert not o.mem.index
+            if not (not o.mem.index):
+                raise AssertionError()
             return r[i.reg_name(o.mem.base)]+o.mem.disp
         def value(o):
             if o.type==X86_OP_REG:
                 return r[i.reg_name(o.reg)]
-            assert o.type==X86_OP_IMM or address(o) in m
+            if not (o.type==X86_OP_IMM or address(o) in m):
+                raise AssertionError()
             return o.imm if o.type==X86_OP_IMM else m[address(o)]
         a,*rest=i.operands
         dst=i.reg_name(a.reg) if a.type==X86_OP_REG else None
         if i.mnemonic=="call":
             target=edge(i)
             if a.type==X86_OP_MEM:
-                assert target==0x64e73d0
+                if not (target==0x64e73d0):
+                    raise AssertionError()
                 target=rel[target]
             calls.append(target)
             if len(calls)==1:
-                assert (r["rdi"],r["rsi"])==("input","ilen")
+                if not ((r["rdi"],r["rsi"])==("input","ilen")):
+                    raise AssertionError()
             elif len(calls)==2:
-                assert (m[r["rdi"]],r["rsi"],r["rdx"],r["rcx"],r["r8d"])==(high+1,"state","output","olen",0)
-                assert r["rdi"]-stack==(208 if parent=="rbx" else 400)
+                if not ((m[r["rdi"]],r["rsi"],r["rdx"],r["rcx"],r["r8d"])==(high+1,"state","output","olen",0)):
+                    raise AssertionError()
+                if not (r["rdi"]-stack==(208 if parent=="rbx" else 400)):
+                    raise AssertionError()
             else:
-                assert r["rdi"]=="state"
+                if not (r["rdi"]=="state"):
+                    raise AssertionError()
             for k in "rax rdi rsi rdx rcx r8d".split():
                 r.pop(k,None)
             if len(calls)==1:
@@ -91,28 +109,33 @@ def command(init,start,table,case,end,parent,drop,change=0):
         elif i.mnemonic=="inc":
             r[dst]+=1
         elif i.mnemonic=="xor":
-            assert i.op_str=="r8d, r8d"
+            if not (i.op_str=="r8d, r8d"):
+                raise AssertionError()
             r[dst]=0
         else:
-            assert i.mnemonic in ("mov","lea")
+            if not (i.mnemonic in ("mov","lea")):
+                raise AssertionError()
             b,=rest
             v=address(b) if i.mnemonic=="lea" else value(b)
             if dst:
                 r[dst]=v
             else:
                 m[address(a)]=v
-    assert calls==[0x564a680,0x273bb10,drop] and m[frame+529]==0
+    if not (calls==[0x564a680,0x273bb10,drop] and m[frame+529]==0):
+        raise AssertionError()
 
 def sequence(a,z,expected,change=0):
     code=decode(a,z,change)
-    assert "|".join((i.mnemonic+" "+i.op_str).strip() for i in code)==expected
+    if not ("|".join((i.mnemonic+" "+i.op_str).strip() for i in code)==expected):
+        raise AssertionError()
     return code
 
 def route(change=0):
     command(0x2ae4233,0x2ae4586,0x60411c,0x2ae5c15,0x2ae5c87,"rbx",0x2a9ff60,change)
     command(0x2cde4d4,0x2cde64b,0x60bfc0,0x2cdfcd9,0x2cdfd4c,"r13",0x2c86fc0,change)
     setup,=decode(0x564a685,0x564a68c,change)
-    assert edge(setup)==0x64767d8
+    if not (edge(setup)==0x64767d8):
+        raise AssertionError()
     sequence(0x564a68c,0x564a69e,"call 0x422e410|test al, 1|jne 0x564a69e|mov rax, rdx|add rsp, 0x10|pop rbx|ret",change)
     sequence(0x273bb1e,0x273bb29,"mov r14, rcx|mov rbx, rdx|test r8d, r8d|je 0x273bb9d",change)
     sequence(0x273bb9d,0x273bbf7,
@@ -122,7 +145,8 @@ def route(change=0):
         "mov rdi, r13|mov rsi, rbp|call 0x231ef30|mov rdi, rbp|mov rsi, r13|call 0x2daff70|"
         "mov qword ptr [rsp + 8], rbp|test r12, r12|je 0x273bc5b",change)
     loc,=decode(0x273bc5b,0x273bc62,change)
-    assert edge(loc)==0x642cd18 and loc.reg_name(loc.operands[0].reg)=="rcx"
+    if not (edge(loc)==0x642cd18 and loc.reg_name(loc.operands[0].reg)=="rcx"):
+        raise AssertionError()
     sequence(0x273bc62,0x273bca6,
         "lea rdi, [rsp + 8]|mov rsi, rbx|mov rdx, r14|call 0x26a4970|movabs rbx, 0x8000000000000000|"
         "test rax, rax|je 0x273bc89|mov rcx, qword ptr [rax]|mov rdi, rax|call qword ptr [rcx]|"
@@ -143,5 +167,6 @@ print("2 command routes, 20 corruptions rejected")
 location=0x642cd18
 n,line,col=struct.unpack_from("<QII",image,location-8192+8)
 name=image[rel[location]:rel[location]+n]
-assert (name,line,col)==(b"info_server/src/save_l4_snapshots.rs",51,45)
+if not ((name,line,col)==(b"info_server/src/save_l4_snapshots.rs",51,45)):
+    raise AssertionError()
 print("RELATIVE",hex(location),hex(rel[location]),name,line,col)
