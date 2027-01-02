@@ -426,6 +426,8 @@ def packed_date_from_ymd(year, month, day):
         return r % 4 == 0 and (r % 100 != 0 or r == 0)
 
     mdays = [31, 29 if is_leap(year) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    if not 1 <= month <= 12 or not 1 <= day <= mdays[month - 1]:
+        raise ValueError('invalid date: %r-%r-%r' % (year, month, day))
     ordinal = day + sum(mdays[:month - 1])
     low = year % 400
     start = 365 * low + (low + 3) // 4 - (low + 99) // 100 + (low + 399) // 400
