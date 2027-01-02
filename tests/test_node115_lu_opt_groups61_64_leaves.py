@@ -51,7 +51,7 @@ def make_temp_copy():
     os.makedirs(pkt_dir)
     shutil.copy(os.path.join(ROOT, "tools", VERIFIER), os.path.join(tools_dir, VERIFIER))
     shutil.copy(os.path.abspath(__file__), os.path.join(tests_dir, os.path.basename(__file__)))
-    for f in os.listdir(PACKET):
+    for f in sorted(os.listdir(PACKET)):
         shutil.copy(os.path.join(PACKET, f), os.path.join(pkt_dir, f))
     return tmp, pkt_dir
 
