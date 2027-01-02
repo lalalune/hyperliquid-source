@@ -41,6 +41,7 @@ def read(data, address, size):
 
 def anchors(data):
     for address, raw in CONFIG['anchors'].items():
+        require(raw, 'empty anchor')
         wanted = bytes.fromhex(raw)
         require(read(data, int(address, 16), len(wanted))[1] == wanted,
                 'changed native anchor at ' + address)
