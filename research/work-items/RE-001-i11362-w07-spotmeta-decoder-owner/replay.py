@@ -14,7 +14,8 @@ START, END = 0x40a9490, 0x40b0d7e
 def collect():
     path = ROOT / 'artifacts/node/115/hl-node'
     data = path.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == SHA, 'target digest mismatch'
+    if not (hashlib.sha256(data).hexdigest() == SHA):
+        raise AssertionError('target digest mismatch')
     with path.open('rb') as f:
         elf = ELFFile(f)
         sections = [(s.name, s['sh_addr'], s['sh_offset'], s['sh_size']) for s in elf.iter_sections()]
@@ -37,7 +38,8 @@ def collect():
     _, records, _ = fde_extents(data)
     fdes = sorted((r['start'], r['end']) for r in records if r['section']=='.text')
     starts = [s for s,e in fdes]; ends = dict(fdes)
-    assert ends[START] == END
+    if not (ends[START] == END):
+        raise AssertionError()
     def owner(va):
         i = bisect.bisect_right(starts, va)-1
         return starts[i] if i>=0 and va<fdes[i][1] else None
@@ -108,9 +110,12 @@ def collect():
                 taken.append({'owner':hex(start),'va':hex(va),'asm':name+' '+ops})
         if reached!=end:gaps.append({'start':hex(start),'undecoded':end-reached})
     target=inspect(START)
-    assert target['decoded_bytes']==END-START
-    assert not gaps, 'incomplete FDE decoding'
-    assert 'struct SpotMeta with 14 elements' in {x['text'] for x in target['strings']}
+    if not (target['decoded_bytes']==END-START):
+        raise AssertionError()
+    if not (not gaps):
+        raise AssertionError('incomplete FDE decoding')
+    if not ('struct SpotMeta with 14 elements' in {x['text'] for x in target['strings']}):
+        raise AssertionError()
     callers=[inspect(s) for s in sorted({int(r['caller'],16) for r in incoming})]
     return {'target_sha256':SHA,'fde':next(r for r in records if r['start']==START),'address_taken':taken,'full_fde_scan_gaps':gaps,'text_fdes':len(fdes),'target':target,'incoming_rel32':incoming,'relocated_pointers':pointers,'callers':callers}
 
@@ -120,7 +125,8 @@ def main():
     if sys.argv[1:]==['--write']:
         (P/'measurements.json').write_text(encoded)
     else:
-        assert json.loads((P/'measurements.json').read_text())==result, 'evidence differs'
+        if not (json.loads((P/'measurements.json').read_text())==result):
+            raise AssertionError('evidence differs')
         def compare(saved):
             if saved != result: raise ValueError('evidence differs')
         trials=[]
@@ -130,7 +136,8 @@ def main():
         for trial in trials:
             try: compare(trial)
             except ValueError: rejected+=1
-        assert rejected==4
+        if not (rejected==4):
+            raise AssertionError()
         print('PASS: 4/4 saved-evidence corruption controls rejected (digest, FDE, caller, data pointer).')
         print('PASS: target SHA, actual FDE, complete target decode, calls, rel32 callers, relocated data and strings replayed.')
     print(json.dumps({'extent':[result['target']['start'],result['target']['end']], 'calls':len(result['target']['calls']),'callers':result['incoming_rel32'],'locations':sorted({x['text'] for x in result['target']['locations']}),'strings':sorted({x['text'] for x in result['target']['strings']})},indent=2))
