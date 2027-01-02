@@ -179,7 +179,7 @@ def observe(data, *, body_hashes=True, exports=True):
             row['instructions'], row['calls_and_tail_jumps'], row['returns'] = len(decoded), [], []
             row['scope'] = 'complete export; flat two-span scan, grouped pair append and two collection gates under valid-container and normal-helper premises; duration conversion, helper internals and cleanup semantics remain context'
             for va, raw, asm in decoded:
-                branch = re.match(r'j\w+\s+([0-9a-f]+)\s', asm)
+                branch = re.match(r'j\w+\s+([0-9a-f]+)(?:\s|$)', asm)
                 if branch:
                     require(int(branch[1], 16) in starts, 'local branch outside decoded FDE')
                 if asm == 'ret':
