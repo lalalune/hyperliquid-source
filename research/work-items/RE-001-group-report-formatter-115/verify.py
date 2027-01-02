@@ -14,6 +14,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+def _strict_object_pairs_274_0435(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 ROOT = Path(__file__).resolve().parents[3]
 PACKET = Path(__file__).resolve().parent
 BIN = ROOT / "work" / "hl-node-115.bin"
@@ -76,11 +85,11 @@ def main():
         line = [ln for ln in fresh.splitlines() if ln.strip().startswith(f"{addr:x}:")]
         check(f"gate objdump {hex(addr)}",
               bool(line) and line[0].split("\t")[1].strip().replace(" ", "") == raw.hex())
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_274_0435)
     check("records windows", set(records["windows"]) == {"formatter"})
     census_out = subprocess.check_output(
         [sys.executable, str(PACKET / "census.py")], text=True, cwd=ROOT)
-    census = json.loads(census_out)
+    census = json.loads(census_out, object_pairs_hook=_strict_object_pairs_274_0435)
     check("census formatter", census["formatter"]["direct_calls"] == [
         "0x5dc6b08", "0x5de3cf5", "0x5de729d",
         "0x5df6005", "0x5e0b763", "0x5e84bfb"]
