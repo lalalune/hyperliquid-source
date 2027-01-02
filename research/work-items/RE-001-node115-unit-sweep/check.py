@@ -159,8 +159,9 @@ def controls(node, blob, records):
         for at in (fixed[0], fixed[len(fixed) // 2], fixed[-1]):
             bad = bytearray(body)
             bad[at] ^= 1
-            assert not harness.byte_progress.compare(
-                bytes(bad), node.body(r["start"]), r["relocations"])["relocation_qualified"]
+            if not (not harness.byte_progress.compare(
+                bytes(bad), node.body(r["start"]), r["relocations"])["relocation_qualified"]):
+                raise AssertionError()
     print("fixed-byte controls passed for", len(records), "functions")
 
 
