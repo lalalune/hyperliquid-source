@@ -118,7 +118,9 @@ def fields_of(relocs):
         require(r['kind'] in (PC32, PLT32), 'unexpected relocation kind')
         if r['kind'] == PLT32:
             require(r['addend'] == -4, 'call addend')
-            label, = [c for c in CALLEES if c in r['symbol']]
+            hits = [c for c in CALLEES if c in r['symbol']]
+            require(len(hits) == 1, 'expected one callee label for ' + r['symbol'])
+            label = hits[0]
             rows.append(dict(offset=r['offset'], width=4, kind=PLT32, addend=-4, label=label))
         else:
             text = r['symbol_bytes']
