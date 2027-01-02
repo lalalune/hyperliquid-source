@@ -29,6 +29,9 @@ VTABLES = ROOT / "research/work-items/RE-001-node115-foundation-vtable-closure/v
 
 def intervals(items):
     items = sorted(items)
+    for (a, b, _), (c, d, _) in zip(items, items[1:]):
+        if c < b or d <= c:
+            raise ValueError('overlapping or empty interval')
     return [a for a, _, _ in items], items
 
 
