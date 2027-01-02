@@ -234,7 +234,8 @@ def rebuild_spot_check(records):
     header = fmt["header"]["format"] % "default"
     row = fmt["row"]["format"] % tuple(cols)
     # The snprintf budgets (2000) never bind for this short block.
-    assert len(header) < 2000 and len(header) + len(row) < 2000
+    if not (len(header) < 2000 and len(header) + len(row) < 2000):
+        raise AssertionError()
     return header + row + "-" * len(row) + "\n"
 
 
@@ -365,7 +366,8 @@ def main():
     # 9. literals: pinned .rodata strings match the raw binary.
     def read_vaddr(addr, size):
         off = vaddr_to_offset(loads, addr, size)
-        assert off is not None, hex(addr)
+        if not (off is not None):
+            raise AssertionError(hex(addr))
         return data[off:off + size]
 
     lit_ok = True
