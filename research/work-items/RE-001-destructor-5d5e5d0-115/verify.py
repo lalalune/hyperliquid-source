@@ -150,9 +150,9 @@ def check_frames():
         capture_output=True, text=True, check=True).stdout
     for want in ("pc=0000000005d5e5d0..0000000005d5e852",
                  "pc=0000000005d4cfd0..0000000005d4d041"):
-        if want not in text:
+        if not re.search(re.escape(want) + r"(?![0-9a-f])", text):
             fail("frame range missing: %s" % want)
-        if want not in (PACKET / "frames.txt").read_text():
+        if not re.search(re.escape(want) + r"(?![0-9a-f])", (PACKET / "frames.txt").read_text()):
             fail("frames.txt missing: %s" % want)
 
 
