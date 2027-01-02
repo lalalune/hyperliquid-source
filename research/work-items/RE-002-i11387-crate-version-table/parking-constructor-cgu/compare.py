@@ -32,7 +32,7 @@ def compare(folder):
     versions = {p['name']: p['version'] for p in tomllib.loads(lock.decode())['package']}
     assert versions['parking_lot_core'] == '0.9.'+folder.parent.name
     print(hashlib.sha256(lock).hexdigest(), versions)
-    obj, = folder.glob('probe.parking_lot_core-*.o')
+    obj, = sorted(folder.glob('probe.parking_lot_core-*.o'))
     sec, = [s for s in elf.parts(obj) if s.startswith('.text.') and '9HashTable3new' in s]
     probe = u['Probe'](folder/'libprobe.so')
     addr, length = probe.symbols[sec.removeprefix('.text.')]
