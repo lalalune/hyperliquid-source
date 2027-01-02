@@ -28,5 +28,5 @@ for variant,key,k,v in [('key','ow','std::num::NonZeroI32','u64'),('narrow','wo'
     dest = root/variant
     dest.mkdir(exist_ok=True)
     shutil.copyfile(app,dest/'main.rs')
-    for obj in (root/'target/release/deps').glob('app-*.rcgu.o'):
+    for obj in sorted((root/'target/release/deps').glob('app-*.rcgu.o')):
         shutil.copyfile(obj,dest/obj.name)
