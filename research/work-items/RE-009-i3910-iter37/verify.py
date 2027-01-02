@@ -242,7 +242,7 @@ def propose(path, prior, result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--positive", type=Path, help="final probe object directory")
     parser.add_argument("--trial", type=Path, help="control object directory")
     parser.add_argument("--export", type=Path, help="write recomputed evidence to this existing directory")
