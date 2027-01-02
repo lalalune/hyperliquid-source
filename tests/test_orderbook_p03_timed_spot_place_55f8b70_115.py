@@ -20,7 +20,7 @@ class TimedSpotPlace115(unittest.TestCase):
         self.assertEqual(hashlib.sha256(node).hexdigest(),
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
-        data = json.loads((PACKET / "compiled.json").read_text())
+        data = json.loads((PACKET / "compiled.json").read_text(encoding='utf-8'))
         blob = (PACKET / "bodies.bin").read_bytes()
         self.assertEqual(sorted(r["start"] for r in data["records"]), sorted(IDS))
         for rec in data["records"]:
