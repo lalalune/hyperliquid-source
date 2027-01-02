@@ -40,14 +40,14 @@ def fail(msg):
 
 
 # 1. Target digest.
-artifacts = json.loads((ROOT / "provenance/artifacts.json").read_text())
+artifacts = json.loads((ROOT / "provenance/artifacts.json").read_text(encoding="utf-8"))
 want = next(f["sha256"] for f in artifacts["files"]
             if f["path"] == "artifacts/node/115/hl-node")
 if sha256(BIN.read_bytes()).hexdigest() != want:
     fail("binary digest mismatch")
 
 # 2. Manifest.
-for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
+for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
     digest, name = line.split("  ", 1)
     if sha256((HERE / name).read_bytes()).hexdigest() != digest:
         fail(f"manifest mismatch for {name}")
@@ -61,14 +61,14 @@ for start, end, name in ((MAIN_START, MAIN_END, "main.txt"),
          f"--stop-address={hex(end)}", str(BIN)],
         capture_output=True, text=True, check=True).stdout
     fresh = fresh.replace(str(BIN), BIN.name)
-    if fresh != (HERE / name).read_text():
+    if fresh != (HERE / name).read_text(encoding="utf-8"):
         fail(f"{name} does not regenerate byte-for-byte")
 
 # 4. Instruction bytes vs raw binary.
 data = BIN.read_bytes()
 for name, minimum in (("main.txt", 100), ("helper.txt", 40)):
     checked = 0
-    for line in (HERE / name).read_text().splitlines():
+    for line in (HERE / name).read_text(encoding="utf-8").splitlines():
         m = re.match(r"\s*([0-9a-f]+):\t([0-9a-f ]+?)(?:\t|$)", line)
         if not m:
             continue
@@ -104,7 +104,7 @@ if (counts["unhinted"]["direct_calls"],
 for key, tsv in (("hinted", "callers.tsv"),
                  ("unhinted", "helper_callers.tsv")):
     sites = set()
-    for line in (HERE / tsv).read_text().splitlines()[1:]:
+    for line in (HERE / tsv).read_text(encoding="utf-8").splitlines()[1:]:
         site, kind, _, _ = line.split("\t")
         sites.add((int(site, 16), kind))
     fresh_sites = {(int(va, 16), kind)
@@ -122,7 +122,7 @@ if "5d4e260" in relocs or "5d49910" in relocs:
     fail("relocation names a routine address")
 
 # 8. Semantic records only.
-records = json.loads((HERE / "records.json").read_text())
+records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
 if "mnemonics" in records or "instructions" in records:
     fail("records.json carries a per-instruction list")
 for key in ("task", "target", "routines", "object_layout",
