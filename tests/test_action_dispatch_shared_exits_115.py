@@ -16,15 +16,15 @@ class SharedExits(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = h.d.read_target(h.d.NODE.read_bytes())
-        cls.rows = json.loads((HERE / "records.json").read_text())["records"]
-        cls.raw = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        cls.rows = json.loads((HERE / "records.json").read_text(encoding='utf-8'))["records"]
+        cls.raw = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
 
     def pairs(self):
         for row in self.rows:
             index = row["index"]
             mod, _, start, size = h.ROUTES[index]
             orig, = [r for r in h.comparison_inputs(mod)["records"] if r["start"] == start]
-            prev = bytes.fromhex((mod.HERE / "rebuilt.hex").read_text())
+            prev = bytes.fromhex((mod.HERE / "rebuilt.hex").read_text(encoding='utf-8'))
             def read(item, data):
                 pos = item["source_offset"]
                 return item["source_symbol"], data[pos:pos+size], item["relocations"]
