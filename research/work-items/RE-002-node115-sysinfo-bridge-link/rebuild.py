@@ -56,7 +56,7 @@ def load(args):
     paths = {"bridge-"+f"{n:02}": f"systembridge-*.sysinfo-*-cgu.{n:02}.rcgu.o.rcgu.o" for n in range(16)}
     paths["bridge-once"] = "systembridge-*.once_cell-*.rcgu.o.rcgu.o"
     for u, pattern in paths.items():
-        path, = d.glob(pattern)
+        path, = sorted(d.glob(pattern))
         obj = e.objects[u] = db.Object(path.read_bytes())
         for s, _, i, v in obj.syms:
             if s and i:
