@@ -32,6 +32,15 @@ import sys
 from hashlib import sha256
 from pathlib import Path
 
+def _strict_object_pairs_273_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = Path(__file__).parent
 ROOT = HERE.parents[2]
 BIN = ROOT / "work/hl-node-115.bin"
@@ -56,7 +65,7 @@ def fresh_excerpt(start, end):
 
 
 # 1. Target digest.
-artifacts = json.loads((ROOT / "provenance/artifacts.json").read_text())
+artifacts = json.loads((ROOT / "provenance/artifacts.json").read_text(), object_pairs_hook=_strict_object_pairs_273_0240)
 want = next(f["sha256"] for f in artifacts["files"]
             if f["path"] == "artifacts/node/115/hl-node")
 data = BIN.read_bytes()
@@ -91,7 +100,7 @@ for name, _, _, minimum in EXCERPTS:
     print(f"lines checked in {name}: {checked}")
 
 # 5. Constant blocks.
-records = json.loads((HERE / "records.json").read_text())
+records = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_273_0240)
 by_slot = {}
 for entry in records["constants"]:
     if entry["slot_va"] is not None:
@@ -120,7 +129,7 @@ for line in (HERE / "frames.txt").read_text().splitlines():
 census = subprocess.run(
     [sys.executable, str(HERE / "census.py"), "--sites"],
     capture_output=True, text=True, check=True).stdout
-counts = json.loads(census)
+counts = json.loads(census, object_pairs_hook=_strict_object_pairs_273_0240)
 if counts["refs"]["total"] != 16:
     fail(f"reference census total changed: {counts['refs']['total']}")
 if (counts["build"]["direct_calls"], counts["build"]["tail_jumps"]) != (3, 0):
