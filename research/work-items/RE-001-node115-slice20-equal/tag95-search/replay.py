@@ -6,7 +6,8 @@ import capstone as cs
 node = Path('artifacts/node/115/hl-node')
 data = node.read_bytes()
 digest = hashlib.sha256(data).hexdigest()
-assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 print(digest, sys.version, cs.__version__)
 frames = sp.check_output(['readelf','-wf',node],text=True).splitlines()
 for a,b in [(0x5378220,0x537aa59),(0x4d3bbe0,0x4d3c990),(0x4d3caa0,0x4d3cb24)]:
@@ -21,7 +22,8 @@ for a,b in [(0x53786c0,0x5378767),(0x53787be,0x53787d2),(0x537890a,0x537892c),
     for i in md.disasm(data[a-4096:b-4096],a):
         print(hex(i.address),i.bytes.hex(),i.mnemonic+(' '+i.op_str if i.op_str else ''))
         code[i.address]=i
-    assert i.address+i.size==b
+    if not (i.address+i.size==b):
+        raise AssertionError()
 for pos,n in [(0x91310c+75*4,4),(0x9132d0,24)]:
     print(hex(pos),data[pos:pos+n].hex())
 H=1<<63
@@ -45,7 +47,8 @@ def project(image,query,mutate=0):
             return o.imm&M
         pos=addr(o)
         buf=data if pos>=0x900000 else mem
-        assert pos+o.size<=len(buf)
+        if not (pos+o.size<=len(buf)):
+            raise AssertionError()
         return int.from_bytes(buf[pos:pos+o.size],'little')
     def put(o,value):
         regs[reg(i.reg_name(o.reg))]=value&((1<<(o.size*8))-1)
@@ -57,8 +60,10 @@ def project(image,query,mutate=0):
             return -1,calls
         if pc==0x4e02ca0:
             # Only the empty queue vs empty tree fixture reaches this edge.
-            assert mem[regs['rdi']:regs['rdi']+32]==bytes(32)
-            assert mem[regs['rsi']:regs['rsi']+32]==struct.pack('<4Q',H,0,0,0)
+            if not (mem[regs['rdi']:regs['rdi']+32]==bytes(32)):
+                raise AssertionError()
+            if not (mem[regs['rsi']:regs['rsi']+32]==struct.pack('<4Q',H,0,0,0)):
+                raise AssertionError()
             regs['rax']=0
             pc=0x5378722
             continue
@@ -80,14 +85,17 @@ def project(image,query,mutate=0):
             v=rest[0]
         if op=='call':
             if i.address==0x53787cd:
-                assert read(u)==0x57fa7e0 and regs['rsi']==20008
+                if not (read(u)==0x57fa7e0 and regs['rsi']==20008):
+                    raise AssertionError()
                 return -regs['rdi'],calls
             if i.address==0x4d3cb0a:
-                assert addr(u)==0x64dfb50 and regs['rdx']==20
+                if not (addr(u)==0x64dfb50 and regs['rdx']==20):
+                    raise AssertionError()
                 a,b=[mem[regs[r]:regs[r]+20] for r in ('rdi','rsi')]
                 regs['rax']=((a>b)-(a<b))&M
                 continue
-            assert read(u)==0x4d3bbe0 and regs['rdi']==20008
+            if not (read(u)==0x4d3bbe0 and regs['rdi']==20008):
+                raise AssertionError()
             regs['rsp']-=8
             stack[regs['rsp']]=pc
             pc=read(u)
@@ -190,10 +198,12 @@ for s in (6,7,8,9):
          (-1216,[1216]) if s==7 else (-2,[]))
 lines=sp.check_output([sys.argv[1]],input=b''.join(c[1] for c in cases)).decode().splitlines()
 for j,((s,_,(result,calls),_,_),line) in enumerate(zip(cases,lines,strict=True)):
-    assert line==f'{s} {result} {calls}',(j,line,result,calls)
+    if not (line==f'{s} {result} {calls}'):
+        raise AssertionError((j,line,result,calls))
     print(j,line)
 for site in [0x5378735,0x537873c,0x4d3bc06]:
     changed=sum(project(image,q,site)!=answer for s,_,answer,image,q in cases if s<4)
-    assert changed
+    if not (changed):
+        raise AssertionError()
     print('mutation',hex(site),changed)
 print('cases',len(cases),'static',len(cases)-4,'guard',4,'visited',len(seen))
