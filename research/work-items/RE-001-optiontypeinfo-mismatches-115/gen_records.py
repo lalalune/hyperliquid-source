@@ -332,7 +332,7 @@ def main():
         "open_unknowns": OPEN_UNKNOWNS,
     }
     with open(OUT, "w") as f:
-        json.dump(records, f, indent=2)
+        json.dump(records, f, indent=2, sort_keys=True)
         f.write("\n")
     print(f"wrote records.json: {len(entries)} map entries, "
           f"{len(sites_21b)} +0x21b sites")
