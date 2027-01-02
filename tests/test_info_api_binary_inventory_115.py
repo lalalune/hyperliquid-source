@@ -48,7 +48,7 @@ class InfoApiBinaryInventory115Test(unittest.TestCase):
             digest, rel = line.split(None, 1)
             listed.add(rel)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
-        here = {str(p.relative_to(PKT)) for p in PKT.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+        here = {str(p.relative_to(PKT)) for p in sorted(PKT.rglob("*")) if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual(listed, here - {"MANIFEST.sha256"})
 
     def test_totals_follow_from_the_table(self) -> None:
