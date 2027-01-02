@@ -40,7 +40,7 @@ class ActionDispatchCallsiteGraphTests(unittest.TestCase):
             self.assertEqual(first, second)
             for name in ("call-sites.tsv", "summary.json"):
                 self.assertEqual((root / "first" / name).read_bytes(), (root / "second" / name).read_bytes())
-            self.assertEqual(json.loads((root / "first" / "summary.json").read_text()), first)
+            self.assertEqual(json.loads((root / "first" / "summary.json").read_text(encoding='utf-8')), first)
 
     def test_wrong_target_digest_rejected(self):
         altered = bytearray(self.binary)
