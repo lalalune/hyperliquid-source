@@ -37,7 +37,7 @@ LOCATIONS = {OUTER: [0x642d210], POLL: [0x644ac08]*2, TREE: [0x642fba8, 0x642fc2
 
 def inputs(path):
     objs = {}
-    for p in path.glob("batch.batch*.rcgu.o"):
+    for p in sorted(path.glob("batch.batch*.rcgu.o")):
         obj = ELFFile(io.BytesIO(p.read_bytes()))
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if sym["st_info"]["type"] != "STT_FUNC" or not sym["st_size"]:
@@ -192,7 +192,7 @@ def final_collector(node, path, previous):
               ELFFile(io.BytesIO(model.data)).get_section_by_name(".symtab").iter_symbols()}
     objects = {}
     hits = []
-    for p in path.glob("orders.orders*.rcgu.o"):
+    for p in sorted(path.glob("orders.orders*.rcgu.o")):
         elf = ELFFile(io.BytesIO(p.read_bytes()))
         for sym in elf.get_section_by_name(".symtab").iter_symbols():
             if sym["st_info"]["type"] != "STT_FUNC" or not sym["st_size"]:
