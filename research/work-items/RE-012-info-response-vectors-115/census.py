@@ -46,7 +46,7 @@ def incoming(node, caller, va):
 
 
 def objects(build):
-    path, = (build / "release/deps").glob("info_vectors-*.info_vectors.*.rcgu.o")
+    path, = sorted((build / "release/deps").glob("info_vectors-*.info_vectors.*.rcgu.o"))
     elf = ELFFile(io.BytesIO(path.read_bytes()))
     result = {}
     for s in elf.get_section_by_name(".symtab").iter_symbols():
