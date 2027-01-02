@@ -61,7 +61,8 @@ def build(condition=True, test=False):
         }[sha(base.read_bytes())]
         module = Path(out) / "l1_map.rs"
         subprocess.run(["patch", "-s", "-o", module, base, HERE / "debug.patch"], check=True)
-        assert sha(module.read_bytes()) == patched_sha
+        if not (sha(module.read_bytes()) == patched_sha):
+            raise AssertionError()
         probe = Path(out) / "probe.rs"
         probe.write_bytes((HERE / "probe.rs").read_bytes())
         if test:
@@ -87,12 +88,14 @@ def build(condition=True, test=False):
                 for sym in elf.get_section_by_name(".symtab").iter_symbols():
                     if sym["st_info"]["type"] == "STT_FUNC" and sym["st_size"]:
                         sec = elf.get_section(sym["st_shndx"])
-                        assert sym["st_value"] == 0 and sym["st_size"] == sec["sh_size"]
+                        if not (sym["st_value"] == 0 and sym["st_size"] == sec["sh_size"]):
+                            raise AssertionError()
                         functions[sym.name] = sections[sec.name]
     # Pair symbols by their address-taking relocations in probe source order.
     main, = [k for k in functions if k.startswith("_ZN5probe4main")]
     names = [q[-1] for q in functions[main][1]]
-    assert len(names) == 2 * len(CASES) and len(set(names[::2])) == len(CASES)
+    if not (len(names) == 2 * len(CASES) and len(set(names[::2])) == len(CASES)):
+        raise AssertionError()
     return [(s, functions[s], t, functions[t], sections) for s, t in zip(names[::2], names[1::2])]
 
 
@@ -102,7 +105,8 @@ def destinations(start, body, fields):
 
 def measure():
     node = Path("artifacts/node/115/hl-node").read_bytes()
-    assert sha(node) == SHA
+    if not (sha(node) == SHA):
+        raise AssertionError()
     fdes = {f["start"]: f for f in fde_extents(node)[1] if f["section"] == ".text"}
     with Path("artifacts/node/115/hl-node").open("rb") as f:
         elf = ELFFile(f)
@@ -110,64 +114,91 @@ def measure():
                if r["r_info_type"] == 8}
         for name, delta in [(".text", 4096), (".data.rel.ro", 8192), (".rodata", 0)]:
             sec = elf.get_section_by_name(name)
-            assert sec["sh_addr"] - sec["sh_offset"] == delta
+            if not (sec["sh_addr"] - sec["sh_offset"] == delta):
+                raise AssertionError()
     with (HERE.parent / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         ledger = {int(a, 16): int(b, 16) for a, b, *_, owner in csv.reader(f, delimiter="\t") if not owner}
-    assert node[0x46eadb] == ord("{") and node[0x46e84c] == ord("}")
-    assert node[0x46e84f:0x46e84f+46] == b"attempted to finish a map with a partial entry"
-    assert dyn[0x64e1ec0] == 0x167e3c0 and dyn[0x64df6b8] == 0x1680e80
+    if not (node[0x46eadb] == ord("{") and node[0x46e84c] == ord("}")):
+        raise AssertionError()
+    if not (node[0x46e84f:0x46e84f+46] == b"attempted to finish a map with a partial entry"):
+        raise AssertionError()
+    if not (dyn[0x64e1ec0] == 0x167e3c0 and dyn[0x64df6b8] == 0x1680e80):
+        raise AssertionError()
     path = dyn[0x6407830]
-    assert node[path:path+80] == b"/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs"
-    assert struct.unpack_from("<QII", node, 0x6407838-8192) == (80, 1201, 13)
+    if not (node[path:path+80] == b"/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs"):
+        raise AssertionError()
+    if not (struct.unpack_from("<QII", node, 0x6407838-8192) == (80, 1201, 13)):
+        raise AssertionError()
     layouts = re.findall(r"probe!\(\w+, \w+, (.+)\);", (HERE / "probe.rs").read_text())
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     witnesses = build(test=True)
-    assert witnesses == build()
+    if not (witnesses == build()):
+        raise AssertionError()
     control = build(False)
     records, tables, blob = [], {}, bytearray()
     for case, sample, alt, layout in zip(CASES, witnesses, control, layouts, strict=True):
         a, k, v, tree, site = case
         s, (obj, fields), t, (helper, _), sections = sample
         dep = layout.startswith("&")
-        assert ("$RF$T" in s) == dep and "3fmt" in s
-        assert "btree..map..Iter" in t and "4next" in t and fields[4][3] == t
-        assert "DebugMap5entry" in fields[3][3] and "panic_fmt" in fields[-1][3]
+        if not (("$RF$T" in s) == dep and "3fmt" in s):
+            raise AssertionError()
+        if not ("btree..map..Iter" in t and "4next" in t and fields[4][3] == t):
+            raise AssertionError()
+        if not ("DebugMap5entry" in fields[3][3] and "panic_fmt" in fields[-1][3]):
+            raise AssertionError()
         end = fdes[a]["end"]
-        assert end == ledger[a] == a + len(obj) and fdes[a]["lsda"] is None
-        assert len(alt[1][0]) != len(obj)
+        if not (end == ledger[a] == a + len(obj) and fdes[a]["lsda"] is None):
+            raise AssertionError()
+        if not (len(alt[1][0]) != len(obj)):
+            raise AssertionError()
         target = node[a-4096:end-4096]
         if site in dyn:
-            assert dyn[site] == a
+            if not (dyn[site] == a):
+                raise AssertionError()
             xref = "R_X86_64_RELATIVE"
         else:
             ins = next(cs.disasm(node[site-4096:site-4096+8], site))
-            assert ins.mnemonic in ("call", "lea")
-            assert site + ins.size + struct.unpack("<i", ins.bytes[-4:])[0] == a
+            if not (ins.mnemonic in ("call", "lea")):
+                raise AssertionError()
+            if not (site + ins.size + struct.unpack("<i", ins.bytes[-4:])[0] == a):
+                raise AssertionError()
             xref = ins.mnemonic + " " + ins.op_str
-        assert [q[1] for q in fields] == [2, 2, 2, 9, 4, 2, 2, 2, 9]
-        assert all(q[2] == -4 for q in fields)
+        if not ([q[1] for q in fields] == [2, 2, 2, 9, 4, 2, 2, 2, 9]):
+            raise AssertionError()
+        if not (all(q[2] == -4 for q in fields)):
+            raise AssertionError()
         rels = [dict(offset=p, kind=kind, width=4, addend=d) for p, kind, d, _ in fields]
         cmp = byte_progress.compare(obj, target, rels)
-        assert cmp["relocation_qualified"]
+        if not (cmp["relocation_qualified"]):
+            raise AssertionError()
         expected = [0x46eadb, k, v, 0x64e1ec0, tree, 0x46e84c, 0x46e84f, 0x6407830, 0x64df6b8]
-        assert destinations(a, target, fields) == expected
+        if not (destinations(a, target, fields) == expected):
+            raise AssertionError()
         methods = []
         for q, table in zip(fields[1:3], [k, v]):
             data, pointers = sections[q[3]]
-            assert len(data) == 32 and data[:24] == node[table-8192:table-8192+24] == struct.pack("<QQQ", 0, 8, 8)
-            assert len(pointers) == 1 and pointers[0][:3] == (24, 1, 0)
-            assert "3fmt" in pointers[0][-1] and dyn[table+24] in fdes
-            assert tables.setdefault(q[3], table) == table
+            if not (len(data) == 32 and data[:24] == node[table-8192:table-8192+24] == struct.pack("<QQQ", 0, 8, 8)):
+                raise AssertionError()
+            if not (len(pointers) == 1 and pointers[0][:3] == (24, 1, 0)):
+                raise AssertionError()
+            if not ("3fmt" in pointers[0][-1] and dyn[table+24] in fdes):
+                raise AssertionError()
+            if not (tables.setdefault(q[3], table) == table):
+                raise AssertionError()
             methods.append(hex(dyn[table+24]))
         # Operand-only damage must fail the separate binding check.
         corrupt = bytearray(target)
         corrupt[fields[1][0]] ^= 1
-        assert byte_progress.compare(obj, corrupt, rels)["relocation_qualified"]
-        assert destinations(a, corrupt, fields) != expected
+        if not (byte_progress.compare(obj, corrupt, rels)["relocation_qualified"]):
+            raise AssertionError()
+        if not (destinations(a, corrupt, fields) != expected):
+            raise AssertionError()
         corrupt = bytearray(target)
         corrupt[0] ^= 1
-        assert not byte_progress.compare(obj, corrupt, rels)["relocation_qualified"]
-        assert fdes[tree]["end"] - tree == len(helper) + 32
+        if not (not byte_progress.compare(obj, corrupt, rels)["relocation_qualified"]):
+            raise AssertionError()
+        if not (fdes[tree]["end"] - tree == len(helper) + 32):
+            raise AssertionError()
         records.append(dict(start=a, end=end, fde=hex(fdes[a]["fde"]), layout=layout,
                             incoming=[hex(site), xref], symbol=s, source_offset=len(blob),
                             source_body_sha256=sha(obj), target_body_sha256=sha(target),
@@ -176,7 +207,8 @@ def measure():
                             helper_bytes=len(helper), target_helper_bytes=fdes[tree]["end"]-tree,
                             default_threshold_bytes=len(alt[1][0])))
         blob.extend(obj)
-    assert len(tables) == len(set(tables.values())) == 21
+    if not (len(tables) == len(set(tables.values())) == 21):
+        raise AssertionError()
     return bytes(blob), dict(target_sha256=SHA, bodies_sha256=sha(blob),
                              summary=byte_progress.summarize([r["comparison"] for r in records]),
                              records=records)
@@ -200,11 +232,13 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 if __name__ == "__main__":
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     blob, doc = measure()
     print(doc["summary"])
     for name, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=1)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(data)
         else:
-            assert data == (HERE / name).read_bytes(), name
+            if not (data == (HERE / name).read_bytes()):
+                raise AssertionError(name)
