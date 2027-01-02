@@ -146,6 +146,7 @@ def selected(arms):
     for arm in arms:
         if arm['kind'] == 'static':
             rendered = arm['text']
+            require(isinstance(rendered,str),'static arm text is not str')
         elif arm['kind'] == 'format':
             rendered = ''.join(arm['literals'])
         else:
