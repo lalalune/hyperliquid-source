@@ -9,7 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 P = ROOT / "research/work-items/RE-001-i3906-foundation-lazy-tables"
 PROBE = runpy.run_path(str(P / "replay.py"))
-DOC = json.loads((P / "records.json").read_text())
+DOC = json.loads((P / "records.json").read_text(encoding='utf-8'))
 ROWS = {key: value["compiled"] for key, value in DOC["tables"].items()}
 
 
@@ -57,13 +57,13 @@ class LazyTables(unittest.TestCase):
 
     def test_shard_and_relocation_destinations(self):
         shard = ROOT / "research/data-windows/foundation-lazy-tables.json"
-        windows = json.loads(shard.read_text())["data_windows"]
+        windows = json.loads(shard.read_text(encoding='utf-8'))["data_windows"]
         self.assertEqual(len(windows), 4)
         self.assertEqual(sum(w["size"] for w in windows), 208)
         targets = {}
         for item in windows:
             ref = item["relocations"]
-            obj = json.loads((ROOT / ref["path"]).read_text())
+            obj = json.loads((ROOT / ref["path"]).read_text(encoding='utf-8'))
             for key in ref["pointer"]:
                 obj = obj[key]
             self.assertEqual(len(obj), 1)
