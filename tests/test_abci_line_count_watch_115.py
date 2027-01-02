@@ -25,7 +25,7 @@ class AbciLineCountWatch115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.target = Target()
-        cls.data = json.loads((PACKET / "compiled.json").read_text())
+        cls.data = json.loads((PACKET / "compiled.json").read_text(encoding='utf-8'))
         cls.blob = (PACKET / "bodies.bin").read_bytes()
         cls.windows = byte_progress.load_registry(REPO)["windows"]
         cls.records = {r["start"]: r for r in cls.data["records"]}
@@ -69,7 +69,7 @@ class AbciLineCountWatch115(unittest.TestCase):
             self.assertEqual((link["location"], link["constant_equal"]), ("base/src/u.rs:%d:%d" % (line, column), False))
 
     def test_chain_from_the_spawn_to_the_check(self):
-        spawned = json.loads((REPO / "research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json").read_text())
+        spawned = json.loads((REPO / "research/work-items/RE-009-node115-abci-state-decode-thread/compiled.json").read_text(encoding='utf-8'))
         before = {r["start"]: r for r in spawned["records"]}
         self.assertEqual(before[0x2D47710]["direct_callers"], ["0x2aeaef0", "0x2cb6500"])
         self.assertIn(["0x2df41c0", "0x2dd5f80"], [f.get("vtable") for f in before[0x2D47710]["links"]])
