@@ -49,6 +49,8 @@ def units(folder):
         obj = Build(path.read_bytes())
         for name, section, _ in obj.symbols:
             if section and name in obj.functions:
+                if name in result:
+                    raise ValueError('duplicate unit symbol: ' + name)
                 result[name] = obj, section
     return result
 
