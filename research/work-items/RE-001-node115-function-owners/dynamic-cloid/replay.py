@@ -15,7 +15,8 @@ prior = Path(__file__).resolve().parents[1] / "cloid-field-keys"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     evidence = runpy.run_path(str(prior / "replay.py"))
-assert log.getvalue() == (prior / "edges.log").read_text()
+if not (log.getvalue() == (prior / "edges.log").read_text()):
+    raise AssertionError()
 image, frames, windows, sha = (evidence[k] for k in ("image", "frames", "windows", "sha"))
 print("node115", sha(image), "caller/formatter replay OK", sha(log.getvalue().encode()))
 start = 0x260e230
@@ -31,7 +32,8 @@ def compiled(directory):
     (obj, sym), = [(o, s) for o in objects for s in o.get_section_by_name(".symtab").iter_symbols()
                    if "7dynamic17" in s.name and s["st_info"]["type"] == "STT_FUNC" and s["st_size"]]
     section = obj.get_section(sym["st_shndx"])
-    assert sym["st_value"] == 0 and sym["st_size"] == section.data_size == len(target)
+    if not (sym["st_value"] == 0 and sym["st_size"] == section.data_size == len(target)):
+        raise AssertionError()
     return obj, section
 
 
@@ -41,7 +43,8 @@ print("object", sha(raw), raw.hex())
 refs = obj.get_section_by_name(".rela" + section.name)
 symbols = obj.get_section(refs["sh_link"])
 slot, kind, formatter = struct.unpack("<QQq", evidence["record"])
-assert (slot, kind, formatter) == (0x64e4d08, 8, 0x2eabb50)
+if not ((slot, kind, formatter) == (0x64e4d08, 8, 0x2eabb50)):
+    raise AssertionError()
 print("R_X86_64_RELATIVE", evidence["record"].hex())
 write = (4, "9write_str", 0x25e8750)
 plan = [(46, *write), (105, 9, "10to_hex_raw", slot), (116, *write),
@@ -49,19 +52,26 @@ plan = [(46, *write), (105, 9, "10to_hex_raw", slot), (116, *write),
 mask = set()
 placed = bytearray(raw)
 for r, (off, k, token, dest) in zip(refs.iter_relocations(), plan, strict=True):
-    assert (r["r_offset"], r["r_info_type"], r["r_addend"]) == (off, k, -4)
-    assert raw[off:off+4] == bytes(4)
-    assert token in symbols.get_symbol(r["r_info_sym"]).name
+    if not ((r["r_offset"], r["r_info_type"], r["r_addend"]) == (off, k, -4)):
+        raise AssertionError()
+    if not (raw[off:off+4] == bytes(4)):
+        raise AssertionError()
+    if not (token in symbols.get_symbol(r["r_info_sym"]).name):
+        raise AssertionError()
     w = windows[formatter if k == 9 else dest]
-    assert token in w["label"]
+    if not (token in w["label"]):
+        raise AssertionError()
     stop = start + off + 4
     call, = [i for i in ins if i.mnemonic == "call" and i.address + i.size == stop]
-    assert call.size == (6 if k == 9 else 5)
+    if not (call.size == (6 if k == 9 else 5)):
+        raise AssertionError()
     struct.pack_into("<i", placed, off, dest-stop)
     print(hex(call.address), call.bytes.hex(), off, k, token, hex(dest), w["id"])
     mask.update(range(off, off+4))
-assert placed == target
-assert {n for n, (x, y) in enumerate(zip(raw, target)) if x != y} == mask
+if not (placed == target):
+    raise AssertionError()
+if not ({n for n, (x, y) in enumerate(zip(raw, target)) if x != y} == mask):
+    raise AssertionError()
 hits = []
 sizes = 0
 for s, frame in frames.items():
@@ -70,17 +80,21 @@ for s, frame in frames.items():
         if all(i in mask or image[s-4096+i] == x for i, x in enumerate(raw)):
             hits.append(s)
 print("same length", sizes, "fixed-byte matches", list(map(hex, hits)))
-assert hits == [start]
+if not (hits == [start]):
+    raise AssertionError()
 for n in range(len(raw)):
     bad = bytearray(target)
     bad[n] ^= 1
-    assert bad != placed
+    if not (bad != placed):
+        raise AssertionError()
     if n in mask:
         off, _, _, dest = next(row for row in plan if row[0] <= n < row[0]+4)
-        assert start + off + 4 + struct.unpack_from("<i", bad, off)[0] != dest
+        if not (start + off + 4 + struct.unpack_from("<i", bad, off)[0] != dest):
+            raise AssertionError()
 print("raw", len(raw)-len(mask), "placed", len(raw), "rejected fixed/operand", len(raw)-len(mask), len(mask))
 
 short = compiled(sys.argv[2])[1].data()
 diffs = [(i, x, y) for i, (x, y) in enumerate(zip(raw, short, strict=True)) if x != y]
 print("15-byte control", sha(short), diffs)
-assert diffs == [(93, 16, 15)]
+if not (diffs == [(93, 16, 15)]):
+    raise AssertionError()
