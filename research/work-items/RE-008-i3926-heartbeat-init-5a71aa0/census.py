@@ -19,7 +19,7 @@ EDGES = [(30, 9, 0x64e0990, 0x1629690),
 
 
 def extract(path):
-    (result,) = [(f, b, r) for f in path.glob('row.row*.rcgu.o')
+    (result,) = [(f, b, r) for f in sorted(path.glob('row.row*.rcgu.o'))
                  for name, b, r in base['read_object'](f)[0] if name == 'populate']
     return result
 
