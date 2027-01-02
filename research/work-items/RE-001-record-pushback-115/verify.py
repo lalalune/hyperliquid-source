@@ -146,6 +146,8 @@ def check_manifest():
             continue
         digest, name = line.split(None, 1)
         name = name.lstrip("*").strip()
+        if name in seen:
+            fail("duplicate manifest row: %s" % name)
         seen.add(name)
         got = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
         if got != digest:
