@@ -154,16 +154,22 @@ def el(first, second):
 
 
 elems, flag, result = mod.check(H([el(1, 0x8000), el(2, 7)], flag=1))
-assert elems == [el(2, 7), el(1, 0x8000)] and flag == 0 and result, \
-    "flag-set reverse + threshold"
+if not (elems == [el(2, 7), el(1, 0x8000)] and flag == 0 and result):
+    raise AssertionError("flag-set reverse + threshold")
 elems, flag, result = mod.check(H([el(1, 100)], flag=0))
-assert elems == [el(1, 100)] and flag == 0 and not result, \
-    "small sum under threshold"
+if not (elems == [el(1, 100)] and flag == 0 and not result):
+    raise AssertionError("small sum under threshold")
 _, flag, result = mod.check(H(None, flag=1), global_pair=[])
-assert flag == 1 and not result, "null pair ignores flag, empty global"
-assert mod.evaluate_range([el(0, 0x7FFF)]) is False
-assert mod.evaluate_range([el(0, 0x8000)]) is True
-assert mod.evaluate_range([el(0, 1)] * 19) is False
-assert mod.consumer_branch(True) == "allocate"
-assert mod.consumer_branch(False) == "walk"
+if not (flag == 1 and not result):
+    raise AssertionError("null pair ignores flag, empty global")
+if not (mod.evaluate_range([el(0, 0x7FFF)]) is False):
+    raise AssertionError()
+if not (mod.evaluate_range([el(0, 0x8000)]) is True):
+    raise AssertionError()
+if not (mod.evaluate_range([el(0, 1)] * 19) is False):
+    raise AssertionError()
+if not (mod.consumer_branch(True) == "allocate"):
+    raise AssertionError()
+if not (mod.consumer_branch(False) == "walk"):
+    raise AssertionError()
 print("ALL CHECKS PASSED")
