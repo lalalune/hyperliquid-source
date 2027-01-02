@@ -17,10 +17,10 @@ class LogDataWriters(unittest.TestCase):
         spec.loader.exec_module(cls.run_module)
         cls.census = cls.run_module.census
         cls.doc = cls.census.verify()      # bytes, extents, digests and one flipped byte per window
-        cls.plan = json.loads((PACKET / 'plan.json').read_text())
+        cls.plan = json.loads((PACKET / 'plan.json').read_text(encoding='utf-8'))
 
     def test_manifest(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
@@ -40,13 +40,13 @@ class LogDataWriters(unittest.TestCase):
             self.assertNotRegex(s, self.plan['stand_ins'])
 
     def test_harness_uses_alloy_log(self):
-        src = (PACKET / 'harness/l/src/evm.rs').read_text()
+        src = (PACKET / 'harness/l/src/evm.rs').read_text(encoding='utf-8')
         self.assertIn('pub use alloy_primitives::Log;', src)
         self.assertNotIn('pub struct Log ', src)
 
     def test_registered_rows_equal_the_packet(self):
         rows = dict((w['start'], w) for w in self.census.byte_progress.load_registry(ROOT)['windows'])
-        gone = set(int(x['start'], 16) for x in json.loads((PACKET / 'withdrawn.json').read_text()))
+        gone = set(int(x['start'], 16) for x in json.loads((PACKET / 'withdrawn.json').read_text(encoding='utf-8')))
         for w in self.doc['windows']:
             if w['start'] in gone:
                 self.assertFalse(rows[w['start']]['id'].startswith(self.plan['prefix']))
