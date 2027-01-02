@@ -38,7 +38,8 @@ def compile_probe(out):
 
 def run(out):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     print("Linux AMD64 node #115", prior.SHA)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
@@ -50,17 +51,22 @@ def run(out):
         return image[pos:pos+n]
 
     fde = fdes[TARGET]
-    assert fde["end"] == TARGET+SIZE and fde["section"] == ".text" and not fde["lsda"]
-    assert read(SLOT-24, 24) == struct.pack("<QQQ", 0, 8, 8) and links[SLOT] == TARGET
-    assert read(KIND+8, 8) == struct.pack("<Q", 4) and links[KIND] == PERP and read(PERP, 4) == b"Perp"
-    assert links[WRITE] == 0x1680500
+    if not (fde["end"] == TARGET+SIZE and fde["section"] == ".text" and not fde["lsda"]):
+        raise AssertionError()
+    if not (read(SLOT-24, 24) == struct.pack("<QQQ", 0, 8, 8) and links[SLOT] == TARGET):
+        raise AssertionError()
+    if not (read(KIND+8, 8) == struct.pack("<Q", 4) and links[KIND] == PERP and read(PERP, 4) == b"Perp"):
+        raise AssertionError()
+    if not (links[WRITE] == 0x1680500):
+        raise AssertionError()
     print("vtable slot", hex(SLOT), "KIND record", hex(KIND), "-> Perp", hex(PERP))
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         obj, sym = compile_probe(Path(tmp))
         sec = obj.get_section(sym["st_shndx"])
         raw = sec.data()
-        assert len(raw) == sym["st_size"] == SIZE and not obj.get_section_by_name(".gcc_except_table." + sym.name)
+        if not (len(raw) == sym["st_size"] == SIZE and not obj.get_section_by_name(".gcc_except_table." + sym.name)):
+            raise AssertionError()
         rela = obj.get_section_by_name(".rela" + sec.name)
         syms = obj.get_section(rela["sh_link"])
         fields = []
@@ -69,23 +75,30 @@ def run(out):
             name = s.name or obj.get_section(s["st_shndx"]).name
             off, kind = r["r_offset"], r["r_info_type"]
             dest, data = BIND[off]
-            assert raw[off:off+4] == bytes(4)
+            if not (raw[off:off+4] == bytes(4)):
+                raise AssertionError()
             field = dict(offset=off, width=4, kind=kind, addend=r["r_addend"], symbol=name, destination=dest)
             if data is not None:
-                assert kind == 2 and read(dest, len(data)) == data
+                if not (kind == 2 and read(dest, len(data)) == data):
+                    raise AssertionError()
                 local = obj.get_section(s["st_shndx"]).data()
                 i = s["st_value"] + r["r_addend"] + 4
-                assert local[i:i+len(data)] == data, name
+                if not (local[i:i+len(data)] == data):
+                    raise AssertionError(name)
             elif dest in (WRITE, I64):
-                assert kind == 9 and ("fmt5write" in name if dest == WRITE else "impx" in name)
+                if not (kind == 9 and ("fmt5write" in name if dest == WRITE else "impx" in name)):
+                    raise AssertionError()
                 field["relative_addend"] = links[dest]
             elif dest == KIND:
-                assert kind == 2 and "KIND" in name
+                if not (kind == 2 and "KIND" in name):
+                    raise AssertionError()
                 field["relative_addend"] = links[dest]
             else:
-                assert kind == 2 and "Display" in name
+                if not (kind == 2 and "Display" in name):
+                    raise AssertionError()
             fields.append(field)
-        assert sorted(f["offset"] for f in fields) == sorted(BIND)
+        if not (sorted(f["offset"] for f in fields) == sorted(BIND)):
+            raise AssertionError()
     native = read(TARGET, SIZE)
     metrics = check(TARGET, raw, fields, b"", native, b"")
     for pos in range(SIZE+1):
@@ -97,7 +110,8 @@ def run(out):
         try:
             check(TARGET, raw, fields, b"", bad, b"")
         except AssertionError as e:
-            assert str(e) in ("extent", "instruction", "destination")
+            if not (str(e) in ("extent", "instruction", "destination")):
+                raise AssertionError()
         else:
             raise AssertionError("accepted mutation")
     print(hex(TARGET), hex(TARGET+SIZE), sha(raw), metrics, "rejected", SIZE+1)
@@ -108,14 +122,16 @@ def run(out):
 
 def main():
     mode, out = sys.argv[1:]
-    assert mode in ("--record", "--register", "--check")
+    if not (mode in ("--record", "--register", "--check")):
+        raise AssertionError()
     raw, doc = run(Path(out))
     record = (json.dumps(doc, indent=2)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
         return
-    assert BIN.read_bytes() == raw and DOC.read_bytes() == record
+    if not (BIN.read_bytes() == raw and DOC.read_bytes() == record):
+        raise AssertionError()
     pins = {str(DOC): sha(record), str(BIN): sha(raw)}
     reg = load()
     row = doc["records"][0]
@@ -129,11 +145,13 @@ def main():
              boundary_basis="Complete node 115 FDE, (0,8,8) vtable slot, equal-size compiler symbol",
              relocations=dict(path=str(DOC), pointer=["records", 0, "relocations"]))
     hits = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] < end and a < v["end"]]
-    assert hits == [w] or (mode == "--register" and not hits)
+    if not (hits == [w] or (mode == "--register" and not hits)):
+        raise AssertionError()
     if mode == "--register":
         upsert_windows([w], shard="research/byte-windows/fp-assets.json", evidence=pins)
     else:
-        assert pins.items() <= reg["evidence_sha256"].items()
+        if not (pins.items() <= reg["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
