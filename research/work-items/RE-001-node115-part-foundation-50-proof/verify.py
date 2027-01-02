@@ -93,7 +93,7 @@ def compare(path, name, reference):
     with path.open("rb") as stream:
         elf = ELFFile(stream)
         sym, = [s for s in elf.get_section_by_name(".symtab").iter_symbols()
-                if name in s.name and s["st_info"]["type"] == "STT_FUNC"]
+                if s.name == name and s["st_info"]["type"] == "STT_FUNC"]
         section = elf.get_section(sym["st_shndx"])
         assert not any(s["sh_type"] in ("SHT_RELA", "SHT_REL") and
                        s["sh_info"] == sym["st_shndx"] for s in elf.iter_sections())
