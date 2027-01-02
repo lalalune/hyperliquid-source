@@ -150,7 +150,7 @@ def linked(folder):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("workspace", type=Path)
     parser.add_argument("--export", type=Path)
     args = parser.parse_args()
