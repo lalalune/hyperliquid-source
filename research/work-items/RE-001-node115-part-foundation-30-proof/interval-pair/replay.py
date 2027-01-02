@@ -21,7 +21,8 @@ def probe(path, cases):
         sp.run(rust + ["--extern", f"remainder={lib}", path, "-o", exe], check=True)
         out = sp.check_output([exe], text=True, input="\n".join(cases)).splitlines()
         for key, actual in zip(cases, out, strict=True):
-            assert cases[key] == actual, (key, cases[key], actual)
+            if not (cases[key] == actual):
+                raise AssertionError((key, cases[key], actual))
         print("Rust matches", len(out), "inputs")
 
 
@@ -29,11 +30,14 @@ def body(elf, offset, start, size):
     addr = 0xca6ed8 + offset
     raw = v.read(elf, ".eh_frame", addr, 16)
     length, back, delta, extent = v.struct.unpack("<IIiI", raw)
-    assert length >= 12 and back == offset + 4
-    assert (addr + 8 + delta, extent) == (start, size)
+    if not (length >= 12 and back == offset + 4):
+        raise AssertionError()
+    if not ((addr + 8 + delta, extent) == (start, size)):
+        raise AssertionError()
     data = v.read(elf, ".text", start, size)
     seq = list(v.MD.disasm(data, start))
-    assert sum(i.size for i in seq) == size
+    if not (sum(i.size for i in seq) == size):
+        raise AssertionError()
     print("fde", hex(addr), raw.hex(), hex(start), size, hashlib.sha256(data).hexdigest())
     return {i.address: i for i in seq}
 
@@ -41,10 +45,12 @@ def body(elf, offset, start, size):
 def load():
     print("RE-001 #3906 #115", v.SHA, v.cs.__version__, v.elftools.__version__)
     with v.TARGET.open("rb") as stream:
-        assert hashlib.sha256(stream.read()).hexdigest() == v.SHA
+        if not (hashlib.sha256(stream.read()).hexdigest() == v.SHA):
+            raise AssertionError()
         elf = v.ELFFile(stream)
-        assert v.read(elf, ".eh_frame", 0xca6ed8, 24).hex() == (
-            "1400000000000000017a5200017810011b0c070890010000")
+        if not (v.read(elf, ".eh_frame", 0xca6ed8, 24).hex() == (
+            "1400000000000000017a5200017810011b0c070890010000")):
+            raise AssertionError()
         caller = body(elf, 0x3879c0, v.ENTRY, 4063)
         helper = body(elf, 0x39129c, 0x63c0450, 79)
         return caller, helper
@@ -70,22 +76,26 @@ def project(ins, a, flag, b):
             regs[args[0]] += i.operands[1].imm
         elif op in ("lea", "movzx", "call"):
             m = i.operands[-1].mem
-            assert not m.index
+            if not (not m.index):
+                raise AssertionError()
             addr = regs[i.reg_name(m.base)] + m.disp
             if op == "lea":
                 regs[args[0]] = addr
             elif op == "movzx":
-                assert args[0] == "eax" and i.operands[1].size == 1
+                if not (args[0] == "eax" and i.operands[1].size == 1):
+                    raise AssertionError()
                 regs["rax"] = mem[addr]
                 trace.append("read")
             else:
                 arg, result = calls[addr]
-                assert regs["rsi"] == arg and regs["rdi"] == 12
+                if not (regs["rsi"] == arg and regs["rdi"] == 12):
+                    raise AssertionError()
                 trace.append(addr)
                 regs["rax"] = result
                 del regs["rdi"], regs["rsi"]
         elif op == "test":
-            assert args[0] == args[1] and args[0] in ("al", "rax")
+            if not (args[0] == args[1] and args[0] in ("al", "rax")):
+                raise AssertionError()
             zero = (regs["rax"] & ((1 << (8*i.operands[0].size))-1)) == 0
         elif op in ("je", "jne"):
             if zero == (op == "je"):
@@ -96,7 +106,8 @@ def project(ins, a, flag, b):
             if above == (op == "cmova"):
                 regs[args[0]] = regs[args[1]]
         elif op == "ret":
-            assert trace == [1072, "read", 1000+0xf3e0][:len(trace)] and trace
+            if not (trace == [1072, "read", 1000+0xf3e0][:len(trace)] and trace):
+                raise AssertionError()
             return f"{regs['rax']} {int(len(trace)>1)} {int(len(trace)>2)}"
         else:
             raise ValueError(op)
@@ -107,7 +118,8 @@ def main():
     caller, ins = load()
     sites = [i for i in caller.values() if i.mnemonic == "call"
              and i.operands[0].type == v.cs.CS_OP_IMM and v.dest(i) == min(ins)]
-    assert [i.address for i in sites] == [0x6368023, 0x63682b9, 0x636866b, 0x6368a0a]
+    if not ([i.address for i in sites] == [0x6368023, 0x63682b9, 0x636866b, 0x6368a0a]):
+        raise AssertionError()
     for i in sites + list(ins.values()):
         v.show(i)
     values = [0, 1, 256, 99999999, 100000000, 100000001, 1 << 63, v.MASK]
@@ -120,7 +132,8 @@ def main():
         changed = next(v.MD.disasm(bytes(raw), pc))
         bad = ins.copy()
         bad[pc] = changed
-        assert any(project(bad, *x) != cases["%d %d %d" % x] for x in inputs)
+        if not (any(project(bad, *x) != cases["%d %d %d" % x] for x in inputs)):
+            raise AssertionError()
         print("rejected", hex(pc), changed.mnemonic)
 
 
