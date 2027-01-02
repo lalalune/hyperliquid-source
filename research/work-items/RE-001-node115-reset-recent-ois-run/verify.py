@@ -145,8 +145,11 @@ def build(target):
 
 def measure(image, stored, data):
     total, seen = dict(functions=0, bytes=0, raw_equal=0, relocations=0, constants=0), {}
+    seen_starts = set()
     for record in stored:
         start, size = record['start'], record['end'] - record['start']
+        require(start not in seen_starts, f'{start:#x} duplicated')
+        seen_starts.add(start)
         require(image.ends.get(start) == record['end'], f'{start:#x} is not a whole function')
         body, target = data[record['source_offset']:][:size], image.body(start)
         require(digest(body) == record['source_body_sha256'], 'source body')
