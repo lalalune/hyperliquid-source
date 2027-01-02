@@ -292,6 +292,8 @@ def bindings(case):
 
 
 def bound(case, symbol):
+    if not symbol:
+        raise ValueError("bound requires a non-empty symbol")
     """(node addresses a symbol may have, the pattern if it is bound to several local copies).
     A function that each codegen unit keeps for itself has several bodies whose names differ only in the `.llvm.N` suffix, in the build and in the node.
     Such a pattern lists the node's copies: every copy of the build must be one of them, and no two copies the same one."""
