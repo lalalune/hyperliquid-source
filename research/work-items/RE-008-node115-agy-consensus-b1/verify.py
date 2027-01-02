@@ -222,7 +222,7 @@ def build_all(source_mutate=False):
             ],
             cwd=d1, check=True, capture_output=True, text=True,
         )
-        out["next_block"] = find_symbol((d1 / "out").glob("node.*.rcgu.o"), "validate_next_4fae100")
+        out["next_block"] = find_symbol(sorted((d1 / "out").glob("node.*.rcgu.o")), "validate_next_4fae100")
 
         if source_mutate:
             return out
@@ -249,7 +249,7 @@ def build_all(source_mutate=False):
             ],
             cwd=d2, check=True, capture_output=True, text=True,
         )
-        out["summary_str"] = find_symbol((d2 / "out").glob("main.*.rcgu.o"), "fn_57e8870")
+        out["summary_str"] = find_symbol(sorted((d2 / "out").glob("main.*.rcgu.o")), "fn_57e8870")
 
         # 3. rpc_cap (0x4fbb4c0) — offline vendored parking_lot-0.12.3
         d3 = tmp / "rpc_cap"
@@ -263,8 +263,8 @@ def build_all(source_mutate=False):
             ["cargo", "+1.95.0", "build", "--lib", "--release", "--offline", "--locked"],
             cwd=d3, env=env, check=True, capture_output=True, text=True,
         )
-        lib_probe, = (d3 / "target/release/deps").glob("librpc_probe-*.rlib")
-        lib_pl, = (d3 / "target/release/deps").glob("libparking_lot-*.rlib")
+        lib_probe, = sorted((d3 / "target/release/deps").glob("librpc_probe-*.rlib"))
+        lib_pl, = sorted((d3 / "target/release/deps").glob("libparking_lot-*.rlib"))
         subprocess.run(
             [
                 "rustc", "+1.95.0", "--crate-name", "rpc_probe", "--edition=2021", "root.rs",
@@ -277,7 +277,7 @@ def build_all(source_mutate=False):
             ],
             cwd=d3, env=env, check=True, capture_output=True, text=True,
         )
-        out["rpc_cap"] = find_symbol((d3 / "obj").glob("rpc_probe.*.rcgu.o"), "store_4fbb4c0")
+        out["rpc_cap"] = find_symbol(sorted((d3 / "obj").glob("rpc_probe.*.rcgu.o")), "store_4fbb4c0")
 
     return out
 
