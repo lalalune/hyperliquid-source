@@ -18,10 +18,10 @@ class UnwindSweepVoteHelpA(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tool = runpy.run_path(str(PACKET / "verify.py"))
-        cls.compiled, cls.given = json.loads((PACKET / "compiled.json").read_text()), cls.tool["load"]()
+        cls.compiled, cls.given = json.loads((PACKET / "compiled.json").read_text(encoding='utf-8')), cls.tool["load"]()
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
