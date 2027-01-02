@@ -27,10 +27,12 @@ EDGES = [('write_map_len', 0x3d4f6d0), ('write_array_len', 0x3d50270),
 
 def check(root):
     data = Path('artifacts/node/115/hl-node').read_bytes()
-    assert digest(data) == SHA
+    if not (digest(data) == SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(data))
     text = elf.get_section_by_name('.text')
-    assert text['sh_addr']-text['sh_offset'] == 4096
+    if not (text['sh_addr']-text['sh_offset'] == 4096):
+        raise AssertionError()
     frames = {r['start']: r for r in lib['eh_frame_records'](data)[1]}
     ledger = BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
     md = Cs(CS_ARCH_X86, CS_MODE_64)
@@ -41,17 +43,22 @@ def check(root):
 
     def decode(a):
         ops = list(md.disasm(code(a), a))
-        assert sum(i.size for i in ops) == len(code(a))
+        if not (sum(i.size for i in ops) == len(code(a))):
+            raise AssertionError()
         return {i.address: i for i in ops}
 
     def edge(op, name, dest):
-        assert op.mnemonic == name and op.size == 5 and op.op_str == hex(dest)
+        if not (op.mnemonic == name and op.size == 5 and op.op_str == hex(dest)):
+            raise AssertionError()
         return dict(site=op.address, destination=dest, raw=op.bytes.hex())
 
     def key(op, addr, name):
-        assert op.mnemonic == 'lea' and op.address+op.size+op.disp == addr
-        assert list(elf.address_offsets(addr, len(name))) == [addr]
-        assert data[addr:addr+len(name)] == name.encode()
+        if not (op.mnemonic == 'lea' and op.address+op.size+op.disp == addr):
+            raise AssertionError()
+        if not (list(elf.address_offsets(addr, len(name))) == [addr]):
+            raise AssertionError()
+        if not (data[addr:addr+len(name)] == name.encode()):
+            raise AssertionError()
         return dict(site=op.address, address=addr, name=name, raw=op.bytes.hex())
 
     source = list(functions(root/'stock'))
@@ -60,7 +67,8 @@ def check(root):
     good = lib['qualified']
     va = VA
     row, = [line.split('\t') for line in ledger.read_text().splitlines() if line.startswith(hex(va)+'\t')]
-    assert not row[-1] and int(row[1], 16) == frames[va]['end'] == va+len(body)
+    if not (not row[-1] and int(row[1], 16) == frames[va]['end'] == va+len(body)):
+        raise AssertionError()
     target = code(va)
     state, proposals = decode(0x3d30d90), decode(0x3d30a90)
     chain = [key(state[0x3d30db7], 0x7ba37f, 'c_staking'),
@@ -72,8 +80,10 @@ def check(root):
     category = decode(0x3d32490)
     table = 0x7b96e4
     load = category[0x3d324cd]
-    assert load.mnemonic == 'lea' and load.address+load.size+load.disp == table
-    assert list(elf.address_offsets(table, 16)) == [table]
+    if not (load.mnemonic == 'lea' and load.address+load.size+load.disp == table):
+        raise AssertionError()
+    if not (list(elf.address_offsets(table, 16)) == [table]):
+        raise AssertionError()
     branches = []
     entries = [(0x7ba2b7, 'accelerated'), (0x7ba2c2, 'constitutional'),
                (0x7ba2d0, 'ecosystem'), (0x7ba2d9, 'electoral')]
@@ -83,15 +93,19 @@ def check(root):
     for ref, (name, dest) in zip(refs, EDGES, strict=True):
         pos = va+ref['offset']
         sym = ref['symbol']
-        assert ref['addend'] == -4
+        if not (ref['addend'] == -4):
+            raise AssertionError()
         ref['expected'] = dest
         if name in ('title', 'description', 'end', 'Time', 'votes', 'proposer'):
-            assert ref['type'] == 2
+            if not (ref['type'] == 2):
+                raise AssertionError()
             key(ops[pos-3], dest, name)
-            assert util['literal'](pair[0], sym) == name.encode()
+            if not (util['literal'](pair[0], sym) == name.encode()):
+                raise AssertionError()
             continue
         field = name in ('quorum', 'category')
-        assert ref['type'] == 4 and ('serialize_field' if field else name) in sym
+        if not (ref['type'] == 4 and ('serialize_field' if field else name) in sym):
+            raise AssertionError()
         edge(ops[pos-1], 'call', dest)
         helper, = [x for x in source if x[1].name == sym.removeprefix('.text.')]
         src = helper[0].get_section(helper[1]['st_shndx']).data()
@@ -107,15 +121,21 @@ def check(root):
             if helper[0].get_section_by_name('.rela'+section.name):
                 _, rels = shared['extract'](*helper)
             info.update(relocations=rels, comparison=bp.compare(src, dst, rels))
-            assert info['comparison']['relocation_qualified']
-        assert helpers.setdefault(name, info) == info
-    assert good(va, body, target, refs)
-    assert not good(va+1, body, target, refs)
-    assert not good(va, body, target[:-1], refs)
+            if not (info['comparison']['relocation_qualified']):
+                raise AssertionError()
+        if not (helpers.setdefault(name, info) == info):
+            raise AssertionError()
+    if not (good(va, body, target, refs)):
+        raise AssertionError()
+    if not (not good(va+1, body, target, refs)):
+        raise AssertionError()
+    if not (not good(va, body, target[:-1], refs)):
+        raise AssertionError()
     for k in range(len(body)):
         corrupt = bytearray(target)
         corrupt[k] ^= 1
-        assert not good(va, body, corrupt, refs)
+        if not (not good(va, body, corrupt, refs)):
+            raise AssertionError()
     records = [dict(start=va, end=va+len(body), callers=chain,
                     helpers=helpers, category_branches=branches, symbol=pair[1].name, fde=frames[va],
                     unwind=cfi(pair, data, frames[va]), source_offset=0,
@@ -123,8 +143,10 @@ def check(root):
                     relocations=refs, comparison=bp.compare(body, target, refs))]
     original = BASE/'RE-002-node115-trading-state-encoders/harness/l/src/l1_map.rs'
     inline = original.read_bytes().replace(b'    pub fn iter', b'    #[inline(always)] pub fn iter')
-    assert inline == (root/'stock/l1_map.rs').read_bytes()
-    assert (root/'stock/proposal.rs').read_bytes() == (P/'proposal.rs').read_bytes()
+    if not (inline == (root/'stock/l1_map.rs').read_bytes()):
+        raise AssertionError()
+    if not ((root/'stock/proposal.rs').read_bytes() == (P/'proposal.rs').read_bytes()):
+        raise AssertionError()
     h = BASE/'RE-006-node115-orderbook-twap-writers/harness'
     files = [P/'build.sh', P/'proposal.rs', original,
              BASE/'RE-004-node115-order-record-writers/harness/u/src/lib.rs', ROWS, util['JSON'], util['STAR'],
@@ -143,7 +165,8 @@ def register(doc, files):
         key = f'node115-residual-staking-proposal-{a:x}'
         for w in existing:
             if w['target'] == 'node115' and a < w['end'] and r['end'] > w['start']:
-                assert w['id'] == key
+                if not (w['id'] == key):
+                    raise AssertionError()
         windows.append(dict(
             id=key, component='staking', target='node115', start=a, end=r['end'],
             label=f'Staking Proposal MessagePack writer ({a:#x})',
@@ -162,7 +185,8 @@ def register(doc, files):
 
 
 if __name__ == '__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     ap = argparse.ArgumentParser()
     ap.add_argument('root', type=Path)
     ap.add_argument('--register', action='store_true')
@@ -172,6 +196,8 @@ if __name__ == '__main__':
     if args.register:
         register(doc, files)
     else:
-        assert (P/'bodies.bin').read_bytes() == blob
-        assert stable(json.loads((P/'comparison.json').read_bytes())) == stable(doc)
+        if not ((P/'bodies.bin').read_bytes() == blob):
+            raise AssertionError()
+        if not (stable(json.loads((P/'comparison.json').read_bytes())) == stable(doc)):
+            raise AssertionError()
     print(bp.summarize([r['comparison'] for r in doc['records']]))
