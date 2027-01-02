@@ -84,6 +84,9 @@ def census(every, img):
 
 
 def shard(c):
+    for w in c["windows"]:
+        if w["end"] - w["start"] != w["length"] or w["offset"] < 0:
+            raise ValueError('window extent')
     out = []
     for i, w in enumerate(c["windows"]):
         start, sites = w["start"], ", ".join(hex(x) for x in w["call_sites"])
