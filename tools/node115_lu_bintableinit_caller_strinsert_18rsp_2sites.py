@@ -1115,8 +1115,8 @@ def main(argv=()):
                     priors, skipped, (W_START, W_END))
         except Exception:
             skipped.append(("prior_records", d))
-    for d in glob.glob(os.path.join(ROOT, "research", "work-items", "*",
-                                    "records.json")):
+    for d in sorted(glob.glob(os.path.join(ROOT, "research", "work-items", "*",
+                                    "records.json"))):
         if SLUG in d:
             continue
         try:
