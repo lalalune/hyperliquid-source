@@ -15,17 +15,17 @@ class UserFlagEntry(unittest.TestCase):
         verify.main([])
 
     def test_committed_copy(self):
-        record = json.loads((HERE / "records.json").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(len(record["copies"]), 1)
-        code = bytes.fromhex((HERE / "532fc60.hex").read_text())
+        code = bytes.fromhex((HERE / "532fc60.hex").read_text(encoding='utf-8'))
         self.assertEqual(code, verify.target(0x532fc60))
         self.assertEqual(len(code), 104)
         self.assertEqual(record["main_rs_sha256"], verify.d.digest((HERE / "main.rs").read_bytes()))
 
     def test_swapped_callees_fail(self):
-        record = json.loads((HERE / "records.json").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         rel = record["rebuilt"]["relocations"]
-        code = bytes.fromhex((HERE / "532fc60.hex").read_text())
+        code = bytes.fromhex((HERE / "532fc60.hex").read_text(encoding='utf-8'))
         blank = bytearray(code)
         for r in rel:
             blank[r["offset"]:r["offset"] + 4] = bytes(4)
