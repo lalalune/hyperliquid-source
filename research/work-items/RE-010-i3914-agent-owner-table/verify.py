@@ -27,7 +27,7 @@ def check(condition, what):
 def extract(folder):
     from elftools.elf.elffile import ELFFile
     symbols = {}
-    for path in (folder / "release/deps").glob("agent_named_probe-*.agent_named_probe.*rcgu.o"):
+    for path in sorted((folder / "release/deps").glob("agent_named_probe-*.agent_named_probe.*rcgu.o")):
         with path.open("rb") as f:
             obj = ELFFile(f)
             symtab = obj.get_section_by_name(".symtab")
