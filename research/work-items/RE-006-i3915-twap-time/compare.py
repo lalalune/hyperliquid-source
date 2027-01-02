@@ -45,7 +45,7 @@ def compile_writer(tmp, jobs=4):
 
 def extract(tmp):
     out, helpers = {}, {}
-    for path in (tmp / 'release/deps').glob('named-*.named.*rcgu.o'):
+    for path in sorted((tmp / 'release/deps').glob('named-*.named.*rcgu.o')):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         st = obj.get_section_by_name('.symtab')
         for s in st.iter_symbols():
