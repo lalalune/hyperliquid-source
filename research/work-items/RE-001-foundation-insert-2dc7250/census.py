@@ -11,6 +11,13 @@ import capstone
 import elftools
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 CASES = {
@@ -243,7 +250,7 @@ def main():
             if extent != len(body):
                 continue
             excluded = {r['offset']+j for r in rel for j in range(4)}
-            assert all(x == y or i in excluded for i, (x,y) in enumerate(zip(captured, body)))
+            assert _strict_all(x == y or i in excluded for i, (x,y) in enumerate(zip(captured, body)))
             print('  non-field differences 0, fields', len(rel))
             if idx == 2:
                 assert not rel and len(body) == 308 and body == captured
