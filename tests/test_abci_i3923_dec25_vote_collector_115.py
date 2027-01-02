@@ -27,7 +27,7 @@ class VoteCollector115(unittest.TestCase):
     def test_records_and_shard_follow_from_the_bodies(self):
         raw, doc, shard = proof.assemble(self.node, self.windows, self.bodies)
         self.assertEqual(raw, (PACKET / "bodies.bin").read_bytes())
-        self.assertEqual(doc, json.loads((PACKET / "records.json").read_text()))
+        self.assertEqual(doc, json.loads((PACKET / "records.json").read_text(encoding='utf-8')))
         self.assertEqual(shard, proof.step.compiler_shard(proof.SHARD, PACKET.name))
 
     def test_every_unmasked_byte_is_equal(self):
@@ -37,7 +37,7 @@ class VoteCollector115(unittest.TestCase):
             self.assertEqual([i for i, c in enumerate(body["code"]) if c != target[i] and i not in masked], [])
 
     def test_only_the_closure_is_credited_as_first_party(self):
-        rows = json.loads(proof.SHARD.read_text())["windows"]
+        rows = json.loads(proof.SHARD.read_text(encoding='utf-8'))["windows"]
         self.assertEqual([(r["start"], r.get("dependency")) for r in rows],
                          [(0x5B94490, "rust-alloc"), (0x5B8B5A0, "rust-alloc"), (0x50EE500, None)])
 
@@ -48,7 +48,7 @@ class VoteCollector115(unittest.TestCase):
         self.assertEqual(log.getvalue().count("rejected:"), 13)
 
     def test_manifest_covers_the_packet(self):
-        rows = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
+        rows = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines())
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
                  if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"}
         self.assertEqual(set(rows), files)
