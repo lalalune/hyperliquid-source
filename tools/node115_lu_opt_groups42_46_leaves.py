@@ -228,8 +228,8 @@ def prior_ranges():
     if roots:
         dirs = roots.split(":")
     else:
-        dirs = glob.glob(os.path.join(ROOT, "research", "work-items", "*"))
-        dirs += glob.glob("/home/hatch/workspace/hl-wt-calls*/research/work-items/*")
+        dirs = sorted(glob.glob(os.path.join(ROOT, "research", "work-items", "*")))
+        dirs += sorted(glob.glob("/home/hatch/workspace/hl-wt-calls*/research/work-items/*"))
     seen_slugs = set()
     priors = []
     for d in dirs:
