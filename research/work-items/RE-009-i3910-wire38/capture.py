@@ -112,7 +112,7 @@ def project(base):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument("deps", type=Path)
     p.add_argument("--output", type=Path)
     args = p.parse_args()
