@@ -60,6 +60,7 @@ def qualify(start, raw, native, fields):
     metrics = compare(raw, native, fields)
     assert metrics["relocation_qualified"], "opcode"
     for r in fields:
+        assert r.get("width", 4) == 4, "relocation field width"
         off = r["offset"]
         assert start+off+4+struct.unpack_from("<i", native, off)[0] == r["destination"], "destination"
     return metrics
