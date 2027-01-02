@@ -141,6 +141,7 @@ def days_before(year):
 
 
 def date_word(year, ordinal):
+    require(1 <= ordinal <= 366 if leap(year) else 1 <= ordinal <= 365, "ordinal")
     return ((year << 13) | (ordinal << 4) | year_flags(year)) & 0xFFFFFFFF
 
 
