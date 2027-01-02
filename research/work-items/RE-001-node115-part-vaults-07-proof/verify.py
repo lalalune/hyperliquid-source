@@ -5,6 +5,13 @@ from hashlib import sha256
 from elftools.elf.elffile import ELFFile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     raise RuntimeError("assertions required")
 
@@ -75,7 +82,7 @@ raw = text[va-base:va-base+len(body)]
 rels = list(obj.get_section_by_name(".rela.text."+func.name).iter_relocations())
 mask = {r["r_offset"]+k for r in rels for k in range(4)}
 diff = {i for i, (x,y) in enumerate(zip(body,raw)) if x != y}
-assert all(r["r_info_type"] in (2,4,9) for r in rels)
+assert _strict_all(r["r_info_type"] in (2,4,9) for r in rels)
 assert len(mask) == 4*len(rels) == 444 and len(diff) == 424 and diff <= mask
 print("reader raw", len(body)-len(diff), "of", len(body), "outside RELA", len(body)-len(mask),
       "equal, fields", [(hex(r["r_offset"]),r["r_info_type"],r["r_addend"]) for r in rels])
