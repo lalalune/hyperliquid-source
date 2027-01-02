@@ -36,8 +36,10 @@ class Count(store['Store']):
     def advance(self,pc):
         if pc in (0x45527b2,0x455284f,0x4552876,0x45528df,0x455290a,0x35bd5c1):
             row=x.decode(self.read_code,pc)
-            assert row.op=='calli' and self.get(row.a,8)==0x64dfb50
-            assert self.regs[x.RDX]==32
+            if not (row.op=='calli' and self.get(row.a,8)==0x64dfb50):
+                raise AssertionError()
+            if not (self.regs[x.RDX]==32):
+                raise AssertionError()
             a,b=[self.memory.bytes_at(self.regs[i],32) for i in (x.RDI,x.RSI)]
             self.regs[x.RAX]=next((u-v for u,v in zip(a,b) if u!=v),0)&0xffffffff
             return row.next
@@ -147,9 +149,11 @@ actual=store['probe'](cases,"""Member => {
         Some((&mut pending,&mut pair))
     } else {None}
 }""")
-assert len(actual)==len(expected)
+if not (len(actual)==len(expected)):
+    raise AssertionError()
 for i,(a,e) in enumerate(zip(actual,expected)):
-    assert a==e,(i,a,e)
+    if not (a==e):
+        raise AssertionError((i,a,e))
     print(i,e)
 for addr,v in [(0x435294e,0x45),(0x4352abf,0x95),(0x4352b5c,0)]:
     m=Count(image,{addr:v})
