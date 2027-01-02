@@ -9,6 +9,13 @@ import tempfile
 import capstone
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -170,7 +177,7 @@ def main():
             expected = [v for row, v in zip(cases[:baseline_count], answers) if len(row.split()[-1]) == 40]
             changed = run(bad)
             assert len(changed) == len(expected) == 4
-            assert all(x != y for x, y in zip(changed, expected))
+            assert _strict_all(x != y for x, y in zip(changed, expected))
             print(f"opt{opt} {len(got)} matches (300 native-length, {len(got)-300} synthetic), "
                   f"4/4 corrupt tails rejected, first {expected[0]} -> {changed[0]}")
 
