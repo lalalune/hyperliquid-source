@@ -18,7 +18,8 @@ else:
     archive = next((p for home in homes for p in (home / "registry/cache").glob(f"*/{archive_name}")), None)
     if archive is None:
         sys.exit(f"Supply the local path to {archive_name}")
-assert hashlib.sha256(archive.read_bytes()).hexdigest() == digest
+if not (hashlib.sha256(archive.read_bytes()).hexdigest() == digest):
+    raise AssertionError()
 root = Path.cwd()
 vendor = root / "src/node-runtime/vendor"
 def local(path):
