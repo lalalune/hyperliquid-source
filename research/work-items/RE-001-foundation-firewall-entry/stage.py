@@ -8,7 +8,8 @@ subprocess.run([sys.executable, "-B", "research/work-items/RE-001-foundation-epo
 lib = h / "l/src/lib.rs"
 text = lib.read_text()
 mark = "#[inline(never)]\npub fn exercise_all(b: &[u8]) {"
-assert text.count(mark) == 1
+if not (text.count(mark) == 1):
+    raise AssertionError()
 fields = ["allowed: bool", "name: String"]
 if "--reverse" in sys.argv:
     fields.reverse()
