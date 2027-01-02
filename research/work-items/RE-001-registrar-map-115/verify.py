@@ -93,7 +93,7 @@ def parse_excerpt(path):
     no mnemonic, so its bytes are appended to the previous instruction.
     """
     out = []
-    line_re = re.compile(r"^\s+([0-9a-f]+):\t((?:[0-9a-f]{2} )+)(.*)$")
+    line_re = re.compile(r"^\s+([0-9a-fA-F]+):\t((?:[0-9a-fA-F]{2} )+)(.*)$")
     for line in open(path):
         m = line_re.match(line)
         if not m:
