@@ -3,6 +3,13 @@ from pathlib import Path
 from collections import Counter, defaultdict
 from functools import lru_cache
 import json,csv,sys,subprocess
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path[:0]=['tools','research/work-items/RE-001-node115-consensus-timeout-chain']
 import compare_chain as c
 from byte_progress import load_registry,compare
@@ -96,13 +103,13 @@ relative = defaultdict(set)
 for slot, fn in img.relative.items():
     if fn in members:
         relative[fn].add(slot)
-assert all(slots[a] <= relative[a] for a in members)
+assert _strict_all(slots[a] <= relative[a] for a in members)
 assert {a for a in extra if not inc[a]} == {0x15689d0}
 assert 0x64f0190 in relative[0x15689d0] and img.within(0x64f0190, ".data")
 assert 0x22ed900 < 0x22edebf < 0x22ee033 < ends[0x22ed900]
 assert c.read(img,0x22edebf,21).hex() == "8b05e322200485c00f85660100000f1005c4222004"
 assert c.read(img,0x22ee033,7).hex() == "488d0556212004"
-assert all(inc[a] or relative[a] for a in extra)
+assert _strict_all(inc[a] or relative[a] for a in extra)
 
 def label(d):
     if d in members:
