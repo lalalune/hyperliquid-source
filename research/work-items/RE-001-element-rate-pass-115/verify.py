@@ -24,6 +24,15 @@ import struct
 import subprocess
 import sys
 
+def _strict_object_pairs_273_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 BIN = os.path.join(ROOT, "work", "hl-node-115.bin")
@@ -45,7 +54,7 @@ def check_digest():
     data = open(BIN, "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
-    prov = json.load(open(os.path.join(ROOT, "provenance", "artifacts.json")))
+    prov = json.load(open(os.path.join(ROOT, "provenance", "artifacts.json")), object_pairs_hook=_strict_object_pairs_273_0240)
     bound = any(f.get("sha256") == DIGEST for f in prov["files"])
     if not bound:
         fail("digest not bound in provenance/artifacts.json")
@@ -132,7 +141,7 @@ def check_frames():
             init4, rng4 = struct.unpack_from("<ii", data, off + 8)
             found[(off + 8 + init4) & 0xFFFFFFFFFFFFFFFF] = rng4
         off += total
-    records = json.load(open(os.path.join(HERE, "records.json")))
+    records = json.load(open(os.path.join(HERE, "records.json")), object_pairs_hook=_strict_object_pairs_273_0240)
     for name, (start, stop, _) in WINDOWS.items():
         want_start = records["windows"][name]["start"]
         if int(want_start, 16) != start:
@@ -146,14 +155,14 @@ def check_census():
     proc = subprocess.run(
         [sys.executable, os.path.join(HERE, "census.py"), BIN],
         capture_output=True, text=True, check=True, cwd=ROOT)
-    records = json.load(open(os.path.join(HERE, "records.json")))
+    records = json.load(open(os.path.join(HERE, "records.json")), object_pairs_hook=_strict_object_pairs_273_0240)
     got = {}
     for line in proc.stdout.splitlines():
         m = re.match(r"(\w+) 0x[0-9a-f]+: (.*)$", line)
         if not m:
             continue
         for field, val in re.findall(r"(\w+)=(\[[^\]]*\])", m.group(2)):
-            got[(m.group(1), field)] = json.loads(val.replace("'", '"'))
+            got[(m.group(1), field)] = json.loads(val.replace("'", '"'), object_pairs_hook=_strict_object_pairs_273_0240)
     rec = records["census"]["pass"]
     for field in ("direct_calls", "tail_jumps", "qword_file_offsets",
                   "relative_reloc_offsets"):
