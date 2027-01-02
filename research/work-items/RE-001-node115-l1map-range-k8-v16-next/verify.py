@@ -84,6 +84,7 @@ def roles(elf, dest, unwrap_va):
         if role[0] == "location":
             require(elf.location(dest[off]) == role[1:], "panic line and column")
         else:
+            require(role == ("unwrap",), "field role")
             require(elf.relative.get(dest[off]) == unwrap_va, "unwrap_failed GOT slot")
 
 
