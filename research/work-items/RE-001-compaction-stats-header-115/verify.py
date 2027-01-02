@@ -257,7 +257,7 @@ def main():
         manifest[name.strip()] = digest
     bad = [n for n, d in manifest.items()
            if sha256_file(PACKET / n) != d]
-    extra = sorted(p.name for p in PACKET.iterdir()
+    extra = sorted(p.name for p in sorted(PACKET.iterdir())
                    if p.is_file() and p.name not in manifest
                    and p.name != "MANIFEST.sha256")
     check("manifest", not bad and not extra,
