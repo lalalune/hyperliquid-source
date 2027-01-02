@@ -28,7 +28,7 @@ class RustcSpec(Spec):
 
 
 def compile_functions(spec, target_dir):
-    require(not target_dir.exists() or not any(target_dir.iterdir()), "the build directory must be empty")
+    require(not target_dir.exists() or not any(sorted(target_dir.iterdir())), "the build directory must be empty")
     out = target_dir / "out"
     out.mkdir(parents=True)
     lib, top = spec.build
