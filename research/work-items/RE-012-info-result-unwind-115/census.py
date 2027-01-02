@@ -29,7 +29,7 @@ ERROR = 0x29EC3C0
 def read_objects(build):
     """Preserve section-symbol references as well as named externals."""
     result = {}
-    for p in (build / "release/deps").glob("query_results-*.query_results.*.rcgu.o"):
+    for p in sorted((build / "release/deps").glob("query_results-*.query_results.*.rcgu.o")):
         elf = ELFFile(io.BytesIO(p.read_bytes()))
         for s in elf.get_section_by_name(".symtab").iter_symbols():
             if s["st_info"]["type"] != "STT_FUNC" or not s["st_size"]:
