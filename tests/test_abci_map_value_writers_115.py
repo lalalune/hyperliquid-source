@@ -16,7 +16,7 @@ import elf_index
 class MapValueWriters(unittest.TestCase):
     def test_registered_calls(self):
         node = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-        data = json.loads((PACKET / "census.json").read_text())
+        data = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         self.assertEqual(data["target_sha256"], hashlib.sha256(node).hexdigest())
         self.assertEqual(data["target_sha256"], "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         text, = [s for s in elf_index.sections(node) if s["name"] == ".text"]
