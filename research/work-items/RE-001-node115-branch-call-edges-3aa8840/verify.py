@@ -49,6 +49,8 @@ def get_fde(fdes, address):
 
 def fde_evidence(data, text, fde):
     start, end = fde['start'], fde['end']
+    if not 0 <= fde['fde'] or fde['fde'] + 4 > len(data) or fde['fde'] + 4 + struct.unpack_from('<I', data, fde['fde'])[0] > len(data):
+        raise AssertionError('FDE record outside target')
     if not text['address'] <= start < end <= text['address'] + text['size']:
         raise AssertionError('FDE outside .text: %x..%x' % (start, end))
     offset = text['offset'] + start - text['address']
