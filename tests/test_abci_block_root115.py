@@ -464,7 +464,7 @@ import unittest as _ut
 def _load_need():
     # Extract need() by AST: importing the verifier may run it
     # against the materialised hl-node artifact.
-    src = (_Path(__file__).resolve().parents[1] / "tools" / "abci_block_root115.py").read_text()
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "abci_block_root115.py").read_text(encoding='utf-8')
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
              if isinstance(n, _ast.FunctionDef) and n.name == "need"]
@@ -514,7 +514,7 @@ class NeedExactTests(_ut.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid modular"):
             ns["need"](0 < shift < 64 and bool(0x10 & 1),
                        "invalid modular test constants")
-        src = (_Path(__file__).resolve().parents[1] / "tools" / "abci_block_root115.py").read_text()
+        src = (_Path(__file__).resolve().parents[1] / "tools" / "abci_block_root115.py").read_text(encoding='utf-8')
         self.assertIn("need(0 < shift < 64 and bool(magic & 1),", src)
 
 
