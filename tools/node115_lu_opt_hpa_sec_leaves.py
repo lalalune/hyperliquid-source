@@ -1567,14 +1567,14 @@ def main():
         roots = override.split(":")
         paths = []
         for r in roots:
-            paths += glob.glob(os.path.join(
-                r, "research", "work-items", "*", "records.json"))
+            paths += sorted(glob.glob(os.path.join(
+                r, "research", "work-items", "*", "records.json")))
     else:
-        paths = glob.glob(os.path.join(
-            repo, "research", "work-items", "*", "records.json"))
-        paths += glob.glob(os.path.join(
+        paths = sorted(glob.glob(os.path.join(
+            repo, "research", "work-items", "*", "records.json")))
+        paths += sorted(glob.glob(os.path.join(
             os.path.expanduser("~"), "workspace", "hl-wt-calls*",
-            "research", "work-items", "*", "records.json"))
+            "research", "work-items", "*", "records.json")))
     priors = []
     seen_dirs = set()
     for p in sorted(paths):
