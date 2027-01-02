@@ -39,6 +39,8 @@ class Overlay:
 
 
 def check_facts(image, relocations, packet, decoder):
+    labels = [fact["label"] for fact in packet["facts"]]
+    require(len(labels) == len(set(labels)), 'duplicate fact label')
     for fact in packet["facts"]:
         address = int(fact["address"], 16)
         kind = fact["kind"]
