@@ -31,10 +31,10 @@ def main():
         folder = Path(tmp) / "src"
         work = folder / db.name
         work.mkdir(parents=True)
-        for item in root.iterdir():
+        for item in sorted(root.iterdir()):
             if item != db and item.is_dir():
                 (folder/item.name).symlink_to(item)
-        for item in db.iterdir():
+        for item in sorted(db.iterdir()):
             if item.name == "src":
                 shutil.copytree(item, work/item.name)
             elif item.name in ("Cargo.lock", "Cargo.toml"):
