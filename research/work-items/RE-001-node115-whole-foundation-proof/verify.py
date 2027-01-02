@@ -55,6 +55,7 @@ def decode(a):
 
 
 def ref(a, data, off):
+    assert 0 <= off <= len(data) - 4, 'ref offset out of range'
     return a + off + 4 + struct.unpack_from("<i", data, off)[0]
 
 
