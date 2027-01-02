@@ -41,15 +41,19 @@ def main():
     for start in MOVES:
         row = moved[start]
         me = owner(start)
-        assert me and me['start'] == start and me['id'] == row['window_id'], hex(start)
+        if not (me and me['start'] == start and me['id'] == row['window_id']):
+            raise AssertionError(hex(start))
         sites = sorted(int(base + o) for o in op[dest == start])
         print(f'{start:#x} {row["window_id"]} {row["old_component"]}->{row["new_component"]}: {len(sites)} direct call/jmp site(s)')
-        assert sites, hex(start)
+        if not (sites):
+            raise AssertionError(hex(start))
         for s in sites:
             w = owner(s)
             print(f'    site {s:#x} in {w["id"] if w else None} [{w["component"] if w else None}] {w["label"][:70] if w else ""}')
-            assert w and w['component'] == row['new_component'], hex(s)
-        assert me['component'] == row['new_component'] and me.get('dependency', '') == row['new_dependency']
+            if not (w and w['component'] == row['new_component']):
+                raise AssertionError(hex(s))
+        if not (me['component'] == row['new_component'] and me.get('dependency', '') == row['new_dependency']):
+            raise AssertionError()
     print('OK', len(MOVES), 'moves')
 
 
