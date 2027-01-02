@@ -49,7 +49,7 @@ def methods(p, root, files):
     results, required = {}, set()
     p.symbols = {}
     for key, (member, symbol, sha, count) in files.items():
-        path, = root.glob("**/deps/"+member)
+        path, = sorted(root.glob("**/deps/"+member))
         obj = ELFFile(BytesIO(path.read_bytes()))
         obj.filename = member
         t, = obj.get_section_by_name(".symtab").get_symbol_by_name(symbol)
