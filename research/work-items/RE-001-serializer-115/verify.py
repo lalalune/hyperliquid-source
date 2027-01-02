@@ -122,16 +122,19 @@ def check_digest():
 def check_manifest():
     manifest = PACKET / "MANIFEST.sha256"
     listed = {}
+    duplicate = False
     for line in manifest.read_text().splitlines():
         if not line.strip():
             continue
         parts = line.split(None, 1)
+        if parts[1] in listed:
+            duplicate = True
         listed[parts[1]] = parts[0]
     actual = {}
     for p in sorted(PACKET.rglob("*")):
         if p.is_file() and p.name != "MANIFEST.sha256":
             actual[str(p.relative_to(PACKET))] = sha256_file(p)
-    ok = listed == actual
+    ok = listed == actual and not duplicate
     missing = sorted(set(actual) - set(listed))
     extra = sorted(set(listed) - set(actual))
     mismatched = sorted(k for k in listed if k in actual
