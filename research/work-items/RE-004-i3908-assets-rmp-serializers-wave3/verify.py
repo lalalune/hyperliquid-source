@@ -283,7 +283,9 @@ def check_manifest() -> None:
     lines = [ln.strip() for ln in MANIFEST_PATH.read_text(encoding="utf-8").splitlines() if ln.strip()]
     require(len(lines) == 6, "Expected 6 entries in MANIFEST.sha256, got %d" % len(lines))
     for ln in lines:
-        digest, fname = ln.split(None, 1)
+        parts = ln.split(None, 1)
+        require(len(parts) == 2, "Manifest line malformed: %s" % ln)
+        digest, fname = parts
         fname = fname.strip()
         p = PACKET_DIR / fname
         require(p.is_file(), "Manifest entry missing: %s" % fname)
