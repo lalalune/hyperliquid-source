@@ -5,6 +5,13 @@ import hashlib, io, json, pathlib, subprocess, sys
 import elftools
 from elftools.elf.elffile import ELFFile
 from elftools.elf.relocation import RelocationSection
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 P = pathlib.Path(__file__).resolve().parent
 ROOT = P.parents[2]
 assert pathlib.Path.cwd().resolve() == ROOT, 'run from repository root'
@@ -103,7 +110,7 @@ controls={'body_bit_flip_rejected':bytes(mut)!=node[fo:fo+98],
           'one_byte_shift_rejected':body!=node[fo+1:fo+99],
           'truncated_body_rejected':body[:-1]!=node[fo:fo+98],
           'stamp_bit_flip_rejected':bytes(cmut)!=comment}
-assert all(controls.values())
+assert _strict_all(controls.values())
 maplines=[line.split('/lib/')[-1] for line in (W/'popcount.map').read_text().splitlines()
           if 'rlib(45c91108d938afe8-popcountdi2.o):(.text.__popcountdi2)' in line]
 assert len(maplines)==1 and 'libcompiler_builtins-27cfc16bdf3bb694.rlib' in maplines[0]
