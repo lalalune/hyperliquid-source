@@ -59,7 +59,7 @@ def inputs(p,args):
     require(len(seen)==11,"vendored scope")
     p.rows = rows
     require(digest((PACKET.parent/Y["HARNESS"]/"Cargo.lock").read_bytes())==Y["LOCK"],"support lock")
-    deps = [f for f in args.enc.glob("w7_serde_json_rmp_exact-*.rcgu.o")
+    deps = [f for f in sorted(args.enc.glob("w7_serde_json_rmp_exact-*.rcgu.o"))
             if f.name.split(".")[1].startswith(("std_detect-","core-")) and f.read_bytes()[:4]==b"\x7fELF"]
     runtime,_ = T["objects"](deps)
     p.symbols = runtime
