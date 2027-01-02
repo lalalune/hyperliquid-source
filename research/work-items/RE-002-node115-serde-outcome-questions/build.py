@@ -21,7 +21,7 @@ def resolve(release, metadata):
         crate = name.removesuffix('_16')
         directory = release / '.fingerprint'
         match, = [f for alias in {crate, crate.replace('_', '-')}
-                  for f in directory.glob(alias + '-*/lib-*')
+                  for f in sorted(directory.glob(alias + '-*/lib-*'))
                   if not f.name.endswith('.json') and f.read_text() == expected]
         stem = 'lib' + crate + '-' + match.parent.name.split('-')[-1] + '.rlib'
         links[name] = release / 'deps' / stem
@@ -64,13 +64,13 @@ def main():
     directory = release / '.fingerprint'
     links = {}
     for kind in ('lib', 'bin'):
-        path, = directory.glob(MATRIX + kind + '-*/' + kind + '-' + MATRIX + kind + '.json')
+        path, = sorted(directory.glob(MATRIX + kind + '-*/' + kind + '-' + MATRIX + kind + '.json'))
         links.update(resolve(release, json.loads(path.read_bytes())))
     capture = out / 'capture.py'
     capture.write_bytes((HERE / 'capture.py').read_bytes())
     capture.chmod(0o755)
     decimal = args.decimal_release.resolve()
-    decfp, = (decimal/'.fingerprint').glob(MATRIX + 'lib-*/lib-' + MATRIX + 'lib.json')
+    decfp, = sorted((decimal/'.fingerprint').glob(MATRIX + 'lib-*/lib-' + MATRIX + 'lib.json'))
     dec = resolve(decimal, json.loads(decfp.read_bytes()))
     pinned(HERE/'itoa11.lock', 'cd0f92c81d607d63d18884c2e1b1b2f035955a21bd29011f3d57b0347a325fb7')
     for choice, version, directory in [(dec, '1.0.11', decimal), (links, '1.0.19', release)]:
