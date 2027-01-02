@@ -27,5 +27,5 @@ for mode in ('plain','base'):
     dest = out/mode
     dest.mkdir()
     shutil.copyfile(lib,dest/'lib.rs')
-    for obj in (out/'target/release/deps').glob('p05_json_bin-*.p05_json-*.rcgu.o'):
+    for obj in sorted((out/'target/release/deps').glob('p05_json_bin-*.p05_json-*.rcgu.o')):
         shutil.copyfile(obj,dest/obj.name)
