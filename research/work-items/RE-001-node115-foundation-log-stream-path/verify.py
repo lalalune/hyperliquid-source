@@ -16,7 +16,8 @@ import engine  # noqa: E402
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 data = engine.S.NODE.read_bytes()
-assert hashlib.sha256(data).hexdigest() == SHA
+if not (hashlib.sha256(data).hexdigest() == SHA):
+    raise AssertionError()
 image, md, failures = engine.Image(data), Cs(CS_ARCH_X86, CS_MODE_64), []
 
 
