@@ -61,11 +61,14 @@ def ours():
             continue
         va = place - 24
         slots = dict((p - va, dyn[p]) for p in range(va, va + SIZE) if p in dyn)
-        assert sorted(slots) == [24, 32] and all(k == R_RELATIVE for k, _ in slots.values()), hex(va)
+        if not (sorted(slots) == [24, 32] and all(k == R_RELATIVE for k, _ in slots.values())):
+            raise AssertionError(hex(va))
         out.append(dict(vtable=read(va, SIZE), va=va, shim=funcs[fn], call_mut=funcs.get(slots[32][1], ''),
                         kind=NAMES[m[1]]))
-    assert sorted(o['kind'] for o in out) == ['Once::call_once', 'Once::call_once_force'], [o['kind'] for o in out]
-    assert len(set(o['vtable'] for o in out)) == 1
+    if not (sorted(o['kind'] for o in out) == ['Once::call_once', 'Once::call_once_force']):
+        raise AssertionError([o['kind'] for o in out])
+    if not (len(set(o['vtable'] for o in out)) == 1):
+        raise AssertionError()
     return out
 
 
