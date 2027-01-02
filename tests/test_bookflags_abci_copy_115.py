@@ -16,7 +16,7 @@ class BookFlagsAbciCopyTests(unittest.TestCase):
     def setUpClass(cls):
         cls.m = runpy.run_path(str(PACKET / 'compare.py'))
         cls.image = cls.m['image']()
-        cls.doc = json.loads((PACKET / 'comparison.json').read_text())
+        cls.doc = json.loads((PACKET / 'comparison.json').read_text(encoding='utf-8'))
         cls.blob = (PACKET / 'bodies.bin').read_bytes()
 
     def rejects(self, doc, blob=None):
@@ -63,8 +63,8 @@ class BookFlagsAbciCopyTests(unittest.TestCase):
         self.assertNotEqual(len(self.image.body(0x27610b0)), len(self.image.body(0x3699a90)))
 
     def test_harness_differs_only_in_two_exercised_records(self):
-        mine = (PACKET / 'harness/l/src/lib.rs').read_text().splitlines()
-        theirs = (ORIGINAL / 'harness/l/src/lib.rs').read_text().splitlines()
+        mine = (PACKET / 'harness/l/src/lib.rs').read_text(encoding='utf-8').splitlines()
+        theirs = (ORIGINAL / 'harness/l/src/lib.rs').read_text(encoding='utf-8').splitlines()
         removed = [line for line in theirs if line not in mine]
         self.assertEqual([line.split('::<')[1].split('>')[0] for line in removed], ['OrderLimits', 'Others'])
         added = [line for line in mine if line not in theirs]
@@ -75,7 +75,7 @@ class BookFlagsAbciCopyTests(unittest.TestCase):
             self.assertEqual((PACKET / 'harness' / name).read_bytes(), (ORIGINAL / 'harness' / name).read_bytes(), name)
 
     def test_registered_windows(self):
-        shard = json.loads((ROOT / 'research/byte-windows/dep-vendored-crates-p15.json').read_text())
+        shard = json.loads((ROOT / 'research/byte-windows/dep-vendored-crates-p15.json').read_text(encoding='utf-8'))
         rows = {w['id']: w for w in shard['windows'] if w['id'].startswith('node115-vc15-bookflags-')}
         self.assertEqual(sorted(rows), ['node115-vc15-bookflags-3699620', 'node115-vc15-bookflags-3699a90',
                                         'node115-vc15-bookflags-37bc440',
@@ -99,7 +99,7 @@ class BookFlagsAbciCopyTests(unittest.TestCase):
             if w['start'] not in (0x3699a90, 0x3699620):
                 self.assertEqual(w['dependency'], 'vendored-crates')
                 self.assertEqual(w['prior_candidate']['id'], 'node115-dcopy-%x' % w['start'])
-        index = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        index = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
         for name in ('bodies.bin', 'comparison.json'):
             rel = (PACKET / name).relative_to(ROOT).as_posix()
             self.assertEqual(index['evidence_sha256'][rel], sha256((PACKET / name).read_bytes()).hexdigest())
