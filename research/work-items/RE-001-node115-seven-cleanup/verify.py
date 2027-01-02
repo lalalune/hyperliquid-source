@@ -5,6 +5,13 @@ from collections import defaultdict
 from pathlib import Path
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ITEMS = HERE.parent
 sys.path.insert(0,str(ITEMS/'RE-001-node115-staking-validator-set-json'))
@@ -70,7 +77,7 @@ def callers(t,g,a,row):
             refs.append([hex(f),hex(pc),kind,t.read(pc,4+offset).hex()])
     steps = row['predecessors'].split('>')
     chain = [(s[0],int(s[1:],16)) for s in steps]+[('f',a)]
-    assert all(y in g.edges[x] for x,y in zip(chain,chain[1:]))
+    assert _strict_all(y in g.edges[x] for x,y in zip(chain,chain[1:]))
     return refs
 
 
@@ -165,7 +172,7 @@ def run():
         assert result['relocation_qualified'] and not result['raw_equal']
         def shape(fn):
             return [(off,k,d) for off,k,_,d in fn[2]]
-        assert all(fn[1]==body and shape(fn)==shape(f) for _,fn in first[a]+second[a])
+        assert _strict_all(fn[1]==body and shape(fn)==shape(f) for _,fn in first[a]+second[a])
         assert frame(first[a][0]) == frame((obj,f)) == programs[a]
         assert not base.byte_progress.compare(body,t.read(a+1,len(body)),rel)['relocation_qualified']
         unmasked = set(range(len(body)))-{off+i for off,_,_,_ in f[2] for i in range(4)}
