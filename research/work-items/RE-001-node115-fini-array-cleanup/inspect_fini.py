@@ -57,7 +57,8 @@ def inspect(stream):
                 if operand.type == capstone.x86.X86_OP_MEM and operand.mem.base == capstone.x86.X86_REG_RIP:
                     references.add(end + operand.mem.disp)
             print(f"{instruction.address:#x} {instruction.bytes.hex():<16} {instruction.mnemonic} {instruction.op_str}".rstrip())
-        assert end == stop
+        if not (end == stop):
+            raise AssertionError()
 
     for address in sorted(references):
         sections = [
@@ -78,7 +79,8 @@ def inspect(stream):
     text = elf.get_section_by_name(".text")
     code = text.data()
     base = text["sh_addr"]
-    assert 0x14193C7 in list(rel32_references(code, base, 0x1419330))
+    if not (0x14193C7 in list(rel32_references(code, base, 0x1419330))):
+        raise AssertionError()
     candidates = list(rel32_references(code, base, FINALIZER))
     print(f".text [{base:#x}, {base + len(code):#x}) rel32 E8/E9 candidates: {candidates}")
     frames = [
