@@ -36,6 +36,7 @@ def lsda_raw(image, start):
     at = image.at(image.fdes[start]['lsda'])
     require(image.data[at:at + 2] == bytes([255, 155]), 'LSDA encoding')
     count, pos = u.uleb(image.data, at + 2)
+    require(0 <= at and pos + count <= len(image.data), 'LSDA extent')
     return image.data[at:pos + count].hex()
 
 def changes(left, right):
