@@ -151,7 +151,7 @@ def build(release, sources=None):
                     '-Zunpretty=expanded'], crate, env).stdout
     run(['cargo', 'rustc', '--offline', '--locked', '--release', '--lib', '-q', '--',
          '--emit=asm', '-Ccodegen-units=1'], crate, env)
-    asm = next((crate / 'target' / 'release' / 'deps').glob('serde_probe-*.s')).read_bytes()
+    asm = next(sorted((crate / 'target' / 'release' / 'deps').glob('serde_probe-*.s'))).read_bytes()
     (crate / 'expanded.rs').write_bytes(expanded)
     (crate / 'probe.s').write_bytes(asm)
     norm, asm_masks = normalise(asm)
