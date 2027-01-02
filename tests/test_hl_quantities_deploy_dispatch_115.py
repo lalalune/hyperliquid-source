@@ -103,7 +103,7 @@ class Tables(unittest.TestCase):
         self.assertIn(tool.PAIR_FN, starts)
 
     def test_no_server_paths_in_tool(self):
-        source = pathlib.Path(tool.__file__).read_text()
+        source = pathlib.Path(tool.__file__).read_text(encoding='utf-8')
         for prefix in ("/ho" + "me/", "/m" + "nt/", "/s" + "rv/", "/ro" + "ot/", "/t" + "mp/", "/o" + "pt/", "/v" + "ar/", "/e" + "tc/"):
             self.assertNotIn(prefix, source)
 
