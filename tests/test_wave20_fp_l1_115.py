@@ -20,7 +20,7 @@ class Wave20FpL1Census(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.census = load_census()
-        cls.doc = json.loads((PACKET / 'windows.json').read_text())
+        cls.doc = json.loads((PACKET / 'windows.json').read_text(encoding='utf-8'))
         cls.bodies = (PACKET / 'bodies.bin').read_bytes()
 
     def test_verifier_passes(self):
@@ -45,7 +45,7 @@ class Wave20FpL1Census(unittest.TestCase):
         self.assertGreaterEqual(len(fp), 1)
 
     def test_no_overlap_with_registry_or_self(self):
-        reg = json.loads((ROOT / 'research/byte-windows.json').read_text())['windows']
+        reg = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))['windows']
         # Pre-Wave-20 baseline; cross-packet overlap is owned by RE-001-node115-wave20-consolidation.
         occ = sorted((w['start'], w['end']) for w in reg if w.get('target') == 'node115'
                      and not w['id'].startswith('node115-w20-'))
