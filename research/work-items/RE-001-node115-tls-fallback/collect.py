@@ -257,6 +257,7 @@ def load(root):
     return Image(data,secs,fdes,cies)
 
 def rip(image,pc,size,displacement):
+    if displacement<0 or displacement+4>size: raise ValueError('displacement outside instruction')
     return pc+size+struct.unpack('<i',image.read(pc+displacement,4))[0]
 
 def uleb(data,pos,end):
