@@ -100,6 +100,8 @@ def path(code, words):
 
 
 def cases(stride):
+    if isinstance(stride, bool) or stride <= 0:
+        raise ValueError("cases stride must be positive: %r" % (stride,))
     for n in (0, 1, MAX - 1, MAX, MAX + 1, MAX + 2):
         yield [1, 0, 8, 0, 1, 0, 8, 0, n]
         # Cross address zero in the first slice. Split across the u32 limit.
