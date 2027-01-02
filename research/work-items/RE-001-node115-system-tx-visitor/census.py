@@ -47,7 +47,7 @@ CALL = {0x2d23580: "U8Deserializer", 0x2327e80: "Drop4drop", 0x26b1f80: "drop_in
 def build(deps):
     args = RUST.split() + ["-L", f"dependency={deps}"]
     for name in ("serde", "rmp_serde", "tikv_jemallocator"):
-        path, = deps.glob("lib" + name + "-*.rlib")
+        path, = sorted(deps.glob("lib" + name + "-*.rlib"))
         args += ["--extern", f"{name}={path}"]
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         subprocess.run(BYTES_FLAGS.split() + [str(BYTES_SRC), "--out-dir", tmp], check=True)
@@ -55,7 +55,7 @@ def build(deps):
         subprocess.run(args + LIB.split() + ["probe.rs"], cwd=HERE, check=True)
         subprocess.run(args + BIN.split() + ["--extern", f"probe={tmp}/libprobe.rlib", "root.rs"],
                        cwd=HERE, check=True)
-        return {p.name: p.read_bytes() for p in Path(tmp).glob("root.probe.*.rcgu.o")}
+        return {p.name: p.read_bytes() for p in sorted(Path(tmp).glob("root.probe.*.rcgu.o"))}
 
 
 VISITORS = HERE.parent/"RE-001-node115-book-entry-visitors/census.py"
