@@ -33,7 +33,7 @@ class TestUnminedCratesWave19Census115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.mod = load_census_module()
-        cls.doc = json.loads((PACKET / 'census.json').read_text())
+        cls.doc = json.loads((PACKET / 'census.json').read_text(encoding='utf-8'))
         cls.bodies = (PACKET / 'bodies.bin').read_bytes()
         cls.target = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
         cls.text, cls.rodata, cls.datarelro, cls.loc_by_va, _, cls.fde_by_start = cls.mod.load_node115_elf(cls.target)
@@ -55,12 +55,12 @@ class TestUnminedCratesWave19Census115(unittest.TestCase):
             p = PACKET / rel
             self.assertTrue(p.is_file(), f'Missing manifest file: {rel}')
             self.assertEqual(self.mod.sha(p.read_bytes()), digest, f'SHA mismatch: {rel}')
-        licenses = json.loads((PACKET / 'licenses.json').read_text())
+        licenses = json.loads((PACKET / 'licenses.json').read_text(encoding='utf-8'))
         self.assertGreaterEqual(len(licenses), 50)
 
     def test_harness_forbid_unsafe_and_zero_drop_glue(self):
         for rel in ('harness/lib_w19/src/lib.rs', 'harness/bin_w19/src/main.rs'):
-            src = (PACKET / rel).read_text()
+            src = (PACKET / rel).read_text(encoding='utf-8')
             self.assertIn('#![forbid(unsafe_code)]', src)
             self.assertNotIn('unsafe ', src)
         self.assertTrue(all('drop_in_place' not in w['source_symbol'] for w in self.doc['windows']))
