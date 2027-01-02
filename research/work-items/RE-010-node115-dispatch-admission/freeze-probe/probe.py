@@ -147,7 +147,7 @@ def main():
                                "-Zdump-mir-dir=" + str(md)], check=True, env=env)
         mir = dict()
         for phase in ("before", "after"):
-            [f] = [p for p in md.iterdir() if ".freeze-check." in p.name and p.name.endswith(phase + ".mir")]
+            [f] = [p for p in sorted(md.iterdir()) if ".freeze-check." in p.name and p.name.endswith(phase + ".mir")]
             lines = f.read_text().splitlines()
             sw = [lines[i + 1].strip() for i, l in enumerate(lines)
                   if re.search(r"= discriminant\(_\d+\);", l) and "switchInt" in lines[i + 1]
