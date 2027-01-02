@@ -269,7 +269,7 @@ def type_table():
             v[1:3] = ['component:' + new[v[0]], 'holder']
         out.append('\t'.join(v))
     put(path, '\n'.join(out) + '\n')
-    names = sorted(p.name for p in OWNERS.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256')
+    names = sorted(p.name for p in sorted(OWNERS.iterdir()) if p.is_file() and p.name != 'MANIFEST.sha256')
     put(OWNERS / 'MANIFEST.sha256', ''.join('%s  %s\n' % (hashlib.sha256((OWNERS / n).read_bytes()).hexdigest(), n) for n in names))
 
 
