@@ -21,7 +21,8 @@ def main():
     for f in rec["families"]:
         start, end = int(f["start"],16), int(f["end"],16)
         call, ret = int(f["call"],16), int(f["ret"],16)
-        if end <= start or not (start <= call < end and start <= ret < end): die("boundary mismatch")
+        terminal = int(f["terminal"],16)
+        if end <= start or not (start <= call < end and start <= ret < end and start <= terminal < end): die("boundary mismatch")
         for key in ("call_bytes", "terminal_bytes", "ret_bytes"):
             va = int(f["call" if key == "call_bytes" else "terminal" if key == "terminal_bytes" else "ret"],16)
             if read(va, len(bytes.fromhex(f[key]))).hex() != f[key]: die(f["id"]+" "+key+" mismatch")
