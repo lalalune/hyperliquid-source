@@ -37,19 +37,19 @@ class TestChain(unittest.TestCase):
         for name, start, end, nbytes, _ in EXHIBITS:
             raw = read(start, end - start)
             self.assertEqual(len(raw), nbytes)
-            claimed = (PACKET / f"{name}.hex").read_text().strip()
+            claimed = (PACKET / f"{name}.hex").read_text(encoding='utf-8').strip()
             self.assertEqual(claimed, raw.hex(), name)
 
     def test_tamper_control(self):
         raw = bytearray(read(0x63B1B60, 48))
         raw[0] ^= 0xFF
-        claimed = (PACKET / "ch_head.hex").read_text().strip()
+        claimed = (PACKET / "ch_head.hex").read_text(encoding='utf-8').strip()
         self.assertNotEqual(bytes(raw).hex(), claimed)
 
     def test_strict_counts(self):
         total = 0
         for name, _, _, _, nstrict in EXHIBITS:
-            lines = (PACKET / f"{name}.objdump.txt").read_text().splitlines()
+            lines = (PACKET / f"{name}.objdump.txt").read_text(encoding='utf-8').splitlines()
             strict = sum(1 for l in lines if len(l.split("\t")) >= 3
                          and l.split("\t")[2].strip())
             self.assertEqual(strict, nstrict, name)
@@ -99,7 +99,7 @@ class TestChain(unittest.TestCase):
             self.assertEqual(e8_target(site), 0x63B1B60)
 
     def test_manifest_coverage(self):
-        manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        manifest = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         entries = {}
         for line in manifest:
             digest, _, path = line.partition("  ")
