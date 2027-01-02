@@ -29,7 +29,7 @@ def archive(args, packet, stamps, facts):
 
 def objects(p, build, program, prefix=None):
     prefixes = (program, "net_utils-", "std-", "core-", "alloc-", "node115_base-", "rustc_hash-")
-    paths = sorted(f for f in build.glob((prefix or program+"-*")+".*.rcgu.o")
+    paths = sorted(f for f in sorted(build.glob((prefix or program+"-*")+".*.rcgu.o"))
                    if f.name.split(".")[1].startswith(prefixes))
     p.symbols, _ = T["objects"](paths)
 
