@@ -1114,8 +1114,8 @@ def main(argv=()):
         except Exception:
             skipped.append(("prior_records", d))
     # merged tree: this worktree's own committed checkout (minus self)
-    for d in glob.glob(os.path.join(ROOT, "research", "work-items", "*",
-                                    "records.json")):
+    for d in sorted(glob.glob(os.path.join(ROOT, "research", "work-items", "*",
+                                    "records.json"))):
         if SLUG in d:
             continue
         try:
@@ -1154,7 +1154,7 @@ def main(argv=()):
     # old git ls-tree check never checked git's exit status and, once
     # merged, always found its own slug in the committed tree.)
     work_items = os.path.join(ROOT, "research", "work-items")
-    slug_dirs = ([name for name in os.listdir(work_items) if name == SLUG]
+    slug_dirs = ([name for name in sorted(os.listdir(work_items)) if name == SLUG]
                  if os.path.isdir(work_items) else [])
     check("slug packet present exactly once",
           slug_dirs == [SLUG] and os.path.isdir(PACKET))
