@@ -4,6 +4,13 @@ import json
 from pathlib import Path
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ITEMS = Path("research/work-items")
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, str(ITEMS/"RE-001-node115-foundation-out-capture"))
@@ -164,7 +171,7 @@ def main():
         assert HERE.parent == ITEMS
         current = arc.load()["windows"]
         for row in rows:
-            assert all(w["id"] == row["id"] for w in current if w["target"] == "node115"
+            assert _strict_all(w["id"] == row["id"] for w in current if w["target"] == "node115"
                        and w["start"] < row["end"] and w["end"] > row["start"])
         arc.upsert_windows(rows, shard="research/byte-windows/dep-rust-core-02.json",
                            evidence={str(k):arc.digest(v) for k,v in files.items()})
