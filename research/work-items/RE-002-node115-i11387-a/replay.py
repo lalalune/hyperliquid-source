@@ -238,8 +238,8 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
     args = ['--release', '--lib', '-j2', '--target-dir', tmp]
     cargo('build', '-p', 'tokio', *args)
     deps = Path(tmp)/'release/deps'
-    archive, = deps.glob('libmio-*.rlib')
-    tokio, = deps.glob("libtokio-*.rlib")
+    archive, = sorted(deps.glob('libmio-*.rlib'))
+    tokio, = sorted(deps.glob("libtokio-*.rlib"))
     compare(archive, tokio)
     cargo('rustc', '-p', 'mio', *args, '--', '-Ccodegen-units=1')
     control, = set(deps.glob('libmio-*.rlib')) - {archive}
