@@ -60,7 +60,8 @@ def number(value):
 class Node:
     def __init__(self, root):
         self.data = (root / NODE).read_bytes()
-        assert sha(self.data) == SHA256, 'target digest'
+        if not (sha(self.data) == SHA256):
+            raise AssertionError('target digest')
         off, = struct.unpack_from('<Q', self.data, 40)
         count, names = struct.unpack_from('<HH', self.data, 60)
         rows = [struct.unpack_from('<IIQQQQIIQQ', self.data, off + 64 * i) for i in range(count)]
@@ -91,7 +92,8 @@ class Node:
     def slot(self, va):
         """What a GOT slot holds after loading: a function address or an imported name."""
         kind, addend, name = self.dynamic[va]
-        assert kind in (6, 8), f'{va:x}: dynamic relocation type {kind}'
+        if not (kind in (6, 8)):
+            raise AssertionError(f'{va:x}: dynamic relocation type {kind}')
         return name if kind == 6 else addend
 
     def plt(self, va):
@@ -164,27 +166,33 @@ def destination(node, rows, r):
     slot = number(r.get('slot'))
     if slot is not None:
         holds = node.slot(slot)
-        assert holds == (want if named is None else named), f'slot {slot:x} holds {holds}'
+        if not (holds == (want if named is None else named)):
+            raise AssertionError(f'slot {slot:x} holds {holds}')
         return slot + addend, 'slot', 'got-slot-resolves-to-recorded-target'
-    assert named is not None, f'no recorded address: {r}'
+    if not (named is not None):
+        raise AssertionError(f'no recorded address: {r}')
     section, rule = node.section(named), 'symbol'
     value = named + addend
     if addend >= 0:
         rule, value = 'field', named - 4
     if section == '.text':
-        assert rule == 'symbol' and named in rows, f'{named:x}: not the start of a registered function window'
+        if not (rule == 'symbol' and named in rows):
+            raise AssertionError(f'{named:x}: not the start of a registered function window')
         check = 'registered-function-start'
     elif section == '.plt':
         name = node.plt(named)
-        assert name and name == r.get('symbol', name).split('@')[0], f'{named:x}: PLT entry of {name}, not {r["symbol"]}'
+        if not (name and name == r.get('symbol', name).split('@')[0]):
+            raise AssertionError(f'{named:x}: PLT entry of {name}, not {r["symbol"]}')
         check = 'plt-name' if 'symbol' in r else 'plt-import'
     elif section == '.got':
         holds = node.slot(named)
         target = number(r.get('got_target'))
-        assert target is None or holds == target, f'{named:x}: slot holds {holds}'
+        if not (target is None or holds == target):
+            raise AssertionError(f'{named:x}: slot holds {holds}')
         known = isinstance(holds, str) and holds or holds in rows
         place = None if known else node.section(holds)
-        assert known or place in ('.text', '.data', '.bss', '.data.rel.ro', '.rodata'), f'{named:x}: slot holds {holds:x}'
+        if not (known or place in ('.text', '.data', '.bss', '.data.rel.ro', '.rodata')):
+            raise AssertionError(f'{named:x}: slot holds {holds:x}')
         check = 'got-slot-resolves-to-function' if known else 'got-slot-resolves-to-' + (
             'unregistered-code' if place == '.text' else 'data-object')
     elif section in ('.rodata', '.data.rel.ro', '.data', '.bss'):
@@ -205,7 +213,8 @@ def stored(root, row):
         blob = bytes.fromhex(''.join(blob.decode().split()))
     begin = source.get('offset', 0)
     body = blob[begin:begin + row['end'] - row['start']]
-    assert sha(body) == source['body_sha256'], hex(row['start'])
+    if not (sha(body) == source['body_sha256']):
+        raise AssertionError(hex(row['start']))
     return body
 
 
@@ -220,23 +229,28 @@ def build(root):
         current = original(rows[start])
         row, records = recorded(documents, root, current)
         body = stored(root, row)
-        assert row['component'] == 'staking', hex(start)
+        if not (row['component'] == 'staking'):
+            raise AssertionError(hex(start))
         placed, fields = bytearray(body), []
         for r in records:
-            assert r.get('width', 4) == 4, r
+            if not (r.get('width', 4) == 4):
+                raise AssertionError(r)
             value, rule, check = destination(node, rows, r)
             struct.pack_into('<i', placed, r['offset'], value - start - r['offset'])
             fields.append((r['offset'], rule, check))
-        assert len({f[0] for f in fields}) == len(fields), f'{start:x}: repeated field'
+        if not (len({f[0] for f in fields}) == len(fields)):
+            raise AssertionError(f'{start:x}: repeated field')
         planned.append((current, row, body, bytes(placed), fields))
     # Only from here on is the .text of these windows read.
     out, blob, controls, checks, rules = [], bytearray(), Counter(), Counter(), Counter()
     for current, row, body, placed, fields in planned:
         start, end = row['start'], row['end']
         target = node.body(start, end)
-        assert sha(target) == row['target_body_sha256'], hex(start)
+        if not (sha(target) == row['target_body_sha256']):
+            raise AssertionError(hex(start))
         wrong = [f'+{o:#x}' for o, _, _ in fields if placed[o:o + 4] != target[o:o + 4]]
-        assert placed == target, f'{start:#x}: placed body differs, fields {wrong}'
+        if not (placed == target):
+            raise AssertionError(f'{start:#x}: placed body differs, fields {wrong}')
         for at, _, _ in fields:
             bad = bytearray(placed)
             struct.pack_into('<i', bad, at, struct.unpack_from('<i', placed, at)[0] + 8)
@@ -258,8 +272,9 @@ def build(root):
                         raw_equal_bytes_before=equal_before(root, current, target), raw_equal_bytes=end - start))
         blob += placed
     fields = sum(w['relocations'] for w in out)
-    assert controls == {'moved_destination_rejected': fields, 'changed_instruction_byte_rejected': len(out),
-                        'window_moved_by_4_rejected': len(out)}, controls
+    if not (controls == {'moved_destination_rejected': fields, 'changed_instruction_byte_rejected': len(out),
+                        'window_moved_by_4_rejected': len(out)}):
+        raise AssertionError(controls)
     before = sum(w['raw_equal_bytes_before'] for w in out)
     return dict(target_sha256=SHA256, component='staking', issue=3928, windows=len(out), bytes=len(blob),
                 raw_equal_bytes_before=before, raw_equal_bytes_gain=len(blob) - before, relocations_placed=fields,
@@ -278,8 +293,10 @@ def main():
         (HERE / 'placed.bin').write_bytes(blob)
         (HERE / 'comparison.json').write_text(text)
     else:
-        assert (HERE / 'placed.bin').read_bytes() == blob, 'placed.bin differs'
-        assert (HERE / 'comparison.json').read_text() == text, 'comparison.json differs'
+        if not ((HERE / 'placed.bin').read_bytes() == blob):
+            raise AssertionError('placed.bin differs')
+        if not ((HERE / 'comparison.json').read_text() == text):
+            raise AssertionError('comparison.json differs')
     print(json.dumps({k: v for k, v in report.items() if k != 'records'}, indent=1))
 
 
