@@ -24,7 +24,8 @@ FILES = dict(component='windows-component.json', dependency='windows-dependency.
 TEXT_DELTA = 0x1000
 PC_RELATIVE = (2, 4, 9, 41, 42)
 BIN = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-assert hashlib.sha256(BIN).hexdigest() == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (hashlib.sha256(BIN).hexdigest() == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 
 
 def resolved(start, offset, addend):
@@ -36,15 +37,19 @@ def audit(records):
     rows = []
     for r in records:
         rels, dests = r['relocations'], r['relocation_destinations']
-        assert len(rels) == len(dests), r['id']
+        if not (len(rels) == len(dests)):
+            raise AssertionError(r['id'])
         diff = []
         for x, d in zip(rels, dests):
             kind = x.get('kind', x.get('type'))
-            assert kind in PC_RELATIVE and kind == d['kind'], (r['id'], x)
+            if not (kind in PC_RELATIVE and kind == d['kind']):
+                raise AssertionError((r['id'], x))
             a = resolved(r['start'], x['offset'], x['addend'])
             b = resolved(r['canonical_start'], x['offset'], x['addend'])
-            assert (hex(a), hex(b)) == (d['va'], d['canonical_va']), (r['id'], x['offset'])
-            assert (a == b) == d['same_destination'], r['id']
+            if not ((hex(a), hex(b)) == (d['va'], d['canonical_va'])):
+                raise AssertionError((r['id'], x['offset']))
+            if not ((a == b) == d['same_destination']):
+                raise AssertionError(r['id'])
             if a != b:
                 diff.append('+%d:%s:%s/%s' % (x['offset'], d['section'], hex(a), hex(b)))
         rows.append(dict(id=r['id'], start=hex(r['start']), bytes=r['end'] - r['start'], canonical=r['canonical'],
@@ -76,9 +81,11 @@ def main():
         Path(sys.argv[sys.argv.index('--out') + 1]).write_text(json.dumps(dict(summary=summ, retired=differ), indent=1, sort_keys=True) + '\n')
     if '--allow-differ' in sys.argv:
         return
-    assert not differ, ('twins with differing destinations are still recorded', [r['id'] for r in differ][:10])
+    if not (not differ):
+        raise AssertionError(('twins with differing destinations are still recorded', [r['id'] for r in differ][:10]))
     ids = set(w['id'] for w in windows)
-    assert all(r['id'] in ids for r in same), 'recorded twin not registered'
+    if not (all(r['id'] in ids for r in same)):
+        raise AssertionError('recorded twin not registered')
     print('every recorded %s twin resolves every masked site to the canonical destination' % mode)
 
 
