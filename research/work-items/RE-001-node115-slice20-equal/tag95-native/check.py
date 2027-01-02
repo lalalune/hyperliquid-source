@@ -19,14 +19,18 @@ for name,unit in [('equal',h),('same',r)]:
     out = tmp/name
     sp.check_call(['objcopy','-O','binary','-j',section,obj,out])
     raw = out.read_bytes()
-    assert int(off,16)==0 and len(raw)==int(size,16)
+    if not (int(off,16)==0 and len(raw)==int(size,16)):
+        raise AssertionError()
     target,va = unit['target'],unit['start']
     rel = [s for s in lines('objdump','-r','-j',section,obj) if 'R_X86' in s]
     if name=='equal':
-        assert len(rel)==1 and '4same' in rel[0] and 'PLT32' in rel[0]
-        assert raw[int(rel[0].split()[0],16)-1]==0xe8
+        if not (len(rel)==1 and '4same' in rel[0] and 'PLT32' in rel[0]):
+            raise AssertionError()
+        if not (raw[int(rel[0].split()[0],16)-1]==0xe8):
+            raise AssertionError()
     else:
-        assert len(rel)==8 and sum('unwrap_failed' in s for s in rel)==4
+        if not (len(rel)==8 and sum('unwrap_failed' in s for s in rel)==4):
+            raise AssertionError()
     print(json.dumps(dict(component='l1-shared',label=label,va=hex(va),file_offset=hex(va-4096),
         target_sha256=r['digest'],target_size=len(target),target_body_sha256=sha(target),
         source_sha256=sha(Path('src/node115-slice20-equal/tag95_native.rs').read_bytes()),
@@ -64,7 +68,8 @@ def store(image,kind,rows):
         return node
     depth = {35:1,215:2}.get(n,0)
     root = tree(depth) if n else 0
-    assert next(stream,None) is None
+    if not (next(stream,None) is None):
+        raise AssertionError()
     return (1<<63,root,depth,n),packet
 
 def cases():
@@ -96,14 +101,17 @@ for x,y,a,b in cases():
     states,result = h['evaluate'](h['t'],h['start'],left+right,0,set())
     if states:
         result = r['decide'](code,states[:9],states[9:],image,seen)
-        assert result in (0,1)
+        if not (result in (0,1)):
+            raise AssertionError()
         _,result = h['evaluate'](h['t'],h['start'],left+right,result,set())
-    assert result == (a==b)
+    if not (result == (a==b)):
+        raise AssertionError()
     source.extend(pa+pb)
     expected.append(result)
     counts[x,y,result]+=1
 actual = sp.check_output([tmp/'run'],input=source)
-assert actual==expected
+if not (actual==expected):
+    raise AssertionError()
 print('native',len(actual),counts,'visited',len(seen),sha(source),sha(actual))
 for va in (0x4e564e3,0x4e56507):
     bad = bytearray(r['target'])
@@ -113,5 +121,6 @@ for va in (0x4e564e3,0x4e56507):
     a,_ = store(image,1,items(5))
     b,_ = store(image,2,items(5))
     s,_ = h['evaluate'](h['t'],h['start'],a+b,0,set())
-    assert r['decide'](altered,s[:9],s[9:],image,set())!=1
+    if not (r['decide'](altered,s[:9],s[9:],image,set())!=1):
+        raise AssertionError()
     print('detected',hex(va))
