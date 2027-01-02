@@ -30,7 +30,7 @@ def compile_writer(out, dest, source, needle):
         deps = directory / "release/deps"
         args += ["-L", "dependency=" + str(deps)]
         for crate in crates:
-            lib, = deps.glob("lib" + crate + "-*.rlib")
+            lib, = sorted(deps.glob("lib" + crate + "-*.rlib"))
             args += ["--extern", crate + "=" + str(lib)]
     (dest / "wire.rs").write_text(source)
     subprocess.run(args + ["wire.rs", "--out-dir", "."], cwd=dest, check=True)
