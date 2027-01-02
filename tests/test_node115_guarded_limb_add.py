@@ -76,7 +76,7 @@ class GuardedLimbAddTests(unittest.TestCase):
         self.assertEqual(len(self.record['callees']), 0)
 
     def test_readme_counts(self):
-        text = (self.packet / 'README.md').read_text()
+        text = (self.packet / 'README.md').read_text(encoding='utf-8')
         for key, value in self.record['counts'].items():
             match = re.search(r'^\| ' + re.escape(key) + r' \| (\d+) \|$', text, re.M)
             self.assertIsNotNone(match, key)
