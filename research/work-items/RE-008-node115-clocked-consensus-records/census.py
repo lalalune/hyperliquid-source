@@ -48,7 +48,7 @@ def check(ok, why):
 def replay(folder, read, idx, dyn):
     funcs = row.functions(folder)
     # LLVM folds identical file accessors into aliases within a codegen unit.
-    for path in folder.glob("probe.probe.*.o"):
+    for path in sorted(folder.glob("probe.probe.*.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if sym["st_size"] and "5Liner4file17" in sym.name and sym.name not in funcs:
