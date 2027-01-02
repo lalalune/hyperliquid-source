@@ -62,6 +62,7 @@ shift = sec[".text"]["offset"] - sec[".text"]["address"]
 
 
 def data(s):
+    check(0 <= s + shift and ends[s] + shift <= len(elf), "function body outside ELF")
     return elf[s+shift:ends[s]+shift]
 
 
