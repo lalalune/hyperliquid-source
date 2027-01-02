@@ -51,7 +51,7 @@ def generate(base, directory, image):
 
     hashes = {}
     def unit(crate, index):
-        file, = directory.glob(f"hl_node115_rmp_json_bin-*.{crate}-*-cgu.{index:02d}.rcgu.o.rcgu.o")
+        file, = sorted(directory.glob(f"hl_node115_rmp_json_bin-*.{crate}-*-cgu.{index:02d}.rcgu.o.rcgu.o"))
         raw = file.read_bytes()
         hashes[file.name] = digest(raw)
         return prior["NAME"]["Object"](raw)
