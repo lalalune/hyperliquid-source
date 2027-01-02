@@ -495,7 +495,7 @@ def dump(obj):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--build", type=Path, help="compare freshly built .o files")
     parser.add_argument("--record", action="store_true", help="regenerate packet from --build")
     parser.add_argument("--vectors", action="store_true")
