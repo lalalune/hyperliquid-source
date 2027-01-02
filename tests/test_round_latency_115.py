@@ -35,7 +35,7 @@ class RoundLatency(unittest.TestCase):
         self.assertIn("1 passed; 0 failed", run.stdout)
 
     def test_evidence_is_pinned_once(self):
-        files = sorted((p for p in PACKET.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"),
+        files = sorted((p for p in sorted(PACKET.iterdir()) if p.is_file() and p.name != "MANIFEST.sha256"),
                        key=lambda p: p.name)
         self.assertEqual((PACKET / "MANIFEST.sha256").read_text().splitlines(), [
             f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(ROOT).as_posix()}" for p in files
