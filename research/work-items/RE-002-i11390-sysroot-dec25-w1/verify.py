@@ -98,6 +98,8 @@ def resolve(t, w, rel, target):
     """fde_packet.resolve plus the two thread-local fields of std's LOCAL_PANIC_COUNT."""
     out = plain_resolve(t, w, [r for r in rel if r["kind"] != TPOFF32], target)
     tls = [(r, struct.unpack_from("<i", target, r["offset"])[0]) for r in rel if r["kind"] == TPOFF32]
+    if len({r["offset"] for r, _ in tls}) != len(tls):
+        raise ValueError('duplicate thread-local field offset')
     for r, value in tls:
         fp.check("17LOCAL_PANIC_COUNT" in r["symbol"], "thread-local symbol")
         fp.check(value - r["addend"] == tls[0][1] - tls[0][0]["addend"], "thread-local fields share one base")
