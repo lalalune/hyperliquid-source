@@ -31,6 +31,7 @@ def command(*args, **kwargs):
 
 
 def decode(data):
+    assert len(data) == END - START, 'decode extent'
     decoder = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
     decoder.detail = True
     return {i.address: i for i in decoder.disasm(data, START)}
