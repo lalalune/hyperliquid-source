@@ -36,11 +36,13 @@ def uleb(b, p):
 
 
 def callsites(table):
-    assert table[0] == 0xff
+    if not (table[0] == 0xff):
+        raise AssertionError()
     p = 2
     if table[1] != 0xff:
         _, p = uleb(table, p)
-    assert table[p] == 1
+    if not (table[p] == 1):
+        raise AssertionError()
     n, p = uleb(table, p + 1)
     end, rows = p + n, []
     while p < end:
@@ -89,7 +91,8 @@ def main():
     bodies, tables = {}, {}
     for start, info in TWINS.items():
         fde = target.fdes[start]
-        assert fde["section"] == ".text" and fde["end"] - start == SIZE
+        if not (fde["section"] == ".text" and fde["end"] - start == SIZE):
+            raise AssertionError()
         body = bodies[start] = target.body(start)
         tables[start] = callsites(target.read(fde["lsda"], 512))
         # Direct callers: decode the caller FDE from its start to confirm the E8 is an instruction.
@@ -98,29 +101,37 @@ def main():
             owner = max(s for s in target.fdes if s <= site)
             ins = {i.address: i for i in MD.disasm(target.body(owner), owner)}
             i = ins[site]
-            assert i.mnemonic == "call" and int(i.op_str, 16) == start
+            if not (i.mnemonic == "call" and int(i.op_str, 16) == start):
+                raise AssertionError()
             prev = [ins[a] for a in sorted(ins) if site - 40 <= a < site]
-            assert any(p.mnemonic == "xor" and p.op_str == "ecx, ecx" for p in prev)
+            if not (any(p.mnemonic == "xor" and p.op_str == "ecx, ecx" for p in prev)):
+                raise AssertionError()
             lea = [p for p in prev if p.mnemonic == "lea" and p.op_str.startswith("r8, [rip")]
-            assert lea and lea[-1].address + lea[-1].size + lea[-1].disp == info["loc"]
+            if not (lea and lea[-1].address + lea[-1].size + lea[-1].disp == info["loc"]):
+                raise AssertionError()
             found.append(site)
         print(hex(start), "FDE", hex(start), hex(fde["end"]), "LSDA", hex(fde["lsda"]),
               "callers", [hex(s) for s in found], "allow_rayon=0 location", location(target, info["loc"]))
         for at in RUN_AT:
-            assert body[at] == 0xe8 and start + at + 5 + struct.unpack_from("<i", body, at + 1)[0] == info["run"]
+            if not (body[at] == 0xe8 and start + at + 5 + struct.unpack_from("<i", body, at + 1)[0] == info["run"]):
+                raise AssertionError()
         for at in DROP_AT:
-            assert body[at] == 0xe8 and start + at + 5 + struct.unpack_from("<i", body, at + 1)[0] == ITEM_DROP
+            if not (body[at] == 0xe8 and start + at + 5 + struct.unpack_from("<i", body, at + 1)[0] == ITEM_DROP):
+                raise AssertionError()
         print("  closure", hex(info["run"]), "at", [hex(a) for a in RUN_AT],
               "element drop", hex(ITEM_DROP), "at", [hex(a) for a in DROP_AT])
     a, b = (bodies[s] for s in TWINS)
     diff = [i for i in range(SIZE) if a[i] != b[i]]
     fa, fb = fields(a, 0x4f122c0), fields(b, 0x4f152a0)
-    assert fa == fb and set(diff) <= fa
-    assert tables[0x4f122c0] == tables[0x4f152a0] and len(tables[0x4f122c0]) == 25
+    if not (fa == fb and set(diff) <= fa):
+        raise AssertionError()
+    if not (tables[0x4f122c0] == tables[0x4f152a0] and len(tables[0x4f122c0]) == 25):
+        raise AssertionError()
     print("twins: %d differing bytes, all inside %d rel32 field bytes; equal LSDA call-site tables (%d rows)"
           % (len(diff), len(fa), len(tables[0x4f122c0])))
     # Element stride: cleanup frees capacity * 24 (shl 3; lea (rax,rax,2)) with align 8.
-    assert a.count(bytes.fromhex("48c1e003488d3440")) == 2
+    if not (a.count(bytes.fromhex("48c1e003488d3440")) == 2):
+        raise AssertionError()
     print("env Vec<24-byte element> dealloc pattern present twice")
     if len(sys.argv) > 1:
         probe(Path(sys.argv[1]), target, a, tables[0x4f122c0])
@@ -129,14 +140,17 @@ def main():
 
 def probe(directory, target, body, table):
     first = lock.extract(directory / "first")
-    assert first == lock.extract(directory / "repeat")
+    if not (first == lock.extract(directory / "repeat")):
+        raise AssertionError()
     name, code, rows, lsda, data = first
     print("probe", name, len(code), "bytes (target", len(body), ")")
     src = callsites(lsda)
     same = [r == t for r, t in zip(src, table)]
     shifted = [(s, t) for s, t in zip(src, table) if s != t]
-    assert len(src) == 25 and sum(same) == 18
-    assert all(s[3] == t[3] for s, t in zip(src, table))
+    if not (len(src) == 25 and sum(same) == 18):
+        raise AssertionError()
+    if not (all(s[3] == t[3] for s, t in zip(src, table))):
+        raise AssertionError()
     print("LSDA rows equal", sum(same), "of 25; the rest differ only by landing pad or later offsets:",
           [(hex(s[2]), hex(t[2])) for s, t in shifted])
     x, y = norm(body), norm(code)
@@ -145,7 +159,8 @@ def probe(directory, target, body, table):
     for tag, i1, i2, j1, j2 in blocks:
         print("residual", tag, "target", [f"{x[k][0]:#x} {x[k][1]}" for k in range(i1, i2)],
               "probe", [f"{y[k][0]:#x} {y[k][1]}" for k in range(j1, j2)])
-    assert len(blocks) == 3 and x[blocks[0][1]][0] == 0x93b
+    if not (len(blocks) == 3 and x[blocks[0][1]][0] == 0x93b):
+        raise AssertionError()
     raw = sum(p == q for p, q in zip(code, body))
     print("raw-equal bytes at equal offsets", raw, "of", len(code), "(offsets shift after the residual)")
 
@@ -167,13 +182,16 @@ def arc(directory, target):
     """Same harness, other environment: does 0x4f18bd0 show the same pad residual?"""
     start = 0x4f18bd0
     fde = target.fdes[start]
-    assert fde["end"] - start == 2602
+    if not (fde["end"] - start == 2602):
+        raise AssertionError()
     name, code, rows, lsda, data = lock.extract(directory)
     print("arc probe", name, len(code), "bytes; target", hex(start), fde["end"] - start)
     out = residual(target.body(start), code)
-    assert out[0] == ("insert", [], ["mov rcx, r14"], 0x97d)
-    assert out[1] == ("replace", ["mov rax, qword ptr [rip+X]", "dec qword ptr fs:[rax]"],
-                      ["dec qword ptr fs:[rcx]"], 0x980)
+    if not (out[0] == ("insert", [], ["mov rcx, r14"], 0x97d)):
+        raise AssertionError()
+    if not (out[1] == ("replace", ["mov rax, qword ptr [rip+X]", "dec qword ptr fs:[rax]"],
+                      ["dec qword ptr fs:[rcx]"], 0x980)):
+        raise AssertionError()
     print("same TLS-offset pad residual; remaining blocks are the Arc field offset and its GOT call")
 
 
