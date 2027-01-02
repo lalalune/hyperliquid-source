@@ -56,7 +56,7 @@ def assignments(t):
 
 def compare(t, ct, run, plans):
     folder = Path('work/i149/paired')/run/'x86_64-unknown-linux-gnu/release/deps'
-    obj_path, = folder.glob('trading_state_encoders_one-*.trading_state_encoders_one.*.rcgu.o')
+    obj_path, = sorted(folder.glob('trading_state_encoders_one-*.trading_state_encoders_one.*.rcgu.o'))
     obj = census.Obj(obj_path)
     fs = {fn[0]: fn for fn in obj.funcs}
     raw, blob, records = bytearray(), bytearray(), []
