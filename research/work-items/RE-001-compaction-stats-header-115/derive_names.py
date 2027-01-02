@@ -60,7 +60,8 @@ def collect_assigns(start, stop):
         if m:
             last_lit = int(m.group(1), 16)
         if CALL_ASSIGN_RE.search(line) and start <= a < stop:
-            assert last_lit is not None, "assign without literal at %#x" % a
+            if not (last_lit is not None):
+                raise AssertionError("assign without literal at %#x" % a)
             out.append((a, last_lit))
             last_lit = None
     return out
@@ -81,10 +82,13 @@ def collect_keys(start, stop):
 
 def derive_pairs():
     keys = collect_keys(0x5EFBE42, 0x5EFC660)
-    assert [k for k, _ in keys] == list(range(1, 22)), keys
-    assert [s for _, s in keys] == [-0x1900 + k * 0x48 for k in range(21)], keys
+    if not ([k for k, _ in keys] == list(range(1, 22))):
+        raise AssertionError(keys)
+    if not ([s for _, s in keys] == [-0x1900 + k * 0x48 for k in range(21)]):
+        raise AssertionError(keys)
     lits = collect_assigns(0x5EFBE12, 0x5EFC640)
-    assert len(lits) == 42, len(lits)
+    if not (len(lits) == 42):
+        raise AssertionError(len(lits))
     names = [cstr(lit) for _, lit in lits]
     return [{"key": k, "first": names[2 * i], "second": names[2 * i + 1]}
             for i, k in enumerate(range(1, 22))]
