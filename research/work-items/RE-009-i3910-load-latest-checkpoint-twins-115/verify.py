@@ -1619,7 +1619,7 @@ def run_rust_mutants() -> list[str]:
         tmp = pathlib.Path(tmpdir)
         tmp_src = tmp / "src"
         tmp_src.mkdir()
-        for entry in (ROOT / "src").iterdir():
+        for entry in sorted((ROOT / "src").iterdir()):
             if entry.name in copied_crates:
                 continue
             (tmp_src / entry.name).symlink_to(entry)
