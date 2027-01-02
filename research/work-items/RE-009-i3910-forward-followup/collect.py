@@ -68,7 +68,7 @@ def portable(name, source):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument("build", type=Path)
     p.add_argument("--controls", action="store_true")
     mode = p.add_mutually_exclusive_group()
