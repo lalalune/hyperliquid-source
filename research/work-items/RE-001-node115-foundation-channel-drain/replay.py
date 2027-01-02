@@ -40,7 +40,8 @@ def build(mode):
     symbol, = [s for s in elf.get_section_by_name(".symtab").iter_symbols()
                if "drop_in_place$LT$tokio..sync..mpsc..chan..Chan$LT$up..Message" in s.name]
     pc = symbol["st_value"]
-    assert symbol["st_size"] == len(image.body(pc)) == END-START
+    if not (symbol["st_size"] == len(image.body(pc)) == END-START):
+        raise AssertionError()
     print(mode, symbol.name, hex(pc), digest(image.body(pc)))
     return image, pc
 
@@ -51,59 +52,75 @@ def fields(image, pc):
     symbols = elf.get_section(section["sh_link"])
     for addr, info, add in struct.iter_unpack("<QQq", section.data()):
         if pc <= addr < image.frames[pc]["end"]:
-            assert add == -4
+            if not (add == -4):
+                raise AssertionError()
             yield addr-pc, info & 0xffffffff, symbols.get_symbol(info >> 32).name
 
 
 def compare(src, pc, target, va, expected, seen, negative=False):
     a, b = src.body(pc), target.body(va)
-    assert len(a) == len(b)
+    if not (len(a) == len(b)):
+        raise AssertionError()
     mask, rels, bindings = set(), [], []
     for (off, kind, sym), (pos, (typ, stem, dest, referent)) in zip(
             fields(src, pc), expected.items(), strict=True):
-        assert (off, kind) == (pos, typ) and stem in sym
-        assert destination(b, va, off) == dest
+        if not ((off, kind) == (pos, typ) and stem in sym):
+            raise AssertionError()
+        if not (destination(b, va, off) == dest):
+            raise AssertionError()
         operand = destination(a, pc, off)
-        assert seen.setdefault(dest, operand) == operand
+        if not (seen.setdefault(dest, operand) == operand):
+            raise AssertionError()
         if kind == 9:
-            assert target.slots[dest] == referent and referent in target.frames
-            assert src.slots[operand] in src.frames
+            if not (target.slots[dest] == referent and referent in target.frames):
+                raise AssertionError()
+            if not (src.slots[operand] in src.frames):
+                raise AssertionError()
         elif kind == 2:
             for img, addr in ((src, operand), (target, dest)):
                 n, line, col = struct.unpack("<QII", img.read(addr+8, 16))
-                assert (line, col) == (416, 45)
-                assert img.read(img.slots[addr], n).endswith(b"/src/sync/mpsc/list.rs")
+                if not ((line, col) == (416, 45)):
+                    raise AssertionError()
+                if not (img.read(img.slots[addr], n).endswith(b"/src/sync/mpsc/list.rs")):
+                    raise AssertionError()
                 print("list.rs", line, col, "path length", n)
         elif dest == POP:
-            assert a[off-1] == 0xe8 and operand in src.frames
+            if not (a[off-1] == 0xe8 and operand in src.frames):
+                raise AssertionError()
         else:
             for img, addr in ((src, operand), (target, dest)):
                 jump = img.read(addr, 6)
-                assert jump[:2] == b"\xff\x25" and img.plt[destination(jump, addr, 2)] == stem
+                if not (jump[:2] == b"\xff\x25" and img.plt[destination(jump, addr, 2)] == stem):
+                    raise AssertionError()
         mask.update(range(off, off+4))
         rels.append(dict(offset=off, width=4, kind=kind, addend=-4))
         bindings.append(dict(symbol=sym, source=operand, target=dest, relative_addend=referent))
         if not negative:
             print(hex(off), kind, sym, hex(operand), "->", hex(dest),
                   hex(referent) if referent else "direct")
-    assert len(mask) == 4*len(expected)
+    if not (len(mask) == 4*len(expected)):
+        raise AssertionError()
     diffs = [i for i, (x,y) in enumerate(zip(a,b)) if x != y and i not in mask]
     if negative:
         print("inline(always) outside differences", [(i, a[i], b[i]) for i in diffs])
-        assert diffs == [72, 83]
+        if not (diffs == [72, 83]):
+            raise AssertionError()
         return
-    assert not diffs
+    if not (not diffs):
+        raise AssertionError()
 
     def accepts(candidate):
         return (len(candidate) == len(a)
                 and all(x == y for i, (x, y) in enumerate(zip(a, candidate)) if i not in mask)
                 and all(destination(candidate, va, off) == row[2] for off, row in expected.items()))
 
-    assert accepts(b) and not accepts(b[:-1]) and not accepts(b+b"\xcc")
+    if not (accepts(b) and not accepts(b[:-1]) and not accepts(b+b"\xcc")):
+        raise AssertionError()
     for i in range(len(b)):
         bad = bytearray(b)
         bad[i] ^= 1
-        assert not accepts(bad)
+        if not (not accepts(bad)):
+            raise AssertionError()
     raw = sum(x == y for x, y in zip(a, b))
     print(hex(va), hex(va+len(b)), "raw", raw, "of", len(b), "outside", len(b)-len(mask),
           "rejected", len(b), "flips plus short and long")
@@ -114,24 +131,29 @@ def compare(src, pc, target, va, expected, seen, negative=False):
 
 def replay():
     target = Image(prior.target_data())
-    assert digest(target.data) == SHA and target.frames[START]["end"] == END
+    if not (digest(target.data) == SHA and target.frames[START]["end"] == END):
+        raise AssertionError()
     print("RE-001 #3906 node #115", SHA, "capstone", capstone.__version__,
           "pyelftools", elftools.__version__)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
     caller = 0x5a8d420
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
-    assert len(target.body(caller)) == 109
+    if not (len(target.body(caller)) == 109):
+        raise AssertionError()
     site, = [i for i in md.disasm(target.body(caller), caller) if i.address == 0x5a8d42e]
-    assert site.mnemonic == "call" and int(site.op_str, 16) == START
+    if not (site.mnemonic == "call" and int(site.op_str, 16) == START):
+        raise AssertionError()
     print("caller", hex(site.address), site.bytes.hex(), site.mnemonic, site.op_str)
     subprocess.run(["bash", str(HERE / "build.sh")], check=True)
     alt, alt_pc = build("always")
     compare(alt, alt_pc, target, START, DRAIN, {}, negative=True)
     src, pc = build("inline")
     repeat, second = build("repeat")
-    assert src.body(pc) == repeat.body(second)
+    if not (src.body(pc) == repeat.body(second)):
+        raise AssertionError()
     cfi, lsda = target.unwind(START)
-    assert src.unwind(pc) == repeat.unwind(second) == (cfi, lsda)
+    if not (src.unwind(pc) == repeat.unwind(second) == (cfi, lsda)):
+        raise AssertionError()
     print("FDE", hex(target.frames[START]["fde"]), cfi.hex(),
           "LSDA", hex(target.frames[START]["lsda"]), lsda.hex())
     seen = {}
@@ -139,7 +161,8 @@ def replay():
     pop = compare(src, seen[POP], target, POP, QUEUE, seen)
     inner = src.body(src.slots[seen[0x64e4fd0]])
     print("Arc finalizer source vs target", len(inner), len(target.body(0x5a8d060)))
-    assert len(inner) == 254 and len(target.body(0x5a8d060)) == 240
+    if not (len(inner) == 254 and len(target.body(0x5a8d060)) == 240):
+        raise AssertionError()
     return src.body(pc), dict(target_sha256=SHA, drain=record, pop_control=pop,
                               inner_source_sha256=digest(inner), inner_source_length=len(inner),
                               inner_target_length=240)
@@ -165,14 +188,18 @@ def main():
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
                 and w["start"] < END and w["end"] > START]
     if "--register" in sys.argv:
-        assert overlaps in ([], [row]), [w["id"] for w in overlaps]
+        if not (overlaps in ([], [row])):
+            raise AssertionError([w["id"] for w in overlaps])
         for path, data in files.items():
             path.write_bytes(data)
         upsert_windows([row], shard=SHARD, evidence=pins)
     else:
-        assert overlaps == [row]
-        assert all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][key] == val for key, val in pins.items())
+        if not (overlaps == [row]):
+            raise AssertionError()
+        if not (all(path.read_bytes() == data for path, data in files.items())):
+            raise AssertionError()
+        if not (all(registry["evidence_sha256"][key] == val for key, val in pins.items())):
+            raise AssertionError()
     print("verified one rust-core window", len(body), "bytes")
 
 
