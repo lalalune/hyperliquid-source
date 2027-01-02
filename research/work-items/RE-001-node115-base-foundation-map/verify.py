@@ -28,6 +28,8 @@ def verify_records(rec, elf, sec_list):
         return None
 
     rela_bytes = elf[rela['offset']:rela['offset'] + rela['size']]
+    if len(rela_bytes) % 24:
+        raise ValueError('Truncated .rela.dyn entry')
     reloc_map = {}
     for i in range(0, len(rela_bytes), 24):
         r_offset, r_info, r_addend = struct.unpack_from('<QQq', rela_bytes, i)
