@@ -24,13 +24,13 @@ def compare_probe(folder):
                     "-p", "tikv-jemallocator", "--release", "--target", triple,
                     "--offline", "--locked"], env=env, cwd=ROOT, check=True)
     deps = cache/triple/"release/deps"
-    allocator, = deps.glob("libtikv_jemallocator-*.rlib")
+    allocator, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     flags = ["--edition=2021", "-Copt-level=3", "-Coverflow-checks=yes",
              "-Crelocation-model=pie", "--crate-name=query", "--emit=obj", "-Clto=thin",
              "-Ccodegen-units=16"]
     subprocess.run(["rustc", "+1.95.0", *flags, "--extern", f"tikv_jemallocator={allocator}",
                     f"-Ldependency={deps}", HERE/"probe.rs"], cwd=folder, check=True)
-    objects = [Object(p.read_bytes()) for p in folder.glob("query.query.*.o")]
+    objects = [Object(p.read_bytes()) for p in sorted(folder.glob("query.query.*.o"))]
     results = []
     for va, token, size in [(SORT, "9normalize", 373), (TREE, "9from_iter", 390),
                             (DEDUP, "8dedup_by", 357)]:
