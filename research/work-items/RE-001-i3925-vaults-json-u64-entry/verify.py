@@ -47,7 +47,8 @@ def rebuild():
     V.EXPECTED = _All()
     funcs = V.rebuild()
     entry = [f for f in funcs if SYMBOL_PART in f[0] and len(f[1]) == SIZE]
-    assert len(entry) == 1, [(f[0], len(f[1])) for f in funcs if SYMBOL_PART in f[0]]
+    if not (len(entry) == 1):
+        raise AssertionError([(f[0], len(f[1])) for f in funcs if SYMBOL_PART in f[0]])
     return entry[0], funcs
 
 
@@ -114,31 +115,43 @@ def main():
     cbody = (HERE / "bodies.bin").read_bytes()
     crel = doc["records"][0]["relocations"]
     if args.rebuild:
-        assert cbody == body and crel == relocs and doc["records"][0]["symbol"] == sym, "rebuild differs"
+        if not (cbody == body and crel == relocs and doc["records"][0]["symbol"] == sym):
+            raise AssertionError("rebuild differs")
     hits = V.masked_hits(data, cbody, crel)
     print("masked occurrences in .text:", [hex(h) for h in hits])
-    assert hits == MASKED_HITS, hits
-    assert [r["start"] for r in doc["records"]] == CLAIMED
-    assert [u["start_va"] for u in doc["unclaimed_masked_hits"]] == [hex(h) for h in UNCLAIMED]
+    if not (hits == MASKED_HITS):
+        raise AssertionError(hits)
+    if not ([r["start"] for r in doc["records"]] == CLAIMED):
+        raise AssertionError()
+    if not ([u["start_va"] for u in doc["unclaimed_masked_hits"]] == [hex(h) for h in UNCLAIMED]):
+        raise AssertionError()
     for u in doc["unclaimed_masked_hits"]:
         res, dests, rod, neg = V.check(data, int(u["start_va"], 16), cbody, crel)
-        assert [hex(d) for d in dests] == u["target_relocation_destinations"]
+        if not ([hex(d) for d in dests] == u["target_relocation_destinations"]):
+            raise AssertionError()
         bad = [c for c in u["callee_checks"] if not c["masked_equal"]]
-        assert bad and all(fde_size(data, int(c["destination"], 16)) == c["target_fde_size"] != c["harness_size"]
-                           for c in bad), u
+        if not (bad and all(fde_size(data, int(c["destination"], 16)) == c["target_fde_size"] != c["harness_size"]
+                           for c in bad)):
+            raise AssertionError(u)
         print("unclaimed masked occurrence", u["start_va"], "callee mismatches:",
               [(c["destination"], "FDE", c["target_fde_size"], "B vs rebuilt", c["harness_size"], "B") for c in bad])
     total, rel_b = 0, 0
     for rec in doc["records"]:
-        assert V.sha(cbody) == rec["body_sha256"] == rec["source_body_sha256"] and rec["relocations"] == crel
+        if not (V.sha(cbody) == rec["body_sha256"] == rec["source_body_sha256"] and rec["relocations"] == crel):
+            raise AssertionError()
         res, dests, rod, neg = V.check(data, rec["start"], cbody, crel)
-        assert [hex(d) for d in dests] == rec["target_relocation_destinations"]
-        assert neg == rec["negative_controls"] and rod == rec["rodata_literals_equal"]
+        if not ([hex(d) for d in dests] == rec["target_relocation_destinations"]):
+            raise AssertionError()
+        if not (neg == rec["negative_controls"] and rod == rec["rodata_literals_equal"]):
+            raise AssertionError()
         for c in rec["callee_checks"]:
-            assert fde_size(data, int(c["destination"], 16)) == c["target_fde_size"] == c["harness_size"], c
-            assert c["masked_equal"], c
+            if not (fde_size(data, int(c["destination"], 16)) == c["target_fde_size"] == c["harness_size"]):
+                raise AssertionError(c)
+            if not (c["masked_equal"]):
+                raise AssertionError(c)
         if args.rebuild:
-            assert rec["callee_checks"] == callee_checks(data, relocs, dests, funcs), "callee checks differ"
+            if not (rec["callee_checks"] == callee_checks(data, relocs, dests, funcs)):
+                raise AssertionError("callee checks differ")
         total += rec["size"]
         rel_b += res["relocation_bytes"]
         print(rec["start_va"], rec["size"], "B relocs", len(crel), "rodata literals equal", rod,
