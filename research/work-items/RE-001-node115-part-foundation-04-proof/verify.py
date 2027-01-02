@@ -63,6 +63,7 @@ def classify(ins, s):
     def imm(pc):
         return ins[pc].operands[-1].imm & MASK
 
+    require(0 <= s <= 255, 'scale index')
     flags = s << 16
     scale = (flags >> imm(0x5c44b58)) & imm(0x5c44b5b)
     if not scale:
