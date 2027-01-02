@@ -292,6 +292,7 @@ def expected(case_):
     The zero test is on the raw word, so -0.0 and NaN bits are nonzero fees."""
     _, kind, rows, builder, fee, *_ = case_
     table = dict(rows)
+    require(len(table) == len(rows), "duplicate builder rows")
     if fee == 0:
         table.pop(builder, None)
         status = OK
