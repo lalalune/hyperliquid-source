@@ -49,7 +49,8 @@ INDIRECT = {
 
 
 def template(name):
-    return bytes([len(name)]) + name.encode() + b'\xc0\x02: \xc0\0'
+    data = name.encode()
+    return bytes([len(data)]) + data + b'\xc0\x02: \xc0\0'
 
 
 SITES = {
