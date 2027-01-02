@@ -842,7 +842,7 @@ def run_negative_controls(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--discover", action="store_true")
     mode.add_argument("--rebuild", action="store_true")
