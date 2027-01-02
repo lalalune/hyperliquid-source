@@ -76,6 +76,8 @@ def machine(image, patches=None):
 
 
 def observe(vm, limit, data):
+    if not data:
+        raise ValueError("observe requires non-empty data")
     m = vm.memory
     m.reset(1024)
     src = END - len(data)
