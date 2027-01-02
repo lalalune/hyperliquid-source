@@ -41,14 +41,14 @@ def fail(msg):
 
 
 # 1. Target digest.
-artifacts = json.loads((ROOT / "provenance/artifacts.json").read_text())
+artifacts = json.loads((ROOT / "provenance/artifacts.json").read_text(encoding="utf-8"))
 want = next(f["sha256"] for f in artifacts["files"]
             if f["path"] == "artifacts/node/115/hl-node")
 if sha256(BIN.read_bytes()).hexdigest() != want:
     fail("binary digest mismatch")
 
 # 2. Manifest.
-for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
+for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
     digest, name = line.split("  ", 1)
     if sha256((HERE / name).read_bytes()).hexdigest() != digest:
         fail(f"manifest mismatch for {name}")
@@ -60,13 +60,13 @@ fresh = subprocess.run(
      f"--stop-address={hex(MAIN_END)}", str(BIN)],
     capture_output=True, text=True, check=True).stdout
 fresh = fresh.replace(str(BIN), BIN.name)
-if fresh != (HERE / "main.txt").read_text():
+if fresh != (HERE / "main.txt").read_text(encoding="utf-8"):
     fail("main.txt does not regenerate byte-for-byte")
 
 # 4. Instruction bytes vs raw binary.
 data = BIN.read_bytes()
 checked = 0
-for line in (HERE / "main.txt").read_text().splitlines():
+for line in (HERE / "main.txt").read_text(encoding="utf-8").splitlines():
     m = re.match(r"\s*([0-9a-f]+):\t([0-9a-f ]+?)(?:\t|$)", line)
     if not m:
         continue
@@ -96,7 +96,7 @@ counts = json.loads(census)["main"]
 if (counts["direct_calls"], counts["tail_jumps"]) != (1, 0):
     fail(f"census counts changed: {counts}")
 sites = set()
-for line in (HERE / "callers.tsv").read_text().splitlines()[1:]:
+for line in (HERE / "callers.tsv").read_text(encoding="utf-8").splitlines()[1:]:
     site, kind, _, _ = line.split("\t")
     sites.add((int(site, 16), kind))
 fresh_sites = {(int(va, 16), kind) for va, kind in counts["sites"]}
@@ -113,7 +113,7 @@ if "5d532e0" in relocs:
     fail("relocation found for the routine address")
 
 # 8. Semantic records only.
-records = json.loads((HERE / "records.json").read_text())
+records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
 blob = json.dumps(records)
 if "mnemonic" in blob or "instructions" in blob:
     fail("records.json carries instruction-level detail")
