@@ -6,7 +6,8 @@ from collections import Counter
 node = 'artifacts/node/115/hl-node'
 data = Path(node).read_bytes()
 digest = hashlib.sha256(data).hexdigest()
-assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 print(digest, capstone.__version__)
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 md.detail = True
@@ -30,7 +31,8 @@ def symbol(name):
     out = obj.with_suffix('.raw')
     sp.check_call(['objcopy','-O','binary','-j',section,obj,out])
     raw = out.read_bytes()
-    assert int(offset,16)==0 and int(size,16)==len(raw)
+    if not (int(offset,16)==0 and int(size,16)==len(raw)):
+        raise AssertionError()
     return section,label,raw
 sec,_,raw = symbol('7compare')
 callee,_,_ = symbol('5order')
@@ -38,8 +40,10 @@ rel, = [r for r in lines('objdump','-r','-j',sec,obj) if 'R_X86' in r]
 print(rel)
 pos,kind,sym = rel.split()
 field = int(pos,16)
-assert kind=='R_X86_64_PLT32' and sym==callee+'-0x0000000000000004'
-assert raw[field-1:field+4]==b'\xe8'+bytes(4)
+if not (kind=='R_X86_64_PLT32' and sym==callee+'-0x0000000000000004'):
+    raise AssertionError()
+if not (raw[field-1:field+4]==b'\xe8'+bytes(4)):
+    raise AssertionError()
 print('unplaced',raw.hex())
 placed = bytearray(raw)
 struct.pack_into('<i',placed,field,inner-start-field-4)
@@ -184,9 +188,11 @@ def compare():
                 expected = ref,reply
                 x = evaluate(t,start,a+b,reply,seen)
                 y = evaluate(c,start,a+b,reply,compiled)
-                assert expected==x==y,(a,b,expected,x,y)
+                if not (expected==x==y):
+                    raise AssertionError((a,b,expected,x,y))
                 stats[ref[0][0],ref[1][0]]+=1
-    assert seen==t.keys() and compiled==c.keys()
+    if not (seen==t.keys() and compiled==c.keys()):
+        raise AssertionError()
     print('complete',len(t),len(c),len(target),len(raw),'extent-mismatch',sum(stats.values()),stats)
     for va in [0x4e02cca,0x4e02d85,0x4e02dd1,0x4e02de2,0x4e02e2e]:
         bad = bytearray(target)
