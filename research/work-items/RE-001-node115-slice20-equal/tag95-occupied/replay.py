@@ -6,7 +6,8 @@ import capstone as cs
 node = Path('artifacts/node/115/hl-node')
 data = node.read_bytes()
 digest = hashlib.sha256(data).hexdigest()
-assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 print(digest, sys.version, cs.__version__)
 frames = sp.check_output(['readelf','-wf',node],text=True).splitlines()
 for a,b in [(0x5378220,0x537aa59),(0x4dca560,0x4dca721),(0x4da5820,0x4da5946)]:
@@ -22,7 +23,8 @@ for a,b in [(0x537831d,0x537832a),(0x5378356,0x537835e),(0x5378541,0x53785b0),
     for i in md.disasm(data[a-4096:b-4096],a):
         print(hex(i.address),i.bytes.hex(),i.mnemonic+(' '+i.op_str if i.op_str else ''))
         code[i.address]=i
-    assert i.address+i.size==b
+    if not (i.address+i.size==b):
+        raise AssertionError()
 H=1<<63
 M=2*H-1
 def follow(fields,pc,mutation=0):
@@ -93,20 +95,25 @@ for depth in range(4):
             m[n+0xbc0]=n+3200
         cases.append(m)
 rust=list(map(int,sp.check_output([sys.argv[1]]).split()))
-assert len(rust)==len(cases)
+if not (len(rust)==len(cases)):
+    raise AssertionError()
 hits=bad=0
 for j,(m,r) in enumerate(zip(cases,rust)):
     first=follow(m,0x5378541)
-    assert first==r,(j,m,r,first)
+    if not (first==r):
+        raise AssertionError((j,m,r,first))
     if first:
         hits+=1
-        assert follow(m,0x537890a)==r
+        if not (follow(m,0x537890a)==r):
+            raise AssertionError()
         if m[24]!=H and m[24]-m[40]==m[48] and m[48]>1:
             # jb -> jbe produces index == length and takes the bounds failure.
             try:follow(m,0x537890a,0x4dca59f)
             except KeyError as e:
-                assert e.args==(0x4da592d,)
+                if not (e.args==(0x4da592d,)):
+                    raise AssertionError()
                 bad+=1
     print(j,r)
-assert bad==120
+if not (bad==120):
+    raise AssertionError()
 print('read',len(cases),'occupied',hits,'bounds failures after jb->jbe',bad)
