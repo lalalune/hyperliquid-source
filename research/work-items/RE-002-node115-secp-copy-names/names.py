@@ -17,7 +17,8 @@ def shards():
     for path in sorted(FOLDER.glob("dep-native-libraries-*.json")):
         raw = path.read_text()
         top = json.loads(raw)
-        assert json.dumps(top, separators=(",", ":")) + "\n" == raw
+        if not (json.dumps(top, separators=(",", ":")) + "\n" == raw):
+            raise AssertionError()
         yield path, top
 
 
@@ -31,7 +32,8 @@ def build():
         for w in top["windows"]:
             if w["label"].startswith("secp256k1-sys") and re.search(r"one of \d+ identical", w["label"]):
                 r = names[w["start"]]
-                assert r["end"] == w["end"] and r["sha256"] == w["target_body_sha256"]
+                if not (r["end"] == w["end"] and r["sha256"] == w["target_body_sha256"]):
+                    raise AssertionError()
                 rows.append(dict(id=w["id"], start=w["start"], end=w["end"], symbol=r["symbol"], old_label=w["label"],
                                  label="secp256k1-sys " + r["symbol"]))
     rows.sort(key=lambda r: r["start"])
@@ -54,11 +56,14 @@ def verify():
     windows = {w["id"]: w for _, top in shards() for w in top["windows"]}
     for r in rows:
         w, source = windows[r["id"]], names[r["start"]]
-        assert (w["start"], w["end"], w["label"]) == (r["start"], r["end"], r["label"])
-        assert r["label"] == "secp256k1-sys " + source["symbol"] and source["sha256"] == w["target_body_sha256"]
+        if not ((w["start"], w["end"], w["label"]) == (r["start"], r["end"], r["label"])):
+            raise AssertionError()
+        if not (r["label"] == "secp256k1-sys " + source["symbol"] and source["sha256"] == w["target_body_sha256"]):
+            raise AssertionError()
     order = [re.match(r"rustsecp256k1_(v\d+_\d+(?:_\d+)?)_", names[s]["symbol"])[1] for s in sorted(names)]
     blocks = [v for i, v in enumerate(order) if i == 0 or v != order[i - 1]]
-    assert blocks == ["v0_10_0", "v0_11"]
+    if not (blocks == ["v0_10_0", "v0_11"]):
+        raise AssertionError()
     second = sorted(names)[order.index("v0_11")]
     print("functions per copy:", {v: order.count(v) for v in blocks}, "second copy starts at", hex(second))
     print("corrected labels:", len(rows), "bytes:", sum(r["end"] - r["start"] for r in rows))
