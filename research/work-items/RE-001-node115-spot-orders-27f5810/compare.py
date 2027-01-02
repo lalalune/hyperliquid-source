@@ -41,7 +41,8 @@ PERP_JSON = (
 
 def lea(t, site):
     ins = t.read(site, 7)
-    assert ins[0] in (0x48, 0x4c) and ins[1] == 0x8d and ins[2] & 0xc7 == 5
+    if not (ins[0] in (0x48, 0x4c) and ins[1] == 0x8d and ins[2] & 0xc7 == 5):
+        raise AssertionError()
     return site + 7 + struct.unpack_from('<i', ins, 3)[0]
 
 
@@ -51,15 +52,23 @@ def paths(t):
             edge(t, *chain[i:i+3])
         print('direct calls', ' '.join(map(hex, chain)))
     # Occupied field branches to the spot_books diagnostic. Fallthrough reads Books.
-    assert t.read(0x1851a2a, 6) == b'\x0f\x85' + struct.pack('<i', 0x1858ac0 - 0x1851a30)
-    assert t.read(0x1851a37, 16) == bytes.fromhex('488dbc24f80b0000b9050000004c89ee')
-    assert t.read(0x1858ad7, 4) == struct.pack('<I', 10)
+    if not (t.read(0x1851a2a, 6) == b'\x0f\x85' + struct.pack('<i', 0x1858ac0 - 0x1851a30)):
+        raise AssertionError()
+    if not (t.read(0x1851a37, 16) == bytes.fromhex('488dbc24f80b0000b9050000004c89ee')):
+        raise AssertionError()
+    if not (t.read(0x1858ad7, 4) == struct.pack('<I', 10)):
+        raise AssertionError()
     # JSON checks the same field, skips whitespace and tests for a colon.
-    assert t.read(0x1d803d1, 6) == b'\x0f\x85' + struct.pack('<i', 0x1d890e1 - 0x1d803d7)
-    assert t.read(0x1d890f8, 4) == struct.pack('<I', 10)
-    assert t.read(0x1d80400, 14) == bytes.fromhex('48bf0026000001000000480fa3f7')
-    assert t.read(0x1d8040e, 6) == b'\x0f\x83' + struct.pack('<i', 0x1d81c79 - 0x1d80414)
-    assert t.read(0x1d81c79, 4) == bytes.fromhex('4883fe3a')
+    if not (t.read(0x1d803d1, 6) == b'\x0f\x85' + struct.pack('<i', 0x1d890e1 - 0x1d803d7)):
+        raise AssertionError()
+    if not (t.read(0x1d890f8, 4) == struct.pack('<I', 10)):
+        raise AssertionError()
+    if not (t.read(0x1d80400, 14) == bytes.fromhex('48bf0026000001000000480fa3f7')):
+        raise AssertionError()
+    if not (t.read(0x1d8040e, 6) == b'\x0f\x83' + struct.pack('<i', 0x1d81c79 - 0x1d80414)):
+        raise AssertionError()
+    if not (t.read(0x1d81c79, 4) == bytes.fromhex('4883fe3a')):
+        raise AssertionError()
     for site, literal in [
         (0x1858ac0, b'spot_books'), (0x1851a30, b'Books'), (0x1d890e1, b'spot_books'),
         (0x1b6aa6d, b'user_states'), (0x1f1a120, b'user_states'),
@@ -67,14 +76,20 @@ def paths(t):
         (0x1ee7f56, b'booksfunding_trackertwap_trackerperp_to_annotationstruct PerpDex'),
         (0x23fc861, b'TriggerOrder'), (0x23fc96e, b'TrailingStopOrder'),
     ]:
-        assert t.read(lea(t, site), len(literal)) == literal
+        if not (t.read(lea(t, site), len(literal)) == literal):
+            raise AssertionError()
     edge(t, 0x1dc5ef0, 0x1dc6094, 0x23fc6e0)
     for site, vt in [(0x264f194, 0x6434130), (0x1dc60ff, 0x64214d8)]:
-        assert lea(t, site) == vt and c.expecting(t, vt)[0].startswith(b'a tuple of size 2')
-    assert t.read(0x27f5833, 6) == bytes.fromhex('483d') + struct.pack('<I', (1 << 20) // 224)
-    assert t.read(0x2d9e110, 7) == bytes.fromhex('483b91e0000000')
-    assert t.read(0x642e2b8 + 8, 16) == struct.pack('<QII', 64, 1096, 17)
-    assert t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')
+        if not (lea(t, site) == vt and c.expecting(t, vt)[0].startswith(b'a tuple of size 2')):
+            raise AssertionError()
+    if not (t.read(0x27f5833, 6) == bytes.fromhex('483d') + struct.pack('<I', (1 << 20) // 224)):
+        raise AssertionError()
+    if not (t.read(0x2d9e110, 7) == bytes.fromhex('483b91e0000000')):
+        raise AssertionError()
+    if not (t.read(0x642e2b8 + 8, 16) == struct.pack('<QII', 64, 1096, 17)):
+        raise AssertionError()
+    if not (t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')):
+        raise AssertionError()
 
 
 def core_drop(t, deps):
@@ -82,23 +97,30 @@ def core_drop(t, deps):
     a = 0x27838c0
     readers = json.loads((HERE / 'census.json').read_bytes())['windows']
     [want] = {r['symbol'] for w in readers for r in w['relocations'] if r['destination'] == hex(a)}
-    assert 'OrderCore<alt_state_decode::book::SpotMarket>' in want
+    if not ('OrderCore<alt_state_decode::book::SpotMarket>' in want):
+        raise AssertionError()
     target = t.read(a, t.fde[a]-a)
-    assert len(target) == 62
+    if not (len(target) == 62):
+        raise AssertionError()
     matches = set()
     for path in c.objects(deps, 'map_rows'):
         obj = c.Obj(path)
         for fn in obj.funcs:
             if len(fn[1]) != 62 or c.demangle([fn[0]])[0] != want:
                 continue
-            assert not c.operand_check(t, obj, fn, a)[1]
+            if not (not c.operand_check(t, obj, fn, a)[1]):
+                raise AssertionError()
             rows = c.rows_for(fn)
-            assert [(r['offset'], r['type'], r['addend']) for r in rows] == [(25, 9, -4), (56, 9, -4)]
+            if not ([(r['offset'], r['type'], r['addend']) for r in rows] == [(25, 9, -4), (56, 9, -4)]):
+                raise AssertionError()
             for off, _, sym, _ in fn[2]:
-                assert sym.name == '_rjem_sdallocx'
-                assert a + off + 4 + struct.unpack_from('<i', target, off)[0] == 0x64df4a0
+                if not (sym.name == '_rjem_sdallocx'):
+                    raise AssertionError()
+                if not (a + off + 4 + struct.unpack_from('<i', target, off)[0] == 0x64df4a0):
+                    raise AssertionError()
             diff = c.byte_progress.compare(fn[1], target, rows)
-            assert diff['relocation_qualified']
+            if not (diff['relocation_qualified']):
+                raise AssertionError()
             matches.add((sha(fn[1]), diff['raw_equal_bytes']))
     [(digest, raw)] = matches
     print('OrderCore drop', hex(a), len(target), 'raw', raw, 'sha256', digest)
