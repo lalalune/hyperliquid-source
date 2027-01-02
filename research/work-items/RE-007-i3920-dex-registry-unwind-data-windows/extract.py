@@ -108,7 +108,7 @@ def engine_build(packet, out):
     if not out.exists():
         out.mkdir(parents=True)
         mod.build(WI / packet, out / "c", json.loads((WI / packet / "packet.json").read_text()))
-    return sorted(p for p in out.glob("c/*/release/deps/*.rcgu.o") if ".rcgu.o.rcgu" not in p.name)
+    return sorted(p for p in sorted(out.glob("c/*/release/deps/*.rcgu.o")) if ".rcgu.o.rcgu" not in p.name)
 
 
 def b4_build(packet, out):
