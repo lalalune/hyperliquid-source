@@ -17,7 +17,7 @@ TARGET_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 
 def load_tsv(name):
-    return list(csv.DictReader(io.StringIO((PACKET / name).read_text()), delimiter="\t"))
+    return list(csv.DictReader(io.StringIO((PACKET / name).read_text(encoding='utf-8')), delimiter="\t"))
 
 
 def load_resolver():
@@ -38,18 +38,18 @@ def load_resolver():
 class UpperVaOwnersW2Test(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.summary = json.loads((PACKET / "summary.json").read_text())
+        cls.summary = json.loads((PACKET / "summary.json").read_text(encoding='utf-8'))
         cls.reg_rows = load_tsv("upper-registered-unknowns.tsv")
         cls.dc_rows = load_tsv("upper-double-claims.tsv")
         cls.unreg_rows = load_tsv("upper-unregistered-unknowns.tsv")
         cls.valid_components = {
             "component:" + c["id"]
-            for c in json.loads((ROOT / "research/components.json").read_text())["components"]
+            for c in json.loads((ROOT / "research/components.json").read_text(encoding='utf-8'))["components"]
         }
 
     def test_manifest_sha256(self):
         listed = {}
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split("  ", 1)
             listed[name] = digest
         actual = {p.name for p in PACKET.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"}
