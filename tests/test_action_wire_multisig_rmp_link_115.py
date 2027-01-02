@@ -20,8 +20,8 @@ class MultiSigWriters(unittest.TestCase):
         cls.report, cls.blob = link.analyze(cls.image)
 
     def test_placements(self):
-        self.assertEqual(link.render(self.report), (HERE / "comparison.json").read_text())
-        self.assertEqual(self.blob, bytes.fromhex((HERE / "placed.hex").read_text()))
+        self.assertEqual(link.render(self.report), (HERE / "comparison.json").read_text(encoding='utf-8'))
+        self.assertEqual(self.blob, bytes.fromhex((HERE / "placed.hex").read_text(encoding='utf-8')))
         self.assertEqual(len(self.blob), 1662)
         source = json.loads((HERE / "objects.json").read_bytes())
         raw = 0
@@ -51,7 +51,7 @@ class MultiSigWriters(unittest.TestCase):
                 link.read(self.image, end-1, 2)
             with self.assertRaisesRegex(ValueError, "held text"):
                 link.read(self.image, start-1, 2)
-        specs = json.loads((HERE / "objects.json").read_text())
+        specs = json.loads((HERE / "objects.json").read_text(encoding='utf-8'))
         wrong = dict(anchors)
         wrong["writers"] = dict(anchors["writers"], signature=anchors["writers"]["multisig"])
         bad, _ = link.place("signature", specs["signature"], wrong)
@@ -61,7 +61,7 @@ class MultiSigWriters(unittest.TestCase):
         files, probes = capture(self.image)
         self.assertEqual(probes, 3973)
         for path, text in files.items():
-            self.assertEqual(text, (HERE / path).read_text())
+            self.assertEqual(text, (HERE / path).read_text(encoding='utf-8'))
 
     def test_original_signature_against_both_other_writers(self):
         # Prior vectors were produced independently at 0x46e1500 and 0x53d7120.
