@@ -65,7 +65,7 @@ def check_digest():
     provenance = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
     entries = [f for f in provenance["files"]
                if f["path"] == "artifacts/node/115/hl-node"]
-    if not entries or entries[0]["sha256"] != DIGEST:
+    if len(entries) != 1 or entries[0]["sha256"] != DIGEST:
         fail("provenance entry mismatch")
 
 
