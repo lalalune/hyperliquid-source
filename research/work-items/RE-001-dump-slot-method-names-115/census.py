@@ -207,7 +207,8 @@ def direct_callers(data, target):
         if data[strtab_off + name:end] == b".text":
             text_size = struct.unpack_from("<Q", data, off + 0x20)[0]
             break
-    assert text_size is not None
+    if not (text_size is not None):
+        raise AssertionError()
     sites = []
     for off in range(TEXT_OFF, TEXT_OFF + text_size - 5):
         if data[off] == 0xE8:
@@ -240,7 +241,8 @@ def main():
     for cls, vt, slots in VTABLES:
         for i in slots:
             val = slot_value(rela, vt + i * 8)
-            assert val is not None, f"no reloc at {cls} slot {i}"
+            if not (val is not None):
+                raise AssertionError(f"no reloc at {cls} slot {i}")
             rows.append(f"{cls}\t{vt:#x}\t{i}\t{i * 8:#x}\t{val}")
     (HERE / "vtables.tsv").write_text("\n".join(rows) + "\n")
     print(f"wrote vtables.tsv ({len(rows) - 1} rows)")
@@ -266,9 +268,11 @@ def main():
     rows = ["guard\tdump_cmp_addr\tgot_slot\tgot_addend\texpected"]
     for name, cmp_addr, got, expected in GUARDS:
         entry = rela.get(got)
-        assert entry is not None, f"no reloc at GOT {got:#x}"
+        if not (entry is not None):
+            raise AssertionError(f"no reloc at GOT {got:#x}")
         r_type, sym, addend = entry
-        assert r_type == 8, f"GOT {got:#x} is not RELATIVE"
+        if not (r_type == 8):
+            raise AssertionError(f"GOT {got:#x} is not RELATIVE")
         rows.append(f"{name}\t{cmp_addr:#x}\t{got:#x}\t{addend:#x}\t{expected:#x}")
     (HERE / "guards.tsv").write_text("\n".join(rows) + "\n")
     print(f"wrote guards.tsv ({len(rows) - 1} rows)")
@@ -283,7 +287,8 @@ def main():
              "# readelf --debug-dump=frames-interp work/hl-node-115.bin"]
     for name, start, stop in EXCERPTS:
         hit = [r for r in ranges if r[0] == start and r[1] == stop]
-        assert hit, f"no FDE {start:#x}..{stop:#x} for {name}"
+        if not (hit):
+            raise AssertionError(f"no FDE {start:#x}..{stop:#x} for {name}")
         lines.append(f"FDE pc={start:#x}..{stop:#x}")
     (HERE / "frames.txt").write_text("\n".join(lines) + "\n")
     print(f"wrote frames.txt ({len(EXCERPTS)} FDEs)")
