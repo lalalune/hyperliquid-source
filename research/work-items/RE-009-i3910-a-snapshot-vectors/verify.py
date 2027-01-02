@@ -187,7 +187,7 @@ def shard(records):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--rebuild", action="store_true")
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
