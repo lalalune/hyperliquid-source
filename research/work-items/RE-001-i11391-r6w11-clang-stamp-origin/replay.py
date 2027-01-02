@@ -7,7 +7,8 @@ from elftools.elf.elffile import ELFFile
 from elftools.elf.relocation import RelocationSection
 P = pathlib.Path(__file__).resolve().parent
 ROOT = P.parents[2]
-assert pathlib.Path.cwd().resolve() == ROOT, 'run from repository root'
+if not (pathlib.Path.cwd().resolve() == ROOT):
+    raise AssertionError('run from repository root')
 REL = P.relative_to(ROOT).as_posix()
 W = pathlib.Path('work/w11-clang-replay')
 W.mkdir(parents=True, exist_ok=True)
@@ -21,7 +22,8 @@ def sha(data): return hashlib.sha256(data).hexdigest()
 def elf(data): return ELFFile(io.BytesIO(data))
 def section(e, name):
     s = e.get_section_by_name(name)
-    assert s is not None, name
+    if not (s is not None):
+        raise AssertionError(name)
     data = s.data()
     entries = []
     pos = 0
@@ -34,7 +36,8 @@ def section(e, name):
             'flags': s['sh_flags'], 'address': s['sh_addr'], 'sha256': sha(data),
             'hex': data.hex(), 'strings': entries}
 node = pathlib.Path('artifacts/node/115/hl-node').read_bytes()
-assert sha(node) == DIGEST
+if not (sha(node) == DIGEST):
+    raise AssertionError()
 ne = elf(node)
 nt = ne.get_section_by_name('.text')
 nb = nt.data()
@@ -49,8 +52,10 @@ linked = {}
 for name, options in variants.items():
     run(base + options + ['-C',f'link-arg=-Wl,-Map={W/name}.map','-o',str(W/name)])
     linked[name] = section(elf((W/name).read_bytes()), '.comment')
-    assert (STAMP in bytes.fromhex(linked[name]['hex'])) == (name == 'popcount')
-assert linked['popcount']['hex'] == section(ne,'.comment')['hex']
+    if not ((STAMP in bytes.fromhex(linked[name]['hex'])) == (name == 'popcount')):
+        raise AssertionError()
+if not (linked['popcount']['hex'] == section(ne,'.comment')['hex']):
+    raise AssertionError()
 archive = str(W/'probe.a')
 members = run(['ar','t',archive]).decode().splitlines()
 clang = []
@@ -78,35 +83,43 @@ for name in members:
                         'exact_occurrences':len(offsets),'unique_va':offsets[0] if len(offsets)==1 else None})
     clang.append({'member':name,'sha256':sha(data),'comment':section(e,'.comment'),'functions':matches})
     if name == '45c91108d938afe8-popcountdi2.o': popdata=data
-assert len(clang) == 35 and popdata is not None
+if not (len(clang) == 35 and popdata is not None):
+    raise AssertionError()
 (W/'popcount.o').write_bytes(popdata)
 pe=elf(popdata)
 ps=pe.get_section_by_name('.text.__popcountdi2')
 body=ps.data()
 va=0x63f0960
 fo=nt['sh_offset']+va-nt['sh_addr']
-assert len(body)==98 and node[fo:fo+98]==body and nb.count(body)==1
+if not (len(body)==98 and node[fo:fo+98]==body and nb.count(body)==1):
+    raise AssertionError()
 si=next(i for i,s in enumerate(pe.iter_sections()) if s.name==ps.name)
 relocs=[s.num_relocations() for s in pe.iter_sections() if isinstance(s,RelocationSection) and s['sh_info']==si]
-assert sum(relocs)==0
+if not (sum(relocs)==0):
+    raise AssertionError()
 cu=next(pe.get_dwarf_info().iter_CUs()).get_top_DIE()
 dwarf={n:cu.attributes[n].value.decode() for n in ['DW_AT_producer','DW_AT_name','DW_AT_comp_dir']}
-assert dwarf['DW_AT_producer']==STAMP.decode()
-assert dwarf['DW_AT_name']=='./lib/builtins/popcountdi2.c'
+if not (dwarf['DW_AT_producer']==STAMP.decode()):
+    raise AssertionError()
+if not (dwarf['DW_AT_name']=='./lib/builtins/popcountdi2.c'):
+    raise AssertionError()
 callva=0x63624ee
 callfo=nt['sh_offset']+callva-nt['sh_addr']
 call=node[callfo:callfo+5]
-assert call[0]==0xe8 and callva+5+int.from_bytes(call[1:],'little',signed=True)==va
+if not (call[0]==0xe8 and callva+5+int.from_bytes(call[1:],'little',signed=True)==va):
+    raise AssertionError()
 mut=bytearray(body); mut[0]^=1
 comment=bytes.fromhex(linked['popcount']['hex']); cmut=bytearray(comment); cmut[comment.index(STAMP)]^=1
 controls={'body_bit_flip_rejected':bytes(mut)!=node[fo:fo+98],
           'one_byte_shift_rejected':body!=node[fo+1:fo+99],
           'truncated_body_rejected':body[:-1]!=node[fo:fo+98],
           'stamp_bit_flip_rejected':bytes(cmut)!=comment}
-assert all(controls.values())
+if not (all(controls.values())):
+    raise AssertionError()
 maplines=[line.split('/lib/')[-1] for line in (W/'popcount.map').read_text().splitlines()
           if 'rlib(45c91108d938afe8-popcountdi2.o):(.text.__popcountdi2)' in line]
-assert len(maplines)==1 and 'libcompiler_builtins-27cfc16bdf3bb694.rlib' in maplines[0]
+if not (len(maplines)==1 and 'libcompiler_builtins-27cfc16bdf3bb694.rlib' in maplines[0]):
+    raise AssertionError()
 # Persist only compact scientific measurements, not redistributed object files.
 result={'target':{'path':'artifacts/node/115/hl-node','sha256':DIGEST,'comment':section(ne,'.comment')},
         'tools':{'rustc':run(['rustc','+1.95.0','-vV']).decode(),
@@ -125,5 +138,6 @@ output=json.dumps(result,indent=2,sort_keys=True)+'\n'
 if '--record' in sys.argv:
     (P/'measurements.json').write_text(output)
 else:
-    assert json.loads((P/'measurements.json').read_text())==result, 'measurement drift'
+    if not (json.loads((P/'measurements.json').read_text())==result):
+        raise AssertionError('measurement drift')
 print('PASS: 35 stamped objects; unique 98-byte popcount match; all 209 comment bytes reproduced; 4 negative controls')
