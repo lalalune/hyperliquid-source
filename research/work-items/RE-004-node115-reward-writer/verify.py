@@ -99,6 +99,7 @@ def extract(obj, read, frame):
 
 
 def validate(body, target, rels):
+    require(len(rels) == len(BINDINGS), 'relocation count')
     result = compare(body, target, rels)
     require(result["relocation_qualified"], "non-relocation difference")
     for off, _, va, _ in BINDINGS:
