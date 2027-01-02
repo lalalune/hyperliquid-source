@@ -48,7 +48,7 @@ def frame_digest(f):
 
 def collect(target):
     deps = target / "release/deps"
-    stem, = {p.name.split(".")[0] for p in deps.glob("save_height-*.save_height.*-cgu.00.rcgu.o")}
+    stem, = {p.name.split(".")[0] for p in sorted(deps.glob("save_height-*.save_height.*-cgu.00.rcgu.o"))}
     found, out = {}, {}
     for path in sorted(deps.glob(stem + ".save_height.*.rcgu.o")):
         data = path.read_bytes()
