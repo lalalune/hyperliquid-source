@@ -50,12 +50,12 @@ def run(out, name):
     for old, new in V[name]:
         assert body.count(old) == 1, (name, old); body = body.replace(old, new, 1)
     open(fu, "w").write(txt[:i] + body)
-    for o in glob.glob(os.path.join(out, "b/release/deps/*.o")): os.remove(o)
+    for o in sorted(glob.glob(os.path.join(out, "b/release/deps/*.o"))): os.remove(o)
     env = dict(os.environ, RUSTFLAGS="-C save-temps", CARGO_TARGET_DIR=os.path.join(out, "b"))
     subprocess.run(["cargo", "+1.95.0", "build", "--offline", "--release", "-q", "--manifest-path",
                     os.path.join(ws, "Cargo.toml")], env=env, check=True, stderr=subprocess.DEVNULL)
     tmp = os.path.join(out, "ctl"); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
-    for o in glob.glob(os.path.join(out, "b/release/deps/*.base-*.o")): shutil.copy(o, tmp)
+    for o in sorted(glob.glob(os.path.join(out, "b/release/deps/*.base-*.o"))): shutil.copy(o, tmp)
     b, mask = compiled(tmp); shutil.rmtree(tmp)
     n = node_bytes(); md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     ni = len(list(md.disasm(n, 0))); bi = len(list(md.disasm(b, 0)))
