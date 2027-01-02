@@ -34,13 +34,13 @@ class NativeEvidence(unittest.TestCase):
 
     def test_native_body_source_locations_call_bindings_and_incoming_sites(self):
         actual = self.verify.build(self.data)
-        self.assertEqual(actual, json.loads((PACKET / 'records.json').read_text()))
+        self.assertEqual(actual, json.loads((PACKET / 'records.json').read_text(encoding='utf-8')))
         self.assertEqual(actual['measured_bytes'], 5697)
         self.assertEqual(len(actual['bodies']), 8)
 
     def test_instruction_source_relocation_and_unwind_corruption_guards(self):
         actual = self.verify.controls(self.data)
-        self.assertEqual(actual, json.loads((PACKET / 'controls.json').read_text()))
+        self.assertEqual(actual, json.loads((PACKET / 'controls.json').read_text(encoding='utf-8')))
         self.assertEqual(len(actual['rejected']), 67)
         self.assertFalse(actual['survived'])
 
@@ -58,7 +58,7 @@ class NativeEvidence(unittest.TestCase):
 
     def test_operand_derived_relations_and_counterfactuals(self):
         actual = self.relations.evaluate(self.data)
-        self.assertEqual(actual, json.loads((PACKET / 'relations.json').read_text()))
+        self.assertEqual(actual, json.loads((PACKET / 'relations.json').read_text(encoding='utf-8')))
         self.assertGreaterEqual(len(actual['counterfactuals']), 3)
 
 
