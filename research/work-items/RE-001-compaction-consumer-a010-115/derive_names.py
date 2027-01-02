@@ -74,7 +74,8 @@ def collect_assigns(start, stop):
         if m:
             last_lit = int(m.group(1), 16)
         if CALL_ASSIGN_RE.search(line) and start <= a < stop:
-            assert last_lit is not None, "assign without literal at %#x" % a
+            if not (last_lit is not None):
+                raise AssertionError("assign without literal at %#x" % a)
             out.append((a, last_lit))
             last_lit = None
     return out
@@ -96,10 +97,13 @@ def collect_keys(start, stop):
 def derive_registry():
     # Second array: keys 0..8, slots -0x1900 + k*0x28, strings at slot+8.
     keys = collect_keys(0x5EFC922, 0x5EFCAB0)
-    assert [k for k, _ in keys] == list(range(9)), keys
-    assert [s for _, s in keys] == [-0x1900 + k * 0x28 for k in range(9)], keys
+    if not ([k for k, _ in keys] == list(range(9))):
+        raise AssertionError(keys)
+    if not ([s for _, s in keys] == [-0x1900 + k * 0x28 for k in range(9)]):
+        raise AssertionError(keys)
     lits = collect_assigns(0x5EFC905, 0x5EFCAB0)
-    assert len(lits) == 8, lits
+    if not (len(lits) == 8):
+        raise AssertionError(lits)
     names = [cstr(lit) for _, lit in lits]
     # Key 8: name_join(out, esi=4, edx=1) -> lookup1(4) + "-" + lookup2(1).
     s1 = derive_lookup1()
@@ -113,8 +117,10 @@ def derive_lookup1():
     # at 0x65049c0, built as 26 bytes: 16 from .rodata 0x453980, then 16
     # from .rodata 0x455900 stored at +0xa (so bytes 10..25 come from it).
     data = BIN.read_bytes()
-    assert "65049c0" in "\n".join(LOOKUP1)
-    assert any("cmp    $0x4,%ebx" in ln for ln in LOOKUP1)
+    if not ("65049c0" in "\n".join(LOOKUP1)):
+        raise AssertionError()
+    if not (any("cmp    $0x4,%ebx" in ln for ln in LOOKUP1)):
+        raise AssertionError()
     chunk1 = data[0x453980:0x453990]
     chunk2 = data[0x455900:0x455910]
     return (chunk1[:10] + chunk2[:16]).decode("utf-8")
@@ -125,18 +131,24 @@ def derive_lookup2():
     # at 0x6504940, built inline: movl $0x706f7473 ("stop") at 0x6504950,
     # movb $0x73 ('s') at 0x6504954, length 5.
     text = "\n".join(LOOKUP2)
-    assert "6504940" in text
-    assert "movl   $0x706f7473" in text
-    assert "movb   $0x73" in text
+    if not ("6504940" in text):
+        raise AssertionError()
+    if not ("movl   $0x706f7473" in text):
+        raise AssertionError()
+    if not ("movb   $0x73" in text):
+        raise AssertionError()
     return "stops"
 
 
 def derive_pairs():
     keys = collect_keys(0x5EFBE42, 0x5EFC660)
-    assert [k for k, _ in keys] == list(range(1, 22)), keys
-    assert [s for _, s in keys] == [-0x1900 + k * 0x48 for k in range(21)], keys
+    if not ([k for k, _ in keys] == list(range(1, 22))):
+        raise AssertionError(keys)
+    if not ([s for _, s in keys] == [-0x1900 + k * 0x48 for k in range(21)]):
+        raise AssertionError(keys)
     lits = collect_assigns(0x5EFBE12, 0x5EFC640)
-    assert len(lits) == 42, len(lits)
+    if not (len(lits) == 42):
+        raise AssertionError(len(lits))
     names = [cstr(lit) for _, lit in lits]
     return [{"key": k, "first": names[2 * i], "second": names[2 * i + 1]}
             for i, k in enumerate(range(1, 22))]
