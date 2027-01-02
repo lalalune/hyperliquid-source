@@ -11,6 +11,7 @@ DATA = json.loads((Path(__file__).parent / "records.json").read_text())
 
 def read(va, n):
     # Target virtual addresses map 0x1000 above file offsets in this artifact.
+    assert '_' not in va, 'underscore in address'
     return TARGET.read_bytes()[int(va, 16) - 0x1000 : int(va, 16) - 0x1000 + n].hex()
 
 
