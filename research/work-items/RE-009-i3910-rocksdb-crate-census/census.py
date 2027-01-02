@@ -646,7 +646,7 @@ def verify():
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--generate", type=Path)
     parser.add_argument("--delta", type=Path)
     parser.add_argument("--verify", action="store_true")
