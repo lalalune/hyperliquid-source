@@ -161,7 +161,13 @@ def tests(src):
 
 
 def fields(rel):
-    return [dict(offset=o, kind=k, addend=a) for o, k, a, *_ in rel]
+    rows = []
+    for row in rel:
+        if len(row) < 3:
+            raise ValueError('relocation row has fewer than three fields')
+        o, k, a = row[:3]
+        rows.append(dict(offset=o, kind=k, addend=a))
+    return rows
 
 
 def main():
