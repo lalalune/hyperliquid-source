@@ -136,7 +136,7 @@ def observe(im):
 def built(directory):
     release = directory / 'release'
     deps = release / 'deps'
-    root, = (p.name for p in deps.glob('transport_channels-????????????????')
+    root, = (p.name for p in sorted(deps.glob('transport_channels-????????????????'))
              if p.samefile(release / 'transport-channels'))
     net = [Object(p) for p in sorted(deps.glob(root+'.net_utils-*.o'))]
     driver = [Object(p) for p in sorted(deps.glob(root+'.transport_channels.*.o'))]
