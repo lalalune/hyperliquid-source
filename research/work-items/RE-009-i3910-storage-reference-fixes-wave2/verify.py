@@ -434,7 +434,7 @@ def write_manifest():
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--check", action="store_true", help="Read-only check of committed records & bodies (default)")
     ap.add_argument("--self-test", action="store_true", help="Read-only check + 4 mutation controls")
     ap.add_argument("--rebuild", action="store_true", help="Read-only full offline rebuild, unit tests, and negative controls")
