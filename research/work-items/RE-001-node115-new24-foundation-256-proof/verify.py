@@ -36,7 +36,7 @@ def dest(b, a, off):
 
 
 frames = {}
-for line in Path('work/index/node-115-fde.tsv').read_text().splitlines()[1:]:
+for line in Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()[1:]:
     start, end, _, _, fde, cie, *_ = line.split('\t')
     frames[int(start, 16)] = tuple(int(v, 16) for v in (end, fde, cie))
 cs = Cs(CS_ARCH_X86, CS_MODE_64)
@@ -180,7 +180,7 @@ with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
     authority = tar.extractfile('http-0.2.12/src/uri/authority.rs').read().decode()
 start = authority.index('fn host(auth:')
 public = 'pub ' + authority[start:authority.index('\n}', start)+2]
-client = (crate / 'src/client.rs').read_text()
+client = (crate / 'src/client.rs').read_text(encoding="utf-8")
 # Independently compiled bracket step. The running Rust reconstruction
 # receives a host that Uri::parse has already separated from userinfo and brackets.
 expr = "host.trim_matches(|c| c == '[' || c == ']')"
@@ -189,7 +189,7 @@ rust = ['rustc', '+1.95.0', '--edition=2021', '-O', '-C', 'overflow-checks=yes']
 print(subprocess.check_output(rust[:2]+['-V'], text=True).strip())
 with tempfile.TemporaryDirectory(dir='work') as folder:
     tmp = Path(folder).resolve()
-    (tmp/'oracle.rs').write_text(public + '\npub fn trim(host: &str) -> &str { '+expr+' }\n')
+    (tmp/'oracle.rs').write_text(public + '\npub fn trim(host: &str) -> &str { '+expr+' }\n', encoding="utf-8")
     subprocess.run(rust+['--crate-type=lib', '--emit=obj,link', 'oracle.rs'], cwd=tmp, check=True)
     obj = ELFFile(io.BytesIO((tmp/'oracle.o').read_bytes()))
     for name, a, expected in [('4host17', host, 72), ('4trim17', trim, 0),
@@ -220,7 +220,7 @@ with tempfile.TemporaryDirectory(dir='work') as folder:
     old = subprocess.check_output(['git', 'show',
         '00efe93c37332eb1bddaae5e4ee298a6e3a2415a:src/hyper-tls-fork/src/client.rs'], text=True)
     marker = '#[cfg(test)]'
-    (tmp/'client.rs').write_text(old.split(marker)[0] + marker + client.split(marker)[1])
+    (tmp/'client.rs').write_text(old.split(marker)[0] + marker + client.split(marker)[1], encoding="utf-8")
     (tmp/'lib.rs').write_bytes((crate/'src/lib.rs').read_bytes())
     subprocess.run(args[:3]+['--no-run']+args[3:-2], env=env, check=True)
     hyper, = (tmp/'debug/deps').glob('libhyper_fork-*.rlib')
@@ -262,7 +262,7 @@ fn main() {
         println!("authority={authority} local={host} rebuilt={expected}");
     }
 }
-''')
+''', encoding="utf-8")
     subprocess.run(rust+['check.rs', '-L', 'dependency='+str(deps), '--extern',
                          'hyper_tls_fork='+str(lib), '--extern', 'oracle=liboracle.rlib'],
                    cwd=tmp, check=True)
