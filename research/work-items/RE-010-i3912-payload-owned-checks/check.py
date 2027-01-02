@@ -76,7 +76,7 @@ def compile_one(code):
     args = ["--target", TARGET, "-L", "dependency="+str(deps),
             "-L", "dependency="+str(DEPS/"release/deps")]
     for name in ("tikv_jemallocator", "ethers_core"):
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         args += ["--extern", f"{name}={lib}"]
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         path = Path(tmp)
@@ -85,7 +85,7 @@ def compile_one(code):
         subprocess.run(RUST+TEXT+["text.rs"], cwd=path, check=True)
         subprocess.run(RUST+args+FLAGS+["--extern", "text=libtext.rlib", "owned.rs"],
                        cwd=path, check=True)
-        obj, = path.glob("owned.owned.*.rcgu.o")
+        obj, = sorted(path.glob("owned.owned.*.rcgu.o"))
         return obj.read_bytes(), (path/"owned").read_bytes(), subprocess.check_output(["./owned"], cwd=path)
 
 
