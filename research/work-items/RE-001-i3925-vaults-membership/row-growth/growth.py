@@ -41,7 +41,8 @@ def run(inputs, patches=None):
         sizes = []
         def alloc(m):
             if n:
-                assert m.regs[RDI] == ROW
+                if not (m.regs[RDI] == ROW):
+                    raise AssertionError()
             size = m.regs[RSI if n else RDI]
             sizes.append(size)
             if fail and len(sizes)==1:
@@ -52,7 +53,8 @@ def run(inputs, patches=None):
         vm.slots = {0x64df480:alloc,0x64df588:alloc,0x64dfb50:compare,0x64df568:copy,0x64df508:copy}
         mem.statics.update({slot:slot for slot in vm.slots})
         vm.run(0x4472ea0 if credit else 0x447db40,{RDI:CTX,RSI:USER,RDX:units})
-        assert len(sizes) in (1,2) and mem.read(CTX+104,8)==NEW
+        if not (len(sizes) in (1,2) and mem.read(CTX+104,8)==NEW):
+            raise AssertionError()
         result = struct.pack('<BQQ',mem.read(CTX+312,8)!=1,sizes[0],sizes[-1] if len(sizes)>1 else 0)
         result += b''.join(mem.bytes_at(NEW if addr==ROW else addr,size) for addr,size in PARTS)
         results.append(result)
@@ -62,7 +64,8 @@ if __name__ == '__main__':
     inputs = list(fixtures())
     raw,vm = run(inputs)
     print(len(raw),hashlib.sha256(b''.join(raw)).hexdigest())
-    assert {0x43bd601,0x43bd5cb,0x43bd60c,0x3ec8644,0x3ec8716,0x44730cd,0x447dd6d} <= vm.seen
+    if not ({0x43bd601,0x43bd5cb,0x43bd60c,0x3ec8644,0x3ec8716,0x44730cd,0x447dd6d} <= vm.seen):
+        raise AssertionError()
     expected = bytearray()
     for data,result in zip(inputs,raw):
         n = struct.unpack_from('<Q',data,30+112)[0]
@@ -72,14 +75,17 @@ if __name__ == '__main__':
             out[start:start+4] = bytes([173])*4
         expected.extend(out)
     actual = subprocess.check_output(['work/vleaf/growth'],input=b''.join(inputs))
-    assert actual == expected, next((i,a,b) for i,(a,b) in enumerate(zip(actual,expected)) if a!=b)
+    if not (actual == expected):
+        raise AssertionError(next((i,a,b) for i,(a,b) in enumerate(zip(actual,expected)) if a!=b))
     print(cpu.SHA256,len(actual),'bytes after padding mask',hashlib.sha256(actual).hexdigest())
     print('raw differences',sum(a!=b for a,b in zip(actual,b''.join(raw))))
     for va,old,new in [(0x3ec861e,1,2),(0x3ec86fb,1,2)]:
-        assert vm.read_code(va,1) == bytes([old])
+        if not (vm.read_code(va,1) == bytes([old])):
+            raise AssertionError()
         sample = [d for d in inputs if not d[0] or va != 0x3ec861e]
         original,_ = run(sample)
         mutated,_ = run(sample,{va:new})
         changes = sum(a!=b for a,b in zip(original,mutated))
-        assert changes
+        if not (changes):
+            raise AssertionError()
         print(hex(va),old,'->',new,changes,'changed snapshots of',len(sample))
