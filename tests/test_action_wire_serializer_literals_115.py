@@ -26,7 +26,7 @@ def loads(data):
 def rows():
     out = []
     for path in sorted(glob.glob(str(ROOT / "research/data-windows/*.json"))):
-        shard = json.loads(Path(path).read_text())
+        shard = json.loads(Path(path).read_text(encoding='utf-8'))
         for row in shard.get("data_windows", []):
             out.append((Path(path).name, row))
     return out
@@ -35,7 +35,7 @@ def rows():
 class ActionWireSerializerLiterals(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.report = json.loads((PACKET / "records.json").read_text())
+        cls.report = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.data = (PACKET / "compiled.bin").read_bytes()
         cls.node = NODE.read_bytes()
         cls.rows = rows()
