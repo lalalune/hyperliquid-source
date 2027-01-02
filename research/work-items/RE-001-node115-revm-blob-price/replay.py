@@ -43,7 +43,8 @@ LABELS = {PRICE: "core::fmt::Display for &u128 (REVM blob gas prices)"}
 
 def run(out):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(image))
 
     def read(a, n):
@@ -56,7 +57,8 @@ def run(out):
     print("Linux AMD64 node #115", prior.SHA)
     with Path("research/work-items/RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         row, = [r for r in csv.DictReader(f, delimiter="\t") if int(r["start_va"], 16) == PRICE]
-        assert not row["same_neighbour_attribution_inference"] and int(row["end_va"], 16) == 0x5be3eb3
+        if not (not row["same_neighbour_attribution_inference"] and int(row["end_va"], 16) == 0x5be3eb3):
+            raise AssertionError()
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     objs = [ELFFile(io.BytesIO(path.read_bytes())) for crate in ("revm_context_interface", "core")
             for path in (out / "obj").glob("price."+crate+"-*.rcgu.o")]
@@ -68,15 +70,19 @@ def run(out):
     data = {}
     for a, (length, destinations) in CASES.items():
         end = a+length
-        assert fdes[a]["end"] == end and fdes[a]["section"] == ".text"
+        if not (fdes[a]["end"] == end and fdes[a]["section"] == ".text"):
+            raise AssertionError()
         lsda, size = fdes[a]["lsda"], 0
-        assert not lsda
+        if not (not lsda):
+            raise AssertionError()
         obj, sym = definitions[matched[a]]
         syms = obj.get_section_by_name(".symtab")
         sec = obj.get_section(sym["st_shndx"])
         raw = sec.data()
-        assert sym["st_value"] == 0 and sym["st_size"] == len(raw) == end-a
-        assert obj.get_section_by_name(".gcc_except_table." + sym.name) is None
+        if not (sym["st_value"] == 0 and sym["st_size"] == len(raw) == end-a):
+            raise AssertionError()
+        if not (obj.get_section_by_name(".gcc_except_table." + sym.name) is None):
+            raise AssertionError()
         table = b""
         fields = []
         rels = obj.get_section_by_name(".rela"+sec.name)
@@ -84,32 +90,41 @@ def run(out):
             symbol = syms.get_symbol(r["r_info_sym"])
             name = symbol.name or obj.get_section(symbol["st_shndx"]).name
             k, off = r["r_info_type"], r["r_offset"]
-            assert r["r_addend"] == -4
+            if not (r["r_addend"] == -4):
+                raise AssertionError()
             field = dict(offset=off, width=4, kind=k, addend=-4, symbol=name, destination=dest)
             if dest in GOT:
                 expected, target = GOT[dest]
-                assert k == 9 and expected in name and links[dest] == target
+                if not (k == 9 and expected in name and links[dest] == target):
+                    raise AssertionError()
                 field["relative_addend"] = target
                 if target == PAD:
                     matched[PAD] = name
             elif dest == PRICE:
-                assert off == 0x404 and k == 2 and "Display" in name
+                if not (off == 0x404 and k == 2 and "Display" in name):
+                    raise AssertionError()
                 matched[PRICE] = name
             elif dest == DECIMAL:
-                assert off == 0x25 and k == 4 and "__fmt_inner" in name
+                if not (off == 0x25 and k == 4 and "__fmt_inner" in name):
+                    raise AssertionError()
                 matched[DECIMAL] = name
             elif dest == 0x1686260:
-                assert k == 4 and "write_prefix" in name
+                if not (k == 4 and "write_prefix" in name):
+                    raise AssertionError()
             else:
-                assert k == 2
+                if not (k == 2):
+                    raise AssertionError()
                 if dest in (0x442660, 0x46ea12):
                     src, item = definitions[name]
                     buf = src.get_section(item["st_shndx"]).data()[item["st_value"]:][:item["st_size"]]
-                    assert buf == read(dest, len(buf))
+                    if not (buf == read(dest, len(buf))):
+                        raise AssertionError()
                     if dest == 0x442660:
-                        assert off == 0x426 and b"blob gas price (" in buf and b"max fee per blob gas (" in buf
+                        if not (off == 0x426 and b"blob gas price (" in buf and b"max fee per blob gas (" in buf):
+                            raise AssertionError()
                     else:
-                        assert buf == b"".join(f"{i:02d}".encode() for i in range(100))
+                        if not (buf == b"".join(f"{i:02d}".encode() for i in range(100))):
+                            raise AssertionError()
                     data[hex(dest)] = buf.hex()
             fields.append(field)
         native, exception = read(a, end-a), read(lsda, size) if size else b""
@@ -127,7 +142,8 @@ def run(out):
             try:
                 check(a, raw, fields, table, bad, bad_table)
             except AssertionError as e:
-                assert str(e) == why
+                if not (str(e) == why):
+                    raise AssertionError()
             else:
                 raise AssertionError("accepted corruption")
         print("rejected opcode, truncation,", int(bool(size)), "LSDA and", len(fields), "displacements")
@@ -135,39 +151,50 @@ def run(out):
                          symbol=sym.name, target_body_sha256=sha(native), source_body_sha256=sha(raw),
                          comparison=metrics, relocations=fields, lsda_va=lsda, lsda=table.hex()))
         blob += raw
-    assert len(data) == 2
+    if not (len(data) == 2):
+        raise AssertionError()
     obj, sym = definitions[matched[DISPLAY]]
     jt = obj.get_section_by_name(".rodata."+sym.name)
     rels = obj.get_section_by_name(".rela"+jt.name)
-    assert jt.data() == bytes(33*4) and rels.num_relocations() == 33
+    if not (jt.data() == bytes(33*4) and rels.num_relocations() == 33):
+        raise AssertionError()
     table = 0x941e90
     entries = []
     for i, r in enumerate(rels.iter_relocations()):
         target = obj.get_section_by_name(".symtab").get_symbol(r["r_info_sym"])
-        assert target["st_shndx"] == sym["st_shndx"]
-        assert r["r_offset"] == 4*i and r["r_info_type"] == 2
+        if not (target["st_shndx"] == sym["st_shndx"]):
+            raise AssertionError()
+        if not (r["r_offset"] == 4*i and r["r_info_type"] == 2):
+            raise AssertionError()
         va = DISPLAY+r["r_addend"]-4*i
-        assert table+struct.unpack("<i", read(table+4*i, 4))[0] == va
-        assert DISPLAY <= va < DISPLAY+sym["st_size"]
+        if not (table+struct.unpack("<i", read(table+4*i, 4))[0] == va):
+            raise AssertionError()
+        if not (DISPLAY <= va < DISPLAY+sym["st_size"]):
+            raise AssertionError()
         entries.append(va)
-    assert entries[18] == 0x5be0565
+    if not (entries[18] == 0x5be0565):
+        raise AssertionError()
     print("jump table", hex(table), len(entries), "entry 18", hex(entries[18]))
-    assert read(0x5be0588, 5) == bytes.fromhex("4889442420")
-    assert read(0x5be0597, 5) == bytes.fromhex("4889442430")
+    if not (read(0x5be0588, 5) == bytes.fromhex("4889442420")):
+        raise AssertionError()
+    if not (read(0x5be0597, 5) == bytes.fromhex("4889442430")):
+        raise AssertionError()
     print("literal and digit table", [(a, len(b)//2) for a, b in data.items()])
     return blob, dict(target_sha256=prior.SHA, records=rows[1:2], helpers=rows[:1]+rows[2:], data=data, display_table=entries)
 
 
 def main():
     mode, out = sys.argv[1:]
-    assert mode in ("--record", "--register", "--check")
+    if not (mode in ("--record", "--register", "--check")):
+        raise AssertionError()
     raw, doc = run(Path(out))
     record = (json.dumps(doc, indent=2)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
         return
-    assert BIN.read_bytes() == raw and DOC.read_bytes() == record
+    if not (BIN.read_bytes() == raw and DOC.read_bytes() == record):
+        raise AssertionError()
     pins = {str(DOC): sha(record), str(BIN): sha(raw)}
     reg = load()
     windows = []
@@ -182,12 +209,14 @@ def main():
                  boundary_basis="Complete #115 FDE, blob price formatter edge, equal-size compiler symbol",
                  relocations=dict(path=str(DOC), pointer=["records", i, "relocations"]))
         hits = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] < end and a < v["end"]]
-        assert hits == [w] or (mode == "--register" and not hits)
+        if not (hits == [w] or (mode == "--register" and not hits)):
+            raise AssertionError()
         windows.append(w)
     if mode == "--register":
         upsert_windows(windows, shard="research/byte-windows/dep-rust-core-02.json", evidence=pins)
     else:
-        assert pins.items() <= reg["evidence_sha256"].items()
+        if not (pins.items() <= reg["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
