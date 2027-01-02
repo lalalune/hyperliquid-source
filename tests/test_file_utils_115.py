@@ -21,18 +21,18 @@ class TestFileUtils115(unittest.TestCase):
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
         self.assertIn("match.json reproduces: True", res.stdout)
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         self.assertIn(res.stdout, log)
 
     def test_log_records_fresh_object_and_controls(self) -> None:
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         self.assertEqual(log.count("equals rebuilt.bin and named relocations: True"), 6)
         controls = log.split("control no-rmp-helper")[1].split("control ")[0]
         self.assertIn("read_typed::<map overlay>: target 830 B, rebuilt sizes [933, 974], match False", controls)
 
     def test_registered_windows(self) -> None:
-        records = json.loads((PACKET / "match.json").read_text())["records"]
-        shard = json.loads((REPO / "research" / "byte-windows" / "fp-foundation.json").read_text())
+        records = json.loads((PACKET / "match.json").read_text(encoding='utf-8'))["records"]
+        shard = json.loads((REPO / "research" / "byte-windows" / "fp-foundation.json").read_text(encoding='utf-8'))
         wins = {w["start"]: w for w in shard["windows"] if w["id"].startswith("node115-fp-file-utils-")}
         self.assertTrue(all(r["unmasked_equal"] for r in records))
         registered = [r for r in records if "closure" not in r["name"]]
