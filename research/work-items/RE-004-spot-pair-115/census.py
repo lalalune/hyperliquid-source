@@ -56,7 +56,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 def extract(objects):
     roots = []
-    for path in objects.glob("projection.*.rcgu.o"):
+    for path in sorted(objects.glob("projection.*.rcgu.o")):
         with path.open("rb") as stream:
             e = ELFFile(stream)
             symbols = e.get_section_by_name(".symtab")
@@ -135,7 +135,7 @@ def check_helpers(objects, rows, fdes, read):
     """Follow the actual root symbols, including both specializations of hash."""
     from byte_progress import compare
     definitions = {}
-    for path in objects.glob("projection.*.rcgu.o"):
+    for path in sorted(objects.glob("projection.*.rcgu.o")):
         with path.open("rb") as stream:
             e = ELFFile(stream)
             symbols = e.get_section_by_name(".symtab")
