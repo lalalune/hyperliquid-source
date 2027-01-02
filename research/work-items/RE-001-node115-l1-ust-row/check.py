@@ -7,6 +7,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 BASE = Path('research/work-items')
 PACKET = 'research/work-items/RE-001-node115-l1-ust-row'
@@ -159,7 +166,7 @@ def evidence(model, a, im, helpers, models):
     stats = compare(code,target,fields)
     assert stats['non_relocation_difference_offsets'] == (DIFF if a==ROW else [])
     assert len(fields)==(80 if a==ROW else 28)
-    assert all({code[i],target[i]}=={128,136} for i in stats['non_relocation_difference_offsets'])
+    assert _strict_all({code[i],target[i]}=={128,136} for i in stats['non_relocation_difference_offsets'])
     if a==PAIR:
         assert m.match(model,target,a,im)
         assert list(v.masked_hits(image.data,code,fields))==[a]
