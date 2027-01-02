@@ -279,6 +279,8 @@ def load_byte_progress():
 
 
 def compare_window(target: bytes, source: bytes, relocs: list[dict]) -> tuple[int, int, bool]:
+    if any(r["offset"] + r["width"] > len(target) for r in relocs):
+        raise ValueError('relocation past end of window')
     bp = load_byte_progress()
     res = bp.compare(source, target, relocs)
     return (
