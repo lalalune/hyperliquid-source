@@ -13,21 +13,21 @@ SHARD = "research/data-windows/agy-storage-data-wave3.json"
 
 class TestAgyStorageDataWave3(unittest.TestCase):
     def test_manifest_covers_packet(self):
-        rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()]
+        rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if line.strip()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
 
     def test_shard_registered_and_non_overlapping(self):
-        reg = json.loads((ROOT / "research/data-windows.json").read_text())
+        reg = json.loads((ROOT / "research/data-windows.json").read_text(encoding='utf-8'))
         self.assertIn(SHARD, reg["shards"])
         for rel in (
             "research/work-items/RE-009-node115-agy-storage-data-wave3/compiled.bin",
             "research/work-items/RE-009-node115-agy-storage-data-wave3/records.json",
         ):
             self.assertEqual(reg["evidence_sha256"][rel], hashlib.sha256((ROOT / rel).read_bytes()).hexdigest())
-        mine = json.loads((ROOT / SHARD).read_text())["data_windows"]
+        mine = json.loads((ROOT / SHARD).read_text(encoding='utf-8'))["data_windows"]
         self.assertEqual(len(mine), 14)
         self.assertEqual(sum(w["size"] for w in mine), 223)
         for w in mine:
@@ -39,7 +39,7 @@ class TestAgyStorageDataWave3(unittest.TestCase):
                 continue
             p = ROOT / sh
             if p.exists():
-                others.extend(json.loads(p.read_text()).get("data_windows", []))
+                others.extend(json.loads(p.read_text(encoding='utf-8')).get("data_windows", []))
         for w in mine:
             a, b = w["address"], w["address"] + w["size"]
             for o in others:
