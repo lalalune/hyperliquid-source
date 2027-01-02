@@ -3,6 +3,16 @@
 import hashlib
 import json
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 
 def require(condition, message):
     if not condition:
@@ -51,7 +61,7 @@ def run(manifest, digest, scratch, selector, wire_case, kit, probe, compare_case
     shard = manifest.parent / source["path"]
     raw, origin = select(shard, source["sha256"], source["chunk_start"], spec["height"],
                          source["row_sha256"], selector.successor, selector.unsigned)
-    source_row = json.loads(raw)
+    source_row = json.loads(raw, object_pairs_hook=_strict_object_pairs_267_0104)
     block = source_row["abci_block"]
     origin["source_row_has_explicit_height"] = "height" in source_row
     projection = {
