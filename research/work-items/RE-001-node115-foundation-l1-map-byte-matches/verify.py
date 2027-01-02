@@ -181,7 +181,7 @@ def check_target_digest(data: bytes, expected_sha: str) -> None:
 
 def method_name(sym: str) -> str:
     for m in ("or_default", "or_insert", "remove_entry", "get_mut", "get"):
-        if m in sym:
+        if m in sym.replace("::", " ").replace("$LT$", " ").split() or ("::" + m + "::") in sym or sym.endswith("::" + m):
             return m
     return "entry"
 
