@@ -12,12 +12,15 @@ if __name__ == "__main__":
     index = ROOT / "research/byte-windows.json"
     doc = json.loads(index.read_bytes())
     rows = [w for w in doc["windows"] if w["id"].startswith(WINDOW_PREFIX)]
-    assert len(rows) == 8 and all(w["component"] == "evm" for w in rows)
-    assert [w["start"] for w in rows if "dependency" not in w] == [TX, PRETTY]
+    if not (len(rows) == 8 and all(w["component"] == "evm" for w in rows)):
+        raise AssertionError()
+    if not ([w["start"] for w in rows if "dependency" not in w] == [TX, PRETTY]):
+        raise AssertionError()
     compact = dict(separators=(",", ":"))
     for name, dep in [("fp-evm", False), ("dep-vendored-crates-06", True)]:
         path = f"research/byte-windows/{name}.json"
-        assert path in doc["shards"]
+        if not (path in doc["shards"]):
+            raise AssertionError()
         shard = ROOT / path
         obj = json.loads(shard.read_bytes())
         obj["windows"].extend(w for w in rows if ("dependency" in w) == dep)
