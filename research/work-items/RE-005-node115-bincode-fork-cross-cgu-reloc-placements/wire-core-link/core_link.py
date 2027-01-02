@@ -103,8 +103,8 @@ def main():
     for cmd in [c.RUST + ["-Vv"], [c.LLD, "-flavor", "gnu", "--version"], ["readelf", "--version"]]:
         print(subprocess.check_output(cmd, text=True).strip())
     lib = Path(subprocess.check_output(c.RUST + ["--print", "target-libdir"], text=True).strip())
-    core, = lib.glob("libcore-*.rlib")
-    std, = lib.glob("libstd-*.so")
+    core, = sorted(lib.glob("libcore-*.rlib"))
+    std, = sorted(lib.glob("libstd-*.so"))
     for path in (core, std):
         print(path.name, c.sha(path.read_bytes()))
     with tempfile.TemporaryDirectory(dir=c.ROOT / "work") as tmp:
