@@ -46,7 +46,7 @@ def rlib(deps, name):
 
 
 def compile_functions(spec, target_dir):
-    if target_dir.exists() and any(target_dir.iterdir()):
+    if target_dir.exists() and any(sorted(target_dir.iterdir())):
         raise ValueError("the build directory must be empty")
     out = target_dir / "out"
     out.mkdir(parents=True)
