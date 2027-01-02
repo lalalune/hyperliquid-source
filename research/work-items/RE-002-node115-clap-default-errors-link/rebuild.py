@@ -98,7 +98,7 @@ def predict(prior, directory, seeds, hits, refs, all_frames, image, ro, links, r
     (o, s), = hits[first]
     require(o is units["cli1"] and s[2] == 110, "iterator object")
     utf8, = {n for p, k, a, n in relocations(o, s) if n.endswith("9from_utf8")}
-    path, = directory.glob("thinlto_sv1-*.core-*.rcgu.o")
+    path, = sorted(directory.glob("thinlto_sv1-*.core-*.rcgu.o"))
     core = prior["NAME"]["Object"](path.read_bytes())
     f, = [f for f in core.syms if f[0] == utf8 and f[2] and f[1] == 2]
     raw = core.symbol_bytes(f)
