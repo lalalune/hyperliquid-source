@@ -39,8 +39,10 @@ def run(args):
         for call in calls:
             edge(t, parent, call, child)
         text = b'spot_to_rangeensure_order_bucket_guardstruct Hyperliquidity with 2 elements'
-        assert parent < site < t.fde[parent]
-        assert t.read(lea(t, site), len(text)) == text
+        if not (parent < site < t.fde[parent]):
+            raise AssertionError()
+        if not (t.read(lea(t, site), len(text)) == text):
+            raise AssertionError()
         print(hex(parent), *map(hex, calls), hex(child), hex(site), text)
     edge(t, 0x1923450, 0x1923633, 0x27f36d0)
     edge(t, 0x18caef0, 0x18cb347, 0x181b7d0)
@@ -50,11 +52,14 @@ def run(args):
     edge(t, 0x22a83b0, 0x22a84b8, 0x1f88db0)
     for site, text in [(0x22a849a, b'Range'), (0x1f88e7e, b'order_sz'),
                        (0x1f8933b, b'pointsstruct Range with 2 elements')]:
-        assert t.read(lea(t, site), len(text)) == text
+        if not (t.read(lea(t, site), len(text)) == text):
+            raise AssertionError()
         print(hex(site), hex(lea(t, site)), text)
     edge(t, 0x2803960, 0x2803ac6, BUILD)
-    assert t.read(0x642e2b8 + 8, 16) == struct.pack('<QII', 64, 1096, 17)
-    assert t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')
+    if not (t.read(0x642e2b8 + 8, 16) == struct.pack('<QII', 64, 1096, 17)):
+        raise AssertionError()
+    if not (t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')):
+        raise AssertionError()
     frames = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1]}
     objects = [c.Obj(p) for p in c.objects(args.deps, 'map_rows')]
 
@@ -70,19 +75,23 @@ def run(args):
         return result
 
     def compare(a, n, contains, selected=None):
-        assert frames[a]['end'] == t.fde[a] == a + n
+        if not (frames[a]['end'] == t.fde[a] == a + n):
+            raise AssertionError()
         if selected is None:
             [selected] = [(o, f) for o in objects for f in o.funcs
                           if len(f[1]) == n and contains in f[0] and ('Entry' in f[0] or 'Range' in f[0])]
         obj, fn = selected
-        assert len(fn[1]) == n and contains in fn[0]
+        if not (len(fn[1]) == n and contains in fn[0]):
+            raise AssertionError()
         name = c.demangle([fn[0]])[0]
         target = t.read(a, n)
         counts, bad, literals = c.operand_check(t, obj, fn, a)
-        assert not bad
+        if not (not bad):
+            raise AssertionError()
         rel = c.rows_for(fn)
         result = c.byte_progress.compare(fn[1], target, rel)
-        assert result['relocation_qualified']
+        if not (result['relocation_qualified']):
+            raise AssertionError()
         frame = frames[a]
         eh = unwind(t, obj, fn, frame) if frame['lsda'] else frame_check(t, frame, obj, fn)
         print(hex(a), hex(a+n), name)
@@ -103,12 +112,14 @@ def run(args):
     def follow(owner, fn, body, addr, dest, n, tag):
         off = [off for off, _, _, add in fn[2]
                if addr + off - add + struct.unpack_from('<i', body, off)[0] == dest]
-        assert off
+        if not (off):
+            raise AssertionError()
         for pos in off:
             [sym] = [sym for i, k, sym, add in fn[2] if i == pos and k == 4 and add == -4]
             actual = resolve(owner, sym)
             if dest in selected:
-                assert actual == selected[dest]
+                if not (actual == selected[dest]):
+                    raise AssertionError()
             else:
                 selected[dest] = actual
                 helpers[dest] = compare(dest, n, tag, actual)[2]
@@ -116,28 +127,35 @@ def run(args):
 
     [builder] = [f for o in objects for f in o.funcs
                  if 'Entry' in f[0] and 'build' in f[0] and 'small_map::build::build::<' + PAIR + '>' == c.demangle([f[0]])[0]]
-    assert len(builder[1]) != t.fde[BUILD]-BUILD
+    if not (len(builder[1]) != t.fde[BUILD]-BUILD):
+        raise AssertionError()
     print('unmatched builder source', len(builder[1]), sha(builder[1]),
           'target', t.fde[BUILD]-BUILD, sha(t.read(BUILD, t.fde[BUILD]-BUILD)))
     compare(0x1f88db0, 2381, 'deserialize_struct')
     [other] = [f for o in objects for f in o.funcs if 'MapVisitor' in f[0]
                and 'Entry' in f[0] and 'visit_seq' in f[0] and JSON in c.demangle([f[0]])[0]]
-    assert len(other[1]) != t.fde[0x2803960] - 0x2803960
+    if not (len(other[1]) != t.fde[0x2803960] - 0x2803960):
+        raise AssertionError()
     print('unmatched JSON visitor source', len(other[1]), sha(other[1]),
           'target', 531, sha(t.read(0x2803960, 531)))
     caller = 0x1923450
     rows, bodies = [], bytearray()
     for a, (size, site, fmt, reader, cap, branch) in CASES.items():
         edge(t, caller, site, a)
-        assert t.read(cap, 4) == struct.pack('<I', (1 << 20)//40)
-        assert t.read(branch-16, 4) == bytes.fromhex('4983c628')
-        assert t.read(branch-3, 18) == bytes.fromhex('4885c07eee498b3e48c1e003488d344031d2')
+        if not (t.read(cap, 4) == struct.pack('<I', (1 << 20)//40)):
+            raise AssertionError()
+        if not (t.read(branch-16, 4) == bytes.fromhex('4983c628')):
+            raise AssertionError()
+        if not (t.read(branch-3, 18) == bytes.fromhex('4885c07eee498b3e48c1e003488d344031d2')):
+            raise AssertionError()
         obj, fn, name, target, rel, result, eh, counts, literals = compare(a, size, 'visit_seq')
-        assert fmt in name and PAIR in name and b'duplicate key' in literals
+        if not (fmt in name and PAIR in name and b'duplicate key' in literals):
+            raise AssertionError()
         want = targets(fmt, reader)
         bound = bindings(t, obj, fn, a, target, want)
         for dst in (reader, GROW, BUILD, VECTOR):
-            assert PAIR in bound[want.index(dst)]['symbol']
+            if not (PAIR in bound[want.index(dst)]['symbol']):
+                raise AssertionError()
         vec, drop = follow(obj, fn, target, a, VECTOR, 132, 'drop_in_place')
         bindings(t, vec, drop, VECTOR, t.read(VECTOR, 132), [0x64df4a0]*2)
         if fmt == ARRAY:
@@ -147,37 +165,48 @@ def run(args):
             own, elem = follow(obj, fn, target, a, reader, 125, 'TupleVisitor')
             vt = 0x6435ab0
             table = elem[2][0][2]['st_shndx']
-            assert own.bytes(table) == t.read(vt, 32) == struct.pack('<4Q', 0, 0, 1, 0)
+            if not (own.bytes(table) == t.read(vt, 32) == struct.pack('<4Q', 0, 0, 1, 0)):
+                raise AssertionError()
             [(pos, (kind, method, add))] = own.relocs[table].items()
-            assert (pos, kind, add, t.rel[vt+24]) == (24, 1, 0, 0x26a13d0)
+            if not ((pos, kind, add, t.rel[vt+24]) == (24, 1, 0, 0x26a13d0)):
+                raise AssertionError()
             owner, form = resolve(own, method)
-            assert t.read(lea(t, 0x26a13db), 17) == b'a tuple of size 2'
-            assert b'a tuple of size 2' in c.operand_check(t, owner, form, 0x26a13d0)[2]
-            assert c.byte_progress.compare(form[1], t.read(0x26a13d0, 25),
-                                           c.rows_for(form))['relocation_qualified']
+            if not (t.read(lea(t, 0x26a13db), 17) == b'a tuple of size 2'):
+                raise AssertionError()
+            if not (b'a tuple of size 2' in c.operand_check(t, owner, form, 0x26a13d0)[2]):
+                raise AssertionError()
+            if not (c.byte_progress.compare(form[1], t.read(0x26a13d0, 25),
+                                           c.rows_for(form))['relocation_qualified']):
+                raise AssertionError()
             # Same machine code, different expected-type formatter. This is a
             # real counterexample to choosing a helper by masked bytes alone.
             [wrong] = [f for f in own.funcs if 'MapVisitor' in f[0] and 'visit_u8' in f[0]
                        and 'Entry' in f[0] and f[1] == elem[1]]
             wrong_table = wrong[2][0][2]['st_shndx']
-            assert wrong_table != table and own.bytes(wrong_table) == own.bytes(table)
+            if not (wrong_table != table and own.bytes(wrong_table) == own.bytes(table)):
+                raise AssertionError()
             [(off, (kind, alt, add))] = own.relocs[wrong_table].items()
-            assert (off, kind, add) == (24, 1, 0)
+            if not ((off, kind, add) == (24, 1, 0)):
+                raise AssertionError()
             alt_obj, alt_fn = resolve(own, alt)
-            assert not c.byte_progress.compare(alt_fn[1], t.read(0x26a13d0, 25),
-                                               c.rows_for(alt_fn))['relocation_qualified']
+            if not (not c.byte_progress.compare(alt_fn[1], t.read(0x26a13d0, 25),
+                                               c.rows_for(alt_fn))['relocation_qualified']):
+                raise AssertionError()
             lit = alt_fn[2][0][2]['st_shndx']
-            assert alt_obj.bytes(lit) == b'a map or a sequence of tuples'
+            if not (alt_obj.bytes(lit) == b'a map or a sequence of tuples'):
+                raise AssertionError()
             print('identical map rejection bytes, wrong formatter', alt_obj.bytes(lit))
             print('tuple table', hex(vt), 'slot 24', hex(t.rel[vt+24]))
         for off in (0, cap-a, branch-a, len(target)-5):
             corrupt = bytearray(target)
             corrupt[off] ^= 1
-            assert not c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']
+            if not (not c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']):
+                raise AssertionError()
         for r in rel:
             corrupt = bytearray(target)
             corrupt[r['offset']] ^= 1
-            assert c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']
+            if not (c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']):
+                raise AssertionError()
             try:
                 bindings(t, obj, fn, a, corrupt, want)
             except AssertionError:
@@ -197,7 +226,8 @@ def run(args):
         if args.write:
             (HERE / file).write_bytes(data)
         else:
-            assert (HERE / file).read_bytes() == data
+            if not ((HERE / file).read_bytes() == data):
+                raise AssertionError()
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('deps', type=Path)
