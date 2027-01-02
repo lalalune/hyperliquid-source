@@ -61,6 +61,8 @@ def matches_target(fr: dict, tfr: dict, expected_result: str) -> bool:
 
 def flip_hex(h: str, at: int) -> str:
     b = bytearray.fromhex(h)
+    if not 0 <= at < len(b):
+        raise ValueError('flip index out of range')
     b[at] ^= 1
     return b.hex()
 
