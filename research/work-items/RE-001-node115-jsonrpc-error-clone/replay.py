@@ -9,6 +9,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, str(HERE.parent / "RE-001-node115-genesis-account-cleanup"))
 from rebuild import check, prior, sha, fde_extents, load, upsert_windows
@@ -76,7 +83,7 @@ def tables(obj, read, links, fdes, verbose=True):
         assert links[slots[3]] == slots[0] and read(slots[3]+8, 16) == layout[8:24]
         fmt, tid = slots[1], slots[5]
         assert fdes[fmt]["end"] == fmt+250 and fdes[tid]["end"] == tid+14
-        assert all(b == read(fmt+i, 1)[0] for i, b in enumerate(section.data()) if i not in mask)
+        assert _strict_all(b == read(fmt+i, 1)[0] for i, b in enumerate(section.data()) if i not in mask)
         literals = {}
         for off, lit in [(37, b"ErrorObject"), (65, b"code"), (103, b"message"), (131, b"data")]:
             dest = fmt+off+4+struct.unpack("<i", read(fmt+off, 4))[0]
@@ -128,7 +135,7 @@ def run(out):
     with (HERE.parent / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         ledger = {int(r["start_va"], 16): int(r["end_va"], 16)
                   for r in csv.DictReader(f, delimiter="\t") if not r["same_neighbour_attribution_inference"]}
-    assert all(ledger[a] == CASES[a][1] for a in LABELS)
+    assert _strict_all(ledger[a] == CASES[a][1] for a in LABELS)
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     objs = [ELFFile(io.BytesIO(path.read_bytes())) for path in
             (out / "obj").glob("clone_rpc.clone_rpc.*.rcgu.o")]
