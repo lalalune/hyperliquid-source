@@ -22,7 +22,7 @@ pairs = {
 
 def extract(directory):
     result = {}
-    for path in directory.glob('probe.adapter*.o'):
+    for path in sorted(directory.glob('probe.adapter*.o')):
         obj = Object(path.read_bytes())
         for sec, (name, code, _) in obj.functions.items():
             if 'matches_kind' not in name:
