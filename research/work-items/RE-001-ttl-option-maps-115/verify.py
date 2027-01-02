@@ -71,6 +71,9 @@ def main() -> None:
         # packet-relative.
         path = (ROOT / name) if name.startswith(("tools/", "tests/")) \
             else (HERE / name)
+        base = ROOT if name.startswith(("tools/", "tests/")) else HERE
+        if not path.resolve().is_relative_to(base.resolve()):
+            check(False, f"manifest entry escapes packet: {name}")
         check(path.is_file(), f"manifest file missing: {name}")
         check(hashlib.sha256(path.read_bytes()).hexdigest() == digest,
               f"manifest mismatch: {name}")
