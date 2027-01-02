@@ -16,6 +16,16 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from byte_progress import load_registry  # noqa: E402
 from elf_index import sections, unwind_index  # noqa: E402
 
+def _strict_object_pairs_266_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 TARGET = os.path.join(ROOT, 'artifacts/node/115/hl-node')
 START, END = 0x2698F40, 0x26990CA
@@ -171,7 +181,7 @@ def main():
         open(BIN, 'wb').write(body)
         json.dump(rec, open(OUT, 'w'), indent=1)
         open(OUT, 'a').write('\n')
-    rec = json.load(open(OUT))
+    rec = json.load(open(OUT), object_pairs_hook=_strict_object_pairs_266_0034)
     body = open(BIN, 'rb').read()
     if a.object:
         name, obody, orels = object_body(a.object)
