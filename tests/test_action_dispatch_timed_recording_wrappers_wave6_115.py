@@ -22,8 +22,8 @@ class TimedRecordingWrappersWave6Test(unittest.TestCase):
         cls.mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.mod)
         cls.img = X.load_image()
-        cls.doc = json.loads((PACKET / 'records.json').read_text())
-        cls.blob = bytes.fromhex((PACKET / 'rebuilt.hex').read_text())
+        cls.doc = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
+        cls.blob = bytes.fromhex((PACKET / 'rebuilt.hex').read_text(encoding='utf-8'))
 
     def body(self, rec):
         return self.blob[rec['source_offset']:rec['source_offset'] + rec['source_length']]
@@ -34,13 +34,13 @@ class TimedRecordingWrappersWave6Test(unittest.TestCase):
                                        body, rec['relocations'] if rels is None else rels)
 
     def test_manifest_and_fresh_rebuild(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         blob, doc, lines = self.mod.build_all(self.img)
         self.assertEqual(blob, self.blob)
         self.mod.verify_report((PACKET / 'records.json').read_bytes(), doc)
-        self.assertEqual('\n'.join(lines) + '\n', (PACKET / 'offline.log').read_text())
+        self.assertEqual('\n'.join(lines) + '\n', (PACKET / 'offline.log').read_text(encoding='utf-8'))
 
     def test_partial_signature_and_corruption_controls(self):
         self.assertEqual([r['copy'] for r in self.doc['records']], ['timed', 'recording'])
