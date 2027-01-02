@@ -68,6 +68,8 @@ def flip_hex(h: str, at: int) -> str:
 def table(rows: list) -> str:
     lines = ["\t".join(HEADER)]
     for r in rows:
+        if not r["start"].startswith("0x"):
+            raise ValueError(f"start without 0x prefix: {r['start']}")
         lines.append("\t".join([r["start"][2:], r["packet"], r["result"], r["record"], r["symbol"]]))
     return "\n".join(lines) + "\n"
 
