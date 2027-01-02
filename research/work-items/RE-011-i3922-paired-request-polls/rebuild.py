@@ -45,7 +45,7 @@ impl Decode for u64 { fn value()->Self {black_box(0)} }
 def build(weight):
     cache = ROOT / "work/regdeps/release"
     deps = cache / "deps"
-    alloc, = deps.glob("libtikv_jemallocator-*.rlib")
+    alloc, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     flags = ["rustc", "+1.95.0", "--edition=2021", "-O", "-Coverflow-checks=yes",
              "-Ccodegen-units=16", "-L", f"dependency={deps}", "-L", ".",
              "--extern", f"support={cache}/libsupport.rlib"]
@@ -73,7 +73,7 @@ def build(weight):
         for cmd in commands:
             subprocess.run([*flags, *cmd], cwd=path, check=True)
         tables, external, found = {}, set(), {}
-        for obj in path.glob("app.*.rcgu.o"):
+        for obj in sorted(path.glob("app.*.rcgu.o")):
             if not obj.name.startswith(("app.rpc.", "app.service.", "app.model.")):
                 continue
             data = obj.read_bytes()
