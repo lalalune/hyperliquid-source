@@ -140,9 +140,17 @@ def lockstep():
 
 def code_lines(path):
     """Source lines without comments and blank lines, for a change census."""
-    out = []
+    out, in_block = [], False
     for line in path.read_text(encoding='utf8').split('\n'):
         stripped = line.strip()
+        if in_block:
+            if '*/' in stripped:
+                in_block = False
+            continue
+        if stripped.startswith('/*'):
+            if '*/' not in stripped[2:]:
+                in_block = True
+            continue
         if not stripped or stripped.startswith('//'):
             continue
         out.append(line.rstrip())
