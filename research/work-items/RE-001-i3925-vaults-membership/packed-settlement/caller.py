@@ -8,7 +8,8 @@ from collections import Counter
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'displaced-writes'))
 from sequence import fixtures, lanes, IMAGE, CTX, USER, ROW, CTRL, ROOT, copy, compare, cpu
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 minimum = -(1<<63)
 maximum = (1<<63)-1
 
@@ -16,7 +17,8 @@ maximum = (1<<63)-1
 def cases():
     for i,data in enumerate(fixtures()):
         x,y,z = data[448:468],data[600:620],data[1761:1781]
-        assert len({bytes(k) for k in (x,y,z)}) == 3
+        if not (len({bytes(k) for k in (x,y,z)}) == 3):
+            raise AssertionError()
         for source,vault in ((z,x),(y,z),(z,z),(y,x),(y,y)):
             delta = [0,1,123,maximum][i%4]
             balance = [minimum,minimum+delta,minimum+delta-1 if delta else 0,maximum][i//4%4]
@@ -33,8 +35,10 @@ def analyze(inputs, patches=None):
 
     def report(m):
         kind = {0x447df09:1,0x44af15f:2,0x4473267:3,0x44af18e:4}[pc]
-        assert m.regs[cpu.RDI] == 0
-        assert m.regs[cpu.RSI] == (0x648b9c0 if kind>=3 else 0x648ba50)
+        if not (m.regs[cpu.RDI] == 0):
+            raise AssertionError()
+        if not (m.regs[cpu.RSI] == (0x648b9c0 if kind>=3 else 0x648ba50)):
+            raise AssertionError()
         events.append(kind)
 
     vm.slots = {0x64dfb50:compare,0x64df568:copy,0x64df508:copy,0x64e4ea8:report}
@@ -60,13 +64,16 @@ def analyze(inputs, patches=None):
         steps = 0
         while pc != 0x44aedfc:
             steps += 1
-            assert steps < 50000
+            if not (steps < 50000):
+                raise AssertionError()
             seen.add(pc)
             if pc not in vm.cache:
                 vm.cache[pc] = cpu.decode(vm.read_code,pc)
             pc = vm.step(vm.cache[pc])
-        assert {0x44730cd,0x447dd6d,0x44aedac,0x44aedf5} <= seen
-        assert vm.regs[cpu.RSP] == stack
+        if not ({0x44730cd,0x447dd6d,0x44aedac,0x44aedf5} <= seen):
+            raise AssertionError()
+        if not (vm.regs[cpu.RSP] == stack):
+            raise AssertionError()
         yield (bytes(events)+bytes(3-len(events))+mem.bytes_at(CTX,1200)
                +mem.bytes_at(ROW,608)+mem.bytes_at(CTRL-512,592)+mem.bytes_at(ROOT,232))
 
@@ -87,9 +94,12 @@ actual = subprocess.check_output(['work/vsettle'],input=wire)
 for name,data in [('inputs',wire),('static',b''.join(raw)),('masked',expected),('Rust',actual)]:
     print(name,len(inputs),len(data),hashlib.sha256(data).hexdigest())
 print('raw differences',sum(a!=b for a,b in zip(actual,b''.join(raw),strict=True)))
-assert actual == expected, next((i,a,b) for i,(a,b) in enumerate(zip(actual,expected)) if a!=b)
+if not (actual == expected):
+    raise AssertionError(next((i,a,b) for i,(a,b) in enumerate(zip(actual,expected)) if a!=b))
 for va in (0x44aedaf,0x44aedf8):
-    assert cpu.Machine(IMAGE).read_code(va,1) == bytes([168])
+    if not (cpu.Machine(IMAGE).read_code(va,1) == bytes([168])):
+        raise AssertionError()
     changed = sum(x!=y for x,y in zip(raw,analyze(inputs,{va:160}),strict=True))
-    assert changed
+    if not (changed):
+        raise AssertionError()
     print(hex(va),'aggregate store -8',changed,'changed')
