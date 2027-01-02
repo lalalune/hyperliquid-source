@@ -67,8 +67,9 @@ def function(directory, label):
     for path in sorted(directory.glob("pt.base.*.rcgu.o")):
         obj = Build(path.read_bytes())
         copies.extend((obj, name) for name in obj.functions if label in name)
-    (obj, name), = copies
-    return obj, name
+    if len(copies) != 1:
+        raise ValueError('one function for ' + label)
+    return copies[0]
 
 
 def helper(obj, section, addr):
