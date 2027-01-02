@@ -49,11 +49,11 @@ LABELS = {VEC: "core::ptr::drop_in_place<Vec<Entry>> recursive 48-byte entries",
 
 
 def build(deps):
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as out:
         subprocess.run(BUILD.split()+["-L", f"dependency={deps}", "--extern", f"tikv_jemallocator={jem}",
                        "probe.rs", "--out-dir", out], cwd=HERE, check=True)
-        return {p.name: p.read_bytes() for p in Path(out).glob("probe.probe.*.rcgu.o")}
+        return {p.name: p.read_bytes() for p in sorted(Path(out).glob("probe.probe.*.rcgu.o"))}
 
 
 def analyze(data, objects):
