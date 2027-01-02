@@ -160,7 +160,7 @@ def main():
             "instruction": f"{insn.mnemonic} {insn.op_str}",
         })
 
-    rows.sort(key=lambda r: (r["target"], r["site"]))
+    rows.sort(key=lambda r: (int(r["target"], 16), int(r["site"], 16)))
     with open(outdir / "callers.tsv", "w") as fh:
         fh.write("target\ttarget_name\tkind\tsite\tsite_fde_start\t"
                  "site_fde_end\tinstruction\n")
