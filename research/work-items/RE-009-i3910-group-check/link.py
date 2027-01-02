@@ -27,7 +27,7 @@ assert raw.returncode, 'the original harness now links unassisted'
 libs=Path(os.environ['NATIVE'])
 archives=[libs/'librocksdb.a',libs/'libsnappy.a']
 for key in ['lz4-sys-*/out/liblz4.a','bzip2-sys-*/out/lib/libbz2.a','zstd-sys-*/out/libzstd.a','libz-sys-*/out/lib/libz.a']:
-    archive,=libs.parent.parent.glob(key)
+    archive,=sorted(libs.parent.parent.glob(key))
     archives.append(archive)
 if folder.name == 'exact':
     for name, items in [('two-archives', archives[:2]), ('six-archives', archives)]:
@@ -43,7 +43,7 @@ with (folder/'archives.sha256').open('w') as f:
 link = [cc] + sys.argv[1:] + list(map(str, archives)) + ['-lstdc++','-Wl,--threads=1']
 # Reference the compiler's original symbol. Both links consume identical post-LTO objects.
 marker = '_ZN2db8rocks_db12RocksDbShard24mark_checkpoint_complete'
-symbols = subprocess.check_output(['nm','-A','--defined-only', *map(str,obj.glob('*.o'))],text=True)
+symbols = subprocess.check_output(['nm','-A','--defined-only', *map(str,sorted(obj.glob('*.o')))],text=True)
 exported, = [line.split()[-1] for line in symbols.splitlines() if ' T '+marker in line]
 gc = subprocess.run(link+['-Wl,--print-gc-sections'],check=True,capture_output=True)
 removed = [row for row in (gc.stdout+gc.stderr).decode().splitlines() if marker in row]
