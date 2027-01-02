@@ -105,7 +105,7 @@ def build(temp, cargo_output):
                     "--manifest-path", str(THIS / "Cargo.toml"), "--target-dir", str(cargo_output)],
                    env=dict(os.environ, CARGO_BUILD_JOBS="2"), cwd=ROOT, check=True)
     deps = cargo_output / "release/deps"
-    allocator, = deps.glob("libtikv_jemallocator-*.rlib")
+    allocator, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     dep = ["-Ldependency="+str(deps), "--extern", "tikv_jemallocator="+str(allocator)]
     objects = {"writer": Object((temp / "writers.o").read_bytes())}
     # The layout experiment applies to this rustc subprocess only. Reject
@@ -132,7 +132,7 @@ def build(temp, cargo_output):
     subprocess.run(FLAGS[:4]+["--crate-name", "cleanup", "-Copt-level=3", "-Coverflow-checks=yes",
                               "-Ccodegen-units=16", "--crate-type=cdylib", "-Clto=thin",
                               "-Csave-temps", "--emit=link"]+dep+["cleanup.rs"], cwd=temp, check=True)
-    units = [Object(f.read_bytes()) for f in temp.glob("cleanup.cleanup.*.o")]
+    units = [Object(f.read_bytes()) for f in sorted(temp.glob("cleanup.cleanup.*.o"))]
     for name, token, size in [("main", "..Block$", 44), ("arc", "drop_slow", 160)]:
         objects[name], = [o for o in units if any(k == 2 and token in sym and n == size
                                                   for sym, k, _, _, n in o.syms)]
