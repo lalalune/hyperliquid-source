@@ -9,7 +9,7 @@ def build():
     d.mkdir(exist_ok=True)
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--lib', '--offline', '--locked', '--manifest-path', str(P/'Cargo.toml'), '--target-dir', str(d/'deps'), '-j4'], check=True)
     deps=d/'deps/release/deps'
-    allocator,=deps.glob('libtikv_jemallocator-*.rlib')
+    allocator,=sorted(deps.glob('libtikv_jemallocator-*.rlib'))
     flags=['rustc','+1.95.0','--edition=2021','-O','-C','overflow-checks=yes','-C','codegen-units=16','-L',f'dependency={deps}','--extern',f'support={d}/deps/release/libsupport.rlib']
     subprocess.run([*flags,'--crate-type=rlib','--crate-name=model',str(P/'harness.rs'),'-o',str(d/'libmodel.rlib')],check=True)
     subprocess.run([*flags,'--extern',f'tikv_jemallocator={allocator}','--extern',f'model={d}/libmodel.rlib','--crate-name=app','-C','lto=thin','-C','save-temps',str(P/'main.rs'),'-o','app'],cwd=d,check=True)
