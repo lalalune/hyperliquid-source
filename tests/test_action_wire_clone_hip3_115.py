@@ -10,14 +10,14 @@ PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-005-i3912
 
 class Hip3Clone(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, filename = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / filename).read_bytes()).hexdigest(), digest)
 
     def test_replay_and_mutations(self):
         check = runpy.run_path(str(PACKET / "check.py"))
         t = check["target"]()
-        evidence = json.loads((PACKET / "records.json").read_text())
+        evidence = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         data = (PACKET / "bodies.bin").read_bytes()
         check["verify"](t, evidence, data, controls=True)
         rows = evidence["records"]
