@@ -189,7 +189,7 @@ if __name__ == "__main__":
     for _ in range(2):
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
             subprocess.run(BUILD + ["--out-dir", tmp], cwd=ROOT, check=True)
-            builds.append(analyze(data, Path(tmp).glob("*.o")))
+            builds.append(analyze(data, sorted(Path(tmp).glob("*.o"))))
     check(builds[0] == builds[1], "inconsistent builds")
     body, rows = builds[0]
     doc = dict(target_sha256=DIGEST, compiler=compiler, build=BUILD, source_sha256=sha((ROOT / SOURCE).read_bytes()), builds=2,
