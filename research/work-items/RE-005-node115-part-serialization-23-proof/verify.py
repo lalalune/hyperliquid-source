@@ -38,6 +38,8 @@ for addr, size, fde in [(0x2cd79c0, 243, 0xd8bc2c), (0x5821150, 243, 0xf9c404),
 
 
 def expect(addr, *lines):
+    if not lines:
+        raise ValueError("expect requires at least one line")
     for line in lines:
         i = code[addr]
         actual = (i.mnemonic + ' ' + i.op_str).strip()
