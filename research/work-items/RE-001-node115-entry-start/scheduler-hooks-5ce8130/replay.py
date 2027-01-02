@@ -12,7 +12,8 @@ prev = root.parent / "trailer-release-15ded90"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     trailer = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+if not (log.getvalue() == (prev / "offline.txt").read_text()):
+    raise AssertionError()
 stage = trailer["stage"]
 spawn = trailer["spawn"]
 print(stage["ctx"]["digest"], "trailer replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
@@ -26,7 +27,8 @@ def probe(folder, name):
         test = Path(tmp) / "check"
         subprocess.run(["rustc", "--edition=2021", "--test", name+".rs", "-o", test],
                        cwd=folder, check=True)
-        assert "1 passed; 0 failed" in subprocess.check_output([test], text=True)
+        if not ("1 passed; 0 failed" in subprocess.check_output([test], text=True)):
+            raise AssertionError()
         print(name, "synthetic tests passed")
     return elf
 
@@ -56,6 +58,7 @@ refs.extend([(108, 4, resume, 0x63f0a50), (114, 9, panic, 0x64df4c0)])
 compare(hooks, ".text.hooks", 0x5ce8130, pair, refs)
 cleanup = spawn["landing"](0x5ce8130, 0xca6ed8 + 0x72c0c0)
 spawn["route"](cleanup, 0x5ce8148, 0x5ce8179)
-assert stage["ctx"]["lsda"](0x5ce8130)[0] == hooks.get_section_by_name(".gcc_except_table.hooks").data()
+if not (stage["ctx"]["lsda"](0x5ce8130)[0] == hooks.get_section_by_name(".gcc_except_table.hooks").data()):
+    raise AssertionError()
 for site in [0x5ce8148, 0x5ce816b, 0x5ce8192]:
     edge(site, 0x64e17c8)
