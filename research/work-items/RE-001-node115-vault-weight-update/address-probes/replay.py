@@ -35,7 +35,8 @@ def build(source, inputs, expected, level, mutation=None):
         for name in ("amount.rs", "lib.rs"):
             text = (base["src"].parent/name).read_text()
             if mutation and name == "amount.rs":
-                assert text.count(mutation[0]) == 1
+                if not (text.count(mutation[0]) == 1):
+                    raise AssertionError()
                 text = text.replace(*mutation)
             (root/name).write_text(text)
         flags = ["rustc", "--edition=2021", "-C", f"opt-level={level}"]
@@ -44,7 +45,8 @@ def build(source, inputs, expected, level, mutation=None):
         out = sp.check_output([root/"probe"], input="".join(inputs), text=True)
         diff = sum(a != b for a, b in zip(out.splitlines(), expected, strict=True))
         print(level, mutation, len(expected), "differences", diff, hashlib.sha256(out.encode()).hexdigest())
-        assert bool(diff) == bool(mutation)
+        if not (bool(diff) == bool(mutation)):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
@@ -54,7 +56,8 @@ if __name__ == "__main__":
     inputs, expected = [], []
     for which, probe in maps:
         rows = base["window"](*image.exact_fde(which), *image.exact_fde(which))
-        assert ("call", hex(probe)) in rows.values()
+        if not (("call", hex(probe)) in rows.values()):
+            raise AssertionError()
         base["window"](*image.exact_fde(probe), *image.exact_fde(probe))
         counts = Counter()
         for seed in range(64):
@@ -103,10 +106,12 @@ if __name__ == "__main__":
                     locations = {entries+i*v.MAP_STRIDE[which]: str(i) for i in range(20)}
                     answer = locations[result] if result else "miss"
                 except v.Panicked:
-                    assert h.log == [("bounds", 20, 20)]
+                    if not (h.log == [("bounds", 20, 20)]):
+                        raise AssertionError()
                     answer = "bounds"
                 want = {"bounds": "bounds", "empty": "miss", "wrong-tag": "miss", "miss": "miss"}
-                assert answer == want.get(mode, str(seed % 20)), (mode, seed, answer)
+                if not (answer == want.get(mode, str(seed % 20))):
+                    raise AssertionError((mode, seed, answer))
                 counts[mode] += 1
                 inputs.append(" ".join(map(str, [hashed, *key, *keys, *buckets, *tags, *tags[:16]]))+"\n")
                 expected.append(answer)
