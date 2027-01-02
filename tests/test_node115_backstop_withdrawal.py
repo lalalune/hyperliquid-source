@@ -70,11 +70,11 @@ class BackstopWithdrawal(unittest.TestCase):
                 run = cargo_test(crate / "Cargo.toml", target, *options)
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
             module = crate / "src/backstop_withdrawal.rs"
-            source = module.read_text()
+            source = module.read_text(encoding='utf-8')
             for test, old, new in WRONG:
                 with self.subTest(old=old, new=new):
                     self.assertEqual(source.count(old), 1)
-                    module.write_text(source.replace(old, new))
+                    module.write_text(source.replace(old, new), encoding='utf-8')
                     run = cargo_test(crate / "Cargo.toml", target)
                     self.assertNotEqual(run.returncode, 0)
                     self.assertIn("test %s ... FAILED" % test, run.stdout, run.stderr)
