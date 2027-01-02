@@ -56,8 +56,8 @@ def compile_probe(build, tmp):
     check(digest((h / "Cargo.lock").read_bytes()) ==
           "46f3a0b453e2e1c3cfffc28d50585cb8a8a05bae8252c4e56529fe02e68291c3", "wrong P01 lock")
     deps = build / "target/release/deps"
-    tokio, = deps.glob("libtokio-*.rlib")
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    tokio, = sorted(deps.glob("libtokio-*.rlib"))
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     subprocess.run(["rustc", "+1.95.0", "--crate-name", "spawn_probe", "--edition", "2021",
                     "-Copt-level=3", "-Coverflow-checks=yes", "-Ccodegen-units=12", "--emit=link",
                     "-Clto=thin", "-Csave-temps", "--out-dir", tmp, "-L", f"dependency={deps}",
@@ -65,7 +65,7 @@ def compile_probe(build, tmp):
                     HERE / "probe.rs"], check=True)
     # Select by definitions in compiler output, before opening the target ELF.
     modules = []
-    for bc in tmp.glob("spawn_probe.spawn_probe.*.rcgu.thin-lto-after-pm.bc"):
+    for bc in sorted(tmp.glob("spawn_probe.spawn_probe.*.rcgu.thin-lto-after-pm.bc")):
         obj = bc.with_name(bc.name.removesuffix(".thin-lto-after-pm.bc") + ".o")
         if sections(obj):
             modules.append((bc, obj))
