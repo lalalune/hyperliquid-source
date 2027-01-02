@@ -17,9 +17,11 @@ CONTROLS = dict([
 
 
 def main() -> None:
-    assert DRIVER.count('        pub assets: UnvalidatedCollection<Vec<AssetPos>>,') == 1
+    if not (DRIVER.count('        pub assets: UnvalidatedCollection<Vec<AssetPos>>,') == 1):
+        raise AssertionError()
     for name, driver in CONTROLS.items():
-        assert driver != DRIVER, name
+        if not (driver != DRIVER):
+            raise AssertionError(name)
         src = WORK / name
         src.mkdir(parents=True, exist_ok=True)
         (src / "driver.rs").write_text(driver, encoding="utf-8")
