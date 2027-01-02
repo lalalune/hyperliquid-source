@@ -11,6 +11,13 @@ import capstone
 import elftools
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 WINDOW_PREFIX = 'node115-foundation-insert-set-'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -105,7 +112,7 @@ def extract(root):
     roles = ['5entry', '12insert_entry', '10insert_mut', 'anon.', 'anon.', 'expect_failed',
              'anon.', 'anon.', 'expect_failed', '4Drop4drop', 'panic_in_cleanup',
              '4Drop4drop', '_Unwind_Resume', 'panic_in_cleanup']
-    assert all(role in name for role, name in zip(roles, names, strict=True))
+    assert _strict_all(role in name for role, name in zip(roles, names, strict=True))
     for idx in (3, 6):
         assert section(names[idx])[2] == b'Out of bounds access'
         obj, sec, loc = section(names[idx+1])
