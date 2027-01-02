@@ -24,31 +24,31 @@ class VoteTallyDrops(unittest.TestCase):
         self.assertIn("verified 4 windows 7872 bytes 7662 raw-equal; 7648 one-bit changes rejected", p.stdout)
 
     def test_changed_addend_is_rejected_without_a_build(self):
-        doc = json.loads((PACKET / "census.json").read_text())
+        doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         direct = next(i for i, r in enumerate(doc["windows"][0]["references"]) if not r["verdict"].startswith("got "))
         doc["windows"][0]["relocations"][direct]["addend"] = -8
         with tempfile.TemporaryDirectory() as tmp:
             for name in ("bodies.bin", "plan.json"):
                 shutil.copy(PACKET / name, tmp)
-            (Path(tmp) / "census.json").write_text(json.dumps(doc))
+            (Path(tmp) / "census.json").write_text(json.dumps(doc), encoding='utf-8')
             p = verify(tmp)
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("'addend', '0x2435b10'", p.stderr)
 
     def test_callee_with_another_body_is_the_key_drop(self):
-        doc = json.loads((PACKET / "census.json").read_text())
+        doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         differs = {w["start"]: {r["destination"] for r in w["references"] if "differs" in r["verdict"]} for w in doc["windows"]}
         self.assertEqual(differs, {0x2435B10: {0x24385A0}, 0x247FD40: {0x24385A0}, 0x51C01A0: {0x51C4790}, 0x5253790: {0x51C4790}})
 
     def test_registered_windows_are_the_packet_windows(self):
-        plan = json.loads((PACKET / "plan.json").read_text())
-        shard = json.loads((ROOT / plan["shard"]).read_text())
-        doc = json.loads((PACKET / "census.json").read_text())
+        plan = json.loads((PACKET / "plan.json").read_text(encoding='utf-8'))
+        shard = json.loads((ROOT / plan["shard"]).read_text(encoding='utf-8'))
+        doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         key = lambda w: (w["start"], w["end"], w["component"], w.get("dependency"))
         self.assertEqual(sorted(map(key, shard["windows"])), sorted(map(key, doc["windows"])))
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
