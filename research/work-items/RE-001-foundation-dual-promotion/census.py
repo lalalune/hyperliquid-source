@@ -26,24 +26,31 @@ WITNESSES = {ENTRY: 'RE-008-node115-l1map-entry-global-layouts',
 def witness(t, a):
     folder = ITEMS/WITNESSES[a]
     doc = json.loads((folder/('records.json' if a == ENTRY else 'census.json')).read_bytes())
-    assert doc['target_sha256'] == v.SHA
+    if not (doc['target_sha256'] == v.SHA):
+        raise AssertionError()
     r, = [x for x in doc['records'] if x['start'] == a]
     size = t.fde[a]-a
-    assert t.fde[a] == r['end']
+    if not (t.fde[a] == r['end']):
+        raise AssertionError()
     if a == ENTRY:
         code = bytes.fromhex((folder/'source-g_u64_mm.hex').read_text())
         slots = [int(x['resolved_va'], 16) for x in r['resolved_relocations']]
-        assert slots[r['relocations'].index(dict(offset=309, kind=4, width=4, addend=-4))] == PROMOTE
+        if not (slots[r['relocations'].index(dict(offset=309, kind=4, width=4, addend=-4))] == PROMOTE):
+            raise AssertionError()
     else:
         off = r['source_offset']
         code = (folder/'bodies.bin').read_bytes()[off:off+size]
         slots = [x['destination'] for x in r['references']]
-        assert any(x['caller'] == PROMOTE for x in r['callers'])
+        if not (any(x['caller'] == PROMOTE for x in r['callers'])):
+            raise AssertionError()
     raw = t.read(a, size)
-    assert v.sha(code) == r['source_body_sha256'] and v.sha(raw) == r['target_body_sha256']
+    if not (v.sha(code) == r['source_body_sha256'] and v.sha(raw) == r['target_body_sha256']):
+        raise AssertionError()
     cmp = v.compare(code, raw, r['relocations'])
-    assert cmp['relocation_qualified']
-    assert [guard['rel32'](raw, a, x['offset']) for x in r['relocations']] == slots
+    if not (cmp['relocation_qualified']):
+        raise AssertionError()
+    if not ([guard['rel32'](raw, a, x['offset']) for x in r['relocations']] == slots):
+        raise AssertionError()
     print('witness', hex(a), size, cmp['raw_equal_bytes'], [hex(x) for x in slots])
     return dict(start=a, size=size, packet=folder.name, source=v.sha(code), target=v.sha(raw), slots=slots)
 
@@ -57,7 +64,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, (a, row) in enumerate(zip(CASES, records, strict=True)):
         n, label = CASES[a][:2]
-        assert row['comparison']['relocation_qualified'] and (row['start'], row['end']) == (a, a+n)
+        if not (row['comparison']['relocation_qualified'] and (row['start'], row['end']) == (a, a+n)):
+            raise AssertionError()
         windows.append(dict(id=WINDOW_PREFIX + format(a, 'x'),
             label=f'alloc {label} ({a:#x})',
             component='foundation', dependency='rust-alloc', target='node115', start=a, end=a+n,
@@ -71,26 +79,33 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 def main(root):
-    assert __debug__ and not (root/'a').samefile(root/'b')
+    if not (__debug__ and not (root/'a').samefile(root/'b')):
+        raise AssertionError()
     t = v.state.Target()
-    assert v.sha(t.raw) == v.SHA == guard['DIGEST']
+    if not (v.sha(t.raw) == v.SHA == guard['DIGEST']):
+        raise AssertionError()
     print('RE-001 #3906 node #115', v.SHA)
     adjacent = [witness(t, a) for a in WITNESSES]
     objs, hashes = load(root/'a')
-    assert len(hashes) == 4 and hashes == load(root/'b')[1]
+    if not (len(hashes) == 4 and hashes == load(root/'b')[1]):
+        raise AssertionError()
     obj, fn = select(objs)
     name, code, reloc, _, _ = fn
     a, size = PROMOTE, len(code)
     frames = v.eh_frame_records(t.raw)[1]
     index = {f['start']: f for f in frames}
-    assert size == 433 and index[a]['end'] == t.fde[a] == a+size
+    if not (size == 433 and index[a]['end'] == t.fde[a] == a+size):
+        raise AssertionError()
     raw, rels = t.read(a, size), fields(fn)
     result = v.compare(code, raw, rels)
-    assert result['relocation_qualified']
+    if not (result['relocation_qualified']):
+        raise AssertionError()
     print(hex(a), name, size, result['raw_equal_bytes'], result['non_relocation_bytes'])
     u = unwind(obj, fn, t, index[a])
-    assert u['target_cfi'] == u['object_cfi']
-    assert u['object_lsda'] == u['target_lsda'] and len(u['object_lsda']) == 96
+    if not (u['target_cfi'] == u['object_cfi']):
+        raise AssertionError()
+    if not (u['object_lsda'] == u['target_lsda'] and len(u['object_lsda']) == 96):
+        raise AssertionError()
     print(u)
     with Path('artifacts/node/115/hl-node').open('rb') as file:
         elf = v.ELFFile(file)
@@ -98,34 +113,45 @@ def main(root):
         text, base = sec.data(), sec['sh_addr']
         slot = pair['RESUME']+6+v.i32(t.read(pair['RESUME'], 6), 2)
         r, = [r for r in elf.get_section_by_name('.rela.plt').iter_relocations() if r['r_offset'] == slot]
-        assert r['r_info_type'] == 7 and r['r_addend'] == 0
-        assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
+        if not (r['r_info_type'] == 7 and r['r_addend'] == 0):
+            raise AssertionError()
+        if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'):
+            raise AssertionError()
     sites = guard['incoming'](text, base, a, frames)
-    assert [(s['caller'], s['site'], s['opcode']) for s in sites] == [(ENTRY, 0x2dbc374, 'call')]
+    if not ([(s['caller'], s['site'], s['opcode']) for s in sites] == [(ENTRY, 0x2dbc374, 'call')]):
+        raise AssertionError()
     peers = guard['twins'](text, base, code, rels, frames)
-    assert [x['start'] for x in peers] == [a, 0x5168770] and peers[0]['slots'] == EDGES
+    if not ([x['start'] for x in peers] == [a, 0x5168770] and peers[0]['slots'] == EDGES):
+        raise AssertionError()
     print(sites, [hex(x['start']) for x in peers])
     refs, bindings = [], {}
     for (x, k, s, add), dest in zip(reloc, EDGES, strict=True):
         label = s.name or obj.sections[s['st_shndx']].name
-        assert add == -4 and ROLES[dest] in label and bindings.setdefault(label, dest) == dest
-        assert guard['rel32'](raw, a, x) == dest
+        if not (add == -4 and ROLES[dest] in label and bindings.setdefault(label, dest) == dest):
+            raise AssertionError()
+        if not (guard['rel32'](raw, a, x) == dest):
+            raise AssertionError()
         helper = None
         resolved = dest
         if dest in GOT:
-            assert k == 9 and raw[x-2:x] == bytes.fromhex('ff15')
+            if not (k == 9 and raw[x-2:x] == bytes.fromhex('ff15')):
+                raise AssertionError()
             resolved = t.rel[dest]
-            assert resolved == GOT[dest] and resolved in index
+            if not (resolved == GOT[dest] and resolved in index):
+                raise AssertionError()
         else:
-            assert k == 4 and raw[x-1] == 0xe8
+            if not (k == 4 and raw[x-1] == 0xe8):
+                raise AssertionError()
             if dest != pair['RESUME']:
                 owner, child = dual['resolve'](objs, obj, label)
                 if dest in (COLLECT, BULK):
-                    assert len(child[1]) == {COLLECT: 1182, BULK: 2807}[dest] != t.fde[dest]-dest
+                    if not (len(child[1]) == {COLLECT: 1182, BULK: 2807}[dest] != t.fde[dest]-dest):
+                        raise AssertionError()
                     helper = dict(length=len(child[1]), body=child[1].hex(), relocations=fields(child))
                 else:
                     helper = dual['measure'](t, child, dest)
-                    assert helper['comparison']['relocation_qualified']
+                    if not (helper['comparison']['relocation_qualified']):
+                        raise AssertionError()
         refs.append(dict(destination=dest, resolved=resolved, symbol=label, helper=helper))
         print(hex(x), k, hex(dest), hex(resolved), label)
     spans = list(zip([0]+[x+4 for x, *_ in reloc], [x for x, *_ in reloc]+[size]))
@@ -134,25 +160,31 @@ def main(root):
         return len(b) == size and all(b[l:h] == code[l:h] for l, h in spans) and all(
             guard['rel32'](b, a, x) == d for (x, *_), d in zip(reloc, EDGES, strict=True))
 
-    assert accepts(raw)
-    assert not any(accepts(b) for b in [raw[:-1], raw+b'\0', t.read(a-1, size), t.read(a+1, size)])
+    if not (accepts(raw)):
+        raise AssertionError()
+    if not (not any(accepts(b) for b in [raw[:-1], raw+b'\0', t.read(a-1, size), t.read(a+1, size)])):
+        raise AssertionError()
     for i in range(size*8):
         bad = bytearray(raw)
         bad[i//8] ^= 1 << (i%8)
-        assert not accepts(bad)
+        if not (not accepts(bad)):
+            raise AssertionError()
     for x, *_ in reloc:
         bad = bytearray(raw)
         bad[x] ^= 1
-        assert v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)
+        if not (v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)):
+            raise AssertionError()
     print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels))
     controls = {}
     for mode in ('control', 'peer'):
         group, shas = load(root/mode)
         _, alt = select(group)
         if mode == 'control':
-            assert len(alt[1]) == 635
+            if not (len(alt[1]) == 635):
+                raise AssertionError()
         else:
-            assert alt[1] == code and fields(alt) == rels
+            if not (alt[1] == code and fields(alt) == rels):
+                raise AssertionError()
         print(mode, len(alt[1]), v.sha(alt[1]))
         controls[mode] = dict(objects=shas, body=alt[1].hex(), relocations=fields(alt))
     rec = dict(start=a, end=a+size, frame=index[a], symbol=name, callers=sites, source_offset=0,
@@ -162,7 +194,8 @@ def main(root):
     for filename, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', code)]:
         if '--write' in sys.argv:
             (PACKET/filename).write_bytes(data)
-        assert (PACKET/filename).read_bytes() == data
+        if not ((PACKET/filename).read_bytes() == data):
+            raise AssertionError()
         print(filename, v.sha(data))
 
 
