@@ -38,7 +38,7 @@ edges = {
 
 def extract(directory):
     result = {}
-    for path in directory.glob('probe.probe.*.rcgu.o'):
+    for path in sorted(directory.glob('probe.probe.*.rcgu.o')):
         obj = v.Object(path)
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         for name, sec, off, size, kind in obj.symbols:
