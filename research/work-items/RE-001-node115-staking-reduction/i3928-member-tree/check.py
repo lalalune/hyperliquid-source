@@ -26,10 +26,12 @@ class Predicate(Search):
         for _ in range(30000):
             a,b,c=[r[i] for i in (x.RDI,x.RSI,x.RDX)]
             if not pc:
-                assert r[x.RSP]==x.STACK_TOP
+                if not (r[x.RSP]==x.STACK_TOP):
+                    raise AssertionError()
                 return rows.hex()+'/'+str(r[x.RAX]&255)
             if pc==0x3dd968b:
-                assert 40<=a<=1024
+                if not (40<=a<=1024):
+                    raise AssertionError()
                 r[x.RAX]=base+8192
                 pc+=6
             elif pc==0x3bcb595:
@@ -37,18 +39,22 @@ class Predicate(Search):
                 ptr,n=m.read(result+8,8),m.read(result+16,8)
                 rows=m.bytes_at(ptr,n*40) if n else b''
                 keys=[rows[i:i+32] for i in range(0,len(rows),40)]
-                assert keys==sorted(set(keys)) and n<=20
+                if not (keys==sorted(set(keys)) and n<=20):
+                    raise AssertionError()
                 pc=self.advance(pc)
             elif pc in (0x3bcb65e,0x3bcb5b8,0x3bcb62a):
                 if pc==0x3bcb62a:
-                    assert b==0
+                    if not (b==0):
+                        raise AssertionError()
                 pc+=5
             elif pc==0x36c834b:
-                assert a==base+8192
+                if not (a==base+8192):
+                    raise AssertionError()
                 pc+=6
             elif pc==0x455ac9e or 0x455abb0<=pc<0x455ad9c and self.read_code(pc,2)==b'\xff\x15':
                 ins=x.decode(self.read_code,pc)
-                assert self.get(ins.a,8)==0x64dfb50 and c==32
+                if not (self.get(ins.a,8)==0x64dfb50 and c==32):
+                    raise AssertionError()
                 u,v=m.bytes_at(a,c),m.bytes_at(b,c)
                 r[x.RAX]=((u>v)-(u<v))&0xffffffff
                 pc=ins.next
@@ -117,15 +123,19 @@ bad[1][1056:1088]=key(1)
 pack_into('<H',bad[2],1024+0x482,12)
 data=b''.join(cases+bad)
 actual=probe(data,'3')
-assert actual==probe(data,'0')
-assert actual[-3:]==['invalid']*3
+if not (actual==probe(data,'0')):
+    raise AssertionError()
+if not (actual[-3:]==['invalid']*3):
+    raise AssertionError()
 machine=Predicate(image)
 for i,(case_data,result) in enumerate(zip(cases,actual[:-3],strict=True)):
     expected=machine.run(case_data)
-    assert result==expected,(i,result[-100:],expected[-100:])
+    if not (result==expected):
+        raise AssertionError((i,result[-100:],expected[-100:]))
     print(i,sha256(bytes.fromhex(result[:-2])).hexdigest(),result[-1])
 print('matched',len(cases),'true',sum(v.endswith('/1') for v in actual),'invalid',len(bad))
 for addr,new,i in [(0x37c5713,0x68+8,249),(0x37c5708,4,25),(0x4351e49,0x43,253)]:
     changed=Predicate(image,{addr:new}).run(cases[i])
-    assert changed!=actual[i]
+    if not (changed!=actual[i]):
+        raise AssertionError()
     print('detected',hex(addr),i,sha256(changed.encode()).hexdigest())
