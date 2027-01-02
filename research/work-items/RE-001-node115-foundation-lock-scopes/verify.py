@@ -74,6 +74,7 @@ def operation(im, decoder, a, raw):
         if a <= dest < a+len(raw) or dest in DIRECT or dest == 0x63f0a50:
             continue
         require(size == 5, 'external transfer')
+        require(pc-a+1 not in sites, 'duplicate transfer site')
         sites[pc-a+1] = (op,dest)
     require(len(sites) == 2 and len({d for _,d in sites.values()}) == 1, 'operation pair')
     return sites
