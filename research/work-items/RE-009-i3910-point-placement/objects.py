@@ -134,7 +134,7 @@ if __name__ == "__main__":
         ("route8", "route-build/release/deps/*.rt.*.rcgu.o", "Route$LT$8_usize", 153),
         ("decode", "decoded/16/*.rcgu.o", "13decode_stored17", 398),
     ]:
-        out[key] = selected(a.root.glob(pattern), token, length)
+        out[key] = selected(sorted(a.root.glob(pattern)), token, length)
     contents = json.dumps(out, indent=2) + "\n"
     path = HERE/"objects.json"
     if a.record:
