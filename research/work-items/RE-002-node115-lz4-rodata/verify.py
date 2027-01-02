@@ -53,7 +53,7 @@ def prior():
 
 def registered():
     out = []
-    files = ["research/data-windows.json"] + sorted(REL(p) for p in (ROOT / "research/data-windows").glob("*.json"))
+    files = ["research/data-windows.json"] + sorted(REL(p) for p in sorted((ROOT / "research/data-windows").glob("*.json")))
     for f in files:
         if f == SELF:
             continue
