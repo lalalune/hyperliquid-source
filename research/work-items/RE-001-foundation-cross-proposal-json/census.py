@@ -37,7 +37,8 @@ def build_delta(records, bodies_sha, census_sha):
     for i, (a, r) in enumerate(zip(CASES, records, strict=True)):
         size, text = [(890, "Cross liquidator_to_assets buffered JSON"),
                       (829, "L1TxHash to Proposal JSON")][i]
-        assert (r["start"], r["end"]) == (a, a+size)
+        if not ((r["start"], r["end"]) == (a, a+size)):
+            raise AssertionError()
         windows.append(dict(id=WINDOW_PREFIX + f"{a:x}", start=a, end=a+size,
             label=f"SmallMap::visit_map, {text} ({a:#x})",
             component="foundation", target="node115", target_body_sha256=r["target_body_sha256"],
@@ -61,15 +62,18 @@ def dispatch(t, frames, a):
                   (0x285f820, 0x285f8c4, 0x26fa2a0)]
     for start, at, dest in edges:
         raw = t.read(at, 5)
-        assert start <= at <= frames[start]["end"]-5 and dest in frames
-        assert raw[0] == 0xe8 and at+5+v.i32(raw, 1) == dest
+        if not (start <= at <= frames[start]["end"]-5 and dest in frames):
+            raise AssertionError()
+        if not (raw[0] == 0xe8 and at+5+v.i32(raw, 1) == dest):
+            raise AssertionError()
         print("call", hex(start), hex(at), raw.hex(), hex(dest))
     return edges
 
 
 def units(path, n):
     files = sorted(path.glob("map_rows_bin.map_rows.map_rows.*.rcgu.o.rcgu.o"))
-    assert len(files) == n
+    if not (len(files) == n):
+        raise AssertionError()
     return files
 
 
@@ -83,22 +87,29 @@ def select(objects, a):
 def children(t, frames, objects, obj, fn, a):
     refs, bindings, helpers = [], {}, {}
     for (x, k, sym, add), dest in zip(fn[2], EDGES[a], strict=True):
-        assert k in (2, 4, 9) and add == -4
+        if not (k in (2, 4, 9) and add == -4):
+            raise AssertionError()
         name = s.label(obj, sym)
-        assert bindings.setdefault(name, dest) == dest
+        if not (bindings.setdefault(name, dest) == dest):
+            raise AssertionError()
         resolved = dest
         if dest == 0x64df508:
-            assert k == 9 and name == "memcpy"
+            if not (k == 9 and name == "memcpy"):
+                raise AssertionError()
             resolved = name
         elif k == 9:
             resolved = t.rel[dest]
-            assert resolved == GOT[dest] and resolved in frames
+            if not (resolved == GOT[dest] and resolved in frames):
+                raise AssertionError()
         elif dest == 0x63f0a50:
-            assert name == "_Unwind_Resume"
+            if not (name == "_Unwind_Resume"):
+                raise AssertionError()
         elif dest not in frames:
-            assert k == 2 and dest == 0x5f7454
+            if not (k == 2 and dest == 0x5f7454):
+                raise AssertionError()
             j, off, _ = obj.referent(sym, 0)
-            assert obj.bytes(j)[off:off+13] == b"duplicate key" == t.read(dest, 13)
+            if not (obj.bytes(j)[off:off+13] == b"duplicate key" == t.read(dest, 13)):
+                raise AssertionError()
         if (dest in frames or dest in (0x64e6970, 0x64e68b0)) and name not in helpers:
             (j, f), = [(j, f) for j, o in enumerate(objects) if o is obj or sym["st_shndx"] == "SHN_UNDEF"
                        for f in o.funcs if f[0] == name.removeprefix(".text.").removeprefix("unlikely.")]
@@ -106,7 +117,8 @@ def children(t, frames, objects, obj, fn, a):
             ok = n == len(f[1]) and v.compare(f[1], t.read(resolved, n), s.fields(f))["relocation_qualified"]
             helpers[name] = [j, len(f[1]), n, ok]
             print("child", hex(resolved), helpers[name], v.sha(f[1]))
-            assert ok == (dest not in (0x24415c0, 0x2dad6e0, 0x2da7120))
+            if not (ok == (dest not in (0x24415c0, 0x2dad6e0, 0x2da7120))):
+                raise AssertionError()
             if not ok and n == len(f[1]):
                 diff = v.compare(f[1], t.read(resolved, n), s.fields(f))
                 print("builder", diff)
@@ -119,21 +131,26 @@ def compare(t, frames, a, path, offset):
     calls = dispatch(t, frames, a)
     files = units(path/"o8", 8)
     for p, q in zip(files, units(path/"b8", 8), strict=True):
-        assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
+        if not (not p.samefile(q) and p.read_bytes() == q.read_bytes()):
+            raise AssertionError()
         print("identical", p.name, v.sha(p.read_bytes()))
     objects = list(map(v.state.Obj, files))
     obj, fn = select(objects, a)
     n, size, wrong = (6, 890, 874) if a == CROSS else (4, 829, 828)
     _, other = select(map(v.state.Obj, units(path/f"o{n}", n)), a)
-    assert len(other[1]) == wrong
+    if not (len(other[1]) == wrong):
+        raise AssertionError()
     print("rejected units", n, wrong, v.sha(other[1]))
     body, rel = fn[1], s.fields(fn)
-    assert len(body) == size and t.fde[a] == frames[a]["end"] == a+size
+    if not (len(body) == size and t.fde[a] == frames[a]["end"] == a+size):
+        raise AssertionError()
     target = t.read(a, size)
     stats = v.compare(body, target, rel)
-    assert stats["relocation_qualified"] and s.destinations(target, a, fn) == EDGES[a]
+    if not (stats["relocation_qualified"] and s.destinations(target, a, fn) == EDGES[a]):
+        raise AssertionError()
     counts, errors, _ = v.state.operand_check(t, obj, fn, a)
-    assert not errors
+    if not (not errors):
+        raise AssertionError()
     print(hex(a), fn[0], counts, stats)
     cfi, lsda = v.unwind(obj, fn, t, frames[a])
     refs, helpers = children(t, frames, objects, obj, fn, a)
@@ -146,22 +163,27 @@ def compare(t, frames, a, path, offset):
         return layout(b) and s.destinations(b, a, fn) == EDGES[a]
 
     same = sorted(p for p in t.bylen[size] if layout(t.read(p, size)))
-    assert same == [a], same
+    if not (same == [a]):
+        raise AssertionError(same)
     if a == CROSS:
         seq = t.read(SITES[a][-1], size)
         changes = [(k, body[k], seq[k]) for i, j in spans for k in range(i, j) if body[k] != seq[k]]
-        assert changes == [(28, 56, 24), (32, 40, 8), (42, 6, 5)]
+        if not (changes == [(28, 56, 24), (32, 40, 8), (42, 6, 5)]):
+            raise AssertionError()
         print("sequence rejected", changes)
     for i, d in ([(3, 0x21eb4f0), (6, 0x2da7120)] if a == CROSS else [(2, 0x285f6c0), (7, 0x2dad6e0)]):
         x = rel[i]["offset"]
         bad = bytearray(target)
         struct.pack_into("<i", bad, x, d-a-x-4)
-        assert layout(bad) and not matches(bad)
-    assert matches(target) and not any(matches(b) for b in (target[:-1], target+b"\0", t.read(a+1, size)))
+        if not (layout(bad) and not matches(bad)):
+            raise AssertionError()
+    if not (matches(target) and not any(matches(b) for b in (target[:-1], target+b"\0", t.read(a+1, size)))):
+        raise AssertionError()
     for i in range(size*8):
         bad = bytearray(target)
         bad[i//8] ^= 1 << (i%8)
-        assert not matches(bad)
+        if not (not matches(bad)):
+            raise AssertionError()
     print("rejected", size*8, "bit flips, shift, length +/-1 and two redirections")
     return body, dict(start=a, end=a+size, frame=frames[a], calls=calls, symbol=fn[0], comparison=stats,
                       cfi=cfi, lsda=lsda, source_offset=offset, relocations=rel, references=refs, helpers=helpers,
@@ -169,9 +191,11 @@ def compare(t, frames, a, path, offset):
 
 
 def main(first, second):
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     t = v.state.Target()
-    assert v.sha(t.raw) == v.SHA
+    if not (v.sha(t.raw) == v.SHA):
+        raise AssertionError()
     print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0])
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     with Path("artifacts/node/115/hl-node").open("rb") as file:
@@ -180,8 +204,10 @@ def main(first, second):
         for sec, off, kind, name in [(".rela.plt", slot, 7, "_Unwind_Resume"),
                                       (".rela.dyn", 0x64df508, 6, "memcpy")]:
             r, = [r for r in elf.get_section_by_name(sec).iter_relocations() if r["r_offset"] == off]
-            assert r["r_info_type"] == kind and r["r_addend"] == 0
-            assert elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name
+            if not (r["r_info_type"] == kind and r["r_addend"] == 0):
+                raise AssertionError()
+            if not (elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name):
+                raise AssertionError()
     body, records = b"", []
     for a, path in zip(CASES, (first, second), strict=True):
         data, record = compare(t, frames, a, Path(path), len(body))
@@ -191,7 +217,8 @@ def main(first, second):
     for name, b in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
-        assert (PACKET/name).read_bytes() == b
+        if not ((PACKET/name).read_bytes() == b):
+            raise AssertionError()
         print(name, v.sha(b))
 
 
