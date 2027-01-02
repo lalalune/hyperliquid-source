@@ -36,6 +36,8 @@ def sha(data):
 
 
 def dest(body, base, offset):
+    if isinstance(offset, bool) or not 0 <= offset <= len(body) - 4:
+        raise ValueError("field offset out of range")
     return base + offset + 4 + struct.unpack_from('<i', body, offset)[0]
 
 
