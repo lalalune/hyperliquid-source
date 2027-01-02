@@ -61,19 +61,23 @@ def objects(root):
     result = {}
     for path in sorted(root.glob('driver.rows.*.rcgu.o')):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
-        assert obj['e_type'] == 'ET_REL' and obj['e_machine'] == 'EM_X86_64'
+        if not (obj['e_type'] == 'ET_REL' and obj['e_machine'] == 'EM_X86_64'):
+            raise AssertionError()
         for sym in obj.get_section_by_name('.symtab').iter_symbols():
             if sym['st_info']['type'] == 'STT_FUNC' and sym['st_size']:
                 sec = obj.get_section(sym['st_shndx'])
-                assert sym['st_value'] == 0 and sec.data_size == sym['st_size']
-                assert sym.name not in result
+                if not (sym['st_value'] == 0 and sec.data_size == sym['st_size']):
+                    raise AssertionError()
+                if not (sym.name not in result):
+                    raise AssertionError()
                 result[sym.name] = obj, sym, sec
     return result
 
 
 def inspect(build, read, frames, decoder, native=False):
     parent, = [k for k in build if '5L1Map' in k and '16from_unique_rows' in k and k.startswith('_RNv')]
-    assert '5ruint4UintKj100_Kj4_' in parent and ('3Key' in parent) != native
+    if not ('5ruint4UintKj100_Kj4_' in parent and ('3Key' in parent) != native):
+        raise AssertionError()
 
     def check(addr, symbol):
         obj, sym, sec = build[symbol]
@@ -82,19 +86,25 @@ def inspect(build, read, frames, decoder, native=False):
         target = read(addr, f['end']-addr)
         fields, names = prior.extract(obj, sec, EDGES[addr], read)
         dests = [d for _, _, d in EDGES[addr]]
-        assert prior.equal(addr, target, code, fields, dests)
+        if not (prior.equal(addr, target, code, fields, dests)):
+            raise AssertionError()
         for b in (target, code):
             inst = list(decoder.disasm(b, addr))
-            assert sum(i.size for i in inst) == len(b)
+            if not (sum(i.size for i in inst) == len(b)):
+                raise AssertionError()
             for i, field in zip((i for i in inst if i.mnemonic == 'call'), fields, strict=True):
-                assert i.address+i.size-addr-4 == field['offset']
-                assert i.bytes[:-4] == (b'\xff\x15' if field['kind'] == 9 else b'\xe8')
+                if not (i.address+i.size-addr-4 == field['offset']):
+                    raise AssertionError()
+                if not (i.bytes[:-4] == (b'\xff\x15' if field['kind'] == 9 else b'\xe8')):
+                    raise AssertionError()
         for b in (target[:-1], target+b'\xcc'):
-            assert not prior.equal(addr, b, code, fields, dests)
+            if not (not prior.equal(addr, b, code, fields, dests)):
+                raise AssertionError()
         for j in range(len(target)):
             bad = bytearray(target)
             bad[j] ^= 1
-            assert not prior.equal(addr, bad, code, fields, dests)
+            if not (not prior.equal(addr, bad, code, fields, dests)):
+                raise AssertionError()
         cfi = unwind(obj, sym, f, read, native)
         raw = sum(x == y for x, y in zip(code, target))
         print(hex(addr), 'raw', raw, '/', len(code), 'outside equal', len(code)-4*len(fields),
@@ -107,12 +117,14 @@ def inspect(build, read, frames, decoder, native=False):
     names = row['symbols']
     if native:
         short = build[names[3]][2].data()
-        assert len(short) == 277 and short != read(SORT, frames[SORT]['end']-SORT)
+        if not (len(short) == 277 and short != read(SORT, frames[SORT]['end']-SORT)):
+            raise AssertionError()
         return code, dict(symbol=parent, short_sort_sha256=sha(short), length=len(short), unwind=row["unwind"])
     _, tree = check(TREE, names[1])
     _, ring = check(RING, names[2])
     short, sort = check(SORT, names[3])
-    assert len(short) == 323 and build[tree['symbols'][4]][2].data() == short
+    if not (len(short) == 323 and build[tree['symbols'][4]][2].data() == short):
+        raise AssertionError()
     gaps = []
     for symbol, slot in ((names[4], 0x64e8470), (tree['symbols'][6], 0x64e5360)):
         src = build[symbol][2].data()
@@ -121,14 +133,18 @@ def inspect(build, read, frames, decoder, native=False):
         print('driftsort_main', hex(a), len(src), len(t))
         gaps.append(dict(start=a, symbol=symbol, target_length=len(t), source_length=len(src),
                          source_sha256=sha(src), target_sha256=sha(t)))
-    assert all(g['source_length'] == 267 and g['target_length'] == 259 for g in gaps)
+    if not (all(g['source_length'] == 267 and g['target_length'] == 259 for g in gaps)):
+        raise AssertionError()
     for twin in (0x3cb2780, 0x4dafd10):
         b = read(twin, frames[twin]['end']-twin)
         fields = row['relocations']
         ds = [rel(b, f['offset'], twin)+4 for f in fields]
-        assert prior.equal(twin, b, code, fields, ds)
-        assert not prior.equal(twin, b, code, fields, row['destinations'])
-        assert [i for i, d in enumerate(ds) if d != row['destinations'][i]] == [1, 2, 3]
+        if not (prior.equal(twin, b, code, fields, ds)):
+            raise AssertionError()
+        if not (not prior.equal(twin, b, code, fields, row['destinations'])):
+            raise AssertionError()
+        if not ([i for i, d in enumerate(ds) if d != row['destinations'][i]] == [1, 2, 3]):
+            raise AssertionError()
         print('excluded', hex(twin), 'distinct destinations', *map(hex, ds[1:4]))
     return code, dict(row, source_offset=0, callers=CALLERS, helpers=[tree, ring, sort], open_sorts=gaps)
 
@@ -144,35 +160,50 @@ def unwind(obj, sym, frame, read, native):
     cie = record(data, co)
     tc = record(read(frame['cie'], 64), 0)
     dest = record(read(frame['fde'], 256), 0)
-    assert rel(dest, 8, frame['fde']) == frame['start']
-    assert dest[12:17] == src[12:17]
+    if not (rel(dest, 8, frame['fde']) == frame['start']):
+        raise AssertionError()
+    if not (dest[12:17] == src[12:17]):
+        raise AssertionError()
     lsda = b''
     if frame['lsda']:
-        assert refs[co+19].name == 'DW.ref.rust_eh_personality'
-        assert rel(tc, 19, frame['cie']) == 0x64efa28
-        assert tc[:19] == cie[:19] and tc[23:] == cie[23:]
-        assert src[16] == 4 and rel(dest, 17, frame['fde']) == frame['lsda']
+        if not (refs[co+19].name == 'DW.ref.rust_eh_personality'):
+            raise AssertionError()
+        if not (rel(tc, 19, frame['cie']) == 0x64efa28):
+            raise AssertionError()
+        if not (tc[:19] == cie[:19] and tc[23:] == cie[23:]):
+            raise AssertionError()
+        if not (src[16] == 4 and rel(dest, 17, frame['fde']) == frame['lsda']):
+            raise AssertionError()
         section = obj.get_section(refs[loc+9]['st_shndx'])
-        assert section.name == '.gcc_except_table.' + sym.name
+        if not (section.name == '.gcc_except_table.' + sym.name):
+            raise AssertionError()
         lsda = section.data()
         size = len(lsda)
-        assert size == {START: 28, TREE: 32, RING: 20}[frame['start']]
+        if not (size == {START: 28, TREE: 32, RING: 20}[frame['start']]):
+            raise AssertionError()
         target = read(frame['lsda'], size)
         if native:
-            assert frame['start'] == START
+            if not (frame['start'] == START):
+                raise AssertionError()
             # Third LSDA call-site interval. ULEB128 start, length, landing pad, action.
-            assert target[15:21] == bytes.fromhex('d5022b850300')
-            assert lsda[15:21] == bytes.fromhex('ef0211850300')
-            assert target[:15] == lsda[:15] and target[21:] == lsda[21:]
+            if not (target[15:21] == bytes.fromhex('d5022b850300')):
+                raise AssertionError()
+            if not (lsda[15:21] == bytes.fromhex('ef0211850300')):
+                raise AssertionError()
+            if not (target[:15] == lsda[:15] and target[21:] == lsda[21:]):
+                raise AssertionError()
         else:
-            assert target == lsda
+            if not (target == lsda):
+                raise AssertionError()
         pos = 21
     else:
-        assert tc == cie and src[16] == 0
+        if not (tc == cie and src[16] == 0):
+            raise AssertionError()
         pos = 17
     # Only trailing DW_CFA_nop alignment can vary between object and link.
     n = min(len(src), len(dest))
-    assert src[pos:n] == dest[pos:n] and not any(src[n:] + dest[n:])
+    if not (src[pos:n] == dest[pos:n] and not any(src[n:] + dest[n:])):
+        raise AssertionError()
     print('CFI equal, FDE lengths', len(src), len(dest), 'LSDA', lsda.hex() or 'absent')
     return dict(source_fde=src.hex(), target_fde=dest.hex(), source_cie=cie.hex(),
                 target_cie=tc.hex(), lsda=lsda.hex())
@@ -184,7 +215,8 @@ def main():
     sys.path.insert(0, 'tools')
     from fde_extents import eh_frame_records
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
           'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
     prior.run(['rustc', '+1.95.0', '-Vv'])
@@ -200,37 +232,50 @@ def main():
            for r in elf.get_section_by_name(sec).iter_relocations()}
     for slot, addr in SLOTS.items():
         r = dyn[slot]
-        assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
+        if not (r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr):
+            raise AssertionError()
         print('RELATIVE', hex(slot), hex(addr))
     for slot, name in [(0x64df508, 'memcpy'), (0x64df568, 'memmove')]:
         r = dyn[slot]
-        assert r['r_info_type'] == 6 and r['r_addend'] == 0
-        assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name
+        if not (r['r_info_type'] == 6 and r['r_addend'] == 0):
+            raise AssertionError()
+        if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name):
+            raise AssertionError()
     stub = read(RESUME, 6)
-    assert stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178
+    if not (stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178):
+        raise AssertionError()
     r = dyn[0x64ee178]
-    assert r['r_info_type'] == 7 and r['r_addend'] == 0
-    assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
+    if not (r['r_info_type'] == 7 and r['r_addend'] == 0):
+        raise AssertionError()
+    if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'):
+        raise AssertionError()
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     for a in EDGES:
-        assert text['sh_addr'] <= a < frames[a]['end'] <= text['sh_addr'] + text.data_size
+        if not (text['sh_addr'] <= a < frames[a]['end'] <= text['sh_addr'] + text.data_size):
+            raise AssertionError()
     for start, site in CALLERS:
-        assert start <= site <= frames[start]['end']-5
+        if not (start <= site <= frames[start]['end']-5):
+            raise AssertionError()
         i = list(decoder.disasm(read(start, site+5-start), start))[-1]
-        assert i.address == site and i.bytes[0] == 0xe8 and rel(i.bytes, 1, site)+4 == START
+        if not (i.address == site and i.bytes[0] == 0xe8 and rel(i.bytes, 1, site)+4 == START):
+            raise AssertionError()
         print('caller', hex(start), hex(site), i.bytes.hex())
     dirs = [Path(d).resolve() for d in sys.argv[1:4]]
-    assert len(set(dirs)) == 3
+    if not (len(set(dirs)) == 3):
+        raise AssertionError()
     body, row = inspect(objects(dirs[0]), read, frames, decoder)
-    assert inspect(objects(dirs[1]), read, frames, decoder) == (body, row)
+    if not (inspect(objects(dirs[1]), read, frames, decoder) == (body, row)):
+        raise AssertionError()
     other, control = inspect(objects(dirs[2]), read, frames, decoder, native=True)
-    assert body == other
+    if not (body == other):
+        raise AssertionError()
     print('two builds agree, native U256 text identical but LSDA differs and short sort 277 vs 323')
     doc = dict(target_sha256=SHA, records=[row], native_control=control)
     for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', body)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes() == data
+        if not ((HERE / name).read_bytes() == data):
+            raise AssertionError()
         print(name, sha(data))
 
 
