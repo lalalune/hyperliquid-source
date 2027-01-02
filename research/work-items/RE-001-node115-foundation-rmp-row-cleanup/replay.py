@@ -51,7 +51,8 @@ def check_constant(t, defs, obj, sym, dest):
     i, off, size = obj.referent(sym, 0)
     if dest in TEXT:
         expected = TEXT[dest].encode()
-        assert obj.bytes(i)[off:off+len(expected)] == expected == t.read(dest, len(expected))
+        if not (obj.bytes(i)[off:off+len(expected)] == expected == t.read(dest, len(expected))):
+            raise AssertionError()
         return TEXT[dest]
     raise AssertionError(hex(dest))
 
@@ -59,13 +60,16 @@ def check_constant(t, defs, obj, sym, dest):
 def resolve(t, a, body, rel):
     bindings = []
     for r, expected in zip(rel, EXPECTED[a], strict=True):
-        assert r['type'] in (2, 4, 9) and r['addend'] == -4
+        if not (r['type'] in (2, 4, 9) and r['addend'] == -4):
+            raise AssertionError()
         pos = r['offset']
         dest = a + pos + 4 + struct.unpack_from('<i', body, pos)[0]
         value = t.rel.get(dest) if r['type'] == 9 and dest != MEMCPY else dest
-        assert value == expected, (hex(a), hex(pos), hex(dest), value)
+        if not (value == expected):
+            raise AssertionError((hex(a), hex(pos), hex(dest), value))
         if r['type'] != 2 and value not in (MEMCPY, RESUME):
-            assert value in t.fde
+            if not (value in t.fde):
+                raise AssertionError()
         bindings.append([hex(dest), hex(value)])
     return bindings
 
@@ -84,21 +88,26 @@ def compare(t, target, frames, directory):
             if '4Rows' in symbol and 'visit_map' in symbol:
                 for a, (key, model, *_) in CASES.items():
                     if key in symbol and model in symbol:
-                        assert a not in rows
+                        if not (a not in rows):
+                            raise AssertionError()
                         rows[a] = obj, fn
-    assert rows.keys() == CASES.keys()
+    if not (rows.keys() == CASES.keys()):
+        raise AssertionError()
     pool, windows = bytearray(), []
     for a, (key, model, caller, *_) in CASES.items():
         site = caller + 0x135
         obj, fn = rows[a]
         body, code = fn[1], target.body(a)
-        assert len(body) == len(code)
+        if not (len(body) == len(code)):
+            raise AssertionError()
         rel = census.rows_for(fn)
         bindings = resolve(t, a, code, rel)
         result = census.byte_progress.compare(body, code, rel)
-        assert result['relocation_qualified']
+        if not (result['relocation_qualified']):
+            raise AssertionError()
         _, bad, data = census.operand_check(t, obj, fn, a)
-        assert not bad and b'duplicate key' in data
+        if not (not bad and b'duplicate key' in data):
+            raise AssertionError()
         constants, helpers, names = {}, {}, []
         for (_, kind, sym, _), want, r in zip(fn[2], EXPECTED[a], rel, strict=True):
             r.pop('symbol')
@@ -109,7 +118,8 @@ def compare(t, target, frames, directory):
             name = sym.name or obj.sections[sym['st_shndx']].name.removeprefix('.text.')
             names.append(name)
             if want == MEMCPY:
-                assert name == target.imports[want] == 'memcpy'
+                if not (name == target.imports[want] == 'memcpy'):
+                    raise AssertionError()
             if name in functions:
                 helper = functions[name][0]
                 candidate = helper[1]
@@ -121,19 +131,27 @@ def compare(t, target, frames, directory):
                     info.update(qualified=metrics['relocation_qualified'], raw=metrics['raw_equal_bytes'])
                 helpers[hex(want)] = info
         names = census.demangle(names)
-        assert any('from_unique_rows' in n and model in n for n in names)
-        assert any('grow_one' in n and model in n for n in names)
+        if not (any('from_unique_rows' in n and model in n for n in names)):
+            raise AssertionError()
+        if not (any('grow_one' in n and model in n for n in names)):
+            raise AssertionError()
         drops = [(i, name) for i, name in enumerate(names) if 'drop_in_place' in name]
-        assert len(drops) == 4, drops
+        if not (len(drops) == 4):
+            raise AssertionError(drops)
         row, value, again, vector = drops
-        assert row[1] == again[1] and key in row[1] and model in row[1]
-        assert key not in value[1] and model in value[1]
-        assert 'Vec<' in vector[1] and key in vector[1]
-        assert EXPECTED[a][row[0]] == EXPECTED[a][again[0]] != EXPECTED[a][value[0]]
+        if not (row[1] == again[1] and key in row[1] and model in row[1]):
+            raise AssertionError()
+        if not (key not in value[1] and model in value[1]):
+            raise AssertionError()
+        if not ('Vec<' in vector[1] and key in vector[1]):
+            raise AssertionError()
+        if not (EXPECTED[a][row[0]] == EXPECTED[a][again[0]] != EXPECTED[a][value[0]]):
+            raise AssertionError()
         print('row/value/vector', *(hex(EXPECTED[a][idx]) for idx, _ in (row, value, vector)))
         symbol, = census.demangle([fn[0]])
         f, = [f for f in frames if f['start'] == a]
-        assert f['end'] == a + len(body)
+        if not (f['end'] == a + len(body)):
+            raise AssertionError()
         windows.append(dict(start=a, end=f['end'], offset=len(pool), component='foundation',
                             dependency=None, symbol='MessagePack L1Map rows ' + symbol,
                             relocations=rel, bindings=bindings, names=names, constants=constants,
@@ -150,7 +168,8 @@ def compare(t, target, frames, directory):
         wrong = bytearray(code)
         pos = rel[row[0]]['offset']
         struct.pack_into('<i', wrong, pos, EXPECTED[a][value[0]] - a - pos - 4)
-        assert census.byte_progress.compare(body, wrong, rel)['relocation_qualified']
+        if not (census.byte_progress.compare(body, wrong, rel)['relocation_qualified']):
+            raise AssertionError()
         try:
             resolve(t, a, wrong, rel)
         except AssertionError:
@@ -160,13 +179,15 @@ def compare(t, target, frames, directory):
         for r in rel:
             changed = bytearray(code)
             changed[r['offset']] ^= 1
-            assert census.byte_progress.compare(body, changed, rel)['relocation_qualified']
+            if not (census.byte_progress.compare(body, changed, rel)['relocation_qualified']):
+                raise AssertionError()
             try:
                 resolve(t, a, changed, rel)
             except AssertionError:
                 continue
             raise AssertionError('accepted altered operand')
-        assert not census.byte_progress.compare(body, t.read(a+1, len(body)), rel)['relocation_qualified']
+        if not (not census.byte_progress.compare(body, t.read(a+1, len(body)), rel)['relocation_qualified']):
+            raise AssertionError()
     doc = dict(target_sha256=census.SHA, windows_total=len(windows), bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows), windows=windows)
     return bytes(pool), json.dumps(doc, indent=2).encode() + b'\n'
@@ -186,7 +207,8 @@ def edges(t, target):
         (0x333a320, 0x205, 0x318d340), (0x333a320, 0x9b3, 0x318d340),
         (0x33194c0, 0x135, 0x372bc00), (0x318d340, 0x135, 0x373eb20),
     ]:
-        assert (parent + off, 5, 'call', hex(child)) in ins(parent)
+        if not ((parent + off, 5, 'call', hex(child)) in ins(parent)):
+            raise AssertionError()
         print(hex(parent+off), 'calls', hex(child))
     for parent, off, text in [
         (0x32b1830, 0xdbf, 'at'), (0x32b1830, 0x1057, 'ndo'), (0x32b1830, 0x10ce, 'vnm'),
@@ -199,20 +221,29 @@ def edges(t, target):
         (0x333a320, 0x7e3, 'vks'), (0x333a320, 0xac9, 'hvs'),
     ]:
         site = parent + off
-        assert any(p == site and m == 'lea' and 'rip' in op for p, _, m, op in ins(parent))
+        if not (any(p == site and m == 'lea' and 'rip' in op for p, _, m, op in ins(parent))):
+            raise AssertionError()
         addr = site + 7 + struct.unpack('<i', t.read(site+3, 4))[0]
-        assert t.read(addr, len(text)) == text.encode()
+        if not (t.read(addr, len(text)) == text.encode()):
+            raise AssertionError()
         print(hex(site), hex(addr), text)
     for a, (_, _, caller, stride, branch, skip, grow) in CASES.items():
-        assert (caller+0x135, 5, 'call', hex(a)) in ins(caller)
-        assert any(m == 'cmp' and op.endswith(', ' + hex((1 << 20) // stride))
-                   for _, _, m, op in ins(a))
-        assert any(p == a+branch and m == 'je' and op == hex(a+skip) for p, _, m, op in ins(a))
-        assert any(m == 'mov' and op == 'r9d, ' + hex(stride) for _, _, m, op in ins(grow))
+        if not ((caller+0x135, 5, 'call', hex(a)) in ins(caller)):
+            raise AssertionError()
+        if not (any(m == 'cmp' and op.endswith(', ' + hex((1 << 20) // stride))
+                   for _, _, m, op in ins(a))):
+            raise AssertionError()
+        if not (any(p == a+branch and m == 'je' and op == hex(a+skip) for p, _, m, op in ins(a))):
+            raise AssertionError()
+        if not (any(m == 'mov' and op == 'r9d, ' + hex(stride) for _, _, m, op in ins(grow))):
+            raise AssertionError()
         print(hex(caller+0x135), 'calls', hex(a), 'stride', stride, 'cap', (1 << 20) // stride)
-    assert (0x372bcaa, 5, 'mov', 'ecx, 0xf') in ins(0x372bc00)
-    assert (0x373ebd2, 5, 'mov', 'ecx, 0xa') in ins(0x373eb20)
-    assert target.plt_import(RESUME) == '_Unwind_Resume'
+    if not ((0x372bcaa, 5, 'mov', 'ecx, 0xf') in ins(0x372bc00)):
+        raise AssertionError()
+    if not ((0x373ebd2, 5, 'mov', 'ecx, 0xa') in ins(0x373eb20)):
+        raise AssertionError()
+    if not (target.plt_import(RESUME) == '_Unwind_Resume'):
+        raise AssertionError()
     for row, value, offset, register, field, delta in [
         (0x3d86960, 0x36e0260, 12, 'rsi', 0, 24),
         (0x3d833b0, 0x36df980, 12, 'rax', 16, 8),
@@ -221,7 +252,8 @@ def edges(t, target):
     ]:
         for start, disp in [(row, field+delta), (value, field)]:
             operand = register + ', qword ptr [rdi' + (f' + {disp:#x}' if disp else '') + ']'
-            assert (start+offset, 4 if disp else 3, 'mov', operand) in ins(start)
+            if not ((start+offset, 4 if disp else 3, 'mov', operand) in ins(start)):
+                raise AssertionError()
             print(hex(start+offset), 'mov', operand)
 
 
@@ -235,10 +267,12 @@ def control(target, directory):
         print('without retained drops', hex(a), digest(body), len(body), len(code))
         if len(body) == len(code):
             r = census.byte_progress.compare(body, code, census.rows_for(fn))
-            assert not r['relocation_qualified']
+            if not (not r['relocation_qualified']):
+                raise AssertionError()
             print('raw', r['raw_equal_bytes'], 'first offsets', r['non_relocation_difference_offsets'][:8])
         else:
-            assert len(body) == len(code) + 16
+            if not (len(body) == len(code) + 16):
+                raise AssertionError()
 
 
 if __name__ == '__main__':
@@ -247,7 +281,8 @@ if __name__ == '__main__':
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--control', type=Path, required=True)
     args = parser.parse_args()
-    assert args.dirs[0].resolve() != args.dirs[1].resolve()
+    if not (args.dirs[0].resolve() != args.dirs[1].resolve()):
+        raise AssertionError()
     t, target = census.Target(), rebuild.Target()
     print('node115', digest(t.raw))
     edges(t, target)
@@ -255,13 +290,16 @@ if __name__ == '__main__':
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
         if f['start'] in CASES:
-            assert cies[f['cie']]['personality_slot'] == 0x64efa28
+            if not (cies[f['cie']]['personality_slot'] == 0x64efa28):
+                raise AssertionError()
     first, second = [compare(t, target, frames, d) for d in args.dirs]
-    assert first == second
+    if not (first == second):
+        raise AssertionError()
     for name, data in zip(('bodies.bin', 'census.json'), first):
         if args.write:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes() == data
+        if not ((HERE / name).read_bytes() == data):
+            raise AssertionError()
         print(name, digest(data))
     census.HERE = HERE
     census.verify()
