@@ -20,11 +20,11 @@ class AgentSerializeBorrowed115Tests(unittest.TestCase):
     def test_registry_rows(self):
         rows = []
         for path in sorted((ROOT / "research/byte-windows").glob("*.json")):
-            rows += [w for w in json.loads(path.read_text()).get("windows", [])
+            rows += [w for w in json.loads(path.read_text(encoding='utf-8')).get("windows", [])
                      if "serialize-borrowed" in w["id"] and w["id"].startswith("node115-i3914-l1-shared-")]
         self.assertEqual(sorted((w["start"], w["end"], w["component"]) for w in rows),
                          [(0x3be8ff0, 0x3be9161, "l1-shared"), (0x3be97d0, 0x3be99aa, "l1-shared")])
-        records = json.loads((PACKET / "records.json").read_text())
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual([len(w["relocations"]) for w in records["windows"]], [10, 13])
 
 
