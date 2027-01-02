@@ -4,6 +4,13 @@ import sys
 import json
 import struct
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, 'research/work-items/RE-001-agent-seq-180fd00')
 from check import c, edge, fde_extents, helper, imports, objects, relocs, resolve, select, sha, unwind
@@ -77,7 +84,7 @@ def direct_helpers(t, frames, objs, pairs, reader, visitor):
                for a, v in helpers.items() if not v['relocation_qualified']}
     if reader == 0x315a860:
         assert missing == {0x30273d0: [26, 27], 0x30030e0: [38, 39]}
-        assert all(hex(a) not in calls[hex(visitor)] for a in missing)
+        assert _strict_all(hex(a) not in calls[hex(visitor)] for a in missing)
         for addr, start, off in [(0x30273d0, 25, 8), (0x30030e0, 37, 16)]:
             obj, fn = pairs[reader]
             x = calls[hex(reader)][hex(addr)][0]
