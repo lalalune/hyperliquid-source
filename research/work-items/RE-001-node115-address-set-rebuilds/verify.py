@@ -255,6 +255,8 @@ def tls_fields(body, src, rel):
     """Name the psABI relaxation of each thread-local field from the node bytes; byte_progress.compare then checks it."""
     for r in rel:
         o = r['offset']
+        if not isinstance(o, int) or isinstance(o, bool):
+            raise ValueError('relocation offset must be an integer')
         if r['kind'] == 22:
             r['relaxation'] = 'gottpoff-ie-le'
         elif r['kind'] == 19:
