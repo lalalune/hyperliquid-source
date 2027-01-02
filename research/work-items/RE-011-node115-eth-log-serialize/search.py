@@ -50,7 +50,7 @@ def main():
             toml = (src / "Cargo.toml").read_text()
             toml = re.sub(r"codegen-units = \d+", "codegen-units = %d" % units, toml)
             (src / "Cargo.toml").write_text(toml)
-            for p in Path(out, verify.TRIPLE, "release/deps").glob("ev-*"):
+            for p in sorted(Path(out, verify.TRIPLE, "release/deps").glob("ev-*")):
                 p.unlink()
             env = dict(os.environ, CARGO_TARGET_DIR=str(out), CARGO_INCREMENTAL="0", RUSTFLAGS=verify.FLAGS)
             cmd = ["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "--target", verify.TRIPLE]
