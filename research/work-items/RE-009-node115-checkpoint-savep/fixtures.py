@@ -43,7 +43,7 @@ def check(binary):
             expected.add(root/leaf)
         assert (root/"named.rmp").read_bytes() == named
         assert (root/"blocked").read_bytes() == b"file"
-        assert set(root.iterdir()) == expected | {root/"named.rmp", root/"blocked"}
+        assert set(sorted(root.iterdir())) == expected | {root/"named.rmp", root/"blocked"}
         print("Independent comparisons passed for 36 height files and 5 hash files")
         print("Pretty JSON bytes", len(pretty), "named MessagePack bytes", len(named))
 
