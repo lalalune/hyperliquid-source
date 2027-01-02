@@ -13,7 +13,7 @@ class ExecutionSetMax(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.api = runpy.run_path(str(PACKET / "verify.py"))
-        packet = json.loads((PACKET / "records.json").read_text())
+        packet = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.rows = [packet["records"][0], packet["iterator_witness"]]
         cls.node = cls.api["Image"](cls.api["NODE"])
         cls.src = [(PACKET / name).read_bytes() for name in ("bodies.bin", "iterator.bin")]
