@@ -139,7 +139,7 @@ def main(first, second, before_a):
         assert r["r_info_type"] == 6 and r["r_addend"] == 0
         assert elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == "memcpy"
     objs = s.units(first, second, 100, range(16))
-    neg, = Path(before_a).glob("l100/alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.00.rcgu.o.rcgu.o")
+    neg, = sorted(Path(before_a).glob("l100/alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.00.rcgu.o.rcgu.o"))
 
     def select(o):
         f, = [f for f in o.funcs if f[0].startswith("_RINvXsc_") and all(w in f[0] for w in
