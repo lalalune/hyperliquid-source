@@ -29,8 +29,8 @@ def verify_native(text, data, secs, start, end):
 
 
 def compare_tree(first, second):
-    a = {p.name: p.read_bytes() for p in first.iterdir() if p.is_file()}
-    b = {p.name: p.read_bytes() for p in second.iterdir() if p.is_file()}
+    a = {p.name: p.read_bytes() for p in sorted(first.iterdir()) if p.is_file()}
+    b = {p.name: p.read_bytes() for p in sorted(second.iterdir()) if p.is_file()}
     c.demand(a == b, 'retained/regenerated evidence differs')
 
 
