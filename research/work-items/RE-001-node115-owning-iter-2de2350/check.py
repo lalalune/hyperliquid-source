@@ -6,6 +6,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, str(P.parent / "RE-009-node115-abci-config-readers"))
 import harness as h
@@ -58,7 +65,7 @@ def check(directory, image):
         assert bodies[pos:pos+218] == root.body
         fields = [dict(r, symbol=x["symbol"]) for r, x in zip(root.relocations, root.fields, strict=True)]
         assert [r["kind"] for r in fields] == [4, 4, 4, 9, 4, 9, 4, 9]
-        assert all(r["addend"] == -4 for r in fields)
+        assert _strict_all(r["addend"] == -4 for r in fields)
         names = [r["symbol"] for r in fields]
         assert "8IntoIter" in names[0] and "4Drop4drop" in names[0]
         assert "drop_in_placeST" in names[1] and names[1] == names[2] == names[4]
