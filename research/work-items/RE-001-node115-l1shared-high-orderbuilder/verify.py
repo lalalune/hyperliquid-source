@@ -38,6 +38,7 @@ LIST = [(42,"488d35",0x46eadc,b"[",46),
 
 def check(image, pc, body, rows, specs, endpoints, linked):
     require(len(rows) == len(specs), "field count")
+    require(len({s[0] for s in specs}) == len(specs), "duplicate field offset")
     result = []
     for row,spec in zip(rows,specs):
         off, op, va, role, _ = spec
