@@ -74,7 +74,7 @@ class Harness(LD.Harness):
 def attachment(h, arc):
     """The buffer of one attachment (counts, then a byte vector), if it has one."""
     _, _, cap, ptr, _ = h.words(arc, 5)
-    return (ptr,) if cap else ()
+    return (ptr,) if cap and ptr else ()
 
 
 def owned(h, at):
