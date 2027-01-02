@@ -65,7 +65,7 @@ def run(out, split=False):
         subprocess.run(["cargo", "+1.95.0", "rustc", *tests, "-j4", "--offline", "--locked",
                         "--release", "--manifest-path", str(out / f"src/{package}/Cargo.toml"),
                         "--target-dir", str(out), "--", *flags], check=True)
-    binary, = [p for p in (out / "release/deps").glob("hl_i3925_b2_base-*") if not p.suffix]
+    binary, = [p for p in sorted((out / "release/deps").glob("hl_i3925_b2_base-*")) if not p.suffix]
     subprocess.run([binary], check=True)
 
 
