@@ -120,7 +120,7 @@ def compare(args):
     rows, raw = census(p, args, facts, lambda r: r["family"] == "vec_deque")
     require(len(rows) == 159 and rows.keys() <= old.keys(), "remaining deque intervals")
     templates = U["sources"](args.build, rows.values())
-    files = sorted(x for x in args.build.glob("hl_w12_coll_bin-*.hl_w12*.rcgu.o"))
+    files = sorted(x for x in sorted(args.build.glob("hl_w12_coll_bin-*.hl_w12*.rcgu.o")))
     p.symbols, _ = T["objects"](files)
     compiled, predicted, controls = {}, {}, set()
     for v, r in rows.items():
