@@ -11,11 +11,11 @@ import tempfile
 here = Path(__file__).resolve().parent
 prior = runpy.run_path(str(here.parent/"ranked-insertion/replay.py"))
 read, flags, sha = (prior[k] for k in ("read","flags","sha"))
-source = prior["model"].split("use std::collections::LinkedList")[0]+(here/"collect.rs").read_text()
+source = prior["model"].split("use std::collections::LinkedList")[0]+(here/"collect.rs").read_text(encoding="utf-8")
 node = prior["node"]
 start = 0x457c740
 target = read(start,472)
-old = json.loads((here.parent/"batch-unwind/records.json").read_text())["records"]
+old = json.loads((here.parent/"batch-unwind/records.json").read_text(encoding="utf-8"))["records"]
 assert old["project"]["target_hex"]==target.hex()
 assert read(0x44dcef1,5)==b"\xe8"+struct.pack("<i",start-0x44dcef6)
 frames = sp.check_output(["readelf","-wf",node],text=True).splitlines()
@@ -25,7 +25,7 @@ for name in ("project","producer","caller","fill"):
 def build(code):
     with tempfile.TemporaryDirectory(dir="work") as temp:
         root = Path(temp)
-        (root/"row.rs").write_text(code)
+        (root/"row.rs").write_text(code, encoding="utf-8")
         sp.run(flags,cwd=root,check=True)
         symbols = {}
         tables = []
@@ -49,7 +49,7 @@ print("Two builds agree. Project",len(before),"->",len(b),"target",len(target))
 print("LSDA source",table.hex(),"target",old["project"]["table"])
 with tempfile.TemporaryDirectory(dir="work") as temp:
     root = Path(temp)
-    (root/"row.rs").write_text(source)
+    (root/"row.rs").write_text(source, encoding="utf-8")
     sp.run("rustc +1.95.0 --edition=2021 --test row.rs".split(),cwd=root,check=True)
     log = sp.check_output(["./row","--test-threads=1"],cwd=root,text=True)
     assert "2 passed" in log
@@ -68,7 +68,7 @@ for (part,kind,dest),r in zip(edges,rel):
     assert placed[j:j+4]==target[j:j+4]
 fill = rel[2]["symbol"].removeprefix(".text.")
 fb,fr = built[fill]
-record = json.loads((here.parent/"ranked-insertion/records.json").read_text())["records"]
+record = json.loads((here.parent/"ranked-insertion/records.json").read_text(encoding="utf-8"))["records"]
 assert fb.hex()==record[0]["source"] and fr==record[0]["rel"]
 assert built[fr[0]["symbol"]][0].hex()==record[1]["source"]
 stats = prior["compare"](b,target,rel)
@@ -114,7 +114,7 @@ result = dict(target_sha256=prior["digest"],source_sha256=sha(source.encode()),f
               source_sequence=trace(placed),target_sequence=trace(target))
 encoded=json.dumps(result,indent=2)+"\n"
 if sys.argv[1:]==["--emit"]:
-    (here/"records.json").write_text(encoded)
+    (here/"records.json").write_text(encoded, encoding="utf-8")
     (here/"body.bin").write_bytes(b)
 else:
-    assert (here/"records.json").read_text()==encoded and (here/"body.bin").read_bytes()==b
+    assert (here/"records.json").read_text(encoding="utf-8")==encoded and (here/"body.bin").read_bytes()==b
