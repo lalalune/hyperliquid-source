@@ -18,7 +18,7 @@ class CurrentThreadReleaseTests(unittest.TestCase):
     def setUpClass(cls):
         cls.image = release.load(ROOT)
         cls.core = release.prior(ROOT)
-        cls.spec = json.loads((PACKET / 'spec.json').read_text())
+        cls.spec = json.loads((PACKET / 'spec.json').read_text(encoding='utf-8'))
 
     def changed(self, changes):
         data = bytearray(self.image.data)
@@ -36,7 +36,7 @@ class CurrentThreadReleaseTests(unittest.TestCase):
 
     def test_authenticated_native_records(self):
         actual = release.collect(ROOT, PACKET)
-        self.assertEqual(actual, json.loads((PACKET / 'records.json').read_text()))
+        self.assertEqual(actual, json.loads((PACKET / 'records.json').read_text(encoding='utf-8')))
         self.assertEqual([(b['bytes'], b['instructions']) for b in actual['bodies']],
                          [(73, 27), (288, 50)])
         self.assertEqual(actual['new_body_bytes'], 73)
