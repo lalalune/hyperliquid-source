@@ -152,7 +152,7 @@ def main():
                 builtins, compiler, cargo = job
                 # cargo_job uses an entirely new target tree for each call; its
                 # -Zbuild-std request compiles core as well as compiler_builtins.
-                core, = list(builtins.parent.glob("libcore-*.rlib"))
+                core, = list(sorted(builtins.parent.glob("libcore-*.rlib")))
                 dep_info = core.with_name(core.name.removeprefix("lib")).with_suffix(".d")
                 if str(library / "core/src/lib.rs") not in dep_info.read_text().replace(r"\ ", " "):
                     raise ValueError("core dependency record does not name the authenticated release source")
