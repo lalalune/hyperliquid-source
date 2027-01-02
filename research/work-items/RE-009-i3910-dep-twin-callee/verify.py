@@ -179,7 +179,7 @@ def replay(image, compiler):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--save", type=Path, help="write into a new directory instead of checking saved results")
     args = parser.parse_args()
     result = replay(u.load_target(), json.loads((HERE / "compiler.json").read_bytes()))
