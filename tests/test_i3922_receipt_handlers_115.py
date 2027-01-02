@@ -16,7 +16,7 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 class ReceiptHandlers(unittest.TestCase):
     def test_manifest(self):
         listed = set()
-        for line in (ITEM / "MANIFEST.sha256").read_text().splitlines():
+        for line in (ITEM / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             expected, name = line.split("  ")
             listed.add(name)
             self.assertEqual(
@@ -108,7 +108,7 @@ class ReceiptHandlers(unittest.TestCase):
         cases = {
             row["name"]: row
             for row in map(
-                json.loads, (ITEM / "vectors.jsonl").read_text().splitlines()
+                json.loads, (ITEM / "vectors.jsonl").read_text(encoding='utf-8').splitlines()
             )
         }
         self.assertEqual(len(cases), 30)
