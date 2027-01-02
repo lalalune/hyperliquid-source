@@ -45,7 +45,7 @@ def deps(cache):
         dep = path / 'release/deps'
         flags += ['-L', 'dependency=' + str(dep)]
         for lib in libs:
-            rlib, = dep.glob('lib' + lib + '-*.rlib')
+            rlib, = sorted(dep.glob('lib' + lib + '-*.rlib'))
             flags += ['--extern', lib + '=' + str(rlib)]
     return flags
 
