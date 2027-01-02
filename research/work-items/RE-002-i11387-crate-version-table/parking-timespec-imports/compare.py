@@ -22,7 +22,7 @@ def check(root):
     so = root/'libprobe.so'
     probe = u['Probe'](so)
     dyn = elf.run('readelf', '-Wr', so).splitlines()
-    obj, = root.glob('probe.std-*.o')
+    obj, = sorted(root.glob('probe.std-*.o'))
     _, _, _, calls = u['mutex']['locate'](root, 'RawMutex11unlock_slow')
     name, = {s for _, _, s in calls if '8Timespec3now' in s}
     start, size = probe.symbols[name]
