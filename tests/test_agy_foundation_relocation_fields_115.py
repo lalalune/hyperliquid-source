@@ -15,7 +15,7 @@ import byte_progress  # noqa: E402
 
 class TestAgyFoundationRelocationFields115(unittest.TestCase):
     def test_manifest_and_verify_self_test(self) -> None:
-        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             h, fn = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / fn).read_bytes()).hexdigest(), h, fn)
         r = subprocess.run(
@@ -61,7 +61,7 @@ class TestAgyFoundationRelocationFields115(unittest.TestCase):
                     validate(Image(), 0x1000, body, body, rel)
 
     def test_registry_subset_raw_equal_and_zero_overlaps(self) -> None:
-        doc = json.loads((PKT / "records.json").read_text())
+        doc = json.loads((PKT / "records.json").read_text(encoding='utf-8'))
         promoted_ids = {rec["id"]: rec for rec in doc["records"]}
         self.assertEqual(len(promoted_ids), 6263)
 
@@ -104,7 +104,7 @@ class TestAgyFoundationRelocationFields115(unittest.TestCase):
             self.assertEqual(res["bytes"], rec["size"])
 
     def test_registry_compact_single_line_and_pinned(self) -> None:
-        raw = (ROOT / "research/byte-windows.json").read_text()
+        raw = (ROOT / "research/byte-windows.json").read_text(encoding='utf-8')
         self.assertEqual(len(raw.splitlines()), 1, "research/byte-windows.json must stay compact single-line")
         reg = json.loads(raw)
         ev = reg["evidence_sha256"]
