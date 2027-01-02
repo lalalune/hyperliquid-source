@@ -159,7 +159,7 @@ prior = load(PRIOR / "linked-comparison.json")
 linked = (PRIOR / "linked-code.bin").read_bytes()
 assert prior["target_sha256"] == NODE and digest(linked) == prior["code_sha256"]
 records = {r["start"]: r for r in prior["records"]}
-archive = next(Path.home().glob(".cargo/registry/cache/*/const-oid-0.9.6.crate"))
+archive = next(sorted(Path.home().glob(".cargo/registry/cache/*/const-oid-0.9.6.crate")))
 assert digest(archive.read_bytes()) == CRATE
 print(archive.name, CRATE)
 with tempfile.TemporaryDirectory(dir="work") as tmp:
