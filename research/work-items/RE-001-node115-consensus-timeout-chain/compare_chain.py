@@ -10,6 +10,13 @@ import sys
 from flow import (decode,walk,OBJECT,WORK,FREE,HEAD,BODY,WRITE,ROWS,OPT,STREAM,
                   LINKS,WRITER,LEFT,RIGHT,PEER,CLEAN,RESUME)
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = Path('research/work-items')
 sys.path.insert(0,str(ROOT/'RE-001-node115-consensus-task-drop'))
@@ -191,7 +198,7 @@ def partial(img,ends,frames,obj,root,names):
             assert s.data_size==980
             extra = OBJECT[:27]+[PEER]+OBJECT[27:32]+[PEER]+OBJECT[32:]
             ds = dict(zip([o for o,*_ in rec['fields']],extra,strict=True))
-            assert all('drop_slow' in f[3] for f,d in zip(rec['fields'],extra) if d==PEER)
+            assert _strict_all('drop_slow' in f[3] for f,d in zip(rec['fields'],extra) if d==PEER)
         else:
             ds = refs
             assert [f[:3] for f in rec['fields']]==[f[:3] for f in row['fields']]
