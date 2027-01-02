@@ -89,7 +89,7 @@ def compare(directory):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--stdout", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
