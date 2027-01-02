@@ -40,7 +40,8 @@ def keep(old_path):
     new, where = bytearray(old), {}
     for w in doc["windows"]:
         body = pool[w["offset"]:w["offset"] + w["end"] - w["start"]]
-        assert hashlib.sha256(body).hexdigest() == w["body_sha256"], hex(w["start"])
+        if not (hashlib.sha256(body).hexdigest() == w["body_sha256"]):
+            raise AssertionError(hex(w["start"]))
         if body not in where:
             i = old.find(body)
             where[body] = i if i >= 0 else len(new)
