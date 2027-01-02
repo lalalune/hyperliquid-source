@@ -25,7 +25,7 @@ def build():
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         subprocess.run(["rustc", "+1.95.0", "--edition=2021", "-O", "-C", "lto=thin",
                         "-C", "save-temps", HERE / "probe.rs"], cwd=tmp, check=True)
-        obj, = Path(tmp).glob("probe.probe*.rcgu.o")
+        obj, = sorted(Path(tmp).glob("probe.probe*.rcgu.o"))
         headers = subprocess.check_output(["objdump", "-h", obj], text=True)
         data = obj.read_bytes()
 
