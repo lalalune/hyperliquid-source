@@ -137,7 +137,11 @@ funcs = {stable(k): (b, [dict(f, symbol=stable(f["symbol"])) for f in fields])
          for k, (b, fields) in funcs.items()}
 name, = funcs
 def code(addr):
-    return {i.address-addr:i for i in decoder.disasm(data(addr),addr)}
+    out = {}
+    for i in decoder.disasm(data(addr), addr):
+        check(isinstance(i.address, int) and not isinstance(i.address, bool), "instruction address must be an integer")
+        out[i.address-addr] = i
+    return out
 rela = sec[".rela.dyn"]
 targets = {addr:v for addr,k,v in struct.iter_unpack("<QQq",elf[rela["offset"]:rela["offset"]+rela["size"]]) if k==8}
 rows = [
