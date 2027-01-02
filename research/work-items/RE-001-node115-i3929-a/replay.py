@@ -11,11 +11,13 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from capstone.x86 import X86_OP_REG, X86_OP_MEM, X86_OP_IMM, X86_REG_RIP
 from elftools.elf.elffile import ELFFile
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 packet = Path(__file__).resolve().parent
 raw = Path("artifacts/node/115/hl-node").read_bytes()
 digest = hashlib.sha256(raw).hexdigest()
-assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 print("node115", digest)
 elf = ELFFile(io.BytesIO(raw))
 
@@ -41,37 +43,45 @@ with open("work/index/node-115-fde.tsv") as stream:
         back, delta, n = struct.unpack("<Iii", read(fde+4, 12))
         cie = fde+4-back
         # Both pinned CIEs specify DW_EH_PE_pcrel | DW_EH_PE_sdata4.
-        assert read(cie+8, 9).hex() == "017a5200017810011b" or (
-            read(cie+8, 17).hex() == "017a504c5200017810079b11244b051b1b")
-        assert fde+8+delta == start and start+n == int(row["end_va"], 16)
+        if not (read(cie+8, 9).hex() == "017a5200017810011b" or (
+            read(cie+8, 17).hex() == "017a504c5200017810079b11244b051b1b")):
+            raise AssertionError()
+        if not (fde+8+delta == start and start+n == int(row["end_va"], 16)):
+            raise AssertionError()
         print(f"FDE {fde:x} [{start:x},{start+n:x})")
         if start in (0x2cd8370, 0x2ae1690, 0x2ae41e0, 0x564cce0, 0x165de90, 0x165dfb0):
             for i in md.disasm(read(start, n), start):
                 ins[i.address] = i
-            assert i.address+i.size == start+n
-assert not roots
+            if not (i.address+i.size == start+n):
+                raise AssertionError()
+if not (not roots):
+    raise AssertionError()
 rela = {r["r_offset"]: r["r_addend"] for r in elf.get_section_by_name(".rela.dyn").iter_relocations()
         if r["r_info_type"] == 8}
 
 
 def check(a, op, args=None):
     i = ins[a]
-    assert i.mnemonic == op and (args is None or i.op_str == args), (hex(a), i.op_str)
+    if not (i.mnemonic == op and (args is None or i.op_str == args)):
+        raise AssertionError((hex(a), i.op_str))
     print(f"{a:x} {i.bytes.hex()} {op} {i.op_str}".rstrip())
     return i
 
 
 def call(a, target):
     i = ins[a]
-    assert i.mnemonic == "call"
+    if not (i.mnemonic == "call"):
+        raise AssertionError()
     x, = i.operands
     if x.type == X86_OP_IMM:
         dest, via = x.imm, "direct"
     else:
-        assert x.type == X86_OP_MEM and x.mem.base == X86_REG_RIP
+        if not (x.type == X86_OP_MEM and x.mem.base == X86_REG_RIP):
+            raise AssertionError()
         slot = a+i.size+x.mem.disp
         dest, via = rela[slot], hex(slot)
-    assert dest == target
+    if not (dest == target):
+        raise AssertionError()
     print(f"{a:x} {i.bytes.hex()} call {via} -> {dest:x}")
 
 
@@ -83,7 +93,8 @@ for a, t in [(0x2cd83a2, 0x2ae1690), (0x2ae1a47, 0x2ae41e0),
              (0x2ae4385, 0x2ab8cc0), (0x2ae61b3, 0x5c9b030),
              (0x2ae62f9, 0x1680e80)]:
     call(a, t)
-assert 0x6040e4 + struct.unpack("<i", read(0x6040e4, 4))[0] == 0x2ae420b
+if not (0x6040e4 + struct.unpack("<i", read(0x6040e4, 4))[0] == 0x2ae420b):
+    raise AssertionError()
 for a, op, args in [
     (0x2ae4233, "movabs", "rbp, 0x8000000000000000"),
     (0x2ae42fb, "lea", "rdi, [rsp + 0x50]"),
@@ -124,21 +135,27 @@ def moves(start, end, stack, regs=None):
     a = start
     while a < end:
         i = ins[a]
-        assert i.mnemonic in ("mov", "movups", "movaps")
+        if not (i.mnemonic in ("mov", "movups", "movaps")):
+            raise AssertionError()
         dst, src = i.operands
-        assert dst.size == src.size
+        if not (dst.size == src.size):
+            raise AssertionError()
         if src.type == X86_OP_MEM:
-            assert not src.mem.index and dst.type == X86_OP_REG
+            if not (not src.mem.index and dst.type == X86_OP_REG):
+                raise AssertionError()
             buf = bases[i.reg_name(src.mem.base)]
             regs[i.reg_name(dst.reg)] = buf[src.mem.disp:src.mem.disp+src.size]
         else:
-            assert src.type == X86_OP_REG and dst.type == X86_OP_MEM and not dst.mem.index
+            if not (src.type == X86_OP_REG and dst.type == X86_OP_MEM and not dst.mem.index):
+                raise AssertionError()
             buf = bases[i.reg_name(dst.mem.base)]
             data = regs[i.reg_name(src.reg)]
-            assert len(data) == dst.size
+            if not (len(data) == dst.size):
+                raise AssertionError()
             buf[dst.mem.disp:dst.mem.disp+dst.size] = data
         a += i.size
-    assert a == end
+    if not (a == end):
+        raise AssertionError()
     return out, regs
 
 
@@ -166,13 +183,15 @@ def reference(parsed, command):
     config, _ = moves(0x564ce68, 0x564ceb5, frame(0x20, command))
     stack[0xd0:0x148] = config[:120]
     _, regs = moves(0x2ae438a, 0x2ae4432, stack)
-    assert not equal(outer, regs["rcx"])
+    if not (not equal(outer, regs["rcx"])):
+        raise AssertionError()
     parent, _ = moves(0x2ae4443, 0x2ae44c8, stack, regs)
     return log + ["install " + parent[0x10:0x88].hex()]
 
 
 sentinel = ins[0x165e023].operands[1].imm + ins[0x165e24d].operands[1].mem.disp
-assert sentinel == ins[0x2ae4233].operands[1].imm + ins[0x2ae4311].operands[1].mem.disp
+if not (sentinel == ins[0x2ae4233].operands[1].imm + ins[0x2ae4311].operands[1].mem.disp):
+    raise AssertionError()
 sentinel %= 1 << 64
 word = sentinel.to_bytes(8, "little")
 print("worker error marker", word.hex(), "little endian")
@@ -202,7 +221,8 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
 
     source = packet/"handoff.rs"
     actual = compare(source)
-    assert actual == expected
+    if not (actual == expected):
+        raise AssertionError()
     for k in [12, 15, 16, 17, 256, 257, 262, 263]:
         print(k, actual[k])
     print(len(cases), "cases", len(actual), "matching records", hashlib.sha256(
@@ -211,9 +231,11 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
                      ("as u32", "as u64"), ("== (1 << 63) + 1", "& 0xff == 1"),
                      ("select(*parsed)", "select({let mut p=*parsed; p.swap(78,79); p})")]:
         mutant = Path(tmp)/"mutant.rs"
-        assert source.read_text().count(old) == 1
+        if not (source.read_text().count(old) == 1):
+            raise AssertionError()
         mutant.write_text(source.read_text().replace(old, new))
         changed = compare(mutant)
-        assert changed != expected
+        if not (changed != expected):
+            raise AssertionError()
         print("rejected", old, "->", new, "first differing record",
               next(i for i, pair in enumerate(zip(changed, expected)) if pair[0] != pair[1]))
