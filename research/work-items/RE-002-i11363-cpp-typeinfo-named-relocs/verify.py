@@ -30,6 +30,7 @@ def load_dyn(target_bytes: bytes) -> dict:
     for off in range(rela["offset"], rela["offset"] + rela["size"], 24):
         slot, info, addend = struct.unpack_from("<QQq", target_bytes, off)
         rt = info & 0xffffffff
+        require(slot not in dyn, 'duplicate rela.dyn slot')
         if rt == 1:
             si = info >> 32
             st_name = struct.unpack_from("<I", target_bytes, dynsym["offset"] + si * 24)[0]
