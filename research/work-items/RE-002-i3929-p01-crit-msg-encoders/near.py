@@ -13,7 +13,7 @@ def tb(a,n): return data[TO+a-TA:TO+a-TA+n]
 def mn(b): return [i.mnemonic for i in D.disasm(b,0)]
 targets=[(int(x.split(':')[0],16),int(x.split(':')[1])) for x in sys.argv[2].split(',')]
 funcs=[]
-for p in glob.glob(sys.argv[1]+'/*.rcgu.o'):
+for p in sorted(glob.glob(sys.argv[1]+'/*.rcgu.o')):
     if open(p,"rb").read(4)!=b"\x7fELF": continue
     e=ELFFile(open(p,"rb"))
     st=e.get_section_by_name('.symtab')
