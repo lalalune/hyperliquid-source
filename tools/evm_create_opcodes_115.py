@@ -250,6 +250,22 @@ def decode(code, va):
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
+    elif op == 0x62:  # EVEX prefix: vfpclasspd-ymm-evex-67-imm9a-s-101g1
+        v, w_, x = code[p], code[p + 1], code[p + 2]; p += 3
+        rex = ((4 if not v & 0x80 else 0) | (2 if not v & 0x40 else 0)
+               | (1 if not v & 0x20 else 0))
+        form["rex"] = rex
+        form["em"] = v & 3
+        form["ew"] = (w_ >> 7) & 1
+        form["vvvv"] = (~(w_ >> 3)) & 15
+        form["evl"] = (x >> 5) & 3
+        form["eop"] = code[p]; p += 1
+        if (form["eop"] != 103 or form["em"] != 3 or (w_ & 3) != 1 or form["ew"] != 1 or form["evl"] != 1 or x & 0x1f != 8):
+            fail(f"unsupported EVEX form {form['eop']:#x} at {va:#x}")
+        p = modrm(p)
+        form["imm"] = code[p]; p += 1
+        if form["imm"] != 154:
+            fail(f"unsupported EVEX imm {form['imm']:#x} at {va:#x}")
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
     form["len"] = p
@@ -775,6 +791,23 @@ class Machine:
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
+        elif op == 0x62:  # vfpclasspd-ymm-evex-67-imm9a-s-101g1
+            rm = f["rm"]
+            b = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 32)
+            r = 0
+            for _i in range(4):
+                _sb = (b >> 64 * _i) & M64
+                _sgn = _sb >> 63; _exp = (_sb >> 52) & 0x7ff; _mant = _sb & ((1 << 52) - 1)
+                if _exp == 0x7ff and _mant: _cls = 0 if _mant & (1 << 51) else 7
+                elif _exp == 0 and _mant == 0: _cls = 2 if _sgn else 1
+                elif _exp == 0x7ff: _cls = 4 if _sgn else 3
+                elif _exp == 0: _cls = 5
+                else: _cls = 6 if _sgn else -1
+                if _cls >= 0 and (154 >> _cls) & 1:
+                    r |= 1 << _i
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            self.k[f["reg"] & 7] = r
         else:
             fail(f"unhandled opcode {op:#x} at {va:#x}")
         return nxt
