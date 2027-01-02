@@ -54,31 +54,45 @@ def paths(t):
         print(hex(start), hex(site), t.read(site, 5).hex(), hex(dst))
     fields = b'prune_bucket_guardat2activehcstruct ValidatorL1VoteTracker with 4 elements'
     for site in (0x1b90916, 0x1ee65e1):
-        assert t.read(lea(t, site), len(fields)) == fields
-    assert t.read(lea(t, 0x27c668c), 21) == b'ValidatorL1VoteAction'
-    assert t.read(0x27d5830, 7).hex() == '4969fe10010000'
-    assert t.read(0x2802764, 14).hex() == '498dbeb00000004d8da630010000'
-    assert t.read(0x28023ea, 7)[3:] == struct.pack('<I', (1<<20)//304)
-    assert t.read(0x2dacb9c, 3).hex() == '4d85e4'
-    assert t.read(0x2d9aa1e, 3).hex() == '4885f6'
+        if not (t.read(lea(t, site), len(fields)) == fields):
+            raise AssertionError()
+    if not (t.read(lea(t, 0x27c668c), 21) == b'ValidatorL1VoteAction'):
+        raise AssertionError()
+    if not (t.read(0x27d5830, 7).hex() == '4969fe10010000'):
+        raise AssertionError()
+    if not (t.read(0x2802764, 14).hex() == '498dbeb00000004d8da630010000'):
+        raise AssertionError()
+    if not (t.read(0x28023ea, 7)[3:] == struct.pack('<I', (1<<20)//304)):
+        raise AssertionError()
+    if not (t.read(0x2dacb9c, 3).hex() == '4d85e4'):
+        raise AssertionError()
+    if not (t.read(0x2d9aa1e, 3).hex() == '4885f6'):
+        raise AssertionError()
 
 
 def equality(t, obj, fn):
     base = 0x2e46e50
     table = lea(t, 0x2e46e8b)
-    assert table == 0x616624
-    assert linked(base, t.read(base, 449), c.rows_for(fn)) == [table, BCMP, BCMP, 0x2e46010]
-    assert [s.name for _, _, s, _ in fn[2][1:3]] == ['bcmp', 'bcmp']
+    if not (table == 0x616624):
+        raise AssertionError()
+    if not (linked(base, t.read(base, 449), c.rows_for(fn)) == [table, BCMP, BCMP, 0x2e46010]):
+        raise AssertionError()
+    if not ([s.name for _, _, s, _ in fn[2][1:3]] == ['bcmp', 'bcmp']):
+        raise AssertionError()
     offset, k, sym, add = fn[2][0]
-    assert (offset, k, add) == (62, 2, -4)
+    if not ((offset, k, add) == (62, 2, -4)):
+        raise AssertionError()
     idx = sym['st_shndx']
-    assert len(obj.bytes(idx)) == 28 and len(obj.relocs[idx]) == 7
+    if not (len(obj.bytes(idx)) == 28 and len(obj.relocs[idx]) == 7):
+        raise AssertionError()
     for x in range(0, 28, 4):
         kind, destination, bias = obj.relocs[idx][x]
-        assert kind == 2 and destination['st_shndx'] == fn[3]
+        if not (kind == 2 and destination['st_shndx'] == fn[3]):
+            raise AssertionError()
         local = destination['st_value'] + bias - x - fn[4]
         target = table + struct.unpack('<i', t.read(table+x, 4))[0]
-        assert 0 <= local < 449 and base + local == target
+        if not (0 <= local < 449 and base + local == target):
+            raise AssertionError()
         print('eq slot', x//4, hex(table+x), hex(target))
 
 
@@ -92,16 +106,20 @@ def run(root):
     public = {s: entries[0] for s, entries in index.items() if len(entries) == 1}
     constructors = {name: pair for sym, pair in public.items() if 'from_unique_rows' in sym
                     for name in c.demangle([sym]) if name.endswith('::from_unique_rows')}
-    assert len(constructors) == 3
+    if not (len(constructors) == 3):
+        raise AssertionError()
     pool, rows = bytearray(), []
     for a, (size, key, slot, sort, expected) in CASES.items():
         [(name, (obj, fn))] = [(n, pair) for n, pair in constructors.items() if key in n]
-        assert frames[a]['end'] == t.fde[a] == a+size == a+len(fn[1])
+        if not (frames[a]['end'] == t.fde[a] == a+size == a+len(fn[1])):
+            raise AssertionError()
         code, rel = t.read(a, size), c.rows_for(fn)
         result = c.byte_progress.compare(fn[1], code, rel)
-        assert result['relocation_qualified'] and linked(a, code, rel) == expected
+        if not (result['relocation_qualified'] and linked(a, code, rel) == expected):
+            raise AssertionError()
         counts, bad, _ = c.operand_check(t, obj, fn, a)
-        assert not bad and t.rel[slot] == sort
+        if not (not bad and t.rel[slot] == sort):
+            raise AssertionError()
         eh = unwind(t, obj, fn, frames[a])
         eh['cie_hex'] = check_cie(t, obj, fn, frames[a])
         print(hex(a), hex(t.fde[a]), name, sha(fn[1]), sha(code))
@@ -111,40 +129,50 @@ def run(root):
         if a == UNIT:
             for twin in (0x3cc5650, 0x4db6240):
                 data = t.read(twin, t.fde[twin]-twin)
-                assert c.byte_progress.compare(fn[1], data, rel)['relocation_qualified']
+                if not (c.byte_progress.compare(fn[1], data, rel)['relocation_qualified']):
+                    raise AssertionError()
                 other = linked(twin, data, rel)
                 changes = [(r['offset'], hex(d)) for d, e, r in zip(other, expected, rel) if d != e]
-                assert [i for i, _ in changes] == [89, 136, 225, 280, 338]
+                if not ([i for i, _ in changes] == [89, 136, 225, 280, 338]):
+                    raise AssertionError()
                 print('rejected twin', hex(twin), changes)
         else:
             [(_, control)] = [v for n, v in constructors.items() if 'L1Map<map_rows::action::VoteGlobalAction' in n]
-            assert len(control[1]) == size
+            if not (len(control[1]) == size):
+                raise AssertionError()
             diff = c.byte_progress.compare(control[1], code, c.rows_for(control))
-            assert diff['non_relocation_difference_offsets'] == [151, 453]
+            if not (diff['non_relocation_difference_offsets'] == [151, 453]):
+                raise AssertionError()
             for off in (151, 453):
-                assert control[1][off] == 240 and code[off] == 176
+                if not (control[1][off] == 240 and code[off] == 176):
+                    raise AssertionError()
             print('global control', sha(control[1]), diff)
         support = {}
         for dest, r, (x, k, sym, add) in zip(expected, rel, fn[2], strict=True):
-            assert k == (9 if dest in (FREE, PANIC, slot) else 4) and add == -4
+            if not (k == (9 if dest in (FREE, PANIC, slot) else 4) and add == -4):
+                raise AssertionError()
             r['destination'] = hex(dest)
             print(x, k, add, dest-a-x-4, hex(dest))
             if k == 9:
                 r['pointee'] = hex(t.rel[dest])
             if dest in FIXED:
-                assert sym.name.endswith(FIXED[dest])
+                if not (sym.name.endswith(FIXED[dest])):
+                    raise AssertionError()
                 r['symbol'] = FIXED[dest]
                 continue
             target = sort if dest == slot else dest
             unit, child = resolve(obj, sym, public)
             role = c.demangle([child[0]])[0]
             r['symbol'] = role
-            assert key in role or (dest == 0x230e990 and 'EpochVote' in role)
+            if not (key in role or (dest == 0x230e990 and 'EpochVote' in role)):
+                raise AssertionError()
             h = helper(t, unit, child, target)
             if target in (0x230e990, 0x36f7ba0):
-                assert h['status'] == 'length'
+                if not (h['status'] == 'length'):
+                    raise AssertionError()
             else:
-                assert h['status'] == 'qualified'
+                if not (h['status'] == 'qualified'):
+                    raise AssertionError()
                 h['destinations'] = list(map(hex, linked(target, t.read(target, len(child[1])), c.rows_for(child))))
                 if frames[target]['lsda'] is not None:
                     h['unwind'] = unwind(t, unit, child, frames[target])
@@ -152,7 +180,8 @@ def run(root):
                 if target == 0x2e46e50:
                     equality(t, unit, child)
             print(hex(target), role, h['status'], h['compiled'], h['linked'])
-            assert support.setdefault(hex(target), h) == h
+            if not (support.setdefault(hex(target), h) == h):
+                raise AssertionError()
         caller, site, _, _ = CALLS[a][0]
         rows.append(dict(start=a, end=t.fde[a], component='foundation', dependency=None,
                          caller=hex(caller), call_site=hex(site), symbol='Wide vote layout '+name, rust_symbol=name,
@@ -171,10 +200,12 @@ if __name__ == '__main__':
     parser.add_argument('root', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     for file, data in run(args.root).items():
         print(file, sha(data))
         if args.write:
             (HERE/file).write_bytes(data)
         else:
-            assert (HERE/file).read_bytes() == data
+            if not ((HERE/file).read_bytes() == data):
+                raise AssertionError()
