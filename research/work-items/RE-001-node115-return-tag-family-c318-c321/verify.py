@@ -9,10 +9,14 @@ def read(va,n):
     # Target virtual addresses map 0x1000 above file offsets in this artifact.
     return TARGET.read_bytes()[int(va,16)-0x1000:int(va,16)-0x1000+n].hex()
 actual=hashlib.sha256(TARGET.read_bytes()).hexdigest()
-assert actual==SHA
-assert DATA["sha256"]==SHA and len(DATA["families"])==4
+if not (actual==SHA):
+    raise AssertionError()
+if not (DATA["sha256"]==SHA and len(DATA["families"])==4):
+    raise AssertionError()
 for f in DATA["families"]:
-    assert int(f["start"],16)<int(f["end"],16)
+    if not (int(f["start"],16)<int(f["end"],16)):
+        raise AssertionError()
     for k in ("call","terminal","ret"):
-        assert read(f[k],len(f[k+"_bytes"])//2)==f[k+"_bytes"]
+        if not (read(f[k],len(f[k+"_bytes"])//2)==f[k+"_bytes"]):
+            raise AssertionError()
 print(json.dumps({"target_sha256":actual,"families_verified":4,"captured_code_executed_or_emulated":False},sort_keys=True))
