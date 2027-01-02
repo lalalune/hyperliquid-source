@@ -160,10 +160,10 @@ def functions(directory):
                 obj.symbols, struct.iter_unpack('<IBBHQQ',obj.data['.symtab']), strict=True):
             if n and not v and info & 15 == 2 and s.startswith('.text.') and size == len(obj.data[s]):
                 by_name.setdefault(n, []).append((obj,s))
-    core, = directory.glob('watch.core-*.rcgu.o')
+    core, = sorted(directory.glob('watch.core-*.rcgu.o'))
     obj = reg['Build'](core.read_bytes())
     exports = {n:(obj,s,v) for n,s,v in obj.symbols if n and s}
-    std, = directory.glob('watch.std-*.rcgu.o')
+    std, = sorted(directory.glob('watch.std-*.rcgu.o'))
     data = std.read_bytes()
     obj = reg['Build'](data)
     obj.bss = {s['name']:s['size'] for s in reg['sections'](data) if s['type']==8}
