@@ -15,8 +15,8 @@ class ActionCheckProbe(unittest.TestCase):
         probe.main([])
 
     def test_partial_not_identical(self):
-        record = json.loads((HERE / "probe.json").read_text())
-        body = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        record = json.loads((HERE / "probe.json").read_text(encoding='utf-8'))
+        body = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
         tbody, arms = probe.target()
         stats = probe.metrics(body, tbody)
         self.assertEqual(stats, record["probe"])
