@@ -27,12 +27,12 @@ class BolePoolJson(unittest.TestCase):
         return self.pool[w['offset']:w['offset'] + w['end'] - w['start']]
 
     def test_manifest(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_windows_are_the_planned_ranges(self):
-        plan = json.loads((PACKET / 'plan.json').read_text())
+        plan = json.loads((PACKET / 'plan.json').read_text(encoding='utf-8'))
         self.assertEqual({w['start'] for w in self.doc['windows']}, {int(x, 16) for x in plan['targets']})
         self.assertEqual(self.doc['bytes_total'], 36190)
         self.assertTrue(all(w['raw_equal_bytes'] < w['end'] - w['start'] for w in self.doc['windows']))
