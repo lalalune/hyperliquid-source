@@ -205,10 +205,9 @@ def load_segments(data):
 
 
 def va_to_off(segments, va):
-    for off, vaddr, size in segments:
-        if vaddr <= va < vaddr + size:
-            return off + (va - vaddr)
-    return None
+    hits = [off + (va - vaddr) for off, vaddr, size in segments if vaddr <= va < vaddr + size]
+    assert len(hits) <= 1, 'address in overlapping LOAD segments'
+    return hits[0] if hits else None
 
 
 def parse_excerpt(text):
