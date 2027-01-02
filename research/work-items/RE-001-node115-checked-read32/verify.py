@@ -9,7 +9,7 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 root = here.parents[2]
 allowed = {'README.md', 'records.json', 'verify.py'}
-if {p.name for p in here.iterdir()} != allowed | {'MANIFEST.sha256'}:
+if {p.name for p in sorted(here.iterdir())} != allowed | {'MANIFEST.sha256'}:
     raise SystemExit('Unexpected packet files')
 rows = (here / 'MANIFEST.sha256').read_text().splitlines()
 expected = {}
