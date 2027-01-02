@@ -51,7 +51,7 @@ def extract(elf, result):
 
 result = {'locations': {}}
 for family in ('sha2', 'ed25519_consensus'):
-    for obj in Path(sys.argv[1]).glob(f'edh-*.{family}-*.rcgu.o.rcgu.o'):
+    for obj in sorted(Path(sys.argv[1]).glob(f'edh-*.{family}-*.rcgu.o.rcgu.o')):
         with obj.open('rb') as f:
             extract(ELFFile(f), result)
 assert len(result) == 5 and len(result['locations']) == 6
