@@ -43,7 +43,7 @@ class ConsensusBinaryInventory115Test(unittest.TestCase):
             digest, rel = line.split(None, 1)
             listed.add(rel)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
-        self.assertEqual(listed, {p.name for p in PKT.iterdir() if p.is_file()} - {"MANIFEST.sha256"})
+        self.assertEqual(listed, {p.name for p in sorted(PKT.iterdir()) if p.is_file()} - {"MANIFEST.sha256"})
 
     def test_totals_follow_from_the_table(self) -> None:
         self.assertEqual(len({r["start"] for r in self.rows}), len(self.rows))
