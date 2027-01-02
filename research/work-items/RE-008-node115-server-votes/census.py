@@ -30,7 +30,7 @@ GOT = {FREE[1]: 0x635de30, PANIC[1]: 0x1680cab}
 
 
 def extract(folder, pattern="drop_in_place$LT$probe..Votes$GT$17h"):
-    files = list(folder.glob("probe.probe.*.o"))
+    files = list(sorted(folder.glob("probe.probe.*.o")))
     path, = [p for p in files if any(pattern in sym.name and sym["st_size"] for sym in
              ELFFile(io.BytesIO(p.read_bytes())).get_section_by_name(".symtab").iter_symbols())]
     obj = ELFFile(io.BytesIO(path.read_bytes()))
