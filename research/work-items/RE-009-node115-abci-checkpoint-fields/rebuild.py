@@ -38,7 +38,7 @@ def controls(root):
         compile_probe(root)
         out = root/variant
         out.mkdir()
-        for obj in (root/'target/release/deps').glob('app-*.rcgu.o'):
+        for obj in sorted((root/'target/release/deps').glob('app-*.rcgu.o')):
             shutil.copyfile(obj, out/obj.name)
     src.write_text(base)
 
