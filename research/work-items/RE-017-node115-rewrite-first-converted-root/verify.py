@@ -13,6 +13,15 @@ import msgpack
 
 from bridge import require, run
 
+def _strict_object_pairs_271_0239(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 STARTUP = "dbef2f7057402d8355d103c2b5f1a03fecf38ace"
 REWRITE = "0950325e8f3dd0a29cd2a3a6b9dd69150fb21c1c"
 CONVERSION = "b5c57efaa22b79029d113aa6094435cfb8dec488"
@@ -74,12 +83,12 @@ def fixtures(scratch, runner, wire_case, kit, hash_bytes, helper, compact_size):
         record = wire_case.save(scratch, f"rewritten-wire-{index}.bin", updated)
         records.append(record | {"prepared_count": 0})
 
-    archive = json.loads((scratch / base["archive"]["path"]).read_bytes())
+    archive = json.loads((scratch / base["archive"]["path"]).read_bytes(), object_pairs_hook=_strict_object_pairs_271_0239)
     archive["abci_block"]["hardfork"] = {"version": 6, "round": 40}
     archive["abci_block"]["round"] = 50
 
     def root(role, name, pair, consensus_round):
-        reference = json.loads((scratch / base[role]["path"]).read_bytes())
+        reference = json.loads((scratch / base[role]["path"]).read_bytes(), object_pairs_hook=_strict_object_pairs_271_0239)
         rows = reference["exchange_abci_hash"]
         context = rows[0][1][0][1]
         hardfork = context[1][1]
@@ -118,7 +127,7 @@ def test(scratch, tools, fixture_args):
             and negative["successor_hardfork"] == {"version": False, "round": False}
             and not negative["selected_checks_pass"], "wrong original pair accepted at H+1")
 
-    archive = json.loads((scratch / spec["archive"]["path"]).read_bytes())
+    archive = json.loads((scratch / spec["archive"]["path"]).read_bytes(), object_pairs_hook=_strict_object_pairs_271_0239)
     archive["abci_block"]["hardfork"] = {"version": 5, "round": 17}
     wrong = wire_case.save_json(scratch, "stale-archive.jsonl", archive)
     try:
