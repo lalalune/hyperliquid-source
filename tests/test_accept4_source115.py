@@ -25,7 +25,7 @@ verifier = importlib.util.module_from_spec(spec); spec.loader.exec_module(verifi
 
 class LicensedInputs(unittest.TestCase):
     def test_archive_hash_rejects_change(self):
-        provenance = json.loads((PACKET / 'source-provenance.json').read_text())
+        provenance = json.loads((PACKET / 'source-provenance.json').read_text(encoding='utf-8'))
         raw = bytearray((PACKET / 'licensed-build-inputs.json.gz').read_bytes()); raw[-1] ^= 1
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory); (path / 'licensed-build-inputs.json.gz').write_bytes(raw)
@@ -33,7 +33,7 @@ class LicensedInputs(unittest.TestCase):
                 verifier.licensed_build_inputs(provenance, path)
 
     def changed_crate_rejected(self, symlink=False):
-        provenance = json.loads((PACKET / 'source-provenance.json').read_text())
+        provenance = json.loads((PACKET / 'source-provenance.json').read_text(encoding='utf-8'))
         doc = json.loads(gzip.decompress((PACKET / 'licensed-build-inputs.json.gz').read_bytes()))
         entry = doc['entries']['downloads/mio-1.0.2.crate']
         source = io.BytesIO(base64.b64decode(entry['base64'])); dest = io.BytesIO(); changed = False
@@ -72,7 +72,7 @@ class PacketInventory(unittest.TestCase):
             path = packet / name; path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b'fixture')
             manifest[path.relative_to(root).as_posix()] = a.sha(path.read_bytes())
-        (packet / 'MANIFEST.sha256').write_text('fixture\n')
+        (packet / 'MANIFEST.sha256').write_text('fixture\n', encoding='utf-8')
         for name in ['tools/accept4_source115.py', 'tests/test_accept4_source115.py']:
             path = root / name; path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b'fixture'); manifest[name] = a.sha(path.read_bytes())
@@ -124,7 +124,7 @@ class StaticBindings(unittest.TestCase):
     def setUpClass(cls):
         cls.raw = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
         cls.im = a.Image(cls.raw)
-        cls.authority = json.loads((PACKET / 'static/records.json').read_text())
+        cls.authority = json.loads((PACKET / 'static/records.json').read_text(encoding='utf-8'))
 
     def rejects(self, data):
         try:
@@ -294,7 +294,7 @@ import unittest as _ut
 def _load_need():
     # Extract need() by AST: importing the verifier may run it
     # against the materialised hl-node artifact.
-    src = (_Path(__file__).resolve().parents[1] / "tools" / "accept4_source115.py").read_text()
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "accept4_source115.py").read_text(encoding='utf-8')
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
              if isinstance(n, _ast.FunctionDef) and n.name == "need"]
@@ -313,7 +313,7 @@ class NeedExactTests(_ut.TestCase):
         ns["need"](True, "checked fact")
         # decoded(): empty rows must reach need() as False, not [],
         # so the failure is the intended EvidenceError message.
-        src = (_Path(__file__).resolve().parents[1] / "tools" / "accept4_source115.py").read_text()
+        src = (_Path(__file__).resolve().parents[1] / "tools" / "accept4_source115.py").read_text(encoding='utf-8')
         self.assertIn("need(bool(rows) and rows[0].address", src)
         self.assertNotIn("need(rows and rows[0].address", src)
 
