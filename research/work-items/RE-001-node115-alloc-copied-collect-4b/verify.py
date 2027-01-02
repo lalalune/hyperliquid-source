@@ -141,6 +141,8 @@ def node_call_targets(img, start, rel):
 
 
 def r_is_call(rel, tg, t):
+    if len(rel) != len(tg):
+        raise ValueError("relocations and targets must have the same length")
     return any(x == t and r["kind"] in (2, 4) and "_RN" in r["symbol"] for r, x in zip(rel, tg))
 
 
