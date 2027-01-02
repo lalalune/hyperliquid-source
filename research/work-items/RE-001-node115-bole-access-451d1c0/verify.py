@@ -32,6 +32,7 @@ def need(ok, why):
 
 def instructions(record):
     """Call-frame instructions of one FDE record: length, CIE, start, size, augmentation, instructions, padding."""
+    need(len(record) >= 17 and 17 + record[16] <= len(record), 'truncated FDE record')
     need(record[16] < 128, 'augmentation length')
     return record[17 + record[16]:].rstrip(b'\0')
 
