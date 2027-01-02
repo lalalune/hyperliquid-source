@@ -43,9 +43,9 @@ def build(out):
     d = deps(INPUT, "primitive", "alloy-primitives", "const-hex")
     m = deps(batch, "macro", "alloy-sol-macro")
     j = deps(alloc, "allocator", "tikv-jemallocator")
-    primitives, = d.glob("liballoy_primitives-*.rlib")
-    macro, = m.glob("liballoy_sol_macro-*.so")
-    allocator, = j.glob("libtikv_jemallocator-*.rlib")
+    primitives, = sorted(d.glob("liballoy_primitives-*.rlib"))
+    macro, = sorted(m.glob("liballoy_sol_macro-*.so"))
+    allocator, = sorted(j.glob("libtikv_jemallocator-*.rlib"))
     sol = batch / "vendor/alloy-sol-types-1.6.1"
     archive = out / "liballoy_sol_types.rlib"
     rust = ["rustc", "+1.95.0", "-O", "-Coverflow-checks=yes"]
@@ -58,7 +58,7 @@ def build(out):
                            "-L", f"dependency={j}", "--extern", f"tikv_jemallocator={allocator}",
                            "--extern", f"alloy_sol_types={archive}", HERE / "reason.rs"], check=True)
     built, shared = {}, {}
-    for path in out.glob("reason.reason.*.rcgu.o"):
+    for path in sorted(out.glob("reason.reason.*.rcgu.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if sym.name.startswith("anon.") and sym["st_size"] == 16:
