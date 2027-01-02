@@ -38,7 +38,7 @@ def build(crate):
         print('command:', ' '.join(cmd), flush=True)
         subprocess.run(cmd, check=True)
         funcs = {}
-        for p in (Path(tmp) / 'release/deps').glob('*.o'):
+        for p in sorted((Path(tmp) / 'release/deps').glob('*.o')):
             funcs.update(elf.functions(p.read_bytes()))
         return funcs['drop_elements']
 
