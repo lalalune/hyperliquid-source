@@ -10,6 +10,13 @@ import sys
 import capstone
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 BASE = Path('research/work-items')
 PACKET = 'research/work-items/RE-001-node115-l1-bole-delta'
@@ -237,7 +244,7 @@ def main(left,right):
         body,ops = v.function([obj(key)],marker)
         linked = read(im,a,b-a)
         bindings,masks,metrics = v.bind(key,body,ops,linked,im,rel)
-        assert all(im.exact_fde(value or target)[0]==(value or target)
+        assert _strict_all(im.exact_fde(value or target)[0]==(value or target)
                    for kind,_,target,value,_ in fields.values() if kind!=2)
         placed = bytearray(body)
         for i,(_,_,target,_,_) in fields.items():
