@@ -85,7 +85,7 @@ for r,(kind,a) in zip(ctx['rel'][1312].iter_relocations(),
             require(s.name=='_Unwind_Resume')
         else:
             alias = old['v']['std']['linked'](0x1689420,'sysroot-shared-bindings')
-            lib, = old['lib'].glob('libcore-*.rlib')
+            lib, = sorted(old['lib'].glob('libcore-*.rlib'))
             member, = [m for m in check_output(['ar','t',lib]).decode().splitlines() if m.endswith('.o')]
             objdata = check_output(['ar','p',lib,member])
             core = ELFFile(BytesIO(objdata))
