@@ -14,7 +14,8 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 digest = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 node = 'artifacts/node/115/hl-node'
 data = Path(node).read_bytes()
-assert sha(data) == digest
+if not (sha(data) == digest):
+    raise AssertionError()
 start, end = 0x4e5c5a0, 0x4e5cc94
 target = data[start-4096:end-4096]
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
@@ -44,7 +45,8 @@ def decode(blob, show=False):
                 m = o.mem
                 args.append((i.reg_name(m.base),i.reg_name(m.index),m.scale,m.disp,o.size))
         code[i.address] = i.mnemonic,args,i.address+i.size,i.operands[0].size if args else 0
-    assert i.address+i.size == end
+    if not (i.address+i.size == end):
+        raise AssertionError()
     return code
 
 def decide(code,a,b,image,seen):
@@ -61,15 +63,18 @@ def decide(code,a,b,image,seen):
             return regs[t]
         off = address(t)
         if off >= stack-128:
-            assert t[-1]==8
+            if not (t[-1]==8):
+                raise AssertionError()
             return mem[off]
-        assert 0 < off and off+t[-1] <= len(image)
+        if not (0 < off and off+t[-1] <= len(image)):
+            raise AssertionError()
         return int.from_bytes(image[off:off+t[-1]],'little')
     def put(t,v):
         if isinstance(t,str):
             regs[t] = v
         else:
-            assert t[0]=='rsp' and t[-1]==8
+            if not (t[0]=='rsp' and t[-1]==8):
+                raise AssertionError()
             mem[address(t)] = v
     pc = start
     for _ in range(100000):
@@ -81,16 +86,19 @@ def decide(code,a,b,image,seen):
             regs['rax'] = (regs['rax'] ^ (1<<31)) - (1<<31) & mask
             continue
         if op == 'ret':
-            assert regs['rsp']==stack
+            if not (regs['rsp']==stack):
+                raise AssertionError()
             return regs['rax']&255
         if op=='call':
             if address(args[0])==0x64dfb50:
                 i,j,n = regs['rdi'],regs['rsi'],regs['rdx']
-                assert n==20 and 0<i<=len(image)-n and 0<j<=len(image)-n
+                if not (n==20 and 0<i<=len(image)-n and 0<j<=len(image)-n):
+                    raise AssertionError()
                 left,right = image[i:i+n],image[j:j+n]
                 regs['rax'] = ((left>right)-(left<right)) & 0xffffffff
                 continue
-            assert address(args[0])==0x64df830
+            if not (address(args[0])==0x64df830):
+                raise AssertionError()
             return site
         if 'nop' in op or op=='xchg':
             continue
@@ -166,7 +174,8 @@ def store(image,kind,rows):
         return node
     depth = {35:1,215:2}.get(n,0)
     root = tree(depth) if n else 0
-    assert next(stream,None) is None
+    if not (next(stream,None) is None):
+        raise AssertionError()
     return (1<<63,root,depth,n),packet
 
 def cases():
@@ -212,7 +221,8 @@ def extra():
 tmp = Path(sys.argv[1]).parent
 header = runpy.run_path(str(here.parent/'tag95-order-cursors/check.py'))
 section,_,raw = header['symbol']('5order')
-assert len(raw)==1699 and len(target)==1780
+if not (len(raw)==1699 and len(target)==1780):
+    raise AssertionError()
 print('extent-mismatch',len(target),len(raw),sha(raw),raw.hex())
 for line in header['lines']('objdump','-r','-j',section,sys.argv[1]):
     if 'R_X86' in line:
@@ -221,11 +231,13 @@ print(digest,cs.__version__,sha(target))
 for opt,needle in [('-wf',f'pc={start:016x}..{end:016x}'),('-Wr','00000000064dfb50 ')]:
     row, = [r for r in sp.check_output(['readelf',opt,node],text=True).splitlines() if needle in r]
     if opt=='-Wr':
-        assert 'memcmp@GLIBC_2.2.5' in row
+        if not ('memcmp@GLIBC_2.2.5' in row):
+            raise AssertionError()
     print(row)
 site = 0x4e02e2d
 call = next(md.disasm(data[site-4096:site-4091],site))
-assert call.mnemonic=='call' and call.operands[0].imm==start
+if not (call.mnemonic=='call' and call.operands[0].imm==start):
+    raise AssertionError()
 print(hex(site),call.bytes.hex(),call.op_str)
 code = decode(target,True)
 source,expected = bytearray(),bytearray()
@@ -238,20 +250,25 @@ for x,y,a,b in [*cases(),*extra()]:
     live = tuple(t[:5] if t[0]==2 else t for t in (l,r))
     for caller in (header['t'],header['c']):
         args,_ = header['evaluate'](caller,header['start'],left+right,0,set())
-        assert args==live
+        if not (args==live):
+            raise AssertionError()
     l,r = (words+(0,)*(9-len(words)) for words in args)
     result = decide(code,l,r,image,seen)
-    assert result in (0,1,255)
+    if not (result in (0,1,255)):
+        raise AssertionError()
     def poison(t):
         return (*t[:5],mask,mask,mask,t[8]^mask) if t[0]==2 else t
-    assert result==decide(code,poison(l),poison(r),image,set())
+    if not (result==decide(code,poison(l),poison(r),image,set())):
+        raise AssertionError()
     source.extend(pa+pb)
     expected.append(result)
     stats[x,y,result]+=1
 for name in ('runa','runb','modela','modelb'):
     actual = sp.check_output([tmp/name],input=source)
-    assert len(actual)==len(expected)
-    assert actual==expected,next((j,x,y) for j,(x,y) in enumerate(zip(actual,expected)) if x!=y)
+    if not (len(actual)==len(expected)):
+        raise AssertionError()
+    if not (actual==expected):
+        raise AssertionError(next((j,x,y) for j,(x,y) in enumerate(zip(actual,expected)) if x!=y))
     print(name,len(actual),sha(source),sha(actual),Counter(actual))
 print(stats)
 ref = runpy.run_path(str(here.parent/'tag95-records/replay.py'))
@@ -264,5 +281,6 @@ for pos in [0x4e5c60b,0x4e5cae4,0x4e5cb51,0x4e5cba9]:
     bad[pos-start] ^= 1 if pos!=0x4e5cba9 else 0x30
     deviating = trials(decode(bad))
     n = sum(a!=b for a,b in zip(baseline,deviating))
-    assert n
+    if not (n):
+        raise AssertionError()
     print('detected',hex(pos),n)
