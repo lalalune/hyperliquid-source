@@ -22,7 +22,8 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-assert sha(node) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (sha(node) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 print("Linux x86-64 node #115", sha(node))
 elf = ELFFile(io.BytesIO(node))
 decoder = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
@@ -34,27 +35,32 @@ relative = {a: c for a, b, c in struct.iter_unpack(
 def read(va, size, section=".text"):
     sec = elf.get_section_by_name(section)
     offset = va - sec["sh_addr"]
-    assert 0 <= offset <= sec["sh_size"] - size
+    if not (0 <= offset <= sec["sh_size"] - size):
+        raise AssertionError()
     pos = sec["sh_offset"] + offset
     return node[pos:pos + size]
 
 
 def fde(record, start, length):
     delta, size = struct.unpack("<iI", read(record + 8, 8, ".eh_frame"))
-    assert (record + 8 + delta, size) == (start, length)
+    if not ((record + 8 + delta, size) == (start, length)):
+        raise AssertionError()
     ins = list(decoder.disasm(read(start, size), start))
-    assert sum(i.size for i in ins) == size
+    if not (sum(i.size for i in ins) == size):
+        raise AssertionError()
     print(f"FDE {record:x} [{start:x},{start+size:x}) insns={len(ins)}")
     return ins
 
 
 def rip(i):
-    assert i.reg_name(i.operands[-1].mem.base) == "rip"
+    if not (i.reg_name(i.operands[-1].mem.base) == "rip"):
+        raise AssertionError()
     return i.address + i.size + i.disp
 
 
 def direct(i):
-    assert i.mnemonic == "call" and i.operands[0].type == cs.CS_OP_IMM
+    if not (i.mnemonic == "call" and i.operands[0].type == cs.CS_OP_IMM):
+        raise AssertionError()
     return i.operands[0].imm
 
 
@@ -63,24 +69,29 @@ body = read(insert, 1224)
 archive = packet.parent / "RE-002-i3929-zforks-byte-matches-wave6"
 record = json.loads((archive / "records.json").read_text())["records"][1]
 source = (archive / "bodies.bin").read_bytes()[record["offset"]:][:1224]
-assert sha(source) == record["source_body_sha256"] == "53f98dbb4d24b01e0798b986361fd30701dbee92e568b8fb5f0554dd0ba549dc"
-assert sha(body) == record["target_body_sha256"] == "03a1f390174efc0444428d0dad75f2229f1f58ccb7696c17265b087577d3ab92"
+if not (sha(source) == record["source_body_sha256"] == "53f98dbb4d24b01e0798b986361fd30701dbee92e568b8fb5f0554dd0ba549dc"):
+    raise AssertionError()
+if not (sha(body) == record["target_body_sha256"] == "03a1f390174efc0444428d0dad75f2229f1f58ccb7696c17265b087577d3ab92"):
+    raise AssertionError()
 diff = [i for i in range(len(body)) if source[i] != body[i]]
 mask = {r["offset"] + n for r in record["relocations"] for n in range(r["width"])}
-assert len(diff) == 59 and len(mask) == 72 and set(diff) <= mask
+if not (len(diff) == 59 and len(mask) == 72 and set(diff) <= mask):
+    raise AssertionError()
 print("wave6 source", sha(source), "target", sha(body))
 print("raw differences (decimal)", *diff)
 
 code = {i.address: i for i in fde(0x13c8600, insert, 1224)}
 for pc, dest in [(0x5bd51c2, 0x5bcf360), (0x5bd51f5, 0x5bd18f0),
                  (0x5bd560f, 0x5bd4ea0)]:
-    assert direct(code[pc]) == dest
+    if not (direct(code[pc]) == dest):
+        raise AssertionError()
     print(f"{pc:x} call {dest:x}")
 
 
 def check(i, expected):
     actual = i.mnemonic + " " + i.op_str
-    assert actual == expected, (hex(i.address), actual, expected)
+    if not (actual == expected):
+        raise AssertionError((hex(i.address), actual, expected))
     print(f"{i.address:x} {i.bytes.hex()} {actual}")
 
 
@@ -120,14 +131,17 @@ def arguments(prefix):
     if key.op_str == "esi, esi" and key.mnemonic == "xor":
         k = 0
     else:
-        assert key.mnemonic == "mov" and key.op_str.startswith("esi, ")
+        if not (key.mnemonic == "mov" and key.op_str.startswith("esi, ")):
+            raise AssertionError()
         k = key.operands[1].imm
     addr = next(i for i in reversed(prefix) if i.op_str.startswith("rdx, "))
     if addr.mnemonic == "lea":
-        assert addr.reg_name(addr.operands[1].mem.base) == "rsp"
+        if not (addr.reg_name(addr.operands[1].mem.base) == "rsp"):
+            raise AssertionError()
         offset = addr.disp
     else:
-        assert addr.mnemonic == "mov" and addr.op_str == "rdx, rsp"
+        if not (addr.mnemonic == "mov" and addr.op_str == "rdx, rsp"):
+            raise AssertionError()
         offset = 0
     words = {}
     for i in prefix:
@@ -137,12 +151,15 @@ def arguments(prefix):
             words[i.disp - offset] = i.operands[1].imm
     tag = words[0]
     if tag == 0:
-        assert words[48] == 0
-        assert [(i.mnemonic, i.op_str) for i in prefix[-6:-3]] == [
+        if not (words[48] == 0):
+            raise AssertionError()
+        if not ([(i.mnemonic, i.op_str) for i in prefix[-6:-3]] == [
             ("xorps", "xmm0, xmm0"), ("movups", "xmmword ptr [rsp + 0x10], xmm0"),
-            ("movups", "xmmword ptr [rsp + 0x20], xmm0")]
+            ("movups", "xmmword ptr [rsp + 0x20], xmm0")]):
+            raise AssertionError()
     else:
-        assert tag in (2, 4) and words[8] == 0
+        if not (tag in (2, 4) and words[8] == 0):
+            raise AssertionError()
     return k, tag
 
 
@@ -163,12 +180,14 @@ def inserts(ins):
 outer = fde(0x129aa94, 0x4345010, 1123)
 sites = {i.address: i for i in outer}
 for pc, dest in [(0x4345366, 0x5bcc8d0), (0x43453d0, 0x5bccf90)]:
-    assert sites[pc].mnemonic == "call" and relative[rip(sites[pc])] == dest
+    if not (sites[pc].mnemonic == "call" and relative[rip(sites[pc])] == dest):
+        raise AssertionError()
     print(f"{pc:x} via {rip(sites[pc]):x} -> {dest:x}")
 
 builder = {i.address: i for i in fde(0x13c78e0, 0x5bccf90, 2645)}
 handoff = builder[0x5bcd167]
-assert handoff.mnemonic == "call" and relative[rip(handoff)] == 0x5bcd9f0
+if not (handoff.mnemonic == "call" and relative[rip(handoff)] == 0x5bcd9f0):
+    raise AssertionError()
 print(f"{handoff.address:x} via {rip(handoff):x} -> 5bcd9f0")
 header = {i.address: i for i in fde(0x13c7938, 0x5bcd9f0, 2769)}
 for pc, instruction in [
@@ -190,15 +209,19 @@ for record, start, size in [
     pair = fde(record, start, size)
     if previous:
         edge = next(i for i in pair if i.address == start + 71)
-        assert edge.mnemonic == "call" and relative[rip(edge)] == previous
+        if not (edge.mnemonic == "call" and relative[rip(edge)] == previous):
+            raise AssertionError()
         print(f"{edge.address:x} via {rip(edge):x} -> {previous:x}")
     previous = start
     calls = inserts(pair)
-    assert len(calls) == 2
+    if not (len(calls) == 2):
+        raise AssertionError()
     rows.extend(calls)
 rows += inserts([i for i in outer if 0x4345366 <= i.address <= 0x43453a2])
-assert [t for k, t in rows] == [2] * 14 + [0, 4, 4]
-assert sorted(k for k, t in rows) == list(range(17))
+if not ([t for k, t in rows] == [2] * 14 + [0, 4, 4]):
+    raise AssertionError()
+if not (sorted(k for k, t in rows) == list(range(17))):
+    raise AssertionError()
 
 # Each actual condition is >= the preceding one, so the checked strict
 # exits never fire. No duplicate key occurs in the captured call sites.
@@ -217,7 +240,8 @@ def build(directory, variant):
         src = Path("src/reth-ethereum-forks/src") / path
         data = run("git", "show", f"{base}:{src}") if variant == "before" else src.read_text()
         if variant == "mutant" and path != "lib.rs":
-            assert data.count("*existing > condition") == 1
+            if not (data.count("*existing > condition") == 1):
+                raise AssertionError()
             data = data.replace("*existing > condition", "*existing >= condition")
         (root / path).parent.mkdir(exist_ok=True)
         (root / path).write_text(data)
@@ -236,7 +260,8 @@ def build(directory, variant):
 
 def compare(exe, inputs, wanted):
     actual = run(exe, *(f"{k}/{t}" for k, t in inputs)).split()
-    assert len(actual) == len(wanted)
+    if not (len(actual) == len(wanted)):
+        raise AssertionError()
     errors = sum(a != b for a, b in zip(actual, wanted))
     print(exe.parent.name, "mismatches", errors, *actual)
     return errors
@@ -245,13 +270,17 @@ def compare(exe, inputs, wanted):
 print(run("rustc", "+1.95.0", "--version"))
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     directory = Path(tmp)
-    assert compare(build(directory, "before"), rows, expected) == 15
+    if not (compare(build(directory, "before"), rows, expected) == 15):
+        raise AssertionError()
     current = build(directory, "current")
-    assert compare(current, rows, expected) == 0
-    assert compare(build(directory, "mutant"), rows, expected) == 16
+    if not (compare(current, rows, expected) == 0):
+        raise AssertionError()
+    if not (compare(build(directory, "mutant"), rows, expected) == 16):
+        raise AssertionError()
     # Corrupt the last decoded block key to repeat Frontier instead of
     # GrayGlacier. Retain removes the old Frontier before reinsertion.
     damaged = rows.copy()
     damaged[13] = rows[0]
-    assert compare(current, damaged, expected[1:13] + expected[:1] + expected[14:]) == 0
+    if not (compare(current, damaged, expected[1:13] + expected[:1] + expected[14:]) == 0):
+        raise AssertionError()
     print("duplicate-key control: 16 rows, Frontier moved to end of block group")
