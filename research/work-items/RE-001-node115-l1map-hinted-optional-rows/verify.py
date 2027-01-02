@@ -60,6 +60,8 @@ def fde_parts(sec, at):
     c = at + 4 - cie
     aug = sec[c + 9:sec.index(0, c + 9)].decode()
     ln, i = uleb(sec, at + 16)
+    if i + ln > at + 4 + n:
+        raise ValueError('FDE augmentation runs past the record')
     return sec[i + ln:at + 4 + n].rstrip(b'\0'), i, ln, aug
 
 
