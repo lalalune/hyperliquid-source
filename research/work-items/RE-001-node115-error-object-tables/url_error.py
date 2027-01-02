@@ -3,6 +3,13 @@ from replay import (ELFFile, HERE, SHA, delta, ends, frames, img, io, json, hash
                     Path, read, struct, subprocess, sys, tempfile, unwind, eh_frame_records)
 import os
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 PROBE=Path('research/work-items/RE-002-node115-url-source-link/probe')
 DISPLAY=0x5d0a2e0
 SITES=[(0x63f9948,0x14cace0,0x464cb0,0x14cb624),
@@ -72,7 +79,7 @@ def run():
     assert pos==0 and load['r_info_type']==2 and load['r_addend']==-4
     slots={r['r_offset']:r for r in rels(e,table)}
     assert list(slots)==list(range(24,88,8))
-    assert all(r['r_info_type']==1 and r['r_addend']==0 for r in slots.values())
+    assert _strict_all(r['r_info_type']==1 and r['r_addend']==0 for r in slots.values())
     debug,pos=section(e,slots[24])
     assert not pos and 'Debug' in debug.name
     secondary,pos=section(e,slots[40])
