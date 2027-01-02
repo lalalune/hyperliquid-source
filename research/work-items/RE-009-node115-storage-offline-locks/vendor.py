@@ -189,7 +189,7 @@ def patched_elsewhere(label):
 def verify(archives=None):
     table = rows()
     labels = [f"{r['name']}-{r['version']}" for r in table]
-    if {p.name for p in VENDOR.iterdir()} - OTHER != set(labels):
+    if {p.name for p in sorted(VENDOR.iterdir())} - OTHER != set(labels):
         raise ValueError('Vendored directory set differs from packages.tsv')
     for row, label in zip(table, labels):
         files = net.read_tree(VENDOR / label)
