@@ -11,6 +11,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ITEMS = Path('research/work-items')
 sys.path[:0] = ['tools', str(ITEMS/'RE-001-node115-fde-component-ownership')]
@@ -190,7 +197,7 @@ def run(root):
     assert sha((ITEMS/'RE-012-node115-json-line-writer/MANIFEST.sha256').read_bytes())=='619d0048ba46273c8c878c020f4435945310087374f4d823d26cfb972f48185b'
     ends=dict(load_fdes(img.data))
     rows={r['start']:r for r in eh_frame_records(img.data)[1] if r['start'] in KEYS}
-    assert all(img.relative[k]==v for k,v in SLOTS.items())
+    assert _strict_all(img.relative[k]==v for k,v in SLOTS.items())
     assert img.within(0x64ffe50,'.bss')
     elf=ELFFile(io.BytesIO(img.data))
     rel,=[r for r in elf.get_section_by_name('.rela.dyn').iter_relocations() if r['r_offset']==0x64df508]
