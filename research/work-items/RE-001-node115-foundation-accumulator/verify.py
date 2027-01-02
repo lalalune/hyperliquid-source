@@ -78,6 +78,7 @@ def context(im):
 
 
 def data(im, dest, obj, sec, ptr, parent, symbol):
+    require(0 <= ptr <= len(obj.data[sec]), "data ptr out of bounds")
     raw = obj.data[sec][ptr:]
     if dest in LITERALS:
         literal = LITERALS[dest]
