@@ -8,6 +8,13 @@ import sys
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 OUT = Path("work/re001-chan-drain")
 sys.path.insert(0, "research/work-items/RE-001-node115-foundation-counted-drops")
@@ -171,8 +178,8 @@ def main():
         upsert_windows([row], shard=SHARD, evidence=pins)
     else:
         assert overlaps == [row]
-        assert all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][key] == val for key, val in pins.items())
+        assert _strict_all(path.read_bytes() == data for path, data in files.items())
+        assert _strict_all(registry["evidence_sha256"][key] == val for key, val in pins.items())
     print("verified one rust-core window", len(body), "bytes")
 
 
