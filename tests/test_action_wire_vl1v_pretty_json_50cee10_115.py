@@ -34,7 +34,7 @@ class TestActionWireVl1vPrettyJson50cee10(unittest.TestCase):
     def test_exact_match_and_negative_controls(self) -> None:
         elf = TARGET_ELF.read_bytes()
         self.assertEqual(hashlib.sha256(elf).hexdigest(), TARGET_SHA256)
-        shard_doc = json.loads(SHARD.read_text())
+        shard_doc = json.loads(SHARD.read_text(encoding='utf-8'))
         self.assertEqual(shard_doc["schema_version"], 1)
         self.assertEqual(len(shard_doc["windows"]), 1)
         w = shard_doc["windows"][0]
@@ -42,7 +42,7 @@ class TestActionWireVl1vPrettyJson50cee10(unittest.TestCase):
         self.assertEqual(w["component"], "action-wire")
         self.assertEqual((w["start"], w["end"]), (START, END))
 
-        rec = json.loads((PACKET / "records.json").read_text())
+        rec = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         bodies = (PACKET / "bodies.bin").read_bytes()
         pkt_bin = str((PACKET / "bodies.bin").relative_to(ROOT))
         orig = w
