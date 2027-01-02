@@ -66,6 +66,8 @@ def place(start, code, rels):
     out = bytearray(code)
     for r in rels:
         p = r["offset"]
+        if p < 0 or p + 4 > len(out):
+            raise ValueError('field offset outside body')
         assert r["addend"] == -4 and r["kind"] == 9 and out[p:p+4] == bytes(4)
         struct.pack_into("<i", out, p, GOT[r["symbol"]] - (start + p + 4))
     return out
