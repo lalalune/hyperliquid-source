@@ -54,7 +54,7 @@ def plain(symbol):
 
 def source_file(path):
     """A vendored source file without the directory and version that differ between checkouts."""
-    return re.sub(r'^.*/(?:z_)?vendor/([a-z0-9_-]+?)(?:-\d+\.\d+\.\d+)?/src/', r'\1/src/', path)
+    return re.sub(r'^.*?/(?:z_)?vendor/([a-z0-9_-]+?)(?:-\d+\.\d+\.\d+)?/src/', r'\1/src/', path)
 
 
 class Target:
