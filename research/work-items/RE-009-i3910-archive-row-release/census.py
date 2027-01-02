@@ -31,7 +31,7 @@ CHILD = {
 
 
 def evidence(folder):
-    syms = [(p,k,n) for p in folder.glob("*.rcgu.o") for k,n in old.symbols(p).items()]
+    syms = [(p,k,n) for p in sorted(folder.glob("*.rcgu.o")) for k,n in old.symbols(p).items()]
     candidates = sorted((n,k,p) for p,k,n in syms if "drop_in_place$LT$evm_block_node_176cc20..rows..BlockAndReceipts$GT$17h" in k)
     require([n for n,_,_ in candidates] == [555,620], "two specializations")
     _, sym, obj = candidates[1]
@@ -102,7 +102,7 @@ def evidence(folder):
 
 def vectors(build):
     # Recover the two native Vec operations together in the independent archive crate.
-    paths = list((build/"release/deps").glob("block_join-*.node115_archive_block-*.rcgu.o.rcgu.o"))
+    paths = list(sorted((build/"release/deps").glob("block_join-*.node115_archive_block-*.rcgu.o.rcgu.o")))
     owner = one(p for p in paths if any("alloc..vec..Vec" in k and "4drop17h" in k and n == 431
                                         for k,n in old.symbols(p).items()))
     table = old.symbols(owner)
