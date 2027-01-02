@@ -9,6 +9,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, str(HERE.parent / "RE-001-node115-genesis-account-cleanup"))
 from rebuild import check, prior, sha, fde_extents, load, upsert_windows
@@ -109,7 +116,7 @@ def run(out):
         tag = (tag[0].lower()+tag[1:]).encode()
         tag_ops = [op(parent, site) for site in tag_sites]
         if codec == V:
-            assert all(i.mnemonic.startswith("mov") for i in tag_ops)
+            assert _strict_all(i.mnemonic.startswith("mov") for i in tag_ops)
             assert b"".join(bytes(i.bytes[-i.imm_size:]) for i in tag_ops) == tag
         else:
             addr = prior.target(tag_ops[0])
