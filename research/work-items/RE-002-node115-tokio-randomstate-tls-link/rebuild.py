@@ -77,7 +77,7 @@ def generate(base, directory, image):
         return prior["read_va"](image, t, frames[t]["end"]-t)
 
     def unit(key):
-        path, = directory.glob("parkprobe-*.tokio-*-cgu."+key+".*.o")
+        path, = sorted(directory.glob("parkprobe-*.tokio-*-cgu."+key+".*.o"))
         return path, prior["NAME"]["Object"](path.read_bytes())
 
     def method(obj, i):
@@ -94,7 +94,7 @@ def generate(base, directory, image):
     tls, slow = fs[0][3], fs[-1][3]
     require(fs == [(3, 22, -4, tls), (43, 22, -4, tls), (51, 4, -4, slow)] and
             "11RandomState3new4KEYS" in tls and "16get_or_init_slow" in slow, "typed fields")
-    std_path, = directory.glob("parkprobe-*.std-*.rcgu.o")
+    std_path, = sorted(directory.glob("parkprobe-*.std-*.rcgu.o"))
     std = prior["NAME"]["Object"](std_path.read_bytes())
     obj, = [s for s in std.syms if s[0] == tls and s[2]]
     require(obj[1] == 6 and obj[4] == 24 and std.secs[obj[2]]["name"].startswith(".tbss."),
