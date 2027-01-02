@@ -31,7 +31,7 @@ print(*cmd)
 def build():
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         subprocess.run([*cmd, '--out-dir', tmp, src], check=True)
-        (obj, row), = [(o, l.split()) for o in Path(tmp).glob('*.o')
+        (obj, row), = [(o, l.split()) for o in sorted(Path(tmp).glob('*.o'))
                        for l in lines('nm', '-S', o)
                        if ' T ' in l and 'DedupSortedIter' in l and '4next17' in l]
         sec = '.text.' + row[-1]
