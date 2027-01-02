@@ -447,24 +447,28 @@ def run_negative_controls(records: list[dict], bodies: bytes, target_data: bytes
     flipped = bytearray(src0)
     flipped[flip_off] ^= 0x01
     c1 = byte_progress.compare(bytes(flipped), tgt0, rels0)
-    assert not c1["relocation_qualified"] and c1["non_relocation_difference_offsets"] == [flip_off]
+    if not (not c1["relocation_qualified"] and c1["non_relocation_difference_offsets"] == [flip_off]):
+        raise AssertionError()
     controls.append({"name": "non_reloc_1byte_flip", "rejected": True, "diff_offset": flip_off})
 
     # Control 2: +1 byte target VA shift must fail relocation_qualified
     tgt_plus1 = read_target_slice(target_data, text_sec, rec0["start"] + 1, rec0["end"] + 1)
     c2 = byte_progress.compare(src0, tgt_plus1, rels0)
-    assert not c2["relocation_qualified"]
+    if not (not c2["relocation_qualified"]):
+        raise AssertionError()
     controls.append({"name": "target_va_shift_plus1", "rejected": True, "non_reloc_diffs": len(c2["non_relocation_difference_offsets"])})
 
     # Control 3: -1 byte target VA shift must fail relocation_qualified
     tgt_minus1 = read_target_slice(target_data, text_sec, rec0["start"] - 1, rec0["end"] - 1)
     c3 = byte_progress.compare(src0, tgt_minus1, rels0)
-    assert not c3["relocation_qualified"]
+    if not (not c3["relocation_qualified"]):
+        raise AssertionError()
     controls.append({"name": "target_va_shift_minus1", "rejected": True, "non_reloc_diffs": len(c3["non_relocation_difference_offsets"])})
 
     # Control 4: dropping a relocation entry on a function with relocations must fail relocation_qualified
     c4 = byte_progress.compare(src0, tgt0, rels0[:-1])
-    assert not c4["relocation_qualified"]
+    if not (not c4["relocation_qualified"]):
+        raise AssertionError()
     controls.append({"name": "dropped_relocation_entry", "rejected": True, "non_reloc_diffs": len(c4["non_relocation_difference_offsets"])})
 
     # Control 5: out-of-bounds relocation offset must raise ValueError
@@ -473,7 +477,8 @@ def run_negative_controls(records: list[dict], bodies: bytes, target_data: bytes
         byte_progress.compare(src0, tgt0, rels0 + [{"offset": len(src0) - 2, "width": 4, "kind": 4, "addend": -4}])
     except ValueError:
         raised_oob = True
-    assert raised_oob
+    if not (raised_oob):
+        raise AssertionError()
     controls.append({"name": "out_of_bounds_relocation", "rejected": True})
 
     # Control 6: cross-window body swap (record 0 source vs record 1 target) must fail
@@ -481,7 +486,8 @@ def run_negative_controls(records: list[dict], bodies: bytes, target_data: bytes
     src1 = bodies[rec1["source_offset"] : rec1["source_offset"] + rec1["size"]]
     tgt1 = read_target_slice(target_data, text_sec, rec1["start"], rec1["end"])
     c6 = byte_progress.compare(src1, tgt1, rec1["relocations"][:-1])
-    assert not c6["relocation_qualified"]
+    if not (not c6["relocation_qualified"]):
+        raise AssertionError()
     controls.append({"name": "admission_dropped_reloc", "rejected": True, "non_reloc_diffs": len(c6["non_relocation_difference_offsets"])})
 
     return controls
@@ -618,9 +624,11 @@ def self_test(rebuild: bool, cargo_target_dir: Path) -> None:
 
     bodies = (PACKET_DIR / "bodies.bin").read_bytes()
     doc = json.loads((PACKET_DIR / "records.json").read_text(encoding="utf-8"))
-    assert doc["target"]["sha256"] == TARGET_SHA256
+    if not (doc["target"]["sha256"] == TARGET_SHA256):
+        raise AssertionError()
     records = doc["records"]
-    assert len(records) == len(TARGETS)
+    if not (len(records) == len(TARGETS)):
+        raise AssertionError()
 
     # Verify non-overlapping internal intervals and exact byte_progress comparison
     intervals = []
@@ -629,18 +637,23 @@ def self_test(rebuild: bool, cargo_target_dir: Path) -> None:
         intervals.append((r["start"], r["end"]))
         src = bodies[r["source_offset"] : r["source_offset"] + r["size"]]
         tgt = read_target_slice(target_data, text_sec, r["start"], r["end"])
-        assert sha256_bytes(src) == r["source_body_sha256"]
-        assert sha256_bytes(tgt) == r["target_body_sha256"]
+        if not (sha256_bytes(src) == r["source_body_sha256"]):
+            raise AssertionError()
+        if not (sha256_bytes(tgt) == r["target_body_sha256"]):
+            raise AssertionError()
         cmp = byte_progress.compare(src, tgt, r["relocations"])
-        assert cmp["relocation_qualified"], f"{r['name']} not relocation_qualified"
-        assert cmp == r["comparison"], f"{r['name']} stored comparison drifted"
+        if not (cmp["relocation_qualified"]):
+            raise AssertionError(f"{r['name']} not relocation_qualified")
+        if not (cmp == r["comparison"]):
+            raise AssertionError(f"{r['name']} stored comparison drifted")
         total_bytes += cmp["bytes"]
         total_raw += cmp["raw_equal_bytes"]
         total_rel += cmp["relocation_bytes"]
 
     intervals.sort()
     for (_, pe), (ns, _) in zip(intervals, intervals[1:]):
-        assert pe <= ns, "Internal interval overlap"
+        if not (pe <= ns):
+            raise AssertionError("Internal interval overlap")
 
     controls = run_negative_controls(records, bodies, target_data, text_sec)
 
@@ -649,7 +662,8 @@ def self_test(rebuild: bool, cargo_target_dir: Path) -> None:
         for r in records:
             src = bodies[r["source_offset"] : r["source_offset"] + r["size"]]
             rebuilt = built[r["name"]]["body"]
-            assert rebuilt == src, f"Rebuilt bytes differ from committed bodies.bin for {r['name']}"
+            if not (rebuilt == src):
+                raise AssertionError(f"Rebuilt bytes differ from committed bodies.bin for {r['name']}")
 
     print(
         f"PASS: {len(records)}/{len(TARGETS)} staking Wave 1 FDEs verified "
