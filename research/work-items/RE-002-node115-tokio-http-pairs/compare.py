@@ -121,7 +121,7 @@ def build(args):
                             "-Clink-arg=-Wl,-Map=hl_hf_probe.map"], cwd=src, env=env, check=True)
             snapshot(args.target_dir, key)
             # Only unused temporary bitcode created here, never the measured ELF inputs.
-            for bc in (args.target_dir/"release/deps").glob("hl_hf_probe-*.bc"):
+            for bc in sorted((args.target_dir/"release/deps").glob("hl_hf_probe-*.bc")):
                 bc.unlink()
 
 
@@ -133,7 +133,7 @@ ROLES = ("header","raw_table","allocator","payload","extensions","panic")
 
 
 def allocator(root):
-    obj, = (root/"release/build").glob("tikv-jemalloc-sys-*/out/build/src/jemalloc.pic.o")
+    obj, = sorted((root/"release/build").glob("tikv-jemalloc-sys-*/out/build/src/jemalloc.pic.o"))
     name = ".text._rjem_sdallocx"
     with obj.open("rb") as stream:
         elf = ELFFile(stream)
