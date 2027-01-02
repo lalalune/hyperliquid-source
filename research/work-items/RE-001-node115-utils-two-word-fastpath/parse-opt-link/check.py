@@ -2,6 +2,13 @@
 import runpy
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     raise RuntimeError("assertions required")
 packet = Path(__file__).resolve().parent
@@ -59,7 +66,7 @@ def data_check(n, q):
     if len(src) == 248:
         assert src == got
         pointers = [(p,rel[q+p]) for p,k,add,s in obj.rels(t)]
-        assert all(k == 1 and add == 0 for p,k,add,s in obj.rels(t))
+        assert _strict_all(k == 1 and add == 0 for p,k,add,s in obj.rels(t))
         print("vtable",hex(q),sha(src),[(p,hex(a)) for p,a in pointers])
     else:
         assert len(src) == 24 and src[16:] == got[16:]
