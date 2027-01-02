@@ -123,7 +123,7 @@ def capacity_checks(decoder, a, data):
     for i,(pc,_,op,arg) in enumerate(ops):
         if op != 'movabs' or not arg.endswith(hex(limit)):
             continue
-        require(ops[i-1][2]=='imul' and ops[i-1][3].endswith(', 0x38') and
+        require(i>0 and i+2<len(ops) and ops[i-1][2]=='imul' and ops[i-1][3].endswith(', 0x38') and
                 ops[i+1][2]=='cmp' and ops[i+2][2]=='jbe','stack capacity')
         length = ops[i-1][3].split(', ')[1]
         require(ops[i+1][3] == f"{length}, {arg.split(',')[0]}", 'checked stack length')
