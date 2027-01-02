@@ -59,7 +59,7 @@ def run(out):
         assert not row["same_neighbour_attribution_inference"] and int(row["end_va"], 16) == 0x5be3eb3
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     objs = [ELFFile(io.BytesIO(path.read_bytes())) for crate in ("revm_context_interface", "core")
-            for path in (out / "obj").glob("price."+crate+"-*.rcgu.o")]
+            for path in sorted((out / "obj").glob("price."+crate+"-*.rcgu.o"))]
     definitions = {s.name: (o, s) for o in objs for s in o.get_section_by_name(".symtab").iter_symbols()
                    if s.name and s["st_size"] and isinstance(s["st_shndx"], int)}
     matched = {}
