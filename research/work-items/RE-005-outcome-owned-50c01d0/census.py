@@ -69,7 +69,7 @@ def writers(fs):
 
 def definition(folder, name):
     values = []
-    for obj in folder.glob('pairs.*.o'):
+    for obj in sorted(folder.glob('pairs.*.o')):
         with obj.open('rb') as stream:
             elf = ELFFile(stream)
             for sym in elf.get_section_by_name('.symtab').get_symbol_by_name(name) or []:
