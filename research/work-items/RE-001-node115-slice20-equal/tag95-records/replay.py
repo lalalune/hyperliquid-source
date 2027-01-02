@@ -207,7 +207,7 @@ def verify(tmp):
     print(json.dumps(dict(label='compare',component='l1-shared',dependency=None,
           va=hex(start),node=digest,target_length=len(target),target_sha256=sha(target),
           source_length=len(source),source_sha256=sha(source),offset=0,
-          raw_equal=source==target,mode='extent-mismatch')))
+          raw_equal=source==target,mode='extent-mismatch'), sort_keys=True))
     print('compiler hex',source.hex())
     seen,rows,expected = set(),bytearray(),[]
     for a,b,image in fixtures():
