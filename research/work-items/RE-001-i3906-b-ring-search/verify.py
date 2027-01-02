@@ -47,7 +47,7 @@ def text_at(data, start, size):
         data = bytes(data)
     text, = (s for s in sections(data) if s["name"] == ".text")
     delta = start - text["address"]
-    require(0 <= delta and delta + size <= text["size"], "outside .text")
+    require(0 <= size and 0 <= delta and delta + size <= text["size"], "outside .text")
     offset = text["offset"] + delta
     return data[offset:offset + size]
 
