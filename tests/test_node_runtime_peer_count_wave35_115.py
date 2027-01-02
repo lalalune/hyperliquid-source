@@ -15,12 +15,12 @@ SPEC.loader.exec_module(COMPARE)
 class NodeRuntimePeerCountWave35(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.models = json.loads((PACKET / "model.json").read_text())["models"]
-        cls.stored = json.loads((PACKET / "result.json").read_text())["results"]
+        cls.models = json.loads((PACKET / "model.json").read_text(encoding='utf-8'))["models"]
+        cls.stored = json.loads((PACKET / "result.json").read_text(encoding='utf-8'))["results"]
         cls.fresh = [COMPARE.compare(m, c) for m, c in zip(cls.models, COMPARE.CASES["cases"])]
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             expected, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
 
@@ -28,7 +28,7 @@ class NodeRuntimePeerCountWave35(unittest.TestCase):
         self.assertEqual(self.fresh, self.stored)
         body, rec = COMPARE.records(self.models, self.fresh)
         self.assertEqual((PACKET / "bodies.bin").read_bytes(), body)
-        self.assertEqual(json.loads((PACKET / "records.json").read_text()), rec)
+        self.assertEqual(json.loads((PACKET / "records.json").read_text(encoding='utf-8')), rec)
 
     def test_numbers(self):
         r = self.stored[0]
@@ -40,8 +40,8 @@ class NodeRuntimePeerCountWave35(unittest.TestCase):
 
     def test_withdrawn_for_the_matched_body(self):
         shards = ROOT / "research/byte-windows"
-        self.assertEqual(json.loads((shards / "node-runtime-peer-count-wave35.json").read_text())["windows"], [])
-        (w,) = json.loads((shards / "fp-node-runtime-3927-dec24-wave27.json").read_text())["windows"]
+        self.assertEqual(json.loads((shards / "node-runtime-peer-count-wave35.json").read_text(encoding='utf-8'))["windows"], [])
+        (w,) = json.loads((shards / "fp-node-runtime-3927-dec24-wave27.json").read_text(encoding='utf-8'))["windows"]
         self.assertEqual((w["start"], w["end"], w["component"]), (0x4fabf60, 0x4fac30f, "node-runtime"))
 
     def test_changed_model_rejected(self):
