@@ -41,7 +41,10 @@ def objects(path):
 def dynamic(image):
     elf = ELFFile(io.BytesIO(image.data))
     dyn = elf.get_section_by_name(".rela.dyn")
-    refs = {a: (kind, add) for a, kind, add in struct.iter_unpack("<QQq", dyn.data())}
+    refs = {}
+    for a, kind, add in struct.iter_unpack("<QQq", dyn.data()):
+        check(a not in refs, "duplicate dynamic relocation")
+        refs[a] = (kind, add)
     for slot, dest in P["SLOTS"].values():
         check(refs[slot] == (8, dest), "GOT")
     k, add = refs[0x64df508]
