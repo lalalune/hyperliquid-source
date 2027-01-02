@@ -28,7 +28,8 @@ def compare(t, dirs):
     objects, negative = load(dirs, 'vector.vector.*.rcgu.o')
     code = t.read(A, t.fde[A]-A)
     frame, = [r for r in eh_frame_records(t.raw)[1] if r['start'] == A]
-    assert len(code) == 1236
+    if not (len(code) == 1236):
+        raise AssertionError()
     call(t, 0x3c7fe70, 0xf1, PARENT)
     call(t, 0x3c7fe70, 0x232, 0x373bfb0)
     call(t, PARENT, 0xaf, A)
@@ -36,7 +37,8 @@ def compare(t, dirs):
     call(t, 0x373bfb0, 0xf7, 0x3f4a300)
     call(t, 0x3f4a300, 0x97, VALUE)
     call(t, 0x373bfb0, 0x1e2, 0x3cbe8d0)
-    assert rebuild.Target().plt_import(RESUME) == '_Unwind_Resume'
+    if not (rebuild.Target().plt_import(RESUME) == '_Unwind_Resume'):
+        raise AssertionError()
     seeds = []
     for key in ('4H160', '10CValidator', '4User', '7Address'):
         # The nested voter is also Address, so select the first tuple field.
@@ -44,22 +46,31 @@ def compare(t, dirs):
         obj, fn = pick(objects, tag, 'next_element_seed')
         name, body, fields, _, _ = fn
         _, short = pick(negative, tag, 'next_element_seed')
-        assert len(short[1]) == (1173 if key == '4H160' else 1199)
+        if not (len(short[1]) == (1173 if key == '4H160' else 1199)):
+            raise AssertionError()
         print(key, 'control', len(short[1]), digest(short[1]), 'probe', len(body), digest(body))
         if key == '4H160':
-            assert len(body) == 1210
+            if not (len(body) == 1210):
+                raise AssertionError()
             continue
         seeds.append(body)
-        assert census.byte_progress.compare(body, code, census.rows_for(fn))['relocation_qualified']
-        assert bindings(A, code, fields) == DESTS
-        assert not census.operand_check(t, obj, fn, A)[1]
+        if not (census.byte_progress.compare(body, code, census.rows_for(fn))['relocation_qualified']):
+            raise AssertionError()
+        if not (bindings(A, code, fields) == DESTS):
+            raise AssertionError()
+        if not (not census.operand_check(t, obj, fn, A)[1]):
+            raise AssertionError()
         table = unwind(t, frame, obj, fn)
         data(t, objects, obj, fields[9][2], VT, VT)
-    assert len(set(seeds)) == 1
-    assert t.fde[PARENT] - PARENT == 553
+    if not (len(set(seeds)) == 1):
+        raise AssertionError()
+    if not (t.fde[PARENT] - PARENT == 553):
+        raise AssertionError()
     caller_obj, caller = pick(objects, '8family_b7Address', '4Rows', 'visit_seq')
-    assert len(caller[1]) == 552
-    assert reference(caller_obj, caller[2][0][2]) == name
+    if not (len(caller[1]) == 552):
+        raise AssertionError()
+    if not (reference(caller_obj, caller[2][0][2]) == name):
+        raise AssertionError()
     print('caller miss', len(caller[1]), digest(caller[1]))
     rels = census.rows_for(fn)
     for rel in rels:
@@ -69,41 +80,55 @@ def compare(t, dirs):
     for (off, kind, sym, add), dest in zip(fields, DESTS, strict=True):
         label = reference(obj, sym)
         names.append(label)
-        assert add == -4 and body[off:off+4] == bytes(4)
+        if not (add == -4 and body[off:off+4] == bytes(4)):
+            raise AssertionError()
         if kind == 9:
             va, role = GOT[dest]
-            assert t.rel[dest] == va in t.fde and role in label
+            if not (t.rel[dest] == va in t.fde and role in label):
+                raise AssertionError()
         elif kind == 2:
             data(t, objects, obj, sym, dest, VT)
         else:
-            assert kind == 4
+            if not (kind == 4):
+                raise AssertionError()
             if dest == RESUME:
-                assert label == '_Unwind_Resume'
+                if not (label == '_Unwind_Resume'):
+                    raise AssertionError()
             elif dest == VALUE:
                 reader, = [f for o in objects for f in o.funcs if f[0] == label]
-                assert len(reader[1]) == 3265 and t.fde[dest]-dest == 3114
+                if not (len(reader[1]) == 3265 and t.fde[dest]-dest == 3114):
+                    raise AssertionError()
                 print('value miss', len(reader[1]), digest(reader[1]))
             else:
                 match = helper(t, objects, obj, sym, dest)
                 if dest == 0x3f36080:
                     drop_owner, drop, targets = match
-                    assert targets == [FREE, 0x3931db0, 0x458e100, 0x3f38b20, FREE, FREE, RESUME]
+                    if not (targets == [FREE, 0x3931db0, 0x458e100, 0x3f38b20, FREE, FREE, RESUME]):
+                        raise AssertionError()
                     for i, index in enumerate((8, 11, 13), 1):
-                        assert reference(drop_owner, drop[2][i][2]) == names[index]
+                        if not (reference(drop_owner, drop[2][i][2]) == names[index]):
+                            raise AssertionError()
         bad = bytearray(code)
         bad[off] ^= 1
-        assert census.byte_progress.compare(body, bad, rels)['relocation_qualified']
-        assert bindings(A, bad, fields) != DESTS
+        if not (census.byte_progress.compare(body, bad, rels)['relocation_qualified']):
+            raise AssertionError()
+        if not (bindings(A, bad, fields) != DESTS):
+            raise AssertionError()
     owner, value = pick(objects, 'next_value_seed')
     value_ref, = [s for x, k, s, d in value[2] if (x, k, d) == (0x98, 4, -4)]
-    assert reference(owner, value_ref) == names[6]
-    assert 'UniqueKeyState' in names[6] and 'HexBytes' in names[3]
-    assert t.fde[0x3f4a300] - 0x3f4a300 == len(value[1]) == 189
+    if not (reference(owner, value_ref) == names[6]):
+        raise AssertionError()
+    if not ('UniqueKeyState' in names[6] and 'HexBytes' in names[3]):
+        raise AssertionError()
+    if not (t.fde[0x3f4a300] - 0x3f4a300 == len(value[1]) == 189):
+        raise AssertionError()
     shared = census.byte_progress.compare(value[1], t.read(0x3f4a300, 189), census.rows_for(value))
-    assert shared['relocation_qualified']
+    if not (shared['relocation_qualified']):
+        raise AssertionError()
     print('map helper qualified', shared['raw_equal_bytes'])
     for bad in (t.read(A+1, len(body)), bytes([code[0]^1])+code[1:]):
-        assert not census.byte_progress.compare(body, bad, rels)['relocation_qualified']
+        if not (not census.byte_progress.compare(body, bad, rels)['relocation_qualified']):
+            raise AssertionError()
     print(hex(A), stats['raw_equal_bytes'], stats['equal_non_relocation_bytes'], len(fields))
     row = dict(**frame, component='foundation', dependency='vendored-crates',
                symbol=census.demangle([name])[0], mangled=name, offset=0,
@@ -118,7 +143,8 @@ if __name__ == '__main__':
     parser.add_argument('dirs', nargs=3, type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__ and len({p.resolve() for p in args.dirs}) == 3
+    if not (__debug__ and len({p.resolve() for p in args.dirs}) == 3):
+        raise AssertionError()
     t = census.Target()
     print('node115', digest(t.raw))
     body, row = compare(t, args.dirs)
@@ -127,7 +153,8 @@ if __name__ == '__main__':
     for name, blob in [('bodies.bin', body), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(blob)
-        assert (HERE / name).read_bytes() == blob
+        if not ((HERE / name).read_bytes() == blob):
+            raise AssertionError()
         print(name, digest(blob))
     census.HERE = HERE
     census.verify()
