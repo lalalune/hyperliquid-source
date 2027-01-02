@@ -21,7 +21,7 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 ELF = ROOT / "artifacts/node/115/hl-node"
 SHARD = "research/byte-windows/rust-core-p04-drops.json"
 PREFIX = "node115-p04-drop-"
-BINS = sorted(p.stem for p in (HERE / "harness/src/bin").glob("*.rs"))
+BINS = sorted(p.stem for p in sorted((HERE / "harness/src/bin").glob("*.rs")))
 MIN_BYTES = 40
 PROFILES = ["release", "cgu1", "cgu4", "cgu64"]  # 16, 1, 4 and 64 codegen units
 SKIP = ("tikv", ".std-", "compiler_builtins", "addr2line", "gimli", "miniz", ".object-")
@@ -38,7 +38,7 @@ def build():
     env = dict(os.environ, CARGO_TARGET_DIR=str(tgt), RUSTFLAGS="-C save-temps " + remap)
     out = []
     for prof in PROFILES:
-        for old in (tgt / prof / "deps").glob("*.rcgu.o"): old.unlink()
+        for old in sorted((tgt / prof / "deps").glob("*.rcgu.o")): old.unlink()
         for b in BINS: (HERE / "harness/src/bin" / (b + ".rs")).touch()
         subprocess.run(["cargo", "+1.95.0", "build", "--profile", prof, "--locked"], cwd=HERE / "harness", env=env, check=True)
         out += [p for b in BINS for p in sorted((tgt / prof / "deps").glob(b + "-*.rcgu.o")) if not any(x in p.name for x in SKIP)]
