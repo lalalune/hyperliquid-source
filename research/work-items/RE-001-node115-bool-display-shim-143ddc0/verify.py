@@ -441,7 +441,8 @@ def check_negative_controls(data, secs):
     #     actually reads the immediate and that flipping it flips the arm.
     mutated = bytearray(data)
     cmp_imm_off = (0x143DDC5) - p_va + p_off  # imm8 of cmpb $0x0,(%rdi)
-    assert mutated[cmp_imm_off] == 0x00
+    if not (mutated[cmp_imm_off] == 0x00):
+        raise AssertionError()
     mutated[cmp_imm_off] = 0x01
     arm = emulate_arm(bytes(mutated), secs, 0x00)
     if arm["str_bytes"] != b"true":
@@ -452,7 +453,8 @@ def check_negative_controls(data, secs):
     #     check must now fail (so the b'true' assertion is load-bearing).
     mutated = bytearray(data)
     true_off, _ = va_to_off(secs, 0x459FD8)
-    assert data[true_off] == ord("t")
+    if not (data[true_off] == ord("t")):
+        raise AssertionError()
     mutated[true_off] = ord("X")
     corrupted = emulate_arm(bytes(mutated), secs, 0x01)["str_bytes"]
     if corrupted == b"true":
@@ -465,7 +467,8 @@ def check_negative_controls(data, secs):
     #     fail. This proves the length is read, not assumed.
     mutated = bytearray(data)
     len_off = (0x143DDE5) - p_va + p_off  # imm32 of mov $0x5,%edx (false arm)
-    assert struct.unpack_from("<I", data, len_off)[0] == 5
+    if not (struct.unpack_from("<I", data, len_off)[0] == 5):
+        raise AssertionError()
     struct.pack_into("<I", mutated, len_off, 9)
     bad = emulate_arm(bytes(mutated), secs, 0x00)
     if bad["length"] != 9:
