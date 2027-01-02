@@ -40,6 +40,8 @@ REQ = ROOT / "research/work-items/RE-002-node115-deps-wave-requests"
 
 def load(name):
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+    if spec is None or spec.loader is None or not (HERE / f"{name}.py").is_file():
+        raise ValueError(f"cannot load {name}.py from {HERE}")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
