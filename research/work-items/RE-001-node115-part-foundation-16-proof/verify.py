@@ -29,7 +29,7 @@ def destination(i):
     op = i.operands[0]
     if op.type == X86_OP_IMM:
         return op.imm
-    need(op.mem.base == X86_REG_RIP, "expected RIP")
+    need(op.type == X86_OP_MEM and op.mem.base == X86_REG_RIP, "expected RIP")
     return i.address + i.size + op.mem.disp
 
 
