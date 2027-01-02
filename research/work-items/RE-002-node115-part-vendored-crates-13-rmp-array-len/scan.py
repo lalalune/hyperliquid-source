@@ -1,7 +1,7 @@
 import runpy,sys,glob,subprocess,re
 h=runpy.run_path('research/work-items/RE-002-i3929-serde-content-visitor-census/census.py')
 d=open('artifacts/node/115/hl-node','rb').read()
-objs=[p for p in glob.glob(sys.argv[1]+'/*.rcgu.o') if open(p,'rb').read(4)==b'\x7fELF']
+objs=[p for p in sorted(glob.glob(sys.argv[1]+'/*.rcgu.o')) if open(p,'rb').read(4)==b'\x7fELF']
 todo=[]
 for l in open(sys.argv[2]):
     f=l.split()
