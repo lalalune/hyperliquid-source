@@ -115,17 +115,21 @@ def run_case(acc, secret_window, start, acc_off=0x0000,
 
     want = merge_accs(tuple(acc), bytes(secret_window), start)
     got = uc.reg_read(UC_X86_REG_RAX)
-    assert got == want, (label, hex(got), hex(want))
-    assert bytes(uc.mem_read(DATA, DATA_SIZE)) == bytes(region), \
-        (label, "data region written")
+    if not (got == want):
+        raise AssertionError((label, hex(got), hex(want)))
+    if not (bytes(uc.mem_read(DATA, DATA_SIZE)) == bytes(region)):
+        raise AssertionError((label, "data region written"))
     after_stack = bytes(uc.mem_read(STACK, STACK_SIZE))
     want_stack = bytearray(stack)
     want_stack[STACK_SIZE - 0x18:STACK_SIZE - 0x10] = \
         struct.pack("<Q", R12_FILL)
-    assert after_stack == bytes(want_stack), (label, "stack disturbed")
-    assert uc.reg_read(UC_X86_REG_RSP) == top + 8, (label, "rsp")
+    if not (after_stack == bytes(want_stack)):
+        raise AssertionError((label, "stack disturbed"))
+    if not (uc.reg_read(UC_X86_REG_RSP) == top + 8):
+        raise AssertionError((label, "rsp"))
     for reg in CALLEE_SAVED:
-        assert uc.reg_read(reg) == fills[reg], (label, "callee-saved")
+        if not (uc.reg_read(reg) == fills[reg]):
+            raise AssertionError((label, "callee-saved"))
     return 1
 
 
