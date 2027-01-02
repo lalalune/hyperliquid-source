@@ -160,7 +160,7 @@ with tempfile.TemporaryDirectory(dir="work") as directory:
             "-Coverflow-checks=yes", "--crate-type=rlib", "--emit=obj", probe]
     print(*args)
     run(*args, "--out-dir", directory)
-    obj, = Path(directory).glob("*.o")
+    obj, = sorted(Path(directory).glob("*.o"))
     symbols = run("readelf", "-Ws", obj)
     assert "10insert_mut17h" not in symbols
     print("no distinct insert_mut", unique([s for s in symbols.splitlines() if " FUNC " in s], "6insert17h"))
