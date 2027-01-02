@@ -54,7 +54,7 @@ def check_location(objects, name):
 
 
 def extract(folder):
-    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in folder.glob("channels.channels.*.rcgu.o")]
+    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(folder.glob("channels.channels.*.rcgu.o"))]
     found = {}
     for o in objects:
         frame = o.get_section_by_name(".eh_frame").data()
