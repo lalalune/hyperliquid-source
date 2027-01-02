@@ -10,6 +10,13 @@ import struct
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent.relative_to(Path.cwd())
 LIB = runpy.run_path(str(P.parent/'RE-001-node115-residual-collection-drops/check.py'))
 BP, digest = LIB['bp'], LIB['digest']
@@ -125,7 +132,7 @@ def check(first, repeat):
     rel = elf.get_section_by_name('.rela.dyn')
     relative = {r['r_offset']: r['r_addend'] for r in rel.iter_relocations() if r['r_info_type'] == 8}
     LIB['check_unwind_slots'](elf, data, relative)
-    assert all(relative[k] == v for k, v in SLOTS.items())
+    assert _strict_all(relative[k] == v for k, v in SLOTS.items())
     off, = elf.address_offsets(0x6473fb8, 24)
     assert struct.unpack_from('<QQII', data, off) == (0, 61, 1575, 21)
     path = data[0x443ca6:0x443ca6+61]
