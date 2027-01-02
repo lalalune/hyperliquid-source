@@ -10,7 +10,8 @@ import capstone as cs
 node = Path("artifacts/node/115/hl-node")
 elf = node.read_bytes()
 digest = sha256(elf).hexdigest()
-assert __debug__ and digest=="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (__debug__ and digest=="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 print("RE-012 #3921 #115 Linux x86-64",digest,"Python",sys.version.split()[0],"capstone",cs.__version__)
 print(check_output(["readelf","--version"],text=True).splitlines()[0])
 print(check_output(["rustc","+1.95.0","-Vv"],text=True))
@@ -26,11 +27,14 @@ for start,stop in [(base,end),(0x47721f0,0x4772528),(0x4770c30,0x4770c8e),(0x24a
         fde = int(row.split()[4],16)
 def ptr(i):
     return i+unpack_from("<i",elf,i)[0]
-assert ptr(fde+8)==base and unpack_from("<I",elf,fde+12)[0]==end-base
+if not (ptr(fde+8)==base and unpack_from("<I",elf,fde+12)[0]==end-base):
+    raise AssertionError()
 lsda = ptr(fde+17)
-assert elf[fde+16]==4 and lsda==0x224644
+if not (elf[fde+16]==4 and lsda==0x224644):
+    raise AssertionError()
 print("FDE",hex(fde),elf[fde:fde+88].hex(),"LSDA",hex(lsda),elf[lsda:lsda+100].hex())
-assert elf[lsda:lsda+5]==bytes.fromhex("ff9b5d0157")
+if not (elf[lsda:lsda+5]==bytes.fromhex("ff9b5d0157")):
+    raise AssertionError()
 data = iter(elf[lsda+5:lsda+92])
 def uleb():
     x=next(data)
@@ -40,7 +44,8 @@ dis = cs.Cs(cs.CS_ARCH_X86,cs.CS_MODE_64)
 dis.detail=True
 def decode(lo,hi):
     group = {i.address:i for i in dis.disasm(elf[lo-4096:hi-4096],lo)}
-    assert sum(i.size for i in group.values())==hi-lo
+    if not (sum(i.size for i in group.values())==hi-lo):
+        raise AssertionError()
     return group
 code = decode(base,end)
 factory = decode(0x47721f0,0x4772528)
@@ -48,7 +53,8 @@ access = decode(0x4770c30,0x4770c8e)
 def show(i):
     print(hex(i.address),i.bytes.hex(),(i.mnemonic+" "+i.op_str).rstrip())
 def rip(i):
-    assert i.reg_name(i.operands[-1].mem.base)=="rip"
+    if not (i.reg_name(i.operands[-1].mem.base)=="rip"):
+        raise AssertionError()
     return i.address+i.size+i.disp
 def dest(i):
     if i.operands[0].type==cs.CS_OP_IMM:
@@ -59,16 +65,21 @@ pads = {}
 for _ in range(15):
     lo,n,landing,action = uleb(),uleb(),uleb(),uleb()
     pad = base+landing if landing else 0
-    assert base+lo in code and (base+lo+n in code or base+lo+n==end)
-    assert not pad or pad in code
+    if not (base+lo in code and (base+lo+n in code or base+lo+n==end)):
+        raise AssertionError()
+    if not (not pad or pad in code):
+        raise AssertionError()
     print("range",hex(base+lo),hex(base+lo+n),hex(pad),action)
     for va,i in code.items():
         if i.mnemonic=="call" and lo<=va-base<lo+n:
-            assert va not in pads
+            if not (va not in pads):
+                raise AssertionError()
             pads[va]=pad
             show(i)
-assert not list(data)
-assert set(pads)=={va for va,i in code.items() if i.mnemonic=="call"}-{0x2505b62}
+if not (not list(data)):
+    raise AssertionError()
+if not (set(pads)=={va for va,i in code.items() if i.mnemonic=="call"}-{0x2505b62}):
+    raise AssertionError()
 for va,i in code.items():
     if va<0x2505737 or 0x250584d<=va<0x250585f or 0x25058fc<=va<0x2505922 or 0x250595c<=va<0x250597f or va>=0x2505a96:
         show(i)
@@ -77,9 +88,12 @@ for va,i in factory.items():
         show(i)
 for i in access.values():
     show(i)
-assert dest(code[0x250591c])==dest(code[0x2505979])==0x47721f0
-assert slots[rip(factory[0x4772241])]==0x4770c30
-assert code[0x2505917].op_str=="ecx, 1" and code[0x2505977].op_str=="ecx, ecx"
+if not (dest(code[0x250591c])==dest(code[0x2505979])==0x47721f0):
+    raise AssertionError()
+if not (slots[rip(factory[0x4772241])]==0x4770c30):
+    raise AssertionError()
+if not (code[0x2505917].op_str=="ecx, 1" and code[0x2505977].op_str=="ecx, ecx"):
+    raise AssertionError()
 template = rip(factory[0x4772250])
 fmt = elf[template:template+36]
 print("format",hex(template),fmt.hex())
@@ -97,13 +111,15 @@ def expand(fmt,args):
 labels=[]
 for site in (0x2aed824,0x2cb8e44):
     seq=decode(site,site+44)
-    assert dest(seq[site+39])==base
+    if not (dest(seq[site+39])==base):
+        raise AssertionError()
     va=rip(seq[site+12])
     size=seq[site+34].operands[1].imm
     labels.append(elf[va:va+size])
     print("label",hex(va),labels[-1])
 label,=set(labels)
-assert len(label)==28
+if not (len(label)==28):
+    raise AssertionError()
 expected=[]
 for mode,va in [(1,0x4770c37),(0,0x4770c3e)]:
     s=rip(access[va])
@@ -123,19 +139,22 @@ def trace(pc,length):
             path.append(drops[dest(i)])
             if path[-1]=="resume":
                 return " ".join(path)
-            assert pads[i.address]==0x2505b62
+            if not (pads[i.address]==0x2505b62):
+                raise AssertionError()
         elif i.mnemonic=="mov" and i.op_str=="bpl, 1":
             flag=True
         elif i.mnemonic=="xor" and i.op_str=="ebp, ebp":
             flag=False
         elif i.mnemonic=="test":
             zero={"rbx, rbx":length==0,"bpl, bpl":flag is False}[i.op_str]
-            assert flag is not None
+            if not (flag is not None):
+                raise AssertionError()
         elif i.mnemonic in ("jmp","je","jne"):
             if i.mnemonic=="jmp" or (i.mnemonic=="je")==zero:
                 pc=dest(i)
         else:
-            assert i.mnemonic in ("mov","lea","xor")
+            if not (i.mnemonic in ("mov","lea","xor")):
+                raise AssertionError()
     raise AssertionError("missing resume")
 for size in (len(label),0):
     for stage,site in [("copy1",0x2505643),("copy2",0x2505ac6),("context",0x25056ff),
@@ -148,28 +167,35 @@ print("target-derived",*expected,sep="\n")
 for binary in sys.argv[1:3]:
     actual=check_output([binary,label.decode()],text=True).splitlines()
     print(binary,*actual,sep="\n")
-    assert actual==expected
+    if not (actual==expected):
+        raise AssertionError()
     for idx in range(len(actual)):
         bad=actual.copy()
         bad[idx]=bad[idx].replace("cache ","") if idx>=2 else actual[1-idx]
-        assert bad!=expected
-    assert trace(pads[0x250591c],28)!=trace(pads[0x2505979],28)
+        if not (bad!=expected):
+            raise AssertionError()
+    if not (trace(pads[0x250591c],28)!=trace(pads[0x2505979],28)):
+        raise AssertionError()
     print("two mode substitutions and eight missing cache drops rejected")
     image=Path(binary).read_bytes()
     prefix=b"profiled_rw_lock/"
-    assert image.count(prefix)==1
+    if not (image.count(prefix)==1):
+        raise AssertionError()
     start=image.index(prefix)-1
     raw=image[start:image.index(b"\0",start)+1]
     print("format file offset",hex(start),raw.hex(),sha256(raw).hexdigest())
-    assert raw==fmt and len(raw)==36
+    if not (raw==fmt and len(raw)==36):
+        raise AssertionError()
     for j in range(len(raw)):
         bad=bytearray(raw)
         bad[j]^=1
-        assert bad!=fmt
+        if not (bad!=fmt):
+            raise AssertionError()
     print("36/36 raw template, all byte mutations rejected")
 retain,invert=sys.argv[3:]
 for binary,indices in [(retain,[6,9]),(invert,[0,1])]:
     bad=check_output([binary,label.decode()],text=True).splitlines()
     different=[i for i,(x,y) in enumerate(zip(bad,expected,strict=True)) if x!=y]
     print(binary,"mismatches",[(i,bad[i]) for i in different])
-    assert different==indices
+    if not (different==indices):
+        raise AssertionError()
