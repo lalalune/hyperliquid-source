@@ -25,6 +25,8 @@ def check(ok, reason):
 
 
 def decode(body, start):
+    if not body:
+        raise ValueError("decode requires a non-empty body")
     ins = {i.address: i for i in md.disasm(body, start)}
     check(sum(i.size for i in ins.values()) == len(body), "partial decode")
     return ins
