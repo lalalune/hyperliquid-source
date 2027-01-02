@@ -170,7 +170,7 @@ def run(out):
     return report
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);p.add_argument('--write',action='store_true')
+    p=argparse.ArgumentParser(allow_abbrev=False);p.add_argument('--out',type=Path,required=True);p.add_argument('--write',action='store_true')
     a=p.parse_args();out=a.out.resolve();report=run(out)
     for name in ['comparison.json','compiler.bin','wrapper-negative.bin','target.txt']:
         if a.write:(HERE/name).write_bytes((out/name).read_bytes())
