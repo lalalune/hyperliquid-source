@@ -19,10 +19,10 @@ class AbciVtableCensus115(unittest.TestCase):
         self.assertIn('tables 1356 equal', res.stdout)
 
     def test_counts_match_files(self):
-        rows = (PACKET / 'tables.tsv').read_text().splitlines()[1:]
+        rows = (PACKET / 'tables.tsv').read_text(encoding='utf-8').splitlines()[1:]
         self.assertEqual(len(rows), 1356)
         self.assertEqual(sum(r.split('\t')[5] == 'yes' for r in rows), 1073)
-        targets = [r.split('\t') for r in (PACKET / 'targets.tsv').read_text().splitlines()[1:]]
+        targets = [r.split('\t') for r in (PACKET / 'targets.tsv').read_text(encoding='utf-8').splitlines()[1:]]
         self.assertEqual((len(targets), sum(int(r[1]) for r in targets)), (164, 72969))
 
 
