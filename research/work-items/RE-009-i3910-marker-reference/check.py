@@ -367,7 +367,7 @@ def disassemble(target, report):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--capture", choices=("natural", "untracked", "calibrated"))
     parser.add_argument("--binary", type=Path)
     parser.add_argument("--folder", type=Path, default=HERE)
