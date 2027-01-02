@@ -38,7 +38,7 @@ class ShellCaptureTest(unittest.TestCase):
             dump = root / "dump"; dump.mkdir()
             mod.ROOT = root
             mod.run_shell(script, dump)
-            got = sorted(p.read_bytes() for p in dump.glob("*.o"))
+            got = sorted(p.read_bytes() for p in sorted(dump.glob("*.o")))
             self.assertEqual(got, [b"object-a", b"object-b"])
 
     def test_out_branch_no_flatten_collision(self):
@@ -53,7 +53,7 @@ class ShellCaptureTest(unittest.TestCase):
             dump = root / "dump"; dump.mkdir()
             mod.ROOT = root
             mod.run_shell(script, dump, args=["OUT"])
-            got = sorted(p.read_bytes()[-3:] for p in dump.glob("*.o"))
+            got = sorted(p.read_bytes()[-3:] for p in sorted(dump.glob("*.o")))
             self.assertEqual(got, [b"one", b"two"])
 
 
