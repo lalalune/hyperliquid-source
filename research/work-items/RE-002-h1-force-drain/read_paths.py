@@ -39,7 +39,7 @@ def extract(elf, sym):
 
 def build(folder, count):
     groups = {}
-    for p in Path('work', folder, 'release/deps').glob('hl_hf_probe-*.hl_hf_probe.*.rcgu.o'):
+    for p in sorted(Path('work', folder, 'release/deps').glob('hl_hf_probe-*.hl_hf_probe.*.rcgu.o')):
         if p.name.count('.') == 5 and p.read_bytes()[:4] == b'\x7fELF':
             groups.setdefault(p.name.split('.')[0], []).append(p)
     paths, = [ps for ps in groups.values() if len(ps) == count]
