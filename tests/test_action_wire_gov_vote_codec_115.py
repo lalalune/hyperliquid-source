@@ -92,7 +92,7 @@ class GovVoteCodec115(unittest.TestCase):
             self.assertEqual((PACKET / name).read_bytes(), text.encode('ascii'), name)
 
     def test_manifest(self):
-        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
+        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()]
         names = sorted(n for _, n in rows)
         self.assertEqual(names, sorted(p.name for p in PACKET.iterdir() if p.name != 'MANIFEST.sha256'))
         for digest, name in rows:
