@@ -11,6 +11,15 @@ from tempfile import TemporaryDirectory
 
 from wire_case import export_case, normalized_clock, require, save, save_json
 
+def _strict_object_pairs_271_0239(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET = Path(__file__).resolve().parent
 DECODER = "e86354ccddec0b517ac5d239280d70adf520f355"
 CASE = "17c2e34f1a3dc82ae8c23e4f2731f8390938adb0"
@@ -169,7 +178,7 @@ def test(scratch, kit, probe, compare_case, hash_bytes, helper):
                 "height": True, "round": True, "time": False, "prev_time": True,
             }, "changed reference clock escaped the H+1 comparison")
     for label, expected in (("height", "not H+1"), ("clock", "archive clock differs")):
-        wrong_archive = json.loads((PACKET / "archive.jsonl").read_bytes())
+        wrong_archive = json.loads((PACKET / "archive.jsonl").read_bytes(), object_pairs_hook=_strict_object_pairs_271_0239)
         if label == "height":
             wrong_archive["height"] = 41
         else:
