@@ -49,7 +49,7 @@ def trace():
 
 def symbols(folder):
     found = {}
-    for path in folder.glob('*.rcgu.o'):
+    for path in sorted(folder.glob('*.rcgu.o')):
         with path.open('rb') as stream:
             elf = ELFFile(stream)
             for sym in elf.get_section_by_name('.symtab').iter_symbols():
