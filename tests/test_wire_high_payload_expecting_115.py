@@ -16,7 +16,7 @@ spec.loader.exec_module(m)
 class PayloadExpecting(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.doc = json.loads((P / 'records.json').read_text())
+        cls.doc = json.loads((P / 'records.json').read_text(encoding='utf-8'))
         cls.raw = (P / 'bodies.bin').read_bytes()
         data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
         if m.v.sha(data) != m.v.SHA or cls.doc['target_sha256'] != m.v.SHA:
@@ -86,8 +86,8 @@ class PayloadExpecting(unittest.TestCase):
     def test_source_inputs_and_prior_credit(self):
         for path, digest in self.doc['source_inputs'].items():
             self.assertEqual(m.v.sha((ROOT / path).read_bytes()), digest, path)
-        self.assertNotIn('registry+', (P / 'Cargo.lock').read_text())
-        prior = json.loads((P / 'prior-windows.json').read_text())['windows']
+        self.assertNotIn('registry+', (P / 'Cargo.lock').read_text(encoding='utf-8'))
+        prior = json.loads((P / 'prior-windows.json').read_text(encoding='utf-8'))['windows']
         self.assertEqual({r['start'] for r in prior}, {r['start'] for r in self.doc['records']})
         self.assertTrue(all('placed.bin' in r['source']['path'] for r in prior))
 
