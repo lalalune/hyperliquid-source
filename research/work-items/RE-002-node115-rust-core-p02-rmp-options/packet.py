@@ -14,7 +14,7 @@ _spec.loader.exec_module(B)
 B.HERE, B.REL = HERE, str(HERE.relative_to(B.ROOT))
 B.SHARD = "research/byte-windows/rust-core-p02-rmp-options.json"
 B.PREFIX = "node115-p02-rmp-option-"
-B.BINS = sorted(p.stem for p in (HERE / "harness/src/bin").glob("*.rs"))
+B.BINS = sorted(p.stem for p in sorted((HERE / "harness/src/bin").glob("*.rs")))
 B.PART = {int(x, 16) for x in (HERE / "allocation.txt").read_text().split()}
 
 
