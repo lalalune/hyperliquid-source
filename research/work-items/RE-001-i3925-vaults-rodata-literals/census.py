@@ -10,8 +10,8 @@ t=packet.Target()
 e=ELFFile(open('artifacts/node/115/hl-node','rb'))
 secs=[(s.name,s['sh_addr'],s['sh_addr']+s['sh_size']) for s in e.iter_sections() if s['sh_addr']]
 def sec(a):
-    for n,s,x in secs:
-        if s<=a<x: return n
+    hits=[(x-s,n) for n,s,x in secs if s<=a<x]
+    return min(hits)[1] if hits else None
 cov=[]
 for f in glob.glob('research/data-windows/*.json'):
     d=json.load(open(f))
