@@ -188,11 +188,13 @@ def run_controls(target: bytes, compiled: bytes, rels: list[dict], neg_compiled:
     corrupted = bytearray(compiled)
     corrupted[first_nr] ^= 0xFF
     c_flip = compare_body(target, bytes(corrupted), rels)
-    assert not c_flip["relocation_qualified"], "Byte flip control failed to reject"
+    if not (not c_flip["relocation_qualified"]):
+        raise AssertionError("Byte flip control failed to reject")
 
     # 2. Truncated extent
     c_trunc = compare_body(target, compiled[:-1], [r for r in rels if r["offset"] + r["width"] <= len(compiled) - 1])
-    assert not c_trunc["relocation_qualified"], "Truncation control failed to reject"
+    if not (not c_trunc["relocation_qualified"]):
+        raise AssertionError("Truncation control failed to reject")
 
     # 3. Omitted relocation (first relocation where compiled != target)
     omit_idx = next(
@@ -200,18 +202,21 @@ def run_controls(target: bytes, compiled: bytes, rels: list[dict], neg_compiled:
         if compiled[r["offset"] : r["offset"] + r["width"]] != target[r["offset"] : r["offset"] + r["width"]]
     )
     c_omit = compare_body(target, compiled, [r for i, r in enumerate(rels) if i != omit_idx])
-    assert not c_omit["relocation_qualified"], "Omitted relocation control failed to reject"
+    if not (not c_omit["relocation_qualified"]):
+        raise AssertionError("Omitted relocation control failed to reject")
 
     # 4. Shifted relocation
     shifted = [dict(r) for r in rels]
     w = shifted[omit_idx]["width"]
     shifted[omit_idx]["offset"] = (shifted[omit_idx]["offset"] + w) % (len(compiled) - w)
     c_shift = compare_body(target, compiled, shifted)
-    assert not c_shift["relocation_qualified"], "Shifted relocation control failed to reject"
+    if not (not c_shift["relocation_qualified"]):
+        raise AssertionError("Shifted relocation control failed to reject")
 
     # 5. Negative source variant build
     c_neg = compare_body(target, neg_compiled, neg_rels)
-    assert not c_neg["relocation_qualified"], "Negative source variant failed to reject"
+    if not (not c_neg["relocation_qualified"]):
+        raise AssertionError("Negative source variant failed to reject")
 
     return {
         "byte_flip_offset": first_nr,
