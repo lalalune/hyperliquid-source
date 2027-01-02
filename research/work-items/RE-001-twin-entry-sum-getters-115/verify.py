@@ -59,7 +59,8 @@ def main():
         fresh = subprocess.check_output(
             ["objdump", "-d", f"--start-address={hex(addr)}",
              f"--stop-address={hex(addr + len(raw))}", str(BIN)], text=True)
-        check(f"gate in fresh objdump {hex(addr)}", " ".join(f"{b:02x}" for b in raw) in fresh.replace("\t", " "))
+        gate = re.search(r"^\s*%x:\t([0-9a-f ]+)\t" % addr, fresh, re.M)
+        check(f"gate in fresh objdump {hex(addr)}", bool(gate) and gate.group(1).replace(" ", "") == raw.hex())
     records = json.loads((PACKET / "records.json").read_text())
     census = json.loads(subprocess.check_output(
         [sys.executable, str(PACKET / "census.py")], text=True))
