@@ -13,7 +13,7 @@ digest = hashlib.sha256(elf).hexdigest()
 assert __debug__ and digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 print('RE-012 #3921 Linux x86-64 #115', digest)
 print(sys.version.split()[0], cs.__version__, subprocess.check_output(['rustc','-V'], text=True).strip())
-index = Path('work/index/node-115-fde.tsv').read_text().splitlines()
+index = Path('work/index/node-115-fde.tsv').read_text(encoding="utf-8").splitlines()
 rela = subprocess.check_output(['readelf','-rW',node], text=True).splitlines()
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
@@ -83,15 +83,15 @@ with tempfile.TemporaryDirectory() as tmp:
     result = subprocess.check_output([probe],input=inputs)
     assert result == expected
     print('expiry records',len(result)//14,'decisions',len(result)//7,'zero mismatches',hashlib.sha256(result).hexdigest())
-    src = Path('src/info-api/src/role_cache.rs').read_text()
-    driver = Path(__file__).with_name('check.rs').read_text()
+    src = Path('src/info-api/src/role_cache.rs').read_text(encoding="utf-8")
+    driver = Path(__file__).with_name('check.rs').read_text(encoding="utf-8")
     local = Path(tmp)/'check.rs'
-    local.write_text(driver.replace('../../../../src/info-api/src/', ''))
+    local.write_text(driver.replace('../../../../src/info-api/src/', ''), encoding="utf-8")
     for original, mutation in [('self.nanosecond % 1_000_000_000', 'self.nanosecond'),
                                ('total >= 86_400', 'total > 86_400'),
                                ('expiry > now', 'expiry >= now')]:
         assert src.count(original)==1
-        (Path(tmp)/'role_cache.rs').write_text(src.replace(original, mutation))
+        (Path(tmp)/'role_cache.rs').write_text(src.replace(original, mutation), encoding="utf-8")
         subprocess.run(['rustc','--edition=2021','-O',local,'-o',probe],check=True)
         bad = subprocess.check_output([probe],input=inputs)
         errors = sum(bad[i:i+14]!=expected[i:i+14] for i in range(0,len(expected),14))
