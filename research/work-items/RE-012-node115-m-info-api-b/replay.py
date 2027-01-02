@@ -148,7 +148,7 @@ def main():
         subprocess.run(['cargo','+1.95.0','rustc','--release','--locked','--offline',
             '-j2','--manifest-path',str(P/'Cargo.toml'),'--target-dir',tmp,
             '--','--emit=obj','-Ccodegen-units=1','-Copt-level=0'],check=True)
-        obj, = (t/'release/deps').glob('info_tags*.o')
+        obj, = sorted((t/'release/deps').glob('info_tags*.o'))
         subprocess.run(['ld','-shared','-Map',t/'map','-o',t/'tags.so',obj],check=True)
         with obj.open('rb') as o, (t/'tags.so').open('rb') as so, NODE.open('rb') as n:
             built = built_records(ELFFile(o), ELFFile(so), t/'map')
