@@ -15,7 +15,7 @@ class FundingTrackerNew(unittest.TestCase):
     def setUpClass(cls):
         cls.target = verify.Target((ROOT / "artifacts/node/115/hl-node").read_bytes())
         cls.body = (ITEM / "body.bin").read_bytes()
-        cls.record = json.loads((ITEM / "records.json").read_text())["functions"][0]
+        cls.record = json.loads((ITEM / "records.json").read_text(encoding='utf-8'))["functions"][0]
         cls.edges = []
         for e, b in zip(cls.record["relocations"], cls.record["bindings"]):
             data = b""
