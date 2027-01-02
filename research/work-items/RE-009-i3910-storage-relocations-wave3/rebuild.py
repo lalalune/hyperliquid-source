@@ -420,7 +420,7 @@ def write_manifest() -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--init-inputs", action="store_true", help="Snapshot inputs.json from current pre-promotion registry")
     ap.add_argument("--rebuild", action="store_true", help="Rebuild and overwrite placed.bin, comparison.json, MANIFEST.sha256")
     ap.add_argument("--self-test", action="store_true", help="Run full verification and negative controls")
