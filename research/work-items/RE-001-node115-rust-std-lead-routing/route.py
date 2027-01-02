@@ -8,6 +8,16 @@ import argparse, bisect, collections, glob, gzip, hashlib, json, struct, sys
 import numpy as np
 from pathlib import Path
 
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 BINARY = ROOT / 'artifacts/node/115/hl-node'
@@ -89,8 +99,8 @@ def registry():
     ws = []
     files = sorted(glob.glob(str(ROOT / 'research/byte-windows/*.json')))
     for f in files:
-        ws += json.load(open(f))['windows']
-    ws += json.load(open(ROOT / 'research/byte-windows.json')).get('windows', [])
+        ws += json.load(open(f), object_pairs_hook=_strict_object_pairs_264_2334)['windows']
+    ws += json.load(open(ROOT / 'research/byte-windows.json'), object_pairs_hook=_strict_object_pairs_264_2334).get('windows', [])
     ws = sorted((w['start'], w['end'], w['id'], w.get('component', ''), w.get('dependency', '')) for w in ws if w.get('target') == 'node115')
     return ws, [w[0] for w in ws]
 
