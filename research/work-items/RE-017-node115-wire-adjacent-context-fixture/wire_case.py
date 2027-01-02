@@ -5,6 +5,14 @@ import hashlib
 import json
 import subprocess
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 ROLES = {"wire", "archive", "checkpoint_rmp", "reference_h", "reference_h_plus_one"}
 
 
@@ -63,7 +71,7 @@ def export_case(manifest, case_sha, toolkit, probe, scratch):
     require(begin.u64(archive["height"], "archive height") == height + 1, "archive row is not H+1")
     wire_row = json.loads(subprocess.check_output(
         [probe.resolve(), str(cutoff), *(str(word) for word in pair)], input=wire,
-    ))
+    ), object_pairs_hook=_strict_object_pairs_268_0134)
     block = archive["abci_block"]
     for name in ("round", "parent_round"):
         require(begin.u64(block[name], name) == wire_row[name], f"archive {name} differs from decoded wire")
