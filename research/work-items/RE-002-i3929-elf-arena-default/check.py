@@ -36,7 +36,7 @@ dyn = secs[".rela.dyn"]
 entries = list(struct.iter_unpack("<QQq", read(".rela.dyn", dyn["address"], dyn["size"])))
 ptr = {s: a for s, k, a in entries if k == 8}
 
-build, = Path(sys.argv[1]).glob("release/build/tikv-jemalloc-sys-*/out/build/src")
+build, = sorted(Path(sys.argv[1]).glob("release/build/tikv-jemalloc-sys-*/out/build/src"))
 objects = {}
 for name in ("arena","ehooks","jemalloc","pages","extent_mmap","extent_dss"):
     obj = ELFFile(BytesIO((build / (name+".pic.o")).read_bytes()))
