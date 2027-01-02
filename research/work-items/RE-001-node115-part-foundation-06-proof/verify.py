@@ -18,7 +18,8 @@ packet = Path(__file__).resolve().parent
 source = Path("src/node115-liquidity-bucket/work_record.rs")
 target = Path("artifacts/node/115/hl-node")
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-assert hashlib.sha256(target.read_bytes()).hexdigest() == digest
+if not (hashlib.sha256(target.read_bytes()).hexdigest() == digest):
+    raise AssertionError()
 print("RE-001 #3906 node115", digest)
 print(sys.version.split()[0], cs.__version__, elftools.__version__,
       subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
@@ -45,15 +46,20 @@ for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
         continue
     a, b, f, c = (int(v, 16) for v in (a, b, f, c))
     size, back, rel, span = struct.unpack_from("<IIiI", frames, f-origin)
-    assert section == ".text" and f+4-back == c and f+8+rel == a and a+span == b
-    assert 12 <= size <= len(frames)-(f-origin)-4
+    if not (section == ".text" and f+4-back == c and f+8+rel == a and a+span == b):
+        raise AssertionError()
+    if not (12 <= size <= len(frames)-(f-origin)-4):
+        raise AssertionError()
     # These two CIEs encode the start as pcrel sdata4.
     field = {0xca6ed8: 16, 0x103d604: 24}[c]
-    assert frames[c-origin+field] == 0x1b
-    assert va <= a < b <= va+len(text) and a not in ends
+    if not (frames[c-origin+field] == 0x1b):
+        raise AssertionError()
+    if not (va <= a < b <= va+len(text) and a not in ends):
+        raise AssertionError()
     ends[a] = b
     print(f"FDE {f:x} CIE {c:x} [{a:x},{b:x})")
-assert ends.keys() == wanted
+if not (ends.keys() == wanted):
+    raise AssertionError()
 
 
 def decode(addr, data):
@@ -70,8 +76,10 @@ def show(i):
 
 def call(insns, addr, dest):
     i = insns[addr]
-    assert i.mnemonic == "call" and i.operands[0].type == X86_OP_IMM
-    assert i.operands[0].imm == dest
+    if not (i.mnemonic == "call" and i.operands[0].type == X86_OP_IMM):
+        raise AssertionError()
+    if not (i.operands[0].imm == dest):
+        raise AssertionError()
     show(i)
 
 
@@ -101,7 +109,8 @@ def interpret(insns, inputs, reached):
         if op.type == X86_OP_IMM:
             return op.imm
         if op.type == X86_OP_MEM:
-            assert op.size == 8
+            if not (op.size == 8):
+                raise AssertionError()
             return mem[address(op)]
         name = i.reg_name(op.reg)
         return regs[reg(name)] & ((1 << (8*op.size))-1)
@@ -115,7 +124,8 @@ def interpret(insns, inputs, reached):
         d, *args = i.operands
         if m == "call":
             p = regs["rdi"]
-            assert set(mem) - {BASE+8*j for j in range(4)} == {p+8*j for j in range(9)}
+            if not (set(mem) - {BASE+8*j for j in range(4)} == {p+8*j for j in range(9)}):
+                raise AssertionError()
             return tuple(mem[p+8*j] for j in range(9))
         if m in ("jno", "je", "ja", "jmp"):
             if (m == "jmp" or (m == "jno" and not overflow)
@@ -130,7 +140,8 @@ def interpret(insns, inputs, reached):
         else:
             s, = args
             if m == "xor":
-                assert d.reg == s.reg
+                if not (d.reg == s.reg):
+                    raise AssertionError()
                 v = 0
             elif m == "test":
                 equal = (read(d) & read(s)) == 0
@@ -151,17 +162,21 @@ def interpret(insns, inputs, reached):
             elif m == "lea":
                 v = address(s)
             else:
-                assert m == "mov"
+                if not (m == "mov"):
+                    raise AssertionError()
                 v = read(s)
         if d.type == X86_OP_MEM:
-            assert d.size == 8 and address(d) >= STACK
+            if not (d.size == 8 and address(d) >= STACK):
+                raise AssertionError()
             mem[address(d)] = v & MASK
         else:
-            assert d.type == X86_OP_REG
+            if not (d.type == X86_OP_REG):
+                raise AssertionError()
             name = reg(i.reg_name(d.reg))
             if d.size == 1:
                 # R8B is read only at byte width before full replacement.
-                assert name == "r8" or regs[name] == 0
+                if not (name == "r8" or regs[name] == 0):
+                    raise AssertionError()
                 v &= 255
             regs[name] = v & ((1 << (8*d.size))-1)
     raise AssertionError("no helper boundary")
@@ -192,30 +207,37 @@ def run():
         call(h, stop, helper)
         part = {a: i for a, i in h.items() if first <= a <= stop}
         raw = bytearray(text[first-va:stop+5-va])
-        assert sum(i.size for i in part.values()) == len(raw)
+        if not (sum(i.size for i in part.values()) == len(raw)):
+            raise AssertionError()
         for i in part.values():
             if i.group(cs.CS_GRP_JUMP):
-                assert i.operands[0].imm in part
+                if not (i.operands[0].imm in part):
+                    raise AssertionError()
             if work == family[0][2]:
                 show(i)
         print(f"window {first:x}..{stop:x} plus call", hashlib.sha256(raw).hexdigest())
         seen = set()
         for row, result in zip(rows, results, strict=True):
             actual = interpret(part, row, seen)
-            assert actual == result, (row, actual, result)
-        assert seen == part.keys()
+            if not (actual == result):
+                raise AssertionError((row, actual, result))
+        if not (seen == part.keys()):
+            raise AssertionError()
         print(len(rows), "matched records;", len(seen), "instructions visited including call")
         # Change head >= capacity to head > capacity (CMOVAE -> CMOVA).
         cmov, = [i for i in part.values() if i.mnemonic == "cmovae"]
         pos = cmov.address-first+2
-        assert raw[pos] == 0x43
+        if not (raw[pos] == 0x43):
+            raise AssertionError()
         raw[pos] = 0x47
         damaged = decode(first, raw)
-        assert damaged[cmov.address].mnemonic == "cmova"
+        if not (damaged[cmov.address].mnemonic == "cmova"):
+            raise AssertionError()
         row = (8, 0x1230, 8, 1)
         result = results[rows.index(row)]
         bad = interpret(damaged, row, set())
-        assert bad != result
+        if not (bad != result):
+            raise AssertionError()
         print(f"corrupt {first+pos:x} 43->47", row, result, "!=", bad)
 
 
