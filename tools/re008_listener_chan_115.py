@@ -376,6 +376,62 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0xDF == 0x91 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0xF8 == 0x48 and window[pos + 2] & 7 and window[pos + 3] == 0xC2 and window[pos + 4] >> 6 == 3 and (window[pos + 4] >> 3) & 7 and window[pos + 5] < 32:
+        # AVX512F vcmppd (EVEX.512.66.0F.W1
+        # C2 /r ib, GNU as verified), masked
+        # register-source form, first source
+        # zmm0-15, second source zmm16-31,
+        # dest k1-k7, imm8 predicate 0-31:
+        # dest mask in reg (k1-k7, R and R'
+        # set, no vector extension), first
+        # source in inverted EVEX.vvvv with
+        # V' set (no +16, hence 0-15; carried
+        # in cc), second source in r/m low
+        # bits extended by inverted EVEX.X
+        # (clear, +16, hence above 15) and
+        # inverted EVEX.B (+8 when clear),
+        # m-mmmm=01 (0F), pp=01 (66), W=1,
+        # U=1, EVEX.512 (L'L=10), b=0, z=0
+        # (no zeroing form; GNU as rejects
+        # {z} for vcmppd), writemask
+        # aaa=k1-k7, mod==3, imm8 predicate
+        # 0-31 (size 7; imm8 above 31 falls
+        # through, matching existing vcmppd
+        # forms): per float64 (8 lanes),
+        # dest bit is the float64 compare of
+        # src1 lane against src2 lane under
+        # the predicate (0 eq_oq, 1 lt_os,
+        # 2 le_os, 3 unord_q, 4 neq_uq,
+        # 5 nlt_us, 6 nle_us, 7 ord_q,
+        # 8 eq_uq, 9 nge_us, 10 ngt_us,
+        # 11 false_oq, 12 neq_oq, 13 ge_os,
+        # 14 gt_os, 15 true_uq, 16-31 the
+        # signaling/quiet variants with the
+        # same boolean result as 0-15; NaN
+        # in either lane is unordered),
+        # ANDed with the writemask bit, so
+        # bits where the writemask is clear
+        # are zeroed (masking to a k dest is
+        # zeroing, never merging with the
+        # old dest). First source above 15,
+        # second source 0-15, dest k0,
+        # memory form, aaa=0, imm8 above 31,
+        # b or z set, L'L!=10, W/U/pp/mm/V'
+        # or opcode mismatch, legacy/REX
+        # before EVEX fall through. cc packs
+        # aaa | src1 << 4 | imm << 9 (imm
+        # predicate in cc high bits 9-13);
+        # width 8.
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~window[pos + 1] >> 3) & 0xF
+        aaa = window[pos + 2] & 7
+        pred = window[pos + 5]
+        pos += 4
+        mod_rm = window[pos]
+        pos += 2
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        cc = aaa | src1 << 4 | pred << 9
+        return finish("vcmppd", ("k", reg), ("x", rm | evex_b | 16), 8, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -793,7 +849,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -887,7 +943,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1433,6 +1489,64 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcmppd":
+            # AVX512F packed float64 compare
+            # to mask (EVEX.512.66.0F.W1 C2 /r
+            # ib), masked register-source form
+            # first source zmm0-15, second
+            # source zmm16-31, dest k1-k7
+            # (row.cc packs aaa | src1 << 4 |
+            # imm << 9, imm predicate 0-31 in
+            # cc high bits 9-13, width 8, b=0,
+            # z=0, EVEX.512, src1 from
+            # EVEX.vvvv with V' set, src2 r/m
+            # above 15). For each of the 8
+            # float64 lanes, the dest bit is
+            # the float64 compare of the src1
+            # lane against the src2 lane under
+            # the predicate (0 eq_oq, 1 lt_os,
+            # 2 le_os, 3 unord_q, 4 neq_uq,
+            # 5 nlt_us, 6 nle_us, 7 ord_q,
+            # 8 eq_uq, 9 nge_us, 10 ngt_us,
+            # 11 false_oq, 12 neq_oq, 13 ge_os,
+            # 14 gt_os, 15 true_uq; 16-31 are
+            # the signaling/quiet variants
+            # with the same boolean result as
+            # 0-15, so the boolean uses
+            # imm & 15 and no FP exception
+            # flags are modeled; NaN in either
+            # lane is unordered, -0.0 equals
+            # 0.0), ANDed with the writemask
+            # bit: bits where the writemask is
+            # clear are zeroed, never merged
+            # with the old dest mask.
+            # Writemask and both sources are
+            # read before the dest write (dest
+            # may equal the writemask). Vector
+            # file widened to 32.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            src1 = _full(row.cc >> 4 & 15)
+            src2 = _full(row.b[1])
+            writemask = self.k[row.cc & 7] & ((1 << 8) - 1)
+            imm = row.cc >> 9 & 31
+            result = 0
+            for lane in range(8):
+                a = struct.unpack("<d", ((src1 >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF).to_bytes(8, "little"))[0]
+                b = struct.unpack("<d", ((src2 >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF).to_bytes(8, "little"))[0]
+                unord = a != a or b != b
+                bit = [a == b, a < b, a <= b, unord, a != b, not a < b, not a <= b, not unord, a == b or unord, not a >= b, not a > b, False, a != b and not unord, a >= b, a > b, True][imm & 15]
+                if bit and (writemask >> lane) & 1:
+                    result |= 1 << lane
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
