@@ -132,7 +132,7 @@ for dst in (X,Y,N):
     assert len(b)!=len(t.body(dst))
     print('gap',hex(dst),len(b),len(t.body(dst)))
     doc['gaps'].append([hex(dst),len(b),sha(b),len(t.body(dst)),sha(t.body(dst))])
-for file,data in [('bodies.bin',objects[root][-1]),('census.json',json.dumps(doc,indent=2,default=bytes.hex).encode()+b'\n')]:
+for file,data in [('bodies.bin',objects[root][-1]),('census.json',json.dumps(doc,indent=2,default=bytes.hex, sort_keys=True).encode()+b'\n')]:
     if sys.argv[2:]:
         (here/file).write_bytes(data)
     assert (here/file).read_bytes()==data
