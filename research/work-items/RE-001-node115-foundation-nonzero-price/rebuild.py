@@ -79,7 +79,7 @@ def main():
         assert src.read_bytes() == repeat.read_bytes()
         print('equal', src.name, digest(src.read_bytes()))
         objs.append(census.Obj(src))
-    serde = [census.Obj(p) for p in paths[0][0].parent.glob('map_rows_bin-*.serde_core-*.rcgu.o.rcgu.o')]
+    serde = [census.Obj(p) for p in sorted(paths[0][0].parent.glob('map_rows_bin-*.serde_core-*.rcgu.o.rcgu.o'))]
     symbols = {s.name: (o, s) for o in objs+serde for s in o.st.iter_symbols()
                if s.name and isinstance(s['st_shndx'], int)}
     obj, fn = orders.pick(objs, 'any_num', 'NonZeroVisitor', 'NonZerox')
