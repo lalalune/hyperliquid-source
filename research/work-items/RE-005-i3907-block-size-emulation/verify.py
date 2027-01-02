@@ -215,6 +215,8 @@ def payloads(lengths):
 
 def head(hashes):
     """BH.head with up to 256 hashes."""
+    if not 0 <= hashes <= 256:
+        raise ValueError("hash count out of range: %r" % (hashes,))
     return b"\xA5" * 20 + varint(hashes) + b"".join(bytes([i]) * 32 for i in range(hashes)) + BH.zigzag(0) + varint(0)
 
 
