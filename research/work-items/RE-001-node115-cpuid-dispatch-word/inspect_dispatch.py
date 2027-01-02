@@ -36,33 +36,40 @@ def inspect(path):
         array = elf.get_section_by_name(".init_array")
         slot = array["sh_addr"] + 16
         rel, = [r for r in elf.get_section_by_name(".rela.dyn").iter_relocations() if r["r_offset"] == slot]
-        assert (rel["r_info_type"], rel["r_info_sym"], rel["r_addend"]) == (8, 0, INIT)
+        if not ((rel["r_info_type"], rel["r_info_sym"], rel["r_addend"]) == (8, 0, INIT)):
+            raise AssertionError()
         print(f".init_array[2] {slot:#x} RELATIVE {INIT:#x}")
         bss = elf.get_section_by_name(".bss")
-        assert bss["sh_type"] == "SHT_NOBITS"
-        assert bss["sh_addr"] <= WORD <= bss["sh_addr"] + bss["sh_size"] - 4
+        if not (bss["sh_type"] == "SHT_NOBITS"):
+            raise AssertionError()
+        if not (bss["sh_addr"] <= WORD <= bss["sh_addr"] + bss["sh_size"] - 4):
+            raise AssertionError()
         print(f"dispatch word: {WORD:#x} in .bss")
         cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
         text = elf.get_section_by_name(".text")
         base, code = text["sh_addr"], text.data()
         init = list(cs.disasm(code[INIT - base:END - base], INIT))
-        assert init[-1].address + init[-1].size == END and init[-1].mnemonic == "ret"
+        if not (init[-1].address + init[-1].size == END and init[-1].mnemonic == "ret"):
+            raise AssertionError()
         for insn in init:
             print(f"{insn.address:#x} {insn.bytes.hex()} {insn.mnemonic} {insn.op_str}".rstrip())
         print("test_va\tmask\ttaken_va")
         counts = Counter()
         for offset, mask in gates(code, base):
             test, branch = list(cs.disasm(code[offset:offset + 16], base + offset, count=2))
-            assert (test.mnemonic, branch.mnemonic) == ("test", "jne")
+            if not ((test.mnemonic, branch.mnemonic) == ("test", "jne")):
+                raise AssertionError()
             counts[mask] += 1
             print(f"{test.address:#x}\t{mask:#x}\t{branch.op_str}")
         print(f".text [{base:#x}, {base + len(code):#x}) gate counts: mask 1={counts[1]}, mask 2={counts[2]}")
 
         known = 0x5D20108
         sample = bytearray(code[known - base:known - base + 10])
-        assert list(gates(sample, known)) == [(0, 2)]
+        if not (list(gates(sample, known)) == [(0, 2)]):
+            raise AssertionError()
         sample[2] ^= 1
-        assert list(gates(sample, known)) == []
+        if not (list(gates(sample, known)) == []):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
