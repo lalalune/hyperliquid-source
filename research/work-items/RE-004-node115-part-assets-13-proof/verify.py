@@ -73,6 +73,9 @@ def check_caller(ins):
 
 
 def role(symbol):
+    if ('RawVecInner' in symbol and 'do_reserve_and_handle' in symbol
+            and 'btree3map' in symbol and 'Iterator4next' in symbol):
+        raise ValueError('ambiguous symbol role: ' + symbol)
     if 'RawVecInner' in symbol and 'do_reserve_and_handle' in symbol:
         return 'reserve'
     if 'btree3map' in symbol and 'Iterator4next' in symbol:
