@@ -182,7 +182,7 @@ def placements(node, va, probe, b):
 
 def same(a, b):
     require(not uc.differences(a, b), "frame mismatch")
-    require(a["lsda"] == b["lsda"] and not a["types"], "raw LSDA")
+    require(a["lsda"] == b["lsda"] and not a["types"] and not b["types"], "raw LSDA")
 
 
 def corruptions(a, b):
