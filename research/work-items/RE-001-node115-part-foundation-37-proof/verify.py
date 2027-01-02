@@ -14,7 +14,8 @@ if not __debug__:
 packet = Path(__file__).resolve().parent
 target = Path("artifacts/node/115/hl-node")
 digest = hashlib.sha256(target.read_bytes()).hexdigest()
-assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 print("RE-001 #3906 node115", digest, "capstone", capstone.__version__)
 with target.open("rb") as stream:
     elf = ELFFile(stream)
@@ -49,37 +50,49 @@ for fde, start, size, lsda in [
 ]:
     cie = fde + 4 - int.from_bytes(read(fde+4, 4), "little")
     if lsda:
-        assert read(cie+8, 11) == bytes.fromhex("017a504c5200017810079b")
-        assert read(cie+23, 2) == b"\x1b\x1b"
-        assert read(fde+16, 1) == b"\x04" and relative(fde+17) == lsda
+        if not (read(cie+8, 11) == bytes.fromhex("017a504c5200017810079b")):
+            raise AssertionError()
+        if not (read(cie+23, 2) == b"\x1b\x1b"):
+            raise AssertionError()
+        if not (read(fde+16, 1) == b"\x04" and relative(fde+17) == lsda):
+            raise AssertionError()
     else:
-        assert read(cie+8, 9) == bytes.fromhex("017a5200017810011b")
-    assert relative(fde+8) == start and int.from_bytes(read(fde+12, 4), "little") == size
+        if not (read(cie+8, 9) == bytes.fromhex("017a5200017810011b")):
+            raise AssertionError()
+    if not (relative(fde+8) == start and int.from_bytes(read(fde+12, 4), "little") == size):
+        raise AssertionError()
     body = read(start, size)
     decoded = {i.address: i for i in md.disasm(body, start)}
-    assert sum(i.size for i in decoded.values()) == size
+    if not (sum(i.size for i in decoded.values()) == size):
+        raise AssertionError()
     for i in decoded.values():
         if i.mnemonic.startswith("j") and i.operands[0].type == capstone.CS_OP_IMM:
-            assert i.operands[0].imm in decoded
+            if not (i.operands[0].imm in decoded):
+                raise AssertionError()
     ins.update(decoded)
     print(f"FDE {fde:x} [{start:x},{start+size:x}) {len(decoded)} insns", hashlib.sha256(body).hexdigest())
 
 
 def landing(table, base, call, pad):
     # Only the single-byte ULEB subset occurs in these two call-site tables.
-    assert table[:2] in (b"\xff\xff", b"\xff\x9b")
+    if not (table[:2] in (b"\xff\xff", b"\xff\x9b")):
+        raise AssertionError()
     pos = 2 if table[1] == 255 else 3
-    assert table[pos] == 1
+    if not (table[pos] == 1):
+        raise AssertionError()
     rows = table[pos+2:pos+2+table[pos+1]]
-    assert len(rows) == table[pos+1] and max(rows) < 128
+    if not (len(rows) == table[pos+1] and max(rows) < 128):
+        raise AssertionError()
     hits = [(base+lp, action) for off, length, lp, action in struct.iter_unpack("4B", rows)
             if base+off <= call and call+ins[call].size <= base+off+length]
-    assert hits == [(pad, 0)] and pad in ins
+    if not (hits == [(pad, 0)] and pad in ins):
+        raise AssertionError()
 
 
 def strict_bound(code):
     i = next(md.disasm(code, 0x5c56931))
-    assert i.mnemonic == "ja" and i.operands[0].imm == 0x5c569a9
+    if not (i.mnemonic == "ja" and i.operands[0].imm == 0x5c569a9):
+        raise AssertionError()
 
 
 def reject(check, data, offset, value):
@@ -95,13 +108,14 @@ def reject(check, data, offset, value):
 
 def tagged(code):
     decoded = [(i.mnemonic, i.op_str) for i in md.disasm(code, 0x1daeb8b)]
-    assert decoded == [
+    if not (decoded == [
         ("test", "rax, rax"), ("je", "0x1daebff"), ("cmp", "eax, 1"),
         ("jne", "0x1daec1f"), ("mov", "rax, qword ptr [rdi + 8]"),
         ("mov", "ecx, eax"), ("and", "ecx, 3"), ("lea", "edx, [rcx - 2]"),
         ("cmp", "edx, 2"), ("jb", "0x1daec1f"), ("test", "rcx, rcx"),
         ("je", "0x1daec1f"), ("lea", "rbx, [rax - 1]"),
-    ]
+    ]):
+        raise AssertionError()
 
 
 dispatch = read(0x1daeb8b, 0x1daebb3 - 0x1daeb8b)
@@ -122,18 +136,21 @@ for addr, base, call, pad, index in [
 
 for site, dest in [(0x2cf83a4, 0x1d77b20), (0x1d77b36, 0x5c56920),
                    (0x1d77b54, 0x1daeb80), (0x1d77b5c, 0x63f0a50), (0x2cf83e0, 0x63f0a50)]:
-    assert ins[site].mnemonic == "call" and ins[site].operands[0].imm == dest
+    if not (ins[site].mnemonic == "call" and ins[site].operands[0].imm == dest):
+        raise AssertionError()
 
 
 def rip(site):
     i = ins[site]
-    assert i.operands[-1].mem.base == capstone.x86.X86_REG_RIP
+    if not (i.operands[-1].mem.base == capstone.x86.X86_REG_RIP):
+        raise AssertionError()
     return site + i.size + i.disp
 
 
 for site, dest in [(0x5c569b8, 0x16817e0), (0x168187d, 0x1689420),
                    (0x16818a2, 0x1680e80), (0x1daec19, 0x635de30), (0x2cf83d7, 0x635de30)]:
-    assert rel[rip(site)] == dest
+    if not (rel[rip(site)] == dest):
+        raise AssertionError()
     print(f"{site:x} -> RELATIVE {rip(site):x} -> {dest:x}")
 
 for lo, hi in [(0x2cf8397, 0x2cf83a9), (0x1d77b27, 0x1d77b3b),
@@ -147,9 +164,11 @@ for lo, hi in [(0x2cf8397, 0x2cf83a9), (0x1d77b27, 0x1d77b3b),
 
 loc = rip(0x5c569a9)
 length, line, col = struct.unpack("<QII", read(loc+8, 16))
-assert read(rel[loc], length).endswith(b"/serde_json/src/read.rs") and (line, col) == (422, 69)
+if not (read(rel[loc], length).endswith(b"/serde_json/src/read.rs") and (line, col) == (422, 69)):
+    raise AssertionError()
 fmt = read(rip(0x1681894), 55)
-assert fmt[0] == 16 and fmt[17:19] == b"\xc0\x22" and fmt[53:] == b"\xc0\x00"
+if not (fmt[0] == 16 and fmt[17:19] == b"\xc0\x22" and fmt[53:] == b"\xc0\x00"):
+    raise AssertionError()
 template = fmt[1:17].decode() + "{}" + fmt[19:53].decode() + "{}"
 print("read.rs", line, col, fmt.hex())
 expected = [template.format(c, n) for n, c in [(0, 1), (1, 2), (12, 2**64-1)]]
@@ -162,5 +181,6 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     subprocess.run(rust + [packet/"probe.rs", "--extern", "node115_json_error_position="+lib,
                            "-o", tmp+"/probe"], check=True)
     actual = subprocess.check_output([tmp+"/probe"], text=True).splitlines()
-    assert actual == expected, (actual, expected)
+    if not (actual == expected):
+        raise AssertionError((actual, expected))
     print(*actual, sep="\n")
