@@ -39,7 +39,7 @@ def model(t1, index, t2, mask, z):
     for lane in range(64):
         if mask >> lane & 1:
             idx = index[lane]
-            out.append(t2[idx & 0x3F] if idx & 0x80 else t1[idx & 0x3F])
+            out.append(t2[idx & 0x3F] if idx & 0x40 else t1[idx & 0x3F])
         elif z: out.append(0)
         else: out.append(t1[lane])
     return pack_bytes(out)
@@ -87,9 +87,9 @@ class MaskedReg512Src2Above15DestSrc1Low(unittest.TestCase):
             m = machine(mod, k={2: ALL}, zmm={2: pack_bytes(T1), 3: pack_bytes(INDEX), 17: pack_bytes(T2)})
             m.step(dec(mod, [98,178,101,74,125,209]))
             lanes = [(m.zmm[2] >> (8 * i)) & 0xFF for i in range(64)]
-            # index 00->T1[0], 3F->T1[63], 40->T1[0] (bit6 ignored), 7F->T1[63],
-            # 80->T2[0], BF->T2[63], C0->T2[0], FF->T2[63]
-            self.assertEqual(lanes[:8], [T1[0], T1[63], T1[0], T1[63], T2[0], T2[63], T2[0], T2[63]])
+            # index mod 128: 00->T1[0], 3F->T1[63], 40->T2[0] (bit6 selects table2), 7F->T2[63],
+            # 80->T1[0] (bit7 ignored), BF->T1[63], C0->T2[0], FF->T2[63]
+            self.assertEqual(lanes[:8], [T1[0], T1[63], T2[0], T2[63], T1[0], T1[63], T2[0], T2[63]])
             m = machine(mod, k={2: 0}, zmm={2: pack_bytes(T1), 3: pack_bytes(INDEX), 17: pack_bytes(T2)})
             m.step(dec(mod, [98,178,101,74,125,209])); self.assertEqual(m.zmm[2], pack_bytes(T1))
             m = machine(mod, k={2: 0}, zmm={2: pack_bytes(T1), 3: pack_bytes(INDEX), 17: pack_bytes(T2)})
@@ -97,6 +97,6 @@ class MaskedReg512Src2Above15DestSrc1Low(unittest.TestCase):
             m = machine(mod, k={2: 1 << 63}, zmm={2: pack_bytes(T1), 3: pack_bytes(INDEX), 17: pack_bytes(T2)})
             m.step(dec(mod, [98,178,101,74,125,209]))
             idx = INDEX[63]
-            self.assertEqual((m.zmm[2] >> 504) & 0xFF, T2[idx & 0x3F] if idx & 0x80 else T1[idx & 0x3F])
+            self.assertEqual((m.zmm[2] >> 504) & 0xFF, T2[idx & 0x3F] if idx & 0x40 else T1[idx & 0x3F])
             self.assertEqual(m.zmm[2] & ((1 << 504) - 1), pack_bytes(T1) & ((1 << 504) - 1))
 if __name__ == "__main__": unittest.main()
