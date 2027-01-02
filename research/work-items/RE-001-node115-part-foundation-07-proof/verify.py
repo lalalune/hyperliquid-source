@@ -37,7 +37,8 @@ def decode(data):
 
 
 def extract():
-    assert hashlib.sha256(BIN.read_bytes()).hexdigest() == SHA
+    if not (hashlib.sha256(BIN.read_bytes()).hexdigest() == SHA):
+        raise AssertionError()
     print("RE-001 #3906 node115", SHA)
     print(sys.version.split()[0], "capstone", cs.__version__, "pyelftools", elftools.__version__,
           command("rustc", "+1.95.0", "-V"))
@@ -47,20 +48,26 @@ def extract():
         frames = CallFrameInfo(io.BytesIO(s.data()), s.data_size, s["sh_addr"],
                                elf.get_dwarf_info().structs, for_eh_frame=True)
         hdr = frames._parse_entry_at(0x1051428 - s["sh_addr"]).header
-        assert (hdr.initial_location, hdr.address_range) == (START, END - START)
+        if not ((hdr.initial_location, hdr.address_range) == (START, END - START)):
+            raise AssertionError()
         t = elf.get_section_by_name(".text")
         f.seek(t["sh_offset"] + START - t["sh_addr"])
         data = f.read(END - START)
     rel = [line for line in command("readelf", "-Wr", BIN).splitlines()
            if line.startswith(f"{SLOT:016x} ")]
-    assert len(rel) == 1 and "R_X86_64_GLOB_DAT" in rel[0] and "memcmp@GLIBC_2.2.5" in rel[0]
+    if not (len(rel) == 1 and "R_X86_64_GLOB_DAT" in rel[0] and "memcmp@GLIBC_2.2.5" in rel[0]):
+        raise AssertionError()
     print(rel[0])
     code = decode(data)
-    assert sum(i.size for i in code.values()) == END - START
+    if not (sum(i.size for i in code.values()) == END - START):
+        raise AssertionError()
     print(f"FDE 0x1051428 {START:#x}..{END:#x}", len(code), "instructions")
-    assert code[0x1562c17].mnemonic == "call" and code[0x1562c17].operands[0].imm == 0x167ccb0
-    assert code[0x1562c27].operands[0].imm == 0x1562d31
-    assert code[BACK].mnemonic == "jmp" and code[BACK].operands[0].imm == 0x1562c61
+    if not (code[0x1562c17].mnemonic == "call" and code[0x1562c17].operands[0].imm == 0x167ccb0):
+        raise AssertionError()
+    if not (code[0x1562c27].operands[0].imm == 0x1562d31):
+        raise AssertionError()
+    if not (code[BACK].mnemonic == "jmp" and code[BACK].operands[0].imm == 0x1562c61):
+        raise AssertionError()
     for pc, i in code.items():
         if 0x1562bf5 <= pc <= BACK or HIT <= pc <= 0x1562da7 or GAP <= pc <= 0x1562e64:
             print(f"{pc:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
@@ -97,7 +104,8 @@ def replay(code, height, query, keys, seen):
             return op.imm
         if op.type == X86_OP_MEM:
             return mem[addr(op), op.size]
-        assert op.type == X86_OP_REG
+        if not (op.type == X86_OP_REG):
+            raise AssertionError()
         return regs[name(op.reg)] & ((1 << (8*op.size))-1)
 
     def write(op, v):
@@ -105,7 +113,8 @@ def replay(code, height, query, keys, seen):
         if op.type == X86_OP_MEM:
             mem[addr(op), op.size] = v
         else:
-            assert op.type == X86_OP_REG
+            if not (op.type == X86_OP_REG):
+                raise AssertionError()
             r = name(op.reg)
             if op.size == 1:
                 # Upper RCX is dead until the next full-width definition.
@@ -124,7 +133,8 @@ def replay(code, height, query, keys, seen):
         m, ops = ins.mnemonic, ins.operands
         if pc == BACK:
             edge = regs["rbp"]
-            assert regs["rcx"] == 0x50000 + edge*1024
+            if not (regs["rcx"] == 0x50000 + edge*1024):
+                raise AssertionError()
             return f"child {edge} {mem[stack+0x108, 8]}"
         a = ops[0] if ops else None
         if m in ("mov", "movabs", "movzx"):
@@ -151,9 +161,11 @@ def replay(code, height, query, keys, seen):
             if {"je": z, "jne": not z, "jb": carry, "jmp": True}[m]:
                 nxt = read(a)
         elif m == "call":
-            assert addr(a) == SLOT
+            if not (addr(a) == SLOT):
+                raise AssertionError()
             left, right, n = buf[regs["rdi"]], buf[regs["rsi"]], regs["rdx"]
-            assert n <= len(left) and n <= len(right)
+            if not (n <= len(left) and n <= len(right)):
+                raise AssertionError()
             diff = next((x-y for x, y in zip(left[:n], right[:n]) if x != y), 0)
             for r in ("rcx", "rdx", "rsi", "rdi"):
                 regs.pop(r, None)
@@ -187,11 +199,14 @@ def main():
         actual = command(exe, input=stdin).splitlines()
     seen = set()
     expected = [replay(code, *case, seen) for case in cases]
-    assert len(actual) == len(expected)
+    if not (len(actual) == len(expected)):
+        raise AssertionError()
     for case, x, y in zip(cases, expected, actual):
-        assert x == y, (case, x, y)
+        if not (x == y):
+            raise AssertionError((case, x, y))
     missed = {pc for pc in code if ENTRY <= pc <= BACK} - seen
-    assert missed == {0x1562ce5}, missed
+    if not (missed == {0x1562ce5}):
+        raise AssertionError(missed)
     print("visited", len(seen), "padding skipped 0x1562ce5")
     print("Rust matches", len(actual), hashlib.sha256("\n".join(actual).encode()).hexdigest())
     for tag in ["match", "gap", "child"]:
@@ -200,12 +215,14 @@ def main():
     # Corrupt the equal-vs-less split in a private copy, preserving the branch offset.
     bad = bytearray(data)
     pos = 0x1562cde - START
-    assert bad[pos:pos+2] == b"\x75\x18"
+    if not (bad[pos:pos+2] == b"\x75\x18"):
+        raise AssertionError()
     bad[pos] = 0x74
     mutant = decode(bytes(bad))
     failures = [(case, x, y) for case, x in zip(cases, actual)
                 if (y := replay(mutant, *case, set())) != x]
-    assert failures
+    if not (failures):
+        raise AssertionError()
     print("0x1562cde jne->je mismatches", len(failures), "first", failures[0])
 
 
