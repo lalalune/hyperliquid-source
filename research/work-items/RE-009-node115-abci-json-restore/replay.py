@@ -36,7 +36,7 @@ def build(src,test=False):
     for d,names in zip(map(Path,sys.argv[1:3]),(("serde","serde_json"),("tikv_jemallocator",))):
         cmd += ["-L",f"dependency={d}"]
         for name in names:
-            lib, = d.glob(f"lib{name}-*.rlib")
+            lib, = sorted(d.glob(f"lib{name}-*.rlib"))
             cmd += ["--extern",f"{name}={lib}"]
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         d = Path(tmp)
@@ -49,7 +49,7 @@ def build(src,test=False):
             return
         subprocess.run(cmd+FLAGS,cwd=d,check=True)
         out = {}
-        for f in d.glob("readprobe.readprobe.*.rcgu.o"):
+        for f in sorted(d.glob("readprobe.readprobe.*.rcgu.o")):
             obj = uw.Object(f.read_bytes())
             for names,s,k,n in obj.functions():
                 for name in names:
