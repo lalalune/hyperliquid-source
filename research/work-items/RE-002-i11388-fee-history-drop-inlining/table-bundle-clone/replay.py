@@ -39,7 +39,7 @@ def build(ws, source):
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked",
                     "--target", triple, "-j4"], cwd=ws, env=env, check=True)
     found = []
-    for path in (ws / "target" / triple / "release/deps").glob("three_table*.rcgu.o"):
+    for path in sorted((ws / "target" / triple / "release/deps").glob("three_table*.rcgu.o")):
         e = ELFFile(io.BytesIO(path.read_bytes()))
         section = e.get_section_by_name(".text.duplicate")
         if section is None:
