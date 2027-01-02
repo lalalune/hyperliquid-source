@@ -52,7 +52,7 @@ class AdmissionAndPublicationControls(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 drift.generate(root / "missing-target", root / "missing-core", output)
             self.assertEqual(marker.read_bytes(), b"preserve existing evidence\n")
-            self.assertEqual(list(output.iterdir()), [marker])
+            self.assertEqual(list(sorted(output.iterdir())), [marker])
             bad_target, bad_core = root / "bad-target", root / "bad-core"
             bad_target.write_bytes(b"invalid target")
             bad_core.write_bytes(b"invalid core")
@@ -286,7 +286,7 @@ class ActualNode115Bindings(unittest.TestCase):
             output = Path(tmp) / "observed"
             record = drift.generate(drift.TARGET, self.provider, output)
             self.assertEqual(record, self.report)
-            files = list(output.iterdir())
+            files = list(sorted(output.iterdir()))
             self.assertEqual([p.name for p in files], ["records.json"])
             self.assertEqual(files[0].read_bytes(), (json.dumps(self.report, sort_keys=True, indent=2) + "\n").encode())
 
