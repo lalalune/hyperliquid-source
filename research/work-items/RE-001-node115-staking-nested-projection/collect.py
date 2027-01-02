@@ -76,7 +76,10 @@ def anchors(data):
         require(read(data, int(address, 16), len(wanted))[1] == wanted,
                 'changed native anchor at ' + address)
     for table in CONFIG['tables']:
-        require(read(data, int(table['va'], 16), len(bytes.fromhex(table['raw'])))[1].hex() == table['raw'], 'changed dispatch data')
+        _base = int(table['va'], 16)
+        _raw = read(data, _base, len(bytes.fromhex(table['raw'])))[1]
+        require(_raw.hex() == table['raw'], 'changed dispatch data')
+        require([hex(_base + o) for (o,) in struct.iter_unpack('<i', _raw)] == table['targets'], 'inconsistent relative dispatch targets')
     return dict(CONFIG['facts'])
 
 
