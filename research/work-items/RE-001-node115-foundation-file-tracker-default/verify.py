@@ -39,7 +39,7 @@ rel = {r['r_offset']: r['r_addend'] for r in elf.get_section_by_name('.rela.dyn'
 
 def read(va, n):
     for a, z, o, t in secs:
-        if t != 'SHT_NOBITS' and a and a <= va and va + n <= a + z:
+        if n >= 0 and t != 'SHT_NOBITS' and a and a <= va and va + n <= a + z:
             return data[o + va - a:o + va - a + n]
     raise KeyError(hex(va))
 
