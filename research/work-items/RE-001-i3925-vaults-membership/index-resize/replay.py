@@ -59,7 +59,8 @@ def analyze(inputs,patches=None):
         length, = sizes
         yield mem.bytes_at(ledger,152)+mem.bytes_at(base,length)
     if not patches:
-        assert {0x3edb635,0x3edb69c,0x3edbb2b,0x3edbb51,0x3edbc1d} <= vm.seen
+        if not ({0x3edb635,0x3edb69c,0x3edbb2b,0x3edbb51,0x3edbc1d} <= vm.seen):
+            raise AssertionError()
 
 if __name__ == '__main__':
     inputs = list(cases())
@@ -68,9 +69,12 @@ if __name__ == '__main__':
     target = b''.join(expected)
     for name,data in [('inputs',b''.join(inputs)),('static',target),('Rust',actual)]:
         print(name,len(inputs),len(data),hashlib.sha256(data).hexdigest())
-    assert actual == target
+    if not (actual == target):
+        raise AssertionError()
     for va,old,new in [(0x3edbb09,120,112),(0x3edbb69,57,58)]:
-        assert cpu.Machine(image).read_code(va,1)==bytes([old])
+        if not (cpu.Machine(image).read_code(va,1)==bytes([old])):
+            raise AssertionError()
         changed = sum(x!=y for x,y in zip(expected,analyze(inputs,{va:new}),strict=True))
-        assert changed
+        if not (changed):
+            raise AssertionError()
         print(hex(va),old,'->',new,changed,'changed')
