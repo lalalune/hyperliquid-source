@@ -355,8 +355,8 @@ class Evidence(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = pathlib.Path(tmp) / "again"
             measure = T.generate(out)
-            committed = sorted(p.name for p in FOLDER.iterdir() if p.name not in ("README.md", "MANIFEST.sha256"))
-            self.assertEqual(sorted(p.name for p in out.iterdir()), committed)
+            committed = sorted(p.name for p in sorted(FOLDER.iterdir()) if p.name not in ("README.md", "MANIFEST.sha256"))
+            self.assertEqual(sorted(p.name for p in sorted(out.iterdir())), committed)
             for name in committed:
                 self.assertTrue(filecmp.cmp(out / name, FOLDER / name, shallow=False), name)
             self.assertEqual(measure["mismatches"], 0)
