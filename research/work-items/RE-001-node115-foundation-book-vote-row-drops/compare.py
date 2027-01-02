@@ -81,7 +81,7 @@ def compare(t, frames, directory):
     deps = directory / 'x86_64-unknown-linux-gnu/release/deps'
     # Use the same post-ThinLTO unit for both types. Exclude alternate
     # inlining contexts and fail on ambiguous build outputs.
-    objects = [census.Obj(p) for p in deps.glob('row_cleanup-*.row_cleanup.*-cgu.2.rcgu.o')]
+    objects = [census.Obj(p) for p in sorted(deps.glob('row_cleanup-*.row_cleanup.*-cgu.2.rcgu.o'))]
     obj, = objects
     rows, pool = [], b''
     for a, pairs in CASES.items():
