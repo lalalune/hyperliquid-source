@@ -10,6 +10,13 @@ import struct
 from elftools.elf.elffile import ELFFile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent.relative_to(Path.cwd())
 BASE = Path('research/work-items')
 lib = runpy.run_path(str(BASE/'RE-001-node115-residual-collection-drops/check.py'))
@@ -82,7 +89,7 @@ def measure(folder, original, data, frames):
         result = dict(symbol=pair[1].name, source_length=len(src), target_length=len(target),
                       source_sha256=digest(src), target_sha256=digest(target))
         if len(src) == len(target):
-            assert all(r['type'] in (2, 4, 9) for r in refs)
+            assert _strict_all(r['type'] in (2, 4, 9) for r in refs)
             mask = {j for r in refs for j in range(r['offset'], r['offset']+4)}
             result.update(fields=len(refs), raw_equal_bytes=sum(x == y for x, y in zip(src, target)),
                           unmasked=len(src)-len(mask),
