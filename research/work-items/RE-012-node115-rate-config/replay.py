@@ -89,7 +89,7 @@ def evidence(im):
 
 def objects(directory):
     deps = directory / 'release/deps'
-    root, = (f.name for f in deps.glob('rate_config-????????????????')
+    root, = (f.name for f in sorted(deps.glob('rate_config-????????????????'))
              if f.samefile(deps.parent / 'rate-config'))
     return {crate: [Object(f) for f in sorted(deps.glob(root + '.' + crate + sep + '*.o'))]
             for crate, sep in [('rate_config', '.'), ('net_utils', '-'), ('anyhow', '-')]}
