@@ -23,7 +23,7 @@ class FoundationBinaryInventory115Test(unittest.TestCase):
             digest, name = line.split(None, 1)
             listed.add(name)
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
-        self.assertEqual(listed, {p.name for p in PKT.iterdir() if p.is_file()} - {'MANIFEST.sha256'})
+        self.assertEqual(listed, {p.name for p in sorted(PKT.iterdir()) if p.is_file()} - {'MANIFEST.sha256'})
 
     def test_every_candidate_has_a_decision(self):
         rows = table('inventory.tsv')
