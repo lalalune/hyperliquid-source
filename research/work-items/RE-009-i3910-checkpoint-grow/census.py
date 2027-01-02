@@ -52,7 +52,7 @@ def calls():
 
 
 def symbols(folder):
-    with one(folder.glob('*.o')).open('rb') as stream:
+    with one(sorted(folder.glob('*.o'))).open('rb') as stream:
         obj = ELFFile(stream)
         tab = obj.get_section_by_name('.symtab')
         sections = {}
