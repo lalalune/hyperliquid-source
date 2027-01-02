@@ -77,7 +77,7 @@ def check_frame(actual, target, padding):
 
 
 def function(out, pattern, stem):
-    objects = (uw.Object(f.read_bytes()) for f in out.glob(pattern))
+    objects = (uw.Object(f.read_bytes()) for f in sorted(out.glob(pattern)))
     item, = [(o, i, size, name) for o in objects for names, i, pos, size in o.functions()
              for name in names if stem in name and pos == 0]
     return item
