@@ -56,12 +56,15 @@ def dest(data, va, offset):
 
 def callers(image, ends):
     cache = Path('work/eight-refs.jsonl')
-    assert sha(cache.read_bytes()) == '90f6ab9ce04dfd9361fbd1aa3316416f9b48bbbc47bf4f7ddabb6233c29de40e'
+    if not (sha(cache.read_bytes()) == '90f6ab9ce04dfd9361fbd1aa3316416f9b48bbbc47bf4f7ddabb6233c29de40e'):
+        raise AssertionError()
     rows = {OWN:[], ROT:[], LINE:[]}
     with cache.open() as f:
-        assert json.loads(next(f))[0] == SHA
+        if not (json.loads(next(f))[0] == SHA):
+            raise AssertionError()
         for a,b,_,refs in map(json.loads,f):
-            assert ends[a] == b
+            if not (ends[a] == b):
+                raise AssertionError()
             for off,kind,d in refs:
                 via = kind == 'branch_slot'
                 target = image.relative.get(d) if via else d
@@ -69,12 +72,17 @@ def callers(image, ends):
                     continue
                 pc = a+off
                 buf = read(image,pc,6 if via else 5)
-                assert pc+len(buf) <= b and buf[:-4] == (b'\xff\x15' if via else b'\xe8')
-                assert dest(buf,pc,len(buf)-4) == d
+                if not (pc+len(buf) <= b and buf[:-4] == (b'\xff\x15' if via else b'\xe8')):
+                    raise AssertionError()
+                if not (dest(buf,pc,len(buf)-4) == d):
+                    raise AssertionError()
                 rows[target].append([a,b,pc,d,buf.hex()])
-    assert [r[2] for r in rows[OWN]] == [0x25ed5c4,0x25eef17,0x50e22ac,0x50e44e8,0x50e884d]
-    assert [r[2] for r in rows[ROT]] == [0x542842e,0x542862b]
-    assert len(rows[LINE]) == 96 and {OWN,ROT} <= {r[0] for r in rows[LINE]}
+    if not ([r[2] for r in rows[OWN]] == [0x25ed5c4,0x25eef17,0x50e22ac,0x50e44e8,0x50e884d]):
+        raise AssertionError()
+    if not ([r[2] for r in rows[ROT]] == [0x542842e,0x542862b]):
+        raise AssertionError()
+    if not (len(rows[LINE]) == 96 and {OWN,ROT} <= {r[0] for r in rows[LINE]}):
+        raise AssertionError()
     return rows
 
 
@@ -90,9 +98,11 @@ def objects(paths):
                 if key not in sym.name:
                     continue
                 sec = elf.get_section(sym['st_shndx'])
-                assert a not in results and sym['st_value']==0 and sym['st_size']==sec.data_size
+                if not (a not in results and sym['st_value']==0 and sym['st_size']==sec.data_size):
+                    raise AssertionError()
                 results[a]=(elf,sec,sym.name)
-    assert results.keys()==KEYS.keys()
+    if not (results.keys()==KEYS.keys()):
+        raise AssertionError()
     return results
 
 
@@ -105,19 +115,26 @@ def unwind(img, elf, sec, row):
     src = data[off:off+4+struct.unpack_from('<I',data,off)[0]]
     va = row['fde']
     tgt = read(img,va,4+int.from_bytes(read(img,va,4),'little'))
-    assert dest(tgt,va,8)-4 == row['start']
-    assert struct.unpack_from('<I',src,12)[0]==sec.data_size
-    assert src[12:17]==tgt[12:17]
+    if not (dest(tgt,va,8)-4 == row['start']):
+        raise AssertionError()
+    if not (struct.unpack_from('<I',src,12)[0]==sec.data_size):
+        raise AssertionError()
+    if not (src[12:17]==tgt[12:17]):
+        raise AssertionError()
     lsda = b''
     skip = 17
     if row['lsda'] is not None:
         skip = 21
-        assert dest(tgt,va,17)-4==row['lsda']
+        if not (dest(tgt,va,17)-4==row['lsda']):
+            raise AssertionError()
         tab = elf.get_section(links[off+17])
-        assert tab.name == '.gcc_except_table.'+sec.name[6:]
+        if not (tab.name == '.gcc_except_table.'+sec.name[6:]):
+            raise AssertionError()
         lsda = tab.data()
-        assert lsda==read(img,row['lsda'],len(lsda))
-    assert src[skip:].rstrip(b'\0') == tgt[skip:].rstrip(b'\0')
+        if not (lsda==read(img,row['lsda'],len(lsda))):
+            raise AssertionError()
+    if not (src[skip:].rstrip(b'\0') == tgt[skip:].rstrip(b'\0')):
+        raise AssertionError()
     return dict(row,source_hex=src.hex(),target_hex=tgt.hex(),lsda_hex=lsda.hex(),
                 same_fixed=src[:4]==tgt[:4] and src[skip:]==tgt[skip:])
 
@@ -125,7 +142,8 @@ def unwind(img, elf, sec, row):
 def compare(img, ends, rows, objs, a):
     elf,sec,name=objs[a]
     raw=sec.data()
-    assert ends[a]==a+len(raw)
+    if not (ends[a]==a+len(raw)):
+        raise AssertionError()
     target=read(img,a,len(raw))
     mask,bindings,relocations=set(),[],[]
     syms=elf.get_section_by_name('.symtab')
@@ -133,36 +151,46 @@ def compare(img, ends, rows, objs, a):
                                 EXPECTED[a],strict=True):
         sym=syms.get_symbol(rel['r_info_sym'])
         label=sym.name or elf.get_section(sym['st_shndx']).name.removeprefix('.text.')
-        assert token in label and rel['r_addend']==-4
+        if not (token in label and rel['r_addend']==-4):
+            raise AssertionError()
         if addr==DROP:
-            assert label==objs[DROP][2] and elf is objs[DROP][0]
+            if not (label==objs[DROP][2] and elf is objs[DROP][0]):
+                raise AssertionError()
         if addr==LINE:
-            assert label==objs[LINE][2] and elf is objs[LINE][0]
+            if not (label==objs[LINE][2] and elf is objs[LINE][0]):
+                raise AssertionError()
         o,t=rel['r_offset'],rel['r_info_type']
-        assert raw[o:o+4]==bytes(4)
+        if not (raw[o:o+4]==bytes(4)):
+            raise AssertionError()
         if addr in SLOTS or addr==0x64df508:
-            assert t==9
+            if not (t==9):
+                raise AssertionError()
             op=b'\xff\x25' if (a,o) in [(OWN,81),(ROT,113),(DROP,69)] else b'\xff\x15'
             if addr==0x64e0f88:
                 op=b'\x48\x8b\x05'
-            assert raw[o-len(op):o]==op
+            if not (raw[o-len(op):o]==op):
+                raise AssertionError()
         else:
-            assert t==4 and raw[o-1]==0xe8 and (addr in ends or addr==RESUME[1])
+            if not (t==4 and raw[o-1]==0xe8 and (addr in ends or addr==RESUME[1])):
+                raise AssertionError()
         bindings.append(dict(offset=o,symbol=re.sub(r'\.llvm\.\d+$','',label),
                              destination=addr,relative=SLOTS.get(addr)))
         relocations.append(dict(offset=o,type=t,size=4,addend=-4))
         mask.update(range(o,o+4))
-    assert len(mask)==4*len(bindings)
+    if not (len(mask)==4*len(bindings)):
+        raise AssertionError()
 
     def valid(body):
         return (len(body)==len(raw) and all(i in mask or body[i]==x for i,x in enumerate(raw))
                 and all(dest(body,a,r['offset'])==r['destination'] for r in bindings))
 
-    assert valid(target) and not valid(target[:-1]) and not valid(target+b'\0')
+    if not (valid(target) and not valid(target[:-1]) and not valid(target+b'\0')):
+        raise AssertionError()
     for j in range(len(target)):
         bad=bytearray(target)
         bad[j]^=1
-        assert not valid(bad)
+        if not (not valid(bad)):
+            raise AssertionError()
     return dict(start=a,end=ends[a],symbol=re.sub(r'\.llvm\.\d+$','',name),
                 source_body_sha256=sha(raw),target_body_sha256=sha(target),target_hex=target.hex(),
                 relocations=relocations,bindings=bindings,frame=unwind(img,elf,sec,rows[a]),
@@ -173,7 +201,8 @@ def build_delta(records,bodies_sha,census_sha):
     src,ev=[str(ITEMS/HERE.name/p) for p in ('bodies.bin','census.json')]
     windows=[]
     for j,(a,r,title) in enumerate(zip((OWN,ROT),records,('owned text with LF','rotating byte slice'),strict=True)):
-        assert a==r['start'] and r['end']-a==(167,486)[j]
+        if not (a==r['start'] and r['end']-a==(167,486)[j]):
+            raise AssertionError()
         windows.append(dict(id=WINDOW_PREFIX+f'{a:x}',component='foundation',target='node115',
             label=f'Liner {title} ({a:#x})',start=a,end=r['end'],target_body_sha256=r['target_body_sha256'],
             source_kind='first-party clean-room rebuild',evidence=ev,
@@ -186,21 +215,27 @@ def build_delta(records,bodies_sha,census_sha):
 
 def run(root):
     img=Image(TARGET.read_bytes())
-    assert sha(img.data)==SHA
-    assert sha((ITEMS/'RE-012-node115-json-line-writer/MANIFEST.sha256').read_bytes())=='619d0048ba46273c8c878c020f4435945310087374f4d823d26cfb972f48185b'
+    if not (sha(img.data)==SHA):
+        raise AssertionError()
+    if not (sha((ITEMS/'RE-012-node115-json-line-writer/MANIFEST.sha256').read_bytes())=='619d0048ba46273c8c878c020f4435945310087374f4d823d26cfb972f48185b'):
+        raise AssertionError()
     ends=dict(load_fdes(img.data))
     rows={r['start']:r for r in eh_frame_records(img.data)[1] if r['start'] in KEYS}
-    assert all(img.relative[k]==v for k,v in SLOTS.items())
-    assert img.within(0x64ffe50,'.bss')
+    if not (all(img.relative[k]==v for k,v in SLOTS.items())):
+        raise AssertionError()
+    if not (img.within(0x64ffe50,'.bss')):
+        raise AssertionError()
     elf=ELFFile(io.BytesIO(img.data))
     rel,=[r for r in elf.get_section_by_name('.rela.dyn').iter_relocations() if r['r_offset']==0x64df508]
-    assert rel['r_info_type']==6 and elf.get_section_by_name('.dynsym').get_symbol(rel['r_info_sym']).name=='memcpy'
+    if not (rel['r_info_type']==6 and elf.get_section_by_name('.dynsym').get_symbol(rel['r_info_sym']).name=='memcpy'):
+        raise AssertionError()
     incoming=callers(img,ends)
     objs=objects((root/'body').glob('*.o'))
     ctrl=objects((root/'target/release/deps').glob('hl-*.base-*.o'))[ROT][1].data()
     raw=objs[ROT][1].data()
     changes=[j for j,(x,y) in enumerate(zip(raw,ctrl,strict=True)) if x!=y]
-    assert changes==[142,151,160,258,270,282,405,410]
+    if not (changes==[142,151,160,258,270,282,405,410]):
+        raise AssertionError()
     blob=b''
     recs=[]
     for a in (OWN,ROT,LINE,DROP):
@@ -210,9 +245,11 @@ def run(root):
         else:
             elf=objs[DROP][0]
             name=rec['bindings'][3]['symbol']
-            assert name==rec['bindings'][5]['symbol']
+            if not (name==rec['bindings'][5]['symbol']):
+                raise AssertionError()
             buf,=[s for s in elf.get_section_by_name('.symtab').iter_symbols() if s.name==name]
-            assert buf['st_size']==125 and ends[0x154ea30]-0x154ea30==133
+            if not (buf['st_size']==125 and ends[0x154ea30]-0x154ea30==133):
+                raise AssertionError()
             rec['buffer_drop_control']=elf.get_section(buf['st_shndx']).data().hex()
         rec['source_offset']=len(blob)
         blob+=objs[a][1].data()
@@ -221,7 +258,8 @@ def run(root):
 
 
 def main():
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     with tempfile.TemporaryDirectory(dir='work') as d:
         subprocess.run(['bash',HERE/'build.sh',d],check=True)
         blob,doc=run(Path(d))
@@ -236,7 +274,8 @@ def main():
         if sys.argv[1:]==['--write']:
             (HERE/p).write_bytes(data)
         else:
-            assert (HERE/p).read_bytes()==data
+            if not ((HERE/p).read_bytes()==data):
+                raise AssertionError()
 
 
 if __name__=='__main__':
