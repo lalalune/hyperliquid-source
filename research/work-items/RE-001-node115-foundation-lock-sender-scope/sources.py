@@ -13,10 +13,12 @@ def lock_source():
     source = (ITEMS/"RE-001-node115-foundation-lock-snapshot/integration/inputs/lock_id.rs").read_text()
     for prefix in ["let stack = ", "let stack = HELD.with(|held| "]:
         before = prefix+"held.borrow().clone()"
-        assert source.count(before) == 1, before
+        if not (source.count(before) == 1):
+            raise AssertionError(before)
         source = source.replace(before, prefix+"held.borrow().as_slice().to_vec()")
     capture = "    fn capture(_: bool, _: Vec<LockOrderingViolation>) {}"
-    assert source.count(capture) == 1
+    if not (source.count(capture) == 1):
+        raise AssertionError()
     return source.replace(capture, "    "+chr(35)+"[inline]\n"+capture)
 
 
@@ -28,7 +30,8 @@ def main(out):
     (out/"lib.rs").write_text(lib.replace("../../../src/", str((ROOT/"src").resolve())+"/"))
     driver = (ITEMS/"RE-001-node115-foundation-lock-scopes/driver.rs").read_text()
     needle = "    let owned ="
-    assert driver.count(needle) == 1
+    if not (driver.count(needle) == 1):
+        raise AssertionError()
     driver = driver.replace(needle, "    chans::drive2(id, x, a);\n"+needle)
     (out/"driver.rs").write_text(driver+(HERE/"scope.rs").read_text())
 
