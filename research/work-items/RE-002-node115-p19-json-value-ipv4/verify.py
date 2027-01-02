@@ -71,7 +71,7 @@ def build(out):
     rel = out / "x86_64-unknown-linux-gnu" / "release"
     global LINKED
     LINKED = (rel / "jv").read_bytes()
-    return sorted(p for p in (rel / "deps").glob("jv-*.rcgu.o") if "no-opt" not in p.name
+    return sorted(p for p in sorted((rel / "deps").glob("jv-*.rcgu.o")) if "no-opt" not in p.name
                   and p.read_bytes()[:4] == b"\x7fELF")
 
 
