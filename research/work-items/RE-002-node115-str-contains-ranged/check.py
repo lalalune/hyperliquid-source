@@ -31,7 +31,7 @@ PC32, PLT32, GOTPCREL = 2, 4, 9
 
 def cargo(folder, *flags):
     deps = folder / 'target/release/deps'
-    for path in deps.glob('str_contains-*'):
+    for path in sorted(deps.glob('str_contains-*')):
         path.unlink()
     env = dict(os.environ, CARGO_TARGET_DIR=str(folder / 'target'), RUSTFLAGS='-C save-temps')
     subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--offline', '--locked', '--quiet', '--jobs', '4', '--manifest-path',
@@ -39,9 +39,9 @@ def cargo(folder, *flags):
     out = folder / 'objects'
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
-    for path in deps.glob('str_contains-*.rcgu.o'):
+    for path in sorted(deps.glob('str_contains-*.rcgu.o')):
         shutil.move(path, out / path.name)
-    for path in (folder / 'target').rglob('*.bc'):
+    for path in sorted((folder / 'target').rglob('*.bc')):
         path.unlink()
     return [U.Object(p.read_bytes()) for p in sorted(out.iterdir()) if p.read_bytes()[:4] == b'\x7fELF']
 
