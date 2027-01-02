@@ -9,7 +9,7 @@ v=importlib.util.module_from_spec(spec);spec.loader.exec_module(v)
 
 def test_target_and_corruption_controls():
     n=v.h.Node()
-    d=json.loads((PATH.parent/'records.json').read_text())
+    d=json.loads((PATH.parent/'records.json').read_text(encoding='utf-8'))
     body=(PATH.parent/'bodies.bin').read_bytes()
     v.check(d,body,n)
     v.controls(d,body,n)
