@@ -4,6 +4,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "RE-001-node115-consensus-timeout-chain"))
 from compare_chain import (Image, SHA, TARGET, load, load_fdes, eh_frame_records,
@@ -199,7 +206,7 @@ def measure(root):
     ends = dict(load_fdes(img.data))
     frames = {r["start"]:dict(r,end=ends[r["start"]]) for r in eh_frame_records(img.data)[1]
               if r["start"] in LINKS}
-    assert all(img.relative[s]==p and p in ends for s,p in SLOTS.items())
+    assert _strict_all(img.relative[s]==p and p in ends for s,p in SLOTS.items())
     modes = {a:"tree" for a in LINKS}
     modes.update({DEQUE:"deque",OTHER:"deque",REST:"deque",ITER:"iterator"})
     modes.update({a:"vector" for a in (VECTOR,THIRD,LAST,VEC1,VEC2)})
