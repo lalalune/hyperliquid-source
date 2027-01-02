@@ -3,6 +3,13 @@ from collections import Counter
 from pathlib import Path
 import json
 import sys
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path.insert(0,'research/work-items/RE-001-node115-bound-fields')
 from rebuild import Target,refs,sha,uw,a,compare
 
@@ -77,7 +84,7 @@ for (k,(kind,s,add)),prior_link in zip(rel.items(),reference['resolution'],stric
                 masks=[dict(offset=k0-start,width=4,kind=ty,addend=ad)
                        for k0,(ty,_,ad) in sorted(obj.relocations(section).items())
                        if start<=k0<start+len(b)]
-                assert all(m['kind'] in (2,4,9) and m['addend']==-4 for m in masks)
+                assert _strict_all(m['kind'] in (2,4,9) and m['addend']==-4 for m in masks)
                 result=compare(b,h,masks)
                 item.update(comparison=result,relocations=masks)
                 item['status']='fixed' if result['relocation_qualified'] else 'different'
