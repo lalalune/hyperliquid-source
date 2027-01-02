@@ -26,7 +26,7 @@ def registered():
 
     def hit(a, e):
         i = bisect.bisect_left(starts, e)
-        return any(y > a for _, y in iv[max(0, i - 2):i])
+        return any(y > a for _, y in iv[:i])
     return hit
 
 
