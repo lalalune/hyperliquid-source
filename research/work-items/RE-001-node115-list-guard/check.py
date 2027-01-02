@@ -27,7 +27,7 @@ def resolve(code, va, field):
 
 def extract(directory, image):
     root = Path(directory)
-    p, = root.glob("batch.batch.*.rcgu.o")
+    p, = sorted(root.glob("batch.batch.*.rcgu.o"))
     obj = unwind.Object(p.read_bytes())
     funcs = h.functions([p], "10LinkedList")
     f, = [x for x in funcs if "9DropGuard" in x.name and "5EntryE" in x.name]
