@@ -484,7 +484,7 @@ def verify(objdir=None):
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument('--packet', type=Path)
     p.add_argument('--write', metavar='OBJDIR')
     p.add_argument('--register', action='store_true')
