@@ -340,7 +340,7 @@ def native_crosscheck(image, records, executable, cwd, artifact):
 
 def generate(out, artifact=ROOT/ARTIFACT, objdump='objdump'):
     out = Path(out)
-    need(not out.exists() or not any(out.iterdir()), 'Output directory must be empty')
+    need(not out.exists() or not any(sorted(out.iterdir())), 'Output directory must be empty')
     data = Path(artifact).read_bytes()
     records = collect(data)
     # The normal repository-relative artifact argument keeps raw native exports
