@@ -64,6 +64,8 @@ def location(obj, section):
     _, length, line, col = struct.unpack("<QQII", obj.data[section])
     (pos, kind, _, index, start, add), = objects.relocations(obj, section)
     assert (pos, kind) == (0, 1)
+    if start + add < 0 or start + add + length > len(obj.data[obj.sections[index]["name"]]):
+        raise ValueError('Location path outside section')
     path = obj.data[obj.sections[index]["name"]][start+add:start+add+length].decode()
     assert path == "l1/src/spot_meta.rs"
     return [path, line, col]
