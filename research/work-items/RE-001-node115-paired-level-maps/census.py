@@ -42,13 +42,13 @@ ITER_BUILD = BUILD.replace("units=16", "units=2").replace("threshold=300", "thre
 
 def build(tmp, deps, command, probe):
     out = Path(tmp)
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     subprocess.run(command.split() + ["-L", f"dependency={deps}", "--extern",
                    f"tikv_jemallocator={jem}", str(HERE.relative_to(ROOT)/probe),
                    "--out-dir", tmp], cwd=ROOT, check=True)
     functions = {}
     sizes = (417, 208, 297, 103, 210, 1257, 419, 1030, 938)
-    for path in out.glob("probe.probe.*.rcgu.o"):
+    for path in sorted(out.glob("probe.probe.*.rcgu.o")):
         obj = path.read_bytes()
         elf = ELFFile(BytesIO(obj))
         for sym in elf.get_section_by_name(".symtab").iter_symbols():
