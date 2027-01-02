@@ -35,21 +35,27 @@ SEQUENCES = {
 def check_sites(t):
     sites = callers(t, set(EVENTS))
     for a, (name, size, put, label, text, refs) in EVENTS.items():
-        assert sites[a] == [[hex(owner), hex(call)] for owner, _, call in refs]
-        assert t.read(label, len(text)) == text
+        if not (sites[a] == [[hex(owner), hex(call)] for owner, _, call in refs]):
+            raise AssertionError()
+        if not (t.read(label, len(text)) == text):
+            raise AssertionError()
         for owner, load, call in refs:
             seq = {i.address: i for i in decode(t, owner) if load <= i.address <= call}
             labels = [i.address+i.size+struct.unpack('<i', i.bytes[-4:])[0]
                       for i in seq.values() if i.mnemonic == 'lea' and 'rip' in i.op_str]
-            assert labels[0] == label and seq[load].mnemonic == 'lea'
+            if not (labels[0] == label and seq[load].mnemonic == 'lea'):
+                raise AssertionError()
             if name == 'max_age':
-                assert 0x6056f1 in labels and t.read(0x6056f1, 26) == b'max connection age reached'
-            assert seq[call].mnemonic == 'call' and seq[call].op_str == hex(a)
+                if not (0x6056f1 in labels and t.read(0x6056f1, 26) == b'max connection age reached'):
+                    raise AssertionError()
+            if not (seq[call].mnemonic == 'call' and seq[call].op_str == hex(a)):
+                raise AssertionError()
             print(name, hex(owner), hex(load), text, t.read(load, call+5-load).hex())
         calls = [int(i.op_str, 16) for i in decode(t, put) if i.mnemonic == 'call'
                  and i.op_str.startswith('0x')]
         print(hex(put), list(map(hex, calls)))
-        assert calls[:len(SEQUENCES[name])] == SEQUENCES[name]
+        if not (calls[:len(SEQUENCES[name])] == SEQUENCES[name]):
+            raise AssertionError()
     return sites
 
 
@@ -60,7 +66,8 @@ def compare(root, t, sites, frames):
     for a, (name, size, put, *_) in EVENTS.items():
         [(obj, fn)] = [(o, f) for o, f in models if f[0] == name]
         src = fn[1]
-        assert len(src) == size and t.fde[a] == frames[a]['end'] == a+size
+        if not (len(src) == size and t.fde[a] == frames[a]['end'] == a+size):
+            raise AssertionError()
         body = t.read(a, size)
         fields = c.rows_for(fn)
         dests = [0x64e0990, 0x64e0f80, 0x64df4a0, 0x64e0020, 0x2df6940, put,
@@ -69,9 +76,11 @@ def compare(root, t, sites, frames):
         dests += ([0x64df4a0]*2 if owned else []) + [0x63f0a50]
         stems = STEMS if owned else STEMS[:10]+STEMS[-1:]
         diff = c.byte_progress.compare(src, body, fields)
-        assert diff['relocation_qualified'] and linked(a, body, fields) == dests
+        if not (diff['relocation_qualified'] and linked(a, body, fields) == dests):
+            raise AssertionError()
         counts, errors, _ = c.operand_check(t, obj, fn, a)
-        assert not errors
+        if not (not errors):
+            raise AssertionError()
         eh = unwind(t, obj, fn, frames[a])
         eh['cie_hex'] = check_cie(t, obj, fn, frames[a])
         print(name, hex(a), sha(src), sha(body), diff, eh)
@@ -79,20 +88,25 @@ def compare(root, t, sites, frames):
         misses, placed = {}, bytearray(src)
         for dest, stem, field, (x, k, sym, add) in zip(dests, stems, fields, fn[2], strict=True):
             symbol = sym.name or obj.sections[sym['st_shndx']].name.removeprefix('.text.')
-            assert stem in symbol and src[x:x+4] == bytes(4)
-            assert add == -4 and k == (9 if dest in SLOTS else 4)
+            if not (stem in symbol and src[x:x+4] == bytes(4)):
+                raise AssertionError()
+            if not (add == -4 and k == (9 if dest in SLOTS else 4)):
+                raise AssertionError()
             field.update(destination=hex(dest), symbol=symbol.split('.llvm.', 1)[0])
             struct.pack_into('<i', placed, x, dest+add-(a+x))
             if dest in SLOTS:
-                assert t.rel[dest] == SLOTS[dest]
+                if not (t.rel[dest] == SLOTS[dest]):
+                    raise AssertionError()
                 field['pointee'] = hex(SLOTS[dest])
             elif dest != 0x63f0a50:
                 trials = [helper(t, unit, g, dest) for unit, g in models if g[0] == symbol]
-                assert trials and all(r['status'] == 'length' for r in trials)
+                if not (trials and all(r['status'] == 'length' for r in trials)):
+                    raise AssertionError()
                 misses[hex(dest)] = trials
             print(field)
         print(misses)
-        assert placed == body
+        if not (placed == body):
+            raise AssertionError()
 
         def accept(start, candidate):
             return (c.byte_progress.compare(src, candidate, fields)['relocation_qualified']
@@ -103,13 +117,16 @@ def compare(root, t, sites, frames):
         print('equal size', len(t.bylen[size]), 'pre-binding', list(map(hex, hits)))
         for x in hits:
             print(hex(x), list(map(hex, linked(x, t.read(x, size), fields))))
-        assert [x for x in hits if accept(x, t.read(x, size))] == [a]
+        if not ([x for x in hits if accept(x, t.read(x, size))] == [a]):
+            raise AssertionError()
         for delta in (-1, 1):
-            assert not accept(a+delta, t.read(a+delta, size))
+            if not (not accept(a+delta, t.read(a+delta, size))):
+                raise AssertionError()
         for i in range(size):
             changed = bytearray(body)
             changed[i] ^= 1
-            assert not accept(a, changed)
+            if not (not accept(a, changed)):
+                raise AssertionError()
         windows.append(dict(start=a, end=a+size, rust_symbol=name, comparison=diff,
                             component='foundation', dependency=None, offset=len(pool),
                             helper_misses=misses, callers=sites[a], operands=dict(counts),
@@ -128,22 +145,26 @@ if __name__ == '__main__':
     parser.add_argument('root', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     t = c.Target()
     imports(t)
     print('node115', c.SHA)
     frames = {r['start']: r for r in fde_extents.eh_frame_records(t.raw)[1]}
     sites = check_sites(t)
     result = compare(args.root/'first', t, sites, frames)
-    assert result == compare(args.root/'second', t, sites, frames)
+    if not (result == compare(args.root/'second', t, sites, frames)):
+        raise AssertionError()
     controls = list(objects(args.root/'control'))
     for name, *_ in EVENTS.values():
         [b] = [f[1] for o, f in controls if f[0] == name]
         print('borrowed', name, len(b), sha(b))
-        assert len(b) == (585 if name in ('reject', 'disconnect') else 516)
+        if not (len(b) == (585 if name in ('reject', 'disconnect') else 516)):
+            raise AssertionError()
     for file, data in result.items():
         print(file, sha(data))
         if args.write:
             (HERE/file).write_bytes(data)
         else:
-            assert (HERE/file).read_bytes() == data
+            if not ((HERE/file).read_bytes() == data):
+                raise AssertionError()
