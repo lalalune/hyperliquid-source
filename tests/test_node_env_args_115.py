@@ -210,7 +210,7 @@ class StreamTests(unittest.TestCase):
             return
         image = core.load_image()
         import hashlib
-        for line in path.read_text().splitlines()[1:]:
+        for line in path.read_text(encoding='utf-8').splitlines()[1:]:
             name, entry, start, end, size, _, _, digest = line.split("\t")
             offset = image.offset(int(start, 16))
             self.assertEqual(hashlib.sha256(image.blob[offset:offset + int(size)]).hexdigest(), digest, name)
