@@ -258,7 +258,7 @@ def check_records():
         fail("records assign call count mismatch")
     if records["census"]["tail_jump_count"] != 0:
         fail("records census jump count mismatch")
-    if records["pool"]["pair"][0] != "pool[0] is the old root":
+    if len(records["pool"]["pair"]) != 2 or records["pool"]["pair"][0] != "pool[0] is the old root":
         fail("records pool pair mismatch")
     if records["orphan"]["example"] == "":
         fail("records orphan example missing")
