@@ -77,7 +77,7 @@ def main(wanted):
                              env=dict(env, UNWIND_KEEP=str(kept), HERE=str(HERE), p=f'research/work-items/{packet}', W=short))
         n = len(list(kept.iterdir()))
         print(packet, 'status', run.returncode, f'{time.time() - start:.0f}s', n, 'objects', '' if n else repr((run.stderr or run.stdout)[-900:]), flush=True)
-        for path in glob.glob(str(ROOT / short) + '*'):
+        for path in sorted(glob.glob(str(ROOT / short) + '*')):
             shutil.rmtree(path, ignore_errors=True)
         for path in ([CRATES] if 'here;' in command else []) + ([ROOT / 'work/unwind-tree'] if 'tree ' in command else []):
             shutil.rmtree(path, ignore_errors=True)
