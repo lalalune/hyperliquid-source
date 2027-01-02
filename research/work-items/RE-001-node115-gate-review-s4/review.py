@@ -79,7 +79,8 @@ def main():
         same = rec['inputs_sha256'] == digests
         print('inputs unchanged since review.json:', same)
         if same:
-            assert rec['components'] == rows, 'review.json does not match a rebuild from the pinned inputs'
+            if not (rec['components'] == rows):
+                raise AssertionError('review.json does not match a rebuild from the pinned inputs')
             print('review.json reproduces from the pinned inputs')
 
 
