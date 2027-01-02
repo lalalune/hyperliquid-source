@@ -14,9 +14,19 @@ else:
     starts=sorted(f[0] for f in F.functions)
     if C: pickle.dump((callers,starts),open(C,'wb'))
 import bisect
+
+def _strict_object_pairs_266_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 W={}
 for f in sorted(glob.glob('research/byte-windows/*.json'))+['research/byte-windows.json']:
-    d=json.load(open(f)); ws=d['windows'] if isinstance(d,dict) and 'windows' in d else d
+    d=json.load(open(f), object_pairs_hook=_strict_object_pairs_266_0034); ws=d['windows'] if isinstance(d,dict) and 'windows' in d else d
     if isinstance(ws,list):
         for w in ws:
             if w.get('target')=='node115': W[w['start']]=w
