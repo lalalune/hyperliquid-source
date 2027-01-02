@@ -98,6 +98,7 @@ def data_binding(im, dest, label, b, sec, ptr, chosen):
                 'empty group')
         return dict(empty_group=im.relative()[dest])
     _, size, line, col = struct.unpack('<QQII', raw)
+    require(0 <= val+add and val+add+size <= len(b.data[sub]), 'source name range')
     filename = b.data[sub][val+add:val+add+size].decode()
     loc = im.location(dest, im.relative())
     require(dest in (0x63fdad0,0x63fdbd8) and loc == ('library/std/src/sync/once.rs',line,col)
