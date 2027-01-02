@@ -28,18 +28,26 @@ def anchors(t):
     for start, call, dst, label in ((0x1b8fc60, 0x1b90268, 0x19e68f0, 0x1b90916),
                                     (0x1ee5cf0, 0x1ee61ed, 0x2d60af0, 0x1ee65e1)):
         edge(t, start, call, dst)
-        assert start <= label < t.fde[start] and t.read(lea(t, label), len(fields)) == fields
+        if not (start <= label < t.fde[start] and t.read(lea(t, label), len(fields)) == fields):
+            raise AssertionError()
         print('tracker', hex(start), hex(call), hex(dst), hex(label), fields.decode())
     edge(t, 0x19e68f0, 0x19e6a25, 0x27c65a0)
-    assert t.read(lea(t, 0x27c668c), 21) == b'ValidatorL1VoteAction'
+    if not (t.read(lea(t, 0x27c668c), 21) == b'ValidatorL1VoteAction'):
+        raise AssertionError()
     edge(t, 0x27c65a0, 0x27c690a, BUILD)
     edge(t, BUILD, 0x2dacb4a, 0x2e46e50)
-    assert t.read(0x28023ea, 7) == bytes.fromhex('4181fc') + struct.pack('<I', (1<<20)//304)
-    assert t.read(0x2802764, 14) == bytes.fromhex('498dbeb00000004d8da630010000')
-    assert t.read(0x2dacb39, 7) == bytes.fromhex('4c8dae30010000')
-    assert t.read(0x5f7454, 13) == b'duplicate key'
-    assert t.read(0x642e2b8+8, 16) == struct.pack('<QII', 64, 1096, 17)
-    assert t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')
+    if not (t.read(0x28023ea, 7) == bytes.fromhex('4181fc') + struct.pack('<I', (1<<20)//304)):
+        raise AssertionError()
+    if not (t.read(0x2802764, 14) == bytes.fromhex('498dbeb00000004d8da630010000')):
+        raise AssertionError()
+    if not (t.read(0x2dacb39, 7) == bytes.fromhex('4c8dae30010000')):
+        raise AssertionError()
+    if not (t.read(0x5f7454, 13) == b'duplicate key'):
+        raise AssertionError()
+    if not (t.read(0x642e2b8+8, 16) == struct.pack('<QII', 64, 1096, 17)):
+        raise AssertionError()
+    if not (t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')):
+        raise AssertionError()
 
 
 def expected(reader, access):
@@ -82,7 +90,8 @@ def check_helpers(t, objects, symbols):
         print('helper' if ok else 'open', hex(a), size, 'source', n, digest,
               'raw', raw if raw >= 0 else 'unmeasured')
         if a in (0x196bf00, 0x264f9b0, 0x1de2bc0, 0x2779870):
-            assert ok
+            if not (ok):
+                raise AssertionError()
 
 
 def run(args):
@@ -97,27 +106,35 @@ def run(args):
         [(obj, fn)] = [(obj, fn) for obj in objects for fn in obj.funcs
                        if 'MapVisitor' in fn[0] and 'visit_seq' in fn[0] and len(fn[1]) == size]
         name = c.demangle([fn[0]])[0]
-        assert name.startswith(f'<small_map::de::MapVisitor<{PAIR}>') and access in name
-        assert frames[a]['end'] == t.fde[a] == a + size
+        if not (name.startswith(f'<small_map::de::MapVisitor<{PAIR}>') and access in name):
+            raise AssertionError()
+        if not (frames[a]['end'] == t.fde[a] == a + size):
+            raise AssertionError()
         counts, bad, literals = c.operand_check(t, obj, fn, a)
-        assert not bad and b'duplicate key' in literals
+        if not (not bad and b'duplicate key' in literals):
+            raise AssertionError()
         target, body = t.read(a, size), fn[1]
         want = expected(reader, access)
         rel = bindings(t, obj, fn, a, target, want)
         for r, dst in zip(rel, want, strict=True):
             if dst in (reader, GROW, BUILD, 0x2777740, 0x22fea60, 0x2779870, 0x23114c0, 0x230e990):
                 symbol = r['symbol']
-                assert {0x23114c0: KEY, 0x230e990: VALUE}.get(dst, PAIR) in symbol
-                assert symbols.setdefault(dst, symbol) == symbol
+                if not ({0x23114c0: KEY, 0x230e990: VALUE}.get(dst, PAIR) in symbol):
+                    raise AssertionError()
+                if not (symbols.setdefault(dst, symbol) == symbol):
+                    raise AssertionError()
         comp = c.byte_progress.compare(body, target, rel)
-        assert comp['relocation_qualified']
+        if not (comp['relocation_qualified']):
+            raise AssertionError()
         for off in ([0, 0x28023ed-a, 0x2802767-a, 0x280276e-a] if access == ARRAY else [0]):
             changed = bytearray(target)
             changed[off] ^= 1
-            assert not c.byte_progress.compare(body, changed, rel)['relocation_qualified']
+            if not (not c.byte_progress.compare(body, changed, rel)['relocation_qualified']):
+                raise AssertionError()
         changed = bytearray(target)
         changed[rel[want.index(BUILD)]['offset']] ^= 1
-        assert c.byte_progress.compare(body, changed, rel)['relocation_qualified']
+        if not (c.byte_progress.compare(body, changed, rel)['relocation_qualified']):
+            raise AssertionError()
         try:
             bindings(t, obj, fn, a, changed, want)
         except AssertionError:
@@ -145,7 +162,8 @@ def run(args):
         if args.write:
             (HERE / filename).write_bytes(data)
         else:
-            assert (HERE / filename).read_bytes() == data, filename
+            if not ((HERE / filename).read_bytes() == data):
+                raise AssertionError(filename)
 
 
 if __name__ == '__main__':
