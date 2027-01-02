@@ -78,7 +78,7 @@ def main():
   folder=out/suffix
   run(['bash',str(ROOT/'research/work-items/RE-001-node115-foundation-map-float/build.sh'),str(deps),str(folder)],out/f'build-{suffix}.log',env=env)
   found={}
-  for path in folder.glob('driver.*.rcgu.o'):
+  for path in sorted(folder.glob('driver.*.rcgu.o')):
    obj=ELFFile(io.BytesIO(path.read_bytes()));syms=obj.get_section_by_name('.symtab')
    for sym in syms.iter_symbols():
     if sym['st_info']['type']!='STT_FUNC' or not isinstance(sym['st_shndx'],int):continue
