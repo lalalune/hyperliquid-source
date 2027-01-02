@@ -58,7 +58,7 @@ def compile_probe(out, units):
                         '--target-dir', str(out), '--config',
                         f'profile.release.package.hl_i3925_b2_base.codegen-units={units}',
                         '--', *args], check=True)
-    for binary in (out / 'release/deps').glob('hl_i3925_b2_base-*'):
+    for binary in sorted((out / 'release/deps').glob('hl_i3925_b2_base-*')):
         if not binary.suffix:
             subprocess.run([binary], check=True)
     shutil.copyfile(out / 'release/hl_i3925_b2_bin', out / f'probe{units}')
