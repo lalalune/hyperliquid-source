@@ -245,7 +245,7 @@ def scenarios(entry):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("out", type=Path)
     parser.add_argument("--objects", type=Path)
     args = parser.parse_args()
