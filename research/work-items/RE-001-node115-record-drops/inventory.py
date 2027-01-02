@@ -14,21 +14,26 @@ old, index, out = map(Path, sys.argv[1:])
 out.mkdir(exist_ok=True, parents=True)
 sys.argv = [str(LEAF/"review.py"), str(old), str(out/"prior")]
 ctx = runpy.run_path(sys.argv[0])
-assert (out/"prior/members.tsv").read_bytes() == (LEAF/"members.tsv").read_bytes()
+if not ((out/"prior/members.tsv").read_bytes() == (LEAF/"members.tsv").read_bytes()):
+    raise AssertionError()
 check, c, ends = (ctx[k] for k in ("check", "c", "ends"))
 reg = ctx["load_registry"](index)
-assert c.sha(json.dumps(reg,sort_keys=True,separators=(',',':')).encode()) == "97422224f6ec02bbf5dbfe9c8c307d767f29471679685e5706630062bc39fc59"
+if not (c.sha(json.dumps(reg,sort_keys=True,separators=(',',':')).encode()) == "97422224f6ec02bbf5dbfe9c8c307d767f29471679685e5706630062bc39fc59"):
+    raise AssertionError()
 windows = {r['start']:r for r in reg['windows'] if r['target']=='node115'}
 pins = reg["evidence_sha256"].copy()
 for path, count in [(LEAF,1), (FIELDS,14), (HERE,4)]:
     data = (path/"census.json").read_bytes()
     doc = json.loads(data)
-    assert doc["target_sha256"] == c.SHA
+    if not (doc["target_sha256"] == c.SHA):
+        raise AssertionError()
     build = runpy.run_path(str(path/"census.py"))["build_delta"]
     delta = build(doc["records"], c.sha((path/"bodies.bin").read_bytes()), c.sha(data))
-    assert len(delta["windows"]) == count
+    if not (len(delta["windows"]) == count):
+        raise AssertionError()
     for r in delta["windows"]:
-        assert r["start"] not in windows
+        if not (r["start"] not in windows):
+            raise AssertionError()
         windows[r["start"]] = r
     pins.update(delta["evidence_sha256"])
 check.__globals__.update(BASE=BASE, pins=pins)
@@ -43,31 +48,39 @@ with (out/'shared.tsv').open('w') as stream:
     for r in sorted(doc["records"]+doc["prior"],key=lambda r:r['start']):
         v = r['start']
         w = windows[v]
-        assert ends[v] == w['end'] == r['end']
-        assert r['target_body_sha256'] == w['target_body_sha256']
-        assert check(w)[0] in ('raw','reloc')
+        if not (ends[v] == w['end'] == r['end']):
+            raise AssertionError()
+        if not (r['target_body_sha256'] == w['target_body_sha256']):
+            raise AssertionError()
+        if not (check(w)[0] in ('raw','reloc')):
+            raise AssertionError()
         role = 'row' if 'record..Row' in r['symbol'] else 'helper'
         if role == 'row':
             held.add(v)
-            assert 'dependency' not in w
+            if not ('dependency' not in w):
+                raise AssertionError()
         else:
-            assert w.get('dependency') in ('rust-core','rust-alloc')
+            if not (w.get('dependency') in ('rust-core','rust-alloc')):
+                raise AssertionError()
         tab.writerow([hex(v),hex(ends[v]),w.get('dependency',w['component']),w['id'],role,
                       *[r['bindings'][j]['destination'] if role=='row' else '-' for j in (2,3)],
                       ','.join(map(hex,sorted(inc[v]))),','.join(map(hex,sorted(rel[v]))),
                       hex(ctx['family'][v]),hex(ctx['strict'][v])])
 print('shared rows', sorted(Counter(windows[v]['component'] for v in held).items()),
       'bindings', len({ctx['strict'][v] for v in held}))
-assert len(held)==31
+if not (len(held)==31):
+    raise AssertionError()
 # Keep the earlier packet's non-registry evidence and three open parent roots.
 members = {v:r for v,r in ctx["members"].items() if v not in windows}
 for v in (0x2b7f5b0,0x54423c0,0x3d2a000):
-    assert v not in windows
+    if not (v not in windows):
+        raise AssertionError()
     members[v] = ('abci','root-caller','open','-','-','-','bound-fields/parents+census')
 for v,w in windows.items():
     if w.get('dependency') or w['component'] not in ctx['components'] or v in held or v in ctx['held'] or v==0x141b1ff:
         continue
-    assert ends[v] == w['end'] and v not in members
+    if not (ends[v] == w['end'] and v not in members):
+        raise AssertionError()
     owner, basis = ctx['members'].get(v,(w['component'],'registry'))[:2]
     if not basis.startswith('reader-from-'):
         owner = w['component']
@@ -75,13 +88,15 @@ for v,w in windows.items():
     if status=='raw' and ('prior_candidate' in w or 'placed' in w['source']['path']):
         status='raw-flagged'
     members[v] = owner,basis,status,n,raw,fixed,w['id']
-assert not held.intersection(members)
+if not (not held.intersection(members)):
+    raise AssertionError()
 with (out/'members.tsv').open('w') as stream, (out/'edges.jsonl').open('w') as graph:
     tab = csv.writer(stream,delimiter='\t',lineterminator='\n')
     tab.writerow("start end component basis status source_size raw fixed evidence family binding".split())
     last = 0
     for v,row in sorted(members.items()):
-        assert last <= v < ends[v] and (inc[v] or rel[v] or ctx['entries'][v])
+        if not (last <= v < ends[v] and (inc[v] or rel[v] or ctx['entries'][v])):
+            raise AssertionError()
         last = ends[v]
         tab.writerow([hex(v),hex(last),*row,hex(ctx['family'][v]),hex(ctx['strict'][v])])
         record = dict(start=v, incoming=sorted(inc[v]), outgoing=sorted(edges[v]), relative=sorted(rel[v]),
