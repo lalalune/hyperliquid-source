@@ -190,6 +190,8 @@ def cases():
 
 
 def row(case, output):
+    if len(case) != 9:
+        raise ValueError('case must have 9 fields, got %d' % len(case))
     parts = [p.hex() if isinstance(p, bytes) else "-" if p is None else str(p)
              for p in (*case, output)]
     return "\t".join(parts) + "\n"
