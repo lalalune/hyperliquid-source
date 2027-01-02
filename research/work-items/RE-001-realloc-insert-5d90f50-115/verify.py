@@ -67,6 +67,7 @@ def ok(cond, msg):
 
 
 def at(data, va, n=16):
+    assert va >= TEXT_VA and n >= 0, 'address below .text'
     return data[TEXT_OFF + (va - TEXT_VA):TEXT_OFF + (va - TEXT_VA) + n]
 
 
