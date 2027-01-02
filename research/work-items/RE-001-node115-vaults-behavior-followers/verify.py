@@ -55,6 +55,7 @@ def lcg(seed):
 
 # --------------------------------------------------------------------------- shared B-tree & deque builders
 def leaf(count):
+    assert count >= 0, 'negative leaf key count'
     return ("k",) * count
 
 
