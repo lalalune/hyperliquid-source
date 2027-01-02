@@ -28,6 +28,14 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress
 import fde_extents
 
+def _strict_object_pairs_269_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 TARGET_REL = 'artifacts/node/115/hl-node'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 FN_VA = 0x2C7EE90
@@ -197,7 +205,7 @@ def as_recorded(rec: dict, saved: dict) -> dict:
 
     Labels come from the live registry, and a later packet may register a referent. A recorded name must stay.
     """
-    rec = json.loads(json.dumps(rec))
+    rec = json.loads(json.dumps(rec), object_pairs_hook=_strict_object_pairs_269_0204)
     for key in ('function', 'sibling'):
         if saved[key].get('registered') is False and rec[key].get('registered') is True:
             rec[key]['registered'] = False
@@ -231,7 +239,7 @@ def main() -> None:
     text = json.dumps(rec, indent=1, sort_keys=True) + chr(10)
     if '--check' in sys.argv:
         saved = (HERE / 'records.json').read_text()
-        kept = json.dumps(as_recorded(rec, json.loads(saved)), indent=1, sort_keys=True) + chr(10)
+        kept = json.dumps(as_recorded(rec, json.loads(saved, object_pairs_hook=_strict_object_pairs_269_0204)), indent=1, sort_keys=True) + chr(10)
         require(saved == kept, 'records.json drift')
         print('check: records.json reproduces')
     else:
