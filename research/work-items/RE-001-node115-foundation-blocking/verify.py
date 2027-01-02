@@ -170,6 +170,8 @@ def sources(directory):
             if not sec:
                 continue
             if name:
+                if name in symbols:
+                    raise ValueError(f'duplicate symbol {name!r}')
                 symbols[name] = b, sec, val, size
             if info & 15 == 2 and sec.startswith('.text.') and val == 0 and size == len(b.data[sec]):
                 functions.append((name, b, sec))
