@@ -91,6 +91,7 @@ def code(a):
 
 
 def check(block, items):
+    require(items, 'empty instruction check')
     for p, expected in items.items():
         require(asm(block[p]) == expected, f"instruction {p:x}")
 
