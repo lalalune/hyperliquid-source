@@ -142,7 +142,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
                     "--offline", "--locked", "--quiet", "--target", triple, "--manifest-path",
                     str(p / "probe/Cargo.toml"), "--", "-Clinker=true"], check=True,
                    env=dict(os.environ, RUSTFLAGS=flags, CARGO_INCREMENTAL="0", CARGO_TARGET_DIR=str((p/"target").resolve())))
-    objects = list((p/"target"/triple/"release/deps").glob("staking_json_pretty-*.staking_json_pretty.*.rcgu.o"))
+    objects = list(sorted((p/"target"/triple/"release/deps").glob("staking_json_pretty-*.staking_json_pretty.*.rcgu.o")))
     pool = dict(item for obj in objects for item in literals(obj))
     (name, (body, fields)), = [(k, v) for obj in objects for k, v in extract(obj, "Delegations").items()]
     keys = [pool[fields[i]["symbol"]] for i in (0, 2)]
