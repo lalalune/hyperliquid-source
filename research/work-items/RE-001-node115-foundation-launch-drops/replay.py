@@ -11,6 +11,13 @@ import capstone
 import elftools
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, "tools")
 from fde_extents import eh_frame_records
 from vaults_registry_i3925 import load, upsert_windows
@@ -208,9 +215,9 @@ def main():
             path.write_bytes(data)
         upsert_windows(rows, shard=SHARD, evidence=pins)
     else:
-        assert all(path.read_bytes() == data for path, data in outputs.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
-        assert all(row in registry["windows"] for row in rows)
+        assert _strict_all(path.read_bytes() == data for path, data in outputs.items())
+        assert _strict_all(registry["evidence_sha256"][k] == v for k, v in pins.items())
+        assert _strict_all(row in registry["windows"] for row in rows)
     print("verified", len(rows), "rust-core windows", len(blob), "bytes")
 
 
