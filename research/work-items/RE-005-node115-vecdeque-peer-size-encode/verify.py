@@ -54,7 +54,9 @@ PATCHES = [
 
 
 def fill(s):
-    return s.replace("XOPEN", chr(123)).replace("XCLOSE", chr(125)).replace("XHASH", chr(35))
+    s = re.sub(r"\bXOPEN\b", chr(123), s)
+    s = re.sub(r"\bXCLOSE\b", chr(125), s)
+    return re.sub(r"\bXHASH\b", chr(35), s)
 
 
 def check(ok, why):
