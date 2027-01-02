@@ -60,14 +60,14 @@ def build(root, label, negative=False):
              '-Coverflow-checks=yes','-Clto=thin','-Csave-temps','-Ccodegen-units=1',
              '-L','dependency='+str(deps)]
     for name in ('tikv_jemallocator','anyhow'):
-        lib, = deps.glob('lib'+name+'-*.rlib')
+        lib, = sorted(deps.glob('lib'+name+'-*.rlib'))
         flags.extend(['--extern',name+'='+str(lib)])
     src = HERE/'remove.rs'
     if negative:
         src = out/'remove.rs'
         src.write_text((HERE/'remove.rs').read_text().replace('Err(_e)', 'Err(_)'))
     subprocess.run([*flags,src,'--out-dir',out],check=True)
-    obj, = out.glob('remove.remove*.rcgu.o')
+    obj, = sorted(out.glob('remove.remove*.rcgu.o'))
     return ELFFile(io.BytesIO(obj.read_bytes()))
 
 
