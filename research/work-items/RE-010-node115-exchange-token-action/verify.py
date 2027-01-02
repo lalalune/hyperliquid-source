@@ -35,7 +35,7 @@ def build(name):
     subprocess.run(["cargo", "+1.95.0", "rustc", "--quiet", "--release", "--offline", "--locked",
                     "--manifest-path", HERE / "probe/Cargo.toml", "--target-dir", out,
                     "--", "-Csave-temps"], check=True, cwd=ROOT, stderr=subprocess.DEVNULL)
-    objects = [p.read_bytes() for p in (out / "release/deps").glob("token_action-*.rcgu.o")]
+    objects = [p.read_bytes() for p in sorted((out / "release/deps").glob("token_action-*.rcgu.o"))]
     return base.function(objects, base.BODIES["action"][2])
 
 
