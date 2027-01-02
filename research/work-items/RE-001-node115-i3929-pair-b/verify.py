@@ -116,7 +116,7 @@ def reject(label, check, *args):
 
 def raw(base, n, section='.text'):
     _, _, _, va, off, length, *_ = sec[section]
-    assert va <= base <= va+length-n
+    assert n >= 0 and va <= base <= va+length-n
     return node[off+base-va:off+base-va+n]
 
 
