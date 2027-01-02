@@ -17,17 +17,21 @@ def overlay(im,ends):
     reg,digest,skipped = guard.overlay(im,ends)
     doc = json.loads((HERE/'windows.json').read_bytes())
     updates = json.loads((CHANGE/'comparison.json').read_bytes())
-    assert doc['target']['sha256']==updates['sha256']==walk.own.SHA
+    if not (doc['target']['sha256']==updates['sha256']==walk.own.SHA):
+        raise AssertionError()
 
     def add(a,b,h,kind,note):
-        assert a not in reg and a not in walk.HELD and ends[a]==b
+        if not (a not in reg and a not in walk.HELD and ends[a]==b):
+            raise AssertionError()
         off = im.offset(a)
-        assert walk.sha(im.data[off:off+b-a])==h
+        if not (walk.sha(im.data[off:off+b-a])==h):
+            raise AssertionError()
         reg[a] = 'exchange',kind,False
         extra[a] = note
 
     for r in updates['records']:
-        assert len(bytes.fromhex(r['object_body']))!=r['end']-r['start']
+        if not (len(bytes.fromhex(r['object_body']))!=r['end']-r['start']):
+            raise AssertionError()
         add(r['start'],r['end'],r['target_sha256'],'extent','position update')
     records = {r['start']:r for r in doc['records']}
     for r in doc['members']:
@@ -36,16 +40,20 @@ def overlay(im,ends):
             rec = records[a]
             raw = (HERE/'bodies.bin').read_bytes()
             off = im.offset(a)
-            assert raw.hex()==rec['body'] and rec['target_body_sha256']==r['sha256']
+            if not (raw.hex()==rec['body'] and rec['target_body_sha256']==r['sha256']):
+                raise AssertionError()
             metrics = compare(raw,im.data[off:off+b-a],rec['relocations'])
-            assert metrics['relocation_qualified'] and not metrics['raw_equal']
+            if not (metrics['relocation_qualified'] and not metrics['raw_equal']):
+                raise AssertionError()
             add(a,b,r['sha256'],'reloc','account class')
         elif a in doc['valuation']['starts']:
-            assert len(bytes.fromhex(doc['valuation']['source']))!=b-a
+            if not (len(bytes.fromhex(doc['valuation']['source']))!=b-a):
+                raise AssertionError()
             add(a,b,r['sha256'],'extent','account valuation')
         else:
             add(a,b,r['sha256'],'open',f"valuation family {r['family']:#x}")
-    assert len(extra)==15
+    if not (len(extra)==15):
+        raise AssertionError()
     return reg,digest,skipped
 
 
@@ -61,12 +69,14 @@ def save(name,rows):
                 r[4] = extra[a]
                 delta.append('\t'.join(r))
             rows[i] = '\t'.join(r)
-        assert len(delta)==16 and len(rows)==9536
+        if not (len(delta)==16 and len(rows)==9536):
+            raise AssertionError()
         raw = ('\n'.join(delta)+'\n').encode()
         path = HERE/'additions.tsv'
         if '--write' in sys.argv:
             path.write_bytes(raw)
-        assert path.read_bytes()==raw
+        if not (path.read_bytes()==raw):
+            raise AssertionError()
         print(path.name,len(delta)-1,walk.sha(raw))
     raw = ('\n'.join(rows)+'\n').encode()
     print(name,len(rows)-1,walk.sha(raw))
