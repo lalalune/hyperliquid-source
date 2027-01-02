@@ -11,7 +11,8 @@ from verify import TARGET, SHA, MD, ELFFile, show, dest, imported, cs, elftools
 
 
 def load():
-    assert hashlib.sha256(TARGET.read_bytes()).hexdigest() == SHA
+    if not (hashlib.sha256(TARGET.read_bytes()).hexdigest() == SHA):
+        raise AssertionError()
     print("RE-001 #3906 #115", SHA, cs.__version__, elftools.__version__)
     with TARGET.open("rb") as f:
         elf = ELFFile(f)
@@ -22,15 +23,21 @@ def load():
                 show(i)
         for pc, symbol in [(0x634f2dd, "sched_getaffinity"), (0x634f2ea, "__sched_cpucount")]:
             addr = dest(code[pc])
-            assert imported(elf, addr) == symbol
+            if not (imported(elf, addr) == symbol):
+                raise AssertionError()
             print(hex(addr), symbol)
         for pc in [0x634f306, 0x63bf6a5]:
             i = code[pc]
-            assert i.reg_name(i.operands[int(pc == 0x63bf6a5)].mem.base) == "rip"
-            assert pc + i.size + i.disp == 0x6511730
-        assert code[0x634f306].op_str.endswith(", eax")
-        assert code[0x63bf6a5].op_str.startswith("rax, ")
-        assert dest(code[0x63bf6af]) == 0x63bf720
+            if not (i.reg_name(i.operands[int(pc == 0x63bf6a5)].mem.base) == "rip"):
+                raise AssertionError()
+            if not (pc + i.size + i.disp == 0x6511730):
+                raise AssertionError()
+        if not (code[0x634f306].op_str.endswith(", eax")):
+            raise AssertionError()
+        if not (code[0x63bf6a5].op_str.startswith("rax, ")):
+            raise AssertionError()
+        if not (dest(code[0x63bf6af]) == 0x63bf720):
+            raise AssertionError()
     return code
 
 
@@ -51,10 +58,12 @@ def trace(c, status, result):
         elif op == "call":
             if dest(i) == 0x63f0bd0:
                 scratch = regs["rdx"]
-                assert (regs["edi"], regs["esi"], scratch) == (0, 128, 16)
+                if not ((regs["edi"], regs["esi"], scratch) == (0, 128, 16)):
+                    raise AssertionError()
                 regs["eax"] = status
             else:
-                assert (dest(i), regs["edi"], regs["rsi"]) == (0x63f1ac0, 128, scratch)
+                if not ((dest(i), regs["edi"], regs["rsi"]) == (0x63f1ac0, 128, scratch)):
+                    raise AssertionError()
                 regs["eax"] = result
         elif op == "cmp" and args.startswith("eax,"):
             eq = regs["eax"] & 0xffffffff == i.operands[1].imm & 0xffffffff
@@ -62,7 +71,8 @@ def trace(c, status, result):
             if eq == (op == "cmove"):
                 regs["eax"] = regs["edx"]
         else:
-            assert i.address in (0x634f2d0, 0x634f2ef, 0x634f301)
+            if not (i.address in (0x634f2d0, 0x634f2ef, 0x634f301)):
+                raise AssertionError()
     word = regs["eax"] & 0xffffffff
     timed = (word == c[0x63bf6ac].operands[1].imm) == (c[0x63bf6af].mnemonic == "je")
     return f"{word} {int(not timed)}"
