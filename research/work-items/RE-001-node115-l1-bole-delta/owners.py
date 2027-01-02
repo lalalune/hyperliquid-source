@@ -17,35 +17,44 @@ callers = set()
 
 def overlay(im,ends):
     reg,digest,skipped = catalogue(im,ends)
-    assert digest=='0dc35f9bbe4030deb5269770f20036c881d221d21f0c3478b4ddb0323d9bd5d2'
-    assert not set(walk.TARGETS).intersection(reg)
+    if not (digest=='0dc35f9bbe4030deb5269770f20036c881d221d21f0c3478b4ddb0323d9bd5d2'):
+        raise AssertionError()
+    if not (not set(walk.TARGETS).intersection(reg)):
+        raise AssertionError()
     print('snapshot registered',len(reg))
     for path in (ROW,HERE):
         doc = json.loads((path/'windows.json').read_bytes())
-        assert doc['target']['sha256']==walk.own.SHA
+        if not (doc['target']['sha256']==walk.own.SHA):
+            raise AssertionError()
         buf = (path/'bodies.bin').read_bytes()
         for w,r in zip(doc['windows'],doc['records'][:len(doc['windows'])],strict=True):
             a,b = w['start'],w['end']
-            assert a==r['start'] and b==r['end']==ends[a] and a not in reg
+            if not (a==r['start'] and b==r['end']==ends[a] and a not in reg):
+                raise AssertionError()
             off = w['source']['offset']
             body = buf[off:off+b-a]
             dest = im.offset(a)
             target = im.data[dest:dest+b-a]
-            assert walk.sha(body)==w['source']['body_sha256']
-            assert walk.sha(target)==w['target_body_sha256']
+            if not (walk.sha(body)==w['source']['body_sha256']):
+                raise AssertionError()
+            if not (walk.sha(target)==w['target_body_sha256']):
+                raise AssertionError()
             result = compare(body,target,r['relocations'])
             kind = 'raw' if result['raw_equal'] else 'reloc' if result['relocation_qualified'] else 'different'
             reg[a] = w.get('dependency',w['component']),kind,'dependency' in w
     for r in doc['callers']:
         a,b = r['start'],r['end']
-        assert ends[a]==b and a not in reg and a not in walk.HELD
+        if not (ends[a]==b and a not in reg and a not in walk.HELD):
+            raise AssertionError()
         off = im.offset(a)
-        assert walk.sha(im.data[off:off+b-a])==r['sha256']
+        if not (walk.sha(im.data[off:off+b-a])==r['sha256']):
+            raise AssertionError()
         callers.add(a)
         # Insert provisional roots before the walk. Relabel the evidence
         # column on output so they cannot be mistaken for registrations.
         reg[a] = 'exchange','open',False
-    assert len(callers)==9
+    if not (len(callers)==9):
+        raise AssertionError()
     print('overlay compared',4,'provisional open',len(callers))
     return reg,digest,skipped
 
@@ -57,16 +66,19 @@ def record(name,rows):
             for line in path.read_text().splitlines()[1:]:
                 r = line.split('\t')
                 before[r[1]] = r
-        assert len(before)==9500
+        if not (len(before)==9500):
+            raise AssertionError()
         delta = [rows[0]]
         seen = set()
         for i,line in enumerate(rows[1:],1):
             r = line.split('\t')
             a = r[1]
-            assert a not in seen
+            if not (a not in seen):
+                raise AssertionError()
             seen.add(a)
             if int(a,16) in callers:
-                assert r[3]=='open' and a not in before
+                if not (r[3]=='open' and a not in before):
+                    raise AssertionError()
                 r[4] = 'paired equity and guard'
                 rows[i] = '\t'.join(r)
             if a not in before or before[a][:4]!=r[:4]:
@@ -81,7 +93,8 @@ def record(name,rows):
         output = HERE/'delta.tsv'
         if '--write' in sys.argv:
             output.write_bytes(data)
-        assert output.read_bytes()==data
+        if not (output.read_bytes()==data):
+            raise AssertionError()
         print('delta.tsv',len(delta)-1,walk.sha(data),'removed since row',len(before.keys()-seen))
     raw = ('\n'.join(rows)+'\n').encode()
     print(name,len(rows)-1,walk.sha(raw))
