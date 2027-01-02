@@ -109,6 +109,7 @@ def imported(node, slot):
         if at == slot and info & 0xFFFFFFFF == 6:
             name = struct.unpack_from("<I", node.data, symbols["offset"] + 24 * (info >> 32))[0]
             text = node.data[strings["offset"] + name:]
+            require(sum(1 for a,i,_ in struct.iter_unpack("<QQq",body) if a == slot and i & 0xFFFFFFFF == 6) == 1, "duplicate import slot")
             return text[:text.index(b"\0")].decode()
     return None
 
