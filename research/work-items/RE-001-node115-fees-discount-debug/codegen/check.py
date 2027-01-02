@@ -22,7 +22,7 @@ def build(src, folder):
     folder.mkdir()
     (folder / "probe.rs").write_text(src)
     subprocess.run(FLAGS.split(), cwd=folder, check=True)
-    obj, = folder.glob("probe.probe*.rcgu.o")
+    obj, = sorted(folder.glob("probe.probe*.rcgu.o"))
     data = obj.read_bytes()
     headers = output("objdump", "-h", obj).splitlines()
     records = output("objdump", "-r", obj)
@@ -51,7 +51,7 @@ def check_data(folder, outer, inner):
                   (outer[2][4], 0x64078f8, 24), (outer[2][6], 0x46e7c2, 2),
                   (outer[2][7], 0x46e84d, 1)]),
     ]:
-        obj, = folder.glob(f"probe.{unit}*.rcgu.o")
+        obj, = sorted(folder.glob(f"probe.{unit}*.rcgu.o"))
         data = obj.read_bytes()
         symbols = output("objdump", "-t", obj).replace(".hidden ", "").splitlines()
         sections = output("objdump", "-h", obj).splitlines()
