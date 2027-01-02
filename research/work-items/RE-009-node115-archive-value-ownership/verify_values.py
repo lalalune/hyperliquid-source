@@ -169,7 +169,7 @@ def candidates(binary):
             addr, size, _, name = line.split()
             names.setdefault(name, {})[int(addr, 16)] = int(size, 16)
     deps = binary.parent/"deps"
-    stem, = [f.name for f in deps.glob("block_join-*") if f.samefile(binary)]
+    stem, = [f.name for f in sorted(deps.glob("block_join-*")) if f.samefile(binary)]
     by_size = {}
     for f in sorted(deps.glob(stem+".*.o")):
         if ".block_join." not in f.name and ".node115_archive_block-" not in f.name:
