@@ -24,6 +24,7 @@ def sections(data):
     return out
 
 def text_bytes(data, va, size):
+    assert size > 0, 'non-positive window size'
     return data[int(va, 16) - 0x1000:int(va, 16) - 0x1000 + size]
 
 def main():
