@@ -211,7 +211,7 @@ class TimeoutPairWritersPacketTests(unittest.TestCase):
 
     def test_packet_files_match(self):
         expected = json.loads(
-            (PACKET / 'records.json').read_text())
+            (PACKET / 'records.json').read_text(encoding='utf-8'))
         self.assertEqual(self.records, expected)
 
 
