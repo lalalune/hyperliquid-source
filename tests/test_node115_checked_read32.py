@@ -30,7 +30,7 @@ class CheckedRead32(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, 'digest mismatch'):
                 subject.generate(Path(tmp), b'wrong target')
-            self.assertEqual(list(Path(tmp).iterdir()), [])
+            self.assertEqual(list(sorted(Path(tmp).iterdir())), [])
 
     def test_mutated_window_and_branch_are_rejected(self):
         off = self.record['window']['file_offset']
