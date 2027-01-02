@@ -95,7 +95,7 @@ def main():
         "negative_controls_differing_cases": controls,
         "limits": ["not a target execution/emulation", "native error text and failure consumption not reproduced"],
     }
-    summary_text = json.dumps(summary, indent=2) + "\n"
+    summary_text = json.dumps(summary, indent=2, sort_keys=True) + "\n"
     report = here / "reference-results.json"
     if args.write:
         fixture.write_text(contents)
