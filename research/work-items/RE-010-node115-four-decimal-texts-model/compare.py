@@ -65,7 +65,7 @@ def main():
     subprocess.run(['cargo', '+1.95.0', 'build', '--quiet', '--locked', '--release', '--offline', '-p', 'probe'],
                    cwd=HARNESS, check=True, env=dict(os.environ, CARGO_TARGET_DIR=str(out / 'deps')))
     deps = out / 'deps/release/deps'
-    lib, = deps.glob('libtikv_jemallocator-*.rlib')
+    lib, = sorted(deps.glob('libtikv_jemallocator-*.rlib'))
     obj = out / 'obj'
     obj.mkdir(exist_ok=True)
     (obj / 'probe.rs').write_bytes((HERE / 'model.rs').read_bytes())
