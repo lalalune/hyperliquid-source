@@ -14,7 +14,8 @@ prior = runpy.run_path(str(root/"RE-001-node115-l1map-pairs/rebuild.py"))
 lib = runpy.run_path(str(root/"RE-002-node115-clap-alloc-roles-link/rebuild.py"))
 image = Path("artifacts/node/115/hl-node").read_bytes()
 sha = lambda b: hashlib.sha256(b).hexdigest()
-assert __debug__ and sha(image) == lib["TARGET"]
+if not (__debug__ and sha(image) == lib["TARGET"]):
+    raise AssertionError()
 rel = prior["PREV"]["relative_relocations"](image)
 dirs = [Path(f"work/audit-clap-{i}/target/release") for i in (1, 2)]
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -30,9 +31,11 @@ def extents(expected):
         if " FDE " in line:
             a, z = (int(k, 16) for k in line.split("pc=")[1].split()[0].split(".."))
             if a in expected:
-                assert expected.pop(a) == z
+                if not (expected.pop(a) == z):
+                    raise AssertionError()
                 print(line, sha(native(a, z-a)))
-    assert not expected, expected
+    if not (not expected):
+        raise AssertionError(expected)
 
 
 def rebuilt(d):
@@ -49,10 +52,12 @@ def rebuilt(d):
 def run():
     print(sha(image), sha((here/"probe.rs").read_bytes()))
     logs = [subprocess.check_output([d/"w5_cli_chrono_rayon_rdb"]) for d in dirs]
-    assert logs[0] == logs[1] and len(logs[0].splitlines()) == 48
+    if not (logs[0] == logs[1] and len(logs[0].splitlines()) == 48):
+        raise AssertionError()
     print(logs[0].decode(), end="")
     syms = rebuilt(dirs[0])
-    assert syms == rebuilt(dirs[1])
+    if not (syms == rebuilt(dirs[1])):
+        raise AssertionError()
     wrapper, = [n for n in syms if "instantiate" in n]
     entry = syms[wrapper][1][1][3]
     raw, fields = syms[entry]
@@ -62,7 +67,8 @@ def run():
     for addr, symbol in [(a, entry), (parse, parser)]:
         code = syms[symbol][0]
         size = bounds[addr]-addr
-        assert len(code) != size
+        if not (len(code) != size):
+            raise AssertionError()
         print(json.dumps(dict(va=hex(addr), size=size, dependency="clap", symbol=symbol,
                               compiler_size=len(code), compiler_sha256=sha(code),
                               result="different extents", target_sha256=sha(image))))
@@ -75,7 +81,8 @@ def run():
         n = w["end"]-dest
         off = src["offset"]
         code = Path(src["path"]).read_bytes()[off:off+n]
-        assert code == native(dest,n) and sha(code) == src["body_sha256"]
+        if not (code == native(dest,n) and sha(code) == src["body_sha256"]):
+            raise AssertionError()
         print(hex(dest), w["label"], sha(code))
         bounds[dest] = w["end"]
     extents(bounds)
@@ -83,8 +90,9 @@ def run():
         table = 0x46d124
         dest = table+struct.unpack_from("<i",image,table+index*4)[0]
         ops = list(md.disasm(native(dest,10),dest))[:3]
-        assert [(i.mnemonic,i.op_str) for i in ops] == [
-            ("shr", ("eax" if bit==14 else "rax")+f", 0x{bit:x}"),("and","al, 1"),("ret","")]
+        if not ([(i.mnemonic,i.op_str) for i in ops] == [
+            ("shr", ("eax" if bit==14 else "rax")+f", 0x{bit:x}"),("and","al, 1"),("ret","")]):
+            raise AssertionError()
         print(index, hex(dest), bit, b"".join(i.bytes for i in ops).hex())
     checks = {0x165e07b:"esi, 0x16",0x165e088:"0x165e245",0x165e09c:"rcx, [rax + 0x18]",
               0x165e0bd:"byte ptr [rdx], 0x2f",0x165e0f6:"byte ptr [rsp + 0x70], 9",
@@ -97,18 +105,23 @@ def run():
         for i in md.disasm(native(start,end-start),start):
             print(hex(i.address),i.bytes.hex(),i.mnemonic,i.op_str)
             if i.address in checks:
-                assert i.op_str == checks.pop(i.address)
+                if not (i.op_str == checks.pop(i.address)):
+                    raise AssertionError()
             if i.mnemonic == "call":
                 sites.append(i.address+i.size+struct.unpack("<i",i.bytes[-4:])[0])
-        assert i.address+i.size == end
-    assert not checks and sites == [0x64e1290,a]+sequence and rel[sites[0]] == 0x5c9a530
-    assert [rel.get(s,s) for s in sequence] == [
+        if not (i.address+i.size == end):
+            raise AssertionError()
+    if not (not checks and sites == [0x64e1290,a]+sequence and rel[sites[0]] == 0x5c9a530):
+        raise AssertionError()
+    if not ([rel.get(s,s) for s in sequence] == [
         0x166abb0,0x1635410,0x1635ac0,0x1635e30,0x166abb0,0x5cab560,
         0x141e264,0x6355830,0x64df508,0x16815e0,0x141e264,0x6355830,
-        0x64df508,0x635de30,0x635de30,0x635de30,parse]
+        0x64df508,0x635de30,0x635de30,0x635de30,parse]):
+        raise AssertionError()
     memcpy, = [x for x in subprocess.check_output(["readelf","-rW","artifacts/node/115/hl-node"]).decode().splitlines()
                if x.startswith("00000000064df508 ")]
-    assert "GLOB_DAT" in memcpy and "memcpy@" in memcpy
+    if not ("GLOB_DAT" in memcpy and "memcpy@" in memcpy):
+        raise AssertionError()
     print(memcpy)
     names = {0x64e1b98:"AppFlags6is_set",0x64e1cd0:"propagate_globals",
              0x64e1ce0:"propagate_settings",0x64e1ce8:"derive_display_order",
@@ -123,11 +136,13 @@ def run():
     calls.remove(extra)
     def matches(order):
         return all(names[s] in n for s,(_,n) in zip(order,calls,strict=True))
-    assert matches(sequence)
+    if not (matches(sequence)):
+        raise AssertionError()
     for j in range(1,len(sequence)):
         bad = sequence.copy()
         bad[j-1],bad[j] = bad[j],bad[j-1]
-        assert matches(bad) == (sequence[j-1] == sequence[j])
+        if not (matches(bad) == (sequence[j-1] == sequence[j])):
+            raise AssertionError()
     for s,(i,n) in zip(sequence,calls):
         print(hex(s),hex(rel.get(s,s)),i,n)
     print("17 ordered calls, distinct adjacent swaps rejected")
