@@ -35,8 +35,10 @@ def intervals(items):
 def find(index, x):
     starts, items = index
     i = bisect.bisect_right(starts, x) - 1
-    if i >= 0 and items[i][0] <= x < items[i][1]:
-        return items[i][2]
+    while i >= 0:
+        if items[i][0] <= x < items[i][1]:
+            return items[i][2]
+        i -= 1
     return None
 
 
