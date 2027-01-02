@@ -152,7 +152,7 @@ def main():
     deps = build / "target/release/deps"
     linked = deps.parent / "hl_hf_probe"
     link_sha = digest(linked.read_bytes())
-    executable, = [v for v in deps.glob("hl_hf_probe-????????????????") if digest(v.read_bytes()) == link_sha]
+    executable, = [v for v in sorted(deps.glob("hl_hf_probe-????????????????")) if digest(v.read_bytes()) == link_sha]
     baseline = p.objects(deps, executable.name + ".")
     raw, report = prove(baseline, "P01", image, sizes, code)
     with TemporaryDirectory() as tmp:
