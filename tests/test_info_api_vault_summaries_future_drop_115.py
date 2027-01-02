@@ -22,7 +22,7 @@ class InfoApiVaultSummariesFutureDropTest(unittest.TestCase):
 
     def test_registered_windows_use_this_packet(self):
         rows = {r['start']: r for r in load_registry(ROOT)['windows']}
-        for record in json.loads((PACKET / 'records.json').read_text())['records']:
+        for record in json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))['records']:
             row = rows[record['start']]
             self.assertEqual((row['id'], row['end'], row['component']),
                              (record['id'], record['end'], 'info-api'))
@@ -30,7 +30,7 @@ class InfoApiVaultSummariesFutureDropTest(unittest.TestCase):
             own = str((PACKET / 'records.json').relative_to(ROOT))
             if row['evidence'] != own:
                 # a later relocation-placement packet may take over the row; it must name this window
-                self.assertIn(record['id'], (ROOT / row['evidence']).read_text())
+                self.assertIn(record['id'], (ROOT / row['evidence']).read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':
