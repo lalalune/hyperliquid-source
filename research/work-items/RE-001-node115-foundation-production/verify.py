@@ -49,6 +49,7 @@ def pointers(im,b,s,dest,words,targets,roots):
     require(b.data[s]==read(im,dest,len(data))==data,'table shape')
     links = []
     for off,k,d,(n,sc,v) in b.operands(s):
+        require(off in targets, 'table target')
         addr,part = targets[off]
         label = n.removeprefix('.text.')
         require((k,d,v)==(1,0,0) and im.relative()[dest+off]==addr and part in label,'table slot')
