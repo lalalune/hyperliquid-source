@@ -126,7 +126,7 @@ def scan_calls(data, target):
                              f"--stop-address={va + 6:#x}", str(BIN)],
                             capture_output=True, text=True).stdout
                         for line in out.splitlines():
-                            if (f"{va:x}:" in line
+                            if (re.match(rf"\s*{va:x}:", line)
                                     and f"{target:x}" in line
                                     and ("call" in line
                                          or "jmp" in line)):
