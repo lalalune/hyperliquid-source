@@ -25,17 +25,24 @@ def anchors(t):
     edge(t, 0x197a6c0, 0x197dba7, 0x19f5700)
     edge(t, 0x1eeeca0, 0x1eef599, 0x2d84360)
     fields = b'pmrsohstruct SpotClearinghouse with 14 elements'
-    assert t.read(lea(t, 0x197d320), len(fields)) == fields
+    if not (t.read(lea(t, 0x197d320), len(fields)) == fields):
+        raise AssertionError()
     print('field reference', hex(lea(t, 0x197d320)), fields.decode())
     edge(t, 0x1dd8290, 0x1dd852b, 0x1e2f110)
     edge(t, 0x1e2f110, 0x1e2f386, NEXT)
     edge(t, DROP, 0x24761c6, NEXT)
-    assert t.read(0x2444c8c, 4) == bytes.fromhex('0fb74f62')
-    assert t.read(0x2444d3a, 5) == bytes.fromhex('bec8000000')
-    assert t.read(0x27dc80c, 6) == b'\x81\xfd' + struct.pack('<I', (1<<20)//48)
-    assert t.read(0x27dca28, 5) == bytes.fromhex('488b4c0518')
-    assert t.read(0x27dcaa6, 4) == bytes.fromhex('4983c630')
-    assert t.read(0x5f7454, 13) == b'duplicate key'
+    if not (t.read(0x2444c8c, 4) == bytes.fromhex('0fb74f62')):
+        raise AssertionError()
+    if not (t.read(0x2444d3a, 5) == bytes.fromhex('bec8000000')):
+        raise AssertionError()
+    if not (t.read(0x27dc80c, 6) == b'\x81\xfd' + struct.pack('<I', (1<<20)//48)):
+        raise AssertionError()
+    if not (t.read(0x27dca28, 5) == bytes.fromhex('488b4c0518')):
+        raise AssertionError()
+    if not (t.read(0x27dcaa6, 4) == bytes.fromhex('4983c630')):
+        raise AssertionError()
+    if not (t.read(0x5f7454, 13) == b'duplicate key'):
+        raise AssertionError()
 
 
 def expected(reader, access, links):
@@ -77,7 +84,8 @@ def check_helpers(t, objects, symbols, item, required):
         print('helper' if ok else 'open', hex(a), size, 'source', n, digest,
               'raw', raw if raw >= 0 else 'unmeasured')
         if a in required:
-            assert ok
+            if not (ok):
+                raise AssertionError()
 
 
 def compare(args, packet, anchors, cases, item, links, required):
@@ -95,27 +103,35 @@ def compare(args, packet, anchors, cases, item, links, required):
         [(obj, fn)] = [(obj, fn) for obj in objects for fn in obj.funcs
                        if 'MapVisitor' in fn[0] and 'visit_seq' in fn[0] and len(fn[1]) == size]
         name = c.demangle([fn[0]])[0]
-        assert name.startswith(f'<small_map::de::MapVisitor<{pair}>') and access in name
-        assert frames[a]['end'] == t.fde[a] == a + size
+        if not (name.startswith(f'<small_map::de::MapVisitor<{pair}>') and access in name):
+            raise AssertionError()
+        if not (frames[a]['end'] == t.fde[a] == a + size):
+            raise AssertionError()
         counts, bad, literals = c.operand_check(t, obj, fn, a)
-        assert not bad and b'duplicate key' in literals
+        if not (not bad and b'duplicate key' in literals):
+            raise AssertionError()
         target, body = t.read(a, size), fn[1]
         want = expected(reader, access, links)
         rel = bindings(t, obj, fn, a, target, want)
         for r, dst in zip(rel, want, strict=True):
             if dst in (reader, GROW, BUILD, NEXT, DROP, VECTOR):
                 symbol = r['symbol']
-                assert (item if dst in (NEXT, DROP) else pair) in symbol
-                assert symbols.setdefault(dst, symbol) == symbol
+                if not ((item if dst in (NEXT, DROP) else pair) in symbol):
+                    raise AssertionError()
+                if not (symbols.setdefault(dst, symbol) == symbol):
+                    raise AssertionError()
         comp = c.byte_progress.compare(body, target, rel)
-        assert comp['relocation_qualified']
+        if not (comp['relocation_qualified']):
+            raise AssertionError()
         for off in ([0, 0x1e, 0x23c, 0x2b9] if access == ARRAY else [0]):
             changed = bytearray(target)
             changed[off] ^= 1
-            assert not c.byte_progress.compare(body, changed, rel)['relocation_qualified']
+            if not (not c.byte_progress.compare(body, changed, rel)['relocation_qualified']):
+                raise AssertionError()
         changed = bytearray(target)
         changed[rel[want.index(BUILD)]['offset']] ^= 1
-        assert c.byte_progress.compare(body, changed, rel)['relocation_qualified']
+        if not (c.byte_progress.compare(body, changed, rel)['relocation_qualified']):
+            raise AssertionError()
         try:
             bindings(t, obj, fn, a, changed, want)
         except AssertionError:
@@ -143,7 +159,8 @@ def compare(args, packet, anchors, cases, item, links, required):
         if args.write:
             (packet / filename).write_bytes(data)
         else:
-            assert (packet / filename).read_bytes() == data, filename
+            if not ((packet / filename).read_bytes() == data):
+                raise AssertionError(filename)
 
 
 if __name__ == '__main__':
