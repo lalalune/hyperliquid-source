@@ -39,7 +39,7 @@ def build():
         archive = Path(d) / 'libsearch.rlib'
         run('rustc', '-O', '-Ccodegen-units=16', '--crate-type=rlib', src, '-o', archive)
         sp.run(['ar', 'x', archive], cwd=d, check=True)
-        (obj, section), = [(o, r.split()[1]) for o in Path(d).glob('*.o')
+        (obj, section), = [(o, r.split()[1]) for o in sorted(Path(d).glob('*.o'))
                            for r in run('objdump', '-h', o).splitlines()
                            if 'binary_search_by' in r and 'VecDeque' in r]
         assert 'R_X86_64' not in run('objdump', '-r', '-j', section, obj)
