@@ -56,14 +56,16 @@ def callees(t, funcs, fn, start):
         best = min((abs(len(b) - size), compare_masked(b, t.read(dst, size), r) if len(b) == size else -1, len(b)) for b, r in funcs[sym.name])
         row = {'symbol': plain(base.demangle([sym.name])[0])[:240], 'target_size': size, 'built_size': best[2],
                'fixed_differences': best[1] if best[1] >= 0 else None}
-        assert out.setdefault(hex(dst), row) == row, hex(dst)
+        if not (out.setdefault(hex(dst), row) == row):
+            raise AssertionError(hex(dst))
     return out
 
 
 def compare(out):
     t, plan = base.Target(), json.loads((HERE / 'plan.json').read_text())
     want = census.wanted()[1]
-    assert sum(len(r['starts']) for r in plan['records']) == len(want)
+    if not (sum(len(r['starts']) for r in plan['records']) == len(want)):
+        raise AssertionError()
     pool, where, windows, extra, cache = bytearray(), {}, [], {}, {}
     for rec in sorted(plan['records'], key=lambda r: min(int(a, 16) for a in r['starts'])):
         folder = Path(out) / rec['build']
@@ -76,21 +78,25 @@ def compare(out):
                 counts, bad = census.operands(t, o, f, a)
                 if not bad:
                     good.append((name, f, counts, o))
-            assert good and len({g[1][1] for g in good}) == 1, hex(a)
+            if not (good and len({g[1][1] for g in good}) == 1):
+                raise AssertionError(hex(a))
             name, f, counts, o = min(good, key=lambda g: g[0])
             body, target = f[1], t.read(a, len(f[1]))
             path = next(p for p in base.objects(folder, '') if f[0].encode() in p.read_bytes()
                         and any(x[0] == f[0] and x[1] == body for x in base.Obj(p).funcs))
             (_, raw, _, cie, cfi, lsda), = [x for x in U.object_frames(OBJ.Object(path.read_bytes()), {len(body)}) if x[0] == f[0]]
-            assert raw == body
+            if not (raw == body):
+                raise AssertionError()
             fr = frames.get(a)
-            assert fr['size'] == len(body) and U.compare(fr, frames.read, cie, cfi, lsda) == 0, hex(a)
+            if not (fr['size'] == len(body) and U.compare(fr, frames.read, cie, cfi, lsda) == 0):
+                raise AssertionError(hex(a))
             if body not in where:
                 where[body] = len(pool)
                 pool += body
             rel = [{'offset': x, 'type': k, 'addend': d} for x, k, _, d in f[2]]
             r = census.byte_progress.compare(body, target, rel)
-            assert r['relocation_qualified']
+            if not (r['relocation_qualified']):
+                raise AssertionError()
             windows.append({'start': a, 'end': t.fde[a], 'component': rec['component'], 'record': rec['type'], 'build': rec['build'],
                             'symbol': plain(name)[:400], 'offset': where[body], 'body_sha256': sha(body), 'target_body_sha256': sha(target),
                             'raw_equal_bytes': r['raw_equal_bytes'], 'operands': dict(sorted(counts.items())), 'relocations': rel})
@@ -104,12 +110,14 @@ def compare(out):
 def check(doc, pool):
     census.verify()
     t = base.Target()
-    assert [w['start'] for w in doc['windows']] == sorted(census.wanted()[1])
+    if not ([w['start'] for w in doc['windows']] == sorted(census.wanted()[1])):
+        raise AssertionError()
     for w in doc['windows']:
         a, e = w['start'], w['end']
         x, fr = doc['frames'][hex(a)], frames.get(a)
         cie, cfi, lsda = (None if x[k] is None else bytes.fromhex(x[k]) for k in ('cie', 'cfi', 'lsda'))
-        assert fr['size'] == e - a and U.compare(fr, frames.read, cie, cfi, lsda) == 0
+        if not (fr['size'] == e - a and U.compare(fr, frames.read, cie, cfi, lsda) == 0):
+            raise AssertionError()
         if lsda:                               # corruption control for the unwind comparison
             try:
                 U.compare(fr, frames.read, cie, cfi, lsda[:-1] + bytes([lsda[-1] ^ 1]))
@@ -120,7 +128,8 @@ def check(doc, pool):
         print(hex(a), hex(e), w['record'], w['build'], 'size', e - a, 'raw', w['raw_equal_bytes'], 'relocated fields', len(w['relocations']),
               'FDE', hex(fr['fde']), 'LSDA', hex(fr['lsda']) if fr['lsda'] else None, w['operands'])
         for dst, c in sorted(x['callees'].items()):
-            assert t.fde[int(dst, 16)] - int(dst, 16) == c['target_size']
+            if not (t.fde[int(dst, 16)] - int(dst, 16) == c['target_size']):
+                raise AssertionError()
             if c['fixed_differences'] != 0:
                 print('  callee', dst, c['target_size'], 'built', c['built_size'], 'fixed differences', c['fixed_differences'], c['symbol'][:110])
     by = {w['start']: w for w in doc['windows']}
@@ -128,15 +137,19 @@ def check(doc, pool):
     # That packet matches the MessagePack visitor (1,760 bytes) at four units; at the eight used here it is 1,737 bytes.
     for a, visitor, built in ((0x3a14ee0, '0x3b54430', 1737), (0x399b640, '0x3b54b10', 1444)):
         c = doc['frames'][hex(a)]['callees'][visitor]
-        assert 'EvmBytes' in c['symbol'] and c['built_size'] == built
+        if not ('EvmBytes' in c['symbol'] and c['built_size'] == built):
+            raise AssertionError()
         sites = [r['offset'] for r in by[a]['relocations'] if r['type'] in (2, 4)
                  and a + r['offset'] + 4 + int.from_bytes(t.read(a + r['offset'], 4), 'little', signed=True) == int(visitor, 16)]
-        assert len(sites) == 4
+        if not (len(sites) == 4):
+            raise AssertionError()
         body = bytearray(pool[by[a]['offset']:][:by[a]['end'] - a])
         rel = [(r['offset'], r['type']) for r in by[a]['relocations']]
-        assert compare_masked(body, t.read(a, len(body)), rel) == 0
+        if not (compare_masked(body, t.read(a, len(body)), rel) == 0):
+            raise AssertionError()
         body[sites[0] - 1] ^= 1                                               # corruption control: one opcode byte
-        assert compare_masked(body, t.read(a, len(body)), rel) == 1
+        if not (compare_masked(body, t.read(a, len(body)), rel) == 1):
+            raise AssertionError()
     print(len(by), 'functions', doc['bytes_total'], 'bytes', doc['unique_bodies'], 'bodies')
 
 
@@ -154,7 +167,8 @@ if __name__ == '__main__':
             js.write_text(text)
             binary.write_bytes(pool)
         else:
-            assert text == js.read_text() and pool == binary.read_bytes()
+            if not (text == js.read_text() and pool == binary.read_bytes()):
+                raise AssertionError()
             print('fresh build equals the stored bodies')
     check(json.loads(js.read_text()), binary.read_bytes())
     if a.register:
