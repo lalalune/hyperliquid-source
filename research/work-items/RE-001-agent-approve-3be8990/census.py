@@ -50,6 +50,8 @@ class Image:
 
 
 def dest(body, va, off):
+    if off < 0 or off + 4 > len(body):
+        raise ValueError('displacement offset out of body')
     return va+off+4+struct.unpack_from("<i", body, off)[0]
 
 
