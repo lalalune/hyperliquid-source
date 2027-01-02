@@ -10,9 +10,11 @@ from foundation_lsda_call_site import TARGET, TARGET_SHA256, parse_sections, wal
 
 
 def main():
-    assert __debug__, "run without -O"
+    if not (__debug__):
+        raise AssertionError("run without -O")
     image = Path(TARGET).read_bytes()
-    assert sha256(image).hexdigest() == TARGET_SHA256
+    if not (sha256(image).hexdigest() == TARGET_SHA256):
+        raise AssertionError()
     sections = {section["name"]: section for section in parse_sections(image)}
 
     def data(name):
@@ -26,20 +28,24 @@ def main():
 
     def read(entry, address, encoded):
         expected = bytes.fromhex(encoded)
-        assert entry <= address < address + len(expected) <= bounds[entry]
+        if not (entry <= address < address + len(expected) <= bounds[entry]):
+            raise AssertionError()
         offset = address - base
-        assert text[offset:offset + len(expected)] == expected, hex(address)
+        if not (text[offset:offset + len(expected)] == expected):
+            raise AssertionError(hex(address))
         return expected
 
     def relative(entry, address, encoded, target, width=4):
         raw = read(entry, address, encoded)
-        assert address + len(raw) + int.from_bytes(raw[-width:], "little", signed=True) == target
+        if not (address + len(raw) + int.from_bytes(raw[-width:], "little", signed=True) == target):
+            raise AssertionError()
 
     writer = 0x3D5EBA0
     relative(writer, 0x3D5EBE0, "ff1592837802", 0x64E6F78)
     slots = {slot: target for slot, info, target in iter_unpack("<QQq", data(".rela.dyn"))
              if info == 8}
-    assert slots[0x64E6F78] == 0x5D34410
+    if not (slots[0x64E6F78] == 0x5D34410):
+        raise AssertionError()
     read(0x5D34410, 0x5D34436, "488b80e0000000")
     read(writer, 0x3D5EBE6, "4c8b6424084d85e4")
     relative(writer, 0x3D5EBEE, "744e", 0x3D5EC3E, width=1)
