@@ -180,6 +180,7 @@ class Rig(x.Machine):
 
 
 def signed(value):
+    assert 0 <= value <= MASK64, 'signed value outside 64 bits'
     value &= MASK64
     return value - (1 << 64) if value >> 63 else value
 
