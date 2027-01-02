@@ -27,7 +27,7 @@ def nest(text, copies=1):
 def prepare(out, edits=()):
     """Edits specialize a second copy of `track`, added next to the original."""
     out = Path(out)
-    source = (SRC/'lock_id.rs').read_text()
+    source = (SRC/'lock_id.rs').read_text(encoding="utf-8")
     if edits:
         start = source.index('    #[track_caller]\n    fn track<')
         end = source.index('\n}', start)
@@ -35,12 +35,12 @@ def prepare(out, edits=()):
         for old, new in edits:
             scope = replace(scope, old, new)
         source = source[:end]+'\n'+scope+source[end:]
-    (out/'lock_id.rs').write_text(nest(source, 2 if edits else 1))
+    (out/'lock_id.rs').write_text(nest(source, 2 if edits else 1), encoding="utf-8")
     (out/'lock_id').mkdir(exist_ok=True)
     for part in (SRC/'lock_id').glob('*.rs'):
-        (out/'lock_id'/part.name).write_text(part.read_text())
-    lib = replace(ROOT.read_text(), '../../../src/node115-base/src/lock_id.rs', 'lock_id.rs')
-    (out/'lib.rs').write_text(lib.replace('../../../src/', str(Path('src').resolve())+'/'))
+        (out/'lock_id'/part.name).write_text(part.read_text(encoding="utf-8"), encoding="utf-8")
+    lib = replace(ROOT.read_text(encoding="utf-8"), '../../../src/node115-base/src/lock_id.rs', 'lock_id.rs')
+    (out/'lib.rs').write_text(lib.replace('../../../src/', str(Path('src').resolve())+'/'), encoding="utf-8")
 
 
 if __name__ == '__main__':
