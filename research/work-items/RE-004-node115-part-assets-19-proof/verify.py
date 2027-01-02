@@ -233,7 +233,10 @@ assert table[:4] == bytes.fromhex('ffff010b') and len(table) == 16
 def uleb(stream):
     total = shift = 0
     while True:
-        byte = stream.read(1)[0]
+        chunk = stream.read(1)
+        if not chunk:
+            raise ValueError("truncated uleb")
+        byte = chunk[0]
         total |= (byte & 127) << shift
         if byte < 128:
             return total
