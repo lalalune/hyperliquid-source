@@ -9,6 +9,13 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -132,7 +139,7 @@ def main():
                            status=best, target_code_sha256=digest(target.body(start, target.fdes[start]['end']-start)), candidates=rows))
     print(json.dumps(dict(target_sha256=u.SHA256, rustc=subprocess.check_output(['rustc', '+1.95.0', '--version'], text=True).strip(),
                          controls=dict(controls), statuses=dict(collections.Counter(r['status'] for r in report)), windows=report), indent=2))
-    assert all(r['status'] == 'equal' for r in report), 'missing exact correspondence'
+    assert _strict_all(r['status'] == 'equal' for r in report), 'missing exact correspondence'
     pair = next(r for r in report if r['start'] == '0x46deb90')
     a = next(c for c in pair['candidates'] if c['result'] == 'padding')
     b = next(c for c in pair['candidates'] if c['object'].startswith('placement/'))
