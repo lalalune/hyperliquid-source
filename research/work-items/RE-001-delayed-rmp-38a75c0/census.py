@@ -10,6 +10,13 @@ import capstone
 import elftools
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 spec = importlib.util.spec_from_file_location(
     "base", HERE.parent / "RE-001-delayed-json-38aeb70/census.py")
@@ -47,7 +54,7 @@ def twins(frames, read, code, mask, fields, dests):
     for start, reader in [(0x2684690, 0x18edd30), (0x58c9740, 0x4acfff0)]:
         assert frames[start]["end"] == start+669
         twin = read(start, 669)
-        assert all(x == y for k, (x, y) in enumerate(zip(code, twin)) if k not in mask)
+        assert _strict_all(x == y for k, (x, y) in enumerate(zip(code, twin)) if k not in mask)
         alt = [pair.nested.rel(twin, f["offset"], start)+4 for f in fields]
         assert alt[2] == reader and pair.place(start, code, fields, dests) != twin
         rows.append(dict(frame=frames[start], destinations=alt, sha256=sha(twin)))
