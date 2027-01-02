@@ -117,6 +117,7 @@ def decode(image, start, target, rows):
     result = []
     for off, kind, name, addend in rows:
         require(kind in (2, 4, 9, 41, 42) and addend == -4, "unsupported relocation")
+        require(0 <= off <= len(target) - 4, "relocation offset")
         to = start + off + 4 + struct.unpack_from("<i", target, off)[0]
         row = dict(offset=off, width=4, kind=kind, addend=addend, symbol=name, destination=hex(to))
         if kind in (9, 41, 42):
