@@ -100,7 +100,9 @@ def self_test(doc, blob):
         a, e = w['start'], w['end']
         body = blob[w['source_offset']:w['source_offset'] + e - a]
         masked = {x['offset'] + i for x in w['relocations'] for i in range(4)}
-        i = next(i for i in range(len(body)) if i not in masked)
+        i = next((i for i in range(len(body)) if i not in masked), None)
+        if i is None:
+            continue
         flipped = body[:i] + bytes([body[i] ^ 1]) + body[i + 1:]
         n += not bp.compare(flipped, t.read(a, e - a), w['relocations'])['relocation_qualified']
     return n
