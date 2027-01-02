@@ -64,5 +64,5 @@ def compile_thread(control, trees, bridge):
                         "--crate-type=staticlib", "--crate-name=end_root", "-Ccodegen-units=16", *options,
                         "-Clto=thin", "-Crelocation-model=pie", "-Csave-temps", "--out-dir", out,
                         out / "end_root.rs"], check=True)
-        paths = [*out.glob("end_root.end_root*.rcgu.o"), *out.glob("end_root.libengine*.rcgu.o")]
+        paths = [*sorted(out.glob("end_root.end_root*.rcgu.o")), *sorted(out.glob("end_root.libengine*.rcgu.o"))]
         return extract(paths, ("9lifecycle15spawn_unchecked17h",))
