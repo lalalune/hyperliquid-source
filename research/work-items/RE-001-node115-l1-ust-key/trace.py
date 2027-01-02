@@ -23,7 +23,7 @@ FIELDS = ['ln','R','C','P','t','no','f','r','a','s']
 
 def field(path):
     matches = []
-    for p in path.glob('field.field.*.rcgu.o'):
+    for p in sorted(path.glob('field.field.*.rcgu.o')):
         with p.open('rb') as stream:
             elf = ctx['ELFFile'](stream)
             text = elf.get_section_by_name('.text.user_key')
