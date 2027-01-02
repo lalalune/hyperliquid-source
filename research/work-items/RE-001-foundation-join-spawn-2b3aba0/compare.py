@@ -33,9 +33,12 @@ GOT = {**spawn.TASK_GOT, 0x64dfdc0: (0x5ce8580, 'drop_slow')}
 
 def callers(t, target):
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
-    assert t.read(0x60601e, 27) == b'initial_slow_state_for_join'
-    assert t.read(t.rel[0x6447158], 14) == b'base/src/lu.rs'
-    assert struct.unpack('<QII', t.read(0x6447160, 16)) == (14, 116, 5)
+    if not (t.read(0x60601e, 27) == b'initial_slow_state_for_join'):
+        raise AssertionError()
+    if not (t.read(t.rel[0x6447158], 14) == b'base/src/lu.rs'):
+        raise AssertionError()
+    if not (struct.unpack('<QII', t.read(0x6447160, 16)) == (14, 116, 5)):
+        raise AssertionError()
     for start, expected in [
         (0x2b41b70, {0x2b425bd: 0x60601e, 0x2b425f3: 'mov edx, 0x350',
                      0x2b425fe: COPY, 0x2b42612: 0x6447158,
@@ -55,30 +58,40 @@ def callers(t, target):
             i = ins[addr]
             print(hex(addr), i.bytes.hex(), i.mnemonic, i.op_str)
             if isinstance(want, int):
-                assert 'rip' in i.op_str and resolve(addr, i.bytes, i.size-4) == want
+                if not ('rip' in i.op_str and resolve(addr, i.bytes, i.size-4) == want):
+                    raise AssertionError()
             else:
-                assert i.mnemonic+' '+i.op_str == want
+                if not (i.mnemonic+' '+i.op_str == want):
+                    raise AssertionError()
 
 
 def method_table(t, funcs, defs, sym):
     o, s = defs[sym.name]
     j = s['st_shndx']
-    assert s['st_size'] == 80 and s['st_value'] == 0
-    assert o.bytes(j) == t.read(TABLE, 80) == bytes(56)+struct.pack('<3Q', 912, 32, 48)
-    assert sorted(o.relocs[j]) == list(range(0, 56, 8))
+    if not (s['st_size'] == 80 and s['st_value'] == 0):
+        raise AssertionError()
+    if not (o.bytes(j) == t.read(TABLE, 80) == bytes(56)+struct.pack('<3Q', 912, 32, 48)):
+        raise AssertionError()
+    if not (sorted(o.relocs[j]) == list(range(0, 56, 8))):
+        raise AssertionError()
     for i, (addr, (_, role)) in enumerate(zip(SLOTS, spawn.SLOTS, strict=True)):
         k, ref, a = o.relocs[j][i*8]
         key = symbol(o, ref)
-        assert k == 1 and a == 0 and t.rel[TABLE+i*8] == addr and addr in t.fde
-        assert '::raw::'+role+'::' in c.demangle([key])[0]
+        if not (k == 1 and a == 0 and t.rel[TABLE+i*8] == addr and addr in t.fde):
+            raise AssertionError()
+        if not ('::raw::'+role+'::' in c.demangle([key])[0]):
+            raise AssertionError()
         print('slot', hex(TABLE+i*8), hex(addr), role, key)
         if addr == READ:
             wrap, fn = funcs[key]
-            assert fn[1] == b'\xe9'+bytes(4)
+            if not (fn[1] == b'\xe9'+bytes(4)):
+                raise AssertionError()
             (off, kind, sym, add), = fn[2]
-            assert (off, kind, add) == (1, 4, -4)
+            if not ((off, kind, add) == (1, 4, -4)):
+                raise AssertionError()
             reader = symbol(wrap, sym)
-            assert 'harness' in reader and 'try_read_output' in reader
+            if not ('harness' in reader and 'try_read_output' in reader):
+                raise AssertionError()
     return reader
 
 
@@ -90,19 +103,23 @@ def controls(t, va, code, body, fields):
                 [resolve(va, buf, r['offset']) for r in fields] == edges and
                 c.byte_progress.compare(body, buf, fields)['relocation_qualified'])
 
-    assert valid(code) and not valid(code[1:]) and not valid(code+b'\0')
-    assert not valid(t.read(va+1, len(code)))
+    if not (valid(code) and not valid(code[1:]) and not valid(code+b'\0')):
+        raise AssertionError()
+    if not (not valid(t.read(va+1, len(code)))):
+        raise AssertionError()
     for i in range(len(code)):
         bad = bytearray(code)
         bad[i] ^= 1
-        assert not valid(bad)
+        if not (not valid(bad)):
+            raise AssertionError()
     changes = {START: [(TABLE, 0x6449740), (CELL, 0x2aaf040)],
                READ: [(STAGE, 0x2aade80), (STATE, CAPTURE)]}
     for old, new in changes[va]:
         off = fields[edges.index(old)]['offset']
         bad = bytearray(code)
         struct.pack_into('<i', bad, off, new-va-off-4)
-        assert c.byte_progress.compare(body, bad, fields)['relocation_qualified'] and not valid(bad)
+        if not (c.byte_progress.compare(body, bad, fields)['relocation_qualified'] and not valid(bad)):
+            raise AssertionError()
         print('rejected', hex(va+off), hex(new))
     print('rejected shift, short, long and', len(code), 'single-bit flips')
 
@@ -116,51 +133,66 @@ def compare(t, target, frames, path):
         o, fn = funcs[keys[va]]
         body, code = fn[1], target.body(va)
         f = frames[va]
-        assert len(body) == len(code) == f['end']-va
+        if not (len(body) == len(code) == f['end']-va):
+            raise AssertionError()
         print(hex(va), len(code), digest(body), digest(code))
         rel = c.rows_for(fn)
         for r, (i, k, sym, add), dst in zip(rel, fn[2], EDGES[va], strict=True):
             key = symbol(o, sym)
             label = c.demangle([key])[0].split('.llvm.')[0]
-            assert add == -4 and resolve(va, code, i) == dst
+            if not (add == -4 and resolve(va, code, i) == dst):
+                raise AssertionError()
             if dst == TABLE:
-                assert k == 2
+                if not (k == 2):
+                    raise AssertionError()
                 keys[READ] = method_table(t, funcs, defs, sym)
                 label = 'blocking task table'
             elif dst == 0x431a60:
-                assert k == 2 and sym['st_size'] == 33
+                if not (k == 2 and sym['st_size'] == 33):
+                    raise AssertionError()
                 off = sym['st_value']
                 literal = o.bytes(sym['st_shndx'])[off:off+33]
-                assert literal == t.read(dst, 33) == b"\x1eOS can't spawn worker thread: \xc0\0"
+                if not (literal == t.read(dst, 33) == b"\x1eOS can't spawn worker thread: \xc0\0"):
+                    raise AssertionError()
                 label = literal.hex()
             elif dst in (0x6068d2, 0x644a460):
-                assert k == 2
+                if not (k == 2):
+                    raise AssertionError()
                 label = spawn.data_label(t, o, sym, defs, dst)
             elif dst == COPY:
-                assert k == 9 and target.imports[dst] == label == 'memcpy'
+                if not (k == 9 and target.imports[dst] == label == 'memcpy'):
+                    raise AssertionError()
             elif dst in GOT:
                 ptr, token = GOT[dst]
-                assert k == 9 and t.rel[dst] == ptr and token in label
+                if not (k == 9 and t.rel[dst] == ptr and token in label):
+                    raise AssertionError()
             elif dst == RESUME:
-                assert k == 4 and label == target.plt_import(dst) == '_Unwind_Resume'
+                if not (k == 4 and label == target.plt_import(dst) == '_Unwind_Resume'):
+                    raise AssertionError()
             elif dst in (0x2ab0780, 0x2ab55b0):
-                assert k == 4
+                if not (k == 4):
+                    raise AssertionError()
                 spawn.cleanup(target, {key: [funcs[key][1]]}, key, dst)
             else:
-                assert k == 4 and TOKENS[dst] in key and dst in t.fde
+                if not (k == 4 and TOKENS[dst] in key and dst in t.fde):
+                    raise AssertionError()
                 if dst in (STAGE, CELL):
-                    assert 'worker..wide..' in key
+                    if not ('worker..wide..' in key):
+                        raise AssertionError()
                 saved = keys.setdefault(dst, key)
-                assert saved.split('.llvm.')[0] == key.split('.llvm.')[0]
+                if not (saved.split('.llvm.')[0] == key.split('.llvm.')[0]):
+                    raise AssertionError()
                 if dst in (STATE, CAPTURE, STAGE):
                     sub, = [x for x in o.funcs if x[0] == key and x[3] == sym['st_shndx']]
                     print('local helper', hex(dst), len(sub[1]), 'target', t.fde[dst]-dst)
                     if va == READ and dst == STAGE:
-                        assert funcs[key][0] is o and funcs[key][1] == sub
+                        if not (funcs[key][0] is o and funcs[key][1] == sub):
+                            raise AssertionError()
             r['symbol'] = label
             print(hex(va+i), k, add, hex(dst), label)
         stats = c.byte_progress.compare(body, code, rel)
-        assert stats['relocation_qualified']
+        if not (stats['relocation_qualified']):
+            raise AssertionError()
         if va in (START, READ):
             controls(t, va, code, body, rel)
             lsda = unwind(t, f, o, fn)
@@ -184,27 +216,33 @@ def main():
     parser.add_argument('--plain', type=Path, required=True)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert len({d.resolve() for d in [*args.dirs, args.plain]}) == 3
+    if not (len({d.resolve() for d in [*args.dirs, args.plain]}) == 3):
+        raise AssertionError()
     t, target = c.Target(), rebuild.Target()
-    assert digest(t.raw) == c.SHA
+    if not (digest(t.raw) == c.SHA):
+        raise AssertionError()
     print(c.SHA)
     cies, fs = eh_frame_records(t.raw)
     frames = {f['start']: f for f in fs}
     for va in (START, READ):
-        assert cies[frames[va]['cie']]['personality_slot'] == 0x64efa28
+        if not (cies[frames[va]['cie']]['personality_slot'] == 0x64efa28):
+            raise AssertionError()
     callers(t, target)
     context.verify(t, target)
     a, b = [compare(t, target, frames, d) for d in args.dirs]
-    assert a == b
+    if not (a == b):
+        raise AssertionError()
     funcs, _ = discard.objects(args.plain)
     plain, = [f for k, (_, f) in funcs.items() if '14spawn_blocking' in k and len(f[1]) == 732]
-    assert plain[1] == a[0][379:]
+    if not (plain[1] == a[0][379:]):
+        raise AssertionError()
     miss, = [f for k, (_, f) in funcs.items() if 'try_read_output' in k and len(f[1]) == 372]
     print('plain capture, same spawn, short reader', len(miss[1]), digest(miss[1]))
     for filename, buf in zip(('bodies.bin', 'census.json'), a):
         if args.write:
             (HERE/filename).write_bytes(buf)
-        assert (HERE/filename).read_bytes() == buf
+        if not ((HERE/filename).read_bytes() == buf):
+            raise AssertionError()
         print(filename, digest(buf))
     c.HERE = HERE
     c.verify()
