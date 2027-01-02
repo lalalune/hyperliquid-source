@@ -12,7 +12,7 @@ VA = 0x3c15ba0
 
 
 def objects(run):
-    return Objects((WORK / run / 'release/deps').glob('node-*.rcgu.o'))
+    return Objects(sorted((WORK / run / 'release/deps').glob('node-*.rcgu.o')))
 
 
 def quote(objs):
