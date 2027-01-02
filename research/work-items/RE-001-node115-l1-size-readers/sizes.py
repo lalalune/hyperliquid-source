@@ -5,6 +5,13 @@ import struct
 import sys
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path('research/work-items')
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT/'RE-001-node115-l1-quantity-json'))
@@ -79,7 +86,7 @@ def rust(directory):
 def control(a,record):
     symbol,code,fields = record
     row = ctx['compare'](a,record)
-    assert all(t in (2,4,9) and add==-4 for _,t,add,_ in fields)
+    assert _strict_all(t in (2,4,9) and add==-4 for _,t,add,_ in fields)
     row.update(symbol=symbol, code=code.hex(), target=read(a,len(code)).hex(),
                destinations=[[i,dest(a,i),s] for i,_,_,s in fields])
     for bad in (code[1:],code+b'\0',bytes([code[0]^1])+code[1:]):
@@ -125,7 +132,7 @@ def analyze():
         assert len(set(blocks))==6 and set(blocks)<={i.address-a for i in instructions}
         calls = [[i.address-a,i.op_str] for i in instructions if i.mnemonic=='call']
         targets = {op for _,op in calls}
-        assert all(hex(b) in targets for b in COMMON if not signed or b!=0x3ef2dc0)
+        assert _strict_all(hex(b) in targets for b in COMMON if not signed or b!=0x3ef2dc0)
         assert (hex(0x3fbc6a0) in targets)==signed and (hex(0x3ef2dc0) in targets)!=signed
         readers[a] = dict(end=a+n,target=body.hex(),fde=fs[a]['fde'],type=key,
                           model=reader[0],code=reader[1].hex(),fields=reader[2],result='extent',
