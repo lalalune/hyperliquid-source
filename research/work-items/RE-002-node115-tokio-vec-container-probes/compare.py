@@ -58,7 +58,7 @@ def build(target):
 def compiler_output(target):
     """The object and local ELF are complete before the target is opened."""
     release = target/"release"
-    obj, = (release/"deps").glob("hl_container_bin-*.hl_container_bin.*rcgu.o")
+    obj, = sorted((release/"deps").glob("hl_container_bin-*.hl_container_bin.*rcgu.o"))
     exe = release/"hl_container_bin"
     raw = obj.read_bytes()
     program = exe.read_bytes()
