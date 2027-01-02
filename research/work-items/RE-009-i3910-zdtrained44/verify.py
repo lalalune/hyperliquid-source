@@ -55,7 +55,7 @@ def check_inputs(native):
 
 
 def main():
-    args=ArgumentParser(description=__doc__)
+    args=ArgumentParser(description=__doc__, allow_abbrev=False)
     args.add_argument('--record',action='store_true',help='update only this packet’s records.json')
     args.add_argument('--native',type=Path,help='Linux output from linux.sh')
     opts=args.parse_args()
