@@ -12,10 +12,10 @@ probe = runpy.run_path(str(PACKET / "rebuild.py"))
 class RejectionEncoder(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.row = json.loads((PACKET / "records.json").read_text())
+        cls.row = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.im = probe["image"]()
         cls.target = cls.im.read(probe["START"], 383)
-        cls.source = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
+        cls.source = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
         cls.table = cls.im.read(probe["TABLE"], 32)
         cls.obj = cls.row["object"]
 
