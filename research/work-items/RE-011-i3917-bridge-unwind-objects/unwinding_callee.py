@@ -21,7 +21,7 @@ proj = work / "deposit-decision"
 (proj / "src").mkdir(parents=True)
 for name in ("Cargo.toml", "Cargo.lock"):
     shutil.copy(SRC / name, proj / name)
-for path in (SRC / "src").iterdir():
+for path in sorted((SRC / "src").iterdir()):
     shutil.copy(path, proj / "src" / path.name)
 main = proj / "src/main.rs"
 text = main.read_text()
