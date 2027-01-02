@@ -273,8 +273,8 @@ def run_shared_net_utils_probes(ledger, keep=False):
             shutil.rmtree(base_out, ignore_errors=True)
         return
 
-    net = next(deps.glob("libnet_utils-*.rlib"))
-    alloc = next(deps.glob("libtikv_jemallocator-*.rlib"))
+    net = next(sorted(deps.glob("libnet_utils-*.rlib")))
+    alloc = next(sorted(deps.glob("libtikv_jemallocator-*.rlib")))
 
     # 10a. RE-002-i11389-p20-client-drop (0x5954270)
     rel = "research/work-items/RE-002-i11389-p20-client-drop"
