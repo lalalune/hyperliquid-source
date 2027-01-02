@@ -21,7 +21,8 @@ def sha(x):
 
 node = Path("artifacts/node/115/hl-node").read_bytes()
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-assert sha(node) == digest
+if not (sha(node) == digest):
+    raise AssertionError()
 sections, index = unwind_index(node)
 _, records = eh_frame_records(node, sections)
 indexed = {(e["start"], e["fde"]) for e in index}
@@ -32,7 +33,8 @@ md.detail = True
 items = Path("research/work-items")
 info = json.loads((items / "RE-012-i3921-info-api-reference-placements/linked-comparison.json").read_bytes())
 base = json.loads((items / "RE-001-node115-lock-scope-references/comparison.json").read_bytes())
-assert base["target_sha256"] == info["target"]["sha256"] == digest
+if not (base["target_sha256"] == info["target"]["sha256"] == digest):
+    raise AssertionError()
 prior = {r["start"]: r for r in info["records"] + base["records"]}
 rejects = {int(k, 16): v for k, v in base["rejected"].items()}
 frames = {}
@@ -42,7 +44,8 @@ sites = {"box": set(), "scope": set(), "qualified": set(), "rejected": set()}
 def read(section, va, n):
     s = by_name[section]
     off = va - s["address"]
-    assert 0 <= off <= s["size"] - n
+    if not (0 <= off <= s["size"] - n):
+        raise AssertionError()
     start = s["offset"] + off
     return node[start:start+n]
 
@@ -81,7 +84,8 @@ def code(a):
     raw = read(".text", a, b-a)
     frames[a] = (b, sha(raw))
     ops = list(md.disasm(raw, a))
-    assert sum(i.size for i in ops) == b-a
+    if not (sum(i.size for i in ops) == b-a):
+        raise AssertionError()
     return ops
 
 
@@ -100,7 +104,8 @@ def flow(a, start):
             continue
         i = seen[va] = instructions[va]
         if i.mnemonic.startswith("j"):
-            assert i.operands[0].type == X86_OP_IMM
+            if not (i.operands[0].type == X86_OP_IMM):
+                raise AssertionError()
             todo.append(i.operands[0].imm)
         if i.mnemonic not in ("jmp", "ret", "ud2"):
             todo.append(va + i.size)
@@ -110,16 +115,20 @@ def flow(a, start):
 def mask(a, i, role):
     record = rejects.get(a) or prior[a]
     if a in rejects:
-        assert record["comparison"]["non_relocation_difference_offsets"] == [31, 32]
+        if not (record["comparison"]["non_relocation_difference_offsets"] == [31, 32]):
+            raise AssertionError()
     else:
         if role == "qualified":
-            assert record["comparison"]["relocation_qualified"]
-        assert record["target_body_sha256"] == frames[a][1]
+            if not (record["comparison"]["relocation_qualified"]):
+                raise AssertionError()
+        if not (record["target_body_sha256"] == frames[a][1]):
+            raise AssertionError()
     # Offsets point to a displacement field, not the instruction's first byte.
     kind = 2 if i.mnemonic == "lea" else 4
     va = i.address + (i.disp_offset if kind == 2 else i.imm_offset)
     field = one(r for r in record["relocations"] if r["offset"] == va-a)
-    assert (field["kind"], field["addend"], field.get("width", 4)) == (kind, -4, 4)
+    if not ((field["kind"], field["addend"], field.get("width", 4)) == (kind, -4, 4)):
+        raise AssertionError()
     sites[role].add(va)
 
 
@@ -127,8 +136,10 @@ def check_table(a, j, ops, dest):
     dispatch = lookup(a)
     for pc, text in ops.items():
         i = dispatch[pc]
-        assert f"{i.mnemonic} {i.op_str}" == text
-    assert rip(dispatch[j]) == dest
+        if not (f"{i.mnemonic} {i.op_str}" == text):
+            raise AssertionError()
+    if not (rip(dispatch[j]) == dest):
+        raise AssertionError()
 
 
 VALUE, HANDLER, CONVERT, HTTP = 0x273bf30, 0x29738e0, 0x2f00c30, 0x2e3ed10
@@ -154,8 +165,10 @@ check_table(HTTP, 0x2e401f7, {
     0x2e40225: "cmp r12, 0x3a", 0x2e403ee: "cmp r12d, 0x39",
     0x2e403f2: "jne 0x2e4040b", 0x2e4040b: "mov qword ptr [rsp + 0xab8], r12",
     0x2e404c3: "lea rsi, [rsp + 0xab8]"}, 0x6441e80)
-assert rel[0x6441e98] == HANDLER and rel[rip(lookup(HTTP)[0x2e404cb])] == CONVERT
-assert rip(lookup(HANDLER)[0x29738fe]) == 0x5fff80
+if not (rel[0x6441e98] == HANDLER and rel[rip(lookup(HTTP)[0x2e404cb])] == CONVERT):
+    raise AssertionError()
+if not (rip(lookup(HANDLER)[0x29738fe]) == 0x5fff80):
+    raise AssertionError()
 values, arms = table(0x5f45d0, 55), table(0x600060, 55)
 resumes, convert = table(0x5fff80, 56), table(0x642598, 55)
 
@@ -164,12 +177,16 @@ def name(n, start):
     ops = flow(VALUE, start)
     j = one(j for j, i in enumerate(ops) if direct(i) == 0x26ec2b0)
     key, value, out, klen, vlen = ops[j-5:j]
-    assert key.op_str.startswith("rsi,") and read(".rodata", rip(key), 4) == b"type"
-    assert value.op_str.startswith("rcx,") and out.op_str == "rdi, rsp"
-    assert klen.op_str == "edx, 4" and vlen.op_str.startswith("r8d,")
+    if not (key.op_str.startswith("rsi,") and read(".rodata", rip(key), 4) == b"type"):
+        raise AssertionError()
+    if not (value.op_str.startswith("rcx,") and out.op_str == "rdi, rsp"):
+        raise AssertionError()
+    if not (klen.op_str == "edx, 4" and vlen.op_str.startswith("r8d,")):
+        raise AssertionError()
     label = read(".rodata", rip(value), vlen.operands[1].imm)
     slot = 0x643a9e0 + 16*n
-    assert label == read(".rodata", rel[slot], word(slot+8))
+    if not (label == read(".rodata", rel[slot], word(slot+8))):
+        raise AssertionError()
     return label.decode("ascii")
 
 
@@ -186,9 +203,11 @@ def poll_edge(a, i):
     for _ in range(15):
         op = at[pc]
         if op.mnemonic == "call":
-            assert op.op_str == POLL
+            if not (op.op_str == POLL):
+                raise AssertionError()
             return pc
-        assert op.mnemonic in ("mov", "lea", "jmp") and not op.op_str.startswith("rax,")
+        if not (op.mnemonic in ("mov", "lea", "jmp") and not op.op_str.startswith("rax,")):
+            raise AssertionError()
         pc = direct(op) or pc + op.size
     raise AssertionError(hex(i.address))
 
@@ -199,7 +218,8 @@ def guard(scope):
     jumps = [i for i in code(scope) if direct(i) in bounds]
     dst = one(y for y, n in Counter(map(direct, jumps)).items() if n == 2)
     pair = [i for i in jumps if direct(i) == dst]
-    assert [i.mnemonic for i in pair] in (["call", "call"], ["jmp", "call"])
+    if not ([i.mnemonic for i in pair] in (["call", "call"], ["jmp", "call"])):
+        raise AssertionError()
     result = "outside"
     if scope in prior or scope in rejects:
         result = "rejected" if scope in rejects else "qualified"
@@ -209,18 +229,27 @@ def guard(scope):
     j = one(j for j, k in enumerate(ops) if k.mnemonic == "lock cmpxchg")
     cas = ops[j]
     ptr, load = ops[j-15:j-13]
-    assert ptr.mnemonic == "lea" and ptr.operands[1].mem.disp == 0x6a8
-    assert load.op_str == "rax, qword ptr " + ptr.op_str.split(", ")[1]
-    assert cas.op_str == f"qword ptr [{ptr.op_str.split(',')[0]}], rcx"
-    assert [k.op_str for k in ops[j-13:j-7]] == ["ecx, eax", "ecx, 8", "ecx, 3", "rax, -0x10", "dl", "dl, cl"]
-    assert [k.mnemonic for k in ops[j-13:j-7]] == ["mov", "and", "shr", "cmp", "setae", "or"]
-    assert rel[rip(ops[j-3])] == 0x5bb1a60 and ops[j-1].op_str == "rcx, [rax + 0x10]"
-    assert ops[j-7].operands[0].imm == ops[j-1].address
+    if not (ptr.mnemonic == "lea" and ptr.operands[1].mem.disp == 0x6a8):
+        raise AssertionError()
+    if not (load.op_str == "rax, qword ptr " + ptr.op_str.split(", ")[1]):
+        raise AssertionError()
+    if not (cas.op_str == f"qword ptr [{ptr.op_str.split(',')[0]}], rcx"):
+        raise AssertionError()
+    if not ([k.op_str for k in ops[j-13:j-7]] == ["ecx, eax", "ecx, 8", "ecx, 3", "rax, -0x10", "dl", "dl, cl"]):
+        raise AssertionError()
+    if not ([k.mnemonic for k in ops[j-13:j-7]] == ["mov", "and", "shr", "cmp", "setae", "or"]):
+        raise AssertionError()
+    if not (rel[rip(ops[j-3])] == 0x5bb1a60 and ops[j-1].op_str == "rcx, [rax + 0x10]"):
+        raise AssertionError()
+    if not (ops[j-7].operands[0].imm == ops[j-1].address):
+        raise AssertionError()
     releases = [j for j, k in enumerate(ops) if k.mnemonic == "lock xadd"]
-    assert releases
+    if not (releases):
+        raise AssertionError()
     for j in releases:
         reg = ops[j].op_str.split(", ")[1]
-        assert any(k.mnemonic == "mov" and k.op_str == f"{reg}, 0xfffffffffffffff0" for k in ops[j-3:j])
+        if not (any(k.mnemonic == "mov" and k.op_str == f"{reg}, 0xfffffffffffffff0" for k in ops[j-3:j])):
+            raise AssertionError()
     return [scope, result, pair[0].address, pair[1].address, dst, cas.address]
 
 
@@ -229,7 +258,8 @@ def queries(first, adapter=()):
     vts = vtables(ops)
     # These nine request arms use one additional adapter before line 127.
     if not any(rip(i) == 0x64434d0 for i in ops):
-        assert not adapter and 1 <= len(vts) <= 2
+        if not (not adapter and 1 <= len(vts) <= 2):
+            raise AssertionError()
         for i in vts:
             v = rip(i)
             yield from queries(rel[v+24], (first, v, poll_edge(first, i)))
@@ -237,11 +267,13 @@ def queries(first, adapter=()):
     i = one(vts)
     slot = rip(i)
     j = one(j for j, k in enumerate(ops) if rip(k) == 0x64df480)
-    assert ops[j-1].op_str == "edi, " + hex(word(slot+8))
+    if not (ops[j-1].op_str == "edi, " + hex(word(slot+8))):
+        raise AssertionError()
     mask(first, i, "box")
     inner = rel[slot+24]
     child = code(inner)
-    assert [rip(k) for k in child if rip(k) in (0x6442de0, 0x6442df8)] == [0x6442de0, 0x6442df8]
+    if not ([rip(k) for k in child if rip(k) in (0x6442de0, 0x6442df8)] == [0x6442de0, 0x6442df8]):
+        raise AssertionError()
     call = one(k for k in child if direct(k) in bounds)
     mask(inner, call, "scope")
     yield list(adapter or ("-", "-", "-")) + [
@@ -259,9 +291,11 @@ def response(ops):
         # userFees passes the first qword through. The handler only excludes 2.
         # Follow the two low ready values, without classifying arbitrary memory.
         set_tag = one(i for i in ops if i.op_str == "r13, qword ptr [rsp + 0x70]")
-        assert any(i.mnemonic == "cmp" and i.op_str == "r13, 2" for i in ops)
+        if not (any(i.mnemonic == "cmp" and i.op_str == "r13, 2" for i in ops)):
+            raise AssertionError()
         tag, idx = "0/1", 21
-    assert 0 <= idx < 55 and any(i.address == 0x2975c0c for i in ops)
+    if not (0 <= idx < 55 and any(i.address == 0x2975c0c for i in ops)):
+        raise AssertionError()
     dest = convert[idx]
     body = one(i for i in flow(CONVERT, dest) if direct(i) and 0x2ef0000 <= direct(i) < CONVERT)
     code(direct(body))
@@ -276,56 +310,67 @@ def route(n, arm):
     prefix = [str(n), name(n, values[n]), arm]
     reply = response(ops)
     if not nxt:
-        assert n in (5, 13) and not vts
+        if not (n in (5, 13) and not vts):
+            raise AssertionError()
         call = one(i for i in ops if i.mnemonic == "call" and rip(i) != 0x64df508)
         entry = direct(call) or rel[rip(call)]
         code(entry)
         if n == 13:
-            assert entry == 0x2f16100 and direct(lookup(entry)[0x2f16154]) == 0x2ee6460
+            if not (entry == 0x2f16100 and direct(lookup(entry)[0x2f16154]) == 0x2ee6460):
+                raise AssertionError()
             tail = ["-"] * 6
         else:
             tail = guard(entry)
         yield prefix + ["direct", call.address, entry, "-", "-"] + ["-"] * 9 + tail + reply
         return
     state = one(nxt)
-    assert any(i.op_str == "qword ptr [r14], 0x3a" for i in ops)
+    if not (any(i.op_str == "qword ptr [r14], 0x3a" for i in ops)):
+        raise AssertionError()
     if vts:
         v = one(vts)
         entry = rel[rip(v)+24]
         site = poll_edge(HANDLER, v)
         kind, target = "boxed", rip(v)
-        assert any(i.op_str == "qword ptr [rbx + 0xd8], rax" for i in ops)
+        if not (any(i.op_str == "qword ptr [rbx + 0xd8], rax" for i in ops)):
+            raise AssertionError()
     else:
         kind = "inline"
         site, target = next((i.address, direct(i)) for i in ops if i.mnemonic == "call")
         entry = target
     branch = flow(HANDLER, resumes[state])
-    assert any(i.address == site for i in branch)
-    assert any(i.mnemonic == "mov" and i.op_str.startswith("al, ") and i.operands[1].imm == state for i in branch)
+    if not (any(i.address == site for i in branch)):
+        raise AssertionError()
+    if not (any(i.mnemonic == "mov" and i.op_str.startswith("al, ") and i.operands[1].imm == state for i in branch)):
+        raise AssertionError()
     for chain in queries(entry):
         yield prefix + [kind, site, target, str(state), resumes[state]] + chain + reply
 
 
 for location, line in [(0x6442df8, 81), (0x6442de0, 82), (0x64434d0, 127), (0x6441ea0, 156)]:
-    assert read(".rodata", rel[location], word(location+8)) == b"info_server/src/abci_state_info_handler.rs"
-    assert struct.unpack("<I", read(".data.rel.ro", location+16, 4))[0] == line
+    if not (read(".rodata", rel[location], word(location+8)) == b"info_server/src/abci_state_info_handler.rs"):
+        raise AssertionError()
+    if not (struct.unpack("<I", read(".data.rel.ro", location+16, 4))[0] == line):
+        raise AssertionError()
 
 heading = ("index wire arm mode poll_or_call vt_or_direct state resume adapter next_vt next_poll "
            "box_poll vt_lea inner_vt slot_call inner_poll scope_call scope prior transfer_a transfer_b "
            "guard cmpxchg result_site tag error57 response_arm body_call body").split()
 rows = [r for n, a in enumerate(arms) for r in route(n, a)]
-assert len(rows) == 57 and all(len(r) == len(heading) for r in rows)
+if not (len(rows) == 57 and all(len(r) == len(heading) for r in rows)):
+    raise AssertionError()
 
 
 
 def expect(a, pc, text):
     i = lookup(a)[pc]
-    assert f"{i.mnemonic} {i.op_str}" == text, (hex(pc), text)
+    if not (f"{i.mnemonic} {i.op_str}" == text):
+        raise AssertionError((hex(pc), text))
 
 
 def position():
     # Link the query to the producer and the optional candidate scan.
-    assert one(r for r in rows if r[1] == "clearinghouseState")[21] == 0x2a46df0
+    if not (one(r for r in rows if r[1] == "clearinghouseState")[21] == 0x2a46df0):
+        raise AssertionError()
     edges = [
         (0x2a46df0, (0x2a46fa1, 0x2a47368), 0x297bb50),
         (0x297bb50, (0x297bbf5,), 0x2b91f90),
@@ -334,20 +379,24 @@ def position():
         (0x2370ff0, (0x2371089, 0x23712df), 0x2c7fd80),
     ]
     for a, pcs, target in edges:
-        assert {i.address for i in flow(a, a) if direct(i) == target} == set(pcs)
+        if not ({i.address for i in flow(a, a) if direct(i) == target} == set(pcs)):
+            raise AssertionError()
         for pc in pcs:
             expect(a, pc, f"call {target:#x}")
         code(target)
     call = lookup(0x2c7fd80)[0x2c80135]
-    assert call.mnemonic == "call" and rip(call) == 0x64e7f28 and rel[0x64e7f28] == 0x2f063f0
+    if not (call.mnemonic == "call" and rip(call) == 0x64e7f28 and rel[0x64e7f28] == 0x2f063f0):
+        raise AssertionError()
     code(0x2f063f0)
 
 
 def market():
     # Constant construction, iterator chaining and u64-to-f64 scaling.
     a = 0x2f16100
-    assert one(r for r in rows if r[1] == "maxMarketOrderNtls")[5] == a
-    assert rel[rip(lookup(HANDLER)[0x29763d4])] == a
+    if not (one(r for r in rows if r[1] == "maxMarketOrderNtls")[5] == a):
+        raise AssertionError()
+    if not (rel[rip(lookup(HANDLER)[0x29763d4])] == a):
+        raise AssertionError()
     get = lookup(a)
     for pc, text in {
         0x2f16108: "mov qword ptr [rsp + 8], 1", 0x2f16111: "mov qword ptr [rsp + 0x10], 0",
@@ -357,7 +406,8 @@ def market():
     }.items():
         expect(a, pc, text)
     lo, hi = rip(get[0x2f16137]), rip(get[0x2f16143])
-    assert hi-lo == 48
+    if not (hi-lo == 48):
+        raise AssertionError()
     data = list(struct.iter_unpack("<B7xQ", read(".rodata", lo, hi-lo)))
     data.append((get[0x2f16123].operands[1].imm, get[0x2f16128].operands[1].imm))
     scale = 0x2ee6460
@@ -375,13 +425,17 @@ def market():
         0x2ee671d: "inc rcx", 0x2ee6725: "mov qword ptr [rbx + 0x10], rcx",
     }.items():
         expect(scale, pc, text)
-    assert struct.unpack("<Q", read(".rodata", rip(s[0x2ee65f3]), 8))[0] == 0x4530000043300000
-    assert struct.unpack("<2Q", read(".rodata", rip(s[0x2ee65fb]), 16)) == (0x4330000000000000, 0x4530000000000000)
+    if not (struct.unpack("<Q", read(".rodata", rip(s[0x2ee65f3]), 8))[0] == 0x4530000043300000):
+        raise AssertionError()
+    if not (struct.unpack("<2Q", read(".rodata", rip(s[0x2ee65fb]), 16)) == (0x4330000000000000, 0x4530000000000000)):
+        raise AssertionError()
     unit, = struct.unpack("<d", read(".rodata", rip(s[0x2ee6603]), 8))
-    assert unit == 1e6 and rip(s[0x2ee66b2]) == rip(s[0x2ee6705]) == rip(s[0x2ee6603])
+    if not (unit == 1e6 and rip(s[0x2ee66b2]) == rip(s[0x2ee6705]) == rip(s[0x2ee6603])):
+        raise AssertionError()
     # The builder emits an array of [unsigned byte, quoted amount] records.
     expect(HANDLER, 0x29763ef, "mov r13d, 0x10")
-    assert convert[14] == 0x2f00e49
+    if not (convert[14] == 0x2f00e49):
+        raise AssertionError()
     expect(CONVERT, 0x2f00e58, "call 0x2ef6820")
     expect(0x2ef6820, 0x2ef6871, "call 0x2eb1920")
     expect(0x2ef6820, 0x2ef6b08, "mov word ptr [r14 + 0x88], 0xc8")
@@ -391,14 +445,18 @@ def market():
     for pc in (0x2eb1a3d, 0x2eb1bd7):
         expect(writer, pc, "call 0x2edf980")
     delimiters = [0x2eb1952, 0x2eb1976, 0x2eb1a2f, 0x2eb1a5b, 0x2eb1ad4, 0x2eb1af3, 0x2eb1bc2, 0x2eb1bf9, 0x2eb1a82]
-    assert bytes(lookup(writer)[pc].operands[1].imm for pc in delimiters) == b"[[,],[,]]"
+    if not (bytes(lookup(writer)[pc].operands[1].imm for pc in delimiters) == b"[[,],[,]]"):
+        raise AssertionError()
     for pc in (0x2edf9b5, 0x2edf9db):
         expect(0x2edf980, pc, "mov byte ptr [rax + rsi], 0x22")
-    assert rel[rip(lookup(0x2edf980)[0x2edf995])] == 0x44a61d0
+    if not (rel[rip(lookup(0x2edf980)[0x2edf995])] == 0x44a61d0):
+        raise AssertionError()
     expect(0x2edf980, 0x2edf9c9, "call 0x2ecabd0")
-    assert read(".rodata", rip(lookup(0x44a61d0)[0x44a61f6]), 8).hex() == "c5200000700a0000"
+    if not (read(".rodata", rip(lookup(0x44a61d0)[0x44a61f6]), 8).hex() == "c5200000700a0000"):
+        raise AssertionError()
     expect(0x44a61d0, 0x44a6236, "cmp word ptr [r14 + rax - 2], 0x302e")
-    assert all(0 < amount < 2**53 and amount % unit == 0 for _, amount in data)
+    if not (all(0 < amount < 2**53 and amount % unit == 0 for _, amount in data)):
+        raise AssertionError()
     return json.dumps([[k, f"{amount/unit:.1f}"] for k, amount in data], separators=(",", ":"))
 
 
@@ -409,17 +467,28 @@ print(target_body, file=sys.stderr)
 
 # Keep controls analytical. Change table selection or a decoded slot on a private
 # copy of the map. No instruction is executed or altered in the captured ELF.
-assert rip(lookup(0x2744200)[0x2744a89]) == 0x643a9e0
-assert len(set(r[1] for r in rows)) == len(set(arms)) == 55
-assert {int(r[6]) for r in rows if r[6] != "-"} == set(range(3, 56))
-assert len({r[21] for r in rows if r[21] != "-"}) == 55
-assert {r[1] for r in rows if r[21] == "-"} == {"maxMarketOrderNtls"}
-assert {r[1] for r in rows if r[24] == "0/1"} == {"userFees"}
-assert len(set(r[28] for r in rows)) == 53 and len(set(r[27] for r in rows)) == 54
-assert Counter({r[0]: r[3] for r in rows}.values()) == dict(boxed=48, inline=5, direct=2)
-assert {k: len(v) for k, v in sites.items()} == dict(box=54, scope=54, qualified=84, rejected=24)
-assert sum(info_row["remaining_count"] for info_row in info["records"]) == 210
-assert {int(r[0]) for r in rows if r[25] == "1"} == {0, 3, 6, 7, 9, 11, 12, 18, 19, 31, 32, 34, 38, 40, 43}
+if not (rip(lookup(0x2744200)[0x2744a89]) == 0x643a9e0):
+    raise AssertionError()
+if not (len(set(r[1] for r in rows)) == len(set(arms)) == 55):
+    raise AssertionError()
+if not ({int(r[6]) for r in rows if r[6] != "-"} == set(range(3, 56))):
+    raise AssertionError()
+if not (len({r[21] for r in rows if r[21] != "-"}) == 55):
+    raise AssertionError()
+if not ({r[1] for r in rows if r[21] == "-"} == {"maxMarketOrderNtls"}):
+    raise AssertionError()
+if not ({r[1] for r in rows if r[24] == "0/1"} == {"userFees"}):
+    raise AssertionError()
+if not (len(set(r[28] for r in rows)) == 53 and len(set(r[27] for r in rows)) == 54):
+    raise AssertionError()
+if not (Counter({r[0]: r[3] for r in rows}.values()) == dict(boxed=48, inline=5, direct=2)):
+    raise AssertionError()
+if not ({k: len(v) for k, v in sites.items()} == dict(box=54, scope=54, qualified=84, rejected=24)):
+    raise AssertionError()
+if not (sum(info_row["remaining_count"] for info_row in info["records"]) == 210):
+    raise AssertionError()
+if not ({int(r[0]) for r in rows if r[25] == "1"} == {0, 3, 6, 7, 9, 11, 12, 18, 19, 31, 32, 34, 38, 40, 43}):
+    raise AssertionError()
 
 
 def must_fail(fn):
@@ -444,16 +513,20 @@ for r in {r[0]: r for r in rows if r[6] != "-"}.values():
 pairs = {r[1]: r for r in rows}
 source = pairs["clearinghouseState"]
 other = pairs["openOrders"]
-assert word(source[13]+8) == word(other[13]+8)
+if not (word(source[13]+8) == word(other[13]+8)):
+    raise AssertionError()
 slot = source[13]+24
 rel[slot] = other[15]
 alternate = one(route(7, arms[7]))
-assert alternate[21] == other[21] != source[21]
+if not (alternate[21] == other[21] != source[21]):
+    raise AssertionError()
 rel[slot] = source[15]
-assert one(route(7, arms[7])) == source
+if not (one(route(7, arms[7])) == source):
+    raise AssertionError()
 for row in rows:
     if row[3] != "direct":
-        assert row[15] == rel[row[13]+24]
+        if not (row[15] == rel[row[13]+24]):
+            raise AssertionError()
 
 print("\t".join(heading))
 for row in rows:
@@ -476,14 +549,18 @@ if len(sys.argv) == 3:
     def read_probe(dirname):
         data = (Path(dirname) / "bodies.tsv").read_bytes()
         parsed = [r.split(b"\t") for r in data.splitlines()]
-        assert len(parsed) == 55 and all(len(row) == 4 for row in parsed)
+        if not (len(parsed) == 55 and all(len(row) == 4 for row in parsed)):
+            raise AssertionError()
         for n, (index, wire, _, _) in enumerate(parsed):
-            assert int(index) == n and wire.decode() == labels[n]
+            if not (int(index) == n and wire.decode() == labels[n]):
+                raise AssertionError()
         return parsed
 
     before, after = (read_probe(p) for p in sys.argv[1:])
-    assert [i for i in range(55) if before[i] != after[i]] == [13]
+    if not ([i for i in range(55) if before[i] != after[i]] == [13]):
+        raise AssertionError()
     for i in [2, 3]:
-        assert before[13][i] != target_body.encode() == after[13][i]
+        if not (before[13][i] != target_body.encode() == after[13][i]):
+            raise AssertionError()
 elif len(sys.argv) != 1:
     raise SystemExit("expected optional before and after probe directories")
