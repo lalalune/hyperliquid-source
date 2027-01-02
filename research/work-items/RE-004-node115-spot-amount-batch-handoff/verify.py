@@ -93,7 +93,7 @@ def _verify_witnesses(data: bytes | bytearray, text: dict) -> int:
 
 def _relocation_target(data: bytes, secs: list[dict], slot: int) -> int:
     rela, = [s for s in secs if s["name"] == ".rela.dyn" and s["type"] == 4]
-    if rela["size"] % 24:
+    if rela["size"] % 24 or rela["offset"] + rela["size"] > len(data):
         raise ValueError("unexpected .rela.dyn entry size")
     found = []
     for off in range(rela["offset"], rela["offset"] + rela["size"], 24):
