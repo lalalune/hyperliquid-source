@@ -40,7 +40,8 @@ def frame(pair):
         m=re.match(r'(\w+) \w+ \w+ FDE cie=(\w+) pc=(\w+)\.\.(\w+)',lines[0])
         if m and int(m[1],16)==off:
             start,end=int(m[3],16),int(m[4],16)
-            assert start==fn[4] and end-start==len(fn[1])
+            if not (start==fn[4] and end-start==len(fn[1])):
+                raise AssertionError()
             rows=[]
             for line in lines[1:]:
                 pc,rest=line.split(' ',1)
@@ -69,9 +70,11 @@ def select(label):
                                   ('set','SeqVisitor<alt_state_decode::Validator>'),
                                   ('other','SeqVisitor<alt_state_decode::CValidator>')]:
                 if fragment in name:
-                    assert key not in found
+                    if not (key not in found):
+                        raise AssertionError()
                     found[key] = obj, f
-    assert set(found) == {'parent','epoch','set','other'}
+    if not (set(found) == {'parent','epoch','set','other'}):
+        raise AssertionError()
     return found
 
 
@@ -82,7 +85,8 @@ def referent(obj, sym):
 
 def check_fields(t, a, obj, f):
     counts, bad, _ = base.operand_check(t, obj, f, a)
-    assert not bad and counts['function'] == 13 and counts['got-external'] == 1
+    if not (not bad and counts['function'] == 13 and counts['got-external'] == 1):
+        raise AssertionError()
     locations, tables, fields = [], [], []
     for off, k, sym, add in f[2]:
         b = resolve(t, a + off) - 4 - add
@@ -92,32 +96,43 @@ def check_fields(t, a, obj, f):
             if b in t.rel:
                 length, line, column = struct.unpack('<QII', t.read(b + 8, 16))
                 file = t.read(t.rel[b], length).split(b'/')[-3:]
-                assert file[:2] == [b'serde_json', b'src']
+                if not (file[:2] == [b'serde_json', b'src']):
+                    raise AssertionError()
                 locations.append([file[-1].decode(),line,column])
                 row['location'] = locations[-1]
             else:
-                assert t.read(b, 24) == struct.pack('<QQQ', 0, 0, 1)
+                if not (t.read(b, 24) == struct.pack('<QQQ', 0, 0, 1)):
+                    raise AssertionError()
                 method = t.rel[b + 24]
-                assert t.fde[method] == method + 25
+                if not (t.fde[method] == method + 25):
+                    raise AssertionError()
                 literal = resolve(t, method + 14)
-                assert t.read(method+18,7).hex() == 'ba0a000000ffe0'
-                assert t.read(literal, 10) == b'a sequence' != t.read(literal + 1, 10)
+                if not (t.read(method+18,7).hex() == 'ba0a000000ffe0'):
+                    raise AssertionError()
+                if not (t.read(literal, 10) == b'a sequence' != t.read(literal + 1, 10)):
+                    raise AssertionError()
                 tables.append([hex(b),hex(method),hex(literal)])
                 row['expected'] = tables[-1]
         elif k == 4:
-            assert b in t.fde or (b == 0x63f0a50 and symbol == '_Unwind_Resume')
+            if not (b in t.fde or (b == 0x63f0a50 and symbol == '_Unwind_Resume')):
+                raise AssertionError()
             row['symbol'] = symbol
         else:
-            assert k == 9
+            if not (k == 9):
+                raise AssertionError()
             row['symbol'] = symbol
             if b in t.rel:
-                assert t.rel[b] in t.fde
+                if not (t.rel[b] in t.fde):
+                    raise AssertionError()
                 row['resolved'] = hex(t.rel[b])
             else:
-                assert b == 0x64dfb50 and symbol == 'memcmp'
-                assert t.read(a+off-15,15).hex() == 'ba20000000488dbc24a0000000ff15'
+                if not (b == 0x64dfb50 and symbol == 'memcmp'):
+                    raise AssertionError()
+                if not (t.read(a+off-15,15).hex() == 'ba20000000488dbc24a0000000ff15'):
+                    raise AssertionError()
         fields.append(row)
-    assert len(tables) == 1 and locations == [['read.rs',570,9],['de.rs',1750,17],['de.rs',1750,17]]
+    if not (len(tables) == 1 and locations == [['read.rs',570,9],['de.rs',1750,17],['de.rs',1750,17]]):
+        raise AssertionError()
     return fields
 
 
@@ -127,55 +142,73 @@ def compare(t, band, suffix, rows, programs, offset):
     obj, f = pairs['set']
     n = len(f[1])
     name = base.demangle([f[0]])[0]
-    assert 'BTreeSet' in name and 'deserialize_seq' in name
-    assert n == SIZES[a] and t.fde[a] == a+n and a+1 not in t.fde
-    assert rows[a]['proposed'] == '-' and int(rows[a]['referrers']) == 1
-    assert rows[a]['sample'] == hex(parent)
+    if not ('BTreeSet' in name and 'deserialize_seq' in name):
+        raise AssertionError()
+    if not (n == SIZES[a] and t.fde[a] == a+n and a+1 not in t.fde):
+        raise AssertionError()
+    if not (rows[a]['proposed'] == '-' and int(rows[a]['referrers']) == 1):
+        raise AssertionError()
+    if not (rows[a]['sample'] == hex(parent)):
+        raise AssertionError()
     calls = []
     for child, pcs in [(a, sites), (epoch, more)]:
-        assert int(rows[child]['end'],16) == t.fde[child]
+        if not (int(rows[child]['end'],16) == t.fde[child]):
+            raise AssertionError()
         for pc in pcs:
-            assert parent <= pc <= t.fde[parent]-5 and t.read(pc,1) == b'\xe8'
-            assert resolve(t,pc+1) == child != resolve(t,pc+2)
+            if not (parent <= pc <= t.fde[parent]-5 and t.read(pc,1) == b'\xe8'):
+                raise AssertionError()
+            if not (resolve(t,pc+1) == child != resolve(t,pc+2)):
+                raise AssertionError()
             calls.append([hex(pc), t.read(pc,5).hex(), hex(child)])
-    assert rows[parent]['proposed'] == rows[epoch]['proposed'] == 'staking'
+    if not (rows[parent]['proposed'] == rows[epoch]['proposed'] == 'staking'):
+        raise AssertionError()
     # Compare topology without assuming instruction alignment inside unmatched parents.
     parent_obj, reader = pairs['parent']
     source_calls = []
     for key in ['set', 'epoch']:
         other, child = pairs[key]
-        assert other is parent_obj
+        if not (other is parent_obj):
+            raise AssertionError()
         for off, kind, sym, add in reader[2]:
             if kind == 4 and (sym['st_shndx'], sym['st_value']) == (child[3],child[4]):
-                assert add == -4 and reader[1][off-1] == 0xe8
+                if not (add == -4 and reader[1][off-1] == 0xe8):
+                    raise AssertionError()
                 source_calls.append((off-1,key))
     source_calls.sort()
-    assert [key for _,key in source_calls] == ['set','epoch','epoch','set']
-    assert [v[2] for v in sorted(calls,key=lambda v:int(v[0],16))] == list(map(hex,[a,epoch,epoch,a]))
+    if not ([key for _,key in source_calls] == ['set','epoch','epoch','set']):
+        raise AssertionError()
+    if not ([v[2] for v in sorted(calls,key=lambda v:int(v[0],16))] == list(map(hex,[a,epoch,epoch,a]))):
+        raise AssertionError()
     constants = {}
     for addr, value in [(parent,3153600000),(epoch,0xf6401a)]:
         code = t.read(addr,t.fde[addr]-addr)
         offsets = [m.start() for m in re.finditer(re.escape(struct.pack('<I',value)),code)]
-        assert len(offsets)==2
+        if not (len(offsets)==2):
+            raise AssertionError()
         constants[hex(addr)] = dict(value=value, offsets=offsets)
     misses = {}
     for key, addr in [('parent',parent),('epoch',epoch),('other',a)]:
         g = pairs[key][1]
-        assert len(g[1]) != t.fde[addr] - addr
+        if not (len(g[1]) != t.fde[addr] - addr):
+            raise AssertionError()
         misses[key] = dict(start=hex(addr),end=hex(t.fde[addr]),source_length=len(g[1]),
                            source_sha256=sha(g[1]),target_sha256=sha(t.read(addr,t.fde[addr]-addr)))
     fields = check_fields(t,a,obj,f)
     code = t.read(a,n)
     masks = base.rows_for(f)
     r = base.byte_progress.compare(f[1],code,masks)
-    assert r['relocation_qualified'] and not r['raw_equal']
-    assert r['non_relocation_bytes'] == n - 4*len(fields)
+    if not (r['relocation_qualified'] and not r['raw_equal']):
+        raise AssertionError()
+    if not (r['non_relocation_bytes'] == n - 4*len(fields)):
+        raise AssertionError()
     for x in range(n):
         if any(m['offset'] <= x < m['offset']+4 for m in masks):
             continue
         corrupt = code[:x] + bytes([code[x]^1]) + code[x+1:]
-        assert not base.byte_progress.compare(f[1],corrupt,masks)['relocation_qualified']
-    assert frame((obj,f)) == programs[a]
+        if not (not base.byte_progress.compare(f[1],corrupt,masks)['relocation_qualified']):
+            raise AssertionError()
+    if not (frame((obj,f)) == programs[a]):
+        raise AssertionError()
     w = dict(component='staking',dependency='vendored-crates',start=a,end=t.fde[a],
              symbol='serde_json StrRead deserialize_seq BTreeSet<Validator> from Staking',
              raw_equal_bytes=r['raw_equal_bytes'],target_body_sha256=sha(code),
@@ -193,7 +226,8 @@ if __name__ == '__main__':
     blob, windows, details = b'', [], []
     for band in BANDS:
         result = compare(t,band,'',rows,programs,len(blob))
-        assert result == compare(t,band,'b',rows,programs,len(blob))
+        if not (result == compare(t,band,'b',rows,programs,len(blob))):
+            raise AssertionError()
         w, d, b = result
         windows.append(w)
         details.append(d)
@@ -205,6 +239,7 @@ if __name__ == '__main__':
         path = HERE/file
         if '--write' in sys.argv:
             path.write_bytes(data)
-        assert path.read_bytes() == data
+        if not (path.read_bytes() == data):
+            raise AssertionError()
     base.HERE = HERE
     base.verify()
