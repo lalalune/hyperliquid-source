@@ -180,7 +180,7 @@ def rebuild(args, tmp):
     (tmp / "Cargo.lock").write_bytes((PACKET / "libc-probe.lock").read_bytes())
     subprocess.run(["cargo", "+1.95.0", "build", "--offline", "--locked", "--release", "-p", "libc",
                     "--manifest-path", tmp / "Cargo.toml", "--target-dir", tmp / "target"], check=True)
-    libc, = (tmp / "target/release/deps").glob("liblibc-*.rlib")
+    libc, = sorted((tmp / "target/release/deps").glob("liblibc-*.rlib"))
     vendor_path = "/home/ubuntu/hl/code_Mainnet/z_vendor/bzip2-sys"
     rust = tmp / "error.o"
     for input_data, out in ((control_src, tmp / "control.o"), (source, rust)):
