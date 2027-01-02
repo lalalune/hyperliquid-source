@@ -20,7 +20,7 @@ def load(name):
 class AbciHardforkTrackerPrettyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.doc = json.loads((PACKET / "records.json").read_text())
+        cls.doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.body = (PACKET / "body.bin").read_bytes()
         cls.verify = load("verify")
         cls.register = load("register")
@@ -41,7 +41,7 @@ class AbciHardforkTrackerPrettyTests(unittest.TestCase):
             self.assertEqual(r["component"], "abci")
 
     def test_shard(self):
-        shard = json.loads((ROOT / self.register.SHARD).read_text())["windows"]
+        shard = json.loads((ROOT / self.register.SHARD).read_text(encoding='utf-8'))["windows"]
         expected = self.register.rows(self.doc)
         self.assertEqual(len(shard), len(expected))
         for live_w, want_w in zip(shard, expected):
@@ -51,7 +51,7 @@ class AbciHardforkTrackerPrettyTests(unittest.TestCase):
             self.assertEqual(cur, want_w)
             self.assertEqual((live_w["start"], live_w["end"], live_w["target_body_sha256"]),
                              (want_w["start"], want_w["end"], want_w["target_body_sha256"]))
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn(self.register.SHARD, reg["shards"])
 
     def test_reject_changed_bytes(self):
