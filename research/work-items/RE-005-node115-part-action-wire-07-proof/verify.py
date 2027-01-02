@@ -27,6 +27,8 @@ md.detail = True
 
 
 def read(name, va, size):
+    if isinstance(size, bool) or isinstance(va, bool):
+        raise ValueError("read va/size must be int, not bool")
     sec = secs[name]
     off = va - sec["address"]
     assert 0 <= off <= sec["size"] - size
