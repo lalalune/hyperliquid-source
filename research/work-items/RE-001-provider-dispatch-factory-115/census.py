@@ -241,17 +241,18 @@ def main() -> None:
 
     data = BIN.read_bytes()
     secs = sections(data)
-    assert __import__("hashlib").sha256(data).hexdigest() == DIGEST
+    if not (__import__("hashlib").sha256(data).hexdigest() == DIGEST):
+        raise AssertionError()
 
     refs = scan_lea_refs(data, list(EXPECTED_LEA))
     for addr, want in EXPECTED_LEA.items():
-        assert sorted(refs[addr]) == sorted(want), (
-            f"lea refs for {addr:#x}: got {[hex(x) for x in sorted(refs[addr])]}")
+        if not (sorted(refs[addr]) == sorted(want)):
+            raise AssertionError(f"lea refs for {addr:#x}: got {[hex(x) for x in sorted(refs[addr])]}")
 
     for target, want in EXPECTED_E8.items():
         got = scan_e8_callers(data, target)
-        assert sorted(got) == sorted(want), (
-            f"E8 callers of {target:#x}: got {[hex(x) for x in sorted(got)]}")
+        if not (sorted(got) == sorted(want)):
+            raise AssertionError(f"E8 callers of {target:#x}: got {[hex(x) for x in sorted(got)]}")
     for target, sites in (
             (RELEASE, EXPECTED_E8_RELEASE_IN_PACKET),
             (REGISTER_OPTIONS, EXPECTED_E8_REGISTER_OPTIONS_IN_PACKET),
@@ -260,7 +261,8 @@ def main() -> None:
             (STATUS_CTOR, EXPECTED_E8_STATUS_CTOR_IN_PACKET)):
         got = scan_e8_callers(data, target)
         for site in sites:
-            assert site in got, f"in-packet site {site:#x} missing for {target:#x}"
+            if not (site in got):
+                raise AssertionError(f"in-packet site {site:#x} missing for {target:#x}")
 
     _, frames = eh_frame_records(data)
     fdes = sorted((f["start"], f["end"]) for f in frames)
@@ -269,7 +271,8 @@ def main() -> None:
     def enclosing(addr: int) -> tuple[int, int]:
         i = bisect.bisect_right(starts, addr) - 1
         s, e = fdes[i]
-        assert s <= addr < e, f"no FDE encloses {addr:#x}"
+        if not (s <= addr < e):
+            raise AssertionError(f"no FDE encloses {addr:#x}")
         return s, e
 
     frame_rows = [
@@ -291,7 +294,8 @@ def main() -> None:
     ]
     for _, s, e in frame_rows[1:]:
         es, ee = enclosing(int(s, 16))
-        assert (es, ee) == (int(s, 16), int(e, 16)), f"FDE mismatch for {s}"
+        if not ((es, ee) == (int(s, 16), int(e, 16))):
+            raise AssertionError(f"FDE mismatch for {s}")
     (HERE / "frames.txt").write_text(
         "\n".join("\t".join(r) for r in frame_rows) + "\n")
 
@@ -300,28 +304,28 @@ def main() -> None:
     for vtable, slots in VTABLE_SLOTS.items():
         for slot, want in slots:
             got = vtable_slot(data, secs, relocs, vtable, slot)
-            assert got == want, (
-                f"vtable {vtable:#x} slot {slot}: got {got:#x}, want {want:#x}")
+            if not (got == want):
+                raise AssertionError(f"vtable {vtable:#x} slot {slot}: got {got:#x}, want {want:#x}")
     for vtable, (typeinfo, name) in TYPEINFOS.items():
         ti = relocs.get(vtable - 0x8)
-        assert ti is not None and ti[2] == typeinfo, (
-            f"vtable {vtable:#x} typeinfo: {ti}")
+        if not (ti is not None and ti[2] == typeinfo):
+            raise AssertionError(f"vtable {vtable:#x} typeinfo: {ti}")
         got_name = relocs.get(typeinfo + 0x8)
-        assert got_name is not None and cstr(data, got_name[2]) == name, (
-            f"typeinfo name for {vtable:#x}: {got_name}")
-    assert vtable_len(data, secs, relocs, VT_CTR) == 27, (
-        f"CTR vtable length {vtable_len(data, secs, relocs, VT_CTR)}")
-    assert vtable_len(data, secs, relocs, VT_CTRL) == 6, (
-        f"control-block vtable length {vtable_len(data, secs, relocs, VT_CTRL)}")
+        if not (got_name is not None and cstr(data, got_name[2]) == name):
+            raise AssertionError(f"typeinfo name for {vtable:#x}: {got_name}")
+    if not (vtable_len(data, secs, relocs, VT_CTR) == 27):
+        raise AssertionError(f"CTR vtable length {vtable_len(data, secs, relocs, VT_CTR)}")
+    if not (vtable_len(data, secs, relocs, VT_CTRL) == 6):
+        raise AssertionError(f"control-block vtable length {vtable_len(data, secs, relocs, VT_CTRL)}")
     # GOT slots.
     got = relocs.get(GOT_SINGLE_THREADED)
-    assert got is not None and got[0] == 6 and got[2] == 0, (
-        f"GOT __libc_single_threaded: got {got}")
+    if not (got is not None and got[0] == 6 and got[2] == 0):
+        raise AssertionError(f"GOT __libc_single_threaded: got {got}")
     for slot, want in ((GOT_WRAPPER, WRAPPER),
                        (GOT_TWIN_WRAPPER, TWIN_WRAPPER)):
         got = relocs.get(slot)
-        assert got is not None and got[0] == 8 and got[2] == want, (
-            f"GOT slot {slot:#x}: got {got}")
+        if not (got is not None and got[0] == 8 and got[2] == want):
+            raise AssertionError(f"GOT slot {slot:#x}: got {got}")
 
     # ---- tables ----
     # callers.tsv: every lea/E8 site in the packet with its enclosing FDE.
@@ -396,14 +400,22 @@ def main() -> None:
         "\n".join("\t".join(r) for r in rows) + "\n")
 
     # Sanity: the literal strings really are in the binary.
-    assert cstr(data, 0x4487D6) == b"ROT13"
-    assert cstr(data, 0x968090) == b"Cannot add keys to CTREncryptionProvider"
-    assert cstr(data, 0x443890) == b"ROT13BlockCipherOptions"
-    assert cstr(data, 0x433F9F) == b"Cannot reset object "
-    assert cstr(data, 0x4487C0) == b"Cannot make a shared "
-    assert cstr(data, 0x43FA43) == b"BlockCipher"
-    assert cstr(data, 0x432138) == b" from unguarded one "
-    assert cstr(data, 0x439466) == b"Could not load "
+    if not (cstr(data, 0x4487D6) == b"ROT13"):
+        raise AssertionError()
+    if not (cstr(data, 0x968090) == b"Cannot add keys to CTREncryptionProvider"):
+        raise AssertionError()
+    if not (cstr(data, 0x443890) == b"ROT13BlockCipherOptions"):
+        raise AssertionError()
+    if not (cstr(data, 0x433F9F) == b"Cannot reset object "):
+        raise AssertionError()
+    if not (cstr(data, 0x4487C0) == b"Cannot make a shared "):
+        raise AssertionError()
+    if not (cstr(data, 0x43FA43) == b"BlockCipher"):
+        raise AssertionError()
+    if not (cstr(data, 0x432138) == b" from unguarded one "):
+        raise AssertionError()
+    if not (cstr(data, 0x439466) == b"Could not load "):
+        raise AssertionError()
     print("census OK")
 
 
