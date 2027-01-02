@@ -1055,8 +1055,8 @@ def write_evidence(out, code):
         'windows.tsv': lines, 'decoded.tsv': dec, 'results.tsv': res, 'controls.tsv': ctl, 'sample_cases.tsv': smp,
     }
     for fname, content in files.items():
-        (out / fname).write_text('\n'.join(content) + '\n')
-    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n')
+        (out / fname).write_text('\n'.join(content) + '\n', encoding="utf-8")
+    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n', encoding="utf-8")
     return measure
 
 
