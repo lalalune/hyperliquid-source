@@ -9,7 +9,8 @@ def edges(i):
     if i.mnemonic in ('ret','ud2'):
         return []
     if i.mnemonic.startswith('j'):
-        assert i.operands[0].type==2
+        if not (i.operands[0].type==2):
+            raise AssertionError()
         return [i.operands[0].imm]+([] if i.mnemonic=='jmp' else [fall])
     return [fall]
 
@@ -37,7 +38,8 @@ def live(body,panic,memcmp):
         if i.mnemonic=='xor' and i.operands[0].reg==i.operands[1].reg:
             reads=set()
         if i.mnemonic=='call':
-            assert pc==memcmp
+            if not (pc==memcmp):
+                raise AssertionError()
             reads=set('rsp rdi rsi rdx'.split())
             writes=set('rax rcx rdx rsi rdi r8 r9 r10 r11 eflags xmm0 xmm1 xmm2 xmm3'.split())
         if i.mnemonic=='ret':
@@ -66,23 +68,31 @@ def rename(order,x):
 
 
 def compare(a,b,order,x):
-    assert a.mnemonic==b.mnemonic
+    if not (a.mnemonic==b.mnemonic):
+        raise AssertionError()
     if a.mnemonic=="nop":
-        assert a.bytes==b.bytes
+        if not (a.bytes==b.bytes):
+            raise AssertionError()
         return
     if a.mnemonic.startswith('j'):
         return
     for u,v in zip(a.operands,b.operands,strict=True):
-        assert (u.type,u.size)==(v.type,v.size)
+        if not ((u.type,u.size)==(v.type,v.size)):
+            raise AssertionError()
         if u.type==1:
             name=a.reg_name(u.reg)
-            assert rename(order,x).get(name,name)==b.reg_name(v.reg)
+            if not (rename(order,x).get(name,name)==b.reg_name(v.reg)):
+                raise AssertionError()
         elif u.type==2:
-            assert u.imm==v.imm
+            if not (u.imm==v.imm):
+                raise AssertionError()
         else:
-            assert u.type==3
-            assert all(not m.index and not m.segment for m in (u.mem,v.mem))
-            assert (u.mem.base,u.mem.disp)==(v.mem.base,v.mem.disp)
+            if not (u.type==3):
+                raise AssertionError()
+            if not (all(not m.index and not m.segment for m in (u.mem,v.mem))):
+                raise AssertionError()
+            if not ((u.mem.base,u.mem.disp)==(v.mem.base,v.mem.disp)):
+                raise AssertionError()
 
 
 def run(sym,base,t,c):
@@ -99,9 +109,11 @@ def run(sym,base,t,c):
     while todo:
         x,y=todo.pop()
         if x in pairs:
-            assert pairs[x]==y
+            if not (pairs[x]==y):
+                raise AssertionError()
             continue
-        assert y not in pairs.values()
+        if not (y not in pairs.values()):
+            raise AssertionError()
         pairs[x]=y
         a,b=t[x],c[y]
         compare(a,b,order,x)
@@ -109,16 +121,18 @@ def run(sym,base,t,c):
     count=raw=controls=0
     for x,y in sorted(pairs.items()):
         names={} if x in (0x2d,0x32) else rename(order,x)
-        assert len(lt[x])==len(lc[y]) and {names.get(n,n) for n in lt[x]}==lc[y],(hex(x),lt[x],lc[y])
+        if not (len(lt[x])==len(lc[y]) and {names.get(n,n) for n in lt[x]}==lc[y]):
+            raise AssertionError((hex(x),lt[x],lc[y]))
         if x in stops:
             continue
         a,b=t[x],c[y]
         for z in edges(a):
             after=rename(order,z)
             for n in lt[z]:
-                assert names.get(n,n)==after.get(n,n) or (
+                if not (names.get(n,n)==after.get(n,n) or (
                     x in (0x2d,0x32) and n==a.reg_name(a.operands[0].reg)
-                ), (hex(x),hex(z),n)
+                )):
+                    raise AssertionError((hex(x),hex(z),n))
         print(hex(base+x),a.bytes.hex(),a.mnemonic,a.op_str,hex(y),b.bytes.hex(),b.mnemonic,b.op_str,'live',','.join(sorted(lt[x])))
         count+=1
         raw+=a.bytes==b.bytes
@@ -138,7 +152,8 @@ def run(sym,base,t,c):
             ops=list(md.disasm(bytes(data),i.address))
             if len(ops)==1 and ops[0].size==i.size:
                 try:
-                    assert edges(ops[0])==edges(i)
+                    if not (edges(ops[0])==edges(i)):
+                        raise AssertionError()
                     compare(*((ops[0],b) if i is a else (a,ops[0])),order,x)
                 except AssertionError:
                     pass
