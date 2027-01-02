@@ -15,7 +15,7 @@ spec.loader.exec_module(v)
 class RateUnwind(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.records = json.loads((PACKET/'records.json').read_text())
+        cls.records = json.loads((PACKET/'records.json').read_text(encoding='utf-8'))
         raw = (ROOT/'artifacts/node/115/hl-node').read_bytes()
         if v.rates.digest(raw) != v.rates.tag3.SHA:
             raise ValueError('wrong node')
