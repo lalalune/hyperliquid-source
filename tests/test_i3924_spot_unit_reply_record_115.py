@@ -18,11 +18,11 @@ class Packet(unittest.TestCase):
     def setUpClass(cls):
         cls.node = v.Elf(v.NODE)
         cls.fde = v.node_fdes(cls.node)
-        cls.records = json.loads((HERE / 'records.json').read_text())['records']
+        cls.records = json.loads((HERE / 'records.json').read_text(encoding='utf-8'))['records']
         cls.bodies = (HERE / 'bodies.bin').read_bytes()
 
     def test_manifest(self):
-        for line in (HERE / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (HERE / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, path = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((HERE / path).read_bytes()).hexdigest(), digest, path)
 
