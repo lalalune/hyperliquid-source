@@ -67,6 +67,8 @@ def sha256_bytes(b: bytes) -> str:
 
 
 def to_int(v) -> int:
+    if isinstance(v, bool) or not isinstance(v, (str, int)):
+        raise ValueError("to_int requires an int or integer string")
     return int(v, 0) if isinstance(v, str) else int(v)
 
 
