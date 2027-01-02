@@ -55,6 +55,8 @@ def library(path):
 
 
 def fde_parts(sec, at):
+    if isinstance(at, bool) or at < 0:
+        raise ValueError("fde_parts offset must be non-negative")
     """(program, augmentation data offset, augmentation length, augmentation) of the FDE record at `at`."""
     n, cie = struct.unpack_from('<II', sec, at)
     c = at + 4 - cie
