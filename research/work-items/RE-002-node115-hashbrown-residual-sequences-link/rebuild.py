@@ -44,7 +44,7 @@ def options(p, obj, ref, table):
 def load(p, args, facts, h, rows, source, compiled):
     place = args.build / "sites/x86_64-unknown-linux-gnu/release/deps"
     program, = {r["object"].split(".")[0] for r in rows}
-    files = sorted(x for x in place.glob(program + ".*.rcgu.o")
+    files = sorted(x for x in sorted(place.glob(program + ".*.rcgu.o"))
                    if x.name.split(".")[1].startswith(("hl_", "std-", "core-", "alloc-")))
     p.symbols, _ = T["objects"](files)
     units = {}
