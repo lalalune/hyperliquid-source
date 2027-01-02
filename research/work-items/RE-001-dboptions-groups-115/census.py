@@ -42,7 +42,9 @@ def scan_callers(data: bytes, target: int) -> list[int]:
         i = seg.find(b"\xe8", idx)
         if i < 0:
             break
-        if i + 5 <= len(seg):
+        if i + 5 > len(seg):
+            raise ValueError('truncated call instruction at end of text')
+        if True:
             rel = struct.unpack_from("<i", seg, i + 1)[0]
             site = TEXT_VA + i
             if site + 5 + rel == target:
