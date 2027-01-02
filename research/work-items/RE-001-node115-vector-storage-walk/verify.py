@@ -38,6 +38,7 @@ def offsets():
             if dest.reg in (X86_REG_RDI, X86_REG_RBP):
                 fields.append((dest.reg == X86_REG_RBP, src.mem.disp))
     assert len(fields) == 20 and [i for i, (tree, _) in enumerate(fields) if tree] == [3, 4]
+    assert len({disp for _, disp in fields}) == 20, 'duplicate field offset'
     for at in [0x5D5E560, 0x5D5E5A0]:
         assert ins[at].mnemonic == "add" and ins[at].operands[0].reg == X86_REG_RBX
         assert ins[at].operands[1].imm == 0x3F0
