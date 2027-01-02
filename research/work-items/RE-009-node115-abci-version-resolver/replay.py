@@ -53,7 +53,7 @@ def fields(obj, sec):
 
 
 def extract(folder):
-    main, = folder.glob("resolve.resolve.*.rcgu.o")
+    main, = sorted(folder.glob("resolve.resolve.*.rcgu.o"))
     obj = uw.Object(main.read_bytes())
     others = [uw.Object(p.read_bytes()) for p in sorted(folder.glob("resolve.blake3-*.rcgu.o"))]
     funcs = {name:(m,s,p,n) for m in [obj,*others] for names,s,p,n in m.functions() for name in names}
