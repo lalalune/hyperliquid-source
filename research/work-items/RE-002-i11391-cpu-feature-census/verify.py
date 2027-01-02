@@ -23,6 +23,7 @@ def main():
             return 1
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split(maxsplit=1)
+        name = name[1:] if name.startswith("*") else name
         if hashlib.sha256((HERE / name).read_bytes()).hexdigest() != digest:
             print("MANIFEST mismatch:", name)
             return 1
