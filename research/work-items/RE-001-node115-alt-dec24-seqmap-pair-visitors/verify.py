@@ -36,6 +36,8 @@ SHARD = ROOT / "research/byte-windows/fp-foundation-alt-dec24-seqmap-pair-visito
 
 
 def rows_of(path):
+    if Path(path).is_absolute() or ".." in Path(path).parts:
+        raise ValueError("rows_of path must stay inside the work item")
     return [line.split("\t") for line in (HERE / path).read_text().splitlines()[1:]]
 
 
