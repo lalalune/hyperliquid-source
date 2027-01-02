@@ -321,7 +321,7 @@ def compare_same_length(candidate: bytes, target: bytes, relocations: list[dict]
 def direct_call_destinations(body: bytes, start: int, sites: list[int]) -> list[int]:
     destinations = []
     for site in sites:
-        require(0 <= site and site + 4 <= len(body), "direct-call site outside body")
+        require(1 <= site and site + 4 <= len(body), "direct-call site outside body")
         require(body[site - 1] == 0xE8, f"missing E8 opcode before relocation at {site:#x}")
         displacement = struct.unpack_from("<i", body, site)[0]
         destinations.append(start + site + 4 + displacement)
