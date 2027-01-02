@@ -68,7 +68,7 @@ def check_native(work, files):
 
 
 def run():
-    parser = ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--native', type=Path, help='native.sh output directory')
     parser.add_argument('--record', action='store_true', help='write this packet’s records.json')
     args = parser.parse_args()
