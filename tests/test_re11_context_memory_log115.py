@@ -38,8 +38,8 @@ class PacketTest(unittest.TestCase):
                 self.assertEqual(p["negative_controls"]["detected"], p["negative_controls"]["total"])
 
     def test_evidence_files_reproduce(self):
-        made = sorted(p.name for p in self.out.iterdir())
-        kept = sorted(p.name for p in FOLDER.iterdir() if p.name not in ("README.md", "MANIFEST.sha256"))
+        made = sorted(p.name for p in sorted(self.out.iterdir()))
+        kept = sorted(p.name for p in sorted(FOLDER.iterdir()) if p.name not in ("README.md", "MANIFEST.sha256"))
         self.assertEqual(made, kept)
         for name in made:
             with self.subTest(file=name):
@@ -47,7 +47,7 @@ class PacketTest(unittest.TestCase):
 
     def test_manifest(self):
         rows = (FOLDER / "MANIFEST.sha256").read_text().splitlines()
-        names = sorted(p.name for p in FOLDER.iterdir() if p.name != "MANIFEST.sha256")
+        names = sorted(p.name for p in sorted(FOLDER.iterdir()) if p.name != "MANIFEST.sha256")
         self.assertEqual(sorted(r.split("  ", 1)[1] for r in rows), names)
         for r in rows:
             digest, name = r.split("  ", 1)
