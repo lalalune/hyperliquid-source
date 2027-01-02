@@ -50,7 +50,7 @@ def compile_object(out, libs, separate):
     subprocess.run([*opts, "--crate-type=bin", "-Clto=thin", "--extern", f"node115_base={base}",
                     "--extern", "provider=libprovider.rlib", "--extern", f"tikv_jemallocator={jem}",
                     f"-Ldependency={base.parent}", "roots.rs"], cwd=out, check=True)
-    obj, = out.glob("roots.roots.*rcgu.o")
+    obj, = sorted(out.glob("roots.roots.*rcgu.o"))
     return obj
 
 
