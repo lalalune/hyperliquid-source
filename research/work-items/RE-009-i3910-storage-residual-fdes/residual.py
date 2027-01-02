@@ -172,7 +172,7 @@ def check():
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument("--generate", action="store_true")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
