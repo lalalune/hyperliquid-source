@@ -52,12 +52,12 @@ class NonceCheckIdentity115Tests(unittest.TestCase):
         self.assertEqual(json.loads(out.strip().splitlines()[-1]), [616, 576, 576])
 
     def test_registry_rows(self):
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         rows = dict((w["id"], w) for w in reg["windows"] if w["id"].startswith("node115-i3914-l1-shared-nonce-"))
         self.assertEqual(sorted((w["start"], w["end"], w.get("dependency")) for w in rows.values()),
                          [(0x4228080, 0x4228309, None), (0x4228310, 0x4228578, None), (0x450c430, 0x450c75c, "rust-alloc"),
                           (0x4551530, 0x4551640, "rust-alloc")])
-        records = json.loads((PACKET / "records.json").read_text())
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual([[r["target_va"] for r in w["relocations"]] for w in records["windows"]],
                          [["0x4551530", "0x450c430"], [], ["0x35bd8a0", "0x4555f40", "0x35bd8a0", "0x4555f40"]])
         # The stripped symbol names of the two binary_search_by callees are equal; the probe callee sizes are not.
