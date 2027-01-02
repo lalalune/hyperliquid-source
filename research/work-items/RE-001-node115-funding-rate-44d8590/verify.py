@@ -145,7 +145,12 @@ def sections_by_name(data: bytes) -> dict:
     raw = sections(data)
     if isinstance(raw, dict):
         return raw
-    return {s["name"]: s for s in raw}
+    out = {}
+    for s in raw:
+        if s["name"] in out:
+            raise ValueError("duplicate section " + s["name"])
+        out[s["name"]] = s
+    return out
 
 
 def find_rela_dyn_map(data: bytes, secs: dict) -> dict:
