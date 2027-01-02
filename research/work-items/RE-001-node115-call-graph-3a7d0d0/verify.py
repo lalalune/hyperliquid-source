@@ -119,6 +119,8 @@ def instruction_rows(text):
             continue
         assembly = columns[2].strip()
         if assembly:
+            if any(row[0] == int(address_text, 16) for row in result):
+                raise AssertionError('duplicate instruction address')
             result.append((int(address_text, 16), encoded, assembly))
     return result
 
