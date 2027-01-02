@@ -17,7 +17,12 @@ def compute(lines, types):
 
 
 def closure(lines, unit):
-    deps = {r.split("\t")[0]: r.split("\t")[9].split(",") for r in lines}
+    deps = {}
+    for r in lines:
+        p = r.split("\t")
+        if p[0] in deps:
+            raise ValueError(f'duplicate unit row {p[0]}')
+        deps[p[0]] = p[9].split(",")
     todo, seen = [unit], set()
     while todo:
         here = todo.pop()
