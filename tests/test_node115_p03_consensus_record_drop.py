@@ -14,7 +14,7 @@ TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 class ConsensusRecordDrop(unittest.TestCase):
     def test_manifest(self):
         listed = set()
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split("  ")
             listed.add(name)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
@@ -22,7 +22,7 @@ class ConsensusRecordDrop(unittest.TestCase):
         self.assertEqual(listed | {"MANIFEST.sha256"}, present)
 
     def test_records(self):
-        data = json.loads((PACKET / "records.json").read_text())
+        data = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual((data["target_sha256"], data["captured_binary_executed"]), (TARGET, False))
         self.assertEqual((len(data["records"]), sum(r["end"] - r["start"] for r in data["records"])), (1, 282))
         for record in data["records"]:
