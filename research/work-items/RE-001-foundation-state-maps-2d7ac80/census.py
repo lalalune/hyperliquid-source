@@ -10,6 +10,13 @@ import capstone
 import elftools
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 spec = importlib.util.spec_from_file_location(
     'rows', Path('research/work-items') / 'RE-001-node115-l1map-composite-rows/census.py')
@@ -157,7 +164,7 @@ def reader(root, read, frames, decoder, module, image, start, source_offset):
             assert types in symbol and len(local.data()) == drop_size
             copies = [m for m in models if m['body'] == local.data().hex() and m['role'] == field['role']]
             drop = copies[0]
-            assert all(m == drop for m in copies)
+            assert _strict_all(m == drop for m in copies)
             drop_edges = module.match(drop, read(dest, drop_size), dest, image)
             assert drop_edges and frames[dest]['end'] == dest + drop_size
             helpers['result'] = (drop, drop_edges)
@@ -185,7 +192,7 @@ def reader(root, read, frames, decoder, module, image, start, source_offset):
                     assert types in symbol
                     candidates = [m for m in models if m['body'] == code.hex() and m['role'] == field['role']]
                     helper = candidates[0]
-                    assert all(m == helper for m in candidates)
+                    assert _strict_all(m == helper for m in candidates)
                     ref_code = read(address, frames[address]['end'] - address)
                     assert len(code) == len(ref_code)
                     mask = {i for f in helper['fields'] for i in range(f['offset'], f['offset'] + 4)}
