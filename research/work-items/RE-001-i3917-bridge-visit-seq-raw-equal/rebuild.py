@@ -46,7 +46,8 @@ def sha(b):
 
 def derive_anchors():
     tb = (ROOT / TARGET_REL).read_bytes()
-    assert sha(tb) == TARGET_SHA, "target digest mismatch"
+    if not (sha(tb) == TARGET_SHA):
+        raise AssertionError("target digest mismatch")
     secs = {s["name"]: s for s in sections(tb)}
     text, ro, drr, got = secs[".text"], secs[".rodata"], secs[".data.rel.ro"], secs[".got"]
 
@@ -79,16 +80,20 @@ def derive_anchors():
     A = {}
     A["invalid_length"] = sorted(w["start"] for w in regw if LIN_LENGTH in w["label"])
     fmt = [w["start"] for w in regw if w["label"].startswith(STR_EXPECTED_FMT)]
-    assert len(fmt) == 1, fmt
+    if not (len(fmt) == 1):
+        raise AssertionError(fmt)
     A["str_expected_fmt"] = fmt[0]
     A["str_expected_vtable"] = sorted(s - 24 for s in by_addend.get(fmt[0], []) if dq(s - 16, "<QQ") == (16, 8))
     ovf = [w["start"] for w in regw if w["label"].startswith(OVERFLOW_ADD)]
-    assert len(ovf) == 1, ovf
+    if not (len(ovf) == 1):
+        raise AssertionError(ovf)
     A["overflow_add"] = ovf[0]
     A["got_overflow_add"] = [s for s in by_addend.get(ovf[0], []) if got["address"] <= s < got["address"] + got["size"]]
-    assert len(A["got_overflow_add"]) == 1
+    if not (len(A["got_overflow_add"]) == 1):
+        raise AssertionError()
     vrs = rodata_hits(VALUE_RS)
-    assert len(vrs) == 1, vrs
+    if not (len(vrs) == 1):
+        raise AssertionError(vrs)
     A["value_rs"] = vrs[0]
     A["value_rs_location"] = sorted(s for s in by_addend.get(vrs[0], []) if dq(s + 8, "<QII") == (len(VALUE_RS),) + VALUE_RS_LINE_COL)
     u8 = []
@@ -100,7 +105,8 @@ def derive_anchors():
             if e and e.get("relocations") is None and "Visitor::expecting(tuple struct User)" in e["label"]:
                 u8.append(f)
     A["user_visit_u8"] = sorted(u8)
-    assert len(u8) == 3, u8
+    if not (len(u8) == 3):
+        raise AssertionError(u8)
 
     def str_slots(anchor):
         a = anchor.encode()
@@ -127,7 +133,8 @@ def build(mode):
 
         def constrained(cands, off):
             hits = [c for c in cands if struct.pack("<i", c - 4 - (s + off)) == tbody[off:off + 4]]
-            assert len(hits) == 1, (wid, off, hits)
+            if not (len(hits) == 1):
+                raise AssertionError((wid, off, hits))
             return hits[0]
         slot = constrained(slots, 40)
         cand = {"expected_str_slot": slots, "str_expected_vtable": A["str_expected_vtable"],
@@ -146,37 +153,46 @@ def build(mode):
                 "value_rs_location": "candidate-constrained: unique member of the value.rs:1096:17 Location set reproducing the field",
                 "got_overflow_add": "unique .got RELATIVE slot naming overflow_panic::add"}
         unl = bodies[cw["body_offset"]:cw["body_offset"] + size]
-        assert sha(unl) == cw["body_sha256"]
+        if not (sha(unl) == cw["body_sha256"]):
+            raise AssertionError()
         relocs = {r["offset"]: r for r in cw["relocations"]}
-        assert set(relocs) == set(ROLES)
+        if not (set(relocs) == set(ROLES)):
+            raise AssertionError()
         body = bytearray(unl)
         fields = []
         for off, role in sorted(ROLES.items()):
             r = relocs[off]
-            assert r["addend"] == -4 and unl[off:off + 4] == bytes(4)
+            if not (r["addend"] == -4 and unl[off:off + 4] == bytes(4)):
+                raise AssertionError()
             struct.pack_into("<i", body, off, dest[role] + r["addend"] - (s + off))
             fields.append({"offset": off, "kind": r["kind"], "role": role, "rule": rule[role],
                            "destination": dest[role], "destination_va": hex(dest[role]),
                            "addend": r["addend"], "candidates": len(cand[role])})
-        assert sha(tbody) == cw["target_body_sha256"]
+        if not (sha(tbody) == cw["target_body_sha256"]):
+            raise AssertionError()
         before = compare(unl, tbody, [])["raw_equal_bytes"]
-        assert bytes(body) == tbody and compare(bytes(body), tbody, [])["raw_equal"], wid
+        if not (bytes(body) == tbody and compare(bytes(body), tbody, [])["raw_equal"]):
+            raise AssertionError(wid)
         for f in fields:
             for c in [f["destination"] + 8] + [c for c in cand[f["role"]] if c != f["destination"]]:
                 t = bytearray(body)
                 struct.pack_into("<i", t, f["offset"], c + f["addend"] - (s + f["offset"]))
-                assert bytes(t) != tbody
+                if not (bytes(t) != tbody):
+                    raise AssertionError()
                 alt_fail += c != f["destination"] + 8
         flip = bytearray(body)
         flip[0] ^= 1
-        assert bytes(flip) != tbody
+        if not (bytes(flip) != tbody):
+            raise AssertionError()
         rev = bytearray(body)
         for f in fields:
             rev[f["offset"]:f["offset"] + 4] = bytes(4)
-        assert bytes(rev) == unl
+        if not (bytes(rev) == unl):
+            raise AssertionError()
         base = next(w for w in regw if w["id"] == wid)
         if mode != "check":
-            assert base["relocations"] is not None, wid + " already raw-equal"
+            if not (base["relocations"] is not None):
+                raise AssertionError(wid + " already raw-equal")
         else:
             base = base.get("prior_candidate", base)
         poff = len(placed)
@@ -217,9 +233,12 @@ def main(mode):
            "target": {"path": TARGET_REL, "sha256": TARGET_SHA}, "anchors": anchors,
            "summary": summary, "records": records}
     if mode == "check":
-        assert (PACKET_DIR / "placed.bin").read_bytes() == bytes(placed), "placed.bin drift"
-        assert json.loads((PACKET_DIR / "comparison.json").read_text()) == json.loads(json.dumps(doc)), "comparison drift"
-        assert json.loads((PACKET_DIR / "previous.json").read_text()) == previous, "previous drift"
+        if not ((PACKET_DIR / "placed.bin").read_bytes() == bytes(placed)):
+            raise AssertionError("placed.bin drift")
+        if not (json.loads((PACKET_DIR / "comparison.json").read_text()) == json.loads(json.dumps(doc))):
+            raise AssertionError("comparison drift")
+        if not (json.loads((PACKET_DIR / "previous.json").read_text()) == previous):
+            raise AssertionError("previous drift")
         print(json.dumps({"status": "CHECK_PASS", "summary": summary}, indent=2))
         return
     (PACKET_DIR / "placed.bin").write_bytes(bytes(placed))
