@@ -52,7 +52,7 @@ def generate(base, directory, image):
         return prior["read_va"](image, v, size)
 
     pattern = "hl_node115_sjb_bin-*.hl_node115_sjb_bin.*-cgu.00.rcgu.o"
-    path, = directory.glob(pattern)
+    path, = sorted(directory.glob(pattern))
     units = {"reader": prior["NAME"]["Object"](path.read_bytes())}
 
     def method(obj, i):
