@@ -34,7 +34,11 @@ def load(name, file, digest):
 
 
 def census(name, digest):
-    return {r["start"]: r for r in json.loads(load(name, "census.json", digest))["records"]}
+    out = {}
+    for r in json.loads(load(name, "census.json", digest))["records"]:
+        check(r["start"] not in out, "duplicate census start")
+        out[r["start"]] = r
+    return out
 
 
 def linked(name, report, code):
