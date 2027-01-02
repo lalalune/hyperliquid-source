@@ -59,7 +59,7 @@ def object_table(d, consumer, offset, callback):
             sym = syms.get_symbol(ref["r_info_sym"])
             if sym["st_shndx"] == "SHN_UNDEF":
                 owners = []
-                for obj in d.glob("probe.*.rcgu.o"):
+                for obj in sorted(d.glob("probe.*.rcgu.o")):
                     other = ELFFile(io.BytesIO(obj.read_bytes()))
                     for definition in other.get_section_by_name(".symtab").get_symbol_by_name(sym.name) or []:
                         if definition["st_shndx"] != "SHN_UNDEF":
