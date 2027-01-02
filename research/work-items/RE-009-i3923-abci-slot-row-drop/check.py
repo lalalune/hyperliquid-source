@@ -78,7 +78,7 @@ def compare(folder, node, target, combined=False):
         off = at-sec["sh_addr"]
         return sec.data()[off:off+size]
 
-    objects = [*folder.glob("linked.linked*.rcgu.o"), *folder.glob("linked.rows18*.rcgu.o")]
+    objects = [*sorted(folder.glob("linked.linked*.rcgu.o")), *sorted(folder.glob("linked.rows18*.rcgu.o"))]
     funcs = h.functions(objects, "", strict=False)
     text = elf.get_section_by_name(".text")
     base = text["sh_addr"]
