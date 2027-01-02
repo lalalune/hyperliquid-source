@@ -17,6 +17,8 @@ START, SIZE = m.START, m.SIZE
 
 
 def build_delta(records, bodies_sha, census_sha):
+    if len(records) != 1:
+        raise ValueError(f'expected exactly one record, got {{len(records)}}')
     r, = records
     require(r['comparison']['relocation_qualified'] and len(r['relocations']) == 31
             and bodies_sha == r['source_hash'] and r['text_sha256'] == trees.IMPLICIT, 'unverified caller')
