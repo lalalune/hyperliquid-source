@@ -20,7 +20,7 @@ def read(va, size):
 for lib in ("alloc", "std"):
     pair = []
     for directory in sys.argv[1:]:
-        path, = (Path(directory) / "release/deps").glob(f"request.{lib}-*.o")
+        path, = sorted((Path(directory) / "release/deps").glob(f"request.{lib}-*.o"))
         pair.append(path.read_bytes())
     assert len(pair) == 2 and pair[0] == pair[1]
     unit = ELFFile(BytesIO(pair[0]))
