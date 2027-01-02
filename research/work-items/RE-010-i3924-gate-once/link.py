@@ -47,7 +47,7 @@ def inputs(tmp):
                     "--crate-name=ext", "row.rs", "-o", "librow.rlib"], cwd=tmp, check=True)
     ext = archive(tmp/"librow.rlib")
     sysroot = subprocess.check_output([*chain.RUST, "--print", "target-libdir"], text=True)
-    lib, = Path(sysroot.strip()).glob("libstd-*.rlib")
+    lib, = sorted(Path(sysroot.strip()).glob("libstd-*.rlib"))
     std = archive(lib)
     sources = {}
     old, = [s for names, s, _, n in plain.functions() if n == SIZE[INIT]]
