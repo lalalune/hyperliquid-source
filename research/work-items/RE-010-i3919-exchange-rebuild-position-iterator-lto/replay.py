@@ -102,7 +102,7 @@ def main():
             require(int(x['callee'],16)==img.symbol('option13unwrap_failed')['st_value'],'source unwrap callee')
             require(int(x['panic'],16)==img.symbol('9panicking5panic')['st_value'],'source panic callee')
         objects=[]
-        for p in d.glob('*.o'):
+        for p in sorted(d.glob('*.o')):
             e=ELFFile(io.BytesIO(p.read_bytes()));st=e.get_section_by_name('.symtab');ss=st.get_symbol_by_name('next_position') if st else None
             if not ss or not ss[0]['st_size']: continue
             s=ss[0];section=e.get_section(s['st_shndx']);raw=section.data()
