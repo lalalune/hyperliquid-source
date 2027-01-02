@@ -12,6 +12,7 @@ def objdump_bytes():
     for line in (PACKET / "excerpts.objdump.txt").read_text().splitlines():
         m = pattern.match(line)
         if m: rows[int(m.group(1), 16)] = bytes.fromhex(m.group(2))
+    assert rows, 'empty excerpt'
     return rows
 def main():
     data = (ROOT / "artifacts/node/115/hl-node").read_bytes(); assert hashlib.sha256(data).hexdigest() == TARGET_SHA256, "target digest mismatch"
