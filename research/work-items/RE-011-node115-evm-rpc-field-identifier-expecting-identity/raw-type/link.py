@@ -6,7 +6,7 @@ def link(archive,tmp):
     def run(*args):
         return cmd(args,cwd=tmp,text=True)
     run("ar","x",archive.resolve())
-    objects=sorted(x.name for x in tmp.glob("*.o"))
+    objects=sorted(x.name for x in sorted(tmp.glob("*.o")))
     symbols=run("nm","-S",*objects)
     def symbol(key,size):
         row,=(r.split() for r in symbols.splitlines() if key in r and len(r.split())==4 and int(r.split()[1],16)==size)
