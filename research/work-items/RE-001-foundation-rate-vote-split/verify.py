@@ -66,6 +66,7 @@ def literal(elf, sym, objects):
     length = sym['st_size'] or sec.data_size
     if sec.name in ('.rodata.cst8', '.rodata.cst16'):
         length = int(sec.name.split('cst')[-1])
+    require(start >= 0 and length >= 0, 'negative literal extent')
     value = sec.data()[start:start+length]
     require(sec.name.startswith('.rodata') and len(value) == length and
             not list(references(elf, sec)), 'object literal')
