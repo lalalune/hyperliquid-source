@@ -84,6 +84,7 @@ def byte_progress_sha(img):
 
 
 def shard(c):
+    assert len({w['start'] for w in c['windows']}) == len(c['windows']), 'duplicate shard start'
     out = []
     for i, w in enumerate(c['windows']):
         out.append(dict(id=f"node115-fp-l1map-owned-iter-drop-{w['start']:x}", target='node115', component=w['component'],
