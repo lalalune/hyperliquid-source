@@ -29,6 +29,6 @@ def extract(path):
 
 
 base = Path(sys.argv[1])
-thin, = base.glob('encoder.encoder.*rcgu.o')
+thin, = sorted(base.glob('encoder.encoder.*rcgu.o'))
 result = dict(plain=extract(base/'display.o'), thin=extract(thin))
 print(json.dumps(result, indent=1, sort_keys=True))
