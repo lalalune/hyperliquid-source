@@ -697,7 +697,7 @@ def cargo_names(expected, observed):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("objects", type=Path, nargs="?")
     parser.add_argument("--emit", type=Path, help="new directory for measured evidence")
     args = parser.parse_args()
