@@ -64,8 +64,8 @@ def main(first, second):
     objects = []
     for i in range(16):
         def unit(root):
-            path, = Path(root).glob("x86_64-unknown-linux-gnu/release/deps/"
-                f"alt_state_decode_bin-probe.alt_state_decode.alt_state_decode.*-cgu.{i:02}.rcgu.o.rcgu.o")
+            path, = sorted(Path(root).glob("x86_64-unknown-linux-gnu/release/deps/"
+                f"alt_state_decode_bin-probe.alt_state_decode.alt_state_decode.*-cgu.{i:02}.rcgu.o.rcgu.o"))
             return path
         p, q = unit(first), unit(second)
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
