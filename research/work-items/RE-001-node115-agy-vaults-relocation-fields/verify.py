@@ -140,6 +140,8 @@ def load_relocations(entry: dict, json_cache: dict) -> list:
     p = ref["path"]
     if p not in json_cache:
         json_cache[p] = json.loads((ROOT / p).read_text())
+    if not isinstance(ref.get("pointer"), list):
+        raise ValueError("relocations pointer must be a list of keys")
     cur = json_cache[p]
     for key in ref["pointer"]:
         cur = cur[key]
