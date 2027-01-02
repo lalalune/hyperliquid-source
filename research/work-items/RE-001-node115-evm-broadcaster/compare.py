@@ -4,6 +4,13 @@ import json
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ITEMS = HERE.parent
 sys.path.insert(0, str(ITEMS / 'RE-001-node115-staking-validator-set-json'))
@@ -121,7 +128,7 @@ def run(t, graph, programs, label):
     assert [(x,k) for x,k,_,_ in f[2]] == [(22,4),(47,2),(63,4),(163,2),(179,4)]
     assert any(k == 4 and s.name == f[0] for _, k, s, _ in enum[1][2])
     assert len(f[1]) == 271
-    assert all(t.fde[v] == graph.end[v] for band in BANDS for v in band)
+    assert _strict_all(t.fde[v] == graph.end[v] for band in BANDS for v in band)
     copies = [a for a in t.bylen[271] if base.byte_progress.compare(
         f[1], t.read(a,271), base.rows_for(f))['relocation_qualified']]
     assert set(copies) == VISITORS
