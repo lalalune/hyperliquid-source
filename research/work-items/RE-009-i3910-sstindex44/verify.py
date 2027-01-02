@@ -264,7 +264,7 @@ def inputs(root):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--staged-root", type=Path, default=Path("."),
                         help="Alternate root for the new Rust file before integration")
     parser.add_argument("--save", action="store_true", help="Write records.json into this packet")
