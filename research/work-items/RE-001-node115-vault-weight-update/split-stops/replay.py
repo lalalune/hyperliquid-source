@@ -10,8 +10,10 @@ weight = runpy.run_path(str(here.parent/'packed-writeback/replay.py'))
 builds = weight['builds']
 builds.__globals__['here'] = here
 image = s.F.load_image()
-assert s.SHA256 == weight['v'].SHA256
-assert image.exact_fde(s.ENTRY) == (s.ENTRY,s.ENTRY_END)
+if not (s.SHA256 == weight['v'].SHA256):
+    raise AssertionError()
+if not (image.exact_fde(s.ENTRY) == (s.ENTRY,s.ENTRY_END)):
+    raise AssertionError()
 print('split', *map(hex,image.exact_fde(s.ENTRY)))
 temp = s.HEAP_BASE+0x52000
 
@@ -28,16 +30,19 @@ class JoinedSplit(s.Harness):
             m.slots[slot] = hook
 
     def allocate(self,m):
-        assert not self.live and 0 < m.regs[s.RDI] <= 1024
+        if not (not self.live and 0 < m.regs[s.RDI] <= 1024):
+            raise AssertionError()
         self.live = True
         m.regs[s.RAX] = temp
 
     def resize(self,m):
-        assert self.live and m.regs[s.RDI] == temp and m.regs[s.RSI] <= 1024
+        if not (self.live and m.regs[s.RDI] == temp and m.regs[s.RSI] <= 1024):
+            raise AssertionError()
         m.regs[s.RAX] = temp
 
     def free(self,m):
-        assert self.live and m.regs[s.RDI] == temp
+        if not (self.live and m.regs[s.RDI] == temp):
+            raise AssertionError()
         self.live = False
 
     def copy(self,m):
@@ -76,8 +81,10 @@ class JoinedSplit(s.Harness):
         except StopIteration as e:
             status = str(e)
             state = self.final_memory(case)
-            assert not any(x[0]=='credit' for x in self.log)
-        assert not self.live
+            if not (not any(x[0]=='credit' for x in self.log)):
+                raise AssertionError()
+        if not (not self.live):
+            raise AssertionError()
         counter,values = state
         rows = [f'{self.machine.memory.read(self.vaddr[k],8)} {basis} {net}'
                 for k,(basis,net) in zip(sorted(case.items),values,strict=True)]
@@ -109,8 +116,10 @@ if __name__ == '__main__':
         print(args[i],expected[i])
     builds([' '.join(map(str,row))+'\n' for row in args],expected)
     for pc,old,new in [(0x44ada2a,0x8e,0x8f),(0x44afc86,0xd8,0xd0)]:
-        assert image.blob[image.offset(pc)] == old
+        if not (image.blob[image.offset(pc)] == old):
+            raise AssertionError()
         bad = JoinedSplit({pc:new})
         changes = sum(bad.one(*row)!=want for row,want in zip(args,expected,strict=True))
         print(hex(pc),old,new,changes,'changed')
-        assert changes
+        if not (changes):
+            raise AssertionError()
