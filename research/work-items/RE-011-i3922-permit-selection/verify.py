@@ -45,7 +45,7 @@ def build(harness, target):
                     '--', '-Csave-temps'], cwd=harness, check=True,
                    env=dict(os.environ, CARGO_TARGET_DIR=str(target)))
     matches = []
-    for path in (target / 'release/deps').glob('permit-*.permit*.rcgu.o'):
+    for path in sorted((target / 'release/deps').glob('permit-*.permit*.rcgu.o')):
         with path.open('rb') as f:
             elf = ELFFile(f)
             for s in elf.iter_sections():
