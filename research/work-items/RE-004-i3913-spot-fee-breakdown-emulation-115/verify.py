@@ -820,6 +820,8 @@ def emulate_case(image, case, patches=None, out_fill=None):
 
 
 def model_stake_discount(tiers, level):
+    if level != level:
+        raise ValueError("stake level is NaN")
     selected = 0.0
     for bps_h, disc_h in tiers:
         bps = f64_from_hex(bps_h)
