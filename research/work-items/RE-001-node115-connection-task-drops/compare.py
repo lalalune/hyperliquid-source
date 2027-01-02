@@ -62,7 +62,8 @@ def sections(path):
                 and 'drop_in_place$LT$tasks..'+key in s.name]
         sym, = [q for q in obj.get_section_by_name('.symtab').iter_symbols()
                 if q['st_info']['type']=='STT_FUNC' and q['st_shndx']==obj.get_section_index(sec.name)]
-        assert sym['st_value']==0 and sym['st_size']==sec.data_size
+        if not (sym['st_value']==0 and sym['st_size']==sec.data_size):
+            raise AssertionError()
         result[a] = sec
     return obj, result
 
@@ -76,38 +77,52 @@ def compare(root, img, ends):
     for a, sec in bodies.items():
         b, w = sec.data(), wider[a].data()
         t = read(img,a,ends[a]-a)
-        assert len(b)==len(t)
+        if not (len(b)==len(t)):
+            raise AssertionError()
         mask, refs = set(), []
         for (o,k,add,q),d in zip(fields(obj,sec),LINKS[a],strict=True):
             name = ref_name(obj,q)
-            assert SYMBOLS[d] in name and symbols.setdefault(d,name)==name
-            assert k==(9 if d in SLOTS else 4) and add==-4 and b[o:o+4]==bytes(4)
+            if not (SYMBOLS[d] in name and symbols.setdefault(d,name)==name):
+                raise AssertionError()
+            if not (k==(9 if d in SLOTS else 4) and add==-4 and b[o:o+4]==bytes(4)):
+                raise AssertionError()
             if d in SLOTS:
-                assert img.relative[d]==SLOTS[d] and b[o-2:o]==b'\xff\x15'
+                if not (img.relative[d]==SLOTS[d] and b[o-2:o]==b'\xff\x15'):
+                    raise AssertionError()
             else:
-                assert b[o-1] in (0xe8,0xe9)
-                assert d in ends or (d==RESUME and img.within(d,'.plt'))
+                if not (b[o-1] in (0xe8,0xe9)):
+                    raise AssertionError()
+                if not (d in ends or (d==RESUME and img.within(d,'.plt'))):
+                    raise AssertionError()
             mask.update(range(o,o+4))
             refs.append([o,k,add,name,d])
-        assert len(mask)==4*len(refs)
+        if not (len(mask)==4*len(refs)):
+            raise AssertionError()
         def fixed(x):
             return len(x)==len(b) and all(i in mask or v==x[i] for i,v in enumerate(b))
         def accepts(x):
             return fixed(x) and all(dest(x,a,o)==d for o,_,_,_,d in refs)
-        assert accepts(t) and not accepts(t[:-1]) and not accepts(t+b'\0')
-        assert all(not accepts(t[:i]+bytes([v^1])+t[i+1:]) for i,v in enumerate(t))
-        assert not fixed(w)
+        if not (accepts(t) and not accepts(t[:-1]) and not accepts(t+b'\0')):
+            raise AssertionError()
+        if not (all(not accepts(t[:i]+bytes([v^1])+t[i+1:]) for i,v in enumerate(t))):
+            raise AssertionError()
+        if not (not fixed(w)):
+            raise AssertionError()
         for o,_,_,_,d in refs:
             if d in SWAPS:
                 wrong = SWAPS[d]
                 swapped = t[:o]+(wrong-a-o-4).to_bytes(4,'little',signed=True)+t[o+4:]
-                assert fixed(swapped) and not accepts(swapped)
+                if not (fixed(swapped) and not accepts(swapped)):
+                    raise AssertionError()
         same = [q for q,end in ends.items() if end-q==len(b)]
         hits = [[q,*[dest(x,q,o) for o,*_ in refs]] for q in same
                 if fixed(x:=read(img,q,len(b)))]
-        assert any(h[0]==a for h in hits)
-        assert len(hits)==(4 if a in (CL,CR) else 2 if a in (L,R,I,J) else 1), (hex(a),len(hits))
-        assert sum(h[1:]==LINKS[a] for h in hits)==1
+        if not (any(h[0]==a for h in hits)):
+            raise AssertionError()
+        if not (len(hits)==(4 if a in (CL,CR) else 2 if a in (L,R,I,J) else 1)):
+            raise AssertionError((hex(a),len(hits)))
+        if not (sum(h[1:]==LINKS[a] for h in hits)==1):
+            raise AssertionError()
         neg = [i for i,v in enumerate(b) if i not in mask and w[i]!=v] if len(w)==len(b) else None
         result[hex(a)] = dict(start=a,end=ends[a],source=b.hex(),target=t.hex(),fields=refs,
             symbol=sec.name,raw=sum(v==u for v,u in zip(b,t)),fixed=len(b)-len(mask),
@@ -117,22 +132,30 @@ def compare(root, img, ends):
         print(hex(a),NAMES[a],len(t),'raw',r['raw'],'fixed',r['fixed'],'fields',len(refs),
               'same size',len(same),'fixed hits',len(hits),'wider',len(w),neg,
               'FDE fixed',r['unwind']['same_fixed'])
-    assert symbols.keys()==SYMBOLS.keys()
-    assert symbols[X]==symbols[Y] and symbols[U]==symbols[V]
-    assert symbols[0x2ab9750]==symbols[0x5a50650]
-    assert len(set(symbols.values()))==len(SYMBOLS)-3
-    assert all(r['unwind']['same_fixed'] for r in result.values())
+    if not (symbols.keys()==SYMBOLS.keys()):
+        raise AssertionError()
+    if not (symbols[X]==symbols[Y] and symbols[U]==symbols[V]):
+        raise AssertionError()
+    if not (symbols[0x2ab9750]==symbols[0x5a50650]):
+        raise AssertionError()
+    if not (len(set(symbols.values()))==len(SYMBOLS)-3):
+        raise AssertionError()
+    if not (all(r['unwind']['same_fixed'] for r in result.values())):
+        raise AssertionError()
     return result
 
 
 def routes(img, ends, registry, prior):
-    assert sha(inv.CACHE.read_bytes())==CACHE_SHA
+    if not (sha(inv.CACHE.read_bytes())==CACHE_SHA):
+        raise AssertionError()
     refs, into = {}, defaultdict(list)
     with inv.CACHE.open() as fp:
-        assert json.loads(next(fp))==[SHA,'5.0.7']
+        if not (json.loads(next(fp))==[SHA,'5.0.7']):
+            raise AssertionError()
         for line,(a,e) in zip(fp,ends.items(),strict=True):
             start,end,_,edges=json.loads(line)
-            assert (a,e)==(start,end)
+            if not ((a,e)==(start,end)):
+                raise AssertionError()
             refs[a]=edges
             for o,k,d in edges:
                 if k in ('call','jump','lea'):
@@ -144,13 +167,16 @@ def routes(img, ends, registry, prior):
         pc=a+o
         b=read(img,pc,7 if k=='lea' else 5)
         if k=='lea':
-            assert b[1]==0x8d and dest(b,pc,3)==t
+            if not (b[1]==0x8d and dest(b,pc,3)==t):
+                raise AssertionError()
         else:
-            assert b[0]=={'call':0xe8,'jump':0xe9}[k] and dest(b,pc,1)==t
+            if not (b[0]=={'call':0xe8,'jump':0xe9}[k] and dest(b,pc,1)==t):
+                raise AssertionError()
         return [a,ends[a],pc,k,t,b.hex()]
     def links(a,d):
         sites=[edge(a,o,k,d) for o,k,t in refs[a] if t==d]
-        assert sites
+        if not (sites):
+            raise AssertionError()
         return sites
     def before(t):
         (a,o,k),=into[t]
@@ -169,44 +195,56 @@ def routes(img, ends, registry, prior):
     nodes=defaultdict(set)
     for r in prior['workers']['rows']:
         f,stage,setter=r['future'][0],r['start'],r['setter']
-        assert f in calls(setter) and links(stage,f)[0][3]=='jump'
+        if not (f in calls(setter) and links(stage,f)[0][3]=='jump'):
+            raise AssertionError()
         candidates={q for q,_,_ in into[setter] if calls(q).count(setter)>=4}
         pair=[p for p,d in img.relative.items() if d in candidates]
-        assert len(pair)==2 and len(candidates)==2
+        if not (len(pair)==2 and len(candidates)==2):
+            raise AssertionError()
         a,b=sorted(candidates)
         poll,=(set(calls(a)) & set(calls(b)))-{setter,RESUME}
-        assert poll in ends
+        if not (poll in ends):
+            raise AssertionError()
         sites=locations(poll)
         owner={('consensus' if name.startswith('node/src/consensus/') else 'node-runtime')
                for _,name,_,_ in sites}
-        assert len(owner)<=1
+        if not (len(owner)<=1):
+            raise AssertionError()
         group=next(iter(owner),'dependency')
         if group=='dependency':
-            assert registry[f]['dependency'] in ('rust-core','vendored-crates')
+            if not (registry[f]['dependency'] in ('rust-core','vendored-crates')):
+                raise AssertionError()
         nodes[group].add(f)
         for p in pair:
             slots=[img.relative[p+8*i] for i in range(7)]
-            assert all(d in ends for d in slots)
-            assert [i for i,d in enumerate(slots) if setter in calls(d)]==[0,4,6]
+            if not (all(d in ends for d in slots)):
+                raise AssertionError()
+            if not ([i for i,d in enumerate(slots) if setter in calls(d)]==[0,4,6]):
+                raise AssertionError()
             maker,load=before(p)
-            assert load[3]=='lea'
+            if not (load[3]=='lea'):
+                raise AssertionError()
             tables[hex(p)]=dict(slots=[member(d) for d in slots],load=load,
                 setter_calls=sum((links(slots[i],setter) for i in (0,4,6)),[]),
                 poll_call=links(slots[0],poll))
             if f in (C,G):
                 bind,allocation=before(maker)
                 spawn,launch=before(bind)
-                assert spawn=={C:0x5a77000,G:0x5a5e290}[f]
-                assert poll=={C:0x5a77350,G:0x5a60a50}[f]
+                if not (spawn=={C:0x5a77000,G:0x5a5e290}[f]):
+                    raise AssertionError()
+                if not (poll=={C:0x5a77350,G:0x5a60a50}[f]):
+                    raise AssertionError()
                 line=690 if f==C else 107
                 source='node/src/'+('consensus/server.rs' if f==C else 'gossip_rpc.rs')
-                assert all(any(name==source and n==line for _,name,n,_ in ll)
-                           for ll in [sites,locations(spawn)])
+                if not (all(any(name==source and n==line for _,name,n,_ in ll)
+                           for ll in [sites,locations(spawn)])):
+                    raise AssertionError()
                 tables[hex(p)].update(launch=launch,allocation=allocation,locations=locations(spawn))
         rows.append(dict(future=member(f),stage=member(stage),setter=member(setter),
             poll=member(poll),scope=group,locations=sites,tables=sorted(pair),
             setter_to_stage=links(setter,stage),setter_to_drop=links(setter,f),stage_to_drop=links(stage,f)))
-    assert len(tables)==30 and len(set().union(*nodes.values()))==len(rows)==15
+    if not (len(tables)==30 and len(set().union(*nodes.values()))==len(rows)==15):
+        raise AssertionError()
     unique={a for t in tables.values() for a,*_ in t['slots']}
     print('tables',len(tables),'slots',7*len(tables),'distinct',len(unique),
           'slot comparisons',sorted(Counter(member(a)[4] for a in unique).items()))
@@ -214,28 +252,38 @@ def routes(img, ends, registry, prior):
         print(group,'task drops',len(items),'bytes',sum(ends[a]-a for a in items),
               'snapshot',sorted(Counter(member(a)[4] for a in items).items()))
     incoming={hex(d):[edge(a,o,k,d) for a,o,k in into[d]] for d in NAMES}
-    assert NAMES.keys().isdisjoint(img.relative.values())
+    if not (NAMES.keys().isdisjoint(img.relative.values())):
+        raise AssertionError()
     for root,middle,last,poll,outer,work in [(C,CL,CR,0x5a77350,CO,CW),(G,GL,GR,0x5a60a50,GO,GW)]:
-        assert len(incoming[hex(root)])==8
-        assert incoming[hex(middle)]==links(poll,middle)
-        assert incoming[hex(last)]==links(poll,last)
-        assert work in calls(poll) and work in calls(outer)
+        if not (len(incoming[hex(root)])==8):
+            raise AssertionError()
+        if not (incoming[hex(middle)]==links(poll,middle)):
+            raise AssertionError()
+        if not (incoming[hex(last)]==links(poll,last)):
+            raise AssertionError()
+        if not (work in calls(poll) and work in calls(outer)):
+            raise AssertionError()
     for drop,allowed in [(GW,{G,GL,GR,GO,0x5a60a50}),(CW,{C,CL,CR,CO,0x5a77350})]:
-        assert {a for a,_,_ in into[drop]}==allowed and drop not in img.relative.values()
+        if not ({a for a,_,_ in into[drop]}==allowed and drop not in img.relative.values()):
+            raise AssertionError()
         incoming[hex(drop)]=[edge(a,o,k,drop) for a,o,k in into[drop]]
     branches=[]
     for poll,task,mid,last,work,outer in [(POLL1,0x2aa1640,L,I,X,U),(POLL2,0x2aa3920,R,J,Y,V)]:
-        assert any(r['future'][0]==task and r['poll'][0]==poll for r in rows)
+        if not (any(r['future'][0]==task and r['poll'][0]==poll for r in rows)):
+            raise AssertionError()
         for child in (mid,last):
-            assert incoming[hex(child)]==links(poll,child)
+            if not (incoming[hex(child)]==links(poll,child)):
+                raise AssertionError()
         for child in (A,B,T):
-            assert {x[0] for x in incoming[hex(child)]}=={POLL1,POLL2}
+            if not ({x[0] for x in incoming[hex(child)]}=={POLL1,POLL2}):
+                raise AssertionError()
         for w,o in [(work,outer),(W,O)]:
             branches.append(dict(task=links(task,w)+links(task,o),poll=links(poll,w)+links(poll,o),
                                  report=links(o,w)))
     for drop,allowed in [(X,{POLL1,0x2aa1640,L,I,U}),(Y,{POLL2,0x2aa3920,R,J,V}),
                          (W,{POLL1,POLL2,0x2aa1640,0x2aa3920,A,B,T,O})]:
-        assert {a for a,_,_ in into[drop]}==allowed and drop not in img.relative.values()
+        if not ({a for a,_,_ in into[drop]}==allowed and drop not in img.relative.values()):
+            raise AssertionError()
         incoming[hex(drop)]=[edge(a,o,k,drop) for a,o,k in into[drop]]
     helpers={hex(a):member(a) for a in set(SYMBOLS).union(SLOTS.values()) if a in ends}
     return dict(branches=branches,rows=rows,tables=tables,incoming=incoming,helpers=helpers,slots=SLOTS,
@@ -244,35 +292,46 @@ def routes(img, ends, registry, prior):
 
 def run(root):
     img=Image(TARGET.read_bytes())
-    assert sha(img.data)==SHA
+    if not (sha(img.data)==SHA):
+        raise AssertionError()
     print('node 115',SHA,'snapshot',BASE)
     ends=dict(load_fdes(img.data))
     result=compare(root,img,ends)
     inv.BASE=BASE
     registry,_=inv.registry(img,ends)
     raw=(STAGES/'records.json').read_bytes()
-    assert sha(raw)=='e5bda1d4adebd483497018933097b125267525518a709d7bbed32e1eb5318697'
+    if not (sha(raw)=='e5bda1d4adebd483497018933097b125267525518a709d7bbed32e1eb5318697'):
+        raise AssertionError()
     prior=json.loads(raw)
-    assert prior['target']==SHA
+    if not (prior['target']==SHA):
+        raise AssertionError()
     graph=routes(img,ends,registry,prior)
     old=gzip.decompress((HB/'members.tsv.gzip').read_bytes())
-    assert sha(old)==prior['inventory']['members_source']
+    if not (sha(old)==prior['inventory']['members_source']):
+        raise AssertionError()
     members={int(r['start'],16):r for r in csv.DictReader(old.decode().splitlines(),delimiter='\t')}
     for a in prior['inventory']['exclude']:
         members.pop(a)
-    assert len(members)==10040 and NAMES.keys() & members.keys()=={CL,CR}
-    assert NAMES.keys() & registry.keys()=={CL,CR,I,J,T}
-    assert inv.status(registry[T])=='different' and registry[T]['id']=='node115-i3929-hse2-2aac2a0'
-    assert all(registry[a]['dependency']=='rust-core' for a in (I,J))
+    if not (len(members)==10040 and NAMES.keys() & members.keys()=={CL,CR}):
+        raise AssertionError()
+    if not (NAMES.keys() & registry.keys()=={CL,CR,I,J,T}):
+        raise AssertionError()
+    if not (inv.status(registry[T])=='different' and registry[T]['id']=='node115-i3929-hse2-2aac2a0'):
+        raise AssertionError()
+    if not (all(registry[a]['dependency']=='rust-core' for a in (I,J))):
+        raise AssertionError()
     graph['prior_windows']={hex(a):registry[a]['id'] for a in NAMES if a in registry}
-    assert all(registry[a]['id']==members[a]['window'] for a in (CL,CR))
+    if not (all(registry[a]['id']==members[a]['window'] for a in (CL,CR))):
+        raise AssertionError()
     # Only bring in tasks with a node Location, preserving all dependency exclusions.
     additions={'consensus':{}, 'node-runtime':{}}
     def include(group,a,reason):
         if a in members:
-            assert members[a]['component']==group
+            if not (members[a]['component']==group):
+                raise AssertionError()
             return
-        assert a not in registry
+        if not (a not in registry):
+            raise AssertionError()
         additions[group][hex(a)]=[a,ends[a],reason,'reloc' if a in LINKS else 'open']
     for row in graph['rows']:
         group=row['scope']
@@ -280,7 +339,8 @@ def run(root):
             continue
         include(group,row['poll'][0],'poll')
         if row['future'][3]=='rust-core':
-            assert row['future'][0]==0x5a3d8e0
+            if not (row['future'][0]==0x5a3d8e0):
+                raise AssertionError()
             continue
         include(group,row['future'][0],'task drop')
     for a in (GL,GR,GW,CL,CR,CW):
@@ -290,7 +350,8 @@ def run(root):
         include('node-runtime',a,'nested drop')
     for a in (W,X,Y):
         include('node-runtime',a,'work drop')
-    assert not additions['consensus'].keys() & additions['node-runtime'].keys()
+    if not (not additions['consensus'].keys() & additions['node-runtime'].keys()):
+        raise AssertionError()
     summary=prior['inventory']['components']
     for group,extra in additions.items():
         counts=summary[group]
@@ -298,19 +359,23 @@ def run(root):
         for a,end,_,kind in extra.values():
             counts['bytes']+=end-a
             counts['comparisons'][kind]+=1
-        assert counts['intervals']==sum(counts['comparisons'].values())
+        if not (counts['intervals']==sum(counts['comparisons'].values())):
+            raise AssertionError()
         print(group,'review',counts['intervals'],sorted(counts['comparisons'].items()))
-    assert sum(c['intervals'] for c in summary.values())==10063
+    if not (sum(c['intervals'] for c in summary.values())==10063):
+        raise AssertionError()
     return json.dumps(dict(target=SHA,snapshot=BASE,windows=result,graph=graph,
         review=dict(prior_sha256=sha(raw),additions=additions,components=summary)),
         indent=2,sort_keys=True)+'\n'
 
 
 if __name__=='__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     data=run(Path(sys.argv[1]))
     output=HERE/'records.json'
     if sys.argv[2:]==['--write']:
         output.write_text(data)
     else:
-        assert output.read_text()==data
+        if not (output.read_text()==data):
+            raise AssertionError()
