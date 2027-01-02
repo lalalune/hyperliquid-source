@@ -9,5 +9,6 @@ subprocess.run([sys.executable, "-B", "research/work-items/RE-001-foundation-vot
 p = h / "l/src/lib.rs"
 s = p.read_text()
 mark = "            fn visit_map<A: MapAccess"
-assert s.count(mark) == 1
+if not (s.count(mark) == 1):
+    raise AssertionError()
 p.write_text(s.replace(mark, "            #[inline(never)]\n" + mark))
