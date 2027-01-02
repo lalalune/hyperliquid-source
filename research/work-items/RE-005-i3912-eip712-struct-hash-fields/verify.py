@@ -58,6 +58,8 @@ def glob_dat(node: bytes, sec: dict) -> dict[int, str]:
         if i & 0xFFFFFFFF == 6:
             nm = struct.unpack_from('<I', node, ds['offset'] + 24 * (i >> 32))[0]
             a = dstr['offset'] + nm
+            if o in out:
+                raise ValueError('duplicate GLOB_DAT slot %#x' % o)
             out[o] = node[a : node.index(bytes(1), a)].decode()
     return out
 
