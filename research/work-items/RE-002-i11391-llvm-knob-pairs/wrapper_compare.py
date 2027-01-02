@@ -40,7 +40,7 @@ def prelink_digest(build, crate):
     """Digest of the crate's own pre-link optimised bitcode (-C save-temps `*.rcgu.bc`), to show the
     knob reached that crate's rustc invocation even when the linked code does not change."""
     deps = Path(build) / "release/deps"
-    files = sorted(p for p in deps.glob(f"{crate}-*.{crate}.*-cgu.*.rcgu.bc"))
+    files = sorted(p for p in sorted(deps.glob(f"{crate}-*.{crate}.*-cgu.*.rcgu.bc")))
     require(files, f"no pre-link bitcode for {crate} in {deps}")
     h = hashlib.sha256()
     for p in files:
