@@ -322,7 +322,7 @@ def main():
         ],
     }
     with open(os.path.join(HERE, "records.json"), "w") as fh:
-        json.dump(records, fh, indent=1)
+        json.dump(records, fh, indent=1, sort_keys=True)
         fh.write("\n")
     print("wrote records.json (%d lock sites, %d destroy sites, "
           "%d disp hits)" % (len(lock_sites), len(destroy_sites),
