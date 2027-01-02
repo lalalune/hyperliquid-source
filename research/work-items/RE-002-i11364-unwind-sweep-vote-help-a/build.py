@@ -28,9 +28,9 @@ def main(out):
             tool.rebuild(build, target)
             case = out / packet.replace('RE-010-node115-', '') / build
             case.mkdir(parents=True, exist_ok=True)
-            for o in (target / packet / build / 'objects').glob('*.rcgu.o'):
+            for o in sorted((target / packet / build / 'objects').glob('*.rcgu.o')):
                 shutil.copy(o, case)
-            print(packet, build, len(list(case.iterdir())), 'objects')
+            print(packet, build, len(list(sorted(case.iterdir()))), 'objects')
 
 
 if __name__ == '__main__':
