@@ -87,7 +87,10 @@ def objects(d: Path) -> list[Path]:
 
 
 def cgu(name: str) -> str:
-    return re.search(r'-(cgu\.\d+)\.rcgu', name).group(1)
+    hit = re.search(r'-(cgu\.\d+)\.rcgu', name)
+    if hit is None:
+        raise ValueError('cgu not an rcgu object name: %r' % (name,))
+    return hit.group(1)
 
 
 def functions(paths) -> list[dict]:
