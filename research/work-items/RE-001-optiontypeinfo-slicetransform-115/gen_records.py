@@ -579,12 +579,14 @@ def main():
         rows = []
         for v in calls[t]:
             fe = containing_fde(fdes, v)
-            assert fe is not None, "no FDE for site %#x" % v
+            if not (fe is not None):
+                raise AssertionError("no FDE for site %#x" % v)
             rows.append({"site": hex(v), "kind": "direct_call",
                          "containing_fde": [hex(fe[0]), hex(fe[1])]})
         for v in tails[t]:
             fe = containing_fde(fdes, v)
-            assert fe is not None, "no FDE for site %#x" % v
+            if not (fe is not None):
+                raise AssertionError("no FDE for site %#x" % v)
             rows.append({"site": hex(v), "kind": "tail_jump",
                          "containing_fde": [hex(fe[0]), hex(fe[1])]})
         callers[hex(t)] = rows
