@@ -178,7 +178,7 @@ def propose(previous, report):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--save", action="store_true")
     parser.add_argument("--propose", type=Path)
     args = parser.parse_args()
