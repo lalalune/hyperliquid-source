@@ -60,6 +60,7 @@ def data(elf, section, addr, length):
 
 
 def i32(buf, off):
+    assert 0 <= off <= len(buf) - 4, 'i32 offset outside buffer'
     return struct.unpack_from('<i', buf, off)[0]
 
 
