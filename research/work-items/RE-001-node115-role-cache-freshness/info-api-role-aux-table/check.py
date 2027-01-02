@@ -80,8 +80,8 @@ def check(name, start, end, refs):
 runs = []
 for root in map(Path, sys.argv[1:]):
     deps = root/"target/x86_64-unknown-linux-gnu/release/deps"
-    lib, = deps.glob("libtikv_jemallocator-*.rlib")
-    hb, = deps.glob("libhashbrown-*.rlib")
+    lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
+    hb, = sorted(deps.glob("libhashbrown-*.rlib"))
     print("lock", sha((root/"h/Cargo.lock").read_bytes()), lib.name, hb.name)
     out = root/"owner"
     out.mkdir(exist_ok=True)
