@@ -8,6 +8,13 @@ import subprocess
 import sys
 import tempfile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 REL = 'research/work-items/' + HERE.name + '/'
 WINDOW_PREFIX = 'node115-abci-buffered-leaf-'
@@ -509,8 +516,8 @@ def compare():
         assert src[21:]==dst[21:]+bytes(4)
     print('word: three FDEs differ in length and four final DW_CFA_nop bytes')
     print('five OnceLock initializers and ten methods matched separately outside the ABCI count')
-    assert all(r['abci_path'] for r in rows)
-    assert all(r['bindings']==s['bindings'] for r in rows for s in rows if r['symbol']==s['symbol'])
+    assert _strict_all(r['abci_path'] for r in rows)
+    assert _strict_all(r['bindings']==s['bindings'] for r in rows for s in rows if r['symbol']==s['symbol'])
     for a,name in [(0x141b1e0,'time'),(0x141b8a0,'pair')]:
         t = read(a,ends[a]-a)
         item = dict(start=a,end=ends[a],abci_path=path(a),target_body_sha256=digest(t),format_leas=sites[a])
