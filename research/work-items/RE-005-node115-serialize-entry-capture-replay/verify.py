@@ -246,7 +246,7 @@ def derive(build_dir: Path, node) -> dict:
     llvm = ir_probe.LLVM(lib)
     out['callees'] = []
     for unit, key, _ in CALLEES:
-        text = llvm.text(next(build.glob(f'{STEM}*-{unit}.rcgu.thin-lto-input.bc')))
+        text = llvm.text(next(sorted(build.glob(f'{STEM}*-{unit}.rcgu.thin-lto-input.bc'))))
         s = ir_probe.signature(text, ir_probe.NAMES[key])
         out['callees'].append([unit, key, f'{s[0]},{ir_probe.captures(s[1][0])}' if s else 'absent'])
     rustc_funcs = functions(objects(build))
