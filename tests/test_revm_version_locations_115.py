@@ -47,7 +47,7 @@ class RevmVersionLocations115(unittest.TestCase):
 
     def test_crate_digests_are_the_locked_ones(self):
         locked = set()
-        for p in ROOT.glob("**/Cargo.lock"):
+        for p in sorted(ROOT.glob("**/Cargo.lock")):
             for line in p.read_text().splitlines():
                 if line.startswith("checksum = "):
                     locked.add(line.split(chr(34))[1])
