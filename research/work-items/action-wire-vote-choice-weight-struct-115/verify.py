@@ -20,6 +20,15 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 from fde_extents import eh_frame_records
 
+def _strict_object_pairs_271_0239(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 
@@ -119,7 +128,7 @@ def extract(data, spec, guard=True):
 def finite_controls():
     # Independent conditional reconstruction, not execution of target code.
     # Derive clone equality after masking only direct CALL rel32 operands.
-    spec = json.loads((HERE / 'spec.json').read_text())
+    spec = json.loads((HERE / 'spec.json').read_text(), object_pairs_hook=_strict_object_pairs_271_0239)
     signatures = []
     for body in spec['bodies']:
         rows = []
@@ -161,7 +170,7 @@ def finite_controls():
 
 def main():
     demand(capstone.__version__ == '5.0.6' and elftools.__version__ == '0.32', 'dependency version mismatch')
-    spec = json.loads((HERE / 'spec.json').read_text(encoding='utf-8'))
+    spec = json.loads((HERE / 'spec.json').read_text(encoding='utf-8'), object_pairs_hook=_strict_object_pairs_271_0239)
     data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
     record, listing = extract(data, spec)
     elf = ELFFile(io.BytesIO(data))
