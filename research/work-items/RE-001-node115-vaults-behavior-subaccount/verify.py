@@ -73,6 +73,7 @@ def addr_pattern(tag):
 
 
 def flip_byte(addr, idx, mask=0x01):
+    assert len(addr) == 20 and 0 <= idx < 20, 'address must be 20 bytes'
     buf = bytearray(addr)
     buf[idx] ^= mask
     return bytes(buf)
