@@ -11,7 +11,7 @@ def binding_check(im):
  for o in range(sec['offset'],sec['offset']+sec['size'],24):
   a,i,t=struct.unpack_from('<QQq',im.b,o)
   if a in c.BINDINGS:
-   c.require(a not in seen,'duplicate binding');seen[a]=(i,t)
+   c.require(a%8==0,'misaligned binding slot');c.require(a not in seen,'duplicate binding');seen[a]=(i,t)
  for a,t in c.BINDINGS.items():c.require(seen.get(a)==(8,t),'changed binding: '+hex(a))
 
 def verify():
