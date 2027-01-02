@@ -12,6 +12,15 @@ import sys
 import tarfile
 from tempfile import TemporaryDirectory
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET = Path(__file__).resolve().parent
 BASE = "2da45cb0a761cff6b478e40421699857d87a94df"
 READER = "research/imported/node115-reader-45e91f8499f1a78460407d235f580c1625f44d1a/lib.rs"
@@ -119,7 +128,7 @@ def measured(probe, scratch, wire, wire_sha, ring, ring_sha):
         target = scratch / name
         target.write_bytes(data)
         inputs.append(target)
-    result = json.loads(subprocess.check_output([probe, *inputs]))
+    result = json.loads(subprocess.check_output([probe, *inputs]), object_pairs_hook=_strict_object_pairs_270_0238)
     return {"wire_sha256": wire_sha, "ring_sha256": ring_sha, **result}
 
 
