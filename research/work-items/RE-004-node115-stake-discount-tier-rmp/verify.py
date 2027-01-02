@@ -96,6 +96,8 @@ def fields_of(relocs):
             label, = [c for c in CALLEES if c in r['symbol']]
         else:
             label, = [s.decode() for s in STRINGS if r['symbol_bytes'].startswith(s)]
+        if any(row['offset'] == r['offset'] for row in rows):
+            raise ValueError('duplicate field offset')
         rows.append(dict(offset=r['offset'], width=4, kind=r['kind'], addend=-4, label=label))
     return rows
 
