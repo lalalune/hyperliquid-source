@@ -227,7 +227,7 @@ def analyze(directory, name, families):
         for u in methods.values():
             aliases.update(exe.names[u])
     names = {key.encode() for key in aliases}
-    paths = [p for p in (release/"deps").glob(name+"-*.rcgu.o")
+    paths = [p for p in sorted((release/"deps").glob(name+"-*.rcgu.o"))
              if (raw := p.read_bytes())[:4] == b"\x7fELF" and any(n in raw for n in names)]
     candidates = objects(paths, lambda s: "method" if s in aliases else None)
     output = {}
