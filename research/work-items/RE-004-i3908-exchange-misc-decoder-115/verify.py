@@ -1039,7 +1039,7 @@ def verify_rust_mutants() -> None:
         tmp_path = pathlib.Path(tmp)
         tmp_src = tmp_path / "src"
         tmp_src.mkdir(parents=True)
-        for entry in (REPO_ROOT / "src").iterdir():
+        for entry in sorted((REPO_ROOT / "src").iterdir()):
             if entry.name == "node115-assets":
                 continue
             os.symlink(entry.resolve(), tmp_src / entry.name)
