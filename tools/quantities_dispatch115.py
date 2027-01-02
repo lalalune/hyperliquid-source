@@ -362,6 +362,45 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x42 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x78 == 0x40 and window[pos + 2] & 7 and window[pos + 3] == 0x2C and window[pos + 4] >> 6 == 3:
+        # AVX512F vscalefps (EVEX.512.66.0F38.W0
+        # 2C /r, GNU as verified), masked
+        # register-source, dest and first
+        # source zmm16-31, second source
+        # zmm0-15: dest in reg extended by
+        # inverted EVEX.R (+8 when clear) and
+        # inverted EVEX.R' (clear, +16), first
+        # source in inverted EVEX.vvvv with
+        # V' clear (+16, carried in cc),
+        # second source in r/m low bits
+        # extended by inverted EVEX.B (+8 when
+        # clear) with EVEX.X set (no +16),
+        # m-mmmm=10 (0F38), pp=01 (66), W=0,
+        # U=1, EVEX.512 (L'L=10), b=0,
+        # writemask aaa=k1-k7, z zeroing,
+        # mod==3 (size 6): packed single
+        # scale by power of two (16 lanes);
+        # set mask bit takes
+        # src1 * 2**floor(src2) float32,
+        # clear keeps old dest dword, or
+        # zero with {z}.
+        # Dest/src1 0-15, src2 above 15,
+        # memory, aaa=0, b set, L'L!=10,
+        # W/U/pp/mm/V'/opcode mismatch,
+        # legacy/REX fall through.
+        # cc packs aaa | z << 3 | src1 << 4;
+        # width 16.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = ((~window[pos + 1] >> 3) & 0xF) | 16
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        cc = aaa | z << 3 | src1 << 4
+        return finish("vscalefps", ("x", reg | evex_r | 16), ("x", rm | evex_b), 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -786,7 +825,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -880,7 +919,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1453,6 +1492,71 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vscalefps":
+            # AVX512F packed single scale by
+            # power of two (EVEX.512.66.0F38.W0
+            # 2C /r), masked register-source,
+            # dest/first source zmm16-31, second
+            # source zmm0-15 (cc packs
+            # aaa | z << 3 | src1 << 4, width
+            # 16, b=0, EVEX.512). Each of 16
+            # float32 lanes: set mask bit takes
+            # src1 * 2**floor(src2) (Intel
+            # SCALEF, NaN in either source
+            # gives QNaN, zero/inf special
+            # cases), clear keeps old
+            # destination dword, or zero with
+            # {z}. Mask/sources/old destination
+            # read before write, widen to 32,
+            # low128 synced.
+            import math as _math
+            import struct as _struct
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            def _scalef(a_bits, b_bits):
+                a = _struct.unpack("<f", _struct.pack("<I", a_bits))[0]
+                b = _struct.unpack("<f", _struct.pack("<I", b_bits))[0]
+                if _math.isnan(a):
+                    return a_bits | 0x00400000
+                if _math.isnan(b):
+                    return b_bits | 0x00400000
+                if a == 0.0 or _math.isinf(a):
+                    return a_bits
+                sign = a_bits & 0x80000000
+                if _math.isinf(b):
+                    return sign | (0x7F800000 if b > 0 else 0)
+                exp = _math.floor(b)
+                if exp > 300:
+                    return sign | 0x7F800000
+                if exp < -300:
+                    return sign
+                try:
+                    return _struct.unpack("<I", _struct.pack("<f", _math.ldexp(a, exp)))[0]
+                except OverflowError:
+                    return sign | 0x7F800000
+            src1 = _full(row.cc >> 4 & 31)
+            src2 = _full(row.b[1])
+            old = _full(row.a[1])
+            mask = self.k[row.cc & 7]
+            result = 0
+            for lane in range(16):
+                if mask >> lane & 1:
+                    lane_val = _scalef((src1 >> (32 * lane)) & 0xFFFFFFFF, (src2 >> (32 * lane)) & 0xFFFFFFFF)
+                elif row.cc >> 3 & 1:
+                    lane_val = 0
+                else:
+                    lane_val = (old >> (32 * lane)) & 0xFFFFFFFF
+                result |= lane_val << (32 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
