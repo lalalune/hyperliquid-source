@@ -59,7 +59,10 @@ rela = sec[".rela.dyn"]
 relative = {slot: add for slot, kind, add in struct.iter_unpack(
     "<QQq", elf[rela["offset"]:rela["offset"]+rela["size"]]) if kind == 8}
 def contents(image, section):
-    return image[section["offset"]:section["offset"]+section["size"]]
+    start, size = section["offset"], section["size"]
+    if start < 0 or size < 0 or start + size > len(image):
+        raise ValueError('section extent out of image: offset=%r size=%r image=%d' % (start, size, len(image)))
+    return image[start:start + size]
 
 def collect(objects):
     funcs, literals, tables = {}, {}, {}
