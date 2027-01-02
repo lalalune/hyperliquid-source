@@ -133,7 +133,7 @@ def build(args):
                         "rustc","--release","--locked","--offline","-j2","--","-Ccodegen-units=64",
                         "-Csave-temps","-Clink-arg=-Wl,-Map=addr_stream_probe.map"],cwd=src,env=env,check=True)
         deps = folder/"release/deps"
-        lib, = deps.glob("libhyper-*.rlib")
+        lib, = sorted(deps.glob("libhyper-*.rlib"))
         subprocess.run(["rustc","+1.95.0","--edition=2021","--crate-type","lib","--emit=obj","-O",
                         "-L",f"dependency={deps}","--extern",f"hyper={lib}",probe,"-o",folder/"id.o"],check=True)
 
