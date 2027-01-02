@@ -11,12 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class TestAgyStorageRawEqualPromoteW1To5(unittest.TestCase):
     def test_all_30_windows_promoted_and_pinned(self):
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         by_va = {w["start"]: w for w in bw.get("windows", [])}
         for sh in bw["shards"]:
             p = ROOT / sh
             if p.exists():
-                for w in json.loads(p.read_text()).get("windows", []):
+                for w in json.loads(p.read_text(encoding='utf-8')).get("windows", []):
                     by_va[w["start"]] = w
 
         seen = set()
@@ -31,7 +31,7 @@ class TestAgyStorageRawEqualPromoteW1To5(unittest.TestCase):
                     hashlib.sha256((ROOT / rel).read_bytes()).hexdigest(),
                     rel,
                 )
-            recs = json.loads((ROOT / rec_rel).read_text())
+            recs = json.loads((ROOT / rec_rel).read_text(encoding='utf-8'))
             blob = (ROOT / bin_rel).read_bytes()
             off = 0
             for r in recs:
@@ -78,7 +78,7 @@ class TestAgyStorageRawEqualPromoteW1To5(unittest.TestCase):
         checked = 0
         for i in range(1, 6):
             base = f"research/work-items/RE-009-node115-storage-4of4-dec24-raw-equal-wave{i}"
-            recs = json.loads((ROOT / f"{base}/records.json").read_text())
+            recs = json.loads((ROOT / f"{base}/records.json").read_text(encoding='utf-8'))
             blob = (ROOT / f"{base}/placed.bin").read_bytes()
             off = 0
             for r in recs:
