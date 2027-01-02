@@ -58,6 +58,8 @@ def sources():
 
 
 def read_data(image, section, addr, n):
+    if isinstance(n, bool) or n <= 0:
+        raise ValueError('read_data length must be positive')
     offset = image._offset(section, addr)
     image._offset(section, addr+n-1)
     return image.data[offset:offset+n]
