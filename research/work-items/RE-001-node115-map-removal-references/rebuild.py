@@ -9,6 +9,13 @@ import runpy
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -340,7 +347,7 @@ def main():
     assert digest(image.blob) == TARGET and digest(args.registry.read_bytes()) == BASE
     old = {w["start"]: w for w in json.loads(args.registry.read_bytes())["windows"] if w["target"] == "node115"}
     docs = {tag: json.loads((packet(tag) / "records.json").read_bytes()) for tag in KINDS}
-    assert all(doc["target_sha256"] == TARGET for doc in docs.values())
+    assert _strict_all(doc["target_sha256"] == TARGET for doc in docs.values())
     bindings = external(image)
     plans = dict(parents(args.build, docs, bindings))
     assert len(plans) == 38
