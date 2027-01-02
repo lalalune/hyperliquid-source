@@ -139,17 +139,17 @@ def main():
             ok = False
             print(f"  mismatch: {name}")
     check(ok, "every manifest hash matches")
-    packet_files = {p.name for p in HERE.iterdir()
+    packet_files = {p.name for p in sorted(HERE.iterdir())
                     if p.is_file() and p.name != "MANIFEST.sha256"}
     check(seen == packet_files,
           f"manifest lists every packet file ({len(seen)} files)")
 
     print("== 3. excerpt regeneration ==")
     before = {p.name: p.read_bytes()
-              for p in HERE.glob("*.objdump.txt")}
+              for p in sorted(HERE.glob("*.objdump.txt"))}
     export_excerpts.main()
     after = {p.name: p.read_bytes()
-             for p in HERE.glob("*.objdump.txt")}
+             for p in sorted(HERE.glob("*.objdump.txt"))}
     check(before == after, "all excerpts regenerate byte-for-byte")
     check(len(after) == len(export_excerpts.EXCERPTS),
           f"{len(after)} excerpts present")
