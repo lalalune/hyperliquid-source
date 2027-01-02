@@ -272,6 +272,9 @@ class Image:
         require(type(name) is str, 'invalid section name')
         rows = [s for s in self.sections if s['name'] == name and s['type'] != 8]
         require(len(rows) == 1, 'missing or duplicate file-backed section')
+        # .rela.dyn is SHT_RELA by identity (cf. elf_index identity table).
+        require(name != '.rela.dyn' or rows[0]['type'] == 4,
+                'section has wrong ELF type')
         return rows[0]
 
 
