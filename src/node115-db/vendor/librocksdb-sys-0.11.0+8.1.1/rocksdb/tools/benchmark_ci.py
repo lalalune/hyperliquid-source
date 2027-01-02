@@ -79,7 +79,7 @@ def read_version(config):
 
 
 def prepare(version_str, config):
-    old_files = glob.glob(f"{config.results_dir}/{version_str}/**", recursive=True)
+    old_files = sorted(glob.glob(f"{config.results_dir}/{version_str}/**", recursive=True))
     for f in old_files:
         if os.path.isfile(f):
             logging.debug(f"remove file {f}")
