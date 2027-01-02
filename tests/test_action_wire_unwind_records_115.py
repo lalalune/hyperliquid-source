@@ -21,7 +21,7 @@ class ActionWireUnwindRecords(unittest.TestCase):
 
     def test_records_equal_and_the_list_is_read_again(self):
         out = self.run_script(PACKET / 'records.py', '--check')
-        rows = (PACKET / 'unwind.jsonl').read_text().splitlines()
+        rows = (PACKET / 'unwind.jsonl').read_text(encoding='utf-8').splitlines()
         self.assertIn(f'{len(rows)} stored records compared', out)
         self.assertRegex(out, r'action-wire list now: [1-9]\d* functions')
 
@@ -46,7 +46,7 @@ class ActionWireUnwindRecords(unittest.TestCase):
         rel = PACKET.relative_to(ROOT).as_posix() + '/unwind.jsonl'
         self.assertIn(rel, unwind_registry.COMPILED_RECORD_LEDGERS)
         merged = unwind_registry.import_ledgers(unwind.load_target())
-        for row in map(json.loads, (PACKET / 'unwind.jsonl').read_text().splitlines()):
+        for row in map(json.loads, (PACKET / 'unwind.jsonl').read_text(encoding='utf-8').splitlines()):
             self.assertIn(merged[row['start']]['result'], ('equal', row['result']), hex(row['start']))
 
     def test_usd_parser(self):
