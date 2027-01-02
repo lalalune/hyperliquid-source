@@ -16,7 +16,7 @@ class ScheduledCancelSpotLinked(unittest.TestCase):
         self.assertEqual(run.stdout.count("control 0x"), 4)
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
