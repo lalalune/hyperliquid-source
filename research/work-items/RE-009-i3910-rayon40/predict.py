@@ -6,6 +6,16 @@ import sys
 from outside import DIGEST, TARGET, SUBJECTS, STARTS, WORK, View, at_target, call_sites
 from outside import check, instructions, one, sha, word
 
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 PC = {key: pc for pc, key in SUBJECTS.items()}
 RUNTIME = {
     "free": ("RE-002-node115-jemalloc-source-link", 84307, 165),
@@ -326,6 +336,6 @@ def run(obj):
 
 if __name__=="__main__":
     with open(sys.argv[1]) as f:
-        json.dump(run(json.load(f)),sys.stdout,indent=2)
+        json.dump(run(json.load(f, object_pairs_hook=_strict_object_pairs_265_0004)),sys.stdout,indent=2)
     print()
 
