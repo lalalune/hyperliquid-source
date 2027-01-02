@@ -48,6 +48,8 @@ class Image:
         require(len(self.fdes) == 1, "wrapper FDE extent is not unique")
 
     def read(self, address: int, size: int) -> bytes:
+        if isinstance(size, bool) or size < 0:
+            raise ValueError("read size must be non-negative")
         rows = [s for s in self.sections if s["type"] != 8 and s["flags"] & 2 and s["address"] <= address and address + size <= s["address"] + s["size"]]
         require(len(rows) == 1, f"address range has no unique file-backed section: {address:#x}")
         s = rows[0]
