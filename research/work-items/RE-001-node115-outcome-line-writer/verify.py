@@ -42,6 +42,7 @@ class Node:
                       struct.iter_unpack('<QQq', elf.get_section_by_name('.rela.dyn').data()) if info == 8}
 
     def read(self, va, n):
+        need(n >= 0, 'negative read length')
         for s in self.secs:
             if s['sh_addr'] <= va and va + n <= s['sh_addr'] + s['sh_size']:
                 return self.data[s['sh_offset'] + va - s['sh_addr']:][:n]
