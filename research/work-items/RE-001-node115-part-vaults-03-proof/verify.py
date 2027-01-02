@@ -70,6 +70,7 @@ mov word ptr [r14], cx"""
 
 
 def compare(body, reference, k):
+    require(0 <= k < len(CALLERS), 'caller index')
     delta = CALLERS[k] - BASE
     shift = 0xb70 if k == 1 else 0
     helper = [0x24cd450, 0x57f8ff0, 0x57f8ff0][k]
