@@ -291,7 +291,7 @@ class StateExportTests(unittest.TestCase):
             summary = m.generate(self.data, dest)
             self.assertEqual(summary['selected_fdes'], 14)
             self.assertEqual(summary['locations'], 2)
-            generated = sorted(path.name for path in dest.iterdir())
+            generated = sorted(path.name for path in sorted(dest.iterdir()))
             self.assertEqual(len(generated), 17)
             for name in generated:
                 with self.subTest(file=name):
