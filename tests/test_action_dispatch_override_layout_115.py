@@ -14,8 +14,8 @@ SPEC.loader.exec_module(proof)
 class OverrideLayout(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        rows = json.loads((HERE / "records.json").read_text())["records"]
-        code = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        rows = json.loads((HERE / "records.json").read_text(encoding='utf-8'))["records"]
+        code = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
         cls.samples = []
         with proof.d.NODE.open("rb") as node:
             for row in rows:
