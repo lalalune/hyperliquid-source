@@ -9,6 +9,16 @@ import sys
 sys.path.insert(0, 'tools')
 import unwind_compare_115 as u
 
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     raise RuntimeError('checks require assertions')
 rows = ['start\twindow\tresult\tcgu\tcode_bytes\tliteral_bytes\tfde_va\tfde_bytes\tlsda_va\tdecoded_bytes\tspan_bytes\tsites']
@@ -24,7 +34,7 @@ count = struct.unpack_from('<I', target.data, off+8)[0]
 assert count == len(target.fdes)
 tables = sorted(set(f['lsda'] for f in target.fdes.values() if f['lsda']))
 following = dict(zip(tables, tables[1:]))
-registry = {r['start']: r for r in json.load(open('research/catalogue/byte-coverage.json'))['windows']}
+registry = {r['start']: r for r in json.load(open('research/catalogue/byte-coverage.json'), object_pairs_hook=_strict_object_pairs_264_2334)['windows']}
 prior = set()
 for packet in ['RE-002-node115-unwind-comparison', 'RE-002-i11364-build-variants']:
     with open('research/work-items/'+packet+'/results.tsv') as stream:
