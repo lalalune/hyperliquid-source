@@ -62,6 +62,8 @@ def _load_ownership():
 
 
 def _scan_e8_calls(image, start: int, end: int, fde_starts: set[int]) -> list[int]:
+    if end < start:
+        raise ValueError('reversed scan range')
     off = image.offset(start)
     code = image.data[off : off + (end - start)]
     callees: set[int] = set()
