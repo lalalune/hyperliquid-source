@@ -354,8 +354,8 @@ class TargetEvidenceTests(unittest.TestCase):
             packet.write_evidence(Path(a), self.evidence)
             packet.write_evidence(Path(b), self.evidence)
             first, second = Path(a), Path(b)
-            names = sorted(p.name for p in first.iterdir())
-            self.assertEqual(names, sorted(p.name for p in second.iterdir()))
+            names = sorted(p.name for p in sorted(first.iterdir()))
+            self.assertEqual(names, sorted(p.name for p in sorted(second.iterdir())))
             self.assertEqual(len(names), 16)
             for name in names:
                 with self.subTest(name=name):
