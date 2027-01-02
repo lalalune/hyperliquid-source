@@ -156,7 +156,7 @@ def build(d, boundary):
                     "--release","--offline","--locked","-j2","--",
                     "-Csave-temps","-Crelocation-model=static",*flags],cwd=d,check=True)
     objects=[]
-    for obj in (d/"target/release/deps").glob("*spot_tracker_probe.*rcgu.o"):
+    for obj in sorted((d/"target/release/deps").glob("*spot_tracker_probe.*rcgu.o")):
         with obj.open("rb") as f:
             if ELFFile(f).get_section_by_name(".text.register_client") is not None:
                 objects.append(obj)
