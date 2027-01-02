@@ -232,7 +232,7 @@ def main():
         require(row["end"] == frames[start]["end"] and row["target_body_sha256"] == digest(body(start)),
                 "registry extent or hash")
     if args.objects:
-        probe = object_record(args.objects.glob("vault_pair_115-*.vault_pair_115.*.rcgu.o"))
+        probe = object_record(sorted(args.objects.glob("vault_pair_115-*.vault_pair_115.*.rcgu.o")))
     else:
         require(not args.write, "regeneration requires objects")
         probe = json.loads(path.read_text())["object"]
