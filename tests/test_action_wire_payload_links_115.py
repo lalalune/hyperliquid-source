@@ -34,10 +34,10 @@ class PayloadLinks(unittest.TestCase):
         self.assertEqual(len(original), 4057)
         self.assertIn(0x36ab130, {r['start'] for r in original})
         self.assertNotIn(0x36ab130, self.pool)
-        self.assertIn('spec: Unvalidated<TokenSpec>,', (fields.SRC/'deploy.rs').read_text())
+        self.assertIn('spec: Unvalidated<TokenSpec>,', (fields.SRC/'deploy.rs').read_text(encoding='utf-8'))
 
         def current(module):
-            return (fields.SRC/(module+'.rs')).read_text()
+            return (fields.SRC/(module+'.rs')).read_text(encoding='utf-8')
 
         def read(analyze, source):
             """The schema without its file digests, and those digests by module."""
