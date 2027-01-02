@@ -43,7 +43,7 @@ def carries(obj, sec, offset, size, literal):
 
 def place(folders, program, starts, target):
     """Records of the windows from the objects of one program; equal candidates must agree."""
-    paths = sorted({p for f in folders for p in Path(f).rglob('*.o')
+    paths = sorted({p for f in folders for p in sorted(Path(f).rglob('*.o'))
                     if p.name.startswith(program + '-') or p.name.startswith(program + '.')})
     build = placer.Build([p.read_bytes() for p in paths if 'no-opt' not in p.name], LIBRARY)
     engine, out = placer.Placer(NODE, build), {}
