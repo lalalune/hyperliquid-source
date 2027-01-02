@@ -38,7 +38,7 @@ def compile_probe(directory, cfg=None):
         cmd += ['--cfg', cfg]
     subprocess.run(cmd, cwd=ROOT, check=True, capture_output=True)
     found = []
-    for p in directory.glob('*encoder_kind*.o'):
+    for p in sorted(directory.glob('*encoder_kind*.o')):
         e = ELFFile(io.BytesIO(p.read_bytes()))
         table = e.get_section_by_name('.symtab')
         for symbol in table.iter_symbols():
@@ -77,7 +77,7 @@ def compile_probe(directory, cfg=None):
     helper = extract(funcs[0])
     # ThinLTO may retain string/table definitions in another compiler object.
     external = {}
-    for p in directory.glob('*.o'):
+    for p in sorted(directory.glob('*.o')):
         de = ELFFile(io.BytesIO(p.read_bytes()))
         dt = de.get_section_by_name('.symtab')
         if dt is None: continue
