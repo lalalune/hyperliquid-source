@@ -33,62 +33,88 @@ def inbound(t, i):
     a, site = OUTCOME[i]
     h = hip3.CHAINS[i][-1]
     name = resolve(t, site - 4)
-    assert t.read(site - 7, 3) == bytes.fromhex('488d15')
-    assert t.read(site - 34, 5) == bytes.fromhex('b90f000000')
-    assert t.read(name, 15) == b'OutcomeDeployer' and t.read(name + 1, 15) != b'OutcomeDeployer'
-    assert a < site < t.fde[a] - 5 and t.read(site, 1) == b'\xe8' and resolve(t, site + 1) == h
+    if not (t.read(site - 7, 3) == bytes.fromhex('488d15')):
+        raise AssertionError()
+    if not (t.read(site - 34, 5) == bytes.fromhex('b90f000000')):
+        raise AssertionError()
+    if not (t.read(name, 15) == b'OutcomeDeployer' and t.read(name + 1, 15) != b'OutcomeDeployer'):
+        raise AssertionError()
+    if not (a < site < t.fde[a] - 5 and t.read(site, 1) == b'\xe8' and resolve(t, site + 1) == h):
+        raise AssertionError()
     return dict(start=hex(a), end=hex(t.fde[a]), call=hex(site), name=hex(name),
                 raw=t.read(site - 34, 39).hex())
 
 
 def targets(t, h, obj, f):
-    assert len(f[1]) == t.fde[h] - h == 1008
-    assert [(x, k, a) for x,k,s,a in f[2]] == [
-        (116,4,-4),(399,2,-4),(454,2,-4),(502,2,-4),(531,2,-4),(834,4,-4)]
+    if not (len(f[1]) == t.fde[h] - h == 1008):
+        raise AssertionError()
+    if not ([(x, k, a) for x,k,s,a in f[2]] == [
+        (116,4,-4),(399,2,-4),(454,2,-4),(502,2,-4),(531,2,-4),(834,4,-4)]):
+        raise AssertionError()
     dest = {x:resolve(t, h+x) for x,k,s,a in f[2]}
     any_inner, visit = dest[116], dest[834]
-    assert t.fde[any_inner] - any_inner == 2078 and t.fde[visit] - visit == 114
-    assert visit+1 not in t.fde and t.read(h+115,1) == t.read(h+833,1) == b'\xe8'
+    if not (t.fde[any_inner] - any_inner == 2078 and t.fde[visit] - visit == 114):
+        raise AssertionError()
+    if not (visit+1 not in t.fde and t.read(h+115,1) == t.read(h+833,1) == b'\xe8'):
+        raise AssertionError()
     names = base.demangle([f[2][j][2].name for j in (0,5)])
-    assert 'any_inner::<alt_state_decode::HexBytes>' in names[0]
-    assert 'Address as ' in names[1] and 'visit_i8' in names[1]
-    assert dest[399] == dest[454] == dest[531]
+    if not ('any_inner::<alt_state_decode::HexBytes>' in names[0]):
+        raise AssertionError()
+    if not ('Address as ' in names[1] and 'visit_i8' in names[1]):
+        raise AssertionError()
+    if not (dest[399] == dest[454] == dest[531]):
+        raise AssertionError()
     for j in (1,2,4):
         sec, offset, length = obj.referent(f[2][j][2],0)
-        assert length == 24
+        if not (length == 24):
+            raise AssertionError()
         k, sym, delta = obj.relocs[sec][offset]
-        assert k == 1
+        if not (k == 1):
+            raise AssertionError()
         si, off, _ = obj.referent(sym,delta)
         blob = obj.bytes(sec)[offset+8:offset+length]
-        assert blob == t.read(dest[399]+8,16) == struct.pack('<QQ',27,37)
-        assert obj.bytes(si)[off:off+27] == t.read(t.rel[dest[399]],27) == ERROR
+        if not (blob == t.read(dest[399]+8,16) == struct.pack('<QQ',27,37)):
+            raise AssertionError()
+        if not (obj.bytes(si)[off:off+27] == t.read(t.rel[dest[399]],27) == ERROR):
+            raise AssertionError()
     sec, offset, _ = obj.referent(f[2][3][2],0)
-    assert offset == 0 and len(obj.relocs[sec]) == 18
+    if not (offset == 0 and len(obj.relocs[sec]) == 18):
+        raise AssertionError()
     table = []
     for x,(kind,s,addend) in sorted(obj.relocs[sec].items()):
-        assert x == 4*len(table) and kind == 2 and s['st_shndx'] == f[3]
+        if not (x == 4*len(table) and kind == 2 and s['st_shndx'] == f[3]):
+            raise AssertionError()
         label = addend + s['st_value'] - x - f[4]
         value = struct.unpack('<i',t.read(dest[502]+x,4))[0]
-        assert 0 <= label < 1008 and label == dest[502]+value-h
+        if not (0 <= label < 1008 and label == dest[502]+value-h):
+            raise AssertionError()
         table.append(label)
-    assert t.read(visit+32,3) == bytes.fromhex('488d05')
+    if not (t.read(visit+32,3) == bytes.fromhex('488d05')):
+        raise AssertionError()
     v = resolve(t,visit+35)
-    assert t.read(v,24) == struct.pack('<QQQ',0,0,1)
+    if not (t.read(v,24) == struct.pack('<QQQ',0,0,1)):
+        raise AssertionError()
     method = t.rel[v+24]
-    assert t.fde[method] == method+25 and t.read(method+11,3) == bytes.fromhex('488d35')
+    if not (t.fde[method] == method+25 and t.read(method+11,3) == bytes.fromhex('488d35')):
+        raise AssertionError()
     text = resolve(t,method+14)
-    assert t.read(method+18,7) == bytes.fromhex('ba14000000ffe0')
-    assert t.read(text,20) == b'tuple struct Address' and t.read(text+1,20) != b'tuple struct Address'
-    assert v+23 not in t.rel and v+25 not in t.rel
+    if not (t.read(method+18,7) == bytes.fromhex('ba14000000ffe0')):
+        raise AssertionError()
+    if not (t.read(text,20) == b'tuple struct Address' and t.read(text+1,20) != b'tuple struct Address'):
+        raise AssertionError()
+    if not (v+23 not in t.rel and v+25 not in t.rel):
+        raise AssertionError()
     masked = base.rows_for(f)
     body = t.read(h,1008)
     def accepted(candidate):
         return base.byte_progress.compare(f[1],candidate,masked)['relocation_qualified']
-    assert accepted(body) and not accepted(t.read(h+1,1008))
+    if not (accepted(body) and not accepted(t.read(h+1,1008))):
+        raise AssertionError()
     for x in [0,115,116,119,120,398,403,501,506,833,834,837,838,1007]:
         flip = bytearray(body)
         flip[x] ^= 1
-        assert accepted(flip) == (x in (116,119,834,837))
+        if not (accepted(flip) == (x in (116,119,834,837))):
+            raise AssertionError()
     return dict(destinations={str(x):hex(a) for x,a in dest.items()}, calls=names,
                 message=hex(t.rel[dest[399]]), table_offsets=table, vtable=hex(v),
                 method=hex(method), text=hex(text), raw_diffs=[i for i,(a,b) in
@@ -106,9 +132,11 @@ def linked(path):
             key = 'visit'
         else:
             continue
-        assert key not in wanted
+        if not (key not in wanted):
+            raise AssertionError()
         wanted[key] = tuple(int(x,16) for x in line.split()[:2])
-    assert set(wanted) == {'helper','reader','visit'}
+    if not (set(wanted) == {'helper','reader','visit'}):
+        raise AssertionError()
     rows = frames.read(path, dict(wanted.values()))
     return {key:rows[a] for key,(a,n) in wanted.items()}
 
@@ -121,9 +149,11 @@ def compare(t, label, indices):
         # Same-object HexBytes monomorphization, recorded as a failed comparison.
         obj, fn = helper
         (hex_fn,) = [g for g in obj.funcs if g[0] == fn[2][0][2].name]
-        assert len(hex_fn[1]) == 2083
+        if not (len(hex_fn[1]) == 2083):
+            raise AssertionError()
     reader = select(deps,b'Hip3Deployer',17,lambda n:'Hip3Deployer' in n)
-    assert reader[1][2][-1][2].name == helper[1][0]
+    if not (reader[1][2][-1][2].name == helper[1][0]):
+        raise AssertionError()
     symbol = helper[1][2][-1][2].name
     visitor = select(deps,symbol.encode(),114,lambda n:n==symbol)
     comparisons = hip3.run(t,deps,[hip3.CHAINS[i] for i in indices])
@@ -135,12 +165,14 @@ def compare(t, label, indices):
             obj, fn = helper
             (callee,) = [g for g in obj.funcs if g[0] == fn[2][0][2].name]
             r['hex_reader'] = hip3.compare(t,resolve(t,h+116),(obj,callee))
-            assert r['hex_reader']['result']=='extent mismatch'
+            if not (r['hex_reader']['result']=='extent mismatch'):
+                raise AssertionError()
         r['operands'] = targets(t,h,*helper)
         visit = int(r['operands']['destinations']['834'],16)
         r['visit'] = hip3.compare(t,visit,visitor)
         for k in ('reader','helper','visit'):
-            assert r[k]['result']=='qualified', r[k]
+            if not (r[k]['result']=='qualified'):
+                raise AssertionError(r[k])
     return comparisons, built, (reader,helper,visitor)
 
 
@@ -151,12 +183,16 @@ def outcome(t, helper):
     caller = select(folder,b'OutcomeDeployer',1386,lambda n:
                     '15OutcomeDeployer' in n and 'visit_map' in n)
     record = hip3.compare(t,OUTCOME[0][0],caller)
-    assert record['result']=='qualified'
+    if not (record['result']=='qualified'):
+        raise AssertionError()
     (sym,) = [s for x,k,s,ad in caller[1][2] if x==341 and k==4 and ad==-4]
     # LLVM may alias the ColdHardVoter and OutcomeDeployer specializations.
-    assert sym.name == other[1][0] or 'ColdHardVoter' in sym.name
-    assert other[1][1] == helper[1][1]
-    assert targets(t,hip3.CHAINS[0][-1],*other) == targets(t,hip3.CHAINS[0][-1],*helper)
+    if not (sym.name == other[1][0] or 'ColdHardVoter' in sym.name):
+        raise AssertionError()
+    if not (other[1][1] == helper[1][1]):
+        raise AssertionError()
+    if not (targets(t,hip3.CHAINS[0][-1],*other) == targets(t,hip3.CHAINS[0][-1],*helper)):
+        raise AssertionError()
     return dict(caller=record, symbol=base.demangle([sym.name])[0],
                 helper=hip3.compare(t,hip3.CHAINS[0][-1],other))
 
@@ -165,7 +201,8 @@ def main():
     t = base.Target()
     first, cfa, pairs = compare(t,'a',[0,2])
     repeat, cfa2, _ = compare(t,'b',[0,2])
-    assert first == repeat and cfa == cfa2
+    if not (first == repeat and cfa == cfa2):
+        raise AssertionError()
     print('two batch 9 builds agree',flush=True)
     middle, cfam, _ = compare(t,'mid',[1])
     rows = [first[0],middle[0],first[1]]
@@ -174,9 +211,11 @@ def main():
     for r,source in zip(rows,[cfa,cfam,cfa]):
         for k in ('reader','helper','visit'):
             addr = int(r[k]['start'],16)
-            assert observed[addr] == source[k],(hex(addr),source[k],observed[addr])
+            if not (observed[addr] == source[k]):
+                raise AssertionError((hex(addr),source[k],observed[addr]))
             print(hex(addr),r[k]['raw_equal_bytes'],r[k]['length']-r[k]['relocation_bytes'],flush=True)
-    assert len({r['operands']['destinations']['116'] for r in rows})==3
+    if not (len({r['operands']['destinations']['116'] for r in rows})==3):
+        raise AssertionError()
     other = outcome(t,pairs[1])
     # A single low-band representative for each compiled body.
     windows = []
@@ -200,7 +239,8 @@ def main():
         path = HERE/name
         if '--write' in sys.argv:
             path.write_bytes(content)
-        assert path.read_bytes()==content
+        if not (path.read_bytes()==content):
+            raise AssertionError()
     base.HERE = HERE
     base.verify()
     print('shared helper and DEX shim verified')
