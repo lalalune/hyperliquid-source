@@ -16,7 +16,7 @@ TARGET = {STR: (6, 0x4503e0), STRING: (6, 0x454c30), DROP: (16, 0x64df4a0)}
 
 def build(tmp):
     _, meta = panic["prior"]["w"]["compile_object"](tmp, Path(sys.argv[1]))
-    [obj] = tmp.glob("glue.std-*.rcgu.o")
+    [obj] = sorted(tmp.glob("glue.std-*.rcgu.o"))
     dump = run("readelf", "-Wr", obj).split("\n\n")
     code, records = {}, []
     for k, dests in [(591, [STR]), (813, [DROP, STRING])]:
