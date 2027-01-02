@@ -38,7 +38,10 @@ def sha(data):
 
 
 def encode(value):
-    return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+    try:
+        return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+    except UnicodeEncodeError:
+        raise ValueError("evidence is not encodable as UTF-8")
 
 
 def slots(body, s, rel):
