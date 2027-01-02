@@ -14,7 +14,7 @@ def export(deps):
         ("thinlto_sv1-*.thinlto_sv1.*-cgu.11.rcgu.o", [217, 259, 261]),
         ("thinlto_w3_alloy25-*.hyper-*.hyper.*-cgu.05.rcgu.o.rcgu.o", [3, 5, 7]),
     ]:
-        f, = deps.glob(pattern)
+        f, = sorted(deps.glob(pattern))
         raw = f.read_bytes()
         elf = ELFFile(io.BytesIO(raw))
         if elf["e_type"] != "ET_REL" or elf["e_machine"] != "EM_X86_64":
