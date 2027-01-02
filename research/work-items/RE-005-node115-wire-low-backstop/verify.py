@@ -44,6 +44,8 @@ def unit(image, vt):
 
 
 def names(image, seed, offsets):
+    if len(set(offsets)) != len(offsets):
+        raise ValueError("duplicate variant-table offset")
     code = image.body(seed)
     addresses = set()
     for off in offsets:
