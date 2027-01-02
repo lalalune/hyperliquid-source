@@ -15,7 +15,7 @@ for package in tomllib.loads(lock.read_text())['package']:
         continue
     name = package['name'] + '-' + package['version']
     file = name + '.crate'
-    archive = next(cache.glob('*/' + file), Path('work') / file)
+    archive = next(sorted(cache.glob('*/' + file)), Path('work') / file)
     if not archive.exists() and name == 'cpufeatures-0.2.12':
         archive = items / 'RE-002-node115-sha2-dispatch-link' / file
     assert hashlib.sha256(archive.read_bytes()).hexdigest() == package['checksum'], name
