@@ -123,7 +123,8 @@ def src_body(w: dict) -> bytes:
     data = (ROOT / o['source']['path']).read_bytes()
     off = o['source'].get('offset', 0)
     b = data[off:off + w['end'] - w['start']]
-    assert sha(b) == o['source']['body_sha256']
+    if not (sha(b) == o['source']['body_sha256']):
+        raise AssertionError()
     return b
 
 
@@ -138,8 +139,10 @@ def bind(img: Image, vault_ws: list, held: list):
                 and w.get('comparison_mode', 'offset-aligned') == 'offset-aligned']
     src_layout = {w['id']: has_layout(capstone_text(src_body(w), 0)) for w in vault_ws}
     ev['source_layout'] = src_layout
-    assert all(v['key_lo'] and v['key_hi'] for v in src_layout.values()), src_layout
-    assert src_layout[WINDOW_IDS[0]]['stride48'], src_layout
+    if not (all(v['key_lo'] and v['key_hi'] for v in src_layout.values())):
+        raise AssertionError(src_layout)
+    if not (src_layout[WINDOW_IDS[0]]['stride48']):
+        raise AssertionError(src_layout)
     gi = []
     for w in raw_held:
         if 'IndexMapCore' in w['label'] and 'get_index_of' in w['label']:
@@ -147,7 +150,8 @@ def bind(img: Image, vault_ws: list, held: list):
             gi.append({'start': hex(w['start']), 'bytes': w['end'] - w['start'], 'component': w['component'], **lay})
     match = [g for g in gi if g['stride48'] and g['key_lo'] and g['key_hi']]
     ev['get_index_of_candidates'] = gi
-    assert len(match) == 1, match
+    if not (len(match) == 1):
+        raise AssertionError(match)
     get_index_of = int(match[0]['start'], 16)
     calls = sorted(c for c in img.direct_calls() if img.tva <= c[1] < img.tva + img.tsz)
     pair, n = {}, 0
@@ -160,17 +164,21 @@ def bind(img: Image, vault_ws: list, held: list):
         k = hex(prev[1]) if ok else None
         pair[k] = pair.get(k, 0) + 1
     ev['hash_pairing'] = {'held_out_get_index_of_call_sites': n, 'preceding_call_targets': pair}
-    assert len(pair) == 1 and None not in pair, pair
+    if not (len(pair) == 1 and None not in pair):
+        raise AssertionError(pair)
     hash_fn = int(next(iter(pair)), 16)
     hw = [w for w in raw_held if w['start'] == hash_fn]
-    assert len(hw) == 1
+    if not (len(hw) == 1):
+        raise AssertionError()
     ev['hash_window'] = {'start': hex(hash_fn), 'label': hw[0]['label'], 'component': hw[0]['component']}
     pb = [w for w in raw_held if w['label'].endswith('core9panicking18panic_bounds_check')]
-    assert len(pb) == 1
+    if not (len(pb) == 1):
+        raise AssertionError()
     got = next(s for s in img.secs if s['name'] == '.got')
     slots = sorted(o for o, a in img.relative.items()
                    if a == pb[0]['start'] and got['address'] <= o < got['address'] + got['size'])
-    assert len(slots) == 1
+    if not (len(slots) == 1):
+        raise AssertionError()
     ev['panic_bounds_check'] = {'function': hex(pb[0]['start']), 'label': pb[0]['label'], 'got_slot': hex(slots[0])}
     locs = []
     for o, a in sorted(img.relative.items()):
@@ -203,7 +211,8 @@ def bind(img: Image, vault_ws: list, held: list):
         'span_containing_caller': [hex(d) for d in containing],
         'get_index_of_followed_by_location': loc_pair,
     }
-    assert len(containing) == 1 and paired == [hex(containing[0])], ev['location']
+    if not (len(containing) == 1 and paired == [hex(containing[0])]):
+        raise AssertionError(ev['location'])
     dests = {'indexmap_hash': hash_fn, 'indexmap_core_get_index_of': get_index_of,
              'got_panic_bounds_check': slots[0], 'location': containing[0]}
     return dests, ev
@@ -213,19 +222,22 @@ def place(src: bytes, start: int, rows: list, preds: dict) -> bytes:
     b = bytearray(src)
     for r in rows:
         o = r['offset']
-        assert b[o:o + 4] == b'\0\0\0\0'
+        if not (b[o:o + 4] == b'\0\0\0\0'):
+            raise AssertionError()
         struct.pack_into('<i', b, o, preds[o] + r['addend'] - (start + o))
     return bytes(b)
 
 
 def run(registry_path: Path):
     data = BIN.read_bytes()
-    assert sha(data) == TARGET_SHA
+    if not (sha(data) == TARGET_SHA):
+        raise AssertionError()
     img = Image(data)
     registry = vreg.load(registry_path)
     vault_ws = sorted((w for w in registry['windows'] if w['id'] in WINDOW_IDS), key=lambda w: w['start'])
     held = [w for w in registry['windows'] if w['component'] != 'vaults']
-    assert [w['id'] for w in vault_ws] == list(WINDOW_IDS)
+    if not ([w['id'] for w in vault_ws] == list(WINDOW_IDS)):
+        raise AssertionError()
     dests, ev = bind(img, vault_ws, held)
     frozen = {}
     for w in vault_ws:
@@ -245,7 +257,8 @@ def run(registry_path: Path):
     for w in vault_ws:
         rows, src = rel_rows(w), src_body(w)
         tgt = img.body(w['start'], w['end'])
-        assert sha(tgt) == w['target_body_sha256']
+        if not (sha(tgt) == w['target_body_sha256']):
+            raise AssertionError()
         before = bp.compare(src, tgt, rows)
         out = place(src, w['start'], rows, frozen[w['id']])
         after = bp.compare(out, tgt, [])
@@ -336,11 +349,13 @@ def recompile() -> None:
         elif fn and 'R_X86_64_' in line:
             parts = line.split()
             seen[(fn, int(parts[0].rstrip(':'), 16))] = (parts[1], parts[2])
-    assert set(seen) == set(SLOT_SYMBOLS), sorted(seen)
+    if not (set(seen) == set(SLOT_SYMBOLS)):
+        raise AssertionError(sorted(seen))
     for key, (kind, sym) in SLOT_SYMBOLS.items():
         k2, s2 = seen[key]
         ok = s2.startswith('.data.rel.ro..Lanon') if sym.startswith('.data.rel.ro') else sym.split('::')[-1] in s2
-        assert k2 == kind and ok, (key, seen[key])
+        if not (k2 == kind and ok):
+            raise AssertionError((key, seen[key]))
     print(f'RECOMPILE PASS: {len(SLOT_SYMBOLS)} unlinked relocation symbols re-derived from the rustc 1.95.0 object')
 
 
@@ -364,8 +379,10 @@ def main() -> None:
         (PACKET / 'placed.bin').write_bytes(placed)
         (PACKET / 'comparison.json').write_bytes(blob)
     if a.check:
-        assert (PACKET / 'placed.bin').read_bytes() == placed, 'placed.bin differs'
-        assert (PACKET / 'comparison.json').read_bytes() == blob, 'comparison.json differs'
+        if not ((PACKET / 'placed.bin').read_bytes() == placed):
+            raise AssertionError('placed.bin differs')
+        if not ((PACKET / 'comparison.json').read_bytes() == blob):
+            raise AssertionError('comparison.json differs')
         print('CHECK PASS')
     if a.apply:
         apply(a.registry, comp)
