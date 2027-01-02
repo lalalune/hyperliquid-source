@@ -90,7 +90,7 @@ def run(cmd, cwd=HERE):
 
 def find_object(directory):
     found = []
-    for file in directory.glob("deploy_check-*.deploy_check.*.o"):
+    for file in sorted(directory.glob("deploy_check-*.deploy_check.*.o")):
         obj = u.Object(file.read_bytes())
         for names, sec, off, size in obj.functions():
             if "register" in names:
