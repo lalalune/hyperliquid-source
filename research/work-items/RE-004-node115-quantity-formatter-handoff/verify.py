@@ -18,6 +18,8 @@ by_name = {section["name"]: section for section in sections}
 
 
 def read(va, size):
+    if size < 0:
+        raise ValueError("negative read size")
     for name in (".text", ".rodata"):
         section = by_name[name]
         delta = va - section["address"]
