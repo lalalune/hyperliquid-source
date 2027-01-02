@@ -19,17 +19,17 @@ class TestBzip2Data(unittest.TestCase):
         self.assertEqual(verify.check(), dict(pieces=38, windows=31, bytes=3712, already_registered=7, bzip2_targets=39, unreferenced=0, shared=6))
 
     def test_shard_and_pins(self):
-        reg = json.loads((ROOT / "research/data-windows.json").read_text())
+        reg = json.loads((ROOT / "research/data-windows.json").read_text(encoding='utf-8'))
         self.assertIn(SHARD_REL, reg["shards"])
         for name in ("pool.bin", "records.json"):
             rel = "research/work-items/RE-002-node115-bzip2-data/" + name
             self.assertEqual(reg["evidence_sha256"][rel], hashlib.sha256((ROOT / rel).read_bytes()).hexdigest())
-        rows = json.loads((ROOT / SHARD_REL).read_text())["data_windows"]
+        rows = json.loads((ROOT / SHARD_REL).read_text(encoding='utf-8'))["data_windows"]
         self.assertEqual((len(rows), sum(w["size"] for w in rows)), (31, 3712))
         self.assertTrue(all(w["section"] in (".rodata", ".data") and w["dependency"] == "native-libraries" for w in rows))
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
