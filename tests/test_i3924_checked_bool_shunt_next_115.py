@@ -12,12 +12,12 @@ HERE = ROOT / 'research/work-items/RE-017-i3924-checked-bool-shunt-next'
 
 class Packet(unittest.TestCase):
     def test_manifest(self):
-        for line in (HERE / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (HERE / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, path = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((HERE / path).read_bytes()).hexdigest(), digest, path)
 
     def test_registered(self):
-        doc = json.loads((ROOT / 'research/byte-windows/dep-rust-core-02.json').read_text())
+        doc = json.loads((ROOT / 'research/byte-windows/dep-rust-core-02.json').read_text(encoding='utf-8'))
         w, = [w for w in doc['windows'] if w['id'] == 'node115-i3924-checked-bool-shunt-next-4fea5c0']
         self.assertEqual((w['start'], w['end'], w['component']), (0x4fea5c0, 0x4fea69c, 'action-wire'))
 
@@ -30,7 +30,7 @@ class Packet(unittest.TestCase):
             spec.loader.exec_module(mod)
             if not mod.replay.prior.NODE.exists():
                 self.skipTest('node 115 unavailable')
-            doc = json.loads((HERE / 'records.json').read_text())
+            doc = json.loads((HERE / 'records.json').read_text(encoding='utf-8'))
             raw = (HERE / 'bodies.bin').read_bytes()
             mod.recheck(doc, raw)
             bad = bytearray(raw)
