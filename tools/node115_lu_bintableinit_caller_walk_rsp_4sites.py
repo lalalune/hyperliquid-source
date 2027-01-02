@@ -1073,8 +1073,8 @@ def main(argv=()):
     # an int-only collector silently skipped them on the first survey
     # pass).  An unreadable prior record counts as skipped.
     priors, skipped = [], [0]
-    paths = set(glob.glob(os.path.join(
-        ROOT, "research", "work-items", "*", "records.json")))
+    paths = set(sorted(glob.glob(os.path.join(
+        ROOT, "research", "work-items", "*", "records.json"))))
     paths |= set(prior_corpus.paths(ROOT, "*/records.json"))
     for d in sorted(paths):
         try:
@@ -1093,7 +1093,7 @@ def main(argv=()):
     # and any same-slug pinned/overlay copy must carry the same
     # packet slug and exhibit range (own copy only).
     work_items = os.path.join(ROOT, "research", "work-items")
-    slug_dirs = ([name for name in os.listdir(work_items) if name == SLUG]
+    slug_dirs = ([name for name in sorted(os.listdir(work_items)) if name == SLUG]
                  if os.path.isdir(work_items) else [])
     check("slug unique",
           slug_dirs == [SLUG] and os.path.isdir(PACKET_DIR))
