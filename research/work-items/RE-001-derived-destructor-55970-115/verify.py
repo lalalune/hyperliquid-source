@@ -176,10 +176,13 @@ def main():
     r28 = mod.Ref("r28", strong=2)
     obj = mod.deleting_destroy(
         mod.Obj((True, [(True, 20), (False, 0)], 80), ptr28=r28, ptr38=r38))
-    assert obj.frees == [("destroy", "r38"), ("elem", 0, 21),
-                         ("buffer", 80), ("self", 0x48)], obj.frees
-    assert not r28.destroyed and r28.packed == 1
-    assert obj.vptr == mod.BASE_VPTR
+    if not (obj.frees == [("destroy", "r38"), ("elem", 0, 21),
+                         ("buffer", 80), ("self", 0x48)]):
+        raise AssertionError(obj.frees)
+    if not (not r28.destroyed and r28.packed == 1):
+        raise AssertionError()
+    if not (obj.vptr == mod.BASE_VPTR):
+        raise AssertionError()
     tspec = importlib.util.spec_from_file_location(
         "dtor_tests", ROOT / "tests/test_derived_destructor_55970_115.py")
     tmod = importlib.util.module_from_spec(tspec)
