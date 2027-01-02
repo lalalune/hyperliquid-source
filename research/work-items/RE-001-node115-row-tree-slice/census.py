@@ -33,12 +33,12 @@ FREE, FRONT, UNWRAP = 0x64df4a0, 0x63fd858, 0x64df830
 
 
 def build(deps, units):
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         args = BUILD.replace("units=2", f"units={units}").split()
         subprocess.run(args + ["-L", f"dependency={deps}", "--extern", f"tikv_jemallocator={jem}",
                                str(HERE.relative_to(ROOT)/"probe.rs"), "--out-dir", tmp], cwd=ROOT, check=True)
-        objects = [f.read_bytes() for f in Path(tmp).glob("probe.probe.*.rcgu.o")]
+        objects = [f.read_bytes() for f in sorted(Path(tmp).glob("probe.probe.*.rcgu.o"))]
     (name, obj), = [(s.name, obj) for obj in objects
                     for s in ELFFile(BytesIO(obj)).get_section_by_name(".symtab").iter_symbols()
                     if s["st_info"]["type"] == "STT_FUNC" and "drop_in_place$LT$$u5b$$LP$u64" in s.name
