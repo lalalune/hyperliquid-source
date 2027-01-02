@@ -17,6 +17,15 @@ import sys
 import unittest
 from pathlib import Path
 
+def _strict_object_pairs_273_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 BIN = ROOT / "artifacts" / "node" / "115" / "hl-node"
@@ -182,7 +191,7 @@ def main() -> int:
                     sorted(got) == sorted(want))
 
     # Semantic-only records: no per-instruction mnemonic list.
-    records = json.loads((HERE / "records.json").read_text())
+    records = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_273_0240)
     blob = json.dumps(records)
     ok &= check("records semantic-only",
                 '"mnemonic"' not in blob and '"instructions"' not in blob
