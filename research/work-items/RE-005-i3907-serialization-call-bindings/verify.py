@@ -77,7 +77,11 @@ def check_imports(image):
 def instructions(code, start):
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     decoder.detail = True
-    result = {ins.address: ins for ins in decoder.disasm(code, start)}
+    result = {}
+    for ins in decoder.disasm(code, start):
+        if ins.address in result:
+            raise ValueError('duplicate instruction address %#x' % ins.address)
+        result[ins.address] = ins
     require(sum(i.size for i in result.values()) == len(code), "incomplete disassembly")
     return result
 
