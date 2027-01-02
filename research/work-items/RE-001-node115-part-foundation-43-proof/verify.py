@@ -76,6 +76,7 @@ def probe():
 
 def compare(ins, raw):
     # Translate the pinned straight-line success and rejection paths.
+    assert len(ins) >= 25, 'short instruction list'
     limit = ins[1].operands[1].imm
     step = ins[4].operands[1].mem.disp
     shift = ins[6].operands[1].imm
