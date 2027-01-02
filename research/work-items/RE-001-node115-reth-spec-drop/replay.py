@@ -29,7 +29,8 @@ CASES = {
 
 def run(out):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA
+    if not (sha(image) == prior.SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
 
@@ -42,15 +43,19 @@ def run(out):
 
     got = {k: v for k, kind, v in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
            if kind == 8}
-    assert (got[0x64e6e78], got[FREE], got[PANIC]) == (ARC, 0x635de30, 0x1680cab)
+    if not ((got[0x64e6e78], got[FREE], got[PANIC]) == (ARC, 0x635de30, 0x1680cab)):
+        raise AssertionError()
     plt = elf.get_section_by_name(".rela.plt")
     slot = prior.target(prior.insns(read(RESUME, 6), RESUME)[0])
-    assert [elf.get_section(plt["sh_link"]).get_symbol(r["r_info_sym"]).name
-            for r in plt.iter_relocations() if r["r_offset"] == slot] == ["_Unwind_Resume"]
+    if not ([elf.get_section(plt["sh_link"]).get_symbol(r["r_info_sym"]).name
+            for r in plt.iter_relocations() if r["r_offset"] == slot] == ["_Unwind_Resume"]):
+        raise AssertionError()
     caller = {i.address: i for i in prior.insns(body(0x434daa0), 0x434daa0)}
     for site in (0x434dbdb, 0x434dc67):
-        assert caller[site-14].mnemonic == "lock dec" and caller[site-10].mnemonic == "jne"
-        assert caller[site].mnemonic == "call" and prior.target(caller[site]) == 0x64e6e78
+        if not (caller[site-14].mnemonic == "lock dec" and caller[site-10].mnemonic == "jne"):
+            raise AssertionError()
+        if not (caller[site].mnemonic == "call" and prior.target(caller[site]) == 0x64e6e78):
+            raise AssertionError()
     symbols = compile_objects(out, HERE / "spec.rs", ("serde_json", "bytes", "tikv_jemallocator"))
     selected = {}
     for a, (end, _, _, tag, _, _) in CASES.items():
@@ -59,30 +64,39 @@ def run(out):
     records, blob = [], bytearray()
     for a, (end, ptr, length, _, label, targets) in CASES.items():
         f = fdes[a]
-        assert (f["end"], f["lsda"], f["section"]) == (end, ptr, ".text")
+        if not ((f["end"], f["lsda"], f["section"]) == (end, ptr, ".text")):
+            raise AssertionError()
         key = selected[a]
         raw, fields, table = symbols[key]
-        assert len(table) == length
+        if not (len(table) == length):
+            raise AssertionError()
         native, lsda = body(a), read(ptr, length)
         helpers = {}
         for r, dest in zip(fields, targets, strict=True):
             r["destination"] = dest
-            assert r["addend"] == -4 and r["kind"] == (9 if dest in (FREE, PANIC) else 4)
-            assert raw[r["offset"]:r["offset"]+4] == bytes(4)
+            if not (r["addend"] == -4 and r["kind"] == (9 if dest in (FREE, PANIC) else 4)):
+                raise AssertionError()
+            if not (raw[r["offset"]:r["offset"]+4] == bytes(4)):
+                raise AssertionError()
             ref = r["symbol"].removeprefix(".text.")
             if dest in (FREE, RESUME, PANIC):
-                assert {FREE: "_rjem_sdallocx", RESUME: "_Unwind_Resume", PANIC: "panic_in_cleanup"}[dest] in ref
+                if not ({FREE: "_rjem_sdallocx", RESUME: "_Unwind_Resume", PANIC: "panic_in_cleanup"}[dest] in ref):
+                    raise AssertionError()
             elif dest in selected:
-                assert ref == selected[dest]
+                if not (ref == selected[dest]):
+                    raise AssertionError()
             else:
                 other, mask, _ = symbols[ref]
                 m = compare(other, body(dest), mask)
-                assert m["relocation_qualified"], (hex(dest), ref)
+                if not (m["relocation_qualified"]):
+                    raise AssertionError((hex(dest), ref))
                 proof = dict(symbol=ref, source_sha256=sha(other), comparison=m, fields=mask)
-                assert helpers.setdefault(hex(dest), proof) == proof
+                if not (helpers.setdefault(hex(dest), proof) == proof):
+                    raise AssertionError()
         indirect = [i.address for i in prior.insns(native, a)
                     if i.mnemonic == "call" and "rax + 0x20" in i.op_str]
-        assert indirect == ([0x5bd47ce, 0x5bd47f9, 0x5bd4969, 0x5bd4994] if a == ARC else [])
+        if not (indirect == ([0x5bd47ce, 0x5bd47f9, 0x5bd4969, 0x5bd4994] if a == ARC else [])):
+            raise AssertionError()
         m = check(a, raw, fields, table, native, lsda)
         print(hex(a), hex(end), sha(raw), m, "LSDA", hex(ptr), len(table))
         for off, reason in [(0, "instruction"), (fields[0]["offset"], "destination"),
@@ -97,7 +111,8 @@ def run(out):
             try:
                 check(a, raw, fields, table, bad, bad_lsda)
             except AssertionError as e:
-                assert str(e) == reason
+                if not (str(e) == reason):
+                    raise AssertionError()
                 print("rejected", reason, off)
             else:
                 raise AssertionError("corruption accepted")
@@ -113,14 +128,16 @@ def run(out):
 
 def main():
     action, directory = sys.argv[1:]
-    assert action in ("--record", "--register", "--check")
+    if not (action in ("--record", "--register", "--check")):
+        raise AssertionError()
     blob, doc = run(Path(directory))
     artifact = (json.dumps(doc, indent=2)+"\n").encode()
     if action == "--record":
         DATA.write_bytes(blob)
         DOC.write_bytes(artifact)
         return
-    assert DATA.read_bytes() == blob and DOC.read_bytes() == artifact
+    if not (DATA.read_bytes() == blob and DOC.read_bytes() == artifact):
+        raise AssertionError()
     pins = {str(DATA): sha(blob), str(DOC): sha(artifact)}
     current = load()
     for i, r in enumerate(doc["records"]):
@@ -136,10 +153,12 @@ def main():
                  relocations=dict(path=str(DOC), pointer=["records", i, "relocations"]))
         hits = [v for v in current["windows"] if v["target"] == "node115" and v["start"] < end and a < v["end"]]
         if action == "--register":
-            assert hits in ([], [w]), hits
+            if not (hits in ([], [w])):
+                raise AssertionError(hits)
             upsert_windows([w], shard=f"research/byte-windows/dep-{w['dependency']}-02.json", evidence=pins)
         else:
-            assert hits == [w] and pins.items() <= current["evidence_sha256"].items()
+            if not (hits == [w] and pins.items() <= current["evidence_sha256"].items()):
+                raise AssertionError()
 
 
 if __name__ == "__main__":
