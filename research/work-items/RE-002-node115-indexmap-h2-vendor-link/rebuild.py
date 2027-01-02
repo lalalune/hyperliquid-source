@@ -172,10 +172,10 @@ def compare(args):
     requests, facts = vendor(p, args.registry.read_bytes(), {LANE: (WAVE, CENSUS, ARCHIVE, LOCK)},
                              lambda w: w["crate"] == "indexmap" and w["cgu"].startswith("libh2-"))
     require(len(p.rows) == 5, "five h2 IndexMap methods")
-    lib, = (args.build / LANE / W["I"]["DEPS"]).glob("libh2-*.rlib")
+    lib, = sorted((args.build / LANE / W["I"]["DEPS"]).glob("libh2-*.rlib"))
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["ar", "x", str(lib.resolve())], cwd=tmp, check=True)
-        p.symbols, _ = T["objects"](list(Path(tmp).glob("*.rcgu.o")))
+        p.symbols, _ = T["objects"](list(sorted(Path(tmp).glob("*.rcgu.o"))))
     compiled = materialize(p, requests[LANE], facts)
     slots = external(p, facts)
     mapping = coordinates(args, facts)
