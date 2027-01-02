@@ -97,6 +97,9 @@ def totals(target, rows, windows):
 
 
 def render(rows):
+    for s, e, f, l, c, w in rows:
+        if any(ch in w for ch in '\t\n\r'):
+            raise ValueError('why field contains a TSV separator')
     return '\t'.join(COLUMNS) + '\n' + ''.join(
         f'{s:x}\t{e:x}\t{f}\t{l}\t{c}\t{w}\n' for s, e, f, l, c, w in rows)
 
