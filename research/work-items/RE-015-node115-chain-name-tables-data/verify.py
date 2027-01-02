@@ -20,6 +20,14 @@ sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
+def _strict_object_pairs_269_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 NODE_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 NAMES = ["Local", "Sandbox", "Testnet", "Mainnet"]
 HARNESS = ROOT / "research/work-items/RE-008-node115-chainname-debug-forwarders/harness"
@@ -126,7 +134,7 @@ def main():
     if "--rebuild" in sys.argv:
         harness = build()
     else:
-        harness = json.loads(rec_path.read_text())["harness"]
+        harness = json.loads(rec_path.read_text(), object_pairs_hook=_strict_object_pairs_269_0204)["harness"]
     node = node_side()
     rows = [dict(reader=n["reader"], **compare(n, harness["tables"])) for n in node]
     h = harness["tables"]
@@ -139,7 +147,7 @@ def main():
     if "--rebuild" in sys.argv:
         rec_path.write_text(json.dumps(out, indent=2) + "\n")
     else:
-        old = json.loads(rec_path.read_text())
+        old = json.loads(rec_path.read_text(), object_pairs_hook=_strict_object_pairs_269_0204)
         if old != out:
             sys.exit("records.json differs from the recomputed result")
     print(json.dumps(rows, indent=1))
