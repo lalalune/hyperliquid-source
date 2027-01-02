@@ -63,7 +63,8 @@ def build(out, shared=True):
 
 def extract(elf, sym):
     sec = elf.get_section(sym['st_shndx'])
-    assert sym['st_value'] == 0 and sym['st_size'] == sec.data_size
+    if not (sym['st_value'] == 0 and sym['st_size'] == sec.data_size):
+        raise AssertionError()
     body = sec.data()
     rel = elf.get_section_by_name('.rela'+sec.name)
     refs = []
@@ -71,7 +72,8 @@ def extract(elf, sym):
         dest = elf.get_section(rel['sh_link']).get_symbol(r['r_info_sym'])
         name = dest.name or elf.get_section(dest['st_shndx']).name
         pos = r['r_offset']
-        assert body[pos:pos+4] == bytes(4)
+        if not (body[pos:pos+4] == bytes(4)):
+            raise AssertionError()
         refs.append(dict(offset=pos, type=r['r_info_type'], addend=r['r_addend'], symbol=name))
     return body, refs
 
@@ -90,48 +92,62 @@ def compare(data, target_elf, frames, funcs, va):
     elf, sym = options[0]
     body, refs = extract(elf, sym)
     for e, s in options[1:]:
-        assert extract(e, s) == (body, refs)
+        if not (extract(e, s) == (body, refs)):
+            raise AssertionError()
     if va in (MAP, VEC):
-        assert len(options) == 1 and '9from_iter' in sym.name
+        if not (len(options) == 1 and '9from_iter' in sym.name):
+            raise AssertionError()
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     ins = list(md.disasm(target, va))
-    assert ins[-1].address + ins[-1].size == f['end']
+    if not (ins[-1].address + ins[-1].size == f['end']):
+        raise AssertionError()
     for ref, addr in zip(refs, calls, strict=True):
         kind = 9 if addr in RELATIVE or addr in IMPORTS else 4
         name = (RELATIVE[addr][0] if addr in RELATIVE else IMPORTS[addr] if addr in IMPORTS
                 else CASES[addr][0] if addr in CASES else EXTRA[addr])
-        assert name in ref['symbol'], (va, ref, name)
-        assert (ref['type'], ref['addend']) == (kind, -4)
+        if not (name in ref['symbol']):
+            raise AssertionError((va, ref, name))
+        if not ((ref['type'], ref['addend']) == (kind, -4)):
+            raise AssertionError()
         pos = ref['offset']
         i, = [i for i in ins if i.address + i.size == va + pos + 4]
         if va in (MAP, VEC):
-            assert i.mnemonic == 'call' and i.bytes[:-4] == (b'\xe8' if kind == 4 else b'\xff\x15')
+            if not (i.mnemonic == 'call' and i.bytes[:-4] == (b'\xe8' if kind == 4 else b'\xff\x15')):
+                raise AssertionError()
         ref['expected'] = addr
     qualified = lib['qualified']
-    assert qualified(va, body, target, refs), hex(va)
-    assert not qualified(va, body, target[:-1], refs)
+    if not (qualified(va, body, target, refs)):
+        raise AssertionError(hex(va))
+    if not (not qualified(va, body, target[:-1], refs)):
+        raise AssertionError()
     for pos in [0, len(body)//2, len(body)-1] + [r['offset'] for r in refs]:
         bad = bytearray(target)
         bad[pos] ^= 1
-        assert not qualified(va, body, bad, refs)
+        if not (not qualified(va, body, bad, refs)):
+            raise AssertionError()
     rec = dict(start=va, end=f['end'], fde=f, symbol=sym.name, copies=len(options),
                source_body_sha256=digest(body), target_body_sha256=digest(target),
                relocations=refs, comparison=bp.compare(body, target, refs))
     if va in (MAP, VEC):
-        assert len([i for i in ins if i.mnemonic == 'call']) == len(refs)
+        if not (len([i for i in ins if i.mnemonic == 'call']) == len(refs)):
+            raise AssertionError()
         u = lib['object_unwind'](elf, sym)
         obj = bytes.fromhex(u['fde_hex'])
         raw = lib['frame_record'](data, f['fde'])
-        assert obj[12:17] == raw[12:17]
+        if not (obj[12:17] == raw[12:17]):
+            raise AssertionError()
         if va == MAP:
-            assert obj[21:] == raw[21:]
+            if not (obj[21:] == raw[21:]):
+                raise AssertionError()
         else:
-            assert obj[21:]+bytes(4) == raw[21:]
+            if not (obj[21:]+bytes(4) == raw[21:]):
+                raise AssertionError()
         lsda = bytes.fromhex(u['lsda_hex'])
         offset, = target_elf.address_offsets(f['lsda'], len(lsda))
         native = data[offset:offset+len(lsda)]
         diff = [i for i, (a, b) in enumerate(zip(lsda, native)) if a != b]
-        assert not diff, diff
+        if not (not diff):
+            raise AssertionError(diff)
         rec['unwind'] = dict(**u, target_fde_hex=raw.hex(), target_lsda_hex=native.hex(),
                              lsda_difference_offsets=diff)
     return rec, body
@@ -139,27 +155,34 @@ def compare(data, target_elf, frames, funcs, va):
 
 def measure():
     data = Path('artifacts/node/115/hl-node').read_bytes()
-    assert digest(data) == SHA
+    if not (digest(data) == SHA):
+        raise AssertionError()
     target = ELFFile(io.BytesIO(data))
     text = target.get_section_by_name('.text')
-    assert text['sh_addr'] - text['sh_offset'] == 4096
+    if not (text['sh_addr'] - text['sh_offset'] == 4096):
+        raise AssertionError()
     frames = {f['start']: f for f in lib['eh_frame_records'](data)[1]}
     with (P.parent/'RE-001-node115-fde-residual-ledger-s3/residual.tsv').open() as stream:
         rows = csv.reader(stream, delimiter='\t')
         next(rows)
         unowned = {int(s, 16): int(e, 16) for s, e, _, _, _, a in rows if not a}
-    assert unowned[VEC] == frames[VEC]['end'] == 0x2eed37b
-    assert unowned[MAP] == frames[MAP]['end'] == 0x2eed886
+    if not (unowned[VEC] == frames[VEC]['end'] == 0x2eed37b):
+        raise AssertionError()
+    if not (unowned[MAP] == frames[MAP]['end'] == 0x2eed886):
+        raise AssertionError()
     dynamic = target.get_section_by_name('.rela.dyn')
     slots = {r['r_offset']: r for r in dynamic.iter_relocations()}
     relative = {k: r['r_addend'] for k, r in slots.items() if r['r_info_type'] == 8}
     lib['check_unwind_slots'](target, data, relative)
     for slot, (_, dest) in RELATIVE.items():
-        assert relative[slot] == dest
+        if not (relative[slot] == dest):
+            raise AssertionError()
     for slot, name in IMPORTS.items():
         r = slots[slot]
-        assert (r['r_info_type'], r['r_addend']) == (6, 0)
-        assert target.get_section(dynamic['sh_link']).get_symbol(r['r_info_sym']).name == name
+        if not ((r['r_info_type'], r['r_addend']) == (6, 0)):
+            raise AssertionError()
+        if not (target.get_section(dynamic['sh_link']).get_symbol(r['r_info_sym']).name == name):
+            raise AssertionError()
     incoming = []
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     for caller, site, dest in [(0x2a53be0, 0x2a53d5e, MAP), (0x2a53be0, 0x2a53ec3, MAP),
@@ -168,7 +191,8 @@ def measure():
                                (0x2f19330, 0x2f19472, 0x455ada0)]:
         code = data[caller-4096:frames[caller]['end']-4096]
         i, = [i for i in md.disasm(code, caller) if i.address == site]
-        assert (i.mnemonic, i.op_str) == ('call', hex(dest))
+        if not ((i.mnemonic, i.op_str) == ('call', hex(dest))):
+            raise AssertionError()
         incoming.append(dict(site=hex(site), caller=frames[caller], call_hex=i.bytes.hex(), dest=hex(dest)))
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         def run(name):
@@ -178,24 +202,31 @@ def measure():
             for va, fragment in [(0x2f19330, '8call_mut'), (0x2f08310, 'BTreeMap')]:
                 sym, = [s for _, s in funcs if fragment in s.name and
                         (va == 0x2f19330 or 'FromIterator' in s.name)]
-                assert sym['st_size'] != frames[va]['end']-va
+                if not (sym['st_size'] != frames[va]['end']-va):
+                    raise AssertionError()
                 gaps.append(dict(target=frames[va], symbol=sym.name, object_length=sym['st_size']))
             return results, gaps
         results, gaps = run('first')
-        assert (results, gaps) == run('repeat')
+        if not ((results, gaps) == run('repeat')):
+            raise AssertionError()
         e, s = next((e, s) for e, s in build(Path(tmp)/'single', False)
                     if 'rows..Hybrid' in s.name and '9from_iter' in s.name)
         neg, rel = extract(e, s)
-        assert len(neg) == 309 and rel[5]['type'] == 4 and 'driftsort_main' in rel[5]['symbol']
+        if not (len(neg) == 309 and rel[5]['type'] == 4 and 'driftsort_main' in rel[5]['symbol']):
+            raise AssertionError()
     vec, body = results.pop(VEC)
     outer, more = results.pop(MAP)
-    assert outer['relocations'][0]['symbol'] == vec['symbol']
-    assert outer['relocations'][2]['symbol'] == gaps[1]['symbol']
+    if not (outer['relocations'][0]['symbol'] == vec['symbol']):
+        raise AssertionError()
+    if not (outer['relocations'][2]['symbol'] == gaps[1]['symbol']):
+        raise AssertionError()
     for ref in outer['relocations'] + vec['relocations']:
         addr = ref['expected']
         if addr in results:
-            assert ref['symbol'].removeprefix('.text.') == results[addr][0]['symbol'], (ref['symbol'], results[addr][0]['symbol'])
-    assert vec['relocations'][0]['symbol'] == vec['relocations'][2]['symbol'] == gaps[0]['symbol']
+            if not (ref['symbol'].removeprefix('.text.') == results[addr][0]['symbol']):
+                raise AssertionError((ref['symbol'], results[addr][0]['symbol']))
+    if not (vec['relocations'][0]['symbol'] == vec['relocations'][2]['symbol'] == gaps[0]['symbol']):
+        raise AssertionError()
     vec.update(source_offset=0, label='alloc Vec SpecFromIter, star-state rows', dependency='rust-alloc')
     outer.update(source_offset=len(body), label='foundation L1Map FromIterator, star-state rows')
     return dict(target_sha256=SHA, sources={str(p): digest(p.read_bytes()) for p in
@@ -206,7 +237,8 @@ def measure():
 
 
 if __name__ == '__main__':
-    assert __debug__ and sys.argv[1:] in ([], ['--register'])
+    if not (__debug__ and sys.argv[1:] in ([], ['--register'])):
+        raise AssertionError()
     doc, blob = measure()
     files = {P/'comparison.json': (json.dumps(doc, indent=2)+'\n').encode(), P/'bodies.bin': blob}
     if sys.argv[1:]:
@@ -227,7 +259,8 @@ if __name__ == '__main__':
                 w['dependency'] = r['dependency']
             for other in existing:
                 if other['target'] == 'node115' and start < other['end'] and end > other['start']:
-                    assert other['id'] == w['id'], other['id']
+                    if not (other['id'] == w['id']):
+                        raise AssertionError(other['id'])
             shard = 'dep-rust-alloc-02' if start == VEC else 'fp-foundation'
             groups[shard] = w
         for path, data in files.items():
@@ -237,5 +270,6 @@ if __name__ == '__main__':
                                   evidence={str(p): digest(b) for p, b in files.items()})
     else:
         for path, data in files.items():
-            assert path.read_bytes() == data
+            if not (path.read_bytes() == data):
+                raise AssertionError()
     print(doc['totals'])
