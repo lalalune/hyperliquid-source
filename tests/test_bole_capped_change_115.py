@@ -33,12 +33,12 @@ def node_bytes(start, end):
 class CappedChange(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.census = json.loads((PACKET / 'census.json').read_text())
+        cls.census = json.loads((PACKET / 'census.json').read_text(encoding='utf-8'))
         cls.row, = cls.census['records']
         cls.body = (PACKET / 'bodies.bin').read_bytes()
 
     def test_packet_is_complete(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split('  ', 1)
             self.assertEqual(sha((PACKET / name).read_bytes()), digest, name)
         for name, digest in self.census['inputs'].items():
