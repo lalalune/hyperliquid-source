@@ -113,7 +113,7 @@ def compare_one(root, va):
             seen[addr] = (r['r_info_type'], r['r_addend'],
                           elf.get_section(dyn['sh_link']).get_symbol(r['r_info_sym']).name)
     assert seen == slots
-    objs = [ELFFile(io.BytesIO(p.read_bytes())) for p in folder.glob('replies.*.rcgu.o')]
+    objs = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(folder.glob('replies.*.rcgu.o'))]
     helpers = {}
     for ref, (kind, name, dest) in zip(refs, edges, strict=True):
         assert (ref['type'], ref['addend']) == (kind, -4)
