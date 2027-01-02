@@ -7,6 +7,13 @@ import json
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 with redirect_stdout(io.StringIO()) as log:
     import links as target
@@ -37,7 +44,7 @@ for start, visitor, fmt in [(0x2024570, 0x2888ab0, 0x2e31fb0),
     assert result['equal_non_relocation_bytes'] == 1588
     print('raw 1614/1836; equal outside masks 1588/1588; mask offsets (4 bytes each)',
           [m['offset'] for m in masks])
-    assert all(m['width'] == 4 for m in masks)
+    assert _strict_all(m['width'] == 4 for m in masks)
     hits = []
     pos = -1
     while (pos := buf.find(b'\xe8', pos+1, len(buf)-4)) != -1:
