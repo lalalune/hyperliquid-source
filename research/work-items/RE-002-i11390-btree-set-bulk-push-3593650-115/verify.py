@@ -256,6 +256,8 @@ def same_relocations(built, kept):
     Symbol names hold hashes of the checkout path, so the text is equal only in the directory of --write.
     """
     there, back = {}, {}
+    if len({x[0] for x in built}) != len(built) or len({y[0] for y in kept}) != len(kept):
+        return False
     return len(built) == len(kept) and all(
         (x[0], x[1], x[3]) == (y[0], y[1], y[3]) and (x[4] is None) == (y[4] is None)
         and (x[4] is None or (x[4][0] == y[4][0] and [tuple(p) for p in x[4][1]] == [tuple(p) for p in y[4][1]]))
