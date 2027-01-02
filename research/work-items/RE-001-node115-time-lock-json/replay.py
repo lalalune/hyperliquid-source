@@ -53,7 +53,7 @@ def run(out):
 
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     defs = {}
-    for path in (out / "json").glob("replies.*.rcgu.o"):
+    for path in sorted((out / "json").glob("replies.*.rcgu.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if sym["st_size"] and sym.name:
