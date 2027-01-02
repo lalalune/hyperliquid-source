@@ -12,14 +12,17 @@ from replay import body, image, references, rela
 def verify(a,z,expected,edges):
     ins = body(a,z)
     raw = b"".join(i.bytes for i in ins)
-    assert sha256(raw).hexdigest() == expected
+    if not (sha256(raw).hexdigest() == expected):
+        raise AssertionError()
     ops = {i.address:i for i in ins}
     for site, dest in edges.items():
         i = ops[site]
-        assert i.mnemonic in ("call","je","jne") and i.operands[0].imm == dest
+        if not (i.mnemonic in ("call","je","jne") and i.operands[0].imm == dest):
+            raise AssertionError()
         corrupt = bytearray(raw)
         corrupt[site-a+i.size-1] ^= 1
-        assert sha256(corrupt).hexdigest() != expected
+        if not (sha256(corrupt).hexdigest() != expected):
+            raise AssertionError()
     print(len(edges),"edges verified, displacement mutations rejected")
     return ops
 
@@ -33,15 +36,22 @@ if __name__ == "__main__":
     caller = verify(0x151b190,0x151b385,"f8f5c612e201f1b7c41f010b7015b211559c0bdb8b1afbf197ee30dc490d2696",
                     {0x151b253:a})
     refs = dict(references(caller.values()))
-    assert refs[0x151b245]==0x465b03 and refs[0x151b24c]==0x63fc198
-    assert image[0x465b03:0x465b0e]==b"BugAlertAck"
-    assert image[0x4680ab:0x4680b8]==b"code_location"
-    assert image[0x4680b8:0x4680da]==b"struct BugAlertAck with 2 elements"
+    if not (refs[0x151b245]==0x465b03 and refs[0x151b24c]==0x63fc198):
+        raise AssertionError()
+    if not (image[0x465b03:0x465b0e]==b"BugAlertAck"):
+        raise AssertionError()
+    if not (image[0x4680ab:0x4680b8]==b"code_location"):
+        raise AssertionError()
+    if not (image[0x4680b8:0x4680da]==b"struct BugAlertAck with 2 elements"):
+        raise AssertionError()
     for slot,addr,key,first,last in [
         (0x63fc198,0x465b0e,b"code_location",0x15969d3,0x15969e4),
         (0x63fc1a8,0x456640,b"last_seen_before",0x1596a64,0x1596a75)]:
         row, = re.findall(rf"^{slot:016x} .*?R_X86_64_RELATIVE +{addr:x}$",rela,re.M)
-        assert int.from_bytes(image[slot-8192+8:slot-8192+16],"little")==len(key)
-        assert image[addr:addr+len(key)]==key
-        assert ops[first].bytes[-8:]==key[:8] and ops[last].bytes[-8:]==key[-8:]
+        if not (int.from_bytes(image[slot-8192+8:slot-8192+16],"little")==len(key)):
+            raise AssertionError()
+        if not (image[addr:addr+len(key)]==key):
+            raise AssertionError()
+        if not (ops[first].bytes[-8:]==key[:8] and ops[last].bytes[-8:]==key[-8:]):
+            raise AssertionError()
         print(row,key)
