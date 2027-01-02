@@ -229,7 +229,9 @@ class Image:
         return spans[0]['offset']+va-spans[0]['address']
     def read(self,va,length):
         off=self.offset(va,length)
-        return self.data[off:off+length]
+        got=self.data[off:off+length]
+        if len(got)!=length: raise ValueError('short image read')
+        return got
     def relocations(self):
         rows={}
         for s in self.sections:
