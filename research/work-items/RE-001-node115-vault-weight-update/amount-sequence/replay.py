@@ -13,12 +13,17 @@ base = runpy.run_path(str(here.parent/"returning-total/replay.py"))
 rows = base["window"](0x44a9430, 0x44a97af, 0x44a9430, 0x44a97af)
 for slot, dest in [(v.SLOT_INIT, 0x5c87d50), (v.SLOT_OVERFLOW, 0x4524e40),
                    (v.SLOT_BASE, 0x3beb980), (v.SLOT_MAP3, 0x369a210)]:
-    assert base["rel"][slot][:2] == (8, dest)
+    if not (base["rel"][slot][:2] == (8, dest)):
+        raise AssertionError()
     print(hex(slot), hex(dest))
-assert rows[0x44a946c] == ("jne", "0x44a96d9")
-assert rows[0x44a94d7] == ("jne", "0x44a971f")
-assert rows[0x44a96a3] == ("jb", "0x44a978d")
-assert rows[0x44a96c4] == ("jo", "0x44a9765")
+if not (rows[0x44a946c] == ("jne", "0x44a96d9")):
+    raise AssertionError()
+if not (rows[0x44a94d7] == ("jne", "0x44a971f")):
+    raise AssertionError()
+if not (rows[0x44a96a3] == ("jb", "0x44a978d")):
+    raise AssertionError()
+if not (rows[0x44a96c4] == ("jo", "0x44a9765")):
+    raise AssertionError()
 
 
 class Trace(v.Harness):
@@ -57,7 +62,8 @@ for bits in range(32):
                            other & top, 3 if bits & 2 else 0, ring if bits & 4 else v.Store("none"),
                            fallback, 3 if bits & 8 else 0, third, 0, tag, extra)
                 outcome, log = h.run(c)
-                assert outcome[0] == "ret"
+                if not (outcome[0] == "ret"):
+                    raise AssertionError()
                 trace = "".join("M" if e[0] == "map3" else "E" if e[0] == "extra"
                                 else codes[e[:2]] for e in log)
                 inputs.append(f"{bits} {cell} {other} {held} {default} {tag} {extra}\n")
@@ -68,13 +74,15 @@ for bits in range(32):
 print("trace counts", sorted(seen.items()))
 for event in ("IC", "BJM", "US"):
     n = sum(count for trace, count in seen.items() if event in trace)
-    assert n
+    if not (n):
+        raise AssertionError()
     print(event, n)
 # A miss-only initializer and reversing simultaneous reports must be detectable.
 for name, corrupt in [("skip default on cell hit", lambda s: s.replace("IC", "C")),
                       ("reverse diagnostics", lambda s: s.replace("US", "SU"))]:
     diff = sum(corrupt(s) != s for s in expected)
-    assert diff > 0
+    if not (diff > 0):
+        raise AssertionError()
     print(name, diff)
 
 
@@ -87,7 +95,8 @@ def builds(src, inputs, expected):
             subprocess.run(flags + ["--crate-type=rlib", "--crate-name=weights", src, "-o", lib], check=True)
             subprocess.run(flags + [here/"probe.rs", "--extern", "weights="+lib, "-o", exe], check=True)
             out = subprocess.check_output([exe], input="".join(inputs), text=True)
-            assert out.splitlines() == expected
+            if not (out.splitlines() == expected):
+                raise AssertionError()
             print(level, "matches", len(expected), hashlib.sha256(out.encode()).hexdigest())
 
 
