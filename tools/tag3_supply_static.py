@@ -1038,7 +1038,7 @@ def generate():
     spans = set(ALL_BODIES.values())
     (OUT / 'frames.txt').write_text(
         '\n'.join(frame_lines(spans)) + '\n')
-    names = sorted(p.name for p in OUT.iterdir()
+    names = sorted(p.name for p in sorted(OUT.iterdir())
                    if p.name != 'MANIFEST.sha256')
     lines = []
     for name in names:
