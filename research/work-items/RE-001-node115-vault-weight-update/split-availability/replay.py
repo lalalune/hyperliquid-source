@@ -19,14 +19,16 @@ def compare(folder, inputs, expected):
             if diff:
                 i = diff[0]
                 print(inputs[i],expected[i],out.splitlines()[i])
-            assert not diff
+            if not (not diff):
+                raise AssertionError()
 
 
 if __name__=='__main__':
     source = Source()
     mutants = {}
     for va,old in [(0x446be48,0x88),(0x446be66,0x85),(0x446bf22,0x42)]:
-        assert image.blob[image.offset(va)]==old
+        if not (image.blob[image.offset(va)]==old):
+            raise AssertionError()
         mutants[hex(va)] = Source({va:old^1})
     inputs,expected,changed,counts = [],[],Counter(),Counter()
     hi,lo = b.INT_MAX,b.INT_MIN
@@ -61,5 +63,6 @@ if __name__=='__main__':
             print(i,inputs[-1].strip(),out)
         counts[group]+=1
     print(counts,changed)
-    assert all(changed.values())
+    if not (all(changed.values())):
+        raise AssertionError()
     compare(here,inputs,expected)
