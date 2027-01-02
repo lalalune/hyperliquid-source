@@ -21,7 +21,7 @@ def resolve(release, metadata):
         crate = name.removesuffix('_16')
         directory = release / '.fingerprint'
         match, = [f for alias in {crate, crate.replace('_', '-')}
-                  for f in directory.glob(alias + '-*/lib-*')
+                  for f in sorted(directory.glob(alias + '-*/lib-*'))
                   if not f.name.endswith('.json') and f.read_text() == expected]
         stem = 'lib' + crate + '-' + match.parent.name.split('-')[-1] + '.rlib'
         links[name] = release / 'deps' / stem
@@ -63,7 +63,7 @@ def main():
     directory = release / '.fingerprint'
     links = {}
     for kind in ('lib', 'bin'):
-        path, = directory.glob(MATRIX + kind + '-*/' + kind + '-' + MATRIX + kind + '.json')
+        path, = sorted(directory.glob(MATRIX + kind + '-*/' + kind + '-' + MATRIX + kind + '.json'))
         links.update(resolve(release, json.loads(path.read_bytes())))
     matrix = base/'RE-005-node115-wave20-rmp-serde-a-census/harness/bin_vec/src'
     bulk = pinned(matrix/'bulk.rs','53bbbc039da6d14d39a032f86a895d2081fa87fb07e7db6a678af85ad1d201b7')
