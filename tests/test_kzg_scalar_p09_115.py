@@ -18,14 +18,14 @@ spec.loader.exec_module(rebuild)
 class KzgScalar(unittest.TestCase):
     def setUp(self):
         self.code = (PACKET / "bodies.bin").read_bytes()
-        self.report = json.loads((PACKET / "comparison.json").read_text())
+        self.report = json.loads((PACKET / "comparison.json").read_text(encoding='utf-8'))
 
     def test_record(self):
         image = rebuild.Image((ROOT / "artifacts/node/115/hl-node").read_bytes())
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             rebuild.replay(image, self.code, self.report)
-        self.assertIn(out.getvalue(), (PACKET / "offline.log").read_text())
+        self.assertIn(out.getvalue(), (PACKET / "offline.log").read_text(encoding='utf-8'))
         broken = json.loads(json.dumps(self.report))
         operand = next(o for r in broken["records"] for o in r["operands"] if o["role"] == "callee")
         operand["address"] = hex(int(operand["address"], 16) + 16)
