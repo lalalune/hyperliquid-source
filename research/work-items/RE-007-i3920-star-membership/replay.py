@@ -170,9 +170,9 @@ def image(build):
         pc, size = int(pc, 16), int(size, 16)
         path, section = spec[:-1].split(":(")
         if va == ALLOC:
-            archive, = (build / "release/deps").glob("libtikv_jemalloc_sys-*.rlib")
+            archive, = sorted((build / "release/deps").glob("libtikv_jemalloc_sys-*.rlib"))
             require(path.endswith(archive.name+"(jemalloc.pic.o)"), "native archive")
-            path, = build.glob("release/build/tikv-jemalloc-sys-*/out/build/src/jemalloc.pic.o")
+            path, = sorted(build.glob("release/build/tikv-jemalloc-sys-*/out/build/src/jemalloc.pic.o"))
             require(subprocess.check_output(["ar", "p", archive, path.name]) == path.read_bytes(), "member")
         obj = elf(Path(path))
         sec = obj.get_section_by_name(section)
