@@ -72,7 +72,7 @@ class PayerSchedule115(unittest.TestCase):
     def test_packet_files_regenerate_byte_for_byte(self):
         with tempfile.TemporaryDirectory() as tmp:
             tool.generate(tmp)
-            produced = sorted(p.name for p in pathlib.Path(tmp).iterdir())
+            produced = sorted(p.name for p in sorted(pathlib.Path(tmp).iterdir()))
             for name in produced:
                 self.assertEqual(hashlib.sha256((pathlib.Path(tmp) / name).read_bytes()).hexdigest(),
                                  hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), name)
