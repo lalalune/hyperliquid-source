@@ -50,7 +50,7 @@ def load(args):
     fmt.errors(e)
     db.checked(HERE/"probe/Cargo.lock", LOCK)
     d = args.target_dir/"x86_64-unknown-linux-gnu/release/deps"
-    path, = d.glob("floatmethods-*.core-*.rcgu.o.rcgu.o")
+    path, = sorted(d.glob("floatmethods-*.core-*.rcgu.o.rcgu.o"))
     e.objects[F] = db.Object(path.read_bytes())
     e.report = dict(target_sha256=db.prior.TARGET, registry_sha256=ray.LEDGER, base_registry_sha256=base.REGISTRY,
                     libcore_sha256=fmt.prior.LIBCORE, lock_sha256=LOCK, previous_images=PRIOR,
