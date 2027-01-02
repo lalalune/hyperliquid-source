@@ -22,7 +22,7 @@ class TestFoundationClosure115(unittest.TestCase):
             self.assertTrue(target.is_file(), f"missing {rel}")
             actual = hashlib.sha256(target.read_bytes()).hexdigest()
             self.assertEqual(actual, expected_sha, f"digest mismatch for {rel}")
-        rec = json.loads((PACKET / "records.json").read_text())
+        rec = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(rec["component"], "foundation")
         self.assertEqual(rec["summary"]["source_file_count"], 33)
         self.assertEqual(rec["summary"]["location_count"], 247)
