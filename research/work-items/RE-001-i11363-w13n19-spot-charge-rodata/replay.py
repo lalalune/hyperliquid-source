@@ -88,7 +88,8 @@ def main():
                 equal(d,wanted)
                 for delta in [-1,1]:controls+=reject(lambda:equal(d+delta,wanted))
                 refs.append(record)
-        assert refs
+        if not (refs):
+            raise AssertionError()
         st=be.get_section_by_name('.symtab');fn=next(x for x in st.iter_symbols() if x.name=='retain_charge')
         built.append({'kind':path.suffix or 'linked','section':s.name,'section_size':s['sh_size'],'section_flags':s['sh_flags'],'entry_size':s['sh_entsize'],'offset':o,'address':addr,'extent_end':addr+35,'payload':s.data()[o:o+35].hex(),'relocations':refs,'function_size':fn['st_size'],'suffix_occurrences':{str(n):[s['sh_addr']+i for i in hits(s.data(),TEXT[-n:])] for n in [4,7,12]}})
     result={'target_sha256':DIGEST,'source_sha256':focused['source_sha256'],'target_extent':[VA,VA+35],'file_offset':ro['sh_offset']+off,'target_occurrences':occurrences,'target_payload':TEXT.hex(),'target_code':code.hex(),'disassembly':[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins],'within_relocations':within,'incoming_relocations':incoming,'builds':built,'controls_rejected':controls,'masks':[],'target_suffix_occurrences':{str(n):[ro['sh_addr']+i for i in hits(rb,TEXT[-n:])] for n in [4,7,12]},'tools':{'rustc':run(['rustc','+1.95.0','--version']).strip(),'ld':run(['ld','--version']).splitlines()[0],'python':sys.version.split()[0],'pyelftools':elftools.__version__,'capstone':capstone.__version__}}
