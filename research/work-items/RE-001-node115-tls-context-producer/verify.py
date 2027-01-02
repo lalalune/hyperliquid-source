@@ -11,6 +11,7 @@ DATA = json.loads((Path(__file__).parent / "records.json").read_text())
 
 def elf_text_bytes(data, va, size):
     # The authenticated #115 .text PT_LOAD is file-backed at VA 0x1000.
+    assert int(va, 16) >= 0x1000, 'VA below .text base'
     return data[int(va, 16) - 0x1000:int(va, 16) - 0x1000 + size]
 
 def main():
