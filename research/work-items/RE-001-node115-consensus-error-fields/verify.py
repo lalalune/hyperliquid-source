@@ -69,6 +69,7 @@ def ref_name(elf, sym):
 def data(elf, sym):
     raw = elf.get_section(sym['st_shndx']).data()
     i = sym['st_value']
+    assert 0 <= i <= len(raw) and sym['st_size'] >= 0 and i + sym['st_size'] <= len(raw), 'symbol extent outside section'
     return raw[i:i+(sym['st_size'] or len(raw))]
 
 
