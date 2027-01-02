@@ -4,6 +4,13 @@ import bisect, hashlib, json, re, struct, sys
 from pathlib import Path
 import capstone
 from elftools.elf.elffile import ELFFile
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 P = Path(__file__).resolve().parent
 ROOT = P.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -31,7 +38,7 @@ def collect():
             n = struct.unpack('<Q', raw(va+8,8))[0]
             if not 1 <= n <= 256: return None
             b = raw(rel[va], n)
-            if not all(32 <= c < 127 for c in b): return None
+            if not _strict_all(32 <= c < 127 for c in b): return None
             return {'pair':hex(va), 'text_va':hex(rel[va]), 'length':n,'text':b.decode(), 'raw_pair':raw(va,16).hex()}
         except (StopIteration,struct.error): return None
     _, records, _ = fde_extents(data)
