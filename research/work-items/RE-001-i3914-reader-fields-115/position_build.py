@@ -23,7 +23,7 @@ def build(folder, name):
         if versions.count(key) != 1:
             raise ValueError(key)
         versions = versions.replace(key, key.replace(old, new))
-        for file in path.rglob('Cargo.toml'):
+        for file in sorted(path.rglob('Cargo.toml')):
             text = file.read_text().replace(str(VENDOR/f'{crate}-{old}'),
                                             str(B['JSON'].parent/f'{crate}-{new}'))
             file.write_text(text.replace(f'"={old}"', f'"={new}"'))
@@ -39,7 +39,7 @@ def build(folder, name):
                     'build', '--release', '--offline', '--locked', '--target', triple,
                     '--manifest-path', str(path/'Cargo.toml'), *H['BUILDS'][name][1]],
                    check=True, env=env)
-    print(name, len(list(objects.iterdir())), 'objects', flush=True)
+    print(name, len(list(sorted(objects.iterdir()))), 'objects', flush=True)
 
 
 if __name__ == '__main__':
