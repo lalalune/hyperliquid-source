@@ -21,7 +21,7 @@ def resolve(release, metadata):
         crate = name.removesuffix('_16')
         directory = release / '.fingerprint'
         match, = [f for alias in {crate, crate.replace('_', '-')}
-                  for f in directory.glob(alias + '-*/lib-*')
+                  for f in sorted(directory.glob(alias + '-*/lib-*'))
                   if not f.name.endswith('.json') and f.read_text() == expected]
         stem = 'lib' + crate + '-' + match.parent.name.split('-')[-1] + '.rlib'
         links[name] = release / 'deps' / stem
@@ -65,7 +65,7 @@ def main():
     directory = release / '.fingerprint'
     links = {}
     for kind in ('lib', 'bin'):
-        path, = directory.glob(MATRIX + kind + '-*/' + kind + '-' + MATRIX + kind + '.json')
+        path, = sorted(directory.glob(MATRIX + kind + '-*/' + kind + '-' + MATRIX + kind + '.json'))
         links.update(resolve(release, json.loads(path.read_bytes())))
     matrix = base/'RE-005-node115-wave20-rmp-serde-a-census/harness/bin_vec/src'
     unknown = pinned(matrix/'unk.rs','ce36baf51b4858c3ed03eb418a0f9f20f213cd29426bcfc71fd10cdc8c03cfda')
@@ -77,7 +77,7 @@ def main():
     pinned(HERE/'rmp14.lock','8c5d4ec01bf287028f8ebe6e6868552379d6cd6ca44f4b5596f58bd76e8b90f2')
     for variant in ('actual', 'control', 'rmp15'):
         dep = (args.set15_release if variant=='rmp15' else args.set_release).resolve()
-        path, = (dep / '.fingerprint').glob('sets-*/lib-sets.json')
+        path, = sorted((dep / '.fingerprint').glob('sets-*/lib-sets.json'))
         deps = resolve(dep, json.loads(path.read_bytes()))
         require(set(deps)=={'serde','rmp_serde','primitive_types'}, 'set bindings')
         rmp = dep/'.fingerprint'/deps['rmp_serde'].stem[3:].replace('rmp_serde','rmp-serde')/'lib-rmp_serde.json'
