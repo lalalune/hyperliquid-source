@@ -10,7 +10,8 @@ from verify import TARGET, MASK, ELFFile, show, dest
 
 def load():
     parent = arena["load"]()
-    assert dest(parent[0x6361277]) == 0x63c0430
+    if not (dest(parent[0x6361277]) == 0x63c0430):
+        raise AssertionError()
     with TARGET.open("rb") as f:
         elf = ELFFile(f)
         code = {}
@@ -39,9 +40,11 @@ def trace(code, enabled, status, last, count, busy, update):
             0x63b7900: ("Work", 42),
             0x63f0b70: ("Unlock", hpa+0x80),
         }[target]
-        assert r["rdi"] == arg
+        if not (r["rdi"] == arg):
+            raise AssertionError()
         if label == "Work":
-            assert (r["rsi"], r["rdx"]) == (hpa, 1)
+            if not ((r["rsi"], r["rdx"]) == (hpa, 1)):
+                raise AssertionError()
         log.append(f"{label}({state()})")
         if label == "SlowLock" and update:
             m[fields[0]], m[fields[1]], m[fields[2]] = 11, 42, 17
