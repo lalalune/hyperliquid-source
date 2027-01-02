@@ -93,7 +93,7 @@ def prepare(directory, control, corrections):
 
 def build(directory, control=None):
     """Compiled functions of both VARIANTS, each resolved against its own objects."""
-    require(not directory.exists() or not any(directory.iterdir()), f"{directory} must be new or empty")
+    require(not directory.exists() or not any(sorted(directory.iterdir())), f"{directory} must be new or empty")
     return [f for name, corrections in VARIANTS.items() for f in build_one(directory / name, control, corrections)]
 
 
