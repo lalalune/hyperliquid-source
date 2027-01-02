@@ -144,21 +144,22 @@ def main() -> None:
     data = BIN.read_bytes()
     refs = scan_lea_refs(data, list(EXPECTED_LEA) + [VT_CONFIG_BASE])
     for addr, want in EXPECTED_LEA.items():
-        assert sorted(refs[addr]) == sorted(want), (
-            f"lea refs for {addr:#x}: got {[hex(x) for x in sorted(refs[addr])]}")
+        if not (sorted(refs[addr]) == sorted(want)):
+            raise AssertionError(f"lea refs for {addr:#x}: got {[hex(x) for x in sorted(refs[addr])]}")
     for site in EXPECTED_LEA_CONFIG_SUBSET:
-        assert site in refs[VT_CONFIG_BASE], (
-            f"Configurable vtable lea site {site:#x} missing")
+        if not (site in refs[VT_CONFIG_BASE]):
+            raise AssertionError(f"Configurable vtable lea site {site:#x} missing")
 
     e8_holder = scan_e8_callers(data, HOLDER)
-    assert sorted(e8_holder) == sorted(EXPECTED_E8_HOLDER), (
-        f"E8 callers of holder: got {[hex(x) for x in sorted(e8_holder)]}")
+    if not (sorted(e8_holder) == sorted(EXPECTED_E8_HOLDER)):
+        raise AssertionError(f"E8 callers of holder: got {[hex(x) for x in sorted(e8_holder)]}")
     for target in (FACTORY_TEST, FACTORY_CTR, 0x5FF30B0):
-        assert scan_e8_callers(data, target) == [], (
-            f"unexpected E8 caller of {target:#x}")
+        if not (scan_e8_callers(data, target) == []):
+            raise AssertionError(f"unexpected E8 caller of {target:#x}")
     e8_release = scan_e8_callers(data, 0x5D350C0)
     for site in EXPECTED_E8_RELEASE_IN_PACKET:
-        assert site in e8_release, f"release call site {site:#x} missing"
+        if not (site in e8_release):
+            raise AssertionError(f"release call site {site:#x} missing")
 
     _, frames = eh_frame_records(data)
     fdes = sorted((f["start"], f["end"]) for f in frames)
@@ -167,7 +168,8 @@ def main() -> None:
     def enclosing(addr: int) -> tuple[int, int]:
         i = bisect.bisect_right(starts, addr) - 1
         s, e = fdes[i]
-        assert s <= addr < e, f"no FDE encloses {addr:#x}"
+        if not (s <= addr < e):
+            raise AssertionError(f"no FDE encloses {addr:#x}")
         return s, e
 
     frame_rows = [
@@ -187,7 +189,8 @@ def main() -> None:
     ]
     for _, s, e in frame_rows[1:]:
         es, ee = enclosing(int(s, 16))
-        assert (es, ee) == (int(s, 16), int(e, 16)), f"FDE mismatch for {s}"
+        if not ((es, ee) == (int(s, 16), int(e, 16))):
+            raise AssertionError(f"FDE mismatch for {s}")
     (HERE / "frames.txt").write_text(
         "\n".join("\t".join(r) for r in frame_rows) + "\n")
 
@@ -196,28 +199,30 @@ def main() -> None:
     for vtable, slots in VTABLE_SLOTS.items():
         for slot, want in slots:
             got = relocs.get(vtable + slot * 8)
-            assert got is not None and got[0] == 8 and got[2] == want, (
-                f"vtable {vtable:#x} slot {slot}: got {got}, want {want:#x}")
+            if not (got is not None and got[0] == 8 and got[2] == want):
+                raise AssertionError(f"vtable {vtable:#x} slot {slot}: got {got}, want {want:#x}")
     for vtable, (typeinfo, name) in TYPEINFOS.items():
         ti = relocs.get(vtable - 0x8)
-        assert ti is not None and ti[2] == typeinfo, (
-            f"vtable {vtable:#x} typeinfo: {ti}")
+        if not (ti is not None and ti[2] == typeinfo):
+            raise AssertionError(f"vtable {vtable:#x} typeinfo: {ti}")
         got_name = relocs.get(typeinfo + 0x8)
-        assert got_name is not None and cstr(data, got_name[2]) == name, (
-            f"typeinfo name for {vtable:#x}: {got_name}")
+        if not (got_name is not None and cstr(data, got_name[2]) == name):
+            raise AssertionError(f"typeinfo name for {vtable:#x}: {got_name}")
     # ROT13 vtable typeinfo (pinned by #4389; re-checked here).
     ti = relocs.get(VT_ROT13 - 0x8)
-    assert ti is not None and ti[2] == 0x64CF770, f"ROT13 typeinfo: {ti}"
+    if not (ti is not None and ti[2] == 0x64CF770):
+        raise AssertionError(f"ROT13 typeinfo: {ti}")
     name = relocs.get(0x64CF770 + 0x8)
-    assert name is not None and cstr(data, name[2]) == (
-        b"*N7rocksdb12_GLOBAL__N_116ROT13BlockCipherE"), f"ROT13 name: {name}"
+    if not (name is not None and cstr(data, name[2]) == (
+        b"*N7rocksdb12_GLOBAL__N_116ROT13BlockCipherE")):
+        raise AssertionError(f"ROT13 name: {name}")
     # GOT slot for the CTR deleting destructor.
     got = relocs.get(GOT_DTOR[0])
-    assert got is not None and got[0] == 8 and got[2] == GOT_DTOR[1], (
-        f"GOT dtor slot: got {got}")
+    if not (got is not None and got[0] == 8 and got[2] == GOT_DTOR[1]):
+        raise AssertionError(f"GOT dtor slot: got {got}")
     got = relocs.get(GOT_SINGLE_THREADED)
-    assert got is not None and got[0] == 6 and got[2] == 0, (
-        f"GOT __libc_single_threaded: got {got}")
+    if not (got is not None and got[0] == 6 and got[2] == 0):
+        raise AssertionError(f"GOT __libc_single_threaded: got {got}")
 
     # callers.tsv: every lea site with its enclosing function.
     rows = ["site\ttarget\tenclosing_fde\tnote"]
@@ -276,7 +281,8 @@ def main() -> None:
                 "pack_record+0xa8\tflags_record+0xb0\tentries"]
     for addr, (key, lit, insert, atexit) in MAPS.items():
         s, _ = enclosing(insert)
-        assert s == 0x5FF7C90, f"insert {insert:#x} not in the initializer"
+        if not (s == 0x5FF7C90):
+            raise AssertionError(f"insert {insert:#x} not in the initializer")
         map_rows.append(
             f"{addr:#x}\t{key}\t{lit:#x}\t{insert:#x}\t{atexit:#x}\t"
             f"{PACK:#x}\t{FLAGS:#x}\t1")
