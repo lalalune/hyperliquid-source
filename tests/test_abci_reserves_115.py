@@ -22,7 +22,7 @@ def sha(data):
 class BolePoolReserves(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.doc = json.loads((PACKET / "census.json").read_text())
+        cls.doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         cls.image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         if sha(cls.image) != cls.doc["target_sha256"]:
             raise ValueError("node digest")
