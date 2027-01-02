@@ -20,7 +20,8 @@ NODE = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 STRICT = 'research/work-items/RE-001-node115-exact-copy-registration/strict.json'
 PINS = json.loads((HERE / 'focused.json').read_bytes())
 node = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-assert sha256(node).hexdigest() == NODE == PINS['target_sha256']
+if not (sha256(node).hexdigest() == NODE == PINS['target_sha256']):
+    raise AssertionError()
 text, = [s for s in sections(node) if s['name'] == '.text']
 frames = {f['start']: f for f in fde_extents(node)[1] if f['section'] == '.text'}
 db = load_registry(ROOT)
@@ -30,43 +31,60 @@ def check(rows, windows, binary):
     for expected in PINS['records']:
         a = expected['start']
         matches = [(i, r) for i, r in enumerate(rows) if r['start'] == a]
-        assert len(matches) == 1, 'unique record'
+        if not (len(matches) == 1):
+            raise AssertionError('unique record')
         i, r = matches[0]
-        assert r == expected, 'focused record identity'
+        if not (r == expected):
+            raise AssertionError('focused record identity')
         owners = [w for w in windows if w['target'] == 'node115'
                   and w['start'] < r['end'] and a < w['end']]
-        assert len(owners) == 1, 'unique non-overlapping owner'
+        if not (len(owners) == 1):
+            raise AssertionError('unique non-overlapping owner')
         w, = owners
-        assert (w['start'], w['end'], w['component'], w['dependency']) == (a, r['end'], 'foundation', 'rust-core')
-        assert w['id'] == f'node115-xcopy-{a:x}' and w['evidence'] == STRICT
-        assert w['relocations'] == dict(path=STRICT, pointer=['records', i, 'relocations'])
-        assert w['source'] == r['source']
-        assert w['target_body_sha256'] == r['target_body_sha256']
+        if not ((w['start'], w['end'], w['component'], w['dependency']) == (a, r['end'], 'foundation', 'rust-core')):
+            raise AssertionError()
+        if not (w['id'] == f'node115-xcopy-{a:x}' and w['evidence'] == STRICT):
+            raise AssertionError()
+        if not (w['relocations'] == dict(path=STRICT, pointer=['records', i, 'relocations'])):
+            raise AssertionError()
+        if not (w['source'] == r['source']):
+            raise AssertionError()
+        if not (w['target_body_sha256'] == r['target_body_sha256']):
+            raise AssertionError()
         fde = {0x5bd0470:0x13c7f30, 0x4529a30:0xeccddc}[a]
-        assert (frames[a]['end'], frames[a]['fde']) == (r['end'], fde)
+        if not ((frames[a]['end'], frames[a]['fde']) == (r['end'], fde)):
+            raise AssertionError()
         pos = a - text['address'] + text['offset']
         body = bytearray(binary[pos:pos+r['bytes']])
-        assert sha256(body).hexdigest() == r['target_body_sha256']
+        if not (sha256(body).hexdigest() == r['target_body_sha256']):
+            raise AssertionError()
         source = r['source']
         raw = (ROOT / source['path']).read_bytes()[source['offset']:source['offset']+source['length']]
-        assert sha256(raw).hexdigest() == source['body_sha256']
+        if not (sha256(raw).hexdigest() == source['body_sha256']):
+            raise AssertionError()
         donor = r['twin_start']
-        assert donor == {0x5bd0470:0x143a860, 0x4529a30:0x2a8d4f0}[a]
-        assert frames[donor]['end'] - donor == len(raw)
+        if not (donor == {0x5bd0470:0x143a860, 0x4529a30:0x2a8d4f0}[a]):
+            raise AssertionError()
+        if not (frames[donor]['end'] - donor == len(raw)):
+            raise AssertionError()
         dp = donor - text['address'] + text['offset']
         donor_body = bytearray(binary[dp:dp+len(raw)])
         used = set()
         for field, refs in zip(r['relocations'], r['referents'], strict=True):
             off = field['offset']
-            assert field['width'] == 4 and 0 <= off <= len(raw)-4
-            assert not used.intersection(range(off,off+4))
+            if not (field['width'] == 4 and 0 <= off <= len(raw)-4):
+                raise AssertionError()
+            if not (not used.intersection(range(off,off+4))):
+                raise AssertionError()
             used.update(range(off,off+4))
             kind = 'c' if field['kind'] == 4 else 'd'
             old = donor + off - field['addend'] + struct.unpack_from('<i',donor_body,off)[0]
             dest = a + off - field['addend'] + struct.unpack_from('<i',body,off)[0]
-            assert refs == [off,kind,old,dest]
+            if not (refs == [off,kind,old,dest]):
+                raise AssertionError()
             body[off:off+4] = donor_body[off:off+4] = bytes(4)
-        assert bytes(body) == bytes(donor_body) == raw
+        if not (bytes(body) == bytes(donor_body) == raw):
+            raise AssertionError()
         print(f'PASS {a:#x}: {len(raw)} bytes, {len(used)} relocation bytes, donor {donor:#x}')
 
 check(records, db['windows'], node)
