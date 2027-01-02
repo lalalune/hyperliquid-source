@@ -13,6 +13,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _rmtree_strict(path):
+    """rmtree that tolerates a missing path but surfaces real deletion errors."""
+    try:
+        shutil.rmtree(path)
+    except FileNotFoundError:
+        pass
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import rebuild  # noqa: E402
@@ -33,7 +42,7 @@ def main():
     node = rebuild.ops.rows.insert.Target().body(START)
     source = (HERE/'src/bin'/PROBE).read_text().replace('"../../../', '"%s/' % HERE.parent)
     work = base/'probe'
-    shutil.rmtree(work, ignore_errors=True)
+    _rmtree_strict(work)
     (work/'src/bin').mkdir(parents=True)
     for name in ('Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml'):
         shutil.copy(HERE/name, work/name)
