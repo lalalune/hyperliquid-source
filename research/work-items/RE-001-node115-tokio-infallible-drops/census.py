@@ -52,8 +52,8 @@ LABELS = {JOB: "core drop_in_place 232-byte async job with oneshot Receiver and 
 
 
 def build(deps, allocator, control=False):
-    jem, = allocator.glob("libtikv_jemallocator-*.rlib")
-    tokio, = deps.glob("libtokio-*.rlib")
+    jem, = sorted(allocator.glob("libtikv_jemallocator-*.rlib"))
+    tokio, = sorted(deps.glob("libtokio-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as out:
         flags = ["--cfg","control"] if control else []
         args = ["-L", f"dependency={deps}", "-L", f"dependency={allocator}",
@@ -62,7 +62,7 @@ def build(deps, allocator, control=False):
                        "-Cembed-bitcode=yes", "carrier.rs", "--out-dir", out], cwd=HERE, check=True)
         subprocess.run(BUILD.split()+flags+args+["--extern", f"carrier={out}/libcarrier.rlib",
                        "probe.rs", "--out-dir", out], cwd=HERE, check=True)
-        return {p.name: p.read_bytes() for p in Path(out).glob("probe.*.rcgu.o")
+        return {p.name: p.read_bytes() for p in sorted(Path(out).glob("probe.*.rcgu.o"))
                 if p.name.startswith(("probe.probe.", "probe.carrier."))}
 
 
