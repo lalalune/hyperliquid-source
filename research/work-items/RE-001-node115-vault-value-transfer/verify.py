@@ -41,6 +41,7 @@ def check_facts(image, relocations, packet, decoder):
         address = int(fact["address"], 16)
         kind = fact["kind"]
         if kind == "literal":
+            require('\x00' not in fact["ascii"], fact["label"])
             require(image.get(address, len(fact["ascii"])) == fact["ascii"].encode("ascii"), fact["label"])
             continue
         if kind == "relocation":
