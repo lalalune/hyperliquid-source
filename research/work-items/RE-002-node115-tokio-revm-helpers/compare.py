@@ -61,7 +61,7 @@ def compiler(root,version,tag,inputs):
     folder = root/version/tag
     info = inputs["builds"][version]["cases"][tag]
     slots,meta,_ = probe.probe(folder,info)
-    sections = vt.objects(folder.glob("*.o"),classify)
+    sections = vt.objects(sorted(folder.glob("*.o")),classify)
     parts,methods,callers = {},{},{}
     for method,code in sections:
         key = method["family"]
