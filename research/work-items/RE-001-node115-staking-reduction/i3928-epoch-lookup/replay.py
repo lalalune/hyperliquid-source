@@ -23,11 +23,13 @@ from struct import pack_into, unpack_from
 epoch = Path('src/node115-validator-epoch-ring/src/lib.rs')
 print(epoch, sha256(epoch.read_bytes()).hexdigest())
 for entry, end in [(0x36c7b30, 0x36c7f6d), (0x4551810, 0x455192b)]:
-    assert image.exact_fde(entry) == (entry, end)
+    if not (image.exact_fde(entry) == (entry, end)):
+        raise AssertionError()
     print('FDE', hex(entry), hex(end))
     raw = image.blob[image.offset(entry):image.offset(end)]
     rows = list(decoder.disasm(raw, entry))
-    assert sum(i.size for i in rows) == len(raw)
+    if not (sum(i.size for i in rows) == len(raw)):
+        raise AssertionError()
     for i in rows:
         print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str or '-')
 
@@ -49,13 +51,16 @@ class Lookup(x.Machine):
         pc, records, offset = 0x36c7b30, [], None
         for _ in range(20000):
             if pc == 0:
-                assert self.regs[x.RAX] == out and self.regs[x.RSP] == sp+8
+                if not (self.regs[x.RAX] == out and self.regs[x.RSP] == sp+8):
+                    raise AssertionError()
                 data = self.memory.bytes_at(out, 40)
                 status = unpack_from('<H', data)[0]
                 if status == 155:
-                    assert offset is None and not records
+                    if not (offset is None and not records):
+                        raise AssertionError()
                     return f'{status} {unpack_from("<Q", data, 8)[0]}'
-                assert offset is not None
+                if not (offset is not None):
+                    raise AssertionError()
                 return ' '.join([str(status), str(unpack_from('<Q', data, 32)[0]), str(offset), *records])
             if pc == 0x36c7c2a:
                 offset = self.regs[x.RAX] - x.HEAP_BASE
@@ -144,7 +149,8 @@ oracle = Lookup()
 expected = [oracle.run(*c) for c in cases]
 excluded = [(i, s) for i, s in enumerate(expected) if s.startswith('outside')]
 print('outside ring, stopped before descriptor read', len(excluded), excluded[:3])
-assert (259, 'outside 352') in excluded
+if not ((259, 'outside 352') in excluded):
+    raise AssertionError()
 expected = ['bounds' if s.startswith('outside') else s for s in expected]
 with TemporaryDirectory() as tmp:
     args = []
@@ -164,11 +170,13 @@ print('ring', ring_count, 'tree', len(cases)-ring_count, 'miss', expected.count(
       'records', sum(max(0, len(s.split())-3) for s in expected),
       'stream sha256', sha256('\n'.join(expected).encode()).hexdigest())
 print('mismatches', len(wrong), '/', len(cases), wrong[:1])
-assert not wrong
+if not (not wrong):
+    raise AssertionError()
 for va, old, new, indices in [(0x36c7ba2, 0x97, 0x93, range(ring_count, len(cases))),
                               (0x45518f6, 0x47, 0x43, range(ring_count)),
                               (0x36c7f1e, 0xa2, 0xa3, range(ring_count))]:
-    assert image.blob[image.offset(va)] == old
+    if not (image.blob[image.offset(va)] == old):
+        raise AssertionError()
     mutant = Lookup({va: new})
     for i in indices:
         if expected[i] == 'bounds':
