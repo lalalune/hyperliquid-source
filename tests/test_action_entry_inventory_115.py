@@ -15,8 +15,8 @@ spec.loader.exec_module(inventory)
 class ActionEntryInventory(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.records = json.loads((PACKET / 'records.json').read_text())
-        cls.table = (PACKET / 'entries.tsv').read_text()
+        cls.records = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
+        cls.table = (PACKET / 'entries.tsv').read_text(encoding='utf-8')
         *_, cls.live, cls.live_table = inventory.build()
 
     def test_records_match_the_target(self):
