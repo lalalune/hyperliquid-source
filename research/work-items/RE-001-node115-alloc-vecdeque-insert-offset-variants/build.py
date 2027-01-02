@@ -13,6 +13,15 @@ Static only: the captured node binary is read, never executed.
 """
 import bisect, csv, glob, hashlib, importlib.util, json, shutil, struct, subprocess, sys
 from pathlib import Path
+
+
+def _rmtree_strict(path):
+    """rmtree that tolerates a missing path but surfaces real deletion errors."""
+    try:
+        shutil.rmtree(path)
+    except FileNotFoundError:
+        pass
+
 sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 
@@ -75,7 +84,7 @@ def generate():
 
 def compile_probe(units):
     out = Path("work/vdinsert-offset-build-%d" % units).resolve()
-    shutil.rmtree(out, ignore_errors=True)
+    _rmtree_strict(out)
     out.mkdir(parents=True)
     flags = ["--edition=2024", "-C", "opt-level=3", "-C", "overflow-checks=yes", "-C", "codegen-units=%d" % units,
              "-C", "save-temps", "--out-dir", str(out), "-L", "dependency=" + str(out)]
@@ -87,7 +96,7 @@ def compile_probe(units):
     fns = {}
     for o in sorted(glob.glob(str(out / "driver.probe.probe.*-cgu.*.rcgu.o.rcgu.o"))):
         fns.update(base.obj_functions(o, r"VecDeque.*10insert_mut17h"))
-    shutil.rmtree(out, ignore_errors=True)
+    _rmtree_strict(out)
     return fns
 
 
