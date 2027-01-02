@@ -530,7 +530,12 @@ def direct_callers(image, target):
 
 
 def fmt_rows(rows, words=(0, 1)):
-    return ",".join("%d:%s" % (k, ":".join(str(w[i]) for i in words)) for k, w in rows) or "-"
+    parts = []
+    for k, w in rows:
+        if any(not 0 <= i < len(w) for i in words):
+            raise ValueError("word index out of row")
+        parts.append("%d:%s" % (k, ":".join(str(w[i]) for i in words)))
+    return ",".join(parts) or "-"
 
 
 def tsv(rows):
