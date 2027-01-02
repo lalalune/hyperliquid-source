@@ -20,7 +20,7 @@ UPDATE = 0x160b3a0
 
 
 def sources(driver,rlibs):
-    lib, = rlibs.glob("libblake3-*.rlib")
+    lib, = sorted(rlibs.glob("libblake3-*.rlib"))
     original = []
     for member,obj in K["archive_objects"](lib):
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
@@ -30,7 +30,7 @@ def sources(driver,rlibs):
     rejected, = original
     require(rejected["length"]==1792,"original candidate")
     libdir = subprocess.check_output(["rustc","+1.95.0","--print","target-libdir"],text=True).strip()
-    core, = Path(libdir).glob("libcore-*.rlib")
+    core, = sorted(Path(libdir).glob("libcore-*.rlib"))
     require(digest(core.read_bytes())==K["P"]["CORE"],"core archive")
     objects = list(K["archive_objects"](core))
     objects.extend((p.name,ELFFile(BytesIO(p.read_bytes()))) for p in
