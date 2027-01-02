@@ -79,7 +79,7 @@ def main():
     target = Path('artifacts/node/115/hl-node')
     assert digest(target.read_bytes()) == SHA
     subprocess.run(['bash', str(P/'build.sh')], check=True)
-    obj, = (W/'release/deps').glob('idna-*.o')
+    obj, = sorted((W/'release/deps').glob('idna-*.o'))
     with obj.open('rb') as f:
         source, paths = compiled_locations(ELFFile(f))
     with target.open('rb') as f:
