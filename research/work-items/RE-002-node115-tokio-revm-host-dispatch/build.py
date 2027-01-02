@@ -39,7 +39,7 @@ def wave6(deps):
     libs = {}
     prefix = deps.parent/".fingerprint"
     for crate in ("revm_context", "revm_database", "revm_interpreter"):
-        lib, = deps.glob(f"lib{crate}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{crate}-*.rlib"))
         assert f"{crate.replace('_', '-')}-41.0.0/".encode() in lib.with_name(lib.name[3:-5]+".d").read_bytes()
         libs[crate] = lib
     tag = libs["revm_context"].stem.split("-")[-1]
@@ -47,7 +47,7 @@ def wave6(deps):
     assert sorted(json.loads(meta["features"])) == ["serde", "std"]
     for _, alias, _, expected in meta["deps"]:
         crate = "revm_"+alias if alias in ("context_interface", "database_interface", "primitives", "bytecode", "state") else alias
-        fp, = [p for p in prefix.glob(f"*/lib-{crate}")
+        fp, = [p for p in sorted(prefix.glob(f"*/lib-{crate}"))
                if int.from_bytes(bytes.fromhex(p.read_text().strip()), "little") == expected]
         suffix = "so" if alias == "derive_where" else "rlib"
         tag = fp.parent.name.split("-")[-1]
