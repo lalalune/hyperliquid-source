@@ -122,7 +122,7 @@ class VerifyWorkflowSelection(unittest.TestCase):
     def test_helpers_exist_to_be_selected(self):
         helpers = [
             path
-            for path in (ROOT / "tests").glob("*.py")
+            for path in sorted((ROOT / "tests").glob("*.py"))
             if not path.name.startswith("test")
         ]
         self.assertTrue(helpers)
