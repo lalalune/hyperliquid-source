@@ -74,16 +74,22 @@ IMPORTS = {COPY, MOVE, FREE, RESUME, PANIC, 0x64df588, 0x64df498, 0x64df480, 0x6
 
 def check_data(obj, section_symbol, dest, read):
     section = obj.get_section(section_symbol['st_shndx'])
-    assert section_symbol['st_value'] == 0
-    assert section.data() == bytes(8) + read(dest+8, 16)
+    if not (section_symbol['st_value'] == 0):
+        raise AssertionError()
+    if not (section.data() == bytes(8) + read(dest+8, 16)):
+        raise AssertionError()
     entry, = obj.get_section_by_name('.rela'+section.name).iter_relocations()
-    assert (entry['r_offset'], entry['r_addend'], entry['r_info_type']) == (0, 0, 1)
+    if not ((entry['r_offset'], entry['r_addend'], entry['r_info_type']) == (0, 0, 1)):
+        raise AssertionError()
     path = obj.get_section_by_name('.symtab').get_symbol(entry['r_info_sym'])
-    assert path['st_value'] == 0
+    if not (path['st_value'] == 0):
+        raise AssertionError()
     raw = obj.get_section(path['st_shndx']).data()
-    assert raw == read(SLOTS[dest], 96) and raw.endswith(b'/stable/quicksort.rs\0')
+    if not (raw == read(SLOTS[dest], 96) and raw.endswith(b'/stable/quicksort.rs\0')):
+        raise AssertionError()
     values = struct.unpack('<QII', section.data()[8:])
-    assert values == (95, 71, 23)
+    if not (values == (95, 71, 23)):
+        raise AssertionError()
     print('Location', hex(dest), raw[:-1].decode(), values)
 
 
@@ -109,12 +115,14 @@ def build(out, cfg=None):
     result = {}
     for path in sorted(out.glob('driver.rows.*.rcgu.o')):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
-        assert obj['e_type'] == 'ET_REL' and obj['e_machine'] == 'EM_X86_64'
+        if not (obj['e_type'] == 'ET_REL' and obj['e_machine'] == 'EM_X86_64'):
+            raise AssertionError()
         for sym in obj.get_section_by_name('.symtab').iter_symbols():
             if sym['st_info']['type'] != 'STT_FUNC' or not sym['st_size']:
                 continue
             sec = obj.get_section(sym['st_shndx'])
-            assert sym['st_value'] == 0 and sec.data_size == sym['st_size']
+            if not (sym['st_value'] == 0 and sec.data_size == sym['st_size']):
+                raise AssertionError()
             result.setdefault(sym.name, []).append((obj, sym, sec))
     return result
 
@@ -125,9 +133,11 @@ def trace(objects, frames, read, decoder, text):
     bindings = {ROOT: root_body}
     rows = {}
     for start, site in CALLERS:
-        assert start <= site <= frames[start]['end'] - 5
+        if not (start <= site <= frames[start]['end'] - 5):
+            raise AssertionError()
         ins = {i.address: i for i in decoder.disasm(read(start, site+5-start), start)}[site]
-        assert ins.bytes[0] == 0xe8 and rel(ins.bytes, 1, site)+4 == ROOT
+        if not (ins.bytes[0] == 0xe8 and rel(ins.bytes, 1, site)+4 == ROOT):
+            raise AssertionError()
         print('caller', hex(start), hex(site), ins.bytes.hex(), '->', hex(ROOT))
 
     def visit(addr):
@@ -138,7 +148,8 @@ def trace(objects, frames, read, decoder, text):
         code = sec.data()
         frame = frames[addr]
         end = frame['end']
-        assert text['sh_addr'] <= addr < end <= text['sh_addr'] + text.data_size
+        if not (text['sh_addr'] <= addr < end <= text['sh_addr'] + text.data_size):
+            raise AssertionError()
         target = read(addr, end-addr)
         raw = sum(a == b for a, b in zip(code, target)) if len(code) == len(target) else None
         row = dict(start=addr, end=end, frame=frame, symbol=name, source_length=len(code),
@@ -149,21 +160,26 @@ def trace(objects, frames, read, decoder, text):
             row['status'] = 'unreviewed'
             return
         length, _, dests = MATCHES[addr]
-        assert len(code) == length == len(target)
+        if not (len(code) == length == len(target)):
+            raise AssertionError()
         expected = [(2 if d in DATA else 9 if d in SLOTS or d in (COPY, MOVE) else 4, ROLES[d], d) for d in dests]
         fields, symbols = prior.extract(obj, sec, expected, read)
         insns = list(decoder.disasm(target, addr))
-        assert sum(i.size for i in insns) == length
+        if not (sum(i.size for i in insns) == length):
+            raise AssertionError()
         by_end = {i.address+i.size-addr: i for i in insns}
         children = []
         for f, n, d in zip(fields, symbols, dests, strict=True):
             ins = by_end[f['offset']+4]
             if f['kind'] == 4:
-                assert ins.bytes[:-4] in (b'\xe8', b'\xe9')
+                if not (ins.bytes[:-4] in (b'\xe8', b'\xe9')):
+                    raise AssertionError()
             elif f['kind'] == 2:
-                assert ins.mnemonic == 'lea' and 'rip' in ins.op_str
+                if not (ins.mnemonic == 'lea' and 'rip' in ins.op_str):
+                    raise AssertionError()
             else:
-                assert ins.bytes[:-4] in (b'\x48\x8b\x05', b'\xff\x15', b'\xff\x25', b'\x4c\x8b\x25', b'\x4c\x8b\x3d', b'\x4c\x8b\x2d')
+                if not (ins.bytes[:-4] in (b'\x48\x8b\x05', b'\xff\x15', b'\xff\x25', b'\x4c\x8b\x25', b'\x4c\x8b\x3d', b'\x4c\x8b\x2d')):
+                    raise AssertionError()
             print(' ', hex(ins.address), ins.bytes.hex(), ROLES[d], '->', hex(d))
             if d in IMPORTS:
                 continue
@@ -187,15 +203,20 @@ def trace(objects, frames, read, decoder, text):
             if not body[2].name.endswith('.' + body[1].name):
                 body, = [v for v in objects[body[2].name[6:]] if v[0] is body[0]
                          and v[1]['st_shndx'] == body[1]['st_shndx']]
-            assert bindings.setdefault(va, body) == body
+            if not (bindings.setdefault(va, body) == body):
+                raise AssertionError()
             children.append(va)
-        assert prior.equal(addr, target, code, fields, dests)
-        assert not prior.equal(addr, target[1:], code, fields, dests)
-        assert not prior.equal(addr, target+b'\0', code, fields, dests)
+        if not (prior.equal(addr, target, code, fields, dests)):
+            raise AssertionError()
+        if not (not prior.equal(addr, target[1:], code, fields, dests)):
+            raise AssertionError()
+        if not (not prior.equal(addr, target+b'\0', code, fields, dests)):
+            raise AssertionError()
         for i in range(length):
             bad = bytearray(target)
             bad[i] ^= 1
-            assert not prior.equal(addr, bad, code, fields, dests)
+            if not (not prior.equal(addr, bad, code, fields, dests)):
+                raise AssertionError()
         row.update(status='relocation-qualified', destinations=dests, symbols=symbols,
                    relocations=fields, unwind=unwind(obj, sym, frame, read))
         print('  outside fields equal', length-4*len(fields), 'rejected short, long and', length, 'bit flips')
@@ -203,9 +224,11 @@ def trace(objects, frames, read, decoder, text):
             visit(va)
 
     visit(ROOT)
-    assert set(rows) == MATCHES.keys() | GAPS
+    if not (set(rows) == MATCHES.keys() | GAPS):
+        raise AssertionError()
     for key in ('source_body_sha256', 'destinations'):
-        assert len({tuple(rows[a][key]) for a in (0x5b16830, 0x57dbeb0)}) == 1
+        if not (len({tuple(rows[a][key]) for a in (0x5b16830, 0x57dbeb0)}) == 1):
+            raise AssertionError()
     main = rows.pop(ROOT)
     main.update(source_offset=0, callers=CALLERS, method='unit key, nested pair of maps, 40-byte row',
                 helpers=list(rows.values()))
@@ -218,7 +241,8 @@ def main():
     sys.path.insert(0, 'tools')
     from fde_extents import eh_frame_records
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
           'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
     run(['rustc', '+1.95.0', '-Vv'])
@@ -234,17 +258,23 @@ def main():
            for r in elf.get_section_by_name(sec).iter_relocations()}
     for slot, addr in SLOTS.items():
         r = dyn[slot]
-        assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
+        if not (r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr):
+            raise AssertionError()
         print('RELATIVE', hex(slot), hex(addr))
     for slot, name in [(0x64df508, 'memcpy'), (0x64df568, 'memmove')]:
         r = dyn[slot]
-        assert r['r_info_type'] == 6 and r['r_addend'] == 0
-        assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name
+        if not (r['r_info_type'] == 6 and r['r_addend'] == 0):
+            raise AssertionError()
+        if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name):
+            raise AssertionError()
     stub = read(RESUME, 6)
-    assert stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178
+    if not (stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178):
+        raise AssertionError()
     r = dyn[0x64ee178]
-    assert r['r_info_type'] == 7 and r['r_addend'] == 0
-    assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
+    if not (r['r_info_type'] == 7 and r['r_addend'] == 0):
+        raise AssertionError()
+    if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'):
+        raise AssertionError()
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
     with tempfile.TemporaryDirectory(dir='work') as tmp:
@@ -253,8 +283,10 @@ def main():
         wrong = build(Path(tmp) / 'distinct', 'distinct')
         code, = [v[0][2].data() for k, v in wrong.items() if '16from_unique_rows' in k]
         print('distinct key control', len(code), sha(code))
-        assert len(code) == 446 and len(first[0]) == 264
-    assert first == second
+        if not (len(code) == 446 and len(first[0]) == 264):
+            raise AssertionError()
+    if not (first == second):
+        raise AssertionError()
     blob, row = first
     rows = [row]
     print('two builds agree, constructor', row['raw_equal'], '/', len(blob), 'raw')
@@ -262,7 +294,8 @@ def main():
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
-        assert data == (HERE / name).read_bytes()
+        if not (data == (HERE / name).read_bytes()):
+            raise AssertionError()
         print(name, sha(data))
 
 
