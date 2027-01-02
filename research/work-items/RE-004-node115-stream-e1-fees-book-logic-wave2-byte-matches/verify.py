@@ -262,6 +262,8 @@ def _collect_json_intervals(obj: object, out: list[tuple[int, int]]) -> None:
                     if sv is not None and lv is not None and sv >= TEXT_VA and 0 < lv < 0x1000000:
                         s, e = sv, sv + lv
                         break
+        if s is not None and e is not None and e <= s:
+            raise ValueError('reversed interval')
         if s is not None and e is not None and s >= TEXT_VA and e > s and (e - s) < 0x1000000:
             out.append((s, e))
         for v in obj.values():
