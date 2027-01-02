@@ -26,7 +26,7 @@ assert slots[0x64ec148] == 0x64fff28
 
 
 def function(folder, needle):
-    pair, = [(obj, s) for obj in folder.glob('probe.parking_lot_core-*.o')
+    pair, = [(obj, s) for obj in sorted(folder.glob('probe.parking_lot_core-*.o'))
              for s in elf.parts(obj) if s.startswith('.text.') and needle in s]
     return pair
 
