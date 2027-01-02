@@ -20,6 +20,7 @@ SPEC = {
 
 
 def find(directory, name):
+    assert name.startswith(".text."), name
     found = []
     for obj in sorted(directory.glob("*.o")):
         with obj.open("rb") as stream:
