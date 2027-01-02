@@ -10,6 +10,15 @@ import capstone
 from elftools.elf.elffile import ELFFile
 from elftools.dwarf.callframe import FDE
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 
 def require(condition, message):
     if not condition:
@@ -23,7 +32,7 @@ def check_facts(rows, expected):
 
 
 def verify(target):
-    packet = json.loads(Path(__file__).with_name('records.json').read_text())
+    packet = json.loads(Path(__file__).with_name('records.json').read_text(), object_pairs_hook=_strict_object_pairs_270_0238)
     data = target.read_bytes()
     def check_target(candidate):
         require(len(candidate) == packet['target_size'], 'wrong target size')
