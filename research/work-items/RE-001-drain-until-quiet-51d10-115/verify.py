@@ -176,7 +176,10 @@ def frame_ranges():
         capture_output=True, text=True, check=True).stdout
     ranges = []
     for match in re.finditer(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", text):
-        ranges.append((int(match.group(1), 16), int(match.group(2), 16)))
+        pair = (int(match.group(1), 16), int(match.group(2), 16))
+        if pair in ranges:
+            fail("duplicate FDE range: %s" % match.group(0))
+        ranges.append(pair)
     return ranges
 
 
