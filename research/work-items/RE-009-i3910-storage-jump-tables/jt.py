@@ -171,7 +171,7 @@ def check_recorded():
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("objdir", type=Path, nargs="?")
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
