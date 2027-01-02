@@ -9,6 +9,13 @@ import sys
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = Path('research/work-items')
 sys.path.insert(0, str(ROOT / 'RE-001-node115-connection-captures'))
@@ -146,7 +153,7 @@ def initial(root,img,ends):
     assert read(img,INIT,ends[INIT]-INIT)==b==bytes.fromhex('31c0c3')
     control = raw(*load('opposite'))
     assert control['source']!=row['source']
-    assert all(b[:i]+bytes([v^1])+b[i+1:]!=read(img,INIT,3) for i,v in enumerate(b))
+    assert _strict_all(b[:i]+bytes([v^1])+b[i+1:]!=read(img,INIT,3) for i,v in enumerate(b))
     hits = [p for p,e in ends.items() if e-p==3 and read(img,p,3)==b]
     assert INIT in hits and len(hits)==189
     frame, = [r for r in eh_frame_records(img.data)[1] if r['start']==INIT]
@@ -400,7 +407,7 @@ def run(root,previous):
     ends = dict(load_fdes(img.data))
     windows,controls = compare(root,img,ends)
     windows[hex(INIT)],controls['initial'] = initial(root,img,ends)
-    assert all(r['unwind']['same_fixed'] for r in windows.values())
+    assert _strict_all(r['unwind']['same_fixed'] for r in windows.values())
     inv.BASE = BASE
     reg,_ = inv.registry(img,ends)
     routes = graph(img,ends,reg)
