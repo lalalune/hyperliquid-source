@@ -15,12 +15,14 @@ PACKET = Path(__file__).parent
 RECORDS = json.loads((PACKET / "records.json").read_text())
 
 def rows():
-    out = {}
+    out = {}; prev = -1
     pattern = re.compile(r"^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s*)+)$")
     for line in (PACKET / "excerpts.objdump.txt").read_text().splitlines():
         match = pattern.match(line)
         if match:
-            out[int(match.group(1), 16)] = bytes.fromhex(match.group(2))
+            addr = int(match.group(1), 16)
+            assert addr > prev, 'row order'
+            prev = addr; out[addr] = bytes.fromhex(match.group(2))
     return out
 
 def main():
