@@ -49,6 +49,7 @@ with target.open("rb") as f:
 
 def decode(raw, bounds):
     start, end = bounds
+    assert len(raw) == end - start, 'decode extent'
     ins = {i.address: i for i in md.disasm(raw, start)}
     last = ins[max(ins)]
     assert last.address + last.size == end
