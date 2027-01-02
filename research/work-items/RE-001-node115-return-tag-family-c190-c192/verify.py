@@ -21,6 +21,7 @@ def objdump_bytes():
     pattern = re.compile(r"^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s*)+)$")
     for line in OBJ.read_text().splitlines():
         match = pattern.match(line)
+        assert match or not re.match(r'^\s*[0-9a-fA-F]+:', line), 'unparsed objdump row'
         if match:
             rows[int(match.group(1), 16)] = bytes.fromhex(match.group(2))
     return rows
