@@ -184,7 +184,7 @@ def extract(node, path):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--elf", type=Path)
     parser.add_argument("--record", action="store_true")
     args = parser.parse_args()
