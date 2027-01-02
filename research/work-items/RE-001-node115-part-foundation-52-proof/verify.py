@@ -50,7 +50,9 @@ def body(fde, start, size):
 def rip(i):
     op = i.operands[-1]
     assert op.type == cs.CS_OP_MEM and op.mem.base == cs.x86.X86_REG_RIP
-    return i.address + i.size + op.mem.disp
+    target = i.address + i.size + op.mem.disp
+    assert target >= 0, 'RIP target'
+    return target
 
 
 def show(i):
