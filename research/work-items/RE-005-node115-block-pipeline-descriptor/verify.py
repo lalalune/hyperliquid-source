@@ -8,6 +8,7 @@ from fde_extents import eh_frame_records
 b=Path('artifacts/node/115/hl-node').read_bytes();assert hashlib.sha256(b).hexdigest()=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 s,h=unwind_index(b);_,f=eh_frame_records(b,s);idx={(x['start'],x['fde']) for x in h}
 def read(name,a,n):
+ if isinstance(n,bool) or n<=0: raise ValueError('read length must be positive: %r'%(n,))
  t=next(x for x in s if x['name']==name);assert t['address']<=a and a+n<=t['address']+t['size'];p=t['offset']+a-t['address'];return b[p:p+n]
 bodies={0x5a81ed0:(0x5a820c3,'29d5e00e750f07cc884ce108fb3ad224770ac9fbc0b415800e386a8060dd5f39'),0x15d6ef0:(0x15d6fc4,'e2216cdf32fe765abbb91798b77e4c2a7395777b567114eca2190a3aae06b373')}
 starts=set()
