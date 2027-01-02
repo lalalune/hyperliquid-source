@@ -65,7 +65,7 @@ def compare(t, frames, paths):
     objects = []
     groups = [load(p, 8) for p in paths[:2]]
     for group, root in zip(groups, paths[:2]):
-        unit, = root.glob('map_rows_bin.alt_state_decode-*.alt_state_decode.*-cgu.12.rcgu.o.rcgu.o')
+        unit, = sorted(root.glob('map_rows_bin.alt_state_decode-*.alt_state_decode.*-cgu.12.rcgu.o.rcgu.o'))
         group.append(unit)
     for p, q in zip(*groups, strict=True):
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
