@@ -10,6 +10,13 @@ import sys
 import capstone
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 BASE = Path('research/work-items')
 PACKET = 'research/work-items/RE-001-node115-l1-annotation-iter'
@@ -259,7 +266,7 @@ def main(left,right):
         raw = bytes.fromhex(r['body'])
         diff = [i for i,(u,w) in enumerate(zip(raw,alt,strict=True)) if u!=w]
         assert diff=={15:[74,464],400:[105,414],9:[519],2:[529],10:[56]}[limit]
-        assert all(raw[i]==alt[i]+1 for i in diff)
+        assert _strict_all(raw[i]==alt[i]+1 for i in diff)
         print('limit',limit,hex(site),branch,'probe changes',diff)
         edges.append(dict(limit=limit,site=site,imm=imm,branch=branch,
                           alternative=v.digest(alt),changes=[[i,raw[i],alt[i]] for i in diff]))
