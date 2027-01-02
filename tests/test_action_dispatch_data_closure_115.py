@@ -12,7 +12,7 @@ PACKET = ROOT / "research" / "work-items" / "RE-002-node115-action-dispatch-data
 
 class ActionDispatchDataClosureTest(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
@@ -22,7 +22,7 @@ class ActionDispatchDataClosureTest(unittest.TestCase):
         self.assertIn("data.py: OK", out.stdout)
 
     def test_summary(self):
-        s = json.loads((PACKET / "data-summary.json").read_text())
+        s = json.loads((PACKET / "data-summary.json").read_text(encoding='utf-8'))
         self.assertEqual((s["windows"], s["objects"], s["object_bytes"]), (699, 147, 8153))
         self.assertEqual((s["exclusive_bytes"], s["exclusive_equal_bytes"]), (4386, 0))
 
