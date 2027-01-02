@@ -123,7 +123,7 @@ def check_digest():
     actual = hashlib.sha256(BINARY.read_bytes()).hexdigest()
     if actual != DIGEST:
         fail("digest mismatch: %s" % actual)
-    provenance = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
+    provenance = json.loads((ROOT / "provenance" / "artifacts.json").read_text(encoding="utf-8"))
     entries = [f for f in provenance["files"]
                if f["path"] == "artifacts/node/115/hl-node"]
     if not entries or entries[0]["sha256"] != DIGEST:
@@ -131,7 +131,7 @@ def check_digest():
 
 
 def check_manifest():
-    lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+    lines = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
     if not lines:
         fail("empty manifest")
     seen = set()
@@ -169,7 +169,7 @@ def check_excerpts(data):
             ["objdump", "-d", "--start-address=%#x" % start,
              "--stop-address=%#x" % stop, "artifacts/node/115/hl-node"],
             capture_output=True, text=True, check=True, cwd=ROOT).stdout
-        stored = (PACKET / name).read_text()
+        stored = (PACKET / name).read_text(encoding="utf-8")
         # The captured export retains its original display path; only the
         # objdump input filename header is normalized, never instruction text.
         text = text.replace("artifacts/node/115/hl-node:     file format",
@@ -201,7 +201,7 @@ def check_frames():
     needed = "pc=000000000143ddc0..000000000143ddf2"
     if needed not in dump:
         fail("FDE range for the routine not found in a fresh frame dump")
-    stored = (PACKET / "frames.txt").read_text()
+    stored = (PACKET / "frames.txt").read_text(encoding="utf-8")
     if needed not in stored:
         fail("frames.txt does not carry the routine FDE line")
     for line in stored.splitlines():
@@ -236,7 +236,7 @@ def check_relocations():
             continue
         if ROUTINE_START <= off < ROUTINE_STOP:
             fail("unexpected relocation inside the routine body at %#x" % off)
-    stored = (PACKET / "relocations.txt").read_text().strip().splitlines()
+    stored = (PACKET / "relocations.txt").read_text(encoding="utf-8").strip().splitlines()
     if len(stored) != 2:
         fail("relocations.txt must carry exactly the two records")
 
@@ -263,7 +263,7 @@ def check_census(data):
 
 
 def check_records():
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     if records["routine"]["address"] != "0x143ddc0":
         fail("records routine address mismatch")
     if records["routine"]["fde"] != "0x143ddc0..0x143ddf2":
