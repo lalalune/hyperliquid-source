@@ -24,7 +24,7 @@ def build():
         subprocess.run(['rustc', '+1.95.0', '--edition=2021', '-O', '-Clto=thin',
                         '-Ccodegen-units=16', '-Crelocation-model=pie', '-Coverflow-checks=yes',
                         '--emit=obj', '--out-dir', tmp, 'slot.rs'], cwd=HERE, check=True)
-        for path in Path(tmp).glob('*.o'):
+        for path in sorted(Path(tmp).glob('*.o')):
             with path.open('rb') as stream:
                 elf = v.ELFFile(stream)
                 for section in elf.iter_sections():
