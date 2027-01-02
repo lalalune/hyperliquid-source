@@ -120,6 +120,8 @@ for key in ("task", "target", "routines", "object_layout",
 # (the first LOAD segment is identity-mapped, so the virtual
 # address is the file offset).
 def cstr(va):
+    if not 0 <= va < len(data):
+        fail("string address out of range: %r" % va)
     end = data.index(b"\x00", va)
     return data[va:end].decode()
 
