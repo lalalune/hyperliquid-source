@@ -63,7 +63,7 @@ def main():
     out["total"] = total
     print("total", total)
     if "--write" in sys.argv:
-        (Path(__file__).parent / "rule-h-audit.json").write_text(json.dumps(out, indent=1) + "\n")
+        (Path(__file__).parent / "rule-h-audit.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
