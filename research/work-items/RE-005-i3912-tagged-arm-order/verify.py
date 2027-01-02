@@ -60,6 +60,8 @@ CROSS_CHECK = [(0x44C4360, 0x44C441E, ("ScheduleCancelAction", "serialize"))]
 
 def check_caller_literals(node: bytes, sec: dict, spec: dict) -> list[dict]:
     """TaggedSerializer fields (type_ident, variant_ident, tag, variant_name) built by the caller."""
+    if not spec["caller_literals"]:
+        raise ValueError('caller literal check requires at least one entry')
     tshift = sec[".text"]["offset"] - sec[".text"]["address"]
     rshift = sec[".rodata"]["offset"] - sec[".rodata"]["address"]
     out = []
