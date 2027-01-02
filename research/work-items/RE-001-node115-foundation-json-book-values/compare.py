@@ -84,7 +84,7 @@ def compare(t, frames, dirs):
     functions = []
     for unit in ('00', '10', '13'):
         pattern = 'x86_64-unknown-linux-gnu/release/deps/row_reads-*.row_reads.*-cgu.' + unit + '.rcgu.o'
-        (p,), (q,) = (list(d.glob(pattern)) for d in dirs)
+        (p,), (q,) = (list(sorted(d.glob(pattern))) for d in dirs)
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
         print('equal unit', unit, digest(p.read_bytes()))
         obj = census.Obj(p)
