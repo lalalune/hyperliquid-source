@@ -21,7 +21,7 @@ class WorkerPaths(unittest.TestCase):
             doc = json.loads((packet / "records.json").read_bytes())
             if doc["target_sha256"] != SHA256:
                 raise ValueError("wrong worker build")
-            source = bytes.fromhex((packet / "rebuilt.hex").read_text())
+            source = bytes.fromhex((packet / "rebuilt.hex").read_text(encoding='utf-8'))
             for row in doc["records"]:
                 off = row["source_offset"]
                 cls.rows[row["start"]] = row, source[off:off + row["source_size"]]
