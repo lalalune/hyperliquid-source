@@ -20,7 +20,7 @@ class CatchupTransition115(unittest.TestCase):
     def test_recompute_from_elf_and_reject_23_mutations(self):
         subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")],
                        check=True, capture_output=True, text=True)
-        data = json.loads((PACKET / "summary.json").read_text())
+        data = json.loads((PACKET / "summary.json").read_text(encoding='utf-8'))
         self.assertEqual(data["target_sha256"],
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         reached = [(row["start"], row["instructions"], row["reached_instructions"])
