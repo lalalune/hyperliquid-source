@@ -77,7 +77,7 @@ def check(path):
     linked = uw.Image((probe/'node').read_bytes())
     funcs = prior['functions'](probe)
     helpers = {}
-    for file in probe.glob('node.base.*.rcgu.o'):
+    for file in sorted(probe.glob('node.base.*.rcgu.o')):
         obj = uw.Object(file.read_bytes())
         for aliases, sec, pos, size in obj.functions():
             for sym in aliases:
