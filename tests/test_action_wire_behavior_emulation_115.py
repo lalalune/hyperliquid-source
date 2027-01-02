@@ -15,7 +15,7 @@ class ActionWireBehaviorEmulation115Test(unittest.TestCase):
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
-        for line in mf.read_text().splitlines():
+        for line in mf.read_text(encoding='utf-8').splitlines():
             if not line.strip():
                 continue
             digest, rel = line.split(None, 1)
@@ -39,12 +39,12 @@ class ActionWireBehaviorEmulation115Test(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             td_path = Path(td)
             (td_path / "emulate.py").write_text(
-                (PKT / "emulate.py").read_text().replace("HERE.parents[2]", f"Path({str(ROOT)!r})")
-            )
-            bad_lines = (PKT / "vectors.tsv").read_text().splitlines()
+                (PKT / "emulate.py").read_text(encoding='utf-8').replace("HERE.parents[2]", f"Path({str(ROOT)!r})")
+            , encoding='utf-8')
+            bad_lines = (PKT / "vectors.tsv").read_text(encoding='utf-8').splitlines()
             self.assertGreater(len(bad_lines), 700)
             bad_lines[-1] = bad_lines[-1].replace("outer=0xf", "outer=0xe")
-            (td_path / "vectors.tsv").write_text("\n".join(bad_lines) + "\n")
+            (td_path / "vectors.tsv").write_text("\n".join(bad_lines) + "\n", encoding='utf-8')
             bad = subprocess.run(
                 [sys.executable, str(td_path / "emulate.py")],
                 cwd=ROOT,
