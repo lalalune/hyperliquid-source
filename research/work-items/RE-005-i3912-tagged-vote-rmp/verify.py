@@ -42,6 +42,9 @@ def encode(value):
 
 
 def slots(body, s, rel):
+    for r in rel:
+        if not 0 <= r["offset"] <= len(body) - 4:
+            raise ValueError('relocation offset out of body: %r' % (r["offset"],))
     return [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
 
 
