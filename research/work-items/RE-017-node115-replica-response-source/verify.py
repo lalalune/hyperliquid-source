@@ -12,13 +12,22 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import unwind_index
 from fde_extents import eh_frame_records
 
+def _strict_object_pairs_271_0239(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 P = Path(__file__).with_name('records.json')
 
 def require(ok, message):
     if not ok: raise ValueError(message)
 
 def verify(target):
-    p = json.loads(P.read_text()); data = target.read_bytes()
+    p = json.loads(P.read_text(), object_pairs_hook=_strict_object_pairs_271_0239); data = target.read_bytes()
     require(len(data) == p['target_size'] and hashlib.sha256(data).hexdigest() == p['target_sha256'], 'wrong target')
     secs, _ = unwind_index(data); _, fdes = eh_frame_records(data, secs)
     bounds = {(f['start'], f['end']) for f in fdes}
