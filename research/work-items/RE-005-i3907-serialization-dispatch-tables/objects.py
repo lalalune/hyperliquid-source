@@ -111,7 +111,7 @@ def literals(obj, rels, table, folder):
         if external and obj.symbol(ref).startswith("anon."):
             if siblings is None:
                 siblings = []
-                for path in folder.glob("*.o"):
+                for path in sorted(folder.glob("*.o")):
                     data = path.read_bytes()
                     if data[:4] == b"\x7fELF" and b"anon." in data:
                         siblings.append(Object(data))
