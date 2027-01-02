@@ -130,6 +130,7 @@ def body(keys):
 
 
 def ring(keys, head, cap, poison):
+    assert 0 <= head < cap and len(keys) <= cap
     # Generate a valid compact state, split at the end of the allocation.
     buf = bytearray([poison] * (stride * cap))
     for n, key in enumerate(keys):
