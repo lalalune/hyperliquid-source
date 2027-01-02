@@ -47,7 +47,7 @@ def trace(im):
 
 def source(build, left):
     from elftools.elf.elffile import ELFFile
-    path, = Path('work/i17906',build).glob('x*/release/build/tikv*/out/build/src/jemalloc.pic.o')
+    path, = sorted(Path('work/i17906',build).glob('x*/release/build/tikv*/out/build/src/jemalloc.pic.o'))
     with path.open('rb') as f:
         elf = ELFFile(f)
         for va, _ in left:
