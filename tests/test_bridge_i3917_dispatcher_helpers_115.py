@@ -19,7 +19,7 @@ START, END = 0x3c6f090, 0x3c6f16b
 
 class TestBridgeI3917DispatcherHelpers115(unittest.TestCase):
     def setUp(self):
-        self.records = json.loads((PACKET / "records.json").read_text())["function"]
+        self.records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["function"]
         self.body = (PACKET / "bodies.bin").read_bytes()
         image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         text = next(s for s in sections(image) if s["name"] == ".text")
