@@ -128,7 +128,7 @@ def integration(rows):
 
 
 def run():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--export", type=Path, help="save a new copy of the three static reports")
     parser.add_argument("--integration", action="store_true", help="also compare integration sites if installed")
     args = parser.parse_args()
