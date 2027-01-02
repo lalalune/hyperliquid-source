@@ -118,7 +118,7 @@ def main():
     rows = []
     with tempfile.TemporaryDirectory(prefix='w43-', dir=ROOT/'work') as tmp:
         functions = prior['build'](Path(tmp))
-        obj, = Path(tmp).glob('limbin.lim*.rcgu.o')
+        obj, = sorted(Path(tmp).glob('limbin.lim*.rcgu.o'))
         blob = obj.read_bytes()
         elf = ELFFile(io.BytesIO(blob))
         syms = elf.get_section_by_name('.symtab')
