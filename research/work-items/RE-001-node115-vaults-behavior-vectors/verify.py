@@ -72,6 +72,8 @@ def ratio_pairs():
     seen = set()
     for numerator in specials:
         for denominator in specials:
+            if (numerator, denominator) in seen:
+                continue
             seen.add((numerator, denominator))
             yield numerator, denominator
     rng = lcg(0x115)
