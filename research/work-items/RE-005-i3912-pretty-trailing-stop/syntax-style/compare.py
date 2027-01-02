@@ -93,7 +93,7 @@ def build(path):
     syms = {s.name:s["st_value"] for s in im.elf.get_section_by_name(".symtab").iter_symbols()}
     hook, = [v for n,v in syms.items() if n.endswith("24default_alloc_error_hook")]
     name, = [n for n in syms if n.endswith("19get_backtrace_style")]
-    path, = folder.glob("tagged_arm_rmp.std-*.rcgu.o")
+    path, = sorted(folder.glob("tagged_arm_rmp.std-*.rcgu.o"))
     with path.open("rb") as f:
         raw, rows = section(ELFFile(f),".text."+name)
     assert references(decode(raw)) == [k for k,*_ in rows] == [19,97,119,189,200]
