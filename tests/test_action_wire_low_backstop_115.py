@@ -18,7 +18,7 @@ class BackstopTests(unittest.TestCase):
     def setUpClass(cls):
         cls.node = V.V.Image(ROOT / 'artifacts/node/115/hl-node', True)
         cls.archive = (PACKET / 'rebuilt.bin').read_bytes()
-        cls.record = json.loads((PACKET / 'records.json').read_text())
+        cls.record = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
 
     def test_exact_fdes(self):
         V.replay(self.node, self.archive, self.record)
