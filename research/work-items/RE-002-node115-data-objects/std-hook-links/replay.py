@@ -25,8 +25,8 @@ def resolve(image, i):
 
 def build(tmp):
     _, meta = p["prior"]["w"]["compile_object"](tmp, Path(sys.argv[1]))
-    [std] = tmp.glob("glue.std-*.rcgu.o")
-    [core] = tmp.glob("glue.core-*.rcgu.o")
+    [std] = sorted(tmp.glob("glue.std-*.rcgu.o"))
+    [core] = sorted(tmp.glob("glue.core-*.rcgu.o"))
     dumps = {o: run("readelf", "-Wr", o).split("\n\n") for o in (std, core)}
     [block] = [b for b in dumps[std] if "15panic_with_hook'" in b.split("\n")[0]
                and b.startswith("Relocation section '.rela.text.")]
