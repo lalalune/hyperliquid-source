@@ -156,6 +156,7 @@ def check(node, doc, bodies):
         frame = node.fde(r['start'])
         need(frame['end'] == r['end'] and frame['lsda'] == r['frame']['lsda'], r['role'] + ' extent')
         target = node.read(r['start'], r['end'] - r['start'])
+        need(0 <= r['source_offset'] and r['source_offset'] + len(target) <= len(bodies), r['role'] + ' source offset')
         code = bodies[r['source_offset']:][:len(target)]
         need(sha(code) == r['source_body_sha256'] and sha(target) == r['target_body_sha256'], r['role'] + ' digest')
         got = compare(code, target, r['relocations'])
