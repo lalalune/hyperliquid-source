@@ -32,6 +32,7 @@ def addresses(code, pc):
 
 def check_excerpt(node, row, data):
     pc, start = row["start"], row["source_offset"]
+    check(0 <= start and row["end"] >= pc and start + row["end"] - pc <= len(data), "excerpt extent")
     src = data[start:start + row["end"] - pc]
     check(digest(src) == row["source_body_sha256"] and digest(node.body(pc)) == row["target_body_sha256"],
           "helper digest")
