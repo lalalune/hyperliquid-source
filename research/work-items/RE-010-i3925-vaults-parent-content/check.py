@@ -47,7 +47,7 @@ def build(out):
         assert r['addend'] == (84 if i == 7 else -4)
     assert slots[7]['role'] == 0
     labels = []
-    for path in (out/'release/deps').glob('alt_state_decode_bin-*.rcgu.o'):
+    for path in sorted((out/'release/deps').glob('alt_state_decode_bin-*.rcgu.o')):
         obj = path.read_bytes()
         if not obj.startswith(b'\x7fELF') or slots[0]['symbol'].encode() not in obj:
             continue
