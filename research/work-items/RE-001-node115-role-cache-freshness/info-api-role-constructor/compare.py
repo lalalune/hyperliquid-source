@@ -52,7 +52,7 @@ got = {"GLOBAL_SEED_STORAGE":0x64ffe90,"init_slow":0x1770b40,"panic_in_cleanup":
 direct = {"with_capacity_in":0x2a34d20,"drop_inner_table":0x2a349b0,"_Unwind_Resume":plt}
 def compare(root, baseline=False):
     found = []
-    for path in Path(root).glob("target/x86_64-unknown-linux-gnu/release/deps/*bin*lib_hb16*.rcgu.o.rcgu.o"):
+    for path in sorted(Path(root).glob("target/x86_64-unknown-linux-gnu/release/deps/*bin*lib_hb16*.rcgu.o.rcgu.o")):
         table = command("objdump","-h",path)
         sections = {name:(int(off,16),int(size,16)) for name,size,off in re.findall(
             r"^\s*\d+\s+(\S+)\s+(\w+)\s+\w+\s+\w+\s+(\w+)",table,re.M)}
