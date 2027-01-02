@@ -30,7 +30,7 @@ def run(tag, source):
         d.mkdir(parents=True)
     subprocess.run(['rustc', '+1.95.0', *FLAGS, str(source), '-o', str(build / 'fp')],
                    cwd=build, check=True)
-    for f in build.glob('*.rcgu.o'):
+    for f in sorted(build.glob('*.rcgu.o')):
         shutil.copy(f, objs / f.name)
     out = subprocess.run([sys.executable, '-B', 'compare.py', tag, str(objs)], cwd=RE002, check=True,
                          capture_output=True, text=True).stdout.strip().splitlines()[-1]
