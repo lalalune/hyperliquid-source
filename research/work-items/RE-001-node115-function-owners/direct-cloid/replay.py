@@ -9,6 +9,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     raise RuntimeError("assertions required")
 
@@ -65,7 +72,7 @@ for r, (off, k, token, dest) in zip(refs.iter_relocations(), plan, strict=True):
     print(hex(call.address), call.bytes.hex(), off, k, token, hex(dest), w["id"])
     mask.update(range(off, off+4))
 assert placed == target
-assert all(x == y or n in mask for n, (x, y) in enumerate(zip(raw, target)))
+assert _strict_all(x == y or n in mask for n, (x, y) in enumerate(zip(raw, target)))
 hits = []
 sizes = 0
 for s, frame in frames.items():
