@@ -838,7 +838,7 @@ def run(fresh=None):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--write", action="store_true", help="materialize the comparison packet")
     parser.add_argument("--owner", help="check newly captured private collector build")
     args = parser.parse_args()
