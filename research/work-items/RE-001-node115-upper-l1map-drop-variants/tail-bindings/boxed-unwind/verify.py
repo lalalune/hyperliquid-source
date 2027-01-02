@@ -72,6 +72,7 @@ check(got == 0x64df4a0, "allocator slot")
 
 
 def contents(image, section):
+    assert 0 <= section["offset"] and 0 <= section["size"] and section["offset"] + section["size"] <= len(image), section
     return image[section["offset"]:section["offset"]+section["size"]]
 
 
