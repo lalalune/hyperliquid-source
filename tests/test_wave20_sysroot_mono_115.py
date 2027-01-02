@@ -157,12 +157,12 @@ class TestWave20SysrootMono115(unittest.TestCase):
             rel = rel.lstrip('*')
             listed.add(rel)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
-        on_disk = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob('*')
+        on_disk = {p.relative_to(PACKET).as_posix() for p in sorted(PACKET.rglob('*'))
                    if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(on_disk - {'MANIFEST.sha256'}, listed)
 
     def test_no_personal_paths(self):
-        for p in PACKET.rglob('*'):
+        for p in sorted(PACKET.rglob('*')):
             if p.is_file() and '__pycache__' not in p.parts:
                 self.assertNotIn(b'/home/', p.read_bytes(), p)
 
@@ -176,7 +176,7 @@ class TestWave20SysrootMono115(unittest.TestCase):
                     'harness/lib_sm/src/ctx.rs', 'harness/bin_sm/src/main.rs'):
             src = (PACKET / rel).read_text()
             self.assertIn('#![forbid(unsafe_code)]', src)
-        for p in (PACKET / 'harness').rglob('*.rs'):
+        for p in sorted((PACKET / 'harness').rglob('*.rs')):
             self.assertNotIn('unsafe {', p.read_text(), p)
 
 
