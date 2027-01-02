@@ -14,7 +14,7 @@ class JsonToVecValue(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.node, cls.parts, at = C.Node(), {}, 0
-        doc, code = json.loads((PACKET / 'records.json').read_text()), (PACKET / 'body.bin').read_bytes()
+        doc, code = json.loads((PACKET / 'records.json').read_text(encoding='utf-8')), (PACKET / 'body.bin').read_bytes()
         for start, (size, *_) in C.TARGETS.items():
             cls.parts[start] = doc['functions'][f'{start:#x}'], code[at:at+size]
             at += size
