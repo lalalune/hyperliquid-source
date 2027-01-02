@@ -838,7 +838,7 @@ def _to_int(val: object) -> int | None:
                 return int(s, 16)
             except ValueError:
                 return None
-        if s.isdigit():
+        if s.isascii() and s.isdigit():
             return int(s)
     return None
 
