@@ -19,12 +19,14 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
         shutil.copyfile(crate / file, base / file)
     src = (crate / "lib.rs").read_text()
     for name, pattern, replacement, test in cases:
-        assert src.count(pattern) == 1
+        if not (src.count(pattern) == 1):
+            raise AssertionError()
         (base / "lib.rs").write_text(src.replace(pattern, replacement))
         result = subprocess.run(["cargo", "+1.95.0", "test", "--offline", "--locked",
                                  "--test", "binary_cursor", test],
                                 cwd=base, text=True, capture_output=True)
         failures = [s for s in result.stdout.splitlines()
                     if s.startswith("test " + test) and s.endswith("FAILED")]
-        assert result.returncode == 101 and len(failures) == 1, (result.stdout, result.stderr)
+        if not (result.returncode == 101 and len(failures) == 1):
+            raise AssertionError((result.stdout, result.stderr))
         print(name, failures[0])
