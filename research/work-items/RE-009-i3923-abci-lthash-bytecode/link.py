@@ -16,7 +16,7 @@ SYMS = {**c.SYMS, START: "change_code", ENCODER: "10code_entry17h"}
 
 
 def linked(p, node):
-    paths = list(p.glob("linked.linked*.rcgu.o")) + list(p.glob("linked.blake3*.rcgu.o"))
+    paths = list(sorted(p.glob("linked.linked*.rcgu.o"))) + list(sorted(p.glob("linked.blake3*.rcgu.o")))
     functions = h.functions(paths, "", strict=False)
     with (p/"linked").open("rb") as stream:
         elf = ELFFile(stream)
@@ -62,7 +62,7 @@ def build(node):
         sp.run(c.CARGO.split(), cwd=p, check=True)
         sp.run(LAYOUT, cwd=p, check=True)
         deps = Path("target/release/deps")
-        lib, = (p/deps).glob("libblake3-*.rlib")
+        lib, = sorted((p/deps).glob("libblake3-*.rlib"))
         cmd = c.CMD.format(lib=deps/lib.name, deps=deps) + " --extern layout=liblayout.rlib"
         sp.run(cmd.split(), cwd=p, check=True)
         return dict(target=SHA, source_sha256=sha(source.encode()), cargo=c.CARGO,
