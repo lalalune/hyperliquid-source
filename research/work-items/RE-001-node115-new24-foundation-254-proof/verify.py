@@ -105,7 +105,7 @@ def native():
 
 
 def compare(obj, target):
-    assert obj[:242] == target[:242] and obj[241] == 0xc3
+    assert len(obj) == len(target) >= 242 and obj[:242] == target[:242] and obj[241] == 0xc3
 
 
 def regression(directory):
