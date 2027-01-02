@@ -6,6 +6,13 @@ from array import array
 import sys
 import tempfile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 packet = Path(__file__).resolve().parent
 node = 'artifacts/node/115/hl-node'
 elf = Path(node).read_bytes()
@@ -29,7 +36,7 @@ for start, end in [(0x296a1a7, 0x296a1d2), (0x16290d0, 0x16292fc)]:
 offsets = elf[0x46bcaa:0x46be3b]
 flags = elf[0x46be3b:0x46bfcb]
 assert offsets[0] == 0 and offsets[-1] == 97
-assert all(offsets[i+1]-offsets[i] == int(f < 8) for i, f in enumerate(flags))
+assert _strict_all(offsets[i+1]-offsets[i] == int(f < 8) for i, f in enumerate(flags))
 print('offsets', offsets.hex())
 print('flags', flags.hex(), sha256(flags).hexdigest())
 inputs, expected = array('i'), array('i')
