@@ -129,7 +129,8 @@ def summarize(image, sites):
     users, counts = collections.defaultdict(set), {}
     for start, _, _, _, array, count in sites:
         users[array].add(start)
-        counts[array] = count
+        if counts.setdefault(array, count) != count:
+            raise ValueError('inconsistent array length')
     return [(a, counts[a], len(users[a]), names(image, a, counts[a])) for a in sorted(counts)]
 
 
