@@ -96,7 +96,7 @@ def inspect(root, target):
     native = target.body(u)
     release = root/"release"
     exe = vt.Image(release/"hl_hf_probe")
-    files = [p for p in (release/"deps").glob("hl_hf_probe-*.rcgu.o")
+    files = [p for p in sorted((release/"deps").glob("hl_hf_probe-*.rcgu.o"))
              if any(token in p.read_bytes() for token in (b"mpsc..Receiver", b"alloc4sync16Arc"))]
     objects = vt.objects(files, classify)
     by_symbol = {}
