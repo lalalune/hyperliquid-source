@@ -260,7 +260,7 @@ def build():
                        env=dict(os.environ, CARGO_TARGET_DIR=str(d / 't'), RUSTFLAGS='--cap-lints=allow'))
         (d / 'x').mkdir()
         subprocess.run(['ar', 'x', str(d / 't/release/libnode115_error_drop.a')], cwd=d / 'x', check=True)
-        objs = sorted(str(o) for o in (d / 'x').glob('node115_error_drop-*.node115_error_drop.*.o'))
+        objs = sorted(str(o) for o in sorted((d / 'x').glob('node115_error_drop-*.node115_error_drop.*.o')))
         found = {}
         for o in objs:
             for l in sh('nm', '--defined-only', o).splitlines():
