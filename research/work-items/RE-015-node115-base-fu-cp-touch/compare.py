@@ -25,7 +25,8 @@ def sha(b):
 
 def target_body(start, end):
     data = open(TARGET, "rb").read()
-    assert sha(data) == TARGET_SHA, "wrong target"
+    if not (sha(data) == TARGET_SHA):
+        raise AssertionError("wrong target")
     return data[start - TEXT_DELTA:end - TEXT_DELTA]
 
 
@@ -77,9 +78,12 @@ def check():
     rows = json.load(open(RESULTS))
     for (name, _, start, end), row in zip(FUNCS, rows):
         tgt = target_body(start, end)
-        assert row["name"] == name and row["target_body_sha256"] == sha(tgt), name
-        assert row["target_len"] == len(tgt) and row["target_insns"] == len(insns(tgt)), name
-        assert row["equal_outside_relocations"] is False, name + " is recorded as not equal"
+        if not (row["name"] == name and row["target_body_sha256"] == sha(tgt)):
+            raise AssertionError(name)
+        if not (row["target_len"] == len(tgt) and row["target_insns"] == len(insns(tgt))):
+            raise AssertionError(name)
+        if not (row["equal_outside_relocations"] is False):
+            raise AssertionError(name + " is recorded as not equal")
         print(name, "target", len(tgt), "B", row["target_insns"], "insns; rebuilt", row["rebuilt_len"], "B",
               row["rebuilt_insns"], "insns; not equal (partial)")
     print("OK")
