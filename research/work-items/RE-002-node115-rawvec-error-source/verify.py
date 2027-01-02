@@ -51,7 +51,7 @@ with TemporaryDirectory() as scratch:
     work = Path(scratch)
     library = build.sources(cache, work, "1.95.0", False)
     build.cargo_job(work / "probe", cache, library, "1.95.0", False)
-    archive, = (work / "probe").glob("target/x86_64-unknown-linux-gnu/release/deps/liballoc-*.rlib")
+    archive, = sorted((work / "probe").glob("target/x86_64-unknown-linux-gnu/release/deps/liballoc-*.rlib"))
     symbols = command("nm-new", "-A", "-S", "--defined-only", archive).decode().splitlines()
     rela = layout[".rela.dyn"]
     relas = list(struct.iter_unpack("<QQq", node[rela["offset"]:rela["offset"] + rela["size"]]))
