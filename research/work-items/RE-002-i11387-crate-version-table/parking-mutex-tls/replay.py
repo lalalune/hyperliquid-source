@@ -88,7 +88,7 @@ def compare(root, needle, va, size, table, count, offset, negative):
     print("lock", hashlib.sha256((root/"workspace/Cargo.lock").read_bytes()).hexdigest())
     print(elf.run('ld', '--version').splitlines()[0])
     for crate in ('parking_lot', 'parking_lot_core'):
-        fp, = (root/'release/.fingerprint').glob(crate+'-*/lib-'+crate+'.json')
+        fp, = sorted((root/'release/.fingerprint').glob(crate+'-*/lib-'+crate+'.json'))
         print(crate, json.loads(fp.read_text())['features'])
     _, start, target = elf.frame(va)
     assert start == va and len(target) == size
