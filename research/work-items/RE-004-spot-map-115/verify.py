@@ -10,6 +10,13 @@ from pathlib import Path
 import capstone
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     raise SystemExit("assertions required")
 HERE = Path(__file__).resolve().parent
@@ -89,7 +96,7 @@ def extract(folder):
                 fields.append(field)
             rows[a] = dict(symbol=sym, body=body.hex(), cie=cie.hex(), cfi=cfi.hex(),
                            lsda=lsda and lsda.hex(), relocations=fields, destinations=DEST[a])
-    assert all(r["symbol"] == ".text."+rows[DROP]["symbol"] for r in rows[MAP]["relocations"][-4:-1])
+    assert _strict_all(r["symbol"] == ".text."+rows[DROP]["symbol"] for r in rows[MAP]["relocations"][-4:-1])
     return rows
 
 
