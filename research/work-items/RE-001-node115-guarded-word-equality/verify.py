@@ -22,7 +22,7 @@ FILES = (
 def verify_manifest(packet):
     packet = Path(packet)
     expected_payloads = {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}
-    actual_payloads = {p.name for p in packet.iterdir() if p.name != '__pycache__'}
+    actual_payloads = {p.name for p in sorted(packet.iterdir()) if p.name != '__pycache__'}
     if actual_payloads != expected_payloads:
         raise ValueError('Packet payload whitelist mismatch')
     rows = []
