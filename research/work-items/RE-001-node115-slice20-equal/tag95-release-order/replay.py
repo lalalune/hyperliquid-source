@@ -43,13 +43,16 @@ def fixture(n,kind,change):
             return base
         height = {48:1,342:2}.get(n,0)
         right = (1<<63,build(height,0,0) if n else 0,height,n)
-        assert next(index,None) is None
-    assert len(image)<50000
+        if not (next(index,None) is None):
+            raise AssertionError()
+    if not (len(image)<50000):
+        raise AssertionError()
     return (left,right,image),names
 
 def normalize(trace,names):
     status,*args = trace
-    assert status in (0,1) and len(args)%3==0 and all(x==0 for x in args[2::3])
+    if not (status in (0,1) and len(args)%3==0 and all(x==0 for x in args[2::3])):
+        raise AssertionError()
     return [(names[a],b) for a,b in zip(args[::3],args[1::3],strict=True)]
 
 cases = [(n,k,j) for n in [0,1,6,11,48,342] for k in range(3)
@@ -60,39 +63,50 @@ expected = []
 early = late = kept = 0
 for case,line in zip(cases,observed,strict=True):
     n,k,j,ok,count,*events = map(int,line.split())
-    assert (n,k,j)==case
+    if not ((n,k,j)==case):
+        raise AssertionError()
     row,names = fixture(*case)
     left,right,image = row
     blob.extend(struct.pack('<9Q',len(image),*left,*right)+image)
     trace = result(row,code)
     expected.append(trace)
-    assert trace[0]==ok
+    if not (trace[0]==ok):
+        raise AssertionError()
     native = list(zip(events[::2],events[1::2],strict=True))
     immediate = normalize(trace,names)
-    assert count==len(immediate) and native[:count]==immediate,(case,native,immediate)
+    if not (count==len(immediate) and native[:count]==immediate):
+        raise AssertionError((case,native,immediate))
     # On success only the fixture drops the retained value. Compare that
     # separate phase to forced mismatch of the identical right image.
     after = normalize(result(((2**63+1,0,0,0),right,image),code),names) if ok else []
-    assert native[count:]==after and len(native)==len(names)-(n==0 and k!=1)
+    if not (native[count:]==after and len(native)==len(names)-(n==0 and k!=1)):
+        raise AssertionError()
     early += count
     late += len(after)
     kept += ok
     print('native',line)
     if case==(342,1,341):
-        assert immediate[0][1]==immediate[1][1]
-        assert [immediate[1],immediate[0],*immediate[2:]]!=native
+        if not (immediate[0][1]==immediate[1][1]):
+            raise AssertionError()
+        if not ([immediate[1],immediate[0],*immediate[2:]]!=native):
+            raise AssertionError()
         print('detected equal-size node swap',immediate[:2])
     if case==(48,1,48):
-        assert native and count==0
-        assert native!=immediate
+        if not (native and count==0):
+            raise AssertionError()
+        if not (native!=immediate):
+            raise AssertionError()
         print('detected premature release',len(native))
     if case==(11,2,10):
-        assert immediate==[(0,352)]
+        if not (immediate==[(0,352)]):
+            raise AssertionError()
         altered = ((2**63+1,0,0,0),(12,*right[1:]),image+bytes(32))
-        assert normalize(result(altered,code),names)!=native
+        if not (normalize(result(altered,code),names)!=native):
+            raise AssertionError()
         print('detected changed queue capacity')
 actual = subprocess.check_output([tmp/'join'],input=blob)
-assert [list(map(int,line.split())) for line in actual.splitlines()]==expected
+if not ([list(map(int,line.split())) for line in actual.splitlines()]==expected):
+    raise AssertionError()
 print(json.dumps(dict(cases=len(cases),retained=kept,immediate=early,fixture_drop=late,
     image_sha256=sha(blob),result_sha256=sha(actual),native_sha256=sha((tmp/'a.txt').read_bytes()),
     target_sha256=sha(prior['caller']['data']))))
