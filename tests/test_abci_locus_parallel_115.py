@@ -31,7 +31,7 @@ class LocusParallel115(unittest.TestCase):
     def test_identity_and_manifest(self):
         self.assertEqual(self.doc["target_sha256"], "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         self.assertEqual(digest(self.image),self.doc["target_sha256"])
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             checksum, path = line.split(None,1)
             self.assertEqual(digest((PACKET/path).read_bytes()),checksum,path)
 
@@ -88,7 +88,7 @@ class LocusParallel115(unittest.TestCase):
 
     def test_nested_paths_and_profile_boundaries(self):
         groups = {}
-        for row in csv.DictReader((PACKET/"fields.tsv").read_text().splitlines(),delimiter="\t"):
+        for row in csv.DictReader((PACKET/"fields.tsv").read_text(encoding='utf-8').splitlines(),delimiter="\t"):
             group = groups.setdefault(row["group"],[])
             self.assertEqual(int(row["ordinal"]),len(group))
             group.append(row["tag"])
