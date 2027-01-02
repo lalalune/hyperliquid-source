@@ -131,7 +131,7 @@ def main():
         listed[name.strip()] = h
     for name, h in sorted(listed.items()):
         check(sha256(HERE / name) == h, f"manifest {name}")
-    extra = {p.name for p in HERE.iterdir() if p.is_file()} - set(listed) \
+    extra = {p.name for p in sorted(HERE.iterdir()) if p.is_file()} - set(listed) \
         - {"MANIFEST.sha256"}
     check(not extra, f"no unlisted packet files ({sorted(extra)})")
 
