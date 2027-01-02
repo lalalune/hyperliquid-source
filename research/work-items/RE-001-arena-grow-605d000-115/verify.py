@@ -14,28 +14,35 @@ def run(cmd, cwd=None):
                           stderr=subprocess.PIPE, text=True)
 
 def artifact():
-    assert os.path.isfile(B), "missing work/hl-node-115.bin"
-    assert os.path.getsize(B) == SIZE, "artifact size mismatch"
+    if not (os.path.isfile(B)):
+        raise AssertionError("missing work/hl-node-115.bin")
+    if not (os.path.getsize(B) == SIZE):
+        raise AssertionError("artifact size mismatch")
     digest = hashlib.sha256()
     with open(B, "rb") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
-    assert digest.hexdigest() == SHA, "artifact sha256 mismatch"
+    if not (digest.hexdigest() == SHA):
+        raise AssertionError("artifact sha256 mismatch")
 
 def excerpt(name, start, stop, required):
     path = os.path.join(P, "excerpts", name)
-    assert os.path.isfile(path), f"missing excerpt {name}"
+    if not (os.path.isfile(path)):
+        raise AssertionError(f"missing excerpt {name}")
     saved = open(path, encoding="utf-8").read()
     proc = run(OBJDUMP + [f"--start-address={start}",
                           f"--stop-address={stop}",
                           "work/hl-node-115.bin"], cwd=R)
-    assert proc.returncode == 0, proc.stderr[:400]
+    if not (proc.returncode == 0):
+        raise AssertionError(proc.stderr[:400])
     def norm(text):
         return [line.split(" <", 1)[0].rstrip()
                 for line in text.splitlines() if line.strip()]
-    assert norm(saved) == norm(proc.stdout), f"excerpt drift: {name}"
+    if not (norm(saved) == norm(proc.stdout)):
+        raise AssertionError(f"excerpt drift: {name}")
     for needle in required:
-        assert needle in saved, f"{name} lacks {needle!r}"
+        if not (needle in saved):
+            raise AssertionError(f"{name} lacks {needle!r}")
 
 FRAMES = [
     "0075a0ac 000000000000004c 00029e80 FDE cie=00730230 pc=000000000605d000..000000000605d3a1",
@@ -50,10 +57,12 @@ FRAMES = [
 
 def frames():
     path = os.path.join(P, "excerpts", "frames.txt")
-    assert os.path.isfile(path), "missing excerpts/frames.txt"
+    if not (os.path.isfile(path)):
+        raise AssertionError("missing excerpts/frames.txt")
     saved = open(path, encoding="utf-8").read()
     for line in FRAMES:
-        assert line in saved, f"frames.txt lacks {line[:40]}..."
+        if not (line in saved):
+            raise AssertionError(f"frames.txt lacks {line[:40]}...")
     wanted = {line.split()[0] for line in FRAMES}
     proc = subprocess.Popen(["objdump", "--dwarf=frames", B],
                             stdout=subprocess.PIPE, text=True)
@@ -61,10 +70,13 @@ def frames():
     for line in proc.stdout:
         match = re.match(r"^([0-9a-f]{8}) \S+ \S+ FDE ", line)
         if match and match.group(1) in wanted:
-            assert line.strip() in saved, "frames drift vs artifact"
+            if not (line.strip() in saved):
+                raise AssertionError("frames drift vs artifact")
             seen.add(match.group(1))
-    assert proc.wait() == 0
-    assert seen == wanted, f"missing FDEs in artifact dump: {wanted - seen}"
+    if not (proc.wait() == 0):
+        raise AssertionError()
+    if not (seen == wanted):
+        raise AssertionError(f"missing FDEs in artifact dump: {wanted - seen}")
 
 SAMPLES = [
     (0x605D000, "f30f1efa"),          # grow endbr64
@@ -90,13 +102,14 @@ def samples():
         blob = handle.read()
     for va, want in SAMPLES:
         got = blob[va - 0x1000:va - 0x1000 + len(want) // 2].hex()
-        assert got == want, f"sample {va:#x}: {got} != {want}"
+        if not (got == want):
+            raise AssertionError(f"sample {va:#x}: {got} != {want}")
     # the length_error message string lives in the first LOAD segment
     # (vaddr == file offset there), at the lea target 0x961990
     end = blob.index(b"\x00", 0x961990)
     message = blob[0x961990:end].decode()
-    assert message == "cannot create std::deque larger than max_size()", \
-        f"length_error string drift: {message!r}"
+    if not (message == "cannot create std::deque larger than max_size()"):
+        raise AssertionError(f"length_error string drift: {message!r}")
 
 RELOCS = {
     "00000000064ee178", "00000000064ee188", "00000000064ee250",
@@ -107,50 +120,72 @@ RELOCS = {
 
 def relocations():
     path = os.path.join(P, "relocations.txt")
-    assert os.path.isfile(path), "missing relocations.txt"
+    if not (os.path.isfile(path)):
+        raise AssertionError("missing relocations.txt")
     saved = {line.split()[0] for line in
              open(path, encoding="utf-8") if line.strip()
              and not line.startswith("#")}
-    assert saved == RELOCS, "relocations.txt slot set mismatch"
+    if not (saved == RELOCS):
+        raise AssertionError("relocations.txt slot set mismatch")
     proc = run(["objdump", "-R", B])
-    assert proc.returncode == 0, proc.stderr[:400]
+    if not (proc.returncode == 0):
+        raise AssertionError(proc.stderr[:400])
     present = set(re.findall(r"^([0-9a-f]{16}) R_X86_64_JUMP_SLOT",
                              proc.stdout, re.M))
-    assert RELOCS <= present, "relocations drift vs artifact"
+    if not (RELOCS <= present):
+        raise AssertionError("relocations drift vs artifact")
 
 def records():
     data = json.load(open(os.path.join(P, "records.json"),
                           encoding="utf-8"))
-    assert data["work_item"] == "RE-001-arena-grow-605d000-115"
-    assert data["artifact"]["sha256"] == SHA
-    assert data["artifact"]["bytes"] == SIZE
+    if not (data["work_item"] == "RE-001-arena-grow-605d000-115"):
+        raise AssertionError()
+    if not (data["artifact"]["sha256"] == SHA):
+        raise AssertionError()
+    if not (data["artifact"]["bytes"] == SIZE):
+        raise AssertionError()
     wins = {w["name"]: w for w in data["windows"]}
-    assert (wins["main"]["start"], wins["main"]["end"],
-            wins["main"]["size"]) == ("0x605d000", "0x605d3a1", 929)
-    assert data["fields"]["map_offset"] == "0x868"
-    assert data["fields"]["used_offset"] == "0x8e0"
-    assert data["fields"]["mmap_flags"] == "0x40022"
-    assert data["semantics"]["deque_max_size"] == "0x7ffffffffffffff"
-    assert data["semantics"]["length_error_message"] == \
-        "cannot create std::deque larger than max_size()"
+    if not ((wins["main"]["start"], wins["main"]["end"],
+            wins["main"]["size"]) == ("0x605d000", "0x605d3a1", 929)):
+        raise AssertionError()
+    if not (data["fields"]["map_offset"] == "0x868"):
+        raise AssertionError()
+    if not (data["fields"]["used_offset"] == "0x8e0"):
+        raise AssertionError()
+    if not (data["fields"]["mmap_flags"] == "0x40022"):
+        raise AssertionError()
+    if not (data["semantics"]["deque_max_size"] == "0x7ffffffffffffff"):
+        raise AssertionError()
+    if not (data["semantics"]["length_error_message"] == \
+        "cannot create std::deque larger than max_size()"):
+        raise AssertionError()
     census = data["census"]
-    assert census["main"]["direct_calls"] == ["0x605d73b", "0x605d8af"]
-    assert census["producer_wrapper"]["direct_calls"] == ["0x605d030"]
-    assert census["descriptor_install"]["direct_calls"] == \
-        ["0x605d059", "0x605d15c"]
-    assert census["cleanup"]["tail_jumps"] == ["0x605d39c"]
-    assert len(data["unknowns"]) >= 1 and len(data["non_claims"]) >= 1
+    if not (census["main"]["direct_calls"] == ["0x605d73b", "0x605d8af"]):
+        raise AssertionError()
+    if not (census["producer_wrapper"]["direct_calls"] == ["0x605d030"]):
+        raise AssertionError()
+    if not (census["descriptor_install"]["direct_calls"] == \
+        ["0x605d059", "0x605d15c"]):
+        raise AssertionError()
+    if not (census["cleanup"]["tail_jumps"] == ["0x605d39c"]):
+        raise AssertionError()
+    if not (len(data["unknowns"]) >= 1 and len(data["non_claims"]) >= 1):
+        raise AssertionError()
     proc = run([sys.executable, os.path.join(P, "census.py"), B], cwd=R)
-    assert proc.returncode == 0, proc.stderr[:400]
+    if not (proc.returncode == 0):
+        raise AssertionError(proc.stderr[:400])
     for needle in ("target 0x605d000", "0x605d73b 0x605d8af",
                    "target 0x605cfd6", "0x605d39c"):
-        assert needle in proc.stdout, f"census rerun lacks {needle!r}"
+        if not (needle in proc.stdout):
+            raise AssertionError(f"census rerun lacks {needle!r}")
 
 def model_and_differential():
     proc = run([sys.executable,
                 os.path.join(R, "tests", "test_arena_grow_115.py")], cwd=R)
-    assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-1000:]
-    assert "0 failed" in proc.stdout, proc.stdout[-400:]
+    if not (proc.returncode == 0):
+        raise AssertionError(proc.stdout[-2000:] + proc.stderr[-1000:])
+    if not ("0 failed" in proc.stdout):
+        raise AssertionError(proc.stdout[-400:])
     try:
         import unicorn  # noqa: F401
     except ImportError:
@@ -159,20 +194,25 @@ def model_and_differential():
               "interpreter that has unicorn to execute it)")
         return
     proc = run([sys.executable, os.path.join(P, "differential.py")], cwd=R)
-    assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-1000:]
-    assert "0 failed" in proc.stdout, proc.stdout[-400:]
+    if not (proc.returncode == 0):
+        raise AssertionError(proc.stdout[-2000:] + proc.stderr[-1000:])
+    if not ("0 failed" in proc.stdout):
+        raise AssertionError(proc.stdout[-400:])
 
 def manifest():
     path = os.path.join(P, "MANIFEST.sha256")
-    assert os.path.isfile(path), "missing MANIFEST.sha256"
+    if not (os.path.isfile(path)):
+        raise AssertionError("missing MANIFEST.sha256")
     for line in open(path, encoding="utf-8"):
         if not line.strip():
             continue
         digest, rel = line.split(None, 1)
         target = os.path.join(P, rel.strip())
-        assert os.path.isfile(target), f"manifest target missing: {rel}"
+        if not (os.path.isfile(target)):
+            raise AssertionError(f"manifest target missing: {rel}")
         actual = hashlib.sha256(open(target, "rb").read()).hexdigest()
-        assert actual == digest, f"manifest mismatch: {rel}"
+        if not (actual == digest):
+            raise AssertionError(f"manifest mismatch: {rel}")
 
 def main():
     artifact()
