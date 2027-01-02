@@ -23,7 +23,7 @@ def prepare(p, args):
     reg = {r["start"]: r for r in json.loads(raw)["windows"] if r["target"] == "node115"}
     p.rows, p.got_options, compiled = {}, {}, {}
     prog = "hl_w21_ihb_bin_hb16"
-    paths = [f for f in (args.build / "hb16" / I["DEPS"]).glob(prog+"-*.rcgu.o") if f.read_bytes()[:4] == b"\x7fELF"]
+    paths = [f for f in sorted((args.build / "hb16" / I["DEPS"]).glob(prog+"-*.rcgu.o")) if f.read_bytes()[:4] == b"\x7fELF"]
     p.symbols, _ = T["objects"](paths)
     for w in json.loads(census)["records"]:
         if w["crate"] != "lru":
