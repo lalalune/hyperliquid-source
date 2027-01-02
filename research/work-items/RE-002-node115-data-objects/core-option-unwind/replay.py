@@ -21,9 +21,9 @@ def objects(tmp):
     inputs = {}
     members = []
     for crate in ("core", "std"):
-        [lib] = root.glob(f"lib{crate}-*.rlib")
+        [lib] = sorted(root.glob(f"lib{crate}-*.rlib"))
         run("ar", "x", "--output", tmp, lib)
-        [obj] = tmp.glob(f"{crate}-*.o")
+        [obj] = sorted(tmp.glob(f"{crate}-*.o"))
         members.append(obj)
         inputs[lib.name] = shared["sha"](lib.read_bytes())
         inputs[obj.name] = shared["sha"](obj.read_bytes())
