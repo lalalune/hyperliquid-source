@@ -19,14 +19,14 @@ class BtreeRangeSearchTest(unittest.TestCase):
         cls.mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.mod)
         cls.img = X.load_image()
-        cls.recs = json.loads((PACKET / "records.json").read_text())["records"]
-        cls.blob = bytes.fromhex((PACKET / "rebuilt.hex").read_text().strip())
+        cls.recs = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
+        cls.blob = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8').strip())
 
     def body(self, rec):
         return self.blob[rec["source_offset"]:rec["source_offset"] + rec["source_length"]]
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
@@ -56,7 +56,7 @@ class BtreeRangeSearchTest(unittest.TestCase):
         self.assertTrue(diff)
 
     def test_registered_once(self):
-        shard = json.loads((ROOT / "research" / "byte-windows" / "dep-rust-alloc-btree-range-search.json").read_text())["windows"]
+        shard = json.loads((ROOT / "research" / "byte-windows" / "dep-rust-alloc-btree-range-search.json").read_text(encoding='utf-8'))["windows"]
         ids = {w["id"]: w for w in shard}
         for rec in self.recs:
             w = ids[rec["id"]]
