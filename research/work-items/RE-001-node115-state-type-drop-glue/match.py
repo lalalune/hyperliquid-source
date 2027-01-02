@@ -70,7 +70,8 @@ def main():
         names = sorted({x[2] for x in h if not x[0]})
         if body not in at: at[body] = len(blob); blob += body
         tgt = node.at(va, len(body)); rows = [r for r, *_ in res]; cmp = compare(body, tgt, rows)
-        assert cmp["relocation_qualified"], hex(va)
+        if not (cmp["relocation_qualified"]):
+            raise AssertionError(hex(va))
         recs.append({"start": va, "end": va + len(body), "type": name, "consistent_types": len(names), "callees_that_differ": c,
             "unverified_fields": u, "source_offset": at[body], "source_body_sha256": sha(body), "target_body_sha256": sha(tgt),
             "raw_equal_bytes": cmp["raw_equal_bytes"], "relocations": rows,
