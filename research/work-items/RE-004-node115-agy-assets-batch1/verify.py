@@ -254,6 +254,9 @@ def build_crate(crate_dir: Path, kind: str, work_dir: Path):
 
 def compare_masked(target_body: bytes, source_body: bytes, relocs):
     assert len(target_body) == len(source_body), f"len mismatch {len(target_body)} vs {len(source_body)}"
+    for r in relocs:
+        if not 0 <= r["offset"] or r["width"] < 0 or r["offset"] + r["width"] > len(target_body):
+            raise ValueError('relocation extent')
     masked = {k for r in relocs for k in range(r["offset"], r["offset"] + r["width"])}
     fixed_diffs = [i for i in range(len(target_body)) if i not in masked and target_body[i] != source_body[i]]
     raw_eq = sum(1 for a, b in zip(target_body, source_body) if a == b)
