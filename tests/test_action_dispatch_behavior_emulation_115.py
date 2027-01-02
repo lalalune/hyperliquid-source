@@ -18,7 +18,7 @@ MANIFEST = PACKET / "MANIFEST.sha256"
 
 class ActionDispatchBehaviorEmulation115Test(unittest.TestCase):
     def test_manifest_sha256_entries_match(self) -> None:
-        lines = [l.strip() for l in MANIFEST.read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in MANIFEST.read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 4)
         seen = set()
         for line in lines:
@@ -43,16 +43,16 @@ class ActionDispatchBehaviorEmulation115Test(unittest.TestCase):
             self.assertIn("G guard vectors 66", proc.stdout)
             self.assertIn("P populated wrapper vectors 68", proc.stdout)
             self.assertIn("A vectors 1520, B wrappers 276 (complete 276, residual 0), controls 16", proc.stdout)
-            self.assertEqual(proc.stdout, OFFLINE_LOG.read_text(), f"offline.log mismatch for flags={flags}")
+            self.assertEqual(proc.stdout, OFFLINE_LOG.read_text(encoding='utf-8'), f"offline.log mismatch for flags={flags}")
 
     def test_corrupted_vectors_rejected(self) -> None:
-        raw = VECTORS.read_text()
+        raw = VECTORS.read_text(encoding='utf-8')
         self.assertIn("0x2c05c70", raw)
         corrupted = raw.replace("0x2c05c70", "0x2c05c71", 1)
         self.assertNotEqual(raw, corrupted)
         with tempfile.TemporaryDirectory() as td:
             bad = Path(td) / "vectors.tsv"
-            bad.write_text(corrupted)
+            bad.write_text(corrupted, encoding='utf-8')
             for flags in ([], ["-O"]):
                 proc = subprocess.run(
                     [sys.executable, *flags, str(EMULATE), "--vectors", str(bad)],
