@@ -85,7 +85,7 @@ def wiring(lib, binary):
 
 if __name__ == "__main__":
     target()
-    files = [p.read_text() for p in Path(sys.argv[1]).glob("hl_node-*.mir")]
+    files = [p.read_text() for p in sorted(Path(sys.argv[1]).glob("hl_node-*.mir"))]
     lib, = (x for x in files if "\nfn workspace_health(" in x)
     binary, = (x for x in files if "\nfn main(" in x)
     for name, (_, markers) in wiring(lib, binary).items():
