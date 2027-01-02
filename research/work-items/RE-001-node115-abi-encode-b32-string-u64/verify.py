@@ -35,6 +35,8 @@ CALLER = 0x36C8A10  # unregistered; only direct caller (call at 0x36c8eef)
 
 def relative_relocs(data):
     """R_X86_64_RELATIVE rows of the dynamic relocation table: GOT slot -> addend."""
+    if len(data) < 64:
+        raise ValueError("ELF header truncated: need at least 64 bytes")
     shoff, = struct.unpack_from("<Q", data, 40)
     entsize, count, _ = struct.unpack_from("<HHH", data, 58)
     out = {}
