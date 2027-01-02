@@ -589,6 +589,8 @@ def iter_ar_elfs(rlib_path: Path):
     while pos + 60 <= len(data):
         hdr = data[pos : pos + 60]
         sz = int(hdr[48:58].strip())
+        if sz < 0 or pos + 60 + sz > len(data):
+            raise ValueError('archive member size')
         pos += 60
         mem = data[pos : pos + sz]
         if mem[:4] == b"\x7fELF":
