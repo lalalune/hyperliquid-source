@@ -13,7 +13,8 @@ from elftools.elf.elffile import ELFFile
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in HERE.parents if (p / 'tools/fde_extents.py').exists())
 node = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-assert hashlib.sha256(node).hexdigest() == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (hashlib.sha256(node).hexdigest() == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 tdir = Path(os.environ.get('FT_TARGET_DIR', ROOT / 'work/ft-default-target')).resolve()
 env = dict(os.environ, CARGO_TARGET_DIR=str(tdir), RUSTFLAGS='-C link-arg=-Wl,--emit-relocs --cap-lints allow')
 subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--locked', '--offline', '-q'], cwd=HERE / 'harness', env=env, check=True)
@@ -35,7 +36,8 @@ def norm(code, va):
 
 for f in json.loads((HERE / 'functions.json').read_text())['functions']:
     hit = [s for s in syms if all(k in s.name for k in f['symbol'])]
-    assert len(hit) == 1, (f['symbol'], len(hit))
+    if not (len(hit) == 1):
+        raise AssertionError((f['symbol'], len(hit)))
     va, n = hit[0]['st_value'], hit[0]['st_size']
     mine = text.data()[va - text['sh_addr']:va - text['sh_addr'] + n]
     a, b = int(f['start'], 16), int(f['end'], 16)
