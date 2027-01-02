@@ -59,6 +59,7 @@ def inputs(directory):
         for name, section, ptr in build.symbols:
             if not section:
                 continue
+            require(name not in symbols, 'duplicate symbol')
             symbols[name] = build, section, ptr
             if name in build.functions:
                 functions[name] = path.name.split('.')[1], build, section
