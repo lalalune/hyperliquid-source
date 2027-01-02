@@ -26,7 +26,7 @@ def build(out):
     cmd = ["rustc", "+1.95.0", "--edition=2024", "-Copt-level=3", "-Coverflow-checks=yes",
            "-Ccodegen-units=1", "-Clto=off", "-L", f"dependency={deps}"]
     for lib in ("chrono", "anyhow", "tikv_jemallocator"):
-        path, = deps.glob(f"lib{lib}-*.rlib")
+        path, = sorted(deps.glob(f"lib{lib}-*.rlib"))
         cmd.extend(["--extern", f"{lib}={path}"])
     bridge = out / "libpublication.rlib"
     subprocess.run([*cmd, "--crate-type=rlib", "--crate-name", "bridge", "-Cembed-bitcode=yes",
@@ -34,7 +34,7 @@ def build(out):
     for mode, units in (("live", 1), ("slow", 8)):
         dest = out / mode
         dest.mkdir(exist_ok=True)
-        for obj in dest.glob("boundary.boundary.*.rcgu.o"):
+        for obj in sorted(dest.glob("boundary.boundary.*.rcgu.o")):
             obj.unlink()
         subprocess.run([*cmd, "--extern", f"bridge={bridge}", "--crate-name", "boundary",
                         HERE / "snapshot.rs", "-Csave-temps", "--out-dir", dest, "-Clto=thin",
@@ -44,7 +44,7 @@ def build(out):
 
 def extract(folder, token="7publish17h", pattern="boundary.boundary.*.rcgu.o"):
     results = []
-    for file in folder.glob(pattern):
+    for file in sorted(folder.glob(pattern)):
         data = file.read_bytes()
         if token.encode() not in data:
             continue
