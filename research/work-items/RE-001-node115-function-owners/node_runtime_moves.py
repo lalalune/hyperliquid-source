@@ -31,20 +31,25 @@ def main():
         moved = {int(r['start_va'], 16): r for r in csv.DictReader(fh, delimiter='\t')}
     for start in MOVES:
         row, w = moved[start], windows[start]
-        assert w['id'] == row['window_id'] and w['end'] - w['start'] == F.size[start], hex(start)
+        if not (w['id'] == row['window_id'] and w['end'] - w['start'] == F.size[start]):
+            raise AssertionError(hex(start))
         locs = sorted(F.locations[start])
         comps = {F.component.get(p) for p, _, _ in locs}
         print(f'{start:#x} {row["window_id"]} {row["old_component"]}->{row["new_component"]}')
         for p, line, col in locs:
             print(f'    location {p}:{line}:{col} [{F.component.get(p)}]')
-        assert comps - LOWER == {row['new_component']}, comps
+        if not (comps - LOWER == {row['new_component']}):
+            raise AssertionError(comps)
         callers = sorted(F.callers[start])
-        assert callers, hex(start)
+        if not (callers):
+            raise AssertionError(hex(start))
         for c in callers:
             cc = sorted({str(F.component.get(p)) for p, _, _ in F.locations.get(c, ())})
             print(f'    caller {c:#x} location components {cc}')
-            assert row['new_component'] in cc, hex(c)
-        assert w['component'] == row['new_component'] and w.get('dependency', '') == row['new_dependency']
+            if not (row['new_component'] in cc):
+                raise AssertionError(hex(c))
+        if not (w['component'] == row['new_component'] and w.get('dependency', '') == row['new_dependency']):
+            raise AssertionError()
     print('OK', len(MOVES), 'moves')
 
 
