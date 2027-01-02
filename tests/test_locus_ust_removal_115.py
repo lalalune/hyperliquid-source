@@ -12,7 +12,7 @@ ARTIFACT = ROOT / "artifacts/node/115/hl-node"
 
 class LocusUstRemoval(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, path = line.split("  ")
             self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), digest, path)
 
