@@ -18,7 +18,8 @@ def read(path, wanted):
             addr, end = (int(x, 16) for x in match.groups()[1:])
             if addr not in wanted:
                 continue
-            assert addr not in fdes and end - addr == wanted[addr]
+            if not (addr not in fdes and end - addr == wanted[addr]):
+                raise AssertionError()
             rows = []
             for line in block.splitlines()[1:]:
                 row = line.split()
@@ -26,7 +27,8 @@ def read(path, wanted):
                     row[0] = hex(int(row[0], 16) - addr)
                 rows.append(' '.join(row))
             fdes[addr] = dict(cie=cies[match[1]], length=end - addr, rows=rows)
-    assert fdes.keys() == wanted.keys()
+    if not (fdes.keys() == wanted.keys()):
+        raise AssertionError()
     return fdes
 
 
@@ -42,9 +44,11 @@ def built(label):
             key = 'reader'
         else:
             continue
-        assert key not in addresses
+        if not (key not in addresses):
+            raise AssertionError()
         addresses[key] = tuple(int(x, 16) for x in line.split()[:2])
-    assert set(addresses) == {'caller', 'reader', 'helper'}
+    if not (set(addresses) == {'caller', 'reader', 'helper'}):
+        raise AssertionError()
     frames = read(path, dict(addresses.values()))
     return {name: frames[a] for name, (a, _) in addresses.items()}
 
@@ -54,7 +58,8 @@ if __name__ == '__main__':
     wanted = {f: target.fde[f] - f for a, _, b, _, c in CHAINS for f in (a, b, c)}
     captured = read(base.ROOT / 'artifacts/node/115/hl-node', wanted)
     primary = built('a')
-    assert primary == built('b')
+    if not (primary == built('b')):
+        raise AssertionError()
     other = built('12')
     result = {}
     for (a, _, b, _, c), source in zip(CHAINS, [primary, other, primary]):
@@ -63,11 +68,15 @@ if __name__ == '__main__':
             equal = source[name] == record
             result[hex(va)] = dict(role=name, target=record, equal=equal, compiled=source[name])
             print(hex(va), name, record['length'], source[name]['length'], equal)
-            assert equal == (name == 'reader' or (name == 'caller' and a != 0x339a0a0))
-    assert not primary['reader']['rows'] and 'rsp+8' in primary['reader']['cie'][-1]
-    assert primary['reader'] != dict(primary['reader'], length=16)
+            if not (equal == (name == 'reader' or (name == 'caller' and a != 0x339a0a0))):
+                raise AssertionError()
+    if not (not primary['reader']['rows'] and 'rsp+8' in primary['reader']['cie'][-1]):
+        raise AssertionError()
+    if not (primary['reader'] != dict(primary['reader'], length=16)):
+        raise AssertionError()
     doc = json.dumps(dict(target=base.SHA, frames=result), indent=2, sort_keys=True) + '\n'
     output = HERE / 'frames.json'
     if '--write' in sys.argv:
         output.write_text(doc)
-    assert output.read_text() == doc
+    if not (output.read_text() == doc):
+        raise AssertionError()
