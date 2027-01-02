@@ -65,7 +65,7 @@ def project(deps):
     m = historical()
     for role, pattern, fragment in (("string", "values.values.*.rcgu.o", "6StringNt"),
                                     ("pad", "values.core-*.rcgu.o", "9Formatter3pad")):
-        f, = deps.glob(pattern)
+        f, = sorted(deps.glob(pattern))
         x = u.Object(f.read_bytes())
         i, = [i for i, (_, kind, sec, start, size) in enumerate(x.syms)
               if kind == 2 and size and fragment in x.symbol(i)]
