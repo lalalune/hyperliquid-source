@@ -14,7 +14,8 @@ target = lib['bodies'][pivot]
 lib['show'](pivot, pivot+len(target))
 for a in (0x4e73dd9, 0x4e914b9):
     i = lib['ins'][a]
-    assert i.mnemonic == 'call' and i.operands[0].imm == pivot
+    if not (i.mnemonic == 'call' and i.operands[0].imm == pivot):
+        raise AssertionError()
     lib['show'](a, a+i.size)
 
 
@@ -35,31 +36,39 @@ def build(source, got=0x64dfb50):
             '--section-start=.got='+hex(got),obj,'-o',so)
         symbol, = [l for l in run('nm','-S',so).splitlines() if '6sample17h' in l]
         address, size, kind, name = symbol.split()
-        assert int(address,16) == pivot and kind == 't'
+        if not (int(address,16) == pivot and kind == 't'):
+            raise AssertionError()
         rel, = [l for l in run('readelf','-Wr',so).splitlines() if 'R_X86_' in l]
-        assert int(rel.split()[0],16) == got and rel.split()[2:] == [
-            'R_X86_64_GLOB_DAT','0000000000000000','memcmp','+','0']
+        if not (int(rel.split()[0],16) == got and rel.split()[2:] == [
+            'R_X86_64_GLOB_DAT','0000000000000000','memcmp','+','0']):
+            raise AssertionError()
         run('objcopy','-O','binary','-j','.text',so,raw)
         data = raw.read_bytes()[:int(size,16)]
-        assert len(data) == int(size,16)
+        if not (len(data) == int(size,16)):
+            raise AssertionError()
         print(symbol, rel, sha256(data).hexdigest(), data.hex())
         return data
 
 
 def diff(data):
-    assert len(data) == len(target)
+    if not (len(data) == len(target)):
+        raise AssertionError()
     offsets = [k for k,(a,b) in enumerate(zip(data,target)) if a != b]
     print('different offsets', offsets)
     return offsets
 
 
 src = (here/'pivot.rs').read_text()
-assert diff(build(src.replace('width >> 3 > 0','width >= 8'))) == [23,24]
+if not (diff(build(src.replace('width >> 3 > 0','width >= 8'))) == [23,24]):
+    raise AssertionError()
 one = build(src)
-assert one == build(src) and diff(one) == []
-assert diff(build(src,0x64dfb58)) == [121,172]
+if not (one == build(src) and diff(one) == []):
+    raise AssertionError()
+if not (diff(build(src,0x64dfb58)) == [121,172]):
+    raise AssertionError()
 for k in (0x3f,0x7e,0xb4):
     changed = bytearray(one)
     changed[k] ^= 1
-    assert diff(changed) == [k]
+    if not (diff(changed) == [k]):
+        raise AssertionError()
 print('203/203 linked raw bytes, two builds, wrong GOT and three bit flips rejected')
