@@ -37,7 +37,8 @@ def windows(root=Path('.')):
     for i, r in enumerate(report['records']):
         f = report['functions'][r['function']]
         code = blob[f['source_offset']:f['source_offset']+f['length']]
-        assert hashlib.sha256(code).hexdigest() == r['source_body_sha256']
+        if not (hashlib.sha256(code).hexdigest() == r['source_body_sha256']):
+            raise AssertionError()
         out.append({'id': 'node115-p08-vec-%s-%x' % (f['kind'].replace('_', '-'), r['start']), 'label': '%s [stand-in row types: %s] (0x%x)' % (LABELS[f['kind']], ROWS[r['start']], r['start']),
                     'component': 'foundation', 'dependency': 'rust-core', 'target': 'node115',
                     'start': r['start'], 'end': r['end'], 'target_body_sha256': r['target_body_sha256'],
@@ -69,8 +70,10 @@ def main():
         style = {'indent': 2} if text.startswith('{\n') else {'separators': (',', ':')}
         Path('research/byte-windows.json').write_text(json.dumps(reg, ensure_ascii=False, **style)+'\n')
     reg = json.loads(Path('research/byte-windows.json').read_text())
-    assert unchanged(SHARD, shard.encode()), 'shard is stale'
-    assert SHARD in reg['shards'] and all(reg['evidence_sha256'].get(k) == v for k, v in digests.items())
+    if not (unchanged(SHARD, shard.encode())):
+        raise AssertionError('shard is stale')
+    if not (SHARD in reg['shards'] and all(reg['evidence_sha256'].get(k) == v for k, v in digests.items())):
+        raise AssertionError()
     print('windows', len(windows()), 'shard ok')
 
 
