@@ -7,6 +7,8 @@ p = Path(__file__).resolve().parent
 names = {"README.md", "records.json", "verify.py"}
 lines = (p / "MANIFEST.sha256").read_text().splitlines()
 seen = set()
+if any((p/n).is_symlink() for n in names):
+    raise SystemExit("packet file is a symlink")
 for line in lines:
     h, sep, name = line.partition("  ")
     if sep != "  " or name not in names or name in seen or len(h) != 64:
