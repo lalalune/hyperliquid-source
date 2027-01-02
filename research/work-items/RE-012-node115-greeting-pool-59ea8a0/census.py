@@ -52,7 +52,7 @@ OPEN = {
 def extract(path):
     # The subtraction Location is defined in a different ThinLTO object.
     with tempfile.TemporaryDirectory(dir='work') as tmp:
-        for p in path.glob('driver.*.o'):
+        for p in sorted(path.glob('driver.*.o')):
             if p.name.startswith(('driver.probe.', 'driver.rayon_core-')):
                 (Path(tmp)/p.name).symlink_to(p.resolve())
         objects = rep.readers.Objects(Path(tmp))
