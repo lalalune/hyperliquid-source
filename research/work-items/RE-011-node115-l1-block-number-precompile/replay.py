@@ -69,8 +69,8 @@ def build(folder):
     run("cargo", "rustc", "--release", "--offline", "--locked", "--lib", "--crate-type",
         "cdylib", "--manifest-path", str(S / "Cargo.toml"), "--target-dir", str(folder),
         "--", "-C", "save-temps", stderr=sp.DEVNULL)
-    obj, = (folder / "release/deps").glob(
-        "node115_l1_block_number_precompile.node115_l1_block_number_precompile.*-cgu.0.rcgu.o")
+    obj, = sorted((folder / "release/deps").glob(
+        "node115_l1_block_number_precompile.node115_l1_block_number_precompile.*-cgu.0.rcgu.o"))
     line, = [x for x in run("nm", "-S", obj).splitlines() if "15l1_block_number17h" in x]
     _, size, kind, symbol = line.split()
     section = ".text." + symbol
