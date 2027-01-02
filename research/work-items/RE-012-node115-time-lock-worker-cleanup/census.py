@@ -21,7 +21,7 @@ class Units:
         self.folder = folder
 
     def glob(self, pattern):
-        path, = self.folder.glob('worker.worker.*.rcgu.o')
+        path, = sorted(self.folder.glob('worker.worker.*.rcgu.o'))
         return [path]
 
 
