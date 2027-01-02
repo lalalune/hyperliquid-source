@@ -26,16 +26,19 @@ def sha(path):
 
 
 def main():
-    assert sha(ROOT / "artifacts/node/115/hl-node") == TARGET, "pinned #115 ELF digest"
+    if not (sha(ROOT / "artifacts/node/115/hl-node") == TARGET):
+        raise AssertionError("pinned #115 ELF digest")
     print(f"#115 ELF sha256 {TARGET}")
     pinned = dict(reversed(line.split(maxsplit=1)) for line in
                   (HERE / "MANIFEST.sha256").read_text().splitlines())
     got = sha(SRC / "replies.tsv")
-    assert got == pinned["../RE-012-i11361-user-fees-reply/replies.tsv"], f"replies.tsv {got}"
+    if not (got == pinned["../RE-012-i11361-user-fees-reply/replies.tsv"]):
+        raise AssertionError(f"replies.tsv {got}")
     print(f"replies.tsv sha256 {got}")
     run = subprocess.run([sys.executable, "-B", str(SRC / "verify.py"), "--check"],
                          cwd=ROOT, capture_output=True, text=True, check=True)
-    assert run.stdout == (SRC / "observations.txt").read_text(), "observations differ"
+    if not (run.stdout == (SRC / "observations.txt").read_text()):
+        raise AssertionError("observations differ")
     print("RE-012-i11361-user-fees-reply/verify.py --check equals its observations.txt")
     env = dict(os.environ, CARGO_TARGET_DIR=str(ROOT / "work/target"))
     test = subprocess.run(
@@ -44,7 +47,8 @@ def main():
         cwd=ROOT, env=env, capture_output=True, text=True)
     lines = [l for l in test.stdout.splitlines() if l.startswith(("test ", "test result"))]
     print("\n".join(lines))
-    assert test.returncode == 0 and "test result: ok. 3 passed" in test.stdout, test.stderr[-2000:]
+    if not (test.returncode == 0 and "test result: ok. 3 passed" in test.stdout):
+        raise AssertionError(test.stderr[-2000:])
     print("verify: ok")
 
 
