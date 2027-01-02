@@ -42,7 +42,7 @@ def judge(windows):
 
         def sourced(rows):
             got, name = plain(rows), 'RE-001-node115-five-json-field-keys'
-            keys = {int(r['start'], 16) if isinstance(r['start'], str) else r['start']: r['key'] for r in json.loads((AUDIT.parent / name / 'comparison.json').read_text())['records']}
+            keys = {int(r['start'], 16) if isinstance(r['start'], str) else r['start']: r['key'] for r in json.loads((AUDIT.parent / name / 'comparison.json').read_text(encoding="utf-8"))['records']}
             for w in rows:
                 if w['start'] in keys and name in records.origin(w)[1]:
                     got[w['start']] = 11, ['bytes', keys[w['start']].encode().hex()], 'record: ' + name
@@ -78,9 +78,9 @@ def main(windows=None):
     rows, total = tables(windows)
     table, summary = I.text(COLUMNS, rows), json.dumps(total, indent=1) + '\n'
     if '--write' in sys.argv:
-        (HERE / 'operands.tsv').write_text(table)
-        (HERE / 'operands.json').write_text(summary)
-    elif (HERE / 'operands.tsv').read_text() != table or (HERE / 'operands.json').read_text() != summary:
+        (HERE / 'operands.tsv').write_text(table, encoding="utf-8")
+        (HERE / 'operands.json').write_text(summary, encoding="utf-8")
+    elif (HERE / 'operands.tsv').read_text(encoding="utf-8") != table or (HERE / 'operands.json').read_text(encoding="utf-8") != summary:
         raise SystemExit('FAIL  operands.tsv or operands.json is not what the registry and the packets of this checkout give')
     print('ok    %d data operands of %d owned functions' % (sum(int(r[4]) for r in rows), len(rows)))
     print(json.dumps(numbers([dict(zip(COLUMNS, r)) for r in rows]), indent=1))
