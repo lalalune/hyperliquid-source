@@ -19,12 +19,12 @@ def sha(data):
 
 class DeployedTokenClosure(unittest.TestCase):
     def setUp(self):
-        self.records = json.loads((PACKET / 'census.json').read_text())['records']
+        self.records = json.loads((PACKET / 'census.json').read_text(encoding='utf-8'))['records']
         self.bodies = (PACKET / 'bodies.bin').read_bytes()
 
     def test_manifest(self):
         names = set()
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split(maxsplit=1)
             self.assertEqual(sha((PACKET / name).read_bytes()), digest, name)
             names.add(name)
@@ -32,7 +32,7 @@ class DeployedTokenClosure(unittest.TestCase):
         self.assertEqual(names, files - {'MANIFEST.sha256'})
 
     def test_windows_name_the_records(self):
-        windows = {w['start']: w for w in json.loads(SHARD.read_text())['windows'] if str(PACKET.relative_to(ROOT)) in w['evidence']}
+        windows = {w['start']: w for w in json.loads(SHARD.read_text(encoding='utf-8'))['windows'] if str(PACKET.relative_to(ROOT)) in w['evidence']}
         self.assertEqual(set(windows), {r['start'] for r in self.records})
         for i, r in enumerate(self.records):
             w = windows[r['start']]
