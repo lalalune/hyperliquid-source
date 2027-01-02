@@ -11,8 +11,10 @@ base = conv["base"]
 base["window"](v.FEE, 0x44a97af, v.FEE, 0x44a97af)
 for start, end in [(addr.USERS, addr.USERS_END), (addr.USER_SEARCH, 0x455544d)]:
     base["window"](start, end, start, end)
-assert base["rel"][v.SLOT_MAP3][:2] == (8, addr.USERS)
-assert base["rel"][addr.SLOT_ONCE][:2] == (8, 0x5c87d50)
+if not (base["rel"][v.SLOT_MAP3][:2] == (8, addr.USERS)):
+    raise AssertionError()
+if not (base["rel"][addr.SLOT_ONCE][:2] == (8, 0x5c87d50)):
+    raise AssertionError()
 print(hex(v.SLOT_MAP3), hex(addr.USERS), hex(addr.SLOT_ONCE), hex(0x5c87d50))
 
 
@@ -26,12 +28,14 @@ class Joined(v.Harness):
         m.slots[addr.SLOT_ONCE] = self.initialize
 
     def compare(self, m):
-        assert m.regs[v.RDX] == 20
+        if not (m.regs[v.RDX] == 20):
+            raise AssertionError()
         a, b = [m.memory.bytes_at(m.regs[r], 20) for r in (v.RDI, v.RSI)]
         m.regs[v.RAX] = ((a > b) - (a < b)) & 0xffffffff
 
     def initialize(self, m):
-        assert m.regs[v.RDI] == addr.LAZY_STATE
+        if not (m.regs[v.RDI] == addr.LAZY_STATE):
+            raise AssertionError()
         self.log.append(("once",))
         for off, _, val in addr.DEFAULT_WRITES:
             m.memory.statics[addr.LAZY+off] = val
@@ -85,17 +89,22 @@ for mode in range(8):
                            v.Store("tree"), 0, 0, 0)
                 h.machine.seen.clear()
                 outcome, log = h.run(c)
-                assert outcome[0] == "ret"
+                if not (outcome[0] == "ret"):
+                    raise AssertionError()
                 if mode < 2:
                     for pc, mutant in mutants.items():
                         mutant.params = h.params
                         wrong, _ = mutant.run(c)
-                        assert wrong[0] == "ret"
+                        if not (wrong[0] == "ret"):
+                            raise AssertionError()
                         changed[hex(pc)] += int(wrong != outcome)
-                assert log.count(("once",)) == int(mode < 4)
+                if not (log.count(("once",)) == int(mode < 4)):
+                    raise AssertionError()
                 seen = h.machine.seen
-                assert addr.USERS in seen
-                assert (v.EXTRA in seen) == (mode % 2 == a % 2 == 0)
+                if not (addr.USERS in seen):
+                    raise AssertionError()
+                if not ((v.EXTRA in seen) == (mode % 2 == a % 2 == 0)):
+                    raise AssertionError()
                 reason = next((hex(pc) for pc in [0x3694a0f, 0x3694b75, 0x3694b8f]
                                if pc in seen), "skip")
                 events = "-" + "".join({0x6487460:"U", 0x648ba50:"S"}[e[1]]
@@ -107,7 +116,8 @@ for mode in range(8):
                 counts[reason, events] += 1
 print(sorted(counts.items()))
 print("changed totals of 256", sorted(changed.items()))
-assert len(changed) == 2 and min(changed.values()) > 0
+if not (len(changed) == 2 and min(changed.values()) > 0):
+    raise AssertionError()
 build = conv["builds"]["builds"]
 build.__globals__["here"] = here
 build(base["src"], inputs, expected)
