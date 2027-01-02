@@ -7,6 +7,16 @@ Static analysis only; the binaries are never run. MIT.
 """
 import argparse, difflib, hashlib, json, os, re, sys
 
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 TARGET = os.path.join(ROOT, "artifacts/node/115/hl-node")
@@ -87,7 +97,7 @@ def main():
         return 0
     if a.check:
         body = open(BIN, "rb").read()
-        old = json.load(open(OUT))
+        old = json.load(open(OUT), object_pairs_hook=_strict_object_pairs_265_0004)
         new = dict(records(body, tgt), symbol=old.get("symbol"))
         if new != old:
             print("records differ:", {k: (old.get(k), v) for k, v in new.items() if old.get(k) != v})
