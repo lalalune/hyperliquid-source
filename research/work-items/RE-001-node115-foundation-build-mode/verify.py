@@ -40,6 +40,7 @@ def data_check(image):
 def location(image, build, section, dest):
     (offset, kind, add, (_, path, base)), = build.operands(section)
     _, length, line, column = struct.unpack("<QQII", build.data[section])
+    require(0 <= base+add and base+add+length <= len(build.data[path]), "location offset out of bounds")
     raw = build.data[path][base+add:base+add+length]
     require((offset, kind) == (0, 1) and raw == read_at(image, image.relative()[dest], length)
             and image.location(dest, image.relative()) == ("library/std/src/sync/once.rs", line, column),
