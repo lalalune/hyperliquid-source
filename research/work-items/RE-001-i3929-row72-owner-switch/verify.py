@@ -130,7 +130,11 @@ funcs = {stable(k): (b, [dict(f, symbol=stable(f["symbol"])) for f in fields])
 check(len(funcs)==2,list(funcs))
 free,step = 0x64df4a0,0x39077c0
 def code(addr):
-    return {i.address-addr:i for i in decoder.disasm(data(addr),addr)}
+    out = {}
+    for i in decoder.disasm(data(addr), addr):
+        check(i.address >= addr, "instruction before function start")
+        out[i.address-addr] = i
+    return out
 rows = [
     (0x3d62670,"6Cursor",0x3d54a20,[(0x34a9eb0,26),(0x3537be0,1219),(0x3d7b3a0,178),(0x3d7b3a0,337)]),
     (0x3d87060,"3Vec",0x3d846c0,[(0x3d7b3a0,358),(0x3dc5230,578),(0x3dd8e40,976)]),
