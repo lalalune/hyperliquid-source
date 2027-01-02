@@ -22,7 +22,7 @@ def relocations(data,secs):
         if symbol:
             name=struct.unpack_from('<I',data,sy['offset']+symbol*24)[0]+st['offset'];end=data.index(b'\0',name,st['offset']+st['size']);row['symbol']=data[name:end].decode('ascii')
         else:row['addend']=hex(add)
-        out[slot]=row
+        require(slot not in out,'duplicate relocation slot');out[slot]=row
     return out
 
 def check(data,spec,secs,cies,fdes,rels):
