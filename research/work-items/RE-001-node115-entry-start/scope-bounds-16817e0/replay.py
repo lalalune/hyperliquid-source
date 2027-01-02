@@ -43,20 +43,25 @@ for a, end, fde, key, name, branch, retry, drop, panic in [
      0x5cf18a3,0x5cf18d5,0x5cf18f8,0x5cf1912),
 ]:
     body = h["body"](a, end, key)
-    assert any(x.startswith(f"{fde:08x} ") and f"pc={a:016x}.." in x for x in h["frames"].splitlines())
+    if not (any(x.startswith(f"{fde:08x} ") and f"pc={a:016x}.." in x for x in h["frames"].splitlines())):
+        raise AssertionError()
     field = h["target"].get_section_by_name(".eh_frame")["sh_addr"] + fde + 17
-    assert window(field-1, 1) == b"\x04"
+    if not (window(field-1, 1) == b"\x04"):
+        raise AssertionError()
     addr = field + struct.unpack("<i", window(field,4))[0]
     raw = window(addr,20)
-    assert raw[:4] == bytes.fromhex("ffff0110")
+    if not (raw[:4] == bytes.fromhex("ffff0110")):
+        raise AssertionError()
     stream = io.BytesIO(raw[4:])
     rows = []
     while stream.tell() < 16:
         start, length, pad, action = [read_uleb(stream) for _ in range(4)]
         rows.append((a+start, a+start+length, a+pad if pad else 0, action))
     print("LSDA", hex(addr), raw.hex(), [[hex(v) for v in row] for row in rows])
-    assert rows == [(a,drop,0,0),(drop,drop+5,end-12,0),(drop+5,end,0,0)]
-    assert a <= retry < drop and drop+5 < panic < end-12
+    if not (rows == [(a,drop,0,0),(drop,drop+5,end-12,0),(drop+5,end,0,0)]):
+        raise AssertionError()
+    if not (a <= retry < drop and drop+5 < panic < end-12):
+        raise AssertionError()
     edge(retry, 0x5cee460)
     edge(drop, 0x5cf1a20)
     edge(end-5, 0x63f0a50)
@@ -67,16 +72,21 @@ for a, end, fde, key, name, branch, retry, drop, panic in [
     controls(bytes.fromhex("49895e084889c7"),window(end-12,7))
     sec, = [s for s in writer.iter_sections() if s.name.startswith(".text.") and name in s.name]
     print("unmatched writer",name,len(sec.data()),len(body))
-    assert len(sec.data()) != len(body)
+    if not (len(sec.data()) != len(body)):
+        raise AssertionError()
     if name == "write_str":
         refs_list = list(refs(writer, sec))
-        assert "16slice_index_fail" in refs_list[-2][2]
+        if not ("16slice_index_fail" in refs_list[-2][2]):
+            raise AssertionError()
         _, kind, _, add, location, section = refs_list[-3]
-        assert (kind,add,len(location)) == (2,-4,24)
+        if not ((kind,add,len(location)) == (2,-4,24)):
+            raise AssertionError()
         (off,k,_,offset,path,_), = refs(writer, section)
-        assert (off,k,offset) == (0,1,0)
+        if not ((off,k,offset) == (0,1,0)):
+            raise AssertionError()
         print("location",location.hex(),path[:73])
-        assert struct.unpack("<QQII", location) == (0,73,1881,36)
+        if not (struct.unpack("<QQII", location) == (0,73,1881,36)):
+            raise AssertionError()
         controls(location, window(0x64c6440,24))
         controls(path[:73], window(0x43870c,73))
 
@@ -100,14 +110,16 @@ for a,end,suffix,plan in [
     print(sec.name,raw.hex(),target.hex())
     placed = bytearray(raw)
     for (off,k,name,add,payload,_),(pos,kind,frag,dest) in zip(refs(core,sec),plan,strict=True):
-        assert (off,k,add) == (pos,kind,-4) and name.endswith(frag)
+        if not ((off,k,add) == (pos,kind,-4) and name.endswith(frag)):
+            raise AssertionError()
         struct.pack_into("<i",placed,pos,dest-a-pos-4)
         print(hex(a+pos),hex(dest))
         if k == 2:
             print("data",len(payload),payload.hex())
             controls(payload,window(dest,len(payload)))
             if frag == ".147":
-                assert payload == b"".join(f"{n:02}".encode() for n in range(100))
+                if not (payload == b"".join(f"{n:02}".encode() for n in range(100))):
+                    raise AssertionError()
     controls(placed,target)
     print("raw",sum(x==y for x,y in zip(raw,target)),"placed",len(target),"masks 0")
 
@@ -117,10 +129,12 @@ record = io.BytesIO(window(0x447d95,57))
 def segment():
     length, = record.read(1)
     literal = record.read(length)
-    assert record.read(1) == b"\xc0"
+    if not (record.read(1) == b"\xc0"):
+        raise AssertionError()
     return literal
 prefix, middle = segment(), segment()
-assert record.read() == b"\0"
+if not (record.read() == b"\0"):
+    raise AssertionError()
 with tempfile.TemporaryDirectory() as tmp:
     exe = Path(tmp)/"limits"
     subprocess.run(["rustc","--edition=2021","-O",root/"limits.rs","-o",exe],check=True)
@@ -128,5 +142,6 @@ with tempfile.TemporaryDirectory() as tmp:
     cases = [(n,size) for size in [1,2,3,4,62] for n in [size+1,99,100,9999,10000,2**63-1]]
     for line,(n,size) in zip(lines,cases,strict=True):
         print(line.decode())
-        assert line == f"{n} {size} ".encode()+prefix+str(n).encode()+middle+str(size).encode()
+        if not (line == f"{n} {size} ".encode()+prefix+str(n).encode()+middle+str(size).encode()):
+            raise AssertionError()
     print("30 overcounts, five exact and five zero writes passed")
