@@ -19,6 +19,7 @@ def verify():
  for name,text in exports.items():c.require(text==(c.PACKET/name).read_text(),'native export differs '+name)
  c.require(record==json.loads((c.PACKET/'records.json').read_text()),'retained record differs')
  scope=c.obligations(im);rejected=[]
+ c.require(len({p['va'] for p in scope['pins']+scope['data_pins']})==len(scope['pins']+scope['data_pins']),'duplicate pin va')
  for pin in scope['pins']+scope['data_pins']:
   a=int(pin['va'],16);n=len(bytes.fromhex(pin['bytes']));b=bytearray(raw);b[im.offset(a,n)+n-1]^=1
   try:c.obligations(c.Image(b),only=pin['name'])
