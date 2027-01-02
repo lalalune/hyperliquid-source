@@ -49,7 +49,7 @@ def endpoint(b, a, i):
 
 
 def extract(folder, control=False):
-    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in folder.glob("*.o")]
+    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(folder.glob("*.o"))]
     funcs = {s.name: (o, s) for o in objects for s in o.get_section_by_name(".symtab").iter_symbols()
              if s["st_info"]["type"] == "STT_FUNC" and s["st_size"]}
     def function(name):
