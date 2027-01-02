@@ -45,7 +45,7 @@ def generate(base, directory, image):
         return prior["read_va"](image, v, size)
 
     def unit(name, key):
-        path, = directory.glob("thinlto_w3_matrix-*."+name+"-*-cgu."+key+".rcgu.o.rcgu.o")
+        path, = sorted(directory.glob("thinlto_w3_matrix-*."+name+"-*-cgu."+key+".rcgu.o.rcgu.o"))
         return prior["NAME"]["Object"](path.read_bytes())
 
     serde, runtime = (unit(name, "0") for name in ("serde_core", "core"))
