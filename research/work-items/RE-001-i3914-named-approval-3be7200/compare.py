@@ -27,7 +27,7 @@ def extract(path):
     from elftools.elf.elffile import ELFFile
 
     matches = []
-    for obj in (path / "release/deps").glob("agent_named_probe-*.agent_named_probe.*rcgu.o"):
+    for obj in sorted((path / "release/deps").glob("agent_named_probe-*.agent_named_probe.*rcgu.o")):
         with obj.open("rb") as f:
             elf = ELFFile(f)
             syms = elf.get_section_by_name(".symtab")
