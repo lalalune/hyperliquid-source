@@ -31,9 +31,11 @@ def source():
 
 
 def run():
-    assert __debug__ and ROOT == Path.cwd()
+    if not (__debug__ and ROOT == Path.cwd()):
+        raise AssertionError()
     image = check.NODE.read_bytes()
-    assert sha(image) == check.SHA
+    if not (sha(image) == check.SHA):
+        raise AssertionError()
     print("RE-001 typed 0x2421da0", check.SHA)
     frames = {f["start"]: f for f in eh_frame_records(image)[1]}
     for p in (ENTRY / "vote.rs", ENTRY / "census.py", BASE, MAP, ORDER / "src/action.rs"):
@@ -41,7 +43,8 @@ def run():
     code = source()
     print("generated typedvote.rs", sha(code.encode()))
     expected = (ENTRY / "bodies.bin").read_bytes()
-    assert sha(expected) == "e42b833c85c402c169ea23626194b978faa64c8f0f9946223b77a52782de269c"
+    if not (sha(expected) == "e42b833c85c402c169ea23626194b978faa64c8f0f9946223b77a52782de269c"):
+        raise AssertionError()
     for units in (4, 5, 5):
         with tempfile.TemporaryDirectory(dir="work") as tmp:
             folder = Path(tmp)
@@ -63,9 +66,11 @@ def run():
             raw = obj.get_section_by_name(".text.default_vote").data()
             print("typed default_vote", units, len(raw), sha(raw))
             if units == 4:
-                assert len(raw) != len(expected)
+                if not (len(raw) != len(expected)):
+                    raise AssertionError()
                 continue
-            assert raw == expected
+            if not (raw == expected):
+                raise AssertionError()
             check.check_object(obj, image, frames[check.START])
     print("Two five-CGU builds reproduced the entry object body and relocation roles. No new window.")
 
