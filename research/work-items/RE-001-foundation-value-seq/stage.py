@@ -8,7 +8,8 @@ shutil.copytree('research/work-items/RE-008-alt-vote-trackers/harness', h)
 lib = h / 'l/src/lib.rs'
 s = lib.read_text()
 entry = 'pub fn exercise_all(b: &[u8]) {'
-assert s.count(entry) == 1
+if not (s.count(entry) == 1):
+    raise AssertionError()
 lib.write_text(s.replace(entry, entry + '''
     use_it::<ValueState<Validator, CValidator, Signature>>(b);
     use_it::<ValueState<Validator, Address, ()>>(b);
