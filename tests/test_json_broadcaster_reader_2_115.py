@@ -18,7 +18,7 @@ class JsonBroadcasterReaderSecond(unittest.TestCase):
         self.assertIn('PASS 1 windows, 887 B', out.stdout)
 
     def test_manifest(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
