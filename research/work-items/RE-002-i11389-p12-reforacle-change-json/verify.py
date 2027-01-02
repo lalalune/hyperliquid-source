@@ -42,6 +42,8 @@ def headers(d):
     off = struct.unpack_from("<Q", d, 40)[0]
     n, names = struct.unpack_from("<HH", d, 60)
     h = [struct.unpack_from("<IIQQQQIIQQ", d, off + i * 64) for i in range(n)]
+    if not 0 <= names < n:
+        raise ValueError('header name-table index out of range')
     tab = h[names][4]
     return [(d[tab + s[0]:d.index(0, tab + s[0])].decode(),) + s[1:] for s in h]
 
