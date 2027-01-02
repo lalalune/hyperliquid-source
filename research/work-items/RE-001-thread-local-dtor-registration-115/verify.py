@@ -83,8 +83,8 @@ def main():
         subprocess.run([sys.executable, str(HERE / "export_excerpts.py"),
                         "--out", str(td / "excerpts")],
                        check=True, capture_output=True)
-        got = sorted(p.name for p in (td / "excerpts").iterdir())
-        want = sorted(p.name for p in (HERE / "excerpts").iterdir())
+        got = sorted(p.name for p in sorted((td / "excerpts").iterdir()))
+        want = sorted(p.name for p in sorted((HERE / "excerpts").iterdir()))
         same = got == want and all(
             normalized_excerpt((td / "excerpts" / n).read_bytes())
             == normalized_excerpt((HERE / "excerpts" / n).read_bytes())
