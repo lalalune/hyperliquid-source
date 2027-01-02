@@ -52,38 +52,53 @@ def check_data(t, symbols, obj, sym, dest):
         path, before, after, col = ((b'/src/read.rs', 597, 570, 9) if dest == 0x646ec50
                                    else (b'/src/de.rs', 1882, 1882, 17))
         zero, size, line, column = struct.unpack('<QQII', b)
-        assert (zero, line, column) == (0, before, col)
+        if not ((zero, line, column) == (0, before, col)):
+            raise AssertionError()
         k, s, add = rel[0]
-        assert k == 1 and definition(symbols, obj, s, add)[2][:size].endswith(path)
+        if not (k == 1 and definition(symbols, obj, s, add)[2][:size].endswith(path)):
+            raise AssertionError()
         zero, n, line, column = struct.unpack('<QQII', t.read(dest, 24))
-        assert (zero, line, column) == (0, after, col)
-        assert t.read(t.rel[dest], n).endswith(b'/serde_json'+path)
+        if not ((zero, line, column) == (0, after, col)):
+            raise AssertionError()
+        if not (t.read(t.rel[dest], n).endswith(b'/serde_json'+path)):
+            raise AssertionError()
         print(hex(dest), path, size, before, n, after, col)
         return
-    assert b == t.read(dest, len(b))
-    assert sorted(rel) == [x for x in range(len(b)) if dest+x in t.rel]
+    if not (b == t.read(dest, len(b))):
+        raise AssertionError()
+    if not (sorted(rel) == [x for x in range(len(b)) if dest+x in t.rel]):
+        raise AssertionError()
     if dest == 0x647b348:
-        assert b == struct.pack('<4Q', 0, 16, 8, 0) and list(rel) == [24]
+        if not (b == struct.pack('<4Q', 0, 16, 8, 0) and list(rel) == [24]):
+            raise AssertionError()
         k, s, add = rel[24]
-        assert (k, add, t.rel[dest+24]) == (1, 0, 0x5c4f180) and 'Expected3fmt' in s.name
-        assert 0x5c4f180 in t.fde
+        if not ((k, add, t.rel[dest+24]) == (1, 0, 0x5c4f180) and 'Expected3fmt' in s.name):
+            raise AssertionError()
+        if not (0x5c4f180 in t.fde):
+            raise AssertionError()
         return
     if dest in (0x7d2903, 0x7a1538, 0x4530a0):
-        assert b == {0x7d2903: b'TriggerOrder', 0x7a1538: b'TrailingStopOrder',
-                     0x4530a0: b'UntriggeredOrder'}[dest]
+        if not (b == {0x7d2903: b'TriggerOrder', 0x7a1538: b'TrailingStopOrder',
+                     0x4530a0: b'UntriggeredOrder'}[dest]):
+            raise AssertionError()
         print(hex(dest), b)
         return
     if dest in (0x648f540, 0x64622f0):
-        assert b == struct.pack('<3Q', 0, 27, 37)
+        if not (b == struct.pack('<3Q', 0, 27, 37)):
+            raise AssertionError()
         texts = [b'failed to fill whole buffer']
     else:
         texts = STRINGS[dest]
-        assert len(b) == 16*len(texts)
-    assert sorted(rel) == list(range(0, 16*len(texts), 16))
+        if not (len(b) == 16*len(texts)):
+            raise AssertionError()
+    if not (sorted(rel) == list(range(0, 16*len(texts), 16))):
+        raise AssertionError()
     for x, value in zip(sorted(rel), texts, strict=True):
         k, s, add = rel[x]
-        assert k == 1 and struct.unpack_from('<Q', b, x+8)[0] == len(value)
-        assert definition(symbols, obj, s, add)[2][:len(value)] == value == t.read(t.rel[dest+x], len(value))
+        if not (k == 1 and struct.unpack_from('<Q', b, x+8)[0] == len(value)):
+            raise AssertionError()
+        if not (definition(symbols, obj, s, add)[2][:len(value)] == value == t.read(t.rel[dest+x], len(value))):
+            raise AssertionError()
         print(hex(dest+x), hex(t.rel[dest+x]), value)
 
 
@@ -98,7 +113,8 @@ def pick_exact(objects, name):
 
 def compare(t, a, fn):
     n = t.fde[a]-a
-    assert len(fn[1]) == n
+    if not (len(fn[1]) == n):
+        raise AssertionError()
     return census.byte_progress.compare(fn[1], t.read(a, n), census.rows_for(fn))
 
 
@@ -128,95 +144,130 @@ def row(t, frames, objects, negative, symbols, a, spec, offset):
     ctrl_obj, ctrl = pick(negative, *tags)
     name, body, fields, _, _ = fn
     code = t.read(a, t.fde[a]-a)
-    assert len(code) == (710 if rmp else 1073)
+    if not (len(code) == (710 if rmp else 1073)):
+        raise AssertionError()
     stats = compare(t, a, fn)
-    assert stats['relocation_qualified'] and not census.operand_check(t, obj, fn, a)[1]
-    assert bindings(a, code, fields) == dests
+    if not (stats['relocation_qualified'] and not census.operand_check(t, obj, fn, a)[1]):
+        raise AssertionError()
+    if not (bindings(a, code, fields) == dests):
+        raise AssertionError()
     table = unwind(t, frames[a], obj, fn)
     source, caller = pick(objects, '4Rows', 'UntriggeredOrder', market, 'visit_map')
     index = 6 if rmp else 3
-    assert reference(source, caller[2][index][2]) == name
+    if not (reference(source, caller[2][index][2]) == name):
+        raise AssertionError()
     print('caller miss', hex(parent), len(caller[1]), t.fde[parent]-parent)
     if rmp:
-        assert len(ctrl[1]) == 656
+        if not (len(ctrl[1]) == 656):
+            raise AssertionError()
         drops = [linked(negative, ctrl_obj, s)[1] for _, _, s, _ in ctrl[2]
                  if 'std2io5error5Error' in reference(ctrl_obj, s)]
-        assert drops and all(len(f[1]) == 206 for f in drops)
+        if not (drops and all(len(f[1]) == 206 for f in drops)):
+            raise AssertionError()
         print('no vtable', digest(ctrl[1]), len(ctrl[1]), len(drops[0][1]))
         for idx, va in [(4, 0x4530a0), (5, NAMES)]:
             pos = parent+site-(11 if idx == 4 else 4)
-            assert pos+4+struct.unpack('<i', t.read(pos, 4))[0] == va
+            if not (pos+4+struct.unpack('<i', t.read(pos, 4))[0] == va):
+                raise AssertionError()
             check_data(t, symbols, source, caller[2][idx][2], va)
     else:
-        assert ctrl[1] == body
+        if not (ctrl[1] == body):
+            raise AssertionError()
     names = []
     for idx, ((x, k, s, add), dest) in enumerate(zip(fields, dests, strict=True)):
         label = reference(obj, s)
         names.append(label)
-        assert add == -4 and body[x:x+4] == bytes(4)
+        if not (add == -4 and body[x:x+4] == bytes(4)):
+            raise AssertionError()
         if k == 2:
             check_data(t, symbols, obj, s, dest)
         elif k == 9:
             if dest == COPY:
-                assert label == 'memcpy'
+                if not (label == 'memcpy'):
+                    raise AssertionError()
             else:
                 va, role = GOTS[dest]
-                assert t.rel[dest] == va in t.fde and role in label
+                if not (t.rel[dest] == va in t.fde and role in label):
+                    raise AssertionError()
         else:
-            assert k == 4
+            if not (k == 4):
+                raise AssertionError()
             if dest == RESUME:
-                assert label == '_Unwind_Resume'
+                if not (label == '_Unwind_Resume'):
+                    raise AssertionError()
             else:
                 child_obj, child = linked(objects, obj, s)
                 n = t.fde[dest]-dest
                 if dest in MISSES:
                     small, large, role = MISSES[dest]
-                    assert (len(child[1]), n) == (small, large) and role in label
+                    if not ((len(child[1]), n) == (small, large) and role in label):
+                        raise AssertionError()
                     if role == 'TrailingStopOrder':
-                        assert market in label
+                        if not (market in label):
+                            raise AssertionError()
                     print('miss', hex(dest), small, large, digest(child[1]))
                 else:
                     result = compare(t, dest, child)
-                    assert result['relocation_qualified']
+                    if not (result['relocation_qualified']):
+                        raise AssertionError()
                     targets = bindings(dest, t.read(dest, n), child[2])
                     print('qualified', hex(dest), result['raw_equal_bytes'], n, digest(child[1]))
                     if dest in TAGS:
                         expected, changes = TAGS[dest]
-                        assert targets == expected
+                        if not (targets == expected):
+                            raise AssertionError()
                         check_data(t, symbols, child_obj, child[2][targets.index(NAMES)][2], NAMES)
                         bad = linked(negative, ctrl_obj, ctrl[2][idx][2])[1]
-                        assert compare(t, dest, bad)['non_relocation_difference_offsets'] == changes
-                        assert bytes(bad[1][i] for i in changes) == b'ts'
-                        assert bytes(child[1][i] for i in changes) == b'st'
+                        if not (compare(t, dest, bad)['non_relocation_difference_offsets'] == changes):
+                            raise AssertionError()
+                        if not (bytes(bad[1][i] for i in changes) == b'ts'):
+                            raise AssertionError()
+                        if not (bytes(child[1][i] for i in changes) == b'st'):
+                            raise AssertionError()
                         print('reversed tags', hex(dest), digest(bad[1]), changes)
                     elif rmp and dest == visitor:
-                        assert market in label and targets == [0x3328470, trailing, trigger, COPY, COPY]
-                        assert 'TrailingStopOrder' in reference(child_obj, child[2][1][2])
-                        assert 'TriggerOrder' in reference(child_obj, child[2][2][2])
+                        if not (market in label and targets == [0x3328470, trailing, trigger, COPY, COPY]):
+                            raise AssertionError()
+                        if not ('TrailingStopOrder' in reference(child_obj, child[2][1][2])):
+                            raise AssertionError()
+                        if not ('TriggerOrder' in reference(child_obj, child[2][2][2])):
+                            raise AssertionError()
                     elif rmp and dest == IO:
-                        assert 'std2io5error5Error' in label
+                        if not ('std2io5error5Error' in label):
+                            raise AssertionError()
                     elif rmp:
-                        assert 'newtype_variant_seed' in label
-                        assert ('TrailingStopOrder' if idx == 2 else 'TriggerOrder') in label
+                        if not ('newtype_variant_seed' in label):
+                            raise AssertionError()
+                        if not (('TrailingStopOrder' if idx == 2 else 'TriggerOrder') in label):
+                            raise AssertionError()
                     elif dest == trigger:
-                        assert market in label and 'TriggerOrder' in label
+                        if not (market in label and 'TriggerOrder' in label):
+                            raise AssertionError()
                     elif dest == 0x38f7480:
-                        assert 'serde_json5error5Error' in label
+                        if not ('serde_json5error5Error' in label):
+                            raise AssertionError()
                     elif dest == drop:
-                        assert 'OrderCore' in label
+                        if not ('OrderCore' in label):
+                            raise AssertionError()
         bad = bytearray(code)
         bad[x] ^= 1
-        assert census.byte_progress.compare(body, bad, census.rows_for(fn))['relocation_qualified']
-        assert bindings(a, bad, fields) != dests
+        if not (census.byte_progress.compare(body, bad, census.rows_for(fn))['relocation_qualified']):
+            raise AssertionError()
+        if not (bindings(a, bad, fields) != dests):
+            raise AssertionError()
     first, second = (7, 9) if rmp else (11, 28)
-    assert names[first] == names[second]
+    if not (names[first] == names[second]):
+        raise AssertionError()
     if rmp:
         for position in (0x1af, 0x1cd, 0x284):
-            assert code[position:position+3] == bytes.fromhex('83f801')
+            if not (code[position:position+3] == bytes.fromhex('83f801')):
+                raise AssertionError()
     else:
-        assert code[0x11f:0x12c] == bytes.fromhex('85c0745e83f8020f8562010000')
+        if not (code[0x11f:0x12c] == bytes.fromhex('85c0745e83f8020f8562010000')):
+            raise AssertionError()
     for bad in (t.read(a+1, len(body)), bytes([code[0]^1])+code[1:]):
-        assert not census.byte_progress.compare(body, bad, census.rows_for(fn))['relocation_qualified']
+        if not (not census.byte_progress.compare(body, bad, census.rows_for(fn))['relocation_qualified']):
+            raise AssertionError()
     rels = census.rows_for(fn)
     for r in rels:
         del r['symbol']
@@ -234,11 +285,13 @@ def main():
     parser.add_argument('dirs', nargs=6, type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__ and len({p.resolve() for p in args.dirs}) == 6
+    if not (__debug__ and len({p.resolve() for p in args.dirs}) == 6):
+        raise AssertionError()
     t = census.Target()
     print('node115', digest(t.raw))
     elf = rebuild.Target()
-    assert elf.plt_import(RESUME) == '_Unwind_Resume' and elf.imports[COPY] == 'memcpy'
+    if not (elf.plt_import(RESUME) == '_Unwind_Resume' and elf.imports[COPY] == 'memcpy'):
+        raise AssertionError()
     frames = {r['start']: r for r in eh_frame_records(t.raw)[1] if r['start'] in RMP | JSON}
     pool, records = b'', []
     for plan, dirs in [(RMP, args.dirs[:3]), (JSON, args.dirs[3:])]:
@@ -250,23 +303,28 @@ def main():
             pool += body
             records.append(record)
         x, y = records[-2:]
-        assert x['mangled'] != y['mangled'] and x['body_sha256'] == y['body_sha256']
+        if not (x['mangled'] != y['mangled'] and x['body_sha256'] == y['body_sha256']):
+            raise AssertionError()
         changes = [i for i, (p, q) in enumerate(zip(x['bindings'], y['bindings'], strict=True)) if p != q]
-        assert changes == ([8] if plan is RMP else [8, 11, 14, 28])
+        if not (changes == ([8] if plan is RMP else [8, 11, 14, 28])):
+            raise AssertionError()
         for want, other in [(x, y), (y, x)]:
             src = pool[want['offset']:want['offset']+len(body)]
             sibling = t.read(other['start'], len(body))
-            assert census.byte_progress.compare(src, sibling, want['relocations'])['relocation_qualified']
+            if not (census.byte_progress.compare(src, sibling, want['relocations'])['relocation_qualified']):
+                raise AssertionError()
             relocated = [other['start']+r['offset']+4+struct.unpack_from('<i', sibling, r['offset'])[0]
                          for r in want['relocations']]
-            assert relocated == other['bindings'] and relocated != want['bindings']
+            if not (relocated == other['bindings'] and relocated != want['bindings']):
+                raise AssertionError()
         print('sibling binding differences', changes)
     doc = dict(target_sha256=census.SHA, windows_total=len(records), bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in records), windows=records)
     for name, blob in [('bodies.bin', pool), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(blob)
-        assert (HERE / name).read_bytes() == blob
+        if not ((HERE / name).read_bytes() == blob):
+            raise AssertionError()
         print(name, digest(blob))
     census.HERE = HERE
     census.verify()
