@@ -64,6 +64,8 @@ def objects(directory):
         for (n, sec, v), (_, info, _, _, _, size) in zip(
                 obj.symbols, struct.iter_unpack('<IBBHQQ', obj.data['.symtab']), strict=True):
             if n and sec:
+                if n in symbols:
+                    raise ValueError('duplicate symbol')
                 symbols[n] = obj, sec, v, size
                 if info & 15 == 2 and not v and sec.startswith('.text.') and size == len(obj.data[sec]):
                     index[n] = obj, sec
