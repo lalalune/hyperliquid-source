@@ -141,7 +141,7 @@ def generate(base, directory, image):
                 "15next_value_seed" in w["source_symbol"] and w["bytes"] == 189}
     require(len(selected) == 16, "Wave 14 cohort")
     frames, links, body, anchors = prepare(base, image, prior, archive, selected)
-    path, = directory.glob("hl_node115_ser_w14_bin-*.hl_node115_ser_w14_lib-*-cgu.05.rcgu.o.rcgu.o")
+    path, = sorted(directory.glob("hl_node115_ser_w14_bin-*.hl_node115_ser_w14_lib-*-cgu.05.rcgu.o.rcgu.o"))
     obj = prior["NAME"]["Object"](path.read_bytes())
     func, = [s for s in obj.syms if s[2] == 489 and s[1] == 2]
     raw = obj.symbol_bytes(func)
