@@ -232,7 +232,7 @@ class Files(Fixture):
             digest, name = line.split("  ", 1)
             names.add(name)
             self.assertEqual(hashlib.sha256((EVIDENCE / name).read_bytes()).hexdigest(), digest, name)
-        self.assertEqual(names, {p.name for p in EVIDENCE.iterdir() if p.name != "MANIFEST.sha256"})
+        self.assertEqual(names, {p.name for p in sorted(EVIDENCE.iterdir()) if p.name != "MANIFEST.sha256"})
 
 
 class Regeneration(Fixture):
