@@ -368,6 +368,47 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x52 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x78 == 0x48 and window[pos + 2] & 7 and window[pos + 3] == 0x16 and window[pos + 4] >> 6 == 3:
+        # AVX512F vpermpd (EVEX.512.66.0F38.W1
+        # 16 /r, GNU as verified), masked
+        # register-source form, index source
+        # zmm0-15, data source zmm0-15, dest
+        # zmm0-15: dest in reg extended by
+        # inverted EVEX.R (+8 when clear) with
+        # R' set (no +16), index source in
+        # inverted EVEX.vvvv with V' set (no
+        # +16, carried in cc), data source in
+        # r/m low bits extended by inverted
+        # EVEX.B (+8 when clear) with
+        # EVEX.X set (no +16), m-mmmm=10
+        # (0F38), pp=01 (66), W=1, U=1,
+        # EVEX.512 (L'L=10), b=0, writemask
+        # aaa=k1-k7, z zeroing, mod==3 (size
+        # 6): per qword (8 float64 lanes),
+        # dest lane is the data-source qword
+        # selected by the low 3 bits of the
+        # index qword in that lane (index & 7,
+        # high index bits ignored) where the
+        # writemask bit is set; mask-clear
+        # lanes keep old dest (merging) or
+        # zero with {z}. Index above 15, data
+        # source above 15, dest above 15, memory
+        # form, aaa=0, b set, L'L!=10,
+        # W/U/pp/mm/V' or opcode mismatch,
+        # legacy/REX before EVEX fall through.
+        # cc packs aaa | z << 3 |
+        # index_src << 4; width 8.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~window[pos + 1] >> 3) & 0xF
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        cc = aaa | z << 3 | src1 << 4
+        return finish("vpermpd", ("x", reg | evex_r), ("x", rm | evex_b), 8, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -778,7 +819,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -872,7 +913,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1438,6 +1479,50 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpermpd":
+            # AVX512F permute packed float64
+            # (EVEX.512.66.0F38.W1 16 /r), masked
+            # register-source form index source
+            # zmm0-15, data source zmm0-15, dest
+            # zmm0-15 (row.cc packs aaa | z << 3 |
+            # index_src << 4, width 8, b=0,
+            # EVEX.512, index source from
+            # EVEX.vvvv/V', data source r/m).
+            # Per qword lane, mask-set lanes get
+            # the data-source qword selected by
+            # index & 7 (high index bits
+            # ignored); mask-clear lanes keep old
+            # dest (merging) or zero with {z};
+            # full 512-bit result. Writemask, old
+            # dest and both sources are read
+            # before the dest write. Vector file
+            # widened to 32, low 128 synced.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            old = _full(row.a[1])
+            index = _full(row.cc >> 4 & 15)
+            src = _full(row.b[1])
+            mask = self.k[row.cc & 7]
+            result = 0
+            for lane in range(8):
+                if mask >> lane & 1:
+                    sel = ((index >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF) & 7
+                    lane_val = (src >> (64 * sel)) & 0xFFFFFFFFFFFFFFFF
+                elif row.cc >> 3 & 1:
+                    lane_val = 0
+                else:
+                    lane_val = (old >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF
+                result |= lane_val << (64 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
