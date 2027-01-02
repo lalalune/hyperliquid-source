@@ -32,7 +32,7 @@ def build(cfg,n,tests,mode="explicit"):
             check((b'2 passed; 0 failed' if mode=='explicit' else b'1 passed; 0 failed') in subprocess.check_output(['./tests','--test-threads=1'],cwd=d),'model tests')
         subprocess.run(flags+['-Copt-level=3','-Coverflow-checks=yes','-Crelocation-model=pie',
                               '--crate-type=rlib',f'-Ccodegen-units={n}','-Csave-temps','batch.rs'],cwd=d,check=True)
-        for f in d.glob('batch.batch*.o'):
+        for f in sorted(d.glob('batch.batch*.o')):
             obj=ELFFile(io.BytesIO(f.read_bytes()))
             syms=obj.get_section_by_name('.symtab')
             for sym in syms.iter_symbols():
