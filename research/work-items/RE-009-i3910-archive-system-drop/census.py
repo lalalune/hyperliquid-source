@@ -111,7 +111,7 @@ def evidence(obj, folder):
 
 def main(args):
     deps = args.build/"release/deps"
-    objs = deps.glob("block_join-*.node115_archive_block-*.rcgu.o.rcgu.o")
+    objs = sorted(deps.glob("block_join-*.node115_archive_block-*.rcgu.o.rcgu.o"))
     obj = one(p for p in objs if any(n == 431 and "alloc..vec..Vec" in k and "4drop17h" in k
                                     for k,n in old.symbols(p).items()))
     print("RE-009 #3910 Linux x86-64 node #115", SHA)
