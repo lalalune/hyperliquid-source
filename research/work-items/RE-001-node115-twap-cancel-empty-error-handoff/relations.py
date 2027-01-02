@@ -4,6 +4,13 @@ import argparse,json
 import capstone
 import verify
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 PATHS={
  'perp_removal_after_store':[(0x2d2c9c8,0x2d2ca55),(0x2d2ca55,0x2d2ca5c),(0x2d2cacc,0x2d2cae9),(0x2d2cc60,0x2d2cce9),(0x2d2cdee,0x2d2ce03)],
  'spot_removal_after_store':[(a+0x940,b+0x940) for a,b in [(0x2d2c9c8,0x2d2ca55),(0x2d2ca55,0x2d2ca5c),(0x2d2cacc,0x2d2cae9),(0x2d2cc60,0x2d2cce9),(0x2d2cdee,0x2d2ce03)]],
@@ -66,7 +73,7 @@ def path_records(data):
         if 'removal' in name:allowed|={'r13','r15'}
         elif 'core_error' in name or 'wrapper' in name:allowed|={'rbx'}
         elif 'handoff' in name:allowed|={'rdi'}
-        verify.require(all(x['base'] in allowed for x in writes),'unexpected write base on '+name)
+        verify.require(_strict_all(x['base'] in allowed for x in writes),'unexpected write base on '+name)
         if 'removal' in name:
             state_writes=[x for x in writes if x['base']=='r13']
             verify.require(len(state_writes)==1 and state_writes[0]['offset']==24 and state_writes[0]['width']==8,'only selected state count store')
