@@ -14,12 +14,12 @@ BINARY = ROOT / "artifacts/node/115/hl-node"
 
 class ThirdCopy(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_the_copy_has_no_offset_or_constant_of_its_own(self):
-        facts = json.loads((PACKET / "facts.json").read_text())
+        facts = json.loads((PACKET / "facts.json").read_text(encoding='utf-8'))
         self.assertEqual(facts["sizes"], {"0x2bed270": 2610, "0x54c7b10": 3067, "0x54c6f10": 3067})
         self.assertEqual((facts["state_offsets"]["only_copy"], facts["constants"]["only_copy"]), ([], []))
         self.assertNotIn("other instructions", [row[2] for row in facts["calls"].values()])
@@ -29,7 +29,7 @@ class ThirdCopy(unittest.TestCase):
     def test_facts_and_controls(self):
         p = subprocess.run([sys.executable, "-B", str(PACKET / "copy.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assertEqual(p.stdout, (PACKET / "offline.log").read_text())
+        self.assertEqual(p.stdout, (PACKET / "offline.log").read_text(encoding='utf-8'))
 
 
 if __name__ == "__main__":
