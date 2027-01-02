@@ -10,6 +10,7 @@ P=Path('research/work-items/RE-005-node115-clientblocks-blob-budget')
 b=Path('artifacts/node/115/hl-node').read_bytes();assert hashlib.sha256(b).hexdigest()=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 s,h=unwind_index(b);_,f=eh_frame_records(b,s);idx={(x['start'],x['fde']) for x in h};t=next(x for x in s if x['name']=='.text')
 def read(a,n):
+ if isinstance(n,bool) or isinstance(a,bool): raise ValueError('read address/length must be int, not bool')
  assert t['address']<=a and a+n<=t['address']+t['size'];p=t['offset']+a-t['address'];return b[p:p+n]
 bodies={0x5824b60:(0x5824c59,'c633c938aeeb979c077c0cdc1f71ff53f842115044503ac870eb030b2d7e43fe'),0x4e04e90:(0x4e04fb8,'db38152d3e3aa6d9f9336364fd59c52beca5396809a91f1cf5b8a6857172cb95'),0x5821250:(0x5821335,'12341e48e3f53f92ed9caa50ddc8c09b3716795758360fd10e6a869eccd150a2')}
 ins={};md=Cs(CS_ARCH_X86,CS_MODE_64);md.detail=True
