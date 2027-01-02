@@ -22,8 +22,8 @@ class OrderTypeRmp(unittest.TestCase):
                       self.run_script(PACKET / "packet.py", "--packet", PACKET, "--verify"))
 
     def test_registered_window_is_the_packet_window(self):
-        shard = json.loads((ROOT / "research/byte-windows/action-wire-ordertype-rmp.json").read_text())
-        doc = json.loads((PACKET / "census.json").read_text())
+        shard = json.loads((ROOT / "research/byte-windows/action-wire-ordertype-rmp.json").read_text(encoding='utf-8'))
+        doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         mine = [w for w in map(unfilled, shard["windows"]) if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
         self.assertEqual([(w["start"], w["end"], w["component"]) for w in mine],
                          [(w["start"], w["end"], w["component"]) for w in doc["windows"]])
