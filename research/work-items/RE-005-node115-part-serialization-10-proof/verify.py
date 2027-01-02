@@ -24,6 +24,8 @@ decoder.detail = True
 
 
 def decode(body, start, count):
+    if not body or isinstance(count, bool) or count <= 0:
+        raise ValueError("decode requires a non-empty body and positive count")
     ins = list(decoder.disasm(body, start))
     assert len(ins) == count and sum(i.size for i in ins) == len(body)
     by_addr = {i.address: i for i in ins}
