@@ -211,7 +211,7 @@ def compile_harness(rebuild: bool = False) -> tuple[list[tuple[str, bytes, list[
         if bin_path.is_file():
             bin_path.unlink()
         if deps_dir.exists():
-            for old in deps_dir.glob("stream_e1_w3_harness*"):
+            for old in sorted(deps_dir.glob("stream_e1_w3_harness*")):
                 if old.is_file():
                     old.unlink()
 
