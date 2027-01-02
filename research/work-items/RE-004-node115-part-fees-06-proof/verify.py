@@ -150,7 +150,7 @@ def build(out):
     subprocess.run([*rust, "--edition=2021", "-O", "-Coverflow-checks=yes",
                     "-Csymbol-mangling-version=v0", "--crate-type=lib", "-Csave-temps",
                     "--remap-path-prefix", remap, "--out-dir", out, packet / "probe.rs"], check=True)
-    obj, = out.glob("*.rcgu.o")
+    obj, = sorted(out.glob("*.rcgu.o"))
     o = ELFFile(obj.open("rb"))
     symbols = o.get_section_by_name(".symtab")
     funcs = [s for s in symbols.iter_symbols() if s["st_info"]["type"] == "STT_FUNC"]
