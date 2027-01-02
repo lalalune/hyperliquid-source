@@ -41,7 +41,10 @@ def sha(data):
 
 
 def encode(value):
-    return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+    try:
+        return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+    except TypeError:
+        raise ValueError("evidence value is not JSON-serializable")
 
 
 def slots(body, s, rel):
