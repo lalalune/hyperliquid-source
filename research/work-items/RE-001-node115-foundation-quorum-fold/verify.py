@@ -19,7 +19,9 @@ NEXT = 0x37c4430
 
 
 def direct(image, address):
-    opcode, disp = struct.unpack("<Bi", read_at(image, address, 5))
+    raw = read_at(image, address, 5)
+    require(len(raw) == 5, "call extent")
+    opcode, disp = struct.unpack("<Bi", raw)
     require(opcode == 0xe8, "not a direct call")
     return address + 5 + disp
 
