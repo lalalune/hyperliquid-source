@@ -37,7 +37,7 @@ def build(control=False):
     args = ['rustc', '+1.95.0', '--edition=2021', '-O', '-Coverflow-checks=yes',
             '-Csymbol-mangling-version=v0', '-L', f'dependency={deps}']
     for crate in ('tokio', 'tikv_jemallocator'):
-        lib, = deps.glob(f'lib{crate}-*.rlib')
+        lib, = sorted(deps.glob(f'lib{crate}-*.rlib'))
         args.extend(['--extern', f'{crate}={lib}'])
     args += ['-Ccodegen-units=16', '-Clto=thin', '-Csave-temps', '-Clinker=true']
     if control:
@@ -48,7 +48,7 @@ def build(control=False):
         (folder/'probe.rs').write_bytes((HERE/'probe.rs').read_bytes())
         subprocess.run([*args, 'probe.rs'], cwd=folder, check=True)
         funcs = {}
-        for path in folder.glob('probe.probe.*rcgu.o'):
+        for path in sorted(folder.glob('probe.probe.*rcgu.o')):
             obj = unwind.Object(path.read_bytes())
             for names, sec, pos, size in obj.functions():
                 n = names[0]
