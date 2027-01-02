@@ -7,6 +7,13 @@ import runpy
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 WORK = Path('work/adapters')
 PACKETS = Path('research/work-items')
@@ -42,7 +49,7 @@ def fixture(parent, packet, columns):
         assert raw == (oracle['render']() if columns == 7 else oracle['freeze']()[0])
     rows = [line.split(b'\t') for line in raw.splitlines()]
     assert len(rows) == freeze.get('cases', freeze.get('case_count'))
-    assert all(len(row) == columns + 1 for row in rows)
+    assert _strict_all(len(row) == columns + 1 for row in rows)
     inputs = b''.join(b'\t'.join(row[:-1]) + b'\n' for row in rows)
     expected = b''.join(row[-1] + b'\n' for row in rows)
     return inputs, expected
