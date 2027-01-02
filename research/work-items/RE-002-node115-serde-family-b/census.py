@@ -103,7 +103,8 @@ def demangle(name):
 
 def write(objdirs):
     t, fam = base.Target(), functions()
-    assert all(a in t.fde for a in fam)
+    if not (all(a in t.fde for a in fam)):
+        raise AssertionError()
     old = json.loads((HERE / 'census.json').read_text())['windows'] if (HERE / 'census.json').exists() else []
     pool0 = (HERE / 'bodies.bin').read_bytes() if old else b''
     keep = {w['start']: (w, pool0[w['offset']:w['offset'] + w['end'] - w['start']]) for w in old}
@@ -185,19 +186,24 @@ def verify(objdirs):
     last = 0
     for w in doc['windows']:
         a, e = w['start'], w['end']
-        assert t.fde.get(a) == e and a >= last and fam[a] == (w['type'], w['component'], w.get('dependency', '')), hex(a)
+        if not (t.fde.get(a) == e and a >= last and fam[a] == (w['type'], w['component'], w.get('dependency', ''))):
+            raise AssertionError(hex(a))
         last = e
         body, target = pool[w['offset']:w['offset'] + e - a], t.read(a, e - a)
-        assert sha(body) == w['body_sha256'] and sha(target) == w['target_body_sha256'], hex(a)
+        if not (sha(body) == w['body_sha256'] and sha(target) == w['target_body_sha256']):
+            raise AssertionError(hex(a))
         r = byte_progress.compare(body, target, w['relocations'])
-        assert r['relocation_qualified'] and r['raw_equal_bytes'] == w['raw_equal_bytes'], hex(a)
+        if not (r['relocation_qualified'] and r['raw_equal_bytes'] == w['raw_equal_bytes']):
+            raise AssertionError(hex(a))
         masked = {x['offset'] + i for x in w['relocations'] for i in range(-3 if 'relaxation' in x else 0, 4)}
         i = next(i for i in range(len(body)) if i not in masked)
-        assert not byte_progress.compare(body[:i] + bytes([body[i] ^ 1]) + body[i + 1:], target, w['relocations'])['relocation_qualified'], hex(a)
+        if not (not byte_progress.compare(body[:i] + bytes([body[i] ^ 1]) + body[i + 1:], target, w['relocations'])['relocation_qualified']):
+            raise AssertionError(hex(a))
         if fresh is not None:
-            assert any(sha(f[1]) == w['body_sha256'] and not operands(t, o, f, a)[1] for o, f, _ in fresh.get(a, ())), \
-                'rebuild does not reproduce ' + hex(a)
-    assert len(doc['windows']) == doc['windows_total']
+            if not (any(sha(f[1]) == w['body_sha256'] and not operands(t, o, f, a)[1] for o, f, _ in fresh.get(a, ()))):
+                raise AssertionError('rebuild does not reproduce ' + hex(a))
+    if not (len(doc['windows']) == doc['windows_total']):
+        raise AssertionError()
     print('verified', doc['windows_total'], 'windows', doc['bytes_total'], 'bytes', doc['raw_equal_bytes'], 'raw-equal',
           'against fresh objects' if objdirs else '')
 
