@@ -110,7 +110,7 @@ def parse_table_build(start, stop, base):
     movaps/movups stores it at base+offset, so the table is assembled
     by store offset, not by load order."""
     pending, pairs = {}, []
-    for line in (PACKET / "main.txt").read_text().splitlines():
+    for line in (PACKET / "main.txt").read_text(encoding="utf-8").splitlines():
         m = INSTR_RE.match(line)
         if not m:
             continue
@@ -130,11 +130,11 @@ def parse_table_build(start, stop, base):
 def main():
     data = BIN.read_bytes()
     loads = load_segments(data)
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
 
     # 1. artifact digest.
     artifacts = json.loads(
-        (ROOT / "provenance" / "artifacts.json").read_text())
+        (ROOT / "provenance" / "artifacts.json").read_text(encoding="utf-8"))
     want_digest = None
     for entry in artifacts.get("files", []):
         if entry.get("path", "") == "artifacts/node/115/hl-node":
@@ -146,7 +146,7 @@ def main():
 
     # 2. manifest.
     manifest_ok = True
-    for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+    for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         want, name = line.split(None, 1)
@@ -163,7 +163,7 @@ def main():
              "--start-address=%#x" % start, "--stop-address=%#x" % stop,
              "work/hl-node-115.bin"],
             cwd=str(ROOT), check=True, capture_output=True, text=True).stdout
-        if out != (PACKET / name).read_text():
+        if out != (PACKET / name).read_text(encoding="utf-8"):
             regen_ok = False
             print("  regeneration mismatch: %s" % name)
     check("excerpt regeneration", regen_ok,
@@ -173,7 +173,7 @@ def main():
     bytes_ok = True
     n_instr = 0
     for name in sorted(export_mod.EXCERPTS):
-        for line in (PACKET / name).read_text().splitlines():
+        for line in (PACKET / name).read_text(encoding="utf-8").splitlines():
             m = INSTR_RE.match(line)
             if not m:
                 continue
@@ -192,9 +192,9 @@ def main():
         check=True, capture_output=True, text=True).stdout
     fde_ok = all(
         line in frames
-        for line in (PACKET / "frames.txt").read_text().splitlines() if line)
+        for line in (PACKET / "frames.txt").read_text(encoding="utf-8").splitlines() if line)
     check("FDE lines", fde_ok,
-          "%d lines" % len((PACKET / "frames.txt").read_text().splitlines()))
+          "%d lines" % len((PACKET / "frames.txt").read_text(encoding="utf-8").splitlines()))
 
     # 6. census reproduction.
     data2, exec_segs, loads2 = census_mod.load_segments()
@@ -216,8 +216,8 @@ def main():
                 "0x%x%s" % (v, " (in .rela.dyn, addend field)" if r else "")
                 for v, r in stored[target])) if stored[target] else " none"))
     census_ok = \
-        (PACKET / "callers.tsv").read_text() == "\n".join(tsv_lines) + "\n" and \
-        (PACKET / "relocations.txt").read_text() == "\n".join(rel_lines) + "\n"
+        (PACKET / "callers.tsv").read_text(encoding="utf-8") == "\n".join(tsv_lines) + "\n" and \
+        (PACKET / "relocations.txt").read_text(encoding="utf-8") == "\n".join(rel_lines) + "\n"
     check("census reproduction", census_ok)
 
     # 7. records + spot check.
@@ -237,7 +237,7 @@ def main():
     # Three random instruction lines, byte-for-byte vs a fresh objdump.
     all_lines = []
     for name in sorted(export_mod.EXCERPTS):
-        for line in (PACKET / name).read_text().splitlines():
+        for line in (PACKET / name).read_text(encoding="utf-8").splitlines():
             m = INSTR_RE.match(line)
             if m:
                 all_lines.append((name, int(m.group(1), 16), line))
@@ -332,7 +332,7 @@ def main():
     # 10. section order re-derived from main.txt.
     calls = []
     fmts = []
-    for line in (PACKET / "main.txt").read_text().splitlines():
+    for line in (PACKET / "main.txt").read_text(encoding="utf-8").splitlines():
         m = INSTR_RE.match(line)
         if not m:
             continue
