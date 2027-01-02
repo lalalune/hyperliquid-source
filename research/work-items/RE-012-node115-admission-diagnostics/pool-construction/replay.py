@@ -69,11 +69,11 @@ print(next(line for line in subprocess.check_output(['readelf','-rW',r.place.NOD
            if line.startswith('00000000064df508 ') and 'memcpy@' in line))
 
 def compare(out):
-    path, = out.glob('projection.projection*.o')
+    path, = sorted(out.glob('projection.projection*.o'))
     obj = r.key.Object(path)
     _,sym,sec,raw = r.key.select([obj],'construct',0)
     assert len(raw)==len(target)
-    tokio = [r.key.Object(f) for f in out.glob('projection.tokio*.o')]
+    tokio = [r.key.Object(f) for f in sorted(out.glob('projection.tokio*.o'))]
     fields,records = [],[]
     for off,k,a,(name,s,v,n,_) in obj.rela(sec):
         if off in local:
