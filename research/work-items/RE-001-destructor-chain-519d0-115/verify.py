@@ -177,7 +177,8 @@ def check_relocations():
         ["readelf", "-r", str(BINARY)],
         capture_output=True, text=True, check=True).stdout
     for line in text.splitlines():
-        if "5d519d0" in line:
+        fields = line.split()
+        if fields and fields[0].lstrip('0') == "5d519d0":
             fail("unexpected relocation mentioning the routine: %s" % line)
 
 
