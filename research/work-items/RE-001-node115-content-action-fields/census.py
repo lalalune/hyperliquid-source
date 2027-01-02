@@ -79,7 +79,7 @@ def build(test=False):
             subprocess.run(["cargo", "+1.95.0", *mode, *args], check=True, env=env)
         deps = tmp / "target/x86_64-unknown-linux-gnu/release/deps"
         objects, constants = [], {}
-        for path in deps.glob("token_pairs-*.rcgu.o"):
+        for path in sorted(deps.glob("token_pairs-*.rcgu.o")):
             buf = path.read_bytes()
             if not buf.startswith(b"\x7fELF"):
                 continue
