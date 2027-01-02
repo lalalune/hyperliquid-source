@@ -30,8 +30,10 @@ def sha(b):
 
 
 def edge(t, caller, site, dst):
-    assert caller <= site and site + 5 <= t.fde[caller]
-    assert t.read(site, 5) == b'\xe8' + struct.pack('<i', dst - site - 5)
+    if not (caller <= site and site + 5 <= t.fde[caller]):
+        raise AssertionError()
+    if not (t.read(site, 5) == b'\xe8' + struct.pack('<i', dst - site - 5)):
+        raise AssertionError()
 
 
 def unwind(t, obj, fn, frame):
@@ -40,18 +42,23 @@ def unwind(t, obj, fn, frame):
                   for off, (k, sym, add) in obj.relocs[i].items()
                   if k == 2 and sym['st_shndx'] == fn[3] and add == fn[4]]
     k, sym, add = obj.relocs[i][pos + 9]
-    assert k == 2 and add == 0
+    if not (k == 2 and add == 0):
+        raise AssertionError()
     j = sym['st_shndx']
-    assert obj.sections[j].name.startswith('.gcc_except_table') and not obj.relocs[j]
+    if not (obj.sections[j].name.startswith('.gcc_except_table') and not obj.relocs[j]):
+        raise AssertionError()
     lsda = obj.bytes(j)
-    assert t.read(frame['lsda'], len(lsda)) == lsda
+    if not (t.read(frame['lsda'], len(lsda)) == lsda):
+        raise AssertionError()
     eh = obj.bytes(i)
     n = struct.unpack_from('<I', eh, pos - 8)[0] + 4
     m = int.from_bytes(t.read(frame['fde'], 4), 'little') + 4
-    assert eh[pos+4:pos+9] == t.read(frame['fde'] + 12, 5) == struct.pack('<IB', len(fn[1]), 4)
+    if not (eh[pos+4:pos+9] == t.read(frame['fde'] + 12, 5) == struct.pack('<IB', len(fn[1]), 4)):
+        raise AssertionError()
     code = eh[pos+13:pos-8+n]
     target = t.read(frame['fde'] + 21, m - 21)
-    assert code[:len(target)] == target and not any(code[len(target):])
+    if not (code[:len(target)] == target and not any(code[len(target):])):
+        raise AssertionError()
     return dict(frame, lsda_hex=lsda.hex(), cfi_hex=target.hex(), extra_source_nops=n-m)
 
 
@@ -69,14 +76,18 @@ def bindings(t, obj, fn, start, target):
     out = []
     for (off, kind, _, add), name, want in zip(fn[2], c.demangle(symbols), expected, strict=True):
         dst = start + off + 4 + struct.unpack_from('<i', target, off)[0]
-        assert add == -4 and dst == want
+        if not (add == -4 and dst == want):
+            raise AssertionError()
         if dst in GOT:
-            assert kind == 9 and t.rel[dst] == GOT[dst] and GOT[dst] in t.fde
+            if not (kind == 9 and t.rel[dst] == GOT[dst] and GOT[dst] in t.fde):
+                raise AssertionError()
         elif dst in (0x5f7454, 0x642e2b8):
-            assert kind == 2
+            if not (kind == 2):
+                raise AssertionError()
             name = 'duplicate key' if dst == 0x5f7454 else 'serde_core count overflow Location'
         else:
-            assert kind == 4 and (dst in t.fde or dst == 0x63f0a50)
+            if not (kind == 4 and (dst in t.fde or dst == 0x63f0a50)):
+                raise AssertionError()
         out.append(dict(offset=off, type=kind, addend=add, symbol=name,
                         destination=hex(dst), pointee=hex(GOT[dst]) if dst in GOT else None))
     return out
@@ -86,9 +97,12 @@ def run(args):
     t = c.Target()
     frames = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1]}
     edge(t, 0x19505d0, 0x1950832, 0x1bca080)
-    assert t.read(0x5f7454, 13) == b'duplicate key'
-    assert t.read(0x642e2b8 + 8, 16) == struct.pack('<QII', 64, 1096, 17)
-    assert t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')
+    if not (t.read(0x5f7454, 13) == b'duplicate key'):
+        raise AssertionError()
+    if not (t.read(0x642e2b8 + 8, 16) == struct.pack('<QII', 64, 1096, 17)):
+        raise AssertionError()
+    if not (t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')):
+        raise AssertionError()
     symbols = {}
     for path in c.objects(args.deps, 'nested_seq'):
         obj = c.Obj(path)
@@ -96,7 +110,8 @@ def run(args):
             if 'visit_seq' in fn[0] and 'ReadPrecompile' in fn[0] and 'MapVisitor' in fn[0]:
                 name = c.demangle([fn[0]])[0]
                 key = ('MapVisitor<nested_seq::ReadPrecompileInput' in name, 'SeqDeserializer<' in name)
-                assert key not in symbols
+                if not (key not in symbols):
+                    raise AssertionError()
                 symbols[key] = (obj, fn, name)
     print('node115', c.SHA)
     pool, rows = bytearray(), []
@@ -106,16 +121,21 @@ def run(args):
         body = fn[1]
         end = start + length
         target = t.read(start, length)
-        assert len(body) == length and frames[start]['end'] == t.fde[start] == end
+        if not (len(body) == length and frames[start]['end'] == t.fde[start] == end):
+            raise AssertionError()
         counts, bad, data = c.operand_check(t, obj, fn, start)
-        assert not bad and b'duplicate key' in data
+        if not (not bad and b'duplicate key' in data):
+            raise AssertionError()
         rel = bindings(t, obj, fn, start, target)
         metrics = c.byte_progress.compare(body, target, c.rows_for(fn))
-        assert metrics['relocation_qualified']
-        assert not c.byte_progress.compare(body, bytes([target[0] ^ 1]) + target[1:], c.rows_for(fn))['relocation_qualified']
+        if not (metrics['relocation_qualified']):
+            raise AssertionError()
+        if not (not c.byte_progress.compare(body, bytes([target[0] ^ 1]) + target[1:], c.rows_for(fn))['relocation_qualified']):
+            raise AssertionError()
         damaged = bytearray(target)
         damaged[rel[0]['offset']] ^= 1
-        assert c.byte_progress.compare(body, damaged, c.rows_for(fn))['relocation_qualified']
+        if not (c.byte_progress.compare(body, damaged, c.rows_for(fn))['relocation_qualified']):
+            raise AssertionError()
         try:
             bindings(t, obj, fn, start, damaged)
         except AssertionError:
@@ -142,7 +162,8 @@ def run(args):
         if args.write:
             (HERE / filename).write_bytes(data)
         else:
-            assert (HERE / filename).read_bytes() == data, filename
+            if not ((HERE / filename).read_bytes() == data):
+                raise AssertionError(filename)
 
 
 if __name__ == '__main__':
