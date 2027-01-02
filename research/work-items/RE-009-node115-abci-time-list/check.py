@@ -38,7 +38,7 @@ FLAGS = ("-O -Coverflow-checks=true -Clto=thin -Cllvm-args=-threads=2 --crate-na
 def build(deps, source, test=False):
     cmd = ["rustc", "+1.95.0", "--edition=2024", "fixed.rs", "-L", f"dependency={deps}"]
     for name in ("blake3", "tikv_jemallocator"):
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         cmd.extend(["--extern",f"{name}={lib}"])
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         d = Path(tmp)
@@ -51,13 +51,13 @@ def build(deps, source, test=False):
                 print("test opt",level,"PASS")
             return
         subprocess.run(cmd+FLAGS, cwd=d, check=True)
-        objs = [uw.Object(p.read_bytes()) for p in d.glob("fixed.fixed.*.rcgu.o")]
+        objs = [uw.Object(p.read_bytes()) for p in sorted(d.glob("fixed.fixed.*.rcgu.o"))]
         (obj,sec,pos,n), = [(o,s,k,z) for o in objs for names,s,k,z in o.functions() if "pair" in names]
         code = obj.body(sec,pos,n)[0]
         fields = [(k-pos,kind,obj.symbol(sym),add)
                   for k,(kind,sym,add) in sorted(obj.relocations(sec).items()) if pos<=k<pos+n]
         iv = []
-        for p in d.glob("fixed.blake3-*.rcgu.o"):
+        for p in sorted(d.glob("fixed.blake3-*.rcgu.o")):
             with p.open("rb") as f:
                 elf = ELFFile(f)
                 for sym in elf.get_section_by_name(".symtab").get_symbol_by_name(fields[2][2]) or []:
