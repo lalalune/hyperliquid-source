@@ -23,10 +23,10 @@ PARTIAL = "a42b7ec9e012c91665024851b83c0c8958e59a5a1e05096289b044d913afd9cc"
 
 
 def library(deps,crate):
-    archive, = list(deps.glob("lib"+crate+"-*.rlib"))
+    archive, = list(sorted(deps.glob("lib"+crate+"-*.rlib")))
     with tempfile.TemporaryDirectory() as td:
         subprocess.run(["ar","x",str(archive.resolve())],cwd=td,check=True)
-        return T["objects"](list(Path(td).glob("*.rcgu.o")))[0]
+        return T["objects"](list(sorted(Path(td).glob("*.rcgu.o"))))[0]
 
 
 def sources(p,args):
@@ -38,7 +38,7 @@ def sources(p,args):
             digest((PACKET.parent/Y["HARNESS"]/"Cargo.lock").read_bytes())==Y["LOCK"],"locked builds")
     reg = {w["start"]:w for w in json.loads(baseline)["windows"]}
     previous = {w["id"]:w for w in json.loads(prior)["records"]}
-    waves = [f for f in args.enc.glob("w7_serde_json_rmp_exact-*.rcgu.o")
+    waves = [f for f in sorted(args.enc.glob("w7_serde_json_rmp_exact-*.rcgu.o"))
              if f.name.split(".")[1].startswith(("serde_json","core","std-","alloc","w7_serde_json_rmp_exact"))
              and f.read_bytes()[:4]==b"\x7fELF"]
     p.symbols,_ = T["objects"](waves)
