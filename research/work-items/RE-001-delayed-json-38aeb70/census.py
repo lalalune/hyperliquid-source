@@ -10,6 +10,13 @@ import capstone
 import elftools
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 spec = importlib.util.spec_from_file_location(
     "pair", HERE.parent / "RE-001-unvalidated-pairs-3b7cc20/census.py")
@@ -149,7 +156,7 @@ def inspect(folder, frames, read, dyn):
     assert len(mask) == 68
     assert frames[TWIN]["end"] == TWIN+560
     twin = read(TWIN, 560)
-    assert all(x == y for k, (x, y) in enumerate(zip(code, twin)) if k not in mask)
+    assert _strict_all(x == y for k, (x, y) in enumerate(zip(code, twin)) if k not in mask)
     alt = [pair.nested.rel(twin, f["offset"], TWIN)+4 for f in fields]
     assert alt[4] == 0x1f5ab90 and pair.place(TWIN, code, fields, dests) != twin
 
@@ -204,7 +211,7 @@ def dispatch(frames, read):
         assert ins[59].op_str == "rax, rcx" and ins[62].mnemonic == "jmp" and ins[62].op_str == "rax"
         raw = read(table, 90*4)
         targets = [table+x for x in struct.unpack("<90i", raw)]
-        assert all(x-start in ins for x in targets)
+        assert _strict_all(x-start in ins for x in targets)
         assert targets[4] == ins[39].operands[0].imm
         index = list(dict.fromkeys(targets))
         assert len(index) == 31
