@@ -8,7 +8,7 @@ FILES = ('README.md', 'records.json', 'verify.py')
 
 
 def verify():
-    if {p.name for p in HERE.iterdir()} != set(FILES) | {'MANIFEST.sha256'}:
+    if {p.name for p in sorted(HERE.iterdir())} != set(FILES) | {'MANIFEST.sha256'}:
         raise ValueError('unexpected packet files')
     rows = []
     for name in FILES:
