@@ -57,7 +57,7 @@ def compile_probe(out):
                     "-Ccodegen-units=16", "-Csave-temps", "-Clinker=true", "--out-dir", out,
                     HERE / "qty.rs"], check=True)
     defs = {}
-    for path in out.glob("qty.*.rcgu.o"):
+    for path in sorted(out.glob("qty.*.rcgu.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if sym["st_shndx"] == "SHN_UNDEF" or not sym["st_size"]:
