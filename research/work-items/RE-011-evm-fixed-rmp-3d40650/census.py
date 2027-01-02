@@ -52,7 +52,7 @@ def compile_unit(deps, out, name, width, units, threshold, test=False):
     source.write_text((HERE / source.name).read_text().replace("WIDTH", str(width)))
     args = ["rustc", "+1.95.0", "--edition=2021", "-L", "dependency=" + str(deps)]
     for lib in ("serde", "rmp_serde", "const_hex" if name == "borrow" else "alloy_primitives"):
-        path, = deps.glob("lib" + lib + "-*.rlib")
+        path, = sorted(deps.glob("lib" + lib + "-*.rlib"))
         args += ["--extern", lib + "=" + str(path)]
     if test:
         sp.run(args + ["--test", "-o", out/"tests", source], check=True)
