@@ -63,6 +63,7 @@ shift = sec[".text"]["offset"] - sec[".text"]["address"]
 
 
 def data(s):
+    check(isinstance(s, int) and not isinstance(s, bool) and s >= 0, "function start must be a non-negative integer")
     return elf[s+shift:ends[s]+shift]
 
 
