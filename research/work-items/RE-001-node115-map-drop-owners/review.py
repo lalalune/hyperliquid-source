@@ -18,43 +18,54 @@ if not __debug__ or len(sys.argv)!=5:
 base, graph, builds, out = map(Path,sys.argv[1:])
 out.mkdir(exist_ok=True,parents=True)
 t = Target()
-assert sha(t.data) == a.SHA
+if not (sha(t.data) == a.SHA):
+    raise AssertionError()
 print('node #115',a.SHA)
 log = (PRIOR/'inventory.log').read_text().splitlines()
 for filename in ['members.tsv','edges.jsonl','shared.tsv']:
-    assert filename+' '+sha((graph/filename).read_bytes()) in log
-assert (graph/'members.tsv').read_bytes() == (PRIOR/'members.tsv').read_bytes()
+    if not (filename+' '+sha((graph/filename).read_bytes()) in log):
+        raise AssertionError()
+if not ((graph/'members.tsv').read_bytes() == (PRIOR/'members.tsv').read_bytes()):
+    raise AssertionError()
 with (graph/'members.tsv').open() as f:
     members = {int(r['start'],16):r for r in csv.DictReader(f,delimiter='\t')}
 with (graph/'edges.jsonl').open() as f:
     edges = {r['start']:r for r in map(json.loads,f)}
-assert members.keys()==edges.keys()
+if not (members.keys()==edges.keys()):
+    raise AssertionError()
 sys.path.insert(0,'tools')
 from byte_progress import load_registry
 reg = load_registry(base)
-assert sha(json.dumps(reg,sort_keys=True,separators=(',',':')).encode()) == '97422224f6ec02bbf5dbfe9c8c307d767f29471679685e5706630062bc39fc59'
+if not (sha(json.dumps(reg,sort_keys=True,separators=(',',':')).encode()) == '97422224f6ec02bbf5dbfe9c8c307d767f29471679685e5706630062bc39fc59'):
+    raise AssertionError()
 windows = {r['start']:r for r in reg['windows'] if r['target']=='node115'}
 for folder in (ITEMS/'RE-001-node115-leaf-receivers',ITEMS/'RE-001-node115-bound-fields',PRIOR,META,HERE):
     data = (folder/'census.json').read_bytes()
     doc = json.loads(data)
-    assert doc['target_sha256']==a.SHA
+    if not (doc['target_sha256']==a.SHA):
+        raise AssertionError()
     delta = runpy.run_path(str(folder/'census.py'))['build_delta'](
         doc['records'], sha((folder/'bodies.bin').read_bytes()), sha(data))
     for row in delta['windows']:
-        assert row['start'] not in windows
+        if not (row['start'] not in windows):
+            raise AssertionError()
         windows[row['start']] = row
 new = {r["start"] for folder in (META,HERE) for r in json.loads((folder/"census.json").read_bytes())["records"]}
-assert len(new)==7 and not new.intersection(members)
+if not (len(new)==7 and not new.intersection(members)):
+    raise AssertionError()
 for v in members.keys() & windows.keys():
-    assert members[v]['evidence']==windows[v]['id']
+    if not (members[v]['evidence']==windows[v]['id']):
+        raise AssertionError()
 # Check every pointer and caller independently of first-party membership.
 incoming, relative = {}, {}
 for s,v in t.relative.items():
     relative.setdefault(v,[]).append(s)
 scan = Path('work/eight-refs.jsonl')
-assert sha(scan.read_bytes())=='90f6ab9ce04dfd9361fbd1aa3316416f9b48bbbc47bf4f7ddabb6233c29de40e'
+if not (sha(scan.read_bytes())=='90f6ab9ce04dfd9361fbd1aa3316416f9b48bbbc47bf4f7ddabb6233c29de40e'):
+    raise AssertionError()
 with scan.open() as f:
-    assert json.loads(next(f))[0]==a.SHA
+    if not (json.loads(next(f))[0]==a.SHA):
+        raise AssertionError()
     for v,end,h,sites in map(json.loads,f):
         for off,kind,dest in sites:
             if kind in ('call','lea','jump') and v!=dest:
@@ -87,16 +98,19 @@ def objects(folder, index, wanted):
                 key = api['canon_sym'](name)
                 if key in wanted:
                     found[key] = e,sec,pos,n
-    assert set(found)==wanted
+    if not (set(found)==wanted):
+        raise AssertionError()
     return found
 
 
 def check_object(source, v, model, rows):
     e,sec,pos,n = source
     raw = e.body(sec,pos,n)[0]
-    assert len(raw)==n==len(model)
+    if not (len(raw)==n==len(model)):
+        raise AssertionError()
     rels = {k-pos:r for k,r in e.relocations(sec).items() if pos<=k<pos+n}
-    assert set(rels)=={r['offset'] for r in rows}
+    if not (set(rels)=={r['offset'] for r in rows}):
+        raise AssertionError()
     source_frame, frame = e.frame(sec,pos), image.frame(v)
     diffs = set(uw.differences(source_frame,frame))
     if 'cfa' in diffs:
@@ -111,9 +125,11 @@ def check_object(source, v, model, rows):
     for x in rows:
         k = x['offset']
         kind,sym,add = rels[k]
-        assert kind==x['kind'] and add==x['addend']
+        if not (kind==x['kind'] and add==x['addend']):
+            raise AssertionError()
         fixed[k:k+4] = bytes(4)
-    assert bytes(fixed)==raw
+    if not (bytes(fixed)==raw):
+        raise AssertionError()
     return ','.join(sorted(diffs)) or '-',rels
 
 
@@ -122,17 +138,20 @@ def jump_table(source, rel, v, dst):
     _,sym,add = rel
     _,_,table,base,_ = e.syms[sym]
     base += add+4
-    assert e.section_name(table).startswith('.rodata') and 0x430400<=dst<=0xb9ea40-28
+    if not (e.section_name(table).startswith('.rodata') and 0x430400<=dst<=0xb9ea40-28):
+        raise AssertionError()
     expected = []
     for i in range(7):
         kind,label,delta = e.relocations(table)[base+4*i]
         _,_,section,at,_ = e.syms[label]
-        assert kind==2 and section==sec
+        if not (kind==2 and section==sec):
+            raise AssertionError()
         expected.append(at+delta-4*i-pos)
     raw = t.read(dst,28)
     offsets = [dst+j-v for j in struct.unpack('<7i',raw)]
     boundaries = {i.address-v for i in t.disassemble(v,t.body(v))}
-    assert set(offsets)<=boundaries
+    if not (set(offsets)<=boundaries):
+        raise AssertionError()
     match = offsets==expected
     tables.append([hex(v),hex(dst),raw.hex(),','.join(map(str,expected)),','.join(map(str,offsets)),int(match)])
 
@@ -147,48 +166,64 @@ with (out/'drops.tsv').open('w') as drops, (out/'operands.tsv').open('w') as ope
         folder = ITEMS/f'RE-001-i3906-foundation-l1map-drops-wave{i}'
         proof = json.loads((folder/'verify_result.json').read_bytes())
         bodies = (folder/'bodies.bin').read_bytes()
-        assert proof['target_sha256']==a.SHA and sha(bodies)==proof['summary']['bodies_sha256']
+        if not (proof['target_sha256']==a.SHA and sha(bodies)==proof['summary']['bodies_sha256']):
+            raise AssertionError()
         compiled = objects(folder,i,{r['template'] for r in proof['records']})
         counts, kinds = Counter(),Counter()
         for index,r in enumerate(proof['records']):
             v,end = r['start'],r['end']
             w = windows[v]
-            assert v not in seen and t.fdes[v]['end']==end==w['end']
+            if not (v not in seen and t.fdes[v]['end']==end==w['end']):
+                raise AssertionError()
             seen.add(v)
-            assert r['template'].startswith('_ZN4core3ptr') and 'drop_in_place$LT$' in r['template']
-            assert 'L1Map' in r['template']
+            if not (r['template'].startswith('_ZN4core3ptr') and 'drop_in_place$LT$' in r['template']):
+                raise AssertionError()
+            if not ('L1Map' in r['template']):
+                raise AssertionError()
             native = t.body(v)
             off = r['source_offset']
             model = bodies[off:off+end-v]
-            assert sha(native)==r['target_body_sha256']==w['target_body_sha256']
-            assert sha(model)==r['source_body_sha256']
+            if not (sha(native)==r['target_body_sha256']==w['target_body_sha256']):
+                raise AssertionError()
+            if not (sha(model)==r['source_body_sha256']):
+                raise AssertionError()
             rows = r['relocations']
             comp = compare(model,native,rows)
-            assert comp['relocation_qualified'] and comp['raw_equal_bytes']==r['raw_equal_bytes']
-            assert not compare(bytes([model[0]^1])+model[1:],native,rows)['relocation_qualified']
+            if not (comp['relocation_qualified'] and comp['raw_equal_bytes']==r['raw_equal_bytes']):
+                raise AssertionError()
+            if not (not compare(bytes([model[0]^1])+model[1:],native,rows)['relocation_qualified']):
+                raise AssertionError()
             frame,rels = check_object(compiled[r['template']],v,model,rows)
             fields = refs(t,v,native)
-            assert sorted(fields)==sorted(x['offset'] for x in rows)
+            if not (sorted(fields)==sorted(x['offset'] for x in rows)):
+                raise AssertionError()
             fixed = bytearray(model)
             dests = []
             for x in rows:
                 k = x['offset']
-                assert (x['width'],x['addend'])==(4,-4)
+                if not ((x['width'],x['addend'])==(4,-4)):
+                    raise AssertionError()
                 fixed[k:k+4] = bytes(4)
                 ins,dst = fields[k]
                 dests.append(dst)
                 resolved = t.relative[dst] if x['kind']==9 else dst
                 if x['placed']:
-                    assert int(x['resolved_va'],16)==dst
-                    assert dst == {'_rjem_sdallocx':0x64df4a0,'_Unwind_Resume':0x63f0a50}[x['symbol']]
-                    assert native[k:k+4]==model[k:k+4]
+                    if not (int(x['resolved_va'],16)==dst):
+                        raise AssertionError()
+                    if not (dst == {'_rjem_sdallocx':0x64df4a0,'_Unwind_Resume':0x63f0a50}[x['symbol']]):
+                        raise AssertionError()
+                    if not (native[k:k+4]==model[k:k+4]):
+                        raise AssertionError()
                 else:
-                    assert model[k:k+4]==bytes(4)
+                    if not (model[k:k+4]==bytes(4)):
+                        raise AssertionError()
                     if x['kind']==2:
-                        assert ins.mnemonic=='lea'
+                        if not (ins.mnemonic=='lea'):
+                            raise AssertionError()
                         jump_table(compiled[r['template']],rels[k],v,dst)
                     else:
-                        assert resolved in t.fdes
+                        if not (resolved in t.fdes):
+                            raise AssertionError()
                 label = windows.get(resolved,{}).get('id','-')
                 kinds[(x['kind'],x['placed'],label!='-')] += 1
                 links.writerow([hex(v),hex(ins.address),ins.bytes.hex(),x['kind'],hex(dst),hex(resolved),label])
@@ -196,16 +231,20 @@ with (out/'drops.tsv').open('w') as drops, (out/'operands.tsv').open('w') as ope
             family = families.setdefault(key,v)
             binding = bindings.setdefault((key,tuple(dests)),v)
             if v in members:
-                assert members[v]['component']=='foundation' and members[v]['status']=='reloc'
-                assert 'dependency' not in w
+                if not (members[v]['component']=='foundation' and members[v]['status']=='reloc'):
+                    raise AssertionError()
+                if not ('dependency' not in w):
+                    raise AssertionError()
                 held.add(v)
                 role = 'same' if w['id']==r['id'] else 'alternate'
             else:
-                assert w['dependency']=='rust-core'
+                if not (w['dependency']=='rust-core'):
+                    raise AssertionError()
                 role = 'prior-core'
             counts[role] += 1
             sites,slots = incoming.get(v,set()),relative.get(v,[])
-            assert sites or slots
+            if not (sites or slots):
+                raise AssertionError()
             tab.writerow([hex(v),hex(end),i,index,role,w['id'],hex(family),hex(binding),joined(sites),joined(slots),frame])
         print('wave',i,sorted(counts.items()),sorted(kinds.items()))
 print('physical',len(seen),'families',len(families),'bindings',len(bindings),'held',len(held))
@@ -213,9 +252,12 @@ with (out/'tables.tsv').open('w') as stream:
     table(stream,'start data bytes source_offsets target_offsets equal').writerows(tables)
 print('unwind differences',sorted(frames.items()))
 print('jump tables',len(tables),'equal',sum(x[-1] for x in tables))
-assert frames=={():772} and len(tables)==139 and all(r[-1] for r in tables)
-assert len(held)==630 and len(seen)==772
-assert 0x3d010c0 in held and 0x3caac10 not in held
+if not (frames=={():772} and len(tables)==139 and all(r[-1] for r in tables)):
+    raise AssertionError()
+if not (len(held)==630 and len(seen)==772):
+    raise AssertionError()
+if not (0x3d010c0 in held and 0x3caac10 not in held):
+    raise AssertionError()
 # Roll back one or both proposed deltas to separate the allocation effect.
 active = members.keys()-held
 edges_to_new = [(v,pc,k,d,s) for v in members for pc,k,d,s in edges[v]['outgoing'] if d in new]
