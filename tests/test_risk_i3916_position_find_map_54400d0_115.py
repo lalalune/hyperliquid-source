@@ -17,7 +17,7 @@ import byte_progress  # noqa: E402
 
 class RiskPositionFindMap54400d0Tests(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
-        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        lines = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         self.assertGreaterEqual(len(lines), 9)
         for line in lines:
             digest, rel = line.split(None, 1)
@@ -36,7 +36,7 @@ class RiskPositionFindMap54400d0Tests(unittest.TestCase):
         self.assertIn("12 mutation controls rejected", run.stdout)
 
     def test_records_and_byte_progress_compare(self) -> None:
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         win = doc["window"]
         self.assertEqual((win["start"], win["end"], win["size"]), (0x54400D0, 0x5440244, 372))
         self.assertEqual(win["non_reloc_diffs"], 0)
