@@ -38,7 +38,7 @@ def verify(packet=None, root=None):
     packet = Path(packet) if packet is not None else Path(__file__).resolve().parent
     root = Path(root) if root is not None else ROOT
     names = set()
-    for p in packet.iterdir():
+    for p in sorted(packet.iterdir()):
         if p.name in NESTED_PACKETS and p.is_dir() and not p.is_symlink():
             child = p / 'MANIFEST.sha256'
             if child.is_file() and not child.is_symlink():
