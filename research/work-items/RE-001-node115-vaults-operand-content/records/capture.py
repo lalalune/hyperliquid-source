@@ -25,7 +25,7 @@ def save(name, value):
 
 def capture(dest, objects, starts):
     libdir = subprocess.check_output(['rustc', '+1.95.0', '--print', 'target-libdir'], text=True).strip()
-    cap.STD = sorted(p for p in Path(libdir).glob('*.rlib') if p.name.split('-')[0] in
+    cap.STD = sorted(p for p in sorted(Path(libdir).glob('*.rlib')) if p.name.split('-')[0] in
                      ('libstd', 'libcore', 'liballoc', 'libcompiler_builtins', 'libhashbrown'))
     if len(cap.STD) != 5:
         raise ValueError('missing standard libraries')
