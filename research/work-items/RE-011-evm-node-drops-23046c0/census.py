@@ -40,7 +40,7 @@ def build(work):
     sp.run(["cargo", "+1.95.0", "rustc", "--offline", "--release", "--locked",
             "--manifest-path", h/"Cargo.toml", "-j5", "--target-dir", out, "--",
             "-Csave-temps", "-Ccodegen-units=1"], check=True)
-    obj, = (out/"release/deps").glob("evm_block_node_176cc20-*.evm_block_node_176cc20.*rcgu.o")
+    obj, = sorted((out/"release/deps").glob("evm_block_node_176cc20-*.evm_block_node_176cc20.*rcgu.o"))
     return obj.read_bytes()
 
 
