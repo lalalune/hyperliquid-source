@@ -77,7 +77,8 @@ def decode_fde(data, address):
     eh, gcc = by_name[".eh_frame"], by_name[".gcc_except_table"]
     _, fdes = lsda.walk_eh_frame(data[eh["offset"]:eh["offset"] + eh["size"]], eh["va"])
     matches = [f for f in fdes if f["entry"] == address]
-    assert len(matches) == 1, (hex(address), len(matches))
+    if not (len(matches) == 1):
+        raise AssertionError((hex(address), len(matches)))
     fde = matches[0]
     table = lsda.decode_lsda(data[gcc["offset"]:gcc["offset"] + gcc["size"]],
                              fde["lsda"]["value"], gcc["va"])
@@ -91,17 +92,23 @@ def decode_fde(data, address):
 
 def target_facts():
     data = NODE.read_bytes()
-    assert len(data) == 105896032 and digest(data) == SHA
+    if not (len(data) == 105896032 and digest(data) == SHA):
+        raise AssertionError()
     text = [s for s in sections(data) if s["name"] == ".text"]
-    assert len(text) == 1 and text[0]["address"] <= VA and VA + SIZE <= text[0]["address"] + text[0]["size"]
+    if not (len(text) == 1 and text[0]["address"] <= VA and VA + SIZE <= text[0]["address"] + text[0]["size"]):
+        raise AssertionError()
     offset = text[0]["offset"] + VA - text[0]["address"]
     body = data[offset:offset + SIZE]
-    assert len(body) == SIZE and body == (PACKET / "target.bin").read_bytes()
+    if not (len(body) == SIZE and body == (PACKET / "target.bin").read_bytes()):
+        raise AssertionError()
     insns = target_insns()
-    assert len(insns) == 157
+    if not (len(insns) == 157):
+        raise AssertionError()
     fde, calls, pads = decode_fde(data, VA)
-    assert fde["range"] == SIZE
-    assert pads == [0x366B324, 0x366B329]
+    if not (fde["range"] == SIZE):
+        raise AssertionError()
+    if not (pads == [0x366B324, 0x366B329]):
+        raise AssertionError()
     print("node sha256", SHA)
     print("target", hex(VA), SIZE, "B,", len(insns), "insns; body sha256", digest(body))
     print("target 0x158 residual offsets:", err_sites(insns))
@@ -113,7 +120,8 @@ def target_facts():
 def symbol_section(obj):
     lines = subprocess.run(["objdump", "-h", obj], capture_output=True, text=True, check=True).stdout.splitlines()
     found = [line.split()[1] for line in lines if "modify_sub_account" in line and line.split()[1].startswith(".text.")]
-    assert len(found) <= 1, found
+    if not (len(found) <= 1):
+        raise AssertionError(found)
     return found[0] if found else None
 
 
@@ -126,7 +134,8 @@ def build(control=False):
             path = source / "l1/src/sub_account.rs"
             text = path.read_text()
             old = "if let Some(name) = action.name.as_deref() {"
-            assert text.count(old) == 1
+            if not (text.count(old) == 1):
+                raise AssertionError()
             path.write_text(text.replace(old, "if let Some(name) = &action.name {"))
         target_dir = tmp / "target"
         cmd = ["cargo", "+1.95.0", "build", "--locked", "--offline", "--release", "--target",
@@ -138,7 +147,8 @@ def build(control=False):
         objects = sorted(glob.glob(str(target_dir / "x86_64-unknown-linux-gnu/release/deps/hl_i3925_b1_bin-*.rcgu.o")))
         selected = [(obj, symbol_section(obj)) for obj in objects]
         selected = [(obj, section) for obj, section in selected if section]
-        assert len(selected) == 1, selected
+        if not (len(selected) == 1):
+            raise AssertionError(selected)
         obj, section = selected[0]
         body_path = tmp / "body.bin"
         subprocess.run(["objcopy", f"--dump-section", f"{section}={body_path}", obj], check=True)
@@ -149,7 +159,8 @@ def build(control=False):
         insns = instruction_lines(dis)
         nm = subprocess.run(["nm", "-S", "--defined-only", obj], capture_output=True, text=True, check=True).stdout
         sizes = [int(line.split()[1], 16) for line in nm.splitlines() if "modify_sub_account" in line]
-        assert sizes == [len(body)], (sizes, len(body))
+        if not (sizes == [len(body)]):
+            raise AssertionError((sizes, len(body)))
         reloc_lines = subprocess.run(["objdump", "-r", "--section=" + section, obj],
                                      capture_output=True, text=True, check=True).stdout.splitlines()
         relocations = []
@@ -157,7 +168,8 @@ def build(control=False):
             match = re.match(r"^([0-9a-f]+)\s+(R_X86_64_(?:PLT32|GOTPCREL))\s+(\S+)$", line)
             if match:
                 offset, kind, symbol = match.groups()
-                assert re.search(r"-0x0*4$", symbol), symbol
+                if not (re.search(r"-0x0*4$", symbol)):
+                    raise AssertionError(symbol)
                 symbol = re.sub(r"-0x0*4$", "", symbol)
                 relocations.append({"offset": int(offset, 16), "kind": kind, "symbol": symbol, "addend": -4})
         linked = target_dir / "x86_64-unknown-linux-gnu/release/hl_i3925_b1_bin"
@@ -166,7 +178,8 @@ def build(control=False):
                                    capture_output=True, text=True, check=True).stdout
         addresses = [(int(line.split()[0], 16), int(line.split()[1], 16))
                      for line in nm_linked.splitlines() if "modify_sub_account" in line]
-        assert len(addresses) == 1 and addresses[0][1] == len(body), addresses
+        if not (len(addresses) == 1 and addresses[0][1] == len(body)):
+            raise AssertionError(addresses)
         _, calls, pads = decode_fde(linked_data, addresses[0][0])
         relative_pads = [pad - addresses[0][0] for pad in pads]
         return {"body": body, "insns": insns, "dis": "\n".join(dis) + "\n",
@@ -213,7 +226,8 @@ def registry_check():
         if start < VA + SIZE and VA < end:
             overlapping.append(item["id"])
     # The later exact rebuild (RE-010-i3925-vaults-rename-exits) holds the only window.
-    assert overlapping == ["node115-i3925-vaults-rename-366b0d0"], overlapping
+    if not (overlapping == ["node115-i3925-vaults-rename-366b0d0"]):
+        raise AssertionError(overlapping)
     print("registry windows overlapping 0x366b0d0..0x366b350:", overlapping)
 
 
@@ -224,22 +238,34 @@ def main():
         return
     first = build()
     second = build()
-    assert first["body"] == second["body"]
-    assert first["relocations"] == second["relocations"]
+    if not (first["body"] == second["body"]):
+        raise AssertionError()
+    if not (first["relocations"] == second["relocations"]):
+        raise AssertionError()
     print("two fresh candidate builds: byte-identical body and relocation records")
     result_metrics = print_result("candidate", first, target)
-    assert len(first["body"]) == 573
-    assert result_metrics["candidate_instructions"] == 145
-    assert result_metrics["normalized_equal_instructions"] == 134
-    assert len(result_metrics["non_equal_opcode_groups"]) == 6
-    assert first["pads"] == [0x211, 0x216]
-    assert len(first["relocations"]) == 7
+    if not (len(first["body"]) == 573):
+        raise AssertionError()
+    if not (result_metrics["candidate_instructions"] == 145):
+        raise AssertionError()
+    if not (result_metrics["normalized_equal_instructions"] == 134):
+        raise AssertionError()
+    if not (len(result_metrics["non_equal_opcode_groups"]) == 6):
+        raise AssertionError()
+    if not (first["pads"] == [0x211, 0x216]):
+        raise AssertionError()
+    if not (len(first["relocations"]) == 7):
+        raise AssertionError()
     control = build(control=True)
     control_metrics = print_result("control", control, target)
-    assert len(control["body"]) == 541
-    assert control_metrics["candidate_instructions"] == 139
-    assert control_metrics["normalized_equal_instructions"] == 96
-    assert len(control["pads"]) == 1
+    if not (len(control["body"]) == 541):
+        raise AssertionError()
+    if not (control_metrics["candidate_instructions"] == 139):
+        raise AssertionError()
+    if not (control_metrics["normalized_equal_instructions"] == 96):
+        raise AssertionError()
+    if not (len(control["pads"]) == 1):
+        raise AssertionError()
     if "--write" in sys.argv:
         (PACKET / "candidate.bin").write_bytes(first["body"])
         (PACKET / "candidate.dis").write_text(first["dis"])
@@ -262,12 +288,17 @@ def main():
         }
         (PACKET / "records.json").write_text(json.dumps(records, indent=2) + "\n")
     else:
-        assert first["body"] == (PACKET / "candidate.bin").read_bytes()
-        assert first["dis"] == (PACKET / "candidate.dis").read_text()
+        if not (first["body"] == (PACKET / "candidate.bin").read_bytes()):
+            raise AssertionError()
+        if not (first["dis"] == (PACKET / "candidate.dis").read_text()):
+            raise AssertionError()
         records = json.loads((PACKET / "records.json").read_text())
-        assert records["candidate"]["body_sha256"] == digest(first["body"])
-        assert records["candidate"]["relocations"] == first["relocations"]
-        assert records["control"]["landing_pad_offsets"] == control["pads"]
+        if not (records["candidate"]["body_sha256"] == digest(first["body"])):
+            raise AssertionError()
+        if not (records["candidate"]["relocations"] == first["relocations"]):
+            raise AssertionError()
+        if not (records["control"]["landing_pad_offsets"] == control["pads"]):
+            raise AssertionError()
         print("committed candidate bytes, disassembly, records and controls: OK")
 
 
