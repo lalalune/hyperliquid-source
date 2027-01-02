@@ -29,7 +29,7 @@ class TestAgyConsensusB3115(unittest.TestCase):
         for expected, fn in entries:
             self.assertEqual(hashlib.sha256((PKT / fn).read_bytes()).hexdigest(), expected, fn)
         for rs in (PKT / "src").glob("*.rs"):
-            txt = rs.read_text()
+            txt = rs.read_text(encoding='utf-8')
             self.assertIn("#![forbid(unsafe_code)]", txt, str(rs))
             self.assertNotIn("asm!", txt, str(rs))
             self.assertNotIn("global_asm!", txt, str(rs))
@@ -55,7 +55,7 @@ class TestAgyConsensusB3115(unittest.TestCase):
         self.assertIn("REBUILD PASS:", r.stdout)
 
     def test_registry_raw_equal_prior_candidate_and_zero_overlaps(self) -> None:
-        bw_raw = (ROOT / "research/byte-windows.json").read_text()
+        bw_raw = (ROOT / "research/byte-windows.json").read_text(encoding='utf-8')
         self.assertEqual(len(bw_raw.splitlines()), 1, "research/byte-windows.json must remain compact single-line")
         bw = json.loads(bw_raw)
         self.assertIn("research/byte-windows/agy-consensus-b3.json", bw["shards"])
@@ -70,7 +70,7 @@ class TestAgyConsensusB3115(unittest.TestCase):
 
         reg = byte_progress.load_registry(ROOT)
         by_id = {w["id"]: w for w in reg["windows"]}
-        doc = json.loads((PKT / "records.json").read_text())
+        doc = json.loads((PKT / "records.json").read_text(encoding='utf-8'))
         raw = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         text_sec = next(s for s in byte_progress.sections(raw) if s["name"] == ".text")
         rebuilt_blob = (PKT / "rebuilt.bin").read_bytes()
