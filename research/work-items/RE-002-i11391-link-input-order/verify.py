@@ -31,7 +31,9 @@ def require(ok, msg):
 
 
 def first_lsda_owner(fdes):
-    return min((f["lsda"], s) for s, f in fdes.items() if f["lsda"] is not None)
+    owners = [(f["lsda"], s) for s, f in fdes.items() if f["lsda"] is not None]
+    require(len({lsda for lsda, _ in owners}) == len(owners), "duplicate LSDA owner")
+    return min(owners)
 
 
 def main(argv):
