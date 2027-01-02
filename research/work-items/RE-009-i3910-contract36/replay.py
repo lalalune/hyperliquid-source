@@ -138,7 +138,7 @@ def verify(b):
 
 
 def run():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--export", type=Path)
     args = parser.parse_args()
     inputs()
