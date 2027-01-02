@@ -47,6 +47,7 @@ def context(im):
     secs = sections(im.blob)
     frames = {f['start']:f for f in eh_frame_records(im.blob,secs)[1]
               if f['start'] in (LOG,CRIT,FLAT,NESTED)}
+    require(set(frames) == {LOG,CRIT,FLAT,NESTED}, 'tracker frames')
     require(all(not frames[a]['lsda'] for a in (LOG,FLAT,NESTED)),'local cleanup')
     f = frames[CRIT]
     regions = [[e['start']-CRIT,e['end']-CRIT,e['landing'] and e['landing']-CRIT,e['action']]
