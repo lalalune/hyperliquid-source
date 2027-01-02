@@ -180,6 +180,7 @@ def dynamic_symbol(image, slot):
     rows = [(kind, sym) for at, kind, _, sym in image.relocations() if at == slot]
     require(len(rows) == 1, "one dynamic relocation for %#x" % slot)
     kind, sym = rows[0]
+    require(0 <= sym and dynsym["offset"] + 24 * sym + 4 <= len(image.blob), "dynsym index")
     name_at = struct.unpack_from("<I", image.blob, dynsym["offset"] + 24 * sym)[0]
     start = dynstr["offset"] + name_at
     return kind, bytes(image.blob[start:image.blob.index(b"\0", start)]).decode()
