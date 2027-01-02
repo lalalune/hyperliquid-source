@@ -75,7 +75,7 @@ def verify_bytes(placed, target):
 
 
 def build(folder):
-    path, = folder.glob('main.core-*.o')
+    path, = sorted(folder.glob('main.core-*.o'))
     obj = Object(path.read_bytes())
     names = {}
     for va, (fragment, _) in specs.items():
