@@ -42,6 +42,7 @@ def verify():
   try:c.collect(b)
   except ValueError as e:c.require(str(e)=='wrong capture','wrong identity rejection')
   else:raise ValueError('missed identity control')
+ c.require(len(c.SHA)==64 and all(ch in '0123456789abcdef' for ch in c.SHA),'malformed target sha256')
  return {'target_sha256':c.SHA,'retained_records_equal':True,'instruction_corruptions_rejected':rejected,'relocation_addend_corruptions_rejected':binding_rejected,'import_writer_mutations_rejected':import_rejected,'identity_controls_rejected':2,'full_fdes':len(record['owners']),'exported_bytes':sum(o['length'] for o in record['owners']),'exported_instructions':sum(o['instructions'] for o in record['owners']),'captured_code_executed_or_emulated':False}
 if __name__=='__main__':
  a=argparse.ArgumentParser();a.add_argument('--out',type=Path,required=True);o=a.parse_args().out;c.require(not o.exists(),'output must be fresh');r=verify();o.write_text(c.dump(r));print(c.dump(r))
