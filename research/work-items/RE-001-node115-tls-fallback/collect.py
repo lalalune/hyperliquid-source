@@ -358,6 +358,7 @@ def validate(image,body_hashes=True):
     return tables
 
 def join_lock(rows):
+    if any(rows[i][0]>=rows[i+1][0] for i in range(len(rows)-1)): raise ValueError('Native rows out of order')
     result=[];joins=[];i=0
     allowed={0x5ca0e87:'480fb13d18df8500',0x5ca54f3:'48ff48f0'}
     while i<len(rows):
