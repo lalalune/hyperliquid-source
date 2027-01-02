@@ -44,6 +44,7 @@ def relative(op):
 
 
 def data(image, address, length):
+    check(length > 0, "data length")
     pos = image._offset(".rodata", address)
     image._offset(".rodata", address + length - 1)
     return image.data[pos:pos + length]
