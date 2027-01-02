@@ -38,7 +38,8 @@ def build(directory):
             if sym["st_info"]["type"] != "STT_FUNC" or not sym["st_size"]:
                 continue
             sec = obj.get_section(sym["st_shndx"])
-            assert not sym["st_value"] and sym["st_size"] == sec.data_size
+            if not (not sym["st_value"] and sym["st_size"] == sec.data_size):
+                raise AssertionError()
             fields = []
             rels = obj.get_section_by_name(".rela" + sec.name)
             if rels:
@@ -53,18 +54,22 @@ def build(directory):
 
 
 def qualify(raw, native, fields):
-    assert len(raw) == len(native), "extent"
+    if not (len(raw) == len(native)):
+        raise AssertionError("extent")
     m = compare(raw, native, fields)
-    assert m["relocation_qualified"], "literal"
+    if not (m["relocation_qualified"]):
+        raise AssertionError("literal")
     for r in fields:
         off = r["offset"]
-        assert START+off+4+struct.unpack_from("<i", native, off)[0] == r["destination"], "binding"
+        if not (START+off+4+struct.unpack_from("<i", native, off)[0] == r["destination"]):
+            raise AssertionError("binding")
     return m
 
 
 def probe(directory):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA
+    if not (sha(image) == prior.SHA):
+        raise AssertionError()
     fdes = {r["start"]: r["end"] for r in fde_extents(image)[1]}
     elf = ELFFile(io.BytesIO(image))
 
@@ -73,16 +78,19 @@ def probe(directory):
         pos, = elf.address_offsets(a, length)
         return image[pos:pos+length]
 
-    assert fdes[START] == END
+    if not (fdes[START] == END):
+        raise AssertionError()
     caller = {i.address: i for i in prior.insns(body(0x5bce630), 0x5bce630)}
-    assert caller[0x5bce652].mnemonic == "call" and prior.target(caller[0x5bce652]) == START
+    if not (caller[0x5bce652].mnemonic == "call" and prior.target(caller[0x5bce652]) == START):
+        raise AssertionError()
     symbols = build(directory)
     key, = [s for s in symbols if "drop_in_place$LT$genesis..Genesis$GT$" in s]
     raw, fields = symbols[key]
     native = body(START)
     insns = prior.insns(native, START)
     indirect = [i.address for i in insns if i.mnemonic == "call" and "rax + 0x20" in i.op_str]
-    assert indirect == [0x5bce5be, 0x5bce60c]
+    if not (indirect == [0x5bce5be, 0x5bce60c]):
+        raise AssertionError()
     controls = {}
     # Resolve from the actual object symbols at each call, including both
     # references to the same iteration helper and both account cleanup paths.
@@ -92,17 +100,23 @@ def probe(directory):
     for r, dest in zip(fields, expected, strict=True):
         name = r["symbol"]
         r["destination"] = dest
-        assert r["kind"] == (9 if dest in (0x64df4a0, 0x64df4c0) else 4)
-        assert r["addend"] == -4 and raw[r["offset"]:r["offset"]+4] == bytes(4)
+        if not (r["kind"] == (9 if dest in (0x64df4a0, 0x64df4c0) else 4)):
+            raise AssertionError()
+        if not (r["addend"] == -4 and raw[r["offset"]:r["offset"]+4] == bytes(4)):
+            raise AssertionError()
         if dest in imports:
-            assert imports[dest] in name
+            if not (imports[dest] in name):
+                raise AssertionError()
             continue
-        assert ("dying_next" if dest == 0x5bd2290 else "BTreeMap") in name
+        if not (("dying_next" if dest == 0x5bd2290 else "BTreeMap") in name):
+            raise AssertionError()
         helper, rels = symbols[name]
         m = compare(helper, body(dest), rels)
-        assert m["relocation_qualified"]
+        if not (m["relocation_qualified"]):
+            raise AssertionError()
         record = dict(symbol=name, body_sha256=sha(helper), target_body_sha256=sha(body(dest)), comparison=m)
-        assert controls.setdefault(hex(dest), record) == record
+        if not (controls.setdefault(hex(dest), record) == record):
+            raise AssertionError()
     metrics = qualify(raw, native, fields)
     print(prior.SHA, hex(START), hex(END), sha(raw))
     print(metrics)
@@ -117,7 +131,8 @@ def probe(directory):
         try:
             qualify(raw, bad, fields)
         except AssertionError as e:
-            assert str(e) == reason
+            if not (str(e) == reason):
+                raise AssertionError()
             print("rejected", off, reason)
         else:
             raise AssertionError("accepted mutation")
@@ -129,14 +144,16 @@ def probe(directory):
 
 def main():
     action, directory = sys.argv[1:]
-    assert action in ("--record", "--check", "--register")
+    if not (action in ("--record", "--check", "--register")):
+        raise AssertionError()
     raw, doc = probe(directory)
     artifact = (json.dumps(doc, indent=2)+"\n").encode()
     if action == "--record":
         DATA.write_bytes(raw)
         DOC.write_bytes(artifact)
         return
-    assert DATA.read_bytes() == raw and DOC.read_bytes() == artifact
+    if not (DATA.read_bytes() == raw and DOC.read_bytes() == artifact):
+        raise AssertionError()
     pins = {str(DATA): sha(raw), str(DOC): sha(artifact)}
     w = dict(id="node115-reth-genesis-drop-5bce4d0", label="core::ptr::drop_in_place of reth Genesis layout (0x5bce4d0)",
              component="foundation", dependency="rust-core", target="node115", start=START, end=END,
@@ -148,10 +165,12 @@ def main():
     current = load()
     hits = [v for v in current["windows"] if v["target"] == "node115" and v["start"] < END and START < v["end"]]
     if action == "--register":
-        assert hits in ([], [w])
+        if not (hits in ([], [w])):
+            raise AssertionError()
         upsert_windows([w], shard="research/byte-windows/dep-rust-core-02.json", evidence=pins)
     else:
-        assert hits == [w] and pins.items() <= current["evidence_sha256"].items()
+        if not (hits == [w] and pins.items() <= current["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
