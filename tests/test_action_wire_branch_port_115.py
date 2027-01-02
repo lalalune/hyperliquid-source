@@ -36,7 +36,7 @@ def module(name):
 
 class Files(unittest.TestCase):
     def test_manifest(self):
-        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        lines = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         self.assertEqual({line.split("  ")[1] for line in lines},
                          {p.name for p in PACKET.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"})
         for line in lines:
@@ -50,12 +50,12 @@ class Placement(unittest.TestCase):
     def setUpClass(cls):
         cls.place = module("place")
         cls.node = cls.place.Node()
-        cls.specs = {s["start"]: s for s in json.loads((PACKET / "specs.json").read_text())["windows"]}
+        cls.specs = {s["start"]: s for s in json.loads((PACKET / "specs.json").read_text(encoding='utf-8'))["windows"]}
 
     def test_everything_recomputes(self):
         blob, document = self.place.build(self.node)
         self.assertEqual(blob, (PACKET / "placed.bin").read_bytes())
-        self.assertEqual(self.place.encode(document), (PACKET / "records.json").read_text())
+        self.assertEqual(self.place.encode(document), (PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual((len(document["records"]), len(blob)), (23, 58217))
         self.assertTrue(all(r["object_equal_bytes_outside_fields"] == r["bytes"] - r["object_field_bytes"]
                             for r in document["records"]))
@@ -64,7 +64,7 @@ class Placement(unittest.TestCase):
         data = module("data")
         blob, text = data.build(self.node)
         self.assertEqual(blob, (PACKET / "data.bin").read_bytes())
-        self.assertEqual(text, (PACKET / "data.json").read_text())
+        self.assertEqual(text, (PACKET / "data.json").read_text(encoding='utf-8'))
         self.assertEqual((len(json.loads(text)), len(blob)), (15, 1648))
 
     def test_registry_rows(self):
