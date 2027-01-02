@@ -13,7 +13,7 @@ BIN = ROOT / "artifacts" / "node" / "115" / "hl-node"
 PACKET = ROOT / "research" / "work-items" / "RE-001-node115-lu-collect"
 VERIFIER = ROOT / "tools" / "node115_lu_collect.py"
 
-RECORDS = json.loads((PACKET / "records.json").read_text())
+RECORDS = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
 EXPECT_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 
@@ -35,7 +35,7 @@ class CollectTests(unittest.TestCase):
             start = int(ex["range"][0], 16)
             end = int(ex["range"][1], 16)
             raw = self.data[va_to_off(start):va_to_off(end)]
-            self.assertEqual(bytes.fromhex((PACKET / f"{name}.hex").read_text().strip()), raw)
+            self.assertEqual(bytes.fromhex((PACKET / f"{name}.hex").read_text(encoding='utf-8').strip()), raw)
 
     def test_fde_bounds(self):
         self.assertEqual(RECORDS["collect_fde_bytes"], 250)
@@ -66,7 +66,7 @@ class CollectTests(unittest.TestCase):
 
     def test_manifest_coverage(self):
         names = set()
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             _digest, path = line.split(None, 1)
             names.add(path)
         expect = {"README.md", "EVIDENCE.md", "records.json"}
@@ -80,7 +80,7 @@ class CollectTests(unittest.TestCase):
     def test_strict_counts(self):
         for name, ex in RECORDS["exhibits"].items():
             strict = 0
-            for line in (PACKET / f"{name}.objdump.txt").read_text().splitlines():
+            for line in (PACKET / f"{name}.objdump.txt").read_text(encoding='utf-8').splitlines():
                 parts = line.split("\t")
                 if len(parts) >= 3 and parts[2].strip():
                     strict += 1
