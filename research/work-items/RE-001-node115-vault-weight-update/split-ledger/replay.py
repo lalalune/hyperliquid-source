@@ -40,7 +40,8 @@ class Ledger(Base):
 
     def change(self,m,op):
         _,ledger,key,amount = self.log[-1]
-        assert ledger == s.LEDGER
+        if not (ledger == s.LEDGER):
+            raise AssertionError()
         addr = ledger+s.COUNTER
         old = self.signed(m.memory.read(addr,8))
         self.trace.append(f'{op}{s.KEYS.index(key)}={amount}@{old}')
@@ -70,8 +71,10 @@ for token in ['second ', 'error ', 'Debit', 'Leader', 'Depositor', 'C3=0@', '@30
     print(rows[i], expected[i])
 builds([' '.join(map(str,row))+'\n' for row in rows], expected)
 for pc,old,new in [(0x44afbce,0x29,0x01),(0x44aff06,0x01,0x29),(0x44aff7d,0x01,0x29)]:
-    assert image.blob[image.offset(pc)]==old
+    if not (image.blob[image.offset(pc)]==old):
+        raise AssertionError()
     bad = Ledger({pc:new})
     changed = sum(bad.sample(row)!=out for row,out in zip(rows,expected,strict=True))
-    assert changed
+    if not (changed):
+        raise AssertionError()
     print(hex(pc),old,new,changed,'changed')
