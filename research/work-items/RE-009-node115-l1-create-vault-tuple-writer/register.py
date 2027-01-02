@@ -1,10 +1,20 @@
 import hashlib
 import json
 
+def _strict_object_pairs_266_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 D = "research/work-items/RE-009-node115-l1-create-vault-tuple-writer"
 P = "research/byte-windows/l1-shared-create-vault-tuple-writer.json"
 M = "research/byte-windows.json"
-recs = json.load(open(D + "/records.json"))["records"]
+recs = json.load(open(D + "/records.json"), object_pairs_hook=_strict_object_pairs_266_0034)["records"]
 W = []
 for i, r in enumerate(recs):
     W.append(dict(
@@ -19,7 +29,7 @@ for i, r in enumerate(recs):
                     body_sha256=r["source_body_sha256"]),
         relocations=dict(path=D + "/records.json", pointer=["records", i, "relocations"])))
 open(P, "w").write(json.dumps(dict(schema_version=1, windows=W), separators=(",", ":"), ensure_ascii=False) + "\n")
-m = json.load(open(M))
+m = json.load(open(M), object_pairs_hook=_strict_object_pairs_266_0034)
 if P not in m["shards"]:
     ordered = m["shards"] == sorted(m["shards"])
     m["shards"].append(P)
