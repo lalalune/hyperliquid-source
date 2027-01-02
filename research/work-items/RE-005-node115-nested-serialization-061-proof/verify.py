@@ -35,6 +35,8 @@ def sha(data):
 
 
 def cfg(data, va):
+    if not data:
+        raise ValueError("cfg requires non-empty code")
     ins = {x: (n, m, op) for x, n, m, op in cs.disasm_lite(data, va)}
     check(sum(n for n, _, _ in ins.values()) == len(data), "decode")
     todo, seen = [va], set()
