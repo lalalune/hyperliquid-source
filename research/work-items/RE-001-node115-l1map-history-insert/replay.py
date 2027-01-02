@@ -61,7 +61,8 @@ def build(out):
 
 def landing_pads(src, dst, mapping):
     def rows(blob):
-        assert blob[:5] == bytes.fromhex('ff9b450140')
+        if not (blob[:5] == bytes.fromhex('ff9b450140')):
+            raise AssertionError()
         stream = io.BytesIO(blob[5:69])
 
         def number():
@@ -77,41 +78,53 @@ def landing_pads(src, dst, mapping):
             start, size, pad, action = [number() for _ in range(4)]
             yield start, start + size, pad, action
 
-    assert len(src) == len(dst) == 76 and src[69:] == dst[69:]
+    if not (len(src) == len(dst) == 76 and src[69:] == dst[69:]):
+        raise AssertionError()
     table = list(rows(src))
-    assert [(mapping[i], mapping[j], mapping[p] if p else 0, k)
-            for i, j, p, k in table] == list(rows(dst))
+    if not ([(mapping[i], mapping[j], mapping[p] if p else 0, k)
+            for i, j, p, k in table] == list(rows(dst))):
+        raise AssertionError()
     return len(table)
 
 
 def compare(code, target, fields):
     # Both full streams. No bytes are inserted, deleted or moved.
     left, right = list(MD.disasm(code, 0)), list(MD.disasm(target, START))
-    assert left[-1].address + left[-1].size == len(code) == 1291
-    assert right[-1].address + right[-1].size == END
+    if not (left[-1].address + left[-1].size == len(code) == 1291):
+        raise AssertionError()
+    if not (right[-1].address + right[-1].size == END):
+        raise AssertionError()
     pairs = list(zip(left, right, strict=True))
     offsets = {x.address: y.address - START for x, y in pairs}
     offsets[len(code)] = len(target)
     relocations = {f['offset']: d for f, (_, _, d) in zip(fields, ROLES, strict=True)}
     slots, jumps, edges = {}, [], []
     for x, y in pairs:
-        assert x.mnemonic == y.mnemonic
+        if not (x.mnemonic == y.mnemonic):
+            raise AssertionError()
         field = x.address + x.size - 4
         if y.address in SLOTS:
-            assert (x.mnemonic, y.op_str, x.op_str) == SLOTS[y.address]
+            if not ((x.mnemonic, y.op_str, x.op_str) == SLOTS[y.address]):
+                raise AssertionError()
             slots[hex(y.address)] = [y.bytes.hex(), x.bytes.hex()]
         elif field in relocations and x.size >= 5:
-            assert x.bytes[:-4] == y.bytes[:-4] and x.bytes[-4:] == bytes(4)
+            if not (x.bytes[:-4] == y.bytes[:-4] and x.bytes[-4:] == bytes(4)):
+                raise AssertionError()
             dest = y.address + y.size + struct.unpack('<i', y.bytes[-4:])[0]
-            assert dest == relocations.pop(field)
+            if not (dest == relocations.pop(field)):
+                raise AssertionError()
             edges.append((hex(y.address), hex(dest)))
         elif x.group(cs.CS_GRP_JUMP):
-            assert x.bytes[:-x.imm_size] == y.bytes[:-y.imm_size]
-            assert offsets[x.operands[0].imm] == y.operands[0].imm - START
+            if not (x.bytes[:-x.imm_size] == y.bytes[:-y.imm_size]):
+                raise AssertionError()
+            if not (offsets[x.operands[0].imm] == y.operands[0].imm - START):
+                raise AssertionError()
             jumps.append((hex(y.address), hex(y.operands[0].imm)))
         else:
-            assert x.bytes == y.bytes, hex(y.address)
-    assert not relocations and len(slots) == len(SLOTS) and len(offsets) == 298
+            if not (x.bytes == y.bytes):
+                raise AssertionError(hex(y.address))
+    if not (not relocations and len(slots) == len(SLOTS) and len(offsets) == 298):
+        raise AssertionError()
     return offsets, slots, jumps, edges
 
 
@@ -119,7 +132,8 @@ def check(defs, read, frames):
     name, = [k for k in defs if 'L1Map$LT$K$C$V$GT$6insert17' in k]
     obj, sym, sec = defs[name]
     code, target = sec.data(), read(START, END - START)
-    assert sym['st_value'] == 0 and sym['st_size'] == len(code)
+    if not (sym['st_value'] == 0 and sym['st_size'] == len(code)):
+        raise AssertionError()
     fields, names = common.extract(obj, sec, ROLES, read, defs)
     offsets, slots, jumps, edges = compare(code, target, fields)
     lsda = obj.get_section_by_name('.gcc_except_table.' + name).data()
@@ -141,13 +155,15 @@ def check(defs, read, frames):
             compare(code, bad, fields)
         except (AssertionError, KeyError, ValueError):
             controls.append(hex(va))
-    assert len(controls) == 5
+    if not (len(controls) == 5):
+        raise AssertionError()
     helpers = {}
     for (kind, role, va), key in zip(ROLES, names, strict=True):
         if kind != 4 or va == 0x63f0a50:
             continue
         unit, symbol, section = defs[key.removeprefix('.text.')]
-        assert symbol['st_value'] == 0 and symbol['st_size'] == section.data_size
+        if not (symbol['st_value'] == 0 and symbol['st_size'] == section.data_size):
+            raise AssertionError()
         size = frames[va]['end'] - va
         status = dict(source=section.data_size, target=size)
         if va in (SEARCH, TREE):
@@ -157,10 +173,12 @@ def check(defs, read, frames):
                 relocs = unit.get_section_by_name('.rela' + section.name)
                 for r, (k, label, dest) in zip(relocs.iter_relocations(), TREE_ROLES, strict=True):
                     sym = unit.get_section_by_name('.symtab').get_symbol(r['r_info_sym'])
-                    assert label in sym.name and (r['r_info_type'], r['r_addend']) == (k, -4)
+                    if not (label in sym.name and (r['r_info_type'], r['r_addend']) == (k, -4)):
+                        raise AssertionError()
                     masks.append(dict(offset=r['r_offset']))
                     refs.append((r['r_offset'], sym.name, hex(dest)))
-            assert common.equal(va, b, a, masks, [d for _, _, d in TREE_ROLES] if va == TREE else [])
+            if not (common.equal(va, b, a, masks, [d for _, _, d in TREE_ROLES] if va == TREE else [])):
+                raise AssertionError()
             status.update(raw=sum(i == j for i, j in zip(a, b)), refs=refs,
                           source_hash=common.sha(a), target_hash=common.sha(b))
         helpers[hex(va)] = status
@@ -171,7 +189,8 @@ def check(defs, read, frames):
 
 def main():
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert common.sha(image) == common.SHA == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+    if not (common.sha(image) == common.SHA == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+        raise AssertionError()
     for path in [HERE / 'history.rs', common.MAP / 'src/l1_map/mod.rs', common.MAP / 'src/l1_map/entry.rs',
                  common.BASE / 'jem.rs', Path(common.__file__).resolve().relative_to(Path.cwd())]:
         print(path, common.sha(path.read_bytes()))
@@ -182,7 +201,8 @@ def main():
     frames = {f['start']: f for f in eh_frame_records(image)[1]}
     frame = frames[START]
     text = elf.get_section_by_name('.text')
-    assert text['sh_addr'] <= START < END == frame['end'] <= text['sh_addr'] + text.data_size
+    if not (text['sh_addr'] <= START < END == frame['end'] <= text['sh_addr'] + text.data_size):
+        raise AssertionError()
 
     def read(va, n):
         off, = elf.address_offsets(va, n)
@@ -192,21 +212,26 @@ def main():
     for slot, dest in [(0x647dc88, 0x4402cd), (0x64df4a0, 0x635de30),
                        (0x64df770, 0x1680bd0), (0x64df4c0, 0x1680cab)]:
         r = dyn[slot]
-        assert (r['r_info_type'], r['r_info_sym'], r['r_addend']) == (8, 0, dest)
+        if not ((r['r_info_type'], r['r_info_sym'], r['r_addend']) == (8, 0, dest)):
+            raise AssertionError()
         print('RELATIVE', hex(slot), hex(dest))
     site = 0x420baff
-    assert frames[0x420b9c0]['end'] >= site + 5
+    if not (frames[0x420b9c0]['end'] >= site + 5):
+        raise AssertionError()
     inst = list(MD.disasm(read(0x420b9c0, site+5-0x420b9c0), 0x420b9c0))[-1]
-    assert inst.address == site and inst.mnemonic == 'call' and inst.operands[0].imm == START
+    if not (inst.address == site and inst.mnemonic == 'call' and inst.operands[0].imm == START):
+        raise AssertionError()
     print('caller', hex(site), inst.bytes.hex(), '->', hex(START), frame)
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         first, second = [check(build(Path(tmp) / n), read, frames) for n in ['first', 'second']]
-    assert first == second
+    if not (first == second):
+        raise AssertionError()
     data = json.dumps(dict(sha256=common.SHA, frame=frame, **first), indent=2) + '\n'
     path = HERE / 'comparison.json'
     if '--write' in sys.argv:
         path.write_text(data)
-    assert data == path.read_text()
+    if not (data == path.read_text()):
+        raise AssertionError()
     print('two builds agree', common.sha(data.encode()), '1291 vs 1279, no aligned comparison')
     for k in ['instructions', 'slots', 'call_site_rows', 'controls']:
         print(k, first[k])
