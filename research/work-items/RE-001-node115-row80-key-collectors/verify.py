@@ -36,12 +36,14 @@ def sha(b):
 
 
 def uleb(b, i):
+    start = i
     v = s = 0
     while True:
         v |= (b[i] & 127) << s
         s += 7
         i += 1
         if b[i - 1] < 128:
+            assert b[i - 1] or i - start == 1, 'overlong ULEB128 encoding'
             return v, i
 
 
