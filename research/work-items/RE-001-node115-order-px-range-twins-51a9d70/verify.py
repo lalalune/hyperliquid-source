@@ -150,7 +150,7 @@ def read_body_hex(path: Path) -> bytes:
 
 
 def portable_symbol(sym: str) -> str:
-    sym = re.sub(r"\.llvm\.\d+", "", sym)
+    sym = re.sub(r"\.llvm\.\d+(?=$|\.)", "", sym)
     sym = re.sub(r"17h[0-9a-f]{16}E$", "17hHASHE", sym)
     return sym
 
