@@ -27,7 +27,7 @@ class EvmAction9Test(unittest.TestCase):
 
     def test_recorded_facts(self):
         facts = packet.facts(self.image)
-        self.assertEqual(facts, json.loads((PACKET / "records.json").read_text()))
+        self.assertEqual(facts, json.loads((PACKET / "records.json").read_text(encoding='utf-8')))
         self.assertEqual(facts["functions"][1]["fde_bytes"], 999)
         self.assertEqual(facts["functions"][1]["aligned_slot_bytes"], 1008)
         self.assertEqual(facts["head_check"]["maximum_string_bytes"], 255)
@@ -56,7 +56,7 @@ class EvmAction9Test(unittest.TestCase):
             packet.Image(self.data[:-1])
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             expected, name = line.split(maxsplit=1)
             self.assertEqual(hashlib.sha256((PACKET / name.lstrip("*")).read_bytes()).hexdigest(), expected)
 
