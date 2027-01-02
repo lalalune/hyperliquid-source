@@ -13,21 +13,21 @@ SHARD = "research/data-windows/agy-storage-data-wave4.json"
 
 class TestAgyStorageDataWave4(unittest.TestCase):
     def test_manifest_covers_packet(self):
-        rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()]
+        rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if line.strip()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
 
     def test_shard_registered_and_non_overlapping(self):
-        reg = json.loads((ROOT / "research/data-windows.json").read_text())
+        reg = json.loads((ROOT / "research/data-windows.json").read_text(encoding='utf-8'))
         self.assertIn(SHARD, reg["shards"])
         for rel in (
             "research/work-items/RE-009-node115-agy-storage-data-wave4/compiled.bin",
             "research/work-items/RE-009-node115-agy-storage-data-wave4/records.json",
         ):
             self.assertEqual(reg["evidence_sha256"][rel], hashlib.sha256((ROOT / rel).read_bytes()).hexdigest())
-        mine = json.loads((ROOT / SHARD).read_text())["data_windows"]
+        mine = json.loads((ROOT / SHARD).read_text(encoding='utf-8'))["data_windows"]
         self.assertEqual(len(mine), 31)
         self.assertEqual(sum(w["size"] for w in mine), 630)
         self.assertEqual(sum(1 for w in mine if w["section"] == ".rodata"), 25)
@@ -42,7 +42,7 @@ class TestAgyStorageDataWave4(unittest.TestCase):
             if "dependency" in w:
                 self.assertIn(w["dependency"], ("rust-core", "rust-alloc", "vendored-crates"))
         # Verify records.json still tracks all 37 items (1167 B) including 4 all-pointer tables
-        recs = json.loads((PACKET / "records.json").read_text())["items"]
+        recs = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["items"]
         self.assertEqual(len(recs), 37)
         self.assertEqual(sum(r["size"] for r in recs), 1167)
         others = list(reg.get("data_windows", []))
@@ -51,7 +51,7 @@ class TestAgyStorageDataWave4(unittest.TestCase):
                 continue
             p = ROOT / sh
             if p.exists():
-                others.extend(json.loads(p.read_text()).get("data_windows", []))
+                others.extend(json.loads(p.read_text(encoding='utf-8')).get("data_windows", []))
         for w in mine:
             a, b = w["address"], w["address"] + w["size"]
             for o in others:
@@ -72,7 +72,7 @@ class TestAgyStorageDataWave4(unittest.TestCase):
     def test_byte_progress_loads_wave4_data_windows(self):
         sys.path.insert(0, str(ROOT / "tools"))
         import byte_progress
-        comps = json.loads((ROOT / "research/components.json").read_text())["components"]
+        comps = json.loads((ROOT / "research/components.json").read_text(encoding='utf-8'))["components"]
         cov = byte_progress.load_coverage(ROOT, "research/data-windows.json", comps)
         w4 = [r for r in cov["data_windows"] if r["id"].startswith("node115-agy-storage-data-w4-")]
         self.assertEqual(len(w4), 31)
