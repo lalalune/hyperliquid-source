@@ -33,7 +33,8 @@ def helper_fields(obj, sym):
             (4, "_Unwind_Resume", RESUME)]
     for r, (kind, part, dest) in zip(rel.iter_relocations(), plan, strict=True):
         name = syms.get_symbol(r["r_info_sym"]).name
-        assert part in name and kind == r["r_info_type"] and r["r_addend"] == -4
+        if not (part in name and kind == r["r_info_type"] and r["r_addend"] == -4):
+            raise AssertionError()
         fields.append(dict(offset=r["r_offset"], width=4, kind=kind, addend=-4, symbol=name, destination=dest))
     return fields
 
@@ -48,7 +49,8 @@ def symbols(out, pattern, folder="obj"):
 
 def run(out):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     print("Linux AMD64 node #115", prior.SHA)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
@@ -65,8 +67,9 @@ def run(out):
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     plt = elf.get_section_by_name(".rela.plt")
     slot = prior.target(prior.insns(read(RESUME, 6), RESUME)[0])
-    assert [elf.get_section(plt["sh_link"]).get_symbol(r["r_info_sym"]).name
-            for r in plt.iter_relocations() if r["r_offset"] == slot] == ["_Unwind_Resume"]
+    if not ([elf.get_section(plt["sh_link"]).get_symbol(r["r_info_sym"]).name
+            for r in plt.iter_relocations() if r["r_offset"] == slot] == ["_Unwind_Resume"]):
+        raise AssertionError()
     defs = {s.name: (o, s) for o, s in symbols(out, "probe.probe.*.rcgu.o")}
     candidates = {}
     for name, (obj, sym) in defs.items():
@@ -78,31 +81,42 @@ def run(out):
         rel = obj.get_section_by_name(".rela" + sec.name)
         syms = obj.get_section(rel["sh_link"])
         child = syms.get_symbol(next(rel.iter_relocations())["r_info_sym"]).name
-        assert "8try_fold" in child
+        if not ("8try_fold" in child):
+            raise AssertionError()
         co, cs = defs[child]
         helper = co.get_section(cs["st_shndx"]).data()
-        assert len(helper) == cs["st_size"] == 444 and cs["st_value"] == 0
-        assert child not in candidates
+        if not (len(helper) == cs["st_size"] == 444 and cs["st_value"] == 0):
+            raise AssertionError()
+        if not (child not in candidates):
+            raise AssertionError()
         candidates[child] = (obj, sym, helper, helper_fields(co, cs),
                              co.get_section_by_name(".gcc_except_table." + cs.name).data())
-    assert len(candidates) == 8 and links[0x64e5b38] == 0x46aac00
-    assert all(pc in fdes for pc in (0x5630000, 0x46aac00, RESERVE))
+    if not (len(candidates) == 8 and links[0x64e5b38] == 0x46aac00):
+        raise AssertionError()
+    if not (all(pc in fdes for pc in (0x5630000, 0x46aac00, RESERVE))):
+        raise AssertionError()
     rows, blob = [], b""
     for a, (lsda, fold, fold_lsda, stride, asset, parent) in CASES.items():
         fde = fdes[a]
         end = fde["end"]
-        assert fde["section"] == ".text" and fde["lsda"] == lsda and ledger[a] == end == a+376
-        assert fdes[parent]["end"] == parent+244
+        if not (fde["section"] == ".text" and fde["lsda"] == lsda and ledger[a] == end == a+376):
+            raise AssertionError()
+        if not (fdes[parent]["end"] == parent+244):
+            raise AssertionError()
         call = parent + 39
         ins, = [i for i in prior.insns(read(parent, 244), parent) if i.address == call]
-        assert ins.mnemonic == "call" and prior.target(ins) == a
-        assert fdes[fold]["end"] == fold+444 and fdes[fold]["lsda"] == fold_lsda
+        if not (ins.mnemonic == "call" and prior.target(ins) == a):
+            raise AssertionError()
+        if not (fdes[fold]["end"] == fold+444 and fdes[fold]["lsda"] == fold_lsda):
+            raise AssertionError()
         target_fold = read(fold, 444)
         ops = {i.address: i for i in prior.insns(target_fold, 0)}
-        assert ops[26].operands[1].mem.disp == stride and ops[33].operands[1].mem.disp == asset
+        if not (ops[26].operands[1].mem.disp == stride and ops[33].operands[1].mem.disp == asset):
+            raise AssertionError()
         matches = []
         for child, (obj, sym, helper, hf, ht) in candidates.items():
-            assert len(ht) == 24
+            if not (len(ht) == 24):
+                raise AssertionError()
             try:
                 metrics = check(fold, helper, hf, ht, target_fold, read(fold_lsda, len(ht)))
             except AssertionError:
@@ -112,9 +126,11 @@ def run(out):
         print(hex(a), "caller", hex(parent), "fold", hex(fold), stride, asset, "one of eight", helper_metrics)
         sec = obj.get_section(sym["st_shndx"])
         raw = sec.data()
-        assert sym["st_value"] == 0 and sym["st_size"] == len(raw) == end-a
+        if not (sym["st_value"] == 0 and sym["st_size"] == len(raw) == end-a):
+            raise AssertionError()
         table = obj.get_section_by_name(".gcc_except_table." + sym.name).data()
-        assert len(table) == 20
+        if not (len(table) == 20):
+            raise AssertionError()
         rels = obj.get_section_by_name(".rela"+sec.name)
         syms = obj.get_section(rels["sh_link"])
         fields = []
@@ -122,18 +138,24 @@ def run(out):
         for r, dest in zip(rels.iter_relocations(), targets, strict=True):
             name = syms.get_symbol(r["r_info_sym"]).name
             kind = 9 if dest in GOT else 4
-            assert r["r_info_type"] == kind and r["r_addend"] == -4
+            if not (r["r_info_type"] == kind and r["r_addend"] == -4):
+                raise AssertionError()
             if dest == fold:
-                assert name == child
+                if not (name == child):
+                    raise AssertionError()
             elif dest in GOT:
-                assert GOT[dest][0] in name
+                if not (GOT[dest][0] in name):
+                    raise AssertionError()
             elif dest == RESERVE:
-                assert "do_reserve_and_handle" in name
+                if not ("do_reserve_and_handle" in name):
+                    raise AssertionError()
             else:
-                assert name == "_Unwind_Resume"
+                if not (name == "_Unwind_Resume"):
+                    raise AssertionError()
             field = dict(offset=r["r_offset"], width=4, kind=kind, addend=-4, symbol=name, destination=dest)
             if dest in GOT:
-                assert links[dest] == GOT[dest][1]
+                if not (links[dest] == GOT[dest][1]):
+                    raise AssertionError()
                 field["relative_addend"] = GOT[dest][1]
             fields.append(field)
         native = read(a, end-a)
@@ -153,7 +175,8 @@ def run(out):
             try:
                 check(a, raw, fields, table, bad, tmp)
             except AssertionError as e:
-                assert str(e) == reason
+                if not (str(e) == reason):
+                    raise AssertionError()
             else:
                 raise AssertionError("accepted corruption")
         print("rejected", len(cases), "mutations")
@@ -166,15 +189,18 @@ def run(out):
                          helper_comparison=helper_metrics))
         blob += raw
     left, right = rows
-    assert left["symbol"] != right["symbol"] and left["fold_symbol"] != right["fold_symbol"]
-    assert left["source_body_sha256"] == right["source_body_sha256"]
+    if not (left["symbol"] != right["symbol"] and left["fold_symbol"] != right["fold_symbol"]):
+        raise AssertionError()
+    if not (left["source_body_sha256"] == right["source_body_sha256"]):
+        raise AssertionError()
     for row, other in [(left, right), (right, left)]:
         a = row["start"]
         try:
             check(a, blob[:376], other["relocations"], bytes.fromhex(row["lsda"]),
                   read(a, 376), read(row["lsda_va"], 20))
         except AssertionError as error:
-            assert str(error) == "destination"
+            if not (str(error) == "destination"):
+                raise AssertionError()
         else:
             raise AssertionError("accepted exchanged fold edges")
     print("two distinct symbols, both swapped assignments rejected")
@@ -183,14 +209,16 @@ def run(out):
 
 def main():
     mode, out = sys.argv[1:]
-    assert mode in ("--record", "--register", "--check")
+    if not (mode in ("--record", "--register", "--check")):
+        raise AssertionError()
     raw, doc = run(Path(out))
     record = (json.dumps(doc, indent=2)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
         return
-    assert BIN.read_bytes() == raw and DOC.read_bytes() == record
+    if not (BIN.read_bytes() == raw and DOC.read_bytes() == record):
+        raise AssertionError()
     pins = {str(DOC): sha(record), str(BIN): sha(raw)}
     reg = load()
     windows = []
@@ -205,12 +233,14 @@ def main():
                  boundary_basis="Complete #115 FDE, set caller, unique rebuilt try_fold and LSDA, equal-size compiler symbol",
                  relocations=dict(path=str(DOC), pointer=["records", i, "relocations"]))
         hits = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] < end and a < v["end"]]
-        assert hits == [w] or (mode == "--register" and not hits)
+        if not (hits == [w] or (mode == "--register" and not hits)):
+            raise AssertionError()
         windows.append(w)
     if mode == "--register":
         upsert_windows(windows, shard="research/byte-windows/dep-rust-alloc-02.json", evidence=pins)
     else:
-        assert pins.items() <= reg["evidence_sha256"].items()
+        if not (pins.items() <= reg["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
