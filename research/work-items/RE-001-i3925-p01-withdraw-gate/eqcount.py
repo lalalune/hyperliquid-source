@@ -19,7 +19,8 @@ def body(arg):
     pk = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(pk)
     found = sorted(set(f[1] for o in pk.Build(arg).objs for f in o.funcs if re.search("withdraw_check", f[0])))
-    assert len(found) == 1, len(found)
+    if not (len(found) == 1):
+        raise AssertionError(len(found))
     return found[0]
 
 
