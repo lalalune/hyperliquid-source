@@ -18,7 +18,7 @@ def build(d,negative=False,executable=False):
     result=subprocess.run(cmd,capture_output=True,text=True)
     require(result.returncode==0,result.stderr)
     found={}
-    for p in d.glob('*format_model*.o'):
+    for p in sorted(d.glob('*format_model*.o')):
         elf=ELFFile(io.BytesIO(p.read_bytes()));symbols=elf.get_section_by_name('.symtab')
         for s in symbols.iter_symbols():
             names=[n for n in ('write_char','write_fmt') if n in s.name]
