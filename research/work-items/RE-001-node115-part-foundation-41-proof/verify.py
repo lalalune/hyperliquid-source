@@ -57,6 +57,7 @@ def expected(fields, bindings):
     for fill in (0xa5, 0x5a):
         out = bytearray([fill] * 32)
         for offset, width, src in fields:
+            check(0 <= offset and 0 < width and offset + width <= 32, 'field outside record')
             value = bindings.get(src, src)
             out[offset:offset + width] = value.to_bytes(width, "little")
         parts.append(out.hex())
