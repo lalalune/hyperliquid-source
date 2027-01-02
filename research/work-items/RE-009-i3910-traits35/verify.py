@@ -880,7 +880,7 @@ def counterexamples():
 
 def main():
     global b, sites, prior, tests, visited, refs, producers
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument("--write", action="store_true", help="replace the local record after a successful trace")
     args = p.parse_args()
     deps = read(DEP / "records.json")
