@@ -116,7 +116,7 @@ def build(directory, reuse, units='4'):
     deps = directory / TRIPLE / 'release/deps'
     if reuse:
         return Objects(deps)
-    require(not directory.exists() or not any(directory.iterdir()), f'{directory} must be new or empty')
+    require(not directory.exists() or not any(sorted(directory.iterdir())), f'{directory} must be new or empty')
     env = dict(os.environ, CARGO_TARGET_DIR=str(directory.resolve()), CARGO_INCREMENTAL='0', CARGO_PROFILE_RELEASE_CODEGEN_UNITS=units,
                RUSTFLAGS='-Csave-temps -Csymbol-mangling-version=v0')
     env.pop('CARGO_BUILD_TARGET', None)
