@@ -47,8 +47,12 @@ def objects(directory):
 
 
 def check_dynamic(elf, read):
-    dyn = {r["r_offset"]: r for name in (".rela.dyn", ".rela.plt")
-           for r in elf.get_section_by_name(name).iter_relocations()}
+    dyn = {}
+    for name in (".rela.dyn", ".rela.plt"):
+        for r in elf.get_section_by_name(name).iter_relocations():
+            if r["r_offset"] in dyn:
+                raise ValueError("duplicate relocation slot %#x" % r["r_offset"])
+            dyn[r["r_offset"]] = r
     for slot, addr in prior.SLOTS.items():
         r = dyn[slot]
         assert (r["r_info_type"], r["r_info_sym"], r["r_addend"]) == (8, 0, addr)
