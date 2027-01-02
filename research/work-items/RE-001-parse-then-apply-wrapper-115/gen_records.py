@@ -23,7 +23,8 @@ def sha256_file(path: Path) -> str:
 
 
 def main() -> int:
-    assert sha256_file(BIN).startswith(DIGEST), "node #115 binary digest mismatch"
+    if not (sha256_file(BIN).startswith(DIGEST)):
+        raise AssertionError("node #115 binary digest mismatch")
     records = {
         "task": "RE-001",
         "node": 115,
