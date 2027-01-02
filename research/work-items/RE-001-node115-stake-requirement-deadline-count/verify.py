@@ -33,6 +33,7 @@ def sha(data):
 
 class Image:
     def __init__(self, data):
+        require(type(data) in (bytes, bytearray), 'image data type')
         self.data = bytes(data) if type(data) is bytearray else data
         self.sections = sections(self.data)
         names = [s['name'] for s in self.sections]
