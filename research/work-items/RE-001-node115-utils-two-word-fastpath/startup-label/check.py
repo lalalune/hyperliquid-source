@@ -80,4 +80,4 @@ for pc,offset in [(0x2ae6105,176),(0x2ae6227,176),(0x2ce0178,64),(0x2ce02b1,64)]
     for i,d,r in [(r1,offset,"rax"),(r2,offset+8,"rdx")]:
         assert i.mnemonic=="mov" and i.op_str==f"qword ptr [rsp + {hex(d)}], {r}"
 print("initializer unlinked",select("FnOnce9call_once")[4],bounds[rel[cell]]-rel[cell])
-print(json.dumps(rows,indent=2))
+print(json.dumps(rows,indent=2, sort_keys=True))
