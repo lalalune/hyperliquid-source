@@ -17,13 +17,15 @@ bodies = {}
 
 def frame(f):
     _, c, d, n = unpack_from('<IIiI', elf, f)
-    assert f+4-c in (0xca6ed8, 0x103d604)
+    if not (f+4-c in (0xca6ed8, 0x103d604)):
+        raise AssertionError()
     a = f+8+d
     data = bodies[a] = elf[a-4096:a-4096+n]
     print(f'FDE {f:x} {elf[f:f+16].hex()} {a:x}..{a+n:x}', sha256(data).hexdigest())
     for i in md.disasm(data, a):
         ins[i.address] = i
-    assert i.address+i.size == a+n
+    if not (i.address+i.size == a+n):
+        raise AssertionError()
 
 
 def show(a, b):
@@ -31,13 +33,16 @@ def show(a, b):
         i = ins[a]
         print(f'{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
         a += i.size
-    assert a == b
+    if not (a == b):
+        raise AssertionError()
 
 
 def destination(i):
-    assert i.mnemonic == 'call'
+    if not (i.mnemonic == 'call'):
+        raise AssertionError()
     if i.disp_size:
-        assert i.operands[0].mem.base == cs.x86.X86_REG_RIP
+        if not (i.operands[0].mem.base == cs.x86.X86_REG_RIP):
+            raise AssertionError()
         return slots[i.address+i.size+i.disp]
     return i.operands[0].imm
 
@@ -67,7 +72,8 @@ def verify(code, verbose=False):
         expected = ([] if n < 2 else [0x26cf880 if n <= 20 else 0x4f408e0])
         expected += [0x23180c0, 0x24d2b00 if k <= 64 else 0x23b5a10]
         actual = route(n,k,code)
-        assert actual == expected
+        if not (actual == expected):
+            raise AssertionError()
         if verbose:
             print(n,k,*(hex(x) for x in actual))
 
@@ -79,7 +85,8 @@ if __name__ == '__main__':
         frame(f)
     for a,d in [(0x273bbe8,0x2daff70),(0x23b5a26,0x22c9290),(0x23b5ae5,0x1cde9f0),
                 (0x23b5b5a,0x26cf880),(0x23b5b7b,0x4f39c10),(0x2db0050,0x4f408e0)]:
-        assert destination(ins[a]) == d and d in bodies
+        if not (destination(ins[a]) == d and d in bodies):
+            raise AssertionError()
         print(f'{a:x} -> {d:x}')
     for a,b in [(0x273bbd7,0x273bbf2),(0x2daff70,0x2db005b),(0x24d2b0d,0x24d2b27),
                 (0x23b5a10,0x23b5b86),(0x26cf92b,0x26cf93d)]:
@@ -100,13 +107,16 @@ if __name__ == '__main__':
         if x <= a < x+len(bodies[x]) and i.mnemonic == 'call':
             j = ins[y+a-x]
             off = i.disp_offset or i.imm_offset
-            assert off == (j.disp_offset or j.imm_offset) == i.size-4 == j.size-4
+            if not (off == (j.disp_offset or j.imm_offset) == i.size-4 == j.size-4):
+                raise AssertionError()
             fields.update(range(a-x+off,a-x+i.size))
             show(a,a+i.size)
             show(j.address,j.address+j.size)
             print(hex(destination(i)),hex(destination(j)))
             if destination(i) != destination(j):
-                assert (destination(i),destination(j)) == (0x4f9c660,0x4fa0780)
+                if not ((destination(i),destination(j)) == (0x4f9c660,0x4fa0780)):
+                    raise AssertionError()
     diff = [k for k,(l,r) in enumerate(zip(bodies[x],bodies[y],strict=True)) if l != r]
     print('raw differences',diff,'mask',sorted(fields))
-    assert set(diff) <= fields
+    if not (set(diff) <= fields):
+        raise AssertionError()
