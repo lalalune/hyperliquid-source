@@ -23,7 +23,7 @@ LINKS, SYMS, extension = base["LINKS"], base["SYMS"], base["extension"]
 
 def compile_probe(source, control=False):
     deps = OUT / "release/deps"
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     with tempfile.TemporaryDirectory(dir=OUT) as tmp:
         folder = Path(tmp)
         (folder / "main.rs").write_text(source)
@@ -32,7 +32,7 @@ def compile_probe(source, control=False):
                         "-Cllvm-args=-threads=2", "--crate-name=probe",
                         "-L", f"dependency={deps}", "--extern", f"tikv_jemallocator={jem}",
                         "main.rs"], cwd=tmp, check=True)
-        objects = [uw.Object(p.read_bytes()) for p in folder.glob("probe.probe.*.rcgu.o")]
+        objects = [uw.Object(p.read_bytes()) for p in sorted(folder.glob("probe.probe.*.rcgu.o"))]
 
         def take(token):
             (obj, name, sec, start, n), = [
