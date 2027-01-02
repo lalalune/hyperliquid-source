@@ -9,7 +9,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 NAMES = ("README.md", "records.json", "verify.py")
-if {p.name for p in HERE.iterdir()} != set(NAMES) | {"MANIFEST.sha256"}:
+if {p.name for p in sorted(HERE.iterdir())} != set(NAMES) | {"MANIFEST.sha256"}:
     raise SystemExit("Unexpected packet contents")
 manifest = "".join(hashlib.sha256((HERE / n).read_bytes()).hexdigest() + "  " + n + "\n" for n in NAMES)
 if (HERE / "MANIFEST.sha256").read_text() != manifest:
