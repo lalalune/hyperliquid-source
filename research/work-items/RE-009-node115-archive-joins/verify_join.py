@@ -124,7 +124,7 @@ def compare_body(addr, raw, code, masks):
 def collect(binary):
     linked = Image(binary.read_bytes())
     deps = binary.parent / "deps"
-    stem, = [p.name for p in deps.glob("block_join-*") if p.samefile(binary)]
+    stem, = [p.name for p in sorted(deps.glob("block_join-*")) if p.samefile(binary)]
     live, names = {}, {}
     for row in subprocess.check_output(["nm", "-S", binary], text=True).splitlines():
         if len(row.split()) == 4:
