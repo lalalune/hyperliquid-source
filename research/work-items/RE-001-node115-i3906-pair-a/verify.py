@@ -44,6 +44,8 @@ print(" ".join(flags))
 # Pinned ELF section coordinates from readelf -SW. Verify against section headers.
 sh = struct.unpack_from("<Q", image, 40)[0]
 def section(index):
+    if index < 0:
+        raise ValueError('section index')
     return struct.unpack_from("<QQQ", image, sh + index * 64 + 16)
 
 hdr, _, _ = section(13)
