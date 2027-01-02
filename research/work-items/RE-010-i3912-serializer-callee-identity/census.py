@@ -87,9 +87,9 @@ def main():
     parser.add_argument('--build', type=Path, required=True)
     args = parser.parse_args()
     image = R.Image(R.NODE.read_bytes())
-    if not args.build.exists() or not any(args.build.iterdir()):
+    if not args.build.exists() or not any(sorted(args.build.iterdir())):
         R.build_all(args.build)  # the 13 RE-010 layouts, through the packet's fixed checkout path
-    plan = sorted(p for p in args.build.iterdir() if p.is_dir() and p.name.startswith('units-'))
+    plan = sorted(p for p in sorted(args.build.iterdir()) if p.is_dir() and p.name.startswith('units-'))
     R.require(len(plan) == sum(len(v) for v in R.BUILDS.values()), 'expected the 13 RE-010 build directories')
     builds = [(p.name, read_build(p)) for p in plan]
 
