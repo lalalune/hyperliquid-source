@@ -4,13 +4,15 @@ import sys
 import textwrap
 
 sync = Path(sys.argv[1]) / "src/sync"
-assert sync.parts[0] == "work"
+if not (sync.parts[0] == "work"):
+    raise AssertionError()
 queue = sync / "mpsc"
 
 
 def replace(path, old, new):
     s = path.read_text()
-    assert s.count(old) == 1
+    if not (s.count(old) == 1):
+        raise AssertionError()
     path.write_text(s.replace(old, new))
 
 
