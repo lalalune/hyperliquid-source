@@ -21,7 +21,8 @@ def place(v, bindings, source=None):
     n = r['end']-r['start']
     off = r['source_offset']
     raw = blob[off:off+n]
-    assert a.sha(raw)==r['source_body_sha256']
+    if not (a.sha(raw)==r['source_body_sha256']):
+        raise AssertionError()
     print('extract',hex(r['start']),r['build'],r['symbol'],off,a.sha(raw),raw.hex())
     ins = a.body(v,n)
     a.trace(ins)
@@ -32,32 +33,41 @@ def place(v, bindings, source=None):
         i, = [i for i in ins if i.address+i.size==v+k+4]
         if i.mnemonic=='lea':
             kind = 2
-            assert a.ref(i)==dest and i.address+i.disp_offset==v+k
+            if not (a.ref(i)==dest and i.address+i.disp_offset==v+k):
+                raise AssertionError()
         else:
             kind = 4
-            assert i.mnemonic in ('call','jmp') and i.address+i.imm_offset==v+k
-            assert i.op_str==hex(dest) and dest in a.frames
-        assert (rel['kind'],rel['width'],rel['addend'])==(kind,4,-4)
-        assert raw[k:k+4]==bytes(4)
+            if not (i.mnemonic in ('call','jmp') and i.address+i.imm_offset==v+k):
+                raise AssertionError()
+            if not (i.op_str==hex(dest) and dest in a.frames):
+                raise AssertionError()
+        if not ((rel['kind'],rel['width'],rel['addend'])==(kind,4,-4)):
+            raise AssertionError()
+        if not (raw[k:k+4]==bytes(4)):
+            raise AssertionError()
         struct.pack_into('<i',out,k,dest-v-k-4)
         print('bind',hex(i.address),kind,hex(dest))
-    assert out==target
+    if not (out==target):
+        raise AssertionError()
     for j in range(n):
         bad = out.copy()
         bad[j] ^= 1
-        assert bad!=target
+        if not (bad!=target):
+            raise AssertionError()
     for rel,dest in zip(r['relocations'],bindings,strict=True):
         bad = out.copy()
         k = rel['offset']
         struct.pack_into('<i',bad,k,dest+1-v-k-4)
-        assert bad!=target
+        if not (bad!=target):
+            raise AssertionError()
     print('result',hex(v),sum(x==y for x,y in zip(raw,target)),n,len(bindings))
     return {i.address:i for i in ins}
 
 
 def check(ix,pc,mnemonic,args):
     i = ix[pc]
-    assert (i.mnemonic,i.op_str)==(mnemonic,args), (hex(pc),i.op_str)
+    if not ((i.mnemonic,i.op_str)==(mnemonic,args)):
+        raise AssertionError((hex(pc),i.op_str))
     return pc+i.size
 
 
@@ -90,9 +100,11 @@ def main():
         edges[pc] = v
         pc = check(h,pc,'call',hex(v))
         pc = check(h,pc,'cmp','qword ptr [rsp], r12')
-        assert check(h,pc,'jne','0x22db394')==skip
+        if not (check(h,pc,'jne','0x22db394')==skip):
+            raise AssertionError()
         f = place(v,[key,string,opt],0x4e0f510 if index==1 else None)
-        assert a.image[key:key+len(name)]==name.encode()
+        if not (a.image[key:key+len(name)]==name.encode()):
+            raise AssertionError()
         print('field',index*16,hex(key),name)
         check(f,v+24,'mov',f'edx, {hex(len(name))}')
         check(f,v+11,'cmp','byte ptr [rsi + 0xb], 0')
@@ -106,8 +118,10 @@ def main():
         # Equal-width names can be swapped without changing code shape.
         if len(name)==13:
             other = rows[2-index][3]
-            assert a.image[other:other+13]!=name.encode()
-            assert key!=other and a.ref(f[v+17])!=other
+            if not (a.image[other:other+13]!=name.encode()):
+                raise AssertionError()
+            if not (key!=other and a.ref(f[v+17])!=other):
+                raise AssertionError()
             print('rejected swapped key',hex(other))
     q = place(opt,[0x29fe9c0,0x231dc90,0x231e050])
     check(q,opt+14,'cmp','dword ptr [rsi], 1')
@@ -132,7 +146,8 @@ def main():
         if dest in edges.values():
             found[pc] = dest
             print('rel32',hex(pc),hex(dest))
-    assert found==edges
+    if not (found==edges):
+        raise AssertionError()
 
 
 if __name__=='__main__':
