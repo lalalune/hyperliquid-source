@@ -55,12 +55,15 @@ def build(test=False):
         shutil.copytree(HERE / "src", tmp / "src")
         shutil.copytree(vendor / "serde_json-1.0.154", tmp / "json")
         src = tmp / "json/src/ser.rs"
-        assert sha(src.read_bytes()) == "f2b8cc0b97e30c49dbc58698fa22c14a7d56ea616cdb57b067835a59af49a75f"
+        if not (sha(src.read_bytes()) == "f2b8cc0b97e30c49dbc58698fa22c14a7d56ea616cdb57b067835a59af49a75f"):
+            raise AssertionError()
         lines = src.read_text().splitlines(keepends=True)
         for line in [189, 232]:
-            assert lines[line-1].strip() == "#[inline]"
+            if not (lines[line-1].strip() == "#[inline]"):
+                raise AssertionError()
             lines[line-1] = "    #[inline(always)]\n"
-        assert lines[2068].startswith("fn format_escaped_str<")
+        if not (lines[2068].startswith("fn format_escaped_str<")):
+            raise AssertionError()
         lines.insert(2068, "#[inline(always)]\n")
         src.write_text("".join(lines) + "\n" + (HERE / "add.rs").read_text())
         cmd = ["cargo", "+1.95.0", "--config", 'source.crates-io.replace-with="vendored"',
@@ -92,7 +95,8 @@ def build(test=False):
                 for sym in elf.get_section_by_name(".symtab").iter_symbols():
                     if sym["st_info"]["type"] == "STT_FUNC" and sym["st_size"]:
                         sec = elf.get_section(sym["st_shndx"])
-                        assert sym["st_value"] == 0 and sym["st_size"] == sec["sh_size"]
+                        if not (sym["st_value"] == 0 and sym["st_size"] == sec["sh_size"]):
+                            raise AssertionError()
                         body, refs = sections[sec.name]
                         if "8emit_tag" in sym.name:
                             # Verify the actual constant reached by the compiler relocation.
@@ -100,16 +104,19 @@ def build(test=False):
                             data = elf.get_section_by_name(literal).data()
                             row, = [i for i in range(len(CASES))
                                     if any(payload_name(i) in nm for *_, nm in refs)]
-                            assert data == CASES[row][4].encode()
+                            if not (data == CASES[row][4].encode()):
+                                raise AssertionError()
                             for offset, line in [(847, 2022), (860, 2032)]:
                                 location, = [nm for p, k, _, nm in refs if p == offset and k == 2]
                                 loc = elf.get_section_by_name(location).data()
-                                assert struct.unpack_from("<II", loc, 16) == (line, 9)
+                                if not (struct.unpack_from("<II", loc, 16) == (line, 9)):
+                                    raise AssertionError()
                         functions[sym.name] = body, refs
 
     main, = [k for k in functions if k.startswith("_ZN16pretty_tag_probe4main")]
     names = [q[-1] for q in functions[main][1]]
-    assert len(names) == len(set(names)) == len(CASES)
+    if not (len(names) == len(set(names)) == len(CASES)):
+        raise AssertionError()
     return [(k, *functions[k]) for k in names]
 
 
@@ -119,7 +126,8 @@ def destinations(start, body, fields):
 
 def measure():
     node = Path("artifacts/node/115/hl-node").read_bytes()
-    assert sha(node) == SHA
+    if not (sha(node) == SHA):
+        raise AssertionError()
     fdes = {f["start"]: f for f in fde_extents(node)[1] if f["section"] == ".text"}
     with Path("artifacts/node/115/hl-node").open("rb") as f:
         elf = ELFFile(f)
@@ -127,7 +135,8 @@ def measure():
                if r["r_info_type"] == 8}
         for name, delta in [(".text", 4096), (".data.rel.ro", 8192), (".rodata", 0)]:
             sec = elf.get_section_by_name(name)
-            assert sec["sh_addr"] - sec["sh_offset"] == delta
+            if not (sec["sh_addr"] - sec["sh_offset"] == delta):
+                raise AssertionError()
     with (Path("research/work-items") / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         ledger = {int(a, 16): int(b, 16) for a, b, *_, owner in csv.reader(f, delimiter="\t") if not owner}
 
@@ -136,56 +145,77 @@ def measure():
         elf = ELFFile(f)
         glob, = [r for r in elf.get_section_by_name(".rela.dyn").iter_relocations()
                  if r["r_offset"] == 0x64df508]
-        assert glob["r_info_type"] == 6
-        assert elf.get_section_by_name(".dynsym").get_symbol(glob["r_info_sym"]).name == "memcpy"
-    assert dyn[0x64df848] == 0x1681e40 and dyn[0x64df520] == 0x1681da0
+        if not (glob["r_info_type"] == 6):
+            raise AssertionError()
+        if not (elf.get_section_by_name(".dynsym").get_symbol(glob["r_info_sym"]).name == "memcpy"):
+            raise AssertionError()
+    if not (dyn[0x64df848] == 0x1681e40 and dyn[0x64df520] == 0x1681da0):
+        raise AssertionError()
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     witnesses = build(True)
-    assert witnesses == build()
+    if not (witnesses == build()):
+        raise AssertionError()
     records, blob = [], bytearray()
     caller = 0x46b9320
-    assert fdes[caller]["end"] == 0x46bae39
+    if not (fdes[caller]["end"] == 0x46bae39):
+        raise AssertionError()
     branches = {p: o for p, _, m, o in cs.disasm_lite(
         node[caller-4096:fdes[caller]["end"]-4096], caller) if m == "jmp"}
     for loc, line in [(0x6493878, 2022), (0x6493848, 2032)]:
-        assert node[dyn[loc]:dyn[loc]+59].endswith(b"z_vendor/serde_json/src/ser.rs")
-        assert struct.unpack_from("<QII", node, loc+8-8192) == (59, line, 9)
+        if not (node[dyn[loc]:dyn[loc]+59].endswith(b"z_vendor/serde_json/src/ser.rs")):
+            raise AssertionError()
+        if not (struct.unpack_from("<QII", node, loc+8-8192) == (59, line, 9)):
+            raise AssertionError()
     for index, (case, witness) in enumerate(zip(CASES, witnesses, strict=True)):
         a, site, payload, literal, tag = case
         symbol, obj, fields = witness
         end = fdes[a]["end"]
-        assert end == ledger[a] == a + len(obj) == a + 870 and fdes[a]["lsda"] is None
-        assert symbol.startswith("_ZN10serde_json3ser8emit_tag")
+        if not (end == ledger[a] == a + len(obj) == a + 870 and fdes[a]["lsda"] is None):
+            raise AssertionError()
+        if not (symbol.startswith("_ZN10serde_json3ser8emit_tag")):
+            raise AssertionError()
         target = node[a-4096:end-4096]
-        assert branches[site] == hex(a) and node[site-4096] == 0xe9
-        assert node[literal:literal+len(tag)] == tag.encode()
-        assert target[260:265] == b"\xba" + struct.pack("<I", len(tag))
-        assert all(q in fdes for q in (0x43bd910, 0x46708b0, payload))
+        if not (branches[site] == hex(a) and node[site-4096] == 0xe9):
+            raise AssertionError()
+        if not (node[literal:literal+len(tag)] == tag.encode()):
+            raise AssertionError()
+        if not (target[260:265] == b"\xba" + struct.pack("<I", len(tag))):
+            raise AssertionError()
+        if not (all(q in fdes for q in (0x43bd910, 0x46708b0, payload))):
+            raise AssertionError()
         bindings = {"memcpy": 0x64df508, "do_reserve_and_handle": 0x43bd910,
                     "format_escaped_str_contents": 0x46708b0, payload_name(index): payload,
                     "panic_const_sub": 0x64df848, "panic_const_add": 0x64df520}
         data = {256: literal, 847: 0x6493878, 860: 0x6493848}
         expected = []
         for p, kind, d, name in fields:
-            assert d == -4 and obj[p:p+4] == bytes(4)
+            if not (d == -4 and obj[p:p+4] == bytes(4)):
+                raise AssertionError()
             if kind == 2:
                 expected.append(data[p])
             else:
                 role, = [k for k in bindings if k in name]
-                assert kind == (9 if role.startswith(("memcpy", "panic")) else 4)
+                if not (kind == (9 if role.startswith(("memcpy", "panic")) else 4)):
+                    raise AssertionError()
                 expected.append(bindings[role])
-        assert len(fields) == 18 and set(expected) == {*bindings.values(), *data.values()}
-        assert destinations(a, target, fields) == expected
+        if not (len(fields) == 18 and set(expected) == {*bindings.values(), *data.values()}):
+            raise AssertionError()
+        if not (destinations(a, target, fields) == expected):
+            raise AssertionError()
         rels = [dict(offset=p, kind=k, width=4, addend=d) for p, k, d, _ in fields]
         cmp = byte_progress.compare(obj, target, rels)
-        assert cmp["relocation_qualified"], (hex(a), cmp)
+        if not (cmp["relocation_qualified"]):
+            raise AssertionError((hex(a), cmp))
         bad = bytearray(target)
         bad[0] ^= 1
-        assert not byte_progress.compare(obj, bad, rels)["relocation_qualified"]
+        if not (not byte_progress.compare(obj, bad, rels)["relocation_qualified"]):
+            raise AssertionError()
         bad = bytearray(target)
         bad[256] ^= 1
-        assert byte_progress.compare(obj, bad, rels)["relocation_qualified"]
-        assert destinations(a, bad, fields) != expected
+        if not (byte_progress.compare(obj, bad, rels)["relocation_qualified"]):
+            raise AssertionError()
+        if not (destinations(a, bad, fields) != expected):
+            raise AssertionError()
         records.append(dict(start=a, end=end, fde=hex(fdes[a]["fde"]), caller=hex(caller),
                             site=hex(site), tag=tag, payload=hex(payload), literal=hex(literal), symbol=symbol,
                             source_offset=len(blob), source_body_sha256=sha(obj),
@@ -215,11 +245,13 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 if __name__ == "__main__":
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     blob, doc = measure()
     print(doc["summary"])
     for name, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=1)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(data)
         else:
-            assert data == (HERE / name).read_bytes(), name
+            if not (data == (HERE / name).read_bytes()):
+                raise AssertionError(name)
