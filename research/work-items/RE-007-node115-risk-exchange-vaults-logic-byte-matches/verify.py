@@ -88,7 +88,7 @@ def collect_existing_ranges() -> list[tuple[int, int, str, bool]]:
     ]
     seen_files: set[Path] = set()
     for pat in patterns:
-        for p_str in glob.glob(str(REPO_ROOT / pat)):
+        for p_str in sorted(glob.glob(str(REPO_ROOT / pat))):
             p = Path(p_str).resolve()
             if p == RECORDS_PATH.resolve() or p in seen_files:
                 continue
