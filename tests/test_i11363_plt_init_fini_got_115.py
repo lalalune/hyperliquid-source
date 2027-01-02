@@ -24,7 +24,7 @@ class TestPltInitFiniGot115(unittest.TestCase):
     def test_forward_rebuild_and_controls_readonly(self) -> None:
         if not NODE.is_file():
             self.skipTest("Node #115 binary not present")
-        tracked = sorted(p for p in PKT.iterdir() if p.is_file()) + [SHARD]
+        tracked = sorted(p for p in sorted(PKT.iterdir()) if p.is_file()) + [SHARD]
         before = {p: (p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest()) for p in tracked}
         r = subprocess.run(
             [sys.executable, "-O", "-B", str(PKT / "build_and_verify.py"), "--repo", str(ROOT), "--check"],
