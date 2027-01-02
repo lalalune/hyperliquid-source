@@ -126,7 +126,7 @@ def double():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--save", action="store_true")
     args = parser.parse_args()
     result = double()
