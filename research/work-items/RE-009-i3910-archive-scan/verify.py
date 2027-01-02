@@ -433,7 +433,7 @@ def check_facts(image):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     blob = (ROOT / "artifacts/node/115/hl-node").read_bytes()
