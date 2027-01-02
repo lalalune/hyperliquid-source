@@ -8,6 +8,14 @@ import re
 import struct
 import subprocess
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 HERE = Path(__file__).resolve().parent
 PARENT = HERE.parent / "RE-015-i3921-info-api-service-drop-115"
 spec = importlib.util.spec_from_file_location("service_drop", PARENT / "verify.py")
@@ -28,7 +36,7 @@ def destination(start, target, r):
 
 
 def witnesses(node):
-    parent = json.loads((PARENT / "records.json").read_text())
+    parent = json.loads((PARENT / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_268_0134)
     evidence = service.witnesses(node)
     service.check(parent, (PARENT / "bodies.bin").read_bytes(), node, evidence)
     row = parent["records"][0]
@@ -154,7 +162,7 @@ def main():
         if args.generate:
             records.write_text(json.dumps(rebuilt[0], indent=2) + "\n")
             binary.write_bytes(rebuilt[1])
-    doc, body = json.loads(records.read_text()), binary.read_bytes()
+    doc, body = json.loads(records.read_text(), object_pairs_hook=_strict_object_pairs_268_0134), binary.read_bytes()
     check(doc, body, node, witness)
     if args.rebuild:
         require(rebuilt == (doc, body), "rebuild differs")
