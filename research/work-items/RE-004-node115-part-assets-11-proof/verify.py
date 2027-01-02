@@ -37,6 +37,7 @@ for offset, info, addend in struct.iter_unpack("<QQq", elf.get_section_by_name("
 
 
 def body(start):
+    assert text["sh_addr"] <= start < ends[start], hex(start)
     i = text["sh_offset"] + start - text["sh_addr"]
     return data[i:i + ends[start] - start]
 
