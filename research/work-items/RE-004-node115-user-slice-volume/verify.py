@@ -64,6 +64,8 @@ def parse(obj):
     names = by['.strtab']
     syms = []
     for n, info, _, idx, value, size in struct.iter_unpack('<IBBHQQ', by['.symtab']):
+        if info & 15 == 3 and not 0 <= idx < len(secs):
+            raise ValueError('symbol section index out of range')
         name = secs[idx]['name'] if info & 15 == 3 else names[n:names.index(0, n)].decode()
         syms.append((name, info & 15, idx, value, size))
     return secs, content, by, syms
