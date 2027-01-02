@@ -375,7 +375,7 @@ def run(fresh=None, write=False, archives=False):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--fresh", type=Path, help="compare nine fresh link captures")
     parser.add_argument("--write", action="store_true", help="save evidence from --fresh")
     parser.add_argument("--archives", action="store_true", help="also replay the first nine link captures")
