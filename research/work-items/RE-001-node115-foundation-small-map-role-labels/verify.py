@@ -33,7 +33,8 @@ def main():
         if not w["id"].startswith(PREFIX):
             continue
         r = rec[w["start"]]
-        assert (r["start"], r["end"]) == (w["start"], w["end"]), w["id"]
+        if not ((r["start"], r["end"]) == (w["start"], w["end"])):
+            raise AssertionError(w["id"])
         lab = label(r["role"], w["start"])
         rows.append({"window_id": w["id"], "start": hex(w["start"]), "size": w["end"] - w["start"],
                      "role": r["role"], "model": r["model"], "label": lab})
