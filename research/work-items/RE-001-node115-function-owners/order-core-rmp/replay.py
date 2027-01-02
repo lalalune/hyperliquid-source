@@ -15,7 +15,8 @@ from fde_extents import eh_frame_records
 digest = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 image = Path('artifacts/node/115/hl-node').read_bytes()
 sha = lambda b: hashlib.sha256(b).hexdigest()
-assert __debug__ and sha(image) == digest
+if not (__debug__ and sha(image) == digest):
+    raise AssertionError()
 if not __debug__:
     raise RuntimeError('run without -O')
 print(digest, sys.version.split()[0], 'capstone', cs.__version__)
@@ -31,23 +32,29 @@ md.detail = True
 def body(s, size=None):
     f = frames[s]
     e = f['end']
-    assert 0x1419300 <= s < e <= 0x63f0a00
+    if not (0x1419300 <= s < e <= 0x63f0a00):
+        raise AssertionError()
     data = image[s-4096:e-4096]
-    assert size is None or len(data) == size
+    if not (size is None or len(data) == size):
+        raise AssertionError()
     ins = list(md.disasm(data, s))
-    assert ins[-1].address + ins[-1].size == e
+    if not (ins[-1].address + ins[-1].size == e):
+        raise AssertionError()
     print('FDE', hex(f['fde']), hex(s), hex(e), len(data), sha(data), owners[s]['class'])
     if s in windows:
         w = windows[s]
-        assert w['end'] == e and w['target_body_sha256'] == sha(data)
+        if not (w['end'] == e and w['target_body_sha256'] == sha(data)):
+            raise AssertionError()
         print(w['id'], w['label'])
     return ins
 
 
 def ref(i):
-    assert i.mnemonic == 'lea' and 'rip' in i.op_str
+    if not (i.mnemonic == 'lea' and 'rip' in i.op_str):
+        raise AssertionError()
     t = i.address + i.size + i.disp
-    assert 0x430400 <= t < 0xb9ea40
+    if not (0x430400 <= t < 0xb9ea40):
+        raise AssertionError()
     return t
 
 
@@ -58,7 +65,8 @@ def trace(ins):
 
 def call(ins, site, dest):
     i = next(i for i in ins if i.address == site)
-    assert i.mnemonic == 'call' and i.op_str == hex(dest)
+    if not (i.mnemonic == 'call' and i.op_str == hex(dest)):
+        raise AssertionError()
     print('edge', hex(site), i.bytes.hex(), hex(dest))
 
 
@@ -70,7 +78,8 @@ def dispatch(s, parent, site):
     trace(ins)
     refs = [ref(i) for i in ins if i.mnemonic == 'lea' and 'rip' in i.op_str]
     key, table = refs[:2]
-    assert image[key:key+1] == b'd'
+    if not (image[key:key+1] == b'd'):
+        raise AssertionError()
     print('key', hex(key), 'table', hex(table))
     indices = {i.address: k for k, i in enumerate(ins)}
     raw = image[table:table+44]
@@ -87,9 +96,11 @@ def dispatch(s, parent, site):
             if emit:
                 print(tag, hex(a), hex(literal), tags[-1])
         return ''.join(tags)
-    assert decode(raw) == 'lmTtSsvdbwz'
+    if not (decode(raw) == 'lmTtSsvdbwz'):
+        raise AssertionError()
     print('negative swap 0/1')
-    assert decode(raw[4:8]+raw[:4]+raw[8:], False) != 'lmTtSsvdbwz'
+    if not (decode(raw[4:8]+raw[:4]+raw[8:], False) != 'lmTtSsvdbwz'):
+        raise AssertionError()
     try:
         decode(struct.pack('<i', s+1-table) + raw[4:], False)
     except KeyError:
@@ -97,17 +108,21 @@ def dispatch(s, parent, site):
     else:
         raise AssertionError('accepted non-instruction target')
     if s == 0x260ef80:
-        assert image[refs[4]:refs[4]+16] == b'OrderDescription'
+        if not (image[refs[4]:refs[4]+16] == b'OrderDescription'):
+            raise AssertionError()
         print(hex(refs[4]), image[refs[4]:refs[4]+16])
         call(ins, 0x260efa3, 0x25e8750)
         call(ins, 0x260f02f, 0x2278ae0)
         call(ins, 0x260f0df, 0x25e8750)
-        assert owners[s]['class'] == 'unknown'
-        assert not any(w['start'] < frames[s]['end'] and w['end'] > s
+        if not (owners[s]['class'] == 'unknown'):
+            raise AssertionError()
+        if not (not any(w['start'] < frames[s]['end'] and w['end'] > s
                        for w in list(windows.values()) + catalogue['extent_mismatches']
-                       if w['target'] == 'node115')
+                       if w['target'] == 'node115')):
+            raise AssertionError()
     else:
-        assert windows[s]['component'] == 'orderbook'
+        if not (windows[s]['component'] == 'orderbook'):
+            raise AssertionError()
 
 
 for addr in [0x2278ae0, 0x25e8750]:
