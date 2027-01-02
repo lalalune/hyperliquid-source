@@ -215,7 +215,7 @@ def run(args):
     print('one source body', len(bodies), 'two separately checked target extents')
     doc = dict(target_sha256=c.SHA, crate='map_rows', windows_total=len(rows), bytes_total=sum(w["end"]-w["start"] for w in rows),
                raw_equal_bytes=sum(r['raw_equal_bytes'] for r in rows), unique_bodies=len({w["body_sha256"] for w in rows}), windows=rows)
-    for file, data in [('bodies.bin', bodies), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for file, data in [('bodies.bin', bodies), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE / file).write_bytes(data)
         else:
