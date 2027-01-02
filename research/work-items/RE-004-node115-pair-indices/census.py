@@ -221,7 +221,7 @@ if __name__ == "__main__":
             subprocess.run(BUILD, cwd=ROOT, env=dict(os.environ, CARGO_TARGET_DIR=tmp, RUSTFLAGS=FLAGS),
                            check=True, stdout=subprocess.DEVNULL)
             deps = Path(tmp) / TRIPLE / "release/deps"
-            builds.append(analyze(data, deps.glob("pair_index_bin-*.pair_index_l1-*.pair_index_l1.*rcgu.o")))
+            builds.append(analyze(data, sorted(deps.glob("pair_index_bin-*.pair_index_l1-*.pair_index_l1.*rcgu.o"))))
     check(builds[0] == builds[1], "inconsistent builds")
     body, rows = builds[0]
     doc = dict(target_sha256=DIGEST, compiler=compiler, build=BUILD, rustflags=FLAGS, builds=2,
