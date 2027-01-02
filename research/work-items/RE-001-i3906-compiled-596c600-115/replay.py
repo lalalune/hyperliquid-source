@@ -11,6 +11,13 @@ import capstone as cs
 import elftools
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     raise SystemExit("assertions required")
 here = Path(__file__).resolve().parent
@@ -59,7 +66,7 @@ def profile(ins):
         show(i)
     loads = [i for i in block if i.mnemonic == "movzx"]
     assert len(loads) == 12
-    assert all(i.operands[1].size == 1 and i.reg_name(i.operands[1].mem.base) == 'rsp'
+    assert _strict_all(i.operands[1].size == 1 and i.reg_name(i.operands[1].mem.base) == 'rsp'
                for i in loads)
     order = [i.operands[1].mem.disp-base-1 for i in loads]
     assert sorted(order) == list(range(12))
