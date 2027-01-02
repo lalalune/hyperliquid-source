@@ -70,7 +70,7 @@ def main():
         if f[5] != "permissive" or f[6] != "yes":
             print("note", line)
     if "--local" in sys.argv:
-        src = glob.glob(os.path.expanduser("~/.cargo/registry/src/*/"))
+        src = sorted(glob.glob(os.path.expanduser("~/.cargo/registry/src/*/")))
         agree = differ = 0
         for key, v in sorted(lic.items()):
             crate, ver = key.split(" ")
