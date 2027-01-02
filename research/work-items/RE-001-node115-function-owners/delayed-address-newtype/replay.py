@@ -9,31 +9,38 @@ packet = Path('research/work-items/RE-010-alt-action-serializers')
 records = (packet/'comparison.json').read_bytes()
 blob = (packet/'bodies.bin').read_bytes()
 print('RE-010 comparison and bodies', a.sha(records), a.sha(blob))
-assert a.sha(records)=='250123f56244dd94c00a882bb4135c7c326d79540308b78932913c22567f2208'
-assert a.sha(blob)=='835593cf48c2a8498ffbd85660a1592aa1d29e88d677c557b1f3be810a4f48e3'
+if not (a.sha(records)=='250123f56244dd94c00a882bb4135c7c326d79540308b78932913c22567f2208'):
+    raise AssertionError()
+if not (a.sha(blob)=='835593cf48c2a8498ffbd85660a1592aa1d29e88d677c557b1f3be810a4f48e3'):
+    raise AssertionError()
 slot, fmt, error = 0x64e4d08, 0x2eabb50, 0x5f3c3c
 rel, = [r for r in a.elf.get_section_by_name('.rela.dyn').iter_relocations()
         if r['r_offset']==slot]
 print('formatter',rel.entry)
-assert (rel['r_info'],rel['r_addend'])==(8,fmt)
+if not ((rel['r_info'],rel['r_addend'])==(8,fmt)):
+    raise AssertionError()
 a.body(fmt,398)
-assert 'to_hex_raw' in a.windows[fmt]['label']
+if not ('to_hex_raw' in a.windows[fmt]['label']):
+    raise AssertionError()
 
 
 def place(va, raw, relocs, destinations):
     placed = bytearray(raw)
     for r,d in zip(relocs,destinations,strict=True):
         off = r['offset']
-        assert raw[off:off+4]==bytes(4)
+        if not (raw[off:off+4]==bytes(4)):
+            raise AssertionError()
         struct.pack_into('<i',placed,off,d+r['addend']-va-off)
     return placed
 
 
 def formatter(ix,site):
     call = ix[site]
-    assert call.bytes[:2]==b'\xff\x15' and site+6+call.disp==slot
+    if not (call.bytes[:2]==b'\xff\x15' and site+6+call.disp==slot):
+        raise AssertionError()
     args = [i.op_str for i in ix.values() if site-16<=i.address<site]
-    assert all(x in args for x in ['esi, 0x2a','ecx, 0x14','r8d, r8d'])
+    if not (all(x in args for x in ['esi, 0x2a','ecx, 0x14','r8d, r8d'])):
+        raise AssertionError()
     print('format',hex(site),args)
 
 
@@ -45,59 +52,82 @@ for va,writer,parent,field,key,site,inline,src,other,send in [
     row = {i.address:i for i in a.body(parent)}
     a.trace(i for k,i in row.items() if field<=k<=site+5)
     a.call(row.values(),site,va)
-    assert row[field].op_str=='r8, [r14 + 0x110]'
-    assert row[site-8].op_str=='ecx, 7'
+    if not (row[field].op_str=='r8, [r14 + 0x110]'):
+        raise AssertionError()
+    if not (row[site-8].op_str=='ecx, 7'):
+        raise AssertionError()
     p = a.ref(row[key])
     name = a.image[p:p+7]
-    assert name==b'Address'
+    if not (name==b'Address'):
+        raise AssertionError()
     print(hex(p),name)
     ix = {i.address:i for i in a.body(va,219)}
     a.trace(ix.values())
-    assert ix[va+25].op_str=='rcx, 0xa' and ix[va+29].op_str==hex(va+60)
+    if not (ix[va+25].op_str=='rcx, 0xa' and ix[va+29].op_str==hex(va+60)):
+        raise AssertionError()
     special = ix[va+31].bytes[-8:] + ix[va+48].bytes[3:5]
-    assert special==b'_ExtStruct' and ix[va+58].op_str==hex(va+149)
-    assert len(name)!=len(special)
+    if not (special==b'_ExtStruct' and ix[va+58].op_str==hex(va+149)):
+        raise AssertionError()
+    if not (len(name)!=len(special)):
+        raise AssertionError()
     for off in (96,185):
         formatter(ix,va+off)
-        assert ix[va+off-6].op_str=='rdx, r8'
+        if not (ix[va+off-6].op_str=='rdx, r8'):
+            raise AssertionError()
     a.call(ix.values(),va+108,writer)
-    assert ix[va+105].op_str=='rsi, rax'
-    assert a.ref(ix[va+198])==error
+    if not (ix[va+105].op_str=='rsi, rax'):
+        raise AssertionError()
+    if not (a.ref(ix[va+198])==error):
+        raise AssertionError()
     peer = {i.address:i for i in a.body(inline)}
     a.trace(i for k,i in peer.items() if src<=k<=other+12)
-    assert peer[src].op_str=='rdx, [r14 + 0x110]'
+    if not (peer[src].op_str=='rdx, [r14 + 0x110]'):
+        raise AssertionError()
     formatter(peer,other)
-    assert peer[other+9].op_str=='rsi, rax'
+    if not (peer[other+9].op_str=='rsi, rax'):
+        raise AssertionError()
     a.call(peer.values(),other+12,send)
     for v in (writer,send):
         a.body(v)
-        assert 'write_str' in a.windows[v]['label']
+        if not ('write_str' in a.windows[v]['label']):
+            raise AssertionError()
     r, = [r for r in a.json.loads(records)['records'] if r['start']==va]
     print(r)
-    assert r['end']==va+219 and r['symbol'].endswith('serialize_newtype_struct')
+    if not (r['end']==va+219 and r['symbol'].endswith('serialize_newtype_struct')):
+        raise AssertionError()
     raw = blob[r['source_offset']:r['source_offset']+219]
-    assert a.sha(raw)==r['source_body_sha256']
+    if not (a.sha(raw)==r['source_body_sha256']):
+        raise AssertionError()
     print('source',raw.hex())
     relocs = r['relocations']
-    assert [(x['offset'],x['width'],x['kind'],x['addend']) for x in relocs]==[
-        (98,4,9,-4),(109,4,4,-4),(187,4,9,-4),(201,4,2,-4)]
+    if not ([(x['offset'],x['width'],x['kind'],x['addend']) for x in relocs]==[
+        (98,4,9,-4),(109,4,4,-4),(187,4,9,-4),(201,4,2,-4)]):
+        raise AssertionError()
     refs = r['refers']
-    assert refs[0]==refs[2] and refs[0][1].endswith('to_hex_raw')
-    assert refs[1][1].endswith('write_str')
-    assert refs[3]==['bytes',a.image[error:error+14].hex()]
-    assert a.image[error:error+14]==b'expected tuple'
+    if not (refs[0]==refs[2] and refs[0][1].endswith('to_hex_raw')):
+        raise AssertionError()
+    if not (refs[1][1].endswith('write_str')):
+        raise AssertionError()
+    if not (refs[3]==['bytes',a.image[error:error+14].hex()]):
+        raise AssertionError()
+    if not (a.image[error:error+14]==b'expected tuple'):
+        raise AssertionError()
     target = a.image[va-4096:va-4096+219]
     plan = [slot,writer,slot,error]
     placed = place(va,raw,relocs,plan)
-    assert placed==target
+    if not (placed==target):
+        raise AssertionError()
     for j in range(4):
         bad = plan.copy()
         bad[j] += 1
-        assert place(va,raw,relocs,bad)!=target
-    assert place(va,raw,relocs,[slot,send,slot,error])!=target
+        if not (place(va,raw,relocs,bad)!=target):
+            raise AssertionError()
+    if not (place(va,raw,relocs,[slot,send,slot,error])!=target):
+        raise AssertionError()
     for j in range(219):
         bad = placed.copy()
         bad[j] ^= 1
-        assert bad!=target
+        if not (bad!=target):
+            raise AssertionError()
     print(hex(va),list(map(hex,plan)),'raw',sum(x==y for x,y in zip(raw,target)),
           'placed',len(placed),'rejected',224)
