@@ -41,7 +41,8 @@ class Target:
     def texts(self, start):
         """Length error texts that a function loads."""
         (_, _, _, _, _, refs, texts, _, whole), = decode._decode([(start, self.ends[start], 0)])
-        assert whole, hex(start)
+        if not (whole):
+            raise AssertionError(hex(start))
         found = {t for _, _, t in texts} | {self.image.slice_at(to) for _, kind, to in refs if kind == 'lea'}
         return sorted(t for t in found if t and COUNTED.fullmatch(t))
 
@@ -81,11 +82,14 @@ def check(t, types, rows):
     now = {w['start']: w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'}
     for r in rows:
         a = int(r['start_va'], 16)
-        assert t.ends[a] == int(r['end_va'], 16) and hashlib.sha256(t.body(a)).hexdigest() == r['target_body_sha256'], r
+        if not (t.ends[a] == int(r['end_va'], 16) and hashlib.sha256(t.body(a)).hexdigest() == r['target_body_sha256']):
+            raise AssertionError(r)
         kind, text, file = claim(t.texts(a), types, t.paths)
-        assert (text, file, types[kind]) == (r['type_text'], r['source_file'], r['owner']), r
+        if not ((text, file, types[kind]) == (r['type_text'], r['source_file'], r['owner'])):
+            raise AssertionError(r)
         w = now[a]  # the id can change when a later packet replaces the window
-        assert w['end'] == t.ends[a] and w['component'] == r['owner'] and not w.get('dependency'), (r, w['id'])
+        if not (w['end'] == t.ends[a] and w['component'] == r['owner'] and not w.get('dependency')):
+            raise AssertionError((r, w['id']))
 
 
 def main():
