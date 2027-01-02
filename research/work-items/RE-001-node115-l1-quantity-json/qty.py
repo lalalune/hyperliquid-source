@@ -25,7 +25,8 @@ def sha(x):
 
 def model(out, k, name):
     files = sorted((out/k/'objects').glob('*.o'))
-    assert len(files)==16
+    if not (len(files)==16):
+        raise AssertionError()
     pick = {}
     for o in map(C.Obj,files):
         for symbol,body,rel,*_ in o.funcs:
@@ -41,9 +42,11 @@ def model(out, k, name):
                 role = 'error'
             else:
                 continue
-            assert role not in pick
+            if not (role not in pick):
+                raise AssertionError()
             pick[role] = (symbol,body,[(i,t,add,s.name) for i,t,s,add in rel])
-    assert set(pick)=={'reader','fmt','seq','error'}, pick.keys()
+    if not (set(pick)=={'reader','fmt','seq','error'}):
+        raise AssertionError(pick.keys())
     return pick
 
 
@@ -52,7 +55,8 @@ def check_table(out,k,m,template,off):
         s, = [s for p,t,b,s in m[key][2] if i==p and t==2 and b==-4]
         return s
     table = sym('reader',off)
-    assert sym('reader',off+339)==table
+    if not (sym('reader',off+339)==table):
+        raise AssertionError()
     string = sym('fmt',37)
     found = []
     for path in (out/k/'objects').glob('*.o'):
@@ -65,14 +69,19 @@ def check_table(out,k,m,template,off):
                 sec = elf.get_section(s['st_shndx'])
                 found.append(s.name)
                 if s.name==table:
-                    assert sec.data()==struct.pack('<QQQQ',0,0,1,0)
+                    if not (sec.data()==struct.pack('<QQQQ',0,0,1,0)):
+                        raise AssertionError()
                     r, = elf.get_section_by_name('.rela'+sec.name).iter_relocations()
-                    assert (r['r_offset'],r['r_info_type'],r['r_addend'])==(24,1,0)
-                    assert tab.get_symbol(r['r_info_sym']).name == m['fmt'][0]
+                    if not ((r['r_offset'],r['r_info_type'],r['r_addend'])==(24,1,0)):
+                        raise AssertionError()
+                    if not (tab.get_symbol(r['r_info_sym']).name == m['fmt'][0]):
+                        raise AssertionError()
                 else:
                     i=s['st_value']
-                    assert sec.data()[i:i+len(template)]==template
-    assert sorted(found)==sorted([table,string])
+                    if not (sec.data()[i:i+len(template)]==template):
+                        raise AssertionError()
+    if not (sorted(found)==sorted([table,string])):
+        raise AssertionError()
 
 
 def visitor(d):
@@ -82,7 +91,8 @@ def visitor(d):
             if all(x in s for x in ('first','NtliPriv','visit_seq','StrRead')):
                 rows.append((s,code,[(i,k,a,d.name) for i,k,d,a in r]))
     row, = rows
-    assert len(row[1]) == 182
+    if not (len(row[1]) == 182):
+        raise AssertionError()
     return row
 
 
@@ -98,17 +108,22 @@ def jump_offsets(out,k,name):
                 code=elf.get_section(sym['st_shndx'])
                 rel=elf.get_section_by_name('.rela'+code.name)
                 ref,=[r for r in rel.iter_relocations() if r['r_offset']==229]
-                assert ref['r_info_type']==2 and ref['r_addend']==-4
+                if not (ref['r_info_type']==2 and ref['r_addend']==-4):
+                    raise AssertionError()
                 target=tab.get_symbol(ref['r_info_sym'])
                 table=elf.get_section(target['st_shndx'])
-                assert target['st_value']==0 and table.data()==bytes(132)
+                if not (target['st_value']==0 and table.data()==bytes(132)):
+                    raise AssertionError()
                 offsets=[]
                 for r in elf.get_section_by_name('.rela'+table.name).iter_relocations():
                     s=tab.get_symbol(r['r_info_sym'])
-                    assert s['st_shndx']==sym['st_shndx'] and s['st_value']==0
-                    assert r['r_info_type']==2 and r['r_offset']==4*len(offsets)
+                    if not (s['st_shndx']==sym['st_shndx'] and s['st_value']==0):
+                        raise AssertionError()
+                    if not (r['r_info_type']==2 and r['r_offset']==4*len(offsets)):
+                        raise AssertionError()
                     offsets.append(r['r_addend']-r['r_offset'])
-                assert len(offsets)==33 and len(set(offsets))==6
+                if not (len(offsets)==33 and len(set(offsets))==6):
+                    raise AssertionError()
                 found.append(offsets)
     result,=found
     return result
@@ -129,13 +144,16 @@ def siblings(doc,buf):
             own=dict(r['bindings'])
             changes={off for off in own if own[off]!=peer[off]}
             table=728 if len(body) in (1542,1548) else 752
-            assert changes=={229,297,table,table+339}
+            if not (changes=={229,297,table,table+339}):
+                raise AssertionError()
             for off in own:
                 struct.pack_into('<i',body,off,peer[off]-a-off-4)
-            assert body != read(a,len(body))
+            if not (body != read(a,len(body))):
+                raise AssertionError()
             for off in changes:
                 struct.pack_into('<i',body,off,own[off]-a-off-4)
-            assert body==read(a,len(body))
+            if not (body==read(a,len(body))):
+                raise AssertionError()
             r['binding_peer']=b
             placed+=len(body)
     print('cross-placed',placed)
@@ -143,10 +161,12 @@ def siblings(doc,buf):
 
 def main(paths):
     independent = visitor(sys.argv[7])
-    assert independent == visitor(sys.argv[8])
+    if not (independent == visitor(sys.argv[8])):
+        raise AssertionError()
     excluded = {0x25decf0,0x25e0210,0x46a6d80,0x46a8910}
     tabs=set()
-    assert sha(image.data)==v.TARGET_SHA256
+    if not (sha(image.data)==v.TARGET_SHA256):
+        raise AssertionError()
     print(v.TARGET_SHA256)
     doc = dict(target=dict(sha256=v.TARGET_SHA256,path='artifacts/node/115/hl-node'),windows=[],records=[])
     buf=bytearray()
@@ -159,54 +179,70 @@ def main(paths):
                 continue
             aux = {'Sz':(0x2b93c30,), 'Ntli':(0x23bbc50,0x41fd040),'Ntl':(0x2d11460,0x41fb070,0x4d612c0)}[name]
             m = model(Path(aa),k,name)
-            assert m==model(Path(bb),k,name)
+            if not (m==model(Path(bb),k,name)):
+                raise AssertionError()
             sym,code,fields=m['reader']
             jumps=jump_offsets(Path(aa),k,sym)
-            assert jumps==jump_offsets(Path(bb),k,sym)
+            if not (jumps==jump_offsets(Path(bb),k,sym)):
+                raise AssertionError()
             off=728 if signed else 752
             err=1396+(6 if k=='second' else 0) if signed else 537
             check_table(Path(aa),k,m,template,off)
             for i,role in ((297,'seq'),(err,'error')):
                 s, = [s for j,t,b,s in fields if i==j and t==4 and b==-4]
-                assert s.split('.llvm.')[0]==m[role][0].split('.llvm.')[0]
+                if not (s.split('.llvm.')[0]==m[role][0].split('.llvm.')[0]):
+                    raise AssertionError()
             parts=ctx['read_frames'](Path(aa),dict(body=code.hex(),kind=k),sym)
-            assert parts==ctx['read_frames'](Path(bb),dict(body=code.hex(),kind=k),sym)
+            if not (parts==ctx['read_frames'](Path(bb),dict(body=code.hex(),kind=k),sym)):
+                raise AssertionError()
             rels = [dict(offset=i,type=t,width=4,addend=b,symbol=s) for i,t,b,s in fields]
-            assert len(rels)==40
+            if not (len(rels)==40):
+                raise AssertionError()
             hits=sorted(v.masked_hits(image.data,code,rels))
             print(name,k,len(code),'hits',*map(hex,hits))
             for a in hits:
-                assert fs[a]['end']==a+len(code)
+                if not (fs[a]['end']==a+len(code)):
+                    raise AssertionError()
                 e=dest(a,err)
                 tab=dest(a,off)
-                assert tab==dest(a,off+339) and read(tab,24)==struct.pack('<QQQ',0,0,1)
+                if not (tab==dest(a,off+339) and read(tab,24)==struct.pack('<QQQ',0,0,1)):
+                    raise AssertionError()
                 fmt=image.relative[tab+24]
                 text=dest(fmt,37)
-                assert (e in aux)==(read(text,len(template))==template)
+                if not ((e in aux)==(read(text,len(template))==template)):
+                    raise AssertionError()
                 if e not in aux:
                     continue
                 jt=dest(a,229)
                 placed=struct.pack('<33i',*(a+i-jt for i in jumps))
-                assert placed==read(jt,132)
+                if not (placed==read(jt,132)):
+                    raise AssertionError()
                 seq=dest(a,297)
                 print(hex(a),hex(seq),fs[seq]['end']-seq,hex(tab),hex(fmt),hex(text),hex(e))
-                assert dest(seq,152)==tab
-                assert read(a+296,1)==read(a+err-1,1)==b'\xe8'
+                if not (dest(seq,152)==tab):
+                    raise AssertionError()
+                if not (read(a+296,1)==read(a+err-1,1)==b'\xe8'):
+                    raise AssertionError()
                 frames=ctx['frames'](a,parts)
-                assert len(parts[1])==64 and read(fs[a]['fde'],64)==bytes.fromhex(frames['fde'])
+                if not (len(parts[1])==64 and read(fs[a]['fde'],64)==bytes.fromhex(frames['fde'])):
+                    raise AssertionError()
                 error=ctx['compare'](e,m['error'])
                 formatter=ctx['compare'](fmt,m['fmt'])
-                assert len(m['seq'][1])==(172 if signed else 182)
+                if not (len(m['seq'][1])==(172 if signed else 182)):
+                    raise AssertionError()
                 visitor_row=ctx['compare'](seq,independent if signed else m['seq'])
-                assert tab not in tabs
+                if not (tab not in tabs):
+                    raise AssertionError()
                 tabs.add(tab)
                 t=read(a,len(code))
                 stats=compare(code,t,rels)
-                assert stats['relocation_qualified'] and stats['non_relocation_bytes']==len(code)-160
+                if not (stats['relocation_qualified'] and stats['non_relocation_bytes']==len(code)-160):
+                    raise AssertionError()
                 print('row',hex(a),stats['raw_equal_bytes'],len(code)-160)
                 if a in excluded:
                     continue
-                assert fs[a]['end']-a==len(code)
+                if not (fs[a]['end']-a==len(code)):
+                    raise AssertionError()
                 for bad in (code[:-1],code+b'\x00'):
                     try:
                         ctx['compare'](a,(sym,bad,fields))
@@ -216,16 +252,20 @@ def main(paths):
                 for j in (0,296,err-1):
                     bad=bytearray(t)
                     bad[j]^=1
-                    assert compare(code,bad,rels)['non_relocation_difference_offsets']==[j]
+                    if not (compare(code,bad,rels)['non_relocation_difference_offsets']==[j]):
+                        raise AssertionError()
                 bindings=[]
                 for i,typ,add,s in fields:
-                    assert add==-4 and typ in (2,4,9)
+                    if not (add==-4 and typ in (2,4,9)):
+                        raise AssertionError()
                     bindings.append([i,dest(a,i)])
                 for j in (297,off,off+339,err):
                     bad=bytearray(t)
                     bad[j]^=1
-                    assert compare(code,bad,rels)['relocation_qualified']
-                    assert a+j+4+struct.unpack_from('<i',bad,j)[0]!=dest(a,j)
+                    if not (compare(code,bad,rels)['relocation_qualified']):
+                        raise AssertionError()
+                    if not (a+j+4+struct.unpack_from('<i',bad,j)[0]!=dest(a,j)):
+                        raise AssertionError()
                 evidence=PACKET+'/windows.json'
                 doc['windows'].append(dict(id=PREFIX+f'{a:x}',component='assets',target='node115',
                     label=f'{name}Priv JSON quantity reader via {seq:#x} ({a:#x})',
@@ -241,14 +281,16 @@ def main(paths):
                     formatter=formatter,probe_sequence_bytes=len(m['seq'][1]),probe_sequence_sha256=sha(m['seq'][1]),
                     frame=frames,bindings=bindings,relocations=rels,**stats))
                 buf.extend(code)
-    assert len(tabs)==17 and len(doc['windows'])==13
+    if not (len(tabs)==17 and len(doc['windows'])==13):
+        raise AssertionError()
     siblings(doc,buf)
     print('selected',len(buf),sum(x['raw_equal_bytes'] for x in doc['records']),
           sum(x['non_relocation_bytes'] for x in doc['records']))
     for filename,b in [('bodies.bin',buf),('windows.json',(json.dumps(doc,indent=1)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/filename).write_bytes(b)
-        assert (HERE/filename).read_bytes()==b
+        if not ((HERE/filename).read_bytes()==b):
+            raise AssertionError()
         print(filename,sha(b))
 
 
@@ -267,5 +309,6 @@ def register_windows():
 if __name__=='__main__':
     main(sys.argv[1:7])
     if '--register' in sys.argv:
-        assert HERE==ROOT/PACKET
+        if not (HERE==ROOT/PACKET):
+            raise AssertionError()
         register_windows()
