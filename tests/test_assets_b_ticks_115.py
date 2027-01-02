@@ -15,7 +15,7 @@ SPEC.loader.exec_module(proof)
 class UpperTicks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.saved = json.loads((PACKET / "records.json").read_text())
+        cls.saved = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.bundle = (PACKET / "bodies.bin").read_bytes()
 
     def test_static_replay(self):
@@ -32,7 +32,7 @@ class UpperTicks(unittest.TestCase):
                       row, self.saved["node"]["spot_divisor"])
 
     def test_local_dependency_lock(self):
-        lock = tomllib.loads((PACKET / "Cargo.lock").read_text())
+        lock = tomllib.loads((PACKET / "Cargo.lock").read_text(encoding='utf-8'))
         self.assertTrue(all("source" not in p for p in lock["package"]))
         allocator, = (p for p in lock["package"] if p["name"] == "tikv-jemallocator")
         self.assertEqual(allocator["version"], "0.6.0")
