@@ -23,7 +23,7 @@ TEMPLATES = {0x434739:b'\xc0\x0b/checkpoint\0', 0x43aa84:b'\xc0\x01/\xc0\0', 0x4
 
 
 def objects(folder):
-    obj, = folder.glob('replay.node_runtime-*.o')
+    obj, = sorted(folder.glob('replay.node_runtime-*.o'))
     return obj.read_bytes()
 
 
