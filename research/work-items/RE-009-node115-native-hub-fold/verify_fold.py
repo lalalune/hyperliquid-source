@@ -73,10 +73,10 @@ FACTS = {
 def objects(directory, binary):
     deps = directory / "release/deps"
     name = binary.replace("-", "_")
-    stem, = [p.name for p in deps.glob(name+"-*") if p.samefile(deps.parent/binary)]
-    files = list(deps.glob(stem+"."+name+".*.o"))
+    stem, = [p.name for p in sorted(deps.glob(name+"-*")) if p.samefile(deps.parent/binary)]
+    files = list(sorted(deps.glob(stem+"."+name+".*.o")))
     if binary == "native-hub-fold":
-        files += list(deps.glob("*-"+stem.split("-")[-1]+".node115_rocksdb_checkpoint-*.o"))
+        files += list(sorted(deps.glob("*-"+stem.split("-")[-1]+".node115_rocksdb_checkpoint-*.o")))
     live = {l.split()[-1] for l in subprocess.check_output(
         ["nm", "--defined-only", deps.parent/binary], text=True).splitlines() if l.split()}
     exports = {}
