@@ -39,6 +39,9 @@ class Overlay:
 
 
 def check_facts(image, relocations, packet, decoder):
+    _keys = [(f.get('address'), f.get('kind'), f.get('label')) for f in packet["facts"]]
+    if len(set(_keys)) != len(_keys):
+        raise ValueError('duplicate fact: %r' % (_keys,))
     for fact in packet["facts"]:
         address = int(fact["address"], 16)
         kind = fact["kind"]
