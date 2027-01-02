@@ -114,7 +114,7 @@ def place(va, body, rows, expected, target):
 
 
 def const_bytes(path, name, size):
-    for file in path.glob("price.rust_decimal*.o"):
+    for file in sorted(path.glob("price.rust_decimal*.o")):
         with file.open("rb") as stream:
             e = ELFFile(stream)
             section = e.get_section_by_name(name)
