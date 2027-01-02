@@ -21,10 +21,10 @@ def templates(p,args):
     for stem,sha in G["INPUTS"].items():
         path = PACKET.parent/("RE-002-node115-rmp-serde-"+stem+"-census/harness/Cargo.lock")
         require(digest(path.read_bytes())==sha,"numeric harness "+stem)
-    files = [f for f in args.deps.glob("*.rcgu.o") if
+    files = [f for f in sorted(args.deps.glob("*.rcgu.o")) if
              f.name.split(".")[1].startswith(("hl_node115_rmp_","rmp_serde-","core-","alloc-","serde_core-"))
              and f.read_bytes()[:4]==b"\x7fELF"]
-    extras = [f for f in args.layouts.glob("hl_node115_serde_vis_w2-*.hl_node115_serde_vis_w2.*.rcgu.o")
+    extras = [f for f in sorted(args.layouts.glob("hl_node115_serde_vis_w2-*.hl_node115_serde_vis_w2.*.rcgu.o"))
               if f.read_bytes()[:4]==b"\x7fELF"]
     require(files and extras,"both object sets")
     objects,_ = T["objects"](files)
