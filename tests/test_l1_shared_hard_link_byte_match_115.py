@@ -22,7 +22,7 @@ class L1SharedHardLinkByteMatch115(unittest.TestCase):
         self.assertIn('hard_link_and_replace 471 B, raw 401, non-relocation 399/399; 6 negative controls rejected', run.stdout)
 
     def test_registry_points_at_these_records(self):
-        records = json.loads((PACKET / 'records.json').read_text())['records']
+        records = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))['records']
         registry = byte_progress.load_registry(ROOT)
         base = PACKET.relative_to(ROOT).as_posix()
         rows = original_rows(self, ROOT, base, records, registry)
