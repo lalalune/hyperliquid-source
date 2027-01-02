@@ -180,7 +180,7 @@ def build_facts(lb, target, path):
 def accept(target, build):
     if set(target['global_alloc_slots']) != GLOBAL_ALLOC or target['jemalloc_fdes'] != 1165:
         raise ValueError('#115 facts')
-    if any(not row['reads'] or 'other' in row['reads'] for row in target['global_alloc_slots'].values()):
+    if any(not row['reads'] or row['reads'].get('other', 0) for row in target['global_alloc_slots'].values()):
         raise ValueError('a #115 slot has no reader or an unknown one')
     if build is not None:
         if set(build['global_alloc_slots']) != GLOBAL_ALLOC or not all(build['global_alloc_slots'].values()):
