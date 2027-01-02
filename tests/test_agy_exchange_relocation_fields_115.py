@@ -18,7 +18,7 @@ import byte_progress  # noqa: E402
 
 class AgyExchangeRelocationFields115Tests(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
-        lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 5)
         for line in lines:
             digest, rel = line.split("  ", 1)
@@ -37,9 +37,9 @@ class AgyExchangeRelocationFields115Tests(unittest.TestCase):
         self.assertIn("8/8 controls rejected", r.stdout)
 
     def test_registry_subset_promoted_raw_equal_with_prior_candidate(self) -> None:
-        recs = json.loads((PKT / "records.json").read_text())["records"]
+        recs = json.loads((PKT / "records.json").read_text(encoding='utf-8'))["records"]
         rec_by_id = {r["id"]: r for r in recs}
-        idx = json.loads((ROOT / "research/byte-windows.json").read_text())
+        idx = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         ev_pins = idx["evidence_sha256"]
         self.assertEqual(
             ev_pins[f"{PKT_REL}/records.json"],
@@ -56,7 +56,7 @@ class AgyExchangeRelocationFields115Tests(unittest.TestCase):
                 found[w["id"]] = w
         for sp in idx.get("shards", []):
             sp_rel = sp["path"] if isinstance(sp, dict) else sp
-            sd = json.loads((ROOT / sp_rel).read_text())
+            sd = json.loads((ROOT / sp_rel).read_text(encoding='utf-8'))
             for w in sd.get("windows", []):
                 if w["id"] in rec_by_id:
                     found[w["id"]] = w
@@ -78,7 +78,7 @@ class AgyExchangeRelocationFields115Tests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(body).hexdigest(), w["target_body_sha256"])
 
     def test_byte_progress_compare_raw_equal(self) -> None:
-        recs = json.loads((PKT / "records.json").read_text())["records"]
+        recs = json.loads((PKT / "records.json").read_text(encoding='utf-8'))["records"]
         rec_ids = {r["id"] for r in recs}
         reg = byte_progress.load_registry(ROOT, "research/byte-windows.json")
         subset_windows = [w for w in reg["windows"] if w["id"] in rec_ids]
