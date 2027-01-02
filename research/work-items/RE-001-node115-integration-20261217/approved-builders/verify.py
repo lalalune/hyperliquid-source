@@ -17,11 +17,14 @@ root = Path("research/work-items/RE-001-node115-integration-20261217/info-query-
 routes, checked = io.StringIO(), io.StringIO()
 with contextlib.redirect_stdout(routes), contextlib.redirect_stderr(checked):
     q = runpy.run_path(str(root / "verify.py"))
-assert routes.getvalue() == (root / "routes.tsv").read_text()
-assert checked.getvalue() == (root / "verified.txt").read_text()
+if not (routes.getvalue() == (root / "routes.tsv").read_text()):
+    raise AssertionError()
+if not (checked.getvalue() == (root / "verified.txt").read_text()):
+    raise AssertionError()
 route, = [r for r in q["rows"] if r[1] == "approvedBuilders"]
-assert (int(route[0]), route[2], route[21], int(route[24]), route[28]) == (
-    50, 0x2975885, 0x2a4e390, 52, 0x2ef6f80)
+if not ((int(route[0]), route[2], route[21], int(route[24]), route[28]) == (
+    50, 0x2975885, 0x2a4e390, 52, 0x2ef6f80)):
+    raise AssertionError()
 log(next(line for line in checked.getvalue().splitlines() if line.startswith("node115 sha256=")))
 log("replayed info-query-links", q["sha"](routes.getvalue().encode()))
 log(next(line for line in routes.getvalue().splitlines() if "\tapprovedBuilders\t" in line))
@@ -58,13 +61,15 @@ for line in sites.splitlines():
 
 def imm(pc):
     op = ins[pc].operands[-1]
-    assert op.type == q["X86_OP_IMM"]
+    if not (op.type == q["X86_OP_IMM"]):
+        raise AssertionError()
     return op.imm
 
 
 def disp(pc):
     op = ins[pc].operands[-1]
-    assert op.type == q["X86_OP_MEM"]
+    if not (op.type == q["X86_OP_MEM"]):
+        raise AssertionError()
     return op.mem.disp
 
 
@@ -72,58 +77,82 @@ def literal(pc, length):
     return read(".rodata", rip(ins[pc]), length)
 
 
-assert literal(0x273c0e7, imm(0x273c0f6)) == b"approvedBuilders"
-assert literal(0x273c10e, imm(0x273c118)) == b"user"
+if not (literal(0x273c0e7, imm(0x273c0f6)) == b"approvedBuilders"):
+    raise AssertionError()
+if not (literal(0x273c10e, imm(0x273c118)) == b"user"):
+    raise AssertionError()
 for pc, dest in ((0x2a4e4da, 0x2ef4050), (0x2a4e680, 0x2ef4050), (0x2ede1c0, 0x2eabb50)):
-    assert ins[pc].mnemonic == "call" and rel[rip(ins[pc])] == dest
+    if not (ins[pc].mnemonic == "call" and rel[rip(ins[pc])] == dest):
+        raise AssertionError()
 for pc, dest in ((0x2ef4062, 0x2eeae10), (0x2ef415f, 0x2ee54f0),
                  (0x2ee554f, 0x2f07b70), (0x2ee5703, 0x2f07b70),
                  (0x2a44201, 0x24c65e0), (0x2a44264, 0x24c65e0),
                  (0x2ef6fd1, 0x2eb1d90), (0x2eb1df4, 0x2ede1b0), (0x2eb1e64, 0x2ede1b0)):
-    assert q["direct"](ins[pc]) == dest
-assert imm(0x2ef406a) == 0x2ef40a8
-assert [imm(a) for a in (0x2ef40a8, 0x2ef40b0, 0x2ef40b9)] == [0, 1, 0]
-assert disp(0x2eeae2e) == disp(0x2eeb07c) == 0xe8
-assert disp(0x2eeae3f) == disp(0x2eeb08e) == 0xf8
-assert imm(0x2eeae55) == imm(0x2eeb0a6) == 0xffff
+    if not (q["direct"](ins[pc]) == dest):
+        raise AssertionError()
+if not (imm(0x2ef406a) == 0x2ef40a8):
+    raise AssertionError()
+if not ([imm(a) for a in (0x2ef40a8, 0x2ef40b0, 0x2ef40b9)] == [0, 1, 0]):
+    raise AssertionError()
+if not (disp(0x2eeae2e) == disp(0x2eeb07c) == 0xe8):
+    raise AssertionError()
+if not (disp(0x2eeae3f) == disp(0x2eeb08e) == 0xf8):
+    raise AssertionError()
+if not (imm(0x2eeae55) == imm(0x2eeb0a6) == 0xffff):
+    raise AssertionError()
 
 # Resolve the comparison symbol from the ELF, independently of readelf output.
 got = rip(ins[0x24c6691])
-assert got == rip(ins[0x24c674f]) == rip(ins[0x2a43f97])
+if not (got == rip(ins[0x24c674f]) == rip(ins[0x2a43f97])):
+    raise AssertionError()
 rela = q["by_name"][".rela.dyn"]
 info, = [info for addr, info, _ in struct.iter_unpack(
     "<QQq", read(".rela.dyn", rela["address"], rela["size"])) if addr == got]
 dynsym = q["by_name"][".dynsym"]["address"]
 dynstr = q["by_name"][".dynstr"]["address"]
 name = int.from_bytes(read(".dynsym", dynsym + (info >> 32)*24, 4), "little")
-assert read(".dynstr", dynstr + name, 7) == b"memcmp\x00"
+if not (read(".dynstr", dynstr + name, 7) == b"memcmp\x00"):
+    raise AssertionError()
 log(f"comparison symbol {got:#x} memcmp")
 
 width = imm(0x2eb1de9)
 stride = disp(0x2ee553b)
-assert width == imm(0x2eb1e56) == imm(0x2ee569f) == imm(0x2eb1e0a) == imm(0x2eb1e69) == 20
-assert imm(0x2a43f89) == imm(0x24c66b6) == imm(0x24c6746) == width
-assert stride == disp(0x2ee56e0) == 1 << imm(0x2ef410b) == 1 << imm(0x2ef4112) == 1 << imm(0x2ef4119) == 32
-assert all(ins[a].operands[1].size == 16 for a in (0x2ee5564, 0x2ee571b))
-assert all(ins[a].operands[1].size == 4 and disp(a) == 16 for a in (0x2ee555d, 0x2ee5711))
+if not (width == imm(0x2eb1e56) == imm(0x2ee569f) == imm(0x2eb1e0a) == imm(0x2eb1e69) == 20):
+    raise AssertionError()
+if not (imm(0x2a43f89) == imm(0x24c66b6) == imm(0x24c6746) == width):
+    raise AssertionError()
+if not (stride == disp(0x2ee56e0) == 1 << imm(0x2ef410b) == 1 << imm(0x2ef4112) == 1 << imm(0x2ef4119) == 32):
+    raise AssertionError()
+if not (all(ins[a].operands[1].size == 16 for a in (0x2ee5564, 0x2ee571b))):
+    raise AssertionError()
+if not (all(ins[a].operands[1].size == 4 and disp(a) == 16 for a in (0x2ee555d, 0x2ee5711))):
+    raise AssertionError()
 length_at, keys_at = disp(0x2f07c37), imm(0x2f07d19)
-assert (length_at, keys_at) == (0x13e, 0x60)
-assert (1 + ins[0x2f07d11].operands[1].mem.scale) * ins[0x2f07d15].operands[1].mem.scale == width
-assert imm(0x2ef7268) == 200
-assert imm(0x2eb1de4) == 2*width + 2
+if not ((length_at, keys_at) == (0x13e, 0x60)):
+    raise AssertionError()
+if not ((1 + ins[0x2f07d11].operands[1].mem.scale) * ins[0x2f07d15].operands[1].mem.scale == width):
+    raise AssertionError()
+if not (imm(0x2ef7268) == 200):
+    raise AssertionError()
+if not (imm(0x2eb1de4) == 2*width + 2):
+    raise AssertionError()
 prefix = imm(0x2eabb62).to_bytes(2, "little")
 alphabet = literal(0x2eabb89, 16)
-assert alphabet == literal(0x2eabbaa, 16) == b"0123456789abcdef" and prefix == b"0x"
+if not (alphabet == literal(0x2eabbaa, 16) == b"0123456789abcdef" and prefix == b"0x"):
+    raise AssertionError()
 shift, mask = imm(0x2eabb77), imm(0x2eabba6)
-assert (shift, mask) == (4, 15) and ins[0x2ede1bd].mnemonic == "xor"
+if not ((shift, mask) == (4, 15) and ins[0x2ede1bd].mnemonic == "xor"):
+    raise AssertionError()
 left, comma, right, quote = [bytes([imm(a)]) for a in (0x2eb1dbc, 0x2eb1e35, 0x2eb1ea3, 0x2ede1da)]
-assert quote == bytes([imm(0x2ede1fd)]) and left + comma + right + quote == b'[,]"'
+if not (quote == bytes([imm(0x2ede1fd)]) and left + comma + right + quote == b'[,]"'):
+    raise AssertionError()
 
 
 def body(keys):
     # Key bytes are copied in iterator order. No sorting or deduplication here.
     def field(key):
-        assert len(key) == width
+        if not (len(key) == width):
+            raise AssertionError()
         chars = bytes(alphabet[n] for b in key for n in (b >> shift, b & mask))
         return quote + prefix + chars + quote
     return left + comma.join(map(field, keys)) + right
@@ -158,23 +187,28 @@ for case in range(21):
     if len(keys) == 10:
         keys[:3] = [bytes(width), bytes(width-1) + b"\xab", bytes([255])*width]
     keys.sort()
-    assert len(set(keys)) == len(keys)
+    if not (len(set(keys)) == len(keys)):
+        raise AssertionError()
     nkeys += len(keys)
     want = body(keys)
     for fill in (0x00, 0xa5, 0xff):
-        assert body(leaf(keys, fill)) == want
+        if not (body(leaf(keys, fill)) == want):
+            raise AssertionError()
         nleaf += 1
         for cap in (10, 13):
             for head in range(cap):
-                assert body(ring(keys, head, cap, fill)) == want
+                if not (body(ring(keys, head, cap, fill)) == want):
+                    raise AssertionError()
                 nring += 1
     if keys:
         for byte in range(width):
             altered = bytearray(keys[0])
             altered[byte] ^= 1
-            assert body([altered, *keys[1:]]) != want
+            if not (body([altered, *keys[1:]]) != want):
+                raise AssertionError()
         if len(keys) > 1:
-            assert body(keys[::-1]) != want
+            if not (body(keys[::-1]) != want):
+                raise AssertionError()
     out.extend(owner.hex().encode() + b"\t" + (b",".join(k.hex().encode() for k in keys) or b"-") + b"\t" + want + b"\n")
 log(f"owners=21 keys={nkeys} ring_views={nring} leaf_views={nleaf} fills=3 expected_sha256={q['sha'](out)}")
 sys.stdout.buffer.write(out)
