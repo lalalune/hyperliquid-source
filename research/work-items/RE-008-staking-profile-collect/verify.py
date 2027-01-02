@@ -20,29 +20,38 @@ def frame(t, a, o, sec):
     # These two are the last FDEs in their respective input sections.
     hdr = t.sec[".eh_frame_hdr"][0]
     start, delta = struct.unpack("<ii", t.read(hdr + 12 + 8*t.starts.index(a), 8))
-    assert hdr + start == a
+    if not (hdr + start == a):
+        raise AssertionError()
     fde = hdr + delta
     eh, = [j for j, s in enumerate(o.sections) if s.name == ".eh_frame"]
     pc, = [x for x, (k, sym, d) in o.relocs[eh].items()
            if (k, sym["st_shndx"], d) == (2, sec, 0)]
     raw = o.bytes(eh)[pc-8:]
-    assert len(raw) == 4 + struct.unpack_from("<I", raw)[0]
+    if not (len(raw) == 4 + struct.unpack_from("<I", raw)[0]):
+        raise AssertionError()
     target = t.read(fde, 4 + struct.unpack("<I", t.read(fde, 4))[0])
-    assert len(raw) == len(target)+4 and raw[-4:] == bytes(4)
-    assert raw[12:17] == target[12:17] == struct.pack("<IB", t.fde[a]-a, 4 if a == ROOT else 0)
-    assert fde + 8 + struct.unpack_from("<i", target, 8)[0] == a
+    if not (len(raw) == len(target)+4 and raw[-4:] == bytes(4)):
+        raise AssertionError()
+    if not (raw[12:17] == target[12:17] == struct.pack("<IB", t.fde[a]-a, 4 if a == ROOT else 0)):
+        raise AssertionError()
+    if not (fde + 8 + struct.unpack_from("<i", target, 8)[0] == a):
+        raise AssertionError()
     cie = fde + 4 - struct.unpack_from("<I", target, 4)[0]
-    assert cie == (0x103d604 if a == ROOT else 0xca6ed8)
+    if not (cie == (0x103d604 if a == ROOT else 0xca6ed8)):
+        raise AssertionError()
     table = b""
     lsda = None
     if a == ROOT:
         k, sym, add = o.relocs[eh][pc+9]
-        assert k == 2 and sym["st_value"] + add == 0 and not o.relocs.get(sym["st_shndx"])
+        if not (k == 2 and sym["st_value"] + add == 0 and not o.relocs.get(sym["st_shndx"])):
+            raise AssertionError()
         table = o.bytes(sym["st_shndx"])
         lsda = fde + 17 + struct.unpack_from("<i", target, 17)[0]
-        assert table and table == t.read(lsda, len(table))
+        if not (table and table == t.read(lsda, len(table))):
+            raise AssertionError()
     at = 17 + target[16]
-    assert raw[at:] == target[at:] + bytes(4)
+    if not (raw[at:] == target[at:] + bytes(4)):
+        raise AssertionError()
     return dict(fde=hex(fde), cie=hex(cie), source_fde=raw.hex(), target_fde=target.hex(),
                 extra_nops=4, lsda=hex(lsda) if lsda else None, table=table.hex())
 
@@ -58,24 +67,33 @@ def run(t, folder):
     call, = [r for r in old["0x23a6840"]["fields"] if r["destination"] == hex(ROOT)]
     pc = 0x23a6840 + call["offset"] - 1
     q = shared["instructions"](t, 0x23a6840)[pc]
-    assert pc == 0x23a6856 and q.bytes.hex() == call["instruction"] and v.destination(q) == ROOT
-    assert call["symbol"] == old[hex(ROOT)]["definitions"][0][2]
-    assert call["symbol"].endswith("9from_iterBZ_")
-    assert root[0].startswith(call["symbol"][:-3] + "C") and "17CValidatorProfile" in root[0]
+    if not (pc == 0x23a6856 and q.bytes.hex() == call["instruction"] and v.destination(q) == ROOT):
+        raise AssertionError()
+    if not (call["symbol"] == old[hex(ROOT)]["definitions"][0][2]):
+        raise AssertionError()
+    if not (call["symbol"].endswith("9from_iterBZ_")):
+        raise AssertionError()
+    if not (root[0].startswith(call["symbol"][:-3] + "C") and "17CValidatorProfile" in root[0]):
+        raise AssertionError()
     result = {}
 
     def visit(a, o, f):
         name, code, fields, sec, pos = f
-        assert not pos and a in t.fde and 0x1400000 <= a < 0x2feb3b0 and hex(a) not in result
-        assert len(code) == t.fde[a]-a and len(o.bytes(sec)) == len(code)
+        if not (not pos and a in t.fde and 0x1400000 <= a < 0x2feb3b0 and hex(a) not in result):
+            raise AssertionError()
+        if not (len(code) == t.fde[a]-a and len(o.bytes(sec)) == len(code)):
+            raise AssertionError()
         native = t.read(a, len(code))
         row = shared["helper"](t, a, f)
-        assert row["qualified"]
+        if not (row["qualified"]):
+            raise AssertionError()
         ops = {q.address: q for q in tree["prior"]["base"]["MD"].disasm(native, a)}
-        assert sum(q.size for q in ops.values()) == len(code)
+        if not (sum(q.size for q in ops.values()) == len(code)):
+            raise AssertionError()
         refs = {v.field(q)-a: q for q in ops.values() if "rip" in q.op_str or
                 (q.bytes[0] in (232, 233) and not a <= v.destination(q) < t.fde[a])}
-        assert sorted(refs) == [x for x, *_ in fields]
+        if not (sorted(refs) == [x for x, *_ in fields]):
+            raise AssertionError()
         row.update(source=code.hex(), symbol=name, unwind=frame(t, a, o, sec),
                    register_calls=m["register_calls"](ops),
                    raw_equal=sum(x == y for x, y in zip(code, native)))
@@ -83,34 +101,42 @@ def run(t, folder):
         placed = bytearray(code)
         for r, (x, kind, s, d) in zip(row["fields"], fields, strict=True):
             dest = v.destination(refs[x])
-            assert d == -4 and not any(placed[x:x+4])
+            if not (d == -4 and not any(placed[x:x+4])):
+                raise AssertionError()
             struct.pack_into("<i", placed, x, dest-a-x-4)
             r.update(instruction=refs[x].bytes.hex(), destination=hex(dest), symbol=s.name)
             if kind == 4:
                 if s.name == "_Unwind_Resume":
-                    assert dest == 0x63f0a50
+                    if not (dest == 0x63f0a50):
+                        raise AssertionError()
                 else:
                     (child, fn), = [(u, g) for u, g in funcs[s.name]
                                     if not isinstance(s["st_shndx"], int) or
                                     (o is u and s["st_shndx"] == g[3])]
                     visit(dest, child, fn)
             elif dest in m["IMPORTS"]:
-                assert kind == 9 and s.name == m["IMPORTS"][dest]
+                if not (kind == 9 and s.name == m["IMPORTS"][dest]):
+                    raise AssertionError()
             else:
                 token, pointer = GOT[dest]
-                assert kind == 9 and token in s.name and t.rel[dest] == pointer
+                if not (kind == 9 and token in s.name and t.rel[dest] == pointer):
+                    raise AssertionError()
                 r.update(pointee=hex(pointer))
-        assert placed == native
+        if not (placed == native):
+            raise AssertionError()
         matches = m["visitors"].matches
         for bad in (native[:-1], t.read(a+1, len(code)), bytes([native[0]^1])+native[1:]):
-            assert not matches(code, bad, row["fields"])
+            if not (not matches(code, bad, row["fields"])):
+                raise AssertionError()
         for x, *_ in fields:
             placed[x] ^= 1
-            assert placed != native and matches(code, placed, row["fields"])
+            if not (placed != native and matches(code, placed, row["fields"])):
+                raise AssertionError()
             placed[x] ^= 1
 
     visit(ROOT, obj, root)
-    assert set(result) == {"0x22c8870", "0x231e050", "0x231dc90", "0x2823020", "0x23018e0"}
+    if not (set(result) == {"0x22c8870", "0x231e050", "0x231dc90", "0x2823020", "0x23018e0"}):
+        raise AssertionError()
     return dict(target_sha256=state.SHA, caller=hex(pc), bodies=result)
 
 
@@ -122,17 +148,20 @@ if __name__ == "__main__":
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     left, right = args.dirs
-    assert left.resolve() != right.resolve()
+    if not (left.resolve() != right.resolve()):
+        raise AssertionError()
     t = state.Target()
     m["imports"]()
     runpy.run_path(str(prior / "check_rows.py"))["unwind_import"](t)
     data = run(t, left)
-    assert data == run(t, right)
+    if not (data == run(t, right)):
+        raise AssertionError()
     blob = (json.dumps(data, sort_keys=True, separators=(",", ":"))+"\n").encode()
     path = HERE / "records.json"
     if args.write:
         path.write_bytes(blob)
-    assert path.read_bytes() == blob
+    if not (path.read_bytes() == blob):
+        raise AssertionError()
     print("#115", state.SHA, "records.json", sha(blob))
     for a, r in data["bodies"].items():
         u = r["unwind"]
