@@ -70,6 +70,8 @@ def rip(pc):
 
 
 def dest(table, slot):
+    if isinstance(slot, bool) or slot < 0:
+        raise ValueError("dest slot must be non-negative: %r" % (slot,))
     target = table + unpack_from("<i", read(table + 4 * slot, 4))[0]
     assert target in ins
     print(f"{table:x}[{slot}] -> {target:x}")
