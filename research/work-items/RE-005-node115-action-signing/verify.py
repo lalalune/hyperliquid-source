@@ -187,6 +187,10 @@ class Oracle:
 
 
 def table(columns, records):
+    _n = len(columns.split(" "))
+    for row in records:
+        if len(row) != _n:
+            raise ValueError('record has %d fields, header has %d: %r' % (len(row), _n, row))
     return "\n".join([columns.replace(" ", "\t")] + ["\t".join(map(str, row)) for row in records]) + "\n"
 
 
