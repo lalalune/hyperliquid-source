@@ -104,7 +104,7 @@ class Leaf(Object):
 def build(edit=lambda name, source: source):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         tmp = Path(tmp)
-        for source in (HERE / "source").iterdir():
+        for source in sorted((HERE / "source").iterdir()):
             (tmp / source.name).write_text(edit(source.name, source.read_text()))
         for args in (prior.UPSTREAM, SINK, NODE):
             subprocess.run(args, check=True, cwd=tmp)
