@@ -49,7 +49,7 @@ class LinkFanout(unittest.TestCase):
 
     def test_all_evidence_is_pinned_once(self):
         for packet in (PACKET, UNWIND):
-            evidence = (p for p in packet.iterdir() if p.is_file() and p.name != "MANIFEST.sha256")
+            evidence = (p for p in sorted(packet.iterdir()) if p.is_file() and p.name != "MANIFEST.sha256")
             expected = sorted(evidence, key=lambda p: p.name)
             rows = (packet / "MANIFEST.sha256").read_text().splitlines()
             self.assertEqual(rows, [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(ROOT).as_posix()}"
