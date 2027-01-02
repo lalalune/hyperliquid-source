@@ -114,7 +114,7 @@ def tables(elf, rows):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--proposal", type=Path, default=Path("."))
     args = ap.parse_args()
     prior = ITEMS / "RE-009-i3910-zstd43"
