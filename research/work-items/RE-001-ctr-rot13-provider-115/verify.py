@@ -73,7 +73,7 @@ def main() -> int:
                     and hashlib.sha256(path.read_bytes()).hexdigest() == digest,
                     digest[:12])
     packet_files = sorted(
-        p.name for p in HERE.iterdir()
+        p.name for p in sorted(HERE.iterdir())
         if p.is_file() and p.name != "MANIFEST.sha256")
     ok &= check("manifest covers all packet files",
                 seen == set(packet_files),
