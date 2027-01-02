@@ -70,7 +70,7 @@ class WrappedKeyProbeTests(unittest.TestCase):
     def test_byte_identical_generation(self):
         with tempfile.TemporaryDirectory() as directory:
             subject.generate(out=directory)
-            self.assertEqual({p.name for p in Path(directory).iterdir()}, verifier.PAYLOADS)
+            self.assertEqual({p.name for p in sorted(Path(directory).iterdir())}, verifier.PAYLOADS)
             for name in verifier.PAYLOADS:
                 self.assertEqual((Path(directory) / name).read_bytes(), (subject.PACKET / name).read_bytes(), name)
         self.assertEqual(json.loads((subject.PACKET / 'records.json').read_text()), self.record)
