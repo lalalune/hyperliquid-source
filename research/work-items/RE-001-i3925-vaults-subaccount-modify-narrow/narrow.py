@@ -62,7 +62,8 @@ def err_sites(insns):
 
 def facts():
     data = NODE.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == SHA
+    if not (hashlib.sha256(data).hexdigest() == SHA):
+        raise AssertionError()
     print('node sha256', SHA)
     ins = target_insns()
     print('target 0x366b0d0 %d B, %d insns' % (SIZE, len(ins)))
