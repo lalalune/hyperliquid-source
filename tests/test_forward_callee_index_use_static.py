@@ -45,7 +45,7 @@ class ForwardCalleeIndexUseStaticTests(unittest.TestCase):
         cls.report = analyze(cls.data)
 
     def test_native_regeneration_matches_retained_packet(self):
-        retained = json.loads((PACKET / 'records.json').read_text())
+        retained = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
         self.assertEqual(
             self.report,
             {key: value for key, value in retained.items()
