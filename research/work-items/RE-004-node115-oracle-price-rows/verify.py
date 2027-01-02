@@ -134,7 +134,9 @@ def tests(src):
 
 
 def fields(rel):
-    return [dict(offset=o, kind=k, addend=a) for o, k, a, *_ in rel]
+    rows = [dict(offset=o, kind=k, addend=a) for o, k, a, *_ in rel]
+    need(len({r['offset'] for r in rows}) == len(rows), 'duplicate relocation offset')
+    return rows
 
 
 def main():
