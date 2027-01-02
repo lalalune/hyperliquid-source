@@ -74,7 +74,7 @@ def hashbrown_source(p, args):
         lock = W13 / "harness/Cargo.lock" if h == "w13" else args.wave / "harness" / h / "Cargo.lock"
         require(digest(lock.read_bytes()) == LOCKS[h], "harness lock")
         program, = {name for _, _, name in rows.values()}
-        paths = [f for f in (args.build / h / DEPS).glob(program+"-*.rcgu.o")
+        paths = [f for f in sorted((args.build / h / DEPS).glob(program+"-*.rcgu.o"))
                  if f.read_bytes()[:4] == b"\x7fELF"]
         if h == "w13":
             paths = [f for f in paths if ".core-" in f.name or ".hl_w13_mono_lib-" in f.name
