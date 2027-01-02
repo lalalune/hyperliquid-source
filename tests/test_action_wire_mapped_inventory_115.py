@@ -14,7 +14,7 @@ class ActionWireMappedInventory115Test(unittest.TestCase):
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
-        for line in mf.read_text().splitlines():
+        for line in mf.read_text(encoding='utf-8').splitlines():
             if not line.strip():
                 continue
             digest, rel = line.split(None, 1)
@@ -34,7 +34,7 @@ class ActionWireMappedInventory115Test(unittest.TestCase):
         )
         self.assertIn("PASS: unified=", proc.stdout)
         self.assertIn("controls=5/5 rejected", proc.stdout)
-        rec = json.loads((PKT / "records.json").read_text())
+        rec = json.loads((PKT / "records.json").read_text(encoding='utf-8'))
         self.assertIsNone(rec["total_function_windows"])
         sc = rec["source_counts"]
         self.assertEqual(sc["closure_owned_fdes"], 19)
