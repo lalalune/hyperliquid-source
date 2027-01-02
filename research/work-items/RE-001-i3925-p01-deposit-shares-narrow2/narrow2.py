@@ -49,7 +49,8 @@ def kinds_seq(lines):
 
 def target_facts():
     data = NODE.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == SHA
+    if not (hashlib.sha256(data).hexdigest() == SHA):
+        raise AssertionError()
     print('node sha256', SHA)
     raw = LEAD.disasm(NODE, VA, SIZE, raw=True)
     print('target insns', len(LEAD.disasm(NODE, VA, SIZE)))
