@@ -30,7 +30,8 @@ ACCEPT = ("reviewed", "file")
 def main():
     out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else PACKET
     blob = tro.ELF.read_bytes()
-    assert __import__("hashlib").sha256(blob).hexdigest() == tro.SHA
+    if not (__import__("hashlib").sha256(blob).hexdigest() == tro.SHA):
+        raise AssertionError()
     sec = tro.sections(blob)
     rel = tro.relative(blob, sec)
 
