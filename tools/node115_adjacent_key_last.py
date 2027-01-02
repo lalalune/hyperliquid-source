@@ -675,8 +675,8 @@ def generate(binary, out):
     payloads['MANIFEST.sha256'] = manifest_text(payloads).encode()
     out = Path(out)
     if out.exists():
-        require({p.name for p in out.iterdir()} <= set(payloads), 'Unexpected output file')
-        require(not any(p.is_symlink() for p in out.iterdir()), 'Symlink output rejected')
+        require({p.name for p in sorted(out.iterdir())} <= set(payloads), 'Unexpected output file')
+        require(not any(p.is_symlink() for p in sorted(out.iterdir())), 'Symlink output rejected')
     require(not out.is_symlink(), 'Symlink output directory rejected')
     out.mkdir(parents=True, exist_ok=True)
     for name, blob in payloads.items():
@@ -687,7 +687,7 @@ def generate(binary, out):
 def verify_packet(packet=PACKET):
     packet = Path(packet)
     allowed = set(PACKET_FILES) | set(EXTERNAL_FILES)
-    require({p.name for p in packet.iterdir()} == set(PACKET_FILES) | {'MANIFEST.sha256'}, 'Packet file whitelist mismatch')
+    require({p.name for p in sorted(packet.iterdir())} == set(PACKET_FILES) | {'MANIFEST.sha256'}, 'Packet file whitelist mismatch')
     require(not packet.is_symlink(), 'Symlink packet rejected')
     seen = set()
     for line in (packet / 'MANIFEST.sha256').read_text().splitlines():
