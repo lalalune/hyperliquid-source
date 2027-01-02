@@ -14,12 +14,14 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 with open(os.path.join(ROOT, "work/hl-node-115.bin"), "rb") as fh:
     data = fh.read()
-assert hashlib.sha256(data).hexdigest() == DIGEST
+if not (hashlib.sha256(data).hexdigest() == DIGEST):
+    raise AssertionError()
 with open(os.path.join(ROOT, "provenance/artifacts.json")) as fh:
     provenance = json.load(fh)
 row = [f for f in provenance["files"]
        if f["path"] == "artifacts/node/115/hl-node"]
-assert len(row) == 1 and row[0]["sha256"] == DIGEST
+if not (len(row) == 1 and row[0]["sha256"] == DIGEST):
+    raise AssertionError()
 
 # Exact .text virtual addresses; this ELF maps them at file offset VA - 0x1000.
 EXPECTED = {
@@ -50,7 +52,8 @@ EXPECTED = {
 for va, expected in EXPECTED.items():
     offset = va - 0x1000
     actual = data[offset:offset + len(expected) // 2].hex()
-    assert actual == expected, (hex(va), actual, expected)
+    if not (actual == expected):
+        raise AssertionError((hex(va), actual, expected))
     print("%#x %s" % (va, expected))
 
 # The complete slot-0x70 call-to-strlen sequence contains no test/branch.
@@ -63,7 +66,8 @@ sequence = (
     "4939c5"          # 0x5d2e7a4 compare lengths
 )
 start = 0x5D2E792 - 0x1000
-assert data[start:start + len(sequence) // 2].hex() == sequence
+if not (data[start:start + len(sequence) // 2].hex() == sequence):
+    raise AssertionError()
 print("slot-0x70 call-to-strlen sequence: no null test")
 print("artifact sha256:", DIGEST)
 print("22 exact instruction sites plus slot-0x70 sequence matched")
