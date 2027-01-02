@@ -41,6 +41,7 @@ def verify_all(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> dict:
     tot_b = tot_r = 0
     for rec in doc["records"]:
         va, sz, src_off = rec["address"], rec["size"], rec["source_offset"]
+        require(sz >= 0 and 0 <= src_off and src_off + sz <= len(compiled_bytes), 'record source range outside compiled.bin')
         fo = dsec["offset"] + (va - dsec["address"])
         cap = target_bytes[fo:fo + sz]
         src = compiled_bytes[src_off:src_off + sz]
