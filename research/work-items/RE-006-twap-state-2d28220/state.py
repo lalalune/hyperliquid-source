@@ -117,7 +117,7 @@ def orders(t, previous):
     for market, dst in [('perp', 0x39195a0), ('spot', 0x391a840)]:
         from writers import census
         deps = ROOT/('work/i75tw/first-'+market+'/target/release/deps')
-        objs = [census.Obj(p) for p in deps.glob('named-*.named.*.rcgu.o')]
+        objs = [census.Obj(p) for p in sorted(deps.glob('named-*.named.*.rcgu.o'))]
         names = {s.name: o.bytes(s['st_shndx']) for o in objs for s in o.st.iter_symbols()
                  if s.name.startswith('anon.') and isinstance(s['st_shndx'], int)}
         refs = doc['controls'][market][hex(dst)]['relocations']
