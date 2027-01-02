@@ -15,7 +15,7 @@ LLVM='/Library/Developer/CommandLineTools/usr/bin/'
 def need(ok,why):
  if not ok:raise ValueError(why)
 def admit(data):
- need(len(data)==105896032 and hashlib.sha256(data).hexdigest()==SHA,'node115 full identity')
+ need(isinstance(data,(bytes,bytearray,memoryview)) and len(data)==105896032 and hashlib.sha256(data).hexdigest()==SHA,'node115 full identity')
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--output',type=Path);args=ap.parse_args()
  data=(ROOT/'artifacts/node/115/hl-node').read_bytes();admit(data)
