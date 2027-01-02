@@ -9,6 +9,13 @@ import tempfile
 
 import capstone as cs
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     raise RuntimeError("run without -O")
 P = Path(__file__).resolve().parent
@@ -34,7 +41,7 @@ def decode(view, start, end):
     assert sum(i.size for i in code.values()) == len(data)
     edges = [(i.address, i.operands[0].imm) for i in code.values()
              if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM]
-    assert all(dst in code for _, dst in edges)
+    assert _strict_all(dst in code for _, dst in edges)
     print(f"FDE {start:#x}..{end:#x} bytes={len(data)} sha256={hashlib.sha256(data).hexdigest()}"
           f" direct branches={len(edges)}")
     return code
