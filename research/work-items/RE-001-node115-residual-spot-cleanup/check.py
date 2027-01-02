@@ -39,47 +39,59 @@ def inspect(t, root):
     sym, code, ops, obj = get(root)
     mask = prior["fields"](ops)
     control = compare(code, body(t, 0x2c85af0), mask)
-    assert control["non_relocation_difference_offsets"] == [59, 79]
+    if not (control["non_relocation_difference_offsets"] == [59, 79]):
+        raise AssertionError()
     records = []
     for a, calls in ROWS.items():
         raw = body(t, a)
-        assert scope[hex(a)][1:4] == [hex(a+584), "584", ""] and len(raw) == 584
+        if not (scope[hex(a)][1:4] == [hex(a+584), "584", ""] and len(raw) == 584):
+            raise AssertionError()
         callers = []
         for parent, site in calls:
             op = decode(t, parent)[site]
-            assert op.mnemonic == "call" and op.op_str == hex(a)
+            if not (op.mnemonic == "call" and op.op_str == hex(a)):
+                raise AssertionError()
             callers.append(dict(start=parent, end=t.fde[parent], site=site, call=op.bytes.hex()))
         stats = compare(code, raw, mask)
-        assert stats["relocation_qualified"] and stats["equal_non_relocation_bytes"] == 552
+        if not (stats["relocation_qualified"] and stats["equal_non_relocation_bytes"] == 552):
+            raise AssertionError()
         bound, fields, placed = [], set(), bytearray(code)
         dests = [ENTRY, DEALLOC, DEALLOC, DEALLOC, ITER, DEALLOC, ITER, DEALLOC]
         for (q, kind, add, callee), dest in zip(ops, dests, strict=True):
-            assert kind == (9 if dest == DEALLOC else 4) and add == -4 and code[q:q+4] == bytes(4)
-            assert {ENTRY: "NoUnw648", ITER: "IntoIter", DEALLOC: "_rjem_sdallocx"}[dest] in callee
-            assert t.dest(a, dict(offset=q, addend=add)) == dest
+            if not (kind == (9 if dest == DEALLOC else 4) and add == -4 and code[q:q+4] == bytes(4)):
+                raise AssertionError()
+            if not ({ENTRY: "NoUnw648", ITER: "IntoIter", DEALLOC: "_rjem_sdallocx"}[dest] in callee):
+                raise AssertionError()
+            if not (t.dest(a, dict(offset=q, addend=add)) == dest):
+                raise AssertionError()
             placed[q:q+4] = (dest-a-q+add).to_bytes(4, "little", signed=True)
             bound.append(dict(offset=q, symbol=callee, target=dest))
             fields.update(range(q, q+4))
-        assert placed == raw and t.b.count(raw) == 1
+        if not (placed == raw and t.b.count(raw) == 1):
+            raise AssertionError()
         for j in range(584):
             bad = bytearray(raw)
             bad[j] ^= 1
-            assert compare(code, bad, mask)["relocation_qualified"] == (j in fields)
+            if not (compare(code, bad, mask)["relocation_qualified"] == (j in fields)):
+                raise AssertionError()
             if j in fields:
                 q, = [op[0] for op in ops if op[0] <= j < op[0]+4]
                 dest, = [r["target"] for r in bound if r["offset"] == q]
-                assert a+q+4+int.from_bytes(bad[q:q+4], "little", signed=True) != dest
+                if not (a+q+4+int.from_bytes(bad[q:q+4], "little", signed=True) != dest):
+                    raise AssertionError()
         records.append(dict(start=a, end=t.fde[a], callers=callers,
                             source_offset=0, source_body_sha256=sha(code), symbol=sym,
                             target_body_sha256=sha(raw), target_hex=raw.hex(), relocations=mask,
                             bindings=bound, comparison=stats,
                             frame=prior["frame"](obj, sym, image.frame(a))))
-    assert records[0]["bindings"] == records[1]["bindings"]
+    if not (records[0]["bindings"] == records[1]["bindings"]):
+        raise AssertionError()
     return code, dict(target_sha256=reader.SHA, records=records, control_632=control)
 
 
 def register(doc, files):
-    assert HERE.parent == ITEMS
+    if not (HERE.parent == ITEMS):
+        raise AssertionError()
     src, ev = map(str, files)
     existing = load()["windows"]
     windows = []
@@ -88,7 +100,8 @@ def register(doc, files):
         key = f"node115-residual-spot-cleanup-{a:x}"
         for w in existing:
             if w["target"] == "node115" and w["start"] < r["end"] and w["end"] > a:
-                assert w["id"] == key
+                if not (w["id"] == key):
+                    raise AssertionError()
         label = "Spot payload drop_in_place with 648-byte entries"
         if a == TWIN:
             label += " [FDE twin of 0x2c89630, same eight bindings]"
@@ -105,17 +118,21 @@ def register(doc, files):
 
 
 if __name__ == "__main__":
-    assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
+    if not (__debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])):
+        raise AssertionError()
     t = reader.Target()
     left, right = map(Path, sys.argv[1:3])
-    assert left.resolve() != right.resolve()
+    if not (left.resolve() != right.resolve()):
+        raise AssertionError()
     blob, doc = inspect(t, left)
-    assert (blob, doc) == inspect(t, right)
+    if not ((blob, doc) == inspect(t, right)):
+        raise AssertionError()
     files = {HERE/"bodies.bin": blob, HERE/"comparison.json": (json.dumps(doc, indent=2)+"\n").encode()}
     for path, data in files.items():
         if sys.argv[3:]:
             path.write_bytes(data)
-        assert path.read_bytes() == data
+        if not (path.read_bytes() == data):
+            raise AssertionError()
         print(sha(data), path.name)
     print("Linux x86-64 #115", reader.SHA)
     for r in doc["records"]:
