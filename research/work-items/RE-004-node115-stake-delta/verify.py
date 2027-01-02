@@ -84,6 +84,7 @@ def ring_body(objects):
         for s in secs:
             if s['name'].startswith('.text._ZN5alloc') and 'VecDeque$LT$T$C$A$GT$4iter17h' in s['name']:
                 require(all(r['name'] != '.rela' + s['name'] for r in secs), 'ring iterator relocations')
+                require(s['offset'] >= 0 and s['size'] >= 0 and s['offset'] + s['size'] <= len(obj), 'ring section extent')
                 found.append((s['name'][6:], obj[s['offset']:s['offset']+s['size']]))
     (symbol, body), = found
     return symbol, body
