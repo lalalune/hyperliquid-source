@@ -24,7 +24,7 @@ def compile_units(out):
                     "-j6", "--manifest-path", str(HARNESS / "Cargo.toml"), "--target-dir", out],
                    check=True, cwd=ROOT, env=dict(os.environ, RUSTFLAGS="-C save-temps"))
     units = {}
-    for path in (out / "release/deps").glob("hl_node115_serde_census-*.hl_node115_serde_census.*rcgu.o"):
+    for path in sorted((out / "release/deps").glob("hl_node115_serde_census-*.hl_node115_serde_census.*rcgu.o")):
         obj = Object(path.read_bytes())
         for sym, (_, _, size) in obj.named.items():
             if "EnumFam67$GT$..deserialize..__FieldVisitor" not in sym:
