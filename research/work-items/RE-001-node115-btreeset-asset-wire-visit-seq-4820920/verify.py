@@ -66,7 +66,7 @@ ROOT = find_repo_root(HERE)
 
 
 def _cstr(buf: bytes, off: int) -> str:
-    return buf[off : buf.index(b"\x00", off)].decode("utf-8", "replace")
+    return buf[off : buf.index(b"\x00", off)].decode("utf-8")
 
 
 def read_body_hex(path: Path) -> bytes:
