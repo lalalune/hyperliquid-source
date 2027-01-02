@@ -40,6 +40,8 @@ def build_once(out, probe=HERE / 'probe'):
 
 
 def masked_equal(body, offsets, tb):
+    if any(o < 0 or o + 4 > len(body) for o in offsets):
+        raise ValueError('relocation field out of range')
     m = {o + i for o in offsets for i in range(4)}
     return len(body) == len(tb) and all(body[i] == tb[i] for i in range(len(body)) if i not in m)
 
