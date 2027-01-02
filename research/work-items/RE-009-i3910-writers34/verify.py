@@ -14,7 +14,7 @@ HEIGHT = (0x26A5890, 0x26A5F70)
 JSON, MSG = 0x2A5, 0x3EA
 STRIDES = {200, 208}
 
-parser = argparse.ArgumentParser()
+parser = argparse.ArgumentParser(allow_abbrev=False)
 parser.add_argument("--root", type=Path, default=HERE.parents[2])
 parser.add_argument("--rebuilt", type=Path)
 parser.add_argument("--emit", action="store_true")
