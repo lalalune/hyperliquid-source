@@ -187,20 +187,22 @@ def main():
     spec.loader.exec_module(model)
 
     obj = model.empty_obj()
-    assert model.object_teardown(obj) == []
+    if not (model.object_teardown(obj) == []):
+        raise AssertionError()
     obj = model.empty_obj()
     obj["str_228"] = model.String(0x1000, 15, True)
     obj["str_c8"] = model.String(0x2000, 0, True)
     obj["chain_288"] = model.Node(0x3000, "arg",
                                   model.String(0x4000, 7, True),
                                   model.String(None, 0, False))
-    assert model.object_teardown(obj) == [
+    if not (model.object_teardown(obj) == [
         ("call", "arg"),
         ("delete", 0x4000, 8),
         ("delete", 0x3000, 0x60),
         ("delete", 0x1000, 16),
         ("delete", 0x2000, 1),
-    ]
+    ]):
+        raise AssertionError()
     spec = importlib.util.spec_from_file_location(
         "teardown_tests", ROOT / "tests/test_object_teardown_50170_115.py")
     tests = importlib.util.module_from_spec(spec)
