@@ -10,13 +10,23 @@ import sys
 sys.path[:0] = ["research/work-items/RE-010-alt-action-serializers", "tools"]
 import rebuild as R  # noqa: E402
 
+def _strict_object_pairs_266_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 image = R.Image(R.NODE.read_bytes())
-stored = json.loads((R.HERE / 'comparison.json').read_text())['records']
+stored = json.loads((R.HERE / 'comparison.json').read_text(), object_pairs_hook=_strict_object_pairs_266_0034)['records']
 gone, differs = R.callee_identity()
 called, again, other = R.action_called(image, stored), R.reused(stored), R.reuse_withdrawn(stored)[1]
 index = {r['start']: i for i, r in enumerate(stored)}
 sh = "research/byte-windows/fp-action-wire.json"
-doc = json.load(open(sh))
+doc = json.load(open(sh), object_pairs_hook=_strict_object_pairs_266_0034)
 mine = lambda w: w['source']['path'].startswith(R.REL + '/')
 removed = [w for w in doc['windows'] if mine(w) and w['start'] in gone]
 out, relabelled = [], 0
