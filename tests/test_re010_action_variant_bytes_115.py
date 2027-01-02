@@ -55,7 +55,7 @@ class ActionVariantBytesTest(unittest.TestCase):
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ', 1)
             manifest[name] = digest
-        for name in sorted(p.name for p in Path(self.tmp.name).iterdir()):
+        for name in sorted(p.name for p in sorted(Path(self.tmp.name).iterdir())):
             fresh = (Path(self.tmp.name) / name).read_bytes()
             self.assertEqual(fresh, (PACKET / name).read_bytes(), name)
             self.assertEqual(hashlib.sha256(fresh).hexdigest(), manifest[name], name)
