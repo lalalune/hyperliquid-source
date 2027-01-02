@@ -13,13 +13,15 @@ for site,dest in [(0x1570c60,0x153aa70),(0x153ab71,0x156eeb0),(0x156eed2,0x149df
 record(frames,0x149d550,0x149dfb2)
 edge(0x149dc6d,"488b05",0x64df568)
 from check import text
-assert text(0x149dc74,2)==bytes.fromhex("ffd0")
+if not (text(0x149dc74,2)==bytes.fromhex("ffd0")):
+    raise AssertionError()
 print("0x149dc74 ffd0 call through preceding memmove load")
 binding(0x64df730,0x1680e60)
 for slot,func in [(0x64df508,"memcpy@GLIBC_2.14"),(0x64df568,"memmove@GLIBC_2.2.5")]:
     row, = [r for r in rel.splitlines() if r.startswith(f"{slot:016x} ")]
     print(row)
-    assert row.split()[2]=="R_X86_64_GLOB_DAT" and row.split()[4]==func
+    if not (row.split()[2]=="R_X86_64_GLOB_DAT" and row.split()[4]==func):
+        raise AssertionError()
 
 # Fixed destinations from the two target FDEs in instruction order.
 cases = [
@@ -44,7 +46,8 @@ def proof(root):
         for site,line in zip(sites,calls,strict=True):
             print(line)
             edge(site,"e8",start)
-            assert line.split()[2]=="R_X86_64_PLT32" and line.endswith(" - 4")
+            if not (line.split()[2]=="R_X86_64_PLT32" and line.endswith(" - 4")):
+                raise AssertionError()
         name, = {line.split()[4] for line in calls}
         fields = rows.split("'.rela"+name+"'")[1].split("\n\n")[0].splitlines()[2:]
         expected = []
@@ -57,17 +60,23 @@ def proof(root):
             location = section(obj,b[4],obj.parent)
             print(side,hex(msg),len(literal),sha(literal),literal.hex(),literal)
             print(hex(loc),location.hex())
-            assert literal and literal==elf[msg:msg+len(literal)]
-            assert data.setdefault(msg,literal)==literal
-            assert len(location)==24 and location==elf[loc-8192:loc-8192+24]
+            if not (literal and literal==elf[msg:msg+len(literal)]):
+                raise AssertionError()
+            if not (data.setdefault(msg,literal)==literal):
+                raise AssertionError()
+            if not (len(location)==24 and location==elf[loc-8192:loc-8192+24]):
+                raise AssertionError()
             binding(loc,0x4344f8)
             row, = rows.split("'.rela"+b[4]+"'")[1].split("\n\n")[0].splitlines()[2:]
             print(row)
-            assert row.split()[0:1]==["0000000000000000"] and row.split()[2:6]==[
-                "R_X86_64_64","0000000000000000",".rodata.str1.1","+"]
+            if not (row.split()[0:1]==["0000000000000000"] and row.split()[2:6]==[
+                "R_X86_64_64","0000000000000000",".rodata.str1.1","+"]):
+                raise AssertionError()
             offset = int(row.split()[-1],16)
-            assert struct.unpack_from("<Q",location,8)[0]==91
-            assert section(obj,".rodata.str1.1",obj.parent)[offset:offset+91]==elf[0x4344f8:0x434553]
+            if not (struct.unpack_from("<Q",location,8)[0]==91):
+                raise AssertionError()
+            if not (section(obj,".rodata.str1.1",obj.parent)[offset:offset+91]==elf[0x4344f8:0x434553]):
+                raise AssertionError()
             expected.extend([(int(a[0],16),"PC32",r"\.rodata\..*",msg),
                              (int(b[0],16),"PC32",r"\.data\.rel\.ro\..*",loc),
                              (int(c[0],16),"GOTPCREL",".*9panicking5panic",0x64df730)])
@@ -76,11 +85,14 @@ def proof(root):
         for i in range(len(literal)):
             bad = bytearray(literal)
             bad[i] ^= 1
-            assert bad != elf[va:va+len(literal)]
-    assert data[0x45c0be]!=data[0x45c140] and data[0x45c0f1]!=data[0x45c172]
+            if not (bad != elf[va:va+len(literal)]):
+                raise AssertionError()
+    if not (data[0x45c0be]!=data[0x45c140] and data[0x45c0f1]!=data[0x45c172]):
+        raise AssertionError()
     print("direction swap rejected, unique literal mutations",sum(map(len,data.values())))
     return out,data
 
 
 one,two = map(proof,map(Path,sys.argv[1:]))
-assert one==two
+if not (one==two):
+    raise AssertionError()
