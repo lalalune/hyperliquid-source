@@ -33,9 +33,9 @@ def main():
     def body(w):
         return blob[toff + w['start'] - t0: toff + w['end'] - t0]
 
-    reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    reg = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
     paths = ['research/byte-windows.json'] + reg.get('shards', [])
-    docs = {p: (reg if p == 'research/byte-windows.json' else json.loads((ROOT / p).read_text())) for p in paths}
+    docs = {p: (reg if p == 'research/byte-windows.json' else json.loads((ROOT / p).read_text(encoding="utf-8"))) for p in paths}
     by_id, by_start = {}, {}
     for p, d in docs.items():
         for w in d.get('windows', []):
@@ -120,7 +120,7 @@ def main():
         e = tally.setdefault(r['verdict'], [0, 0]); e[0] += 1; e[1] += r['size']
     summary = {'target_sha256': SHA, 'copies_examined': len(rows),
                'verdicts': {k: {'windows': v[0], 'bytes': v[1]} for k, v in sorted(tally.items())}}
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(summary))
     if apply and tag:
         touched = set()
@@ -131,10 +131,10 @@ def main():
             lines.append('%s\t%s\t%s\n' % (w['id'], hex(w['start']), dep))
         for p in sorted(touched):
             if p == 'research/byte-windows.json':
-                (ROOT / p).write_text(json.dumps(docs[p], indent=2) + '\n')
+                (ROOT / p).write_text(json.dumps(docs[p], indent=2) + '\n', encoding="utf-8")
             else:
-                (ROOT / p).write_text(json.dumps(docs[p], separators=(',', ':')) + '\n')
-        (PACKET / 'tagged.tsv').write_text('window_id\tstart_va\tdependency\n' + ''.join(lines))
+                (ROOT / p).write_text(json.dumps(docs[p], separators=(',', ':')) + '\n', encoding="utf-8")
+        (PACKET / 'tagged.tsv').write_text('window_id\tstart_va\tdependency\n' + ''.join(lines), encoding="utf-8")
         print('tagged', len(tag), 'windows in', sorted(touched))
 
 
