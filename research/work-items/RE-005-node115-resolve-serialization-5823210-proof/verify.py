@@ -138,6 +138,8 @@ def lsda(data, ins):
         nonlocal p
         n = shift = 0
         while True:
+            if p >= min(end, len(data)):
+                raise ValueError("lsda truncated leb128")
             x = data[p]
             p += 1
             n |= (x & 127) << shift
