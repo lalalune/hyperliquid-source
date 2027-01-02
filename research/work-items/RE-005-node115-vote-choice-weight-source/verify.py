@@ -26,6 +26,8 @@ def require(condition, label):
 
 class Overlay:
     def __init__(self, image, address, replacement):
+        if not replacement:
+            raise ValueError("overlay replacement must be non-empty")
         self.image, self.address, self.replacement = image, address, replacement
         self.sections = image.sections
 
