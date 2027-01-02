@@ -41,6 +41,7 @@ def build_once(out, probe=HERE / 'probe'):
 
 
 def masked_equal(body, offsets, tb):
+    assert all(0 <= o <= len(body) - 4 for o in offsets), 'mask offset outside body'
     m = {o + i for o in offsets for i in range(4)}
     return len(body) == len(tb) and all(body[i] == tb[i] for i in range(len(body)) if i not in m)
 
