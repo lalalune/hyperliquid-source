@@ -24,18 +24,22 @@ relocs = lines('readelf','-Wr',r['node'])
 def relative(slot):
     row, = [l for l in relocs if l.startswith(f'{slot:016x} ')]
     print(row)
-    assert 'R_X86_64_RELATIVE' in row
+    if not ('R_X86_64_RELATIVE' in row):
+        raise AssertionError()
     return int(row.split()[-1],16)
 
-assert relative(0x64df830)==0x1680c10
+if not (relative(0x64df830)==0x1680c10):
+    raise AssertionError()
 path = section('.rodata.str1.1')
-assert path.endswith(b'btree/navigate.rs\0')
+if not (path.endswith(b'btree/navigate.rs\0')):
+    raise AssertionError()
 locs = {}
 for va in (0x64a2068,0x64a3718):
     p = relative(va)
     record = data[va-8192:va-8192+24]
     _,length,line,col = struct.unpack('<QQII',record)
-    assert data[p:p+length]==path[:-1] and length==len(path)-1
+    if not (data[p:p+length]==path[:-1] and length==len(path)-1):
+        raise AssertionError()
     print(hex(va),hex(p),record.hex(),path[:-1],line,col)
     locs[record] = va
 
@@ -43,44 +47,57 @@ def references(blob,va):
     for i in md.disasm(blob,va):
         for o in i.operands:
             if o.type==3 and i.reg_name(o.mem.base)=='rip':
-                assert i.disp_size==4 and i.disp_offset+4==i.size
+                if not (i.disp_size==4 and i.disp_offset+4==i.size):
+                    raise AssertionError()
                 yield i.address-va+i.disp_offset,i.mnemonic,i.address+i.size+i.disp
-    assert i.address+i.size==va+len(blob)
+    if not (i.address+i.size==va+len(blob)):
+        raise AssertionError()
 
 refs = fields(name)
 base = end-len(raw)
 linked = bytearray(raw)
 observed = list(references(target,start))
-assert len(refs)==len(observed)==9
+if not (len(refs)==len(observed)==9):
+    raise AssertionError()
 for (pos,kind,sym),(off,op,dest),(src,ins,_) in zip(refs,observed,references(raw,base),strict=True):
-    assert src==int(pos,16) and op==ins and raw[src:src+4]==bytes(4)
+    if not (src==int(pos,16) and op==ins and raw[src:src+4]==bytes(4)):
+        raise AssertionError()
     symbol,addend = sym.split('-')
-    assert int(addend,16)==4
+    if not (int(addend,16)==4):
+        raise AssertionError()
     if kind=='R_X86_64_PC32':
-        assert op=='lea' and fields(symbol)==[['0000000000000000','R_X86_64_64','.rodata.str1.1']]
+        if not (op=='lea' and fields(symbol)==[['0000000000000000','R_X86_64_64','.rodata.str1.1']]):
+            raise AssertionError()
         record = section(symbol)
-        assert record[:8]==bytes(8) and locs[record]==dest
+        if not (record[:8]==bytes(8) and locs[record]==dest):
+            raise AssertionError()
         print(symbol,record.hex())
     else:
-        assert kind=='R_X86_64_GOTPCREL' and op=='call'
-        assert {'memcmp':0x64dfb50,'_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed':0x64df830}[symbol]==dest
+        if not (kind=='R_X86_64_GOTPCREL' and op=='call'):
+            raise AssertionError()
+        if not ({'memcmp':0x64dfb50,'_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed':0x64df830}[symbol]==dest):
+            raise AssertionError()
     struct.pack_into('<i',linked,src,dest-base-src-4)
     print('field',hex(src),hex(start+off),op,hex(dest),linked[src:src+4].hex())
 
 def targets(blob):
     return [(op,dest) for _,op,dest in references(bytes(blob),base)]
-assert targets(linked)==[(op,dest) for _,op,dest in observed]
+if not (targets(linked)==[(op,dest) for _,op,dest in observed]):
+    raise AssertionError()
 for pos,_,_ in refs:
     bad = linked.copy()
     bad[int(pos,16)] ^= 1
-    assert targets(bad)!=targets(linked)
+    if not (targets(bad)!=targets(linked)):
+        raise AssertionError()
 for record in locs:
     for j in (8,16,20):
         bad = bytearray(record)
         bad[j] ^= 1
-        assert bytes(bad) not in locs
+        if not (bytes(bad) not in locs):
+            raise AssertionError()
 print('9 redirects and 6 location mutations detected')
-assert linked[-64:]==target[-64:]
+if not (linked[-64:]==target[-64:]):
+    raise AssertionError()
 print('base',hex(base),'suffix',linked[-64:].hex(),'raw',sum(a==b for a,b in zip(raw[-64:],target[-64:])))
 r['decode'].__globals__['start'] = base
 code = r['decode'](bytes(linked))
@@ -89,13 +106,15 @@ def incoming(c):
              if pc<end-64 and op.startswith('j') and args[0]>=end-64]
     print(edges)
     return [(op,dest) for _,op,dest in edges]
-assert incoming(code)==incoming(r['code'])
+if not (incoming(code)==incoming(r['code'])):
+    raise AssertionError()
 r['decide'].__globals__['start'] = base
 seen = set()
 def compare(a,b,image):
     return r['decide'](code,a,b,image,seen)
 results = [compare(a,b,img) for a,b,img in r['ref']['fixtures']()]
-assert results==r['baseline']
+if not (results==r['baseline']):
+    raise AssertionError()
 print('stress',len(results),Counter(map(hex,results)))
 normal = []
 for x,y,a,b in [*r['cases'](),*r['extra']()]:
@@ -105,5 +124,6 @@ for x,y,a,b in [*r['cases'](),*r['extra']()]:
     args,_ = r['header']['evaluate'](r['header']['c'],r['header']['start'],left+right,0,set())
     l,h = (w+(0,)*(9-len(w)) for w in args)
     normal.append(compare(l,h,image))
-assert bytes(normal)==r['expected']
+if not (bytes(normal)==r['expected']):
+    raise AssertionError()
 print('ordinary',len(normal),Counter(normal),'coverage',len(seen),len(code))
