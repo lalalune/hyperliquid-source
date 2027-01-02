@@ -129,7 +129,9 @@ funcs = {stable(k): (b, [dict(f, symbol=stable(f["symbol"])) for f in fields])
          for k, (b, fields) in funcs.items()}
 name, = funcs
 def code(addr):
-    return {i.address-addr:i for i in decoder.disasm(data(addr),addr)}
+    insns = list(decoder.disasm(data(addr), addr))
+    check(all(i.address >= addr for i in insns), "instruction before function start")
+    return {i.address-addr:i for i in insns}
 rows = [
     (0x2aab8c0,[0x2aa9de0,0x64e6f18,0x64e6f18,0x63f0a50,0x64e6f18,0x63f0a50,0x64df4c0],[
         (0x2ac4e20,34),(0x2aeaef0,11985),(0x2aeaef0,18561),
