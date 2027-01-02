@@ -59,7 +59,7 @@ for _ in range(2):
         folder = Path(tmp)
         wrapper, rel, _ = r.build(folder, "rollback_transient_record")
         deps = folder/"release/deps"
-        archive, = deps.glob("libfoldhash-*.rlib")
+        archive, = sorted(deps.glob("libfoldhash-*.rlib"))
         member, = [x for x in r.run("ar", "t", archive).splitlines() if x.endswith(".o")]
         obj = folder/"fold.o"
         obj.write_bytes(r.sp.check_output(["ar", "p", archive, member]))
