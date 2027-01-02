@@ -23,7 +23,7 @@ class AbciBatchFold115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.target = Target()
-        cls.data = json.loads((PACKET / "compiled.json").read_text())
+        cls.data = json.loads((PACKET / "compiled.json").read_text(encoding='utf-8'))
         cls.body = (PACKET / "bodies.bin").read_bytes()
         cls.record, = cls.data["records"]
         cls.native = cls.target.body(FOLD)
