@@ -16,8 +16,8 @@ class PrettyStateSequences(unittest.TestCase):
         self.assertIn("verified 6 windows 8493 bytes", run.stdout)
 
     def test_shard_matches_the_census(self):
-        census = json.loads((PKT / "census.json").read_text())["windows"]
-        shard = json.loads((ROOT / "research/byte-windows/pretty-state-sequences.json").read_text())["windows"]
+        census = json.loads((PKT / "census.json").read_text(encoding='utf-8'))["windows"]
+        shard = json.loads((ROOT / "research/byte-windows/pretty-state-sequences.json").read_text(encoding='utf-8'))["windows"]
         self.assertEqual([(w["start"], w["end"], w["component"]) for w in shard], [(w["start"], w["end"], w["component"]) for w in census])
         self.assertTrue(all("serde_json::ser::" in w["symbol"] and w["dependency"] == "vendored-crates" for w in census))
 
