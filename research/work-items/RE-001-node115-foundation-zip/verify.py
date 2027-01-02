@@ -75,6 +75,7 @@ def inputs(folder):
             for name, sec, value in build.symbols:
                 if sec and name in build.functions:
                     require(value == 0, "function offset")
+                    require((units, name) not in objects, 'duplicate symbol')
                     objects[units, name] = build, sec
     return objects
 
