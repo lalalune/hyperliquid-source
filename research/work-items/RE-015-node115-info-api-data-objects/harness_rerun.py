@@ -69,7 +69,7 @@ def check():
     node = scan.Node()
     rel = node.relocations()
     starts = set()
-    for p in glob.glob(str(ROOT / 'research/byte-windows/*.json')):
+    for p in sorted(glob.glob(str(ROOT / 'research/byte-windows/*.json'))):
         for w in json.load(open(p))['windows']:
             if w.get('target') == 'node115':
                 starts.add(w['start'])
