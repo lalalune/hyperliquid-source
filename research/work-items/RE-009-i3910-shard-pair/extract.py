@@ -81,7 +81,7 @@ def extract(path):
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     candidates = []
-    for obj in out.glob("search.shard_search.*.rcgu.o"):
+    for obj in sorted(out.glob("search.shard_search.*.rcgu.o")):
         with obj.open("rb") as stream:
             if any(s.name.endswith("7Pattern15is_contained_in") and s.name.startswith(".text.")
                    for s in ELFFile(stream).iter_sections()):
