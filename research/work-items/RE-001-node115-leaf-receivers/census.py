@@ -7,6 +7,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 ITEMS = HERE.parent
@@ -131,7 +138,7 @@ def analyze(blob,index):
            if end-a==6 and t.read(a,2)==b'\xff\x25'}
     forward={a for a,s in jumps.items() if t.rela.get(s,(None,))[0:2]==(8,0)
              and t.rela[s][2] in CONSTRUCTORS}
-    assert all(resolve(a) in CONSTRUCTORS for a in forward)
+    assert _strict_all(resolve(a) in CONSTRUCTORS for a in forward)
     initial=json.loads((PRIOR/'census.json').read_bytes())
     buf=json.loads((ITEMS/'RE-001-node115-abci-buffered-leaves/census.json').read_bytes())
     assert initial['target_sha256']==buf.get('sha256',buf.get('target_sha256'))==SHA
