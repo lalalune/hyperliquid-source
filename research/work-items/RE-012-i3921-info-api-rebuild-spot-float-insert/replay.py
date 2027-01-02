@@ -20,7 +20,7 @@ def run(args, log, **kw):
 
 def extract(folder, expected):
     found = []
-    for path in folder.glob('driver.values.*.rcgu.o'):
+    for path in sorted(folder.glob('driver.values.*.rcgu.o')):
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         symtab = elf.get_section_by_name('.symtab')
         for sym in symtab.iter_symbols():
@@ -128,7 +128,7 @@ def main():
     run(['cargo','+1.95.0','rustc','-j2','--bin','map-probe','--manifest-path',str(harness/'Cargo.toml'),'--release','--offline','--locked','--','--emit=obj,link','-C','save-temps'],out/'dependencies.log',env=env)
     # Execute only independently authored map tests, never either captured ELF.
     deps=out/'dependencies/release/deps'
-    rlibs=list(deps.glob('libnode115_base-*.rlib')); assert len(rlibs)==1
+    rlibs=list(sorted(deps.glob('libnode115_base-*.rlib'))); assert len(rlibs)==1
     run(['rustc','+1.95.0','--edition=2021','--test','-C','opt-level=2',
          '-C','overflow-checks=yes','-L','dependency='+str(deps),'--extern',
          'node115_base='+str(rlibs[0]),str(ROOT/'src/node115-base/tests/map_search.rs'),
@@ -142,7 +142,7 @@ def main():
         # Rebuild the six direct dependencies too; retain their known differences.
         wanted={b['source_hash'] for b in record['bindings'] if 'source_hash' in b}
         observed=set()
-        for obj in folder.glob('driver.*.rcgu.o'):
+        for obj in sorted(folder.glob('driver.*.rcgu.o')):
             objelf=ELFFile(io.BytesIO(obj.read_bytes()))
             for sym in objelf.get_section_by_name('.symtab').iter_symbols():
                 if sym['st_info']['type']=='STT_FUNC' and isinstance(sym['st_shndx'],int):
