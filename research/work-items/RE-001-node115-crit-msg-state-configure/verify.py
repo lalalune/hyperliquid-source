@@ -202,6 +202,7 @@ def check_obligations(image, starts=None):
         va, end, raw = int(r['va'], 16), int(r['end'], 16), bytes.fromhex(r['bytes'])
         require(len(raw) == end - va and image.get(va, len(raw)) == raw, 'instruction obligation: ' + name)
         if 'target' in r:
+            require(0 <= r['rel_offset'] and r['rel_offset'] + (1 if r['rel_size'] == 1 else 4) <= len(raw), 'relocation offset: ' + name)
             fmt = '<b' if r['rel_size'] == 1 else '<i'
             got = end + struct.unpack_from(fmt, raw, r['rel_offset'])[0]
             require(got == int(r['target'], 16), 'operand target: ' + name)
