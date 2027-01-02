@@ -7,6 +7,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, str(P.parent / "RE-001-node115-last-row-2db01c0"))
 spec = importlib.util.spec_from_file_location("last", Path(sys.path[0]) / "check.py")
@@ -59,7 +66,7 @@ def inspect(directory, image):
             continue
         a = last.SLOTS.get(dest, dest)
         g, owner = items[name][0]
-        assert all(t.body == g.body and t.relocations == g.relocations for t, _ in items[name]), name
+        assert _strict_all(t.body == g.body and t.relocations == g.relocations for t, _ in items[name]), name
         tf = image.frame(a)
         code = image.body(a, tf["range"])
         entry = dict(start=a, target_length=len(code), target_sha256=h.sha(code),
@@ -128,7 +135,7 @@ if __name__ == "__main__":
     assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
     assert Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()
     node = h.Node()
-    assert all(node.pointers[k] == v for k, v in last.SLOTS.items())
+    assert _strict_all(node.pointers[k] == v for k, v in last.SLOTS.items())
     image = u.Image(node.data, u.TARGET_NAMES)
     body, doc = inspect(Path(sys.argv[1]), image)
     assert (body, doc) == inspect(Path(sys.argv[2]), image)
