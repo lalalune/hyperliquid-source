@@ -10,6 +10,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, "research/work-items/RE-001-node115-genesis-account-cleanup")
 from rebuild import check, prior, sha, fde_extents, load, upsert_windows
@@ -85,7 +92,7 @@ def run(out):
         target = read(addr, size)
         assert sha(body) == row["source_body_sha256"] and sha(target) == row["target_body_sha256"]
         mask = {i for r in row["relocations"] for i in range(r["offset"], r["offset"]+4)}
-        assert all(i in mask or x == y for i, (x, y) in enumerate(zip(target, body, strict=True)))
+        assert _strict_all(i in mask or x == y for i, (x, y) in enumerate(zip(target, body, strict=True)))
         print("prior child", hex(addr), size, "equal outside", len(mask), "operand bytes")
     assert read(0x919ae8, 11) == b"ClientBlock" and read(0x919af8, 3) == b"txs"
     owner = 0x4f0dd90
@@ -120,7 +127,7 @@ def run(out):
                 target = read(addr, size)
                 assert addr+size == fdes[addr]["end"]
                 mask = {i for r, _ in refs(co, cs) for i in range(r["r_offset"], r["r_offset"]+4)}
-                assert all(i in mask or x == y for i, (x, y) in enumerate(zip(target, cs.data(), strict=True)))
+                assert _strict_all(i in mask or x == y for i, (x, y) in enumerate(zip(target, cs.data(), strict=True)))
                 print("numeric child", hex(addr), size, "equal outside", len(mask), "operand bytes")
             assert links[0x64dfc18] == 0x14566a0
             assert prior.target(prior.insns(read(0x4e392f0, 12), 0x4e392f0)[-1]) == 0x64dfc18
