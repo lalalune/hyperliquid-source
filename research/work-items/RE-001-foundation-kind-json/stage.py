@@ -9,7 +9,8 @@ subprocess.run([sys.executable, "-B", "research/work-items/RE-001-foundation-map
 p = root / "l/src/lib.rs"
 s = p.read_text()
 mark = "#[inline(never)]\npub fn exercise_all(b: &[u8]) {"
-assert s.count(mark) == 1
+if not (s.count(mark) == 1):
+    raise AssertionError()
 model = Path("research/work-items/RE-008-alt-pair-contexts/harness/l/src/pairs.rs").read_text()
 kind = model[model.index("#[derive"):model.index("/// One quoted price")]
 p.write_text(s.replace(mark, kind + """
