@@ -29,14 +29,14 @@ class P11ValidatorProfileJson(unittest.TestCase):
                     return True
                 cur = cur.get('prior_candidate')
             return False
-        mine = [w for w in json.loads(SHARD.read_text())['windows'] if has_src(w)]
-        records = json.loads((HERE / 'comparison.json').read_text())['records']
+        mine = [w for w in json.loads(SHARD.read_text(encoding='utf-8'))['windows'] if has_src(w)]
+        records = json.loads((HERE / 'comparison.json').read_text(encoding='utf-8'))['records']
         self.assertEqual(sorted(w['start'] for w in mine), [r['start'] for r in records])
         for w in mine:
             self.assertEqual(w['component'], 'action-wire')
 
     def test_pins(self):
-        reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        reg = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
         for name in ('bodies.bin', 'comparison.json'):
             path = HERE / name
             self.assertEqual(reg['evidence_sha256'][str(path.relative_to(ROOT))], sha256(path.read_bytes()).hexdigest())
