@@ -6,6 +6,7 @@ TARGET=ROOT/"artifacts/node/115/hl-node"
 SHA="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 DATA=json.loads((Path(__file__).parent/"records.json").read_text())
 def read(va,n):
+    assert va.startswith('0x'), 'address missing 0x prefix'
     return TARGET.read_bytes()[int(va,16)-0x1000:int(va,16)-0x1000+n].hex()
 actual=hashlib.sha256(TARGET.read_bytes()).hexdigest()
 assert actual==SHA and DATA["sha256"]==SHA and len(DATA["families"])==4
